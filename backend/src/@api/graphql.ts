@@ -8,6 +8,54 @@
 /* tslint:disable */
 /* eslint-disable */
 
+export enum BillerCustomerStatusEnum {
+    ACTIVE = "ACTIVE",
+    INACTIVE = "INACTIVE"
+}
+
+export enum BillerDeviceFeeModeEnum {
+    ANNUAL = "ANNUAL",
+    PAY_PER_USE = "PAY_PER_USE"
+}
+
+export enum BillerDeviceStatusEnum {
+    ACTIVE = "ACTIVE",
+    INACTIVE = "INACTIVE"
+}
+
+export enum BillerPromotionScopeEnum {
+    DEVICE = "DEVICE",
+    SERVICE = "SERVICE"
+}
+
+export enum BillerPromotionRuleTypeEnum {
+    PERCENTAGE = "PERCENTAGE",
+    FIXED_AMOUNT = "FIXED_AMOUNT",
+    FREE = "FREE",
+    FORCE_PAY_PER_USE = "FORCE_PAY_PER_USE"
+}
+
+export enum BillerServiceServiceTypeEnum {
+    ORA = "ORA",
+    EESS = "EESS",
+    REST = "REST"
+}
+
+export enum BillerTariffFeeModeEnum {
+    ANNUAL = "ANNUAL",
+    PAY_PER_USE = "PAY_PER_USE"
+}
+
+export enum BillerTransitEventTypeEnum {
+    CHARGE = "CHARGE",
+    CREDIT = "CREDIT"
+}
+
+export enum BillerTransitBusinessLineEnum {
+    HIGHWAY = "HIGHWAY",
+    OTHER = "OTHER"
+}
+
 export enum BusinessPartnerPortalBusinessPartnerTypeEnum {
     CUSTOMER = "CUSTOMER",
     SUPPLIER = "SUPPLIER",
@@ -191,6 +239,288 @@ export enum CoreSearchKeyLang {
     iso6392 = "iso6392",
     iso6393 = "iso6393",
     ietf = "ietf"
+}
+
+export interface BillerCreateChargeInput {
+    id: string;
+    customerId: string;
+    deviceId?: Nullable<string>;
+    concept: GraphQLString;
+    amount: GraphQLFloat;
+    chargedAt: GraphQLISODateTime;
+}
+
+export interface BillerUpdateChargeByIdInput {
+    id: string;
+    customerId?: Nullable<string>;
+    deviceId?: Nullable<string>;
+    concept?: Nullable<GraphQLString>;
+    amount?: Nullable<GraphQLFloat>;
+    chargedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BillerUpdateChargesInput {
+    id?: Nullable<string>;
+    customerId?: Nullable<string>;
+    deviceId?: Nullable<string>;
+    concept?: Nullable<GraphQLString>;
+    amount?: Nullable<GraphQLFloat>;
+    chargedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BillerCreateCustomerInput {
+    id: string;
+    code: GraphQLString;
+    name: GraphQLString;
+    surname: GraphQLString;
+    taxId?: Nullable<GraphQLString>;
+    address?: Nullable<GraphQLString>;
+    postalCode?: Nullable<GraphQLString>;
+    city?: Nullable<GraphQLString>;
+    country?: Nullable<GraphQLString>;
+    iban?: Nullable<GraphQLString>;
+    billingCycle?: Nullable<GraphQLString>;
+    status: BillerCustomerStatusEnum;
+    registeredAt?: Nullable<GraphQLISODateTime>;
+    deregisteredAt?: Nullable<GraphQLISODateTime>;
+    email?: Nullable<GraphQLString>;
+    isBillingFailureSimulated: GraphQLBoolean;
+}
+
+export interface BillerUpdateCustomerByIdInput {
+    id: string;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    surname?: Nullable<GraphQLString>;
+    taxId?: Nullable<GraphQLString>;
+    address?: Nullable<GraphQLString>;
+    postalCode?: Nullable<GraphQLString>;
+    city?: Nullable<GraphQLString>;
+    country?: Nullable<GraphQLString>;
+    iban?: Nullable<GraphQLString>;
+    billingCycle?: Nullable<GraphQLString>;
+    status?: Nullable<BillerCustomerStatusEnum>;
+    registeredAt?: Nullable<GraphQLISODateTime>;
+    deregisteredAt?: Nullable<GraphQLISODateTime>;
+    email?: Nullable<GraphQLString>;
+    isBillingFailureSimulated?: Nullable<GraphQLBoolean>;
+}
+
+export interface BillerUpdateCustomersInput {
+    id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    surname?: Nullable<GraphQLString>;
+    taxId?: Nullable<GraphQLString>;
+    address?: Nullable<GraphQLString>;
+    postalCode?: Nullable<GraphQLString>;
+    city?: Nullable<GraphQLString>;
+    country?: Nullable<GraphQLString>;
+    iban?: Nullable<GraphQLString>;
+    billingCycle?: Nullable<GraphQLString>;
+    status?: Nullable<BillerCustomerStatusEnum>;
+    registeredAt?: Nullable<GraphQLISODateTime>;
+    deregisteredAt?: Nullable<GraphQLISODateTime>;
+    email?: Nullable<GraphQLString>;
+    isBillingFailureSimulated?: Nullable<GraphQLBoolean>;
+}
+
+export interface BillerCreateDeviceInput {
+    id: string;
+    customerId: string;
+    code: GraphQLString;
+    tariffId?: Nullable<string>;
+    feeMode: BillerDeviceFeeModeEnum;
+    serialNumber?: Nullable<GraphQLString>;
+    licensePlate?: Nullable<GraphQLString>;
+    status: BillerDeviceStatusEnum;
+    deliveredAt: GraphQLISODateTime;
+    deregisteredAt?: Nullable<GraphQLISODateTime>;
+    payPerUseFrom?: Nullable<GraphQLISODateTime>;
+    payPerUseTo?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BillerUpdateDeviceByIdInput {
+    id: string;
+    customerId?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    tariffId?: Nullable<string>;
+    feeMode?: Nullable<BillerDeviceFeeModeEnum>;
+    serialNumber?: Nullable<GraphQLString>;
+    licensePlate?: Nullable<GraphQLString>;
+    status?: Nullable<BillerDeviceStatusEnum>;
+    deliveredAt?: Nullable<GraphQLISODateTime>;
+    deregisteredAt?: Nullable<GraphQLISODateTime>;
+    payPerUseFrom?: Nullable<GraphQLISODateTime>;
+    payPerUseTo?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BillerUpdateDevicesInput {
+    id?: Nullable<string>;
+    customerId?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    tariffId?: Nullable<string>;
+    feeMode?: Nullable<BillerDeviceFeeModeEnum>;
+    serialNumber?: Nullable<GraphQLString>;
+    licensePlate?: Nullable<GraphQLString>;
+    status?: Nullable<BillerDeviceStatusEnum>;
+    deliveredAt?: Nullable<GraphQLISODateTime>;
+    deregisteredAt?: Nullable<GraphQLISODateTime>;
+    payPerUseFrom?: Nullable<GraphQLISODateTime>;
+    payPerUseTo?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BillerCreatePromotionInput {
+    id: string;
+    code: GraphQLString;
+    deviceId: string;
+    description?: Nullable<GraphQLString>;
+    scope: BillerPromotionScopeEnum;
+    ruleType: BillerPromotionRuleTypeEnum;
+    ruleValue?: Nullable<GraphQLFloat>;
+    startsAt: GraphQLISODateTime;
+    endsAt?: Nullable<GraphQLISODateTime>;
+    isActive: GraphQLBoolean;
+}
+
+export interface BillerUpdatePromotionByIdInput {
+    id: string;
+    code?: Nullable<GraphQLString>;
+    deviceId?: Nullable<string>;
+    description?: Nullable<GraphQLString>;
+    scope?: Nullable<BillerPromotionScopeEnum>;
+    ruleType?: Nullable<BillerPromotionRuleTypeEnum>;
+    ruleValue?: Nullable<GraphQLFloat>;
+    startsAt?: Nullable<GraphQLISODateTime>;
+    endsAt?: Nullable<GraphQLISODateTime>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface BillerUpdatePromotionsInput {
+    id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    deviceId?: Nullable<string>;
+    description?: Nullable<GraphQLString>;
+    scope?: Nullable<BillerPromotionScopeEnum>;
+    ruleType?: Nullable<BillerPromotionRuleTypeEnum>;
+    ruleValue?: Nullable<GraphQLFloat>;
+    startsAt?: Nullable<GraphQLISODateTime>;
+    endsAt?: Nullable<GraphQLISODateTime>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface BillerCreateServiceInput {
+    id: string;
+    requestId: GraphQLString;
+    customerId: string;
+    deviceCode?: Nullable<GraphQLString>;
+    serviceType: BillerServiceServiceTypeEnum;
+    occurredAt: GraphQLISODateTime;
+    amount: GraphQLFloat;
+    discountAmount?: Nullable<GraphQLFloat>;
+}
+
+export interface BillerUpdateServiceByIdInput {
+    id: string;
+    requestId?: Nullable<GraphQLString>;
+    customerId?: Nullable<string>;
+    deviceCode?: Nullable<GraphQLString>;
+    serviceType?: Nullable<BillerServiceServiceTypeEnum>;
+    occurredAt?: Nullable<GraphQLISODateTime>;
+    amount?: Nullable<GraphQLFloat>;
+    discountAmount?: Nullable<GraphQLFloat>;
+}
+
+export interface BillerUpdateServicesInput {
+    id?: Nullable<string>;
+    requestId?: Nullable<GraphQLString>;
+    customerId?: Nullable<string>;
+    deviceCode?: Nullable<GraphQLString>;
+    serviceType?: Nullable<BillerServiceServiceTypeEnum>;
+    occurredAt?: Nullable<GraphQLISODateTime>;
+    amount?: Nullable<GraphQLFloat>;
+    discountAmount?: Nullable<GraphQLFloat>;
+}
+
+export interface BillerCreateTariffInput {
+    id: string;
+    name: GraphQLString;
+    feeAmount: GraphQLFloat;
+    feeMode: BillerTariffFeeModeEnum;
+    validFrom: GraphQLISODateTime;
+    validTo?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BillerUpdateTariffByIdInput {
+    id: string;
+    name?: Nullable<GraphQLString>;
+    feeAmount?: Nullable<GraphQLFloat>;
+    feeMode?: Nullable<BillerTariffFeeModeEnum>;
+    validFrom?: Nullable<GraphQLISODateTime>;
+    validTo?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BillerUpdateTariffsInput {
+    id?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+    feeAmount?: Nullable<GraphQLFloat>;
+    feeMode?: Nullable<BillerTariffFeeModeEnum>;
+    validFrom?: Nullable<GraphQLISODateTime>;
+    validTo?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BillerCreateTransitInput {
+    id: string;
+    externalId: GraphQLString;
+    deviceId: string;
+    customerId: string;
+    eventType: BillerTransitEventTypeEnum;
+    businessLine: BillerTransitBusinessLineEnum;
+    occurredAt: GraphQLISODateTime;
+    description?: Nullable<GraphQLString>;
+    baseAmount: GraphQLFloat;
+    discountAmount: GraphQLFloat;
+    taxRate: GraphQLFloat;
+    netAmount: GraphQLFloat;
+    grossAmount: GraphQLFloat;
+    entry?: Nullable<GraphQLString>;
+    route?: Nullable<GraphQLString>;
+}
+
+export interface BillerUpdateTransitByIdInput {
+    id: string;
+    externalId?: Nullable<GraphQLString>;
+    deviceId?: Nullable<string>;
+    customerId?: Nullable<string>;
+    eventType?: Nullable<BillerTransitEventTypeEnum>;
+    businessLine?: Nullable<BillerTransitBusinessLineEnum>;
+    occurredAt?: Nullable<GraphQLISODateTime>;
+    description?: Nullable<GraphQLString>;
+    baseAmount?: Nullable<GraphQLFloat>;
+    discountAmount?: Nullable<GraphQLFloat>;
+    taxRate?: Nullable<GraphQLFloat>;
+    netAmount?: Nullable<GraphQLFloat>;
+    grossAmount?: Nullable<GraphQLFloat>;
+    entry?: Nullable<GraphQLString>;
+    route?: Nullable<GraphQLString>;
+}
+
+export interface BillerUpdateTransitsInput {
+    id?: Nullable<string>;
+    externalId?: Nullable<GraphQLString>;
+    deviceId?: Nullable<string>;
+    customerId?: Nullable<string>;
+    eventType?: Nullable<BillerTransitEventTypeEnum>;
+    businessLine?: Nullable<BillerTransitBusinessLineEnum>;
+    occurredAt?: Nullable<GraphQLISODateTime>;
+    description?: Nullable<GraphQLString>;
+    baseAmount?: Nullable<GraphQLFloat>;
+    discountAmount?: Nullable<GraphQLFloat>;
+    taxRate?: Nullable<GraphQLFloat>;
+    netAmount?: Nullable<GraphQLFloat>;
+    grossAmount?: Nullable<GraphQLFloat>;
+    entry?: Nullable<GraphQLString>;
+    route?: Nullable<GraphQLString>;
 }
 
 export interface BusinessPartnerPortalBusinessPartnerTenantGroupInput {
@@ -2296,28 +2626,51 @@ export interface QueryStatementInput {
     offset?: Nullable<GraphQLInt>;
 }
 
-export interface BusinessPartnerPortalBusinessPartner {
+export interface BillerCharge {
     id: string;
-    tenantId: string;
-    tenant?: Nullable<IamTenant>;
     rowId: GraphQLInt;
-    externalId?: Nullable<GraphQLString>;
-    type: GraphQLString[];
-    tin?: Nullable<GraphQLString>;
-    email?: Nullable<GraphQLString>;
-    website?: Nullable<GraphQLString>;
-    phone?: Nullable<GraphQLString>;
-    phoneCountryPrefix?: Nullable<GraphQLString>;
-    phoneSanitized?: Nullable<GraphQLString>;
-    contacts?: Nullable<Nullable<BusinessPartnerPortalPartnerContact>[]>;
-    paymentCollectionModes?: Nullable<Nullable<BusinessPartnerPortalPaymentCollectionMode>[]>;
-    meta?: Nullable<JSON>;
+    customerId: string;
+    customer?: Nullable<BillerCustomer>;
+    deviceId?: Nullable<string>;
+    device?: Nullable<BillerDevice>;
+    concept: GraphQLString;
+    amount: GraphQLFloat;
+    chargedAt: GraphQLISODateTime;
+    billedAt?: Nullable<GraphQLISODateTime>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface IQuery {
+    billerFindCharge(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerCharge> | Promise<Nullable<BillerCharge>>;
+    billerFindChargeById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerCharge> | Promise<Nullable<BillerCharge>>;
+    billerGetCharges(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerCharge>[] | Promise<Nullable<BillerCharge>[]>;
+    billerPaginateCharges(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    billerFindCustomer(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerCustomer> | Promise<Nullable<BillerCustomer>>;
+    billerFindCustomerById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerCustomer> | Promise<Nullable<BillerCustomer>>;
+    billerGetCustomers(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerCustomer>[] | Promise<Nullable<BillerCustomer>[]>;
+    billerPaginateCustomers(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    billerFindDevice(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerDevice> | Promise<Nullable<BillerDevice>>;
+    billerFindDeviceById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerDevice> | Promise<Nullable<BillerDevice>>;
+    billerGetDevices(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerDevice>[] | Promise<Nullable<BillerDevice>[]>;
+    billerPaginateDevices(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    billerFindPromotion(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerPromotion> | Promise<Nullable<BillerPromotion>>;
+    billerFindPromotionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerPromotion> | Promise<Nullable<BillerPromotion>>;
+    billerGetPromotions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerPromotion>[] | Promise<Nullable<BillerPromotion>[]>;
+    billerPaginatePromotions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    billerFindService(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerService> | Promise<Nullable<BillerService>>;
+    billerFindServiceById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerService> | Promise<Nullable<BillerService>>;
+    billerGetServices(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerService>[] | Promise<Nullable<BillerService>[]>;
+    billerPaginateServices(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    billerFindTariff(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerTariff> | Promise<Nullable<BillerTariff>>;
+    billerFindTariffById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerTariff> | Promise<Nullable<BillerTariff>>;
+    billerGetTariffs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerTariff>[] | Promise<Nullable<BillerTariff>[]>;
+    billerPaginateTariffs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    billerFindTransit(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerTransit> | Promise<Nullable<BillerTransit>>;
+    billerFindTransitById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerTransit> | Promise<Nullable<BillerTransit>>;
+    billerGetTransits(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerTransit>[] | Promise<Nullable<BillerTransit>[]>;
+    billerPaginateTransits(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     businessPartnerPortalFindBusinessPartner(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
     businessPartnerPortalFindBusinessPartnerById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
     businessPartnerPortalGetBusinessPartners(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner>[] | Promise<Nullable<BusinessPartnerPortalBusinessPartner>[]>;
@@ -2587,6 +2940,48 @@ export interface IQuery {
 }
 
 export interface IMutation {
+    billerCreateCharge(payload: BillerCreateChargeInput): Nullable<BillerCharge> | Promise<Nullable<BillerCharge>>;
+    billerCreateCharges(payload: Nullable<BillerCreateChargeInput>[]): boolean | Promise<boolean>;
+    billerUpdateChargeById(payload: BillerUpdateChargeByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BillerCharge> | Promise<Nullable<BillerCharge>>;
+    billerUpdateCharges(payload: BillerUpdateChargesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerCharge>[] | Promise<Nullable<BillerCharge>[]>;
+    billerDeleteChargeById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BillerCharge> | Promise<Nullable<BillerCharge>>;
+    billerDeleteCharges(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerCharge>[] | Promise<Nullable<BillerCharge>[]>;
+    billerCreateCustomer(payload: BillerCreateCustomerInput): Nullable<BillerCustomer> | Promise<Nullable<BillerCustomer>>;
+    billerCreateCustomers(payload: Nullable<BillerCreateCustomerInput>[]): boolean | Promise<boolean>;
+    billerUpdateCustomerById(payload: BillerUpdateCustomerByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BillerCustomer> | Promise<Nullable<BillerCustomer>>;
+    billerUpdateCustomers(payload: BillerUpdateCustomersInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerCustomer>[] | Promise<Nullable<BillerCustomer>[]>;
+    billerDeleteCustomerById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BillerCustomer> | Promise<Nullable<BillerCustomer>>;
+    billerDeleteCustomers(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerCustomer>[] | Promise<Nullable<BillerCustomer>[]>;
+    billerCreateDevice(payload: BillerCreateDeviceInput): Nullable<BillerDevice> | Promise<Nullable<BillerDevice>>;
+    billerCreateDevices(payload: Nullable<BillerCreateDeviceInput>[]): boolean | Promise<boolean>;
+    billerUpdateDeviceById(payload: BillerUpdateDeviceByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BillerDevice> | Promise<Nullable<BillerDevice>>;
+    billerUpdateDevices(payload: BillerUpdateDevicesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerDevice>[] | Promise<Nullable<BillerDevice>[]>;
+    billerDeleteDeviceById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BillerDevice> | Promise<Nullable<BillerDevice>>;
+    billerDeleteDevices(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerDevice>[] | Promise<Nullable<BillerDevice>[]>;
+    billerCreatePromotion(payload: BillerCreatePromotionInput): Nullable<BillerPromotion> | Promise<Nullable<BillerPromotion>>;
+    billerCreatePromotions(payload: Nullable<BillerCreatePromotionInput>[]): boolean | Promise<boolean>;
+    billerUpdatePromotionById(payload: BillerUpdatePromotionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BillerPromotion> | Promise<Nullable<BillerPromotion>>;
+    billerUpdatePromotions(payload: BillerUpdatePromotionsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerPromotion>[] | Promise<Nullable<BillerPromotion>[]>;
+    billerDeletePromotionById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BillerPromotion> | Promise<Nullable<BillerPromotion>>;
+    billerDeletePromotions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerPromotion>[] | Promise<Nullable<BillerPromotion>[]>;
+    billerCreateService(payload: BillerCreateServiceInput): Nullable<BillerService> | Promise<Nullable<BillerService>>;
+    billerCreateServices(payload: Nullable<BillerCreateServiceInput>[]): boolean | Promise<boolean>;
+    billerUpdateServiceById(payload: BillerUpdateServiceByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BillerService> | Promise<Nullable<BillerService>>;
+    billerUpdateServices(payload: BillerUpdateServicesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerService>[] | Promise<Nullable<BillerService>[]>;
+    billerDeleteServiceById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BillerService> | Promise<Nullable<BillerService>>;
+    billerDeleteServices(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerService>[] | Promise<Nullable<BillerService>[]>;
+    billerCreateTariff(payload: BillerCreateTariffInput): Nullable<BillerTariff> | Promise<Nullable<BillerTariff>>;
+    billerCreateTariffs(payload: Nullable<BillerCreateTariffInput>[]): boolean | Promise<boolean>;
+    billerUpdateTariffById(payload: BillerUpdateTariffByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BillerTariff> | Promise<Nullable<BillerTariff>>;
+    billerUpdateTariffs(payload: BillerUpdateTariffsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerTariff>[] | Promise<Nullable<BillerTariff>[]>;
+    billerDeleteTariffById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BillerTariff> | Promise<Nullable<BillerTariff>>;
+    billerDeleteTariffs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerTariff>[] | Promise<Nullable<BillerTariff>[]>;
+    billerCreateTransit(payload: BillerCreateTransitInput): Nullable<BillerTransit> | Promise<Nullable<BillerTransit>>;
+    billerCreateTransits(payload: Nullable<BillerCreateTransitInput>[]): boolean | Promise<boolean>;
+    billerUpdateTransitById(payload: BillerUpdateTransitByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BillerTransit> | Promise<Nullable<BillerTransit>>;
+    billerUpdateTransits(payload: BillerUpdateTransitsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerTransit>[] | Promise<Nullable<BillerTransit>[]>;
+    billerDeleteTransitById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BillerTransit> | Promise<Nullable<BillerTransit>>;
+    billerDeleteTransits(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerTransit>[] | Promise<Nullable<BillerTransit>[]>;
     businessPartnerPortalCreateBusinessPartner(payload: BusinessPartnerPortalCreateBusinessPartnerInput): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
     businessPartnerPortalUpdateBusinessPartnerById(payload: BusinessPartnerPortalUpdateBusinessPartnerByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
     businessPartnerPortalDeleteBusinessPartnerById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
@@ -2869,6 +3264,149 @@ export interface IMutation {
     toolsDownScriptProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     toolsCheckScriptProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     toolsRunScriptsProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+}
+
+export interface BillerCustomer {
+    id: string;
+    rowId: GraphQLInt;
+    code: GraphQLString;
+    name: GraphQLString;
+    surname: GraphQLString;
+    taxId?: Nullable<GraphQLString>;
+    address?: Nullable<GraphQLString>;
+    postalCode?: Nullable<GraphQLString>;
+    city?: Nullable<GraphQLString>;
+    country?: Nullable<GraphQLString>;
+    iban?: Nullable<GraphQLString>;
+    billingCycle?: Nullable<GraphQLString>;
+    status: BillerCustomerStatusEnum;
+    registeredAt?: Nullable<GraphQLISODateTime>;
+    deregisteredAt?: Nullable<GraphQLISODateTime>;
+    email?: Nullable<GraphQLString>;
+    isBillingFailureSimulated: GraphQLBoolean;
+    devices?: Nullable<Nullable<BillerDevice>[]>;
+    transits?: Nullable<Nullable<BillerTransit>[]>;
+    services?: Nullable<Nullable<BillerService>[]>;
+    charges?: Nullable<Nullable<BillerCharge>[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BillerDevice {
+    id: string;
+    rowId: GraphQLInt;
+    customerId: string;
+    customer?: Nullable<BillerCustomer>;
+    code: GraphQLString;
+    tariffId?: Nullable<string>;
+    tariff?: Nullable<BillerTariff>;
+    feeMode: BillerDeviceFeeModeEnum;
+    serialNumber?: Nullable<GraphQLString>;
+    licensePlate?: Nullable<GraphQLString>;
+    status: BillerDeviceStatusEnum;
+    deliveredAt: GraphQLISODateTime;
+    deregisteredAt?: Nullable<GraphQLISODateTime>;
+    payPerUseFrom?: Nullable<GraphQLISODateTime>;
+    payPerUseTo?: Nullable<GraphQLISODateTime>;
+    promotions?: Nullable<Nullable<BillerPromotion>[]>;
+    transits?: Nullable<Nullable<BillerTransit>[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BillerPromotion {
+    id: string;
+    rowId: GraphQLInt;
+    code: GraphQLString;
+    deviceId: string;
+    device?: Nullable<BillerDevice>;
+    description?: Nullable<GraphQLString>;
+    scope: BillerPromotionScopeEnum;
+    ruleType: BillerPromotionRuleTypeEnum;
+    ruleValue?: Nullable<GraphQLFloat>;
+    startsAt: GraphQLISODateTime;
+    endsAt?: Nullable<GraphQLISODateTime>;
+    isActive: GraphQLBoolean;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BillerService {
+    id: string;
+    rowId: GraphQLInt;
+    requestId: GraphQLString;
+    customerId: string;
+    customer?: Nullable<BillerCustomer>;
+    deviceCode?: Nullable<GraphQLString>;
+    serviceType: BillerServiceServiceTypeEnum;
+    occurredAt: GraphQLISODateTime;
+    amount: GraphQLFloat;
+    discountAmount?: Nullable<GraphQLFloat>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BillerTariff {
+    id: string;
+    rowId: GraphQLInt;
+    name: GraphQLString;
+    feeAmount: GraphQLFloat;
+    feeMode: BillerTariffFeeModeEnum;
+    validFrom: GraphQLISODateTime;
+    validTo?: Nullable<GraphQLISODateTime>;
+    devices?: Nullable<Nullable<BillerDevice>[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BillerTransit {
+    id: string;
+    rowId: GraphQLInt;
+    externalId: GraphQLString;
+    deviceId: string;
+    device?: Nullable<BillerDevice>;
+    customerId: string;
+    customer?: Nullable<BillerCustomer>;
+    eventType: BillerTransitEventTypeEnum;
+    businessLine: BillerTransitBusinessLineEnum;
+    occurredAt: GraphQLISODateTime;
+    description?: Nullable<GraphQLString>;
+    baseAmount: GraphQLFloat;
+    discountAmount: GraphQLFloat;
+    taxRate: GraphQLFloat;
+    netAmount: GraphQLFloat;
+    grossAmount: GraphQLFloat;
+    entry?: Nullable<GraphQLString>;
+    route?: Nullable<GraphQLString>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BusinessPartnerPortalBusinessPartner {
+    id: string;
+    tenantId: string;
+    tenant?: Nullable<IamTenant>;
+    rowId: GraphQLInt;
+    externalId?: Nullable<GraphQLString>;
+    type: GraphQLString[];
+    tin?: Nullable<GraphQLString>;
+    email?: Nullable<GraphQLString>;
+    website?: Nullable<GraphQLString>;
+    phone?: Nullable<GraphQLString>;
+    phoneCountryPrefix?: Nullable<GraphQLString>;
+    phoneSanitized?: Nullable<GraphQLString>;
+    contacts?: Nullable<Nullable<BusinessPartnerPortalPartnerContact>[]>;
+    paymentCollectionModes?: Nullable<Nullable<BusinessPartnerPortalPaymentCollectionMode>[]>;
+    meta?: Nullable<JSON>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface BusinessPartnerPortalPartnerContact {

@@ -1,0 +1,210 @@
+version: 0.0.1
+boundedContextName: biller
+moduleName: customer
+moduleNames: customers
+aggregateName: BillerCustomer
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideUsers
+  solidIcon: lucideUsers
+  displayField: "{code} - {name} {surname}"
+description: |
+  Customer master of the biller bounded context. In production the CRM owns this data and the
+  biller only invoices what it is told; this module is the simulated CRM face the PoC needs before
+  any device, transit, service or charge can be attributed to someone. A customer is valid with
+  zero devices, because app-only customers consume one-off services and are still invoiced at
+  month end. Carries the identity, postal address, IBAN and billing-cycle data the invoice header
+  and the SEPA remittance read.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the customer. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Sequential numeric identifier for the customer, used for human-readable references and
+      ordering.
+  - name: code
+    type: varchar
+    maxLength: 64
+    nullable: false
+    index: unique
+    description: |
+      CRM identifier for the customer (e.g. "C1".."C7" in the delivered dataset). The natural key
+      the import change resolves every device, transit, service and charge against; two customers
+      cannot share it.
+  - name: name
+    type: varchar
+    maxLength: 128
+    nullable: false
+    description: |
+      Given name, printed on the invoice header.
+  - name: surname
+    type: varchar
+    maxLength: 128
+    nullable: false
+    description: |
+      Family name, printed on the invoice header alongside the given name.
+  - name: taxId
+    type: varchar
+    maxLength: 64
+    nullable: true
+    description: |
+      Fiscal identifier (NIF/CIF in the pilot's jurisdiction). Required by the invoice for legal
+      compliance; nullable at the model level because the CRM sync that provides it runs
+      independently of customer registration.
+  - name: address
+    type: varchar
+    maxLength: 255
+    nullable: true
+    description: |
+      Postal address line, printed on the invoice header.
+  - name: postalCode
+    type: varchar
+    maxLength: 16
+    nullable: true
+    description: |
+      Postal code of the customer's address. Format varies by jurisdiction, so it is stored as
+      free text rather than validated against a fixed pattern.
+  - name: city
+    type: varchar
+    maxLength: 128
+    nullable: true
+    description: |
+      City or locality of the customer's address, printed on the invoice header.
+  - name: country
+    type: varchar
+    maxLength: 128
+    nullable: true
+    description: |
+      Country of the customer's address. Absent from the delivered Excel extract; the import
+      change defaults it (assumption A3, design.md D18) until a real value is confirmed.
+  - name: iban
+    type: varchar
+    maxLength: 36
+    nullable: true
+    description: |
+      Bank account for SEPA direct debit. Deliberately a plain varchar, not `type: secret`
+      (design.md D4): the invoice header must print it masked except its last four digits and the
+      SEPA remittance needs the full value, and a masked read would require a server-side
+      exemption for both. Accepted trade-off for anonymized PoC data — the field is readable in
+      full by any holder of the customer read permission.
+  - name: billingCycle
+    type: varchar
+    maxLength: 8
+    nullable: true
+    description: |
+      CRM billing-cycle code (e.g. "C01" for every row of the delivered dataset). Groups customers
+      for invoice-run scheduling in the later billing change; this module only stores it.
+  - name: status
+    type: enum
+    enumOptions:
+      - ACTIVE
+      - INACTIVE
+    nullable: false
+    defaultValue: ACTIVE
+    index: index
+    description: |
+      Subscription status. ACTIVE: currently invoiced. INACTIVE: deregistered, see
+      `deregisteredAt`. Deregistering a customer never deletes it — the record and its devices,
+      transits, services and charges remain fully readable.
+  - name: registeredAt
+    type: dateTime
+    nullable: true
+    description: |
+      Date the customer was registered with the operator (CRM `Fecha_Alta_Cliente`).
+  - name: deregisteredAt
+    type: dateTime
+    nullable: true
+    description: |
+      Date the customer was deregistered (CRM `Fecha_Baja_Cliente`). Null while the customer is
+      active; setting it does not delete or hide the customer or its history.
+  - name: email
+    type: varchar
+    maxLength: 128
+    nullable: true
+    description: |
+      Contact e-mail address, used for invoice delivery and operator communication.
+  - name: isBillingFailureSimulated
+    type: boolean
+    nullable: false
+    defaultValue: false
+    description: |
+      Demonstration-only utility with no production equivalent (design.md proposal, business rule
+      BR-BILLER on `biller/customer`): when on, the billing engine deliberately fails this
+      customer's run so the panel can demonstrate error handling. Defaults to off on every new
+      customer and must be labelled in the panel as a demo control, never presented as a real
+      billing state.
+  - name: devices
+    type: relationship
+    nullable: true
+    description: Devices registered against this customer. Navigation only (design.md D10).
+    relationship:
+      type: one-to-many
+      singularName: device
+      aggregateName: BillerDevice
+      modulePath: biller/device
+      avoidConstraint: true
+  - name: transits
+    type: relationship
+    nullable: true
+    description: Transits recorded against this customer. Navigation only (design.md D10).
+    relationship:
+      type: one-to-many
+      singularName: transit
+      aggregateName: BillerTransit
+      modulePath: biller/transit
+      avoidConstraint: true
+  - name: services
+    type: relationship
+    nullable: true
+    description: |
+      One-off services consumed by this customer. Navigation only (design.md D10).
+    relationship:
+      type: one-to-many
+      singularName: service
+      aggregateName: BillerService
+      modulePath: biller/service
+      avoidConstraint: true
+  - name: charges
+    type: relationship
+    nullable: true
+    description: One-off charges issued against this customer. Navigation only (design.md D10).
+    relationship:
+      type: one-to-many
+      singularName: charge
+      aggregateName: BillerCharge
+      modulePath: biller/charge
+      avoidConstraint: true
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the customer record was created. Set automatically by the system.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update to the customer record. Set automatically by the system.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Soft delete timestamp. NULL means the record is active; when set, it is excluded from
+      normal queries but preserved for audit and recovery.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

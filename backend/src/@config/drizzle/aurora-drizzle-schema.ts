@@ -27,6 +27,7 @@
  * passes `{ schema, relations }` into `CoreModule.forRoot()`; `@aurora/`
  * itself only ever sees the opaque `DrizzleConfigModuleOptions` shape.
  */
+import { billerRelations, billerSchema } from '@app/biller/biller.relations';
 import {
   businessPartnerPortalRelations,
   businessPartnerPortalSchema,
@@ -63,6 +64,7 @@ export const auroraDrizzleSchema = {
   ...partnerSchema,
   ...businessPartnerPortalSchema,
   ...productionPlanningSchema,
+  ...billerSchema,
 };
 
 /**
@@ -232,6 +234,7 @@ export const auroraDrizzleRelations = {
   ...partnerRelations,
   ...businessPartnerPortalRelations,
   ...productionPlanningRelations,
+  ...billerRelations,
   // Deep-merge the cross-BC entries: EXTEND the per-BC relations map, never
   // replace the whole tablesConfig entry (hubApp keeps its per-BC relations).
   hubApp: {

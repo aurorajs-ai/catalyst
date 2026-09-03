@@ -1,0 +1,193 @@
+version: 0.0.1
+boundedContextName: biller
+moduleName: transit
+moduleNames: transits
+aggregateName: BillerTransit
+hasOAuth: true
+hasTenant: false
+hasAuditing: false
+front:
+  outlineIcon: lucideRoute
+  solidIcon: lucideRoute
+  displayField: externalId
+description: |
+  Toll-transit records loaded in bulk from the concessionaire's source file (436 rows per load in
+  the pilot dataset). The biller aggregates transits into invoice periods; it never revalues them —
+  every monetary property is persisted exactly as delivered (design.md, "Transit amounts are stored
+  as delivered") and no operation in this module recomputes or overwrites them. High-volume,
+  wiped-and-reloaded-wholesale data: `hasAuditing: false`, matching the `o-auth` token /
+  `queue-manager` precedent — the import log is this module's trail, not a per-row audit.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the transit. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Sequential numeric identifier for the transit, used for human-readable references and
+      ordering.
+  - name: externalId
+    type: varchar
+    maxLength: 64
+    nullable: false
+    index: unique
+    description: |
+      Source transaction identifier (`id_transaccion`), trimmed before comparison because the
+      source file right-pads it. The natural key that stops the same source transaction from ever
+      being loaded twice.
+  - name: deviceId
+    type: id
+    nullable: false
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: BillerDevice
+      modulePath: biller/device
+      key: id
+      field: device
+      avoidConstraint: true
+    description: |
+      The device this transit was recorded against, resolved by the import change against
+      `device.code`.
+    widget:
+      type: search-select
+  - name: customerId
+    type: id
+    nullable: false
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: BillerCustomer
+      modulePath: biller/customer
+      key: id
+      field: customer
+      avoidConstraint: true
+    description: |
+      The customer this transit is invoiced to, resolved by the import change against
+      `customer.code`. Kept as a direct reference so invoice grouping needs no join through the
+      device.
+    widget:
+      type: search-select
+  - name: eventType
+    type: enum
+    enumOptions:
+      - CHARGE
+      - CREDIT
+    nullable: false
+    description: |
+      CHARGE: a normal toll transit. CREDIT: a highway rebate or subsidy, stored with its amounts
+      as delivered — including a zero tax rate when supplied — with no sign correction applied.
+  - name: businessLine
+    type: enum
+    enumOptions:
+      - HIGHWAY
+      - OTHER
+    nullable: false
+    defaultValue: HIGHWAY
+    description: |
+      HIGHWAY / OTHER discriminator the pay-per-use fee rule keys off directly: a monthly fee is
+      due only in a month with at least one HIGHWAY transit. A two-value enum on purpose
+      (design.md D8, assumption A2) — the source's `id_linea_negocio_transaccion` is `1` for every
+      delivered row, so a wider taxonomy would be invented, not observed. The import maps `1` to
+      HIGHWAY and anything else to OTHER.
+  - name: occurredAt
+    type: dateTime
+    nullable: false
+    description: |
+      When the transit happened (`Fecha_Transaccion`), the instant the billing engine groups into
+      an invoice period.
+  - name: description
+    type: varchar
+    maxLength: 255
+    nullable: true
+    description: |
+      Free-text description of the transit as supplied by the concessionaire.
+  - name: baseAmount
+    type: decimal
+    decimals:
+      - 12
+      - 2
+    nullable: false
+    description: |
+      Base amount before tax and discount, exactly as delivered by the concessionaire. Never
+      recomputed or overwritten by any biller operation (design.md, "Transit amounts are stored as
+      delivered").
+  - name: discountAmount
+    type: decimal
+    decimals:
+      - 12
+      - 2
+    nullable: false
+    description: |
+      Discount amount already applied by the concessionaire, exactly as delivered. Never
+      recomputed or overwritten.
+  - name: taxRate
+    type: decimal
+    decimals:
+      - 5
+      - 4
+    nullable: false
+    description: |
+      Tax rate applied to the transit (e.g. `0.2100`), exactly as delivered. Four decimal places
+      per design.md D5 — the same precision the PRD's `numeric(5,4)` uses. Never recomputed.
+  - name: netAmount
+    type: decimal
+    decimals:
+      - 12
+      - 2
+    nullable: false
+    description: |
+      Amount before tax, exactly as delivered. Never recomputed or overwritten.
+  - name: grossAmount
+    type: decimal
+    decimals:
+      - 12
+      - 2
+    nullable: false
+    description: |
+      Amount including tax, exactly as delivered. Never recomputed or overwritten — the biller
+      aggregates transits into invoices, it does not revalue them.
+  - name: entry
+    type: varchar
+    maxLength: 255
+    nullable: true
+    description: |
+      Toll entry point (`Entrada_Transito`), kept under the source's own invoice-detail vocabulary
+      (design.md D9) rather than renamed.
+  - name: route
+    type: varchar
+    maxLength: 255
+    nullable: true
+    description: |
+      Route travelled (`Recorrido_Transaccion`), kept under the source's own invoice-detail
+      vocabulary (design.md D9) rather than renamed.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the transit record was created. Set automatically by the system.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update to the transit record. Set automatically by the system.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Soft delete timestamp. NULL means the record is active; when set, it is excluded from
+      normal queries but preserved for audit and recovery.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

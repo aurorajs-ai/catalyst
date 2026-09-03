@@ -1,0 +1,195 @@
+# @aurora-catalyst-generated
+# @source cliter/biller/customer.aurora.yaml
+enum BillerCustomerStatusEnum {
+  ACTIVE
+  INACTIVE
+}
+
+type BillerCustomer {
+  """
+  Unique identifier for the customer. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Sequential numeric identifier for the customer, used for human-readable references andordering.
+  """
+  rowId: GraphQLInt!
+  """
+  CRM identifier for the customer (e.g. "C1".."C7" in the delivered dataset). The natural keythe import change resolves every device, transit, service and charge against; two customerscannot share it.
+  """
+  code: GraphQLString!
+  """
+  Given name, printed on the invoice header.
+  """
+  name: GraphQLString!
+  """
+  Family name, printed on the invoice header alongside the given name.
+  """
+  surname: GraphQLString!
+  """
+  Fiscal identifier (NIF/CIF in the pilot's jurisdiction). Required by the invoice for legalcompliance; nullable at the model level because the CRM sync that provides it runsindependently of customer registration.
+  """
+  taxId: GraphQLString
+  """
+  Postal address line, printed on the invoice header.
+  """
+  address: GraphQLString
+  """
+  Postal code of the customer's address. Format varies by jurisdiction, so it is stored asfree text rather than validated against a fixed pattern.
+  """
+  postalCode: GraphQLString
+  """
+  City or locality of the customer's address, printed on the invoice header.
+  """
+  city: GraphQLString
+  """
+  Country of the customer's address. Absent from the delivered Excel extract; the importchange defaults it (assumption A3, design.md D18) until a real value is confirmed.
+  """
+  country: GraphQLString
+  """
+  Bank account for SEPA direct debit. Deliberately a plain varchar, not `type: secret`(design.md D4): the invoice header must print it masked except its last four digits and theSEPA remittance needs the full value, and a masked read would require a server-sideexemption for both. Accepted trade-off for anonymized PoC data — the field is readable infull by any holder of the customer read permission.
+  """
+  iban: GraphQLString
+  """
+  CRM billing-cycle code (e.g. "C01" for every row of the delivered dataset). Groups customersfor invoice-run scheduling in the later billing change; this module only stores it.
+  """
+  billingCycle: GraphQLString
+  """
+  Subscription status. ACTIVE: currently invoiced. INACTIVE: deregistered, see`deregisteredAt`. Deregistering a customer never deletes it — the record and its devices,transits, services and charges remain fully readable.
+  """
+  status: BillerCustomerStatusEnum!
+  """
+  Date the customer was registered with the operator (CRM `Fecha_Alta_Cliente`).
+  """
+  registeredAt: GraphQLISODateTime
+  """
+  Date the customer was deregistered (CRM `Fecha_Baja_Cliente`). Null while the customer isactive; setting it does not delete or hide the customer or its history.
+  """
+  deregisteredAt: GraphQLISODateTime
+  """
+  Contact e-mail address, used for invoice delivery and operator communication.
+  """
+  email: GraphQLString
+  """
+  Demonstration-only utility with no production equivalent (design.md proposal, business ruleBR-BILLER on `biller/customer`): when on, the billing engine deliberately fails thiscustomer's run so the panel can demonstrate error handling. Defaults to off on every newcustomer and must be labelled in the panel as a demo control, never presented as a realbilling state.
+  """
+  isBillingFailureSimulated: GraphQLBoolean!
+  """
+  Devices registered against this customer. Navigation only (design.md D10).
+  """
+  devices: [BillerDevice]
+  """
+  Transits recorded against this customer. Navigation only (design.md D10).
+  """
+  transits: [BillerTransit]
+  """
+  One-off services consumed by this customer. Navigation only (design.md D10).
+  """
+  services: [BillerService]
+  """
+  One-off charges issued against this customer. Navigation only (design.md D10).
+  """
+  charges: [BillerCharge]
+  """
+  Timestamp when the customer record was created. Set automatically by the system.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update to the customer record. Set automatically by the system.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL means the record is active; when set, it is excluded fromnormal queries but preserved for audit and recovery.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input BillerCreateCustomerInput {
+  id: ID!
+  code: GraphQLString!
+  name: GraphQLString!
+  surname: GraphQLString!
+  taxId: GraphQLString
+  address: GraphQLString
+  postalCode: GraphQLString
+  city: GraphQLString
+  country: GraphQLString
+  iban: GraphQLString
+  billingCycle: GraphQLString
+  status: BillerCustomerStatusEnum!
+  registeredAt: GraphQLISODateTime
+  deregisteredAt: GraphQLISODateTime
+  email: GraphQLString
+  isBillingFailureSimulated: GraphQLBoolean!
+}
+
+input BillerUpdateCustomerByIdInput {
+  id: ID!
+  code: GraphQLString
+  name: GraphQLString
+  surname: GraphQLString
+  taxId: GraphQLString
+  address: GraphQLString
+  postalCode: GraphQLString
+  city: GraphQLString
+  country: GraphQLString
+  iban: GraphQLString
+  billingCycle: GraphQLString
+  status: BillerCustomerStatusEnum
+  registeredAt: GraphQLISODateTime
+  deregisteredAt: GraphQLISODateTime
+  email: GraphQLString
+  isBillingFailureSimulated: GraphQLBoolean
+}
+
+input BillerUpdateCustomersInput {
+  id: ID
+  code: GraphQLString
+  name: GraphQLString
+  surname: GraphQLString
+  taxId: GraphQLString
+  address: GraphQLString
+  postalCode: GraphQLString
+  city: GraphQLString
+  country: GraphQLString
+  iban: GraphQLString
+  billingCycle: GraphQLString
+  status: BillerCustomerStatusEnum
+  registeredAt: GraphQLISODateTime
+  deregisteredAt: GraphQLISODateTime
+  email: GraphQLString
+  isBillingFailureSimulated: GraphQLBoolean
+}
+type Query {
+  billerFindCustomer(query: QueryStatementInput, constraint: QueryStatementInput): BillerCustomer
+
+  billerFindCustomerById(id: ID, constraint: QueryStatementInput): BillerCustomer
+
+  billerGetCustomers(query: QueryStatementInput, constraint: QueryStatementInput): [BillerCustomer]!
+
+  billerPaginateCustomers(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+}
+
+type Mutation {
+  billerCreateCustomer(payload: BillerCreateCustomerInput!): BillerCustomer
+
+  billerCreateCustomers(payload: [BillerCreateCustomerInput]!): Boolean!
+
+  billerUpdateCustomerById(
+    payload: BillerUpdateCustomerByIdInput!
+    constraint: QueryStatementInput
+  ): BillerCustomer
+
+  billerUpdateCustomers(
+    payload: BillerUpdateCustomersInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerCustomer]!
+
+  billerDeleteCustomerById(id: ID!, constraint: QueryStatementInput): BillerCustomer
+
+  billerDeleteCustomers(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerCustomer]!
+}

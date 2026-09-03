@@ -1,0 +1,73 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/biller/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/biller/es.json"
+    },
+    {
+      "integrity": "sha1:798b4943eefb7028eb03845a67495815c80e0403",
+      "path": "frontend/src/app/domains/admin/apps/biller/biller.navigation.ts"
+    },
+    {
+      "integrity": "sha1:a2ccda076ab8d4ec060529517659c8d41298b257",
+      "path": "frontend/src/app/domains/admin/apps/biller/biller.routes.ts"
+    },
+    {
+      "integrity": "sha1:800862cd8af55c43682b9c7006b864d9590a3ab5",
+      "path": "frontend/src/app/domains/admin/apps/biller/biller.types.ts"
+    },
+    {
+      "integrity": "sha1:8258ef0668cc817e401eb3f34751770afbac41eb",
+      "path": "frontend/src/app/domains/admin/apps/biller/tariff/tariff.columns.ts"
+    },
+    {
+      "integrity": "sha1:cb05c29216e80d2c9d437fe45b2f337ac5c78206",
+      "path": "frontend/src/app/domains/admin/apps/biller/tariff/data-access/tariff.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:effe3b93dfdda034a552254eb3c36a7fcf85d751",
+      "path": "frontend/src/app/domains/admin/apps/biller/tariff/data-access/tariff.graphql.ts"
+    },
+    {
+      "integrity": "sha1:1ec6f28af1e9c7e80e9a37518680bbe8348631ee",
+      "path": "frontend/src/app/domains/admin/apps/biller/tariff/data-access/tariff.list-config.ts"
+    },
+    {
+      "integrity": "sha1:59ad266851a0fb23d2758fb86d8920c82c6ec0fa",
+      "path": "frontend/src/app/domains/admin/apps/biller/tariff/data-access/tariff.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:31a9417c4bc7f678f5edc325bc9d690800f1b109",
+      "path": "frontend/src/app/domains/admin/apps/biller/tariff/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:b9d6b0438d369027841a4aa32d7e891c846669ad",
+      "path": "frontend/src/app/domains/admin/apps/biller/tariff/features/tariff-form.component.ts"
+    },
+    {
+      "integrity": "sha1:91b3f5f5ddac041e3ad35ac8f05e9a742bbf5ff1",
+      "path": "frontend/src/app/domains/admin/apps/biller/tariff/features/tariff-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:685e3dc8ed076eaab2a5ae2ce173b585534553e5",
+      "path": "frontend/src/app/domains/admin/apps/biller/tariff/features/tariff-list.component.ts"
+    },
+    {
+      "integrity": "sha1:40b5f0f6281cdc0cfc8a07583f28db191d0c3dd3",
+      "path": "frontend/src/app/domains/admin/apps/biller/tariff/features/index.ts"
+    },
+    {
+      "integrity": "sha1:acffd509d4b44cf0fa2efe98a420ac8415707d7c",
+      "path": "frontend/src/app/domains/admin/apps/biller/tariff/index.ts"
+    },
+    {
+      "integrity": "sha1:eca897d4b344d4fd47c51b8a3854446e927d8186",
+      "path": "frontend/src/app/domains/admin/apps/biller/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

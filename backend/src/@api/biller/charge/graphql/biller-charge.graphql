@@ -1,0 +1,108 @@
+# @aurora-catalyst-generated
+# @source cliter/biller/charge.aurora.yaml
+
+type BillerCharge {
+  """
+  Unique identifier for the charge. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Sequential numeric identifier for the charge, used for human-readable references andordering.
+  """
+  rowId: GraphQLInt!
+  """
+  The customer this charge is issued against. Every charge belongs to exactly one customer.
+  """
+  customerId: ID!
+  customer: BillerCustomer
+  """
+  The device this charge relates to, if any. Nullable: a charge against a customer with nodevice selected is a valid record (e.g. a one-off service fee unrelated to any toll tag).
+  """
+  deviceId: ID
+  device: BillerDevice
+  """
+  Free-text description of what the charge is for, entered by the operator issuing it.
+  """
+  concept: GraphQLString!
+  """
+  Amount to be charged.
+  """
+  amount: GraphQLFloat!
+  """
+  Date the operator assigns the charge to. This is what decides which billing period picks thecharge up, regardless of when the row was created.
+  """
+  chargedAt: GraphQLISODateTime!
+  """
+  Null while the charge is pending, set once a billing run has taken it into an invoice(design.md D7). `readonly: true` is what keeps a client from forging the marker: the propertyis absent from create/update inputs and a payload carrying it is rejected, naming the field —only the backend may set it going forward.
+  """
+  billedAt: GraphQLISODateTime
+  """
+  Timestamp when the charge record was created. Set automatically by the system.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update to the charge record. Set automatically by the system.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL means the record is active; when set, it is excluded fromnormal queries but preserved for audit and recovery.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input BillerCreateChargeInput {
+  id: ID!
+  customerId: ID!
+  deviceId: ID
+  concept: GraphQLString!
+  amount: GraphQLFloat!
+  chargedAt: GraphQLISODateTime!
+}
+
+input BillerUpdateChargeByIdInput {
+  id: ID!
+  customerId: ID
+  deviceId: ID
+  concept: GraphQLString
+  amount: GraphQLFloat
+  chargedAt: GraphQLISODateTime
+}
+
+input BillerUpdateChargesInput {
+  id: ID
+  customerId: ID
+  deviceId: ID
+  concept: GraphQLString
+  amount: GraphQLFloat
+  chargedAt: GraphQLISODateTime
+}
+type Query {
+  billerFindCharge(query: QueryStatementInput, constraint: QueryStatementInput): BillerCharge
+
+  billerFindChargeById(id: ID, constraint: QueryStatementInput): BillerCharge
+
+  billerGetCharges(query: QueryStatementInput, constraint: QueryStatementInput): [BillerCharge]!
+
+  billerPaginateCharges(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+}
+
+type Mutation {
+  billerCreateCharge(payload: BillerCreateChargeInput!): BillerCharge
+
+  billerCreateCharges(payload: [BillerCreateChargeInput]!): Boolean!
+
+  billerUpdateChargeById(
+    payload: BillerUpdateChargeByIdInput!
+    constraint: QueryStatementInput
+  ): BillerCharge
+
+  billerUpdateCharges(
+    payload: BillerUpdateChargesInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerCharge]!
+
+  billerDeleteChargeById(id: ID!, constraint: QueryStatementInput): BillerCharge
+
+  billerDeleteCharges(query: QueryStatementInput, constraint: QueryStatementInput): [BillerCharge]!
+}

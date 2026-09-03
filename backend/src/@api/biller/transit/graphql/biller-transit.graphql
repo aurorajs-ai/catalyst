@@ -1,0 +1,179 @@
+# @aurora-catalyst-generated
+# @source cliter/biller/transit.aurora.yaml
+enum BillerTransitEventTypeEnum {
+  CHARGE
+  CREDIT
+}
+
+enum BillerTransitBusinessLineEnum {
+  HIGHWAY
+  OTHER
+}
+
+type BillerTransit {
+  """
+  Unique identifier for the transit. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Sequential numeric identifier for the transit, used for human-readable references andordering.
+  """
+  rowId: GraphQLInt!
+  """
+  Source transaction identifier (`id_transaccion`), trimmed before comparison because thesource file right-pads it. The natural key that stops the same source transaction from everbeing loaded twice.
+  """
+  externalId: GraphQLString!
+  """
+  The device this transit was recorded against, resolved by the import change against`device.code`.
+  """
+  deviceId: ID!
+  device: BillerDevice
+  """
+  The customer this transit is invoiced to, resolved by the import change against`customer.code`. Kept as a direct reference so invoice grouping needs no join through thedevice.
+  """
+  customerId: ID!
+  customer: BillerCustomer
+  """
+  CHARGE: a normal toll transit. CREDIT: a highway rebate or subsidy, stored with its amountsas delivered — including a zero tax rate when supplied — with no sign correction applied.
+  """
+  eventType: BillerTransitEventTypeEnum!
+  """
+  HIGHWAY / OTHER discriminator the pay-per-use fee rule keys off directly: a monthly fee isdue only in a month with at least one HIGHWAY transit. A two-value enum on purpose(design.md D8, assumption A2) — the source's `id_linea_negocio_transaccion` is `1` for everydelivered row, so a wider taxonomy would be invented, not observed. The import maps `1` toHIGHWAY and anything else to OTHER.
+  """
+  businessLine: BillerTransitBusinessLineEnum!
+  """
+  When the transit happened (`Fecha_Transaccion`), the instant the billing engine groups intoan invoice period.
+  """
+  occurredAt: GraphQLISODateTime!
+  """
+  Free-text description of the transit as supplied by the concessionaire.
+  """
+  description: GraphQLString
+  """
+  Base amount before tax and discount, exactly as delivered by the concessionaire. Neverrecomputed or overwritten by any biller operation (design.md, "Transit amounts are stored asdelivered").
+  """
+  baseAmount: GraphQLFloat!
+  """
+  Discount amount already applied by the concessionaire, exactly as delivered. Neverrecomputed or overwritten.
+  """
+  discountAmount: GraphQLFloat!
+  """
+  Tax rate applied to the transit (e.g. `0.2100`), exactly as delivered. Four decimal placesper design.md D5 — the same precision the PRD's `numeric(5,4)` uses. Never recomputed.
+  """
+  taxRate: GraphQLFloat!
+  """
+  Amount before tax, exactly as delivered. Never recomputed or overwritten.
+  """
+  netAmount: GraphQLFloat!
+  """
+  Amount including tax, exactly as delivered. Never recomputed or overwritten — the billeraggregates transits into invoices, it does not revalue them.
+  """
+  grossAmount: GraphQLFloat!
+  """
+  Toll entry point (`Entrada_Transito`), kept under the source's own invoice-detail vocabulary(design.md D9) rather than renamed.
+  """
+  entry: GraphQLString
+  """
+  Route travelled (`Recorrido_Transaccion`), kept under the source's own invoice-detailvocabulary (design.md D9) rather than renamed.
+  """
+  route: GraphQLString
+  """
+  Timestamp when the transit record was created. Set automatically by the system.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update to the transit record. Set automatically by the system.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL means the record is active; when set, it is excluded fromnormal queries but preserved for audit and recovery.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input BillerCreateTransitInput {
+  id: ID!
+  externalId: GraphQLString!
+  deviceId: ID!
+  customerId: ID!
+  eventType: BillerTransitEventTypeEnum!
+  businessLine: BillerTransitBusinessLineEnum!
+  occurredAt: GraphQLISODateTime!
+  description: GraphQLString
+  baseAmount: GraphQLFloat!
+  discountAmount: GraphQLFloat!
+  taxRate: GraphQLFloat!
+  netAmount: GraphQLFloat!
+  grossAmount: GraphQLFloat!
+  entry: GraphQLString
+  route: GraphQLString
+}
+
+input BillerUpdateTransitByIdInput {
+  id: ID!
+  externalId: GraphQLString
+  deviceId: ID
+  customerId: ID
+  eventType: BillerTransitEventTypeEnum
+  businessLine: BillerTransitBusinessLineEnum
+  occurredAt: GraphQLISODateTime
+  description: GraphQLString
+  baseAmount: GraphQLFloat
+  discountAmount: GraphQLFloat
+  taxRate: GraphQLFloat
+  netAmount: GraphQLFloat
+  grossAmount: GraphQLFloat
+  entry: GraphQLString
+  route: GraphQLString
+}
+
+input BillerUpdateTransitsInput {
+  id: ID
+  externalId: GraphQLString
+  deviceId: ID
+  customerId: ID
+  eventType: BillerTransitEventTypeEnum
+  businessLine: BillerTransitBusinessLineEnum
+  occurredAt: GraphQLISODateTime
+  description: GraphQLString
+  baseAmount: GraphQLFloat
+  discountAmount: GraphQLFloat
+  taxRate: GraphQLFloat
+  netAmount: GraphQLFloat
+  grossAmount: GraphQLFloat
+  entry: GraphQLString
+  route: GraphQLString
+}
+type Query {
+  billerFindTransit(query: QueryStatementInput, constraint: QueryStatementInput): BillerTransit
+
+  billerFindTransitById(id: ID, constraint: QueryStatementInput): BillerTransit
+
+  billerGetTransits(query: QueryStatementInput, constraint: QueryStatementInput): [BillerTransit]!
+
+  billerPaginateTransits(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+}
+
+type Mutation {
+  billerCreateTransit(payload: BillerCreateTransitInput!): BillerTransit
+
+  billerCreateTransits(payload: [BillerCreateTransitInput]!): Boolean!
+
+  billerUpdateTransitById(
+    payload: BillerUpdateTransitByIdInput!
+    constraint: QueryStatementInput
+  ): BillerTransit
+
+  billerUpdateTransits(
+    payload: BillerUpdateTransitsInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerTransit]!
+
+  billerDeleteTransitById(id: ID!, constraint: QueryStatementInput): BillerTransit
+
+  billerDeleteTransits(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerTransit]!
+}

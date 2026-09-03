@@ -1,0 +1,163 @@
+# @aurora-catalyst-generated
+# @source cliter/biller/device.aurora.yaml
+enum BillerDeviceFeeModeEnum {
+  ANNUAL
+  PAY_PER_USE
+}
+
+enum BillerDeviceStatusEnum {
+  ACTIVE
+  INACTIVE
+}
+
+type BillerDevice {
+  """
+  Unique identifier for the device. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Sequential numeric identifier for the device, used for human-readable references andordering.
+  """
+  rowId: GraphQLInt!
+  """
+  The customer this device is registered to. A device always belongs to exactly one customer.
+  """
+  customerId: ID!
+  customer: BillerCustomer
+  """
+  CRM identifier for the device (e.g. "A1".."A18" in the delivered dataset), resolved by theimport change against transit and promotion rows that reference it by this code.
+  """
+  code: GraphQLString!
+  """
+  The tariff this device bills against, chosen from the tariff master rather than typed as anamount on the device. Nullable: a device may carry no tariff, e.g. before assignment fromthe CRM face.
+  """
+  tariffId: ID
+  tariff: BillerTariff
+  """
+  ANNUAL: charged its full yearly fee on the `deliveredAt` anniversary, no proration.PAY_PER_USE: charged per the `payPerUseFrom`/`payPerUseTo` window instead. Editable afterregistration; the value is the single first-level discriminator of how the subscription feeis charged.
+  """
+  feeMode: BillerDeviceFeeModeEnum!
+  """
+  Serial number printed on the physical device (PAN) and on the invoice, distinct from theinternal `code`.
+  """
+  serialNumber: GraphQLString
+  """
+  Vehicle licence plate the device is mounted on. Optional: some devices are not yetassociated with a specific vehicle.
+  """
+  licensePlate: GraphQLString
+  """
+  Subscription lifecycle, independent of the transits already recorded against the device.ACTIVE: currently billable. INACTIVE: deregistered, see `deregisteredAt`; its transits remainreadable and linked.
+  """
+  status: BillerDeviceStatusEnum!
+  """
+  Date the device was delivered to the customer. This is the annual-fee anniversary — themonth and day an `ANNUAL` device is charged its full yearly fee — and stays fixed acrossevery later edit to licence plate, tariff or status.
+  """
+  deliveredAt: GraphQLISODateTime!
+  """
+  Date the device was deregistered. Null while active; setting it does not delete or detachthe device's transits.
+  """
+  deregisteredAt: GraphQLISODateTime
+  """
+  Start of the period during which the `PAY_PER_USE` modality applies, kept explicit andauditable regardless of the current `feeMode`.
+  """
+  payPerUseFrom: GraphQLISODateTime
+  """
+  End of the pay-per-use period. Null means the window is still open — not that pay-per-usenever applied.
+  """
+  payPerUseTo: GraphQLISODateTime
+  """
+  Promotions bound to this device. Navigation only (design.md D10); a device may accumulateseveral promotions with overlapping validity windows, and choosing which one applies is thebilling engine's decision, not a model constraint.
+  """
+  promotions: [BillerPromotion]
+  """
+  Transits recorded against this device. Navigation only (design.md D10).
+  """
+  transits: [BillerTransit]
+  """
+  Timestamp when the device record was created. Set automatically by the system.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update to the device record. Set automatically by the system.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL means the record is active; when set, it is excluded fromnormal queries but preserved for audit and recovery.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input BillerCreateDeviceInput {
+  id: ID!
+  customerId: ID!
+  code: GraphQLString!
+  tariffId: ID
+  feeMode: BillerDeviceFeeModeEnum!
+  serialNumber: GraphQLString
+  licensePlate: GraphQLString
+  status: BillerDeviceStatusEnum!
+  deliveredAt: GraphQLISODateTime!
+  deregisteredAt: GraphQLISODateTime
+  payPerUseFrom: GraphQLISODateTime
+  payPerUseTo: GraphQLISODateTime
+}
+
+input BillerUpdateDeviceByIdInput {
+  id: ID!
+  customerId: ID
+  code: GraphQLString
+  tariffId: ID
+  feeMode: BillerDeviceFeeModeEnum
+  serialNumber: GraphQLString
+  licensePlate: GraphQLString
+  status: BillerDeviceStatusEnum
+  deliveredAt: GraphQLISODateTime
+  deregisteredAt: GraphQLISODateTime
+  payPerUseFrom: GraphQLISODateTime
+  payPerUseTo: GraphQLISODateTime
+}
+
+input BillerUpdateDevicesInput {
+  id: ID
+  customerId: ID
+  code: GraphQLString
+  tariffId: ID
+  feeMode: BillerDeviceFeeModeEnum
+  serialNumber: GraphQLString
+  licensePlate: GraphQLString
+  status: BillerDeviceStatusEnum
+  deliveredAt: GraphQLISODateTime
+  deregisteredAt: GraphQLISODateTime
+  payPerUseFrom: GraphQLISODateTime
+  payPerUseTo: GraphQLISODateTime
+}
+type Query {
+  billerFindDevice(query: QueryStatementInput, constraint: QueryStatementInput): BillerDevice
+
+  billerFindDeviceById(id: ID, constraint: QueryStatementInput): BillerDevice
+
+  billerGetDevices(query: QueryStatementInput, constraint: QueryStatementInput): [BillerDevice]!
+
+  billerPaginateDevices(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+}
+
+type Mutation {
+  billerCreateDevice(payload: BillerCreateDeviceInput!): BillerDevice
+
+  billerCreateDevices(payload: [BillerCreateDeviceInput]!): Boolean!
+
+  billerUpdateDeviceById(
+    payload: BillerUpdateDeviceByIdInput!
+    constraint: QueryStatementInput
+  ): BillerDevice
+
+  billerUpdateDevices(
+    payload: BillerUpdateDevicesInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerDevice]!
+
+  billerDeleteDeviceById(id: ID!, constraint: QueryStatementInput): BillerDevice
+
+  billerDeleteDevices(query: QueryStatementInput, constraint: QueryStatementInput): [BillerDevice]!
+}

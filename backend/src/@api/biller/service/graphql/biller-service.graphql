@@ -1,0 +1,125 @@
+# @aurora-catalyst-generated
+# @source cliter/biller/service.aurora.yaml
+enum BillerServiceServiceTypeEnum {
+  ORA
+  EESS
+  REST
+}
+
+type BillerService {
+  """
+  Unique identifier for the service. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Sequential numeric identifier for the service, used for human-readable references andordering.
+  """
+  rowId: GraphQLInt!
+  """
+  Source request identifier (`req_id`). The natural key that stops the same source requestfrom ever being loaded twice.
+  """
+  requestId: GraphQLString!
+  """
+  The customer this service is invoiced to, resolved by the import change against`customer.code`. The only foreign key this module declares — see `deviceCode` for why thedevice side is text instead.
+  """
+  customerId: ID!
+  customer: BillerCustomer
+  """
+  Device code the service was consumed with, as free text — never a foreign key(design.md D3). The source `pan` column may be empty for an app-only customer or may name adevice absent from the device master; a foreign key would make the import reject rows theclient considers valid. Displayed as-is; a value matching no device is still a valid record.
+  """
+  deviceCode: GraphQLString
+  """
+  ORA: regulated on-street parking. EESS: fuel station. REST: catering/restaurant. Drives howthe invoice detail groups and labels the line.
+  """
+  serviceType: BillerServiceServiceTypeEnum!
+  """
+  Single instant combining the source's date (`fecha`) and time (`hora`) columns, so theinvoice detail can print day and time in separate columns from one stored value.
+  """
+  occurredAt: GraphQLISODateTime!
+  """
+  Amount charged for the service (`importe_servicio`), stored as delivered.
+  """
+  amount: GraphQLFloat!
+  """
+  Discount applied to the service (`importe_descuento`), stored as delivered. Nullable: notevery service consumption carries a discount.
+  """
+  discountAmount: GraphQLFloat
+  """
+  Timestamp when the service record was created. Set automatically by the system.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update to the service record. Set automatically by the system.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL means the record is active; when set, it is excluded fromnormal queries but preserved for audit and recovery.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input BillerCreateServiceInput {
+  id: ID!
+  requestId: GraphQLString!
+  customerId: ID!
+  deviceCode: GraphQLString
+  serviceType: BillerServiceServiceTypeEnum!
+  occurredAt: GraphQLISODateTime!
+  amount: GraphQLFloat!
+  discountAmount: GraphQLFloat
+}
+
+input BillerUpdateServiceByIdInput {
+  id: ID!
+  requestId: GraphQLString
+  customerId: ID
+  deviceCode: GraphQLString
+  serviceType: BillerServiceServiceTypeEnum
+  occurredAt: GraphQLISODateTime
+  amount: GraphQLFloat
+  discountAmount: GraphQLFloat
+}
+
+input BillerUpdateServicesInput {
+  id: ID
+  requestId: GraphQLString
+  customerId: ID
+  deviceCode: GraphQLString
+  serviceType: BillerServiceServiceTypeEnum
+  occurredAt: GraphQLISODateTime
+  amount: GraphQLFloat
+  discountAmount: GraphQLFloat
+}
+type Query {
+  billerFindService(query: QueryStatementInput, constraint: QueryStatementInput): BillerService
+
+  billerFindServiceById(id: ID, constraint: QueryStatementInput): BillerService
+
+  billerGetServices(query: QueryStatementInput, constraint: QueryStatementInput): [BillerService]!
+
+  billerPaginateServices(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+}
+
+type Mutation {
+  billerCreateService(payload: BillerCreateServiceInput!): BillerService
+
+  billerCreateServices(payload: [BillerCreateServiceInput]!): Boolean!
+
+  billerUpdateServiceById(
+    payload: BillerUpdateServiceByIdInput!
+    constraint: QueryStatementInput
+  ): BillerService
+
+  billerUpdateServices(
+    payload: BillerUpdateServicesInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerService]!
+
+  billerDeleteServiceById(id: ID!, constraint: QueryStatementInput): BillerService
+
+  billerDeleteServices(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerService]!
+}

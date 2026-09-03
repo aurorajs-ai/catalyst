@@ -1,0 +1,110 @@
+# @aurora-catalyst-generated
+# @source cliter/biller/tariff.aurora.yaml
+enum BillerTariffFeeModeEnum {
+  ANNUAL
+  PAY_PER_USE
+}
+
+type BillerTariff {
+  """
+  Unique identifier for the tariff. UUID v4 format. The seeder assigns fixed UUIDs to itsdefaults so a re-created database reproduces the same ids.
+  """
+  id: ID!
+  """
+  Sequential numeric identifier for the tariff, used for human-readable references andordering.
+  """
+  rowId: GraphQLInt!
+  """
+  Human-readable name of the tariff (e.g. "Cuota anual"), the value shown throughout the panel.
+  """
+  name: GraphQLString!
+  """
+  Base fee amount, editable from the panel at any time. Later billing periods read this value,never a copy taken at device-assignment time.
+  """
+  feeAmount: GraphQLFloat!
+  """
+  Which of a device's two fee modes this tariff prices. Matched against `device.feeMode` bythe billing engine, not enforced as a foreign-key constraint here.
+  """
+  feeMode: BillerTariffFeeModeEnum!
+  """
+  Date from which this tariff's amount applies.
+  """
+  validFrom: GraphQLISODateTime!
+  """
+  Date until which this tariff's amount applies. Null means the tariff is valid indefinitelyfrom `validFrom` — an open-ended tariff has no end of validity.
+  """
+  validTo: GraphQLISODateTime
+  """
+  Devices currently assigned to this tariff. Navigation only (design.md D10).
+  """
+  devices: [BillerDevice]
+  """
+  Timestamp when the tariff record was created. Set automatically by the system.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update to the tariff record. Set automatically by the system.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL means the record is active; when set, it is excluded fromnormal queries but preserved for audit and recovery.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input BillerCreateTariffInput {
+  id: ID!
+  name: GraphQLString!
+  feeAmount: GraphQLFloat!
+  feeMode: BillerTariffFeeModeEnum!
+  validFrom: GraphQLISODateTime!
+  validTo: GraphQLISODateTime
+}
+
+input BillerUpdateTariffByIdInput {
+  id: ID!
+  name: GraphQLString
+  feeAmount: GraphQLFloat
+  feeMode: BillerTariffFeeModeEnum
+  validFrom: GraphQLISODateTime
+  validTo: GraphQLISODateTime
+}
+
+input BillerUpdateTariffsInput {
+  id: ID
+  name: GraphQLString
+  feeAmount: GraphQLFloat
+  feeMode: BillerTariffFeeModeEnum
+  validFrom: GraphQLISODateTime
+  validTo: GraphQLISODateTime
+}
+type Query {
+  billerFindTariff(query: QueryStatementInput, constraint: QueryStatementInput): BillerTariff
+
+  billerFindTariffById(id: ID, constraint: QueryStatementInput): BillerTariff
+
+  billerGetTariffs(query: QueryStatementInput, constraint: QueryStatementInput): [BillerTariff]!
+
+  billerPaginateTariffs(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+}
+
+type Mutation {
+  billerCreateTariff(payload: BillerCreateTariffInput!): BillerTariff
+
+  billerCreateTariffs(payload: [BillerCreateTariffInput]!): Boolean!
+
+  billerUpdateTariffById(
+    payload: BillerUpdateTariffByIdInput!
+    constraint: QueryStatementInput
+  ): BillerTariff
+
+  billerUpdateTariffs(
+    payload: BillerUpdateTariffsInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerTariff]!
+
+  billerDeleteTariffById(id: ID!, constraint: QueryStatementInput): BillerTariff
+
+  billerDeleteTariffs(query: QueryStatementInput, constraint: QueryStatementInput): [BillerTariff]!
+}

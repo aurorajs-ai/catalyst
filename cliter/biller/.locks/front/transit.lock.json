@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/biller/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/biller/es.json"
+    },
+    {
+      "integrity": "sha1:a3f7c5bfe3ede77479da24458fe72696e428f791",
+      "path": "frontend/src/app/domains/admin/apps/biller/biller.navigation.ts"
+    },
+    {
+      "integrity": "sha1:a2ccda076ab8d4ec060529517659c8d41298b257",
+      "path": "frontend/src/app/domains/admin/apps/biller/biller.routes.ts"
+    },
+    {
+      "integrity": "sha1:800862cd8af55c43682b9c7006b864d9590a3ab5",
+      "path": "frontend/src/app/domains/admin/apps/biller/biller.types.ts"
+    },
+    {
+      "integrity": "sha1:708693b8744f4e7f300a30cbcda46f25e4ea337a",
+      "path": "frontend/src/app/domains/admin/apps/biller/transit/transit.columns.ts"
+    },
+    {
+      "integrity": "sha1:a4005a5e0db54773a44ec97f3bb49893cad8cf5d",
+      "path": "frontend/src/app/domains/admin/apps/biller/transit/data-access/transit.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:df177e04656722e363d68d74c262d89fe4e7db41",
+      "path": "frontend/src/app/domains/admin/apps/biller/transit/data-access/transit.graphql.ts"
+    },
+    {
+      "integrity": "sha1:76e58b8de0678fca1d72a636916203172f4e8bf6",
+      "path": "frontend/src/app/domains/admin/apps/biller/transit/data-access/transit.list-config.ts"
+    },
+    {
+      "integrity": "sha1:28a80d63ee0939aa2643b6cc7e537a682d085f71",
+      "path": "frontend/src/app/domains/admin/apps/biller/transit/data-access/transit.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:7cdfe30a0e8eff5ab190ed3d34b470e7801db767",
+      "path": "frontend/src/app/domains/admin/apps/biller/transit/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:fbf862dc468494a61fff5a2137c9d1437f04ba2c",
+      "path": "frontend/src/app/domains/admin/apps/biller/transit/features/transit-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:0e36ddbede2cbb3960c9b636b8d22e0c9cfc1577",
+      "path": "frontend/src/app/domains/admin/apps/biller/transit/features/transit-form.component.ts"
+    },
+    {
+      "integrity": "sha1:5532d58f750801c084562c2103e5669c99637616",
+      "path": "frontend/src/app/domains/admin/apps/biller/transit/features/transit-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:06776e75499fdff6ba5e14dbf34357114b4ca2f4",
+      "path": "frontend/src/app/domains/admin/apps/biller/transit/features/transit-list.component.ts"
+    },
+    {
+      "integrity": "sha1:cafce75cea0dd11d60afb13d7aaccbd96fb08c81",
+      "path": "frontend/src/app/domains/admin/apps/biller/transit/features/index.ts"
+    },
+    {
+      "integrity": "sha1:34c1b33ddf01437e13d31a0997eb5136ce9f67b0",
+      "path": "frontend/src/app/domains/admin/apps/biller/transit/index.ts"
+    },
+    {
+      "integrity": "sha1:eca897d4b344d4fd47c51b8a3854446e927d8186",
+      "path": "frontend/src/app/domains/admin/apps/biller/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}
