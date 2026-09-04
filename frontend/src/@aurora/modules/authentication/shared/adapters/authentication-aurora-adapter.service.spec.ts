@@ -1,10 +1,10 @@
 /**
  * Tests for `AuthenticationAuroraAdapterService.impersonate` / `.stopImpersonation` (design D8,
  * `frontend-account-impersonation` delta spec). Focus:
- *   - `impersonate(accountId)` runs the mutation, stacks the credential via `TokenStore`,
- *     re-materializes the session-scoped state (`CurrentAccountService.load()`), and navigates
- *     to a permitted route.
- *   - `stopImpersonation()` unwinds the stack and re-materializes the same way, with NO network
+ *   - `impersonate(accountId)` runs the mutation, stacks the credential via `TokenStore`, and
+ *     delegates the landing to `LandingResolverService.apply(null)` — which owns re-materializing
+ *     the session-scoped state (`CurrentAccountService.load()`) itself.
+ *   - `stopImpersonation()` unwinds the stack and delegates the same way, with NO network
  *     call (an impersonation token cannot be revoked server-side — design D4).
  *   - A failed mutation leaves the operator's session completely untouched.
  */
@@ -17,6 +17,7 @@ import { Apollo } from 'apollo-angular';
 import { firstValueFrom, of, throwError } from 'rxjs';
 import { CREDENTIALS_KEY, ORIGIN_CREDENTIALS_KEY } from '../authentication';
 import { CurrentAccountService } from '../current-account.service';
+import { LandingResolverService } from '../landing-resolver.service';
 import { SessionRecoveryCoordinatorService } from '../session-recovery-coordinator.service';
 import { TokenStore } from '../token-store.service';
 import { AuthenticationAuroraAdapterService } from './authentication-aurora-adapter.service';
@@ -44,6 +45,7 @@ function makeInjector(deps: {
   endImpersonation: ReturnType<typeof vi.fn>;
   load: ReturnType<typeof vi.fn>;
   navigate: ReturnType<typeof vi.fn>;
+  apply?: ReturnType<typeof vi.fn>;
 }): Injector {
   return Injector.create({
     providers: [
@@ -60,6 +62,7 @@ function makeInjector(deps: {
         },
       },
       { provide: CurrentAccountService, useValue: { load: deps.load } },
+      { provide: LandingResolverService, useValue: { apply: deps.apply ?? vi.fn() } },
       { provide: TranslocoService, useValue: { translate: (key: string) => key } },
       SessionRecoveryCoordinatorService,
     ],
@@ -71,7 +74,7 @@ function makeService(injector: Injector): AuthenticationAuroraAdapterService {
 }
 
 describe('AuthenticationAuroraAdapterService — impersonate', () => {
-  it('runs the mutation, stacks the credential via the token store, reloads the current account, and navigates to a permitted route', async () => {
+  it('runs the mutation, stacks the credential via the token store, and delegates the landing to the resolver — no explicit redirect', async () => {
     const mutate = vi.fn().mockReturnValue(
       of({
         data: {
@@ -86,8 +89,16 @@ describe('AuthenticationAuroraAdapterService — impersonate', () => {
     const beginImpersonation = vi.fn().mockReturnValue(true);
     const endImpersonation = vi.fn();
     const load = vi.fn();
+    const apply = vi.fn();
     const navigate = vi.fn();
-    const injector = makeInjector({ mutate, beginImpersonation, endImpersonation, load, navigate });
+    const injector = makeInjector({
+      mutate,
+      beginImpersonation,
+      endImpersonation,
+      load,
+      navigate,
+      apply,
+    });
     const service = makeService(injector);
 
     const result = await firstValueFrom(service.impersonate('target-account-id'));
@@ -101,13 +112,16 @@ describe('AuthenticationAuroraAdapterService — impersonate', () => {
     // Exact shape, not objectContaining: the stacked credential is access-token-only (design D4).
     // A stray refreshToken here would be a fiction the rest of the session then relies on.
     expect(beginImpersonation).toHaveBeenCalledWith({ accessToken: 'impersonation-access-token' });
-    // Session-scoped state (current account + permissions) is re-materialized for the new session.
-    expect(load).toHaveBeenCalled();
-    // The operator lands on a route the new session is permitted to open.
-    expect(navigate).toHaveBeenCalledWith(['/']);
+    // The landing resolver — not a hardcoded navigate(['/']) — decides where the operator lands;
+    // no explicit redirect exists for an impersonation transition (design.md Decision 1).
+    expect(apply).toHaveBeenCalledWith(null);
+    // The resolver OWNS the re-arm (it calls `load()` itself, inside `apply()`) — the adapter
+    // must NOT also call `load()` directly, or a second, uncoordinated `load()` could race the
+    // resolver's own re-arm.
+    expect(load).not.toHaveBeenCalled();
   });
 
-  it('does NOT re-materialize or navigate, and reports failure, when the token-store swap is refused (security finding F7 — a stale stash must never look like a successful switch)', async () => {
+  it('does NOT re-materialize, resolve the landing, or navigate, and reports failure, when the token-store swap is refused (security finding F7 — a stale stash must never look like a successful switch)', async () => {
     const mutate = vi.fn().mockReturnValue(
       of({
         data: {
@@ -124,17 +138,26 @@ describe('AuthenticationAuroraAdapterService — impersonate', () => {
     const beginImpersonation = vi.fn().mockReturnValue(false);
     const endImpersonation = vi.fn();
     const load = vi.fn();
+    const apply = vi.fn();
     const navigate = vi.fn();
-    const injector = makeInjector({ mutate, beginImpersonation, endImpersonation, load, navigate });
+    const injector = makeInjector({
+      mutate,
+      beginImpersonation,
+      endImpersonation,
+      load,
+      navigate,
+      apply,
+    });
     const service = makeService(injector);
 
     const result = await firstValueFrom(service.impersonate('target-account-id'));
 
     // The caller MUST be told the switch did not actually happen.
     expect(result).toBe(false);
-    // Non-tautological: if the implementation re-materialized/navigated regardless of the
-    // refusal, these assertions fail — the exact bug F7 describes (silent false success).
+    // Non-tautological: if the implementation re-materialized/resolved the landing regardless of
+    // the refusal, these assertions fail — the exact bug F7 describes (silent false success).
     expect(load).not.toHaveBeenCalled();
+    expect(apply).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
     // This refusal never touches the GraphQL error link (the mutation itself succeeded), so
     // nothing else would tell the operator — the adapter must report it itself.
@@ -146,8 +169,16 @@ describe('AuthenticationAuroraAdapterService — impersonate', () => {
     const beginImpersonation = vi.fn();
     const endImpersonation = vi.fn();
     const load = vi.fn();
+    const apply = vi.fn();
     const navigate = vi.fn();
-    const injector = makeInjector({ mutate, beginImpersonation, endImpersonation, load, navigate });
+    const injector = makeInjector({
+      mutate,
+      beginImpersonation,
+      endImpersonation,
+      load,
+      navigate,
+      apply,
+    });
     const service = makeService(injector);
 
     const result = await firstValueFrom(service.impersonate('target-account-id'));
@@ -157,6 +188,7 @@ describe('AuthenticationAuroraAdapterService — impersonate', () => {
     // this assertion fails.
     expect(beginImpersonation).not.toHaveBeenCalled();
     expect(load).not.toHaveBeenCalled();
+    expect(apply).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
   });
 
@@ -186,20 +218,24 @@ describe('AuthenticationAuroraAdapterService — stopImpersonation', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => localStorage.clear());
 
-  it('unwinds the stack via the token store, reloads the current account, and navigates to a permitted route, with NO network call', async () => {
+  it('unwinds the stack via the token store and delegates the landing to the resolver — no explicit redirect, with NO network call', async () => {
     const store = new TokenStore();
     const operator = { accessToken: normalToken(), refreshToken: 'operator-refresh' };
     store.setCredentials(operator);
     store.beginImpersonation({ accessToken: impersonationToken() });
-    const { service, mutate, navigate, load } = makeServiceWithStore(store);
+    const { service, mutate, navigate, load, apply } = makeServiceWithStore(store);
 
     const result = await firstValueFrom(service.stopImpersonation());
 
     expect(result).toBe(true);
     expect(store.accessToken()).toBe(operator.accessToken);
     expect(store.isImpersonating()).toBe(false);
-    expect(load).toHaveBeenCalled();
-    expect(navigate).toHaveBeenCalledWith(['/']);
+    // The landing resolver — not a hardcoded navigate(['/']) — decides where the operator lands.
+    expect(apply).toHaveBeenCalledWith(null);
+    expect(navigate).not.toHaveBeenCalled();
+    // The resolver re-arms via its OWN `load()` call inside `apply()` — the adapter must not
+    // also call `load()` directly.
+    expect(load).not.toHaveBeenCalled();
     // An impersonation token cannot be revoked server-side (design D4) — rollback is purely local.
     expect(mutate).not.toHaveBeenCalled();
   });
@@ -210,7 +246,7 @@ describe('AuthenticationAuroraAdapterService — stopImpersonation', () => {
     // stash entry was removed by hand).
     const impersonation = { accessToken: impersonationToken() };
     store.setCredentials(impersonation);
-    const { service, navigate, load } = makeServiceWithStore(store);
+    const { service, navigate, load, apply } = makeServiceWithStore(store);
 
     const result = await firstValueFrom(service.stopImpersonation());
 
@@ -221,6 +257,7 @@ describe('AuthenticationAuroraAdapterService — stopImpersonation', () => {
     expect(store.accessToken()).toBe(impersonation.accessToken);
     expect(store.isImpersonating()).toBe(true);
     expect(load).not.toHaveBeenCalled();
+    expect(apply).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
   });
 });
@@ -257,21 +294,24 @@ function makeServiceWithStore(
   mutate: ReturnType<typeof vi.fn>;
   navigate: ReturnType<typeof vi.fn>;
   load: ReturnType<typeof vi.fn>;
+  apply: ReturnType<typeof vi.fn>;
 } {
   const navigate = vi.fn();
   const load = vi.fn();
+  const apply = vi.fn();
   const injector = Injector.create({
     providers: [
       { provide: Apollo, useValue: { mutate } },
       { provide: Router, useValue: { navigate } },
       { provide: TokenStore, useValue: store },
       { provide: CurrentAccountService, useValue: { load } },
+      { provide: LandingResolverService, useValue: { apply } },
       { provide: TranslocoService, useValue: { translate: (key: string) => key } },
       SessionRecoveryCoordinatorService,
     ],
   });
 
-  return { service: makeService(injector), mutate, navigate, load };
+  return { service: makeService(injector), mutate, navigate, load, apply };
 }
 
 describe('AuthenticationAuroraAdapterService — check() during an impersonated session', () => {

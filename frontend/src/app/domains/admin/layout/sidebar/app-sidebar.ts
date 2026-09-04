@@ -1,10 +1,10 @@
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CurrentAccountService, HealthService } from '@aurora';
+import { CurrentAccountService, HealthService, LandingResolverService } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCommand } from '@ng-icons/lucide';
-import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
+import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
 import { navigationData } from '../../navigation-data';
 import { filterNavItems } from './nav-filter';
 import { NavMain } from './nav-main';
@@ -76,6 +76,8 @@ export class AppSidebar {
   private readonly destroyRef = inject(DestroyRef);
   private readonly currentAccount = inject(CurrentAccountService);
   private readonly healthService = inject(HealthService);
+  private readonly landingResolver = inject(LandingResolverService);
+  private readonly sidebarService = inject(HlmSidebarService);
 
   readonly data = navigationData();
 
@@ -128,6 +130,30 @@ export class AppSidebar {
   );
 
   constructor() {
+    // Applies the landing resolver's one-shot sidebar INTENT: `@aurora/modules/authentication`
+    // stays free of any Spartan UI library import — `LandingResolverService` only raises a signal,
+    // and this component (the sidebar itself, already inside the lazy-loaded admin layout) is
+    // where `HlmSidebarService` is actually applied. Fires exactly once per materialization, even
+    // though this component may be re-created after the navigation that triggered it (first
+    // sign-in enters the shell only after `apply()` has already navigated).
+    //
+    // `collapse`: snapshot the CURRENT open state and report it back BEFORE forcing the sidebar
+    // closed — the resolver needs the state from before THIS force, not after, so a later
+    // materialization that does not ask for a collapse can hand the user's real preference back
+    // (see the `restore` branch) instead of leaving a role-forced state in the 7-day cookie.
+    // `restore`: apply the snapshotted state, then acknowledge (nothing to report back).
+    effect(() => {
+      const intent = this.landingResolver.sidebarIntent();
+      if (!intent) return;
+      if (intent.kind === 'collapse') {
+        this.landingResolver.acknowledgeSidebarIntent({ previousOpen: this.sidebarService.open() });
+        this.sidebarService.setOpen(false);
+      } else {
+        this.sidebarService.setOpen(intent.open);
+        this.landingResolver.acknowledgeSidebarIntent();
+      }
+    });
+
     // Re-evaluate when navigation translations are ready (initial load + language change)
     this.transloco
       .selectTranslation('navigation')

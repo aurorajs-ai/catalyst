@@ -2,7 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { CurrentAccountService } from '@aurora/modules/authentication';
 import { type IamAccount } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
-import { catchError, of } from 'rxjs';
+import { catchError, of, Subject, switchMap } from 'rxjs';
 import { meAccountQuery } from '../data-access/account.graphql';
 
 /**
@@ -25,6 +25,16 @@ export class CurrentAccountIamAdapter extends CurrentAccountService {
   private readonly account = signal<IamAccount | null>(null);
   private readonly permissionsSig = signal<readonly string[]>([]);
   private readonly permissionsLoadedSig = signal(false);
+  private readonly loadedSig = signal(false);
+  /**
+   * Fires one `load()` request through a `switchMap`: two `load()` calls can overlap in
+   * production (the initializer's edge-triggered load races the landing
+   * resolver's own re-armed load on first sign-in; an impersonate() shortly after login is
+   * another window). Subscribing per call independently let whichever response arrived LAST win,
+   * even an OLDER (now-stale) one. `switchMap` cancels the older in-flight request the moment a
+   * newer `load()` fires, so only the LATEST request's response is ever applied.
+   */
+  private readonly loadRequested = new Subject<void>();
 
   readonly displayName = computed(() => {
     const account = this.account();
@@ -37,6 +47,39 @@ export class CurrentAccountIamAdapter extends CurrentAccountService {
   readonly email = computed(() => this.account()?.email ?? '');
   readonly permissions = this.permissionsSig.asReadonly();
   readonly permissionsLoaded = this.permissionsLoadedSig.asReadonly();
+  /** First role carrying a non-null value, in the server's role order. Raw — see port JSDoc. */
+  readonly defaultRedirection = computed(() =>
+    firstRoleRedirection(this.account()?.roles ?? null),
+  );
+  /** OR across every role's flag, `null` treated as `false`. */
+  readonly hasHiddenVerticalNavigation = computed(() =>
+    anyRoleHidesNavigation(this.account()?.roles ?? null),
+  );
+  readonly loaded = this.loadedSig.asReadonly();
+
+  constructor() {
+    super();
+    // One long-lived subscription for the adapter's lifetime (a root-level singleton, same shape
+    // as AuthenticatedInitializerRunner's effect / SessionRecoveryCoordinatorService's flights —
+    // none of them tear down either). switchMap cancels the PREVIOUS in-flight query's
+    // subscription the instant a new `loadRequested` fires, so an older, slower response can never
+    // overwrite a newer one that already settled.
+    this.loadRequested
+      .pipe(
+        switchMap(() =>
+          this.apollo
+            .query<{ iamMeAccount: IamAccount }>({ query: meAccountQuery })
+            .pipe(catchError(() => of(null))),
+        ),
+      )
+      .subscribe((result) => {
+        const account = result?.data?.iamMeAccount ?? null;
+        this.account.set(account);
+        this.permissionsSig.set(extractPermissions(account?.dPermissions));
+        this.permissionsLoadedSig.set(true);
+        this.loadedSig.set(true);
+      });
+  }
 
   hasPermission(permission: string): boolean {
     if (!this.permissionsLoadedSig()) return false;
@@ -44,16 +87,39 @@ export class CurrentAccountIamAdapter extends CurrentAccountService {
   }
 
   load(): void {
-    this.apollo
-      .query<{ iamMeAccount: IamAccount }>({ query: meAccountQuery })
-      .pipe(catchError(() => of(null)))
-      .subscribe((result) => {
-        const account = result?.data?.iamMeAccount ?? null;
-        this.account.set(account);
-        this.permissionsSig.set(extractPermissions(account?.dPermissions));
-        this.permissionsLoadedSig.set(true);
-      });
+    // Re-arm BEFORE issuing the query: an impersonation swap calls load() while a PREVIOUS
+    // account is still loaded, and a consumer computing the landing route must see "not ready"
+    // for the whole in-flight window, not the stale previous session's readiness.
+    this.loadedSig.set(false);
+    this.loadRequested.next();
   }
+}
+
+/**
+ * Narrows `roles` (typed by the generated `IamMeAccountQuery`, already non-`any`) to the two
+ * UI-preference fields, tolerating the GraphQL-nullable array/element shape (`Maybe<...>[]`).
+ */
+type RoleUiPreferenceSource = ReadonlyArray<
+  { defaultRedirection?: string | null; hasHiddenVerticalNavigation?: boolean | null } | null
+> | null;
+
+/**
+ * The first role (in server order) whose `defaultRedirection` is non-empty, or `null`. The
+ * truthy check also rejects an empty string (`''`) — not just `null`/`undefined` — because an
+ * empty string is not a path and must not be treated as "this role carries a redirection".
+ */
+function firstRoleRedirection(roles: RoleUiPreferenceSource): string | null {
+  if (!roles) return null;
+  for (const role of roles) {
+    if (role?.defaultRedirection) return role.defaultRedirection;
+  }
+  return null;
+}
+
+/** `true` when ANY role sets `hasHiddenVerticalNavigation`; a `null`/missing flag reads `false`. */
+function anyRoleHidesNavigation(roles: RoleUiPreferenceSource): boolean {
+  if (!roles) return false;
+  return roles.some((role) => role?.hasHiddenVerticalNavigation === true);
 }
 
 /**

@@ -37,6 +37,15 @@ export class AnonymousCurrentAccountAdapter extends CurrentAccountService {
    * must not stall waiting for a readiness signal that would never flip.
    */
   readonly permissionsLoaded = signal(true);
+  /** No role, no preference: the landing resolution falls back to the application root. */
+  readonly defaultRedirection = signal<string | null>(null);
+  /** No role hides the navigation: the sidebar state is left untouched by the anonymous adapter. */
+  readonly hasHiddenVerticalNavigation = signal(false);
+  /**
+   * Resolves `true` immediately, mirroring `permissionsLoaded` — no async load to await, so the
+   * landing resolution must not stall waiting for a readiness signal that would never flip.
+   */
+  readonly loaded = signal(true);
 
   /**
    * Always returns `false`. The anonymous session holds no permissions and no query is ever
