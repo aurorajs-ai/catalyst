@@ -5,7 +5,6 @@
 import {
   lucideBadgeEuro,
   lucideNfc,
-  lucidePercent,
   lucideReceipt,
   lucideRoute,
   lucideSquareParking,
@@ -15,7 +14,6 @@ import {
 export const billerIcons = {
   lucideBadgeEuro,
   lucideNfc,
-  lucidePercent,
   lucideReceipt,
   lucideRoute,
   lucideSquareParking,

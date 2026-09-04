@@ -25,13 +25,13 @@ type BillerDevice {
   customerId: ID!
   customer: BillerCustomer
   """
-  CRM identifier for the device (e.g. "A1".."A18" in the delivered dataset), resolved at import time against transit and promotion rows that reference it by this code.
+  CRM identifier for the device (e.g. "A1".."A18" in the delivered dataset), resolved at import time against transit and tariff-assignment rows that reference it by this code.
   """
   code: GraphQLString!
   """
-  The tariff this device bills against, chosen from the tariff master rather than typed as an amount on the device. Nullable: a device may carry no tariff, e.g. before assignment from the CRM face.
+  The tariff this device bills against, chosen from the tariff master rather than typed as an amount on the device. Every device carries a plan — a plan with no discount is still a plan, not the absence of one.
   """
-  tariffId: ID
+  tariffId: ID!
   tariff: BillerTariff
   """
   ANNUAL: charged its full yearly fee on the `deliveredAt` anniversary, no proration. PAY_PER_USE: charged per the `payPerUseFrom`/`payPerUseTo` window instead. Editable after registration; the value is the single first-level discriminator of how the subscription fee is charged.
@@ -66,10 +66,6 @@ type BillerDevice {
   """
   payPerUseTo: GraphQLISODateTime
   """
-  Promotions bound to this device. Navigation only; a device may accumulate several promotions with overlapping validity windows, and choosing which one applies is the billing engine's decision, not a model constraint.
-  """
-  promotions: [BillerPromotion]
-  """
   Transits recorded against this device. Navigation only, managed from its own screen.
   """
   transits: [BillerTransit]
@@ -91,7 +87,7 @@ input BillerCreateDeviceInput {
   id: ID!
   customerId: ID!
   code: GraphQLString!
-  tariffId: ID
+  tariffId: ID!
   feeMode: BillerDeviceFeeModeEnum!
   serialNumber: GraphQLString
   licensePlate: GraphQLString

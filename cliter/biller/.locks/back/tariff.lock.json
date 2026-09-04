@@ -85,7 +85,7 @@
       "path": "backend/src/@app/biller/tariff/application/update/biller-update-tariffs.service.ts"
     },
     {
-      "integrity": "sha1:63ee1fbc3a5a4171f3feaa4ce9d411bfe030b216",
+      "integrity": "sha1:5e089876af92092be4b77a73b63742ff52371baf",
       "path": "backend/src/@app/biller/tariff/domain/biller-tariff.field-schema.ts"
     },
     {
@@ -101,7 +101,7 @@
       "path": "backend/src/@app/biller/tariff/infrastructure/drizzle/biller-drizzle-tariff.repository.ts"
     },
     {
-      "integrity": "sha1:020d635298a688199c3e5aa6a485ab0ca6ef7be8",
+      "integrity": "sha1:dc49097176855b6d25af490a2f04d77513529bb9",
       "path": "backend/src/@app/biller/tariff/infrastructure/drizzle/biller-drizzle-tariff.schema.ts"
     },
     {
@@ -157,19 +157,19 @@
       "path": "backend/src/@api/biller/tariff/controllers/biller-update-tariffs.controller.ts"
     },
     {
-      "integrity": "sha1:8df42d3312796d09e6d5e5e27d8cc3726a13cd47",
+      "integrity": "sha1:b01757ef320a7c60629c3435427190dc96f0dfcd",
       "path": "backend/src/@api/biller/tariff/dto/biller-tariff.dto.ts"
     },
     {
-      "integrity": "sha1:160bcb23fd50cefa53245329dc7daf7d331d27a7",
+      "integrity": "sha1:e4f8e0404ed0f8773e7361c9d0463f9654e39b35",
       "path": "backend/src/@api/biller/tariff/dto/biller-create-tariff.dto.ts"
     },
     {
-      "integrity": "sha1:40585a3984f4eb321f827893370f6a4fbe9ce93b",
+      "integrity": "sha1:807051e8350fae08d32d4f8d3f64b2e0e40e4372",
       "path": "backend/src/@api/biller/tariff/dto/biller-update-tariff-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:53201c780a46d146de18ff310b83ea84c1ada04e",
+      "integrity": "sha1:473681aa75ad9e941165e8a51af44fbafa97ede7",
       "path": "backend/src/@api/biller/tariff/dto/biller-update-tariffs.dto.ts"
     },
     {
@@ -177,7 +177,7 @@
       "path": "backend/src/@api/biller/tariff/dto/index.ts"
     },
     {
-      "integrity": "sha1:55da490708ddce5749886231b23ef587ca2c3b75",
+      "integrity": "sha1:9c16cac574ab5a79847f02e71bf9d9782bda8b98",
       "path": "backend/src/@api/biller/tariff/graphql/biller-tariff.graphql"
     },
     {

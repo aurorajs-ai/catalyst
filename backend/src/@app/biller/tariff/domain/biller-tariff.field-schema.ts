@@ -17,6 +17,13 @@ export const BillerTariffFieldSchema: FieldSchema[] = [
     maxLength: 36,
   },
   {
+    name: 'code',
+    type: 'varchar',
+    nullable: false,
+    maxLength: 16,
+    rules: { minLength: 1 },
+  },
+  {
     name: 'name',
     type: 'varchar',
     nullable: false,
@@ -44,6 +51,11 @@ export const BillerTariffFieldSchema: FieldSchema[] = [
     name: 'validTo',
     type: 'date',
     nullable: true,
+  },
+  {
+    name: 'isActive',
+    type: 'boolean',
+    nullable: false,
   },
   {
     name: 'devices',

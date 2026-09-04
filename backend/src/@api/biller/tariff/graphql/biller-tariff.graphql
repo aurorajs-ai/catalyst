@@ -15,6 +15,10 @@ type BillerTariff {
   """
   rowId: GraphQLInt!
   """
+  Unique commercial plan code (e.g. "O387", "O4" in the delivered dataset) that identifies this tariff across the panel and the import.
+  """
+  code: GraphQLString!
+  """
   Human-readable name of the tariff (e.g. "Cuota anual"), the value shown throughout the panel.
   """
   name: GraphQLString!
@@ -35,6 +39,10 @@ type BillerTariff {
   """
   validTo: GraphQLISODateTime
   """
+  Whether the tariff is currently eligible to apply. Clearing it deactivates the plan without deleting it or detaching the devices assigned to it — it stays in the list, flagged inactive.
+  """
+  isActive: GraphQLBoolean!
+  """
   Devices currently assigned to this tariff. Navigation only, managed from its own screen.
   """
   devices: [BillerDevice]
@@ -54,29 +62,35 @@ type BillerTariff {
 
 input BillerCreateTariffInput {
   id: ID!
+  code: GraphQLString!
   name: GraphQLString!
   feeAmount: GraphQLFloat!
   feeMode: BillerTariffFeeModeEnum!
   validFrom: GraphQLISODateTime!
   validTo: GraphQLISODateTime
+  isActive: GraphQLBoolean!
 }
 
 input BillerUpdateTariffByIdInput {
   id: ID!
+  code: GraphQLString
   name: GraphQLString
   feeAmount: GraphQLFloat
   feeMode: BillerTariffFeeModeEnum
   validFrom: GraphQLISODateTime
   validTo: GraphQLISODateTime
+  isActive: GraphQLBoolean
 }
 
 input BillerUpdateTariffsInput {
   id: ID
+  code: GraphQLString
   name: GraphQLString
   feeAmount: GraphQLFloat
   feeMode: BillerTariffFeeModeEnum
   validFrom: GraphQLISODateTime
   validTo: GraphQLISODateTime
+  isActive: GraphQLBoolean
 }
 type Query {
   billerFindTariff(query: QueryStatementInput, constraint: QueryStatementInput): BillerTariff

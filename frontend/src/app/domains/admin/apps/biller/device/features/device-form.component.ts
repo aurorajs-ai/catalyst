@@ -93,8 +93,15 @@ import {
         <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('biller.device.TariffId') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
           </label>
           <au-search-select
+            aria-required="true"
             [inputId]="'tariffId'"
             [formField]="signalForm.tariffId"
             [options]="tariffOptions() | toOptions: '{name}'"
@@ -334,6 +341,7 @@ export class DeviceFormComponent {
     required(path.customerId);
     required(path.code);
     maxLength(path.code, 64);
+    required(path.tariffId);
     required(path.feeMode);
     maxLength(path.serialNumber, 64);
     maxLength(path.licensePlate, 16);

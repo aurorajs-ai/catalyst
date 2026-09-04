@@ -48,13 +48,6 @@ export const billerNavigation: NavItem[] = [
         permission: 'biller.service.access',
       },
       {
-        title: 'Promotions',
-        translation: 'navigation.Promotions',
-        url: '/biller/promotion',
-        icon: 'lucidePercent',
-        permission: 'biller.promotion.access',
-      },
-      {
         title: 'Charges',
         translation: 'navigation.Charges',
         url: '/biller/charge',

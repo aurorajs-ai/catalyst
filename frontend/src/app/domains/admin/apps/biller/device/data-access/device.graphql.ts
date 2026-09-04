@@ -56,11 +56,13 @@ export const billerDeviceFields: TypedDocumentNode<BillerDeviceFieldsFragment, u
     tariff {
       id
       rowId
+      code
       name
       feeAmount
       feeMode
       validFrom
       validTo
+      isActive
     }
     feeMode
     serialNumber

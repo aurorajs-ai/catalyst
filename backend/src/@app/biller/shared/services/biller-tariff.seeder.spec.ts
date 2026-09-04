@@ -51,6 +51,21 @@ describe('BillerTariffSeeder', () => {
     );
   });
 
+  it('seeds the annual default at 15.00 and the pay-per-use default at 2.00, each with a distinct code', () => {
+    const [annualDefault, payPerUseDefault] = BILLER_DEFAULT_TARIFFS;
+
+    expect(annualDefault.feeMode).toBe(BillerTariffFeeModeEnum.ANNUAL);
+    expect(annualDefault.feeAmount).toBe(15.0);
+    expect(payPerUseDefault.feeMode).toBe(BillerTariffFeeModeEnum.PAY_PER_USE);
+    expect(payPerUseDefault.feeAmount).toBe(2.0);
+
+    expect(annualDefault.code).toEqual(expect.any(String));
+    expect(annualDefault.code.length).toBeGreaterThan(0);
+    expect(payPerUseDefault.code).toEqual(expect.any(String));
+    expect(payPerUseDefault.code.length).toBeGreaterThan(0);
+    expect(annualDefault.code).not.toBe(payPerUseDefault.code);
+  });
+
   it('creates only the missing default when the table already holds the other one', async () => {
     const [annualDefault, payPerUseDefault] = BILLER_DEFAULT_TARIFFS;
     getTariffsHandler.main.mockResolvedValue([annualDefault]);

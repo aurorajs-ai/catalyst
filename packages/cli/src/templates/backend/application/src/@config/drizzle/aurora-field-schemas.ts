@@ -30,7 +30,6 @@
 import { BillerChargeFieldSchema } from '@app/biller/charge';
 import { BillerCustomerFieldSchema } from '@app/biller/customer';
 import { BillerDeviceFieldSchema } from '@app/biller/device';
-import { BillerPromotionFieldSchema } from '@app/biller/promotion';
 import { BillerServiceFieldSchema } from '@app/biller/service';
 import { BillerTariffFieldSchema } from '@app/biller/tariff';
 import { BillerTransitFieldSchema } from '@app/biller/transit';
@@ -165,6 +164,5 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   BillerDevice: BillerDeviceFieldSchema,
   BillerTransit: BillerTransitFieldSchema,
   BillerService: BillerServiceFieldSchema,
-  BillerPromotion: BillerPromotionFieldSchema,
   BillerCharge: BillerChargeFieldSchema,
 };
