@@ -24,6 +24,13 @@ export class BillerTariffDto {
   @ApiProperty({
     type: String,
     description:
+      'Unique commercial plan code (e.g. "O387", "O4" in the delivered dataset) that identifies this tariff across the panel and the import.',
+  })
+  code: string;
+
+  @ApiProperty({
+    type: String,
+    description:
       'Human-readable name of the tariff (e.g. "Cuota anual"), the value shown throughout the panel.',
   })
   name: string;
@@ -54,6 +61,13 @@ export class BillerTariffDto {
       "Date until which this tariff's amount applies. Null means the tariff is valid indefinitely from `validFrom` — an open-ended tariff has no end of validity.",
   })
   validTo?: string;
+
+  @ApiProperty({
+    type: Boolean,
+    description:
+      'Whether the tariff is currently eligible to apply. Clearing it deactivates the plan without deleting it or detaching the devices assigned to it — it stays in the list, flagged inactive.',
+  })
+  isActive: boolean;
 
   @ApiProperty({
     type: () => [BillerDeviceDto],

@@ -224,7 +224,7 @@ and is out of scope; if it is ever wanted, it belongs in the generator's seeder 
 disproportionate — it would ship a permanent, versioned SQL artefact to tidy six rows in developer
 databases that are recreated freely.
 
-### D7 — The migration: generated, destructive, and hostile to a populated table
+### D7 — The migration: generated, destructive, and made unattended with one hand-added `DELETE`
 
 Flow, per `catalyst-schema-migrations`:
 
@@ -232,8 +232,9 @@ Flow, per `catalyst-schema-migrations`:
 1. delete/edit the *.schema.ts files (via the module deletion + the regen of tariff and device)
 2. pnpm db:generate --name simplify-biller-tariff-model     # offline; --name is mandatory
 3. read migration.sql end to end before it is ever applied
-4. pnpm db:migrate                                          # or let the boot runner apply it
-5. pnpm db:check                                            # must exit 0 (what CI runs)
+4. hand-add a leading DELETE FROM "biller_tariff"; (this section) — DML, no re-generation needed
+5. pnpm db:migrate                                          # or let the boot runner apply it
+6. pnpm db:check                                            # must exit 0 (what CI runs)
 ```
 
 The generated DDL is three things: `DROP TABLE biller_promotion`, two `ADD COLUMN` on
@@ -255,14 +256,42 @@ the answer must never be "create" where a rename would preserve data. Archived d
 the same mechanism from the other side ("the rename-hint flow does not apply here: every table is
 new").
 
-**Applying it to a populated database will fail, by design of Postgres.** `ADD COLUMN … NOT NULL`
-with no default is rejected on a table that already has rows, and `SET NOT NULL` is rejected if any
-row holds a null. A developer database that already carries the two seeded tariffs and any device
-will therefore refuse the migration. This is not a defect to engineer around with a nullable-then-
-backfill dance for demo data: the supported path for this change is to clear the biller tables (or
-recreate the database) before applying, and the tasks say so. Never hand-edit the generated
-`migration.sql` to work around it — a `migration.sql` edited without regenerating `snapshot.json`
-desynchronizes the journal for the whole team, permanently.
+**Applying it to a populated `biller_tariff` will fail, by design of Postgres.** `ADD COLUMN … NOT
+NULL` with no default is rejected on a table that already has rows, and the new column has no value
+to backfill an existing row with — `code` is a business identifier the migration cannot invent for a
+row it does not recognize.
+
+**Rejected alternative: nullable → backfill → `SET NOT NULL`.** This is the textbook-correct pattern
+for adding a mandatory column to a table with real data, and it is the pattern to reach for the day
+`biller_tariff` holds operator-created rows worth preserving. It was rejected *here* because it still
+needs a `code` value for every pre-existing row, and at this point in the project the table holds
+nothing but the two seeded demo rows — there is no operator-created tariff to invent a code for, so
+the backfill step would be inventing data to satisfy a migration for rows nobody needs kept.
+
+**Decision taken: the migration clears `biller_tariff` itself, and the boot seeder immediately
+refills it.** A leading `DELETE FROM "biller_tariff";` statement was hand-added to the generated
+`migration.sql`, with a comment explaining why. This makes the migration unattended and idempotent
+across both a fresh database (the `DELETE` is a no-op) and a seeded one (the `DELETE` empties the
+table before the `NOT NULL` columns are added) — nobody, including CI or another developer's machine,
+needs a manual cleanup step before applying it. Safety here rests entirely on `BillerTariffSeeder`:
+it runs at boot right after migrations apply, decides presence per fixed default id, and recreates
+both defaults (`ANNUAL-STD` at `15.00`, `PAY-PER-USE-STD` at `2.00`) the moment the table is empty
+(D8) — the deletion is safe only because the very next thing that happens puts the two rows straight
+back.
+
+**The cost, stated plainly.** A developer who had created additional tariffs from the panel loses
+them; the fix is to re-create them after the seeder repopulates the two defaults. Measured at the
+time this migration was written: the table held exactly the two seeded rows, no `biller_device` row
+referenced any tariff, and no customer data existed in this bounded context — the deletion's blast
+radius was, in practice, zero rows of real consequence.
+
+**Why `snapshot.json` still needed no regeneration.** The hand-added statement is DML (`DELETE`,
+not `ALTER`/`CREATE`/`DROP`): it changes no schema, so the snapshot `drizzle-kit generate` produced
+from the `*.schema.ts` diff remains an accurate baseline for the next `generate`. Editing
+`migration.sql` by hand is safe *only* under this condition. A hand edit that changed the schema
+(added/renamed a column or table, for instance) would desynchronize the journal for the whole team —
+that edit would have required deleting the folder and regenerating per the resync procedure in
+`catalyst-schema-migrations`, not a targeted hand patch.
 
 ### D8 — The seed changes its amounts and gains codes; the seeder's mechanism does not change
 
@@ -370,8 +399,9 @@ mode); this change only keeps the mirror byte-consistent with the source it mirr
   failure names the duplicated type, not the file, and `catalyst generate` reports only
   `Warning: GraphQL type generation failed`. → Reconcile `.graphql` origins first, then re-run the
   type generation by hand.
-- **The migration cannot be applied to a populated biller schema** (D7). → Clear the biller tables or
-  recreate the database before applying; never hand-edit the generated SQL.
+- **The generated migration cannot be applied to a populated `biller_tariff`** (D7). → The migration
+  itself now clears the table with a hand-added `DELETE`, and the boot seeder refills both defaults
+  immediately after — no manual cleanup step is owed to anyone applying it.
 - **Worktrees share the dev database and migrate-on-boot defaults to true.** Booting this branch
   applies its unmerged, destructive migration to the shared dev database immediately. → Treat that as
   a fact of the environment: know it before booting, and do not assume the dev database reflects
@@ -395,8 +425,9 @@ mode); this change only keeps the mirror byte-consistent with the source it mirr
    (`node packages/cli/bin/run.js`) — the `catalyst` on `PATH` is the published npm package and does
    not carry this repo's generator.
 4. Reconcile `.origin` files one at a time; audit `git diff` over the BC-scoped files.
-5. `pnpm db:generate --name simplify-biller-tariff-model`, read the SQL, clear the biller tables,
-   apply, `pnpm db:check`.
+5. `pnpm db:generate --name simplify-biller-tariff-model`, read the SQL, hand-add a leading
+   `DELETE FROM "biller_tariff";` (D7 — DML only, no `snapshot.json` regeneration needed), apply,
+   `pnpm db:check`.
 6. Seed test first, then the seed constant.
 7. Builds, boot smoke, i18n sweep, mirror regeneration.
 

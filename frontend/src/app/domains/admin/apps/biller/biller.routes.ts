@@ -14,7 +14,6 @@ import {
   deviceListResolver,
   deviceNewResolver,
 } from './device/data-access/device.resolvers';
-import { promotionListResolver } from './promotion/data-access/promotion.resolvers';
 import {
   serviceDetailResolver,
   serviceListResolver,
@@ -100,11 +99,6 @@ export const billerRoutes: Routes = [
     loadComponent: () => import('./service/features/service-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: serviceDetailResolver },
-  },
-  {
-    path: 'promotion',
-    loadComponent: () => import('./promotion/features/promotion-list.component'),
-    resolve: { pagination: promotionListResolver },
   },
   {
     path: 'charge',

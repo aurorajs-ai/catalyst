@@ -10,7 +10,7 @@ front:
   outlineIcon: lucideNfc
   solidIcon: lucideNfc
   displayField: "{code} - {serialNumber}"
-description: Device (toll tag / OBE) master of the biller bounded context. Each device belongs to exactly one customer, may be assigned a tariff from the tariff master, and declares the fee mode (`ANNUAL`/`PAY_PER_USE`) that is the single first-level discriminator of how its subscription fee is charged. `deliveredAt` is the annual-fee anniversary the billing engine reads — it is never derived from the customer's registration or the row's creation timestamp, and survives edits to every other field. Deregistering a device (`status`/`deregisteredAt`) never deletes, hides or detaches the transits already recorded against it.
+description: Device (toll tag / OBE) master of the biller bounded context. Each device belongs to exactly one customer, bills against exactly one tariff from the tariff master, and declares the fee mode (`ANNUAL`/`PAY_PER_USE`) that is the single first-level discriminator of how its subscription fee is charged. `deliveredAt` is the annual-fee anniversary the billing engine reads — it is never derived from the customer's registration or the row's creation timestamp, and survives edits to every other field. Deregistering a device (`status`/`deregisteredAt`) never deletes, hides or detaches the transits already recorded against it.
 aggregateProperties:
   - name: id
     type: id
@@ -42,10 +42,10 @@ aggregateProperties:
     maxLength: 64
     nullable: false
     index: unique
-    description: CRM identifier for the device (e.g. "A1".."A18" in the delivered dataset), resolved at import time against transit and promotion rows that reference it by this code.
+    description: CRM identifier for the device (e.g. "A1".."A18" in the delivered dataset), resolved at import time against transit and tariff-assignment rows that reference it by this code.
   - name: tariffId
     type: id
-    nullable: true
+    nullable: false
     index: index
     relationship:
       type: many-to-one
@@ -54,7 +54,7 @@ aggregateProperties:
       key: id
       field: tariff
       avoidConstraint: true
-    description: "The tariff this device bills against, chosen from the tariff master rather than typed as an amount on the device. Nullable: a device may carry no tariff, e.g. before assignment from the CRM face."
+    description: The tariff this device bills against, chosen from the tariff master rather than typed as an amount on the device. Every device carries a plan — a plan with no discount is still a plan, not the absence of one.
     widget:
       type: search-select
   - name: feeMode
@@ -100,16 +100,6 @@ aggregateProperties:
     type: date
     nullable: true
     description: End of the pay-per-use period. Null means the window is still open — not that pay-per-use never applied.
-  - name: promotions
-    type: relationship
-    nullable: true
-    description: Promotions bound to this device. Navigation only; a device may accumulate several promotions with overlapping validity windows, and choosing which one applies is the billing engine's decision, not a model constraint.
-    relationship:
-      type: one-to-many
-      singularName: promotion
-      aggregateName: BillerPromotion
-      modulePath: biller/promotion
-      avoidConstraint: true
   - name: transits
     type: relationship
     nullable: true

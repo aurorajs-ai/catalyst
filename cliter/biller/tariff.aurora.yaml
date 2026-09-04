@@ -12,7 +12,7 @@ front:
   solidIcon: lucideBadgeEuro
   detailMode: dialog
   displayField: name
-description: "Tariff master of the biller bounded context: the base fee amount per `feeMode` (`ANNUAL`/`PAY_PER_USE`), versioned by a validity window so the amount can change year over year without rewriting history. Each default tariff is created at boot when its row is still missing, deciding row by row on the default's fixed id — from the first row onward the database is the only source of truth, and no boot ever overwrites or re-creates a default that already exists. Edited live from the panel during the demonstration."
+description: "Tariff master of the biller bounded context: a named, coded, priced plan that several devices may share, with the base fee amount per `feeMode` (`ANNUAL`/`PAY_PER_USE`) already including any discount it carries, versioned by a validity window so the amount can change year over year without rewriting history. Each default tariff is created at boot when its row is still missing, deciding row by row on the default's fixed id — from the first row onward the database is the only source of truth, and no boot ever overwrites or re-creates a default that already exists. Edited live from the panel during the demonstration."
 aggregateProperties:
   - name: id
     type: id
@@ -25,6 +25,12 @@ aggregateProperties:
     autoIncrement: true
     nullable: false
     description: Sequential numeric identifier for the tariff, used for human-readable references and ordering.
+  - name: code
+    type: varchar
+    maxLength: 16
+    index: unique
+    nullable: false
+    description: Unique commercial plan code (e.g. "O387", "O4" in the delivered dataset) that identifies this tariff across the panel and the import.
   - name: name
     type: varchar
     maxLength: 128
@@ -52,6 +58,11 @@ aggregateProperties:
     type: date
     nullable: true
     description: Date until which this tariff's amount applies. Null means the tariff is valid indefinitely from `validFrom` — an open-ended tariff has no end of validity.
+  - name: isActive
+    type: boolean
+    nullable: false
+    defaultValue: true
+    description: Whether the tariff is currently eligible to apply. Clearing it deactivates the plan without deleting it or detaching the devices assigned to it — it stays in the list, flagged inactive.
   - name: devices
     type: relationship
     nullable: true

@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/biller.types.ts"
     },
     {
-      "integrity": "sha1:8258ef0668cc817e401eb3f34751770afbac41eb",
+      "integrity": "sha1:30b339929fb45b9c15671d741ccbcbbd7faec092",
       "path": "frontend/src/app/domains/admin/apps/biller/tariff/tariff.columns.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/tariff/data-access/tariff.detail-config.ts"
     },
     {
-      "integrity": "sha1:effe3b93dfdda034a552254eb3c36a7fcf85d751",
+      "integrity": "sha1:5b11f5456b9620319c05f3a826ed489af0231d77",
       "path": "frontend/src/app/domains/admin/apps/biller/tariff/data-access/tariff.graphql.ts"
     },
     {
@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/tariff/data-access/index.ts"
     },
     {
-      "integrity": "sha1:b9d6b0438d369027841a4aa32d7e891c846669ad",
+      "integrity": "sha1:98cf82da398b185e64b35e4a85304539230763d8",
       "path": "frontend/src/app/domains/admin/apps/biller/tariff/features/tariff-form.component.ts"
     },
     {

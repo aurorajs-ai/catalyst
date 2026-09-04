@@ -91,20 +91,7 @@ export type BillerCreateDeviceInput = {
   payPerUseTo?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   serialNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   status: BillerDeviceStatusEnum;
-  tariffId?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type BillerCreatePromotionInput = {
-  code: Scalars['GraphQLString']['input'];
-  description?: InputMaybe<Scalars['GraphQLString']['input']>;
-  deviceId: Scalars['ID']['input'];
-  endsAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  id: Scalars['ID']['input'];
-  isActive: Scalars['GraphQLBoolean']['input'];
-  ruleType: BillerPromotionRuleTypeEnum;
-  ruleValue?: InputMaybe<Scalars['GraphQLFloat']['input']>;
-  scope: BillerPromotionScopeEnum;
-  startsAt: Scalars['GraphQLISODateTime']['input'];
+  tariffId: Scalars['ID']['input'];
 };
 
 export type BillerCreateServiceInput = {
@@ -119,9 +106,11 @@ export type BillerCreateServiceInput = {
 };
 
 export type BillerCreateTariffInput = {
+  code: Scalars['GraphQLString']['input'];
   feeAmount: Scalars['GraphQLFloat']['input'];
   feeMode: BillerTariffFeeModeEnum;
   id: Scalars['ID']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
   name: Scalars['GraphQLString']['input'];
   validFrom: Scalars['GraphQLISODateTime']['input'];
   validTo?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
@@ -204,7 +193,7 @@ export enum BillerCustomerStatusEnum {
 
 export type BillerDevice = {
   __typename?: 'BillerDevice';
-  /** CRM identifier for the device (e.g. "A1".."A18" in the delivered dataset), resolved at import time against transit and promotion rows that reference it by this code. */
+  /** CRM identifier for the device (e.g. "A1".."A18" in the delivered dataset), resolved at import time against transit and tariff-assignment rows that reference it by this code. */
   code: Scalars['GraphQLString']['output'];
   /** Timestamp when the device record was created. Set automatically by the system. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -227,8 +216,6 @@ export type BillerDevice = {
   payPerUseFrom?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** End of the pay-per-use period. Null means the window is still open — not that pay-per-use never applied. */
   payPerUseTo?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Promotions bound to this device. Navigation only; a device may accumulate several promotions with overlapping validity windows, and choosing which one applies is the billing engine's decision, not a model constraint. */
-  promotions?: Maybe<Array<Maybe<BillerPromotion>>>;
   /** Sequential numeric identifier for the device, used for human-readable references and ordering. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Serial number printed on the physical device (PAN) and on the invoice, distinct from the internal `code`. */
@@ -236,8 +223,8 @@ export type BillerDevice = {
   /** Subscription lifecycle, independent of the transits already recorded against the device. ACTIVE: currently billable. INACTIVE: deregistered, see `deregisteredAt`; its transits remain readable and linked. */
   status: BillerDeviceStatusEnum;
   tariff?: Maybe<BillerTariff>;
-  /** The tariff this device bills against, chosen from the tariff master rather than typed as an amount on the device. Nullable: a device may carry no tariff, e.g. before assignment from the CRM face. */
-  tariffId?: Maybe<Scalars['ID']['output']>;
+  /** The tariff this device bills against, chosen from the tariff master rather than typed as an amount on the device. Every device carries a plan — a plan with no discount is still a plan, not the absence of one. */
+  tariffId: Scalars['ID']['output'];
   /** Transits recorded against this device. Navigation only, managed from its own screen. */
   transits?: Maybe<Array<Maybe<BillerTransit>>>;
   /** Timestamp of the last update to the device record. Set automatically by the system. */
@@ -252,51 +239,6 @@ export enum BillerDeviceFeeModeEnum {
 export enum BillerDeviceStatusEnum {
   ACTIVE = 'ACTIVE',
   INACTIVE = 'INACTIVE'
-}
-
-export type BillerPromotion = {
-  __typename?: 'BillerPromotion';
-  /** Commercial promotion code (e.g. "O387", "O4"). Deliberately indexed but NOT unique: the same code is bound to several devices, each with its own row and its own validity window. */
-  code: Scalars['GraphQLString']['output'];
-  /** Timestamp when the promotion record was created. Set automatically by the system. */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Commercial description of the promotion, resolved at import time from the source's promotion catalogue. Empty when the source has no matching description for the code. */
-  description?: Maybe<Scalars['GraphQLString']['output']>;
-  device?: Maybe<BillerDevice>;
-  /** The device this promotion applies to. Every promotion belongs to exactly one device; there is no shared promotion entity to link, because a promotion row already carries its own device-scoped validity window. */
-  deviceId: Scalars['ID']['output'];
-  /** End of the promotion's validity window, inclusive. Null means the window has no end — not that the promotion never applies. The source's sentinel `2099-12-31` is resolved to null at import time. */
-  endsAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Unique identifier for the promotion row. UUID v4 format, generated automatically on creation. */
-  id: Scalars['ID']['output'];
-  /** Whether the promotion is currently eligible to apply. Clearing it deactivates the promotion without deleting it — it stays in the list, flagged inactive. */
-  isActive: Scalars['GraphQLBoolean']['output'];
-  /** Sequential numeric identifier for the promotion row, used for human-readable references and ordering. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** PERCENTAGE: discount `ruleValue` percent. FIXED_AMOUNT: discount `ruleValue` as a fixed amount. FREE: the fee is waived, `ruleValue` unused. FORCE_PAY_PER_USE: the device is billed as pay-per-use regardless of its `feeMode`, `ruleValue` unused. */
-  ruleType: BillerPromotionRuleTypeEnum;
-  /** Percentage or fixed amount the `ruleType` applies, in the same column: a percentage like `30` or a fixed amount like `5.00`. Null for `FREE` and `FORCE_PAY_PER_USE`, which need no value. */
-  ruleValue?: Maybe<Scalars['GraphQLFloat']['output']>;
-  /** DEVICE: the promotion discounts the device's subscription fee. SERVICE: the promotion discounts one-off services consumed with this device, resolved by the billing engine against `service.deviceCode` — a text comparison, not a join. */
-  scope: BillerPromotionScopeEnum;
-  /** Start of the promotion's validity window, inclusive. */
-  startsAt: Scalars['GraphQLISODateTime']['output'];
-  /** Timestamp of the last update to the promotion record. Set automatically by the system. */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export enum BillerPromotionRuleTypeEnum {
-  FIXED_AMOUNT = 'FIXED_AMOUNT',
-  FORCE_PAY_PER_USE = 'FORCE_PAY_PER_USE',
-  FREE = 'FREE',
-  PERCENTAGE = 'PERCENTAGE'
-}
-
-export enum BillerPromotionScopeEnum {
-  DEVICE = 'DEVICE',
-  SERVICE = 'SERVICE'
 }
 
 export type BillerService = {
@@ -336,6 +278,8 @@ export enum BillerServiceServiceTypeEnum {
 
 export type BillerTariff = {
   __typename?: 'BillerTariff';
+  /** Unique commercial plan code (e.g. "O387", "O4" in the delivered dataset) that identifies this tariff across the panel and the import. */
+  code: Scalars['GraphQLString']['output'];
   /** Timestamp when the tariff record was created. Set automatically by the system. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery. */
@@ -348,6 +292,8 @@ export type BillerTariff = {
   feeMode: BillerTariffFeeModeEnum;
   /** Unique identifier for the tariff. UUID v4 format. The seeder assigns fixed UUIDs to its defaults so a re-created database reproduces the same ids. */
   id: Scalars['ID']['output'];
+  /** Whether the tariff is currently eligible to apply. Clearing it deactivates the plan without deleting it or detaching the devices assigned to it — it stays in the list, flagged inactive. */
+  isActive: Scalars['GraphQLBoolean']['output'];
   /** Human-readable name of the tariff (e.g. "Cuota anual"), the value shown throughout the panel. */
   name: Scalars['GraphQLString']['output'];
   /** Sequential numeric identifier for the tariff, used for human-readable references and ordering. */
@@ -505,32 +451,6 @@ export type BillerUpdateDevicesInput = {
   tariffId?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type BillerUpdatePromotionByIdInput = {
-  code?: InputMaybe<Scalars['GraphQLString']['input']>;
-  description?: InputMaybe<Scalars['GraphQLString']['input']>;
-  deviceId?: InputMaybe<Scalars['ID']['input']>;
-  endsAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  id: Scalars['ID']['input'];
-  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  ruleType?: InputMaybe<BillerPromotionRuleTypeEnum>;
-  ruleValue?: InputMaybe<Scalars['GraphQLFloat']['input']>;
-  scope?: InputMaybe<BillerPromotionScopeEnum>;
-  startsAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-};
-
-export type BillerUpdatePromotionsInput = {
-  code?: InputMaybe<Scalars['GraphQLString']['input']>;
-  description?: InputMaybe<Scalars['GraphQLString']['input']>;
-  deviceId?: InputMaybe<Scalars['ID']['input']>;
-  endsAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  ruleType?: InputMaybe<BillerPromotionRuleTypeEnum>;
-  ruleValue?: InputMaybe<Scalars['GraphQLFloat']['input']>;
-  scope?: InputMaybe<BillerPromotionScopeEnum>;
-  startsAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-};
-
 export type BillerUpdateServiceByIdInput = {
   amount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   customerId?: InputMaybe<Scalars['ID']['input']>;
@@ -554,18 +474,22 @@ export type BillerUpdateServicesInput = {
 };
 
 export type BillerUpdateTariffByIdInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
   feeAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   feeMode?: InputMaybe<BillerTariffFeeModeEnum>;
   id: Scalars['ID']['input'];
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   validFrom?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   validTo?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
 };
 
 export type BillerUpdateTariffsInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
   feeAmount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   feeMode?: InputMaybe<BillerTariffFeeModeEnum>;
   id?: InputMaybe<Scalars['ID']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   validFrom?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   validTo?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
@@ -2813,8 +2737,6 @@ export type Mutation = {
   billerCreateCustomers: Scalars['Boolean']['output'];
   billerCreateDevice?: Maybe<BillerDevice>;
   billerCreateDevices: Scalars['Boolean']['output'];
-  billerCreatePromotion?: Maybe<BillerPromotion>;
-  billerCreatePromotions: Scalars['Boolean']['output'];
   billerCreateService?: Maybe<BillerService>;
   billerCreateServices: Scalars['Boolean']['output'];
   billerCreateTariff?: Maybe<BillerTariff>;
@@ -2827,8 +2749,6 @@ export type Mutation = {
   billerDeleteCustomers: Array<Maybe<BillerCustomer>>;
   billerDeleteDeviceById?: Maybe<BillerDevice>;
   billerDeleteDevices: Array<Maybe<BillerDevice>>;
-  billerDeletePromotionById?: Maybe<BillerPromotion>;
-  billerDeletePromotions: Array<Maybe<BillerPromotion>>;
   billerDeleteServiceById?: Maybe<BillerService>;
   billerDeleteServices: Array<Maybe<BillerService>>;
   billerDeleteTariffById?: Maybe<BillerTariff>;
@@ -2841,8 +2761,6 @@ export type Mutation = {
   billerUpdateCustomers: Array<Maybe<BillerCustomer>>;
   billerUpdateDeviceById?: Maybe<BillerDevice>;
   billerUpdateDevices: Array<Maybe<BillerDevice>>;
-  billerUpdatePromotionById?: Maybe<BillerPromotion>;
-  billerUpdatePromotions: Array<Maybe<BillerPromotion>>;
   billerUpdateServiceById?: Maybe<BillerService>;
   billerUpdateServices: Array<Maybe<BillerService>>;
   billerUpdateTariffById?: Maybe<BillerTariff>;
@@ -3184,16 +3102,6 @@ export type MutationBillerCreateDevicesArgs = {
 };
 
 
-export type MutationBillerCreatePromotionArgs = {
-  payload: BillerCreatePromotionInput;
-};
-
-
-export type MutationBillerCreatePromotionsArgs = {
-  payload: Array<InputMaybe<BillerCreatePromotionInput>>;
-};
-
-
 export type MutationBillerCreateServiceArgs = {
   payload: BillerCreateServiceInput;
 };
@@ -3255,18 +3163,6 @@ export type MutationBillerDeleteDeviceByIdArgs = {
 
 
 export type MutationBillerDeleteDevicesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type MutationBillerDeletePromotionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationBillerDeletePromotionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -3343,19 +3239,6 @@ export type MutationBillerUpdateDeviceByIdArgs = {
 export type MutationBillerUpdateDevicesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BillerUpdateDevicesInput;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type MutationBillerUpdatePromotionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BillerUpdatePromotionByIdInput;
-};
-
-
-export type MutationBillerUpdatePromotionsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BillerUpdatePromotionsInput;
   query?: InputMaybe<QueryStatementInput>;
 };
 
@@ -6223,8 +6106,6 @@ export type Query = {
   billerFindCustomerById?: Maybe<BillerCustomer>;
   billerFindDevice?: Maybe<BillerDevice>;
   billerFindDeviceById?: Maybe<BillerDevice>;
-  billerFindPromotion?: Maybe<BillerPromotion>;
-  billerFindPromotionById?: Maybe<BillerPromotion>;
   billerFindService?: Maybe<BillerService>;
   billerFindServiceById?: Maybe<BillerService>;
   billerFindTariff?: Maybe<BillerTariff>;
@@ -6234,14 +6115,12 @@ export type Query = {
   billerGetCharges: Array<Maybe<BillerCharge>>;
   billerGetCustomers: Array<Maybe<BillerCustomer>>;
   billerGetDevices: Array<Maybe<BillerDevice>>;
-  billerGetPromotions: Array<Maybe<BillerPromotion>>;
   billerGetServices: Array<Maybe<BillerService>>;
   billerGetTariffs: Array<Maybe<BillerTariff>>;
   billerGetTransits: Array<Maybe<BillerTransit>>;
   billerPaginateCharges: Pagination;
   billerPaginateCustomers: Pagination;
   billerPaginateDevices: Pagination;
-  billerPaginatePromotions: Pagination;
   billerPaginateServices: Pagination;
   billerPaginateTariffs: Pagination;
   billerPaginateTransits: Pagination;
@@ -6550,18 +6429,6 @@ export type QueryBillerFindDeviceByIdArgs = {
 };
 
 
-export type QueryBillerFindPromotionArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryBillerFindPromotionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-
 export type QueryBillerFindServiceArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -6616,12 +6483,6 @@ export type QueryBillerGetDevicesArgs = {
 };
 
 
-export type QueryBillerGetPromotionsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
 export type QueryBillerGetServicesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -6653,12 +6514,6 @@ export type QueryBillerPaginateCustomersArgs = {
 
 
 export type QueryBillerPaginateDevicesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryBillerPaginatePromotionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -9762,7 +9617,7 @@ export type BillerDeleteCustomersMutationVariables = Exact<{
 
 export type BillerDeleteCustomersMutation = { __typename?: 'Mutation', billerDeleteCustomers: Array<{ __typename?: 'BillerCustomer', rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
 
-export type BillerDeviceFieldsFragment = { __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId?: string | null, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null } | null };
+export type BillerDeviceFieldsFragment = { __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null };
 
 export type BillerPaginateDevicesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -9778,7 +9633,7 @@ export type BillerGetDevicesQueryVariables = Exact<{
 }>;
 
 
-export type BillerGetDevicesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerDevice', id: string, rowId: number, customerId: string, code: string, tariffId?: string | null, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null } | null } | null> };
+export type BillerGetDevicesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerDevice', id: string, rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null> };
 
 export type BillerFindDeviceByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -9786,7 +9641,7 @@ export type BillerFindDeviceByIdQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindDeviceByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerDevice', id: string, rowId: number, customerId: string, code: string, tariffId?: string | null, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null } | null } | null };
+export type BillerFindDeviceByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerDevice', id: string, rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null };
 
 export type BillerFindDeviceQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -9794,14 +9649,14 @@ export type BillerFindDeviceQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindDeviceQuery = { __typename?: 'Query', object?: { __typename?: 'BillerDevice', id: string, rowId: number, customerId: string, code: string, tariffId?: string | null, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null } | null } | null };
+export type BillerFindDeviceQuery = { __typename?: 'Query', object?: { __typename?: 'BillerDevice', id: string, rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null };
 
 export type BillerCreateDeviceMutationVariables = Exact<{
   payload: BillerCreateDeviceInput;
 }>;
 
 
-export type BillerCreateDeviceMutation = { __typename?: 'Mutation', billerCreateDevice?: { __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId?: string | null, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null } | null } | null };
+export type BillerCreateDeviceMutation = { __typename?: 'Mutation', billerCreateDevice?: { __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null };
 
 export type BillerCreateDevicesMutationVariables = Exact<{
   payload: Array<InputMaybe<BillerCreateDeviceInput>> | InputMaybe<BillerCreateDeviceInput>;
@@ -9816,7 +9671,7 @@ export type BillerUpdateDeviceByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateDeviceByIdMutation = { __typename?: 'Mutation', billerUpdateDeviceById?: { __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId?: string | null, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null } | null } | null };
+export type BillerUpdateDeviceByIdMutation = { __typename?: 'Mutation', billerUpdateDeviceById?: { __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null };
 
 export type BillerUpdateDevicesMutationVariables = Exact<{
   payload: BillerUpdateDevicesInput;
@@ -9825,7 +9680,7 @@ export type BillerUpdateDevicesMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateDevicesMutation = { __typename?: 'Mutation', billerUpdateDevices: Array<{ __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId?: string | null, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null } | null } | null> };
+export type BillerUpdateDevicesMutation = { __typename?: 'Mutation', billerUpdateDevices: Array<{ __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null> };
 
 export type BillerDeleteDeviceByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -9833,7 +9688,7 @@ export type BillerDeleteDeviceByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteDeviceByIdMutation = { __typename?: 'Mutation', billerDeleteDeviceById?: { __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId?: string | null, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null } | null } | null };
+export type BillerDeleteDeviceByIdMutation = { __typename?: 'Mutation', billerDeleteDeviceById?: { __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null };
 
 export type BillerDeleteDevicesMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -9841,88 +9696,7 @@ export type BillerDeleteDevicesMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteDevicesMutation = { __typename?: 'Mutation', billerDeleteDevices: Array<{ __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId?: string | null, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null } | null } | null> };
-
-export type BillerPromotionFieldsFragment = { __typename?: 'BillerPromotion', rowId: number, code: string, deviceId: string, description?: string | null, scope: BillerPromotionScopeEnum, ruleType: BillerPromotionRuleTypeEnum, ruleValue?: number | null, startsAt: string, endsAt?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null };
-
-export type BillerPaginatePromotionsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BillerPaginatePromotionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
-
-export type BillerGetPromotionsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BillerGetPromotionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerPromotion', id: string, rowId: number, code: string, deviceId: string, description?: string | null, scope: BillerPromotionScopeEnum, ruleType: BillerPromotionRuleTypeEnum, ruleValue?: number | null, startsAt: string, endsAt?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null } | null> };
-
-export type BillerFindPromotionByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BillerFindPromotionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerPromotion', id: string, rowId: number, code: string, deviceId: string, description?: string | null, scope: BillerPromotionScopeEnum, ruleType: BillerPromotionRuleTypeEnum, ruleValue?: number | null, startsAt: string, endsAt?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null } | null };
-
-export type BillerFindPromotionQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BillerFindPromotionQuery = { __typename?: 'Query', object?: { __typename?: 'BillerPromotion', id: string, rowId: number, code: string, deviceId: string, description?: string | null, scope: BillerPromotionScopeEnum, ruleType: BillerPromotionRuleTypeEnum, ruleValue?: number | null, startsAt: string, endsAt?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null } | null };
-
-export type BillerCreatePromotionMutationVariables = Exact<{
-  payload: BillerCreatePromotionInput;
-}>;
-
-
-export type BillerCreatePromotionMutation = { __typename?: 'Mutation', billerCreatePromotion?: { __typename?: 'BillerPromotion', rowId: number, code: string, deviceId: string, description?: string | null, scope: BillerPromotionScopeEnum, ruleType: BillerPromotionRuleTypeEnum, ruleValue?: number | null, startsAt: string, endsAt?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null } | null };
-
-export type BillerCreatePromotionsMutationVariables = Exact<{
-  payload: Array<InputMaybe<BillerCreatePromotionInput>> | InputMaybe<BillerCreatePromotionInput>;
-}>;
-
-
-export type BillerCreatePromotionsMutation = { __typename?: 'Mutation', billerCreatePromotions: boolean };
-
-export type BillerUpdatePromotionByIdMutationVariables = Exact<{
-  payload: BillerUpdatePromotionByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BillerUpdatePromotionByIdMutation = { __typename?: 'Mutation', billerUpdatePromotionById?: { __typename?: 'BillerPromotion', rowId: number, code: string, deviceId: string, description?: string | null, scope: BillerPromotionScopeEnum, ruleType: BillerPromotionRuleTypeEnum, ruleValue?: number | null, startsAt: string, endsAt?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null } | null };
-
-export type BillerUpdatePromotionsMutationVariables = Exact<{
-  payload: BillerUpdatePromotionsInput;
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BillerUpdatePromotionsMutation = { __typename?: 'Mutation', billerUpdatePromotions: Array<{ __typename?: 'BillerPromotion', rowId: number, code: string, deviceId: string, description?: string | null, scope: BillerPromotionScopeEnum, ruleType: BillerPromotionRuleTypeEnum, ruleValue?: number | null, startsAt: string, endsAt?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null } | null> };
-
-export type BillerDeletePromotionByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BillerDeletePromotionByIdMutation = { __typename?: 'Mutation', billerDeletePromotionById?: { __typename?: 'BillerPromotion', rowId: number, code: string, deviceId: string, description?: string | null, scope: BillerPromotionScopeEnum, ruleType: BillerPromotionRuleTypeEnum, ruleValue?: number | null, startsAt: string, endsAt?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null } | null };
-
-export type BillerDeletePromotionsMutationVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BillerDeletePromotionsMutation = { __typename?: 'Mutation', billerDeletePromotions: Array<{ __typename?: 'BillerPromotion', rowId: number, code: string, deviceId: string, description?: string | null, scope: BillerPromotionScopeEnum, ruleType: BillerPromotionRuleTypeEnum, ruleValue?: number | null, startsAt: string, endsAt?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null } | null> };
+export type BillerDeleteDevicesMutation = { __typename?: 'Mutation', billerDeleteDevices: Array<{ __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null> };
 
 export type BillerServiceFieldsFragment = { __typename?: 'BillerService', rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null };
 
@@ -10005,7 +9779,7 @@ export type BillerDeleteServicesMutationVariables = Exact<{
 
 export type BillerDeleteServicesMutation = { __typename?: 'Mutation', billerDeleteServices: Array<{ __typename?: 'BillerService', rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null> };
 
-export type BillerTariffFieldsFragment = { __typename?: 'BillerTariff', rowId: number, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, createdAt?: string | null, updatedAt?: string | null };
+export type BillerTariffFieldsFragment = { __typename?: 'BillerTariff', rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null };
 
 export type BillerPaginateTariffsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -10021,7 +9795,7 @@ export type BillerGetTariffsQueryVariables = Exact<{
 }>;
 
 
-export type BillerGetTariffsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerTariff', id: string, rowId: number, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type BillerGetTariffsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
 
 export type BillerFindTariffByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -10029,7 +9803,7 @@ export type BillerFindTariffByIdQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindTariffByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerTariff', id: string, rowId: number, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type BillerFindTariffByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
 
 export type BillerFindTariffQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -10037,14 +9811,14 @@ export type BillerFindTariffQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindTariffQuery = { __typename?: 'Query', object?: { __typename?: 'BillerTariff', id: string, rowId: number, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type BillerFindTariffQuery = { __typename?: 'Query', object?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
 
 export type BillerCreateTariffMutationVariables = Exact<{
   payload: BillerCreateTariffInput;
 }>;
 
 
-export type BillerCreateTariffMutation = { __typename?: 'Mutation', billerCreateTariff?: { __typename?: 'BillerTariff', rowId: number, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type BillerCreateTariffMutation = { __typename?: 'Mutation', billerCreateTariff?: { __typename?: 'BillerTariff', rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
 
 export type BillerCreateTariffsMutationVariables = Exact<{
   payload: Array<InputMaybe<BillerCreateTariffInput>> | InputMaybe<BillerCreateTariffInput>;
@@ -10059,7 +9833,7 @@ export type BillerUpdateTariffByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateTariffByIdMutation = { __typename?: 'Mutation', billerUpdateTariffById?: { __typename?: 'BillerTariff', rowId: number, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type BillerUpdateTariffByIdMutation = { __typename?: 'Mutation', billerUpdateTariffById?: { __typename?: 'BillerTariff', rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
 
 export type BillerUpdateTariffsMutationVariables = Exact<{
   payload: BillerUpdateTariffsInput;
@@ -10068,7 +9842,7 @@ export type BillerUpdateTariffsMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateTariffsMutation = { __typename?: 'Mutation', billerUpdateTariffs: Array<{ __typename?: 'BillerTariff', rowId: number, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type BillerUpdateTariffsMutation = { __typename?: 'Mutation', billerUpdateTariffs: Array<{ __typename?: 'BillerTariff', rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
 
 export type BillerDeleteTariffByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -10076,7 +9850,7 @@ export type BillerDeleteTariffByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteTariffByIdMutation = { __typename?: 'Mutation', billerDeleteTariffById?: { __typename?: 'BillerTariff', rowId: number, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type BillerDeleteTariffByIdMutation = { __typename?: 'Mutation', billerDeleteTariffById?: { __typename?: 'BillerTariff', rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
 
 export type BillerDeleteTariffsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -10084,7 +9858,7 @@ export type BillerDeleteTariffsMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteTariffsMutation = { __typename?: 'Mutation', billerDeleteTariffs: Array<{ __typename?: 'BillerTariff', rowId: number, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type BillerDeleteTariffsMutation = { __typename?: 'Mutation', billerDeleteTariffs: Array<{ __typename?: 'BillerTariff', rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
 
 export type BillerTransitFieldsFragment = { __typename?: 'BillerTransit', rowId: number, externalId: string, deviceId: string, customerId: string, eventType: BillerTransitEventTypeEnum, businessLine: BillerTransitBusinessLineEnum, occurredAt: string, description?: string | null, baseAmount: number, discountAmount: number, taxRate: number, netAmount: number, grossAmount: number, entry?: string | null, route?: string | null, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null };
 

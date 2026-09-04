@@ -3,7 +3,6 @@
  * @source cliter/biller/device.aurora.yaml
  */
 import { BillerCustomerDto } from '@api/biller/customer';
-import { BillerPromotionDto } from '@api/biller/promotion';
 import { BillerTariffDto } from '@api/biller/tariff';
 import { BillerTransitDto } from '@api/biller/transit';
 import { BillerDeviceFeeModeEnum, BillerDeviceStatusEnum } from '@api/graphql';
@@ -41,17 +40,17 @@ export class BillerDeviceDto {
   @ApiProperty({
     type: String,
     description:
-      'CRM identifier for the device (e.g. "A1".."A18" in the delivered dataset), resolved at import time against transit and promotion rows that reference it by this code.',
+      'CRM identifier for the device (e.g. "A1".."A18" in the delivered dataset), resolved at import time against transit and tariff-assignment rows that reference it by this code.',
   })
   code: string;
 
   @ApiProperty({
     type: String,
     description:
-      'The tariff this device bills against, chosen from the tariff master rather than typed as an amount on the device. Nullable: a device may carry no tariff, e.g. before assignment from the CRM face.',
+      'The tariff this device bills against, chosen from the tariff master rather than typed as an amount on the device. Every device carries a plan — a plan with no discount is still a plan, not the absence of one.',
     example: '05e3a494-f8b6-542b-9323-e3ad10566610',
   })
-  tariffId?: string;
+  tariffId: string;
 
   @ApiProperty({
     type: () => BillerTariffDto,
@@ -114,13 +113,6 @@ export class BillerDeviceDto {
       'End of the pay-per-use period. Null means the window is still open — not that pay-per-use never applied.',
   })
   payPerUseTo?: string;
-
-  @ApiProperty({
-    type: () => [BillerPromotionDto],
-    description:
-      "Promotions bound to this device. Navigation only; a device may accumulate several promotions with overlapping validity windows, and choosing which one applies is the billing engine's decision, not a model constraint.",
-  })
-  promotions?: BillerPromotionDto[];
 
   @ApiProperty({
     type: () => [BillerTransitDto],

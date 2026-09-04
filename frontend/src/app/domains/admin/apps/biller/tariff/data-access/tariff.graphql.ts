@@ -31,11 +31,13 @@ import gql from 'graphql-tag';
 export const billerTariffFields: TypedDocumentNode<BillerTariffFieldsFragment, unknown> = gql`
   fragment BillerTariffFields on BillerTariff {
     rowId
+    code
     name
     feeAmount
     feeMode
     validFrom
     validTo
+    isActive
     createdAt
     updatedAt
   }
