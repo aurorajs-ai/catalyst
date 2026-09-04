@@ -57,21 +57,70 @@ describe('BillerDeleteTariffsHandler', () => {
 
   it('rejects a queryStatement carrying limit/offset instead of running a partially guarded delete', async () => {
     // The repository's delete() ignores limit/offset and removes every row matching
-    // `where` (see the handler's comment). Simulate that here: `getService` (the read
-    // side) honors the `limit` and returns only TARIFF_ID_1, but the device-reference
-    // probe filters like the real repository would — by the `tariffId.in` list it
-    // actually receives — so a device on TARIFF_ID_2 (matched by `where`, but outside
-    // the "limited" window) is invisible to a probe scoped to TARIFF_ID_1 alone. Without
-    // the guard under test, this reaches `deleteService.main` unguarded.
-    getService.main.mockResolvedValue([{ id: TARIFF_ID_1, code: 'O387' }]);
-    getDevicesService.main.mockImplementation(({ where }) => {
-      const devices = [{ id: 'device-1', tariffId: TARIFF_ID_2 }];
-      return Promise.resolve(devices.filter((device) => where.tariffId.in.includes(device.tariffId)));
-    });
-
+    // `where` (see the handler's comment): a bounded queryStatement would let the
+    // device-reference guard above check a smaller window than the delete actually
+    // touches. The guard must throw before either downstream service is called.
     const queryStatement = { where: { code: { iLike: 'O%' } }, limit: 1 };
 
     await expect(handler.main(queryStatement)).rejects.toThrow(BadRequestException);
+    expect(getService.main).not.toHaveBeenCalled();
+    expect(getDevicesService.main).not.toHaveBeenCalled();
+    expect(deleteService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects a queryStatement carrying offset for the same reason as limit', async () => {
+    const queryStatement = { where: { code: { iLike: 'O%' } }, offset: 5 };
+
+    await expect(handler.main(queryStatement)).rejects.toThrow(BadRequestException);
+    expect(getService.main).not.toHaveBeenCalled();
+    expect(getDevicesService.main).not.toHaveBeenCalled();
+    expect(deleteService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects a queryStatement carrying aggregation, which strips the ids the device guard needs', async () => {
+    // `aggregation` forces the core-builder fallback, whose selection replaces
+    // the returned columns with only the grouped/aggregate fields — the read
+    // side would return rows with no real `id`, so `tariffs.map(t => t.id)`
+    // could never feed a meaningful device-reference probe.
+    const queryStatement = {
+      where: { code: { iLike: 'O%' } },
+      aggregation: { fields: [{ fn: 'count' as const, field: 'id' }] },
+    };
+
+    await expect(handler.main(queryStatement)).rejects.toThrow(BadRequestException);
+    expect(getService.main).not.toHaveBeenCalled();
+    expect(getDevicesService.main).not.toHaveBeenCalled();
+    expect(deleteService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects a constraint carrying limit — constraint is merged into the same statement as queryStatement', async () => {
+    // `DrizzleCriteria.mergeQueryConstraintStatement` deep-merges `constraint`
+    // into `queryStatement`, so `constraint: { limit: 1 }` reaches the delete
+    // exactly like `queryStatement: { limit: 1 }` would. Both the resolver
+    // (`@Args('constraint')`) and the controller (`@Body('constraint')`)
+    // forward it from the client with no sanitising layer.
+    const constraint = { limit: 1 };
+
+    await expect(handler.main(undefined, constraint)).rejects.toThrow(BadRequestException);
+    expect(getService.main).not.toHaveBeenCalled();
+    expect(getDevicesService.main).not.toHaveBeenCalled();
+    expect(deleteService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects a constraint carrying offset for the same reason as limit', async () => {
+    const constraint = { offset: 10 };
+
+    await expect(handler.main(undefined, constraint)).rejects.toThrow(BadRequestException);
+    expect(getService.main).not.toHaveBeenCalled();
+    expect(getDevicesService.main).not.toHaveBeenCalled();
+    expect(deleteService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects a constraint carrying aggregation for the same reason as queryStatement', async () => {
+    const constraint = { aggregation: { fields: [{ fn: 'count' as const, field: 'id' }] } };
+
+    await expect(handler.main(undefined, constraint)).rejects.toThrow(BadRequestException);
+    expect(getService.main).not.toHaveBeenCalled();
     expect(getDevicesService.main).not.toHaveBeenCalled();
     expect(deleteService.main).not.toHaveBeenCalled();
   });

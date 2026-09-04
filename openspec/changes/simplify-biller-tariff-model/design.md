@@ -224,7 +224,7 @@ and is out of scope; if it is ever wanted, it belongs in the generator's seeder 
 disproportionate — it would ship a permanent, versioned SQL artefact to tidy six rows in developer
 databases that are recreated freely.
 
-### D7 — The migration: generated, destructive, and made unattended with one hand-added `DELETE`
+### D7 — The migration: generated, destructive, and made unattended with hand-added `DELETE`s
 
 Flow, per `catalyst-schema-migrations`:
 
@@ -232,7 +232,7 @@ Flow, per `catalyst-schema-migrations`:
 1. delete/edit the *.schema.ts files (via the module deletion + the regen of tariff and device)
 2. pnpm db:generate --name simplify-biller-tariff-model     # offline; --name is mandatory
 3. read migration.sql end to end before it is ever applied
-4. hand-add a leading DELETE FROM "biller_tariff"; (this section) — DML, no re-generation needed
+4. hand-add four leading DELETEs (this section) — DML, no re-generation needed
 5. pnpm db:migrate                                          # or let the boot runner apply it
 6. pnpm db:check                                            # must exit 0 (what CI runs)
 ```
@@ -268,22 +268,51 @@ needs a `code` value for every pre-existing row, and at this point in the projec
 nothing but the two seeded demo rows — there is no operator-created tariff to invent a code for, so
 the backfill step would be inventing data to satisfy a migration for rows nobody needs kept.
 
-**Decision taken: the migration clears `biller_tariff` itself, and the boot seeder immediately
-refills it.** A leading `DELETE FROM "biller_tariff";` statement was hand-added to the generated
-`migration.sql`, with a comment explaining why. This makes the migration unattended and idempotent
-across both a fresh database (the `DELETE` is a no-op) and a seeded one (the `DELETE` empties the
-table before the `NOT NULL` columns are added) — nobody, including CI or another developer's machine,
-needs a manual cleanup step before applying it. Safety here rests entirely on `BillerTariffSeeder`:
-it runs at boot right after migrations apply, decides presence per fixed default id, and recreates
-both defaults (`ANNUAL-STD` at `15.00`, `PAY-PER-USE-STD` at `2.00`) the moment the table is empty
-(D8) — the deletion is safe only because the very next thing that happens puts the two rows straight
-back.
+**Decision taken: the migration clears `biller_tariff`, and everything that would dangle if it did
+so alone, and the boot seeder immediately refills the tariff defaults.** Clearing `biller_tariff`
+alone would leave every `biller_device` row pointing at a `tariff_id` that no longer exists — the
+exact state D4's mandatory, unconstrained FK must never allow. So the DELETE is not one statement but
+four, in child-to-parent order, each hand-added ahead of the generated DDL:
+
+```sql
+DELETE FROM "biller_charge";
+DELETE FROM "biller_transit";
+DELETE FROM "biller_device";
+DELETE FROM "biller_tariff";
+```
+
+No `biller` table declares a foreign key (`avoidConstraint: true` throughout every relationship in
+this bounded context), so nothing enforces this order at the database level — it is imposed by the
+application's own reference columns: `biller_charge.deviceId` and `biller_transit.deviceId` point at
+`biller_device`, and `biller_device.tariffId` points at `biller_tariff`. Clearing depth-first (leaves
+before roots) means no statement ever leaves a dangling pointer behind it, even transiently between
+two statements of the same migration.
+
+**Two tables are deliberately left out of the clearing list, on two different grounds.**
+
+- **`biller_customer` is out because nothing this migration clears is referenced BY it.** The
+  reference direction in this bounded context always points from a child row at its parent
+  (`device` → `tariff`, `charge`/`transit` → `device`), never the reverse, so a customer can never
+  hold a dangling pointer into what this migration removes. A customer left with no devices is a
+  valid state on its own.
+- **`biller_service` is out because its only id-shaped reference is to `biller_customer`, which this
+  migration preserves.** `biller_service.customerId` is a real (if `avoidConstraint`-only) FK to
+  `biller_customer`; `biller_service.deviceCode` is declared free text, not a foreign key —
+  `cliter/biller/service.aurora.yaml` states outright that the source `pan` column "may be empty for
+  an app-only customer or may name a device absent from the device master... a value matching no
+  device is still a valid record." A `biller_service` row whose `deviceCode` stops matching any
+  `biller_device` row after this migration is the same, already-tolerated state the schema was
+  designed for, not a new dangling pointer this migration introduces. Clearing it would destroy data
+  the migration has no structural reason to touch, so it is not in the list.
 
 **The cost, stated plainly.** A developer who had created additional tariffs from the panel loses
-them; the fix is to re-create them after the seeder repopulates the two defaults. Measured at the
-time this migration was written: the table held exactly the two seeded rows, no `biller_device` row
-referenced any tariff, and no customer data existed in this bounded context — the deletion's blast
-radius was, in practice, zero rows of real consequence.
+them, along with every device, transit and charge row in this bounded context (`biller_service` and
+`biller_customer` rows survive). The fix for the tariffs is to re-create them after the seeder
+repopulates the two defaults; there is no equivalent recovery for the cleared device/transit/charge
+rows short of re-importing them. Measured at the time this migration was written: the table held
+exactly the two seeded tariff rows, `biller_device` held no rows at all (so the four DELETEs execute
+against empty or near-empty tables), and no real customer data existed in this bounded context — the
+deletion's blast radius was, in practice, zero rows of real consequence.
 
 **Why `snapshot.json` still needed no regeneration.** The hand-added statement is DML (`DELETE`,
 not `ALTER`/`CREATE`/`DROP`): it changes no schema, so the snapshot `drizzle-kit generate` produced
@@ -400,8 +429,10 @@ mode); this change only keeps the mirror byte-consistent with the source it mirr
   `Warning: GraphQL type generation failed`. → Reconcile `.graphql` origins first, then re-run the
   type generation by hand.
 - **The generated migration cannot be applied to a populated `biller_tariff`** (D7). → The migration
-  itself now clears the table with a hand-added `DELETE`, and the boot seeder refills both defaults
-  immediately after — no manual cleanup step is owed to anyone applying it.
+  itself now clears `biller_tariff` and the tables that would otherwise dangle if it did
+  (`biller_charge`, `biller_transit`, `biller_device`) with four hand-added `DELETE`s, and the boot
+  seeder refills the two tariff defaults immediately after — no manual cleanup step is owed to anyone
+  applying it.
 - **Worktrees share the dev database and migrate-on-boot defaults to true.** Booting this branch
   applies its unmerged, destructive migration to the shared dev database immediately. → Treat that as
   a fact of the environment: know it before booting, and do not assume the dev database reflects
@@ -419,11 +450,19 @@ mode); this change only keeps the mirror byte-consistent with the source it mirr
   migrations against `dbMigrations.map((m) => m.name)` — the stored hash is written to
   `drizzle.__drizzle_migrations` but never compared. Consequence: a database where a *previous*
   version of this migration's folder already applied successfully will never re-run the corrected
-  statements in D7, even after this fix lands — a repair there needs a brand-new migration folder,
-  not an edit to this one. Moot today: `biller_device` holds no rows anywhere reachable, so no
-  database has actually run the earlier, miscommented version of this migration. If that ever
-  changes, the remedy is a follow-up migration folder that re-applies the corrected DML, not a hand
-  edit to this folder's `migration.sql`.
+  statements, even after a fix lands — a repair there needs a brand-new migration folder, not an
+  edit to this one. **Not moot.** The shared development database already has this folder recorded
+  in `drizzle.__drizzle_migrations`: it ran, and `biller_device` reads back empty *because* that
+  run's `DELETE FROM "biller_device";` already executed there — not because no database had run this
+  folder yet. This round of fixes changes only prose in D7 above plus one DML statement (dropping
+  the unexplained `DELETE FROM "biller_service";`, see the migration's own comment) — on the
+  development database, which already applied this folder under its previous content, that removed
+  statement will never be un-run: `migrate()` will not touch this folder there again regardless of
+  what its SQL says now. Any `biller_service` rows that database held before its first boot on this
+  branch are already gone, and this fix does not bring them back. A database that has not yet applied
+  this folder gets the corrected, four-statement version directly on its first (and only) run of it.
+  If a retroactive repair of the development database is ever needed, the remedy is a follow-up
+  migration folder, never a hand edit to this folder's `migration.sql`.
 
 ## Migration Plan
 
@@ -435,9 +474,9 @@ mode); this change only keeps the mirror byte-consistent with the source it mirr
    (`node packages/cli/bin/run.js`) — the `catalyst` on `PATH` is the published npm package and does
    not carry this repo's generator.
 4. Reconcile `.origin` files one at a time; audit `git diff` over the BC-scoped files.
-5. `pnpm db:generate --name simplify-biller-tariff-model`, read the SQL, hand-add a leading
-   `DELETE FROM "biller_tariff";` (D7 — DML only, no `snapshot.json` regeneration needed), apply,
-   `pnpm db:check`.
+5. `pnpm db:generate --name simplify-biller-tariff-model`, read the SQL, hand-add four leading
+   `DELETE`s in child-to-parent order (`biller_charge`, `biller_transit`, `biller_device`,
+   `biller_tariff` — D7, DML only, no `snapshot.json` regeneration needed), apply, `pnpm db:check`.
 6. Seed test first, then the seed constant.
 7. Builds, boot smoke, i18n sweep, mirror regeneration.
 

@@ -13,6 +13,43 @@ import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/co
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
+// The repository's `delete()` compiles ONLY the `where` clause (`compileWhereSql`
+// never reads `limit`/`offset`, and ignores `aggregation` entirely — see
+// `executeDelete`/`compileWhereSql` in `@aurorajs.dev/core-back`), so neither a
+// bounded nor a grouped delete is expressible here: every row matching `where`
+// gets removed regardless of what the caller passed.
+//
+// `constraint` is exactly as client-supplied as `queryStatement`: the resolver
+// forwards `@Args('constraint')` and the controller `@Body('constraint')` with
+// no sanitising layer, and `DrizzleCriteria.mergeQueryConstraintStatement`
+// deep-merges both into one statement — `constraint: { limit: 1 }` reaches the
+// delete exactly like `queryStatement: { limit: 1 }` would.
+//
+// `aggregation` forces the core-builder fallback (`DrizzleCriteria.translate`),
+// whose `buildAggregationSelection` replaces the selected columns with only the
+// grouped/aggregate fields. The device-reference guard below reads `tariffs`
+// from the READ side (`getService`, unaffected by this handler's own guard) and
+// maps it to ids (`tariffs.map((tariff) => tariff.id)`) — with `aggregation`
+// present those rows carry no real `id`, so the probe degenerates to
+// `tariffId: { in: [undefined, ...] } }` while the delete (which ignores
+// `aggregation` just like it ignores `limit`/`offset`) still removes every row
+// matching `where`. Reject all three keys on BOTH arguments instead of
+// silently under-guarding the batch.
+const BULK_DELETE_UNSUPPORTED_KEYS = ['limit', 'offset', 'aggregation'] as const;
+
+function assertNoBulkDeleteBypassKey(
+  argName: 'queryStatement' | 'constraint',
+  statement: QueryStatement | undefined,
+): void {
+  for (const key of BULK_DELETE_UNSUPPORTED_KEYS) {
+    if (statement?.[key] !== undefined) {
+      throw new BadRequestException(
+        `Bulk tariff deletion does not support "${argName}.${key}": the repository always deletes every row matching "where", ignoring ${key}`,
+      );
+    }
+  }
+}
+
 @Injectable()
 export class BillerDeleteTariffsHandler {
   constructor(
@@ -29,17 +66,8 @@ export class BillerDeleteTariffsHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<BillerTariff[]> {
-    // The repository's `delete()` compiles ONLY the `where` clause (`compileWhereSql`
-    // never reads `limit`/`offset`), so a bounded delete is not expressible here: every
-    // row matching `where` gets removed regardless of what the caller passed. Accepting
-    // `limit`/`offset` would let the device-reference guard above check a smaller window
-    // than the delete actually touches, reopening the dangling `device.tariffId` this
-    // guard exists to prevent. Reject the request instead of silently under-guarding it.
-    if (queryStatement?.limit !== undefined || queryStatement?.offset !== undefined) {
-      throw new BadRequestException(
-        'Bulk tariff deletion does not support "limit"/"offset": the repository always deletes every row matching "where"',
-      );
-    }
+    assertNoBulkDeleteBypassKey('queryStatement', queryStatement);
+    assertNoBulkDeleteBypassKey('constraint', constraint);
 
     const tariffs = await this.getService.main(queryStatement, constraint, handlerMeta);
 

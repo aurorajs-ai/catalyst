@@ -52,6 +52,20 @@ The write side SHALL refuse to delete a tariff while at least one device referen
 - **WHEN** an operator deletes a tariff that at least one device references
 - **THEN** the write is rejected naming the tariff as still referenced, no row is deleted, and the tariff remains readable afterwards
 
+### Requirement: The bulk delete guard cannot be bypassed by a bounded or grouped read
+
+Batch tariff deletion SHALL reject `limit`, `offset` and `aggregation` when present on either the `queryStatement` or the `constraint` argument, naming the argument and the key, because the underlying delete always removes every row matching `where` regardless of these keys, while the device-reference guard reads its candidate set from the same arguments — a caller-supplied bound or grouping would let the guard check fewer tariffs than the delete actually removes.
+
+#### Scenario: A bounded constraint is refused exactly like a bounded query
+
+- **WHEN** an operator issues a batch tariff delete whose `constraint` carries `limit` or `offset`
+- **THEN** the write is rejected naming `constraint` and the offending key, and no row is deleted
+
+#### Scenario: A grouped read is refused on either argument
+
+- **WHEN** an operator issues a batch tariff delete whose `queryStatement` or `constraint` carries `aggregation`
+- **THEN** the write is rejected naming the offending argument and `aggregation`, and no row is deleted
+
 ### Requirement: The tariff in force at billing time is the only one the model records
 
 The model SHALL record only a device's CURRENT tariff, and SHALL NOT record the history of which tariff a device carried between which dates, because a tariff change is always aligned to the device's fee anniversary and therefore never needs proration or a retroactive lookup.
