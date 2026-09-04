@@ -10,7 +10,6 @@ import { BillerSeeder } from './biller.seeder';
 import { BillerChargeApiControllers, BillerChargeApiResolvers } from './charge';
 import { BillerCustomerApiControllers, BillerCustomerApiResolvers } from './customer';
 import { BillerDeviceApiControllers, BillerDeviceApiResolvers } from './device';
-import { BillerPromotionApiControllers, BillerPromotionApiResolvers } from './promotion';
 import { BillerServiceApiControllers, BillerServiceApiResolvers } from './service';
 import { BillerTariffApiControllers, BillerTariffApiResolvers } from './tariff';
 import { BillerTransitApiControllers, BillerTransitApiResolvers } from './transit';
@@ -23,7 +22,6 @@ import { BillerTransitApiControllers, BillerTransitApiResolvers } from './transi
     ...BillerDeviceApiControllers,
     ...BillerTransitApiControllers,
     ...BillerServiceApiControllers,
-    ...BillerPromotionApiControllers,
     ...BillerChargeApiControllers,
   ],
   providers: [
@@ -37,7 +35,6 @@ import { BillerTransitApiControllers, BillerTransitApiResolvers } from './transi
     ...BillerDeviceApiResolvers,
     ...BillerTransitApiResolvers,
     ...BillerServiceApiResolvers,
-    ...BillerPromotionApiResolvers,
     ...BillerChargeApiResolvers,
   ],
 })

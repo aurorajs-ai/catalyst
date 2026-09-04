@@ -11,7 +11,7 @@ export const billerDeviceTable = pgTable(
     rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     customerId: uuid('customer_id').notNull(),
     code: varchar('code', { length: 64 }).notNull(),
-    tariffId: uuid('tariff_id'),
+    tariffId: uuid('tariff_id').notNull(),
     feeMode: varchar('fee_mode').notNull().default('ANNUAL'),
     serialNumber: varchar('serial_number', { length: 64 }),
     licensePlate: varchar('license_plate', { length: 16 }),

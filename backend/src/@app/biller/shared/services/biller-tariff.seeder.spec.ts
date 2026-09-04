@@ -51,6 +51,19 @@ describe('BillerTariffSeeder', () => {
     );
   });
 
+  it('seeds the annual default at 15.00 and the pay-per-use default at 2.00, each with a distinct code', () => {
+    const [annualDefault, payPerUseDefault] = BILLER_DEFAULT_TARIFFS;
+
+    expect(annualDefault.feeMode).toBe(BillerTariffFeeModeEnum.ANNUAL);
+    expect(annualDefault.feeAmount).toBe(15.0);
+    expect(payPerUseDefault.feeMode).toBe(BillerTariffFeeModeEnum.PAY_PER_USE);
+    expect(payPerUseDefault.feeAmount).toBe(2.0);
+
+    expect(annualDefault.code.length).toBeGreaterThan(0);
+    expect(payPerUseDefault.code.length).toBeGreaterThan(0);
+    expect(annualDefault.code).not.toBe(payPerUseDefault.code);
+  });
+
   it('creates only the missing default when the table already holds the other one', async () => {
     const [annualDefault, payPerUseDefault] = BILLER_DEFAULT_TARIFFS;
     getTariffsHandler.main.mockResolvedValue([annualDefault]);
@@ -66,6 +79,18 @@ describe('BillerTariffSeeder', () => {
     getTariffsHandler.main.mockResolvedValue([
       ...BILLER_DEFAULT_TARIFFS,
       { id: 'existing-1', name: 'Tarifa personalizada' },
+    ]);
+
+    await seeder.onApplicationBootstrap();
+
+    expect(createTariffHandler.main).not.toHaveBeenCalled();
+  });
+
+  it('writes nothing when a seeded default was edited to a different feeAmount, because presence is decided on id alone', async () => {
+    const [annualDefault, payPerUseDefault] = BILLER_DEFAULT_TARIFFS;
+    getTariffsHandler.main.mockResolvedValue([
+      { ...annualDefault, feeAmount: 999.99 }, // same fixed id, an operator's edited amount
+      payPerUseDefault,
     ]);
 
     await seeder.onApplicationBootstrap();

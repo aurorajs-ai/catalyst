@@ -174,7 +174,7 @@ import { TariffListActionsCell } from './tariff-list-actions-cell.component';
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>{{ t('Delete') }} {{ t('biller.tariff.Tariff') }}</h2>
             <p hlmAlertDialogDescription>
-              {{ t('DeleteConfirmation', { name: tariffToDelete()?.name }) }}
+              {{ t('DeleteConfirmation', { name: tariffToDelete()?.code }) }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>

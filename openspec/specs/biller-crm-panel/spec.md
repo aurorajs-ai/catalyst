@@ -3,19 +3,19 @@
 ## Purpose
 
 Defines the simulated CRM face of the biller panel: the screens an operator uses to keep the
-master data that feeds the invoicing cycle — customers, devices, tariffs, promotions and one-off
+master data that feeds the invoicing cycle — customers, devices, tariffs and one-off
 charges — plus read access to the transits and services loaded from the source file.
 
 ## Requirements
 
-### Requirement: The panel exposes the bounded context as one navigation section
+### Requirement: The panel exposes the six biller modules as one navigation section
 
-The panel SHALL present the seven biller modules grouped under a single navigation section labelled `Facturador` in Spanish, each entry gated by that module's access permission and each screen reachable by its own route.
+The panel SHALL present the six biller modules grouped under a single navigation section labelled `Facturador` in Spanish, each entry gated by that module's access permission and each screen reachable by its own route.
 
-#### Scenario: The section lists the seven modules
+#### Scenario: The section lists the six modules
 
 - **WHEN** an operator holding every `biller.*` access permission opens the panel
-- **THEN** the sidebar shows a `Facturador` section containing entries for customers, devices, transits, services, tariffs, promotions and charges
+- **THEN** the sidebar shows a `Facturador` section containing entries for customers, devices, transits, services, tariffs and charges, and no entry for promotions
 
 #### Scenario: A module without permission is not offered
 
@@ -26,6 +26,11 @@ The panel SHALL present the seven biller modules grouped under a single navigati
 
 - **WHEN** any biller list or detail screen is opened with the panel in Spanish
 - **THEN** every visible literal renders its Spanish translation and no raw `biller.*` translation key appears on screen
+
+#### Scenario: No orphan promotion label survives
+
+- **WHEN** the panel's biller translation bundles and the navigation bundle are inspected
+- **THEN** they carry no `promotion` key block and no `Promotions` navigation key
 
 ### Requirement: The operator manages the customer master
 
@@ -74,38 +79,24 @@ An operator SHALL be able to change a device's fee mode between annual and pay-p
 - **WHEN** an operator sets the pay-per-use start date and leaves the end date empty
 - **THEN** both values are persisted, the end date as empty
 
-### Requirement: The operator assigns a tariff to a device
+### Requirement: The operator assigns a tariff to every device
 
-An operator SHALL be able to assign a tariff to a device, or leave it unassigned, choosing from the tariff master rather than typing a fee amount on the device.
+An operator SHALL assign a tariff to every device from the tariff master, and the panel SHALL NOT offer "no tariff" as a choice, because a device without a plan is not a valid business state.
 
 #### Scenario: A tariff is selected from the master
 
 - **WHEN** an operator opens a device form
 - **THEN** the tariff field offers the tariffs held in the tariff master and persists the selected one
 
-#### Scenario: A device may carry no tariff
+#### Scenario: A device cannot be saved without a tariff
 
-- **WHEN** an operator saves a device with no tariff selected
-- **THEN** the device is persisted with an empty tariff
+- **WHEN** an operator submits a device form with no tariff selected
+- **THEN** the form reports the tariff as required and the device is not created
 
-### Requirement: The operator manages promotions bound to a device
+#### Scenario: Changing a device's tariff is a single edit
 
-An operator SHALL be able to create, edit and delete promotions, each bound to one device, setting its code, description, scope, rule type, rule value, validity window and active flag.
-
-#### Scenario: A promotion is created against a device
-
-- **WHEN** an operator creates a promotion, selects a device and sets a validity window
-- **THEN** the promotion is persisted against that device and appears in the promotion list
-
-#### Scenario: The same promotion code is reusable across devices
-
-- **WHEN** an operator creates a second promotion with the same code against a different device
-- **THEN** the create succeeds; the code is not treated as unique
-
-#### Scenario: A promotion is deactivated without being deleted
-
-- **WHEN** an operator clears a promotion's active flag
-- **THEN** the promotion remains in the list, flagged inactive
+- **WHEN** an operator selects a different tariff on an existing device and saves
+- **THEN** the device reads back against the new tariff, with no second record to create or close
 
 ### Requirement: The operator issues one-off charges
 
@@ -123,12 +114,27 @@ An operator SHALL be able to issue a one-off charge from the panel against a cus
 
 ### Requirement: The operator edits the tariff master
 
-An operator SHALL be able to create, edit and delete tariffs from the panel, including changing a fee amount live during a demonstration, and the panel's value SHALL take precedence over any seeded default from that point on.
+An operator SHALL be able to create, edit and delete tariffs from the panel — setting the plan's code, name, fee amount, fee mode, validity window and active flag — including changing a fee amount live during a demonstration, and the panel's value SHALL take precedence over any seeded default from that point on.
 
 #### Scenario: A fee amount changed in the panel persists across a restart
 
 - **WHEN** an operator changes a tariff's fee amount and the application is restarted
 - **THEN** the panel still shows the operator's amount, not the seeded default
+
+#### Scenario: A discounted plan is created as its own tariff
+
+- **WHEN** an operator creates a tariff with its own code, a name such as "Friends and family" and a lower fee amount
+- **THEN** the tariff is persisted and is offered to every device form, alongside the standard plan
+
+#### Scenario: A duplicate code is reported on the form
+
+- **WHEN** an operator submits a tariff whose code already exists
+- **THEN** the create fails and the operator is shown the error instead of a silent success
+
+#### Scenario: A tariff is deactivated from the panel without being deleted
+
+- **WHEN** an operator clears a tariff's active flag and saves
+- **THEN** the tariff remains in the tariff list, flagged inactive, and the devices assigned to it keep their assignment
 
 ### Requirement: The operator toggles the simulated billing failure per customer
 
