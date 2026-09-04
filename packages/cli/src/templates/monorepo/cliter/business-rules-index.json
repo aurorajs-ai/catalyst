@@ -1,9 +1,9 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
   "totalFiles": 30,
-  "totalRules": 87,
-  "activeRules": 76,
-  "derogatedRules": 11,
+  "totalRules": 89,
+  "activeRules": 77,
+  "derogatedRules": 12,
   "proposedRules": 0,
   "byId": {
     "BR-BILLER-005": {
@@ -52,6 +52,8 @@
         "backend/src/@app/biller/device/domain/biller-device.field-schema.ts",
         "backend/src/@app/biller/device/application/create/**",
         "backend/src/@app/biller/device/application/update/**",
+        "backend/src/@app/biller/tariff/application/delete/**",
+        "backend/src/@api/biller/device/graphql/biller-device.graphql",
         "frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts"
       ],
       "keywords": [
@@ -60,11 +62,54 @@
         "deliveredAt",
         "fecha de entrega",
         "independiente de createdAt",
-        "independent of createdAt and registeredAt"
+        "independent of createdAt and registeredAt",
+        "tariffId obligatorio",
+        "mandatory tariffId",
+        "sin prorrateo",
+        "no proration",
+        "sin foreign key en base de datos",
+        "no database foreign key"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-04"
+      "last_updated": "2026-09-05"
+    },
+    "BR-BILLER-007": {
+      "id": "BR-BILLER-007",
+      "title": "Todo dispositivo factura contra exactamente una tarifa, y el cambio de tarifa se alinea siempre al aniversario de cobro del dispositivo, sin prorrateo ni historial de asignación",
+      "filePath": "cliter/biller/business-rules/device.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/device"
+      ],
+      "paths": [
+        "cliter/biller/device.aurora.yaml",
+        "backend/src/@app/biller/device/domain/biller-device.field-schema.ts",
+        "backend/src/@app/biller/device/application/create/**",
+        "backend/src/@app/biller/device/application/update/**",
+        "backend/src/@app/biller/tariff/application/delete/**",
+        "backend/src/@api/biller/device/graphql/biller-device.graphql",
+        "frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts"
+      ],
+      "keywords": [
+        "aniversario de la cuota anual",
+        "annual fee anniversary",
+        "deliveredAt",
+        "fecha de entrega",
+        "independiente de createdAt",
+        "independent of createdAt and registeredAt",
+        "tariffId obligatorio",
+        "mandatory tariffId",
+        "sin prorrateo",
+        "no proration",
+        "sin foreign key en base de datos",
+        "no database foreign key"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-05"
     },
     "BR-BILLER-002": {
       "id": "BR-BILLER-002",
@@ -90,9 +135,9 @@
         "intervalo cerrado",
         "closed interval inclusive bounds"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-09-04"
+      "last_updated": "2026-09-05"
     },
     "BR-BILLER-004": {
       "id": "BR-BILLER-004",
@@ -118,11 +163,53 @@
         "id fijo por defecto",
         "fixed default id",
         "base de datos fuente de verdad",
-        "database is the source of truth"
+        "database is the source of truth",
+        "la tarifa es la promoción",
+        "tariff is the promotion",
+        "ventana de vigencia cerrada",
+        "closed validity window",
+        "código comercial único",
+        "unique commercial code"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-04"
+      "last_updated": "2026-09-05"
+    },
+    "BR-BILLER-006": {
+      "id": "BR-BILLER-006",
+      "title": "La tarifa ES la promoción: un plan con nombre, `code` comercial único, importe y una ventana de vigencia cerrada `[validFrom, validTo]`",
+      "filePath": "cliter/biller/business-rules/tariff.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/tariff"
+      ],
+      "paths": [
+        "cliter/biller/tariff.aurora.yaml",
+        "backend/src/@app/biller/tariff/**",
+        "backend/src/@app/biller/shared/services/biller-tariff.seed.ts",
+        "backend/src/@app/biller/shared/services/biller-tariff.seeder.ts",
+        "backend/src/@app/biller/shared/services/biller-tariff.seeder.spec.ts",
+        "frontend/src/app/domains/admin/apps/biller/tariff/**"
+      ],
+      "keywords": [
+        "siembra por tarifa faltante",
+        "seeded per missing default",
+        "id fijo por defecto",
+        "fixed default id",
+        "base de datos fuente de verdad",
+        "database is the source of truth",
+        "la tarifa es la promoción",
+        "tariff is the promotion",
+        "ventana de vigencia cerrada",
+        "closed validity window",
+        "código comercial único",
+        "unique commercial code"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-05"
     },
     "BR-BILLER-003": {
       "id": "BR-BILLER-003",
@@ -4357,8 +4444,10 @@
     "biller": [
       "BR-BILLER-005",
       "BR-BILLER-001",
+      "BR-BILLER-007",
       "BR-BILLER-002",
       "BR-BILLER-004",
+      "BR-BILLER-006",
       "BR-BILLER-003"
     ],
     "business-partner-portal": [
@@ -4510,13 +4599,15 @@
       "BR-BILLER-005"
     ],
     "biller/device": [
-      "BR-BILLER-001"
+      "BR-BILLER-001",
+      "BR-BILLER-007"
     ],
     "biller/promotion": [
       "BR-BILLER-002"
     ],
     "biller/tariff": [
-      "BR-BILLER-004"
+      "BR-BILLER-004",
+      "BR-BILLER-006"
     ],
     "biller/transit": [
       "BR-BILLER-003"
@@ -4805,22 +4896,52 @@
       "BR-BILLER-005"
     ],
     "aniversario de la cuota anual": [
-      "BR-BILLER-001"
+      "BR-BILLER-001",
+      "BR-BILLER-007"
     ],
     "annual fee anniversary": [
-      "BR-BILLER-001"
+      "BR-BILLER-001",
+      "BR-BILLER-007"
     ],
     "deliveredat": [
-      "BR-BILLER-001"
+      "BR-BILLER-001",
+      "BR-BILLER-007"
     ],
     "fecha de entrega": [
-      "BR-BILLER-001"
+      "BR-BILLER-001",
+      "BR-BILLER-007"
     ],
     "independiente de createdat": [
-      "BR-BILLER-001"
+      "BR-BILLER-001",
+      "BR-BILLER-007"
     ],
     "independent of createdat and registeredat": [
-      "BR-BILLER-001"
+      "BR-BILLER-001",
+      "BR-BILLER-007"
+    ],
+    "tariffid obligatorio": [
+      "BR-BILLER-001",
+      "BR-BILLER-007"
+    ],
+    "mandatory tariffid": [
+      "BR-BILLER-001",
+      "BR-BILLER-007"
+    ],
+    "sin prorrateo": [
+      "BR-BILLER-001",
+      "BR-BILLER-007"
+    ],
+    "no proration": [
+      "BR-BILLER-001",
+      "BR-BILLER-007"
+    ],
+    "sin foreign key en base de datos": [
+      "BR-BILLER-001",
+      "BR-BILLER-007"
+    ],
+    "no database foreign key": [
+      "BR-BILLER-001",
+      "BR-BILLER-007"
     ],
     "ventana de vigencia": [
       "BR-BILLER-002"
@@ -4841,22 +4962,52 @@
       "BR-BILLER-002"
     ],
     "siembra por tarifa faltante": [
-      "BR-BILLER-004"
+      "BR-BILLER-004",
+      "BR-BILLER-006"
     ],
     "seeded per missing default": [
-      "BR-BILLER-004"
+      "BR-BILLER-004",
+      "BR-BILLER-006"
     ],
     "id fijo por defecto": [
-      "BR-BILLER-004"
+      "BR-BILLER-004",
+      "BR-BILLER-006"
     ],
     "fixed default id": [
-      "BR-BILLER-004"
+      "BR-BILLER-004",
+      "BR-BILLER-006"
     ],
     "base de datos fuente de verdad": [
-      "BR-BILLER-004"
+      "BR-BILLER-004",
+      "BR-BILLER-006"
     ],
     "database is the source of truth": [
-      "BR-BILLER-004"
+      "BR-BILLER-004",
+      "BR-BILLER-006"
+    ],
+    "la tarifa es la promoción": [
+      "BR-BILLER-004",
+      "BR-BILLER-006"
+    ],
+    "tariff is the promotion": [
+      "BR-BILLER-004",
+      "BR-BILLER-006"
+    ],
+    "ventana de vigencia cerrada": [
+      "BR-BILLER-004",
+      "BR-BILLER-006"
+    ],
+    "closed validity window": [
+      "BR-BILLER-004",
+      "BR-BILLER-006"
+    ],
+    "código comercial único": [
+      "BR-BILLER-004",
+      "BR-BILLER-006"
+    ],
+    "unique commercial code": [
+      "BR-BILLER-004",
+      "BR-BILLER-006"
     ],
     "importes sin recalcular": [
       "BR-BILLER-003"
@@ -7429,31 +7580,50 @@
     {
       "pattern": "cliter/biller/device.aurora.yaml",
       "ruleIds": [
-        "BR-BILLER-001"
+        "BR-BILLER-001",
+        "BR-BILLER-007"
       ]
     },
     {
       "pattern": "backend/src/@app/biller/device/domain/biller-device.field-schema.ts",
       "ruleIds": [
-        "BR-BILLER-001"
+        "BR-BILLER-001",
+        "BR-BILLER-007"
       ]
     },
     {
       "pattern": "backend/src/@app/biller/device/application/create/**",
       "ruleIds": [
-        "BR-BILLER-001"
+        "BR-BILLER-001",
+        "BR-BILLER-007"
       ]
     },
     {
       "pattern": "backend/src/@app/biller/device/application/update/**",
       "ruleIds": [
-        "BR-BILLER-001"
+        "BR-BILLER-001",
+        "BR-BILLER-007"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/biller/tariff/application/delete/**",
+      "ruleIds": [
+        "BR-BILLER-001",
+        "BR-BILLER-007"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/biller/device/graphql/biller-device.graphql",
+      "ruleIds": [
+        "BR-BILLER-001",
+        "BR-BILLER-007"
       ]
     },
     {
       "pattern": "frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts",
       "ruleIds": [
-        "BR-BILLER-001"
+        "BR-BILLER-001",
+        "BR-BILLER-007"
       ]
     },
     {
@@ -7483,37 +7653,43 @@
     {
       "pattern": "cliter/biller/tariff.aurora.yaml",
       "ruleIds": [
-        "BR-BILLER-004"
+        "BR-BILLER-004",
+        "BR-BILLER-006"
       ]
     },
     {
       "pattern": "backend/src/@app/biller/tariff/**",
       "ruleIds": [
-        "BR-BILLER-004"
+        "BR-BILLER-004",
+        "BR-BILLER-006"
       ]
     },
     {
       "pattern": "backend/src/@app/biller/shared/services/biller-tariff.seed.ts",
       "ruleIds": [
-        "BR-BILLER-004"
+        "BR-BILLER-004",
+        "BR-BILLER-006"
       ]
     },
     {
       "pattern": "backend/src/@app/biller/shared/services/biller-tariff.seeder.ts",
       "ruleIds": [
-        "BR-BILLER-004"
+        "BR-BILLER-004",
+        "BR-BILLER-006"
       ]
     },
     {
       "pattern": "backend/src/@app/biller/shared/services/biller-tariff.seeder.spec.ts",
       "ruleIds": [
-        "BR-BILLER-004"
+        "BR-BILLER-004",
+        "BR-BILLER-006"
       ]
     },
     {
       "pattern": "frontend/src/app/domains/admin/apps/biller/tariff/**",
       "ruleIds": [
-        "BR-BILLER-004"
+        "BR-BILLER-004",
+        "BR-BILLER-006"
       ]
     },
     {
