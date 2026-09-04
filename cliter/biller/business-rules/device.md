@@ -80,8 +80,11 @@ formalmente es `cliter/biller/device.aurora.yaml:87-90`.
 
 ### Reglas relacionadas
 
-- **BR-BILLER-002** — vive en `promotion.md`. Comparte con esta regla el mismo destino futuro: el
-  motor de facturación que aún no existe en este change consumirá ambos invariantes
-  (aniversario del dispositivo, ventana de vigencia de la promoción) para decidir cargos.
+- **BR-BILLER-002** — vive en `promotion.md`. El agregado `promotion` que esa regla describía fue
+  eliminado por el change `simplify-biller-tariff-model` (colapsado en `tariff`); la regla sigue
+  en ese archivo, pendiente de derogación formal en la tarea 10.1 del change (post-archive). El
+  invariante sucesor —la ventana de vigencia `[validFrom, validTo]`— vive ahora en `tariff`, y es
+  ese invariante, junto con el aniversario del dispositivo que describe esta regla, el que el
+  futuro motor de facturación consumirá para decidir cargos.
 - **BR-BILLER-004** — vive en `tariff.md`. El importe que se cobrará en el aniversario lo fija la
   tarifa asignada (`device.tariffId`), no este agregado.

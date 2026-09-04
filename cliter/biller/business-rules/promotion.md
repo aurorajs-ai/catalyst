@@ -60,24 +60,29 @@ y cualquier fecha igual o posterior a `startsAt` cae dentro de ella.
 
 ### Implementa
 
-- `cliter/biller/promotion.aurora.yaml:78-90` — declaración de `startsAt` (`nullable: false`),
-  `endsAt` (`nullable: true`, "Null means the window has no end") e `isActive`
-  (`defaultValue: true`); la descripción del agregado (línea 16) fija explícitamente la semántica
-  del intervalo cerrado.
-- `backend/src/@app/biller/promotion/domain/biller-promotion.field-schema.ts:62-76` — field
-  schema generado: `startsAt`/`endsAt` como handlers `date` independientes (sin regla cruzada que
-  valide `startsAt <= endsAt`), `isActive` como `boolean` simple.
-- No existe hoy ningún handler que calcule "aplicable" — verificado que ningún archivo de
-  `application/create/` ni `application/update/` de `biller/promotion` referencia `startsAt` ni
-  `endsAt` (grep sin resultados): el intervalo cerrado es, por ahora, un contrato de datos para el
-  futuro motor de facturación, no una computación activa en este código.
+- `openspec/changes/archive/2026-09-04-add-biller-master-data/specs/biller-master-data/spec.md:210-221`
+  — el requisito "Promotion validity window semantics" que declaró originalmente esta semántica
+  sobre `startsAt`/`endsAt`/`isActive`. El propio agregado `promotion` (antes en
+  cliter/biller/promotion.aurora.yaml y backend/src/@app/biller/promotion/, ambos eliminados) ya
+  no existe: el change `simplify-biller-tariff-model` lo eliminó porque el cliente retiró el
+  modelo de descuento por reglas y colapsó `promotion` en `tariff`.
+- `backend/src/database/migrations/drizzle/20260904195613_simplify-biller-tariff-model/migration.sql`
+  — la migración que ejecuta el `DROP TABLE "biller_promotion"`; es el punto donde el intervalo
+  cerrado que esta regla describe deja de tener un agregado que lo persista.
+- El sucesor formal del invariante vive en `cliter/biller/tariff.aurora.yaml` (`validFrom`/`validTo`)
+  y en `openspec/changes/simplify-biller-tariff-model/specs/biller-master-data/spec.md`, requisito
+  "Tariff master: the named, coded, priced plan" — esta regla queda pendiente de derogación formal
+  en la tarea 10.1 de ese change (post-archive), no en este edit.
 
 ### Tests
 
-No hay tests ejecutables hoy para `biller/promotion`. El contrato está declarado en
-`openspec/specs/biller-master-data/spec.md`, requisito "Promotion validity window semantics", con
-los escenarios "A null end date means an open window" y "Both boundary dates are inside the
-window" — el artefacto que lo declara formalmente es `cliter/biller/promotion.aurora.yaml:78-90`.
+No hay tests ejecutables hoy para `biller/promotion` — el agregado fue eliminado por
+`simplify-biller-tariff-model`. El contrato histórico está declarado en
+`openspec/changes/archive/2026-09-04-add-biller-master-data/specs/biller-master-data/spec.md`,
+requisito "Promotion validity window semantics", con los escenarios "A null end date means an
+open window" y "Both boundary dates are inside the window" — el artefacto que lo declaraba
+formalmente (cliter/biller/promotion.aurora.yaml:78-90) ya no existe; su sucesor es
+`cliter/biller/tariff.aurora.yaml` (`validFrom`/`validTo`).
 
 ### Reglas relacionadas
 

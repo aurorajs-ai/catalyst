@@ -59,7 +59,7 @@ describe('BillerTariffSeeder', () => {
     expect(payPerUseDefault.feeMode).toBe(BillerTariffFeeModeEnum.PAY_PER_USE);
     expect(payPerUseDefault.feeAmount).toBe(2.0);
 
-    expect(payPerUseDefault.code).toEqual(expect.any(String));
+    expect(annualDefault.code.length).toBeGreaterThan(0);
     expect(payPerUseDefault.code.length).toBeGreaterThan(0);
     expect(annualDefault.code).not.toBe(payPerUseDefault.code);
   });
