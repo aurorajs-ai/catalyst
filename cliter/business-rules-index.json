@@ -1,11 +1,156 @@
 {
-  "generatedAt": "2026-09-03T22:16:55.728Z",
+  "generatedAt": "2026-09-04T15:02:57.564Z",
   "totalFiles": 29,
-  "totalRules": 80,
-  "activeRules": 69,
+  "totalRules": 85,
+  "activeRules": 74,
   "derogatedRules": 11,
   "proposedRules": 0,
   "byId": {
+    "BR-BILLER-005": {
+      "id": "BR-BILLER-005",
+      "title": "`isBillingFailureSimulated` es una utilidad de demostración sin equivalente en producción, y el panel debe etiquetarla visiblemente como tal, nunca como un estado real de facturación",
+      "filePath": "cliter/biller/business-rules/customer.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/customer"
+      ],
+      "paths": [
+        "cliter/biller/customer.aurora.yaml",
+        "backend/src/@app/biller/customer/domain/biller-customer.field-schema.ts",
+        "backend/src/@app/biller/customer/infrastructure/drizzle/biller-drizzle-customer.schema.ts",
+        "frontend/src/app/domains/admin/apps/biller/customer/features/customer-form.component.ts",
+        "frontend/src/app/domains/admin/apps/biller/customer/customer.columns.ts",
+        "frontend/public/i18n/biller/es.json",
+        "frontend/public/i18n/biller/en.json"
+      ],
+      "keywords": [
+        "simulación de fallo de facturación",
+        "billing failure simulation",
+        "isBillingFailureSimulated",
+        "utilidad de demo",
+        "demo-only utility",
+        "etiquetado visible como demo"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-09-04"
+    },
+    "BR-BILLER-001": {
+      "id": "BR-BILLER-001",
+      "title": "El aniversario de la cuota anual de un dispositivo es su fecha de entrega (`deliveredAt`), nunca la fecha de creación del registro ni la de alta del cliente",
+      "filePath": "cliter/biller/business-rules/device.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/device"
+      ],
+      "paths": [
+        "cliter/biller/device.aurora.yaml",
+        "backend/src/@app/biller/device/domain/biller-device.field-schema.ts",
+        "backend/src/@app/biller/device/application/create/**",
+        "backend/src/@app/biller/device/application/update/**",
+        "frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts"
+      ],
+      "keywords": [
+        "aniversario de la cuota anual",
+        "annual fee anniversary",
+        "deliveredAt",
+        "fecha de entrega",
+        "independiente de createdAt",
+        "independent of createdAt and registeredAt"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-04"
+    },
+    "BR-BILLER-002": {
+      "id": "BR-BILLER-002",
+      "title": "La ventana de vigencia de una promoción es el intervalo cerrado `[startsAt, endsAt]`, y un `endsAt` nulo significa vigencia abierta sin fin",
+      "filePath": "cliter/biller/business-rules/promotion.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/promotion"
+      ],
+      "paths": [
+        "cliter/biller/promotion.aurora.yaml",
+        "backend/src/@app/biller/promotion/domain/biller-promotion.field-schema.ts",
+        "backend/src/@app/biller/promotion/application/create/**",
+        "backend/src/@app/biller/promotion/application/update/**"
+      ],
+      "keywords": [
+        "ventana de vigencia",
+        "validity window",
+        "endsAt nulo vigencia abierta",
+        "open-ended validity",
+        "intervalo cerrado",
+        "closed interval inclusive bounds"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-04"
+    },
+    "BR-BILLER-004": {
+      "id": "BR-BILLER-004",
+      "title": "En cada arranque, el sembrador crea cada tarifa por defecto que falte en la tabla, decidiendo fila a fila contra el id fijo del default, sin tocar nunca una fila ya existente",
+      "filePath": "cliter/biller/business-rules/tariff.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/tariff"
+      ],
+      "paths": [
+        "cliter/biller/tariff.aurora.yaml",
+        "backend/src/@app/biller/tariff/**",
+        "backend/src/@app/biller/shared/services/biller-tariff.seed.ts",
+        "backend/src/@app/biller/shared/services/biller-tariff.seeder.ts",
+        "backend/src/@app/biller/shared/services/biller-tariff.seeder.spec.ts",
+        "frontend/src/app/domains/admin/apps/biller/tariff/**"
+      ],
+      "keywords": [
+        "siembra por tarifa faltante",
+        "seeded per missing default",
+        "id fijo por defecto",
+        "fixed default id",
+        "base de datos fuente de verdad",
+        "database is the source of truth"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-04"
+    },
+    "BR-BILLER-003": {
+      "id": "BR-BILLER-003",
+      "title": "Los importes de un tránsito llegan ya valorados por la concesionaria del peaje; el biller los agrega en periodos de facturación pero nunca los recalcula",
+      "filePath": "cliter/biller/business-rules/transit.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/transit"
+      ],
+      "paths": [
+        "cliter/biller/transit.aurora.yaml",
+        "backend/src/@app/biller/transit/domain/biller-transit.field-schema.ts",
+        "backend/src/@app/biller/transit/application/create/**"
+      ],
+      "keywords": [
+        "importes sin recalcular",
+        "amounts not recalculated",
+        "valorado por la concesionaria",
+        "stored as delivered",
+        "agregación sin revalorar",
+        "aggregates never revalues"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-04"
+    },
     "BR-BPP-001": {
       "id": "BR-BPP-001",
       "title": "Provisión atómica del IamTenant hijo al crear un business-partner",
@@ -4127,6 +4272,13 @@
     }
   },
   "byBoundedContext": {
+    "biller": [
+      "BR-BILLER-005",
+      "BR-BILLER-001",
+      "BR-BILLER-002",
+      "BR-BILLER-004",
+      "BR-BILLER-003"
+    ],
     "business-partner-portal": [
       "BR-BPP-001",
       "BR-BPP-002",
@@ -4270,6 +4422,21 @@
     ]
   },
   "byAggregate": {
+    "biller/customer": [
+      "BR-BILLER-005"
+    ],
+    "biller/device": [
+      "BR-BILLER-001"
+    ],
+    "biller/promotion": [
+      "BR-BILLER-002"
+    ],
+    "biller/tariff": [
+      "BR-BILLER-004"
+    ],
+    "biller/transit": [
+      "BR-BILLER-003"
+    ],
     "business-partner-portal/business-partner": [
       "BR-BPP-001",
       "BR-BPP-002"
@@ -4531,6 +4698,96 @@
     ]
   },
   "byKeyword": {
+    "simulación de fallo de facturación": [
+      "BR-BILLER-005"
+    ],
+    "billing failure simulation": [
+      "BR-BILLER-005"
+    ],
+    "isbillingfailuresimulated": [
+      "BR-BILLER-005"
+    ],
+    "utilidad de demo": [
+      "BR-BILLER-005"
+    ],
+    "demo-only utility": [
+      "BR-BILLER-005"
+    ],
+    "etiquetado visible como demo": [
+      "BR-BILLER-005"
+    ],
+    "aniversario de la cuota anual": [
+      "BR-BILLER-001"
+    ],
+    "annual fee anniversary": [
+      "BR-BILLER-001"
+    ],
+    "deliveredat": [
+      "BR-BILLER-001"
+    ],
+    "fecha de entrega": [
+      "BR-BILLER-001"
+    ],
+    "independiente de createdat": [
+      "BR-BILLER-001"
+    ],
+    "independent of createdat and registeredat": [
+      "BR-BILLER-001"
+    ],
+    "ventana de vigencia": [
+      "BR-BILLER-002"
+    ],
+    "validity window": [
+      "BR-BILLER-002"
+    ],
+    "endsat nulo vigencia abierta": [
+      "BR-BILLER-002"
+    ],
+    "open-ended validity": [
+      "BR-BILLER-002"
+    ],
+    "intervalo cerrado": [
+      "BR-BILLER-002"
+    ],
+    "closed interval inclusive bounds": [
+      "BR-BILLER-002"
+    ],
+    "siembra por tarifa faltante": [
+      "BR-BILLER-004"
+    ],
+    "seeded per missing default": [
+      "BR-BILLER-004"
+    ],
+    "id fijo por defecto": [
+      "BR-BILLER-004"
+    ],
+    "fixed default id": [
+      "BR-BILLER-004"
+    ],
+    "base de datos fuente de verdad": [
+      "BR-BILLER-004"
+    ],
+    "database is the source of truth": [
+      "BR-BILLER-004"
+    ],
+    "importes sin recalcular": [
+      "BR-BILLER-003"
+    ],
+    "amounts not recalculated": [
+      "BR-BILLER-003"
+    ],
+    "valorado por la concesionaria": [
+      "BR-BILLER-003"
+    ],
+    "stored as delivered": [
+      "BR-BILLER-003"
+    ],
+    "agregación sin revalorar": [
+      "BR-BILLER-003"
+    ],
+    "aggregates never revalues": [
+      "BR-BILLER-003"
+    ],
     "business partner": [
       "BR-BPP-001",
       "BR-BPP-002"
@@ -6983,6 +7240,156 @@
     ]
   },
   "byPath": [
+    {
+      "pattern": "cliter/biller/customer.aurora.yaml",
+      "ruleIds": [
+        "BR-BILLER-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/biller/customer/domain/biller-customer.field-schema.ts",
+      "ruleIds": [
+        "BR-BILLER-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/biller/customer/infrastructure/drizzle/biller-drizzle-customer.schema.ts",
+      "ruleIds": [
+        "BR-BILLER-005"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/biller/customer/features/customer-form.component.ts",
+      "ruleIds": [
+        "BR-BILLER-005"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/biller/customer/customer.columns.ts",
+      "ruleIds": [
+        "BR-BILLER-005"
+      ]
+    },
+    {
+      "pattern": "frontend/public/i18n/biller/es.json",
+      "ruleIds": [
+        "BR-BILLER-005"
+      ]
+    },
+    {
+      "pattern": "frontend/public/i18n/biller/en.json",
+      "ruleIds": [
+        "BR-BILLER-005"
+      ]
+    },
+    {
+      "pattern": "cliter/biller/device.aurora.yaml",
+      "ruleIds": [
+        "BR-BILLER-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/biller/device/domain/biller-device.field-schema.ts",
+      "ruleIds": [
+        "BR-BILLER-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/biller/device/application/create/**",
+      "ruleIds": [
+        "BR-BILLER-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/biller/device/application/update/**",
+      "ruleIds": [
+        "BR-BILLER-001"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts",
+      "ruleIds": [
+        "BR-BILLER-001"
+      ]
+    },
+    {
+      "pattern": "cliter/biller/promotion.aurora.yaml",
+      "ruleIds": [
+        "BR-BILLER-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/biller/promotion/domain/biller-promotion.field-schema.ts",
+      "ruleIds": [
+        "BR-BILLER-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/biller/promotion/application/create/**",
+      "ruleIds": [
+        "BR-BILLER-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/biller/promotion/application/update/**",
+      "ruleIds": [
+        "BR-BILLER-002"
+      ]
+    },
+    {
+      "pattern": "cliter/biller/tariff.aurora.yaml",
+      "ruleIds": [
+        "BR-BILLER-004"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/biller/tariff/**",
+      "ruleIds": [
+        "BR-BILLER-004"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/biller/shared/services/biller-tariff.seed.ts",
+      "ruleIds": [
+        "BR-BILLER-004"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/biller/shared/services/biller-tariff.seeder.ts",
+      "ruleIds": [
+        "BR-BILLER-004"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/biller/shared/services/biller-tariff.seeder.spec.ts",
+      "ruleIds": [
+        "BR-BILLER-004"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/biller/tariff/**",
+      "ruleIds": [
+        "BR-BILLER-004"
+      ]
+    },
+    {
+      "pattern": "cliter/biller/transit.aurora.yaml",
+      "ruleIds": [
+        "BR-BILLER-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/biller/transit/domain/biller-transit.field-schema.ts",
+      "ruleIds": [
+        "BR-BILLER-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/biller/transit/application/create/**",
+      "ruleIds": [
+        "BR-BILLER-003"
+      ]
+    },
     {
       "pattern": "backend/src/@app/business-partner-portal/business-partner/**",
       "ruleIds": [
