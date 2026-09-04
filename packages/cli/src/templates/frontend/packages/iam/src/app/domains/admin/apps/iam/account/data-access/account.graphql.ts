@@ -224,6 +224,11 @@ export const meAccountQuery: TypedDocumentNode<IamMeAccountQuery, IamMeAccountQu
         name
         surname
       }
+      roles {
+        id
+        defaultRedirection
+        hasHiddenVerticalNavigation
+      }
     }
   }
 `;

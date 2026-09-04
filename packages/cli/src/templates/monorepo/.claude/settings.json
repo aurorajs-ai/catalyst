@@ -97,6 +97,16 @@
             "timeout": 15
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npx --loglevel=error tsx \"$CLAUDE_PROJECT_DIR/.claude/hooks/auto-allow-readonly-bash.ts\"",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "PostToolUse": [

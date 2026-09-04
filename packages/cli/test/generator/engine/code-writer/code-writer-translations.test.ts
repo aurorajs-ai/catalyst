@@ -104,12 +104,20 @@ describe('CodeWriter.generateFrontTranslations', () => {
       sandbox.cleanup();
     });
 
-    /** `Zebra` before `Alpha`, and the module sub-object last: sorting moves all three. */
+    /**
+     * `Zebra` before `Alpha`, and the module sub-object last: sorting moves all three.
+     *
+     * The disorder IS the fixture — these tests assert that seeding a key leaves every
+     * pre-existing key where the developer put it. Letting `perfectionist/sort-objects` sort it
+     * would delete the very condition under test.
+     */
+    /* eslint-disable perfectionist/sort-objects */
     const unsortedBody = {
       Zebra: 'zebra',
       Alpha: 'alpha',
       role: { Zebra: 'zebra', Alpha: 'alpha' },
     };
+    /* eslint-enable perfectionist/sort-objects */
 
     it('seeding a new key leaves every pre-existing key in its original position', async () => {
       writeI18n(sandbox.i18nDir, 'en', unsortedBody);
