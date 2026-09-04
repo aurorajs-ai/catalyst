@@ -1,4 +1,4 @@
-import { ConflictException } from '@nestjs/common';
+import { BadRequestException, ConflictException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 import { BillerDeleteTariffsService, BillerGetTariffsService } from '@app/biller/tariff';
@@ -52,6 +52,27 @@ describe('BillerDeleteTariffsHandler', () => {
     getDevicesService.main.mockResolvedValue([{ id: 'device-1', tariffId: TARIFF_ID_1 }]);
 
     await expect(handler.main()).rejects.toThrow(ConflictException);
+    expect(deleteService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects a queryStatement carrying limit/offset instead of running a partially guarded delete', async () => {
+    // The repository's delete() ignores limit/offset and removes every row matching
+    // `where` (see the handler's comment). Simulate that here: `getService` (the read
+    // side) honors the `limit` and returns only TARIFF_ID_1, but the device-reference
+    // probe filters like the real repository would — by the `tariffId.in` list it
+    // actually receives — so a device on TARIFF_ID_2 (matched by `where`, but outside
+    // the "limited" window) is invisible to a probe scoped to TARIFF_ID_1 alone. Without
+    // the guard under test, this reaches `deleteService.main` unguarded.
+    getService.main.mockResolvedValue([{ id: TARIFF_ID_1, code: 'O387' }]);
+    getDevicesService.main.mockImplementation(({ where }) => {
+      const devices = [{ id: 'device-1', tariffId: TARIFF_ID_2 }];
+      return Promise.resolve(devices.filter((device) => where.tariffId.in.includes(device.tariffId)));
+    });
+
+    const queryStatement = { where: { code: { iLike: 'O%' } }, limit: 1 };
+
+    await expect(handler.main(queryStatement)).rejects.toThrow(BadRequestException);
+    expect(getDevicesService.main).not.toHaveBeenCalled();
     expect(deleteService.main).not.toHaveBeenCalled();
   });
 
