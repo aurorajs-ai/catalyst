@@ -92,6 +92,30 @@ Use the worktree's own CLI, never the `catalyst` on `PATH` (that is the publishe
 
 ## 10. After `/opsx:archive`
 
+- [ ] 10.0 Hand-correct the two main-spec `## Purpose` preambles — `openspec archive` (and the
+      `openspec-sync-specs` skill it uses) leaves a main spec's existing `## Purpose` alone even
+      when a delta spec would say otherwise, so neither delta spec in this change carries a
+      `## Purpose` block and the sync will not touch these sentences on its own.
+  - In `openspec/specs/biller-master-data/spec.md`, replace:
+    "Defines the master data model of the `biller` bounded context: the seven aggregates that hold the
+    customers, devices, transits, one-off services, tariffs, promotions and one-off charges of the
+    Bip&Drive invoicing proof of concept, together with the invariants that the later import, billing
+    and invoicing changes rely on."
+    with:
+    "Defines the master data model of the `biller` bounded context: the six aggregates that hold the
+    customers, devices, transits, one-off services, tariffs and one-off charges of the
+    Bip&Drive invoicing proof of concept, together with the invariants that the later import, billing
+    and invoicing changes rely on."
+  - In `openspec/specs/biller-crm-panel/spec.md`, replace:
+    "Defines the simulated CRM face of the biller panel: the screens an operator uses to keep the
+    master data that feeds the invoicing cycle — customers, devices, tariffs, promotions and one-off
+    charges — plus read access to the transits and services loaded from the source file."
+    with:
+    "Defines the simulated CRM face of the biller panel: the screens an operator uses to keep the
+    master data that feeds the invoicing cycle — customers, devices, tariffs and one-off
+    charges — plus read access to the transits and services loaded from the source file."
+  - Verify neither file's Purpose still mentions "seven" or "promotions" afterward.
+
 - [ ] 10.1 Run `/business-rules:promote` and verify it derogates BR-BILLER-002 in `cliter/biller/business-rules/promotion.md` (state → `derogated`, `Origen` naming the replacement, a `### Derogación` section appended, the file kept and the identifier never reused) and scaffolds the two rules declared in the proposal on `biller/tariff` and `biller/device` with `state: proposed` and `[VERIFICAR]` markers.
 - [ ] 10.2 Write the Spanish bodies of the two scaffolded rules (Enunciado, Casos exhaustivos, Implementa, Tests), ask the user to confirm each, then flip `state: proposed` → `active`. Verify no `[VERIFICAR]` marker is left in a section header.
 - [ ] 10.3 Refresh the in-place, non-semantic edits owed on the two `mantiene` rules: `last_updated` on BR-BILLER-001 and BR-BILLER-004, and their `### Reglas relacionadas` pointers to BR-BILLER-002 (now derogated, replaced by the new tariff rule). Verify neither rule's `Enunciado` nor any row of its case table is edited — a semantic edit would require derogation instead.

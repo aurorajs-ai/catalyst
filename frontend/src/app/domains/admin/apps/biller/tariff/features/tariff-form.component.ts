@@ -231,7 +231,7 @@ export class TariffFormComponent {
       feeMode: init?.feeMode ?? null,
       validFrom: toWireDate(init?.validFrom),
       validTo: toWireDate(init?.validTo),
-      isActive: init?.isActive ?? false,
+      isActive: init?.isActive ?? true,
     };
   });
 

@@ -441,6 +441,20 @@ the biller bounded context, so there is no deployment to roll back.
 the two new rules declared in the proposal; their Spanish bodies are written by hand afterwards, and
 `pnpm br:generate && pnpm br:validate` must pass before committing.
 
+## Deferred follow-ups
+
+- **The boolean field initialiser ignores the YAML `defaultValue`.** `TariffFormComponent`'s
+  `model` linkedSignal fell back to `init?.isActive ?? false`, hardcoded, while
+  `tariff.aurora.yaml` declares `defaultValue: true` for `isActive`. A new tariff created from the
+  panel would arrive inactive unless the operator ticked the switch — fixed here to `?? true`.
+  This is a generator defect, not a hand-authoring mistake: the codegen emits `?? false` for every
+  boolean property regardless of its YAML `defaultValue`; `customer-form.component.ts`'s identical
+  shape is only accidentally correct because that aggregate's boolean default happens to be
+  `false`. The boolean field partial should read the property's `defaultValue` instead of
+  hardcoding `false`. Framework-mode follow-up, `packages/cli/` — out of scope here. Until the
+  generator is fixed, the next `catalyst generate --force` of `biller/tariff` reverts this
+  hand-patch to `?? false` and leaves a `.origin` file to reconcile back to `?? true`.
+
 ## Open Questions
 
 - Does the import fall back to the seeded default plan for a device whose source row names no

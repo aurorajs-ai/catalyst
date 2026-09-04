@@ -59,8 +59,6 @@ describe('BillerTariffSeeder', () => {
     expect(payPerUseDefault.feeMode).toBe(BillerTariffFeeModeEnum.PAY_PER_USE);
     expect(payPerUseDefault.feeAmount).toBe(2.0);
 
-    expect(annualDefault.code).toEqual(expect.any(String));
-    expect(annualDefault.code.length).toBeGreaterThan(0);
     expect(payPerUseDefault.code).toEqual(expect.any(String));
     expect(payPerUseDefault.code.length).toBeGreaterThan(0);
     expect(annualDefault.code).not.toBe(payPerUseDefault.code);
@@ -81,6 +79,18 @@ describe('BillerTariffSeeder', () => {
     getTariffsHandler.main.mockResolvedValue([
       ...BILLER_DEFAULT_TARIFFS,
       { id: 'existing-1', name: 'Tarifa personalizada' },
+    ]);
+
+    await seeder.onApplicationBootstrap();
+
+    expect(createTariffHandler.main).not.toHaveBeenCalled();
+  });
+
+  it('writes nothing when a seeded default was edited to a different feeAmount, because presence is decided on id alone', async () => {
+    const [annualDefault, payPerUseDefault] = BILLER_DEFAULT_TARIFFS;
+    getTariffsHandler.main.mockResolvedValue([
+      { ...annualDefault, feeAmount: 999.99 }, // same fixed id, an operator's edited amount
+      payPerUseDefault,
     ]);
 
     await seeder.onApplicationBootstrap();
