@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-09-04T15:02:57.564Z`
-- Reglas totales: **85**
-  - Activas: 74
+- Generado: `2026-09-04T17:37:47.651Z`
+- Reglas totales: **87**
+  - Activas: 76
   - Derogadas: 11
   - Propuestas: 0
-- Archivos: 29
+- Archivos: 30
 
 ## Catálogo
 
@@ -50,6 +50,8 @@
 | `BR-HUB-APP-ACCOUNT-002` | La fila de preferencia se crea de forma perezosa y nunca se duplica | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-HUB-APP-ACCOUNT-003` | Alternar el favorito resetea el `sort` personal al cambiar de grupo | hub, iam | app-account, app, account | `derogated` | `informational` | 2026-06-25 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-IAM-ACCOUNT-001` | `dPermissions` se recalcula en cada emisión de token | iam, o-auth | account, application | `active` | `blocking` | 2026-06-11 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ROLE-001` | Precedencia de la ruta de aterrizaje al materializar la sesión | iam | role | `active` | `informational` | 2026-09-04 | [link](../../cliter/iam/business-rules/role.md) |
+| `BR-IAM-ROLE-002` | La navegación vertical arranca plegada cuando algún rol lo pide | iam | role | `active` | `informational` | 2026-09-04 | [link](../../cliter/iam/business-rules/role.md) |
 | `BR-IAM-USER-001` | Los campos sensibles del usuario se enmascaran en toda lectura y solo se leen crudos server-side vía repositorio | iam | user | `active` | `blocking` | 2026-07-26 | [link](../../cliter/iam/business-rules/user.md) |
 | `BR-IAM-USER-002` | Los campos sensibles de `IamUser` no son referenciables desde `where`, `order` ni `aggregation`, y su lectura cruda server-side exige una exención explícita | iam | user | `active` | `blocking` | 2026-07-26 | [link](../../cliter/iam/business-rules/user.md) |
 | `BR-LACREM-SHIPMENT-001` | La sincronización agrupa los registros de SAP por centro+material y suma las cantidades | lacrem | shipment | `active` | `informational` | 2026-06-17 | [link](../../cliter/lacrem/business-rules/shipment.md) |
