@@ -12,7 +12,7 @@ front:
   solidIcon: lucideBadgeEuro
   detailMode: dialog
   displayField: name
-description: "Tariff master of the biller bounded context: the base fee amount per `feeMode` (`ANNUAL`/`PAY_PER_USE`), versioned by a validity window so the amount can change year over year without rewriting history. Each default tariff is created at boot when its row is still missing, deciding row by row on the default's fixed id — from the first row onward the database is the only source of truth, and no boot ever overwrites, re-creates or re-reads a default that already exists. Edited live from the panel during the demonstration."
+description: "Tariff master of the biller bounded context: the base fee amount per `feeMode` (`ANNUAL`/`PAY_PER_USE`), versioned by a validity window so the amount can change year over year without rewriting history. Each default tariff is created at boot when its row is still missing, deciding row by row on the default's fixed id — from the first row onward the database is the only source of truth, and no boot ever overwrites or re-creates a default that already exists. Edited live from the panel during the demonstration."
 aggregateProperties:
   - name: id
     type: id

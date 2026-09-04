@@ -166,7 +166,7 @@ A tariff SHALL declare `name`, `feeAmount`, `feeMode` (`ANNUAL` / `PAY_PER_USE`)
 
 ### Requirement: Default tariffs are seeded when missing
 
-At boot, the tariff master SHALL create each default tariff, identified by its fixed id, that the table does not yet hold; from the first row onward the database is the only source of truth for that row, so no boot ever overwrites, re-creates or re-reads a default that already exists, and a default missing on one boot is still created on the next.
+At boot, the tariff master SHALL create each default tariff, identified by its fixed id, that the table does not yet hold; from the first row onward the database is the only source of truth for that row, so no boot ever overwrites or re-creates a default that already exists, and a default missing on one boot is still created on the next.
 
 #### Scenario: First boot on an empty table seeds the defaults
 

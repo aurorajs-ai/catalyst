@@ -56,7 +56,7 @@
 > session handling. The gate is surface-based, so it does not fire here.
 
 - [x] 8.1 SPEC CONFORMITY — run in FRESH context, NOT by the implementer, with a read-only verifier (Read/Grep/Glob plus Bash for scoped tests, never editing code): walk every requirement and scenario of `specs/biller-master-data/spec.md` and `specs/biller-crm-panel/spec.md` and classify each as implemented, partial or missing, citing evidence as `file:line` plus the covering test. Checked boxes in this file are self-reported and do not count as evidence. Any partial or missing requirement returns to implementation BEFORE the defect review runs
-- [ ] 8.2 FINAL verification — the orchestrator runs `judgment-day` (blind dual review → fix → re-judge) in FRESH context, NOT by the implementer, this being a Complex change. Do not run it from inside the implementation session; verify the verdict is clean and confirmed findings are fixed before the pull request
+- [x] 8.2 FINAL verification — the orchestrator runs `judgment-day` (blind dual review → fix → re-judge) in FRESH context, NOT by the implementer, this being a Complex change. Do not run it from inside the implementation session; verify the verdict is clean and confirmed findings are fixed before the pull request
 
 ## 9. Catalog follow-up
 

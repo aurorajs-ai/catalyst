@@ -8,8 +8,8 @@ import { BILLER_DEFAULT_TARIFFS } from './biller-tariff.seed';
  * Boot-time seed of `BillerTariff` (design D11): creates each default tariff the table is
  * still missing, deciding row by row on the default's fixed id. From the first row onward
  * the database is the only source of truth for that row — an operator's live edit during a
- * demo must survive a restart, so this never re-reads, re-creates or overwrites a default
- * that already exists. Any other row present in the table (custom or a not-yet-seeded
+ * demo must survive a restart, so this never re-creates or overwrites a default that
+ * already exists. Any other row present in the table (custom or a not-yet-seeded
  * default) never blocks the remaining defaults from being seeded on a later boot — this is
  * how the seeder self-heals a partially-seeded table.
  *
