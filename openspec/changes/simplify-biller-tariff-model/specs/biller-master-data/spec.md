@@ -122,6 +122,15 @@ At boot, the tariff master SHALL create each default tariff, identified by its f
 - **WHEN** a database already holds a default tariff row that was seeded with a previous default amount
 - **THEN** the boot leaves that row's amount exactly as stored, because presence is decided on the fixed id alone and the seed never rewrites an existing row
 
+### Requirement: Multi-tenancy and data translations are not used
+
+No aggregate of the bounded context SHALL declare tenant scoping or translatable data properties, because the proof of concept is single-tenant, single-currency and single-language on the data side; only the panel's own labels are translated.
+
+#### Scenario: No tenant column reaches the model
+
+- **WHEN** the generated persistence schema of any of the six aggregates is inspected
+- **THEN** it declares no tenant property and no per-locale data column
+
 ## REMOVED Requirements
 
 ### Requirement: Bounded context with seven aggregates
