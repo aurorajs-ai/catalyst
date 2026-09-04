@@ -5,17 +5,24 @@
 --   * `biller_device.tariff_id` becomes NOT NULL while the previous model
 --     explicitly allowed a device with no tariff yet.
 -- Clearing tariffs alone would leave every device pointing at a tariff that no
--- longer exists, so `biller_charge`, `biller_service`, `biller_transit`,
--- `biller_device` and `biller_tariff` are all cleared, in that order. No biller
--- table declares a foreign key (`avoidConstraint: true` throughout), so nothing
--- enforces this order at the database level — it is child-to-parent by the
--- application's own reference columns (`charge`/`transit` point at `device`,
--- `device` points at `tariff`), cleared depth-first so no statement ever leaves
--- a dangling pointer behind it, even transiently.
--- `biller_customer` is deliberately left out of this list: no cleared table's
--- row is referenced BY a customer column, so a customer can never hold a
--- dangling pointer into what this migration removes, and a customer with no
--- devices left is a valid state on its own.
+-- longer exists, so `biller_charge`, `biller_transit`, `biller_device` and
+-- `biller_tariff` are all cleared, in that order. No biller table declares a
+-- foreign key (`avoidConstraint: true` throughout), so nothing enforces this
+-- order at the database level — it is child-to-parent by the application's own
+-- reference columns (`charge`/`transit` point at `device`, `device` points at
+-- `tariff`), cleared depth-first so no statement ever leaves a dangling
+-- pointer behind it, even transiently.
+-- `biller_service` and `biller_customer` are deliberately left out of this
+-- list. `biller_service.customerId` points at `biller_customer`, which this
+-- migration preserves, so it can never dangle into what is cleared here.
+-- `biller_service.deviceCode` is declared free text, not a foreign key
+-- (`cliter/biller/service.aurora.yaml`: "never a foreign key... a value
+-- matching no device is still a valid record") — the source data may already
+-- name a device absent from the device master, so a row whose `deviceCode`
+-- stops matching any `biller_device` row after this migration is the same,
+-- already-valid state the schema was designed to tolerate, not a new dangling
+-- pointer. Clearing `biller_service` would therefore destroy data this
+-- migration has no structural reason to touch.
 -- Clearing is the only route available here — see this migration's design
 -- decision D7 for why the alternative (nullable column, backfill, then `SET NOT
 -- NULL`) was rejected for this table at this point in the project. There is no
@@ -25,7 +32,6 @@
 -- not written and this migration does not depend on it.
 -- This is DML: it changes no schema, so `snapshot.json` stays valid.
 DELETE FROM "biller_charge";--> statement-breakpoint
-DELETE FROM "biller_service";--> statement-breakpoint
 DELETE FROM "biller_transit";--> statement-breakpoint
 DELETE FROM "biller_device";--> statement-breakpoint
 DELETE FROM "biller_tariff";--> statement-breakpoint
