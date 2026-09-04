@@ -108,15 +108,16 @@ or the tariff seeding.
 
 ### Nuevas
 
-- en `biller/tariff` — La tarifa ES la promoción: un plan con nombre, código comercial único y
+- BR-BILLER en `biller/tariff` — La tarifa ES la promoción: un plan con nombre, código comercial único y
   precio, cuya ventana de vigencia es el intervalo cerrado `[validFrom, validTo]` con `validTo` nulo
   = vigencia abierta (sustituye a la derogada BR-BILLER-002).
-- en `biller/device` — Todo dispositivo factura contra exactamente una tarifa, y el cambio de
+- BR-BILLER en `biller/device` — Todo dispositivo factura contra exactamente una tarifa, y el cambio de
   tarifa se alinea siempre al aniversario de la cuota, por lo que no hay prorrateo ni histórico de
   asignación.
 
-Both destination files already hold rules with the `BR-BILLER` prefix, so `/business-rules:promote`
-infers it and assigns the next sequential numbers; no explicit prefix declaration is needed.
+The prefix is declared explicitly above: `/business-rules:promote` infers a prefix only from an
+identifier of four segments (`BR-<BC>-<AGGREGATE>-<NNN>`), and this bounded context uses the
+three-segment `BR-BILLER-<NNN>` shape, which the inference skips.
 
 ## Harness rules applicable
 

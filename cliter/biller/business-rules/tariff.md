@@ -3,7 +3,7 @@ bounded_contexts:
   - biller
 aggregates:
   - biller/tariff
-last_updated: 2026-09-04
+last_updated: 2026-09-05
 keywords:
   - siembra por tarifa faltante
   - seeded per missing default
@@ -11,6 +11,12 @@ keywords:
   - fixed default id
   - base de datos fuente de verdad
   - database is the source of truth
+  - la tarifa es la promoción
+  - tariff is the promotion
+  - ventana de vigencia cerrada
+  - closed validity window
+  - código comercial único
+  - unique commercial code
 paths:
   - cliter/biller/tariff.aurora.yaml
   - backend/src/@app/biller/tariff/**
@@ -124,3 +130,78 @@ existingIds = Set(ids de las tarifas leídas)
   que esa tarifa por defecto exista sin que un arranque posterior la duplique ni la pise.
 - **BR-BILLER-003** — vive en `transit.md`. Comparte la disciplina de precisión decimal
   (`decimal[12,2]`, sin `float`) pero por un invariante independiente.
+
+---
+
+## BR-BILLER-006 — La tarifa ES la promoción: un plan con nombre, `code` comercial único, importe y una ventana de vigencia cerrada `[validFrom, validTo]`
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | `openspec/changes/archive/2026-09-05-simplify-biller-tariff-model/proposal.md` |
+
+### Enunciado
+
+Una `BillerTariff` es, en las propias palabras del negocio, la promoción: un plan con `name`, un
+`code` comercial único y un `feeAmount` que ya incluye cualquier descuento que lleve incorporado —
+como resumió la clienta en la reunión de alcance (Sol Ortega, 2026-06-16): «promoción no quiere
+decir para nosotros descuento, quiere decir como la tarifa asociada a ese dispositivo». Su ventana
+de vigencia es el intervalo cerrado `[validFrom, validTo]` (ambos extremos incluidos), y un
+`validTo` nulo significa que la ventana no tiene fin conocido. Reemplaza a **BR-BILLER-002**, cuyo
+agregado (`promotion`) este mismo change eliminó.
+
+### Casos exhaustivos
+
+| # | `validFrom` | `validTo`  | `isActive` | Fecha de facturación / `code` | Resultado                                                                                       |
+| - | ----------- | ---------- | ---------- | ------------------------------ | ------------------------------------------------------------------------------------------------- |
+| 1 | 2026-01-01  | 2026-06-30 | true       | 2026-01-01                      | El modelo declara la fecha dentro de la ventana (límite de inicio, inclusive)                    |
+| 2 | 2026-01-01  | 2026-06-30 | true       | 2026-06-30                      | El modelo declara la fecha dentro de la ventana (límite de fin, inclusive)                       |
+| 3 | 2026-01-01  | `null`     | true       | 2030-01-01                      | El modelo declara la fecha dentro de la ventana (abierta: sin `validTo`, cualquier fecha posterior a `validFrom` vale) |
+| 4 | 2026-01-01  | 2026-06-30 | true       | 2025-12-31                      | El modelo declara la fecha fuera de la ventana (anterior a `validFrom`)                          |
+| 5 | 2026-01-01  | `null`     | false      | 2026-06-15                      | El modelo declara la tarifa no aplicable — `isActive` en `false` anula el resto, esté o no la fecha dentro de la ventana |
+| 6 | —           | —          | —          | Se crea una segunda tarifa con un `code` que ya existe | Rechazada por el índice único de `code`; no se inserta la fila                                    |
+| 7 | —           | —          | —          | Varios `BillerDevice` con el mismo `tariffId`          | Permitido: la unicidad es de `tariff.code`, no de `device.tariffId` — varios dispositivos SÍ pueden compartir una tarifa |
+
+### Implementa
+
+- `cliter/biller/tariff.aurora.yaml:15` — descripción del módulo: "a named, coded, priced plan
+  that several devices may share, with the base fee amount ... already including any discount it
+  carries, versioned by a validity window".
+- `cliter/biller/tariff.aurora.yaml:28-33` — declaración de `code` (`index: unique`, caso 6).
+- `cliter/biller/tariff.aurora.yaml:53-60` — declaración de `validFrom`/`validTo` ("Null means the
+  tariff is valid indefinitely from `validFrom`", casos 1-4).
+- `cliter/biller/tariff.aurora.yaml:61-65` — declaración de `isActive` (caso 5).
+- `backend/src/@app/biller/tariff/domain/biller-tariff.field-schema.ts:45-59` — field schema
+  generado: `validFrom`, `validTo` e `isActive` como handlers escalares independientes, sin regla
+  cruzada entre ellos — la aplicabilidad de la ventana es un hecho de modelo (casos 1-5), no un
+  cálculo que este código ejecute; el motor de facturación que lo consumirá no existe todavía.
+- `backend/src/@app/biller/tariff/infrastructure/drizzle/biller-drizzle-tariff.schema.ts:21` y
+  `:34` — columna `code` `notNull()` con `uniqueIndex('biller_tariff_code')` (caso 6).
+- `openspec/specs/biller-master-data/spec.md:174-206` — el requisito "Tariff master: the named,
+  coded, priced plan" con los escenarios "Two tariffs cannot share a code" (caso 6), "Both boundary
+  dates are inside the validity window" (casos 1-2) y "A null end of validity means an open
+  window" (caso 3).
+
+### Tests
+
+No hay tests ejecutables hoy para la ventana de vigencia ni para la unicidad del `code` (módulo
+generado sin lógica de negocio propia más allá de la declarativa) — verificado con `find
+backend/src/@app/biller/tariff -name "*.spec.ts"`, que solo devuelve los específicos de borrado
+(`biller-delete-tariff-by-id.handler.spec.ts`, `biller-delete-tariffs.handler.spec.ts`), ajenos a
+esta regla. El contrato está declarado en `openspec/specs/biller-master-data/spec.md`, requisito
+"Tariff master: the named, coded, priced plan" — el artefacto que lo declara formalmente es
+`cliter/biller/tariff.aurora.yaml:53-65`.
+
+### Reglas relacionadas
+
+- **BR-BILLER-002** — derogada, vive en `promotion.md`. Esta regla es su sucesora formal: el
+  intervalo cerrado que BR-BILLER-002 describía sobre `promotion.startsAt`/`endsAt` es ahora
+  `tariff.validFrom`/`validTo`.
+- **BR-BILLER-004** — vive en este mismo archivo. El sembrador que crea las dos tarifas por
+  defecto opera sobre el mismo agregado que esta regla describe; los ids fijos de esos defaults
+  son independientes de la ventana de vigencia y de la unicidad de `code` que aquí se documentan.
+- **BR-BILLER-007** — vive en `device.md`. Es esta regla (`tariff`) la que un `BillerDevice`
+  referencia obligatoriamente a través de `tariffId`; la unicidad de `code` (caso 6) y el hecho de
+  que varios dispositivos compartan una tarifa (caso 7) son la base de ese invariante.
+
