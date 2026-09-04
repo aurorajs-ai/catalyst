@@ -24,14 +24,14 @@ export class BillerUpdateDeviceByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'CRM identifier for the device (e.g. "A1".."A18" in the delivered dataset), resolved at import time against transit and promotion rows that reference it by this code.',
+      'CRM identifier for the device (e.g. "A1".."A18" in the delivered dataset), resolved at import time against transit and tariff-assignment rows that reference it by this code.',
   })
   code?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'The tariff this device bills against, chosen from the tariff master rather than typed as an amount on the device. Nullable: a device may carry no tariff, e.g. before assignment from the CRM face.',
+      'The tariff this device bills against, chosen from the tariff master rather than typed as an amount on the device. Every device carries a plan — a plan with no discount is still a plan, not the absence of one.',
     example: '05e3a494-f8b6-542b-9323-e3ad10566610',
   })
   tariffId?: string;

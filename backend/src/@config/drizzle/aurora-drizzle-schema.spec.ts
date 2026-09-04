@@ -6,6 +6,7 @@
 // LOCATION (group 12.2): moved out of `@aurora/persistence/` into
 // `@config/drizzle/` — see the co-located `aurora-drizzle-schema.ts` header
 // for the HR-PORTS-001 rationale.
+import { billerSchema } from '@app/biller/biller.relations';
 import { businessPartnerPortalSchema } from '@app/business-partner-portal/business-partner-portal.relations';
 import { commonSchema } from '@app/common/common.relations';
 import { dashboardSchema } from '@app/dashboard/dashboard.relations';
@@ -34,6 +35,7 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     sapIntegrationSchema,
     partnerSchema,
     businessPartnerPortalSchema,
+    billerSchema,
     productionPlanningSchema,
   ];
 

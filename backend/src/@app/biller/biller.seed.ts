@@ -215,45 +215,6 @@ export const permissions = [
   },
   /* #endregion biller.service */
 
-  /* #region biller.promotion */
-  {
-    id: 'd2a9630e-5c09-51e3-813a-f983fe0f2cdd',
-    name: 'biller.promotion.access',
-    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
-    roleIds: [],
-  },
-  {
-    id: '5c1ea1af-4c03-54ce-8ec9-30ba23e6a441',
-    name: 'biller.promotion.get',
-    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
-    roleIds: [],
-  },
-  {
-    id: '4352b843-a3b1-5119-8e66-ab46e61d718c',
-    name: 'biller.promotion.create',
-    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
-    roleIds: [],
-  },
-  {
-    id: '86d64365-8dc4-54dc-baf8-177a5fc789bb',
-    name: 'biller.promotion.update',
-    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
-    roleIds: [],
-  },
-  {
-    id: '8c961109-addf-5e6a-af31-ef22634ca818',
-    name: 'biller.promotion.upsert',
-    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
-    roleIds: [],
-  },
-  {
-    id: 'fd7971f1-9720-502b-b068-d097f24959cd',
-    name: 'biller.promotion.delete',
-    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
-    roleIds: [],
-  },
-  /* #endregion biller.promotion */
-
   /* #region biller.charge */
   {
     id: '3001f3f1-e55c-584f-8914-4c4bdc87ddb0',

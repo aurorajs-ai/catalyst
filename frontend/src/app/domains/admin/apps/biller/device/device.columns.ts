@@ -49,8 +49,8 @@ export const getDeviceStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorFn: (row) => row.tariff?.name ?? '',
-      id: 'tariff.name',
+      accessorFn: (row) => row.tariff?.code ?? '',
+      id: 'tariff.code',
       size: 220,
       minSize: 140,
       relation: { association: 'tariff' },

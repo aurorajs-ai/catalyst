@@ -14,11 +14,6 @@ import {
   BillerDrizzleDeviceRepository,
 } from './device';
 import {
-  BillerDrizzlePromotionRepository,
-  BillerPromotionHandlers,
-  BillerPromotionServices,
-} from './promotion';
-import {
   BillerDrizzleServiceRepository,
   BillerServiceHandlers,
   BillerServiceServices,
@@ -44,7 +39,6 @@ export const BillerHandlers = [
   ...BillerDeviceHandlers,
   ...BillerTransitHandlers,
   ...BillerServiceHandlers,
-  ...BillerPromotionHandlers,
   ...BillerChargeHandlers,
 ];
 export const BillerServices = [
@@ -53,7 +47,6 @@ export const BillerServices = [
   ...BillerDeviceServices,
   ...BillerTransitServices,
   ...BillerServiceServices,
-  ...BillerPromotionServices,
   ...BillerChargeServices,
 ];
 export const BillerRepositories = [
@@ -62,6 +55,5 @@ export const BillerRepositories = [
   BillerDrizzleDeviceRepository,
   BillerDrizzleTransitRepository,
   BillerDrizzleServiceRepository,
-  BillerDrizzlePromotionRepository,
   BillerDrizzleChargeRepository,
 ];

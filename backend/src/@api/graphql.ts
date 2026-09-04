@@ -23,18 +23,6 @@ export enum BillerDeviceStatusEnum {
     INACTIVE = "INACTIVE"
 }
 
-export enum BillerPromotionScopeEnum {
-    DEVICE = "DEVICE",
-    SERVICE = "SERVICE"
-}
-
-export enum BillerPromotionRuleTypeEnum {
-    PERCENTAGE = "PERCENTAGE",
-    FIXED_AMOUNT = "FIXED_AMOUNT",
-    FREE = "FREE",
-    FORCE_PAY_PER_USE = "FORCE_PAY_PER_USE"
-}
-
 export enum BillerServiceServiceTypeEnum {
     ORA = "ORA",
     EESS = "EESS",
@@ -329,7 +317,7 @@ export interface BillerCreateDeviceInput {
     id: string;
     customerId: string;
     code: GraphQLString;
-    tariffId?: Nullable<string>;
+    tariffId: string;
     feeMode: BillerDeviceFeeModeEnum;
     serialNumber?: Nullable<GraphQLString>;
     licensePlate?: Nullable<GraphQLString>;
@@ -370,45 +358,6 @@ export interface BillerUpdateDevicesInput {
     payPerUseTo?: Nullable<GraphQLISODateTime>;
 }
 
-export interface BillerCreatePromotionInput {
-    id: string;
-    code: GraphQLString;
-    deviceId: string;
-    description?: Nullable<GraphQLString>;
-    scope: BillerPromotionScopeEnum;
-    ruleType: BillerPromotionRuleTypeEnum;
-    ruleValue?: Nullable<GraphQLFloat>;
-    startsAt: GraphQLISODateTime;
-    endsAt?: Nullable<GraphQLISODateTime>;
-    isActive: GraphQLBoolean;
-}
-
-export interface BillerUpdatePromotionByIdInput {
-    id: string;
-    code?: Nullable<GraphQLString>;
-    deviceId?: Nullable<string>;
-    description?: Nullable<GraphQLString>;
-    scope?: Nullable<BillerPromotionScopeEnum>;
-    ruleType?: Nullable<BillerPromotionRuleTypeEnum>;
-    ruleValue?: Nullable<GraphQLFloat>;
-    startsAt?: Nullable<GraphQLISODateTime>;
-    endsAt?: Nullable<GraphQLISODateTime>;
-    isActive?: Nullable<GraphQLBoolean>;
-}
-
-export interface BillerUpdatePromotionsInput {
-    id?: Nullable<string>;
-    code?: Nullable<GraphQLString>;
-    deviceId?: Nullable<string>;
-    description?: Nullable<GraphQLString>;
-    scope?: Nullable<BillerPromotionScopeEnum>;
-    ruleType?: Nullable<BillerPromotionRuleTypeEnum>;
-    ruleValue?: Nullable<GraphQLFloat>;
-    startsAt?: Nullable<GraphQLISODateTime>;
-    endsAt?: Nullable<GraphQLISODateTime>;
-    isActive?: Nullable<GraphQLBoolean>;
-}
-
 export interface BillerCreateServiceInput {
     id: string;
     requestId: GraphQLString;
@@ -444,29 +393,35 @@ export interface BillerUpdateServicesInput {
 
 export interface BillerCreateTariffInput {
     id: string;
+    code: GraphQLString;
     name: GraphQLString;
     feeAmount: GraphQLFloat;
     feeMode: BillerTariffFeeModeEnum;
     validFrom: GraphQLISODateTime;
     validTo?: Nullable<GraphQLISODateTime>;
+    isActive: GraphQLBoolean;
 }
 
 export interface BillerUpdateTariffByIdInput {
     id: string;
+    code?: Nullable<GraphQLString>;
     name?: Nullable<GraphQLString>;
     feeAmount?: Nullable<GraphQLFloat>;
     feeMode?: Nullable<BillerTariffFeeModeEnum>;
     validFrom?: Nullable<GraphQLISODateTime>;
     validTo?: Nullable<GraphQLISODateTime>;
+    isActive?: Nullable<GraphQLBoolean>;
 }
 
 export interface BillerUpdateTariffsInput {
     id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
     name?: Nullable<GraphQLString>;
     feeAmount?: Nullable<GraphQLFloat>;
     feeMode?: Nullable<BillerTariffFeeModeEnum>;
     validFrom?: Nullable<GraphQLISODateTime>;
     validTo?: Nullable<GraphQLISODateTime>;
+    isActive?: Nullable<GraphQLBoolean>;
 }
 
 export interface BillerCreateTransitInput {
@@ -2655,10 +2610,6 @@ export interface IQuery {
     billerFindDeviceById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerDevice> | Promise<Nullable<BillerDevice>>;
     billerGetDevices(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerDevice>[] | Promise<Nullable<BillerDevice>[]>;
     billerPaginateDevices(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    billerFindPromotion(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerPromotion> | Promise<Nullable<BillerPromotion>>;
-    billerFindPromotionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerPromotion> | Promise<Nullable<BillerPromotion>>;
-    billerGetPromotions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerPromotion>[] | Promise<Nullable<BillerPromotion>[]>;
-    billerPaginatePromotions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     billerFindService(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerService> | Promise<Nullable<BillerService>>;
     billerFindServiceById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerService> | Promise<Nullable<BillerService>>;
     billerGetServices(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerService>[] | Promise<Nullable<BillerService>[]>;
@@ -2958,12 +2909,6 @@ export interface IMutation {
     billerUpdateDevices(payload: BillerUpdateDevicesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerDevice>[] | Promise<Nullable<BillerDevice>[]>;
     billerDeleteDeviceById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BillerDevice> | Promise<Nullable<BillerDevice>>;
     billerDeleteDevices(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerDevice>[] | Promise<Nullable<BillerDevice>[]>;
-    billerCreatePromotion(payload: BillerCreatePromotionInput): Nullable<BillerPromotion> | Promise<Nullable<BillerPromotion>>;
-    billerCreatePromotions(payload: Nullable<BillerCreatePromotionInput>[]): boolean | Promise<boolean>;
-    billerUpdatePromotionById(payload: BillerUpdatePromotionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BillerPromotion> | Promise<Nullable<BillerPromotion>>;
-    billerUpdatePromotions(payload: BillerUpdatePromotionsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerPromotion>[] | Promise<Nullable<BillerPromotion>[]>;
-    billerDeletePromotionById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BillerPromotion> | Promise<Nullable<BillerPromotion>>;
-    billerDeletePromotions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerPromotion>[] | Promise<Nullable<BillerPromotion>[]>;
     billerCreateService(payload: BillerCreateServiceInput): Nullable<BillerService> | Promise<Nullable<BillerService>>;
     billerCreateServices(payload: Nullable<BillerCreateServiceInput>[]): boolean | Promise<boolean>;
     billerUpdateServiceById(payload: BillerUpdateServiceByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BillerService> | Promise<Nullable<BillerService>>;
@@ -3299,7 +3244,7 @@ export interface BillerDevice {
     customerId: string;
     customer?: Nullable<BillerCustomer>;
     code: GraphQLString;
-    tariffId?: Nullable<string>;
+    tariffId: string;
     tariff?: Nullable<BillerTariff>;
     feeMode: BillerDeviceFeeModeEnum;
     serialNumber?: Nullable<GraphQLString>;
@@ -3309,26 +3254,7 @@ export interface BillerDevice {
     deregisteredAt?: Nullable<GraphQLISODateTime>;
     payPerUseFrom?: Nullable<GraphQLISODateTime>;
     payPerUseTo?: Nullable<GraphQLISODateTime>;
-    promotions?: Nullable<Nullable<BillerPromotion>[]>;
     transits?: Nullable<Nullable<BillerTransit>[]>;
-    createdAt?: Nullable<GraphQLISODateTime>;
-    updatedAt?: Nullable<GraphQLISODateTime>;
-    deletedAt?: Nullable<GraphQLISODateTime>;
-}
-
-export interface BillerPromotion {
-    id: string;
-    rowId: GraphQLInt;
-    code: GraphQLString;
-    deviceId: string;
-    device?: Nullable<BillerDevice>;
-    description?: Nullable<GraphQLString>;
-    scope: BillerPromotionScopeEnum;
-    ruleType: BillerPromotionRuleTypeEnum;
-    ruleValue?: Nullable<GraphQLFloat>;
-    startsAt: GraphQLISODateTime;
-    endsAt?: Nullable<GraphQLISODateTime>;
-    isActive: GraphQLBoolean;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
@@ -3353,11 +3279,13 @@ export interface BillerService {
 export interface BillerTariff {
     id: string;
     rowId: GraphQLInt;
+    code: GraphQLString;
     name: GraphQLString;
     feeAmount: GraphQLFloat;
     feeMode: BillerTariffFeeModeEnum;
     validFrom: GraphQLISODateTime;
     validTo?: Nullable<GraphQLISODateTime>;
+    isActive: GraphQLBoolean;
     devices?: Nullable<Nullable<BillerDevice>[]>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;

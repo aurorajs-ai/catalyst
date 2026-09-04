@@ -85,7 +85,7 @@
       "path": "backend/src/@app/biller/device/application/update/biller-update-devices.service.ts"
     },
     {
-      "integrity": "sha1:c3aecfc7d931af76b2b7134c66ef936e13e97407",
+      "integrity": "sha1:faae75c89b3c3ab8bef47b101b013f4940a95b96",
       "path": "backend/src/@app/biller/device/domain/biller-device.field-schema.ts"
     },
     {
@@ -101,7 +101,7 @@
       "path": "backend/src/@app/biller/device/infrastructure/drizzle/biller-drizzle-device.repository.ts"
     },
     {
-      "integrity": "sha1:4f79d67af46bacfa155e9abb8b213adae4070941",
+      "integrity": "sha1:c73b43c926a0f50555d51f6afa2776a859d68ffd",
       "path": "backend/src/@app/biller/device/infrastructure/drizzle/biller-drizzle-device.schema.ts"
     },
     {
@@ -157,19 +157,19 @@
       "path": "backend/src/@api/biller/device/controllers/biller-update-devices.controller.ts"
     },
     {
-      "integrity": "sha1:f82b27e658a0fe380bfa8df4551b54d1ea28d466",
+      "integrity": "sha1:f84d6d32effcf87797f7c7f50cf9b2c5723c6dbe",
       "path": "backend/src/@api/biller/device/dto/biller-device.dto.ts"
     },
     {
-      "integrity": "sha1:a288d117bef819abc594ee6ca0afbe250203916c",
+      "integrity": "sha1:bafc833dc9af37d299abcc6699c52c3fce3b64df",
       "path": "backend/src/@api/biller/device/dto/biller-create-device.dto.ts"
     },
     {
-      "integrity": "sha1:7c333fc7a732769334b5125c0ecb53b7cb6ec625",
+      "integrity": "sha1:e56725168caee7863da8418769a335a573c80797",
       "path": "backend/src/@api/biller/device/dto/biller-update-device-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:d99d74551477037cacfacbeaf0fe557cc7b17831",
+      "integrity": "sha1:7d18a92ff1cf15694bfdf3eefc64359fab7f994b",
       "path": "backend/src/@api/biller/device/dto/biller-update-devices.dto.ts"
     },
     {
@@ -177,7 +177,7 @@
       "path": "backend/src/@api/biller/device/dto/index.ts"
     },
     {
-      "integrity": "sha1:1059bd6da7be58e6c65864482b2cfe531e328665",
+      "integrity": "sha1:da7b8da329bf0df1a0ebd741e10399ff5ab2ea7e",
       "path": "backend/src/@api/biller/device/graphql/biller-device.graphql"
     },
     {

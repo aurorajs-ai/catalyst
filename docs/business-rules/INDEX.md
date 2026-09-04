@@ -2,10 +2,10 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-09-04T17:37:47.651Z`
-- Reglas totales: **87**
-  - Activas: 76
-  - Derogadas: 11
+- Generado: `2026-09-04T22:48:04.171Z`
+- Reglas totales: **89**
+  - Activas: 77
+  - Derogadas: 12
   - Propuestas: 0
 - Archivos: 30
 
@@ -13,11 +13,13 @@
 
 | ID | Título | BCs | Agregados | Estado | Severidad | Last updated | Archivo |
 | -- | ------ | --- | --------- | ------ | --------- | ------------ | ------- |
-| `BR-BILLER-001` | El aniversario de la cuota anual de un dispositivo es su fecha de entrega (`deliveredAt`), nunca la fecha de creación del registro ni la de alta del cliente | biller | device | `active` | `blocking` | 2026-09-04 | [link](../../cliter/biller/business-rules/device.md) |
-| `BR-BILLER-002` | La ventana de vigencia de una promoción es el intervalo cerrado `[startsAt, endsAt]`, y un `endsAt` nulo significa vigencia abierta sin fin | biller | promotion | `active` | `blocking` | 2026-09-04 | [link](../../cliter/biller/business-rules/promotion.md) |
+| `BR-BILLER-001` | El aniversario de la cuota anual de un dispositivo es su fecha de entrega (`deliveredAt`), nunca la fecha de creación del registro ni la de alta del cliente | biller | device | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/device.md) |
+| `BR-BILLER-002` | La ventana de vigencia de una promoción es el intervalo cerrado `[startsAt, endsAt]`, y un `endsAt` nulo significa vigencia abierta sin fin | biller | promotion | `derogated` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/promotion.md) |
 | `BR-BILLER-003` | Los importes de un tránsito llegan ya valorados por la concesionaria del peaje; el biller los agrega en periodos de facturación pero nunca los recalcula | biller | transit | `active` | `blocking` | 2026-09-04 | [link](../../cliter/biller/business-rules/transit.md) |
-| `BR-BILLER-004` | En cada arranque, el sembrador crea cada tarifa por defecto que falte en la tabla, decidiendo fila a fila contra el id fijo del default, sin tocar nunca una fila ya existente | biller | tariff | `active` | `blocking` | 2026-09-04 | [link](../../cliter/biller/business-rules/tariff.md) |
+| `BR-BILLER-004` | En cada arranque, el sembrador crea cada tarifa por defecto que falte en la tabla, decidiendo fila a fila contra el id fijo del default, sin tocar nunca una fila ya existente | biller | tariff | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/tariff.md) |
 | `BR-BILLER-005` | `isBillingFailureSimulated` es una utilidad de demostración sin equivalente en producción, y el panel debe etiquetarla visiblemente como tal, nunca como un estado real de facturación | biller | customer | `active` | `informational` | 2026-09-04 | [link](../../cliter/biller/business-rules/customer.md) |
+| `BR-BILLER-006` | La tarifa ES la promoción: un plan con nombre, `code` comercial único, importe y una ventana de vigencia cerrada `[validFrom, validTo]` | biller | tariff | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/tariff.md) |
+| `BR-BILLER-007` | Todo dispositivo factura contra exactamente una tarifa, y el cambio de tarifa se alinea siempre al aniversario de cobro del dispositivo, sin prorrateo ni historial de asignación | biller | device | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/device.md) |
 | `BR-BPP-001` | Provisión atómica del IamTenant hijo al crear un business-partner | business-partner-portal | business-partner | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/business-partner.md) |
 | `BR-BPP-002` | Deprovisión atómica en cascada al borrar un business-partner | business-partner-portal | business-partner | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/business-partner.md) |
 | `BR-BPP-003` | El flag isUser gobierna el ciclo de vida de la cuenta del contacto | business-partner-portal | partner-contact | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |

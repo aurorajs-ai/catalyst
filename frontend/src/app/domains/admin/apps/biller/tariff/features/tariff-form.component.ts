@@ -9,6 +9,7 @@ import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { type BillerTariff } from '@src/src/app/aurora.types';
 
 @Component({
@@ -19,6 +20,7 @@ import { type BillerTariff } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
+    HlmSwitchImports,
     HlmSelectImports,
     DatePicker,
   ],
@@ -31,6 +33,28 @@ import { type BillerTariff } from '@src/src/app/aurora.types';
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label hlmFieldLabel>
+            {{ t('biller.tariff.Code') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <input
+            id="code"
+            aria-required="true"
+            [formField]="signalForm.code"
+            hlmInput
+          />
+          @for (error of signalForm.code().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
           <label hlmFieldLabel>
             {{ t('biller.tariff.Name') }}
@@ -138,7 +162,7 @@ import { type BillerTariff } from '@src/src/app/aurora.types';
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-12">
+        <hlm-field class="col-span-12 md:col-span-3">
           <label hlmFieldLabel>
             {{ t('biller.tariff.ValidTo') }}
           </label>
@@ -151,6 +175,28 @@ import { type BillerTariff } from '@src/src/app/aurora.types';
               {{ error | validationMessage }}
             </hlm-field-error>
           }
+        </hlm-field>
+
+        <hlm-field class="col-span-12 pt-9 md:col-span-9">
+          <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
+               reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
+               it via closest(label). A static 'for' would WIN over that binding and could
+               then disagree with the id the switch really renders. -->
+          <!-- has-data-checked:bg-transparent cancels the tint that HlmFieldLabel paints
+               when a checkable control inside it is on. Spartan means that as a card
+               affordance; a switch row does not want it. Neutralized here instead of in
+               the vendored directive, so a Spartan update cannot silently bring it back. -->
+          <label
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
+          >
+            <hlm-switch
+              class="mr-2"
+              [formField]="signalForm.isActive"
+              inputId="isActive"
+            />
+            {{ t('biller.tariff.IsActive') }}
+          </label>
         </hlm-field>
       </form>
     </ng-container>
@@ -168,24 +214,30 @@ export class TariffFormComponent {
   // form
   protected readonly model = linkedSignal<{
     id: string | null;
+    code: string;
     name: string;
     feeAmount: number | null;
     feeMode: string | null;
     validFrom: string | null;
     validTo: string | null;
+    isActive: boolean;
   }>(() => {
     const init = this.initial();
     return {
       id: init?.id ?? null,
+      code: init?.code ?? '',
       name: init?.name ?? '',
       feeAmount: init?.feeAmount ?? null,
       feeMode: init?.feeMode ?? null,
       validFrom: toWireDate(init?.validFrom),
       validTo: toWireDate(init?.validTo),
+      isActive: init?.isActive ?? true,
     };
   });
 
   readonly signalForm = form(this.model, (path) => {
+    required(path.code);
+    maxLength(path.code, 16);
     required(path.name);
     maxLength(path.name, 128);
     required(path.feeAmount);

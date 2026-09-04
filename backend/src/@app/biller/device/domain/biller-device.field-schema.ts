@@ -3,7 +3,6 @@
  * @source cliter/biller/device.aurora.yaml
  */
 import { BillerCustomerFieldSchema } from '@app/biller/customer';
-import { BillerPromotionFieldSchema } from '@app/biller/promotion';
 import { BillerTariffFieldSchema } from '@app/biller/tariff';
 import { BillerTransitFieldSchema } from '@app/biller/transit';
 import { FieldSchema } from '@aurorajs.dev/core-back';
@@ -41,7 +40,7 @@ export const BillerDeviceFieldSchema: FieldSchema[] = [
   {
     name: 'tariffId',
     type: 'id',
-    nullable: true,
+    nullable: false,
     maxLength: 36,
   },
   {
@@ -93,12 +92,6 @@ export const BillerDeviceFieldSchema: FieldSchema[] = [
     name: 'payPerUseTo',
     type: 'date',
     nullable: true,
-  },
-  {
-    name: 'promotions',
-    type: 'relation',
-    cardinality: 'many',
-    target: () => BillerPromotionFieldSchema,
   },
   {
     name: 'transits',
