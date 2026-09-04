@@ -90,4 +90,45 @@ describe('AnonymousCurrentAccountAdapter', () => {
       expect(adapter.hasPermission('hub.launchpad.access')).toBe(false);
     });
   });
+
+  // ── Role UI preference surface (MODIFIED requirement, frontend-current-user-display) ────────
+
+  describe('defaultRedirection signal', () => {
+    it('is null (no role, no session)', () => {
+      expect(adapter.defaultRedirection()).toBeNull();
+    });
+
+    it('stays null after load()', () => {
+      adapter.load();
+      expect(adapter.defaultRedirection()).toBeNull();
+    });
+  });
+
+  describe('hasHiddenVerticalNavigation signal', () => {
+    it('is false (no role, no session)', () => {
+      expect(adapter.hasHiddenVerticalNavigation()).toBe(false);
+    });
+
+    it('stays false after load()', () => {
+      adapter.load();
+      expect(adapter.hasHiddenVerticalNavigation()).toBe(false);
+    });
+  });
+
+  describe('loaded signal', () => {
+    it('is TRUE immediately — no async load to await, so a materialization must not stall', () => {
+      expect(adapter.loaded()).toBe(true);
+    });
+
+    it('stays TRUE after calling load() (no-op adapter, no query is ever issued)', () => {
+      adapter.load();
+      expect(adapter.loaded()).toBe(true);
+    });
+
+    // Non-tautological guard, mirroring the existing permissionsLoaded test above.
+    it('would fail if loaded were left false (non-tautological check)', () => {
+      const loaded = adapter.loaded();
+      expect(loaded).not.toBe(false);
+    });
+  });
 });

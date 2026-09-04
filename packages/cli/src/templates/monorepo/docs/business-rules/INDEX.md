@@ -3,21 +3,16 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **85**
-  - Activas: 74
+- Reglas totales: **82**
+  - Activas: 71
   - Derogadas: 11
   - Propuestas: 0
-- Archivos: 29
+- Archivos: 25
 
 ## Catálogo
 
 | ID | Título | BCs | Agregados | Estado | Severidad | Last updated | Archivo |
 | -- | ------ | --- | --------- | ------ | --------- | ------------ | ------- |
-| `BR-BILLER-001` | El aniversario de la cuota anual de un dispositivo es su fecha de entrega (`deliveredAt`), nunca la fecha de creación del registro ni la de alta del cliente | biller | device | `active` | `blocking` | 2026-09-04 | [link](../../cliter/biller/business-rules/device.md) |
-| `BR-BILLER-002` | La ventana de vigencia de una promoción es el intervalo cerrado `[startsAt, endsAt]`, y un `endsAt` nulo significa vigencia abierta sin fin | biller | promotion | `active` | `blocking` | 2026-09-04 | [link](../../cliter/biller/business-rules/promotion.md) |
-| `BR-BILLER-003` | Los importes de un tránsito llegan ya valorados por la concesionaria del peaje; el biller los agrega en periodos de facturación pero nunca los recalcula | biller | transit | `active` | `blocking` | 2026-09-04 | [link](../../cliter/biller/business-rules/transit.md) |
-| `BR-BILLER-004` | En cada arranque, el sembrador crea cada tarifa por defecto que falte en la tabla, decidiendo fila a fila contra el id fijo del default, sin tocar nunca una fila ya existente | biller | tariff | `active` | `blocking` | 2026-09-04 | [link](../../cliter/biller/business-rules/tariff.md) |
-| `BR-BILLER-005` | `isBillingFailureSimulated` es una utilidad de demostración sin equivalente en producción, y el panel debe etiquetarla visiblemente como tal, nunca como un estado real de facturación | biller | customer | `active` | `informational` | 2026-09-04 | [link](../../cliter/biller/business-rules/customer.md) |
 | `BR-BPP-001` | Provisión atómica del IamTenant hijo al crear un business-partner | business-partner-portal | business-partner | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/business-partner.md) |
 | `BR-BPP-002` | Deprovisión atómica en cascada al borrar un business-partner | business-partner-portal | business-partner | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/business-partner.md) |
 | `BR-BPP-003` | El flag isUser gobierna el ciclo de vida de la cuenta del contacto | business-partner-portal | partner-contact | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
@@ -50,6 +45,8 @@
 | `BR-HUB-APP-ACCOUNT-002` | La fila de preferencia se crea de forma perezosa y nunca se duplica | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-HUB-APP-ACCOUNT-003` | Alternar el favorito resetea el `sort` personal al cambiar de grupo | hub, iam | app-account, app, account | `derogated` | `informational` | 2026-06-25 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-IAM-ACCOUNT-001` | `dPermissions` se recalcula en cada emisión de token | iam, o-auth | account, application | `active` | `blocking` | 2026-06-11 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ROLE-001` | Precedencia de la ruta de aterrizaje al materializar la sesión | iam | role | `active` | `informational` | 2026-09-04 | [link](../../cliter/iam/business-rules/role.md) |
+| `BR-IAM-ROLE-002` | La navegación vertical arranca plegada cuando algún rol lo pide | iam | role | `active` | `informational` | 2026-09-04 | [link](../../cliter/iam/business-rules/role.md) |
 | `BR-IAM-USER-001` | Los campos sensibles del usuario se enmascaran en toda lectura y solo se leen crudos server-side vía repositorio | iam | user | `active` | `blocking` | 2026-07-26 | [link](../../cliter/iam/business-rules/user.md) |
 | `BR-IAM-USER-002` | Los campos sensibles de `IamUser` no son referenciables desde `where`, `order` ni `aggregation`, y su lectura cruda server-side exige una exención explícita | iam | user | `active` | `blocking` | 2026-07-26 | [link](../../cliter/iam/business-rules/user.md) |
 | `BR-NORTHWIND-SHIPMENT-001` | La sincronización agrupa los registros de SAP por centro+material y suma las cantidades | northwind | shipment | `active` | `informational` | 2026-06-17 | [link](../../cliter/northwind/business-rules/shipment.md) |
