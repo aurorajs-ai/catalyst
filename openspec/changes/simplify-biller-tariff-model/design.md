@@ -414,6 +414,16 @@ mode); this change only keeps the mirror byte-consistent with the source it mirr
   "which devices have a discount" now answers that from the device list filtered by tariff. → No
   mitigation needed for the PoC; the panel's list filtering already covers it, and the question is
   better asked of the device list anyway.
+- **`drizzle-orm` matches an applied migration by folder NAME, not by content.** Measured in
+  `backend/node_modules/drizzle-orm/migrator.utils.js`: `getMigrationsToRun` filters local
+  migrations against `dbMigrations.map((m) => m.name)` — the stored hash is written to
+  `drizzle.__drizzle_migrations` but never compared. Consequence: a database where a *previous*
+  version of this migration's folder already applied successfully will never re-run the corrected
+  statements in D7, even after this fix lands — a repair there needs a brand-new migration folder,
+  not an edit to this one. Moot today: `biller_device` holds no rows anywhere reachable, so no
+  database has actually run the earlier, miscommented version of this migration. If that ever
+  changes, the remedy is a follow-up migration folder that re-applies the corrected DML, not a hand
+  edit to this folder's `migration.sql`.
 
 ## Migration Plan
 
