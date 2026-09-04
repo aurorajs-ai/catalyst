@@ -12,7 +12,7 @@ The Aurora frontend SHALL submit username/password credentials by invoking `Auth
 - **WHEN** the user submits the login form with a valid username and password
 - **THEN** the adapter invokes the GraphQL mutation
 - **AND** `TokenStore.accessToken()` and `TokenStore.refreshToken()` become non-empty
-- **AND** the router navigates to `/`
+- **AND** the router navigates to the landing route resolved for the new session (see capability `frontend-role-ui-preferences`), which is `/` when neither an explicit redirection nor a role redirection applies
 
 #### Scenario: Invalid credentials surface in the existing Apollo error pipeline
 
@@ -99,14 +99,36 @@ The sign-in components (`sign-in.component.ts`, `login-form.ts`) SHALL NOT conta
 
 **NOTE**: rendering backend error messages as localized toasts requires the backend to emit `translation` keys in error payloads. That is a documented follow-up (tasks.md §13.2) and NOT in scope for this change.
 
-### Requirement: Successful login navigates to `/`; failure stays on `/auth/sign-in`
+### Requirement: Successful login navigates to the resolved landing route; failure stays on `/auth/sign-in`
 
-The component layer (NOT the adapter) SHALL handle navigation: on a successful `signIn(...)` emission, `router.navigate(['/'])` runs; on failure, no navigation occurs and the form remains visible for retry.
+The component layer (NOT the adapter) SHALL handle navigation: on a successful `signIn(...)` emission it MUST navigate to the landing route resolved for the new session — a validated `?redirectURL=` first, then the first role of the session carrying a validated `defaultRedirection`, then `/` — as specified by the capability `frontend-role-ui-preferences`; on failure, no navigation occurs and the form remains visible for retry.
 
-#### Scenario: Successful login navigates home
+The navigation MUST be sequenced behind the settled load of the current account, so the role
+preference is read from the session that just signed in. The `?continue=` OAuth branch is NOT
+affected by this requirement: when the sign-in carries a valid `continue` URL, the component
+establishes the hub session and hands off to the backend authorize endpoint by full-page navigation,
+with no landing resolution involved.
 
-- **WHEN** `signIn()` Observable emits `true`
-- **THEN** the component invokes `router.navigate(['/'])`
+#### Scenario: Successful login without a redirect parameter honors the role preference
+
+- **WHEN** `signIn()` emits `true` and the session's first role declares `defaultRedirection: '/dashboard'`
+- **THEN** the component navigates to `/dashboard`
+
+#### Scenario: Successful login with a safe redirect parameter honors it
+
+- **WHEN** `signIn()` emits `true` after a bounce that carried `?redirectURL=/iam/accounts`
+- **THEN** the component navigates to `/iam/accounts`, regardless of any role preference
+
+#### Scenario: Successful login with neither a parameter nor a role preference navigates home
+
+- **WHEN** `signIn()` emits `true`, no `redirectURL` was requested, and no role carries a redirection
+- **THEN** the component navigates to `/`
+
+#### Scenario: The OAuth continue branch is unaffected
+
+- **WHEN** the sign-in carries a valid `?continue=` URL
+- **THEN** the component establishes the hub session and performs the full-page handoff as before
+- **AND** no landing resolution and no router navigation are performed
 
 #### Scenario: Failed login does NOT navigate
 
