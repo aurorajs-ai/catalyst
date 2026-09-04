@@ -52,14 +52,14 @@
 
 ## 8. Quality gates (each in FRESH context, not by the implementer)
 
-- [ ] 8.1 SPEC CONFORMITY: a read-only verifier (Read/Grep/Glob + scoped test runs, never edits) walks EVERY requirement and scenario of the four delta specs under `openspec/changes/apply-role-ui-preferences-on-session/specs/` and classifies each as implemented / partial / missing with evidence (`file:line` plus the covering test). Checked boxes here are self-reported and are NOT evidence. Any partial or missing item returns to implementation before 8.2
-- [ ] 8.2 `/security-review` over the change's diff — mandatory: the diff touches `@aurora/modules/authentication`, session materialization, and redirect handling. Confirmed findings are fixed before 8.3
-- [ ] 8.3 `/code-review` (one pass, Medium tier) over the change's diff, judging TEST QUALITY as well as defects: for each new test, "would it FAIL if the logic it covers were broken?" — a tautological test is a finding to fix. Fix confirmed findings before the PR
+- [x] 8.1 SPEC CONFORMITY: a read-only verifier (Read/Grep/Glob + scoped test runs, never edits) walks EVERY requirement and scenario of the four delta specs under `openspec/changes/apply-role-ui-preferences-on-session/specs/` and classifies each as implemented / partial / missing with evidence (`file:line` plus the covering test). Checked boxes here are self-reported and are NOT evidence. Any partial or missing item returns to implementation before 8.2
+- [x] 8.2 `/security-review` over the change's diff — mandatory: the diff touches `@aurora/modules/authentication`, session materialization, and redirect handling. Confirmed findings are fixed before 8.3
+- [x] 8.3 `/code-review` (one pass, Medium tier) over the change's diff, judging TEST QUALITY as well as defects: for each new test, "would it FAIL if the logic it covers were broken?" — a tautological test is a finding to fix. Fix confirmed findings before the PR
 
 ## 9. Close the cycle
 
-- [ ] 9.1 Commit with Conventional Commits on `feat/role-default-redirection` (no AI attribution, no `Co-Authored-By`) and open the PR to `main` per `superpowers:finishing-a-development-branch`; verify CI is green on the PR (gates run on `pull_request`, not on `main`)
-- [ ] 9.2 After `/opsx:archive`, run `/business-rules:promote` to crystallize the two new `iam/role` rules declared in `proposal.md` (redirection precedence; sidebar collapsed on entry) — the promote scaffolds them as `proposed` with `[VERIFICAR]` markers in a new `cliter/iam/business-rules/role.md`, and a human writes the body and flips the state to `active`
+- [x] 9.1 Commit with Conventional Commits on `feat/role-default-redirection` (no AI attribution, no `Co-Authored-By`) and open the PR to `main` per `superpowers:finishing-a-development-branch`; verify CI is green on the PR (gates run on `pull_request`, not on `main`)
+- [x] 9.2 After `/opsx:archive`, run `/business-rules:promote` to crystallize the two new `iam/role` rules declared in `proposal.md` (redirection precedence; sidebar collapsed on entry) — the promote scaffolds them as `proposed` with `[VERIFICAR]` markers in a new `cliter/iam/business-rules/role.md`, and a human writes the body and flips the state to `active`
 - [ ] 9.3 Optional: once the identifiers exist, cite them with `@rule BR-IAM-ROLE-<NNN>` in the JSDoc of the landing resolver and of the sidebar-application branch
 
 ## 10. Fix round 1 (post dual-review — spec conformity + security, NOT CONFORMANT verdict)

@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-09-03T20:16:07.383Z",
-  "totalFiles": 24,
-  "totalRules": 80,
-  "activeRules": 69,
+  "generatedAt": "2026-09-04T15:03:37.868Z",
+  "totalFiles": 25,
+  "totalRules": 82,
+  "activeRules": 71,
   "derogatedRules": 11,
   "proposedRules": 0,
   "byId": {
@@ -2426,6 +2426,88 @@
       "severity": "blocking",
       "last_updated": "2026-06-11"
     },
+    "BR-IAM-ROLE-001": {
+      "id": "BR-IAM-ROLE-001",
+      "title": "Precedencia de la ruta de aterrizaje al materializar la sesión",
+      "filePath": "cliter/iam/business-rules/role.md",
+      "bounded_contexts": [
+        "iam"
+      ],
+      "aggregates": [
+        "iam/role"
+      ],
+      "paths": [
+        "frontend/src/@aurora/modules/authentication/shared/landing-resolver.service.ts",
+        "frontend/src/@aurora/modules/authentication/shared/resolve-landing-route.ts",
+        "frontend/src/@aurora/modules/authentication/shared/safe-redirect-path.ts",
+        "frontend/src/@aurora/modules/authentication/shared/current-account.service.ts",
+        "frontend/src/app/domains/admin/apps/iam/account/adapters/current-account.adapter.ts",
+        "frontend/src/app/domains/admin/layout/sidebar/app-sidebar.ts",
+        "frontend/src/app/domains/auth/sign-in/login-form.ts",
+        "cliter/iam/role.aurora.yaml"
+      ],
+      "keywords": [
+        "defaultRedirection",
+        "redirección predeterminada",
+        "default redirection",
+        "landing route",
+        "ruta de aterrizaje",
+        "hasHiddenVerticalNavigation",
+        "navegación vertical oculta",
+        "vertical navigation",
+        "sidebar",
+        "barra lateral",
+        "materialización de sesión",
+        "session materialization",
+        "redirectURL",
+        "impersonación",
+        "impersonation"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-09-04"
+    },
+    "BR-IAM-ROLE-002": {
+      "id": "BR-IAM-ROLE-002",
+      "title": "La navegación vertical arranca plegada cuando algún rol lo pide",
+      "filePath": "cliter/iam/business-rules/role.md",
+      "bounded_contexts": [
+        "iam"
+      ],
+      "aggregates": [
+        "iam/role"
+      ],
+      "paths": [
+        "frontend/src/@aurora/modules/authentication/shared/landing-resolver.service.ts",
+        "frontend/src/@aurora/modules/authentication/shared/resolve-landing-route.ts",
+        "frontend/src/@aurora/modules/authentication/shared/safe-redirect-path.ts",
+        "frontend/src/@aurora/modules/authentication/shared/current-account.service.ts",
+        "frontend/src/app/domains/admin/apps/iam/account/adapters/current-account.adapter.ts",
+        "frontend/src/app/domains/admin/layout/sidebar/app-sidebar.ts",
+        "frontend/src/app/domains/auth/sign-in/login-form.ts",
+        "cliter/iam/role.aurora.yaml"
+      ],
+      "keywords": [
+        "defaultRedirection",
+        "redirección predeterminada",
+        "default redirection",
+        "landing route",
+        "ruta de aterrizaje",
+        "hasHiddenVerticalNavigation",
+        "navegación vertical oculta",
+        "vertical navigation",
+        "sidebar",
+        "barra lateral",
+        "materialización de sesión",
+        "session materialization",
+        "redirectURL",
+        "impersonación",
+        "impersonation"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-09-04"
+    },
     "BR-IAM-USER-001": {
       "id": "BR-IAM-USER-001",
       "title": "Los campos sensibles del usuario se enmascaran en toda lectura y solo se leen crudos server-side vía repositorio",
@@ -4189,6 +4271,8 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
       "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002",
       "BR-IAM-USER-001",
       "BR-IAM-USER-002"
     ],
@@ -4421,6 +4505,10 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017"
+    ],
+    "iam/role": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002"
     ],
     "iam/user": [
       "BR-IAM-USER-001",
@@ -6092,6 +6180,72 @@
     "clave huérfana": [
       "BR-IAM-ACCOUNT-001"
     ],
+    "defaultredirection": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002"
+    ],
+    "redirección predeterminada": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002"
+    ],
+    "default redirection": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002"
+    ],
+    "landing route": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002"
+    ],
+    "ruta de aterrizaje": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002"
+    ],
+    "hashiddenverticalnavigation": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002"
+    ],
+    "navegación vertical oculta": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002"
+    ],
+    "vertical navigation": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002"
+    ],
+    "sidebar": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002"
+    ],
+    "barra lateral": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002"
+    ],
+    "materialización de sesión": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002"
+    ],
+    "session materialization": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002"
+    ],
+    "redirecturl": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002"
+    ],
+    "impersonación": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002",
+      "BR-OAUTH-CREDENTIAL-001",
+      "BR-OAUTH-CREDENTIAL-002",
+      "BR-OAUTH-CREDENTIAL-003"
+    ],
+    "impersonation": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002",
+      "BR-OAUTH-CREDENTIAL-001",
+      "BR-OAUTH-CREDENTIAL-002",
+      "BR-OAUTH-CREDENTIAL-003"
+    ],
     "campos sensibles": [
       "BR-IAM-USER-001",
       "BR-IAM-USER-002"
@@ -6413,16 +6567,6 @@
       "BR-OAUTH-AUTHCODE-005",
       "BR-OAUTH-HUBSESSION-001",
       "BR-OAUTH-HUBSESSION-002"
-    ],
-    "impersonación": [
-      "BR-OAUTH-CREDENTIAL-001",
-      "BR-OAUTH-CREDENTIAL-002",
-      "BR-OAUTH-CREDENTIAL-003"
-    ],
-    "impersonation": [
-      "BR-OAUTH-CREDENTIAL-001",
-      "BR-OAUTH-CREDENTIAL-002",
-      "BR-OAUTH-CREDENTIAL-003"
     ],
     "act claim": [
       "BR-OAUTH-CREDENTIAL-001",
@@ -7755,6 +7899,62 @@
       "pattern": "cliter/iam/account.aurora.yaml",
       "ruleIds": [
         "BR-IAM-ACCOUNT-001"
+      ]
+    },
+    {
+      "pattern": "frontend/src/@aurora/modules/authentication/shared/landing-resolver.service.ts",
+      "ruleIds": [
+        "BR-IAM-ROLE-001",
+        "BR-IAM-ROLE-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/@aurora/modules/authentication/shared/resolve-landing-route.ts",
+      "ruleIds": [
+        "BR-IAM-ROLE-001",
+        "BR-IAM-ROLE-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/@aurora/modules/authentication/shared/safe-redirect-path.ts",
+      "ruleIds": [
+        "BR-IAM-ROLE-001",
+        "BR-IAM-ROLE-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/@aurora/modules/authentication/shared/current-account.service.ts",
+      "ruleIds": [
+        "BR-IAM-ROLE-001",
+        "BR-IAM-ROLE-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/iam/account/adapters/current-account.adapter.ts",
+      "ruleIds": [
+        "BR-IAM-ROLE-001",
+        "BR-IAM-ROLE-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/layout/sidebar/app-sidebar.ts",
+      "ruleIds": [
+        "BR-IAM-ROLE-001",
+        "BR-IAM-ROLE-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/auth/sign-in/login-form.ts",
+      "ruleIds": [
+        "BR-IAM-ROLE-001",
+        "BR-IAM-ROLE-002"
+      ]
+    },
+    {
+      "pattern": "cliter/iam/role.aurora.yaml",
+      "ruleIds": [
+        "BR-IAM-ROLE-001",
+        "BR-IAM-ROLE-002"
       ]
     },
     {
