@@ -42,7 +42,7 @@ aggregateProperties:
     maxLength: 64
     nullable: false
     index: unique
-    description: CRM identifier for the device (e.g. "A1".."A18" in the delivered dataset), resolved by the import change against transit and promotion rows that reference it by this code.
+    description: CRM identifier for the device (e.g. "A1".."A18" in the delivered dataset), resolved at import time against transit and promotion rows that reference it by this code.
   - name: tariffId
     type: id
     nullable: true
@@ -89,7 +89,7 @@ aggregateProperties:
     nullable: false
     description: Date the device was delivered to the customer. This is the annual-fee anniversary — the month and day an `ANNUAL` device is charged its full yearly fee — and stays fixed across every later edit to licence plate, tariff or status.
   - name: deregisteredAt
-    type: dateTime
+    type: date
     nullable: true
     description: Date the device was deregistered. Null while active; setting it does not delete or detach the device's transits.
   - name: payPerUseFrom

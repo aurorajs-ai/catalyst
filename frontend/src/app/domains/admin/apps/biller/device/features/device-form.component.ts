@@ -6,11 +6,9 @@ import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import {
   DatePicker,
-  DateTimePicker,
   SearchSelect,
   ToOptionsPipe,
   toWireDate,
-  toWireDateTime,
   ValidationMessagePipe,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -33,7 +31,6 @@ import {
     HlmInputImports,
     HlmSelectImports,
     DatePicker,
-    DateTimePicker,
     SearchSelect,
     ToOptionsPipe,
   ],
@@ -246,7 +243,7 @@ import {
           <label hlmFieldLabel>
             {{ t('biller.device.DeregisteredAt') }}
           </label>
-          <au-datetime-picker
+          <au-date-picker
             [formField]="signalForm.deregisteredAt"
             inputId="deregisteredAt"
           />
@@ -327,7 +324,7 @@ export class DeviceFormComponent {
       licensePlate: init?.licensePlate ?? '',
       status: init?.status ?? null,
       deliveredAt: toWireDate(init?.deliveredAt),
-      deregisteredAt: toWireDateTime(init?.deregisteredAt),
+      deregisteredAt: toWireDate(init?.deregisteredAt),
       payPerUseFrom: toWireDate(init?.payPerUseFrom),
       payPerUseTo: toWireDate(init?.payPerUseTo),
     };

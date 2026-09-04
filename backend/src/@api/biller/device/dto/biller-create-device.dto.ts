@@ -24,7 +24,7 @@ export class BillerCreateDeviceDto {
   @ApiProperty({
     type: String,
     description:
-      'CRM identifier for the device (e.g. "A1".."A18" in the delivered dataset), resolved by the import change against transit and promotion rows that reference it by this code.',
+      'CRM identifier for the device (e.g. "A1".."A18" in the delivered dataset), resolved at import time against transit and promotion rows that reference it by this code.',
   })
   code: string;
 

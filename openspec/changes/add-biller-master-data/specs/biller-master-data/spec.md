@@ -164,9 +164,9 @@ A tariff SHALL declare `name`, `feeAmount`, `feeMode` (`ANNUAL` / `PAY_PER_USE`)
 - **WHEN** an operator changes a tariff's `feeAmount`
 - **THEN** the new amount is persisted and is the value later billing periods read
 
-### Requirement: The tariff master is seeded only when empty
+### Requirement: Default tariffs are seeded when missing
 
-The tariff master SHALL be seeded with default values at boot if, and only if, the tariff table holds no rows; from the first row onward the database is the only source of truth and no boot ever overwrites, re-creates or re-reads defaults over an existing tariff.
+At boot, the tariff master SHALL create each default tariff, identified by its fixed id, that the table does not yet hold; from the first row onward the database is the only source of truth for that row, so no boot ever overwrites, re-creates or re-reads a default that already exists, and a default missing on one boot is still created on the next.
 
 #### Scenario: First boot on an empty table seeds the defaults
 
@@ -182,6 +182,16 @@ The tariff master SHALL be seeded with default values at boot if, and only if, t
 
 - **WHEN** the application boots twice in a row on a database that was initially empty
 - **THEN** the tariff table holds exactly one row per seeded tariff
+
+#### Scenario: A partially seeded table only creates the missing default
+
+- **WHEN** the application boots and the tariff table already holds one of the default tariffs
+- **THEN** only the other, missing default is created, and the existing default is left untouched
+
+#### Scenario: A failure creating one default does not block the others
+
+- **WHEN** creating one default tariff fails during boot
+- **THEN** the failure is logged, the boot continues, and the other missing defaults are still created
 
 ### Requirement: A promotion points at the device
 

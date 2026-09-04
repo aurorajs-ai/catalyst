@@ -85,7 +85,7 @@
       "path": "backend/src/@app/biller/customer/application/update/biller-update-customers.service.ts"
     },
     {
-      "integrity": "sha1:5786e010403e35cb4174eaefb8144b1080605ab1",
+      "integrity": "sha1:610e3c0d458ee191f9957c6c959fc0e366781475",
       "path": "backend/src/@app/biller/customer/domain/biller-customer.field-schema.ts"
     },
     {
@@ -157,19 +157,19 @@
       "path": "backend/src/@api/biller/customer/controllers/biller-update-customers.controller.ts"
     },
     {
-      "integrity": "sha1:0214fbbb0b80e5d9b24b343fd7cf2ad1ff131703",
+      "integrity": "sha1:d509421f738b434c72ae3317c35bee5be48b7686",
       "path": "backend/src/@api/biller/customer/dto/biller-customer.dto.ts"
     },
     {
-      "integrity": "sha1:b96b783b085f4083e4fbbcae2687c9da6e49177e",
+      "integrity": "sha1:5b826818f8a3ed7bd9431ba2b51a558b2c9fa921",
       "path": "backend/src/@api/biller/customer/dto/biller-create-customer.dto.ts"
     },
     {
-      "integrity": "sha1:850525824bcaa22c5179d5aa1ad09c9402cd6f3b",
+      "integrity": "sha1:8e6786c2352f2c3b7fc55e1d90123f8ad53804ee",
       "path": "backend/src/@api/biller/customer/dto/biller-update-customer-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:7514fe468ac4c124af88587ad42096d3b5febe7a",
+      "integrity": "sha1:e4bdaa0cdbba729a0bc6d91122d0562d7926c366",
       "path": "backend/src/@api/biller/customer/dto/biller-update-customers.dto.ts"
     },
     {
@@ -177,7 +177,7 @@
       "path": "backend/src/@api/biller/customer/dto/index.ts"
     },
     {
-      "integrity": "sha1:71bac6067fef18301552387124f39714bfe88077",
+      "integrity": "sha1:a3dc0890fc82c8091b88979f60b96b7c1d8ab43c",
       "path": "backend/src/@api/biller/customer/graphql/biller-customer.graphql"
     },
     {

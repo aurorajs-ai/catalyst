@@ -11,7 +11,7 @@ front:
   solidIcon: lucideReceipt
   detailMode: dialog
   displayField: concept
-description: "One-off charge issued by an operator from the CRM face against a customer, optionally against one of its devices — there is no source sheet for this module. `chargedAt` decides which billing period picks the charge up, and `billedAt` records whether a billing run has already taken it into an invoice: null while pending, set only by the backend once billed. Deliberately not an `invoiceId` foreign key — the invoice aggregate does not exist yet, and a `type: id` property with no relationship block would be the hidden-relationship defect the schema conventions forbid; the billing change adds the real relationship when the invoice aggregate lands."
+description: "One-off charge issued by an operator from the CRM face against a customer, optionally against one of its devices — there is no source sheet for this module. `chargedAt` decides which billing period picks the charge up, and `billedAt` records whether a billing run has already taken it into an invoice: null while pending, set only by the backend once billed. Deliberately not an `invoiceId` foreign key — the invoice aggregate does not exist yet, and a `type: id` property with no relationship block would be the hidden-relationship defect the schema conventions forbid; the real relationship is added once the invoice aggregate exists."
 aggregateProperties:
   - name: id
     type: id

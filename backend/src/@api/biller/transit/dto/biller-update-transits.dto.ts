@@ -23,7 +23,7 @@ export class BillerUpdateTransitsDto {
   @ApiProperty({
     type: String,
     description:
-      'The device this transit was recorded against, resolved by the import change against `device.code`.',
+      'The device this transit was recorded against, resolved at import time against `device.code`.',
     example: '4137bd16-33db-5d72-af17-cff410deb118',
   })
   deviceId?: string;
@@ -31,7 +31,7 @@ export class BillerUpdateTransitsDto {
   @ApiProperty({
     type: String,
     description:
-      'The customer this transit is invoiced to, resolved by the import change against `customer.code`. Kept as a direct reference so invoice grouping needs no join through the device.',
+      'The customer this transit is invoiced to, resolved at import time against `customer.code`. Kept as a direct reference so invoice grouping needs no join through the device.',
     example: 'adcb6314-b949-558f-a686-d0c8241ba371',
   })
   customerId?: string;

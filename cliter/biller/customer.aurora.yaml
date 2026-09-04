@@ -28,7 +28,7 @@ aggregateProperties:
     maxLength: 64
     nullable: false
     index: unique
-    description: CRM identifier for the customer (e.g. "C1".."C7" in the delivered dataset). The natural key the import change resolves every device, transit, service and charge against; two customers cannot share it.
+    description: CRM identifier for the customer (e.g. "C1".."C7" in the delivered dataset). The natural key every device, transit, service and charge is resolved against at import time; two customers cannot share it.
   - name: name
     type: varchar
     maxLength: 128
@@ -63,7 +63,7 @@ aggregateProperties:
     type: varchar
     maxLength: 128
     nullable: true
-    description: Country of the customer's address. Absent from the delivered Excel extract; the import change defaults it until a real value is confirmed.
+    description: Country of the customer's address. Absent from the delivered Excel extract; defaulted at import time until a real value is confirmed.
   - name: iban
     type: varchar
     maxLength: 36
@@ -73,7 +73,7 @@ aggregateProperties:
     type: varchar
     maxLength: 8
     nullable: true
-    description: CRM billing-cycle code (e.g. "C01" for every row of the delivered dataset). Groups customers for invoice-run scheduling in the later billing change; this module only stores it.
+    description: CRM billing-cycle code (e.g. "C01" for every row of the delivered dataset). Groups customers for invoice-run scheduling; this module only stores it, the billing engine consumes it.
   - name: status
     type: enum
     enumOptions:
@@ -84,11 +84,11 @@ aggregateProperties:
     index: index
     description: "Subscription status. ACTIVE: currently invoiced. INACTIVE: deregistered, see `deregisteredAt`. Deregistering a customer never deletes it — the record and its devices, transits, services and charges remain fully readable."
   - name: registeredAt
-    type: dateTime
+    type: date
     nullable: true
     description: Date the customer was registered with the operator (CRM `Fecha_Alta_Cliente`).
   - name: deregisteredAt
-    type: dateTime
+    type: date
     nullable: true
     description: Date the customer was deregistered (CRM `Fecha_Baja_Cliente`). Null while the customer is active; setting it does not delete or hide the customer or its history.
   - name: email

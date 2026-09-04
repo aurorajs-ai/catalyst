@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/biller.types.ts"
     },
     {
-      "integrity": "sha1:bcd44bb92a50c68bddd138057954cfe65272a753",
+      "integrity": "sha1:dba66ff3ec58dc1787c83d68f7169bbe8a767914",
       "path": "frontend/src/app/domains/admin/apps/biller/customer/customer.columns.ts"
     },
     {
@@ -49,7 +49,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/customer/features/customer-detail.component.ts"
     },
     {
-      "integrity": "sha1:09e39fab802b2bef80b9879dd597e37f4f107c70",
+      "integrity": "sha1:09b9ac11fdfdd19afc06d00afbba75d58b11a684",
       "path": "frontend/src/app/domains/admin/apps/biller/customer/features/customer-form.component.ts"
     },
     {

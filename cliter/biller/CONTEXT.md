@@ -24,7 +24,7 @@ engine, invoice rendering/PDF, SEPA `pain.008` remittance, the execution panel a
 | `device` | BillerDevice | Toll-tag (OBE) master. One customer per device, optional tariff assignment, `feeMode` (ANNUAL/PAY_PER_USE) and the `deliveredAt` annual-fee anniversary. Lifecycle independent of its transits. |
 | `transit` | BillerTransit | Toll transactions loaded in bulk from the concessionaire's file. Amounts stored exactly as delivered — the biller aggregates, it never revalues. No audit trail: wiped and reloaded wholesale by the import. |
 | `service` | BillerService | One-off service consumption (parking, fuel, catering) loaded in bulk. References its customer by FK; the device is free text with no FK, because the source may leave it empty or name an unknown device. No audit trail, same reload semantics as `transit`. |
-| `tariff` | BillerTariff | Base fee amount per `feeMode`, versioned by a validity window. Seeded with defaults at boot only when empty; the database is the sole source of truth afterward. |
+| `tariff` | BillerTariff | Base fee amount per `feeMode`, versioned by a validity window. Each default tariff is seeded at boot when its row is still missing; the database is the sole source of truth for any row that already exists. |
 | `promotion` | BillerPromotion | Discount rules bound to one device each, with their own validity window. `code` is intentionally not unique — the same commercial promotion recurs across several devices. |
 | `charge` | BillerCharge | One-off charges issued by an operator against a customer, optionally a device. `billedAt` (readonly) is set only by the backend once a billing run consumes the charge. |
 
@@ -34,8 +34,8 @@ Full rationale in `openspec/changes/add-biller-master-data/design.md` (D1–D18)
 future edits to this bounded context.
 
 - **D1**: All seven aggregates are schema-expressible standard Cliter aggregates — everything is
-  generated. The single hand-written piece is `BillerTariffSeeder` (D11), because "seed only when
-  empty" is boot-time behaviour, not a schema property.
+  generated. The single hand-written piece is `BillerTariffSeeder` (D11), because per-row
+  presence-checked seeding is boot-time behaviour, not a schema property.
 - **D2**: `promotion.deviceId` is many-to-one; the device carries no `promotionId`. The delivered
   data forces this — the same promotion code repeats across devices, each with its own window.
 - **D3**: `service.deviceCode` is free text, not a foreign key. The source may leave it empty or
@@ -59,9 +59,10 @@ future edits to this bounded context.
   Spanish source columns.
 - **D10**: Navigation collections (`customer.devices`, `device.promotions`, etc.) carry no widget —
   each child is managed from its own screen, not embedded in the parent form.
-- **D11**: `BillerTariffSeeder` seeds two default tariffs at `OnApplicationBootstrap` only when the
-  tariff table is empty, following the `CommonLangSeeder` precedent for placement and
-  failure policy (log and continue, never crash the boot).
+- **D11**: `BillerTariffSeeder` creates, at `OnApplicationBootstrap`, each of the two default
+  tariffs the table is still missing, deciding row by row on the default's fixed id and never
+  touching a row that already exists; following the `CommonLangSeeder` precedent for placement and
+  failure policy (log and continue per row, never crash the boot).
 - **D12**: Every module excludes the same seven operations (`count`, `getRaw`, `max`, `min`, `sum`,
   `updateAndIncrement`, `upsert`) — the panel uses `paginate`, and the Query DSL's `aggregation`
   block covers reporting.

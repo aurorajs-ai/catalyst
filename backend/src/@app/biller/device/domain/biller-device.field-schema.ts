@@ -81,7 +81,7 @@ export const BillerDeviceFieldSchema: FieldSchema[] = [
   },
   {
     name: 'deregisteredAt',
-    type: 'dateTime',
+    type: 'date',
     nullable: true,
   },
   {

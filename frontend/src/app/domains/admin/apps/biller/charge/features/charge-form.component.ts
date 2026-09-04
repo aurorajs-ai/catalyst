@@ -209,7 +209,9 @@ export class ChargeFormComponent {
         const deviceId = this.model().deviceId;
         if (!deviceId || !this.deviceOptions().length) return;
         const device = this.deviceOptions().find((option) => option.id === deviceId);
-        if (device?.customerId !== customerId) {
+        // only rewrite a device we can actually see and verify belongs to another customer —
+        // an orphan id absent from the option list is left untouched, not silently cleared
+        if (device && device.customerId !== customerId) {
           this.model.update((value) => ({ ...value, deviceId: null }));
         }
       });
