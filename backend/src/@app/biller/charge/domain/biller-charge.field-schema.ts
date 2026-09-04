@@ -1,0 +1,83 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/biller/charge.aurora.yaml
+ */
+import { BillerCustomerFieldSchema } from '@app/biller/customer';
+import { BillerDeviceFieldSchema } from '@app/biller/device';
+import { FieldSchema } from '@aurorajs.dev/core-back';
+
+/**
+ * Field schema for BillerCharge, derived from cliter/biller/charge.aurora.yaml.
+ * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
+ */
+export const BillerChargeFieldSchema: FieldSchema[] = [
+  {
+    name: 'id',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+  },
+  {
+    name: 'customerId',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+  },
+  {
+    name: 'customer',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => BillerCustomerFieldSchema,
+  },
+  {
+    name: 'deviceId',
+    type: 'id',
+    nullable: true,
+    maxLength: 36,
+  },
+  {
+    name: 'device',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => BillerDeviceFieldSchema,
+  },
+  {
+    name: 'concept',
+    type: 'varchar',
+    nullable: false,
+    maxLength: 255,
+    rules: { minLength: 1 },
+  },
+  {
+    name: 'amount',
+    type: 'decimal',
+    nullable: false,
+    decimals: [12, 2],
+  },
+  {
+    name: 'chargedAt',
+    type: 'date',
+    nullable: false,
+  },
+  {
+    name: 'billedAt',
+    type: 'dateTime',
+    nullable: true,
+    readonly: true,
+  },
+  {
+    name: 'createdAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'updatedAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'deletedAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+];

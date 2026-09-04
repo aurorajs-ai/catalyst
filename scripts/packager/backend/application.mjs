@@ -149,6 +149,10 @@ function cleanAppModule() {
   codeWriter.removeImport(sourceFile, '@api/northwind/northwind.module');
   codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'NorthwindModule');
 
+  // remove BillerModule (reference-app invoicing PoC BC, not part of the base template)
+  codeWriter.removeImport(sourceFile, '@api/biller/biller.module');
+  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'BillerModule');
+
   // remove SapIntegrationModule (reference-app custom BC, not part of the base template)
   codeWriter.removeImport(sourceFile, '@api/sap-integration/sap-integration.module');
   codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'SapIntegrationModule');
