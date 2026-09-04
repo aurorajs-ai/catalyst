@@ -1,7 +1,12 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { email, form, FormField, minLength, required } from '@angular/forms/signals';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthenticationService, isGraphqlErrorWithCode } from '@aurora';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import {
+  AuthenticationService,
+  isGraphqlErrorWithCode,
+  isSafeRedirectPath,
+  LandingResolverService,
+} from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideGithub, lucideLoader } from '@ng-icons/lucide';
@@ -11,22 +16,6 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { environment } from 'environments/environment';
 import { catchError, finalize, map, Observable, of, switchMap } from 'rxjs';
 import { OAuthSessionService } from './oauth-session.service';
-
-/**
- * Returns true when `path` is a safe same-origin redirect path.
- *
- * Rejects:
- * - Absolute URLs (http://, https://, protocol-relative //)
- * - Paths containing backslash (Windows-style traversal some browsers honour)
- * - Anything that does not start with a single forward slash
- */
-const isSafeRedirectPath = (path: string | null): path is string => {
-  if (!path) return false;
-  if (/^https?:\/\//i.test(path)) return false;
-  if (path.startsWith('//')) return false;
-  if (path.includes('\\')) return false;
-  return path.startsWith('/');
-};
 
 /**
  * Returns true when `url` is a safe `continue` URL for the OAuth authorize flow.
@@ -225,7 +214,7 @@ export const resolveContinueNavigationTarget = (
 })
 export class LoginForm implements OnInit {
   private readonly authenticationService = inject(AuthenticationService);
-  private readonly router = inject(Router);
+  private readonly landingResolver = inject(LandingResolverService);
   private readonly route = inject(ActivatedRoute);
   private readonly oauthSessionService = inject(OAuthSessionService);
 
@@ -301,14 +290,19 @@ export class LoginForm implements OnInit {
    *   (full-page redirect, not Angular Router — `continue` is a backend `/authorize` URL
    *   that must complete the OAuth round-trip in the same browser tab).
    *
-   * - **Without `continue`**: falls through to the existing `?redirectURL=` / root
-   *   navigation via Angular Router, keeping the current behavior intact.
+   * - **Without `continue`**: delegates to `LandingResolverService.apply(redirectURL)` (capability
+   *   `frontend-role-ui-preferences`), which resolves the landing route — a validated
+   *   `?redirectURL=` beats the session's role `defaultRedirection`, which beats `/` — and
+   *   navigates once the account load settles. The raw, unvalidated `redirectURL` is passed
+   *   through; the resolver applies the same safe-path check to it as to the role-provided value.
    *
    * This method is extracted from `login()` to make the branching logic unit-testable
    * in isolation from the template, transloco, and form machinery.
    *
    * @param accessToken - The access token received from the Password grant.
-   * @returns An Observable that completes after navigation (or errors on session failure).
+   * @returns An Observable that completes immediately for the default branch (delegating to the
+   *   resolver is fire-and-forget; the actual navigation happens later, asynchronously, once the
+   *   resolver's wait settles), or after the `continue` full-page handoff completes.
    */
   handlePostLoginNavigation(accessToken: string): Observable<unknown> {
     const continueUrl = this.route.snapshot.queryParamMap.get('continue');
@@ -331,14 +325,13 @@ export class LoginForm implements OnInit {
     // `continue` param was present but failed validation — fall through to default route.
     // Do NOT navigate to an untrusted URL.
 
-    // Default flow: honor ?redirectURL= or fall back to app root.
-    // Wrap in Observable for a uniform return type.
+    // Default flow: delegate to the landing resolver (capability frontend-role-ui-preferences).
+    // It validates redirectURL itself (same `isSafeRedirectPath` rule as the role-provided value)
+    // and sequences the navigation behind the account load settling — passing the RAW value here
+    // instead of pre-validating keeps exactly one place deciding the precedence.
     const redirectURL = this.route.snapshot.queryParamMap.get('redirectURL');
-    return of(null).pipe(
-      switchMap(() =>
-        this.router.navigateByUrl(isSafeRedirectPath(redirectURL) ? redirectURL : '/'),
-      ),
-    );
+    this.landingResolver.apply(redirectURL);
+    return of(null);
   }
 
   login(event: Event) {

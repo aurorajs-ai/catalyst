@@ -154,11 +154,17 @@ describe('buildSavePayload — persisted layout matches the grid', () => {
 // angular-gridster2 → NG0103 in JSDOM; the load → resolve → add → save → re-fetch flow lives
 // entirely in TypeScript, so we drive it directly. Same harness style as hub-launchpad.spec.
 
-class FakeCurrentAccount {
+class FakeCurrentAccount implements CurrentAccountService {
   readonly permissions: Signal<readonly string[]> = signal<readonly string[]>(['iam.account.get']);
   readonly permissionsLoaded: Signal<boolean> = signal(true);
   readonly displayName: Signal<string> = signal('');
   readonly email: Signal<string> = signal('');
+  // Neutral values (F6): this fake never exercises role UI preferences — widening it to the full
+  // port surface turns the NEXT port widening into a compile error here instead of a runtime
+  // TypeError against a fake missing members.
+  readonly defaultRedirection: Signal<string | null> = signal(null);
+  readonly hasHiddenVerticalNavigation: Signal<boolean> = signal(false);
+  readonly loaded: Signal<boolean> = signal(true);
   hasPermission(): boolean {
     return true;
   }

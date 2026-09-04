@@ -57,6 +57,31 @@ export abstract class CurrentAccountService {
    *          the requested key.
    */
   abstract hasPermission(permission: string): boolean;
+  /**
+   * The RAW `defaultRedirection` of the first role of the session that carries a non-null value,
+   * in the order the server delivers the roles (`null` when no role carries one, or before
+   * `load()` resolves). Exposed unvalidated: deciding whether the value may be navigated to
+   * belongs to the landing resolution (capability `frontend-role-ui-preferences`), not to this
+   * port — a port that pre-validated would silently swallow a misconfigured value instead of
+   * letting the resolver fall through to the next precedence step.
+   */
+  abstract readonly defaultRedirection: Signal<string | null>;
+  /**
+   * Logical OR of every role's `hasHiddenVerticalNavigation`, with a `null` flag treated as
+   * `false`. `false` before `load()` resolves and when no role of the session sets it.
+   */
+  abstract readonly hasHiddenVerticalNavigation: Signal<boolean>;
+  /**
+   * Readiness latch for the CURRENT `load()` invocation — distinct from `permissionsLoaded`.
+   * Starts `false`, is reset to `false` at the START of every `load()` call (re-arms), and
+   * becomes `true` when that invocation settles (success OR failure). The re-arm is load-bearing:
+   * on an impersonation swap `load()` runs while a PREVIOUS account is already loaded, and a
+   * consumer computing the landing route must be able to tell "not loaded yet" apart from
+   * "loaded for a previous session" — a one-way flag (the shape `permissionsLoaded` has) cannot
+   * express that distinction. `permissionsLoaded` keeps its existing one-way semantics
+   * unconditionally: the sidebar and the permission guard depend on it never resetting mid-session.
+   */
+  abstract readonly loaded: Signal<boolean>;
   /** Best-effort load of the current account; failures leave the signals blank. */
   abstract load(): void;
 }
