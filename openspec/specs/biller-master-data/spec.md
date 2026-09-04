@@ -2,23 +2,23 @@
 
 ## Purpose
 
-Defines the master data model of the `biller` bounded context: the seven aggregates that hold the
-customers, devices, transits, one-off services, tariffs, promotions and one-off charges of the
+Defines the master data model of the `biller` bounded context: the six aggregates that hold the
+customers, devices, transits, one-off services, tariffs and one-off charges of the
 Initech invoicing proof of concept, together with the invariants that the later import, billing
 and invoicing changes rely on.
 
 ## Requirements
 
-### Requirement: Bounded context with seven aggregates
+### Requirement: Bounded context with six aggregates
 
-The `biller` bounded context SHALL declare exactly seven aggregates — `customer`, `device`, `transit`, `service`, `tariff`, `promotion` and `charge` — each exposing the platform's standard read and write operations over REST and GraphQL, guarded by its own generated permission.
+The `biller` bounded context SHALL declare exactly six aggregates — `customer`, `device`, `transit`, `service`, `tariff` and `charge` — each exposing the platform's standard read and write operations over REST and GraphQL, guarded by its own generated permission.
 
-#### Scenario: The seven modules answer over GraphQL
+#### Scenario: The six modules answer over GraphQL
 
 - **WHEN** the backend boots and the GraphQL schema is introspected
-- **THEN** the schema contains the `BillerCustomer`, `BillerDevice`, `BillerTransit`, `BillerService`, `BillerTariff`, `BillerPromotion` and `BillerCharge` types with their pagination, find, create, update and delete operations
+- **THEN** the schema contains the `BillerCustomer`, `BillerDevice`, `BillerTransit`, `BillerService`, `BillerTariff` and `BillerCharge` types with their pagination, find, create, update and delete operations, and no `BillerPromotion` type
 
-#### Scenario: A paginated read of an aggregate succeeds
+#### Scenario: A paginated read of any aggregate succeeds
 
 - **WHEN** an authenticated operator holding the module's access permission requests the paginated list of `customer`
 - **THEN** a valid paginated response (total plus rows) is returned with no error
@@ -92,6 +92,25 @@ A device SHALL record `payPerUseFrom` and an optional `payPerUseTo` so the perio
 - **WHEN** a device is registered in `PAY_PER_USE` with no known end date
 - **THEN** `payPerUseFrom` is set, `payPerUseTo` is null, and the window is understood as open
 
+### Requirement: Every device bills against exactly one tariff
+
+A device SHALL reference exactly one tariff (`tariffId`, mandatory), because every device carries a commercial plan — a plan with no discount is still a plan, not the absence of one. Several devices MAY share the same tariff.
+
+#### Scenario: A device cannot be created without a tariff
+
+- **WHEN** a device is created with no `tariffId`
+- **THEN** the write is rejected naming that field, and no row is inserted
+
+#### Scenario: Two devices share one tariff
+
+- **WHEN** two devices are assigned the same `tariffId`
+- **THEN** both are persisted against that tariff, and the tariff's device collection lists both
+
+#### Scenario: A tariff change does not alter the anniversary
+
+- **WHEN** a device's `tariffId` is changed
+- **THEN** `deliveredAt` is unchanged, so the anniversary month the billing engine will use is stable (implements BR-BILLER-001)
+
 ### Requirement: Transit amounts are stored as delivered
 
 A transit SHALL persist the monetary values exactly as received from the concessionaire — `baseAmount`, `discountAmount`, `taxRate`, `netAmount` and `grossAmount` — and no operation in the biller SHALL recompute or overwrite them. The biller aggregates transits; it never revalues them.
@@ -152,9 +171,9 @@ A service SHALL declare a `serviceType` of `ORA`, `EESS` or `REST`, SHALL be uni
 - **WHEN** a service is read
 - **THEN** `occurredAt` carries both the day and the time of the consumption, so the invoice detail can print them in separate columns from one stored value
 
-### Requirement: Tariff master with fee mode and validity window
+### Requirement: Tariff master: the named, coded, priced plan
 
-A tariff SHALL declare `name`, `feeAmount`, `feeMode` (`ANNUAL` / `PAY_PER_USE`), `validFrom` and an optional `validTo`, so the base fee amount can change year over year without rewriting history.
+A tariff SHALL declare a unique `code` (the commercial plan code — `O387`, `O4`, … in the delivered dataset), a `name`, a `feeAmount`, a `feeMode` (`ANNUAL` / `PAY_PER_USE`), an `isActive` flag, a `validFrom` and an optional `validTo`, so the base fee amount can change year over year without rewriting history. A tariff IS what the business calls a promotion: a plan whose price already includes any discount it carries. A tariff is applicable when it is flagged active and the billing date falls inside the inclusive window `[validFrom, validTo]`, where a null `validTo` means the window has no end.
 
 #### Scenario: An open-ended tariff has a null end of validity
 
@@ -166,14 +185,34 @@ A tariff SHALL declare `name`, `feeAmount`, `feeMode` (`ANNUAL` / `PAY_PER_USE`)
 - **WHEN** an operator changes a tariff's `feeAmount`
 - **THEN** the new amount is persisted and is the value later billing periods read
 
+#### Scenario: Two tariffs cannot share a code
+
+- **WHEN** a second tariff is created with a `code` that already exists
+- **THEN** the write is rejected by the unique constraint and no row is inserted
+
+#### Scenario: Both boundary dates are inside the validity window
+
+- **WHEN** the billing date equals `validFrom`, or equals `validTo`
+- **THEN** the date is inside the window (the interval is closed at both ends)
+
+#### Scenario: A null end of validity means an open window
+
+- **WHEN** a tariff has `validFrom` set and `validTo` null
+- **THEN** any billing date on or after `validFrom` falls inside its window
+
+#### Scenario: A tariff is deactivated without being deleted
+
+- **WHEN** an operator clears a tariff's `isActive` flag
+- **THEN** the tariff remains readable and still referenced by the devices assigned to it, flagged inactive
+
 ### Requirement: Default tariffs are seeded when missing
 
-At boot, the tariff master SHALL create each default tariff, identified by its fixed id, that the table does not yet hold; from the first row onward the database is the only source of truth for that row, so no boot ever overwrites or re-creates a default that already exists, and a default missing on one boot is still created on the next.
+At boot, the tariff master SHALL create each default tariff, identified by its fixed id, that the table does not yet hold; from the first row onward the database is the only source of truth for that row, so no boot ever overwrites or re-creates a default that already exists, and a default missing on one boot is still created on the next (implements BR-BILLER-004). The defaults are an annual plan of `15.00` and a pay-per-use plan of `2.00`, each carrying its own `code`.
 
 #### Scenario: First boot on an empty table seeds the defaults
 
 - **WHEN** the application boots and the tariff table is empty
-- **THEN** the default tariffs are created (annual and pay-per-use) and are readable from the panel
+- **THEN** the default tariffs are created — an `ANNUAL` plan of `15.00` and a `PAY_PER_USE` plan of `2.00`, each with its own unique `code` — and are readable from the panel
 
 #### Scenario: A later boot leaves operator edits intact
 
@@ -195,47 +234,52 @@ At boot, the tariff master SHALL create each default tariff, identified by its f
 - **WHEN** creating one default tariff fails during boot
 - **THEN** the failure is logged, the boot continues, and the other missing defaults are still created
 
-### Requirement: A promotion points at the device
+#### Scenario: A row seeded with an earlier default amount keeps that amount
 
-A promotion SHALL reference the device it applies to (`deviceId`), and its `code` SHALL NOT be unique, because the same commercial promotion is bound to several devices with its own validity window on each.
+- **WHEN** a database already holds a default tariff row that was seeded with a previous default amount
+- **THEN** the boot leaves that row's amount exactly as stored, because presence is decided on the fixed id alone and the seed never rewrites an existing row
 
-#### Scenario: The same code exists on two devices
+### Requirement: A tariff referenced by a device cannot be deleted
 
-- **WHEN** two promotions are created with the same `code` and different `deviceId`
-- **THEN** both are persisted, each with its own validity window and active flag
+The write side SHALL refuse to delete a tariff while at least one device references it (`device.tariffId`), because `device.tariffId` is mandatory and carries no database foreign key, so deleting a referenced tariff would leave a device pointing at a row that no longer exists — exactly the state the "every device bills against exactly one tariff" requirement declares impossible.
 
-#### Scenario: One device accumulates several promotions
+#### Scenario: A tariff with no devices deletes fine
 
-- **WHEN** a device has more than one promotion whose windows overlap
-- **THEN** all of them are persisted and readable against that device; selecting which one applies is the billing engine's decision, not a model constraint
+- **WHEN** an operator deletes a tariff that no device references
+- **THEN** the tariff is deleted and no error is returned
 
-### Requirement: Promotion validity window semantics
+#### Scenario: A tariff assigned to a device is refused
 
-A promotion SHALL be considered applicable when it is flagged active and the billing date falls inside the inclusive window `[startsAt, endsAt]`, where a null `endsAt` means the window has no end.
+- **WHEN** an operator deletes a tariff that at least one device references
+- **THEN** the write is rejected naming the tariff as still referenced, no row is deleted, and the tariff remains readable afterwards
 
-#### Scenario: A null end date means an open window
+### Requirement: The bulk delete guard cannot be bypassed by a bounded or grouped read
 
-- **WHEN** a promotion is created with `startsAt` set and `endsAt` null
-- **THEN** any billing date on or after `startsAt` falls inside its window
+Batch tariff deletion SHALL reject `limit`, `offset` and `aggregation` when present on either the `queryStatement` or the `constraint` argument, naming the argument and the key, because the underlying delete always removes every row matching `where` regardless of these keys, while the device-reference guard reads its candidate set from the same arguments — a caller-supplied bound or grouping would let the guard check fewer tariffs than the delete actually removes.
 
-#### Scenario: Both boundary dates are inside the window
+#### Scenario: A bounded constraint is refused exactly like a bounded query
 
-- **WHEN** the billing date equals `startsAt`, or equals `endsAt`
-- **THEN** the date is inside the window (the interval is closed at both ends)
+- **WHEN** an operator issues a batch tariff delete whose `constraint` carries `limit` or `offset`
+- **THEN** the write is rejected naming `constraint` and the offending key, and no row is deleted
 
-### Requirement: Promotion scope and rule
+#### Scenario: A grouped read is refused on either argument
 
-A promotion SHALL declare a `scope` of `DEVICE` or `SERVICE` and a `ruleType` of `PERCENTAGE`, `FIXED_AMOUNT`, `FREE` or `FORCE_PAY_PER_USE`, with an optional `ruleValue`, so the model can express every promotion of the pilot dataset without a code change.
+- **WHEN** an operator issues a batch tariff delete whose `queryStatement` or `constraint` carries `aggregation`
+- **THEN** the write is rejected naming the offending argument and `aggregation`, and no row is deleted
 
-#### Scenario: A percentage promotion carries its value
+### Requirement: The tariff in force at billing time is the only one the model records
 
-- **WHEN** a promotion is created with `ruleType` `PERCENTAGE` and `ruleValue` 30
-- **THEN** both are persisted and readable
+The model SHALL record only a device's CURRENT tariff, and SHALL NOT record the history of which tariff a device carried between which dates, because a tariff change is always aligned to the device's fee anniversary and therefore never needs proration or a retroactive lookup.
 
-#### Scenario: A rule that needs no value stores none
+#### Scenario: Reassigning a tariff leaves no dated trace
 
-- **WHEN** a promotion is created with `ruleType` `FREE` or `FORCE_PAY_PER_USE`
-- **THEN** the record is valid with a null `ruleValue`
+- **WHEN** an operator moves a device from one tariff to another
+- **THEN** the device reads back with the new tariff and the model exposes no dated record of the previous assignment
+
+#### Scenario: The amount billed is the tariff's current amount
+
+- **WHEN** a billing period is computed for a device
+- **THEN** the fee is read from the tariff the device currently references, never from a copy taken at assignment time
 
 ### Requirement: One-off charge issued by the CRM face
 
@@ -285,7 +329,7 @@ No aggregate of the bounded context SHALL declare tenant scoping or translatable
 
 #### Scenario: No tenant column reaches the model
 
-- **WHEN** the generated persistence schema of any of the seven aggregates is inspected
+- **WHEN** the generated persistence schema of any of the six aggregates is inspected
 - **THEN** it declares no tenant property and no per-locale data column
 
 ### Requirement: Permissions are seeded and assigned by hand

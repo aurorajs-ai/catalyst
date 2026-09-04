@@ -3,7 +3,7 @@ bounded_contexts:
   - biller
 aggregates:
   - biller/promotion
-last_updated: 2026-09-04
+last_updated: 2026-09-05
 keywords:
   - ventana de vigencia
   - validity window
@@ -34,7 +34,7 @@ paths:
 
 | Campo     | Valor                                                                    |
 | --------- | ------------------------------------------------------------------------- |
-| Estado    | `active`                                                                   |
+| Estado    | `derogated`                                                                   |
 | Severidad | `blocking`                                                                 |
 | Origen    | `openspec/changes/archive/2026-09-04-add-biller-master-data/proposal.md`  |
 
@@ -69,10 +69,9 @@ y cualquier fecha igual o posterior a `startsAt` cae dentro de ella.
 - `backend/src/database/migrations/drizzle/20260904195613_simplify-biller-tariff-model/migration.sql`
   — la migración que ejecuta el `DROP TABLE "biller_promotion"`; es el punto donde el intervalo
   cerrado que esta regla describe deja de tener un agregado que lo persista.
-- El sucesor formal del invariante vive en `cliter/biller/tariff.aurora.yaml` (`validFrom`/`validTo`)
-  y en `openspec/changes/simplify-biller-tariff-model/specs/biller-master-data/spec.md`, requisito
-  "Tariff master: the named, coded, priced plan" — esta regla queda pendiente de derogación formal
-  en la tarea 10.1 de ese change (post-archive), no en este edit.
+- El sucesor formal del invariante es **BR-BILLER-006**, en `cliter/biller/business-rules/tariff.md`,
+  sostenido por `cliter/biller/tariff.aurora.yaml` (`validFrom`/`validTo`) y por el requisito
+  "Tariff master: the named, coded, priced plan" de `openspec/specs/biller-master-data/spec.md`.
 
 ### Tests
 
@@ -89,3 +88,7 @@ formalmente (cliter/biller/promotion.aurora.yaml:78-90) ya no existe; su sucesor
 - **BR-BILLER-001** — vive en `device.md`. Comparte con esta regla el mismo destino futuro: el
   motor de facturación que aún no existe en este change consumirá ambos invariantes para decidir
   cargos y descuentos.
+
+### Derogación
+
+Derogada el 2026-09-05 a partir del cambio archivado `openspec/changes/archive/2026-09-05-simplify-biller-tariff-model/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
