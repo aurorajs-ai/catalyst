@@ -52,7 +52,7 @@ future edits to this bounded context.
   operator.
 - **D7**: A charge records `billedAt` (nullable, `readonly: true`), not an `invoiceId` — the
   invoice aggregate does not exist yet, so a dangling foreign key would be worse than no key at
-  all. The billing change adds the real relationship when the invoice aggregate lands.
+  all. The real relationship is added once the invoice aggregate exists.
 - **D8**: `transit.businessLine` is `enum[HIGHWAY, OTHER]`, not the source's numeric business-line
   code — the pay-per-use rule only needs "was there a highway transit this month".
 - **D9**: Identifiers are English; the Excel → field mapping (design.md D16) is the bridge to the

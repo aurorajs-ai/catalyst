@@ -228,7 +228,7 @@ this is the established shape, not a shortcut.
 against its fixed id — whether it already exists; create only the defaults that are still
 missing. From the first row a default occupies onward the database is the only source of truth
 for that row (PRD §3.3, §8.4) — an operator's live edit during a demo must survive a restart, and
-the seeder never overwrites, re-creates or re-reads a default that already exists. A table that
+the seeder never overwrites or re-creates a default that already exists. A table that
 holds only one default (a previous boot partially seeded it, or an operator deleted one) is
 self-healed: the missing default is created on the next boot, the existing one is left untouched,
 and any other row present (custom or otherwise) never blocks this.
@@ -423,7 +423,7 @@ compared exactly after trimming; the literal string `NULL` is a null.
 | `isActive` | `Indicador_Promocion_Activa_PAN` |
 | `scope`, `ruleType`, `ruleValue` | *(not in the file)* — defaults applied per code by the import change (PRD §3.3: `O387` −30 % fee, `O384` second device free, `O392` force pay-per-use, `O413` fee free first year, `O327` −30 % services); everything else `scope: DEVICE`, `ruleType: PERCENTAGE`, `ruleValue: 0` until edited in the panel |
 
-**`tariff`** — no source sheet. Seeded when empty (D11); an import never touches it.
+**`tariff`** — no source sheet. Default tariffs are seeded when missing (D11); an import never touches it.
 
 **`charge`** — no source sheet. Issued from the CRM face (PRD CN-6).
 

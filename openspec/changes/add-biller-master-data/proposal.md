@@ -25,8 +25,8 @@ fields that exist here only to serve them are called out as such.
   detail screens per module, routes, navigation entries, icon providers and the i18n key files
   `frontend/public/i18n/biller/{es,en}.json`. The Spanish values are the labels the product
   shows ("Cliente", "Dispositivo", "Tarifa", "Promoción", "Cargo puntual", …).
-- **One hand-written piece of code**: `BillerTariffSeeder`, a boot-time seeder that seeds the
-  tariff master from a configuration constant **only when the table is empty** (PRD §3.3,
+- **One hand-written piece of code**: `BillerTariffSeeder`, a boot-time seeder that creates each
+  default tariff the table is still missing, deciding row by row on its fixed id (PRD §3.3,
   §8.4), plus its unit test. Everything else in this change is `catalyst generate` output.
 - **Manual post-generation step**: the generated `biller.*` permissions are assigned to the
   demo role by hand in the IAM panel (project convention; no platform exception is requested).
@@ -39,8 +39,8 @@ fields that exist here only to serve them are called out as such.
 
 - `biller-master-data`: the seven aggregates of the `biller` bounded context — their fields,
   types, keys, relationships and the invariants later changes depend on (annual-fee
-  anniversary, promotion validity window, transit amounts stored as delivered, tariff seeded
-  only when empty).
+  anniversary, promotion validity window, transit amounts stored as delivered, default tariffs
+  seeded when missing).
 - `biller-crm-panel`: what the generated CRM face must let the operator do — create and edit
   customers and devices, assign tariff and promotions, switch fee mode, issue one-off charges,
   toggle the simulated-failure switch, and edit the tariff and promotion masters.
