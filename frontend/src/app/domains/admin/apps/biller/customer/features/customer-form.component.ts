@@ -4,7 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { DateTimePicker, toWireDateTime, ValidationMessagePipe } from '@aurora';
+import { DatePicker, toWireDate, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -22,7 +22,7 @@ import { type BillerCustomer } from '@src/src/app/aurora.types';
     HlmInputImports,
     HlmSwitchImports,
     HlmSelectImports,
-    DateTimePicker,
+    DatePicker,
   ],
   providers: [provideTranslocoScope('biller')],
   template: `
@@ -248,7 +248,7 @@ import { type BillerCustomer } from '@src/src/app/aurora.types';
           <label hlmFieldLabel>
             {{ t('biller.customer.RegisteredAt') }}
           </label>
-          <au-datetime-picker
+          <au-date-picker
             [formField]="signalForm.registeredAt"
             inputId="registeredAt"
           />
@@ -263,7 +263,7 @@ import { type BillerCustomer } from '@src/src/app/aurora.types';
           <label hlmFieldLabel>
             {{ t('biller.customer.DeregisteredAt') }}
           </label>
-          <au-datetime-picker
+          <au-date-picker
             [formField]="signalForm.deregisteredAt"
             inputId="deregisteredAt"
           />
@@ -356,8 +356,8 @@ export class CustomerFormComponent {
       iban: init?.iban ?? '',
       billingCycle: init?.billingCycle ?? '',
       status: init?.status ?? null,
-      registeredAt: toWireDateTime(init?.registeredAt),
-      deregisteredAt: toWireDateTime(init?.deregisteredAt),
+      registeredAt: toWireDate(init?.registeredAt),
+      deregisteredAt: toWireDate(init?.deregisteredAt),
       email: init?.email ?? '',
       isBillingFailureSimulated: init?.isBillingFailureSimulated ?? false,
     };

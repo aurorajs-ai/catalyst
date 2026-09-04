@@ -31,7 +31,7 @@ export class BillerServiceDto {
   @ApiProperty({
     type: String,
     description:
-      'The customer this service is invoiced to, resolved by the import change against `customer.code`. The only foreign key this module declares — see `deviceCode` for why the device side is text instead.',
+      'The customer this service is invoiced to, resolved at import time against `customer.code`. The only foreign key this module declares — see `deviceCode` for why the device side is text instead.',
     example: 'adcb6314-b949-558f-a686-d0c8241ba371',
   })
   customerId: string;

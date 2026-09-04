@@ -40,7 +40,7 @@ aggregateProperties:
       key: id
       field: device
       avoidConstraint: true
-    description: The device this transit was recorded against, resolved by the import change against `device.code`.
+    description: The device this transit was recorded against, resolved at import time against `device.code`.
     widget:
       type: search-select
   - name: customerId
@@ -54,7 +54,7 @@ aggregateProperties:
       key: id
       field: customer
       avoidConstraint: true
-    description: The customer this transit is invoiced to, resolved by the import change against `customer.code`. Kept as a direct reference so invoice grouping needs no join through the device.
+    description: The customer this transit is invoiced to, resolved at import time against `customer.code`. Kept as a direct reference so invoice grouping needs no join through the device.
     widget:
       type: search-select
   - name: eventType

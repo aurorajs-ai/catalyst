@@ -31,7 +31,7 @@ export class BillerUpdatePromotionsDto {
   @ApiProperty({
     type: String,
     description:
-      "Commercial description of the promotion, resolved by the import change from the source's promotion catalogue. Empty when the source has no matching description for the code.",
+      "Commercial description of the promotion, resolved at import time from the source's promotion catalogue. Empty when the source has no matching description for the code.",
   })
   description?: string;
 
@@ -45,7 +45,7 @@ export class BillerUpdatePromotionsDto {
   @ApiProperty({
     enum: BillerPromotionRuleTypeEnum,
     description:
-      "PERCENTAGE: discount `ruleValue` percent. FIXED_AMOUNT: discount `ruleValue` as a fixed amount. FREE: the fee is waived, `ruleValue` unused. FORCE_PAY_PER_USE: the device is billed as pay-per-use regardless of its `feeMode`, `ruleValue` unused. Named `ruleType`/`ruleValue` rather than bare `rule`/`value` because `rule` alone collides conceptually with Postgres' legacy RULE object.",
+      'PERCENTAGE: discount `ruleValue` percent. FIXED_AMOUNT: discount `ruleValue` as a fixed amount. FREE: the fee is waived, `ruleValue` unused. FORCE_PAY_PER_USE: the device is billed as pay-per-use regardless of its `feeMode`, `ruleValue` unused.',
   })
   ruleType?: BillerPromotionRuleTypeEnum;
 
@@ -65,7 +65,7 @@ export class BillerUpdatePromotionsDto {
   @ApiProperty({
     type: String,
     description:
-      "End of the promotion's validity window, inclusive. Null means the window has no end — not that the promotion never applies. The source's sentinel `2099-12-31` is mapped to null by the import change.",
+      "End of the promotion's validity window, inclusive. Null means the window has no end — not that the promotion never applies. The source's sentinel `2099-12-31` is resolved to null at import time.",
   })
   endsAt?: string;
 

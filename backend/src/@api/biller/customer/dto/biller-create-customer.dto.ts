@@ -16,7 +16,7 @@ export class BillerCreateCustomerDto {
   @ApiProperty({
     type: String,
     description:
-      'CRM identifier for the customer (e.g. "C1".."C7" in the delivered dataset). The natural key the import change resolves every device, transit, service and charge against; two customers cannot share it.',
+      'CRM identifier for the customer (e.g. "C1".."C7" in the delivered dataset). The natural key every device, transit, service and charge is resolved against at import time; two customers cannot share it.',
   })
   code: string;
 
@@ -61,7 +61,7 @@ export class BillerCreateCustomerDto {
   @ApiProperty({
     type: String,
     description:
-      "Country of the customer's address. Absent from the delivered Excel extract; the import change defaults it until a real value is confirmed.",
+      "Country of the customer's address. Absent from the delivered Excel extract; defaulted at import time until a real value is confirmed.",
   })
   country?: string;
 
@@ -75,7 +75,7 @@ export class BillerCreateCustomerDto {
   @ApiProperty({
     type: String,
     description:
-      'CRM billing-cycle code (e.g. "C01" for every row of the delivered dataset). Groups customers for invoice-run scheduling in the later billing change; this module only stores it.',
+      'CRM billing-cycle code (e.g. "C01" for every row of the delivered dataset). Groups customers for invoice-run scheduling; this module only stores it, the billing engine consumes it.',
   })
   billingCycle?: string;
 

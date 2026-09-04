@@ -1,11 +1,11 @@
 import { BillerCreateTariffInput, BillerTariffFeeModeEnum } from '@api/graphql';
 
 /**
- * Default tariffs created once at boot when the table is empty (design D11 / A1).
- * Fixed ids so a re-created database reproduces the same rows and any later reference
- * (e.g. a device seeded elsewhere pointing at `tariffId`) stays stable. The amounts are
- * the E2E plan's placeholder values — the operator sets the real figure from the panel,
- * and the seed never overwrites an existing row (see `biller-tariff.seeder.ts`).
+ * Fixed-id default tariffs so a re-created database reproduces the same rows and any later
+ * reference (e.g. a device seeded elsewhere pointing at `tariffId`) stays stable; the amounts
+ * are the E2E plan's placeholder values the operator overwrites from the panel, and
+ * `biller-tariff.seeder.ts` creates each one only when its row is still missing, never
+ * touching an existing row.
  */
 export const BILLER_DEFAULT_TARIFFS: BillerCreateTariffInput[] = [
   {

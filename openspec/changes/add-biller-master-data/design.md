@@ -50,9 +50,9 @@ many-to-one relationships and navigation collections. All of it is schema-expres
 it is generated — backend modules, Drizzle schemas, DTOs, GraphQL SDL, seed and seeder, frontend
 list and detail screens, routes, navigation, icon providers, i18n key files.
 
-The single exception is `BillerTariffSeeder` (D11): "seed only when the table is empty" is a
-boot-time behaviour, not a schema property, and the generated `biller.seeder.ts` only seeds the
-IAM bounded context and permissions.
+The single exception is `BillerTariffSeeder` (D11): creating each missing default tariff, row by
+row on its fixed id, is a boot-time behaviour, not a schema property, and the generated
+`biller.seeder.ts` only seeds the IAM bounded context and permissions.
 
 *Alternative considered:* hand-writing the aggregates for "control". Rejected — it forfeits
 regeneration, `.origin` reconciliation and the whole value proposition, and it is what

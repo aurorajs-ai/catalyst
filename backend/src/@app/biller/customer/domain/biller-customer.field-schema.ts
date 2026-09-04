@@ -90,12 +90,12 @@ export const BillerCustomerFieldSchema: FieldSchema[] = [
   },
   {
     name: 'registeredAt',
-    type: 'dateTime',
+    type: 'date',
     nullable: true,
   },
   {
     name: 'deregisteredAt',
-    type: 'dateTime',
+    type: 'date',
     nullable: true,
   },
   {

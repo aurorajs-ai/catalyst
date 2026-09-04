@@ -20,7 +20,7 @@ type BillerService {
   """
   requestId: GraphQLString!
   """
-  The customer this service is invoiced to, resolved by the import change against `customer.code`. The only foreign key this module declares — see `deviceCode` for why the device side is text instead.
+  The customer this service is invoiced to, resolved at import time against `customer.code`. The only foreign key this module declares — see `deviceCode` for why the device side is text instead.
   """
   customerId: ID!
   customer: BillerCustomer

@@ -24,12 +24,12 @@ type BillerTransit {
   """
   externalId: GraphQLString!
   """
-  The device this transit was recorded against, resolved by the import change against `device.code`.
+  The device this transit was recorded against, resolved at import time against `device.code`.
   """
   deviceId: ID!
   device: BillerDevice
   """
-  The customer this transit is invoiced to, resolved by the import change against `customer.code`. Kept as a direct reference so invoice grouping needs no join through the device.
+  The customer this transit is invoiced to, resolved at import time against `customer.code`. Kept as a direct reference so invoice grouping needs no join through the device.
   """
   customerId: ID!
   customer: BillerCustomer

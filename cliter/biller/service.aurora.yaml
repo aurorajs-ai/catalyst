@@ -40,7 +40,7 @@ aggregateProperties:
       key: id
       field: customer
       avoidConstraint: true
-    description: The customer this service is invoiced to, resolved by the import change against `customer.code`. The only foreign key this module declares — see `deviceCode` for why the device side is text instead.
+    description: The customer this service is invoiced to, resolved at import time against `customer.code`. The only foreign key this module declares — see `deviceCode` for why the device side is text instead.
     widget:
       type: search-select
   - name: deviceCode
