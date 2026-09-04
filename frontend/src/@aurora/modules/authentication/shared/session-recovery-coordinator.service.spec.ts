@@ -20,6 +20,7 @@ import { Apollo } from 'apollo-angular';
 import { Observable } from 'rxjs';
 import { AuthenticationAuroraAdapterService } from './adapters/authentication-aurora-adapter.service';
 import { CurrentAccountService } from './current-account.service';
+import { LandingResolverService } from './landing-resolver.service';
 import { SessionRecoveryCoordinatorService } from './session-recovery-coordinator.service';
 import { TokenStore } from './token-store.service';
 
@@ -91,6 +92,10 @@ describe('SessionRecoveryCoordinatorService — task 2.1 acceptance: one grant a
         { provide: Router, useValue: { navigate } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load } },
+        // check() never triggers reMaterializeSession (it never navigates — see design.md), so
+        // this is DI plumbing only: AuthenticationAuroraAdapterService's constructor now injects
+        // LandingResolverService unconditionally.
+        { provide: LandingResolverService, useValue: { apply: vi.fn() } },
         SessionRecoveryCoordinatorService,
       ],
     });

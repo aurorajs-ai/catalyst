@@ -1,5 +1,4 @@
 import { inject, Injectable } from '@angular/core';
-import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import { Apollo } from 'apollo-angular';
@@ -11,7 +10,7 @@ import {
 } from '../../data-access/authentication.graphql';
 import { AuthenticationService } from '../authentication.service';
 import { ClientGrantType, type OAuthTokens } from '../authentication.types';
-import { CurrentAccountService } from '../current-account.service';
+import { LandingResolverService } from '../landing-resolver.service';
 import { SessionRecoveryCoordinatorService } from '../session-recovery-coordinator.service';
 import { TokenStore } from '../token-store.service';
 
@@ -25,9 +24,8 @@ interface OAuthImpersonateTokens {
 @Injectable()
 export class AuthenticationAuroraAdapterService extends AuthenticationService {
   private readonly apollo = inject(Apollo);
-  private readonly router = inject(Router);
   private readonly tokenStore = inject(TokenStore);
-  private readonly currentAccount = inject(CurrentAccountService);
+  private readonly landingResolver = inject(LandingResolverService);
   private readonly transloco = inject(TranslocoService);
   private readonly coordinator = inject(SessionRecoveryCoordinatorService);
 
@@ -169,19 +167,18 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
 
   /**
    * Re-materializes session-scoped state after a credential swap (start or end of an
-   * impersonation): reloads the current account (and therefore its permissions, which the
-   * sidebar/nav already render reactively) and navigates to a route the new session is
-   * guaranteed to be permitted to open.
+   * impersonation) by delegating to `LandingResolverService`, which reloads the current account,
+   * applies the NEW session's role UI preferences (capability `frontend-role-ui-preferences`),
+   * and navigates — instead of a hardcoded `/`. Neither transition carries an explicit redirect of
+   * its own, so `apply(null)` lets the resolver fall through to the role preference, then `/`.
    *
-   * Deliberately does NOT rely on `AuthenticatedInitializerRunner`'s `false → true` edge
-   * detection on `TokenStore.authenticated()`: a straight credential swap keeps `authenticated()`
-   * `true` throughout, and Angular's signal-effect scheduler coalesces same-tick writes, so an
-   * artificial clear-then-set would not reliably re-trigger it. Calling `CurrentAccountService`
-   * directly — already co-located in `authentication/shared/` — is the direct, reliable
-   * equivalent.
+   * The resolver OWNS the re-arm of `CurrentAccountService`'s `loaded` latch — `apply()` calls
+   * `load()` itself, FIRST, before waiting (see `landing-resolver.service.ts`). This adapter must
+   * NOT also call `load()`: a second, uncoordinated call here would race the resolver's own
+   * re-arm and could leave a stale `loaded=true` visible for a tick before the resolver's own
+   * re-arm lands.
    */
   private reMaterializeSession(): void {
-    this.currentAccount.load();
-    void this.router.navigate(['/']);
+    this.landingResolver.apply(null);
   }
 }
