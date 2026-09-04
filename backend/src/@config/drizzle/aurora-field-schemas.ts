@@ -27,6 +27,13 @@
  * (`scripts/contracts/masked-property-guard.test.ts`), which reads every repository's
  * `aggregateName` and every `*.field-schema.ts` from disk and demands set equality.
  */
+import { BillerChargeFieldSchema } from '@app/biller/charge';
+import { BillerCustomerFieldSchema } from '@app/biller/customer';
+import { BillerDeviceFieldSchema } from '@app/biller/device';
+import { BillerPromotionFieldSchema } from '@app/biller/promotion';
+import { BillerServiceFieldSchema } from '@app/biller/service';
+import { BillerTariffFieldSchema } from '@app/biller/tariff';
+import { BillerTransitFieldSchema } from '@app/biller/transit';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact';
 import { BusinessPartnerPortalPaymentCollectionModeFieldSchema } from '@app/business-partner-portal/payment-collection-mode';
@@ -153,4 +160,11 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   ToolsKeyValue: ToolsKeyValueFieldSchema,
   ToolsMigration: ToolsMigrationFieldSchema,
   ToolsProcedure: ToolsProcedureFieldSchema,
+  BillerCustomer: BillerCustomerFieldSchema,
+  BillerTariff: BillerTariffFieldSchema,
+  BillerDevice: BillerDeviceFieldSchema,
+  BillerTransit: BillerTransitFieldSchema,
+  BillerService: BillerServiceFieldSchema,
+  BillerPromotion: BillerPromotionFieldSchema,
+  BillerCharge: BillerChargeFieldSchema,
 };

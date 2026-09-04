@@ -1,0 +1,73 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/biller/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/biller/es.json"
+    },
+    {
+      "integrity": "sha1:4665ffd501e3f2e6632aab8761862969c156b8cd",
+      "path": "frontend/src/app/domains/admin/apps/biller/biller.navigation.ts"
+    },
+    {
+      "integrity": "sha1:a2ccda076ab8d4ec060529517659c8d41298b257",
+      "path": "frontend/src/app/domains/admin/apps/biller/biller.routes.ts"
+    },
+    {
+      "integrity": "sha1:800862cd8af55c43682b9c7006b864d9590a3ab5",
+      "path": "frontend/src/app/domains/admin/apps/biller/biller.types.ts"
+    },
+    {
+      "integrity": "sha1:e10d98f93417db31080bd2a5225b85b08ed70488",
+      "path": "frontend/src/app/domains/admin/apps/biller/charge/charge.columns.ts"
+    },
+    {
+      "integrity": "sha1:3400dbb0a5ae046b0d9c94bffa3ff29dcfdaffc8",
+      "path": "frontend/src/app/domains/admin/apps/biller/charge/data-access/charge.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:bc62cb4b3f60f9579fc3a00054ca78d38b06d4dd",
+      "path": "frontend/src/app/domains/admin/apps/biller/charge/data-access/charge.graphql.ts"
+    },
+    {
+      "integrity": "sha1:aae4fe1d365363d61bbdef27a5a1a2fe7135dd8c",
+      "path": "frontend/src/app/domains/admin/apps/biller/charge/data-access/charge.list-config.ts"
+    },
+    {
+      "integrity": "sha1:1826c6ce0a1a74afa24fe261b235eb02075270b0",
+      "path": "frontend/src/app/domains/admin/apps/biller/charge/data-access/charge.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:9ad4dcca2978e63ee05cd752567703cd180f46ce",
+      "path": "frontend/src/app/domains/admin/apps/biller/charge/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:adb10855017a386f02d24710b7170ab4c67bca12",
+      "path": "frontend/src/app/domains/admin/apps/biller/charge/features/charge-form.component.ts"
+    },
+    {
+      "integrity": "sha1:f1cb0829f4c56c9711aff28ed59fce150faec75e",
+      "path": "frontend/src/app/domains/admin/apps/biller/charge/features/charge-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:879cea4b8654814610a09af71f86df1c6bae0aed",
+      "path": "frontend/src/app/domains/admin/apps/biller/charge/features/charge-list.component.ts"
+    },
+    {
+      "integrity": "sha1:3c2b1dcc92d63f14a75b804997f4dfeda2e32d05",
+      "path": "frontend/src/app/domains/admin/apps/biller/charge/features/index.ts"
+    },
+    {
+      "integrity": "sha1:20968a8d7cd64da19ca63548acb09b5a38a0cc2d",
+      "path": "frontend/src/app/domains/admin/apps/biller/charge/index.ts"
+    },
+    {
+      "integrity": "sha1:eca897d4b344d4fd47c51b8a3854446e927d8186",
+      "path": "frontend/src/app/domains/admin/apps/biller/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -1,0 +1,73 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/biller/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/biller/es.json"
+    },
+    {
+      "integrity": "sha1:704e509c207a6f1b835021f22ec02bf9e3bc5c5f",
+      "path": "frontend/src/app/domains/admin/apps/biller/biller.navigation.ts"
+    },
+    {
+      "integrity": "sha1:a2ccda076ab8d4ec060529517659c8d41298b257",
+      "path": "frontend/src/app/domains/admin/apps/biller/biller.routes.ts"
+    },
+    {
+      "integrity": "sha1:800862cd8af55c43682b9c7006b864d9590a3ab5",
+      "path": "frontend/src/app/domains/admin/apps/biller/biller.types.ts"
+    },
+    {
+      "integrity": "sha1:97dc8f242155719b982bd33da222aa1c822603d6",
+      "path": "frontend/src/app/domains/admin/apps/biller/promotion/promotion.columns.ts"
+    },
+    {
+      "integrity": "sha1:e28bce107dcbf6dccd74819c083551d6a017c8c3",
+      "path": "frontend/src/app/domains/admin/apps/biller/promotion/data-access/promotion.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:4f04e92297115391c2f2c58794e15fb79f494950",
+      "path": "frontend/src/app/domains/admin/apps/biller/promotion/data-access/promotion.graphql.ts"
+    },
+    {
+      "integrity": "sha1:6ab87b71efaca077fa3a856376b44f637f2bb7a8",
+      "path": "frontend/src/app/domains/admin/apps/biller/promotion/data-access/promotion.list-config.ts"
+    },
+    {
+      "integrity": "sha1:de0239494d7f713cec23191da3864ef05db7dc82",
+      "path": "frontend/src/app/domains/admin/apps/biller/promotion/data-access/promotion.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:eb1964b75d8ac51b29fdb646f0035f0e6ea15139",
+      "path": "frontend/src/app/domains/admin/apps/biller/promotion/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:d8e5f7b6583c503568ab95ab656b0762e5266b6c",
+      "path": "frontend/src/app/domains/admin/apps/biller/promotion/features/promotion-form.component.ts"
+    },
+    {
+      "integrity": "sha1:afca76db6fb02f6f1dba185e3dd97c3f40d868ee",
+      "path": "frontend/src/app/domains/admin/apps/biller/promotion/features/promotion-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:ee6a02af0a138c142cd2135cc929c2335ef978bc",
+      "path": "frontend/src/app/domains/admin/apps/biller/promotion/features/promotion-list.component.ts"
+    },
+    {
+      "integrity": "sha1:24db5f93d7ab7adc35690a3affd4dd9833a337f5",
+      "path": "frontend/src/app/domains/admin/apps/biller/promotion/features/index.ts"
+    },
+    {
+      "integrity": "sha1:59091692989da37fe41e0048df85bbeed790270c",
+      "path": "frontend/src/app/domains/admin/apps/biller/promotion/index.ts"
+    },
+    {
+      "integrity": "sha1:eca897d4b344d4fd47c51b8a3854446e927d8186",
+      "path": "frontend/src/app/domains/admin/apps/biller/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}
