@@ -38,6 +38,20 @@ A device SHALL reference exactly one tariff (`tariffId`, mandatory), because eve
 - **WHEN** a device's `tariffId` is changed
 - **THEN** `deliveredAt` is unchanged, so the anniversary month the billing engine will use is stable (implements BR-BILLER-001)
 
+### Requirement: A tariff referenced by a device cannot be deleted
+
+The write side SHALL refuse to delete a tariff while at least one device references it (`device.tariffId`), because `device.tariffId` is mandatory and carries no database foreign key, so deleting a referenced tariff would leave a device pointing at a row that no longer exists — exactly the state the "every device bills against exactly one tariff" requirement declares impossible.
+
+#### Scenario: A tariff with no devices deletes fine
+
+- **WHEN** an operator deletes a tariff that no device references
+- **THEN** the tariff is deleted and no error is returned
+
+#### Scenario: A tariff assigned to a device is refused
+
+- **WHEN** an operator deletes a tariff that at least one device references
+- **THEN** the write is rejected naming the tariff as still referenced, no row is deleted, and the tariff remains readable afterwards
+
 ### Requirement: The tariff in force at billing time is the only one the model records
 
 The model SHALL record only a device's CURRENT tariff, and SHALL NOT record the history of which tariff a device carried between which dates, because a tariff change is always aligned to the device's fee anniversary and therefore never needs proration or a retroactive lookup.

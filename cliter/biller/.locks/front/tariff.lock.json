@@ -53,7 +53,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/tariff/features/tariff-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:685e3dc8ed076eaab2a5ae2ce173b585534553e5",
+      "integrity": "sha1:6e824f685270a1683ecc7ffb7395b2c9e98d7134",
       "path": "frontend/src/app/domains/admin/apps/biller/tariff/features/tariff-list.component.ts"
     },
     {

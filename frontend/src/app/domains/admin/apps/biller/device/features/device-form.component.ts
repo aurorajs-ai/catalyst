@@ -104,7 +104,7 @@ import {
             aria-required="true"
             [inputId]="'tariffId'"
             [formField]="signalForm.tariffId"
-            [options]="tariffOptions() | toOptions: '{name}'"
+            [options]="tariffOptions() | toOptions: '{code} - {name}'"
             [placeholder]="t('Select')"
             [emptyMessage]="t('NoResults')"
           />

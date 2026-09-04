@@ -454,6 +454,14 @@ the two new rules declared in the proposal; their Spanish bodies are written by 
   hardcoding `false`. Framework-mode follow-up, `packages/cli/` — out of scope here. Until the
   generator is fixed, the next `catalyst generate --force` of `biller/tariff` reverts this
   hand-patch to `?? false` and leaves a `.origin` file to reconcile back to `?? true`.
+- **The tariff delete guard is hand-written business logic inside a generated handler.**
+  `BillerDeleteTariffByIdHandler.main()` and `BillerDeleteTariffsHandler.main()` now call
+  `BillerGetDevicesService` before deleting, and reject with `ConflictException` when at least
+  one device still references the tariff (D4's mandatory, unconstrained `device.tariffId`
+  otherwise allows a delete that leaves a device pointing at a row that no longer exists). This
+  is editing-the-generated-file territory, not a shadow module: the next
+  `catalyst generate --force` of `biller/tariff` overwrites both handlers and leaves a `.origin`
+  file for each to reconcile the guard back in.
 
 ## Open Questions
 

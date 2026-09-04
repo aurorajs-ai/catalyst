@@ -35,12 +35,13 @@ future edits to this bounded context.
 - **D1**: All six aggregates are schema-expressible standard Cliter aggregates — everything is
   generated. The single hand-written piece is `BillerTariffSeeder` (D11), because per-row
   presence-checked seeding is boot-time behaviour, not a schema property.
-- **D2** (archived — superseded by `simplify-biller-tariff-model` D1/D2): originally
-  `promotion.deviceId` was many-to-one, with the device carrying no `promotionId`, because the
-  delivered data forced it — the same promotion code repeated across devices, each with its own
-  window. The `promotion` aggregate is removed: it absorbed into `tariff`, which now carries the
-  unique `code` and the device's `tariffId` is mandatory. See `simplify-biller-tariff-model`'s
-  design D1 (one aggregate: the tariff IS the plan) and D2 (`code` unique on the tariff).
+- **D2**: `tariff` is the named, coded, priced plan several devices may share — what the client
+  calls a promotion, because its price already includes any discount it carries. `code` is unique
+  (a plan has one identity) and `device.tariffId` is mandatory, so several devices may share one
+  tariff but every device references exactly one. Because `device.tariffId` carries no database
+  foreign key (`avoidConstraint: true`), the write side refuses to delete a tariff still
+  referenced by a device — see `simplify-biller-tariff-model`'s design D1/D2/D4 for the full
+  rationale.
 - **D3**: `service.deviceCode` is free text, not a foreign key. The source may leave it empty or
   name a device the device master doesn't have.
 - **D4**: `customer.iban` is a plain `varchar(36)`, not `type: secret` — the invoice header and the

@@ -11,7 +11,7 @@ front:
   outlineIcon: lucideBadgeEuro
   solidIcon: lucideBadgeEuro
   detailMode: dialog
-  displayField: name
+  displayField: "{code} - {name}"
 description: "Tariff master of the biller bounded context: a named, coded, priced plan that several devices may share, with the base fee amount per `feeMode` (`ANNUAL`/`PAY_PER_USE`) already including any discount it carries, versioned by a validity window so the amount can change year over year without rewriting history. Each default tariff is created at boot when its row is still missing, deciding row by row on the default's fixed id — from the first row onward the database is the only source of truth, and no boot ever overwrites or re-creates a default that already exists. Edited live from the panel during the demonstration."
 aggregateProperties:
   - name: id
