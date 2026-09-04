@@ -9483,7 +9483,7 @@ export type IamDeleteAccountsMutation = { __typename?: 'Mutation', iamDeleteAcco
 export type IamMeAccountQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type IamMeAccountQuery = { __typename?: 'Query', iamMeAccount: { __typename?: 'IamAccount', email?: string | null, username: string, dPermissions: any, user?: { __typename?: 'IamUser', name: string, surname?: string | null } | null } };
+export type IamMeAccountQuery = { __typename?: 'Query', iamMeAccount: { __typename?: 'IamAccount', email?: string | null, username: string, dPermissions: any, user?: { __typename?: 'IamUser', name: string, surname?: string | null } | null, roles?: Array<{ __typename?: 'IamRole', id: string, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null } | null> | null } };
 
 export type IamCheckPasswordMeAccountQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;

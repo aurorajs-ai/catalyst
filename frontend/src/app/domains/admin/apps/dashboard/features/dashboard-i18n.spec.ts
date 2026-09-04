@@ -71,11 +71,17 @@ function makeLayoutItem(id: string, widgetId: string): DashboardLayoutItem {
   return { id, layoutId: 'layout-1', widgetId, x: 0, y: 0, cols: 3, rows: 2 };
 }
 
-class FakeCurrentAccount {
+class FakeCurrentAccount implements CurrentAccountService {
   readonly permissions: Signal<readonly string[]> = signal<readonly string[]>([]);
   readonly permissionsLoaded: Signal<boolean> = signal(true);
   readonly displayName: Signal<string> = signal('');
   readonly email: Signal<string> = signal('');
+  // Neutral values (F6): this fake never exercises role UI preferences — widening it to the full
+  // port surface turns the NEXT port widening into a compile error here instead of a runtime
+  // TypeError against a fake missing members.
+  readonly defaultRedirection: Signal<string | null> = signal(null);
+  readonly hasHiddenVerticalNavigation: Signal<boolean> = signal(false);
+  readonly loaded: Signal<boolean> = signal(true);
   hasPermission(): boolean {
     return true;
   }
