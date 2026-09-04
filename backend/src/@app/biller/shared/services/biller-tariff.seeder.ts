@@ -5,14 +5,17 @@ import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { BILLER_DEFAULT_TARIFFS } from './biller-tariff.seed';
 
 /**
- * Boot-time seed of `BillerTariff` (design D11): creates the default tariffs ONLY when
- * the table holds no rows at all. From the first row onward the database is the only
- * source of truth — an operator's live edit during a demo must survive a restart, so
- * this never re-reads, re-creates or overwrites an existing row.
+ * Boot-time seed of `BillerTariff` (design D11): creates each default tariff the table is
+ * still missing, deciding row by row on the default's fixed id. From the first row onward
+ * the database is the only source of truth for that row — an operator's live edit during a
+ * demo must survive a restart, so this never re-reads, re-creates or overwrites a default
+ * that already exists. Any other row present in the table (custom or a not-yet-seeded
+ * default) never blocks the remaining defaults from being seeded on a later boot — this is
+ * how the seeder self-heals a partially-seeded table.
  *
- * Mechanism choice: emptiness is decided by the generated `get` handler returning an
- * empty array, not by `count` — `count` is excluded from every biller aggregate's
- * generated surface (design D12).
+ * Mechanism choice: a single `get` reads every existing tariff up front — `count` is
+ * excluded from every biller aggregate's generated surface (design D12) — and presence is
+ * then decided per default against the fixed ids, keeping the boot at one query.
  */
 @Injectable()
 export class BillerTariffSeeder implements OnApplicationBootstrap {
@@ -34,11 +37,13 @@ export class BillerTariffSeeder implements OnApplicationBootstrap {
       return;
     }
 
-    if (existingTariffs.length > 0) {
-      return; // The database is the source of truth from the first row onward — never overwrite.
-    }
+    const existingIds = new Set(existingTariffs.map((tariff) => tariff.id));
 
     for (const tariff of BILLER_DEFAULT_TARIFFS) {
+      if (existingIds.has(tariff.id)) {
+        continue; // This default already exists — the database is the source of truth, never overwrite.
+      }
+
       try {
         await this.createTariffHandler.main(tariff);
         this.logger.log(`Seeded BillerTariff "${tariff.name}" (${tariff.id}).`);

@@ -16,7 +16,7 @@ export class BillerUpdateCustomersDto {
   @ApiProperty({
     type: String,
     description:
-      'CRM identifier for the customer (e.g. "C1".."C7" in the delivered dataset). The natural keythe import change resolves every device, transit, service and charge against; two customerscannot share it.',
+      'CRM identifier for the customer (e.g. "C1".."C7" in the delivered dataset). The natural key the import change resolves every device, transit, service and charge against; two customers cannot share it.',
   })
   code?: string;
 
@@ -35,7 +35,7 @@ export class BillerUpdateCustomersDto {
   @ApiProperty({
     type: String,
     description:
-      "Fiscal identifier (NIF/CIF in the pilot's jurisdiction). Required by the invoice for legalcompliance; nullable at the model level because the CRM sync that provides it runsindependently of customer registration.",
+      "Fiscal identifier (NIF/CIF in the pilot's jurisdiction). Required by the invoice for legal compliance; nullable at the model level because the CRM sync that provides it runs independently of customer registration.",
   })
   taxId?: string;
 
@@ -48,7 +48,7 @@ export class BillerUpdateCustomersDto {
   @ApiProperty({
     type: String,
     description:
-      "Postal code of the customer's address. Format varies by jurisdiction, so it is stored asfree text rather than validated against a fixed pattern.",
+      "Postal code of the customer's address. Format varies by jurisdiction, so it is stored as free text rather than validated against a fixed pattern.",
   })
   postalCode?: string;
 
@@ -61,28 +61,28 @@ export class BillerUpdateCustomersDto {
   @ApiProperty({
     type: String,
     description:
-      "Country of the customer's address. Absent from the delivered Excel extract; the importchange defaults it (assumption A3, design.md D18) until a real value is confirmed.",
+      "Country of the customer's address. Absent from the delivered Excel extract; the import change defaults it until a real value is confirmed.",
   })
   country?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'Bank account for SEPA direct debit. Deliberately a plain varchar, not `type: secret`(design.md D4): the invoice header must print it masked except its last four digits and theSEPA remittance needs the full value, and a masked read would require a server-sideexemption for both. Accepted trade-off for anonymized PoC data — the field is readable infull by any holder of the customer read permission.',
+      "Bank account number for SEPA direct debit. Kept as a plain varchar instead of the platform's secret type because the invoice header must print it masked except its last four digits and the SEPA remittance needs the full value; masking it would need a server-side exemption at both call sites. Trade-off accepted for anonymized proof-of-concept data: the value is returned in full to any client that can read a customer, and because generated device, transit, service and charge fragments expand the related customer, that includes anyone holding a read permission on those modules too.",
   })
   iban?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'CRM billing-cycle code (e.g. "C01" for every row of the delivered dataset). Groups customersfor invoice-run scheduling in the later billing change; this module only stores it.',
+      'CRM billing-cycle code (e.g. "C01" for every row of the delivered dataset). Groups customers for invoice-run scheduling in the later billing change; this module only stores it.',
   })
   billingCycle?: string;
 
   @ApiProperty({
     enum: BillerCustomerStatusEnum,
     description:
-      'Subscription status. ACTIVE: currently invoiced. INACTIVE: deregistered, see`deregisteredAt`. Deregistering a customer never deletes it — the record and its devices,transits, services and charges remain fully readable.',
+      'Subscription status. ACTIVE: currently invoiced. INACTIVE: deregistered, see `deregisteredAt`. Deregistering a customer never deletes it — the record and its devices, transits, services and charges remain fully readable.',
   })
   status?: BillerCustomerStatusEnum;
 
@@ -95,7 +95,7 @@ export class BillerUpdateCustomersDto {
   @ApiProperty({
     type: String,
     description:
-      'Date the customer was deregistered (CRM `Fecha_Baja_Cliente`). Null while the customer isactive; setting it does not delete or hide the customer or its history.',
+      'Date the customer was deregistered (CRM `Fecha_Baja_Cliente`). Null while the customer is active; setting it does not delete or hide the customer or its history.',
   })
   deregisteredAt?: string;
 
@@ -108,7 +108,7 @@ export class BillerUpdateCustomersDto {
   @ApiProperty({
     type: Boolean,
     description:
-      "Demonstration-only utility with no production equivalent (design.md proposal, business ruleBR-BILLER on `biller/customer`): when on, the billing engine deliberately fails thiscustomer's run so the panel can demonstrate error handling. Defaults to off on every newcustomer and must be labelled in the panel as a demo control, never presented as a realbilling state.",
+      "Demonstration-only utility with no production equivalent: when on, the billing engine deliberately fails this customer's run so the panel can demonstrate error handling. Defaults to off on every new customer and must be labelled in the panel as a demo control, never presented as a real billing state.",
   })
   isBillingFailureSimulated?: boolean;
 }

@@ -2,13 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/charge.aurora.yaml
  */
-import { Component, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, effect, input, linkedSignal, output, untracked } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import {
-  DateTimePicker,
+  DatePicker,
   SearchSelect,
   ToOptionsPipe,
-  toWireDateTime,
+  toWireDate,
   ValidationMessagePipe,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -28,7 +28,7 @@ import {
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
-    DateTimePicker,
+    DatePicker,
     SearchSelect,
     ToOptionsPipe,
   ],
@@ -73,7 +73,7 @@ import {
           <au-search-select
             [inputId]="'deviceId'"
             [formField]="signalForm.deviceId"
-            [options]="deviceOptions() | toOptions: '{code} - {serialNumber}'"
+            [options]="filteredDeviceOptions() | toOptions: '{code} - {serialNumber}'"
             [placeholder]="t('Select')"
             [emptyMessage]="t('NoResults')"
           />
@@ -140,7 +140,7 @@ import {
               *
             </span>
           </label>
-          <au-datetime-picker
+          <au-date-picker
             [formField]="signalForm.chargedAt"
             inputId="chargedAt"
           />
@@ -181,7 +181,7 @@ export class ChargeFormComponent {
       deviceId: init?.deviceId ?? null,
       concept: init?.concept ?? '',
       amount: init?.amount ?? null,
-      chargedAt: toWireDateTime(init?.chargedAt),
+      chargedAt: toWireDate(init?.chargedAt),
     };
   });
 
@@ -192,6 +192,30 @@ export class ChargeFormComponent {
     required(path.amount);
     required(path.chargedAt);
   });
+
+  // #region AI customizations
+  // devices depend on the selected customer: no customer -> no options
+  protected readonly filteredDeviceOptions = computed(() => {
+    const customerId = this.signalForm.customerId().value();
+    if (!customerId) return [];
+    return this.deviceOptions().filter((device) => device.customerId === customerId);
+  });
+
+  constructor() {
+    // changing the customer invalidates a device that belongs to another customer
+    effect(() => {
+      const customerId = this.signalForm.customerId().value();
+      untracked(() => {
+        const deviceId = this.model().deviceId;
+        if (!deviceId || !this.deviceOptions().length) return;
+        const device = this.deviceOptions().find((option) => option.id === deviceId);
+        if (device?.customerId !== customerId) {
+          this.model.update((value) => ({ ...value, deviceId: null }));
+        }
+      });
+    });
+  }
+  // #endregion
 
   submit(): void {
     submit(this.signalForm, async () => {

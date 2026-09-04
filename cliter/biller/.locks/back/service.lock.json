@@ -157,19 +157,19 @@
       "path": "backend/src/@api/biller/service/controllers/biller-update-services.controller.ts"
     },
     {
-      "integrity": "sha1:72d762ba43f98299f7cce0889e98f3d12f800530",
+      "integrity": "sha1:c96415baf91262f8f8809bc3f8eb959fb3a47dca",
       "path": "backend/src/@api/biller/service/dto/biller-service.dto.ts"
     },
     {
-      "integrity": "sha1:e5b78a7e85db3e947fea144ad5d7634bb88c25bd",
+      "integrity": "sha1:a378dfd67bb842d4a2a5a80e6190b100ba65ad57",
       "path": "backend/src/@api/biller/service/dto/biller-create-service.dto.ts"
     },
     {
-      "integrity": "sha1:fca6b0ea4e9142f6bbdd7dc015ad514adfc1bc7b",
+      "integrity": "sha1:98442637302a895ae321de87796ad33e3811dfb8",
       "path": "backend/src/@api/biller/service/dto/biller-update-service-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:63981aaeb965925bfbb447283dbd4246e5ddce67",
+      "integrity": "sha1:d07765cd25a875e9925f025025af0c97000dd9b9",
       "path": "backend/src/@api/biller/service/dto/biller-update-services.dto.ts"
     },
     {
@@ -177,7 +177,7 @@
       "path": "backend/src/@api/biller/service/dto/index.ts"
     },
     {
-      "integrity": "sha1:eb7abd51c0958727ba5cff9e1709b7b4f87b8396",
+      "integrity": "sha1:039ec6c0ea4452a54aabe9c6dee584a4986b169d",
       "path": "backend/src/@api/biller/service/graphql/biller-service.graphql"
     },
     {

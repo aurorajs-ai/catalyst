@@ -9,7 +9,7 @@ export class BillerUpdateTariffsDto {
   @ApiProperty({
     type: String,
     description:
-      'Unique identifier for the tariff. UUID v4 format. The seeder assigns fixed UUIDs to itsdefaults so a re-created database reproduces the same ids.',
+      'Unique identifier for the tariff. UUID v4 format. The seeder assigns fixed UUIDs to its defaults so a re-created database reproduces the same ids.',
   })
   id?: string;
 
@@ -23,14 +23,14 @@ export class BillerUpdateTariffsDto {
   @ApiProperty({
     type: Number,
     description:
-      'Base fee amount, editable from the panel at any time. Later billing periods read this value,never a copy taken at device-assignment time.',
+      'Base fee amount, editable from the panel at any time. Later billing periods read this value, never a copy taken at device-assignment time.',
   })
   feeAmount?: number;
 
   @ApiProperty({
     enum: BillerTariffFeeModeEnum,
     description:
-      "Which of a device's two fee modes this tariff prices. Matched against `device.feeMode` bythe billing engine, not enforced as a foreign-key constraint here.",
+      "Which of a device's two fee modes this tariff prices. Matched against `device.feeMode` by the billing engine, not enforced as a foreign-key constraint here.",
   })
   feeMode?: BillerTariffFeeModeEnum;
 
@@ -43,7 +43,7 @@ export class BillerUpdateTariffsDto {
   @ApiProperty({
     type: String,
     description:
-      "Date until which this tariff's amount applies. Null means the tariff is valid indefinitelyfrom `validFrom` — an open-ended tariff has no end of validity.",
+      "Date until which this tariff's amount applies. Null means the tariff is valid indefinitely from `validFrom` — an open-ended tariff has no end of validity.",
   })
   validTo?: string;
 }

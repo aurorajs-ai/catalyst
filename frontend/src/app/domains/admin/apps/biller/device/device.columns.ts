@@ -108,12 +108,12 @@ export const getDeviceStandaloneColumns = (properties?: {
     {
       accessorKey: 'deliveredAt',
       id: 'deliveredAt',
-      size: 165,
+      size: 140,
       label: () => translator?.translate('biller.device.DeliveredAt') ?? 'DeliveredAt',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
+      cell: () => flexRenderComponent(DateCell, { inputs: {} }),
     },
     {
       accessorKey: 'deregisteredAt',

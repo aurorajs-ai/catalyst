@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/biller.types.ts"
     },
     {
-      "integrity": "sha1:00a5edf3a5d743ad16c5a71beb49adf1d92c6dad",
+      "integrity": "sha1:97dc8f242155719b982bd33da222aa1c822603d6",
       "path": "frontend/src/app/domains/admin/apps/biller/promotion/promotion.columns.ts"
     },
     {
@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/promotion/data-access/index.ts"
     },
     {
-      "integrity": "sha1:3b833e1c0c4e93da8e7736b97ff57eeb57f4a73c",
+      "integrity": "sha1:d8e5f7b6583c503568ab95ab656b0762e5266b6c",
       "path": "frontend/src/app/domains/admin/apps/biller/promotion/features/promotion-form.component.ts"
     },
     {

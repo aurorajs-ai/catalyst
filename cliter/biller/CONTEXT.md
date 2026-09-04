@@ -42,7 +42,9 @@ future edits to this bounded context.
   name a device the device master doesn't have.
 - **D4**: `customer.iban` is a plain `varchar(36)`, not `type: secret` — the invoice header and the
   SEPA remittance both need the real value, and a masked read would need a server-side exemption at
-  both call sites. Accepted trade-off for anonymized PoC data.
+  both call sites. Accepted trade-off for anonymized PoC data. Because `device`, `transit`,
+  `service` and `charge` fragments expand their related `customer` in full, the IBAN is readable
+  by any holder of a read permission on those four modules too, not only `biller.customer.get`.
 - **D5**: Money is `decimal[12,2]`; `transit.taxRate` is `decimal[5,4]`. Never `float`.
 - **D6**: `hasAuditing: true` on the five business masters (customer, device, tariff, promotion,
   charge); `false` on `transit`/`service` — high-volume, wiped-and-reloaded-wholesale data, same

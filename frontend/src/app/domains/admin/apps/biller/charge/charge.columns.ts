@@ -74,12 +74,12 @@ export const getChargeStandaloneColumns = (properties?: {
     {
       accessorKey: 'chargedAt',
       id: 'chargedAt',
-      size: 165,
+      size: 140,
       label: () => translator?.translate('biller.charge.ChargedAt') ?? 'ChargedAt',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
+      cell: () => flexRenderComponent(DateCell, { inputs: {} }),
     },
     {
       accessorKey: 'billedAt',

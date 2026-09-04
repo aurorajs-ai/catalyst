@@ -231,7 +231,7 @@ import {
               *
             </span>
           </label>
-          <au-datetime-picker
+          <au-date-picker
             [formField]="signalForm.deliveredAt"
             inputId="deliveredAt"
           />
@@ -326,7 +326,7 @@ export class DeviceFormComponent {
       serialNumber: init?.serialNumber ?? '',
       licensePlate: init?.licensePlate ?? '',
       status: init?.status ?? null,
-      deliveredAt: toWireDateTime(init?.deliveredAt),
+      deliveredAt: toWireDate(init?.deliveredAt),
       deregisteredAt: toWireDateTime(init?.deregisteredAt),
       payPerUseFrom: toWireDate(init?.payPerUseFrom),
       payPerUseTo: toWireDate(init?.payPerUseTo),

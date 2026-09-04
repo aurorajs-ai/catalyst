@@ -5,10 +5,10 @@
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import {
-  DateTimePicker,
+  DatePicker,
   SearchSelect,
   ToOptionsPipe,
-  toWireDateTime,
+  toWireDate,
   ValidationMessagePipe,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -28,7 +28,7 @@ import { type BillerDevice, type BillerPromotion } from '@src/src/app/aurora.typ
     HlmInputImports,
     HlmSwitchImports,
     HlmSelectImports,
-    DateTimePicker,
+    DatePicker,
     SearchSelect,
     ToOptionsPipe,
   ],
@@ -216,7 +216,7 @@ import { type BillerDevice, type BillerPromotion } from '@src/src/app/aurora.typ
               *
             </span>
           </label>
-          <au-datetime-picker
+          <au-date-picker
             [formField]="signalForm.startsAt"
             inputId="startsAt"
           />
@@ -231,7 +231,7 @@ import { type BillerDevice, type BillerPromotion } from '@src/src/app/aurora.typ
           <label hlmFieldLabel>
             {{ t('biller.promotion.EndsAt') }}
           </label>
-          <au-datetime-picker
+          <au-date-picker
             [formField]="signalForm.endsAt"
             inputId="endsAt"
           />
@@ -299,8 +299,8 @@ export class PromotionFormComponent {
       scope: init?.scope ?? null,
       ruleType: init?.ruleType ?? null,
       ruleValue: init?.ruleValue ?? null,
-      startsAt: toWireDateTime(init?.startsAt),
-      endsAt: toWireDateTime(init?.endsAt),
+      startsAt: toWireDate(init?.startsAt),
+      endsAt: toWireDate(init?.endsAt),
       isActive: init?.isActive ?? false,
     };
   });

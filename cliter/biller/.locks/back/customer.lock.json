@@ -157,19 +157,19 @@
       "path": "backend/src/@api/biller/customer/controllers/biller-update-customers.controller.ts"
     },
     {
-      "integrity": "sha1:58a90fd8c9f352bd9ff3b0f40bc06581623fd593",
+      "integrity": "sha1:0214fbbb0b80e5d9b24b343fd7cf2ad1ff131703",
       "path": "backend/src/@api/biller/customer/dto/biller-customer.dto.ts"
     },
     {
-      "integrity": "sha1:20dfac96a2eb063f3a620d2c7be6df91d1a7b4eb",
+      "integrity": "sha1:b96b783b085f4083e4fbbcae2687c9da6e49177e",
       "path": "backend/src/@api/biller/customer/dto/biller-create-customer.dto.ts"
     },
     {
-      "integrity": "sha1:ccff31412dae19d0be206d13d994d475753dc176",
+      "integrity": "sha1:850525824bcaa22c5179d5aa1ad09c9402cd6f3b",
       "path": "backend/src/@api/biller/customer/dto/biller-update-customer-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:4da632481495a1fd8fcbe939e4b7572b8c8f18d5",
+      "integrity": "sha1:7514fe468ac4c124af88587ad42096d3b5febe7a",
       "path": "backend/src/@api/biller/customer/dto/biller-update-customers.dto.ts"
     },
     {
@@ -177,7 +177,7 @@
       "path": "backend/src/@api/biller/customer/dto/index.ts"
     },
     {
-      "integrity": "sha1:7a1b2a6e07b85db41a9f7614ae6b5337c5ca6a9b",
+      "integrity": "sha1:71bac6067fef18301552387124f39714bfe88077",
       "path": "backend/src/@api/biller/customer/graphql/biller-customer.graphql"
     },
     {
