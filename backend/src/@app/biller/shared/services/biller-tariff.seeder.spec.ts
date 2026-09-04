@@ -1,5 +1,6 @@
 import { BillerTariffFeeModeEnum } from '@api/graphql';
 import { BillerCreateTariffHandler, BillerGetTariffsHandler } from '@app/biller/tariff';
+import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
 import { BILLER_DEFAULT_TARIFFS } from './biller-tariff.seed';
@@ -9,9 +10,12 @@ describe('BillerTariffSeeder', () => {
   let seeder: BillerTariffSeeder;
   const getTariffsHandler = { main: jest.fn() };
   const createTariffHandler = { main: jest.fn() };
+  let loggerErrorSpy: jest.SpyInstance;
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    loggerErrorSpy = jest.spyOn(Logger.prototype, 'error').mockImplementation();
+
     const moduleRef = await Test.createTestingModule({
       providers: [
         BillerTariffSeeder,
@@ -21,6 +25,10 @@ describe('BillerTariffSeeder', () => {
     }).compile();
 
     seeder = moduleRef.get(BillerTariffSeeder);
+  });
+
+  afterEach(() => {
+    loggerErrorSpy.mockRestore();
   });
 
   it('creates one row per default tariff when the table is empty', async () => {
@@ -43,8 +51,20 @@ describe('BillerTariffSeeder', () => {
     );
   });
 
-  it('writes nothing when the table already holds rows — the database is the source of truth', async () => {
+  it('creates only the missing default when the table already holds the other one', async () => {
+    const [annualDefault, payPerUseDefault] = BILLER_DEFAULT_TARIFFS;
+    getTariffsHandler.main.mockResolvedValue([annualDefault]);
+    createTariffHandler.main.mockResolvedValue({});
+
+    await seeder.onApplicationBootstrap();
+
+    expect(createTariffHandler.main).toHaveBeenCalledTimes(1);
+    expect(createTariffHandler.main).toHaveBeenCalledWith(payPerUseDefault);
+  });
+
+  it('writes nothing when every default already exists, even alongside a custom row', async () => {
     getTariffsHandler.main.mockResolvedValue([
+      ...BILLER_DEFAULT_TARIFFS,
       { id: 'existing-1', name: 'Tarifa personalizada' },
     ]);
 
@@ -59,9 +79,10 @@ describe('BillerTariffSeeder', () => {
     await expect(seeder.onApplicationBootstrap()).resolves.toBeUndefined();
 
     expect(createTariffHandler.main).not.toHaveBeenCalled();
+    expect(loggerErrorSpy).toHaveBeenCalled();
   });
 
-  it('never crashes boot: a throwing create handler is logged and swallowed, remaining defaults still seed', async () => {
+  it('never crashes boot: a throwing create handler is logged per failing row, remaining defaults still seed', async () => {
     getTariffsHandler.main.mockResolvedValue([]);
     createTariffHandler.main.mockImplementation((payload: { id: string }) => {
       if (payload.id === BILLER_DEFAULT_TARIFFS[0].id) {
@@ -73,5 +94,6 @@ describe('BillerTariffSeeder', () => {
     await expect(seeder.onApplicationBootstrap()).resolves.toBeUndefined();
 
     expect(createTariffHandler.main).toHaveBeenCalledTimes(BILLER_DEFAULT_TARIFFS.length);
+    expect(loggerErrorSpy).toHaveBeenCalled();
   });
 });

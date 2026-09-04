@@ -157,19 +157,19 @@
       "path": "backend/src/@api/biller/transit/controllers/biller-update-transits.controller.ts"
     },
     {
-      "integrity": "sha1:3c39048cbfa5aaa4fcc31f9038f23c3ccb756dbb",
+      "integrity": "sha1:a78033e69fe2e554e7971c88af346a6537df57f2",
       "path": "backend/src/@api/biller/transit/dto/biller-transit.dto.ts"
     },
     {
-      "integrity": "sha1:5df95d3c27b585afda17c5568528d8f4bc05982b",
+      "integrity": "sha1:c5a390f9856104696484248f1cf66d64ac6ceb2e",
       "path": "backend/src/@api/biller/transit/dto/biller-create-transit.dto.ts"
     },
     {
-      "integrity": "sha1:59e3628155da31c7ad70b2d9cff28ba32fec106e",
+      "integrity": "sha1:b63409181d7ac0abf9580ef90ae813b2844b47d8",
       "path": "backend/src/@api/biller/transit/dto/biller-update-transit-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:03a80af752a4d7b2e710cd3c3e23671fdb3e47cb",
+      "integrity": "sha1:c5b2a6b4acc462e03a8fd6e1f95af38e0877db4a",
       "path": "backend/src/@api/biller/transit/dto/biller-update-transits.dto.ts"
     },
     {
@@ -177,7 +177,7 @@
       "path": "backend/src/@api/biller/transit/dto/index.ts"
     },
     {
-      "integrity": "sha1:5f7a763c91e4c96373043883641c4dc974536781",
+      "integrity": "sha1:3276aa124f6c972a7c67b6892e988466c3f98562",
       "path": "backend/src/@api/biller/transit/graphql/biller-transit.graphql"
     },
     {

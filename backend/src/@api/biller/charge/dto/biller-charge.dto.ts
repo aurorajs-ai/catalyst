@@ -17,7 +17,7 @@ export class BillerChargeDto {
   @ApiProperty({
     type: Number,
     description:
-      'Sequential numeric identifier for the charge, used for human-readable references andordering.',
+      'Sequential numeric identifier for the charge, used for human-readable references and ordering.',
   })
   rowId: number;
 
@@ -38,7 +38,7 @@ export class BillerChargeDto {
   @ApiProperty({
     type: String,
     description:
-      'The device this charge relates to, if any. Nullable: a charge against a customer with nodevice selected is a valid record (e.g. a one-off service fee unrelated to any toll tag).',
+      'The device this charge relates to, if any. Nullable: a charge against a customer with no device selected is a valid record (e.g. a one-off service fee unrelated to any toll tag).',
     example: '4137bd16-33db-5d72-af17-cff410deb118',
   })
   deviceId?: string;
@@ -65,14 +65,14 @@ export class BillerChargeDto {
   @ApiProperty({
     type: String,
     description:
-      'Date the operator assigns the charge to. This is what decides which billing period picks thecharge up, regardless of when the row was created.',
+      'Date the operator assigns the charge to. This is what decides which billing period picks the charge up, regardless of when the row was created.',
   })
   chargedAt: string;
 
   @ApiProperty({
     type: String,
     description:
-      'Null while the charge is pending, set once a billing run has taken it into an invoice(design.md D7). `readonly: true` is what keeps a client from forging the marker: the propertyis absent from create/update inputs and a payload carrying it is rejected, naming the field —only the backend may set it going forward.',
+      'Null while the charge is pending, set once a billing run has taken it into an invoice. Read-only: the property is absent from create/update inputs and a payload carrying it is rejected, naming the field — only the backend may set it going forward.',
   })
   billedAt?: string;
 
@@ -92,7 +92,7 @@ export class BillerChargeDto {
   @ApiProperty({
     type: String,
     description:
-      'Soft delete timestamp. NULL means the record is active; when set, it is excluded fromnormal queries but preserved for audit and recovery.',
+      'Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery.',
   })
   deletedAt?: string;
 }

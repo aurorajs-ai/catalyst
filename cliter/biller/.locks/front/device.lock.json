@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/biller.types.ts"
     },
     {
-      "integrity": "sha1:712660cc95eab423fe9816deffa13ea3d4e8c262",
+      "integrity": "sha1:a1470691aa773a92114e3b7ebb2230ade1d39bb8",
       "path": "frontend/src/app/domains/admin/apps/biller/device/device.columns.ts"
     },
     {
@@ -49,7 +49,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/device/features/device-detail.component.ts"
     },
     {
-      "integrity": "sha1:d4b1deb5d30e7439ae3405213e1a41730054a6f8",
+      "integrity": "sha1:75b140673530d850da7600ffdf1ef7f6b2e48293",
       "path": "frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts"
     },
     {

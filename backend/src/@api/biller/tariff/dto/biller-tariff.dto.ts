@@ -10,14 +10,14 @@ export class BillerTariffDto {
   @ApiProperty({
     type: String,
     description:
-      'Unique identifier for the tariff. UUID v4 format. The seeder assigns fixed UUIDs to itsdefaults so a re-created database reproduces the same ids.',
+      'Unique identifier for the tariff. UUID v4 format. The seeder assigns fixed UUIDs to its defaults so a re-created database reproduces the same ids.',
   })
   id: string;
 
   @ApiProperty({
     type: Number,
     description:
-      'Sequential numeric identifier for the tariff, used for human-readable references andordering.',
+      'Sequential numeric identifier for the tariff, used for human-readable references and ordering.',
   })
   rowId: number;
 
@@ -31,14 +31,14 @@ export class BillerTariffDto {
   @ApiProperty({
     type: Number,
     description:
-      'Base fee amount, editable from the panel at any time. Later billing periods read this value,never a copy taken at device-assignment time.',
+      'Base fee amount, editable from the panel at any time. Later billing periods read this value, never a copy taken at device-assignment time.',
   })
   feeAmount: number;
 
   @ApiProperty({
     enum: BillerTariffFeeModeEnum,
     description:
-      "Which of a device's two fee modes this tariff prices. Matched against `device.feeMode` bythe billing engine, not enforced as a foreign-key constraint here.",
+      "Which of a device's two fee modes this tariff prices. Matched against `device.feeMode` by the billing engine, not enforced as a foreign-key constraint here.",
   })
   feeMode: BillerTariffFeeModeEnum;
 
@@ -51,13 +51,14 @@ export class BillerTariffDto {
   @ApiProperty({
     type: String,
     description:
-      "Date until which this tariff's amount applies. Null means the tariff is valid indefinitelyfrom `validFrom` — an open-ended tariff has no end of validity.",
+      "Date until which this tariff's amount applies. Null means the tariff is valid indefinitely from `validFrom` — an open-ended tariff has no end of validity.",
   })
   validTo?: string;
 
   @ApiProperty({
     type: () => [BillerDeviceDto],
-    description: 'Devices currently assigned to this tariff. Navigation only (design.md D10).',
+    description:
+      'Devices currently assigned to this tariff. Navigation only, managed from its own screen.',
   })
   devices?: BillerDeviceDto[];
 
@@ -77,7 +78,7 @@ export class BillerTariffDto {
   @ApiProperty({
     type: String,
     description:
-      'Soft delete timestamp. NULL means the record is active; when set, it is excluded fromnormal queries but preserved for audit and recovery.',
+      'Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery.',
   })
   deletedAt?: string;
 }

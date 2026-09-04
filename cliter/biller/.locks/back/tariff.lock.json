@@ -157,19 +157,19 @@
       "path": "backend/src/@api/biller/tariff/controllers/biller-update-tariffs.controller.ts"
     },
     {
-      "integrity": "sha1:c65f8efdb21e5657c5226b086e71ca7d727dc4fc",
+      "integrity": "sha1:8df42d3312796d09e6d5e5e27d8cc3726a13cd47",
       "path": "backend/src/@api/biller/tariff/dto/biller-tariff.dto.ts"
     },
     {
-      "integrity": "sha1:05b5491e54cb3cb817c1e9c0d33cc4bb67518ab7",
+      "integrity": "sha1:160bcb23fd50cefa53245329dc7daf7d331d27a7",
       "path": "backend/src/@api/biller/tariff/dto/biller-create-tariff.dto.ts"
     },
     {
-      "integrity": "sha1:e8974f3d7d20d342c072218aac92b18edf2a3547",
+      "integrity": "sha1:40585a3984f4eb321f827893370f6a4fbe9ce93b",
       "path": "backend/src/@api/biller/tariff/dto/biller-update-tariff-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:a1bfee558a87de5850b05adb1e2d1c632e52f7bc",
+      "integrity": "sha1:53201c780a46d146de18ff310b83ea84c1ada04e",
       "path": "backend/src/@api/biller/tariff/dto/biller-update-tariffs.dto.ts"
     },
     {
@@ -177,7 +177,7 @@
       "path": "backend/src/@api/biller/tariff/dto/index.ts"
     },
     {
-      "integrity": "sha1:21296af27284e3f0014bdd16cdd6fa20da3917f5",
+      "integrity": "sha1:55da490708ddce5749886231b23ef587ca2c3b75",
       "path": "backend/src/@api/biller/tariff/graphql/biller-tariff.graphql"
     },
     {

@@ -109,12 +109,16 @@ types into a form in the first place.
 Decision: plain `varchar(36)`, with masking performed at render time by the invoicing change.
 
 *Trade-off, stated plainly:* the IBAN is returned in full to any client holding
-`biller.customer.get`. That is acceptable for an anonymized-data proof of concept and it is
-**not** a pattern to carry into production, where the right shape is a masked read plus an
-explicit, reviewed server-side exemption for the remittance job — exactly the shape
-`BR-IAM-USER-001` / `BR-IAM-USER-002` already impose on `IamUser`. Those two rules govern
-`IamUser`, not `BillerCustomer`, so nothing is derogated; they are the precedent that says what
-production would need.
+`biller.customer.get` — **and, because every generated fragment that reads a `device`, `transit`,
+`service` or `charge` expands its related `customer` in full (the platform's standard nested-read
+behaviour, not something this change opts into), the same value is equally readable by any holder
+of `biller.device.get`, `biller.transit.get`, `biller.service.get` or `biller.charge.get`.** The
+blast radius is therefore all five read permissions, not the customer module alone. That is
+acceptable for an anonymized-data proof of concept and it is **not** a pattern to carry into
+production, where the right shape is a masked read plus an explicit, reviewed server-side
+exemption for the remittance job — exactly the shape `BR-IAM-USER-001` / `BR-IAM-USER-002` already
+impose on `IamUser`. Those two rules govern `IamUser`, not `BillerCustomer`, so nothing is
+derogated; they are the precedent that says what production would need.
 
 ### D5 — Fixed-point money and rates: `decimal [12, 2]` and `decimal [5, 4]`
 
@@ -220,9 +224,14 @@ this is the established shape, not a shortcut.
 
 ### D11 — The tariff seeder: the one hand-written piece
 
-**Behaviour.** At `OnApplicationBootstrap`, read the tariff table; if it holds **no rows**, create
-the default tariffs; otherwise write nothing. From the first row onward the database is the only
-source of truth (PRD §3.3, §8.4) — an operator's live edit during a demo must survive a restart.
+**Behaviour.** At `OnApplicationBootstrap`, read the tariff table, then decide per default —
+against its fixed id — whether it already exists; create only the defaults that are still
+missing. From the first row a default occupies onward the database is the only source of truth
+for that row (PRD §3.3, §8.4) — an operator's live edit during a demo must survive a restart, and
+the seeder never overwrites, re-creates or re-reads a default that already exists. A table that
+holds only one default (a previous boot partially seeded it, or an operator deleted one) is
+self-healed: the missing default is created on the next boot, the existing one is left untouched,
+and any other row present (custom or otherwise) never blocks this.
 
 **Placement**, following the `CommonLangSeeder` precedent verbatim:
 
@@ -237,10 +246,12 @@ source of truth (PRD §3.3, §8.4) — an operator's live edit during a demo mus
   JSON file read at runtime: the PRD's `config/tarifas.json` is a container-mount convenience
   the PoC does not need, and a TypeScript constant is type-checked and diffable.
 
-**Mechanism.** Inject the generated `BillerGetTariffsHandler` and `BillerCreateTariffHandler`.
-Emptiness is decided by the `get` handler returning an empty array — not by `count`, which is
-excluded from the generated surface (D12). Each default carries a **fixed UUID**, so a
-re-created database reproduces the same ids and any later reference stays stable.
+**Mechanism.** Inject the generated `BillerGetTariffsHandler` and `BillerCreateTariffHandler`. A
+single `get` call reads every existing tariff up front — not `count`, which is excluded from the
+generated surface (D12) — and presence is then decided per default by matching its **fixed
+UUID** against the ids returned, keeping the boot at one query regardless of how many defaults
+already exist. A re-created database reproduces the same ids and any later reference stays
+stable.
 
 **Failure policy.** Seeding must never take the boot down: errors are logged and the boot
 continues (the `CommonLangSeeder` policy). A missing tariff is a demo inconvenience; a dead boot
@@ -253,7 +264,9 @@ the database.
 
 **Test strategy and runner.** TDD, red first: `biller-tariff.seeder.spec.ts` co-located, a Jest
 `TestingModule` with both handlers mocked, covering (a) empty table → one create per default,
-(b) non-empty table → zero creates, (c) a throwing handler → boot survives. Runner:
+(b) a table holding only one default → exactly one create, for the missing default, (c) every
+default already present, even alongside a custom row → zero creates, (d) a throwing `get` or
+`create` handler → boot survives and the failure is logged. Runner:
 
 ```bash
 pnpm --filter aurora-back test tariff.seeder.spec
@@ -267,9 +280,11 @@ the entire backend suite. Scope on `tariff.seeder.spec`, never on `biller`.
 
 Every aggregate declares the same `excludedOperations`: `count`, `getRaw`, `max`, `min`, `sum`,
 `updateAndIncrement`, `upsert`. Rationale: the panel uses `paginate` for lists and never calls the
-scalar aggregation operations; the Query DSL's `aggregation` block covers reporting needs; and
-each excluded operation is one fewer permission an operator has to assign by hand. This is the
-`production-order-header` precedent, trimmed to keep what this change needs.
+scalar aggregation operations, and the Query DSL's `aggregation` block covers reporting needs.
+This is the `production-order-header` precedent, trimmed to keep what this change needs. It does
+**not** reduce the permissions an operator has to assign: the generated seed emits the fixed
+six-verb permission set regardless of `excludedOperations` (tracked as a deferred generator
+follow-up).
 
 Kept deliberately: `create` **and `createBatch`** (the import change loads 436 transits and 124
 services in bulk), `delete` and `deleteById` (the import wipes domain data before reloading),
@@ -454,9 +469,11 @@ later without a schema rewrite.
   turns every diverged file into an `.origin` pair to reconcile one by one, hunk by hunk (never
   `accept` over a directory). → Budget for the triage; get the schema right before the first
   generate to keep the first pass `.origin`-free.
-- **The IBAN is readable in full by any holder of the customer read permission** (D4). → Accepted
-  for anonymized PoC data; the production shape is written down in D4 so it is not silently
-  inherited.
+- **The IBAN is readable in full by any holder of a `biller.<module>.get` permission for
+  customer, device, transit, service or charge** (D4), because those modules' generated
+  fragments expand the related `customer` in full. → Accepted for anonymized PoC data; the
+  production shape is written down in D4 so it is not silently inherited, and a platform-level
+  mitigation is tracked as a deferred follow-up.
 - **`transit` and `service` carry no audit trail** (D6). → Deliberate: they are wiped and
   reloaded wholesale by the import; the import log is their trail.
 - **Jest positional patterns match this worktree's path**, which contains the word `biller`
@@ -508,3 +525,6 @@ resolved by the changes that first read them.
 - **No acceptance tests for the generated biller endpoints yet**
   (`backend/test/acceptance/biller/`); the only executing test is the tariff seeder spec.
   Candidate for the billing-engine change, which will need the same fixtures anyway.
+- **IBAN exposure through nested `customer` fragments (D4).** Trimming what a nested fragment
+  expands, or introducing a masking type that still reveals the last four digits, is a
+  generation-contract change to `packages/cli` — Framework mode, out of scope here.

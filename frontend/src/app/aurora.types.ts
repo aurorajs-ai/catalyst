@@ -27,9 +27,9 @@ export type BillerCharge = {
   __typename?: 'BillerCharge';
   /** Amount to be charged. */
   amount: Scalars['GraphQLFloat']['output'];
-  /** Null while the charge is pending, set once a billing run has taken it into an invoice(design.md D7). `readonly: true` is what keeps a client from forging the marker: the propertyis absent from create/update inputs and a payload carrying it is rejected, naming the field —only the backend may set it going forward. */
+  /** Null while the charge is pending, set once a billing run has taken it into an invoice. Read-only: the property is absent from create/update inputs and a payload carrying it is rejected, naming the field — only the backend may set it going forward. */
   billedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Date the operator assigns the charge to. This is what decides which billing period picks thecharge up, regardless of when the row was created. */
+  /** Date the operator assigns the charge to. This is what decides which billing period picks the charge up, regardless of when the row was created. */
   chargedAt: Scalars['GraphQLISODateTime']['output'];
   /** Free-text description of what the charge is for, entered by the operator issuing it. */
   concept: Scalars['GraphQLString']['output'];
@@ -38,14 +38,14 @@ export type BillerCharge = {
   customer?: Maybe<BillerCustomer>;
   /** The customer this charge is issued against. Every charge belongs to exactly one customer. */
   customerId: Scalars['ID']['output'];
-  /** Soft delete timestamp. NULL means the record is active; when set, it is excluded fromnormal queries but preserved for audit and recovery. */
+  /** Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   device?: Maybe<BillerDevice>;
-  /** The device this charge relates to, if any. Nullable: a charge against a customer with nodevice selected is a valid record (e.g. a one-off service fee unrelated to any toll tag). */
+  /** The device this charge relates to, if any. Nullable: a charge against a customer with no device selected is a valid record (e.g. a one-off service fee unrelated to any toll tag). */
   deviceId?: Maybe<Scalars['ID']['output']>;
   /** Unique identifier for the charge. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
-  /** Sequential numeric identifier for the charge, used for human-readable references andordering. */
+  /** Sequential numeric identifier for the charge, used for human-readable references and ordering. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last update to the charge record. Set automatically by the system. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -149,49 +149,49 @@ export type BillerCustomer = {
   __typename?: 'BillerCustomer';
   /** Postal address line, printed on the invoice header. */
   address?: Maybe<Scalars['GraphQLString']['output']>;
-  /** CRM billing-cycle code (e.g. "C01" for every row of the delivered dataset). Groups customersfor invoice-run scheduling in the later billing change; this module only stores it. */
+  /** CRM billing-cycle code (e.g. "C01" for every row of the delivered dataset). Groups customers for invoice-run scheduling in the later billing change; this module only stores it. */
   billingCycle?: Maybe<Scalars['GraphQLString']['output']>;
-  /** One-off charges issued against this customer. Navigation only (design.md D10). */
+  /** One-off charges issued against this customer. Navigation only, managed from its own screen. */
   charges?: Maybe<Array<Maybe<BillerCharge>>>;
   /** City or locality of the customer's address, printed on the invoice header. */
   city?: Maybe<Scalars['GraphQLString']['output']>;
-  /** CRM identifier for the customer (e.g. "C1".."C7" in the delivered dataset). The natural keythe import change resolves every device, transit, service and charge against; two customerscannot share it. */
+  /** CRM identifier for the customer (e.g. "C1".."C7" in the delivered dataset). The natural key the import change resolves every device, transit, service and charge against; two customers cannot share it. */
   code: Scalars['GraphQLString']['output'];
-  /** Country of the customer's address. Absent from the delivered Excel extract; the importchange defaults it (assumption A3, design.md D18) until a real value is confirmed. */
+  /** Country of the customer's address. Absent from the delivered Excel extract; the import change defaults it until a real value is confirmed. */
   country?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the customer record was created. Set automatically by the system. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Soft delete timestamp. NULL means the record is active; when set, it is excluded fromnormal queries but preserved for audit and recovery. */
+  /** Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Date the customer was deregistered (CRM `Fecha_Baja_Cliente`). Null while the customer isactive; setting it does not delete or hide the customer or its history. */
+  /** Date the customer was deregistered (CRM `Fecha_Baja_Cliente`). Null while the customer is active; setting it does not delete or hide the customer or its history. */
   deregisteredAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Devices registered against this customer. Navigation only (design.md D10). */
+  /** Devices registered against this customer. Navigation only, managed from its own screen. */
   devices?: Maybe<Array<Maybe<BillerDevice>>>;
   /** Contact e-mail address, used for invoice delivery and operator communication. */
   email?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Bank account for SEPA direct debit. Deliberately a plain varchar, not `type: secret`(design.md D4): the invoice header must print it masked except its last four digits and theSEPA remittance needs the full value, and a masked read would require a server-sideexemption for both. Accepted trade-off for anonymized PoC data — the field is readable infull by any holder of the customer read permission. */
+  /** Bank account number for SEPA direct debit. Kept as a plain varchar instead of the platform's secret type because the invoice header must print it masked except its last four digits and the SEPA remittance needs the full value; masking it would need a server-side exemption at both call sites. Trade-off accepted for anonymized proof-of-concept data: the value is returned in full to any client that can read a customer, and because generated device, transit, service and charge fragments expand the related customer, that includes anyone holding a read permission on those modules too. */
   iban?: Maybe<Scalars['GraphQLString']['output']>;
   /** Unique identifier for the customer. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
-  /** Demonstration-only utility with no production equivalent (design.md proposal, business ruleBR-BILLER on `biller/customer`): when on, the billing engine deliberately fails thiscustomer's run so the panel can demonstrate error handling. Defaults to off on every newcustomer and must be labelled in the panel as a demo control, never presented as a realbilling state. */
+  /** Demonstration-only utility with no production equivalent: when on, the billing engine deliberately fails this customer's run so the panel can demonstrate error handling. Defaults to off on every new customer and must be labelled in the panel as a demo control, never presented as a real billing state. */
   isBillingFailureSimulated: Scalars['GraphQLBoolean']['output'];
   /** Given name, printed on the invoice header. */
   name: Scalars['GraphQLString']['output'];
-  /** Postal code of the customer's address. Format varies by jurisdiction, so it is stored asfree text rather than validated against a fixed pattern. */
+  /** Postal code of the customer's address. Format varies by jurisdiction, so it is stored as free text rather than validated against a fixed pattern. */
   postalCode?: Maybe<Scalars['GraphQLString']['output']>;
   /** Date the customer was registered with the operator (CRM `Fecha_Alta_Cliente`). */
   registeredAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Sequential numeric identifier for the customer, used for human-readable references andordering. */
+  /** Sequential numeric identifier for the customer, used for human-readable references and ordering. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** One-off services consumed by this customer. Navigation only (design.md D10). */
+  /** One-off services consumed by this customer. Navigation only, managed from its own screen. */
   services?: Maybe<Array<Maybe<BillerService>>>;
-  /** Subscription status. ACTIVE: currently invoiced. INACTIVE: deregistered, see`deregisteredAt`. Deregistering a customer never deletes it — the record and its devices,transits, services and charges remain fully readable. */
+  /** Subscription status. ACTIVE: currently invoiced. INACTIVE: deregistered, see `deregisteredAt`. Deregistering a customer never deletes it — the record and its devices, transits, services and charges remain fully readable. */
   status: BillerCustomerStatusEnum;
   /** Family name, printed on the invoice header alongside the given name. */
   surname: Scalars['GraphQLString']['output'];
-  /** Fiscal identifier (NIF/CIF in the pilot's jurisdiction). Required by the invoice for legalcompliance; nullable at the model level because the CRM sync that provides it runsindependently of customer registration. */
+  /** Fiscal identifier (NIF/CIF in the pilot's jurisdiction). Required by the invoice for legal compliance; nullable at the model level because the CRM sync that provides it runs independently of customer registration. */
   taxId?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Transits recorded against this customer. Navigation only (design.md D10). */
+  /** Transits recorded against this customer. Navigation only, managed from its own screen. */
   transits?: Maybe<Array<Maybe<BillerTransit>>>;
   /** Timestamp of the last update to the customer record. Set automatically by the system. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -204,41 +204,41 @@ export enum BillerCustomerStatusEnum {
 
 export type BillerDevice = {
   __typename?: 'BillerDevice';
-  /** CRM identifier for the device (e.g. "A1".."A18" in the delivered dataset), resolved by theimport change against transit and promotion rows that reference it by this code. */
+  /** CRM identifier for the device (e.g. "A1".."A18" in the delivered dataset), resolved by the import change against transit and promotion rows that reference it by this code. */
   code: Scalars['GraphQLString']['output'];
   /** Timestamp when the device record was created. Set automatically by the system. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   customer?: Maybe<BillerCustomer>;
   /** The customer this device is registered to. A device always belongs to exactly one customer. */
   customerId: Scalars['ID']['output'];
-  /** Soft delete timestamp. NULL means the record is active; when set, it is excluded fromnormal queries but preserved for audit and recovery. */
+  /** Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Date the device was delivered to the customer. This is the annual-fee anniversary — themonth and day an `ANNUAL` device is charged its full yearly fee — and stays fixed acrossevery later edit to licence plate, tariff or status. */
+  /** Date the device was delivered to the customer. This is the annual-fee anniversary — the month and day an `ANNUAL` device is charged its full yearly fee — and stays fixed across every later edit to licence plate, tariff or status. */
   deliveredAt: Scalars['GraphQLISODateTime']['output'];
-  /** Date the device was deregistered. Null while active; setting it does not delete or detachthe device's transits. */
+  /** Date the device was deregistered. Null while active; setting it does not delete or detach the device's transits. */
   deregisteredAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** ANNUAL: charged its full yearly fee on the `deliveredAt` anniversary, no proration.PAY_PER_USE: charged per the `payPerUseFrom`/`payPerUseTo` window instead. Editable afterregistration; the value is the single first-level discriminator of how the subscription feeis charged. */
+  /** ANNUAL: charged its full yearly fee on the `deliveredAt` anniversary, no proration. PAY_PER_USE: charged per the `payPerUseFrom`/`payPerUseTo` window instead. Editable after registration; the value is the single first-level discriminator of how the subscription fee is charged. */
   feeMode: BillerDeviceFeeModeEnum;
   /** Unique identifier for the device. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
-  /** Vehicle licence plate the device is mounted on. Optional: some devices are not yetassociated with a specific vehicle. */
+  /** Vehicle licence plate the device is mounted on. Optional: some devices are not yet associated with a specific vehicle. */
   licensePlate?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Start of the period during which the `PAY_PER_USE` modality applies, kept explicit andauditable regardless of the current `feeMode`. */
+  /** Start of the period during which the `PAY_PER_USE` modality applies, kept explicit and auditable regardless of the current `feeMode`. */
   payPerUseFrom?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** End of the pay-per-use period. Null means the window is still open — not that pay-per-usenever applied. */
+  /** End of the pay-per-use period. Null means the window is still open — not that pay-per-use never applied. */
   payPerUseTo?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Promotions bound to this device. Navigation only (design.md D10); a device may accumulateseveral promotions with overlapping validity windows, and choosing which one applies is thebilling engine's decision, not a model constraint. */
+  /** Promotions bound to this device. Navigation only; a device may accumulate several promotions with overlapping validity windows, and choosing which one applies is the billing engine's decision, not a model constraint. */
   promotions?: Maybe<Array<Maybe<BillerPromotion>>>;
-  /** Sequential numeric identifier for the device, used for human-readable references andordering. */
+  /** Sequential numeric identifier for the device, used for human-readable references and ordering. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Serial number printed on the physical device (PAN) and on the invoice, distinct from theinternal `code`. */
+  /** Serial number printed on the physical device (PAN) and on the invoice, distinct from the internal `code`. */
   serialNumber?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Subscription lifecycle, independent of the transits already recorded against the device.ACTIVE: currently billable. INACTIVE: deregistered, see `deregisteredAt`; its transits remainreadable and linked. */
+  /** Subscription lifecycle, independent of the transits already recorded against the device. ACTIVE: currently billable. INACTIVE: deregistered, see `deregisteredAt`; its transits remain readable and linked. */
   status: BillerDeviceStatusEnum;
   tariff?: Maybe<BillerTariff>;
-  /** The tariff this device bills against, chosen from the tariff master rather than typed as anamount on the device. Nullable: a device may carry no tariff, e.g. before assignment fromthe CRM face. */
+  /** The tariff this device bills against, chosen from the tariff master rather than typed as an amount on the device. Nullable: a device may carry no tariff, e.g. before assignment from the CRM face. */
   tariffId?: Maybe<Scalars['ID']['output']>;
-  /** Transits recorded against this device. Navigation only (design.md D10). */
+  /** Transits recorded against this device. Navigation only, managed from its own screen. */
   transits?: Maybe<Array<Maybe<BillerTransit>>>;
   /** Timestamp of the last update to the device record. Set automatically by the system. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -256,30 +256,30 @@ export enum BillerDeviceStatusEnum {
 
 export type BillerPromotion = {
   __typename?: 'BillerPromotion';
-  /** Commercial promotion code (e.g. "O387", "O4"). Deliberately indexed but NOT unique(design.md D2): the same code is bound to several devices, each with its own row and its ownvalidity window. */
+  /** Commercial promotion code (e.g. "O387", "O4"). Deliberately indexed but NOT unique: the same code is bound to several devices, each with its own row and its own validity window. */
   code: Scalars['GraphQLString']['output'];
   /** Timestamp when the promotion record was created. Set automatically by the system. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Soft delete timestamp. NULL means the record is active; when set, it is excluded fromnormal queries but preserved for audit and recovery. */
+  /** Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Commercial description of the promotion, resolved by the import change from the source'spromotion catalogue. Empty when the source has no matching description for the code. */
+  /** Commercial description of the promotion, resolved by the import change from the source's promotion catalogue. Empty when the source has no matching description for the code. */
   description?: Maybe<Scalars['GraphQLString']['output']>;
   device?: Maybe<BillerDevice>;
-  /** The device this promotion applies to. Every promotion belongs to exactly one device; thereis no shared promotion entity to link, because a promotion row already carries its owndevice-scoped validity window (design.md D2). */
+  /** The device this promotion applies to. Every promotion belongs to exactly one device; there is no shared promotion entity to link, because a promotion row already carries its own device-scoped validity window. */
   deviceId: Scalars['ID']['output'];
-  /** End of the promotion's validity window, inclusive. Null means the window has no end — notthat the promotion never applies. The source's sentinel `2099-12-31` is mapped to null by theimport change. */
+  /** End of the promotion's validity window, inclusive. Null means the window has no end — not that the promotion never applies. The source's sentinel `2099-12-31` is mapped to null by the import change. */
   endsAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Unique identifier for the promotion row. UUID v4 format, generated automatically oncreation. */
+  /** Unique identifier for the promotion row. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
-  /** Whether the promotion is currently eligible to apply. Clearing it deactivates the promotionwithout deleting it — it stays in the list, flagged inactive. */
+  /** Whether the promotion is currently eligible to apply. Clearing it deactivates the promotion without deleting it — it stays in the list, flagged inactive. */
   isActive: Scalars['GraphQLBoolean']['output'];
-  /** Sequential numeric identifier for the promotion row, used for human-readable references andordering. */
+  /** Sequential numeric identifier for the promotion row, used for human-readable references and ordering. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** PERCENTAGE: discount `ruleValue` percent. FIXED_AMOUNT: discount `ruleValue` as a fixedamount. FREE: the fee is waived, `ruleValue` unused. FORCE_PAY_PER_USE: the device is billedas pay-per-use regardless of its `feeMode`, `ruleValue` unused. Named `ruleType`/`ruleValue`rather than bare `rule`/`value` (design.md D9) because `rule` alone collides conceptuallywith Postgres' legacy RULE object. */
+  /** PERCENTAGE: discount `ruleValue` percent. FIXED_AMOUNT: discount `ruleValue` as a fixed amount. FREE: the fee is waived, `ruleValue` unused. FORCE_PAY_PER_USE: the device is billed as pay-per-use regardless of its `feeMode`, `ruleValue` unused. Named `ruleType`/`ruleValue` rather than bare `rule`/`value` because `rule` alone collides conceptually with Postgres' legacy RULE object. */
   ruleType: BillerPromotionRuleTypeEnum;
-  /** Percentage or fixed amount the `ruleType` applies, in the same column (design.md D5): apercentage like `30` or a fixed amount like `5.00`. Null for `FREE` and`FORCE_PAY_PER_USE`, which need no value. */
+  /** Percentage or fixed amount the `ruleType` applies, in the same column: a percentage like `30` or a fixed amount like `5.00`. Null for `FREE` and `FORCE_PAY_PER_USE`, which need no value. */
   ruleValue?: Maybe<Scalars['GraphQLFloat']['output']>;
-  /** DEVICE: the promotion discounts the device's subscription fee. SERVICE: the promotiondiscounts one-off services consumed with this device (resolved by the billing engine against`service.deviceCode`, design.md D3 — a text comparison, not a join). */
+  /** DEVICE: the promotion discounts the device's subscription fee. SERVICE: the promotion discounts one-off services consumed with this device, resolved by the billing engine against `service.deviceCode` — a text comparison, not a join. */
   scope: BillerPromotionScopeEnum;
   /** Start of the promotion's validity window, inclusive. */
   startsAt: Scalars['GraphQLISODateTime']['output'];
@@ -306,23 +306,23 @@ export type BillerService = {
   /** Timestamp when the service record was created. Set automatically by the system. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   customer?: Maybe<BillerCustomer>;
-  /** The customer this service is invoiced to, resolved by the import change against`customer.code`. The only foreign key this module declares — see `deviceCode` for why thedevice side is text instead. */
+  /** The customer this service is invoiced to, resolved by the import change against `customer.code`. The only foreign key this module declares — see `deviceCode` for why the device side is text instead. */
   customerId: Scalars['ID']['output'];
-  /** Soft delete timestamp. NULL means the record is active; when set, it is excluded fromnormal queries but preserved for audit and recovery. */
+  /** Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Device code the service was consumed with, as free text — never a foreign key(design.md D3). The source `pan` column may be empty for an app-only customer or may name adevice absent from the device master; a foreign key would make the import reject rows theclient considers valid. Displayed as-is; a value matching no device is still a valid record. */
+  /** Device code the service was consumed with, as free text — never a foreign key. The source `pan` column may be empty for an app-only customer or may name a device absent from the device master; a foreign key would make the import reject rows the client considers valid. Displayed as-is; a value matching no device is still a valid record. */
   deviceCode?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Discount applied to the service (`importe_descuento`), stored as delivered. Nullable: notevery service consumption carries a discount. */
+  /** Discount applied to the service (`importe_descuento`), stored as delivered. Nullable: not every service consumption carries a discount. */
   discountAmount?: Maybe<Scalars['GraphQLFloat']['output']>;
   /** Unique identifier for the service. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
-  /** Single instant combining the source's date (`fecha`) and time (`hora`) columns, so theinvoice detail can print day and time in separate columns from one stored value. */
+  /** Single instant combining the source's date (`fecha`) and time (`hora`) columns, so the invoice detail can print day and time in separate columns from one stored value. */
   occurredAt: Scalars['GraphQLISODateTime']['output'];
-  /** Source request identifier (`req_id`). The natural key that stops the same source requestfrom ever being loaded twice. */
+  /** Source request identifier (`req_id`). The natural key that stops the same source request from ever being loaded twice. */
   requestId: Scalars['GraphQLString']['output'];
-  /** Sequential numeric identifier for the service, used for human-readable references andordering. */
+  /** Sequential numeric identifier for the service, used for human-readable references and ordering. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** ORA: regulated on-street parking. EESS: fuel station. REST: catering/restaurant. Drives howthe invoice detail groups and labels the line. */
+  /** ORA: regulated on-street parking. EESS: fuel station. REST: catering/restaurant. Drives how the invoice detail groups and labels the line. */
   serviceType: BillerServiceServiceTypeEnum;
   /** Timestamp of the last update to the service record. Set automatically by the system. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -338,25 +338,25 @@ export type BillerTariff = {
   __typename?: 'BillerTariff';
   /** Timestamp when the tariff record was created. Set automatically by the system. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Soft delete timestamp. NULL means the record is active; when set, it is excluded fromnormal queries but preserved for audit and recovery. */
+  /** Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Devices currently assigned to this tariff. Navigation only (design.md D10). */
+  /** Devices currently assigned to this tariff. Navigation only, managed from its own screen. */
   devices?: Maybe<Array<Maybe<BillerDevice>>>;
-  /** Base fee amount, editable from the panel at any time. Later billing periods read this value,never a copy taken at device-assignment time. */
+  /** Base fee amount, editable from the panel at any time. Later billing periods read this value, never a copy taken at device-assignment time. */
   feeAmount: Scalars['GraphQLFloat']['output'];
-  /** Which of a device's two fee modes this tariff prices. Matched against `device.feeMode` bythe billing engine, not enforced as a foreign-key constraint here. */
+  /** Which of a device's two fee modes this tariff prices. Matched against `device.feeMode` by the billing engine, not enforced as a foreign-key constraint here. */
   feeMode: BillerTariffFeeModeEnum;
-  /** Unique identifier for the tariff. UUID v4 format. The seeder assigns fixed UUIDs to itsdefaults so a re-created database reproduces the same ids. */
+  /** Unique identifier for the tariff. UUID v4 format. The seeder assigns fixed UUIDs to its defaults so a re-created database reproduces the same ids. */
   id: Scalars['ID']['output'];
   /** Human-readable name of the tariff (e.g. "Cuota anual"), the value shown throughout the panel. */
   name: Scalars['GraphQLString']['output'];
-  /** Sequential numeric identifier for the tariff, used for human-readable references andordering. */
+  /** Sequential numeric identifier for the tariff, used for human-readable references and ordering. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp of the last update to the tariff record. Set automatically by the system. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Date from which this tariff's amount applies. */
   validFrom: Scalars['GraphQLISODateTime']['output'];
-  /** Date until which this tariff's amount applies. Null means the tariff is valid indefinitelyfrom `validFrom` — an open-ended tariff has no end of validity. */
+  /** Date until which this tariff's amount applies. Null means the tariff is valid indefinitely from `validFrom` — an open-ended tariff has no end of validity. */
   validTo?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
@@ -367,43 +367,43 @@ export enum BillerTariffFeeModeEnum {
 
 export type BillerTransit = {
   __typename?: 'BillerTransit';
-  /** Base amount before tax and discount, exactly as delivered by the concessionaire. Neverrecomputed or overwritten by any biller operation (design.md, "Transit amounts are stored asdelivered"). */
+  /** Base amount before tax and discount, exactly as delivered by the concessionaire. Never recomputed or overwritten by any biller operation. */
   baseAmount: Scalars['GraphQLFloat']['output'];
-  /** HIGHWAY / OTHER discriminator the pay-per-use fee rule keys off directly: a monthly fee isdue only in a month with at least one HIGHWAY transit. A two-value enum on purpose(design.md D8, assumption A2) — the source's `id_linea_negocio_transaccion` is `1` for everydelivered row, so a wider taxonomy would be invented, not observed. The import maps `1` toHIGHWAY and anything else to OTHER. */
+  /** HIGHWAY / OTHER discriminator the pay-per-use fee rule keys off directly: a monthly fee is due only in a month with at least one HIGHWAY transit. A two-value enum on purpose — the source's `id_linea_negocio_transaccion` is `1` for every delivered row, so a wider taxonomy would be invented, not observed. The import maps `1` to HIGHWAY and anything else to OTHER. */
   businessLine: BillerTransitBusinessLineEnum;
   /** Timestamp when the transit record was created. Set automatically by the system. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   customer?: Maybe<BillerCustomer>;
-  /** The customer this transit is invoiced to, resolved by the import change against`customer.code`. Kept as a direct reference so invoice grouping needs no join through thedevice. */
+  /** The customer this transit is invoiced to, resolved by the import change against `customer.code`. Kept as a direct reference so invoice grouping needs no join through the device. */
   customerId: Scalars['ID']['output'];
-  /** Soft delete timestamp. NULL means the record is active; when set, it is excluded fromnormal queries but preserved for audit and recovery. */
+  /** Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Free-text description of the transit as supplied by the concessionaire. */
   description?: Maybe<Scalars['GraphQLString']['output']>;
   device?: Maybe<BillerDevice>;
-  /** The device this transit was recorded against, resolved by the import change against`device.code`. */
+  /** The device this transit was recorded against, resolved by the import change against `device.code`. */
   deviceId: Scalars['ID']['output'];
-  /** Discount amount already applied by the concessionaire, exactly as delivered. Neverrecomputed or overwritten. */
+  /** Discount amount already applied by the concessionaire, exactly as delivered. Never recomputed or overwritten. */
   discountAmount: Scalars['GraphQLFloat']['output'];
-  /** Toll entry point (`Entrada_Transito`), kept under the source's own invoice-detail vocabulary(design.md D9) rather than renamed. */
+  /** Toll entry point (`Entrada_Transito`), kept under the source's own invoice-detail vocabulary rather than renamed. */
   entry?: Maybe<Scalars['GraphQLString']['output']>;
-  /** CHARGE: a normal toll transit. CREDIT: a highway rebate or subsidy, stored with its amountsas delivered — including a zero tax rate when supplied — with no sign correction applied. */
+  /** CHARGE: a normal toll transit. CREDIT: a highway rebate or subsidy, stored with its amounts as delivered — including a zero tax rate when supplied — with no sign correction applied. */
   eventType: BillerTransitEventTypeEnum;
-  /** Source transaction identifier (`id_transaccion`), trimmed before comparison because thesource file right-pads it. The natural key that stops the same source transaction from everbeing loaded twice. */
+  /** Source transaction identifier (`id_transaccion`), trimmed before comparison because the source file right-pads it. The natural key that stops the same source transaction from ever being loaded twice. */
   externalId: Scalars['GraphQLString']['output'];
-  /** Amount including tax, exactly as delivered. Never recomputed or overwritten — the billeraggregates transits into invoices, it does not revalue them. */
+  /** Amount including tax, exactly as delivered. Never recomputed or overwritten — the biller aggregates transits into invoices, it does not revalue them. */
   grossAmount: Scalars['GraphQLFloat']['output'];
   /** Unique identifier for the transit. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
   /** Amount before tax, exactly as delivered. Never recomputed or overwritten. */
   netAmount: Scalars['GraphQLFloat']['output'];
-  /** When the transit happened (`Fecha_Transaccion`), the instant the billing engine groups intoan invoice period. */
+  /** When the transit happened (`Fecha_Transaccion`), the instant the billing engine groups into an invoice period. */
   occurredAt: Scalars['GraphQLISODateTime']['output'];
-  /** Route travelled (`Recorrido_Transaccion`), kept under the source's own invoice-detailvocabulary (design.md D9) rather than renamed. */
+  /** Route travelled (`Recorrido_Transaccion`), kept under the source's own invoice-detail vocabulary rather than renamed. */
   route?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Sequential numeric identifier for the transit, used for human-readable references andordering. */
+  /** Sequential numeric identifier for the transit, used for human-readable references and ordering. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Tax rate applied to the transit (e.g. `0.2100`), exactly as delivered. Four decimal placesper design.md D5 — the same precision the PRD's `numeric(5,4)` uses. Never recomputed. */
+  /** Tax rate applied to the transit (e.g. `0.2100`), exactly as delivered. Four decimal places, the same precision the PRD's `numeric(5,4)` uses. Never recomputed. */
   taxRate: Scalars['GraphQLFloat']['output'];
   /** Timestamp of the last update to the transit record. Set automatically by the system. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;

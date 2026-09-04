@@ -76,7 +76,7 @@ export const BillerDeviceFieldSchema: FieldSchema[] = [
   },
   {
     name: 'deliveredAt',
-    type: 'dateTime',
+    type: 'date',
     nullable: false,
   },
   {

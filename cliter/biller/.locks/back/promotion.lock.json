@@ -85,7 +85,7 @@
       "path": "backend/src/@app/biller/promotion/application/update/biller-update-promotions.service.ts"
     },
     {
-      "integrity": "sha1:66e2ea2760124e8cf265ab4f0cfe1e4a89798d0d",
+      "integrity": "sha1:9c9c814c81d46051ee11ce53ece3d799384a4b14",
       "path": "backend/src/@app/biller/promotion/domain/biller-promotion.field-schema.ts"
     },
     {
@@ -157,19 +157,19 @@
       "path": "backend/src/@api/biller/promotion/controllers/biller-update-promotions.controller.ts"
     },
     {
-      "integrity": "sha1:055b463b39e7fd61a3389b5b2e346022f8572263",
+      "integrity": "sha1:a6797f6860bdf9400f2962d7389fb9f220cf80ce",
       "path": "backend/src/@api/biller/promotion/dto/biller-promotion.dto.ts"
     },
     {
-      "integrity": "sha1:831bae40e998492df6534b17666d7f089fbba4ee",
+      "integrity": "sha1:d4dfab860d6157dbdcbe867ab583d9a0992a7228",
       "path": "backend/src/@api/biller/promotion/dto/biller-create-promotion.dto.ts"
     },
     {
-      "integrity": "sha1:8d82da37e39848a3918bff095651bafd1d4d1b06",
+      "integrity": "sha1:eecac521733bc67e894b4fb8eb4c4aeac3d5c878",
       "path": "backend/src/@api/biller/promotion/dto/biller-update-promotion-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:348a59a4dc3796fb6889fc758eb91ef53a59b671",
+      "integrity": "sha1:c5d90900d0b1490f57cc4107f06a00c373e4c791",
       "path": "backend/src/@api/biller/promotion/dto/biller-update-promotions.dto.ts"
     },
     {
@@ -177,7 +177,7 @@
       "path": "backend/src/@api/biller/promotion/dto/index.ts"
     },
     {
-      "integrity": "sha1:b79b624d07bb9ff08c6d74e4f49428ce1b81f798",
+      "integrity": "sha1:49623e7e83da88c9bbf4b1181afe5c6d726b0c57",
       "path": "backend/src/@api/biller/promotion/graphql/biller-promotion.graphql"
     },
     {

@@ -23,7 +23,7 @@ export class BillerUpdateChargeByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'The device this charge relates to, if any. Nullable: a charge against a customer with nodevice selected is a valid record (e.g. a one-off service fee unrelated to any toll tag).',
+      'The device this charge relates to, if any. Nullable: a charge against a customer with no device selected is a valid record (e.g. a one-off service fee unrelated to any toll tag).',
     example: '4137bd16-33db-5d72-af17-cff410deb118',
   })
   deviceId?: string;
@@ -44,7 +44,7 @@ export class BillerUpdateChargeByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'Date the operator assigns the charge to. This is what decides which billing period picks thecharge up, regardless of when the row was created.',
+      'Date the operator assigns the charge to. This is what decides which billing period picks the charge up, regardless of when the row was created.',
   })
   chargedAt?: string;
 }

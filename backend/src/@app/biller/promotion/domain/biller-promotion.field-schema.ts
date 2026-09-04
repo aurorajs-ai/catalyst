@@ -61,12 +61,12 @@ export const BillerPromotionFieldSchema: FieldSchema[] = [
   },
   {
     name: 'startsAt',
-    type: 'dateTime',
+    type: 'date',
     nullable: false,
   },
   {
     name: 'endsAt',
-    type: 'dateTime',
+    type: 'date',
     nullable: true,
   },
   {

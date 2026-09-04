@@ -56,7 +56,7 @@ export const BillerChargeFieldSchema: FieldSchema[] = [
   },
   {
     name: 'chargedAt',
-    type: 'dateTime',
+    type: 'date',
     nullable: false,
   },
   {

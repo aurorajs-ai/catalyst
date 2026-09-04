@@ -16,14 +16,14 @@ export class BillerUpdateTransitsDto {
   @ApiProperty({
     type: String,
     description:
-      'Source transaction identifier (`id_transaccion`), trimmed before comparison because thesource file right-pads it. The natural key that stops the same source transaction from everbeing loaded twice.',
+      'Source transaction identifier (`id_transaccion`), trimmed before comparison because the source file right-pads it. The natural key that stops the same source transaction from ever being loaded twice.',
   })
   externalId?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'The device this transit was recorded against, resolved by the import change against`device.code`.',
+      'The device this transit was recorded against, resolved by the import change against `device.code`.',
     example: '4137bd16-33db-5d72-af17-cff410deb118',
   })
   deviceId?: string;
@@ -31,7 +31,7 @@ export class BillerUpdateTransitsDto {
   @ApiProperty({
     type: String,
     description:
-      'The customer this transit is invoiced to, resolved by the import change against`customer.code`. Kept as a direct reference so invoice grouping needs no join through thedevice.',
+      'The customer this transit is invoiced to, resolved by the import change against `customer.code`. Kept as a direct reference so invoice grouping needs no join through the device.',
     example: 'adcb6314-b949-558f-a686-d0c8241ba371',
   })
   customerId?: string;
@@ -39,21 +39,21 @@ export class BillerUpdateTransitsDto {
   @ApiProperty({
     enum: BillerTransitEventTypeEnum,
     description:
-      'CHARGE: a normal toll transit. CREDIT: a highway rebate or subsidy, stored with its amountsas delivered — including a zero tax rate when supplied — with no sign correction applied.',
+      'CHARGE: a normal toll transit. CREDIT: a highway rebate or subsidy, stored with its amounts as delivered — including a zero tax rate when supplied — with no sign correction applied.',
   })
   eventType?: BillerTransitEventTypeEnum;
 
   @ApiProperty({
     enum: BillerTransitBusinessLineEnum,
     description:
-      "HIGHWAY / OTHER discriminator the pay-per-use fee rule keys off directly: a monthly fee isdue only in a month with at least one HIGHWAY transit. A two-value enum on purpose(design.md D8, assumption A2) — the source's `id_linea_negocio_transaccion` is `1` for everydelivered row, so a wider taxonomy would be invented, not observed. The import maps `1` toHIGHWAY and anything else to OTHER.",
+      "HIGHWAY / OTHER discriminator the pay-per-use fee rule keys off directly: a monthly fee is due only in a month with at least one HIGHWAY transit. A two-value enum on purpose — the source's `id_linea_negocio_transaccion` is `1` for every delivered row, so a wider taxonomy would be invented, not observed. The import maps `1` to HIGHWAY and anything else to OTHER.",
   })
   businessLine?: BillerTransitBusinessLineEnum;
 
   @ApiProperty({
     type: String,
     description:
-      'When the transit happened (`Fecha_Transaccion`), the instant the billing engine groups intoan invoice period.',
+      'When the transit happened (`Fecha_Transaccion`), the instant the billing engine groups into an invoice period.',
   })
   occurredAt?: string;
 
@@ -66,21 +66,21 @@ export class BillerUpdateTransitsDto {
   @ApiProperty({
     type: Number,
     description:
-      'Base amount before tax and discount, exactly as delivered by the concessionaire. Neverrecomputed or overwritten by any biller operation (design.md, "Transit amounts are stored asdelivered").',
+      'Base amount before tax and discount, exactly as delivered by the concessionaire. Never recomputed or overwritten by any biller operation.',
   })
   baseAmount?: number;
 
   @ApiProperty({
     type: Number,
     description:
-      'Discount amount already applied by the concessionaire, exactly as delivered. Neverrecomputed or overwritten.',
+      'Discount amount already applied by the concessionaire, exactly as delivered. Never recomputed or overwritten.',
   })
   discountAmount?: number;
 
   @ApiProperty({
     type: Number,
     description:
-      "Tax rate applied to the transit (e.g. `0.2100`), exactly as delivered. Four decimal placesper design.md D5 — the same precision the PRD's `numeric(5,4)` uses. Never recomputed.",
+      "Tax rate applied to the transit (e.g. `0.2100`), exactly as delivered. Four decimal places, the same precision the PRD's `numeric(5,4)` uses. Never recomputed.",
   })
   taxRate?: number;
 
@@ -93,21 +93,21 @@ export class BillerUpdateTransitsDto {
   @ApiProperty({
     type: Number,
     description:
-      'Amount including tax, exactly as delivered. Never recomputed or overwritten — the billeraggregates transits into invoices, it does not revalue them.',
+      'Amount including tax, exactly as delivered. Never recomputed or overwritten — the biller aggregates transits into invoices, it does not revalue them.',
   })
   grossAmount?: number;
 
   @ApiProperty({
     type: String,
     description:
-      "Toll entry point (`Entrada_Transito`), kept under the source's own invoice-detail vocabulary(design.md D9) rather than renamed.",
+      "Toll entry point (`Entrada_Transito`), kept under the source's own invoice-detail vocabulary rather than renamed.",
   })
   entry?: string;
 
   @ApiProperty({
     type: String,
     description:
-      "Route travelled (`Recorrido_Transaccion`), kept under the source's own invoice-detailvocabulary (design.md D9) rather than renamed.",
+      "Route travelled (`Recorrido_Transaccion`), kept under the source's own invoice-detail vocabulary rather than renamed.",
   })
   route?: string;
 }
