@@ -11,6 +11,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
 import { Queue } from 'bullmq';
 
+import { billerAddAmounts } from '../functions';
 import { BillerBillingRunStageProgressService } from './biller-billing-run-stage-progress.service';
 
 /**
@@ -76,7 +77,7 @@ export class BillerBillingRunRemittanceSettlementService {
         status: BillerRemittanceStatusEnum.GENERATED,
         isPartial: false,
         invoiceCount: 1,
-        totalAmount: Number(invoice.grossTotal),
+        totalAmount: billerAddAmounts(invoice.grossTotal),
         generatedAt: new Date().toISOString(),
       });
       await this.updateInvoicesService.main(
@@ -93,7 +94,7 @@ export class BillerBillingRunRemittanceSettlementService {
     await this.updateRemittanceByIdService.main({
       id: openRemittance.id,
       invoiceCount: openRemittance.invoiceCount + 1,
-      totalAmount: Number(openRemittance.totalAmount) + Number(invoice.grossTotal),
+      totalAmount: billerAddAmounts(openRemittance.totalAmount, invoice.grossTotal),
     });
   }
 }

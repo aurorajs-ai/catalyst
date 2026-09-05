@@ -1,6 +1,10 @@
 import { BillerBillingRunStageStageEnum, BillerRemittanceStatusEnum } from '@api/graphql';
 import { BillerFindBillingRunByIdService } from '@app/biller/billing-run';
-import { BillerBillingRunRollupService, BillerBillingRunStageProgressService } from '@app/biller/billing-run/shared';
+import {
+  billerAddAmounts,
+  BillerBillingRunRollupService,
+  BillerBillingRunStageProgressService,
+} from '@app/biller/billing-run/shared';
 import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error/application/get/biller-get-billing-run-errors.service';
 import { BillerGetInvoicesService } from '@app/biller/invoice/application/get/biller-get-invoices.service';
 import { BillerUpdateInvoicesService } from '@app/biller/invoice/application/update/biller-update-invoices.service';
@@ -55,9 +59,8 @@ export class BillerRemittanceWorker extends WorkerHost {
     });
     const errors = await this.getErrorsService.main({ where: { billingRunId: { eq: runId } } });
 
-    const totalAmount = invoices.reduce(
-      (sum: number, invoice: { grossTotal: number | string }) => sum + Number(invoice.grossTotal),
-      0,
+    const totalAmount = billerAddAmounts(
+      ...invoices.map((invoice: { grossTotal: number | string }) => invoice.grossTotal),
     );
 
     const remittanceId = uuid();

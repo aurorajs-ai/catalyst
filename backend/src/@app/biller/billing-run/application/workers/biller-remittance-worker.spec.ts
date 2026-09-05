@@ -59,7 +59,7 @@ describe('BillerRemittanceWorker', () => {
         status: 'GENERATED',
         isPartial: false,
         invoiceCount: 2,
-        totalAmount: 171,
+        totalAmount: '171.00',
       }),
     );
     expect(updateInvoicesService.main).toHaveBeenCalledWith(

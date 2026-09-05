@@ -624,6 +624,40 @@ and which status it carries, both of which the plain model already expresses.
   — so the run's own counters can drift from its stage's `jobsFailed`/`jobsCompleted`, which stay the
   authoritative source (spec: "Requirement: Stage counters are the panel's data source"). Not built
   here: found during SPEC-CONFORMITY review, out of this change's six-fix scope.
+- **Deferred: `startStage` is not idempotent, so a retried sync or cycle job duplicates its stage
+  rows.** → `BillerBillingRunStageProgressService.startStage` always inserts a fresh row
+  (`id: uuid()`), and `billing-run-stage` carries no unique index on the `(billingRunId, stage)`
+  pair — only `rowId` is unique. The sync worker creates `SYNC`, and the cycle worker creates
+  `CYCLE`, `CUSTOMER`, `INVOICE`, `PDF` and `REMITTANCE`; a BullMQ retry of either worker re-runs
+  those calls and leaves a second row per stage. The consequence is worse than a duplicated panel
+  line: the abandoned row keeps a non-zero `jobsPending` that no worker will ever decrement, and
+  `finalizeIfFullyClosed` asks whether EVERY stage of the run has drained, so the run can never
+  reach a terminal state. The mechanism the real fix needs is a unique index on the pair plus an
+  upsert (or a find-then-create) in `startStage`, so a retry re-uses the row it already created.
+  Not built here: it is a schema change to a second aggregate on top of this change's fix scope,
+  and the demo's own failure switch (BR-BILLER-005) exercises the customer stage, not these two.
+- **Deferred: the window between a customer's commit and its counter update is not recoverable.**
+  → `BillerCustomerWorker.dispatch` commits the invoice, its lines and the charge stamp in one
+  transaction (design D5), then calls `completeJob` and the run-level increments OUTSIDE it,
+  because those are atomic `SET c = c + n` statements on rows other workers touch concurrently. If
+  the process dies between the commit and `completeJob`, the invoice exists but the stage counter
+  never advances. The retry then finds the invoice already present through its `idempotencyKey`,
+  so `composed.created` is false and the retry treats this customer as having nothing to bill: it
+  resolves the reserved `INVOICE` slot without ever enqueuing the invoice job, and the committed
+  invoice never gets its PDF. The mechanism the real fix needs is an outbox row written inside the
+  same transaction and drained afterwards, so the counter update is derived from committed state
+  rather than from the worker still being alive. Not built here: an outbox is a new architectural
+  pattern for this bounded context, and the window needs a process death inside it, which the demo
+  does not model.
+- **Accepted coupling: cancelling a run clears `billedAt` by period window, not by the invoices it
+  deleted.** → There is no FK from `charge` to the run or the invoice (the `avoidConstraint`
+  convention), so the cancel handler clears every still-billed charge whose `chargedAt` falls in
+  the run's period. This is sound only because the period registry admits at most one vigent run
+  per period (D7), which makes "billed and inside this period" equivalent to "billed by this run".
+  It is recorded rather than fixed because the equivalence is an invariant of another aggregate: if
+  a later change ever allows two concurrent runs over one period, this query silently un-bills the
+  other run's charges. The remedy at that point is to carry the charge ids on the invoice line, so
+  the revert follows the invoices actually deleted.
 - **Not fixed, by explicit decision: the queue-manager panel exposes the six billing queues to
   direct enqueue.** → D11 registers `billing-sync`/`billing-cycle`/`billing-customer`/
   `billing-invoice`/`billing-pdf`/`billing-remittance` in `QUEUE_NAMES_TOKEN` so the panel can show
