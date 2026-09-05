@@ -205,52 +205,71 @@ describe('BillerCustomerWorker', () => {
     expect(growOrder).toBeLessThan(enqueueOrder);
   });
 
+  it('(F5) spends this customer CUSTOMER slot only after the invoice job is safely enqueued', async () => {
+    // Mutation this catches: decrementing the CUSTOMER stage before the enqueue. BullMQ retries a
+    // job that throws, so accounting placed first is spent once per attempt while the work is not
+    // done at all — the stage closes early and then goes negative, and the run can never close.
+    // Redis is the dependency that fails intermittently here, so the enqueue belongs before every
+    // counter, not after.
+    calculatorService.main.mockReturnValue({
+      lines: [],
+      netTotal: '10.00',
+      taxTotal: '2.10',
+      grossTotal: '12.10',
+      toRefund: false,
+    });
+    invoiceComposer.compose.mockResolvedValue({ invoiceId: 'invoice-1', number: 'FRA-1', created: true });
+    invoiceQueue.add.mockRejectedValue(new Error('Redis is unreachable'));
+
+    await expect(
+      buildWorker().dispatch({ runId: 'run-1', customerId: 'customer-1' }),
+    ).rejects.toThrow('Redis is unreachable');
+
+    expect(progressService.completeJob).not.toHaveBeenCalled();
+    expect(incrementRunService.main).not.toHaveBeenCalled();
+  });
+
   it('windows transits, services AND charges by the full last-day instant, independent of the process TZ (F1)', async () => {
     // Mutation this catches, cause A (timezone): deriving periodEnd via
     // `new Date(y, m, 0).toISOString()` — under a positive-offset TZ that construction loses the
-    // last calendar day of the period (e.g. '202607' would read back as '2026-07-30'). Pinning TZ
-    // to a positive offset (Europe/Madrid, this project's own environment) makes the OLD code fail
-    // here for the right reason.
+    // last calendar day of the period (e.g. '202607' would read back as '2026-07-30'). The
+    // positive offset that makes that construction fail comes from `test/jest-global-setup.ts`,
+    // which pins TZ before the runtime starts — it cannot be pinned from inside a test, because
+    // jest hands each test a detached copy of `process.env`.
     // Mutation this catches, cause B (bare date vs timestamptz): passing bare `periodStart`/
     // `periodEnd` ('2026-07-31') to `charges`' `chargedAt: { between }` — `biller_charge.charged_at`
     // is `timestamp with time zone`, so Postgres casts the bare upper bound to midnight and a
     // charge timestamped later on the last day falls outside. The fix uses the SAME instant bounds
     // transits and services already use.
-    const originalTz = process.env.TZ;
-    process.env.TZ = 'Europe/Madrid';
     calculatorService.main.mockReturnValue(null);
 
-    try {
-      await buildWorker().dispatch({ runId: 'run-1', customerId: 'customer-1' });
+    await buildWorker().dispatch({ runId: 'run-1', customerId: 'customer-1' });
 
-      expect(getTransitsService.main).toHaveBeenCalledWith({
-        where: {
-          and: [
-            { customerId: { eq: 'customer-1' } },
-            { occurredAt: { between: ['2026-07-01T00:00:00.000Z', '2026-07-31T23:59:59.999Z'] } },
-          ],
-        },
-      });
-      expect(getServicesService.main).toHaveBeenCalledWith({
-        where: {
-          and: [
-            { customerId: { eq: 'customer-1' } },
-            { occurredAt: { between: ['2026-07-01T00:00:00.000Z', '2026-07-31T23:59:59.999Z'] } },
-          ],
-        },
-      });
-      expect(getChargesService.main).toHaveBeenCalledWith({
-        where: {
-          and: [
-            { customerId: { eq: 'customer-1' } },
-            { chargedAt: { between: ['2026-07-01T00:00:00.000Z', '2026-07-31T23:59:59.999Z'] } },
-            { billedAt: { isNull: true } },
-          ],
-        },
-      });
-    } finally {
-      process.env.TZ = originalTz;
-    }
+    expect(getTransitsService.main).toHaveBeenCalledWith({
+      where: {
+        and: [
+          { customerId: { eq: 'customer-1' } },
+          { occurredAt: { between: ['2026-07-01T00:00:00.000Z', '2026-07-31T23:59:59.999Z'] } },
+        ],
+      },
+    });
+    expect(getServicesService.main).toHaveBeenCalledWith({
+      where: {
+        and: [
+          { customerId: { eq: 'customer-1' } },
+          { occurredAt: { between: ['2026-07-01T00:00:00.000Z', '2026-07-31T23:59:59.999Z'] } },
+        ],
+      },
+    });
+    expect(getChargesService.main).toHaveBeenCalledWith({
+      where: {
+        and: [
+          { customerId: { eq: 'customer-1' } },
+          { chargedAt: { between: ['2026-07-01T00:00:00.000Z', '2026-07-31T23:59:59.999Z'] } },
+          { billedAt: { isNull: true } },
+        ],
+      },
+    });
   });
 
   it('stamps billedAt on the consumed charges inside the SAME transaction as the invoice composition', async () => {

@@ -35,7 +35,7 @@ describe('BillerSyncWorker', () => {
   it('proceeds to IN_PROGRESS and enqueues the cycle job when the period is free', async () => {
     // Mutation this catches: enqueuing the cycle job unconditionally, or moving to IN_PROGRESS
     // without checking billedAt, would let an already-billed period slip through re-processing.
-    findRunByIdService.main.mockResolvedValue({ id: 'run-1', period: '202607' });
+    findRunByIdService.main.mockResolvedValue({ id: 'run-1', period: '202607', state: BillerBillingRunStateEnum.CREATED });
     getBillingPeriodsService.main.mockResolvedValue([{ period: '202607', billedAt: null }]);
 
     await buildWorker().dispatch({ runId: 'run-1' });
@@ -54,7 +54,7 @@ describe('BillerSyncWorker', () => {
     // Mutation this catches: never writing VALIDATING at all (the spec's state machine and the
     // panel's stepper both name it as a distinct phase) or writing it AFTER IN_PROGRESS (wrong
     // order).
-    findRunByIdService.main.mockResolvedValue({ id: 'run-1', period: '202607' });
+    findRunByIdService.main.mockResolvedValue({ id: 'run-1', period: '202607', state: BillerBillingRunStateEnum.CREATED });
     getBillingPeriodsService.main.mockResolvedValue([{ period: '202607', billedAt: null }]);
 
     await buildWorker().dispatch({ runId: 'run-1' });
@@ -69,12 +69,31 @@ describe('BillerSyncWorker', () => {
     );
   });
 
+  it('skips a run that is no longer CREATED, instead of walking its state backwards', async () => {
+    // Mutation this catches: writing VALIDATING without reading the run's state first. This job
+    // can be redelivered — a throw anywhere in its tail makes BullMQ retry it — and a retry that
+    // re-ran the whole dispatch would write VALIDATING over IN_PROGRESS, move the panel's stepper
+    // backwards, create a second SYNC stage row and enqueue a second cycle job, fanning the whole
+    // run out twice.
+    findRunByIdService.main.mockResolvedValue({
+      id: 'run-1',
+      period: '202607',
+      state: BillerBillingRunStateEnum.IN_PROGRESS,
+    });
+
+    await buildWorker().dispatch({ runId: 'run-1' });
+
+    expect(updateRunService.main).not.toHaveBeenCalled();
+    expect(progressService.startStage).not.toHaveBeenCalled();
+    expect(cycleQueue.add).not.toHaveBeenCalled();
+  });
+
   it('fails the run with a recorded reason and releases the period when it is already billed, and enqueues nothing', async () => {
     // Mutation this catches: failing to record failureReason, enqueuing the cycle job anyway, or
     // leaving the period-registry row in place — a failed run must release its period (spec:
     // "Requirement: One vigent run per period" — "A failed run releases the period"), which is
     // exactly what `BillerBillingRunRollupService.failRun` does in one transaction.
-    findRunByIdService.main.mockResolvedValue({ id: 'run-1', period: '202607' });
+    findRunByIdService.main.mockResolvedValue({ id: 'run-1', period: '202607', state: BillerBillingRunStateEnum.CREATED });
     getBillingPeriodsService.main.mockResolvedValue([
       { period: '202607', billedAt: '2026-01-01T00:00:00.000Z' },
     ]);

@@ -8,6 +8,7 @@ import { BillerBillingInvoiceComposerService } from '@app/biller/billing-run/app
 import { BillerBillingRunWorkers } from '@app/biller/billing-run/application/workers';
 import {
   BillerBillingParameterReaderService,
+  BillerBillingRunRemittanceSettlementService,
   BillerBillingRunRollupService,
   BillerBillingRunStageProgressService,
 } from '@app/biller/billing-run/shared';
@@ -62,6 +63,7 @@ import { BillerTransitApiControllers, BillerTransitApiResolvers } from './transi
     BillerBillingParameterReaderService, // manually maintained, re-apply after regen (design D12)
     BillerBillingRunStageProgressService, // manually maintained, re-apply after regen (design D3)
     BillerBillingRunRollupService, // manually maintained, re-apply after regen (state machine)
+    BillerBillingRunRemittanceSettlementService, // manually maintained, re-apply after regen (design F5/F7)
     BillerCalculateInvoiceService, // manually maintained, re-apply after regen (design D4)
     BillerBillingInvoiceComposerService, // manually maintained, re-apply after regen (design D5/D6)
     ...BillerBillingRunWorkers, // manually maintained, re-apply after regen (design D1/D15)

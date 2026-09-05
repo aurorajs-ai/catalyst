@@ -61,6 +61,18 @@ export class BillerSyncWorker extends WorkerHost {
     // CREATED → VALIDATING (spec: "The run walks a single state machine"). The SYNC stage IS the
     // validation the state machine names — see this class's header comment — so the run must be
     // observably VALIDATING for the whole duration of this job, not skip straight to IN_PROGRESS.
+    // Guarded on CREATED, the way F4 guards every other transition: a BullMQ retry of this job
+    // would otherwise write VALIDATING over a run that already reached IN_PROGRESS, walking the
+    // panel's stepper backwards.
+    const runBeforeValidation = await this.findRunByIdService.main(runId);
+
+    if (runBeforeValidation.state !== BillerBillingRunStateEnum.CREATED) {
+      this.logger.warn(
+        `[BillerSyncWorker] run "${runId}" is already ${runBeforeValidation.state}; skipping the sync stage instead of restarting it.`,
+      );
+      return;
+    }
+
     await this.updateRunService.main({ id: runId, state: BillerBillingRunStateEnum.VALIDATING });
 
     await this.progressService.startStage(runId, BillerBillingRunStageStageEnum.SYNC, 1);

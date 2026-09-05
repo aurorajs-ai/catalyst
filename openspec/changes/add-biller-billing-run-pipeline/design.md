@@ -542,8 +542,9 @@ literally instead of asking what it actually means:
    not — could never be inserted; the rule the same product definition describes could not be
    implemented, let alone tested. Corrected to a plain `index`: the constraint that "at most one
    remittance is open (`GENERATED`) at a time" is an application invariant enforced by
-   `BillerInvoiceWorker.settleRemittance` (D15), not a database constraint — there is nothing wrong
-   with several `remittance` rows sharing a `billingRunId` as long as at most one of them is open.
+   `BillerBillingRunRemittanceSettlementService.settle` (D15, F7), not a database constraint —
+   there is nothing wrong with several `remittance` rows sharing a `billingRunId` as long as at
+   most one of them is open.
 2. **`remittance.status` had exactly one value (`GENERATED`), so the branch the rule describes was
    dead code.** Nothing could move a remittance to a state where a retry could no longer join it,
    so "once it has been sent" had no representation and no test could exercise it. `SENT` is added
@@ -552,9 +553,12 @@ literally instead of asking what it actually means:
    ahead of its producer, is what makes the rule expressible and testable today rather than deferred
    alongside the SEPA-file change itself.
 
-**The corrected rule, implemented in `BillerInvoiceWorker.settleRemittance`:** a retried invoice
-joins the run's `GENERATED` remittance if one exists; if every remittance of the run is `SENT`, a
-new `GENERATED` remittance is created for that same run and the invoice joins it instead. The run
+**The corrected rule, implemented in `BillerBillingRunRemittanceSettlementService.settle`:** a
+retried invoice joins the run's `GENERATED` remittance if one exists; if every remittance of the
+run is `SENT`, a new `GENERATED` remittance is created for that same run and the invoice joins it
+instead. F7 extracted this out of the invoice worker precisely because the invoice worker is no
+longer the only settlement path: the drain that triggers it now comes from three places (a real
+invoice completed, a fresh customer with nothing to bill, a customer's first dead-letter). The run
 carries however many remittances this produces — one per "the previous one got sent before I
 retried" — and every one of them still references the same `billingRunId`.
 
@@ -658,6 +662,63 @@ and which status it carries, both of which the plain model already expresses.
   a later change ever allows two concurrent runs over one period, this query silently un-bills the
   other run's charges. The remedy at that point is to carry the charge ids on the invoice line, so
   the revert follows the invoices actually deleted.
+- **Deferred: `settle` joins an invoice through a read-modify-write, outside any transaction.** →
+  `BillerBillingRunRemittanceSettlementService.settle` writes the remittance reference onto the
+  invoice and then updates the remittance's `invoiceCount`/`totalAmount` from the values it read a
+  moment earlier. Two consequences. If the second write fails, the invoice carries the reference
+  while the remittance never counted it, and the retry finds `closed === false` and skips
+  settlement entirely — so the exact sum F8 bought is silently short by one invoice. And two
+  concurrent joins can lose one another's update, the very race design D3 removed from the stage
+  counters. The remedy D3 itself names is the generated `UpdateAndIncrement` service, one atomic
+  `SET c = c + n` statement. It is not available here: `cliter/biller/remittance.aurora.yaml`
+  lists `updateAndIncrement` under `excludedOperations`, so reaching for it is a schema change plus
+  a regeneration of the module, beyond this round's scope. The interim mechanism, if this is fixed
+  before the schema changes, is to wrap the two writes in the `db.transaction` shape the rest of
+  the module already uses.
+- **Deferred: `TERMINAL_STATES` deliberately omits the two completed states, so a late settlement
+  re-stamps timestamps.** → F4 guards `failRun` and finalization with `TERMINAL_STATES`, which
+  holds `FAILED` and `CANCELLED` only. `COMPLETED` and `COMPLETED_WITH_ERRORS` are absent ON
+  PURPOSE, because a successful retry must be able to move a run from `COMPLETED_WITH_ERRORS` back
+  to `COMPLETED` (`closeRunIfNoUnresolvedErrors`). The cost is that a finalization arriving after a
+  run already completed rewrites `finishedAt` and re-stamps the period's `billedAt`, moving
+  timestamps the panel presents as that run's own history. The remedy is a narrower guard on the
+  finalize path alone rather than a wider `TERMINAL_STATES`, which would break the retry path.
+  Recorded rather than fixed because the observable damage is a moved timestamp, not a wrong
+  invoice, and the narrower guard needs its own reasoning about which of the two paths may write.
+- **Deferred: the generated invoice payload types force a JS-number round trip, against D3.** →
+  D3 says decimals travel as strings, and F8 made the remittance obey it, but the values the
+  remittance sums are written through `Number(...)`: the composer converts `netTotal`, `taxTotal`,
+  `grossTotal` and each line's `quantity`, `netAmount`, `taxRate` and `grossAmount`. This is
+  forced, not careless — `BillerCreateInvoicePayload` declares those fields as `number`
+  (`@app/biller/invoice/application/biller-invoice.payload-types.ts:20`), and passing the strings
+  straight through fails to compile with TS2322. Measured, because an earlier comment in that file
+  blamed the GraphQL type, which is wrong: `GraphQLFloat` is an alias of `any`. Nothing is lost
+  today, since every value in range round-trips through a double at scale 2 and lands in a
+  `numeric(12,2)` column. It becomes a defect the moment the calculator seam returns more
+  precision than the column scale, because the truncation then happens silently at the
+  persistence boundary instead of at a named rounding step. The remedy is to widen those payload
+  types in the generator (framework mode, `packages/cli`), which is out of this change's scope and
+  is a prerequisite for change 3b rather than for this one.
+- **Deferred: the period's upper bound is inclusive at millisecond precision, while the column
+  keeps microseconds.** → `billerDerivePeriodBounds` returns `periodEndInstant` as
+  `...T23:59:59.999Z` and every consumer windows with `between`. `timestamptz` stores
+  microseconds, so a row at `23:59:59.9997` on the last day of the period falls outside — the same
+  "lose the tail of the period" class F1 fixed, three orders of magnitude smaller. The correct
+  shape is a half-open window, `[periodStart, nextPeriodStart)`, which needs no upper-bound
+  arithmetic at all. Recorded rather than fixed because it changes the Query DSL operator in four
+  places plus their tests, and because no data source in this proof of concept produces
+  sub-millisecond timestamps: the seeder writes whole seconds and the transits arrive with
+  millisecond precision at best. Fix it before any real ingestion lands.
+- **Deferred: a failure AFTER a worker has spent its stage slot re-spends it on the retry.** →
+  F5's second round moved every Redis and reservation call BEFORE the stage decrement in both the
+  invoice and the customer worker, so the case measured during review — an enqueue that throws on
+  every attempt eating one reserved slot per attempt — can no longer happen. A narrower window
+  survives: a throw in `settle()` or in `finalizeIfFullyClosed`, both of which necessarily run
+  AFTER the decrement, makes BullMQ retry the whole `process()` and spend a second slot. Closing
+  it needs a decision this change should not make on its own — either a per-job settled marker
+  (storage, so a schema change) or swallowing the post-decrement tail's failure into an error row
+  instead of letting BullMQ retry it, which trades a retry for an operator-visible record. Both
+  are defensible; the choice belongs with the product owner.
 - **Not fixed, by explicit decision: the queue-manager panel exposes the six billing queues to
   direct enqueue.** → D11 registers `billing-sync`/`billing-cycle`/`billing-customer`/
   `billing-invoice`/`billing-pdf`/`billing-remittance` in `QUEUE_NAMES_TOKEN` so the panel can show
