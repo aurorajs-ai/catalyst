@@ -10,6 +10,7 @@ import {
   BillerUpdateBillingRunStageByIdService,
 } from '@app/biller/billing-run-stage';
 
+import { BillerBillingRunRollupService } from './biller-billing-run-rollup.service';
 import { BillerBillingRunStageProgressService } from './biller-billing-run-stage-progress.service';
 
 describe('BillerBillingRunStageProgressService', () => {
@@ -17,6 +18,7 @@ describe('BillerBillingRunStageProgressService', () => {
   const incrementStageService = { main: jest.fn() };
   const updateStageService = { main: jest.fn() };
   const findStageService = { main: jest.fn() };
+  const rollupService = { finalizeIfFullyClosed: jest.fn() };
   // A fake connection whose transaction() just runs the callback with a marker "tx" handle —
   // records nothing itself; each test asserts against the mocked services' own call order/args.
   const db = { transaction: jest.fn((callback: (tx: unknown) => unknown) => callback('tx-handle')) };
@@ -33,6 +35,7 @@ describe('BillerBillingRunStageProgressService', () => {
         { provide: BillerUpdateAndIncrementBillingRunStagesService, useValue: incrementStageService },
         { provide: BillerUpdateBillingRunStageByIdService, useValue: updateStageService },
         { provide: BillerFindBillingRunStageService, useValue: findStageService },
+        { provide: BillerBillingRunRollupService, useValue: rollupService },
       ],
     }).compile();
 
@@ -143,5 +146,36 @@ describe('BillerBillingRunStageProgressService', () => {
       }),
       undefined,
     );
+  });
+
+  it('startStage() does NOT ask the rollup service to check completion when the stage has real jobs to run', async () => {
+    // Mutation this catches: calling finalizeIfFullyClosed unconditionally on every startStage —
+    // that would re-check completion on every stage creation, which is harmless but hides the
+    // actual bug this pair of tests targets: the zero-total case is the one that NEEDS the call,
+    // because no worker will ever run to trigger it otherwise.
+    await service.startStage('run-1', BillerBillingRunStageStageEnum.CUSTOMER, 3);
+
+    expect(rollupService.finalizeIfFullyClosed).not.toHaveBeenCalled();
+  });
+
+  it('startStage() stamps finishedAt and asks the rollup service to check completion when a stage is created with ZERO jobs', async () => {
+    // The bug this closes: a stage fanned out to zero jobs (e.g. CUSTOMER when the cycle selects
+    // no billable customer) never receives a completeJob()/failJob() call from any worker, so
+    // nothing would ever re-check whether the run can now close. A stage with jobsTotal 0 is
+    // already "closed" the instant it is created — this asserts the service recognises that
+    // instead of leaving it to a worker that will never run.
+    await service.startStage('run-1', BillerBillingRunStageStageEnum.CUSTOMER, 0);
+
+    expect(createStageService.main).toHaveBeenCalledWith(
+      expect.objectContaining({
+        billingRunId: 'run-1',
+        stage: BillerBillingRunStageStageEnum.CUSTOMER,
+        jobsTotal: 0,
+        jobsPending: 0,
+        finishedAt: expect.any(String),
+      }),
+      undefined,
+    );
+    expect(rollupService.finalizeIfFullyClosed).toHaveBeenCalledWith('run-1', undefined);
   });
 });

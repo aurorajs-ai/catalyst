@@ -3290,7 +3290,7 @@ export type Mutation = {
   billerDeleteTariffs: Array<Maybe<BillerTariff>>;
   billerDeleteTransitById?: Maybe<BillerTransit>;
   billerDeleteTransits: Array<Maybe<BillerTransit>>;
-  billerLaunchBillingRunBillingRun: Scalars['Boolean']['output'];
+  billerLaunchBillingRunBillingRun?: Maybe<BillerBillingRun>;
   billerRetryBillingRunCustomerBillingRun: Scalars['Boolean']['output'];
   billerUpdateBillingPeriodById?: Maybe<BillerBillingPeriod>;
   billerUpdateBillingPeriods: Array<Maybe<BillerBillingPeriod>>;
@@ -3624,8 +3624,7 @@ export type Mutation = {
 
 
 export type MutationBillerCancelBillingRunBillingRunArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BillerUpdateBillingRunByIdInput;
+  runId: Scalars['ID']['input'];
 };
 
 
@@ -3916,14 +3915,14 @@ export type MutationBillerDeleteTransitsArgs = {
 
 
 export type MutationBillerLaunchBillingRunBillingRunArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BillerUpdateBillingRunByIdInput;
+  cycle: Scalars['String']['input'];
+  period: Scalars['String']['input'];
 };
 
 
 export type MutationBillerRetryBillingRunCustomerBillingRunArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BillerUpdateBillingRunByIdInput;
+  customerId: Scalars['ID']['input'];
+  runId: Scalars['ID']['input'];
 };
 
 
@@ -10790,24 +10789,23 @@ export type BillerDeleteBillingRunsMutationVariables = Exact<{
 export type BillerDeleteBillingRunsMutation = { __typename?: 'Mutation', billerDeleteBillingRuns: Array<{ __typename?: 'BillerBillingRun', rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
 
 export type BillerLaunchBillingRunBillingRunMutationVariables = Exact<{
-  payload: BillerUpdateBillingRunByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
+  period: Scalars['String']['input'];
+  cycle: Scalars['String']['input'];
 }>;
 
 
-export type BillerLaunchBillingRunBillingRunMutation = { __typename?: 'Mutation', billerLaunchBillingRunBillingRun: boolean };
+export type BillerLaunchBillingRunBillingRunMutation = { __typename?: 'Mutation', billerLaunchBillingRunBillingRun?: { __typename?: 'BillerBillingRun', rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
 
 export type BillerRetryBillingRunCustomerBillingRunMutationVariables = Exact<{
-  payload: BillerUpdateBillingRunByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
+  runId: Scalars['ID']['input'];
+  customerId: Scalars['ID']['input'];
 }>;
 
 
 export type BillerRetryBillingRunCustomerBillingRunMutation = { __typename?: 'Mutation', billerRetryBillingRunCustomerBillingRun: boolean };
 
 export type BillerCancelBillingRunBillingRunMutationVariables = Exact<{
-  payload: BillerUpdateBillingRunByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
+  runId: Scalars['ID']['input'];
 }>;
 
 

@@ -1,7 +1,10 @@
 import { BillerBillingRunStateEnum, BillerBillingRunStageStageEnum } from '@api/graphql';
 import { BillerGetBillingPeriodsService } from '@app/biller/billing-period/application/get/biller-get-billing-periods.service';
 import { BillerFindBillingRunByIdService, BillerUpdateBillingRunByIdService } from '@app/biller/billing-run';
-import { BillerBillingRunStageProgressService } from '@app/biller/billing-run/shared';
+import {
+  BillerBillingRunRollupService,
+  BillerBillingRunStageProgressService,
+} from '@app/biller/billing-run/shared';
 import { BILLING_CYCLE_QUEUE, BILLING_SYNC_QUEUE } from '@config/bullmq';
 import { InjectQueue, OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
@@ -34,6 +37,7 @@ export class BillerSyncWorker extends WorkerHost {
     private readonly updateRunService: BillerUpdateBillingRunByIdService,
     private readonly getBillingPeriodsService: BillerGetBillingPeriodsService,
     private readonly progressService: BillerBillingRunStageProgressService,
+    private readonly rollupService: BillerBillingRunRollupService,
     private readonly failureRecorder: BillerWorkerFailureRecorderService,
     @InjectQueue(BILLING_CYCLE_QUEUE) private readonly cycleQueue: Queue,
   ) {
@@ -75,6 +79,13 @@ export class BillerSyncWorker extends WorkerHost {
     await this.progressService.completeJob(runId, BillerBillingRunStageStageEnum.SYNC);
 
     await this.cycleQueue.add('cycle', { runId });
+
+    // Defensive, mirrors the same call every other worker makes after closing its own stage job
+    // (see BillerCycleWorker for the scenario where this class of check is load-bearing: a
+    // zero-customer cycle). Structurally a no-op here today — the CYCLE stage row cannot exist
+    // yet when SYNC closes — but keeping the pattern uniform means a future change to the pipeline
+    // order cannot silently reopen the same "nobody asks" hole this fix closes.
+    await this.rollupService.finalizeIfFullyClosed(runId);
   }
 
   @OnWorkerEvent('failed')

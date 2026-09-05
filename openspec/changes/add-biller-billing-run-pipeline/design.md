@@ -552,3 +552,19 @@ an `EventEmitter2` and asserts against post-sanitize payloads.
   error row can outlive the customer it names. Accepted: it is the bounded context's existing
   convention and the error row is a historical record, where a dangling name is better than a cascade
   that erases the history.
+- **Deferred: a run genuinely stuck `IN_PROGRESS` has no panel-reachable way out.** → `CANCELLABLE_STATES`
+  (the cancel handler, D8) only accepts `COMPLETED` or `COMPLETED_WITH_ERRORS`. The group-10 integration
+  pass found and fixed the specific defect that left a zero-customer run stuck `IN_PROGRESS` forever
+  (see tasks.md 7.4/8.3), but the fix closes one cause, not the class: any future defect, a crashed
+  worker process, or a Redis outage mid-pipeline can still leave a run `IN_PROGRESS` with no job left to
+  drive it forward. Today an operator has no recourse from the queue-manager panel — the run cannot be
+  cancelled (wrong state) and cannot be retried (retry targets one customer inside a
+  `COMPLETED_WITH_ERRORS` run, not a whole stuck run). The period stays locked, and a fresh launch of it
+  is refused as "already in progress" (D7) with no way to free it except a direct database write. The
+  remedy is a fourth control-plane operation — an operator-only "force-fail" or "abandon" action that
+  accepts `IN_PROGRESS`/`VALIDATING`, sets the run to `FAILED` with a recorded reason, and frees the
+  period registry row — scoped narrowly enough that it cannot be reached for a run still being
+  legitimately processed (e.g. gated by a minimum age, or by the queues actually being empty for that
+  run). Not built here: it is a new control-plane surface (permission, handler, resolver) beyond this
+  change's declared scope, and needs its own design pass on the safety gate that stops it from being
+  used on a run that is merely slow rather than truly stuck.

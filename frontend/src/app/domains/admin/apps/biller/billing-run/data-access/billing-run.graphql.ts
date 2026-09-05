@@ -200,36 +200,35 @@ export const deleteMutation: TypedDocumentNode<
   ${billerBillingRunFields}
 `;
 // Mutation additionalApis
+// NOTE: these three operations do NOT follow the CLI's generic additionalApis default shape
+// (payload/constraint). Their resolvers were hand-refined (design D13, additional-apis-workflow.md
+// Phase 1) to take scalar arguments matching the SDL in
+// backend/src/@api/biller/billing-run/graphql/biller-billing-run.graphql — keep this document in
+// sync with that file, not with the other mutations below.
 export const launchBillingRunBillingRunMutation: TypedDocumentNode<
   BillerLaunchBillingRunBillingRunMutation,
   BillerLaunchBillingRunBillingRunMutationVariables
 > = gql`
-  mutation BillerLaunchBillingRunBillingRun(
-    $payload: BillerUpdateBillingRunByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    billerLaunchBillingRunBillingRun(payload: $payload, constraint: $constraint)
+  mutation BillerLaunchBillingRunBillingRun($period: String!, $cycle: String!) {
+    billerLaunchBillingRunBillingRun(period: $period, cycle: $cycle) {
+      ...BillerBillingRunFields
+    }
   }
+  ${billerBillingRunFields}
 `;
 export const retryBillingRunCustomerBillingRunMutation: TypedDocumentNode<
   BillerRetryBillingRunCustomerBillingRunMutation,
   BillerRetryBillingRunCustomerBillingRunMutationVariables
 > = gql`
-  mutation BillerRetryBillingRunCustomerBillingRun(
-    $payload: BillerUpdateBillingRunByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    billerRetryBillingRunCustomerBillingRun(payload: $payload, constraint: $constraint)
+  mutation BillerRetryBillingRunCustomerBillingRun($runId: ID!, $customerId: ID!) {
+    billerRetryBillingRunCustomerBillingRun(runId: $runId, customerId: $customerId)
   }
 `;
 export const cancelBillingRunBillingRunMutation: TypedDocumentNode<
   BillerCancelBillingRunBillingRunMutation,
   BillerCancelBillingRunBillingRunMutationVariables
 > = gql`
-  mutation BillerCancelBillingRunBillingRun(
-    $payload: BillerUpdateBillingRunByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    billerCancelBillingRunBillingRun(payload: $payload, constraint: $constraint)
+  mutation BillerCancelBillingRunBillingRun($runId: ID!) {
+    billerCancelBillingRunBillingRun(runId: $runId)
   }
 `;

@@ -12,6 +12,7 @@ describe('BillerSyncWorker', () => {
   const updateRunService = { main: jest.fn() };
   const getBillingPeriodsService = { main: jest.fn() };
   const progressService = { startStage: jest.fn(), completeJob: jest.fn() };
+  const rollupService = { finalizeIfFullyClosed: jest.fn() };
   const failureRecorder = { handleFailure: jest.fn() };
   const cycleQueue = { add: jest.fn() };
 
@@ -21,6 +22,7 @@ describe('BillerSyncWorker', () => {
       updateRunService as never,
       getBillingPeriodsService as never,
       progressService as never,
+      rollupService as never,
       failureRecorder as never,
       cycleQueue as never,
     );
@@ -45,6 +47,7 @@ describe('BillerSyncWorker', () => {
     );
     expect(cycleQueue.add).toHaveBeenCalledTimes(1);
     expect(cycleQueue.add).toHaveBeenCalledWith('cycle', { runId: 'run-1' });
+    expect(rollupService.finalizeIfFullyClosed).toHaveBeenCalledWith('run-1');
   });
 
   it('fails the run with a recorded reason and enqueues nothing when the period is already billed', async () => {
@@ -65,5 +68,6 @@ describe('BillerSyncWorker', () => {
       }),
     );
     expect(cycleQueue.add).not.toHaveBeenCalled();
+    expect(rollupService.finalizeIfFullyClosed).not.toHaveBeenCalled();
   });
 });

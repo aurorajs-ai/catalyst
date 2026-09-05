@@ -6,6 +6,8 @@ import { BillerUpdateBillingRunStageByIdService } from '@app/biller/billing-run-
 import { DRIZZLE_CONNECTION, HandlerMeta, uuid } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
 
+import { BillerBillingRunRollupService } from './biller-billing-run-rollup.service';
+
 export type BillerBillingRunStageName = BillerBillingRunStageStageEnum;
 
 /**
@@ -46,15 +48,29 @@ export class BillerBillingRunStageProgressService {
     private readonly incrementStageService: BillerUpdateAndIncrementBillingRunStagesService,
     private readonly updateStageService: BillerUpdateBillingRunStageByIdService,
     private readonly findStageService: BillerFindBillingRunStageService,
+    private readonly rollupService: BillerBillingRunRollupService,
   ) {}
 
-  /** Creates the stage row when a stage begins; jobsPending starts equal to jobsTotal. */
+  /**
+   * Creates the stage row when a stage begins; jobsPending starts equal to jobsTotal.
+   *
+   * A stage started with ZERO jobs (e.g. CUSTOMER when the cycle worker selects no billable
+   * customer) is already closed the instant it is created — no worker will ever call
+   * completeJob()/failJob() for it, because no job was ever enqueued. Without this, the run-level
+   * rollup is never re-checked once such a stage is the last one standing, and the run is stuck
+   * IN_PROGRESS forever even though every stage has, in fact, drained to zero (bug found in the
+   * OpenSpec change's own group-10 integration pass — see design.md's deferred-follow-ups note).
+   * Stamping `finishedAt` here too keeps a zero-job stage indistinguishable, to any reader, from
+   * one a worker closed through settleJob().
+   */
   async startStage(
     runId: string,
     stage: BillerBillingRunStageName,
     jobsTotal: number,
     handlerMeta?: HandlerMeta,
   ): Promise<void> {
+    const isAlreadyClosed = jobsTotal === 0;
+
     await this.createStageService.main(
       {
         id: uuid(),
@@ -65,9 +81,14 @@ export class BillerBillingRunStageProgressService {
         jobsCompleted: 0,
         jobsFailed: 0,
         startedAt: new Date().toISOString(),
+        finishedAt: isAlreadyClosed ? new Date().toISOString() : null,
       },
       handlerMeta,
     );
+
+    if (isAlreadyClosed) {
+      await this.rollupService.finalizeIfFullyClosed(runId, handlerMeta);
+    }
   }
 
   /** Grows an already-started stage's denominator when a job is enqueued for it dynamically. */
