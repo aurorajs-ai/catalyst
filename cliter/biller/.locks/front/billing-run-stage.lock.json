@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:800862cd8af55c43682b9c7006b864d9590a3ab5",
+      "path": "frontend/src/app/domains/admin/apps/biller/biller.types.ts"
+    },
+    {
+      "integrity": "sha1:0d5cddba3e7863cac725a8ba963d496c0c7e0bd1",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-run-stage/billing-run-stage.columns.ts"
+    },
+    {
+      "integrity": "sha1:e6f6006d6f2ae226f86d993c84d7dea38b814c87",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-run-stage/data-access/billing-run-stage.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:3f621cc6b46c8e51ed55492ba524a5193421c818",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-run-stage/data-access/billing-run-stage.graphql.ts"
+    },
+    {
+      "integrity": "sha1:dcf13b0145f59d4f04a065620ed98c43f9b60d7f",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-run-stage/data-access/billing-run-stage.list-config.ts"
+    },
+    {
+      "integrity": "sha1:2778a49f17839028c1fd158e251f981e13fafb9d",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-run-stage/data-access/billing-run-stage.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:dda57def5922a39424bbcb383aade24e2ff05fe9",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-run-stage/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:5e870f4ab40c35ee7f01a6612185aec2e29260ad",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-run-stage/features/billing-run-stage-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:eee294c92ef0e439c8ebc3256d458191404d4de8",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-run-stage/features/billing-run-stage-form.component.ts"
+    },
+    {
+      "integrity": "sha1:7ad48fe681b064aa75fe2cd551db6118e6361843",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-run-stage/features/billing-run-stage-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:e23ea7a095891539dd8a0f13069a34250998cfd8",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-run-stage/features/billing-run-stage-list.component.ts"
+    },
+    {
+      "integrity": "sha1:1ecf0bfd1ec90157ea73a14e55037a89a0ce97c0",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-run-stage/features/index.ts"
+    },
+    {
+      "integrity": "sha1:1aaf1ef761b5740dff787bffbe61f3934f000227",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-run-stage/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

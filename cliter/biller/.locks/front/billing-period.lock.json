@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:800862cd8af55c43682b9c7006b864d9590a3ab5",
+      "path": "frontend/src/app/domains/admin/apps/biller/biller.types.ts"
+    },
+    {
+      "integrity": "sha1:22fd98f0fb3910f953a3a80c4bbdd690e14e3952",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-period/billing-period.columns.ts"
+    },
+    {
+      "integrity": "sha1:03ee2eda71ba799a97ea6feeb4263de22a313e08",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-period/data-access/billing-period.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:966a30bfd580a0d6228a68192973f32c8df3a745",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-period/data-access/billing-period.graphql.ts"
+    },
+    {
+      "integrity": "sha1:118858f2305854b98c871388358ebba7b8d1aac1",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-period/data-access/billing-period.list-config.ts"
+    },
+    {
+      "integrity": "sha1:1c0cd3bd243d5daf14b3ef6f3a9cd9296b7a315a",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-period/data-access/billing-period.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:19d6e22f7b3d53f34b61bed6e5f96fa1ac6e521d",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-period/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:644644a5d9fb7d0f2a660866ea4f4990dc4eee34",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-period/features/billing-period-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:c3943e5adbc61dfacf37bf7f90c4158105be951c",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-period/features/billing-period-form.component.ts"
+    },
+    {
+      "integrity": "sha1:cce89bf9c87baffbdd96ddbb0536604aa1fd3c91",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-period/features/billing-period-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:a0ea90763525c1fb462ac15cab59899065dc890c",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-period/features/billing-period-list.component.ts"
+    },
+    {
+      "integrity": "sha1:55f86f38f123c534017d4d806a8e9083c27059f4",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-period/features/index.ts"
+    },
+    {
+      "integrity": "sha1:8545fc176d9dd7d40c86362c3c9ea24b04a3e95a",
+      "path": "frontend/src/app/domains/admin/apps/biller/billing-period/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

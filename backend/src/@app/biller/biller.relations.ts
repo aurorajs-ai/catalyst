@@ -2,9 +2,16 @@
  * @aurora-catalyst-generated
  * @source cliter/biller
  */
+import { billerBillingPeriodTable } from '@app/biller/billing-period';
+import { billerBillingRunTable } from '@app/biller/billing-run';
+import { billerBillingRunErrorTable } from '@app/biller/billing-run-error';
+import { billerBillingRunStageTable } from '@app/biller/billing-run-stage';
 import { billerChargeTable } from '@app/biller/charge';
 import { billerCustomerTable } from '@app/biller/customer';
 import { billerDeviceTable } from '@app/biller/device';
+import { billerInvoiceTable } from '@app/biller/invoice';
+import { billerInvoiceLineTable } from '@app/biller/invoice-line';
+import { billerRemittanceTable } from '@app/biller/remittance';
 import { billerServiceTable } from '@app/biller/service';
 import { billerTariffTable } from '@app/biller/tariff';
 import { billerTransitTable } from '@app/biller/transit';
@@ -17,6 +24,13 @@ export const billerSchema = {
   billerTransit: billerTransitTable,
   billerService: billerServiceTable,
   billerCharge: billerChargeTable,
+  billerBillingRun: billerBillingRunTable,
+  billerBillingRunStage: billerBillingRunStageTable,
+  billerBillingRunError: billerBillingRunErrorTable,
+  billerBillingPeriod: billerBillingPeriodTable,
+  billerInvoice: billerInvoiceTable,
+  billerInvoiceLine: billerInvoiceLineTable,
+  billerRemittance: billerRemittanceTable,
 };
 
 export const billerRelations = defineRelations(billerSchema, (r) => ({
@@ -65,5 +79,62 @@ export const billerRelations = defineRelations(billerSchema, (r) => ({
       from: r.billerCharge.deviceId,
       to: r.billerDevice.id,
     }),
+  },
+  billerBillingRun: {
+    stages: r.many.billerBillingRunStage(),
+  },
+  billerBillingRunStage: {
+    billingRun: r.one.billerBillingRun({
+      from: r.billerBillingRunStage.billingRunId,
+      to: r.billerBillingRun.id,
+    }),
+  },
+  billerBillingRunError: {
+    billingRun: r.one.billerBillingRun({
+      from: r.billerBillingRunError.billingRunId,
+      to: r.billerBillingRun.id,
+    }),
+    customer: r.one.billerCustomer({
+      from: r.billerBillingRunError.customerId,
+      to: r.billerCustomer.id,
+    }),
+  },
+  billerBillingPeriod: {
+    currentBillingRun: r.one.billerBillingRun({
+      from: r.billerBillingPeriod.currentBillingRunId,
+      to: r.billerBillingRun.id,
+    }),
+  },
+  billerInvoice: {
+    billingRun: r.one.billerBillingRun({
+      from: r.billerInvoice.billingRunId,
+      to: r.billerBillingRun.id,
+    }),
+    customer: r.one.billerCustomer({
+      from: r.billerInvoice.customerId,
+      to: r.billerCustomer.id,
+    }),
+    remittance: r.one.billerRemittance({
+      from: r.billerInvoice.remittanceId,
+      to: r.billerRemittance.id,
+    }),
+    lines: r.many.billerInvoiceLine(),
+  },
+  billerInvoiceLine: {
+    invoice: r.one.billerInvoice({
+      from: r.billerInvoiceLine.invoiceId,
+      to: r.billerInvoice.id,
+    }),
+    device: r.one.billerDevice({
+      from: r.billerInvoiceLine.deviceId,
+      to: r.billerDevice.id,
+    }),
+  },
+  billerRemittance: {
+    billingRun: r.one.billerBillingRun({
+      from: r.billerRemittance.billingRunId,
+      to: r.billerBillingRun.id,
+    }),
+    invoices: r.many.billerInvoice(),
   },
 }));

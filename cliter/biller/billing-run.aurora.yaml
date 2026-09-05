@@ -1,0 +1,146 @@
+version: 0.0.1
+boundedContextName: biller
+moduleName: billing-run
+moduleNames: billing-runs
+aggregateName: BillerBillingRun
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucidePlayCircle
+  solidIcon: lucidePlayCircle
+  displayField: "{period} - {cycle}"
+description: "The monthly billing run of the biller bounded context: launching the billing of a period creates exactly one run, walking the six queue stages that turn transits, services and charges into invoices, with its own state machine, its launching account, the parameters it froze at launch and, when it fails, the reason."
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: Unique identifier for the billing run. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: Sequential numeric identifier for the billing run, used for human-readable references and ordering.
+  - name: period
+    type: char
+    length: 6
+    nullable: false
+    index: index
+    description: The period being billed, in AAAAMM format. Several runs of the same period can exist over time, at most one of them vigent.
+  - name: cycle
+    type: varchar
+    maxLength: 8
+    nullable: false
+    description: Billing cycle code the run was launched for, matching the value stored on each customer so the cycle stage selects exactly the customers assigned to it.
+  - name: state
+    type: enum
+    enumOptions:
+      - CREATED
+      - VALIDATING
+      - IN_PROGRESS
+      - COMPLETED
+      - COMPLETED_WITH_ERRORS
+      - FAILED
+      - CANCELLED
+    nullable: false
+    defaultValue: CREATED
+    index: index
+    description: Current step of the run's state machine, moving forward through validation and execution to a terminal outcome. A terminal state never moves again.
+  - name: launchedByAccountId
+    type: id
+    nullable: false
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: IamAccount
+      modulePath: iam/account
+      key: id
+      field: launchedByAccount
+      avoidConstraint: true
+    description: The account that launched this run, resolved from the authenticated principal at launch time rather than from client input.
+  - name: customersTotal
+    type: int
+    nullable: false
+    defaultValue: 0
+    readonly: true
+    description: "Count of customers selected by the run's cycle stage. Read-only: only the backend's own workers advance this value as the run progresses."
+  - name: customersOk
+    type: int
+    nullable: false
+    defaultValue: 0
+    readonly: true
+    description: "Count of customers the run has finished processing without error, whether or not each one produced an invoice. Read-only: only the backend's own workers advance this value."
+  - name: customersFailed
+    type: int
+    nullable: false
+    defaultValue: 0
+    readonly: true
+    description: "Count of customers whose job exhausted every retry and was recorded as an error. Read-only: only the backend's own workers advance this value."
+  - name: invoicesCreated
+    type: int
+    nullable: false
+    defaultValue: 0
+    readonly: true
+    description: "Count of invoices the run has produced so far, distinct from customersOk because a customer with nothing to bill is processed without ever producing an invoice. Read-only: only the backend's own workers advance this value."
+  - name: parameters
+    type: jsonb
+    nullable: false
+    readonly: true
+    description: "Snapshot of the billing parameters read from runtime configuration at launch, frozen for the lifetime of the run so every customer computes under the same rules even if an operator edits a parameter mid-run. Read-only: only the launch handler ever writes it, once, at creation."
+  - name: failureReason
+    type: text
+    nullable: true
+    description: Reason the run moved to FAILED, naming the missing parameter or the validation that could not pass. Null for a run that never failed.
+  - name: startedAt
+    type: dateTime
+    nullable: true
+    description: When the run left CREATED and its validation stage began. Null until then.
+  - name: finishedAt
+    type: dateTime
+    nullable: true
+    description: When the run reached a completed outcome, successful or with errors. Null while the run is still in progress.
+  - name: cancelledAt
+    type: dateTime
+    nullable: true
+    description: When the run was moved to CANCELLED by the deletion of its period. Null for a run that was never cancelled.
+  - name: stages
+    type: relationship
+    nullable: true
+    description: The stage rows this run has produced so far, one per stage already started. Navigation only, managed from the run's own stepper.
+    relationship:
+      type: one-to-many
+      singularName: stage
+      aggregateName: BillerBillingRunStage
+      modulePath: biller/billing-run-stage
+      avoidConstraint: true
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: Timestamp when the billing run record was created. Set automatically by the system.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: Timestamp of the last update to the billing run record. Set automatically by the system.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery.
+additionalApis:
+  - path: biller/billing-run/launch-billing-run
+    resolverType: mutation
+    httpMethod: post
+  - path: biller/billing-run/retry-billing-run-customer
+    resolverType: mutation
+    httpMethod: post
+  - path: biller/billing-run/cancel-billing-run
+    resolverType: mutation
+    httpMethod: post
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - upsert
