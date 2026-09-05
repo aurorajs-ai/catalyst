@@ -4,6 +4,7 @@
  */
 import { BillerBillingRunStateEnum } from '@api/graphql';
 import { BillerFindBillingRunByIdService, BillerUpdateBillingRunByIdService } from '@app/biller/billing-run';
+import { billerDerivePeriodBounds } from '@app/biller/billing-run/shared';
 import { BillerDeleteBillingPeriodsService } from '@app/biller/billing-period/application/delete/biller-delete-billing-periods.service';
 import { BillerUpdateChargesService } from '@app/biller/charge/application/update/biller-update-charges.service';
 import { BillerDeleteInvoicesService } from '@app/biller/invoice/application/delete/biller-delete-invoices.service';
@@ -55,10 +56,7 @@ export class BillerCancelBillingRunBillingRunHandler {
       );
     }
 
-    const periodStart = `${run.period.slice(0, 4)}-${run.period.slice(4, 6)}-01`;
-    const periodEnd = new Date(Number(run.period.slice(0, 4)), Number(run.period.slice(4, 6)), 0)
-      .toISOString()
-      .slice(0, 10);
+    const { periodStartInstant, periodEndInstant } = billerDerivePeriodBounds(run.period);
 
     await this.db.transaction(async (tx) => {
       const txMeta: HandlerMeta = {
@@ -99,7 +97,10 @@ export class BillerCancelBillingRunBillingRunHandler {
         { billedAt: null },
         {
           where: {
-            and: [{ chargedAt: { between: [periodStart, periodEnd] } }, { billedAt: { isNull: false } }],
+            and: [
+              { chargedAt: { between: [periodStartInstant, periodEndInstant] } },
+              { billedAt: { isNull: false } },
+            ],
           },
         },
         undefined,

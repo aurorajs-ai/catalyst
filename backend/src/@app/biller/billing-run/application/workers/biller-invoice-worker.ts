@@ -1,13 +1,10 @@
-import { BillerBillingRunStageStageEnum, BillerRemittanceStatusEnum } from '@api/graphql';
-import { BillerBillingRunRollupService, BillerBillingRunStageProgressService } from '@app/biller/billing-run/shared';
-import { BillerFindInvoiceByIdService, BillerUpdateInvoicesService } from '@app/biller/invoice';
+import { BillerBillingRunStageStageEnum } from '@api/graphql';
 import {
-  BillerCreateRemittanceService,
-  BillerGetRemittancesService,
-  BillerUpdateRemittanceByIdService,
-} from '@app/biller/remittance';
-import { uuid } from '@aurorajs.dev/core-back';
-import { BILLING_INVOICE_QUEUE, BILLING_PDF_QUEUE, BILLING_REMITTANCE_QUEUE } from '@config/bullmq';
+  BillerBillingRunRemittanceSettlementService,
+  BillerBillingRunRollupService,
+  BillerBillingRunStageProgressService,
+} from '@app/biller/billing-run/shared';
+import { BILLING_INVOICE_QUEUE, BILLING_PDF_QUEUE } from '@config/bullmq';
 import { InjectQueue, OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { Job, Queue } from 'bullmq';
@@ -24,18 +21,16 @@ export interface BillerInvoiceJobPayload {
  * its lines were already composed inside the customer worker's transaction (D2); this stage only
  * moves the pipeline forward: enqueues the `pdf` job for this invoice, and — exactly once, when
  * draining THIS call's own decrement takes the INVOICE stage's pending count to zero — settles the
- * run's remittance. The "exactly once" guarantee comes from
- * `BillerBillingRunStageProgressService.completeJob`'s race-free `closed` flag (see that
- * service's header comment), not from a second read here.
+ * run's remittance via `BillerBillingRunRemittanceSettlementService` (design F5). The "exactly
+ * once" guarantee comes from `BillerBillingRunStageProgressService.completeJob`'s race-free
+ * `closed` flag (see that service's header comment), not from a second read here.
  *
- * A retried customer can reopen an already-drained INVOICE stage, so this stage can close MORE
- * THAN ONCE per run. The first close has no remittance yet — enqueue the single `remittance` job
- * as usual. A LATER close finds one or more existing remittances: if one of them is still `GENERATED`
- * (open), the retried invoice JOINS it directly (spec: "A retried invoice joins the existing
- * remittance"); once every remittance of the run is `SENT`, joining is no longer possible — the
- * bank already has that file — so a NEW remittance is created for the same run instead. "Complementary
- * remittance" is not a distinct kind of row: it is simply another remittance for the run. Either way,
- * a refund-flagged invoice is skipped, mirroring the remittance worker's own collection filter (CN-12).
+ * The settlement logic itself is SHARED with the customer worker (design F5): the INVOICE stage's
+ * reserved-slot accounting (its `jobsTotal` is set to the customer population size at CYCLE time,
+ * not grown one invoice at a time) means the stage can ALSO be drained to zero by a customer that
+ * had nothing to bill or that permanently dead-lettered — neither of which produces an invoice for
+ * THIS call to settle, hence `BillerBillingRunRemittanceSettlementService.settle()` taking an
+ * OPTIONAL invoice id.
  */
 @Injectable()
 @Processor(BILLING_INVOICE_QUEUE)
@@ -46,13 +41,8 @@ export class BillerInvoiceWorker extends WorkerHost {
     private readonly progressService: BillerBillingRunStageProgressService,
     private readonly rollupService: BillerBillingRunRollupService,
     private readonly failureRecorder: BillerWorkerFailureRecorderService,
-    private readonly getRemittancesService: BillerGetRemittancesService,
-    private readonly findInvoiceByIdService: BillerFindInvoiceByIdService,
-    private readonly updateInvoicesService: BillerUpdateInvoicesService,
-    private readonly updateRemittanceByIdService: BillerUpdateRemittanceByIdService,
-    private readonly createRemittanceService: BillerCreateRemittanceService,
+    private readonly remittanceSettlementService: BillerBillingRunRemittanceSettlementService,
     @InjectQueue(BILLING_PDF_QUEUE) private readonly pdfQueue: Queue,
-    @InjectQueue(BILLING_REMITTANCE_QUEUE) private readonly remittanceQueue: Queue,
   ) {
     super();
   }
@@ -73,65 +63,10 @@ export class BillerInvoiceWorker extends WorkerHost {
     await this.pdfQueue.add('pdf', { runId, invoiceId });
 
     if (closed) {
-      await this.settleRemittance(runId, invoiceId);
+      await this.remittanceSettlementService.settle(runId, invoiceId);
     }
 
     await this.rollupService.finalizeIfFullyClosed(runId);
-  }
-
-  private async settleRemittance(runId: string, invoiceId: string): Promise<void> {
-    const existingRemittances = await this.getRemittancesService.main({
-      where: { billingRunId: { eq: runId } },
-    });
-
-    if (existingRemittances.length === 0) {
-      await this.progressService.growStageTotal(runId, BillerBillingRunStageStageEnum.REMITTANCE, 1);
-      await this.remittanceQueue.add('remittance', { runId });
-      return;
-    }
-
-    const invoice = await this.findInvoiceByIdService.main(invoiceId);
-
-    if (invoice.toRefund) {
-      return;
-    }
-
-    const openRemittance = existingRemittances.find(
-      (candidate) => candidate.status === BillerRemittanceStatusEnum.GENERATED,
-    );
-
-    if (openRemittance === undefined) {
-      // Every remittance of the run has already been SENT — the bank has that file, so it can no
-      // longer receive an invoice. Produce a new one for the same run instead of reopening a sent
-      // one. This is "the complementary remittance" the product owner settled: not a special kind
-      // of row, simply another remittance.
-      const newRemittanceId = uuid();
-      await this.createRemittanceService.main({
-        id: newRemittanceId,
-        billingRunId: runId,
-        period: existingRemittances[0].period,
-        status: BillerRemittanceStatusEnum.GENERATED,
-        isPartial: false,
-        invoiceCount: 1,
-        totalAmount: Number(invoice.grossTotal),
-        generatedAt: new Date().toISOString(),
-      });
-      await this.updateInvoicesService.main(
-        { remittanceId: newRemittanceId },
-        { where: { id: { eq: invoiceId } } },
-      );
-      return;
-    }
-
-    await this.updateInvoicesService.main(
-      { remittanceId: openRemittance.id },
-      { where: { id: { eq: invoiceId } } },
-    );
-    await this.updateRemittanceByIdService.main({
-      id: openRemittance.id,
-      invoiceCount: openRemittance.invoiceCount + 1,
-      totalAmount: Number(openRemittance.totalAmount) + Number(invoice.grossTotal),
-    });
   }
 
   @OnWorkerEvent('failed')

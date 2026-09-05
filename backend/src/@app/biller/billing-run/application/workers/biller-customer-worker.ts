@@ -3,8 +3,10 @@ import { BillerBillingInvoiceComposerService } from '@app/biller/billing-run/app
 import { BillerCalculateInvoiceService } from '@app/biller/billing-run/application/calculate';
 import type { BillerBillingInput } from '@app/biller/billing-run/domain';
 import {
+  BillerBillingRunRemittanceSettlementService,
   BillerBillingRunRollupService,
   BillerBillingRunStageProgressService,
+  billerDerivePeriodBounds,
 } from '@app/biller/billing-run/shared';
 import { BillerUpdateAndIncrementBillingRunsService } from '@app/biller/billing-run';
 import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error/application/get/biller-get-billing-run-errors.service';
@@ -67,6 +69,7 @@ export class BillerCustomerWorker extends WorkerHost {
     private readonly getErrorsService: BillerGetBillingRunErrorsService,
     private readonly updateErrorsService: BillerUpdateBillingRunErrorsService,
     private readonly failureRecorder: BillerWorkerFailureRecorderService,
+    private readonly remittanceSettlementService: BillerBillingRunRemittanceSettlementService,
     @Inject(DRIZZLE_CONNECTION) private readonly db: BillerBillingRunTransactionalConnection,
     @InjectQueue(BILLING_INVOICE_QUEUE) private readonly invoiceQueue: Queue,
   ) {
@@ -87,12 +90,17 @@ export class BillerCustomerWorker extends WorkerHost {
       throw new BillerSimulatedFailureError(customerId);
     }
 
-    const periodStart = `${run.period.slice(0, 4)}-${run.period.slice(4, 6)}-01`;
-    const periodEnd = new Date(Number(run.period.slice(0, 4)), Number(run.period.slice(4, 6)), 0)
-      .toISOString()
-      .slice(0, 10);
-    const periodStartInstant = `${periodStart}T00:00:00.000Z`;
-    const periodEndInstant = `${periodEnd}T23:59:59.999Z`;
+    // F5: a customer with a prior unresolved error had its INVOICE-stage slot ALREADY resolved
+    // (closed) at dead-letter time — see onWorkerFailed below. If THIS attempt goes on to produce
+    // a real invoice, that slot must be REOPENED (growStageTotal) before enqueuing the invoice
+    // job; a fresh (never-failed) customer's slot is still the one the cycle worker reserved
+    // upfront, so no growth is needed for it.
+    const unresolvedErrors = await this.findUnresolvedErrors(runId, customerId);
+    const isRetryOfPriorFailure = unresolvedErrors.length > 0;
+
+    const { periodStart, periodEnd, periodStartInstant, periodEndInstant } = billerDerivePeriodBounds(
+      run.period,
+    );
 
     const devices = await this.getDevicesService.main({
       where: { customerId: { eq: customerId } },
@@ -118,7 +126,7 @@ export class BillerCustomerWorker extends WorkerHost {
       where: {
         and: [
           { customerId: { eq: customerId } },
-          { chargedAt: { between: [periodStart, periodEnd] } },
+          { chargedAt: { between: [periodStartInstant, periodEndInstant] } },
           { billedAt: { isNull: true } },
         ],
       },
@@ -228,25 +236,34 @@ export class BillerCustomerWorker extends WorkerHost {
         { invoicesCreated: 1 },
         { where: { id: { eq: runId } } },
       );
-      await this.progressService.growStageTotal(runId, BillerBillingRunStageStageEnum.INVOICE, 1);
+      if (isRetryOfPriorFailure) {
+        // This customer's INVOICE slot was already resolved (closed) at its earlier dead-letter
+        // — reopen it BEFORE enqueuing so the stage's jobsPending reflects this new invoice job.
+        await this.progressService.growStageTotal(runId, BillerBillingRunStageStageEnum.INVOICE, 1);
+      }
       await this.invoiceQueue.add('invoice', { runId, invoiceId });
+    } else if (!isRetryOfPriorFailure) {
+      // A FRESH customer with nothing to bill resolves its own reserved INVOICE slot directly —
+      // no invoice job will ever be enqueued for it (design F5's reserved-slot accounting).
+      const { closed } = await this.progressService.completeJob(
+        runId,
+        BillerBillingRunStageStageEnum.INVOICE,
+      );
+      if (closed) {
+        await this.remittanceSettlementService.settle(runId);
+      }
     }
+    // else: a RETRIED customer that (again) has nothing to bill — its slot was already resolved
+    // when it originally dead-lettered; nothing further to do here.
 
-    await this.resolvePriorErrorIfAny(runId, customerId);
+    await this.resolvePriorErrors(runId, unresolvedErrors);
     await this.rollupService.finalizeIfFullyClosed(runId);
   }
 
-  private async resolvePriorErrorIfAny(runId: string, customerId: string): Promise<void> {
-    const unresolved = await this.getErrorsService.main({
-      where: {
-        and: [
-          { billingRunId: { eq: runId } },
-          { customerId: { eq: customerId } },
-          { isResolved: { eq: false } },
-        ],
-      },
-    });
-
+  private async resolvePriorErrors(
+    runId: string,
+    unresolved: Array<{ id: string }>,
+  ): Promise<void> {
     for (const error of unresolved) {
       await this.updateErrorsService.main(
         { isResolved: true, retriedAt: new Date().toISOString() },
@@ -269,6 +286,14 @@ export class BillerCustomerWorker extends WorkerHost {
     const { runId, customerId } = job.data;
     const attemptsMade = job.attemptsMade;
     const maxAttempts = job.opts?.attempts ?? 1;
+    const isDeadLetter = attemptsMade >= maxAttempts;
+
+    // Read BEFORE handleFailure writes this attempt's error row: the reserved INVOICE slot is
+    // resolved on a customer's FIRST dead-letter only, and once handleFailure has run there is
+    // always an unresolved error to find, so the distinction would be lost.
+    const hadUnresolvedError = isDeadLetter
+      ? (await this.findUnresolvedErrors(runId, customerId)).length > 0
+      : false;
 
     await this.failureRecorder.handleFailure({
       runId,
@@ -280,12 +305,38 @@ export class BillerCustomerWorker extends WorkerHost {
       customerId,
     });
 
-    if (attemptsMade >= maxAttempts) {
-      await this.incrementRunService.main(
-        { customersFailed: 1 },
-        { where: { id: { eq: runId } } },
-      );
-      await this.rollupService.finalizeIfFullyClosed(runId);
+    if (!isDeadLetter) {
+      return;
     }
+
+    if (!hadUnresolvedError) {
+      // This customer will never produce an invoice, so the INVOICE slot the cycle worker
+      // reserved for it must be resolved here. Without it the stage's jobsPending stays one
+      // short for ever: the run could never close and its remittance could never settle.
+      // A SECOND dead-letter of the same customer must not resolve it again — the slot was
+      // already resolved the first time, and decrementing twice corrupts the counter.
+      const { closed } = await this.progressService.completeJob(
+        runId,
+        BillerBillingRunStageStageEnum.INVOICE,
+      );
+      if (closed) {
+        await this.remittanceSettlementService.settle(runId);
+      }
+    }
+
+    await this.incrementRunService.main({ customersFailed: 1 }, { where: { id: { eq: runId } } });
+    await this.rollupService.finalizeIfFullyClosed(runId);
+  }
+
+  private async findUnresolvedErrors(runId: string, customerId: string) {
+    return this.getErrorsService.main({
+      where: {
+        and: [
+          { billingRunId: { eq: runId } },
+          { customerId: { eq: customerId } },
+          { isResolved: { eq: false } },
+        ],
+      },
+    });
   }
 }

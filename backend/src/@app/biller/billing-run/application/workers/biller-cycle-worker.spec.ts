@@ -8,7 +8,7 @@ describe('BillerCycleWorker', () => {
   const findRunByIdService = { main: jest.fn() };
   const getCustomersService = { main: jest.fn() };
   const progressService = { startStage: jest.fn(), completeJob: jest.fn() };
-  const rollupService = { finalizeIfFullyClosed: jest.fn() };
+  const rollupService = { finalizeIfFullyClosed: jest.fn(), failRun: jest.fn() };
   const failureRecorder = { handleFailure: jest.fn() };
   const customerQueue = { add: jest.fn() };
 
@@ -76,6 +76,12 @@ describe('BillerCycleWorker', () => {
     await buildWorker().dispatch({ runId: 'run-1' });
 
     expect(progressService.startStage).toHaveBeenCalledWith('run-1', 'CUSTOMER', 2);
+    // F5: the INVOICE stage's denominator is known BEFORE the fan-out too — the customer
+    // population size, same as CUSTOMER's — so its accounting is driven by ONE reserved slot per
+    // customer (resolved by an invoice job, a nothing-to-bill customer, or a dead-letter) rather
+    // than by a transient per-invoice counter that can hit zero while other customers are still
+    // in flight.
+    expect(progressService.startStage).toHaveBeenCalledWith('run-1', 'INVOICE', 2);
     const customerStageCallOrder = progressService.startStage.mock.invocationCallOrder[
       progressService.startStage.mock.calls.findIndex((call) => call[1] === 'CUSTOMER')
     ];
@@ -116,5 +122,43 @@ describe('BillerCycleWorker', () => {
     const completeJobOrder = progressService.completeJob.mock.invocationCallOrder[0];
     const finalizeOrder = rollupService.finalizeIfFullyClosed.mock.invocationCallOrder[0];
     expect(completeJobOrder).toBeLessThan(finalizeOrder);
+  });
+
+  describe('onWorkerFailed()', () => {
+    it('fails the run and releases the period when the CYCLE job dead-letters (F2)', async () => {
+      // Mutation this catches: recording the error and failing the stage job (both already
+      // happened before this fix) without ever calling rollupService.failRun — a dead-lettered
+      // CYCLE job never creates the downstream CUSTOMER/INVOICE/PDF/REMITTANCE stage rows, so
+      // `finalizeIfFullyClosed`'s "every stage exists and is closed" check can never become true:
+      // the run stays IN_PROGRESS forever, the period stays locked, and the run can neither be
+      // cancelled (wrong state) nor relaunched (period already taken) — an operator dead end.
+      const job = {
+        data: { runId: 'run-1' },
+        id: 'job-1',
+        attemptsMade: 3,
+        opts: { attempts: 3 },
+      };
+      const error = new Error('boom');
+
+      await buildWorker().onWorkerFailed(job as never, error);
+
+      expect(failureRecorder.handleFailure).toHaveBeenCalledWith(
+        expect.objectContaining({ runId: 'run-1', stage: 'CYCLE', error }),
+      );
+      expect(rollupService.failRun).toHaveBeenCalledWith('run-1', error.message);
+    });
+
+    it('does NOT fail the run yet while attempts remain (an intermediate attempt, not a dead-letter)', async () => {
+      const job = {
+        data: { runId: 'run-1' },
+        id: 'job-1',
+        attemptsMade: 1,
+        opts: { attempts: 3 },
+      };
+
+      await buildWorker().onWorkerFailed(job as never, new Error('boom'));
+
+      expect(rollupService.failRun).not.toHaveBeenCalled();
+    });
   });
 });

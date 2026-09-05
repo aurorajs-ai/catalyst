@@ -56,6 +56,15 @@ export class BillerBillingRunRollupService {
   ) {}
 
   async finalizeIfFullyClosed(runId: string, handlerMeta?: HandlerMeta): Promise<void> {
+    const run = await this.findRunByIdService.main(runId, undefined, handlerMeta);
+
+    if (!run || TERMINAL_STATES.includes(run.state)) {
+      // A late settlement — a retry in flight when the month is cancelled, or a stalled-job
+      // redelivery — must never resurrect a FAILED or CANCELLED run back to COMPLETED and
+      // re-stamp the period as billed (spec: "A terminal state does not move again").
+      return;
+    }
+
     const stages = await this.getStagesService.main(
       { where: { billingRunId: { eq: runId } } },
       undefined,
