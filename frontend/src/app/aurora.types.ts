@@ -561,7 +561,7 @@ export type BillerInvoiceLine = {
 export type BillerRemittance = {
   __typename?: 'BillerRemittance';
   billingRun?: Maybe<BillerBillingRun>;
-  /** The run this remittance was produced from. A run produces at most one remittance. */
+  /** The run this remittance was produced from. A run can hold more than one remittance, since a new one is produced once the earlier one has already been sent. */
   billingRunId: Scalars['ID']['output'];
   /** Timestamp when the remittance record was created. Set automatically by the system. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -575,13 +575,13 @@ export type BillerRemittance = {
   invoiceCount: Scalars['GraphQLInt']['output'];
   /** Invoices collected into this remittance. Navigation only, managed from the invoice's own screen. */
   invoices?: Maybe<Array<Maybe<BillerInvoice>>>;
-  /** Set when the run had one or more dead-lettered jobs at the moment the invoice stage closed. A customer retried successfully afterwards still joins this remittance rather than producing a second one. */
+  /** Set when the run had one or more dead-lettered jobs at the moment the invoice stage closed. A customer retried successfully afterwards joins this remittance while it is still open, or lands in a new remittance for the same run once this one has already been sent. */
   isPartial: Scalars['GraphQLBoolean']['output'];
   /** The period this remittance covers, in AAAAMM format. */
   period: Scalars['GraphQLString']['output'];
   /** Sequential numeric identifier for the remittance, used for human-readable references and ordering. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Lifecycle state of the remittance. GENERATED is the only state this change produces; writing the SEPA file is a later change. */
+  /** Lifecycle state of the remittance. GENERATED means it is still open for invoices to join it; SENT means the SEPA file has already gone out and no further invoice can join it. */
   status: BillerRemittanceStatusEnum;
   /** Sum of the gross totals of every invoice collected into this remittance. */
   totalAmount: Scalars['GraphQLFloat']['output'];
@@ -590,7 +590,8 @@ export type BillerRemittance = {
 };
 
 export enum BillerRemittanceStatusEnum {
-  GENERATED = 'GENERATED'
+  GENERATED = 'GENERATED',
+  SENT = 'SENT'
 }
 
 export type BillerService = {

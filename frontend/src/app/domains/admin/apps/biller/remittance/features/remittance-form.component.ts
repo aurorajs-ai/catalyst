@@ -83,6 +83,9 @@ import { type BillerRemittance } from '@src/src/app/aurora.types';
               <hlm-select-item value="GENERATED">
                 {{ t('biller.remittance.Status.GENERATED') }}
               </hlm-select-item>
+              <hlm-select-item value="SENT">
+                {{ t('biller.remittance.Status.SENT') }}
+              </hlm-select-item>
             </hlm-select-content>
           </hlm-select>
           @for (error of signalForm.status().errors(); track error.kind) {

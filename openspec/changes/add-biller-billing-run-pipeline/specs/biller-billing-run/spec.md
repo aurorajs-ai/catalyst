@@ -287,20 +287,26 @@ Deleting the billing of a period SHALL physically remove that run's invoices, in
 
 ### Requirement: The remittance is generated with what is available
 
-The remittance SHALL be produced from the collectible invoices available when the invoice stage closes, SHALL be recorded as generated, and SHALL be flagged partial when the run had dead-lettered jobs. This implements CA-19 and CA-28 of the product definition.
+The remittance SHALL be produced from the collectible invoices available when the invoice stage closes, SHALL be recorded as generated, and SHALL be flagged partial when the run had dead-lettered jobs. A run MAY hold more than one remittance: once one has been sent, a later retried invoice is collected into a new remittance for the same run rather than into the sent one. This implements CA-19 and CA-28 of the product definition.
 
-A customer retried successfully while the remittance is still merely generated has its invoice
-incorporated into it.
+A customer retried successfully while a remittance of the run is still generated has its invoice
+incorporated into that remittance. Once every remittance of the run has been sent, a retried
+invoice can no longer join any of them, so a new remittance is produced for the same run instead.
 
 #### Scenario: A run with failures produces a partial remittance
 
 - **WHEN** the invoice stage of a run closes with one customer dead-lettered
 - **THEN** a remittance is recorded covering the invoices that exist, flagged partial, and the run does not wait for the failed customer
 
-#### Scenario: A retried invoice joins the existing remittance
+#### Scenario: A retried invoice joins the open remittance
 
-- **WHEN** the dead-lettered customer is retried successfully and the run's remittance is still merely generated
+- **WHEN** the dead-lettered customer is retried successfully and one of the run's remittances is still generated
 - **THEN** its invoice is incorporated into that remittance rather than producing a second one
+
+#### Scenario: A retried invoice after the remittance was sent produces a new one
+
+- **WHEN** the dead-lettered customer is retried successfully after every remittance of the run has been sent
+- **THEN** a new remittance is created for the same run, the retried invoice is incorporated into it, and the sent remittance is left unchanged
 
 ### Requirement: The pipeline runs before the calculation rules exist
 

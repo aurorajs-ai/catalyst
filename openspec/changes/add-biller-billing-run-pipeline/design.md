@@ -494,7 +494,7 @@ Aggregates: `billing-run` (`BillerBillingRun`), `billing-run-stage` (`BillerBill
 Enumerations are English even though the product definition writes them in Spanish, per the bounded
 context's D9: states `CREATED | VALIDATING | IN_PROGRESS | COMPLETED | COMPLETED_WITH_ERRORS | FAILED |
 CANCELLED`; stages `SYNC | CYCLE | CUSTOMER | INVOICE | PDF | REMITTANCE`; remittance status
-`GENERATED`.
+`GENERATED | SENT` (see D18 for why `SENT` is modelled here even though nothing produces it yet).
 
 Types follow the schema conventions and this repository's date rule: `period` is `char(6)`;
 `periodStart`, `periodEnd`, `issuedAt` and `dueDate` are calendar dates (`date`); `createdAt`,
@@ -526,7 +526,45 @@ import chain does not survive ts-jest. Each worker therefore exposes its logic a
 Every generated write handler runs its decorators inside `TestingModule`, so any handler spec provides
 an `EventEmitter2` and asserts against post-sanitize payloads.
 
-## Risks / Trade-offs
+### D18 — A "complementary remittance" is not a distinct row; it is just another remittance
+
+The product definition (§5.4.3, rule 2) says a retried invoice joins the existing remittance while
+it is not yet sent, and that a *complementary* remittance is produced once it has been sent. Read
+on its own, "complementary" reads as a distinct kind of row — a second table, a flag, a subtype.
+
+**The product owner settled the ambiguity directly: a complementary remittance is simply another
+remittance for the same run.** No new column, no new table, no `isComplementary` flag. This
+corrects two things this change originally shipped, both symptoms of taking "complementary"
+literally instead of asking what it actually means:
+
+1. **The unique index on `remittance.billingRunId` made the PRD's own rule impossible to express.**
+   A `uniqueIndex` allows at most one remittance per run, so a second remittance — complementary or
+   not — could never be inserted; the rule the same product definition describes could not be
+   implemented, let alone tested. Corrected to a plain `index`: the constraint that "at most one
+   remittance is open (`GENERATED`) at a time" is an application invariant enforced by
+   `BillerInvoiceWorker.settleRemittance` (D15), not a database constraint — there is nothing wrong
+   with several `remittance` rows sharing a `billingRunId` as long as at most one of them is open.
+2. **`remittance.status` had exactly one value (`GENERATED`), so the branch the rule describes was
+   dead code.** Nothing could move a remittance to a state where a retry could no longer join it,
+   so "once it has been sent" had no representation and no test could exercise it. `SENT` is added
+   to the enum now, even though **nothing in this change produces it** — writing the SEPA file is a
+   later change, and that later change will be `SENT`'s first producer. Modelling the state now,
+   ahead of its producer, is what makes the rule expressible and testable today rather than deferred
+   alongside the SEPA-file change itself.
+
+**The corrected rule, implemented in `BillerInvoiceWorker.settleRemittance`:** a retried invoice
+joins the run's `GENERATED` remittance if one exists; if every remittance of the run is `SENT`, a
+new `GENERATED` remittance is created for that same run and the invoice joins it instead. The run
+carries however many remittances this produces — one per "the previous one got sent before I
+retried" — and every one of them still references the same `billingRunId`.
+
+**Alternative considered:** an `isComplementary: boolean` flag or a `COMPLEMENTARY` status value,
+modelling the PRD's wording directly. Rejected on the product owner's own correction: it would
+create a distinct-looking row for something that behaves exactly like an ordinary remittance in
+every read, every report and every SEPA export — the only thing that actually varies is which run
+and which status it carries, both of which the plain model already expresses.
+
+
 
 - **A worker crashes between committing an invoice and incrementing the counter (D2).** → The run's
   counters under-report and the stage never closes on its own. Mitigated by the run being readable and

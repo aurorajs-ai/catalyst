@@ -1,7 +1,12 @@
-import { BillerBillingRunStageStageEnum } from '@api/graphql';
+import { BillerBillingRunStageStageEnum, BillerRemittanceStatusEnum } from '@api/graphql';
 import { BillerBillingRunRollupService, BillerBillingRunStageProgressService } from '@app/biller/billing-run/shared';
 import { BillerFindInvoiceByIdService, BillerUpdateInvoicesService } from '@app/biller/invoice';
-import { BillerGetRemittancesService, BillerUpdateRemittanceByIdService } from '@app/biller/remittance';
+import {
+  BillerCreateRemittanceService,
+  BillerGetRemittancesService,
+  BillerUpdateRemittanceByIdService,
+} from '@app/biller/remittance';
+import { uuid } from '@aurorajs.dev/core-back';
 import { BILLING_INVOICE_QUEUE, BILLING_PDF_QUEUE, BILLING_REMITTANCE_QUEUE } from '@config/bullmq';
 import { InjectQueue, OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
@@ -25,11 +30,12 @@ export interface BillerInvoiceJobPayload {
  *
  * A retried customer can reopen an already-drained INVOICE stage, so this stage can close MORE
  * THAN ONCE per run. The first close has no remittance yet — enqueue the single `remittance` job
- * as usual. A LATER close, once a remittance already exists, must NOT enqueue a second one (its
- * insert would violate the run's unique index and dead-letter the job) — the retried invoice
- * JOINS the existing remittance directly instead (spec: "A retried invoice joins the existing
- * remittance"), skipped only when the invoice itself is refund-flagged, mirroring the remittance
- * worker's own collection filter (CN-12).
+ * as usual. A LATER close finds one or more existing remittances: if one of them is still `GENERATED`
+ * (open), the retried invoice JOINS it directly (spec: "A retried invoice joins the existing
+ * remittance"); once every remittance of the run is `SENT`, joining is no longer possible — the
+ * bank already has that file — so a NEW remittance is created for the same run instead. "Complementary
+ * remittance" is not a distinct kind of row: it is simply another remittance for the run. Either way,
+ * a refund-flagged invoice is skipped, mirroring the remittance worker's own collection filter (CN-12).
  */
 @Injectable()
 @Processor(BILLING_INVOICE_QUEUE)
@@ -44,6 +50,7 @@ export class BillerInvoiceWorker extends WorkerHost {
     private readonly findInvoiceByIdService: BillerFindInvoiceByIdService,
     private readonly updateInvoicesService: BillerUpdateInvoicesService,
     private readonly updateRemittanceByIdService: BillerUpdateRemittanceByIdService,
+    private readonly createRemittanceService: BillerCreateRemittanceService,
     @InjectQueue(BILLING_PDF_QUEUE) private readonly pdfQueue: Queue,
     @InjectQueue(BILLING_REMITTANCE_QUEUE) private readonly remittanceQueue: Queue,
   ) {
@@ -76,9 +83,8 @@ export class BillerInvoiceWorker extends WorkerHost {
     const existingRemittances = await this.getRemittancesService.main({
       where: { billingRunId: { eq: runId } },
     });
-    const remittance = existingRemittances[0];
 
-    if (remittance === undefined) {
+    if (existingRemittances.length === 0) {
       await this.progressService.growStageTotal(runId, BillerBillingRunStageStageEnum.REMITTANCE, 1);
       await this.remittanceQueue.add('remittance', { runId });
       return;
@@ -90,14 +96,41 @@ export class BillerInvoiceWorker extends WorkerHost {
       return;
     }
 
+    const openRemittance = existingRemittances.find(
+      (candidate) => candidate.status === BillerRemittanceStatusEnum.GENERATED,
+    );
+
+    if (openRemittance === undefined) {
+      // Every remittance of the run has already been SENT — the bank has that file, so it can no
+      // longer receive an invoice. Produce a new one for the same run instead of reopening a sent
+      // one. This is "the complementary remittance" the product owner settled: not a special kind
+      // of row, simply another remittance.
+      const newRemittanceId = uuid();
+      await this.createRemittanceService.main({
+        id: newRemittanceId,
+        billingRunId: runId,
+        period: existingRemittances[0].period,
+        status: BillerRemittanceStatusEnum.GENERATED,
+        isPartial: false,
+        invoiceCount: 1,
+        totalAmount: Number(invoice.grossTotal),
+        generatedAt: new Date().toISOString(),
+      });
+      await this.updateInvoicesService.main(
+        { remittanceId: newRemittanceId },
+        { where: { id: { eq: invoiceId } } },
+      );
+      return;
+    }
+
     await this.updateInvoicesService.main(
-      { remittanceId: remittance.id },
+      { remittanceId: openRemittance.id },
       { where: { id: { eq: invoiceId } } },
     );
     await this.updateRemittanceByIdService.main({
-      id: remittance.id,
-      invoiceCount: remittance.invoiceCount + 1,
-      totalAmount: Number(remittance.totalAmount) + Number(invoice.grossTotal),
+      id: openRemittance.id,
+      invoiceCount: openRemittance.invoiceCount + 1,
+      totalAmount: Number(openRemittance.totalAmount) + Number(invoice.grossTotal),
     });
   }
 

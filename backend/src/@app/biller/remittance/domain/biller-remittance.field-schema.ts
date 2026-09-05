@@ -40,7 +40,7 @@ export const BillerRemittanceFieldSchema: FieldSchema[] = [
     name: 'status',
     type: 'enum',
     nullable: false,
-    enumOptions: ['GENERATED'],
+    enumOptions: ['GENERATED', 'SENT'],
   },
   {
     name: 'isPartial',
