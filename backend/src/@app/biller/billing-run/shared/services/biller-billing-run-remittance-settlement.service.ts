@@ -1,4 +1,5 @@
 import { BillerBillingRunStageStageEnum, BillerRemittanceStatusEnum } from '@api/graphql';
+import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error/application/get/biller-get-billing-run-errors.service';
 import { BillerFindInvoiceByIdService, BillerUpdateInvoicesService } from '@app/biller/invoice';
 import {
   BillerCreateRemittanceService,
@@ -30,6 +31,7 @@ import { BillerBillingRunStageProgressService } from './biller-billing-run-stage
 export class BillerBillingRunRemittanceSettlementService {
   constructor(
     private readonly progressService: BillerBillingRunStageProgressService,
+    private readonly getErrorsService: BillerGetBillingRunErrorsService,
     private readonly getRemittancesService: BillerGetRemittancesService,
     private readonly findInvoiceByIdService: BillerFindInvoiceByIdService,
     private readonly updateInvoicesService: BillerUpdateInvoicesService,
@@ -69,13 +71,20 @@ export class BillerBillingRunRemittanceSettlementService {
       // longer receive an invoice. Produce a new one for the same run instead of reopening a sent
       // one. This is "the complementary remittance" the product owner settled: not a special kind
       // of row, simply another remittance.
+      // isPartial is derived from the run's own error rows, exactly as the remittance worker
+      // derives it for the primary remittance. Hardcoding false here would report a remittance of
+      // a run that still holds dead-lettered jobs as complete.
+      const errors = await this.getErrorsService.main({
+        where: { billingRunId: { eq: runId } },
+      });
+
       const newRemittanceId = uuid();
       await this.createRemittanceService.main({
         id: newRemittanceId,
         billingRunId: runId,
         period: existingRemittances[0].period,
         status: BillerRemittanceStatusEnum.GENERATED,
-        isPartial: false,
+        isPartial: errors.length > 0,
         invoiceCount: 1,
         totalAmount: billerAddAmounts(invoice.grossTotal),
         generatedAt: new Date().toISOString(),

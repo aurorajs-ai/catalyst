@@ -103,28 +103,24 @@ describe('BillerCancelBillingRunBillingRunHandler', () => {
     // Mutation this catches, cause B (bare date vs timestamptz): a bare calendar-date upper bound
     // against `biller_charge.charged_at` (timestamptz) casts to midnight, excluding a charge
     // timestamped later on the last day of the period from the revert.
-    const originalTz = process.env.TZ;
-    process.env.TZ = 'Europe/Madrid';
+    // The positive offset cause A needs comes from `test/jest-global-setup.ts`, which pins TZ
+    // before the runtime starts; a test cannot pin it, because jest hands each test a detached
+    // copy of `process.env`.
+    await buildHandler().main({ runId: 'run-1' });
 
-    try {
-      await buildHandler().main({ runId: 'run-1' });
-
-      expect(updateChargesService.main).toHaveBeenCalledWith(
-        { billedAt: null },
-        {
-          where: {
-            and: [
-              { chargedAt: { between: ['2026-07-01T00:00:00.000Z', '2026-07-31T23:59:59.999Z'] } },
-              { billedAt: { isNull: false } },
-            ],
-          },
+    expect(updateChargesService.main).toHaveBeenCalledWith(
+      { billedAt: null },
+      {
+        where: {
+          and: [
+            { chargedAt: { between: ['2026-07-01T00:00:00.000Z', '2026-07-31T23:59:59.999Z'] } },
+            { billedAt: { isNull: false } },
+          ],
         },
-        undefined,
-        expect.anything(),
-      );
-    } finally {
-      process.env.TZ = originalTz;
-    }
+      },
+      undefined,
+      expect.anything(),
+    );
   });
 
   it('refuses a run that has not reached COMPLETED or COMPLETED_WITH_ERRORS, and deletes nothing', async () => {

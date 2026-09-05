@@ -54,13 +54,20 @@ export class BillerInvoiceWorker extends WorkerHost {
   async dispatch(payload: BillerInvoiceJobPayload): Promise<void> {
     const { runId, invoiceId } = payload;
 
+    // Work first, accounting last. BullMQ retries a job that throws, so any statement placed
+    // BEFORE the stage decrement is re-run harmlessly, while the decrement itself would be spent
+    // once per attempt — four times for one invoice with the default three attempts plus the
+    // dead-letter's failJob. That closes the stage while other customers are still in flight,
+    // which is the exact premature close F5 exists to remove, and then drives jobsPending
+    // negative so the run can never be closed. Growing the PDF total before enqueuing keeps the
+    // denominator ahead of the job, so a retry that re-enqueues stays self-consistent.
+    await this.progressService.growStageTotal(runId, BillerBillingRunStageStageEnum.PDF, 1);
+    await this.pdfQueue.add('pdf', { runId, invoiceId });
+
     const { closed } = await this.progressService.completeJob(
       runId,
       BillerBillingRunStageStageEnum.INVOICE,
     );
-
-    await this.progressService.growStageTotal(runId, BillerBillingRunStageStageEnum.PDF, 1);
-    await this.pdfQueue.add('pdf', { runId, invoiceId });
 
     if (closed) {
       await this.remittanceSettlementService.settle(runId, invoiceId);
@@ -76,7 +83,7 @@ export class BillerInvoiceWorker extends WorkerHost {
       return;
     }
 
-    await this.failureRecorder.handleFailure({
+    const { deadLettered, closed } = await this.failureRecorder.handleFailure({
       runId: job.data.runId,
       stage: BillerBillingRunStageStageEnum.INVOICE,
       jobId: job.id ?? 'unknown',
@@ -85,8 +92,20 @@ export class BillerInvoiceWorker extends WorkerHost {
       error,
     });
 
-    if (job.attemptsMade >= (job.opts?.attempts ?? 1)) {
-      await this.rollupService.finalizeIfFullyClosed(job.data.runId);
+    if (!deadLettered) {
+      return;
     }
+
+    // A dead-letter drains the stage exactly like a success does, so it owes the same closure
+    // work: without this, a run whose LAST invoice job dead-letters completes carrying no
+    // remittance at all, while its other invoices are perfectly collectible (spec: "A run with
+    // failures produces a partial remittance"). No invoice id is passed — this closure was not
+    // produced by an invoice that completed, and the remittance worker collects the run's
+    // collectible invoices itself.
+    if (closed) {
+      await this.remittanceSettlementService.settle(job.data.runId);
+    }
+
+    await this.rollupService.finalizeIfFullyClosed(job.data.runId);
   }
 }

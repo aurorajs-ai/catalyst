@@ -4,6 +4,7 @@ import { BillerBillingRunRemittanceSettlementService } from './biller-billing-ru
 
 describe('BillerBillingRunRemittanceSettlementService', () => {
   const progressService = { growStageTotal: jest.fn() };
+  const getErrorsService = { main: jest.fn() };
   const getRemittancesService = { main: jest.fn() };
   const findInvoiceByIdService = { main: jest.fn() };
   const updateInvoicesService = { main: jest.fn() };
@@ -16,9 +17,11 @@ describe('BillerBillingRunRemittanceSettlementService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     getRemittancesService.main.mockResolvedValue([]);
+    getErrorsService.main.mockResolvedValue([]);
 
     service = new BillerBillingRunRemittanceSettlementService(
       progressService as never,
+      getErrorsService as never,
       getRemittancesService as never,
       findInvoiceByIdService as never,
       updateInvoicesService as never,
@@ -110,6 +113,28 @@ describe('BillerBillingRunRemittanceSettlementService', () => {
       totalAmount: '100.00',
     });
     expect(payload.id).not.toBe('remittance-sent');
+    expect(payload.isPartial).toBe(false);
+    expect(updateInvoicesService.main).toHaveBeenCalledWith(
+      { remittanceId: payload.id },
+      { where: { id: { eq: 'invoice-7' } } },
+    );
+  });
+
+  it('flags the NEW remittance partial when the run still holds dead-lettered jobs', async () => {
+    // Mutation this catches: hardcoding isPartial: false on the new-remittance branch. The
+    // primary remittance derives the flag from the run's error rows, and a remittance produced
+    // for a run that still holds unrecovered failures is partial by the same definition —
+    // reporting it complete tells the operator the run finished cleanly when it did not.
+    getRemittancesService.main.mockResolvedValue([
+      { id: 'remittance-sent', status: BillerRemittanceStatusEnum.SENT, period: '202607', invoiceCount: 6, totalAmount: '600.00' },
+    ]);
+    findInvoiceByIdService.main.mockResolvedValue({ id: 'invoice-7', toRefund: false, grossTotal: '100.00' });
+    getErrorsService.main.mockResolvedValue([{ id: 'error-1' }]);
+
+    await service.settle('run-1', 'invoice-7');
+
+    const [payload] = createRemittanceService.main.mock.calls[0];
+    expect(payload.isPartial).toBe(true);
   });
 
   it('does nothing when the closure carries no invoiceId AND a remittance already exists (nothing new to join)', async () => {

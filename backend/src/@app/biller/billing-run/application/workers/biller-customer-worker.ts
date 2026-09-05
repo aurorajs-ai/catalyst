@@ -224,6 +224,20 @@ export class BillerCustomerWorker extends WorkerHost {
       });
     }
 
+    // Work and reservations FIRST, accounting LAST. BullMQ retries a job that throws, so a
+    // statement placed before the stage decrement is re-run harmlessly, while the decrement is
+    // spent once per attempt — and this worker's tail reaches Redis, which is precisely what
+    // fails intermittently. Growing the INVOICE total before enqueuing keeps the denominator
+    // ahead of the job (see the ordering assertion in this worker's spec).
+    if (invoiceId !== undefined) {
+      if (isRetryOfPriorFailure) {
+        // This customer's INVOICE slot was already resolved (closed) at its earlier dead-letter
+        // — reopen it BEFORE enqueuing so the stage's jobsPending reflects this new invoice job.
+        await this.progressService.growStageTotal(runId, BillerBillingRunStageStageEnum.INVOICE, 1);
+      }
+      await this.invoiceQueue.add('invoice', { runId, invoiceId });
+    }
+
     await this.progressService.completeJob(runId, BillerBillingRunStageStageEnum.CUSTOMER);
 
     await this.incrementRunService.main(
@@ -236,12 +250,6 @@ export class BillerCustomerWorker extends WorkerHost {
         { invoicesCreated: 1 },
         { where: { id: { eq: runId } } },
       );
-      if (isRetryOfPriorFailure) {
-        // This customer's INVOICE slot was already resolved (closed) at its earlier dead-letter
-        // — reopen it BEFORE enqueuing so the stage's jobsPending reflects this new invoice job.
-        await this.progressService.growStageTotal(runId, BillerBillingRunStageStageEnum.INVOICE, 1);
-      }
-      await this.invoiceQueue.add('invoice', { runId, invoiceId });
     } else if (!isRetryOfPriorFailure) {
       // A FRESH customer with nothing to bill resolves its own reserved INVOICE slot directly —
       // no invoice job will ever be enqueued for it (design F5's reserved-slot accounting).

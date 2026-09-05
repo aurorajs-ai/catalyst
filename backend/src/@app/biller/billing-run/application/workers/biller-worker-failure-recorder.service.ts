@@ -34,6 +34,17 @@ export interface BillerWorkerFailureParams {
   customerId?: string | null;
 }
 
+export interface BillerWorkerFailureResult {
+  /** true when THIS attempt exhausted the retries, so an error row was recorded. */
+  deadLettered: boolean;
+  /**
+   * true when this dead-letter's own decrement drained the stage's `jobsPending` to zero. A
+   * dead-letter closes a stage exactly like a success does, so the caller owes the stage's
+   * closure work — for the INVOICE stage, settling the run's remittance (design F5).
+   */
+  closed: boolean;
+}
+
 /**
  * Shared `@OnWorkerEvent('failed')` behaviour for all six billing-run workers (design D15/D3,
  * tasks group 7.9), mirroring `SapSyncWorker.onWorkerFailed`'s "only dead-letter once retries are
@@ -49,11 +60,11 @@ export class BillerWorkerFailureRecorderService {
     private readonly progressService: BillerBillingRunStageProgressService,
   ) {}
 
-  async handleFailure(params: BillerWorkerFailureParams): Promise<void> {
+  async handleFailure(params: BillerWorkerFailureParams): Promise<BillerWorkerFailureResult> {
     const exhausted = params.attemptsMade >= params.maxAttempts;
 
     if (!exhausted) {
-      return;
+      return { deadLettered: false, closed: false };
     }
 
     await this.createErrorService.main({
@@ -69,6 +80,8 @@ export class BillerWorkerFailureRecorderService {
       isResolved: false,
     });
 
-    await this.progressService.failJob(params.runId, params.stage);
+    const { closed } = await this.progressService.failJob(params.runId, params.stage);
+
+    return { deadLettered: true, closed };
   }
 }

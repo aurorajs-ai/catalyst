@@ -56,6 +56,24 @@ describe('BillerRetryBillingRunCustomerBillingRunHandler', () => {
     );
   });
 
+  it('refuses a customer with no unresolved error, and touches no counter', async () => {
+    // Mutation this catches: enqueuing on an empty `unresolved`. A run with TWO dead-lettered
+    // customers stays COMPLETED_WITH_ERRORS after the first is retried successfully, so the state
+    // guard alone still admits a SECOND retry of the customer that already succeeded. That job
+    // finds its invoice through the idempotency key, takes the nothing-to-bill branch and
+    // decrements the INVOICE stage a second time — driving jobsPending to -1, after which the run
+    // can never be closed. The refusal has to happen here, before any counter moves.
+    getErrorsService.main.mockResolvedValue([]);
+
+    await expect(
+      buildHandler().main({ runId: 'run-1', customerId: 'customer-1' }),
+    ).rejects.toBeInstanceOf(ConflictException);
+
+    expect(incrementStageService.main).not.toHaveBeenCalled();
+    expect(customerQueue.add).not.toHaveBeenCalled();
+    expect(updateErrorsService.main).not.toHaveBeenCalled();
+  });
+
   it('refuses a run that is not COMPLETED_WITH_ERRORS, and enqueues nothing', async () => {
     findRunByIdService.main.mockResolvedValue({ id: 'run-1', state: BillerBillingRunStateEnum.IN_PROGRESS });
 

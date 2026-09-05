@@ -105,9 +105,14 @@ export class BillerBillingInvoiceComposerService {
           dueDate: input.dueDate,
           number,
           idempotencyKey,
-          // The generated payload type widens decimal columns to `number` (its GraphQL Float
-          // origin) even though the domain draft carries them as strings (design D4, point 3) —
-          // this is the one place that generated boundary forces a JS-number round trip.
+          // The domain draft carries decimals as strings (design D4, point 3), but the generated
+          // `BillerCreateInvoicePayload` declares them as `number`, so this is the one place the
+          // generated boundary forces a JS-number round trip. Measured, not assumed: passing the
+          // strings straight through fails to compile with TS2322 against
+          // `@app/biller/invoice/application/biller-invoice.payload-types.ts:20`. (The GraphQL
+          // type is NOT the constraint — `GraphQLFloat` is an alias of `any`.) No value is lost
+          // at scale 2, but the truncation is silent, so widening those payload types belongs in
+          // the generator before the calculator starts returning real precision.
           netTotal: Number(input.draft.netTotal),
           taxTotal: Number(input.draft.taxTotal),
           grossTotal: Number(input.draft.grossTotal),
@@ -131,6 +136,7 @@ export class BillerBillingInvoiceComposerService {
           concept: line.concept,
           deviceId: null,
           deviceCount: line.deviceCount,
+          // Same generated-payload constraint as the invoice totals above.
           quantity: Number(line.quantity),
           netAmount: Number(line.netAmount),
           taxRate: Number(line.taxRate),

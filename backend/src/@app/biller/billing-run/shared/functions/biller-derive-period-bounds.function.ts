@@ -35,6 +35,15 @@ function isLeapYear(year: number): boolean {
  * which is exactly the "one module only" tier of that tree's scope decision.
  */
 export function billerDerivePeriodBounds(period: string): BillerPeriodBounds {
+  // `period` is `char(6)` with no digit or month-range rule in the field schema, and the launch
+  // handler does not check its format either, so a malformed value reaches here. Without this
+  // guard the month lookup reads `undefined` and the bound becomes '2026-13-undefined', which
+  // Postgres receives as a window nothing matches — a silent wrong answer where the code this
+  // function replaced at least threw.
+  if (!/^\d{4}(0[1-9]|1[0-2])$/.test(period)) {
+    throw new Error(`'${period}' is not a period in AAAAMM format.`);
+  }
+
   const year = Number(period.slice(0, 4));
   const month = Number(period.slice(4, 6));
   const lastDay = month === 2 && isLeapYear(year) ? 29 : DAYS_IN_MONTH[month - 1];

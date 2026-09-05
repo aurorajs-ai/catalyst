@@ -57,6 +57,17 @@ export class BillerRetryBillingRunCustomerBillingRunHandler {
       },
     });
 
+    // A run keeps its COMPLETED_WITH_ERRORS state while ANY of its customers is still unresolved,
+    // so the state guard above still admits a second retry of a customer that already succeeded.
+    // Such a job would find its invoice through the idempotency key, read as "nothing to bill",
+    // and decrement the INVOICE stage a second time — jobsPending goes negative and the run can
+    // never close. The unit of retry is one unresolved error, so refuse when there is none.
+    if (unresolved.length === 0) {
+      throw new ConflictException(
+        `Customer "${payload.customerId}" has no unresolved error in billing run "${payload.runId}"; there is nothing to retry.`,
+      );
+    }
+
     for (const error of unresolved) {
       await this.updateErrorsService.main(
         { retriedAt: new Date().toISOString() },
