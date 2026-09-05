@@ -568,3 +568,35 @@ an `EventEmitter2` and asserts against post-sanitize payloads.
   run). Not built here: it is a new control-plane surface (permission, handler, resolver) beyond this
   change's declared scope, and needs its own design pass on the safety gate that stops it from being
   used on a run that is merely slow rather than truly stuck.
+- **Deferred: the composer's race-window catch can itself raise instead of returning the raced row.**
+  → `BillerBillingInvoiceComposerService.compose`'s catch block calls `findExisting` again after a
+  caught `idempotencyKey` unique-constraint conflict, on the SAME connection whose transaction
+  Postgres has already aborted server-side after the failed insert — any further statement on that
+  connection raises `current transaction is aborted, commands ignored until end of transaction
+  block` instead of returning the raced invoice, so the retry-the-race path this code exists for can
+  itself throw. The mechanism the real fix needs is a `SAVEPOINT` taken before the insert attempt,
+  released on success and rolled back to (not the whole transaction) before the post-catch
+  `findExisting` runs. Not built here: found during SPEC-CONFORMITY review, out of this change's
+  six-fix scope.
+- **Deferred: `customersTotal` is never populated, and `customersFailed` is not decremented on a
+  successful retry.** → The cycle worker sets the customer stage's `jobsTotal` (design D15) but no
+  code ever writes `billing-run.customersTotal`, so that run-level counter stays `0` for the life of
+  every run. Symmetrically, `BillerCustomerWorker.onWorkerFailed` increments `customersFailed` on a
+  dead-letter, but a subsequent successful retry (`resolvePriorErrorIfAny`) never decrements it back
+  — so the run's own counters can drift from its stage's `jobsFailed`/`jobsCompleted`, which stay the
+  authoritative source (spec: "Requirement: Stage counters are the panel's data source"). Not built
+  here: found during SPEC-CONFORMITY review, out of this change's six-fix scope.
+- **Not fixed, by explicit decision: the queue-manager panel exposes the six billing queues to
+  direct enqueue.** → D11 registers `billing-sync`/`billing-cycle`/`billing-customer`/
+  `billing-invoice`/`billing-pdf`/`billing-remittance` in `QUEUE_NAMES_TOKEN` so the panel can show
+  them, per the security review's own finding: any holder of the queue-manager panel's author
+  permission can use its generic "add job" action to enqueue directly into any of these six queues,
+  bypassing every control-plane state guard (the launch handler's period-registry check, the retry
+  handler's `COMPLETED_WITH_ERRORS` gate) — a hand-crafted `customer` job, for instance, runs the
+  customer worker against a `runId` that was never validated or even created. This is a proof of
+  concept and the attack needs a role separation (an operator holding queue-manager author
+  permissions while lacking billing-run permissions, or vice versa misuse) the demo does not model,
+  so it is NOT fixed here. The remedy, when this hardens beyond a PoC: make each of the six workers
+  verify the run's current state and the targeted customer's population before doing any work (so a
+  hand-crafted job finds nothing legitimate to act on), and stop the generic queue-manager panel from
+  being able to write into queues that carry business authority in the first place.

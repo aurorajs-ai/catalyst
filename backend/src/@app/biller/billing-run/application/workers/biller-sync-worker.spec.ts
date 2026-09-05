@@ -12,7 +12,7 @@ describe('BillerSyncWorker', () => {
   const updateRunService = { main: jest.fn() };
   const getBillingPeriodsService = { main: jest.fn() };
   const progressService = { startStage: jest.fn(), completeJob: jest.fn() };
-  const rollupService = { finalizeIfFullyClosed: jest.fn() };
+  const rollupService = { finalizeIfFullyClosed: jest.fn(), failRun: jest.fn() };
   const failureRecorder = { handleFailure: jest.fn() };
   const cycleQueue = { add: jest.fn() };
 
@@ -50,9 +50,11 @@ describe('BillerSyncWorker', () => {
     expect(rollupService.finalizeIfFullyClosed).toHaveBeenCalledWith('run-1');
   });
 
-  it('fails the run with a recorded reason and enqueues nothing when the period is already billed', async () => {
-    // Mutation this catches: failing to record failureReason, or enqueuing the cycle job anyway
-    // — either would let an already-billed month be re-processed silently.
+  it('fails the run with a recorded reason and releases the period when it is already billed, and enqueues nothing', async () => {
+    // Mutation this catches: failing to record failureReason, enqueuing the cycle job anyway, or
+    // leaving the period-registry row in place — a failed run must release its period (spec:
+    // "Requirement: One vigent run per period" — "A failed run releases the period"), which is
+    // exactly what `BillerBillingRunRollupService.failRun` does in one transaction.
     findRunByIdService.main.mockResolvedValue({ id: 'run-1', period: '202607' });
     getBillingPeriodsService.main.mockResolvedValue([
       { period: '202607', billedAt: '2026-01-01T00:00:00.000Z' },
@@ -60,14 +62,46 @@ describe('BillerSyncWorker', () => {
 
     await buildWorker().dispatch({ runId: 'run-1' });
 
-    expect(updateRunService.main).toHaveBeenCalledWith(
-      expect.objectContaining({
-        id: 'run-1',
-        state: BillerBillingRunStateEnum.FAILED,
-        failureReason: expect.any(String),
-      }),
-    );
+    expect(rollupService.failRun).toHaveBeenCalledWith('run-1', expect.any(String));
+    expect(updateRunService.main).not.toHaveBeenCalled();
     expect(cycleQueue.add).not.toHaveBeenCalled();
     expect(rollupService.finalizeIfFullyClosed).not.toHaveBeenCalled();
+  });
+
+  describe('onWorkerFailed()', () => {
+    it('fails the run and releases the period when the SYNC job dead-letters (a throw, not a business refusal)', async () => {
+      // Mutation this catches: recording the error and failing the stage job (both already
+      // happened before this fix) without ever moving the run to FAILED — the run would stall
+      // IN_PROGRESS forever with no stage left to drive it, and the period would stay locked with
+      // no way to relaunch it (the exact defect F3 closes: "A throw in the sync stage hangs the
+      // run forever").
+      const job = {
+        data: { runId: 'run-1' },
+        id: 'job-1',
+        attemptsMade: 3,
+        opts: { attempts: 3 },
+      };
+      const error = new Error('boom');
+
+      await buildWorker().onWorkerFailed(job as never, error);
+
+      expect(failureRecorder.handleFailure).toHaveBeenCalledWith(
+        expect.objectContaining({ runId: 'run-1', stage: 'SYNC', error }),
+      );
+      expect(rollupService.failRun).toHaveBeenCalledWith('run-1', error.message);
+    });
+
+    it('does NOT fail the run yet while attempts remain (an intermediate attempt, not a dead-letter)', async () => {
+      const job = {
+        data: { runId: 'run-1' },
+        id: 'job-1',
+        attemptsMade: 1,
+        opts: { attempts: 3 },
+      };
+
+      await buildWorker().onWorkerFailed(job as never, new Error('boom'));
+
+      expect(rollupService.failRun).not.toHaveBeenCalled();
+    });
   });
 });

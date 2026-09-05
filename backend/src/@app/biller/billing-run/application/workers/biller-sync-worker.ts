@@ -26,6 +26,13 @@ export interface BillerSyncJobPayload {
  * `process()` delegates to the public `dispatch()` method so tests can call it directly without
  * wiring the `@Processor` decorator, following `SapSyncWorker`'s documented reason (BullMQ's
  * import chain does not survive ts-jest).
+ *
+ * Both ways this stage can end the run FAILED — the `alreadyBilled` business refusal above, and a
+ * genuine throw exhausting its retries below — go through `BillerBillingRunRollupService.failRun`,
+ * which sets the run FAILED with the reason AND releases the period-registry row in one
+ * transaction. Without that, a SYNC-stage throw would leave the run stuck IN_PROGRESS forever: no
+ * later stage row ever gets created, so `finalizeIfFullyClosed`'s "every stage closed" check can
+ * never become true.
  */
 @Injectable()
 @Processor(BILLING_SYNC_QUEUE)
@@ -62,12 +69,10 @@ export class BillerSyncWorker extends WorkerHost {
     const alreadyBilled = registryRow !== undefined && registryRow.billedAt !== null;
 
     if (alreadyBilled) {
-      await this.updateRunService.main({
-        id: runId,
-        state: BillerBillingRunStateEnum.FAILED,
-        failureReason: `Period "${run.period}" is already billed; delete it before relaunching.`,
-        finishedAt: new Date().toISOString(),
-      });
+      await this.rollupService.failRun(
+        runId,
+        `Period "${run.period}" is already billed; delete it before relaunching.`,
+      );
       await this.progressService.completeJob(runId, BillerBillingRunStageStageEnum.SYNC);
       return;
     }
@@ -103,5 +108,9 @@ export class BillerSyncWorker extends WorkerHost {
       maxAttempts: job.opts?.attempts ?? 1,
       error,
     });
+
+    if (job.attemptsMade >= (job.opts?.attempts ?? 1)) {
+      await this.rollupService.failRun(job.data.runId, error.message);
+    }
   }
 }
