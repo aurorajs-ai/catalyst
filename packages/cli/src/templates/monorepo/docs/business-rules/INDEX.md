@@ -3,11 +3,11 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **89**
-  - Activas: 77
+- Reglas totales: **100**
+  - Activas: 88
   - Derogadas: 12
   - Propuestas: 0
-- Archivos: 30
+- Archivos: 34
 
 ## Catálogo
 
@@ -17,9 +17,20 @@
 | `BR-BILLER-002` | La ventana de vigencia de una promoción es el intervalo cerrado `[startsAt, endsAt]`, y un `endsAt` nulo significa vigencia abierta sin fin | biller | promotion | `derogated` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/promotion.md) |
 | `BR-BILLER-003` | Los importes de un tránsito llegan ya valorados por la concesionaria del peaje; el biller los agrega en periodos de facturación pero nunca los recalcula | biller | transit | `active` | `blocking` | 2026-09-04 | [link](../../cliter/biller/business-rules/transit.md) |
 | `BR-BILLER-004` | En cada arranque, el sembrador crea cada tarifa por defecto que falte en la tabla, decidiendo fila a fila contra el id fijo del default, sin tocar nunca una fila ya existente | biller | tariff | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/tariff.md) |
-| `BR-BILLER-005` | `isBillingFailureSimulated` es una utilidad de demostración sin equivalente en producción, y el panel debe etiquetarla visiblemente como tal, nunca como un estado real de facturación | biller | customer | `active` | `informational` | 2026-09-04 | [link](../../cliter/biller/business-rules/customer.md) |
+| `BR-BILLER-005` | `isBillingFailureSimulated` es una utilidad de demostración sin equivalente en producción, y el panel debe etiquetarla visiblemente como tal, nunca como un estado real de facturación | biller | customer, billing-run, billing-run-error, billing-run-stage | `active` | `informational` | 2026-09-05 | [link](../../cliter/biller/business-rules/customer.md) |
 | `BR-BILLER-006` | La tarifa ES la promoción: un plan con nombre, `code` comercial único, importe y una ventana de vigencia cerrada `[validFrom, validTo]` | biller | tariff | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/tariff.md) |
 | `BR-BILLER-007` | Todo dispositivo factura contra exactamente una tarifa, y el cambio de tarifa se alinea siempre al aniversario de cobro del dispositivo, sin prorrateo ni historial de asignación | biller | device | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/device.md) |
+| `BR-BILLER-008` | El motor de facturación hace fallar deliberadamente al cliente cuyo interruptor de simulación está activo (extiende BR-BILLER-005) | biller | customer, billing-run, billing-run-error, billing-run-stage | `active` | `informational` | 2026-09-05 | [link](../../cliter/biller/business-rules/customer.md) |
+| `BR-BILLER-009` | Una ejecución vigente por periodo: el registro de periodo se toma al lanzar y solo se libera al fallar o al anular | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/billing-run.md) |
+| `BR-BILLER-010` | Un periodo ya facturado no se reprocesa; hay que borrarlo primero | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/billing-run.md) |
+| `BR-BILLER-011` | El fallo de un cliente no invalida el mes; el reintento reutiliza el mismo identificador de ejecución | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/billing-run.md) |
+| `BR-BILLER-012` | Los parámetros de facturación se congelan en la ejecución en el momento de lanzarla | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/billing-run.md) |
+| `BR-BILLER-013` | Los contadores por etapa se incrementan atómicamente y viven fuera de la transacción del cliente | biller | billing-run-stage, billing-run | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/billing-run-stage.md) |
+| `BR-BILLER-014` | Idempotencia por `(runId, customerId, period)`: relanzar nunca duplica una factura | biller | invoice, invoice-line, billing-run, billing-run-stage, remittance | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/invoice.md) |
+| `BR-BILLER-015` | Un cliente sin nada que facturar no genera factura y aun así cuenta como procesado | biller | invoice, invoice-line, billing-run, billing-run-stage, remittance | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/invoice.md) |
+| `BR-BILLER-016` | Una factura con total negativo se emite marcada a devolver y queda excluida de la remesa | biller | invoice, invoice-line, billing-run, billing-run-stage, remittance | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/invoice.md) |
+| `BR-BILLER-017` | El número de factura lo asigna el backend desde una secuencia y ningún cliente puede escribirlo | biller | invoice, invoice-line, billing-run, billing-run-stage, remittance | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/invoice.md) |
+| `BR-BILLER-018` | Anular un mes devuelve a pendientes los cargos que esa ejecución había consumido | biller | charge, billing-run, billing-period, invoice | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/charge.md) |
 | `BR-BPP-001` | Provisión atómica del IamTenant hijo al crear un business-partner | business-partner-portal | business-partner | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/business-partner.md) |
 | `BR-BPP-002` | Deprovisión atómica en cascada al borrar un business-partner | business-partner-portal | business-partner | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/business-partner.md) |
 | `BR-BPP-003` | El flag isUser gobierna el ciclo de vida de la cuenta del contacto | business-partner-portal | partner-contact | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
