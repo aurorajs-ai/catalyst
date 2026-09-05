@@ -485,6 +485,29 @@ anyway, so adopting one later changes the delivery and not the data.
 The progress line has **seven** steps, not six: the first is the run's own creation timestamp, the
 other six are the stage rows.
 
+### D15b — The billed month is anchored to UTC, and that is a decision, not an accident
+
+A period `AAAAMM` runs from `AAAA-MM-01T00:00:00.000Z` to the last calendar day at
+`23:59:59.999Z`. `billerDerivePeriodBounds` builds both bounds from string and table arithmetic, so
+they never depend on the process timezone (F1), but choosing UTC as the anchor is a separate
+decision that this section states so no reader has to infer it.
+
+The consequence is real and is accepted: this business operates in Spain, where the accounting
+month is counted in local time. A transit at `2026-09-01T00:30:00+02:00` — half past midnight on
+1 September in Madrid — is `2026-08-31T22:30Z`, so it lands on August's invoice, and symmetrically
+the last two hours of each local month land on the next one. Two hours of every month sit on the
+adjacent invoice.
+
+**Accepted for the proof of concept**, on the product owner's explicit decision. The behaviour is
+deterministic and explainable, which is what a demonstration needs, and no transit data is seeded
+by this change, so the exposure depends entirely on how the demonstration's data is loaded.
+
+**The follow-up for real ingestion** is to derive the instants from a declared timezone rather than
+hardcoding `Z`. That needs its own decision about where the zone comes from — fixed in the
+key-value parameters beside the other billing parameters, or per tenant — and it must land before
+any live transit feed does, because a period boundary cannot be corrected after the invoices for
+both months have gone out.
+
 ### D16 — Naming and types
 
 Aggregates: `billing-run` (`BillerBillingRun`), `billing-run-stage` (`BillerBillingRunStage`),
