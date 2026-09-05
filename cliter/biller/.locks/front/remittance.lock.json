@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:800862cd8af55c43682b9c7006b864d9590a3ab5",
+      "path": "frontend/src/app/domains/admin/apps/biller/biller.types.ts"
+    },
+    {
+      "integrity": "sha1:5200e717f6967bac36fb7c07048b9f082661040a",
+      "path": "frontend/src/app/domains/admin/apps/biller/remittance/remittance.columns.ts"
+    },
+    {
+      "integrity": "sha1:25d0e7303ee6ee516146af1e12e72541028371d3",
+      "path": "frontend/src/app/domains/admin/apps/biller/remittance/data-access/remittance.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:e06c5ce7550be81cfb712b133a040ce0a40d8197",
+      "path": "frontend/src/app/domains/admin/apps/biller/remittance/data-access/remittance.graphql.ts"
+    },
+    {
+      "integrity": "sha1:aa21c9da49ea9f885b7d5e3941805e305579979e",
+      "path": "frontend/src/app/domains/admin/apps/biller/remittance/data-access/remittance.list-config.ts"
+    },
+    {
+      "integrity": "sha1:bd77e2735876d3b53e664a8067ddf0c645142c38",
+      "path": "frontend/src/app/domains/admin/apps/biller/remittance/data-access/remittance.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:691de997406fb9722781398fd27613145864540f",
+      "path": "frontend/src/app/domains/admin/apps/biller/remittance/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:9112c52886ed8468f29d40c0db298605d3472c4d",
+      "path": "frontend/src/app/domains/admin/apps/biller/remittance/features/remittance-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:aadde6b8421971cd0dd05b90846277cc6fc979be",
+      "path": "frontend/src/app/domains/admin/apps/biller/remittance/features/remittance-form.component.ts"
+    },
+    {
+      "integrity": "sha1:95a017640039549539a5a0a6e47d3eaaa54be036",
+      "path": "frontend/src/app/domains/admin/apps/biller/remittance/features/remittance-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:f1e64078c48279cbb5e027aec318497ec36f9a90",
+      "path": "frontend/src/app/domains/admin/apps/biller/remittance/features/remittance-list.component.ts"
+    },
+    {
+      "integrity": "sha1:22b6677da24335b8dbe9e7f662ba3025b5048b58",
+      "path": "frontend/src/app/domains/admin/apps/biller/remittance/features/index.ts"
+    },
+    {
+      "integrity": "sha1:ab7da2436ba1310fc2a694ffa5346cd3ca1d61ce",
+      "path": "frontend/src/app/domains/admin/apps/biller/remittance/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

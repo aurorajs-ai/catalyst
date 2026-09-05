@@ -1,0 +1,67 @@
+version: 0.0.1
+boundedContextName: biller
+moduleName: billing-period
+moduleNames: billing-periods
+aggregateName: BillerBillingPeriod
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideCalendarCheck
+  solidIcon: lucideCalendarCheck
+  displayField: period
+description: "The one-vigent-run-per-period registry: one row per period taken by a launch, released when its run fails or is cancelled, and stamped once the run completes — the single record that distinguishes a free period from one already in progress or already billed."
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: Unique identifier for the period registry row. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: Sequential numeric identifier for the period registry row, used for human-readable references and ordering.
+  - name: period
+    type: char
+    length: 6
+    index: unique
+    nullable: false
+    description: "The period this row registers, in AAAAMM format. Unique: this is also the concurrency control that stops two simultaneous launches from both taking the same period."
+  - name: currentBillingRunId
+    type: id
+    nullable: false
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: BillerBillingRun
+      modulePath: biller/billing-run
+      key: id
+      field: currentBillingRun
+      avoidConstraint: true
+    description: The run that currently holds this period, whether still in progress or already completed.
+  - name: billedAt
+    type: dateTime
+    nullable: true
+    description: Null while the run for this period is still in progress; set once that run reaches a completed outcome. A launch against a period whose billedAt is set is refused as already billed.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: Timestamp when the period registry row was created. Set automatically by the system.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: Timestamp of the last update to the period registry row. Set automatically by the system.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

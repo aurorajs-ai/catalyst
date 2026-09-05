@@ -138,5 +138,12 @@
   "Devices": "Devices",
   "Transits": "Transits",
   "Services": "Services",
-  "Charges": "Charges"
+  "Charges": "Charges",
+  "BillingRuns": "BillingRuns",
+  "BillingRunStages": "BillingRunStages",
+  "BillingRunErrors": "BillingRunErrors",
+  "BillingPeriods": "BillingPeriods",
+  "Invoices": "Invoices",
+  "InvoiceLines": "InvoiceLines",
+  "Remittances": "Remittances"
 }

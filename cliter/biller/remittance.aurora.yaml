@@ -1,0 +1,101 @@
+version: 0.0.1
+boundedContextName: biller
+moduleName: remittance
+moduleNames: remittances
+aggregateName: BillerRemittance
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideBanknote
+  solidIcon: lucideBanknote
+  displayField: period
+description: "The SEPA remittance of a billing run: the collectible invoices available when the invoice stage closes, recorded as generated and flagged partial when the run had dead-lettered jobs, joined by any customer retried successfully while it is still merely generated."
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: Unique identifier for the remittance. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: Sequential numeric identifier for the remittance, used for human-readable references and ordering.
+  - name: billingRunId
+    type: id
+    nullable: false
+    index: unique
+    relationship:
+      type: many-to-one
+      aggregateName: BillerBillingRun
+      modulePath: biller/billing-run
+      key: id
+      field: billingRun
+      avoidConstraint: true
+    description: The run this remittance was produced from. A run produces at most one remittance.
+  - name: period
+    type: char
+    length: 6
+    nullable: false
+    description: The period this remittance covers, in AAAAMM format.
+  - name: status
+    type: enum
+    enumOptions:
+      - GENERATED
+    nullable: false
+    defaultValue: GENERATED
+    description: Lifecycle state of the remittance. GENERATED is the only state this change produces; writing the SEPA file is a later change.
+  - name: isPartial
+    type: boolean
+    nullable: false
+    defaultValue: false
+    description: Set when the run had one or more dead-lettered jobs at the moment the invoice stage closed. A customer retried successfully afterwards still joins this remittance rather than producing a second one.
+  - name: invoiceCount
+    type: int
+    nullable: false
+    defaultValue: 0
+    description: Number of invoices collected into this remittance.
+  - name: totalAmount
+    type: decimal
+    decimals:
+      - 12
+      - 2
+    nullable: false
+    defaultValue: "0"
+    description: Sum of the gross totals of every invoice collected into this remittance.
+  - name: generatedAt
+    type: dateTime
+    nullable: false
+    description: When this remittance was generated.
+  - name: invoices
+    type: relationship
+    nullable: true
+    description: Invoices collected into this remittance. Navigation only, managed from the invoice's own screen.
+    relationship:
+      type: one-to-many
+      singularName: invoice
+      aggregateName: BillerInvoice
+      modulePath: biller/invoice
+      avoidConstraint: true
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: Timestamp when the remittance record was created. Set automatically by the system.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: Timestamp of the last update to the remittance record. Set automatically by the system.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

@@ -1,0 +1,136 @@
+# @aurora-catalyst-generated
+# @source cliter/biller/remittance.aurora.yaml
+enum BillerRemittanceStatusEnum {
+  GENERATED
+}
+
+type BillerRemittance {
+  """
+  Unique identifier for the remittance. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Sequential numeric identifier for the remittance, used for human-readable references and ordering.
+  """
+  rowId: GraphQLInt!
+  """
+  The run this remittance was produced from. A run produces at most one remittance.
+  """
+  billingRunId: ID!
+  billingRun: BillerBillingRun
+  """
+  The period this remittance covers, in AAAAMM format.
+  """
+  period: GraphQLString!
+  """
+  Lifecycle state of the remittance. GENERATED is the only state this change produces; writing the SEPA file is a later change.
+  """
+  status: BillerRemittanceStatusEnum!
+  """
+  Set when the run had one or more dead-lettered jobs at the moment the invoice stage closed. A customer retried successfully afterwards still joins this remittance rather than producing a second one.
+  """
+  isPartial: GraphQLBoolean!
+  """
+  Number of invoices collected into this remittance.
+  """
+  invoiceCount: GraphQLInt!
+  """
+  Sum of the gross totals of every invoice collected into this remittance.
+  """
+  totalAmount: GraphQLFloat!
+  """
+  When this remittance was generated.
+  """
+  generatedAt: GraphQLISODateTime!
+  """
+  Invoices collected into this remittance. Navigation only, managed from the invoice's own screen.
+  """
+  invoices: [BillerInvoice]
+  """
+  Timestamp when the remittance record was created. Set automatically by the system.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update to the remittance record. Set automatically by the system.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input BillerCreateRemittanceInput {
+  id: ID!
+  billingRunId: ID!
+  period: GraphQLString!
+  status: BillerRemittanceStatusEnum!
+  isPartial: GraphQLBoolean!
+  invoiceCount: GraphQLInt!
+  totalAmount: GraphQLFloat!
+  generatedAt: GraphQLISODateTime!
+}
+
+input BillerUpdateRemittanceByIdInput {
+  id: ID!
+  billingRunId: ID
+  period: GraphQLString
+  status: BillerRemittanceStatusEnum
+  isPartial: GraphQLBoolean
+  invoiceCount: GraphQLInt
+  totalAmount: GraphQLFloat
+  generatedAt: GraphQLISODateTime
+}
+
+input BillerUpdateRemittancesInput {
+  id: ID
+  billingRunId: ID
+  period: GraphQLString
+  status: BillerRemittanceStatusEnum
+  isPartial: GraphQLBoolean
+  invoiceCount: GraphQLInt
+  totalAmount: GraphQLFloat
+  generatedAt: GraphQLISODateTime
+}
+type Query {
+  billerFindRemittance(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): BillerRemittance
+
+  billerFindRemittanceById(id: ID, constraint: QueryStatementInput): BillerRemittance
+
+  billerGetRemittances(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerRemittance]!
+
+  billerPaginateRemittances(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  billerCreateRemittance(payload: BillerCreateRemittanceInput!): BillerRemittance
+
+  billerCreateRemittances(payload: [BillerCreateRemittanceInput]!): Boolean!
+
+  billerUpdateRemittanceById(
+    payload: BillerUpdateRemittanceByIdInput!
+    constraint: QueryStatementInput
+  ): BillerRemittance
+
+  billerUpdateRemittances(
+    payload: BillerUpdateRemittancesInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerRemittance]!
+
+  billerDeleteRemittanceById(id: ID!, constraint: QueryStatementInput): BillerRemittance
+
+  billerDeleteRemittances(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerRemittance]!
+}
