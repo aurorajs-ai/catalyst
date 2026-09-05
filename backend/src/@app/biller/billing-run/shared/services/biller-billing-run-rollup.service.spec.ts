@@ -7,6 +7,11 @@ import {
 } from '@app/biller/billing-run';
 import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error';
 import { BillerGetBillingRunStagesService } from '@app/biller/billing-run-stage';
+import {
+  BillerDeleteBillingPeriodsService,
+  BillerUpdateBillingPeriodsService,
+} from '@app/biller/billing-period';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 
 import { BillerBillingRunRollupService } from './biller-billing-run-rollup.service';
 
@@ -19,11 +24,15 @@ describe('BillerBillingRunRollupService', () => {
   const getErrorsService = { main: jest.fn() };
   const findRunByIdService = { main: jest.fn() };
   const updateRunService = { main: jest.fn() };
+  const updateBillingPeriodsService = { main: jest.fn() };
+  const deleteBillingPeriodsService = { main: jest.fn() };
+  const db = { transaction: jest.fn((callback: (tx: unknown) => unknown) => callback('tx-handle')) };
 
   let service: BillerBillingRunRollupService;
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    db.transaction.mockImplementation((callback: (tx: unknown) => unknown) => callback('tx-handle'));
     const moduleRef = await Test.createTestingModule({
       providers: [
         BillerBillingRunRollupService,
@@ -31,6 +40,9 @@ describe('BillerBillingRunRollupService', () => {
         { provide: BillerGetBillingRunErrorsService, useValue: getErrorsService },
         { provide: BillerFindBillingRunByIdService, useValue: findRunByIdService },
         { provide: BillerUpdateBillingRunByIdService, useValue: updateRunService },
+        { provide: BillerUpdateBillingPeriodsService, useValue: updateBillingPeriodsService },
+        { provide: BillerDeleteBillingPeriodsService, useValue: deleteBillingPeriodsService },
+        { provide: DRIZZLE_CONNECTION, useValue: db },
       ],
     }).compile();
 
@@ -64,6 +76,31 @@ describe('BillerBillingRunRollupService', () => {
       );
     });
 
+    it('stamps billedAt on the period-registry row when the run reaches COMPLETED', async () => {
+      // Mutation this catches: reaching COMPLETED without stamping billedAt — the exact bug that
+      // made the launch handler's "already billed" refusal unreachable and the sync worker's
+      // alreadyBilled branch dead code (spec: "Requirement: An already-billed period is not
+      // reprocessed").
+      const stages = [
+        { stage: 'SYNC', ...stageRow() },
+        { stage: 'CYCLE', ...stageRow() },
+        { stage: 'CUSTOMER', ...stageRow() },
+        { stage: 'INVOICE', ...stageRow() },
+        { stage: 'PDF', ...stageRow() },
+        { stage: 'REMITTANCE', ...stageRow() },
+      ];
+      getStagesService.main.mockResolvedValue(stages);
+
+      await service.finalizeIfFullyClosed('run-1');
+
+      expect(updateBillingPeriodsService.main).toHaveBeenCalledWith(
+        expect.objectContaining({ billedAt: expect.any(String) }),
+        { where: { currentBillingRunId: { eq: 'run-1' } } },
+        undefined,
+        undefined,
+      );
+    });
+
     it('moves the run to COMPLETED_WITH_ERRORS when any stage closed with at least one failure', async () => {
       // Mutation this catches: only checking the LAST stage's jobsFailed instead of every stage —
       // a customer-stage failure must still mark the run errored even though later stages (pdf,
@@ -87,6 +124,30 @@ describe('BillerBillingRunRollupService', () => {
       );
     });
 
+    it('stamps billedAt on the period-registry row when the run reaches COMPLETED_WITH_ERRORS too', async () => {
+      // Mutation this catches: only stamping billedAt on the clean-COMPLETED branch — D7 requires
+      // it "when the run reaches COMPLETED or COMPLETED_WITH_ERRORS", because a month completed
+      // with errors is still billed and completed by retry, never by re-billing the whole month.
+      const stages = [
+        { stage: 'SYNC', ...stageRow() },
+        { stage: 'CYCLE', ...stageRow() },
+        { stage: 'CUSTOMER', ...stageRow({ jobsCompleted: 6, jobsFailed: 1, jobsPending: 0 }) },
+        { stage: 'INVOICE', ...stageRow() },
+        { stage: 'PDF', ...stageRow() },
+        { stage: 'REMITTANCE', ...stageRow() },
+      ];
+      getStagesService.main.mockResolvedValue(stages);
+
+      await service.finalizeIfFullyClosed('run-1');
+
+      expect(updateBillingPeriodsService.main).toHaveBeenCalledWith(
+        expect.objectContaining({ billedAt: expect.any(String) }),
+        { where: { currentBillingRunId: { eq: 'run-1' } } },
+        undefined,
+        undefined,
+      );
+    });
+
     it('does nothing while at least one stage still has jobs pending', async () => {
       // Mutation this catches: closing the run on partial stage coverage (e.g. treating "PDF
       // stage row missing" or "PDF stage still pending" as if the run were done).
@@ -103,6 +164,54 @@ describe('BillerBillingRunRollupService', () => {
       await service.finalizeIfFullyClosed('run-1');
 
       expect(updateRunService.main).not.toHaveBeenCalled();
+      expect(updateBillingPeriodsService.main).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('failRun()', () => {
+    it('moves the run to FAILED with the given reason and releases its period-registry row, in one transaction', async () => {
+      // Mutation this catches: setting FAILED without deleting the registry row (or vice versa) —
+      // the exact defect that left a failed run's period permanently unrelaunchable (spec:
+      // "Requirement: One vigent run per period" — "A failed run releases the period").
+      findRunByIdService.main.mockResolvedValue({
+        id: 'run-1',
+        state: BillerBillingRunStateEnum.VALIDATING,
+      });
+
+      await service.failRun('run-1', 'boom');
+
+      expect(db.transaction).toHaveBeenCalledTimes(1);
+      expect(updateRunService.main).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 'run-1',
+          state: BillerBillingRunStateEnum.FAILED,
+          failureReason: 'boom',
+          finishedAt: expect.any(String),
+        }),
+        undefined,
+        expect.objectContaining({ repositoryOptions: expect.objectContaining({ transaction: 'tx-handle' }) }),
+      );
+      expect(deleteBillingPeriodsService.main).toHaveBeenCalledWith(
+        { where: { currentBillingRunId: { eq: 'run-1' } } },
+        undefined,
+        expect.objectContaining({ repositoryOptions: expect.objectContaining({ transaction: 'tx-handle' }) }),
+      );
+    });
+
+    it('does nothing when the run has already reached a terminal state', async () => {
+      // Mutation this catches: unconditionally re-running the transaction on an already-FAILED or
+      // already-CANCELLED run — a terminal state must never move again (spec: "A terminal state
+      // does not move again").
+      findRunByIdService.main.mockResolvedValue({
+        id: 'run-1',
+        state: BillerBillingRunStateEnum.CANCELLED,
+      });
+
+      await service.failRun('run-1', 'boom');
+
+      expect(db.transaction).not.toHaveBeenCalled();
+      expect(updateRunService.main).not.toHaveBeenCalled();
+      expect(deleteBillingPeriodsService.main).not.toHaveBeenCalled();
     });
   });
 
