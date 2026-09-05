@@ -3202,9 +3202,9 @@ export interface IMutation {
     billerUpdateBillingRuns(payload: BillerUpdateBillingRunsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingRun>[] | Promise<Nullable<BillerBillingRun>[]>;
     billerDeleteBillingRunById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingRun> | Promise<Nullable<BillerBillingRun>>;
     billerDeleteBillingRuns(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingRun>[] | Promise<Nullable<BillerBillingRun>[]>;
-    billerLaunchBillingRunBillingRun(payload: BillerUpdateBillingRunByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
-    billerRetryBillingRunCustomerBillingRun(payload: BillerUpdateBillingRunByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
-    billerCancelBillingRunBillingRun(payload: BillerUpdateBillingRunByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+    billerLaunchBillingRunBillingRun(period: string, cycle: string): Nullable<BillerBillingRun> | Promise<Nullable<BillerBillingRun>>;
+    billerRetryBillingRunCustomerBillingRun(runId: string, customerId: string): boolean | Promise<boolean>;
+    billerCancelBillingRunBillingRun(runId: string): boolean | Promise<boolean>;
     billerCreateCharge(payload: BillerCreateChargeInput): Nullable<BillerCharge> | Promise<Nullable<BillerCharge>>;
     billerCreateCharges(payload: Nullable<BillerCreateChargeInput>[]): boolean | Promise<boolean>;
     billerUpdateChargeById(payload: BillerUpdateChargeByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BillerCharge> | Promise<Nullable<BillerCharge>>;

@@ -8,6 +8,7 @@ describe('BillerCycleWorker', () => {
   const findRunByIdService = { main: jest.fn() };
   const getCustomersService = { main: jest.fn() };
   const progressService = { startStage: jest.fn(), completeJob: jest.fn() };
+  const rollupService = { finalizeIfFullyClosed: jest.fn() };
   const failureRecorder = { handleFailure: jest.fn() };
   const customerQueue = { add: jest.fn() };
 
@@ -16,6 +17,7 @@ describe('BillerCycleWorker', () => {
       findRunByIdService as never,
       getCustomersService as never,
       progressService as never,
+      rollupService as never,
       failureRecorder as never,
       customerQueue as never,
     );
@@ -97,5 +99,22 @@ describe('BillerCycleWorker', () => {
 
     expect(progressService.startStage).toHaveBeenCalledWith('run-1', 'CYCLE', 1);
     expect(progressService.completeJob).toHaveBeenCalledWith('run-1', 'CYCLE');
+  });
+
+  it('asks the rollup service to check completion after closing its own CYCLE job, even when zero customers were selected', async () => {
+    // The bug this closes: with zero customers, no customer/invoice/pdf/remittance job is ever
+    // enqueued, so none of those workers' own finalizeIfFullyClosed() call ever fires. The CYCLE
+    // worker is the last thing that runs in that scenario, so it must ask itself — otherwise a
+    // run that has, in fact, closed every stage (CUSTOMER/INVOICE/PDF/REMITTANCE created at zero
+    // jobs, SYNC and CYCLE completed) is left stuck IN_PROGRESS forever.
+    getCustomersService.main.mockResolvedValueOnce([]);
+
+    await buildWorker().dispatch({ runId: 'run-1' });
+
+    expect(progressService.startStage).toHaveBeenCalledWith('run-1', 'CUSTOMER', 0);
+    expect(rollupService.finalizeIfFullyClosed).toHaveBeenCalledWith('run-1');
+    const completeJobOrder = progressService.completeJob.mock.invocationCallOrder[0];
+    const finalizeOrder = rollupService.finalizeIfFullyClosed.mock.invocationCallOrder[0];
+    expect(completeJobOrder).toBeLessThan(finalizeOrder);
   });
 });

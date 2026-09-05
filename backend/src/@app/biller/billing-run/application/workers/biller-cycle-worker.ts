@@ -1,6 +1,9 @@
 import { BillerBillingRunStageStageEnum, BillerCustomer } from '@api/graphql';
 import { BillerFindBillingRunByIdService } from '@app/biller/billing-run';
-import { BillerBillingRunStageProgressService } from '@app/biller/billing-run/shared';
+import {
+  BillerBillingRunRollupService,
+  BillerBillingRunStageProgressService,
+} from '@app/biller/billing-run/shared';
 import { BillerGetCustomersService } from '@app/biller/customer/application/get/biller-get-customers.service';
 import { BILLING_CUSTOMER_QUEUE, BILLING_CYCLE_QUEUE } from '@config/bullmq';
 import { InjectQueue, OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
@@ -38,6 +41,7 @@ export class BillerCycleWorker extends WorkerHost {
     private readonly findRunByIdService: BillerFindBillingRunByIdService,
     private readonly getCustomersService: BillerGetCustomersService,
     private readonly progressService: BillerBillingRunStageProgressService,
+    private readonly rollupService: BillerBillingRunRollupService,
     private readonly failureRecorder: BillerWorkerFailureRecorderService,
     @InjectQueue(BILLING_CUSTOMER_QUEUE) private readonly customerQueue: Queue,
   ) {
@@ -70,6 +74,12 @@ export class BillerCycleWorker extends WorkerHost {
     }
 
     await this.progressService.completeJob(runId, BillerBillingRunStageStageEnum.CYCLE);
+
+    // A zero-customer cycle already closed CUSTOMER/INVOICE/PDF/REMITTANCE at creation (see
+    // BillerBillingRunStageProgressService.startStage()'s zero-total short-circuit), so THIS
+    // completion may be the one that closes the last open stage. None of the downstream workers
+    // will ever run to ask this themselves in that case — the CYCLE worker must ask.
+    await this.rollupService.finalizeIfFullyClosed(runId);
   }
 
   private async selectPopulation(cycle: string): Promise<BillerCustomer[]> {
