@@ -52,7 +52,8 @@ export enum BillerDeviceStatusEnum {
 }
 
 export enum BillerRemittanceStatusEnum {
-    GENERATED = "GENERATED"
+    GENERATED = "GENERATED",
+    SENT = "SENT"
 }
 
 export enum BillerServiceServiceTypeEnum {

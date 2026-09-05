@@ -81,7 +81,7 @@
       "path": "backend/src/@app/biller/remittance/application/update/biller-update-remittances.service.ts"
     },
     {
-      "integrity": "sha1:da579f950f5e75550390842afe8d93c007ee5c10",
+      "integrity": "sha1:51bfdc17f39b78c2234ff9035f03162dd2489a88",
       "path": "backend/src/@app/biller/remittance/domain/biller-remittance.field-schema.ts"
     },
     {
@@ -97,7 +97,7 @@
       "path": "backend/src/@app/biller/remittance/infrastructure/drizzle/biller-drizzle-remittance.repository.ts"
     },
     {
-      "integrity": "sha1:d83239ac88fb39b39377c483fd469ce342dc9d34",
+      "integrity": "sha1:ae52ea063ff0881fe256bb0a8369b107109c856e",
       "path": "backend/src/@app/biller/remittance/infrastructure/drizzle/biller-drizzle-remittance.schema.ts"
     },
     {
@@ -145,19 +145,19 @@
       "path": "backend/src/@api/biller/remittance/controllers/biller-update-remittances.controller.ts"
     },
     {
-      "integrity": "sha1:d84cec2f1a708eb217cf1b4a8c7d3e0442aabd3c",
+      "integrity": "sha1:ce09d2924b84880006152cce0f49a3dca10e2e32",
       "path": "backend/src/@api/biller/remittance/dto/biller-remittance.dto.ts"
     },
     {
-      "integrity": "sha1:492a3aabb8f26cf93e833a7ac0554e16c540b68b",
+      "integrity": "sha1:445ba5628a0d7b42bc2fca4370dc728ada3b8e48",
       "path": "backend/src/@api/biller/remittance/dto/biller-create-remittance.dto.ts"
     },
     {
-      "integrity": "sha1:dd064f96e5e3987077d0a14efcf80547a6008233",
+      "integrity": "sha1:cbf49a333df4ce568353d562bc8c0adbe2176701",
       "path": "backend/src/@api/biller/remittance/dto/biller-update-remittance-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:63822c29722cee13776909eed19ffba1c139e231",
+      "integrity": "sha1:d36c62c2482b306d507833b7aef0fd7ad3d8d3e3",
       "path": "backend/src/@api/biller/remittance/dto/biller-update-remittances.dto.ts"
     },
     {
@@ -165,7 +165,7 @@
       "path": "backend/src/@api/biller/remittance/dto/index.ts"
     },
     {
-      "integrity": "sha1:156ea5b6123d20e9e5c5ab5423ec86a6acc0ed08",
+      "integrity": "sha1:580cc68488cdc45f2ffa731297d1bb80ab087486",
       "path": "backend/src/@api/biller/remittance/graphql/biller-remittance.graphql"
     },
     {

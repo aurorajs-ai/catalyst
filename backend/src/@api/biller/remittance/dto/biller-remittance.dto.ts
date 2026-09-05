@@ -25,7 +25,7 @@ export class BillerRemittanceDto {
   @ApiProperty({
     type: String,
     description:
-      'The run this remittance was produced from. A run produces at most one remittance.',
+      'The run this remittance was produced from. A run can hold more than one remittance, since a new one is produced once the earlier one has already been sent.',
     example: 'c20effde-ef37-5768-b7b6-96b26807d27e',
   })
   billingRunId: string;
@@ -45,14 +45,14 @@ export class BillerRemittanceDto {
   @ApiProperty({
     enum: BillerRemittanceStatusEnum,
     description:
-      'Lifecycle state of the remittance. GENERATED is the only state this change produces; writing the SEPA file is a later change.',
+      'Lifecycle state of the remittance. GENERATED means it is still open for invoices to join it; SENT means the SEPA file has already gone out and no further invoice can join it.',
   })
   status: BillerRemittanceStatusEnum;
 
   @ApiProperty({
     type: Boolean,
     description:
-      'Set when the run had one or more dead-lettered jobs at the moment the invoice stage closed. A customer retried successfully afterwards still joins this remittance rather than producing a second one.',
+      'Set when the run had one or more dead-lettered jobs at the moment the invoice stage closed. A customer retried successfully afterwards joins this remittance while it is still open, or lands in a new remittance for the same run once this one has already been sent.',
   })
   isPartial: boolean;
 

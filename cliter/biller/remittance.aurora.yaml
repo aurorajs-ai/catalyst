@@ -10,7 +10,7 @@ front:
   outlineIcon: lucideBanknote
   solidIcon: lucideBanknote
   displayField: period
-description: "The SEPA remittance of a billing run: the collectible invoices available when the invoice stage closes, recorded as generated and flagged partial when the run had dead-lettered jobs, joined by any customer retried successfully while it is still merely generated."
+description: "The SEPA remittance of a billing run: the collectible invoices available when the invoice stage closes, recorded as generated and flagged partial when the run had dead-lettered jobs, joined by any customer retried successfully while it is still merely generated, or collected into a new remittance for the same run once the earlier one has already been sent."
 aggregateProperties:
   - name: id
     type: id
@@ -26,7 +26,7 @@ aggregateProperties:
   - name: billingRunId
     type: id
     nullable: false
-    index: unique
+    index: index
     relationship:
       type: many-to-one
       aggregateName: BillerBillingRun
@@ -34,7 +34,7 @@ aggregateProperties:
       key: id
       field: billingRun
       avoidConstraint: true
-    description: The run this remittance was produced from. A run produces at most one remittance.
+    description: The run this remittance was produced from. A run can hold more than one remittance, since a new one is produced once the earlier one has already been sent.
   - name: period
     type: char
     length: 6
@@ -44,14 +44,15 @@ aggregateProperties:
     type: enum
     enumOptions:
       - GENERATED
+      - SENT
     nullable: false
     defaultValue: GENERATED
-    description: Lifecycle state of the remittance. GENERATED is the only state this change produces; writing the SEPA file is a later change.
+    description: Lifecycle state of the remittance. GENERATED means it is still open for invoices to join it; SENT means the SEPA file has already gone out and no further invoice can join it.
   - name: isPartial
     type: boolean
     nullable: false
     defaultValue: false
-    description: Set when the run had one or more dead-lettered jobs at the moment the invoice stage closed. A customer retried successfully afterwards still joins this remittance rather than producing a second one.
+    description: Set when the run had one or more dead-lettered jobs at the moment the invoice stage closed. A customer retried successfully afterwards joins this remittance while it is still open, or lands in a new remittance for the same run once this one has already been sent.
   - name: invoiceCount
     type: int
     nullable: false

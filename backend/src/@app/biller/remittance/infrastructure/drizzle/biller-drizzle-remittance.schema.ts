@@ -6,6 +6,7 @@ import {
   bigint,
   boolean,
   char,
+  index,
   integer,
   numeric,
   pgTable,
@@ -33,6 +34,6 @@ export const billerRemittanceTable = pgTable(
   },
   (table) => [
     uniqueIndex('biller_remittance_row_id').on(table.rowId),
-    uniqueIndex('biller_remittance_billing_run_id').on(table.billingRunId),
+    index('biller_remittance_billing_run_id').on(table.billingRunId),
   ],
 );
