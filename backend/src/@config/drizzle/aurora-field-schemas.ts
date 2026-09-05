@@ -27,9 +27,16 @@
  * (`scripts/contracts/masked-property-guard.test.ts`), which reads every repository's
  * `aggregateName` and every `*.field-schema.ts` from disk and demands set equality.
  */
+import { BillerBillingPeriodFieldSchema } from '@app/biller/billing-period';
+import { BillerBillingRunFieldSchema } from '@app/biller/billing-run';
+import { BillerBillingRunErrorFieldSchema } from '@app/biller/billing-run-error';
+import { BillerBillingRunStageFieldSchema } from '@app/biller/billing-run-stage';
 import { BillerChargeFieldSchema } from '@app/biller/charge';
 import { BillerCustomerFieldSchema } from '@app/biller/customer';
 import { BillerDeviceFieldSchema } from '@app/biller/device';
+import { BillerInvoiceFieldSchema } from '@app/biller/invoice';
+import { BillerInvoiceLineFieldSchema } from '@app/biller/invoice-line';
+import { BillerRemittanceFieldSchema } from '@app/biller/remittance';
 import { BillerServiceFieldSchema } from '@app/biller/service';
 import { BillerTariffFieldSchema } from '@app/biller/tariff';
 import { BillerTransitFieldSchema } from '@app/biller/transit';
@@ -165,4 +172,11 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   BillerTransit: BillerTransitFieldSchema,
   BillerService: BillerServiceFieldSchema,
   BillerCharge: BillerChargeFieldSchema,
+  BillerBillingRun: BillerBillingRunFieldSchema,
+  BillerBillingRunStage: BillerBillingRunStageFieldSchema,
+  BillerBillingRunError: BillerBillingRunErrorFieldSchema,
+  BillerBillingPeriod: BillerBillingPeriodFieldSchema,
+  BillerInvoice: BillerInvoiceFieldSchema,
+  BillerInvoiceLine: BillerInvoiceLineFieldSchema,
+  BillerRemittance: BillerRemittanceFieldSchema,
 };

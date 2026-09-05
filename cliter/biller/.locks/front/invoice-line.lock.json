@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:800862cd8af55c43682b9c7006b864d9590a3ab5",
+      "path": "frontend/src/app/domains/admin/apps/biller/biller.types.ts"
+    },
+    {
+      "integrity": "sha1:20546a80acc697b1bfcade374ca5e8d349866819",
+      "path": "frontend/src/app/domains/admin/apps/biller/invoice-line/invoice-line.columns.ts"
+    },
+    {
+      "integrity": "sha1:927f7416da58eda1b794221b4d6bbbeab9c06d35",
+      "path": "frontend/src/app/domains/admin/apps/biller/invoice-line/data-access/invoice-line.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:271d62dcbab9fd23b5b7a26c7ee299279a9c2bc8",
+      "path": "frontend/src/app/domains/admin/apps/biller/invoice-line/data-access/invoice-line.graphql.ts"
+    },
+    {
+      "integrity": "sha1:4f62912388efc943e9dbbb17440c2e6644758b3f",
+      "path": "frontend/src/app/domains/admin/apps/biller/invoice-line/data-access/invoice-line.list-config.ts"
+    },
+    {
+      "integrity": "sha1:6f766efac99d5361ee8c28d8c1d6e50347c562f7",
+      "path": "frontend/src/app/domains/admin/apps/biller/invoice-line/data-access/invoice-line.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:fb2e344cb0a184fc978ab1cc6ccbc4ba07adb4b5",
+      "path": "frontend/src/app/domains/admin/apps/biller/invoice-line/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:123732a468f8abc33c42f3cbbd81aadc71a8d847",
+      "path": "frontend/src/app/domains/admin/apps/biller/invoice-line/features/invoice-line-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:dcb9f10a55a884c4c28ba33f91bdce902a27fb30",
+      "path": "frontend/src/app/domains/admin/apps/biller/invoice-line/features/invoice-line-form.component.ts"
+    },
+    {
+      "integrity": "sha1:8e157bef622fb67355fe68311446e071ba6aca72",
+      "path": "frontend/src/app/domains/admin/apps/biller/invoice-line/features/invoice-line-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:62df25d0bf8211da85265e2e48bb0647f4a7e160",
+      "path": "frontend/src/app/domains/admin/apps/biller/invoice-line/features/invoice-line-list.component.ts"
+    },
+    {
+      "integrity": "sha1:c712d74006c24f64aaa3ca241c4325ef93ca3ea2",
+      "path": "frontend/src/app/domains/admin/apps/biller/invoice-line/features/index.ts"
+    },
+    {
+      "integrity": "sha1:078be3fe492c135c64a5f10ac321bb7b5a4c7fa8",
+      "path": "frontend/src/app/domains/admin/apps/biller/invoice-line/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

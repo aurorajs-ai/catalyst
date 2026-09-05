@@ -1,0 +1,159 @@
+version: 0.0.1
+boundedContextName: biller
+moduleName: invoice
+moduleNames: invoices
+aggregateName: BillerInvoice
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideFileText
+  solidIcon: lucideFileText
+  displayField: number
+description: "One customer's invoice for one billing run and period: its number assigned by the backend from a sequence, its idempotency key that stops a relaunch from duplicating it, its totals and its refund flag, produced structurally complete before any calculation rule exists."
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: Unique identifier for the invoice. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: Sequential numeric identifier for the invoice, used for human-readable references and ordering.
+  - name: billingRunId
+    type: id
+    nullable: false
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: BillerBillingRun
+      modulePath: biller/billing-run
+      key: id
+      field: billingRun
+      avoidConstraint: true
+    description: The run that produced this invoice.
+  - name: customerId
+    type: id
+    nullable: false
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: BillerCustomer
+      modulePath: biller/customer
+      key: id
+      field: customer
+      avoidConstraint: true
+    description: The customer this invoice is issued to.
+    widget:
+      type: search-select
+  - name: period
+    type: char
+    length: 6
+    nullable: false
+    index: index
+    description: The period this invoice bills, in AAAAMM format, independent of the date the run happened to execute.
+  - name: periodStart
+    type: date
+    nullable: false
+    description: First calendar day of the billed period.
+  - name: periodEnd
+    type: date
+    nullable: false
+    description: Last calendar day of the billed period.
+  - name: issuedAt
+    type: date
+    nullable: false
+    description: Date the invoice was issued.
+  - name: dueDate
+    type: date
+    nullable: false
+    description: Date payment is due, computed from issuedAt plus the configured number of due days.
+  - name: number
+    type: varchar
+    maxLength: 64
+    index: unique
+    readonly: true
+    nullable: false
+    description: "Invoice number composed of the prefix, a zero-padded ten-digit sequential value and the month and year of the billed period. Read-only: assigned by the backend from a sequence, no client can supply or change it."
+  - name: idempotencyKey
+    type: varchar
+    maxLength: 128
+    index: unique
+    readonly: true
+    nullable: false
+    description: "Synthetic key computed as the run id, the customer id and the period joined together, enforcing at most one invoice per that combination so a relaunch of the same customer job never duplicates it. Read-only: computed by the backend alone."
+  - name: netTotal
+    type: decimal
+    decimals:
+      - 12
+      - 2
+    nullable: false
+    readonly: true
+    description: "Sum of the invoice's lines before tax. Read-only: computed and written by the backend from the calculator's draft."
+  - name: taxTotal
+    type: decimal
+    decimals:
+      - 12
+      - 2
+    nullable: false
+    readonly: true
+    description: "Total tax amount of the invoice. Read-only: computed and written by the backend from the calculator's draft."
+  - name: grossTotal
+    type: decimal
+    decimals:
+      - 12
+      - 2
+    nullable: false
+    readonly: true
+    description: "Total amount of the invoice including tax. Read-only: computed and written by the backend from the calculator's draft."
+  - name: toRefund
+    type: boolean
+    nullable: false
+    defaultValue: false
+    readonly: true
+    description: "Set when the invoice's total is negative. A refund-flagged invoice keeps its series and number but is excluded from its run's remittance. Read-only: set by the backend from the calculator's draft."
+  - name: remittanceId
+    type: id
+    nullable: true
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: BillerRemittance
+      modulePath: biller/remittance
+      key: id
+      field: remittance
+      avoidConstraint: true
+    description: The remittance this invoice was collected into. Null until the remittance stage runs, and permanently null for a refund-flagged invoice, which is never collected.
+  - name: lines
+    type: relationship
+    nullable: true
+    description: The priced lines of this invoice. Navigation only, composed once by the customer stage and never edited afterwards.
+    relationship:
+      type: one-to-many
+      singularName: line
+      aggregateName: BillerInvoiceLine
+      modulePath: biller/invoice-line
+      avoidConstraint: true
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: Timestamp when the invoice record was created. Set automatically by the system.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: Timestamp of the last update to the invoice record. Set automatically by the system.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

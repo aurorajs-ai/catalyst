@@ -1,0 +1,132 @@
+# @aurora-catalyst-generated
+# @source cliter/biller/billing-run-stage.aurora.yaml
+enum BillerBillingRunStageStageEnum {
+  SYNC
+  CYCLE
+  CUSTOMER
+  INVOICE
+  PDF
+  REMITTANCE
+}
+
+type BillerBillingRunStage {
+  """
+  Unique identifier for the stage row. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Sequential numeric identifier for the stage row, used for human-readable references and ordering.
+  """
+  rowId: GraphQLInt!
+  """
+  The run this stage row belongs to. A run produces at most one row per stage.
+  """
+  billingRunId: ID!
+  billingRun: BillerBillingRun
+  """
+  Which of the run's six queue stages this row counts.
+  """
+  stage: BillerBillingRunStageStageEnum!
+  """
+  Number of jobs this stage expects to process. Read-only: only the backend's own workers set this value, before the first job of the stage runs.
+  """
+  jobsTotal: GraphQLInt!
+  """
+  Number of this stage's jobs that completed successfully. Read-only: incremented atomically by the backend's own workers, never read then written.
+  """
+  jobsCompleted: GraphQLInt!
+  """
+  Number of this stage's jobs that exhausted every retry and were recorded as errors. Read-only: incremented atomically by the backend's own workers, never read then written.
+  """
+  jobsFailed: GraphQLInt!
+  """
+  Number of this stage's jobs still awaiting an outcome. Read-only: adjusted atomically by the backend's own workers alongside jobsCompleted or jobsFailed.
+  """
+  jobsPending: GraphQLInt!
+  """
+  When this stage's first job began. Null until then.
+  """
+  startedAt: GraphQLISODateTime
+  """
+  When this stage's pending count reached zero. Null while the stage is still running.
+  """
+  finishedAt: GraphQLISODateTime
+  """
+  Timestamp when the stage row was created. Set automatically by the system.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update to the stage row. Set automatically by the system.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input BillerCreateBillingRunStageInput {
+  id: ID!
+  billingRunId: ID!
+  stage: BillerBillingRunStageStageEnum!
+  startedAt: GraphQLISODateTime
+  finishedAt: GraphQLISODateTime
+}
+
+input BillerUpdateBillingRunStageByIdInput {
+  id: ID!
+  billingRunId: ID
+  stage: BillerBillingRunStageStageEnum
+  startedAt: GraphQLISODateTime
+  finishedAt: GraphQLISODateTime
+}
+
+input BillerUpdateBillingRunStagesInput {
+  id: ID
+  billingRunId: ID
+  stage: BillerBillingRunStageStageEnum
+  startedAt: GraphQLISODateTime
+  finishedAt: GraphQLISODateTime
+}
+type Query {
+  billerFindBillingRunStage(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): BillerBillingRunStage
+
+  billerFindBillingRunStageById(id: ID, constraint: QueryStatementInput): BillerBillingRunStage
+
+  billerGetBillingRunStages(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerBillingRunStage]!
+
+  billerPaginateBillingRunStages(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  billerCreateBillingRunStage(payload: BillerCreateBillingRunStageInput!): BillerBillingRunStage
+
+  billerCreateBillingRunStages(payload: [BillerCreateBillingRunStageInput]!): Boolean!
+
+  billerUpdateBillingRunStageById(
+    payload: BillerUpdateBillingRunStageByIdInput!
+    constraint: QueryStatementInput
+  ): BillerBillingRunStage
+
+  billerUpdateBillingRunStages(
+    payload: BillerUpdateBillingRunStagesInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerBillingRunStage]!
+
+  billerDeleteBillingRunStageById(id: ID!, constraint: QueryStatementInput): BillerBillingRunStage
+
+  billerDeleteBillingRunStages(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerBillingRunStage]!
+}

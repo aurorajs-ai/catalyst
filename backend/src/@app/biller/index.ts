@@ -1,4 +1,24 @@
 import {
+  BillerBillingPeriodHandlers,
+  BillerBillingPeriodServices,
+  BillerDrizzleBillingPeriodRepository,
+} from './billing-period';
+import {
+  BillerBillingRunHandlers,
+  BillerBillingRunServices,
+  BillerDrizzleBillingRunRepository,
+} from './billing-run';
+import {
+  BillerBillingRunErrorHandlers,
+  BillerBillingRunErrorServices,
+  BillerDrizzleBillingRunErrorRepository,
+} from './billing-run-error';
+import {
+  BillerBillingRunStageHandlers,
+  BillerBillingRunStageServices,
+  BillerDrizzleBillingRunStageRepository,
+} from './billing-run-stage';
+import {
   BillerChargeHandlers,
   BillerChargeServices,
   BillerDrizzleChargeRepository,
@@ -13,6 +33,21 @@ import {
   BillerDeviceServices,
   BillerDrizzleDeviceRepository,
 } from './device';
+import {
+  BillerDrizzleInvoiceRepository,
+  BillerInvoiceHandlers,
+  BillerInvoiceServices,
+} from './invoice';
+import {
+  BillerDrizzleInvoiceLineRepository,
+  BillerInvoiceLineHandlers,
+  BillerInvoiceLineServices,
+} from './invoice-line';
+import {
+  BillerDrizzleRemittanceRepository,
+  BillerRemittanceHandlers,
+  BillerRemittanceServices,
+} from './remittance';
 import {
   BillerDrizzleServiceRepository,
   BillerServiceHandlers,
@@ -40,6 +75,13 @@ export const BillerHandlers = [
   ...BillerTransitHandlers,
   ...BillerServiceHandlers,
   ...BillerChargeHandlers,
+  ...BillerBillingRunHandlers,
+  ...BillerBillingRunStageHandlers,
+  ...BillerBillingRunErrorHandlers,
+  ...BillerBillingPeriodHandlers,
+  ...BillerInvoiceHandlers,
+  ...BillerInvoiceLineHandlers,
+  ...BillerRemittanceHandlers,
 ];
 export const BillerServices = [
   ...BillerCustomerServices,
@@ -48,6 +90,13 @@ export const BillerServices = [
   ...BillerTransitServices,
   ...BillerServiceServices,
   ...BillerChargeServices,
+  ...BillerBillingRunServices,
+  ...BillerBillingRunStageServices,
+  ...BillerBillingRunErrorServices,
+  ...BillerBillingPeriodServices,
+  ...BillerInvoiceServices,
+  ...BillerInvoiceLineServices,
+  ...BillerRemittanceServices,
 ];
 export const BillerRepositories = [
   BillerDrizzleCustomerRepository,
@@ -56,4 +105,11 @@ export const BillerRepositories = [
   BillerDrizzleTransitRepository,
   BillerDrizzleServiceRepository,
   BillerDrizzleChargeRepository,
+  BillerDrizzleBillingRunRepository,
+  BillerDrizzleBillingRunStageRepository,
+  BillerDrizzleBillingRunErrorRepository,
+  BillerDrizzleBillingPeriodRepository,
+  BillerDrizzleInvoiceRepository,
+  BillerDrizzleInvoiceLineRepository,
+  BillerDrizzleRemittanceRepository,
 ];
