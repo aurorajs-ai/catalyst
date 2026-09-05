@@ -60,7 +60,24 @@ describe('BillerBillingRunRemittanceSettlementService', () => {
     expect(updateRemittanceByIdService.main).toHaveBeenCalledWith({
       id: 'remittance-1',
       invoiceCount: 7,
-      totalAmount: 700,
+      totalAmount: '700.00',
+    });
+  });
+
+  it('accumulates the total exactly, where double addition would drift (design D3)', async () => {
+    // Mutation this catches: `Number(total) + Number(grossTotal)`, which yields
+    // 8.299999999999999 here and writes a total the remittance's own invoices do not sum to.
+    getRemittancesService.main.mockResolvedValue([
+      { id: 'remittance-1', status: BillerRemittanceStatusEnum.GENERATED, period: '202607', invoiceCount: 1, totalAmount: '8.20' },
+    ]);
+    findInvoiceByIdService.main.mockResolvedValue({ id: 'invoice-2', toRefund: false, grossTotal: '0.10' });
+
+    await service.settle('run-1', 'invoice-2');
+
+    expect(updateRemittanceByIdService.main).toHaveBeenCalledWith({
+      id: 'remittance-1',
+      invoiceCount: 2,
+      totalAmount: '8.30',
     });
   });
 
@@ -90,7 +107,7 @@ describe('BillerBillingRunRemittanceSettlementService', () => {
       billingRunId: 'run-1',
       status: BillerRemittanceStatusEnum.GENERATED,
       invoiceCount: 1,
-      totalAmount: 100,
+      totalAmount: '100.00',
     });
     expect(payload.id).not.toBe('remittance-sent');
   });
