@@ -167,19 +167,10 @@ type Mutation {
     constraint: QueryStatementInput
   ): [BillerBillingRun]!
 
-  # additionalApis
-  billerLaunchBillingRunBillingRun(
-    payload: BillerUpdateBillingRunByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
+  # additionalApis (design D13 — hand-refined payloads, not update-by-id)
+  billerLaunchBillingRunBillingRun(period: String!, cycle: String!): BillerBillingRun
 
-  billerRetryBillingRunCustomerBillingRun(
-    payload: BillerUpdateBillingRunByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
+  billerRetryBillingRunCustomerBillingRun(runId: ID!, customerId: ID!): Boolean!
 
-  billerCancelBillingRunBillingRun(
-    payload: BillerUpdateBillingRunByIdInput!
-    constraint: QueryStatementInput
-  ): Boolean!
+  billerCancelBillingRunBillingRun(runId: ID!): Boolean!
 }

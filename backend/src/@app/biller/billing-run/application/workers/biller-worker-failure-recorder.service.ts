@@ -1,0 +1,74 @@
+import { BillerBillingRunErrorStageEnum, BillerBillingRunStageStageEnum } from '@api/graphql';
+import { BillerCreateBillingRunErrorService } from '@app/biller/billing-run-error/application/create/biller-create-billing-run-error.service';
+import { BillerBillingRunStageProgressService } from '@app/biller/billing-run/shared';
+import { uuid } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+/** Same six values, two generator-emitted enums (one per aggregate) — an explicit switch keeps
+ * the conversion type-safe instead of forcing one enum's value into the other's type. */
+function toErrorStage(stage: BillerBillingRunStageStageEnum): BillerBillingRunErrorStageEnum {
+  switch (stage) {
+    case BillerBillingRunStageStageEnum.SYNC:
+      return BillerBillingRunErrorStageEnum.SYNC;
+    case BillerBillingRunStageStageEnum.CYCLE:
+      return BillerBillingRunErrorStageEnum.CYCLE;
+    case BillerBillingRunStageStageEnum.CUSTOMER:
+      return BillerBillingRunErrorStageEnum.CUSTOMER;
+    case BillerBillingRunStageStageEnum.INVOICE:
+      return BillerBillingRunErrorStageEnum.INVOICE;
+    case BillerBillingRunStageStageEnum.PDF:
+      return BillerBillingRunErrorStageEnum.PDF;
+    case BillerBillingRunStageStageEnum.REMITTANCE:
+      return BillerBillingRunErrorStageEnum.REMITTANCE;
+  }
+}
+
+export interface BillerWorkerFailureParams {
+  runId: string;
+  stage: BillerBillingRunStageStageEnum;
+  jobId: string;
+  attemptsMade: number;
+  maxAttempts: number;
+  error: Error;
+  /** Only customer-stage jobs have one; sync/cycle/pdf/remittance jobs pass none. */
+  customerId?: string | null;
+}
+
+/**
+ * Shared `@OnWorkerEvent('failed')` behaviour for all six billing-run workers (design D15/D3,
+ * tasks group 7.9), mirroring `SapSyncWorker.onWorkerFailed`'s "only dead-letter once retries are
+ * exhausted" rule: `attemptsMade >= maxAttempts`. An intermediate attempt records nothing — BullMQ
+ * is still going to retry it, and counting it now would make the stage's failed count mean "any
+ * attempt failed" instead of "dead-lettered" (spec: "An intermediate attempt is not an error
+ * record").
+ */
+@Injectable()
+export class BillerWorkerFailureRecorderService {
+  constructor(
+    private readonly createErrorService: BillerCreateBillingRunErrorService,
+    private readonly progressService: BillerBillingRunStageProgressService,
+  ) {}
+
+  async handleFailure(params: BillerWorkerFailureParams): Promise<void> {
+    const exhausted = params.attemptsMade >= params.maxAttempts;
+
+    if (!exhausted) {
+      return;
+    }
+
+    await this.createErrorService.main({
+      id: uuid(),
+      billingRunId: params.runId,
+      stage: toErrorStage(params.stage),
+      customerId: params.customerId ?? null,
+      jobId: params.jobId,
+      attempts: params.attemptsMade,
+      error: params.error.message,
+      recordedAt: new Date().toISOString(),
+      retriedAt: null,
+      isResolved: false,
+    });
+
+    await this.progressService.failJob(params.runId, params.stage);
+  }
+}

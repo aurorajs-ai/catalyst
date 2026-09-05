@@ -1,0 +1,96 @@
+import { BillerBillingRunStateEnum, BillerBillingRunStageStageEnum } from '@api/graphql';
+import { BillerGetBillingPeriodsService } from '@app/biller/billing-period/application/get/biller-get-billing-periods.service';
+import { BillerFindBillingRunByIdService, BillerUpdateBillingRunByIdService } from '@app/biller/billing-run';
+import { BillerBillingRunStageProgressService } from '@app/biller/billing-run/shared';
+import { BILLING_CYCLE_QUEUE, BILLING_SYNC_QUEUE } from '@config/bullmq';
+import { InjectQueue, OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
+import { Injectable, Logger } from '@nestjs/common';
+import { Job, Queue } from 'bullmq';
+
+import { BillerWorkerFailureRecorderService } from './biller-worker-failure-recorder.service';
+
+export interface BillerSyncJobPayload {
+  runId: string;
+}
+
+/**
+ * The `sync` worker (design D15, tasks 7.1/7.2) — one job per run. In this proof of concept the
+ * simulated CRM face and the biller share one database, so there is no external system to
+ * reconcile; the stage instead performs the validation the state machine assigns to `VALIDATING`:
+ * the period is free and not already billed (the launch handler's own unique-index guard is the
+ * primary defence — see design D7 — this is the defence-in-depth check the state machine names).
+ *
+ * `process()` delegates to the public `dispatch()` method so tests can call it directly without
+ * wiring the `@Processor` decorator, following `SapSyncWorker`'s documented reason (BullMQ's
+ * import chain does not survive ts-jest).
+ */
+@Injectable()
+@Processor(BILLING_SYNC_QUEUE)
+export class BillerSyncWorker extends WorkerHost {
+  private readonly logger = new Logger(BillerSyncWorker.name);
+
+  constructor(
+    private readonly findRunByIdService: BillerFindBillingRunByIdService,
+    private readonly updateRunService: BillerUpdateBillingRunByIdService,
+    private readonly getBillingPeriodsService: BillerGetBillingPeriodsService,
+    private readonly progressService: BillerBillingRunStageProgressService,
+    private readonly failureRecorder: BillerWorkerFailureRecorderService,
+    @InjectQueue(BILLING_CYCLE_QUEUE) private readonly cycleQueue: Queue,
+  ) {
+    super();
+  }
+
+  async process(job: Job<BillerSyncJobPayload>): Promise<void> {
+    await this.dispatch(job.data);
+  }
+
+  async dispatch(payload: BillerSyncJobPayload): Promise<void> {
+    const { runId } = payload;
+
+    await this.progressService.startStage(runId, BillerBillingRunStageStageEnum.SYNC, 1);
+
+    const run = await this.findRunByIdService.main(runId);
+    const periods = await this.getBillingPeriodsService.main({
+      where: { period: { eq: run.period } },
+    });
+    const registryRow = periods[0];
+
+    const alreadyBilled = registryRow !== undefined && registryRow.billedAt !== null;
+
+    if (alreadyBilled) {
+      await this.updateRunService.main({
+        id: runId,
+        state: BillerBillingRunStateEnum.FAILED,
+        failureReason: `Period "${run.period}" is already billed; delete it before relaunching.`,
+        finishedAt: new Date().toISOString(),
+      });
+      await this.progressService.completeJob(runId, BillerBillingRunStageStageEnum.SYNC);
+      return;
+    }
+
+    await this.updateRunService.main({
+      id: runId,
+      state: BillerBillingRunStateEnum.IN_PROGRESS,
+    });
+    await this.progressService.completeJob(runId, BillerBillingRunStageStageEnum.SYNC);
+
+    await this.cycleQueue.add('cycle', { runId });
+  }
+
+  @OnWorkerEvent('failed')
+  async onWorkerFailed(job: Job<BillerSyncJobPayload> | undefined, error: Error): Promise<void> {
+    if (!job?.data?.runId) {
+      this.logger.error(`[BillerSyncWorker] onWorkerFailed: job has no runId. error=${error.message}`);
+      return;
+    }
+
+    await this.failureRecorder.handleFailure({
+      runId: job.data.runId,
+      stage: BillerBillingRunStageStageEnum.SYNC,
+      jobId: job.id ?? 'unknown',
+      attemptsMade: job.attemptsMade,
+      maxAttempts: job.opts?.attempts ?? 1,
+      error,
+    });
+  }
+}

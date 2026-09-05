@@ -294,6 +294,26 @@ export const permissions = [
     boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
     roleIds: [],
   },
+  // MANUALLY MAINTAINED — re-apply after regen (design D13): one distinct permission per
+  // control-plane additionalApis endpoint, instead of sharing biller.billingRun.update.
+  {
+    id: '3f6c91af-21d3-4c37-a089-504cdce9d25f',
+    name: 'biller.billingRun.launch',
+    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
+    roleIds: [],
+  },
+  {
+    id: '6a4a4b3d-c2b1-477b-b18b-e3d913a02df3',
+    name: 'biller.billingRun.retryCustomer',
+    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
+    roleIds: [],
+  },
+  {
+    id: 'b6f89ecf-a76c-42c7-949c-95198d81168e',
+    name: 'biller.billingRun.cancel',
+    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
+    roleIds: [],
+  },
   /* #endregion biller.billingRun */
 
   /* #region biller.billingRunStage */

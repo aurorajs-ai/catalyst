@@ -1,0 +1,126 @@
+import { ConflictException } from '@nestjs/common';
+
+import { BillerBillingRunStateEnum } from '@api/graphql';
+
+import { BillerCancelBillingRunBillingRunHandler } from './biller-cancel-billing-run-billing-run.handler';
+
+describe('BillerCancelBillingRunBillingRunHandler', () => {
+  const findRunByIdService = { main: jest.fn() };
+  const getInvoicesService = { main: jest.fn() };
+  const deleteInvoiceLinesService = { main: jest.fn() };
+  const deleteInvoicesService = { main: jest.fn() };
+  const deleteRemittancesService = { main: jest.fn() };
+  const updateChargesService = { main: jest.fn() };
+  const updateRunService = { main: jest.fn() };
+  const deleteBillingPeriodsService = { main: jest.fn() };
+  const db = { transaction: jest.fn((callback: (tx: unknown) => unknown) => callback('tx-handle')) };
+
+  function buildHandler(): BillerCancelBillingRunBillingRunHandler {
+    return new BillerCancelBillingRunBillingRunHandler(
+      findRunByIdService as never,
+      getInvoicesService as never,
+      deleteInvoiceLinesService as never,
+      deleteInvoicesService as never,
+      deleteRemittancesService as never,
+      updateChargesService as never,
+      updateRunService as never,
+      deleteBillingPeriodsService as never,
+      db as never,
+    );
+  }
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    findRunByIdService.main.mockResolvedValue({
+      id: 'run-1',
+      period: '202607',
+      state: BillerBillingRunStateEnum.COMPLETED,
+    });
+    getInvoicesService.main.mockResolvedValue([{ id: 'invoice-1' }, { id: 'invoice-2' }]);
+    db.transaction.mockImplementation((callback: (tx: unknown) => unknown) => callback('tx-handle'));
+  });
+
+  it('deletes lines, then invoices, then the remittance, all inside ONE transaction, in that order', async () => {
+    // Mutation this catches: deleting invoices BEFORE their lines (the lines' FK-less relation
+    // means nothing stops the delete, but it inverts the order design D8 specifies) or running any
+    // of these deletes outside the shared transaction.
+    await buildHandler().main({ runId: 'run-1' });
+
+    expect(db.transaction).toHaveBeenCalledTimes(1);
+    const linesOrder = deleteInvoiceLinesService.main.mock.invocationCallOrder[0];
+    const invoicesOrder = deleteInvoicesService.main.mock.invocationCallOrder[0];
+    const remittanceOrder = deleteRemittancesService.main.mock.invocationCallOrder[0];
+    expect(linesOrder).toBeLessThan(invoicesOrder);
+    expect(invoicesOrder).toBeLessThan(remittanceOrder);
+
+    expect(deleteInvoiceLinesService.main).toHaveBeenCalledWith(
+      { where: { invoiceId: { in: ['invoice-1', 'invoice-2'] } } },
+      undefined,
+      expect.objectContaining({ repositoryOptions: expect.objectContaining({ transaction: 'tx-handle' }) }),
+    );
+    expect(deleteInvoicesService.main).toHaveBeenCalledWith(
+      { where: { billingRunId: { eq: 'run-1' } } },
+      undefined,
+      expect.anything(),
+    );
+    expect(deleteRemittancesService.main).toHaveBeenCalledWith(
+      { where: { billingRunId: { eq: 'run-1' } } },
+      undefined,
+      expect.anything(),
+    );
+  });
+
+  it('clears billedAt on the charges the run consumed, sets the run CANCELLED, and releases the period registry row', async () => {
+    await buildHandler().main({ runId: 'run-1' });
+
+    expect(updateChargesService.main).toHaveBeenCalledWith(
+      { billedAt: null },
+      expect.objectContaining({
+        where: { and: [expect.objectContaining({}), { billedAt: { isNull: false } }] },
+      }),
+      undefined,
+      expect.anything(),
+    );
+    expect(updateRunService.main).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'run-1',
+        state: BillerBillingRunStateEnum.CANCELLED,
+        cancelledAt: expect.any(String),
+      }),
+      undefined,
+      expect.anything(),
+    );
+    expect(deleteBillingPeriodsService.main).toHaveBeenCalledWith(
+      { where: { period: { eq: '202607' } } },
+      undefined,
+      expect.anything(),
+    );
+  });
+
+  it('refuses a run that has not reached COMPLETED or COMPLETED_WITH_ERRORS, and deletes nothing', async () => {
+    findRunByIdService.main.mockResolvedValue({
+      id: 'run-1',
+      period: '202607',
+      state: BillerBillingRunStateEnum.IN_PROGRESS,
+    });
+
+    await expect(buildHandler().main({ runId: 'run-1' })).rejects.toBeInstanceOf(ConflictException);
+
+    expect(db.transaction).not.toHaveBeenCalled();
+    expect(deleteInvoicesService.main).not.toHaveBeenCalled();
+  });
+
+  it('rolls back the whole transaction when a step fails part way through', async () => {
+    // Mutation this catches: catching the error and completing anyway — design D8 requires "all
+    // or nothing"; a partial deletion is worse than no deletion.
+    db.transaction.mockImplementation(async (callback: (tx: unknown) => unknown) => {
+      return callback('tx-handle');
+    });
+    deleteRemittancesService.main.mockRejectedValue(new Error('boom'));
+
+    await expect(buildHandler().main({ runId: 'run-1' })).rejects.toThrow('boom');
+
+    // The run must NOT have been marked CANCELLED — that write comes after the failing step.
+    expect(updateRunService.main).not.toHaveBeenCalled();
+  });
+});

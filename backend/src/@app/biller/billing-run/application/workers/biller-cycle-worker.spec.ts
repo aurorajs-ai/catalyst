@@ -1,0 +1,101 @@
+/**
+ * Direct-instantiation worker test — see biller-sync-worker.spec.ts header comment for why
+ * (design D17 / SapSyncWorker precedent).
+ */
+import { BillerCycleWorker } from './biller-cycle-worker';
+
+describe('BillerCycleWorker', () => {
+  const findRunByIdService = { main: jest.fn() };
+  const getCustomersService = { main: jest.fn() };
+  const progressService = { startStage: jest.fn(), completeJob: jest.fn() };
+  const failureRecorder = { handleFailure: jest.fn() };
+  const customerQueue = { add: jest.fn() };
+
+  function buildWorker(): BillerCycleWorker {
+    return new BillerCycleWorker(
+      findRunByIdService as never,
+      getCustomersService as never,
+      progressService as never,
+      failureRecorder as never,
+      customerQueue as never,
+    );
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    findRunByIdService.main.mockResolvedValue({ id: 'run-1', cycle: 'C01' });
+  });
+
+  it('reads the population by keyset — bounded limit, ordered by rowId ascending, never unbounded', async () => {
+    // Mutation this catches: dropping the `limit` (an unbounded read materialises the whole
+    // population in one process — design D10) or dropping/misordering `order` (keyset pagination
+    // breaks without a stable, monotonic ORDER BY).
+    getCustomersService.main.mockResolvedValueOnce([
+      { id: 'customer-1', rowId: 1 },
+      { id: 'customer-2', rowId: 2 },
+    ]);
+
+    await buildWorker().dispatch({ runId: 'run-1' });
+
+    expect(getCustomersService.main).toHaveBeenCalledWith({
+      where: { and: [{ status: { eq: 'ACTIVE' } }, { billingCycle: { eq: 'C01' } }, { rowId: { gt: 0 } }] },
+      order: [{ field: 'rowId', dir: 'asc' }],
+      limit: 1000,
+    });
+  });
+
+  it('loops the keyset until a short page, accumulating every customer across pages', async () => {
+    // Mutation this catches: stopping after the first page regardless of its size — a population
+    // larger than 1000 would silently lose every customer past the first page.
+    const firstPage = Array.from({ length: 1000 }, (_, i) => ({ id: `customer-${i}`, rowId: i + 1 }));
+    const secondPage = [{ id: 'customer-1000', rowId: 1001 }];
+    getCustomersService.main.mockResolvedValueOnce(firstPage).mockResolvedValueOnce(secondPage);
+
+    await buildWorker().dispatch({ runId: 'run-1' });
+
+    expect(getCustomersService.main).toHaveBeenCalledTimes(2);
+    expect(getCustomersService.main).toHaveBeenNthCalledWith(2, {
+      where: { and: [{ status: { eq: 'ACTIVE' } }, { billingCycle: { eq: 'C01' } }, { rowId: { gt: 1000 } }] },
+      order: [{ field: 'rowId', dir: 'asc' }],
+      limit: 1000,
+    });
+    expect(customerQueue.add).toHaveBeenCalledTimes(1001);
+  });
+
+  it('sets the CUSTOMER stage jobsTotal BEFORE fanning out, and enqueues exactly one job per selected customer', async () => {
+    // Mutation this catches: fanning out before the denominator is set — a customer job could
+    // complete and try to close a stage whose jobsTotal is still 0, and (0 completed)/(0 total)
+    // would read as "done" for a run that has not started.
+    getCustomersService.main.mockResolvedValueOnce([
+      { id: 'customer-1', rowId: 1 },
+      { id: 'customer-2', rowId: 2 },
+    ]);
+
+    await buildWorker().dispatch({ runId: 'run-1' });
+
+    expect(progressService.startStage).toHaveBeenCalledWith('run-1', 'CUSTOMER', 2);
+    const customerStageCallOrder = progressService.startStage.mock.invocationCallOrder[
+      progressService.startStage.mock.calls.findIndex((call) => call[1] === 'CUSTOMER')
+    ];
+    const firstEnqueueOrder = customerQueue.add.mock.invocationCallOrder[0];
+    expect(customerStageCallOrder).toBeLessThan(firstEnqueueOrder);
+
+    expect(customerQueue.add).toHaveBeenNthCalledWith(1, 'customer', {
+      runId: 'run-1',
+      customerId: 'customer-1',
+    });
+    expect(customerQueue.add).toHaveBeenNthCalledWith(2, 'customer', {
+      runId: 'run-1',
+      customerId: 'customer-2',
+    });
+  });
+
+  it('completes its own CYCLE stage job after fanning out', async () => {
+    getCustomersService.main.mockResolvedValueOnce([{ id: 'customer-1', rowId: 1 }]);
+
+    await buildWorker().dispatch({ runId: 'run-1' });
+
+    expect(progressService.startStage).toHaveBeenCalledWith('run-1', 'CYCLE', 1);
+    expect(progressService.completeJob).toHaveBeenCalledWith('run-1', 'CYCLE');
+  });
+});
