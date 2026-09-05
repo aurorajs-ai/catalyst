@@ -97,6 +97,36 @@ describe('BillerCancelBillingRunBillingRunHandler', () => {
     );
   });
 
+  it('reverts charges by the full last-day instant window, independent of the process TZ (F1)', async () => {
+    // Mutation this catches, cause A (timezone): deriving periodEnd via
+    // `new Date(y, m, 0).toISOString()` under a positive-offset TZ loses the last calendar day.
+    // Mutation this catches, cause B (bare date vs timestamptz): a bare calendar-date upper bound
+    // against `biller_charge.charged_at` (timestamptz) casts to midnight, excluding a charge
+    // timestamped later on the last day of the period from the revert.
+    const originalTz = process.env.TZ;
+    process.env.TZ = 'Europe/Madrid';
+
+    try {
+      await buildHandler().main({ runId: 'run-1' });
+
+      expect(updateChargesService.main).toHaveBeenCalledWith(
+        { billedAt: null },
+        {
+          where: {
+            and: [
+              { chargedAt: { between: ['2026-07-01T00:00:00.000Z', '2026-07-31T23:59:59.999Z'] } },
+              { billedAt: { isNull: false } },
+            ],
+          },
+        },
+        undefined,
+        expect.anything(),
+      );
+    } finally {
+      process.env.TZ = originalTz;
+    }
+  });
+
   it('refuses a run that has not reached COMPLETED or COMPLETED_WITH_ERRORS, and deletes nothing', async () => {
     findRunByIdService.main.mockResolvedValue({
       id: 'run-1',

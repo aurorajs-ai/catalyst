@@ -50,6 +50,39 @@ describe('BillerBillingRunRollupService', () => {
   });
 
   describe('finalizeIfFullyClosed()', () => {
+    beforeEach(() => {
+      findRunByIdService.main.mockResolvedValue({
+        id: 'run-1',
+        state: BillerBillingRunStateEnum.IN_PROGRESS,
+      });
+    });
+
+    it('does nothing when the run has already reached a terminal state (F4)', async () => {
+      // Mutation this catches: writing the run's state with no guard on its current state — a
+      // late settlement (a retry in flight when the month is cancelled, or a stalled-job
+      // redelivery) would flip a CANCELLED or FAILED run back to COMPLETED and re-stamp the
+      // period as billed, exactly the resurrection the spec's "A terminal state does not move
+      // again" scenario forbids.
+      findRunByIdService.main.mockResolvedValue({
+        id: 'run-1',
+        state: BillerBillingRunStateEnum.CANCELLED,
+      });
+      const stages = [
+        { stage: 'SYNC', ...stageRow() },
+        { stage: 'CYCLE', ...stageRow() },
+        { stage: 'CUSTOMER', ...stageRow() },
+        { stage: 'INVOICE', ...stageRow() },
+        { stage: 'PDF', ...stageRow() },
+        { stage: 'REMITTANCE', ...stageRow() },
+      ];
+      getStagesService.main.mockResolvedValue(stages);
+
+      await service.finalizeIfFullyClosed('run-1');
+
+      expect(updateRunService.main).not.toHaveBeenCalled();
+      expect(updateBillingPeriodsService.main).not.toHaveBeenCalled();
+    });
+
     it('moves the run to COMPLETED when every one of the six stages has closed with zero failures', async () => {
       // Mutation this catches: requiring fewer than six stages, or ignoring jobsFailed, would
       // close a run early or misclassify a clean run as errored.

@@ -65,7 +65,18 @@ export class BillerCycleWorker extends WorkerHost {
       BillerBillingRunStageStageEnum.CUSTOMER,
       customers.length,
     );
-    await this.progressService.startStage(runId, BillerBillingRunStageStageEnum.INVOICE, 0);
+    // F5: the INVOICE stage's denominator is the SAME population size, known before the fan-out
+    // — not grown one invoice at a time. Every customer resolves exactly one reserved slot here,
+    // whether it produces a real invoice (the invoice worker's own completion resolves it), has
+    // nothing to bill, or permanently dead-letters (the customer worker resolves it directly in
+    // either case) — see BillerCustomerWorker's header comment. This is what makes the stage
+    // close when the invoice work is GENUINELY done instead of when a transient per-invoice
+    // counter happens to reach zero while other customers are still being processed.
+    await this.progressService.startStage(
+      runId,
+      BillerBillingRunStageStageEnum.INVOICE,
+      customers.length,
+    );
     await this.progressService.startStage(runId, BillerBillingRunStageStageEnum.PDF, 0);
     await this.progressService.startStage(runId, BillerBillingRunStageStageEnum.REMITTANCE, 0);
 
@@ -127,5 +138,14 @@ export class BillerCycleWorker extends WorkerHost {
       maxAttempts: job.opts?.attempts ?? 1,
       error,
     });
+
+    if (job.attemptsMade >= (job.opts?.attempts ?? 1)) {
+      // A dead-lettered CYCLE job never creates the downstream CUSTOMER/INVOICE/PDF/REMITTANCE
+      // stage rows, so `finalizeIfFullyClosed`'s "every stage exists and is closed" check can
+      // never become true on its own — the same terminal handling the sync worker uses (F2) is
+      // the only way back: it sets the run FAILED and releases the period-registry row in one
+      // transaction, so the month can be relaunched.
+      await this.rollupService.failRun(job.data.runId, error.message);
+    }
   }
 }

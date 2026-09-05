@@ -20,6 +20,7 @@ describe('BillerCustomerWorker', () => {
   const getErrorsService = { main: jest.fn() };
   const updateErrorsService = { main: jest.fn() };
   const failureRecorder = { handleFailure: jest.fn() };
+  const remittanceSettlementService = { settle: jest.fn() };
   const invoiceQueue = { add: jest.fn() };
   const db = { transaction: jest.fn((callback: (tx: unknown) => unknown) => callback('tx-handle')) };
 
@@ -40,6 +41,7 @@ describe('BillerCustomerWorker', () => {
       getErrorsService as never,
       updateErrorsService as never,
       failureRecorder as never,
+      remittanceSettlementService as never,
       db as never,
       invoiceQueue as never,
     );
@@ -71,6 +73,7 @@ describe('BillerCustomerWorker', () => {
     getServicesService.main.mockResolvedValue([]);
     getChargesService.main.mockResolvedValue([]);
     getErrorsService.main.mockResolvedValue([]);
+    progressService.completeJob.mockResolvedValue({ jobsPending: 1, closed: false });
     db.transaction.mockImplementation((callback: (tx: unknown) => unknown) => callback('tx-handle'));
   });
 
@@ -144,6 +147,112 @@ describe('BillerCustomerWorker', () => {
     expect(invoiceQueue.add).not.toHaveBeenCalled();
   });
 
+  it('(F5) a FRESH customer (no prior unresolved error) with nothing to bill resolves its own reserved INVOICE slot directly', async () => {
+    // Mutation this catches: never resolving the INVOICE slot for a nothing-to-bill customer —
+    // the stage's reserved-slot total (set to the population size at CYCLE time) would then never
+    // drain to zero for a run where every customer had nothing to bill, leaving the run stuck.
+    calculatorService.main.mockReturnValue(null);
+    getErrorsService.main.mockResolvedValue([]);
+
+    await buildWorker().dispatch({ runId: 'run-1', customerId: 'customer-1' });
+
+    expect(progressService.completeJob).toHaveBeenCalledWith('run-1', 'INVOICE');
+    expect(progressService.growStageTotal).not.toHaveBeenCalled();
+  });
+
+  it('(F5) settles the remittance when resolving its own nothing-to-bill INVOICE slot happens to close the stage', async () => {
+    calculatorService.main.mockReturnValue(null);
+    getErrorsService.main.mockResolvedValue([]);
+    progressService.completeJob.mockImplementation((_runId: string, stage: string) =>
+      Promise.resolve(stage === 'INVOICE' ? { jobsPending: 0, closed: true } : { jobsPending: 1, closed: false }),
+    );
+
+    await buildWorker().dispatch({ runId: 'run-1', customerId: 'customer-1' });
+
+    expect(remittanceSettlementService.settle).toHaveBeenCalledWith('run-1');
+  });
+
+  it('(F5) a RETRIED customer (prior unresolved error) with nothing to bill does NOT touch the INVOICE stage again — its slot was already resolved at dead-letter time', async () => {
+    calculatorService.main.mockReturnValue(null);
+    getErrorsService.main.mockResolvedValue([{ id: 'error-1', isResolved: false }]);
+
+    await buildWorker().dispatch({ runId: 'run-1', customerId: 'customer-1' });
+
+    expect(progressService.completeJob).not.toHaveBeenCalledWith('run-1', 'INVOICE');
+    expect(progressService.growStageTotal).not.toHaveBeenCalled();
+  });
+
+  it('(F5) a RETRIED customer that NOW produces an invoice reopens its INVOICE slot before enqueuing', async () => {
+    // Mutation this catches: enqueuing the invoice job without growing the stage total back up —
+    // the slot was closed once already (at the earlier dead-letter), so without this the stage's
+    // jobsPending would never reflect this new invoice job, and the stage could close (and settle
+    // the remittance) BEFORE this invoice actually completes.
+    getErrorsService.main.mockResolvedValue([{ id: 'error-1', isResolved: false }]);
+    calculatorService.main.mockReturnValue({
+      lines: [],
+      netTotal: '10.00',
+      taxTotal: '2.10',
+      grossTotal: '12.10',
+      toRefund: false,
+    });
+    invoiceComposer.compose.mockResolvedValue({ invoiceId: 'invoice-1', number: 'FRA-1', created: true });
+
+    await buildWorker().dispatch({ runId: 'run-1', customerId: 'customer-1' });
+
+    const growOrder = progressService.growStageTotal.mock.invocationCallOrder[0];
+    const enqueueOrder = invoiceQueue.add.mock.invocationCallOrder[0];
+    expect(progressService.growStageTotal).toHaveBeenCalledWith('run-1', 'INVOICE', 1);
+    expect(growOrder).toBeLessThan(enqueueOrder);
+  });
+
+  it('windows transits, services AND charges by the full last-day instant, independent of the process TZ (F1)', async () => {
+    // Mutation this catches, cause A (timezone): deriving periodEnd via
+    // `new Date(y, m, 0).toISOString()` — under a positive-offset TZ that construction loses the
+    // last calendar day of the period (e.g. '202607' would read back as '2026-07-30'). Pinning TZ
+    // to a positive offset (Europe/Madrid, this project's own environment) makes the OLD code fail
+    // here for the right reason.
+    // Mutation this catches, cause B (bare date vs timestamptz): passing bare `periodStart`/
+    // `periodEnd` ('2026-07-31') to `charges`' `chargedAt: { between }` — `biller_charge.charged_at`
+    // is `timestamp with time zone`, so Postgres casts the bare upper bound to midnight and a
+    // charge timestamped later on the last day falls outside. The fix uses the SAME instant bounds
+    // transits and services already use.
+    const originalTz = process.env.TZ;
+    process.env.TZ = 'Europe/Madrid';
+    calculatorService.main.mockReturnValue(null);
+
+    try {
+      await buildWorker().dispatch({ runId: 'run-1', customerId: 'customer-1' });
+
+      expect(getTransitsService.main).toHaveBeenCalledWith({
+        where: {
+          and: [
+            { customerId: { eq: 'customer-1' } },
+            { occurredAt: { between: ['2026-07-01T00:00:00.000Z', '2026-07-31T23:59:59.999Z'] } },
+          ],
+        },
+      });
+      expect(getServicesService.main).toHaveBeenCalledWith({
+        where: {
+          and: [
+            { customerId: { eq: 'customer-1' } },
+            { occurredAt: { between: ['2026-07-01T00:00:00.000Z', '2026-07-31T23:59:59.999Z'] } },
+          ],
+        },
+      });
+      expect(getChargesService.main).toHaveBeenCalledWith({
+        where: {
+          and: [
+            { customerId: { eq: 'customer-1' } },
+            { chargedAt: { between: ['2026-07-01T00:00:00.000Z', '2026-07-31T23:59:59.999Z'] } },
+            { billedAt: { isNull: true } },
+          ],
+        },
+      });
+    } finally {
+      process.env.TZ = originalTz;
+    }
+  });
+
   it('stamps billedAt on the consumed charges inside the SAME transaction as the invoice composition', async () => {
     // Mutation this catches: updating charges outside the transaction (or not at all) — a
     // rolled-back invoice would then leave charges wrongly marked billed, or a committed invoice
@@ -185,6 +294,9 @@ describe('BillerCustomerWorker', () => {
       { invoicesCreated: 1 },
       { where: { id: { eq: 'run-1' } } },
     );
+    // (F5) a FRESH customer's INVOICE slot was already reserved upfront by the cycle worker — no
+    // growStageTotal call here; only a RETRY of a previously-dead-lettered customer reopens one.
+    expect(progressService.growStageTotal).not.toHaveBeenCalled();
   });
 
   it('resolves a prior unresolved error for this customer and asks the rollup service to close the run', async () => {
@@ -201,5 +313,63 @@ describe('BillerCustomerWorker', () => {
       { where: { id: { eq: 'error-1' } } },
     );
     expect(rollupService.closeRunIfNoUnresolvedErrors).toHaveBeenCalledWith('run-1');
+  });
+
+  describe('onWorkerFailed()', () => {
+    function job(overrides: Partial<{ attemptsMade: number; attempts: number }> = {}) {
+      return {
+        data: { runId: 'run-1', customerId: 'customer-1' },
+        id: 'job-1',
+        attemptsMade: overrides.attemptsMade ?? 3,
+        opts: { attempts: overrides.attempts ?? 3 },
+      };
+    }
+
+    it('(F5) resolves this customer\'s INVOICE slot on its FIRST dead-letter (no prior unresolved error existed)', async () => {
+      // Mutation this catches: never resolving the slot — a permanently dead-lettered customer
+      // would leave the INVOICE stage's reserved-slot total stuck one short forever, so the run
+      // could never close and the run's OWN remittance could never settle (spec: "A run with
+      // failures produces a partial remittance" — "the run does not wait for the failed customer").
+      getErrorsService.main.mockResolvedValue([]);
+      progressService.completeJob.mockResolvedValue({ jobsPending: 0, closed: true });
+
+      await buildWorker().onWorkerFailed(job() as never, new Error('boom'));
+
+      expect(progressService.completeJob).toHaveBeenCalledWith('run-1', 'INVOICE');
+      expect(remittanceSettlementService.settle).toHaveBeenCalledWith('run-1');
+    });
+
+    it('(F5) does NOT resolve the INVOICE slot again on a SECOND dead-letter of the same customer (already resolved by the first)', async () => {
+      // Mutation this catches: resolving the slot unconditionally on every dead-letter — a
+      // customer retried and dead-lettered a second time would decrement the stage's jobsPending
+      // TWICE for one customer, corrupting the counter (it could go negative or close the stage
+      // prematurely while other customers are still in flight).
+      getErrorsService.main.mockResolvedValue([{ id: 'error-1', isResolved: false }]);
+
+      await buildWorker().onWorkerFailed(job() as never, new Error('boom'));
+
+      expect(progressService.completeJob).not.toHaveBeenCalledWith('run-1', 'INVOICE');
+      expect(remittanceSettlementService.settle).not.toHaveBeenCalled();
+    });
+
+    it('increments customersFailed and asks the rollup service to check completion once attempts are exhausted', async () => {
+      getErrorsService.main.mockResolvedValue([]);
+
+      await buildWorker().onWorkerFailed(job() as never, new Error('boom'));
+
+      expect(incrementRunService.main).toHaveBeenCalledWith(
+        { customersFailed: 1 },
+        { where: { id: { eq: 'run-1' } } },
+      );
+      expect(rollupService.finalizeIfFullyClosed).toHaveBeenCalledWith('run-1');
+    });
+
+    it('does nothing while attempts remain (an intermediate attempt, not a dead-letter)', async () => {
+      await buildWorker().onWorkerFailed(job({ attemptsMade: 1 }) as never, new Error('boom'));
+
+      expect(incrementRunService.main).not.toHaveBeenCalled();
+      expect(progressService.completeJob).not.toHaveBeenCalled();
+      expect(rollupService.finalizeIfFullyClosed).not.toHaveBeenCalled();
+    });
   });
 });

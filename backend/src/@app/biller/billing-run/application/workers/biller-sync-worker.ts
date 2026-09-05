@@ -58,6 +58,11 @@ export class BillerSyncWorker extends WorkerHost {
   async dispatch(payload: BillerSyncJobPayload): Promise<void> {
     const { runId } = payload;
 
+    // CREATED → VALIDATING (spec: "The run walks a single state machine"). The SYNC stage IS the
+    // validation the state machine names — see this class's header comment — so the run must be
+    // observably VALIDATING for the whole duration of this job, not skip straight to IN_PROGRESS.
+    await this.updateRunService.main({ id: runId, state: BillerBillingRunStateEnum.VALIDATING });
+
     await this.progressService.startStage(runId, BillerBillingRunStageStageEnum.SYNC, 1);
 
     const run = await this.findRunByIdService.main(runId);

@@ -50,6 +50,25 @@ describe('BillerSyncWorker', () => {
     expect(rollupService.finalizeIfFullyClosed).toHaveBeenCalledWith('run-1');
   });
 
+  it('writes the CREATED → VALIDATING → IN_PROGRESS sequence (F3)', async () => {
+    // Mutation this catches: never writing VALIDATING at all (the spec's state machine and the
+    // panel's stepper both name it as a distinct phase) or writing it AFTER IN_PROGRESS (wrong
+    // order).
+    findRunByIdService.main.mockResolvedValue({ id: 'run-1', period: '202607' });
+    getBillingPeriodsService.main.mockResolvedValue([{ period: '202607', billedAt: null }]);
+
+    await buildWorker().dispatch({ runId: 'run-1' });
+
+    expect(updateRunService.main).toHaveBeenNthCalledWith(1, {
+      id: 'run-1',
+      state: BillerBillingRunStateEnum.VALIDATING,
+    });
+    expect(updateRunService.main).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ id: 'run-1', state: BillerBillingRunStateEnum.IN_PROGRESS }),
+    );
+  });
+
   it('fails the run with a recorded reason and releases the period when it is already billed, and enqueues nothing', async () => {
     // Mutation this catches: failing to record failureReason, enqueuing the cycle job anyway, or
     // leaving the period-registry row in place — a failed run must release its period (spec:
@@ -62,8 +81,16 @@ describe('BillerSyncWorker', () => {
 
     await buildWorker().dispatch({ runId: 'run-1' });
 
+    // VALIDATING is still written (the run moves CREATED → VALIDATING → FAILED, per spec scenario
+    // "Validation failure never reaches in progress"), but IN_PROGRESS never is.
+    expect(updateRunService.main).toHaveBeenCalledWith({
+      id: 'run-1',
+      state: BillerBillingRunStateEnum.VALIDATING,
+    });
+    expect(updateRunService.main).not.toHaveBeenCalledWith(
+      expect.objectContaining({ state: BillerBillingRunStateEnum.IN_PROGRESS }),
+    );
     expect(rollupService.failRun).toHaveBeenCalledWith('run-1', expect.any(String));
-    expect(updateRunService.main).not.toHaveBeenCalled();
     expect(cycleQueue.add).not.toHaveBeenCalled();
     expect(rollupService.finalizeIfFullyClosed).not.toHaveBeenCalled();
   });
