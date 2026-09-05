@@ -1,0 +1,108 @@
+version: 0.0.1
+boundedContextName: biller
+moduleName: billing-run-error
+moduleNames: billing-run-errors
+aggregateName: BillerBillingRunError
+hasOAuth: true
+hasTenant: false
+hasAuditing: false
+front:
+  outlineIcon: lucideCircleAlert
+  solidIcon: lucideCircleAlert
+  displayField: jobId
+description: "One dead-lettered job of a billing run: which stage it belonged to, which customer it was processing when it exhausted its retries, the queue job id, how many attempts it made and its error, so a run keeps processing every other customer instead of invalidating the month."
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: Unique identifier for the error record. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: Sequential numeric identifier for the error record, used for human-readable references and ordering.
+  - name: billingRunId
+    type: id
+    nullable: false
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: BillerBillingRun
+      modulePath: biller/billing-run
+      key: id
+      field: billingRun
+      avoidConstraint: true
+    description: The run this error was recorded against.
+  - name: stage
+    type: enum
+    enumOptions:
+      - SYNC
+      - CYCLE
+      - CUSTOMER
+      - INVOICE
+      - PDF
+      - REMITTANCE
+    nullable: false
+    description: Which of the run's six queue stages the dead-lettered job belonged to.
+  - name: customerId
+    type: id
+    nullable: true
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: BillerCustomer
+      modulePath: biller/customer
+      key: id
+      field: customer
+      avoidConstraint: true
+    description: The customer the job was processing when it exhausted its retries. Null for a sync or cycle job, neither of which processes a single customer.
+    widget:
+      type: search-select
+  - name: jobId
+    type: varchar
+    maxLength: 64
+    nullable: false
+    description: Queue job id of the exhausted attempt, used to correlate this record with the queue backend's own history while it still retains it.
+  - name: attempts
+    type: int
+    nullable: false
+    description: Number of attempts the job made before it was recorded as dead-lettered.
+  - name: error
+    type: text
+    nullable: false
+    description: Error message captured from the job's last exhausted attempt.
+  - name: recordedAt
+    type: dateTime
+    nullable: false
+    description: When this error was recorded, set by the worker's failed hook at the moment the job exhausted its retries.
+  - name: retriedAt
+    type: dateTime
+    nullable: true
+    description: When an operator last requested a retry of this error. Null until a retry is requested.
+  - name: isResolved
+    type: boolean
+    nullable: false
+    defaultValue: false
+    description: Whether a retry of this error has since succeeded. Set only when the retried customer job completes successfully.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: Timestamp when the error record was created. Set automatically by the system.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: Timestamp of the last update to the error record. Set automatically by the system.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

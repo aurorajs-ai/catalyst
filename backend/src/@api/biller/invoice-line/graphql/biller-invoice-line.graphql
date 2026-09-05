@@ -1,0 +1,151 @@
+# @aurora-catalyst-generated
+# @source cliter/biller/invoice-line.aurora.yaml
+
+type BillerInvoiceLine {
+  """
+  Unique identifier for the invoice line. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Sequential numeric identifier for the invoice line, used for human-readable references and ordering.
+  """
+  rowId: GraphQLInt!
+  """
+  The invoice this line belongs to.
+  """
+  invoiceId: ID!
+  invoice: BillerInvoice
+  """
+  Human-readable description of what this line prices, printed on the invoice detail.
+  """
+  concept: GraphQLString!
+  """
+  The device this line prices, if any. Null for a line composed from a one-off service or charge, neither of which is tied to a single device.
+  """
+  deviceId: ID
+  device: BillerDevice
+  """
+  How many devices this line's amount was computed over, for a concept several devices share under one grouped line.
+  """
+  deviceCount: GraphQLInt!
+  """
+  Quantity this line's amount was computed over — a count of transits, a number of days, or 1 for a flat fee.
+  """
+  quantity: GraphQLFloat!
+  """
+  Amount of this line before tax.
+  """
+  netAmount: GraphQLFloat!
+  """
+  Tax rate applied to this line, e.g. 0.2100.
+  """
+  taxRate: GraphQLFloat!
+  """
+  Amount of this line including tax.
+  """
+  grossAmount: GraphQLFloat!
+  """
+  Free-text reference to the transit, service or charge row this line was composed from, for traceability. Not a foreign key, because it can point into more than one source table.
+  """
+  sourceRef: GraphQLString
+  """
+  Sort order for displaying an invoice's lines. Lower numbers appear first. NULL indicates no specific order preference.
+  """
+  sort: GraphQLInt
+  """
+  Timestamp when the invoice line record was created. Set automatically by the system.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update to the invoice line record. Set automatically by the system.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input BillerCreateInvoiceLineInput {
+  id: ID!
+  invoiceId: ID!
+  concept: GraphQLString!
+  deviceId: ID
+  deviceCount: GraphQLInt!
+  quantity: GraphQLFloat!
+  netAmount: GraphQLFloat!
+  taxRate: GraphQLFloat!
+  grossAmount: GraphQLFloat!
+  sourceRef: GraphQLString
+  sort: GraphQLInt
+}
+
+input BillerUpdateInvoiceLineByIdInput {
+  id: ID!
+  invoiceId: ID
+  concept: GraphQLString
+  deviceId: ID
+  deviceCount: GraphQLInt
+  quantity: GraphQLFloat
+  netAmount: GraphQLFloat
+  taxRate: GraphQLFloat
+  grossAmount: GraphQLFloat
+  sourceRef: GraphQLString
+  sort: GraphQLInt
+}
+
+input BillerUpdateInvoiceLinesInput {
+  id: ID
+  invoiceId: ID
+  concept: GraphQLString
+  deviceId: ID
+  deviceCount: GraphQLInt
+  quantity: GraphQLFloat
+  netAmount: GraphQLFloat
+  taxRate: GraphQLFloat
+  grossAmount: GraphQLFloat
+  sourceRef: GraphQLString
+  sort: GraphQLInt
+}
+type Query {
+  billerFindInvoiceLine(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): BillerInvoiceLine
+
+  billerFindInvoiceLineById(id: ID, constraint: QueryStatementInput): BillerInvoiceLine
+
+  billerGetInvoiceLines(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerInvoiceLine]!
+
+  billerPaginateInvoiceLines(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  billerCreateInvoiceLine(payload: BillerCreateInvoiceLineInput!): BillerInvoiceLine
+
+  billerCreateInvoiceLines(payload: [BillerCreateInvoiceLineInput]!): Boolean!
+
+  billerUpdateInvoiceLineById(
+    payload: BillerUpdateInvoiceLineByIdInput!
+    constraint: QueryStatementInput
+  ): BillerInvoiceLine
+
+  billerUpdateInvoiceLines(
+    payload: BillerUpdateInvoiceLinesInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerInvoiceLine]!
+
+  billerDeleteInvoiceLineById(id: ID!, constraint: QueryStatementInput): BillerInvoiceLine
+
+  billerDeleteInvoiceLines(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerInvoiceLine]!
+}

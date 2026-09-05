@@ -1,0 +1,131 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/biller/billing-run.aurora.yaml
+ */
+import { BillerBillingRunStageFieldSchema } from '@app/biller/billing-run-stage';
+import { IamAccountFieldSchema } from '@app/iam/account';
+import { FieldSchema } from '@aurorajs.dev/core-back';
+
+/**
+ * Field schema for BillerBillingRun, derived from cliter/biller/billing-run.aurora.yaml.
+ * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
+ */
+export const BillerBillingRunFieldSchema: FieldSchema[] = [
+  {
+    name: 'id',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+  },
+  {
+    name: 'period',
+    type: 'char',
+    nullable: false,
+    maxLength: 6,
+    rules: { minLength: 1 },
+  },
+  {
+    name: 'cycle',
+    type: 'varchar',
+    nullable: false,
+    maxLength: 8,
+    rules: { minLength: 1 },
+  },
+  {
+    name: 'state',
+    type: 'enum',
+    nullable: false,
+    enumOptions: [
+      'CREATED',
+      'VALIDATING',
+      'IN_PROGRESS',
+      'COMPLETED',
+      'COMPLETED_WITH_ERRORS',
+      'FAILED',
+      'CANCELLED',
+    ],
+  },
+  {
+    name: 'launchedByAccountId',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+  },
+  {
+    name: 'launchedByAccount',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => IamAccountFieldSchema,
+  },
+  {
+    name: 'customersTotal',
+    type: 'int',
+    nullable: false,
+    readonly: true,
+  },
+  {
+    name: 'customersOk',
+    type: 'int',
+    nullable: false,
+    readonly: true,
+  },
+  {
+    name: 'customersFailed',
+    type: 'int',
+    nullable: false,
+    readonly: true,
+  },
+  {
+    name: 'invoicesCreated',
+    type: 'int',
+    nullable: false,
+    readonly: true,
+  },
+  {
+    name: 'parameters',
+    type: 'jsonb',
+    nullable: false,
+    readonly: true,
+  },
+  {
+    name: 'failureReason',
+    type: 'text',
+    nullable: true,
+  },
+  {
+    name: 'startedAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'finishedAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'cancelledAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'stages',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => BillerBillingRunStageFieldSchema,
+  },
+  {
+    name: 'createdAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'updatedAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'deletedAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+];

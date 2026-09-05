@@ -1,0 +1,157 @@
+# @aurora-catalyst-generated
+# @source cliter/biller/invoice.aurora.yaml
+
+type BillerInvoice {
+  """
+  Unique identifier for the invoice. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Sequential numeric identifier for the invoice, used for human-readable references and ordering.
+  """
+  rowId: GraphQLInt!
+  """
+  The run that produced this invoice.
+  """
+  billingRunId: ID!
+  billingRun: BillerBillingRun
+  """
+  The customer this invoice is issued to.
+  """
+  customerId: ID!
+  customer: BillerCustomer
+  """
+  The period this invoice bills, in AAAAMM format, independent of the date the run happened to execute.
+  """
+  period: GraphQLString!
+  """
+  First calendar day of the billed period.
+  """
+  periodStart: GraphQLISODateTime!
+  """
+  Last calendar day of the billed period.
+  """
+  periodEnd: GraphQLISODateTime!
+  """
+  Date the invoice was issued.
+  """
+  issuedAt: GraphQLISODateTime!
+  """
+  Date payment is due, computed from issuedAt plus the configured number of due days.
+  """
+  dueDate: GraphQLISODateTime!
+  """
+  Invoice number composed of the prefix, a zero-padded ten-digit sequential value and the month and year of the billed period. Read-only: assigned by the backend from a sequence, no client can supply or change it.
+  """
+  number: GraphQLString!
+  """
+  Synthetic key computed as the run id, the customer id and the period joined together, enforcing at most one invoice per that combination so a relaunch of the same customer job never duplicates it. Read-only: computed by the backend alone.
+  """
+  idempotencyKey: GraphQLString!
+  """
+  Sum of the invoice's lines before tax. Read-only: computed and written by the backend from the calculator's draft.
+  """
+  netTotal: GraphQLFloat!
+  """
+  Total tax amount of the invoice. Read-only: computed and written by the backend from the calculator's draft.
+  """
+  taxTotal: GraphQLFloat!
+  """
+  Total amount of the invoice including tax. Read-only: computed and written by the backend from the calculator's draft.
+  """
+  grossTotal: GraphQLFloat!
+  """
+  Set when the invoice's total is negative. A refund-flagged invoice keeps its series and number but is excluded from its run's remittance. Read-only: set by the backend from the calculator's draft.
+  """
+  toRefund: GraphQLBoolean!
+  """
+  The remittance this invoice was collected into. Null until the remittance stage runs, and permanently null for a refund-flagged invoice, which is never collected.
+  """
+  remittanceId: ID
+  remittance: BillerRemittance
+  """
+  The priced lines of this invoice. Navigation only, composed once by the customer stage and never edited afterwards.
+  """
+  lines: [BillerInvoiceLine]
+  """
+  Timestamp when the invoice record was created. Set automatically by the system.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update to the invoice record. Set automatically by the system.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input BillerCreateInvoiceInput {
+  id: ID!
+  billingRunId: ID!
+  customerId: ID!
+  period: GraphQLString!
+  periodStart: GraphQLISODateTime!
+  periodEnd: GraphQLISODateTime!
+  issuedAt: GraphQLISODateTime!
+  dueDate: GraphQLISODateTime!
+  remittanceId: ID
+}
+
+input BillerUpdateInvoiceByIdInput {
+  id: ID!
+  billingRunId: ID
+  customerId: ID
+  period: GraphQLString
+  periodStart: GraphQLISODateTime
+  periodEnd: GraphQLISODateTime
+  issuedAt: GraphQLISODateTime
+  dueDate: GraphQLISODateTime
+  remittanceId: ID
+}
+
+input BillerUpdateInvoicesInput {
+  id: ID
+  billingRunId: ID
+  customerId: ID
+  period: GraphQLString
+  periodStart: GraphQLISODateTime
+  periodEnd: GraphQLISODateTime
+  issuedAt: GraphQLISODateTime
+  dueDate: GraphQLISODateTime
+  remittanceId: ID
+}
+type Query {
+  billerFindInvoice(query: QueryStatementInput, constraint: QueryStatementInput): BillerInvoice
+
+  billerFindInvoiceById(id: ID, constraint: QueryStatementInput): BillerInvoice
+
+  billerGetInvoices(query: QueryStatementInput, constraint: QueryStatementInput): [BillerInvoice]!
+
+  billerPaginateInvoices(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+}
+
+type Mutation {
+  billerCreateInvoice(payload: BillerCreateInvoiceInput!): BillerInvoice
+
+  billerCreateInvoices(payload: [BillerCreateInvoiceInput]!): Boolean!
+
+  billerUpdateInvoiceById(
+    payload: BillerUpdateInvoiceByIdInput!
+    constraint: QueryStatementInput
+  ): BillerInvoice
+
+  billerUpdateInvoices(
+    payload: BillerUpdateInvoicesInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerInvoice]!
+
+  billerDeleteInvoiceById(id: ID!, constraint: QueryStatementInput): BillerInvoice
+
+  billerDeleteInvoices(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerInvoice]!
+}

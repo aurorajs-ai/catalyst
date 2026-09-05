@@ -1,0 +1,327 @@
+## Purpose
+
+Defines the monthly billing run of the `biller` bounded context: the execution model that turns a
+period into invoices — its state machine, its six queue stages and their counters, its per-customer
+failure and retry semantics, its idempotency, the runtime parameters it freezes, the invoice numbering
+it assigns, and the physical reversal that makes a month billable again.
+
+## Requirements
+
+### Requirement: A billing run is the unit of execution
+
+Launching the billing of a period SHALL create exactly one billing run, identified by its own id, and every stage job, invoice, invoice line, error record and remittance produced by that launch SHALL carry that run id.
+
+The run records the period as `AAAAMM`, the billing cycle, who launched it, the counters of customers
+total, processed and failed, its timestamps, and — when it fails — the reason.
+
+#### Scenario: A launch creates one run
+
+- **WHEN** an operator launches the billing of `202607` for cycle `C01`
+- **THEN** exactly one billing run is created with period `202607`, cycle `C01`, state `CREATED`, the launching account recorded, and a creation timestamp
+
+#### Scenario: Everything the run produces carries its id
+
+- **WHEN** a run for `202607` completes having produced invoices, lines and a remittance
+- **THEN** every one of those records references that run id, so a read filtered by the run id returns the complete output of that launch and nothing else
+
+### Requirement: The run walks a single state machine
+
+A billing run SHALL be in exactly one of `CREATED`, `VALIDATING`, `IN_PROGRESS`, `COMPLETED`, `COMPLETED_WITH_ERRORS`, `FAILED` or `CANCELLED`, and SHALL only move between them along the transitions this requirement declares.
+
+`CREATED` moves to `VALIDATING`. `VALIDATING` moves to `IN_PROGRESS` when the period is free and the
+validation stage succeeds, or to `FAILED` when the period is already billed or the validation stage
+fails. `IN_PROGRESS` moves to `COMPLETED` when every stage closes with no dead-lettered job, or to
+`COMPLETED_WITH_ERRORS` when one or more jobs are dead-lettered. `COMPLETED_WITH_ERRORS` moves to
+`COMPLETED` when no unresolved error remains. Any run that has reached `COMPLETED` or `COMPLETED_WITH_ERRORS` moves to `CANCELLED` when the period is
+deleted. `FAILED` and `CANCELLED` are terminal.
+
+#### Scenario: A clean run reaches completed
+
+- **WHEN** a run is launched for a free period and every stage closes with no dead-lettered job
+- **THEN** the run's state reads `CREATED`, then `VALIDATING`, then `IN_PROGRESS`, and finally `COMPLETED`, and its finish timestamp is set
+
+#### Scenario: A dead-lettered customer ends the run with errors
+
+- **WHEN** a run processes seven customers and one of them dead-letters
+- **THEN** the run reaches `COMPLETED_WITH_ERRORS`, not `FAILED`, and the six remaining customers keep their invoices
+
+#### Scenario: Validation failure never reaches in progress
+
+- **WHEN** the validation stage of a run fails
+- **THEN** the run moves from `VALIDATING` to `FAILED`, its failure reason is recorded, and no customer stage job is ever enqueued
+
+#### Scenario: A terminal state does not move again
+
+- **WHEN** a request would move a `FAILED` or `CANCELLED` run to any other state
+- **THEN** the request is refused and the run keeps its terminal state
+
+### Requirement: One vigent run per period
+
+A period SHALL have at most one vigent billing run at a time, and a launch against a period that already has one SHALL be refused without creating a second run.
+
+The period registry entry is taken at launch and released only when the run fails or is cancelled. A
+run that completes leaves the entry in place, marked as billed.
+
+#### Scenario: A second launch while one is in progress is refused
+
+- **WHEN** an operator launches `202607` while a run for `202607` is still `VALIDATING` or `IN_PROGRESS`
+- **THEN** the launch is refused with a conflict naming the period and the run already in progress, and no second run is created
+
+#### Scenario: A failed run releases the period
+
+- **WHEN** a run for `202607` reaches `FAILED`
+- **THEN** the period registry entry for `202607` is removed, the period is not marked as billed, and a new launch for `202607` is accepted and creates a new run
+
+#### Scenario: Two simultaneous launches produce one run
+
+- **WHEN** two launches for the same free period are submitted at the same instant
+- **THEN** exactly one of them creates a run and the other is refused, because the period registry rejects the duplicate
+
+### Requirement: An already-billed period is not reprocessed
+
+A launch against a period already marked as billed SHALL be refused with a message telling the operator that the period is already billed and must be deleted first, and SHALL NOT enqueue any job. This implements CN-8 of the product definition.
+
+#### Scenario: Re-billing a completed month is refused
+
+- **WHEN** an operator launches `202607` after a run for `202607` reached `COMPLETED`
+- **THEN** the launch is refused, the message names the period as already billed and points at deletion, no new run is created, and the existing invoices are untouched
+
+#### Scenario: Re-billing a month completed with errors is refused too
+
+- **WHEN** an operator launches `202607` after a run for `202607` reached `COMPLETED_WITH_ERRORS`
+- **THEN** the launch is refused for the same reason, because a month completed with errors is billed for the customers that succeeded and is completed by retry, never by re-billing the whole month
+
+### Requirement: The run walks six queue stages
+
+A billing run SHALL walk the stages `SYNC`, `CYCLE`, `CUSTOMER`, `INVOICE`, `PDF` and `REMITTANCE` in that order, each backed by its own queue, and SHALL record one stage row per run and stage. This implements CA-1 of the product definition.
+
+Each stage row carries the count of jobs total, completed, failed and pending, plus its start and end
+timestamps.
+
+#### Scenario: A launch walks the chain to a remittance
+
+- **WHEN** a run is launched for a period with billable customers
+- **THEN** the six stages start and finish in order, and the run ends with invoices and a remittance record attributed to it
+
+#### Scenario: Every stage has a row from the moment it starts
+
+- **WHEN** a run is `IN_PROGRESS` and the customer stage has begun
+- **THEN** a stage row exists for each stage already started, with its start timestamp set and its end timestamp null while it is running
+
+### Requirement: Stage counters are the panel's data source
+
+Stage counters SHALL be the authoritative progress record of a run, persisted in the database rather than derived from the queue backend, and SHALL be readable by a client polling the run and its stages.
+
+A job counts as failed only once it has exhausted its retries. The step a run is currently on is the
+first stage with a start timestamp and no end timestamp.
+
+#### Scenario: Progress is readable while the run is in flight
+
+- **WHEN** a client reads a run and its stages while five of seven customers have been processed and one has dead-lettered
+- **THEN** the customer stage reports seven jobs total, five completed, one failed and one pending, so a progress line can render "5/7 · 1 failed" without consulting the queue backend
+
+#### Scenario: A retrying job is not yet a failure
+
+- **WHEN** a customer job has failed once and the queue backend has scheduled another attempt
+- **THEN** the stage's failed count is unchanged and the job is still counted as pending
+
+#### Scenario: Counters survive a queue backend restart
+
+- **WHEN** the queue backend loses its data and a completed run is read afterwards
+- **THEN** the run, its stage counters, its errors and its invoices are unchanged, because they are held in the database and not in the queue backend
+
+#### Scenario: Concurrent completions are not lost
+
+- **WHEN** several customer jobs of the same run complete at the same instant
+- **THEN** the stage's completed count reflects every one of them, with no completion lost to a concurrent update
+
+### Requirement: A failing customer does not invalidate the month
+
+A job that exhausts its retries SHALL be recorded as an error against its run, with its stage, the customer it was processing, the queue job id, the number of attempts and the error, and the run SHALL continue processing every other customer. This implements CN-9 and CA-10 of the product definition.
+
+#### Scenario: One customer dead-letters and the rest are billed
+
+- **WHEN** one of seven customers fails every attempt of its customer job
+- **THEN** an error record is created naming that customer, its stage, its job id, its attempt count and its error; the other six customers are invoiced; and the run reaches `COMPLETED_WITH_ERRORS`
+
+#### Scenario: An intermediate attempt is not an error record
+
+- **WHEN** a customer job fails an attempt but has attempts remaining
+- **THEN** no error record is created and the job is retried with the configured backoff
+
+#### Scenario: The simulated failure switch dead-letters its customer
+
+- **WHEN** a customer whose simulated-billing-failure switch is on is processed by a run
+- **THEN** that customer's job exhausts its retries and is recorded as an error, and every other customer of the run is billed normally
+
+### Requirement: A customer is retried inside its own run
+
+Retrying a failed customer SHALL re-enqueue only that customer's job with the same run id, SHALL NOT create a new run, and on success SHALL mark the error resolved and update the run's counters. This implements the partial-failure rules of the product definition and CA-19.
+
+When no unresolved error remains, the run moves from `COMPLETED_WITH_ERRORS` to `COMPLETED`.
+
+#### Scenario: A retry reuses the run id
+
+- **WHEN** an operator retries the failed customer of a run
+- **THEN** exactly one customer job is enqueued, carrying the same run id, and no other customer of that run is reprocessed
+
+#### Scenario: A successful retry closes the run
+
+- **WHEN** the retried customer succeeds and it was the only unresolved error of the run
+- **THEN** its error record is marked resolved with a retry timestamp, the invoice is attributed to the same run, and the run moves to `COMPLETED`
+
+#### Scenario: Clearing the simulated failure makes the retry succeed
+
+- **WHEN** an operator turns off the simulated-billing-failure switch of a dead-lettered customer and retries it
+- **THEN** the customer is billed normally within the same run
+
+### Requirement: A relaunch never duplicates an invoice
+
+A customer SHALL have at most one invoice per combination of run, customer and period, enforced so that re-running the same customer job for the same run and period cannot create a second invoice. This implements CA-9 of the product definition.
+
+#### Scenario: A retried customer that was already invoiced gains no second invoice
+
+- **WHEN** a customer job runs a second time for a run and period in which that customer already has an invoice
+- **THEN** no second invoice is created, no additional invoice number is consumed, and the job completes without failing
+
+#### Scenario: The same customer in a different run is invoiced again
+
+- **WHEN** a period is deleted and billed again, producing a new run
+- **THEN** the customer is invoiced under the new run, because the uniqueness is scoped to the run, the customer and the period together
+
+### Requirement: A customer with nothing to bill produces no invoice
+
+A customer with no fee, no refund, no transit, no service and no pending charge in the period SHALL produce no invoice, no invoice number and no remittance entry, and SHALL still be counted by the run as processed. This implements CN-11 and CA-24 of the product definition.
+
+#### Scenario: Nothing to bill means no invoice at all
+
+- **WHEN** a run processes a customer with no billable item in the period
+- **THEN** no invoice row is created, no invoice number is consumed, no remittance entry references that customer, and the run's processed count includes it
+
+#### Scenario: The run distinguishes processed from invoiced
+
+- **WHEN** a run processes seven customers of which one has nothing to bill
+- **THEN** the run reports seven customers processed and six invoices created, so a reader can tell the two apart
+
+### Requirement: An invoice with a negative total is marked for refund
+
+An invoice whose total is negative SHALL be issued with the same series and numbering as any other invoice, SHALL be flagged as pending refund, and SHALL be excluded from the run's remittance. This implements CN-12 and CA-25 of the product definition.
+
+#### Scenario: A negative invoice keeps the series
+
+- **WHEN** the lines of a customer's period sum to a negative total
+- **THEN** an invoice is issued with a number from the same sequence and format, its refund flag set
+
+#### Scenario: A negative invoice is not collected
+
+- **WHEN** the remittance stage of that run collects the invoices to charge
+- **THEN** the refund-flagged invoice is not among them, and the remittance total excludes it
+
+### Requirement: The invoice number is assigned by the backend
+
+Every invoice SHALL carry a unique number composed of the prefix, a zero-padded ten-digit sequential value and the month and year of the billed period, and no client SHALL be able to set or change it.
+
+The sequential value is monotonic across the whole installation. The period suffix is derived from the
+period being billed, not from the date on which the run happens to execute.
+
+#### Scenario: The suffix follows the billed period, not the run date
+
+- **WHEN** a run for period `202607` is launched in September
+- **THEN** every invoice it produces carries the suffix for July of that year, because the suffix comes from the billed period
+
+#### Scenario: Two invoices never share a number
+
+- **WHEN** a run invoices several customers concurrently
+- **THEN** every invoice number is distinct, and a write that would repeat one is refused
+
+#### Scenario: A client cannot supply the number
+
+- **WHEN** a create or update payload carries the invoice number
+- **THEN** the write is rejected naming that field, because only the backend assigns it
+
+### Requirement: Billing parameters are runtime configuration frozen onto the run
+
+The VAT rate, the VAT rounding mode, the payment due days, the invoice number format and the proration base SHALL be runtime configuration readable and editable without a redeploy, SHALL exist from the first boot with a description, and SHALL be captured onto the run when it is launched so every customer of that run computes under the same rules.
+
+An operator's edit of a parameter value survives a restart; a boot never overwrites a value an operator
+has set.
+
+#### Scenario: The parameters exist from the first boot
+
+- **WHEN** the application boots against a database that has never held these parameters
+- **THEN** the five keys exist, each with its description, ready for an operator to fill in
+
+#### Scenario: An operator's value survives a restart
+
+- **WHEN** an operator sets the VAT rate and the application is restarted
+- **THEN** the value the operator set is still there, unchanged by the boot
+
+#### Scenario: A parameter change mid-run does not split the month
+
+- **WHEN** a parameter is edited while a run is in progress
+- **THEN** every customer of that run still computes under the values captured at launch, and the run records which values it used
+
+### Requirement: Deleting a month reverts it physically and cancels its run
+
+Deleting the billing of a period SHALL physically remove that run's invoices, invoice lines and remittance, SHALL return to pending every charge the run had consumed, SHALL move the run to `CANCELLED` while keeping it in the history, and SHALL release the period so it can be billed again. This implements CN-8 and CA-14 and CA-20 of the product definition.
+
+#### Scenario: The month becomes billable again
+
+- **WHEN** an operator deletes the billing of `202607`
+- **THEN** no invoice, invoice line or remittance of that run remains, the period registry entry is released, and a new launch for `202607` is accepted and creates a new run
+
+#### Scenario: The cancelled run stays in the history
+
+- **WHEN** a period with a cancelled run and a later vigent run is read
+- **THEN** both runs are returned, the earlier one in state `CANCELLED` with its cancellation timestamp, so the history shows every attempt
+
+#### Scenario: Consumed charges return to pending
+
+- **WHEN** a run that had taken one-off charges into its invoices is cancelled
+- **THEN** each of those charges is pending again, so the next run for the same period picks it up and reproduces the same result
+
+#### Scenario: Deletion is all or nothing
+
+- **WHEN** the deletion of a month fails part way through
+- **THEN** nothing is deleted, the run keeps its previous state, and the period stays as it was
+
+### Requirement: The remittance is generated with what is available
+
+The remittance SHALL be produced from the collectible invoices available when the invoice stage closes, SHALL be recorded as generated, and SHALL be flagged partial when the run had dead-lettered jobs. A run MAY hold more than one remittance: once one has been sent, a later retried invoice is collected into a new remittance for the same run rather than into the sent one. This implements CA-19 and CA-28 of the product definition.
+
+A customer retried successfully while a remittance of the run is still generated has its invoice
+incorporated into that remittance. Once every remittance of the run has been sent, a retried
+invoice can no longer join any of them, so a new remittance is produced for the same run instead.
+
+#### Scenario: A run with failures produces a partial remittance
+
+- **WHEN** the invoice stage of a run closes with one customer dead-lettered
+- **THEN** a remittance is recorded covering the invoices that exist, flagged partial, and the run does not wait for the failed customer
+
+#### Scenario: A retried invoice joins the open remittance
+
+- **WHEN** the dead-lettered customer is retried successfully and one of the run's remittances is still generated
+- **THEN** its invoice is incorporated into that remittance rather than producing a second one
+
+#### Scenario: A retried invoice after the remittance was sent produces a new one
+
+- **WHEN** the dead-lettered customer is retried successfully after every remittance of the run has been sent
+- **THEN** a new remittance is created for the same run, the retried invoice is incorporated into it, and the sent remittance is left unchanged
+
+### Requirement: The pipeline runs before the calculation rules exist
+
+The pipeline SHALL produce structurally complete invoices without implementing any pricing rule, so the execution model can be demonstrated end to end before the calculation rules are written.
+
+An invoice produced by this change has its customer, its period, its number, its totals and its
+relationship to its run and its remittance; the amounts are zero and the line set is empty until the
+calculator is implemented.
+
+#### Scenario: A run completes with arithmetically empty invoices
+
+- **WHEN** a run is launched for a period with billable customers before any calculation rule is implemented
+- **THEN** the run reaches `COMPLETED`, each processed customer has an invoice with a number, a period and totals of zero, and the stepper data shows every stage closed
+
+#### Scenario: Implementing the calculator changes no pipeline behaviour
+
+- **WHEN** the calculator is replaced by one that computes real amounts
+- **THEN** the states, the stages, the counters, the numbering, the idempotency and the deletion behave exactly as specified here, because the calculator is a single seam consuming a period's data and returning a draft

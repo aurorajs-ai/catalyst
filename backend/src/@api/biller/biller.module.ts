@@ -3,19 +3,45 @@
  * @source cliter/biller
  */
 import { BillerHandlers, BillerRepositories, BillerServices } from '@app/biller';
+import { BillerCalculateInvoiceService } from '@app/biller/billing-run/application/calculate';
+import { BillerBillingInvoiceComposerService } from '@app/biller/billing-run/application/compose';
+import { BillerBillingRunWorkers } from '@app/biller/billing-run/application/workers';
+import {
+  BillerBillingParameterReaderService,
+  BillerBillingRunRemittanceSettlementService,
+  BillerBillingRunRollupService,
+  BillerBillingRunStageProgressService,
+} from '@app/biller/billing-run/shared';
 import { BillerTariffSeeder } from '@app/biller/shared';
 import { SharedModule } from '@aurora/shared.module';
+import { BillingQueueModule } from '@config/bullmq';
 import { Module } from '@nestjs/common';
 import { BillerSeeder } from './biller.seeder';
+import {
+  BillerBillingPeriodApiControllers,
+  BillerBillingPeriodApiResolvers,
+} from './billing-period';
+import { BillerBillingRunApiControllers, BillerBillingRunApiResolvers } from './billing-run';
+import {
+  BillerBillingRunErrorApiControllers,
+  BillerBillingRunErrorApiResolvers,
+} from './billing-run-error';
+import {
+  BillerBillingRunStageApiControllers,
+  BillerBillingRunStageApiResolvers,
+} from './billing-run-stage';
 import { BillerChargeApiControllers, BillerChargeApiResolvers } from './charge';
 import { BillerCustomerApiControllers, BillerCustomerApiResolvers } from './customer';
 import { BillerDeviceApiControllers, BillerDeviceApiResolvers } from './device';
+import { BillerInvoiceApiControllers, BillerInvoiceApiResolvers } from './invoice';
+import { BillerInvoiceLineApiControllers, BillerInvoiceLineApiResolvers } from './invoice-line';
+import { BillerRemittanceApiControllers, BillerRemittanceApiResolvers } from './remittance';
 import { BillerServiceApiControllers, BillerServiceApiResolvers } from './service';
 import { BillerTariffApiControllers, BillerTariffApiResolvers } from './tariff';
 import { BillerTransitApiControllers, BillerTransitApiResolvers } from './transit';
 
 @Module({
-  imports: [SharedModule],
+  imports: [SharedModule, BillingQueueModule],
   controllers: [
     ...BillerCustomerApiControllers,
     ...BillerTariffApiControllers,
@@ -23,10 +49,24 @@ import { BillerTransitApiControllers, BillerTransitApiResolvers } from './transi
     ...BillerTransitApiControllers,
     ...BillerServiceApiControllers,
     ...BillerChargeApiControllers,
+    ...BillerBillingRunApiControllers,
+    ...BillerBillingRunStageApiControllers,
+    ...BillerBillingRunErrorApiControllers,
+    ...BillerBillingPeriodApiControllers,
+    ...BillerInvoiceApiControllers,
+    ...BillerInvoiceLineApiControllers,
+    ...BillerRemittanceApiControllers,
   ],
   providers: [
     BillerSeeder,
     BillerTariffSeeder, // manually maintained, re-apply after regen (design D11)
+    BillerBillingParameterReaderService, // manually maintained, re-apply after regen (design D12)
+    BillerBillingRunStageProgressService, // manually maintained, re-apply after regen (design D3)
+    BillerBillingRunRollupService, // manually maintained, re-apply after regen (state machine)
+    BillerBillingRunRemittanceSettlementService, // manually maintained, re-apply after regen (design F5/F7)
+    BillerCalculateInvoiceService, // manually maintained, re-apply after regen (design D4)
+    BillerBillingInvoiceComposerService, // manually maintained, re-apply after regen (design D5/D6)
+    ...BillerBillingRunWorkers, // manually maintained, re-apply after regen (design D1/D15)
     ...BillerHandlers,
     ...BillerServices,
     ...BillerRepositories,
@@ -36,6 +76,13 @@ import { BillerTransitApiControllers, BillerTransitApiResolvers } from './transi
     ...BillerTransitApiResolvers,
     ...BillerServiceApiResolvers,
     ...BillerChargeApiResolvers,
+    ...BillerBillingRunApiResolvers,
+    ...BillerBillingRunStageApiResolvers,
+    ...BillerBillingRunErrorApiResolvers,
+    ...BillerBillingPeriodApiResolvers,
+    ...BillerInvoiceApiResolvers,
+    ...BillerInvoiceLineApiResolvers,
+    ...BillerRemittanceApiResolvers,
   ],
 })
 export class BillerModule {}

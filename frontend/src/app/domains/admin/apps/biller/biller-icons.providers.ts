@@ -4,7 +4,14 @@
  */
 import {
   lucideBadgeEuro,
+  lucideBanknote,
+  lucideCalendarCheck,
+  lucideCircleAlert,
+  lucideFileText,
+  lucideList,
+  lucideListChecks,
   lucideNfc,
+  lucidePlayCircle,
   lucideReceipt,
   lucideRoute,
   lucideSquareParking,
@@ -13,7 +20,14 @@ import {
 
 export const billerIcons = {
   lucideBadgeEuro,
+  lucideBanknote,
+  lucideCalendarCheck,
+  lucideCircleAlert,
+  lucideFileText,
+  lucideList,
+  lucideListChecks,
   lucideNfc,
+  lucidePlayCircle,
   lucideReceipt,
   lucideRoute,
   lucideSquareParking,
