@@ -3,7 +3,14 @@
  * @source cliter/biller
  */
 import { BillerHandlers, BillerRepositories, BillerServices } from '@app/biller';
-import { BillerBillingParameterReaderService } from '@app/biller/billing-run/shared';
+import { BillerCalculateInvoiceService } from '@app/biller/billing-run/application/calculate';
+import { BillerBillingInvoiceComposerService } from '@app/biller/billing-run/application/compose';
+import { BillerBillingRunWorkers } from '@app/biller/billing-run/application/workers';
+import {
+  BillerBillingParameterReaderService,
+  BillerBillingRunRollupService,
+  BillerBillingRunStageProgressService,
+} from '@app/biller/billing-run/shared';
 import { BillerTariffSeeder } from '@app/biller/shared';
 import { SharedModule } from '@aurora/shared.module';
 import { BillingQueueModule } from '@config/bullmq';
@@ -53,6 +60,11 @@ import { BillerTransitApiControllers, BillerTransitApiResolvers } from './transi
     BillerSeeder,
     BillerTariffSeeder, // manually maintained, re-apply after regen (design D11)
     BillerBillingParameterReaderService, // manually maintained, re-apply after regen (design D12)
+    BillerBillingRunStageProgressService, // manually maintained, re-apply after regen (design D3)
+    BillerBillingRunRollupService, // manually maintained, re-apply after regen (state machine)
+    BillerCalculateInvoiceService, // manually maintained, re-apply after regen (design D4)
+    BillerBillingInvoiceComposerService, // manually maintained, re-apply after regen (design D5/D6)
+    ...BillerBillingRunWorkers, // manually maintained, re-apply after regen (design D1/D15)
     ...BillerHandlers,
     ...BillerServices,
     ...BillerRepositories,
