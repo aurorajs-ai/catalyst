@@ -114,6 +114,22 @@ describe('billerBuildChargeConcepts', () => {
     ).toBe('10.01');
   });
 
+  it('bounds the derived concept at the invoice line column length', () => {
+    // Mutation this catches: prepending the prefix without bounding the result. `biller_charge`
+    // allows a 255-character concept and `biller_invoice_line.concept` is varchar(255), so the
+    // 21-character prefix overflows anything past 234. That insert fails inside the customer's
+    // transaction, so it rolls back, the job retries, exhausts its attempts and dead-letters —
+    // the customer is never invoiced and no operator action inside the engine recovers it. The
+    // composer calls the invoice-line SERVICE, not its handler, so `@ApplySchema` never fires on
+    // this path and will not catch it either.
+    const concepts = billerBuildChargeConcepts(
+      buildInput([buildCharge({ concept: 'x'.repeat(255) })]),
+    );
+
+    expect(concepts[0].concept).toHaveLength(255);
+    expect(concepts[0].concept.startsWith('Cargos adicionales – xxx')).toBe(true);
+  });
+
   it('reports a device count of zero even for a charge issued against a device', () => {
     // §4b.4 prints a dash: a charge is not attributed to a set of devices (design D4, point 4).
     const concepts = billerBuildChargeConcepts(buildInput([buildCharge({ deviceId: 'device-1' })]));

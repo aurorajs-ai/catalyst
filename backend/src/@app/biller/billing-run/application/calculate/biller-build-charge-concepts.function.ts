@@ -8,6 +8,9 @@ import type { BillerInvoiceConceptDraft } from './biller-invoice-concept.types';
 
 const ZERO = '0.00';
 
+/** `biller_invoice_line.concept` is `varchar(255)`; the derived text must fit it. */
+const INVOICE_LINE_CONCEPT_MAX_LENGTH = 255;
+
 /** By charge date, then by id — the tie-break that makes the line set byte-stable (design D4). */
 function byChargeDateThenId(
   left: BillerBillingChargeSnapshot,
@@ -40,7 +43,15 @@ export function billerBuildChargeConcepts(input: BillerBillingInput): BillerInvo
     .sort(byChargeDateThenId)
     .filter((charge) => billerAddAmounts(charge.amount) !== ZERO)
     .map((charge) => ({
-      concept: `Cargos adicionales – ${charge.concept}`,
+      // Bounded at the target column: `biller_charge.concept` allows 255 characters and
+      // `biller_invoice_line.concept` is varchar(255), so the prefix overflows anything past 234.
+      // That insert would fail inside the customer's transaction, rolling back its whole invoice,
+      // and the retry would fail identically until the job dead-lettered — a customer never
+      // invoiced, with no recovery inside the engine. Truncating the tail of a display string is
+      // the lesser harm, and the untruncated text is still on the charge it came from. The
+      // composer calls the invoice-line SERVICE rather than its handler, so `@ApplySchema` never
+      // runs on this path and cannot catch it either.
+      concept: `Cargos adicionales – ${charge.concept}`.slice(0, INVOICE_LINE_CONCEPT_MAX_LENGTH),
       deviceCount: 0,
       quantity: billerAddAmounts(1),
       // Normalised like its six sibling concepts, not carried verbatim. Adding a single value is

@@ -4,9 +4,14 @@
  *
  * Extracted from `billerAddAmounts` when change 3b added `billerMultiplyAmount`: two helpers each
  * parsing money with their own copy of "half away from zero at the column scale" is how the sum of
- * an invoice's lines and the VAT over their total come to disagree by a cent. Both callers' spec
- * tables cover these two functions; they have no spec of their own, and no consumer outside
- * `shared/functions/` — they are the private arithmetic core of the two public helpers.
+ * an invoice's lines and the VAT over their total come to disagree by a cent.
+ *
+ * These two functions are PUBLIC, not the private core of the other helpers: the totals rule
+ * imports them directly to round the invoice's tax rate at scale 4 and to test the sign that marks
+ * an invoice for refund, neither of which is an addition or a product. They have no spec file of
+ * their own; their three callers' tables cover them, and the rounding-tie and safe-integer rows
+ * live in `biller-multiply-amount.function.spec.ts`. An earlier version of this comment claimed
+ * they had no consumer outside this folder, which was already false when it was written.
  */
 
 /**

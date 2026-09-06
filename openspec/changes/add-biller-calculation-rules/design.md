@@ -202,9 +202,17 @@ does and what the worked example balances to: `19,96 × 0,21 = 4,19`.
 
 ### D6 — The refund counts whole months from the anniversary, and the month of cancellation is consumed
 
-Let `A` be the last anniversary of `deliveredAt` on or before `deregisteredAt` — the start of the
+Let `A` be the **first day of the anniversary month** on or before `deregisteredAt` — the start of the
 annual period the device was charged for — and `D` the deregistration date, which by construction lies
 inside `[A, A + 1 year)`.
+
+`A` is aligned to the MONTH, not to the anniversary date, because that is how the fee is charged:
+CN-1 compares only the month of `deliveredAt` against the period, and prints its covered window as
+whole months. Deriving `A` from the anniversary date put the two rules a year apart whenever the
+cancellation fell earlier in the anniversary month than the delivery day — the fee opened a fresh
+year while the refund believed the previous one was all but consumed, so a device delivered on the
+15th and cancelled on the 10th was charged a full year with nothing returned. Both rules now start
+from the same day.
 
 - **`MONTHLY` (default):** `consumed = months(A → D) + 1` (the cancellation month counts as consumed),
   `unconsumed = 12 − consumed`, and `refund = −feeAmount × unconsumed / 12`. The refunded window
@@ -223,10 +231,13 @@ months with the cancellation month consumed, which gives nine twelfths (April to
 example is the older text; the decision is the newer one. Recorded here so nobody re-derives the
 example's arithmetic and reports a defect.
 
-**Anniversary arithmetic edge case:** a device delivered on 29 February has no anniversary in a
-non-leap year. The anniversary is clamped to the last day of the month (28 February). This affects the
-refund only — CN-1's anniversary test compares the *month*, so a leap day never changes whether an
-annual fee is due.
+**The leap day is irrelevant to both rules.** A device delivered on 29 February once needed its
+anniversary clamped to the 28th in a non-leap year. It does not any more: both rules now reason about
+the anniversary MONTH, so 29 February and 1 February open the same annual period. The clamping helper
+that existed for it was deleted rather than left dead, because it encoded the day alignment this
+decision replaced and the next reader would have taken it for the canonical way to find an
+anniversary. A leap year still changes the `DAILY` denominator, which divides by the days the annual
+window actually contains.
 
 ### D7 — CN-5 implements the default branch only; the mid-period adjustment is deferred with its mechanism named
 
