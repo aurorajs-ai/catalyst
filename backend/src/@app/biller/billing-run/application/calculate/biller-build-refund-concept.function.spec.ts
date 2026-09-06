@@ -6,14 +6,22 @@ import type {
 
 import { billerBuildRefundConcept } from './biller-build-refund-concept.function';
 
-function buildDevice(overrides: Partial<BillerBillingDeviceSnapshot> = {}): BillerBillingDeviceSnapshot {
+function buildDevice(
+  overrides: Partial<BillerBillingDeviceSnapshot> = {},
+): BillerBillingDeviceSnapshot {
   return {
     id: 'device-1',
     code: 'D001',
     feeMode: 'ANNUAL',
     deliveredAt: '2020-01-01',
     deregisteredAt: null,
-    tariff: { id: 'tariff-1', code: 'T001', feeAmount: '120.00', validFrom: '2020-01-01', validTo: null },
+    tariff: {
+      id: 'tariff-1',
+      code: 'T001',
+      feeAmount: '120.00',
+      validFrom: '2020-01-01',
+      validTo: null,
+    },
     ...overrides,
   };
 }
@@ -38,7 +46,13 @@ function buildInput(billingCase: BillerRefundCase): BillerBillingInput {
       invoiceNumberFormat: 'FRA-{seq}-{period}',
       prorationBase: billingCase.prorationBase ?? 'MONTHLY',
     },
-    customer: { id: 'customer-1', code: 'C001', taxId: 'B12345678', status: 'ACTIVE', deregisteredAt: null },
+    customer: {
+      id: 'customer-1',
+      code: 'C001',
+      taxId: 'B12345678',
+      status: 'ACTIVE',
+      deregisteredAt: null,
+    },
     devices: billingCase.devices,
     transits: [],
     services: [],
@@ -195,7 +209,13 @@ describe('billerBuildRefundConcept', () => {
             buildDevice({
               deliveredAt: '2020-01-01',
               deregisteredAt: '2026-05-20',
-              tariff: { id: 'tariff-1', code: 'T001', feeAmount: '100.00', validFrom: '2020-01-01', validTo: null },
+              tariff: {
+                id: 'tariff-1',
+                code: 'T001',
+                feeAmount: '100.00',
+                validFrom: '2020-01-01',
+                validTo: null,
+              },
             }),
           ],
         }),
@@ -232,12 +252,22 @@ describe('billerBuildRefundConcept', () => {
         buildInput({
           ...MARCH_2026,
           devices: [
-            buildDevice({ id: 'device-1', deliveredAt: '2020-01-01', deregisteredAt: '2026-03-15' }),
+            buildDevice({
+              id: 'device-1',
+              deliveredAt: '2020-01-01',
+              deregisteredAt: '2026-03-15',
+            }),
             buildDevice({
               id: 'device-2',
               deliveredAt: '2021-02-10',
               deregisteredAt: '2026-03-20',
-              tariff: { id: 'tariff-2', code: 'T002', feeAmount: '60.00', validFrom: '2020-01-01', validTo: null },
+              tariff: {
+                id: 'tariff-2',
+                code: 'T002',
+                feeAmount: '60.00',
+                validFrom: '2020-01-01',
+                validTo: null,
+              },
             }),
           ],
         }),
@@ -250,6 +280,63 @@ describe('billerBuildRefundConcept', () => {
         deviceCount: 2,
         quantity: '2.00',
         netAmount: '-140.00',
+        sourceRef: null,
+      });
+    });
+
+    it('refunds eleven twelfths for a cancellation on the FIRST day of the anniversary month', () => {
+      // Mutation this catches: `monthStartThisYear <= deregisteredAt` weakened to `<`. That is the
+      // exact equality the month-aligned year rests on, and it is the one boundary no other fixture
+      // reaches: every other row cancels later in the month. Under `<` the year falls back twelve
+      // months, consumed becomes thirteen, unconsumed goes negative and the guard suppresses the
+      // refund entirely — so the customer is invoiced a whole fresh year for ONE day of service.
+      const concept = billerBuildRefundConcept(
+        buildInput({
+          period: '202605',
+          periodStart: '2026-05-01',
+          periodEnd: '2026-05-31',
+          devices: [buildDevice({ deliveredAt: '2024-05-15', deregisteredAt: '2026-05-01' })],
+        }),
+      );
+
+      expect(concept?.netAmount).toBe('-110.00');
+      expect(concept?.concept).toBe('Devolución cuota (prorrateo 01/06/2026 – 30/04/2027)');
+    });
+
+    it('counts only the devices whose refund carries money', () => {
+      // Mutation this catches: counting every device with unconsumed months, including one whose
+      // amount rounds to zero. The zero rule applies one level down too: a device that returns
+      // nothing must not inflate the device count, the quantity, or the printed window.
+      const concept = billerBuildRefundConcept(
+        buildInput({
+          ...MARCH_2026,
+          devices: [
+            buildDevice({
+              id: 'device-1',
+              deliveredAt: '2020-01-01',
+              deregisteredAt: '2026-03-15',
+            }),
+            buildDevice({
+              id: 'device-2',
+              deliveredAt: '2025-05-01',
+              deregisteredAt: '2026-03-31',
+              tariff: {
+                id: 'tariff-free',
+                code: 'FREE',
+                feeAmount: '0.00',
+                validFrom: '2020-01-01',
+                validTo: null,
+              },
+            }),
+          ],
+        }),
+      );
+
+      expect(concept).toEqual({
+        concept: 'Devolución cuota (prorrateo 01/04/2026 – 31/12/2026)',
+        deviceCount: 1,
+        quantity: '1.00',
+        netAmount: '-90.00',
         sourceRef: null,
       });
     });
@@ -308,8 +395,12 @@ describe('billerBuildRefundConcept', () => {
       // Mutation this catches: reading the proration base from configuration instead of from the
       // parameters frozen on the run — the two runs must disagree, and only because of the input.
       const devices = [buildDevice({ deliveredAt: '2020-01-01', deregisteredAt: '2026-03-15' })];
-      const monthly = billerBuildRefundConcept(buildInput({ ...MARCH_2026, prorationBase: 'MONTHLY', devices }));
-      const daily = billerBuildRefundConcept(buildInput({ ...MARCH_2026, prorationBase: 'DAILY', devices }));
+      const monthly = billerBuildRefundConcept(
+        buildInput({ ...MARCH_2026, prorationBase: 'MONTHLY', devices }),
+      );
+      const daily = billerBuildRefundConcept(
+        buildInput({ ...MARCH_2026, prorationBase: 'DAILY', devices }),
+      );
 
       expect(monthly?.netAmount).toBe('-90.00');
       expect(daily?.netAmount).toBe('-95.67');

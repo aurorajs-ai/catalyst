@@ -43,7 +43,13 @@ function buildInput(overrides: Partial<BillerBillingInput> = {}): BillerBillingI
         // July, so period 202607 IS this device's anniversary month — see the note above.
         deliveredAt: '2020-07-01',
         deregisteredAt: null,
-        tariff: { id: 'tariff-1', code: 'T001', feeAmount: '120.00', validFrom: '2020-01-01', validTo: null },
+        tariff: {
+          id: 'tariff-1',
+          code: 'T001',
+          feeAmount: '120.00',
+          validFrom: '2020-01-01',
+          validTo: null,
+        },
       },
     ],
     transits: [],
@@ -187,7 +193,13 @@ function buildEveryConceptInput(overrides: Partial<BillerBillingInput> = {}): Bi
       invoiceNumberFormat: 'FRA-{seq}-{period}',
       prorationBase: 'MONTHLY',
     },
-    customer: { id: 'customer-1', code: 'C001', taxId: 'B12345678', status: 'ACTIVE', deregisteredAt: null },
+    customer: {
+      id: 'customer-1',
+      code: 'C001',
+      taxId: 'B12345678',
+      status: 'ACTIVE',
+      deregisteredAt: null,
+    },
     devices: [
       {
         id: 'device-annual',
@@ -195,7 +207,13 @@ function buildEveryConceptInput(overrides: Partial<BillerBillingInput> = {}): Bi
         feeMode: 'ANNUAL',
         deliveredAt: '2020-07-15',
         deregisteredAt: null,
-        tariff: { id: 'tariff-1', code: 'T001', feeAmount: '120.00', validFrom: '2020-01-01', validTo: null },
+        tariff: {
+          id: 'tariff-1',
+          code: 'T001',
+          feeAmount: '120.00',
+          validFrom: '2020-01-01',
+          validTo: null,
+        },
       },
       {
         id: 'device-usage',
@@ -203,7 +221,13 @@ function buildEveryConceptInput(overrides: Partial<BillerBillingInput> = {}): Bi
         feeMode: 'PAY_PER_USE',
         deliveredAt: '2021-03-01',
         deregisteredAt: null,
-        tariff: { id: 'tariff-2', code: 'T002', feeAmount: '3.50', validFrom: '2020-01-01', validTo: null },
+        tariff: {
+          id: 'tariff-2',
+          code: 'T002',
+          feeAmount: '3.50',
+          validFrom: '2020-01-01',
+          validTo: null,
+        },
       },
       {
         id: 'device-leaving',
@@ -211,7 +235,13 @@ function buildEveryConceptInput(overrides: Partial<BillerBillingInput> = {}): Bi
         feeMode: 'ANNUAL',
         deliveredAt: '2019-01-10',
         deregisteredAt: '2026-07-20',
-        tariff: { id: 'tariff-3', code: 'T003', feeAmount: '60.00', validFrom: '2020-01-01', validTo: null },
+        tariff: {
+          id: 'tariff-3',
+          code: 'T003',
+          feeAmount: '60.00',
+          validFrom: '2020-01-01',
+          validTo: null,
+        },
       },
     ],
     transits: [
@@ -247,13 +277,43 @@ function buildEveryConceptInput(overrides: Partial<BillerBillingInput> = {}): Bi
       },
     ],
     services: [
-      { id: 'service-ora', serviceType: 'ORA', occurredAt: '2026-07-11T10:00:00.000Z', amount: '2.40', discountAmount: null },
-      { id: 'service-fuel', serviceType: 'EESS', occurredAt: '2026-07-14T07:20:00.000Z', amount: '45.00', discountAmount: '5.00' },
-      { id: 'service-food', serviceType: 'REST', occurredAt: '2026-07-18T13:40:00.000Z', amount: '12.50', discountAmount: null },
+      {
+        id: 'service-ora',
+        serviceType: 'ORA',
+        occurredAt: '2026-07-11T10:00:00.000Z',
+        amount: '2.40',
+        discountAmount: null,
+      },
+      {
+        id: 'service-fuel',
+        serviceType: 'EESS',
+        occurredAt: '2026-07-14T07:20:00.000Z',
+        amount: '45.00',
+        discountAmount: '5.00',
+      },
+      {
+        id: 'service-food',
+        serviceType: 'REST',
+        occurredAt: '2026-07-18T13:40:00.000Z',
+        amount: '12.50',
+        discountAmount: null,
+      },
     ],
     charges: [
-      { id: 'charge-b', deviceId: null, concept: 'Gestión de multa', amount: '6.50', chargedAt: '2026-07-20' },
-      { id: 'charge-a', deviceId: 'device-annual', concept: 'Reposición de dispositivo', amount: '15.00', chargedAt: '2026-07-08' },
+      {
+        id: 'charge-b',
+        deviceId: null,
+        concept: 'Gestión de multa',
+        amount: '6.50',
+        chargedAt: '2026-07-20',
+      },
+      {
+        id: 'charge-a',
+        deviceId: 'device-annual',
+        concept: 'Reposición de dispositivo',
+        amount: '15.00',
+        chargedAt: '2026-07-08',
+      },
     ],
     ...overrides,
   };
@@ -420,7 +480,13 @@ describe('BillerCalculateInvoiceService — nothing to bill (CN-11, extends BR-B
             feeMode: 'ANNUAL',
             deliveredAt: '2020-01-10',
             deregisteredAt: null,
-            tariff: { id: 'tariff-1', code: 'T001', feeAmount: '120.00', validFrom: '2020-01-01', validTo: null },
+            tariff: {
+              id: 'tariff-1',
+              code: 'T001',
+              feeAmount: '120.00',
+              validFrom: '2020-01-01',
+              validTo: null,
+            },
           },
         ],
         transits: [],
@@ -452,7 +518,13 @@ describe('BillerCalculateInvoiceService — nothing to bill (CN-11, extends BR-B
         transits: [],
         services: [],
         charges: [
-          { id: 'charge-a', deviceId: null, concept: 'Reposición de dispositivo', amount: '15.00', chargedAt: '2026-07-08' },
+          {
+            id: 'charge-a',
+            deviceId: null,
+            concept: 'Reposición de dispositivo',
+            amount: '15.00',
+            chargedAt: '2026-07-08',
+          },
         ],
       }),
     );
@@ -477,7 +549,13 @@ describe('BillerCalculateInvoiceService — nothing to bill (CN-11, extends BR-B
             feeMode: 'PAY_PER_USE',
             deliveredAt: '2020-03-01',
             deregisteredAt: null,
-            tariff: { id: 'tariff-0', code: 'T000', feeAmount: '0.00', validFrom: '2020-01-01', validTo: null },
+            tariff: {
+              id: 'tariff-0',
+              code: 'T000',
+              feeAmount: '0.00',
+              validFrom: '2020-01-01',
+              validTo: null,
+            },
           },
         ],
         transits: [
@@ -518,7 +596,13 @@ const DEVICE_LEAVING = {
   feeMode: 'ANNUAL' as const,
   deliveredAt: '2019-01-10',
   deregisteredAt: '2026-07-20',
-  tariff: { id: 'tariff-3', code: 'T003', feeAmount: '60.00', validFrom: '2020-01-01', validTo: null },
+  tariff: {
+    id: 'tariff-3',
+    code: 'T003',
+    feeAmount: '60.00',
+    validFrom: '2020-01-01',
+    validTo: null,
+  },
 };
 
 describe('BillerCalculateInvoiceService — a negative total is marked for refund (CN-12, BR-BILLER-016)', () => {
@@ -533,7 +617,13 @@ describe('BillerCalculateInvoiceService — a negative total is marked for refun
         transits: [],
         services: [],
         charges: [
-          { id: 'charge-a', deviceId: null, concept: 'Gestión de multa', amount: '5.00', chargedAt: '2026-07-08' },
+          {
+            id: 'charge-a',
+            deviceId: null,
+            concept: 'Gestión de multa',
+            amount: '5.00',
+            chargedAt: '2026-07-08',
+          },
         ],
       }),
     );
@@ -553,7 +643,13 @@ describe('BillerCalculateInvoiceService — a negative total is marked for refun
         transits: [],
         services: [],
         charges: [
-          { id: 'charge-a', deviceId: null, concept: 'Gestión de multa', amount: '40.00', chargedAt: '2026-07-08' },
+          {
+            id: 'charge-a',
+            deviceId: null,
+            concept: 'Gestión de multa',
+            amount: '40.00',
+            chargedAt: '2026-07-08',
+          },
         ],
       }),
     );
@@ -573,7 +669,13 @@ describe('BillerCalculateInvoiceService — a negative total is marked for refun
         transits: [],
         services: [],
         charges: [
-          { id: 'charge-a', deviceId: null, concept: 'Gestión de multa', amount: '25.00', chargedAt: '2026-07-08' },
+          {
+            id: 'charge-a',
+            deviceId: null,
+            concept: 'Gestión de multa',
+            amount: '25.00',
+            chargedAt: '2026-07-08',
+          },
         ],
       }),
     );

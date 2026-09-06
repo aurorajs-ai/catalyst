@@ -1,8 +1,13 @@
-import type { BillerBillingInput, BillerBillingServiceSnapshot } from '@app/biller/billing-run/domain';
+import type {
+  BillerBillingInput,
+  BillerBillingServiceSnapshot,
+} from '@app/biller/billing-run/domain';
 
 import { billerBuildServiceConcepts } from './biller-build-service-concepts.function';
 
-function buildService(overrides: Partial<BillerBillingServiceSnapshot> = {}): BillerBillingServiceSnapshot {
+function buildService(
+  overrides: Partial<BillerBillingServiceSnapshot> = {},
+): BillerBillingServiceSnapshot {
   return {
     id: 'service-1',
     serviceType: 'ORA',
@@ -25,7 +30,13 @@ function buildInput(services: BillerBillingServiceSnapshot[]): BillerBillingInpu
       invoiceNumberFormat: 'FRA-{seq}-{period}',
       prorationBase: 'MONTHLY',
     },
-    customer: { id: 'customer-1', code: 'C001', taxId: 'B12345678', status: 'ACTIVE', deregisteredAt: null },
+    customer: {
+      id: 'customer-1',
+      code: 'C001',
+      taxId: 'B12345678',
+      status: 'ACTIVE',
+      deregisteredAt: null,
+    },
     devices: [],
     transits: [],
     services,
@@ -120,8 +131,12 @@ describe('billerBuildServiceConcepts', () => {
   });
 
   it('emits only the concept that has services', () => {
-    const onlyParkings = billerBuildServiceConcepts(buildInput([buildService({ serviceType: 'ORA' })]));
-    const onlyOthers = billerBuildServiceConcepts(buildInput([buildService({ serviceType: 'EESS' })]));
+    const onlyParkings = billerBuildServiceConcepts(
+      buildInput([buildService({ serviceType: 'ORA' })]),
+    );
+    const onlyOthers = billerBuildServiceConcepts(
+      buildInput([buildService({ serviceType: 'EESS' })]),
+    );
 
     expect(onlyParkings).toHaveLength(1);
     expect(onlyParkings[0].concept).toBe('Parkings / Zona regulada');
@@ -142,7 +157,10 @@ describe('billerBuildServiceConcepts', () => {
   });
 
   it('does not mutate the input services', () => {
-    const input = buildInput([buildService({ id: 'service-2' }), buildService({ id: 'service-1', serviceType: 'EESS' })]);
+    const input = buildInput([
+      buildService({ id: 'service-2' }),
+      buildService({ id: 'service-1', serviceType: 'EESS' }),
+    ]);
     const before = JSON.parse(JSON.stringify(input));
 
     billerBuildServiceConcepts(input);

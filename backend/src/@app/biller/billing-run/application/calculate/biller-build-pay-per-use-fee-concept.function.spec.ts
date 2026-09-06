@@ -7,19 +7,29 @@ import type {
 
 import { billerBuildPayPerUseFeeConcept } from './biller-build-pay-per-use-fee-concept.function';
 
-function buildDevice(overrides: Partial<BillerBillingDeviceSnapshot> = {}): BillerBillingDeviceSnapshot {
+function buildDevice(
+  overrides: Partial<BillerBillingDeviceSnapshot> = {},
+): BillerBillingDeviceSnapshot {
   return {
     id: 'device-1',
     code: 'D001',
     feeMode: 'PAY_PER_USE',
     deliveredAt: '2020-03-01',
     deregisteredAt: null,
-    tariff: { id: 'tariff-1', code: 'T001', feeAmount: '3.50', validFrom: '2020-01-01', validTo: null },
+    tariff: {
+      id: 'tariff-1',
+      code: 'T001',
+      feeAmount: '3.50',
+      validFrom: '2020-01-01',
+      validTo: null,
+    },
     ...overrides,
   };
 }
 
-function buildTransit(overrides: Partial<BillerBillingTransitSnapshot> = {}): BillerBillingTransitSnapshot {
+function buildTransit(
+  overrides: Partial<BillerBillingTransitSnapshot> = {},
+): BillerBillingTransitSnapshot {
   return {
     id: 'transit-1',
     deviceId: 'device-1',
@@ -33,7 +43,9 @@ function buildTransit(overrides: Partial<BillerBillingTransitSnapshot> = {}): Bi
   };
 }
 
-function buildService(overrides: Partial<BillerBillingServiceSnapshot> = {}): BillerBillingServiceSnapshot {
+function buildService(
+  overrides: Partial<BillerBillingServiceSnapshot> = {},
+): BillerBillingServiceSnapshot {
   return {
     id: 'service-1',
     serviceType: 'ORA',
@@ -56,7 +68,13 @@ function buildInput(overrides: Partial<BillerBillingInput> = {}): BillerBillingI
       invoiceNumberFormat: 'FRA-{seq}-{period}',
       prorationBase: 'MONTHLY',
     },
-    customer: { id: 'customer-1', code: 'C001', taxId: 'B12345678', status: 'ACTIVE', deregisteredAt: null },
+    customer: {
+      id: 'customer-1',
+      code: 'C001',
+      taxId: 'B12345678',
+      status: 'ACTIVE',
+      deregisteredAt: null,
+    },
     devices: [buildDevice()],
     transits: [],
     services: [],
@@ -117,7 +135,10 @@ describe('billerBuildPayPerUseFeeConcept', () => {
   it('charges nothing when the customer consumed only one-off services — services never trigger it', () => {
     const concept = billerBuildPayPerUseFeeConcept(
       buildInput({
-        services: [buildService({ serviceType: 'ORA' }), buildService({ id: 'service-2', serviceType: 'EESS' })],
+        services: [
+          buildService({ serviceType: 'ORA' }),
+          buildService({ id: 'service-2', serviceType: 'EESS' }),
+        ],
       }),
     );
 
@@ -166,10 +187,19 @@ describe('billerBuildPayPerUseFeeConcept', () => {
           buildDevice({ id: 'device-1' }),
           buildDevice({
             id: 'device-2',
-            tariff: { id: 'tariff-2', code: 'T002', feeAmount: '4.25', validFrom: '2020-01-01', validTo: null },
+            tariff: {
+              id: 'tariff-2',
+              code: 'T002',
+              feeAmount: '4.25',
+              validFrom: '2020-01-01',
+              validTo: null,
+            },
           }),
         ],
-        transits: [buildTransit({ deviceId: 'device-1' }), buildTransit({ id: 'transit-2', deviceId: 'device-2' })],
+        transits: [
+          buildTransit({ deviceId: 'device-1' }),
+          buildTransit({ id: 'transit-2', deviceId: 'device-2' }),
+        ],
       }),
     );
 
@@ -204,7 +234,10 @@ describe('billerBuildPayPerUseFeeConcept', () => {
 
   it('charges nothing for a device deregistered before the period, however much it travelled (CN-2)', () => {
     const concept = billerBuildPayPerUseFeeConcept(
-      buildInput({ devices: [buildDevice({ deregisteredAt: '2026-06-30' })], transits: [buildTransit()] }),
+      buildInput({
+        devices: [buildDevice({ deregisteredAt: '2026-06-30' })],
+        transits: [buildTransit()],
+      }),
     );
 
     expect(concept).toBeNull();
@@ -212,7 +245,10 @@ describe('billerBuildPayPerUseFeeConcept', () => {
 
   it('charges in full a device deregistered inside the period', () => {
     const concept = billerBuildPayPerUseFeeConcept(
-      buildInput({ devices: [buildDevice({ deregisteredAt: '2026-07-15' })], transits: [buildTransit()] }),
+      buildInput({
+        devices: [buildDevice({ deregisteredAt: '2026-07-15' })],
+        transits: [buildTransit()],
+      }),
     );
 
     expect(concept?.netAmount).toBe('3.50');
@@ -223,7 +259,13 @@ describe('billerBuildPayPerUseFeeConcept', () => {
       buildInput({
         devices: [
           buildDevice({
-            tariff: { id: 'tariff-free', code: 'T000', feeAmount: '0.00', validFrom: '2020-01-01', validTo: null },
+            tariff: {
+              id: 'tariff-free',
+              code: 'T000',
+              feeAmount: '0.00',
+              validFrom: '2020-01-01',
+              validTo: null,
+            },
           }),
         ],
         transits: [buildTransit()],

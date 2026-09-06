@@ -81,7 +81,11 @@ function fromDayNumber(dayNumber: number): BillerDateParts {
   const era = Math.floor(shifted / 146097);
   const dayOfEra = shifted - era * 146097;
   const yearOfEra = Math.floor(
-    (dayOfEra - Math.floor(dayOfEra / 1460) + Math.floor(dayOfEra / 36524) - Math.floor(dayOfEra / 146096)) / 365,
+    (dayOfEra -
+      Math.floor(dayOfEra / 1460) +
+      Math.floor(dayOfEra / 36524) -
+      Math.floor(dayOfEra / 146096)) /
+      365,
   );
   const dayOfYear =
     dayOfEra - (365 * yearOfEra + Math.floor(yearOfEra / 4) - Math.floor(yearOfEra / 100));
@@ -91,18 +95,6 @@ function fromDayNumber(dayNumber: number): BillerDateParts {
   const shiftedYear = yearOfEra + era * 400;
 
   return { year: month <= 2 ? shiftedYear + 1 : shiftedYear, month, day };
-}
-
-/**
- * The anniversary of `date` in `year` — the same month and day, with 29 February clamped to the
- * 28th in a non-leap year (design D6). This affects the refund only: CN-1's anniversary test
- * compares the MONTH, so a leap day never changes whether an annual fee is due.
- */
-export function billerAnniversaryInYear(date: string, year: number): string {
-  const parts = parseDate(date);
-  const day = Math.min(parts.day, daysInMonth(year, parts.month));
-
-  return formatDate({ year, month: parts.month, day });
 }
 
 /**

@@ -40,7 +40,9 @@ function coveredWindow(period: string): string {
  * Every qualifying device necessarily shares that anniversary month, hence the same covered window,
  * so one summed line always suffices (design D4, point 1).
  */
-export function billerBuildAnnualFeeConcept(input: BillerBillingInput): BillerInvoiceConceptDraft | null {
+export function billerBuildAnnualFeeConcept(
+  input: BillerBillingInput,
+): BillerInvoiceConceptDraft | null {
   const periodMonth = input.period.slice(4, 6);
 
   const chargeable = input.devices.filter(
