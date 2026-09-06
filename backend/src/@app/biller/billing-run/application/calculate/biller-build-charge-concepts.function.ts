@@ -1,4 +1,7 @@
-import type { BillerBillingChargeSnapshot, BillerBillingInput } from '@app/biller/billing-run/domain';
+import type {
+  BillerBillingChargeSnapshot,
+  BillerBillingInput,
+} from '@app/biller/billing-run/domain';
 import { billerAddAmounts } from '@app/biller/billing-run/shared';
 
 import type { BillerInvoiceConceptDraft } from './biller-invoice-concept.types';
@@ -40,7 +43,12 @@ export function billerBuildChargeConcepts(input: BillerBillingInput): BillerInvo
       concept: `Cargos adicionales – ${charge.concept}`,
       deviceCount: 0,
       quantity: billerAddAmounts(1),
-      netAmount: charge.amount,
+      // Normalised like its six sibling concepts, not carried verbatim. Adding a single value is
+      // identity at the column scale, so BR-BILLER-003's "the amount is carried, never revalued"
+      // still holds; what it buys is the guarantee the composer relies on — every amount the
+      // calculator returns is already exact at two decimals, so the generated payload's `number`
+      // boundary cannot truncate one silently.
+      netAmount: billerAddAmounts(charge.amount),
       sourceRef: charge.id,
     }));
 }

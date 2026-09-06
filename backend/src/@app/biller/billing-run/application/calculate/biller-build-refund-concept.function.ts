@@ -1,8 +1,10 @@
-import type { BillerBillingDeviceSnapshot, BillerBillingInput } from '@app/biller/billing-run/domain';
+import type {
+  BillerBillingDeviceSnapshot,
+  BillerBillingInput,
+} from '@app/biller/billing-run/domain';
 import {
   billerAddAmounts,
   billerAddDaysToDate,
-  billerAnniversaryInYear,
   billerCountDaysInclusive,
   billerCountWholeMonths,
   billerFirstDayOfNextMonth,
@@ -69,7 +71,10 @@ function refundOf(
   }
 
   const yearOpen = annualPeriodStart(device, deregisteredAt);
-  const nextYearOpen = firstDayOfAnniversaryMonth(device.deliveredAt, Number(yearOpen.slice(0, 4)) + 1);
+  const nextYearOpen = firstDayOfAnniversaryMonth(
+    device.deliveredAt,
+    Number(yearOpen.slice(0, 4)) + 1,
+  );
   const windowEnd = billerAddDaysToDate(nextYearOpen, -1);
 
   if (input.parameters.prorationBase === 'DAILY') {
@@ -123,7 +128,9 @@ function refundOf(
  * Several devices deregistered in the same period aggregate into ONE line (design D4, row 2), whose
  * printed window spans the widest window they refund between them.
  */
-export function billerBuildRefundConcept(input: BillerBillingInput): BillerInvoiceConceptDraft | null {
+export function billerBuildRefundConcept(
+  input: BillerBillingInput,
+): BillerInvoiceConceptDraft | null {
   const refunds = input.devices
     .filter(
       (device) =>
@@ -133,7 +140,12 @@ export function billerBuildRefundConcept(input: BillerBillingInput): BillerInvoi
         device.deregisteredAt <= input.periodEnd,
     )
     .map((device) => refundOf(device, input))
-    .filter((refund): refund is BillerDeviceRefund => refund !== null);
+    .filter((refund): refund is BillerDeviceRefund => refund !== null)
+    // The zero rule, applied one level down: a device with unconsumed months whose amount still
+    // rounds to zero — a free tariff, or a fee small enough that its fraction disappears at scale
+    // 2 — returns nothing, so it must not inflate the device count, the quantity or the printed
+    // window of a line built from the devices that DO return money.
+    .filter((refund) => refund.netAmount !== ZERO);
 
   const netAmount = billerAddAmounts(...refunds.map((refund) => refund.netAmount));
 

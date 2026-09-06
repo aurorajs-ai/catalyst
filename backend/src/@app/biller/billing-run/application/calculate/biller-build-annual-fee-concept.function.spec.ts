@@ -1,15 +1,26 @@
-import type { BillerBillingDeviceSnapshot, BillerBillingInput } from '@app/biller/billing-run/domain';
+import type {
+  BillerBillingDeviceSnapshot,
+  BillerBillingInput,
+} from '@app/biller/billing-run/domain';
 
 import { billerBuildAnnualFeeConcept } from './biller-build-annual-fee-concept.function';
 
-function buildDevice(overrides: Partial<BillerBillingDeviceSnapshot> = {}): BillerBillingDeviceSnapshot {
+function buildDevice(
+  overrides: Partial<BillerBillingDeviceSnapshot> = {},
+): BillerBillingDeviceSnapshot {
   return {
     id: 'device-1',
     code: 'D001',
     feeMode: 'ANNUAL',
     deliveredAt: '2020-07-15',
     deregisteredAt: null,
-    tariff: { id: 'tariff-1', code: 'T001', feeAmount: '120.00', validFrom: '2020-01-01', validTo: null },
+    tariff: {
+      id: 'tariff-1',
+      code: 'T001',
+      feeAmount: '120.00',
+      validFrom: '2020-01-01',
+      validTo: null,
+    },
     ...overrides,
   };
 }
@@ -26,7 +37,13 @@ function buildInput(devices: BillerBillingDeviceSnapshot[]): BillerBillingInput 
       invoiceNumberFormat: 'FRA-{seq}-{period}',
       prorationBase: 'MONTHLY',
     },
-    customer: { id: 'customer-1', code: 'C001', taxId: 'B12345678', status: 'ACTIVE', deregisteredAt: null },
+    customer: {
+      id: 'customer-1',
+      code: 'C001',
+      taxId: 'B12345678',
+      status: 'ACTIVE',
+      deregisteredAt: null,
+    },
     devices,
     transits: [],
     services: [],
@@ -42,7 +59,9 @@ function buildInput(devices: BillerBillingDeviceSnapshot[]): BillerBillingInput 
  */
 describe('billerBuildAnnualFeeConcept', () => {
   it('charges the whole year in the anniversary month, with no reduction for the days elapsed', () => {
-    const concept = billerBuildAnnualFeeConcept(buildInput([buildDevice({ deliveredAt: '2020-07-15' })]));
+    const concept = billerBuildAnnualFeeConcept(
+      buildInput([buildDevice({ deliveredAt: '2020-07-15' })]),
+    );
 
     expect(concept).toEqual({
       concept: 'Cuota de Servicio (anual 07/2026 – 06/2027)',
@@ -56,21 +75,40 @@ describe('billerBuildAnnualFeeConcept', () => {
   it('names the twelve-month window the fee covers, starting at the period own month', () => {
     // Mutation this catches: a window that starts at the anniversary YEAR (07/2020) or that ends
     // twelve months later instead of eleven (07/2027) — the printed invoice's §4b.4 text.
-    const january = { ...buildInput([buildDevice({ deliveredAt: '2020-01-10' })]), period: '202601', periodStart: '2026-01-01', periodEnd: '2026-01-31' };
+    const january = {
+      ...buildInput([buildDevice({ deliveredAt: '2020-01-10' })]),
+      period: '202601',
+      periodStart: '2026-01-01',
+      periodEnd: '2026-01-31',
+    };
 
-    expect(billerBuildAnnualFeeConcept(january)?.concept).toBe('Cuota de Servicio (anual 01/2026 – 12/2026)');
+    expect(billerBuildAnnualFeeConcept(january)?.concept).toBe(
+      'Cuota de Servicio (anual 01/2026 – 12/2026)',
+    );
   });
 
   it('charges no fee in the month before and the month after the anniversary', () => {
-    const june = { ...buildInput([buildDevice({ deliveredAt: '2020-07-15' })]), period: '202606', periodStart: '2026-06-01', periodEnd: '2026-06-30' };
-    const august = { ...buildInput([buildDevice({ deliveredAt: '2020-07-15' })]), period: '202608', periodStart: '2026-08-01', periodEnd: '2026-08-31' };
+    const june = {
+      ...buildInput([buildDevice({ deliveredAt: '2020-07-15' })]),
+      period: '202606',
+      periodStart: '2026-06-01',
+      periodEnd: '2026-06-30',
+    };
+    const august = {
+      ...buildInput([buildDevice({ deliveredAt: '2020-07-15' })]),
+      period: '202608',
+      periodStart: '2026-08-01',
+      periodEnd: '2026-08-31',
+    };
 
     expect(billerBuildAnnualFeeConcept(june)).toBeNull();
     expect(billerBuildAnnualFeeConcept(august)).toBeNull();
   });
 
   it('charges the full annual fee in the delivery month itself, the first anniversary', () => {
-    const concept = billerBuildAnnualFeeConcept(buildInput([buildDevice({ deliveredAt: '2026-07-20' })]));
+    const concept = billerBuildAnnualFeeConcept(
+      buildInput([buildDevice({ deliveredAt: '2026-07-20' })]),
+    );
 
     expect(concept?.netAmount).toBe('120.00');
   });
@@ -92,7 +130,9 @@ describe('billerBuildAnnualFeeConcept', () => {
   });
 
   it('charges nothing for a device delivered after the period, anniversary month or not', () => {
-    const concept = billerBuildAnnualFeeConcept(buildInput([buildDevice({ deliveredAt: '2027-07-05' })]));
+    const concept = billerBuildAnnualFeeConcept(
+      buildInput([buildDevice({ deliveredAt: '2027-07-05' })]),
+    );
 
     expect(concept).toBeNull();
   });
@@ -106,7 +146,13 @@ describe('billerBuildAnnualFeeConcept', () => {
         buildDevice({
           id: 'device-2',
           deliveredAt: '2022-07-02',
-          tariff: { id: 'tariff-2', code: 'T002', feeAmount: '45.50', validFrom: '2020-01-01', validTo: null },
+          tariff: {
+            id: 'tariff-2',
+            code: 'T002',
+            feeAmount: '45.50',
+            validFrom: '2020-01-01',
+            validTo: null,
+          },
         }),
       ]),
     );
@@ -134,7 +180,13 @@ describe('billerBuildAnnualFeeConcept', () => {
     const concept = billerBuildAnnualFeeConcept(
       buildInput([
         buildDevice({
-          tariff: { id: 'tariff-free', code: 'T000', feeAmount: '0.00', validFrom: '2020-01-01', validTo: null },
+          tariff: {
+            id: 'tariff-free',
+            code: 'T000',
+            feeAmount: '0.00',
+            validFrom: '2020-01-01',
+            validTo: null,
+          },
         }),
       ]),
     );
@@ -143,7 +195,10 @@ describe('billerBuildAnnualFeeConcept', () => {
   });
 
   it('does not mutate the input devices', () => {
-    const input = buildInput([buildDevice(), buildDevice({ id: 'device-2', deliveredAt: '2020-03-01' })]);
+    const input = buildInput([
+      buildDevice(),
+      buildDevice({ id: 'device-2', deliveredAt: '2020-03-01' }),
+    ]);
     const before = JSON.parse(JSON.stringify(input));
 
     billerBuildAnnualFeeConcept(input);

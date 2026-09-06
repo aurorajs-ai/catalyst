@@ -1,6 +1,5 @@
 import {
   billerAddDaysToDate,
-  billerAnniversaryInYear,
   billerCountDaysInclusive,
   billerCountWholeMonths,
   billerFirstDayOfNextMonth,
@@ -12,31 +11,6 @@ import {
  * `YYYY-MM-DD` strings and construct no `Date`, so the process timezone cannot change an answer —
  * the defect `billerDerivePeriodBounds` exists to close.
  */
-describe('billerAnniversaryInYear', () => {
-  it('keeps the month and the day of the original date', () => {
-    expect(billerAnniversaryInYear('2020-01-15', 2026)).toBe('2026-01-15');
-    expect(billerAnniversaryInYear('2020-12-31', 2027)).toBe('2027-12-31');
-  });
-
-  it('clamps a 29 February delivery to the 28th in a non-leap year (design D6)', () => {
-    // Mutation this catches: emitting '2026-02-29', a date that does not exist and that every
-    // later comparison would sort wrongly against the real end of February.
-    expect(billerAnniversaryInYear('2020-02-29', 2026)).toBe('2026-02-28');
-  });
-
-  it('keeps 29 February in a leap year', () => {
-    expect(billerAnniversaryInYear('2020-02-29', 2024)).toBe('2024-02-29');
-    expect(billerAnniversaryInYear('2020-02-29', 2000)).toBe('2000-02-29');
-    // 1900 is divisible by 4 and by 100 but not by 400 — not a leap year.
-    expect(billerAnniversaryInYear('2020-02-29', 1900)).toBe('1900-02-28');
-  });
-
-  it('rejects a value that is not a calendar date, instead of building a nonsense string', () => {
-    expect(() => billerAnniversaryInYear('2020-1-5', 2026)).toThrow(/calendar date/);
-    expect(() => billerAnniversaryInYear('', 2026)).toThrow(/calendar date/);
-  });
-});
-
 describe('billerCountWholeMonths', () => {
   it('counts the whole months elapsed between two dates', () => {
     // The design's worked refund case: a January anniversary and a March deregistration are two

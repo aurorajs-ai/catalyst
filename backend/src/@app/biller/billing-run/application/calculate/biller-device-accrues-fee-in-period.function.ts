@@ -21,7 +21,8 @@ export function billerDeviceAccruesFeeInPeriod(
   periodEnd: string,
 ): boolean {
   const obligationHasOpened = device.deliveredAt <= periodEnd;
-  const obligationStillOpen = device.deregisteredAt === null || device.deregisteredAt >= periodStart;
+  const obligationStillOpen =
+    device.deregisteredAt === null || device.deregisteredAt >= periodStart;
 
   return obligationHasOpened && obligationStillOpen;
 }

@@ -3,7 +3,9 @@ import type { BillerBillingParameters } from '@app/biller/billing-run/domain';
 import { billerComposeInvoiceTotals } from './biller-compose-invoice-totals.function';
 import type { BillerInvoiceConceptDraft } from './biller-invoice-concept.types';
 
-function buildConcept(overrides: Partial<BillerInvoiceConceptDraft> = {}): BillerInvoiceConceptDraft {
+function buildConcept(
+  overrides: Partial<BillerInvoiceConceptDraft> = {},
+): BillerInvoiceConceptDraft {
   return {
     concept: 'Cuota de Servicio',
     deviceCount: 1,
@@ -14,7 +16,9 @@ function buildConcept(overrides: Partial<BillerInvoiceConceptDraft> = {}): Bille
   };
 }
 
-function buildParameters(overrides: Partial<BillerBillingParameters> = {}): BillerBillingParameters {
+function buildParameters(
+  overrides: Partial<BillerBillingParameters> = {},
+): BillerBillingParameters {
   return {
     vatRate: 0.21,
     vatRounding: 'TOTAL',
@@ -35,7 +39,10 @@ function buildParameters(overrides: Partial<BillerBillingParameters> = {}): Bill
  */
 describe('billerComposeInvoiceTotals', () => {
   it('applies the product definition worked example — 19,96 × 0,21 = 4,19', () => {
-    const draft = billerComposeInvoiceTotals([buildConcept({ netAmount: '19.96' })], buildParameters());
+    const draft = billerComposeInvoiceTotals(
+      [buildConcept({ netAmount: '19.96' })],
+      buildParameters(),
+    );
 
     expect(draft.netTotal).toBe('19.96');
     expect(draft.taxTotal).toBe('4.19');

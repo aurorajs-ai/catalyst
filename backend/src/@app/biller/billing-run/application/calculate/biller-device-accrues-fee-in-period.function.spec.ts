@@ -5,14 +5,22 @@ import { billerDeviceAccruesFeeInPeriod } from './biller-device-accrues-fee-in-p
 const PERIOD_START = '2026-07-01';
 const PERIOD_END = '2026-07-31';
 
-function buildDevice(overrides: Partial<BillerBillingDeviceSnapshot> = {}): BillerBillingDeviceSnapshot {
+function buildDevice(
+  overrides: Partial<BillerBillingDeviceSnapshot> = {},
+): BillerBillingDeviceSnapshot {
   return {
     id: 'device-1',
     code: 'D001',
     feeMode: 'ANNUAL',
     deliveredAt: '2020-07-15',
     deregisteredAt: null,
-    tariff: { id: 'tariff-1', code: 'T001', feeAmount: '120.00', validFrom: '2020-01-01', validTo: null },
+    tariff: {
+      id: 'tariff-1',
+      code: 'T001',
+      feeAmount: '120.00',
+      validFrom: '2020-01-01',
+      validTo: null,
+    },
     ...overrides,
   };
 }
@@ -38,10 +46,18 @@ describe('billerDeviceAccruesFeeInPeriod', () => {
   it('accrues for a device delivered exactly on the first and on the last day of the period', () => {
     // Boundary rows: an inclusive comparison written as exclusive drops a whole day of business.
     expect(
-      billerDeviceAccruesFeeInPeriod(buildDevice({ deliveredAt: '2026-07-01' }), PERIOD_START, PERIOD_END),
+      billerDeviceAccruesFeeInPeriod(
+        buildDevice({ deliveredAt: '2026-07-01' }),
+        PERIOD_START,
+        PERIOD_END,
+      ),
     ).toBe(true);
     expect(
-      billerDeviceAccruesFeeInPeriod(buildDevice({ deliveredAt: '2026-07-31' }), PERIOD_START, PERIOD_END),
+      billerDeviceAccruesFeeInPeriod(
+        buildDevice({ deliveredAt: '2026-07-31' }),
+        PERIOD_START,
+        PERIOD_END,
+      ),
     ).toBe(true);
   });
 
@@ -72,10 +88,18 @@ describe('billerDeviceAccruesFeeInPeriod', () => {
 
   it('accrues for a device deregistered on the last day of the period and after it', () => {
     expect(
-      billerDeviceAccruesFeeInPeriod(buildDevice({ deregisteredAt: '2026-07-31' }), PERIOD_START, PERIOD_END),
+      billerDeviceAccruesFeeInPeriod(
+        buildDevice({ deregisteredAt: '2026-07-31' }),
+        PERIOD_START,
+        PERIOD_END,
+      ),
     ).toBe(true);
     expect(
-      billerDeviceAccruesFeeInPeriod(buildDevice({ deregisteredAt: '2026-08-01' }), PERIOD_START, PERIOD_END),
+      billerDeviceAccruesFeeInPeriod(
+        buildDevice({ deregisteredAt: '2026-08-01' }),
+        PERIOD_START,
+        PERIOD_END,
+      ),
     ).toBe(true);
   });
 

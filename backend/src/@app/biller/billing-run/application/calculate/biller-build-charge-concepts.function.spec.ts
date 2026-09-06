@@ -1,8 +1,13 @@
-import type { BillerBillingChargeSnapshot, BillerBillingInput } from '@app/biller/billing-run/domain';
+import type {
+  BillerBillingChargeSnapshot,
+  BillerBillingInput,
+} from '@app/biller/billing-run/domain';
 
 import { billerBuildChargeConcepts } from './biller-build-charge-concepts.function';
 
-function buildCharge(overrides: Partial<BillerBillingChargeSnapshot> = {}): BillerBillingChargeSnapshot {
+function buildCharge(
+  overrides: Partial<BillerBillingChargeSnapshot> = {},
+): BillerBillingChargeSnapshot {
   return {
     id: 'charge-1',
     deviceId: null,
@@ -25,7 +30,13 @@ function buildInput(charges: BillerBillingChargeSnapshot[]): BillerBillingInput 
       invoiceNumberFormat: 'FRA-{seq}-{period}',
       prorationBase: 'MONTHLY',
     },
-    customer: { id: 'customer-1', code: 'C001', taxId: 'B12345678', status: 'ACTIVE', deregisteredAt: null },
+    customer: {
+      id: 'customer-1',
+      code: 'C001',
+      taxId: 'B12345678',
+      status: 'ACTIVE',
+      deregisteredAt: null,
+    },
     devices: [],
     transits: [],
     services: [],
@@ -42,8 +53,18 @@ describe('billerBuildChargeConcepts', () => {
   it('turns each charge into its own line, naming its own concept text', () => {
     const concepts = billerBuildChargeConcepts(
       buildInput([
-        buildCharge({ id: 'charge-1', concept: 'Reposición de dispositivo', amount: '15.00', chargedAt: '2026-07-08' }),
-        buildCharge({ id: 'charge-2', concept: 'Gestión de multa', amount: '6.50', chargedAt: '2026-07-20' }),
+        buildCharge({
+          id: 'charge-1',
+          concept: 'Reposición de dispositivo',
+          amount: '15.00',
+          chargedAt: '2026-07-08',
+        }),
+        buildCharge({
+          id: 'charge-2',
+          concept: 'Gestión de multa',
+          amount: '6.50',
+          chargedAt: '2026-07-20',
+        }),
       ]),
     );
 
@@ -79,11 +100,23 @@ describe('billerBuildChargeConcepts', () => {
     expect(concepts[0].netAmount).toBe('-20.00');
   });
 
+  it('emits the amount at the column scale, whatever shape it arrives in', () => {
+    // Mutation this catches: emitting `charge.amount` verbatim. This was the ONE concept whose
+    // amount escaped the two-decimal guarantee the composer relies on, so a value arriving as
+    // '15' or '10.005' reached a `decimal[12,2]` payload without passing a rounding step. The
+    // column cannot hold a third decimal today, but a driver handing the worker a number can
+    // still produce '15', and the invoice would print an amount shaped unlike every other line.
+    expect(
+      billerBuildChargeConcepts(buildInput([buildCharge({ amount: '15' })]))[0].netAmount,
+    ).toBe('15.00');
+    expect(
+      billerBuildChargeConcepts(buildInput([buildCharge({ amount: '10.005' })]))[0].netAmount,
+    ).toBe('10.01');
+  });
+
   it('reports a device count of zero even for a charge issued against a device', () => {
     // §4b.4 prints a dash: a charge is not attributed to a set of devices (design D4, point 4).
-    const concepts = billerBuildChargeConcepts(
-      buildInput([buildCharge({ deviceId: 'device-1' })]),
-    );
+    const concepts = billerBuildChargeConcepts(buildInput([buildCharge({ deviceId: 'device-1' })]));
 
     expect(concepts[0].deviceCount).toBe(0);
     expect(concepts[0].quantity).toBe('1.00');
@@ -100,12 +133,19 @@ describe('billerBuildChargeConcepts', () => {
       ]),
     );
 
-    expect(concepts.map((concept) => concept.sourceRef)).toEqual(['charge-a', 'charge-b', 'charge-c']);
+    expect(concepts.map((concept) => concept.sourceRef)).toEqual([
+      'charge-a',
+      'charge-b',
+      'charge-c',
+    ]);
   });
 
   it('emits no line for a charge whose amount is zero', () => {
     const concepts = billerBuildChargeConcepts(
-      buildInput([buildCharge({ id: 'charge-1', amount: '0.00' }), buildCharge({ id: 'charge-2', amount: '9.00' })]),
+      buildInput([
+        buildCharge({ id: 'charge-1', amount: '0.00' }),
+        buildCharge({ id: 'charge-2', amount: '9.00' }),
+      ]),
     );
 
     expect(concepts).toHaveLength(1);

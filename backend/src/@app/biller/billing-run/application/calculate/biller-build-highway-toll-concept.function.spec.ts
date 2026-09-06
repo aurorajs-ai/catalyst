@@ -6,7 +6,9 @@ import type {
 
 import { billerBuildHighwayTollConcept } from './biller-build-highway-toll-concept.function';
 
-function buildTransit(overrides: Partial<BillerBillingTransitSnapshot> = {}): BillerBillingTransitSnapshot {
+function buildTransit(
+  overrides: Partial<BillerBillingTransitSnapshot> = {},
+): BillerBillingTransitSnapshot {
   return {
     id: 'transit-1',
     deviceId: 'device-1',
@@ -20,14 +22,22 @@ function buildTransit(overrides: Partial<BillerBillingTransitSnapshot> = {}): Bi
   };
 }
 
-function buildDevice(overrides: Partial<BillerBillingDeviceSnapshot> = {}): BillerBillingDeviceSnapshot {
+function buildDevice(
+  overrides: Partial<BillerBillingDeviceSnapshot> = {},
+): BillerBillingDeviceSnapshot {
   return {
     id: 'device-1',
     code: 'D001',
     feeMode: 'PAY_PER_USE',
     deliveredAt: '2020-03-01',
     deregisteredAt: null,
-    tariff: { id: 'tariff-1', code: 'T001', feeAmount: '3.50', validFrom: '2020-01-01', validTo: null },
+    tariff: {
+      id: 'tariff-1',
+      code: 'T001',
+      feeAmount: '3.50',
+      validFrom: '2020-01-01',
+      validTo: null,
+    },
     ...overrides,
   };
 }
@@ -44,7 +54,13 @@ function buildInput(overrides: Partial<BillerBillingInput> = {}): BillerBillingI
       invoiceNumberFormat: 'FRA-{seq}-{period}',
       prorationBase: 'MONTHLY',
     },
-    customer: { id: 'customer-1', code: 'C001', taxId: 'B12345678', status: 'ACTIVE', deregisteredAt: null },
+    customer: {
+      id: 'customer-1',
+      code: 'C001',
+      taxId: 'B12345678',
+      status: 'ACTIVE',
+      deregisteredAt: null,
+    },
     devices: [],
     transits: [],
     services: [],
@@ -143,7 +159,10 @@ describe('billerBuildHighwayTollConcept', () => {
 
   it('bills a transit whose device is not among the customer devices at all', () => {
     const concept = billerBuildHighwayTollConcept(
-      buildInput({ devices: [], transits: [buildTransit({ deviceId: 'device-gone', netAmount: '7.20' })] }),
+      buildInput({
+        devices: [],
+        transits: [buildTransit({ deviceId: 'device-gone', netAmount: '7.20' })],
+      }),
     );
 
     expect(concept?.netAmount).toBe('7.20');
@@ -166,13 +185,18 @@ describe('billerBuildHighwayTollConcept', () => {
   it('emits no line when the period has no highway transit', () => {
     expect(billerBuildHighwayTollConcept(buildInput({ transits: [] }))).toBeNull();
     expect(
-      billerBuildHighwayTollConcept(buildInput({ transits: [buildTransit({ businessLine: 'OTHER' })] })),
+      billerBuildHighwayTollConcept(
+        buildInput({ transits: [buildTransit({ businessLine: 'OTHER' })] }),
+      ),
     ).toBeNull();
   });
 
   it('does not mutate the input transits', () => {
     const input = buildInput({
-      transits: [buildTransit({ id: 'transit-2' }), buildTransit({ id: 'transit-1', netAmount: '1.00' })],
+      transits: [
+        buildTransit({ id: 'transit-2' }),
+        buildTransit({ id: 'transit-1', netAmount: '1.00' }),
+      ],
     });
     const before = JSON.parse(JSON.stringify(input));
 
