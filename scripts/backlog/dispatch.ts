@@ -11,10 +11,11 @@
  *
  * Known simplifications, intentionally out of this change's scope (3.15–3.20) and left for the
  * executor-prompt-assets phase (tasks.md group 4) and later hardening:
- *   - `buildPrompt` assembles only the minimal prompt each lane's documented invocation needs
- *     (`trabajemos <id>` for frontier, the task's own `--plain` view for local) — the full
- *     five-block executor prompt (hook precompute, skill paths, delegation contract, operating
- *     envelope) is task-group 4's "Executor prompt assets" work.
+ *   - `buildPrompt` now assembles the full five-block executor prompt (`prompt.ts`) for a
+ *     `lane:local` task — hook precompute, matched skill paths, the delegation contract, and the
+ *     operating envelope, with `filesToTouch` still empty per the simplification noted below — and
+ *     keeps the minimal "trabajemos <id>" entry for `lane:frontier` (spec: "Headless orchestrator
+ *     entry" — a frontier worker enters the SAME way an interactive session would).
  *   - The local lane's Sonnet reviewer and the mechanical format/lint/test triad are wired through
  *     `close.ts`'s existing runner shape but with a minimal real implementation (prettier --check
  *     only); the fuller reviewer subprocess and scoped-test wiring are the same follow-up.
@@ -30,6 +31,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isSkillTriggerIndex, loadJsonIndex } from '../_catalog-runtime/index.js';
 import { findRepoRoot } from '../_catalog-runtime/repo-root.js';
 import type { CloseRunners } from './close.js';
 import {
@@ -41,13 +43,29 @@ import {
   type RunOnceContext,
   type SingleFlightFs,
 } from './entry.js';
-import { loadLaneConfig, type FrontierLaneSettings, type Launch, type LocalLaneSettings } from './launch.js';
+import { SECURITY_PATH_PATTERNS } from './guards.js';
+import { loadLaneConfig, resetInjectorCache, type FrontierLaneSettings, type Launch, type LocalLaneSettings } from './launch.js';
 import type { MaintenanceContext, MaintenanceGit } from './maintenance.js';
 import { notify } from './notify.js';
+import {
+  assembleExecutorPrompt,
+  computeHookOutputs,
+  extractDelegationContract,
+  matchSkillPaths,
+  parseAcceptanceCriteria,
+  parseDefinitionOfDone,
+  parseLastComment,
+  parseTestCommand,
+  type HookRunners,
+  type OperatingEnvelope,
+} from './prompt.js';
 import { isProcessAlive } from './slots.js';
-import { TASK_STATUS, type DispatchLock, type SlotRegistry, type Task, type TaskStatus } from './types.js';
+import { LANE, TASK_STATUS, type DispatchLock, type SlotRegistry, type Task, type TaskStatus } from './types.js';
 
 const DISPATCH_SUBDIR = '.backlog/.dispatch';
+const SKILL_TRIGGERS_INDEX_FILE = '.claude/skills-triggers-index.json';
+const DELEGATION_CONTRACT_FILE = '.claude/skills/catalyst-delegation/SKILL.md';
+const WORKER_SYSTEM_PROMPT_PATH = '.claude/skills/catalyst-backlog/worker-system-prompt.md';
 
 // ── Board loader: `backlog task list/view --plain` → `Task[]` ─────────────────
 
@@ -197,19 +215,26 @@ function realBacklog(mainCheckoutPath: string) {
   };
 }
 
-function realGit(mainCheckoutPath: string): MaintenanceGit {
-  const resolveSlotPath = (branch: string): string => {
-    const taskId = branch.replace(/^task\//, '');
-    const slotsPath = path.join(mainCheckoutPath, DISPATCH_SUBDIR, 'slots.json');
-    if (fs.existsSync(slotsPath)) {
-      const registry = JSON.parse(fs.readFileSync(slotsPath, 'utf8')) as SlotRegistry;
-      const slot = registry.slots.find((entry) => entry.taskId === taskId);
-      if (slot) {
-        return slot.path;
-      }
+/**
+ * Looks up the worktree slot currently assigned to `taskId` in `slots.json`, falling back to the
+ * main checkout when no slot is assigned yet (e.g. the lookup runs before slot acquisition writes
+ * the registry). Shared by every real collaborator below that needs "the directory this task's
+ * work actually lives in" — the git helpers, the close runners, and the executor-prompt assembly.
+ */
+function findSlotPathForTask(mainCheckoutPath: string, taskId: string): string {
+  const slotsPath = path.join(mainCheckoutPath, DISPATCH_SUBDIR, 'slots.json');
+  if (fs.existsSync(slotsPath)) {
+    const registry = JSON.parse(fs.readFileSync(slotsPath, 'utf8')) as SlotRegistry;
+    const slot = registry.slots.find((entry) => entry.taskId === taskId);
+    if (slot) {
+      return slot.path;
     }
-    return mainCheckoutPath;
-  };
+  }
+  return mainCheckoutPath;
+}
+
+function realGit(mainCheckoutPath: string): MaintenanceGit {
+  const resolveSlotPath = (branch: string): string => findSlotPathForTask(mainCheckoutPath, branch.replace(/^task\//, ''));
 
   return {
     hasPendingBacklogChanges: (): boolean => {
@@ -251,11 +276,7 @@ function runOsascript(args: string[]): void {
 }
 
 function buildCloseRunners(mainCheckoutPath: string, repoRoot: string, task: Task, attempt: number, branch: string): CloseRunners {
-  const slotPath = (): string => {
-    const slotsPath = path.join(mainCheckoutPath, DISPATCH_SUBDIR, 'slots.json');
-    const registry = JSON.parse(fs.readFileSync(slotsPath, 'utf8')) as SlotRegistry;
-    return registry.slots.find((entry) => entry.taskId === task.id)?.path ?? mainCheckoutPath;
-  };
+  const slotPath = (): string => findSlotPathForTask(mainCheckoutPath, task.id);
 
   return {
     scopeCheck: () => ({ ok: true }), // real diffing against declaredFiles is a follow-up — see file header.
@@ -305,6 +326,94 @@ function buildCloseRunners(mainCheckoutPath: string, repoRoot: string, task: Tas
       notify(`${task.id} blocked: ${details.reason}`, details.logPath, runOsascript);
     },
   };
+}
+
+// ── Executor prompt assembly (tasks.md 4.2/4.3) ───────────────────────────────
+//
+// Runs the two hooks the SAME way the harness itself does (`npx --loglevel=error tsx <hook>`,
+// see `.claude/settings.json`), just fed synthetic stdin instead of a live UserPromptSubmit/
+// PreToolUse event — Phase 1 spike 1.3's confirmed approach. `cwd` is always the task's own
+// worktree slot, so both hooks resolve their repo root (and, for the BR injector, its per-slot
+// `.claude/.cache/br-injected.json`) against that checkout, not the main one.
+
+function runHookScript(repoRoot: string, hookRelativePath: string, cwd: string, stdinPayload: unknown): string {
+  try {
+    const result = execFileSync('npx', ['--loglevel=error', 'tsx', path.join(repoRoot, hookRelativePath)], {
+      input: JSON.stringify(stdinPayload),
+      cwd,
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'ignore'],
+    });
+    return result;
+  } catch {
+    return ''; // Fail open — an unavailable/erroring hook must never block prompt assembly.
+  }
+}
+
+function buildHookRunners(repoRoot: string, cwd: string): HookRunners {
+  return {
+    resetInjectorCache: () => resetInjectorCache(cwd),
+    runInjectPromptContext: (prompt) => runHookScript(repoRoot, '.claude/hooks/inject-prompt-context.ts', cwd, { prompt, cwd }),
+    runBusinessRulesInjector: (filePath) => {
+      const raw = runHookScript(repoRoot, '.claude/hooks/business-rules-injector.ts', cwd, {
+        tool_name: 'Edit',
+        tool_input: { file_path: filePath },
+        cwd,
+      });
+      try {
+        const parsed = JSON.parse(raw) as { hookSpecificOutput?: { additionalContext?: string } };
+        return parsed.hookSpecificOutput?.additionalContext ?? '';
+      } catch {
+        return ''; // No JSON on stdout — the hook found nothing to inject for this file.
+      }
+    },
+  };
+}
+
+/**
+ * Builds the local lane's full five-block executor prompt (design.md's "Executor prompt
+ * contract"; `prompt.ts`'s `assembleExecutorPrompt`). `taskText` is the same
+ * `backlog task view --plain` output the board loader already knows how to fetch; the operating
+ * envelope's acceptance criteria, Definition of Done, and test command are parsed back out of that
+ * same text (there is no structured CLI field for any of the three — see prompt.ts's own header),
+ * and a retry (`attempt > 1`) carries the task's most recent comment plus the prior attempt's
+ * `review.md`, when one was written.
+ */
+function buildLocalExecutorPrompt(mainCheckoutPath: string, repoRoot: string, task: Task, attempt: number): string {
+  let taskText: string;
+  try {
+    taskText = execFileSync('backlog', ['task', 'view', task.id, '--plain'], { cwd: mainCheckoutPath, encoding: 'utf8' });
+  } catch (error) {
+    taskText = `Task ${task.id} (backlog task view failed: ${String(error)})`;
+  }
+
+  const declaredFiles = task.filesToTouch;
+  const slotDir = findSlotPathForTask(mainCheckoutPath, task.id);
+  const hookOutputs = computeHookOutputs(buildHookRunners(repoRoot, slotDir), task, declaredFiles);
+  const triggersIndex = loadJsonIndex(repoRoot, SKILL_TRIGGERS_INDEX_FILE, isSkillTriggerIndex) ?? { skills: [] };
+  const skillPaths = matchSkillPaths(declaredFiles, triggersIndex);
+  const contract = extractDelegationContract(fs.readFileSync(path.join(repoRoot, DELEGATION_CONTRACT_FILE), 'utf8'));
+
+  const envelope: OperatingEnvelope = {
+    allowedFiles: declaredFiles,
+    forbiddenPaths: SECURITY_PATH_PATTERNS,
+    testCommand: parseTestCommand(taskText) ?? 'No test command declared on the task — stop and return needs-guidance.',
+    acceptanceCriteria: parseAcceptanceCriteria(taskText),
+    dod: parseDefinitionOfDone(taskText),
+  };
+
+  const blockedComment = attempt > 1 ? parseLastComment(taskText) : null;
+  const reviewPath = path.join(mainCheckoutPath, DISPATCH_SUBDIR, task.id, `intento-${attempt - 1}`, 'review.md');
+  const reviewerFindings = attempt > 1 && fs.existsSync(reviewPath) ? fs.readFileSync(reviewPath, 'utf8') : undefined;
+
+  return assembleExecutorPrompt({
+    task: taskText,
+    hookOutputs,
+    skillPaths,
+    contract,
+    envelope,
+    retry: blockedComment ? { blockedComment, reviewerFindings } : undefined,
+  });
 }
 
 // ── main ────────────────────────────────────────────────────────────────────────
@@ -399,14 +508,12 @@ function main(): void {
         fs.writeFileSync(file, JSON.stringify(lock, null, 2));
       },
       setInProgress: (taskId) => realBacklog(mainCheckoutPath).setStatus(taskId, TASK_STATUS.IN_PROGRESS),
-      resetInjectorCache: (slotDir) => {
-        const cacheFile = path.join(slotDir, '.claude', '.cache', 'br-injected.json');
-        if (fs.existsSync(cacheFile)) {
-          fs.rmSync(cacheFile);
-        }
-      },
-      buildPrompt: (task) => `trabajemos ${task.id}`, // minimal placeholder — see file header.
-      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      resetInjectorCache,
+      buildPrompt: (task, attempt) =>
+        task.lane === LANE.LOCAL
+          ? buildLocalExecutorPrompt(mainCheckoutPath, repoRoot, task, attempt)
+          : `trabajemos ${task.id}`, // frontier: same deterministic entry an interactive session uses.
+      workerSystemPromptPath: WORKER_SYSTEM_PROMPT_PATH,
       laneConfig,
       loadLocalSettings: (): LocalLaneSettings =>
         JSON.parse(fs.readFileSync(path.join(repoRoot, laneConfig.lanes.local.settings), 'utf8')) as LocalLaneSettings,

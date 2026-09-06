@@ -131,7 +131,7 @@
 
 ## 4. Executor prompt assets
 
-- [ ] 4.1 Write `.claude/skills/catalyst-backlog/worker-system-prompt.md` (~600 tokens): role and
+- [x] 4.1 Write `.claude/skills/catalyst-backlog/worker-system-prompt.md` (~600 tokens): role and
       single objective, the loop (read the task, write the failing test, make it pass, run the
       scoped test, report), hard limits (declared files only, never `.backlog/`, never a security
       path, no new artifacts), the Phase 0 fixes (no indentation number, "match the Prettier
@@ -139,68 +139,68 @@
       format (per-file changes, test command and result, AC coverage, `skill_resolution` and
       `status`); verify by reading it back and confirming every listed element is present
       (implements headless-harness-execution: Executor conduct constraints)
-- [ ] 4.2 Write a failing test for prompt assembly — the five ordered blocks (task text, precomputed
+- [x] 4.2 Write a failing test for prompt assembly — the five ordered blocks (task text, precomputed
       hook outputs, injected skill paths, the delegation contract verbatim, the operating envelope),
       and that a retry's assembled prompt includes the prior `Blocked` comment and reviewer findings
       — `scripts/backlog/prompt.test.ts`, run with
       `node --import tsx --test scripts/backlog/prompt.test.ts`
-- [ ] 4.3 Implement `scripts/backlog/prompt.ts` (assembles the executor's user prompt from
+- [x] 4.3 Implement `scripts/backlog/prompt.ts` (assembles the executor's user prompt from
       `backlog task view <id> --plain`, the hook outputs computed via 1.3's approach, matched skill
       paths, and the delegation contract) to make 4.2 pass, and wire it into `launch.ts`'s local-lane
       branch (implements headless-harness-execution: Executor startup contract)
 
 ## 5. Skill `catalyst-backlog`
 
-- [ ] 5.1 Write `.claude/skills/catalyst-backlog/SKILL.md` with the eleven sections from design.md's
+- [x] 5.1 Write `.claude/skills/catalyst-backlog/SKILL.md` with the eleven sections from design.md's
       outline: when to use; field mapping table; label taxonomy; the task rule; when the
       orchestrator creates it; the PRD planning loop; subtask rules; the allowed-new-artifacts
       field; the Entrada gate criterion; DoD defaults; how to release a `Blocked` task; verify by
       confirming all eleven headings are present (implements backlog-task-lifecycle: Task creation
       rule by tier, Subtask creation, PRD planning loop, Worker-proposed triage correction)
-- [ ] 5.2 Invoke `catalyst-update-skill-registry` to regenerate `.claude/skills/REGISTRY.md`; verify
+- [x] 5.2 Invoke `catalyst-update-skill-registry` to regenerate `.claude/skills/REGISTRY.md`; verify
       the new `catalyst-backlog` entry appears with its trigger and path
 
 ## 6. Root `CLAUDE.md` amendments
 
-- [ ] 6.1 Add the Worktree Gate closing clause on headless execution (the dispatcher's slot already
+- [x] 6.1 Add the Worktree Gate closing clause on headless execution (the dispatcher's slot already
       satisfies the gate) verbatim from design.md's candidate wording; verify with
       `grep -n "Headless execution:" CLAUDE.md` (implements headless-harness-execution: Worktree Gate
       satisfied by the slot)
-- [ ] 6.2 Add the Task-Weight Triage note on the dispatched-Minor exception (TDD and a reviewer pass
+- [x] 6.2 Add the Task-Weight Triage note on the dispatched-Minor exception (TDD and a reviewer pass
       apply even to a dispatched Minor) verbatim from design.md; verify with
       `grep -n "Exception — dispatched Minor" CLAUDE.md` (implements headless-harness-execution:
       Dispatched-Minor exception to the tier table)
-- [ ] 6.3 Add the Task-Weight Triage paragraph requiring a Backlog task for every Medium and Complex
+- [x] 6.3 Add the Task-Weight Triage paragraph requiring a Backlog task for every Medium and Complex
       request, created via `catalyst-backlog`, verbatim from design.md; verify with
       `grep -n "Every Medium and Complex request gets a Backlog task" CLAUDE.md` (implements
       backlog-task-lifecycle: Task creation rule by tier)
-- [ ] 6.4 Add the new "Task Gate (ZEROTH gate)" section before the Intent Gate, verbatim from
+- [x] 6.4 Add the new "Task Gate (ZEROTH gate)" section before the Intent Gate, verbatim from
       design.md's candidate wording; verify with `grep -n "Task Gate (ZEROTH gate)" CLAUDE.md`
       (implements backlog-task-lifecycle: Entrada-de-prompt gate, Session pre-check before starting a
       named task)
-- [ ] 6.5 Add the Architectural Artifact Gate's "Headless invariant" closing clause verbatim from
+- [x] 6.5 Add the Architectural Artifact Gate's "Headless invariant" closing clause verbatim from
       design.md; verify with `grep -n "Headless invariant" CLAUDE.md` (implements
       headless-harness-execution: Every human-required gate ends in Blocked with the question)
-- [ ] 6.6 Add the SDD Workflow clause that a headless run always executes in Automatic mode, without
+- [x] 6.6 Add the SDD Workflow clause that a headless run always executes in Automatic mode, without
       asking, verbatim from design.md; verify with
       `grep -n "the execution mode is \*\*Automatic\*\*" CLAUDE.md` (implements
       headless-harness-execution: Automatic SDD execution mode in headless)
 
 ## 7. Hook extension `inject-prompt-context.ts`
 
-- [ ] 7.1 Write a failing test for the new task block builder — matches `/\b<prefix>-\d+\b/i`
+- [x] 7.1 Write a failing test for the new task block builder — matches `/\b<prefix>-\d+\b/i`
       against the prompt using `task_prefix` read from `.backlog/config.yml`, verifies the task via
       a mocked `backlog task view <id> --plain`, truncates at `MAX_TASK_BLOCK_CHARS`, returns `null`
       on no match / task absent / CLI failure or timeout, and orders the block before the existing
       skill block — add to `.claude/hooks/inject-prompt-context.test.ts`, run with `pnpm test:hooks`
-- [ ] 7.2 Implement the task block builder in `.claude/hooks/inject-prompt-context.ts` (exported for
+- [x] 7.2 Implement the task block builder in `.claude/hooks/inject-prompt-context.ts` (exported for
       the test harness, `BACKLOG_CWD` set to the root returned by `findRepoRoot`, fails open on every
       error path with exit 0) to make 7.1 pass (implements backlog-task-lifecycle: Entrada-de-prompt
       gate — the mechanical half)
 
 ## 8. Documentation
 
-- [ ] 8.1 Write `scripts/backlog/README.md`: the module table (entry, maintenance, guards, slots,
+- [x] 8.1 Write `scripts/backlog/README.md`: the module table (entry, maintenance, guards, slots,
       launch, close, parent, render), the on-disk data layout under `.backlog/.dispatch/`, the two
       lane profiles and `lanes.yaml`, the launchd install steps referencing 2.4's plist, and the
       three npm scripts; verify by confirming the file documents every module listed in design.md's
