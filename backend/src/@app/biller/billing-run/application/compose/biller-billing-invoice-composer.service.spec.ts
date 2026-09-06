@@ -147,6 +147,46 @@ describe('BillerBillingInvoiceComposerService', () => {
     );
   });
 
+  it('persists each line with the sort of its own position, so the printed order survives', async () => {
+    // Mutation this catches: `sort: 0` for every line. The whole point of the calculator emitting
+    // its concepts in a fixed order is that the invoice prints them in that order; a constant sort
+    // collapses it, and every reader downstream sees an arbitrary order instead. Measured before
+    // this test existed: `sort: index` changed to `sort: 0` passed all 249 tests of the module.
+    findInvoiceService.main.mockResolvedValue(undefined);
+    tx.execute.mockResolvedValue({ rows: [{ seq: '1' }] });
+
+    const line = (concept: string) => ({
+      concept,
+      deviceCount: 1,
+      quantity: '1.00',
+      netAmount: '10.00',
+      taxRate: '0.21',
+      grossAmount: '12.10',
+      sourceRef: null,
+    });
+
+    await service.compose(
+      buildInput({
+        draft: {
+          lines: [line('Cuota de Servicio'), line('Peajes Autopistas'), line('Cargos adicionales – Soporte')],
+          netTotal: '30.00',
+          taxTotal: '6.30',
+          grossTotal: '36.30',
+          toRefund: false,
+        },
+      }),
+      { repositoryOptions: { transaction: tx } } as never,
+    );
+
+    const [persistedLines] = createInvoiceLinesService.main.mock.calls[0];
+
+    expect(persistedLines.map((persisted: { concept: string; sort: number }) => [persisted.concept, persisted.sort])).toEqual([
+      ['Cuota de Servicio', 0],
+      ['Peajes Autopistas', 1],
+      ['Cargos adicionales – Soporte', 2],
+    ]);
+  });
+
   it('never accepts an externally supplied invoice number — the input type has no such member', () => {
     // Compile-time pin of design D5/spec "A client cannot supply the number": the compose input
     // type structurally has no `number` field, so a caller attempting to set one fails to build.

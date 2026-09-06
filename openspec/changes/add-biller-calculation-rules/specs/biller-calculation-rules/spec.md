@@ -238,10 +238,14 @@ gross amounts, which under `TOTAL` rounding may differ from it by at most one ce
 - **WHEN** any invoice is produced
 - **THEN** the sum of its lines' net amounts equals its pre-tax total exactly, and its gross total equals that pre-tax total plus its tax total
 
-#### Scenario: Rounding once over the total is the default
+#### Scenario: Rounding once over the total
 
-- **WHEN** a run is launched with no explicit rounding parameter and produces an invoice
+- **WHEN** a run is launched with its rounding parameter set to total and produces an invoice
 - **THEN** the tax is the rate applied to the whole base and rounded once to two decimals
+
+Total rounding is the product's default, but the engine never assumes it: a run launched with the
+parameter missing or empty fails at launch naming the key, per BR-BILLER-012, because a silent
+default here is a wrong invoice.
 
 #### Scenario: Rounding per line is selectable
 
