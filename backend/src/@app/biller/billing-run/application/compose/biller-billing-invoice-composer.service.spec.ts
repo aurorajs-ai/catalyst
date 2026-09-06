@@ -141,10 +141,28 @@ describe('BillerBillingInvoiceComposerService', () => {
       { repositoryOptions: { transaction: tx } } as never,
     );
 
-    expect(createInvoiceLinesService.main).toHaveBeenCalledWith(
-      [expect.objectContaining({ concept: 'Annual fee', netAmount: 100 })],
-      expect.anything(),
-    );
+    // Whole-object, not objectContaining. Measured before this assertion existed: replacing
+    // `deviceCount`, `taxRate` and `sourceRef` with constants in the mapping passed all 2143
+    // tests, and `deviceCount: 1` is the column's own default so the corruption is invisible in
+    // the data too. This is the last hop before a customer's printed invoice, so every field the
+    // calculator hands over is pinned here.
+    const [persistedLines] = createInvoiceLinesService.main.mock.calls[0];
+
+    expect(persistedLines).toEqual([
+      {
+        id: expect.any(String),
+        invoiceId: expect.any(String),
+        concept: 'Annual fee',
+        deviceId: null,
+        deviceCount: 1,
+        quantity: 1,
+        netAmount: 100,
+        taxRate: 0.21,
+        grossAmount: 121,
+        sourceRef: 'device-1',
+        sort: 0,
+      },
+    ]);
   });
 
   it('persists each line with the sort of its own position, so the printed order survives', async () => {
