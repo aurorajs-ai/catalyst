@@ -39,6 +39,9 @@ function coveredWindow(period: string): string {
  *
  * Every qualifying device necessarily shares that anniversary month, hence the same covered window,
  * so one summed line always suffices (design D4, point 1).
+ *
+ * @rule BR-BILLER-019 — la cuota anual, en el mes del aniversario y solo ahi
+ * @rule BR-BILLER-001 — el aniversario es `deliveredAt`
  */
 export function billerBuildAnnualFeeConcept(
   input: BillerBillingInput,

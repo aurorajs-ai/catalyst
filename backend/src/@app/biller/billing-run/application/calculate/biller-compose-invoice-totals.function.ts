@@ -48,6 +48,9 @@ const RATE_SCALE = 4;
  * CN-12 — an invoice whose lines sum to a NEGATIVE pre-tax total is produced with that negative
  * total and flagged `toRefund`, so the run excludes it from the remittance it collects
  * (implements BR-BILLER-016). A total of exactly zero is not a refund: nothing is owed back.
+ *
+ * @rule BR-BILLER-024 — el IVA sobre la base y el cuadre
+ * @rule BR-BILLER-016 — la marca a devolver de un total negativo
  */
 export function billerComposeInvoiceTotals(
   concepts: BillerInvoiceConceptDraft[],

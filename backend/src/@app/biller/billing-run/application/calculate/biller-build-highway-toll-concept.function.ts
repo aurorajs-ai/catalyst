@@ -21,6 +21,9 @@ const ZERO = '0.00';
  * `deviceCount` counts the DISTINCT devices that used a highway, while `quantity` counts the
  * transits aggregated — §4b.2's two different columns. The transits' own `taxRate` is not read: the
  * summary shows their net sum and the invoice's single rate (design D5).
+ *
+ * @rule BR-BILLER-022 — los transitos se facturan siempre
+ * @rule BR-BILLER-003 — sus importes llegan ya valorados
  */
 export function billerBuildHighwayTollConcept(
   input: BillerBillingInput,

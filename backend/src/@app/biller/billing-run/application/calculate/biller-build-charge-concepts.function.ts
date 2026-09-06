@@ -37,6 +37,8 @@ function byChargeDateThenId(
  *
  * The input array is copied before sorting: the customer worker builds `input` once and still reads
  * it after this call.
+ *
+ * @rule BR-BILLER-023 — los seis conceptos y la regla del cero
  */
 export function billerBuildChargeConcepts(input: BillerBillingInput): BillerInvoiceConceptDraft[] {
   return [...input.charges]
