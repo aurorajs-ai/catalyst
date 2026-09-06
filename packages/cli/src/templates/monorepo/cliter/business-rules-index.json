@@ -1,8 +1,8 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
   "totalFiles": 34,
-  "totalRules": 100,
-  "activeRules": 88,
+  "totalRules": 107,
+  "activeRules": 95,
   "derogatedRules": 12,
   "proposedRules": 0,
   "byId": {
@@ -327,7 +327,9 @@
         "backend/src/@app/biller/device/application/update/**",
         "backend/src/@app/biller/tariff/application/delete/**",
         "backend/src/@api/biller/device/graphql/biller-device.graphql",
-        "frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts"
+        "frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts",
+        "backend/src/@app/biller/billing-run/application/calculate/**",
+        "backend/src/@app/biller/billing-run/shared/functions/**"
       ],
       "keywords": [
         "aniversario de la cuota anual",
@@ -341,11 +343,22 @@
         "sin prorrateo",
         "no proration",
         "sin foreign key en base de datos",
-        "no database foreign key"
+        "no database foreign key",
+        "cuota anual",
+        "annual fee",
+        "cuota de pago por uso",
+        "pay-per-use fee",
+        "devolución por baja anticipada",
+        "early termination refund",
+        "prorrateo por meses enteros",
+        "whole month proration",
+        "mes de la baja consumido",
+        "cancellation month consumed",
+        "prorationBase"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-05"
+      "last_updated": "2026-09-06"
     },
     "BR-BILLER-007": {
       "id": "BR-BILLER-007",
@@ -364,7 +377,9 @@
         "backend/src/@app/biller/device/application/update/**",
         "backend/src/@app/biller/tariff/application/delete/**",
         "backend/src/@api/biller/device/graphql/biller-device.graphql",
-        "frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts"
+        "frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts",
+        "backend/src/@app/biller/billing-run/application/calculate/**",
+        "backend/src/@app/biller/billing-run/shared/functions/**"
       ],
       "keywords": [
         "aniversario de la cuota anual",
@@ -378,11 +393,172 @@
         "sin prorrateo",
         "no proration",
         "sin foreign key en base de datos",
-        "no database foreign key"
+        "no database foreign key",
+        "cuota anual",
+        "annual fee",
+        "cuota de pago por uso",
+        "pay-per-use fee",
+        "devolución por baja anticipada",
+        "early termination refund",
+        "prorrateo por meses enteros",
+        "whole month proration",
+        "mes de la baja consumido",
+        "cancellation month consumed",
+        "prorationBase"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-05"
+      "last_updated": "2026-09-06"
+    },
+    "BR-BILLER-019": {
+      "id": "BR-BILLER-019",
+      "title": "La cuota anual se cobra íntegra en el mes del aniversario del dispositivo y solo en ese mes, sin prorrateo al cobrar",
+      "filePath": "cliter/biller/business-rules/device.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/device"
+      ],
+      "paths": [
+        "cliter/biller/device.aurora.yaml",
+        "backend/src/@app/biller/device/domain/biller-device.field-schema.ts",
+        "backend/src/@app/biller/device/application/create/**",
+        "backend/src/@app/biller/device/application/update/**",
+        "backend/src/@app/biller/tariff/application/delete/**",
+        "backend/src/@api/biller/device/graphql/biller-device.graphql",
+        "frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts",
+        "backend/src/@app/biller/billing-run/application/calculate/**",
+        "backend/src/@app/biller/billing-run/shared/functions/**"
+      ],
+      "keywords": [
+        "aniversario de la cuota anual",
+        "annual fee anniversary",
+        "deliveredAt",
+        "fecha de entrega",
+        "independiente de createdAt",
+        "independent of createdAt and registeredAt",
+        "tariffId obligatorio",
+        "mandatory tariffId",
+        "sin prorrateo",
+        "no proration",
+        "sin foreign key en base de datos",
+        "no database foreign key",
+        "cuota anual",
+        "annual fee",
+        "cuota de pago por uso",
+        "pay-per-use fee",
+        "devolución por baja anticipada",
+        "early termination refund",
+        "prorrateo por meses enteros",
+        "whole month proration",
+        "mes de la baja consumido",
+        "cancellation month consumed",
+        "prorationBase"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-06"
+    },
+    "BR-BILLER-020": {
+      "id": "BR-BILLER-020",
+      "title": "La cuota de pago por uso se devenga como cuota mensual solo en el mes con al menos un tránsito de autopista del dispositivo",
+      "filePath": "cliter/biller/business-rules/device.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/device"
+      ],
+      "paths": [
+        "cliter/biller/device.aurora.yaml",
+        "backend/src/@app/biller/device/domain/biller-device.field-schema.ts",
+        "backend/src/@app/biller/device/application/create/**",
+        "backend/src/@app/biller/device/application/update/**",
+        "backend/src/@app/biller/tariff/application/delete/**",
+        "backend/src/@api/biller/device/graphql/biller-device.graphql",
+        "frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts",
+        "backend/src/@app/biller/billing-run/application/calculate/**",
+        "backend/src/@app/biller/billing-run/shared/functions/**"
+      ],
+      "keywords": [
+        "aniversario de la cuota anual",
+        "annual fee anniversary",
+        "deliveredAt",
+        "fecha de entrega",
+        "independiente de createdAt",
+        "independent of createdAt and registeredAt",
+        "tariffId obligatorio",
+        "mandatory tariffId",
+        "sin prorrateo",
+        "no proration",
+        "sin foreign key en base de datos",
+        "no database foreign key",
+        "cuota anual",
+        "annual fee",
+        "cuota de pago por uso",
+        "pay-per-use fee",
+        "devolución por baja anticipada",
+        "early termination refund",
+        "prorrateo por meses enteros",
+        "whole month proration",
+        "mes de la baja consumido",
+        "cancellation month consumed",
+        "prorationBase"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-06"
+    },
+    "BR-BILLER-021": {
+      "id": "BR-BILLER-021",
+      "title": "La devolución por baja anticipada prorratea por meses enteros y no devuelve el mes de la baja",
+      "filePath": "cliter/biller/business-rules/device.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/device"
+      ],
+      "paths": [
+        "cliter/biller/device.aurora.yaml",
+        "backend/src/@app/biller/device/domain/biller-device.field-schema.ts",
+        "backend/src/@app/biller/device/application/create/**",
+        "backend/src/@app/biller/device/application/update/**",
+        "backend/src/@app/biller/tariff/application/delete/**",
+        "backend/src/@api/biller/device/graphql/biller-device.graphql",
+        "frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts",
+        "backend/src/@app/biller/billing-run/application/calculate/**",
+        "backend/src/@app/biller/billing-run/shared/functions/**"
+      ],
+      "keywords": [
+        "aniversario de la cuota anual",
+        "annual fee anniversary",
+        "deliveredAt",
+        "fecha de entrega",
+        "independiente de createdAt",
+        "independent of createdAt and registeredAt",
+        "tariffId obligatorio",
+        "mandatory tariffId",
+        "sin prorrateo",
+        "no proration",
+        "sin foreign key en base de datos",
+        "no database foreign key",
+        "cuota anual",
+        "annual fee",
+        "cuota de pago por uso",
+        "pay-per-use fee",
+        "devolución por baja anticipada",
+        "early termination refund",
+        "prorrateo por meses enteros",
+        "whole month proration",
+        "mes de la baja consumido",
+        "cancellation month consumed",
+        "prorationBase"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-06"
     },
     "BR-BILLER-014": {
       "id": "BR-BILLER-014",
@@ -402,7 +578,9 @@
         "cliter/biller/invoice.aurora.yaml",
         "cliter/biller/invoice-line.aurora.yaml",
         "backend/src/@app/biller/billing-run/application/compose/biller-billing-invoice-composer.service.ts",
-        "backend/src/@app/biller/billing-run/application/calculate/biller-calculate-invoice.service.ts",
+        "backend/src/@app/biller/billing-run/application/calculate/**",
+        "backend/src/@app/biller/billing-run/shared/functions/**",
+        "backend/src/@app/biller/billing-run/domain/biller-billing-parameters.types.ts",
         "backend/src/@app/biller/billing-run/application/workers/biller-customer-worker.ts",
         "backend/src/@app/biller/billing-run/application/workers/biller-remittance-worker.ts",
         "backend/src/@app/biller/billing-run/shared/services/biller-billing-run-remittance-settlement.service.ts",
@@ -420,11 +598,25 @@
         "a devolver",
         "toRefund",
         "número de factura",
-        "secuencia"
+        "secuencia",
+        "seis conceptos en orden fijo",
+        "six concepts in a fixed order",
+        "concepto cero no se emite",
+        "zero concept not emitted",
+        "IVA",
+        "VAT",
+        "vatRounding",
+        "vatRate",
+        "base imponible",
+        "pre-tax base",
+        "cuadre total = base + IVA",
+        "invoice balances",
+        "criterio refinado",
+        "refined criterion"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-05"
+      "last_updated": "2026-09-06"
     },
     "BR-BILLER-015": {
       "id": "BR-BILLER-015",
@@ -444,7 +636,9 @@
         "cliter/biller/invoice.aurora.yaml",
         "cliter/biller/invoice-line.aurora.yaml",
         "backend/src/@app/biller/billing-run/application/compose/biller-billing-invoice-composer.service.ts",
-        "backend/src/@app/biller/billing-run/application/calculate/biller-calculate-invoice.service.ts",
+        "backend/src/@app/biller/billing-run/application/calculate/**",
+        "backend/src/@app/biller/billing-run/shared/functions/**",
+        "backend/src/@app/biller/billing-run/domain/biller-billing-parameters.types.ts",
         "backend/src/@app/biller/billing-run/application/workers/biller-customer-worker.ts",
         "backend/src/@app/biller/billing-run/application/workers/biller-remittance-worker.ts",
         "backend/src/@app/biller/billing-run/shared/services/biller-billing-run-remittance-settlement.service.ts",
@@ -462,11 +656,25 @@
         "a devolver",
         "toRefund",
         "número de factura",
-        "secuencia"
+        "secuencia",
+        "seis conceptos en orden fijo",
+        "six concepts in a fixed order",
+        "concepto cero no se emite",
+        "zero concept not emitted",
+        "IVA",
+        "VAT",
+        "vatRounding",
+        "vatRate",
+        "base imponible",
+        "pre-tax base",
+        "cuadre total = base + IVA",
+        "invoice balances",
+        "criterio refinado",
+        "refined criterion"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-05"
+      "last_updated": "2026-09-06"
     },
     "BR-BILLER-016": {
       "id": "BR-BILLER-016",
@@ -486,7 +694,9 @@
         "cliter/biller/invoice.aurora.yaml",
         "cliter/biller/invoice-line.aurora.yaml",
         "backend/src/@app/biller/billing-run/application/compose/biller-billing-invoice-composer.service.ts",
-        "backend/src/@app/biller/billing-run/application/calculate/biller-calculate-invoice.service.ts",
+        "backend/src/@app/biller/billing-run/application/calculate/**",
+        "backend/src/@app/biller/billing-run/shared/functions/**",
+        "backend/src/@app/biller/billing-run/domain/biller-billing-parameters.types.ts",
         "backend/src/@app/biller/billing-run/application/workers/biller-customer-worker.ts",
         "backend/src/@app/biller/billing-run/application/workers/biller-remittance-worker.ts",
         "backend/src/@app/biller/billing-run/shared/services/biller-billing-run-remittance-settlement.service.ts",
@@ -504,11 +714,25 @@
         "a devolver",
         "toRefund",
         "número de factura",
-        "secuencia"
+        "secuencia",
+        "seis conceptos en orden fijo",
+        "six concepts in a fixed order",
+        "concepto cero no se emite",
+        "zero concept not emitted",
+        "IVA",
+        "VAT",
+        "vatRounding",
+        "vatRate",
+        "base imponible",
+        "pre-tax base",
+        "cuadre total = base + IVA",
+        "invoice balances",
+        "criterio refinado",
+        "refined criterion"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-05"
+      "last_updated": "2026-09-06"
     },
     "BR-BILLER-017": {
       "id": "BR-BILLER-017",
@@ -528,7 +752,9 @@
         "cliter/biller/invoice.aurora.yaml",
         "cliter/biller/invoice-line.aurora.yaml",
         "backend/src/@app/biller/billing-run/application/compose/biller-billing-invoice-composer.service.ts",
-        "backend/src/@app/biller/billing-run/application/calculate/biller-calculate-invoice.service.ts",
+        "backend/src/@app/biller/billing-run/application/calculate/**",
+        "backend/src/@app/biller/billing-run/shared/functions/**",
+        "backend/src/@app/biller/billing-run/domain/biller-billing-parameters.types.ts",
         "backend/src/@app/biller/billing-run/application/workers/biller-customer-worker.ts",
         "backend/src/@app/biller/billing-run/application/workers/biller-remittance-worker.ts",
         "backend/src/@app/biller/billing-run/shared/services/biller-billing-run-remittance-settlement.service.ts",
@@ -546,11 +772,199 @@
         "a devolver",
         "toRefund",
         "número de factura",
-        "secuencia"
+        "secuencia",
+        "seis conceptos en orden fijo",
+        "six concepts in a fixed order",
+        "concepto cero no se emite",
+        "zero concept not emitted",
+        "IVA",
+        "VAT",
+        "vatRounding",
+        "vatRate",
+        "base imponible",
+        "pre-tax base",
+        "cuadre total = base + IVA",
+        "invoice balances",
+        "criterio refinado",
+        "refined criterion"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-05"
+      "last_updated": "2026-09-06"
+    },
+    "BR-BILLER-023": {
+      "id": "BR-BILLER-023",
+      "title": "El resumen de la factura son seis conceptos en orden fijo, y un concepto cuyo importe es cero no se emite",
+      "filePath": "cliter/biller/business-rules/invoice.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/invoice",
+        "biller/invoice-line",
+        "biller/billing-run",
+        "biller/billing-run-stage",
+        "biller/remittance"
+      ],
+      "paths": [
+        "cliter/biller/invoice.aurora.yaml",
+        "cliter/biller/invoice-line.aurora.yaml",
+        "backend/src/@app/biller/billing-run/application/compose/biller-billing-invoice-composer.service.ts",
+        "backend/src/@app/biller/billing-run/application/calculate/**",
+        "backend/src/@app/biller/billing-run/shared/functions/**",
+        "backend/src/@app/biller/billing-run/domain/biller-billing-parameters.types.ts",
+        "backend/src/@app/biller/billing-run/application/workers/biller-customer-worker.ts",
+        "backend/src/@app/biller/billing-run/application/workers/biller-remittance-worker.ts",
+        "backend/src/@app/biller/billing-run/shared/services/biller-billing-run-remittance-settlement.service.ts",
+        "backend/src/@app/biller/invoice/domain/biller-invoice.field-schema.ts",
+        "backend/src/@app/biller/invoice/infrastructure/drizzle/biller-invoice-number.schema.ts"
+      ],
+      "keywords": [
+        "factura",
+        "invoice",
+        "idempotencia",
+        "idempotency key",
+        "relanzar sin duplicar",
+        "nada que facturar",
+        "total negativo",
+        "a devolver",
+        "toRefund",
+        "número de factura",
+        "secuencia",
+        "seis conceptos en orden fijo",
+        "six concepts in a fixed order",
+        "concepto cero no se emite",
+        "zero concept not emitted",
+        "IVA",
+        "VAT",
+        "vatRounding",
+        "vatRate",
+        "base imponible",
+        "pre-tax base",
+        "cuadre total = base + IVA",
+        "invoice balances",
+        "criterio refinado",
+        "refined criterion"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-06"
+    },
+    "BR-BILLER-024": {
+      "id": "BR-BILLER-024",
+      "title": "El IVA se calcula sobre la base de la factura, su redondeo lo decide `vatRounding` y el cuadre es total = base + IVA",
+      "filePath": "cliter/biller/business-rules/invoice.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/invoice",
+        "biller/invoice-line",
+        "biller/billing-run",
+        "biller/billing-run-stage",
+        "biller/remittance"
+      ],
+      "paths": [
+        "cliter/biller/invoice.aurora.yaml",
+        "cliter/biller/invoice-line.aurora.yaml",
+        "backend/src/@app/biller/billing-run/application/compose/biller-billing-invoice-composer.service.ts",
+        "backend/src/@app/biller/billing-run/application/calculate/**",
+        "backend/src/@app/biller/billing-run/shared/functions/**",
+        "backend/src/@app/biller/billing-run/domain/biller-billing-parameters.types.ts",
+        "backend/src/@app/biller/billing-run/application/workers/biller-customer-worker.ts",
+        "backend/src/@app/biller/billing-run/application/workers/biller-remittance-worker.ts",
+        "backend/src/@app/biller/billing-run/shared/services/biller-billing-run-remittance-settlement.service.ts",
+        "backend/src/@app/biller/invoice/domain/biller-invoice.field-schema.ts",
+        "backend/src/@app/biller/invoice/infrastructure/drizzle/biller-invoice-number.schema.ts"
+      ],
+      "keywords": [
+        "factura",
+        "invoice",
+        "idempotencia",
+        "idempotency key",
+        "relanzar sin duplicar",
+        "nada que facturar",
+        "total negativo",
+        "a devolver",
+        "toRefund",
+        "número de factura",
+        "secuencia",
+        "seis conceptos en orden fijo",
+        "six concepts in a fixed order",
+        "concepto cero no se emite",
+        "zero concept not emitted",
+        "IVA",
+        "VAT",
+        "vatRounding",
+        "vatRate",
+        "base imponible",
+        "pre-tax base",
+        "cuadre total = base + IVA",
+        "invoice balances",
+        "criterio refinado",
+        "refined criterion"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-06"
+    },
+    "BR-BILLER-025": {
+      "id": "BR-BILLER-025",
+      "title": "Un cliente cuyo periodo no produce ninguna línea no genera factura (criterio refinado de CN-11, extiende BR-BILLER-015)",
+      "filePath": "cliter/biller/business-rules/invoice.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/invoice",
+        "biller/invoice-line",
+        "biller/billing-run",
+        "biller/billing-run-stage",
+        "biller/remittance"
+      ],
+      "paths": [
+        "cliter/biller/invoice.aurora.yaml",
+        "cliter/biller/invoice-line.aurora.yaml",
+        "backend/src/@app/biller/billing-run/application/compose/biller-billing-invoice-composer.service.ts",
+        "backend/src/@app/biller/billing-run/application/calculate/**",
+        "backend/src/@app/biller/billing-run/shared/functions/**",
+        "backend/src/@app/biller/billing-run/domain/biller-billing-parameters.types.ts",
+        "backend/src/@app/biller/billing-run/application/workers/biller-customer-worker.ts",
+        "backend/src/@app/biller/billing-run/application/workers/biller-remittance-worker.ts",
+        "backend/src/@app/biller/billing-run/shared/services/biller-billing-run-remittance-settlement.service.ts",
+        "backend/src/@app/biller/invoice/domain/biller-invoice.field-schema.ts",
+        "backend/src/@app/biller/invoice/infrastructure/drizzle/biller-invoice-number.schema.ts"
+      ],
+      "keywords": [
+        "factura",
+        "invoice",
+        "idempotencia",
+        "idempotency key",
+        "relanzar sin duplicar",
+        "nada que facturar",
+        "total negativo",
+        "a devolver",
+        "toRefund",
+        "número de factura",
+        "secuencia",
+        "seis conceptos en orden fijo",
+        "six concepts in a fixed order",
+        "concepto cero no se emite",
+        "zero concept not emitted",
+        "IVA",
+        "VAT",
+        "vatRounding",
+        "vatRate",
+        "base imponible",
+        "pre-tax base",
+        "cuadre total = base + IVA",
+        "invoice balances",
+        "criterio refinado",
+        "refined criterion"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-06"
     },
     "BR-BILLER-002": {
       "id": "BR-BILLER-002",
@@ -665,7 +1079,9 @@
       "paths": [
         "cliter/biller/transit.aurora.yaml",
         "backend/src/@app/biller/transit/domain/biller-transit.field-schema.ts",
-        "backend/src/@app/biller/transit/application/create/**"
+        "backend/src/@app/biller/transit/application/create/**",
+        "backend/src/@app/biller/billing-run/application/calculate/**",
+        "backend/src/@app/biller/billing-run/application/workers/biller-customer-worker.ts"
       ],
       "keywords": [
         "importes sin recalcular",
@@ -673,11 +1089,56 @@
         "valorado por la concesionaria",
         "stored as delivered",
         "agregación sin revalorar",
-        "aggregates never revalues"
+        "aggregates never revalues",
+        "peajes autopistas",
+        "highway tolls",
+        "tránsito de dispositivo dado de baja",
+        "deregistered device transit",
+        "la baja detiene la cuota no el consumo",
+        "deregistration stops the fee not the consumption",
+        "abono",
+        "credit"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-04"
+      "last_updated": "2026-09-06"
+    },
+    "BR-BILLER-022": {
+      "id": "BR-BILLER-022",
+      "title": "Los tránsitos del periodo se facturan siempre, con independencia de si el dispositivo estaba de alta en la fecha del tránsito o del ciclo",
+      "filePath": "cliter/biller/business-rules/transit.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/transit"
+      ],
+      "paths": [
+        "cliter/biller/transit.aurora.yaml",
+        "backend/src/@app/biller/transit/domain/biller-transit.field-schema.ts",
+        "backend/src/@app/biller/transit/application/create/**",
+        "backend/src/@app/biller/billing-run/application/calculate/**",
+        "backend/src/@app/biller/billing-run/application/workers/biller-customer-worker.ts"
+      ],
+      "keywords": [
+        "importes sin recalcular",
+        "amounts not recalculated",
+        "valorado por la concesionaria",
+        "stored as delivered",
+        "agregación sin revalorar",
+        "aggregates never revalues",
+        "peajes autopistas",
+        "highway tolls",
+        "tránsito de dispositivo dado de baja",
+        "deregistered device transit",
+        "la baja detiene la cuota no el consumo",
+        "deregistration stops the fee not the consumption",
+        "abono",
+        "credit"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-06"
     },
     "BR-BPP-001": {
       "id": "BR-BPP-001",
@@ -4893,14 +5354,21 @@
       "BR-BILLER-008",
       "BR-BILLER-001",
       "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021",
       "BR-BILLER-014",
       "BR-BILLER-015",
       "BR-BILLER-016",
       "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025",
       "BR-BILLER-002",
       "BR-BILLER-004",
       "BR-BILLER-006",
-      "BR-BILLER-003"
+      "BR-BILLER-003",
+      "BR-BILLER-022"
     ],
     "business-partner-portal": [
       "BR-BPP-001",
@@ -5058,7 +5526,10 @@
       "BR-BILLER-014",
       "BR-BILLER-015",
       "BR-BILLER-016",
-      "BR-BILLER-017"
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
     ],
     "biller/billing-run": [
       "BR-BILLER-013",
@@ -5072,7 +5543,10 @@
       "BR-BILLER-014",
       "BR-BILLER-015",
       "BR-BILLER-016",
-      "BR-BILLER-017"
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
     ],
     "biller/billing-period": [
       "BR-BILLER-009",
@@ -5097,7 +5571,10 @@
       "BR-BILLER-014",
       "BR-BILLER-015",
       "BR-BILLER-016",
-      "BR-BILLER-017"
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
     ],
     "biller/customer": [
       "BR-BILLER-005",
@@ -5105,19 +5582,28 @@
     ],
     "biller/device": [
       "BR-BILLER-001",
-      "BR-BILLER-007"
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
     ],
     "biller/invoice-line": [
       "BR-BILLER-014",
       "BR-BILLER-015",
       "BR-BILLER-016",
-      "BR-BILLER-017"
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
     ],
     "biller/remittance": [
       "BR-BILLER-014",
       "BR-BILLER-015",
       "BR-BILLER-016",
-      "BR-BILLER-017"
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
     ],
     "biller/promotion": [
       "BR-BILLER-002"
@@ -5127,7 +5613,8 @@
       "BR-BILLER-006"
     ],
     "biller/transit": [
-      "BR-BILLER-003"
+      "BR-BILLER-003",
+      "BR-BILLER-022"
     ],
     "business-partner-portal/business-partner": [
       "BR-BPP-001",
@@ -5537,69 +6024,191 @@
     ],
     "aniversario de la cuota anual": [
       "BR-BILLER-001",
-      "BR-BILLER-007"
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
     ],
     "annual fee anniversary": [
       "BR-BILLER-001",
-      "BR-BILLER-007"
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
     ],
     "deliveredat": [
       "BR-BILLER-001",
-      "BR-BILLER-007"
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
     ],
     "fecha de entrega": [
       "BR-BILLER-001",
-      "BR-BILLER-007"
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
     ],
     "independiente de createdat": [
       "BR-BILLER-001",
-      "BR-BILLER-007"
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
     ],
     "independent of createdat and registeredat": [
       "BR-BILLER-001",
-      "BR-BILLER-007"
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
     ],
     "tariffid obligatorio": [
       "BR-BILLER-001",
-      "BR-BILLER-007"
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
     ],
     "mandatory tariffid": [
       "BR-BILLER-001",
-      "BR-BILLER-007"
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
     ],
     "sin prorrateo": [
       "BR-BILLER-001",
-      "BR-BILLER-007"
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
     ],
     "no proration": [
       "BR-BILLER-001",
-      "BR-BILLER-007"
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
     ],
     "sin foreign key en base de datos": [
       "BR-BILLER-001",
-      "BR-BILLER-007"
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
     ],
     "no database foreign key": [
       "BR-BILLER-001",
-      "BR-BILLER-007"
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
+    ],
+    "cuota anual": [
+      "BR-BILLER-001",
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
+    ],
+    "annual fee": [
+      "BR-BILLER-001",
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
+    ],
+    "cuota de pago por uso": [
+      "BR-BILLER-001",
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
+    ],
+    "pay-per-use fee": [
+      "BR-BILLER-001",
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
+    ],
+    "devolución por baja anticipada": [
+      "BR-BILLER-001",
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
+    ],
+    "early termination refund": [
+      "BR-BILLER-001",
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
+    ],
+    "prorrateo por meses enteros": [
+      "BR-BILLER-001",
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
+    ],
+    "whole month proration": [
+      "BR-BILLER-001",
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
+    ],
+    "mes de la baja consumido": [
+      "BR-BILLER-001",
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
+    ],
+    "cancellation month consumed": [
+      "BR-BILLER-001",
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
+    ],
+    "prorationbase": [
+      "BR-BILLER-001",
+      "BR-BILLER-007",
+      "BR-BILLER-019",
+      "BR-BILLER-020",
+      "BR-BILLER-021"
     ],
     "factura": [
       "BR-BILLER-014",
       "BR-BILLER-015",
       "BR-BILLER-016",
-      "BR-BILLER-017"
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
     ],
     "invoice": [
       "BR-BILLER-014",
       "BR-BILLER-015",
       "BR-BILLER-016",
-      "BR-BILLER-017"
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
     ],
     "idempotencia": [
       "BR-BILLER-014",
       "BR-BILLER-015",
       "BR-BILLER-016",
       "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025",
       "BR-HUB-APP-ACCOUNT-001",
       "BR-HUB-APP-ACCOUNT-002",
       "BR-HUB-APP-ACCOUNT-003",
@@ -5609,49 +6218,199 @@
       "BR-BILLER-014",
       "BR-BILLER-015",
       "BR-BILLER-016",
-      "BR-BILLER-017"
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
     ],
     "relanzar sin duplicar": [
       "BR-BILLER-014",
       "BR-BILLER-015",
       "BR-BILLER-016",
-      "BR-BILLER-017"
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
     ],
     "nada que facturar": [
       "BR-BILLER-014",
       "BR-BILLER-015",
       "BR-BILLER-016",
-      "BR-BILLER-017"
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
     ],
     "total negativo": [
       "BR-BILLER-014",
       "BR-BILLER-015",
       "BR-BILLER-016",
-      "BR-BILLER-017"
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
     ],
     "a devolver": [
       "BR-BILLER-014",
       "BR-BILLER-015",
       "BR-BILLER-016",
-      "BR-BILLER-017"
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
     ],
     "torefund": [
       "BR-BILLER-014",
       "BR-BILLER-015",
       "BR-BILLER-016",
-      "BR-BILLER-017"
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
     ],
     "número de factura": [
       "BR-BILLER-014",
       "BR-BILLER-015",
       "BR-BILLER-016",
-      "BR-BILLER-017"
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
     ],
     "secuencia": [
       "BR-BILLER-014",
       "BR-BILLER-015",
       "BR-BILLER-016",
-      "BR-BILLER-017"
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
+    ],
+    "seis conceptos en orden fijo": [
+      "BR-BILLER-014",
+      "BR-BILLER-015",
+      "BR-BILLER-016",
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
+    ],
+    "six concepts in a fixed order": [
+      "BR-BILLER-014",
+      "BR-BILLER-015",
+      "BR-BILLER-016",
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
+    ],
+    "concepto cero no se emite": [
+      "BR-BILLER-014",
+      "BR-BILLER-015",
+      "BR-BILLER-016",
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
+    ],
+    "zero concept not emitted": [
+      "BR-BILLER-014",
+      "BR-BILLER-015",
+      "BR-BILLER-016",
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
+    ],
+    "iva": [
+      "BR-BILLER-014",
+      "BR-BILLER-015",
+      "BR-BILLER-016",
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
+    ],
+    "vat": [
+      "BR-BILLER-014",
+      "BR-BILLER-015",
+      "BR-BILLER-016",
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
+    ],
+    "vatrounding": [
+      "BR-BILLER-014",
+      "BR-BILLER-015",
+      "BR-BILLER-016",
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
+    ],
+    "vatrate": [
+      "BR-BILLER-014",
+      "BR-BILLER-015",
+      "BR-BILLER-016",
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
+    ],
+    "base imponible": [
+      "BR-BILLER-014",
+      "BR-BILLER-015",
+      "BR-BILLER-016",
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
+    ],
+    "pre-tax base": [
+      "BR-BILLER-014",
+      "BR-BILLER-015",
+      "BR-BILLER-016",
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
+    ],
+    "cuadre total = base + iva": [
+      "BR-BILLER-014",
+      "BR-BILLER-015",
+      "BR-BILLER-016",
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
+    ],
+    "invoice balances": [
+      "BR-BILLER-014",
+      "BR-BILLER-015",
+      "BR-BILLER-016",
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
+    ],
+    "criterio refinado": [
+      "BR-BILLER-014",
+      "BR-BILLER-015",
+      "BR-BILLER-016",
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
+    ],
+    "refined criterion": [
+      "BR-BILLER-014",
+      "BR-BILLER-015",
+      "BR-BILLER-016",
+      "BR-BILLER-017",
+      "BR-BILLER-023",
+      "BR-BILLER-024",
+      "BR-BILLER-025"
     ],
     "ventana de vigencia": [
       "BR-BILLER-002"
@@ -5720,22 +6479,60 @@
       "BR-BILLER-006"
     ],
     "importes sin recalcular": [
-      "BR-BILLER-003"
+      "BR-BILLER-003",
+      "BR-BILLER-022"
     ],
     "amounts not recalculated": [
-      "BR-BILLER-003"
+      "BR-BILLER-003",
+      "BR-BILLER-022"
     ],
     "valorado por la concesionaria": [
-      "BR-BILLER-003"
+      "BR-BILLER-003",
+      "BR-BILLER-022"
     ],
     "stored as delivered": [
-      "BR-BILLER-003"
+      "BR-BILLER-003",
+      "BR-BILLER-022"
     ],
     "agregación sin revalorar": [
-      "BR-BILLER-003"
+      "BR-BILLER-003",
+      "BR-BILLER-022"
     ],
     "aggregates never revalues": [
-      "BR-BILLER-003"
+      "BR-BILLER-003",
+      "BR-BILLER-022"
+    ],
+    "peajes autopistas": [
+      "BR-BILLER-003",
+      "BR-BILLER-022"
+    ],
+    "highway tolls": [
+      "BR-BILLER-003",
+      "BR-BILLER-022"
+    ],
+    "tránsito de dispositivo dado de baja": [
+      "BR-BILLER-003",
+      "BR-BILLER-022"
+    ],
+    "deregistered device transit": [
+      "BR-BILLER-003",
+      "BR-BILLER-022"
+    ],
+    "la baja detiene la cuota no el consumo": [
+      "BR-BILLER-003",
+      "BR-BILLER-022"
+    ],
+    "deregistration stops the fee not the consumption": [
+      "BR-BILLER-003",
+      "BR-BILLER-022"
+    ],
+    "abono": [
+      "BR-BILLER-003",
+      "BR-BILLER-022"
+    ],
+    "credit": [
+      "BR-BILLER-003",
+      "BR-BILLER-022"
     ],
     "business partner": [
       "BR-BPP-001",
@@ -8272,7 +9069,12 @@
         "BR-BILLER-014",
         "BR-BILLER-015",
         "BR-BILLER-016",
-        "BR-BILLER-017"
+        "BR-BILLER-017",
+        "BR-BILLER-023",
+        "BR-BILLER-024",
+        "BR-BILLER-025",
+        "BR-BILLER-003",
+        "BR-BILLER-022"
       ]
     },
     {
@@ -8430,49 +9232,106 @@
       "pattern": "cliter/biller/device.aurora.yaml",
       "ruleIds": [
         "BR-BILLER-001",
-        "BR-BILLER-007"
+        "BR-BILLER-007",
+        "BR-BILLER-019",
+        "BR-BILLER-020",
+        "BR-BILLER-021"
       ]
     },
     {
       "pattern": "backend/src/@app/biller/device/domain/biller-device.field-schema.ts",
       "ruleIds": [
         "BR-BILLER-001",
-        "BR-BILLER-007"
+        "BR-BILLER-007",
+        "BR-BILLER-019",
+        "BR-BILLER-020",
+        "BR-BILLER-021"
       ]
     },
     {
       "pattern": "backend/src/@app/biller/device/application/create/**",
       "ruleIds": [
         "BR-BILLER-001",
-        "BR-BILLER-007"
+        "BR-BILLER-007",
+        "BR-BILLER-019",
+        "BR-BILLER-020",
+        "BR-BILLER-021"
       ]
     },
     {
       "pattern": "backend/src/@app/biller/device/application/update/**",
       "ruleIds": [
         "BR-BILLER-001",
-        "BR-BILLER-007"
+        "BR-BILLER-007",
+        "BR-BILLER-019",
+        "BR-BILLER-020",
+        "BR-BILLER-021"
       ]
     },
     {
       "pattern": "backend/src/@app/biller/tariff/application/delete/**",
       "ruleIds": [
         "BR-BILLER-001",
-        "BR-BILLER-007"
+        "BR-BILLER-007",
+        "BR-BILLER-019",
+        "BR-BILLER-020",
+        "BR-BILLER-021"
       ]
     },
     {
       "pattern": "backend/src/@api/biller/device/graphql/biller-device.graphql",
       "ruleIds": [
         "BR-BILLER-001",
-        "BR-BILLER-007"
+        "BR-BILLER-007",
+        "BR-BILLER-019",
+        "BR-BILLER-020",
+        "BR-BILLER-021"
       ]
     },
     {
       "pattern": "frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts",
       "ruleIds": [
         "BR-BILLER-001",
-        "BR-BILLER-007"
+        "BR-BILLER-007",
+        "BR-BILLER-019",
+        "BR-BILLER-020",
+        "BR-BILLER-021"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/biller/billing-run/application/calculate/**",
+      "ruleIds": [
+        "BR-BILLER-001",
+        "BR-BILLER-007",
+        "BR-BILLER-019",
+        "BR-BILLER-020",
+        "BR-BILLER-021",
+        "BR-BILLER-014",
+        "BR-BILLER-015",
+        "BR-BILLER-016",
+        "BR-BILLER-017",
+        "BR-BILLER-023",
+        "BR-BILLER-024",
+        "BR-BILLER-025",
+        "BR-BILLER-003",
+        "BR-BILLER-022"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/biller/billing-run/shared/functions/**",
+      "ruleIds": [
+        "BR-BILLER-001",
+        "BR-BILLER-007",
+        "BR-BILLER-019",
+        "BR-BILLER-020",
+        "BR-BILLER-021",
+        "BR-BILLER-014",
+        "BR-BILLER-015",
+        "BR-BILLER-016",
+        "BR-BILLER-017",
+        "BR-BILLER-023",
+        "BR-BILLER-024",
+        "BR-BILLER-025"
       ]
     },
     {
@@ -8481,7 +9340,10 @@
         "BR-BILLER-014",
         "BR-BILLER-015",
         "BR-BILLER-016",
-        "BR-BILLER-017"
+        "BR-BILLER-017",
+        "BR-BILLER-023",
+        "BR-BILLER-024",
+        "BR-BILLER-025"
       ]
     },
     {
@@ -8490,7 +9352,10 @@
         "BR-BILLER-014",
         "BR-BILLER-015",
         "BR-BILLER-016",
-        "BR-BILLER-017"
+        "BR-BILLER-017",
+        "BR-BILLER-023",
+        "BR-BILLER-024",
+        "BR-BILLER-025"
       ]
     },
     {
@@ -8499,16 +9364,22 @@
         "BR-BILLER-014",
         "BR-BILLER-015",
         "BR-BILLER-016",
-        "BR-BILLER-017"
+        "BR-BILLER-017",
+        "BR-BILLER-023",
+        "BR-BILLER-024",
+        "BR-BILLER-025"
       ]
     },
     {
-      "pattern": "backend/src/@app/biller/billing-run/application/calculate/biller-calculate-invoice.service.ts",
+      "pattern": "backend/src/@app/biller/billing-run/domain/biller-billing-parameters.types.ts",
       "ruleIds": [
         "BR-BILLER-014",
         "BR-BILLER-015",
         "BR-BILLER-016",
-        "BR-BILLER-017"
+        "BR-BILLER-017",
+        "BR-BILLER-023",
+        "BR-BILLER-024",
+        "BR-BILLER-025"
       ]
     },
     {
@@ -8517,7 +9388,10 @@
         "BR-BILLER-014",
         "BR-BILLER-015",
         "BR-BILLER-016",
-        "BR-BILLER-017"
+        "BR-BILLER-017",
+        "BR-BILLER-023",
+        "BR-BILLER-024",
+        "BR-BILLER-025"
       ]
     },
     {
@@ -8526,7 +9400,10 @@
         "BR-BILLER-014",
         "BR-BILLER-015",
         "BR-BILLER-016",
-        "BR-BILLER-017"
+        "BR-BILLER-017",
+        "BR-BILLER-023",
+        "BR-BILLER-024",
+        "BR-BILLER-025"
       ]
     },
     {
@@ -8535,7 +9412,10 @@
         "BR-BILLER-014",
         "BR-BILLER-015",
         "BR-BILLER-016",
-        "BR-BILLER-017"
+        "BR-BILLER-017",
+        "BR-BILLER-023",
+        "BR-BILLER-024",
+        "BR-BILLER-025"
       ]
     },
     {
@@ -8544,7 +9424,10 @@
         "BR-BILLER-014",
         "BR-BILLER-015",
         "BR-BILLER-016",
-        "BR-BILLER-017"
+        "BR-BILLER-017",
+        "BR-BILLER-023",
+        "BR-BILLER-024",
+        "BR-BILLER-025"
       ]
     },
     {
@@ -8616,19 +9499,22 @@
     {
       "pattern": "cliter/biller/transit.aurora.yaml",
       "ruleIds": [
-        "BR-BILLER-003"
+        "BR-BILLER-003",
+        "BR-BILLER-022"
       ]
     },
     {
       "pattern": "backend/src/@app/biller/transit/domain/biller-transit.field-schema.ts",
       "ruleIds": [
-        "BR-BILLER-003"
+        "BR-BILLER-003",
+        "BR-BILLER-022"
       ]
     },
     {
       "pattern": "backend/src/@app/biller/transit/application/create/**",
       "ruleIds": [
-        "BR-BILLER-003"
+        "BR-BILLER-003",
+        "BR-BILLER-022"
       ]
     },
     {

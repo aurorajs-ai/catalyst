@@ -24,6 +24,9 @@ import type { BillerInvoiceConceptDraft } from './biller-invoice-concept.types';
  * A concept whose amount comes out zero returns `null` (or nothing, for the multi-line concepts) and
  * is not emitted at all — not emitted as a zero line. When the whole set comes out empty the period
  * produced no line, so there is nothing to bill (CN-11) and the seam's only way to say so is `null`.
+ *
+ * @rule BR-BILLER-023 — el orden fijo de los seis conceptos
+ * @rule BR-BILLER-025 — sin ninguna linea, no hay factura
  */
 @Injectable()
 export class BillerCalculateInvoiceService {

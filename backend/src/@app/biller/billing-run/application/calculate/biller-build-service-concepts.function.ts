@@ -58,6 +58,8 @@ function conceptFor(
  * The two one-off service concepts, §4b.2 rows 4 and 5, returned in their printed order:
  * `Parkings / Zona regulada` for `ORA`, then `Otros servicios` for `EESS` and `REST`. They are
  * never combined into one amount, and a concept whose services sum to zero is not emitted at all.
+ *
+ * @rule BR-BILLER-023 — los seis conceptos y la regla del cero
  */
 export function billerBuildServiceConcepts(input: BillerBillingInput): BillerInvoiceConceptDraft[] {
   const parkings = input.services.filter((service) =>

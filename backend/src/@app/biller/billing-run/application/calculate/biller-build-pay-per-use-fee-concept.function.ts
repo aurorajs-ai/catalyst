@@ -28,6 +28,8 @@ const ZERO = '0.00';
  *
  * The concept carries NO covered-window suffix — it covers the month being billed — which is why it
  * cannot share a line with the annual fee (design D4, point 1).
+ *
+ * @rule BR-BILLER-020 — la cuota mensual, solo en un mes con transito de autopista
  */
 export function billerBuildPayPerUseFeeConcept(
   input: BillerBillingInput,

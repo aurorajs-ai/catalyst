@@ -127,6 +127,8 @@ function refundOf(
  *
  * Several devices deregistered in the same period aggregate into ONE line (design D4, row 2), whose
  * printed window spans the widest window they refund between them.
+ *
+ * @rule BR-BILLER-021 — la devolucion por baja anticipada, por meses enteros
  */
 export function billerBuildRefundConcept(
   input: BillerBillingInput,
