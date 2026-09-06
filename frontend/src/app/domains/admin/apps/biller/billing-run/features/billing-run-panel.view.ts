@@ -1,0 +1,141 @@
+import {
+  BillerBillingRunStageStageEnum,
+  BillerBillingRunStateEnum,
+  type BillerBillingRunStage,
+  type BillerCustomer,
+} from '@src/src/app/aurora.types';
+
+/**
+ * The six queue stages a run walks, in the order the engine walks them. Fixed here rather than
+ * derived from the rows returned: the panel must show all six from the moment the run exists, and
+ * a stage the engine has not reached yet has no row at all.
+ */
+export const BILLING_RUN_STAGE_ORDER: readonly BillerBillingRunStageStageEnum[] = [
+  BillerBillingRunStageStageEnum.SYNC,
+  BillerBillingRunStageStageEnum.CYCLE,
+  BillerBillingRunStageStageEnum.CUSTOMER,
+  BillerBillingRunStageStageEnum.INVOICE,
+  BillerBillingRunStageStageEnum.PDF,
+  BillerBillingRunStageStageEnum.REMITTANCE,
+];
+
+/** How far a stage has got. `current` is held by at most one stage of a run. */
+export type StageStatus = 'finished' | 'current' | 'pending';
+
+/** One row of the stepper: a stage of the run with its four persisted counters. */
+export interface StageStep {
+  stage: BillerBillingRunStageStageEnum;
+  status: StageStatus;
+  /** False when the engine has not created this stage's row yet — the counters are then all zero. */
+  hasRow: boolean;
+  jobsTotal: number;
+  jobsCompleted: number;
+  jobsFailed: number;
+  jobsPending: number;
+  startedAt: string | null;
+  finishedAt: string | null;
+}
+
+type StageRow = BillerBillingRunStage | null | undefined;
+
+function count(value: number | null | undefined): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+}
+
+/**
+ * Projects the run's persisted stage rows onto the six stages the operator is shown.
+ *
+ * Every number here is read from the row as the engine wrote it; the panel performs no arithmetic
+ * of its own that could contradict the counters. This is the client half of the `biller-billing-run`
+ * requirement "Stage counters are the panel's data source", which makes the persisted counters the
+ * authoritative progress record and defines the current step as "the first stage with a start
+ * timestamp and no end timestamp" — implemented literally below. A job counts as failed only once
+ * it has exhausted its retries, so a job the queue is still retrying arrives inside `jobsPending`
+ * and is never presented as a failure.
+ *
+ * @rule BR-BILLER-013
+ */
+export function resolveStageSteps(rows: readonly StageRow[] | null | undefined): StageStep[] {
+  const byStage = new Map<BillerBillingRunStageStageEnum, BillerBillingRunStage>();
+  for (const row of rows ?? []) {
+    if (row && !byStage.has(row.stage)) byStage.set(row.stage, row);
+  }
+
+  // "the first stage with a start timestamp and no end timestamp", walked in ENGINE order so a
+  // second row left open by a crash cannot steal the marker from the stage that really is running.
+  const currentStage = BILLING_RUN_STAGE_ORDER.find((stage) => {
+    const row = byStage.get(stage);
+    return !!row?.startedAt && !row.finishedAt;
+  });
+
+  return BILLING_RUN_STAGE_ORDER.map((stage) => {
+    const row = byStage.get(stage);
+    const status: StageStatus = row?.finishedAt
+      ? 'finished'
+      : stage === currentStage
+        ? 'current'
+        : 'pending';
+
+    return {
+      stage,
+      status,
+      hasRow: !!row,
+      jobsTotal: count(row?.jobsTotal),
+      jobsCompleted: count(row?.jobsCompleted),
+      jobsFailed: count(row?.jobsFailed),
+      jobsPending: count(row?.jobsPending),
+      startedAt: row?.startedAt ?? null,
+      finishedAt: row?.finishedAt ?? null,
+    };
+  });
+}
+
+/**
+ * The billing cycles actually present in the customer master, de-duplicated and sorted.
+ *
+ * `billingCycle` is a free CRM code, not an enumerated domain value, so there is no option list to
+ * generate from and hardcoding one would silently bill the wrong population the day a second cycle
+ * exists.
+ */
+export function resolveDistinctCycles(
+  customers: readonly (BillerCustomer | null | undefined)[] | null | undefined,
+): string[] {
+  const cycles = new Set<string>();
+  for (const customer of customers ?? []) {
+    const cycle = customer?.billingCycle?.trim();
+    if (cycle) cycles.add(cycle);
+  }
+
+  return [...cycles].sort();
+}
+
+const MONTH_VALUE = /^(\d{4})-(\d{2})$/;
+const PERIOD = /^(\d{4})(\d{2})$/;
+
+/**
+ * `YYYY-MM` (what an `<input type="month">` holds) → `AAAAMM` (what the engine takes).
+ * Returns an empty string for anything else, so a half-typed value can never become a half-period.
+ */
+export function toPeriod(monthValue: string | null | undefined): string {
+  const match = MONTH_VALUE.exec(monthValue ?? '');
+  return match ? `${match[1]}${match[2]}` : '';
+}
+
+/** `AAAAMM` → `YYYY-MM`, the inverse of {@link toPeriod}. */
+export function toMonthValue(period: string | null | undefined): string {
+  const match = PERIOD.exec(period ?? '');
+  return match ? `${match[1]}-${match[2]}` : '';
+}
+
+/**
+ * Whether the run can still advance on its own, and therefore whether polling it is worth a
+ * request. `COMPLETED_WITH_ERRORS` is deliberately absent: the engine only moves it once an
+ * operator retries a customer, so its poll is at rest until the retry re-arms it.
+ */
+export function isPollingActive(state: BillerBillingRunStateEnum | null | undefined): boolean {
+  return (
+    state === BillerBillingRunStateEnum.CREATED ||
+    state === BillerBillingRunStateEnum.VALIDATING ||
+    state === BillerBillingRunStateEnum.IN_PROGRESS
+  );
+}

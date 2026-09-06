@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/billing-run.aurora.yaml
  */
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   ColumnToggle,
@@ -38,6 +38,15 @@ import { lastValueFrom } from 'rxjs';
 import { getBillingRunStandaloneColumns } from '../billing-run.columns';
 import { BILLING_RUN_LIST_CONFIG } from '../data-access/billing-run.list-config';
 import { BillingRunListActionsCell } from './billing-run-list-actions-cell.component';
+// #region customizations
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CurrentAccountService } from '@aurora';
+import { interval } from 'rxjs';
+import { BillingRunControlService } from '../data-access/billing-run-control.service';
+import { BILLING_RUN_POLLING_INTERVAL_MS } from '../data-access/use-billing-run-polling';
+import { BillingRunLaunchPanelComponent } from './billing-run-launch-panel.component';
+import { isPollingActive } from './billing-run-panel.view';
+// #endregion
 
 @Component({
   imports: [
@@ -52,6 +61,9 @@ import { BillingRunListActionsCell } from './billing-run-list-actions-cell.compo
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
+    // #region customizations
+    BillingRunLaunchPanelComponent,
+    // #endregion
   ],
   providers: [provideIcons({ lucidePlus, lucidePlayCircle }), provideTranslocoScope('biller')],
   host: { class: 'block' },
@@ -60,15 +72,34 @@ import { BillingRunListActionsCell } from './billing-run-list-actions-cell.compo
       *transloco="let t; scope: 'biller'"
       [class]="containerClass"
     >
-      <div class="mb-2 flex items-center justify-between">
-        <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
-          <ng-icon
-            name="lucidePlayCircle"
-            class="text-[1em]"
-          />
-          {{ t('biller.billing-run.Title') }}
-        </h1>
+      <div class="mb-2 flex items-center justify-between gap-4">
+        <!-- #region customizations -->
+        <div>
+          <!-- #endregion -->
+          <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+            <ng-icon
+              name="lucidePlayCircle"
+              class="text-[1em]"
+            />
+            {{ t('biller.billing-run.Title') }}
+          </h1>
+          <!-- #region customizations -->
+          <p class="text-muted-foreground mt-1 text-sm">
+            {{ t('biller.billing-run.ListSubtitle') }}
+          </p>
+        </div>
+        <!-- #endregion -->
       </div>
+
+      <!-- #region customizations -->
+      <!-- Control plane: pick a month, pick a cycle, launch it — or delete the month (PRD CN-8) -->
+      <au-billing-run-launch-panel
+        [cycles]="cycles()"
+        [launching]="launching()"
+        (launch)="onLaunch($event)"
+        (deleteMonth)="onRequestDeleteMonth($event)"
+      />
+      <!-- #endregion -->
 
       <!-- Toolbar -->
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -142,6 +173,36 @@ import { BillingRunListActionsCell } from './billing-run-list-actions-cell.compo
           </hlm-alert-dialog-footer>
         </hlm-alert-dialog-content>
       </hlm-alert-dialog>
+
+      <!-- #region customizations -->
+      <!-- Month-deletion confirmation: names the period and states the deletion is physical -->
+      <hlm-alert-dialog #deleteMonthDialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>
+              {{ t('biller.billing-run.DeleteMonthTitle', { period: periodToDelete() }) }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{ t('biller.billing-run.DeleteMonthConfirmation', { period: periodToDelete() }) }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="onDismissDeleteMonth(); ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmDeleteMonth(); ctx.close()"
+            >
+              {{ t('Delete') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
+      <!-- #endregion -->
     </div>
   `,
 })
@@ -159,6 +220,20 @@ export default class BillingRunListComponent {
 
   // state
   readonly billingRunToDelete = signal<BillerBillingRun | null>(null);
+
+  // #region customizations
+  private readonly control = inject(BillingRunControlService);
+  private readonly account = inject(CurrentAccountService);
+  private readonly deleteMonthDialog = viewChild<HlmAlertDialog>('deleteMonthDialog');
+
+  /** Distinct cycles in the customer master; the launch panel's dropdown is filled from these. */
+  protected readonly cycles = signal<string[]>([]);
+  /** True while a launch awaits its answer, so a second press cannot double-launch. */
+  protected readonly launching = signal(false);
+  /** The period the confirmation dialog is naming, and the run the registry resolved it to. */
+  protected readonly periodToDelete = signal<string | null>(null);
+  private readonly runToCancel = signal<string | null>(null);
+  // #endregion
 
   // columns
   private readonly baseColumns = getBillingRunStandaloneColumns({ translator: this.transloco });
@@ -210,7 +285,39 @@ export default class BillingRunListComponent {
     const seed = this.route.snapshot.data['pagination'] as
       DataTableData<BillerBillingRun> | undefined;
     if (seed) this.paginated.seed(seed);
+
+    // #region customizations
+    // The cycle list is only read for an operator who can actually launch — a control that would
+    // fail is not offered, and neither is the request that fills it.
+    if (this.account.hasPermission('biller.billingRun.launch')) {
+      this.control
+        .getCustomerCycles()
+        .pipe(takeUntilDestroyed())
+        .subscribe({
+          next: (cycles) => this.cycles.set(cycles),
+          error: () => {
+            // error displayed by GRAPHQL_ERROR_HANDLER
+          },
+        });
+    }
+
+    // Shared tick: while the visible page still holds a run that can advance, re-run the SAME
+    // paginate call the table already uses, so the operator watches the state badge and the
+    // counters move without leaving the screen. One request per tick, no new document.
+    interval(BILLING_RUN_POLLING_INTERVAL_MS)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        if (document.hidden || !this.hasRunInFlight()) return;
+        void this.paginated.refetch();
+      });
+    // #endregion
   }
+
+  // #region customizations
+  private readonly hasRunInFlight = computed(() =>
+    this.paginated.data().rows.some((row) => isPollingActive(row.state)),
+  );
+  // #endregion
 
   // ─── methods ────────────────────────────────────────────────
 
@@ -222,6 +329,79 @@ export default class BillingRunListComponent {
     this.billingRunToDelete.set(billingRun);
     this.deleteDialog()?.open();
   }
+
+  // #region customizations
+  /**
+   * Launches exactly the period and cycle the controls hold. A refusal (the period is already
+   * billed, or a run is already in progress for it) reaches the operator through the shared error
+   * pipeline; this screen adds no second message and leaves the controls as the operator set them.
+   */
+  async onLaunch(request: { period: string; cycle: string }): Promise<void> {
+    this.launching.set(true);
+
+    try {
+      await lastValueFrom(this.control.launch(request.period, request.cycle));
+      toast.success(this.transloco.translate('biller.billing-run.LaunchRequested'));
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.launching.set(false);
+    }
+  }
+
+  /**
+   * Resolves the period to its run through the period registry BEFORE asking anything. The registry
+   * holds at most one entry per period and carries the run that entry belongs to, so a period
+   * resolves to zero or one run — no heuristic, no "most recent" among the cancelled attempts the
+   * history keeps. No entry means there is nothing to delete, and nothing is sent.
+   */
+  async onRequestDeleteMonth(request: { period: string }): Promise<void> {
+    this.periodToDelete.set(null);
+    this.runToCancel.set(null);
+
+    try {
+      const registry = await lastValueFrom(this.control.findPeriodRegistry(request.period));
+      const runId = registry?.currentBillingRunId;
+
+      if (!runId) {
+        toast.info(
+          this.transloco.translate('biller.billing-run.NothingToDelete', {
+            period: request.period,
+          }),
+        );
+        return;
+      }
+
+      this.periodToDelete.set(request.period);
+      this.runToCancel.set(runId);
+      this.deleteMonthDialog()?.open();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    }
+  }
+
+  onDismissDeleteMonth(): void {
+    this.periodToDelete.set(null);
+    this.runToCancel.set(null);
+  }
+
+  async onConfirmDeleteMonth(): Promise<void> {
+    const runId = this.runToCancel();
+    if (!runId) return;
+
+    try {
+      await lastValueFrom(this.control.cancel(runId));
+      toast.success(this.transloco.translate('biller.billing-run.MonthDeleted'));
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.periodToDelete.set(null);
+      this.runToCancel.set(null);
+    }
+  }
+  // #endregion
 
   async onConfirmDelete() {
     const billingRun = this.billingRunToDelete();
