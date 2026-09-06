@@ -1,0 +1,406 @@
+## 0. Runners and standing rules
+
+Read this section before starting any task below. These are the runners and traps `design.md`
+Decision 13 records, measured on this repository — not assumed from the backend's conventions.
+
+- **Frontend tests:** `pnpm --dir frontend exec ng test --include="<glob>"`. Do **NOT** use
+  `pnpm --filter aurora-front test -- <pattern>` — it fails schema validation.
+- **Full frontend suite:** `pnpm --filter aurora-front test`.
+- **Frontend types:** `pnpm --filter aurora-front build`. Do **NOT** trust `tsc --noEmit` — it
+  compiles zero files on this frontend and is a false green.
+- Run every suite in the FOREGROUND with an explicit timeout and capture the exit code. Never pipe
+  through `| tail` alone — it masks the exit code.
+- The runner is `@angular/build:unit-test` over Vitest with `isolate: false`, so `vi.mock()` of a
+  module is FLAKY. Use `vi.spyOn(instance)` plus `mockRestore()` in `afterEach`.
+- **TDD IS ACTIVE** for every hand-written unit in this change (Complex tier, no opt-out). Follow
+  `superpowers:test-driven-development`: write the FAILING test first, SEE it fail, then implement.
+  Below, every `RED` task must be observed failing before its `GREEN` sibling is written.
+- **TDD exemption:** the two `@aurora-catalyst-generated` components. Their generated content is
+  tested at the `.eta` template level in Framework mode, never over the regenerable output. Test the
+  hand-written units they compose, not the components themselves.
+- **Backend scope is ZERO.** If a task appears to need a backend, schema, migration or
+  `packages/cli/` edit, STOP and escalate — do not widen the change.
+- **The demonstration dataset does not exist.** Every manual check below is performed against an
+  empty customer master and a zero-customer run. A full demonstration waits on the data change; that
+  is a stated condition of this change, not a blocker for it.
+
+## 1. Ground the implementation in what is already there
+
+- [x] 1.1 Read `frontend/src/app/domains/admin/apps/biller/billing-run/data-access/billing-run.graphql.ts`
+      and confirm the three control-plane documents take the scalar arguments `design.md` Context
+      records (`period`/`cycle`, `runId`/`customerId`, `runId`) — verify by quoting the three `gql`
+      signatures in the task note.
+      **Confirmed** (`billing-run.graphql.ts:208-234`), verbatim:
+      `mutation BillerLaunchBillingRunBillingRun($period: String!, $cycle: String!)` →
+      `billerLaunchBillingRunBillingRun(period: $period, cycle: $cycle) { ...BillerBillingRunFields }`;
+      `mutation BillerRetryBillingRunCustomerBillingRun($runId: ID!, $customerId: ID!)` →
+      `billerRetryBillingRunCustomerBillingRun(runId: $runId, customerId: $customerId)`;
+      `mutation BillerCancelBillingRunBillingRun($runId: ID!)` →
+      `billerCancelBillingRunBillingRun(runId: $runId)`. The file's own comment above them states the
+      three deliberately do NOT follow the generic `payload`/`constraint` shape.
+- [x] 1.2 Read `frontend/src/app/domains/admin/apps/queue-manager/queue/data-access/use-queue-polling.ts`
+      and `.../queue/data-access/queue.service.ts` — the two shapes D3 and D4 copy. Verify by naming
+      the four lifecycle mechanisms the polling file uses (`interval`, `takeUntilDestroyed`,
+      `document.hidden` skip, `visibilitychange` listener removed in `destroyRef.onDestroy`).
+      **Confirmed.** The four mechanisms, in the file: `interval(POLLING_INTERVAL_MS)`;
+      `.pipe(takeUntilDestroyed(destroyRef))`; the tick body `if (!document.hidden) doFetch();`; and
+      `document.addEventListener('visibilitychange', onVisibility)` paired with
+      `destroyRef.onDestroy(() => document.removeEventListener('visibilitychange', onVisibility))`.
+      A fifth detail copied: the error signal is only raised when there is NO previously-loaded data
+      (`if (queues().length === 0) queuesError.set(true)`). `queue.service.ts` is an `@Service()` with
+      `inject(Injector)` + `inject(Apollo)`, every call inside `runInInjectionContext`,
+      `fetchPolicy: 'network-only'` on reads and `catchError((err) => throwError(() => err))` — a
+      re-throw, never a swallow.
+- [x] 1.3 Read `frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-detail.component.ts`
+      and its sibling `*-supplier-document.view.ts` — the composition precedent D1/D2 follow. Verify
+      by locating both `#region customizations` markers (the import block and the template block).
+      **Confirmed** — the generated component carries THREE marker pairs, not two: the import block
+      (`:19-21`, `// #region customizations` … `// #endregion`), the template block (`:101-156`,
+      `<!-- #region customizations -->` … `<!-- #endregion -->`) and a class-member block (`:175-177`,
+      holding `readonly supplierDocumentView = computed(() => resolveSupplierDocumentView(...))`).
+      The sibling `*-supplier-document.view.ts` is a pure module: no Angular decorator, no `inject`,
+      one exported function over already-loaded data, with its own `.view.spec.ts` beside it.
+- [x] 1.4 Read `frontend/src/app/domains/admin/apps/dashboard/features/dashboard.component.ts` and
+      copy out the exact page-header markup (D11). Verify by quoting the wrapper `div`, the `h1`
+      with its `ng-icon`, and the `p.text-muted-foreground.mt-1.text-sm` subtitle.
+      **Copied** (`dashboard.component.ts:90-100`):
+      `<div class="mb-2 flex items-center justify-between gap-4">` → `<div>` →
+      `<h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">` with
+      `<ng-icon name="lucideLayoutDashboard" class="text-[1em]" />` and the title, then
+      `<p class="text-muted-foreground mt-1 text-sm">{{ t('dashboard.page.Subtitle') }}</p>`; actions
+      sit in a right-hand `div`. Both billing-run components today have
+      `<div class="mb-2 flex items-center justify-between">` with a bare `h1` and no subtitle and no
+      inner wrapper `div` — the edit adds the `gap-4`, the wrapper and the subtitle paragraph.
+- [x] 1.5 Confirm the eight permissions D12 consumes exist in
+      `backend/src/@app/biller/biller.seed.ts` (`biller.billingRun.launch`, `.retryCustomer`,
+      `.cancel`, `.get`; `biller.billingRunStage.get`; `biller.billingRunError.get`;
+      `biller.billingPeriod.get`; `biller.customer.get`). Verify with a grep that returns all eight.
+      **All eight present.** `grep -nE "name: 'biller\.(billingRun\.(launch|retryCustomer|cancel|get)|billingRunStage\.get|billingRunError\.get|billingPeriod\.get|customer\.get)'" backend/src/@app/biller/biller.seed.ts`
+      → `:35 biller.customer.get`, `:269 biller.billingRun.get`, `:301 biller.billingRun.launch`,
+      `:307 biller.billingRun.retryCustomer`, `:313 biller.billingRun.cancel`,
+      `:328 biller.billingRunStage.get`, `:367 biller.billingRunError.get`,
+      `:406 biller.billingPeriod.get`. Backend untouched — read-only verification.
+
+## 2. The pure projection layer (RED → GREEN)
+
+- [x] 2.1 **RED** — write `frontend/src/app/domains/admin/apps/biller/billing-run/features/billing-run-panel.view.spec.ts`
+      covering every projection D2 declares, and see it fail. Cases that must be present because
+      they would pass with broken logic otherwise: stage rows arriving out of order still produce
+      the six stages in engine order; a run with three rows renders three `pending` stages with zero
+      counters (not "missing"); the current stage is the FIRST row with `startedAt` set and
+      `finishedAt` null; two open rows still yield exactly one `current`; no open row yields no
+      `current`; `resolveDistinctCycles` de-duplicates, drops null/blank and sorts; `toPeriod('2026-07')`
+      is `'202607'` and `toMonthValue('202607')` is `'2026-07'` (round trip both ways);
+      `isPollingActive` is true only for `CREATED`, `VALIDATING`, `IN_PROGRESS`.
+      Verify: `pnpm --dir frontend exec ng test --include="**/billing-run-panel.view.spec.ts"`
+      fails on every case.
+      **RED observed** — `pnpm --dir frontend exec ng test --include="**/billing-run-panel.view.spec.ts"`
+      exited 1 with `TS2307: Cannot find module './billing-run-panel.view'`, so every one of the 19
+      cases failed. One deviation to record: task 2.1 asks that "two open rows still yield exactly
+      one `current`" without saying what the second becomes; design D2 declares exactly three
+      classifications (`finished`/`current`/`pending`), so the second open row is `pending` and the
+      step still carries `hasRow: true` and its real counters. No fourth status was invented.
+- [x] 2.2 **GREEN** — write `features/billing-run-panel.view.ts` with the exported pure functions of
+      D2 (`resolveStageSteps`, `resolveDistinctCycles`, `toPeriod`, `toMonthValue`,
+      `isPollingActive`) plus the `StageStep` type. No Angular imports, no `inject`, no fetching.
+      Verify: the same scoped command exits 0.
+      **GREEN** — `features/billing-run-panel.view.ts` exports `BILLING_RUN_STAGE_ORDER`,
+      `resolveStageSteps`, `resolveDistinctCycles`, `toPeriod`, `toMonthValue`, `isPollingActive`
+      and the `StageStep` / `StageStatus` types. No Angular import, no `inject`, no fetching — the
+      only import is the generated `aurora.types`. Same scoped command: **exit 0, 19/19 passed.**
+- [x] 2.3 Confirm the stage classification matches the engine's own definition by citing the
+      `biller-billing-run` requirement "Stage counters are the panel's data source" in a JSDoc on
+      `resolveStageSteps`, and optionally `@rule BR-BILLER-013`. Verify: the citation resolves to a
+      real requirement in `openspec/specs/biller-billing-run/spec.md`.
+      **Cited.** `resolveStageSteps` carries a JSDoc naming the `biller-billing-run` requirement
+      "Stage counters are the panel's data source" and the two sentences it takes from it (the
+      counters are authoritative; the current step is the first stage with a start and no end), plus
+      `@rule BR-BILLER-013`. The citation resolves: `openspec/specs/biller-billing-run/spec.md:111`
+      carries that requirement, and `cliter/biller/business-rules/billing-run-stage.md:55` carries
+      BR-BILLER-013.
+
+## 3. The data-access service
+
+- [x] 3.1 Write `data-access/billing-run-control.service.ts` as an `@Service()` shaped exactly like
+      `queue.service.ts` (D3): `inject(Apollo)` + `inject(Injector)`, every call inside
+      `runInInjectionContext`, `fetchPolicy: 'network-only'` on reads. Methods: `launch(period, cycle)`,
+      `retryCustomer(runId, customerId)`, `cancel(runId)`, `findRun(id)`, `getStages(runId)`,
+      `getUnresolvedErrors(runId)`, `findPeriodRegistry(period)`, `getCustomerCycles()`. Every
+      document imported from the module's own generated `*.graphql.ts` files — write no new GraphQL
+      document. Verify: `pnpm --filter aurora-front build` exits 0 and a grep shows zero new `gql`
+      template literals in the module.
+      **Written.** `data-access/billing-run-control.service.ts` — `@Service()`, `inject(Injector)` +
+      `inject(Apollo)`, every call inside `runInInjectionContext`, `fetchPolicy: 'network-only'` on
+      all five reads, one method per operation: `launch`, `retryCustomer`, `cancel`, `findRun`,
+      `getStages`, `getUnresolvedErrors`, `findPeriodRegistry`, `getCustomerCycles`. Every document
+      is imported from a generated `*.graphql.ts` (`billing-run`, `billing-run-stage`,
+      `billing-run-error`, `billing-period`, `customer`). Verify: `pnpm --filter aurora-front build`
+      **exit 0**, and `grep -rn "gql\`" ` over the five hand-written files returns **0** — no new
+      GraphQL document anywhere in the module.
+- [x] 3.2 Confirm no method swallows an error: each returns the Observable so the caller's `catch`
+      leaves presentation to `GRAPHQL_ERROR_HANDLER` (D6). Verify by grepping the file for
+      `catchError` and confirming any use only re-throws, as `queue.service.ts` does.
+      **Confirmed.** Every one of the eight methods ends its pipe with
+      `catchError((err) => throwError(() => err))` — a re-throw, the same shape `queue.service.ts`
+      uses. Nothing is caught and turned into a default; presentation stays with
+      `GRAPHQL_ERROR_HANDLER`. `grep -c catchError` over the file returns 8, one per method.
+
+## 4. The polling composable (RED → GREEN)
+
+- [x] 4.1 **RED** — write `data-access/use-billing-run-polling.spec.ts` against the lifecycle
+      requirements of the delta spec, and see it fail. Required cases, each one of which fails if
+      the corresponding mechanism is dropped: a tick fires while the run is `IN_PROGRESS`; NO tick
+      fires once the run reads `COMPLETED`, `FAILED` or `CANCELLED`; NO tick fires while
+      `document.hidden` is true; a fetch fires immediately on `visibilitychange` when the tab
+      returns; one failed tick leaves the previously-loaded snapshot on screen and the poll alive;
+      three consecutive failures stop the poll and raise the error state; the manual restart re-arms
+      it; and NO request is issued after the injection context is destroyed. Drive time with Vitest
+      fake timers and `document.hidden` with `vi.spyOn`, per §0.
+      Verify: `pnpm --dir frontend exec ng test --include="**/use-billing-run-polling.spec.ts"`
+      fails on every case.
+      **RED observed** — the scoped run exited 1 with
+      `TS2307: Cannot find module './use-billing-run-polling'`; all 17 cases failed. The stub is a
+      plain object provided through DI with `vi.fn()` members and `vi.spyOn(document, 'hidden', 'get')`
+      restored in `afterEach` — no `vi.mock()` of a module anywhere, per §0.
+- [x] 4.2 **GREEN** — write `data-access/use-billing-run-polling.ts` per D4: 3-second `interval`
+      closed over `takeUntilDestroyed(destroyRef)`, `document.hidden` skip, `visibilitychange`
+      listener removed in `destroyRef.onDestroy`, three separate requests per tick (run, stages,
+      errors — never batched), the stop set `{COMPLETED, FAILED, CANCELLED}` plus the idle
+      `COMPLETED_WITH_ERRORS` with a `restart()` the retry action calls, and the three-failure
+      budget. Verify: the same scoped command exits 0.
+      **GREEN** — `data-access/use-billing-run-polling.ts`: `interval(3_000)` closed over
+      `takeUntilDestroyed(destroyRef)`, the tick skipped while `document.hidden`, a
+      `visibilitychange` listener removed in `destroyRef.onDestroy`, three separate requests per
+      tick (run, stages, errors — never batched), the hard stop set
+      `{COMPLETED, FAILED, CANCELLED}` plus the idle `COMPLETED_WITH_ERRORS` re-armed by `restart()`,
+      and a three-failure budget (`BILLING_RUN_POLLING_FAILURE_BUDGET`) that raises `failed()` and
+      stops. Same scoped command: **exit 0, 17/17 passed.**
+      **Non-tautology check.** With two mutations applied (`!document.hidden` dropped from the tick
+      guard, and `armed = false` flipped to `armed = true` on a terminal state) the same suite went
+      to **exit 1, 5 failed / 12 passed**; the file was restored from a backup afterwards and the
+      suite re-verified green. The tests observe behaviour, they do not assert a mock.
+- [x] 4.3 Verify the "does not outlive the screen" guarantee is structural and not a convention:
+      confirm by reading the file that the only subscription is the `takeUntilDestroyed` one and
+      that the DOM listener is removed in `destroyRef.onDestroy`. Confirmed by the destroyed-injector
+      case of 4.1.
+      **Confirmed structurally.** The file holds exactly one `.subscribe` on a long-lived stream —
+      `interval(...).pipe(takeUntilDestroyed(destroyRef)).subscribe(...)`; the three per-tick
+      `service.*.subscribe(...)` calls are one-shot Apollo observables that complete. The only DOM
+      listener is added once and removed in `destroyRef.onDestroy`. The destroyed-injector case of
+      4.1 ("issues no request once the injection context is destroyed") passes, and it also
+      dispatches a `visibilitychange` AFTER `fixture.destroy()` to prove the listener is gone, not
+      merely inert.
+
+## 5. The three presentation components (RED → GREEN)
+
+- [x] 5.1 **RED** — write the thin component specs for the wiring a projection test cannot reach:
+      the launch panel emits its `launch` output with the exact `{period, cycle}` the controls hold
+      and keeps the button disabled while a launch is in flight and while the period is empty; the
+      stepper renders six rows for a three-row input; the error list emits `retry` with the right
+      customer id and offers NO retry control for a resolved error; and each control is absent when
+      its permission is missing. See them fail.
+      Verify: the scoped `ng test --include` run over the three new spec globs fails.
+      **RED observed** — the scoped run over the three new spec globs exited 1 with
+      `TS2307` for all three component modules; 30 cases failed. Note: the Angular unit-test builder
+      type-checks the WHOLE project regardless of `--include`, so the three RED files had to be
+      written together before any of them could be seen failing individually.
+- [x] 5.2 **GREEN** — write `features/billing-run-launch-panel.component.ts`: `hlmInput` on
+      `<input type="month">` (D9), `HlmSelectImports` for the cycle filled from
+      `resolveDistinctCycles` (D8) with a single value preselected and an explicit empty state,
+      the Facturar button, and the delete action. Pure `input()` / `output()` — no fetching, no
+      navigation inside. Verify: 5.1's launch-panel cases pass.
+      **GREEN** — `features/billing-run-launch-panel.component.ts`: `hlmInput` on
+      `<input type="month">` (D9), `HlmSelectImports` filled from the `cycles` input with a
+      `linkedSignal` that preselects a single value and selects nothing when there are several, an
+      explicit `NoCycleToBill` message when the master is empty, the Facturar button and the
+      "Borrar facturación del mes" action. Pure `input()`/`output()` — it fetches nothing and
+      navigates nowhere, which is exactly why a refused launch leaves the controls as the operator
+      set them. 13 launch-panel cases pass.
+- [x] 5.3 **GREEN** — write `features/billing-run-stepper.component.ts` over `StageStep[]`, using
+      `HlmProgressImports` (precedent: `queue-list.component.ts`) and `au-status-badge`. It renders
+      the six stages always, a `pending` stage with zero counters, and a "starting" header while the
+      run is `CREATED` or `VALIDATING` (D5). Verify: 5.1's stepper cases pass.
+      **GREEN** — `features/billing-run-stepper.component.ts` over `StageStep[]`, using
+      `HlmProgressImports` (precedent `queue-list.component.ts`) and `au-status-badge` with a
+      module-local `BILLING_RUN_STATE_COLORS` map. Six rows always; a `pending` stage renders four
+      zeros; a `stepper-starting` line shows while the run is `CREATED` or `VALIDATING` and
+      disappears at `IN_PROGRESS`. The progress bar is rendered only for `jobsTotal > 0`, so the
+      component performs no arithmetic that could contradict the counters. 9 stepper cases pass.
+- [x] 5.4 **GREEN** — write `features/billing-run-errors.component.ts`: per unresolved error the
+      customer, stage, attempts and error text, a `Reintentar` action, an explicit empty state, and
+      a visible simulated-failure label when `customer.isBillingFailureSimulated` is true — the new
+      rule extending BR-BILLER-005. Verify: 5.1's error-list cases pass.
+      **GREEN** — `features/billing-run-errors.component.ts`: per unresolved error the customer
+      (code + name), the stage, the attempts and the error text, a `Reintentar` action, an explicit
+      `errors-empty` state, and a visible `error-simulated` label when
+      `customer.isBillingFailureSimulated` is true. The retry control is withheld three ways: no
+      permission, `isResolved`, or no `customerId` to retry. 8 error-list cases pass.
+      Combined scoped run over the three globs: **exit 0, 30/30 passed.**
+- [x] 5.5 Confirm no new component is placed under `frontend/src/@aurora/` (D14, HR-MODES-001).
+      Verify: `git status --short frontend/src/@aurora` is empty.
+      **Confirmed.** `git status --short frontend/src/@aurora` is **empty**. All five hand-written
+      files live inside `apps/biller/billing-run/`.
+
+## 6. Compose into the two generated components
+
+- [x] 6.1 Edit `features/billing-run-list.component.ts` **in place** (HR-CODEGEN-001): add the
+      dashboard subtitle to its header per D11/1.4; mount `au-billing-run-launch-panel` above the
+      toolbar; wire launch (`await`, success toast, `paginated.refetch()`, empty `catch` with the
+      `// error displayed by GRAPHQL_ERROR_HANDLER` comment, re-enable in `finally`); wire the
+      period→registry→run resolution and the confirmation dialog for the delete (D7), reusing the
+      `hlm-alert-dialog` already imported; and re-run `paginated.refetch()` on the shared tick while
+      the visible page holds a non-terminal run (D5). Every addition inside `#region customizations`
+      markers. Verify: `pnpm --filter aurora-front build` exits 0 and the file still carries its
+      `@aurora-catalyst-generated` header unchanged.
+      **Edited in place.** `billing-run-list.component.ts` keeps its `@aurora-catalyst-generated`
+      header byte-for-byte and gains five `#region customizations` blocks: the import block, the
+      component `imports` entry, the header (wrapper `div` + `gap-4` + the `ListSubtitle`
+      paragraph, D11/1.4), the mounted `au-billing-run-launch-panel` above the toolbar, and a
+      SECOND `hlm-alert-dialog` (`#deleteMonthDialog`) for the month deletion — placed after the
+      generated one so the generated `viewChild(HlmAlertDialog)` still resolves to its own dialog,
+      and reusing the `HlmAlertDialogImports` the file already imports. `onLaunch` awaits, toasts,
+      `paginated.refetch()`s, catches empty with the
+      `// error displayed by GRAPHQL_ERROR_HANDLER` comment and re-enables in `finally`.
+      `onRequestDeleteMonth` resolves period → registry → `currentBillingRunId` BEFORE asking
+      anything: no registry row means an informative toast and no request sent (D7). The shared
+      3-second tick re-runs `paginated.refetch()` only while `hasRunInFlight()` and the tab is
+      visible. Verify: `pnpm --filter aurora-front build` **exit 0**, generated header unchanged.
+- [x] 6.2 Edit `features/billing-run-detail.component.ts` **in place**: add the dashboard subtitle;
+      mount `au-billing-run-stepper` and `au-billing-run-errors` ABOVE the existing form card,
+      inside `#region customizations`; wire `useBillingRunPolling` for the route's run id; wire the
+      retry action (`await`, toast, restart the poll, refetch). Leave the generated form untouched.
+      Verify: `pnpm --filter aurora-front build` exits 0.
+      **Edited in place.** `billing-run-detail.component.ts` keeps its generated header and gains
+      the same five kinds of block: imports, `imports` array, the header subtitle
+      (`DetailSubtitle`), the panel section ABOVE the form card, and the class members. The stepper
+      and the error list mount only in `edit` mode; `useBillingRunPolling(() => this.runId())` reads
+      the run id from `route.snapshot.params['id']` and issues nothing in `new` mode. The retry
+      awaits, toasts and calls `polling.restart()` in `finally` — which both re-arms an idle
+      `COMPLETED_WITH_ERRORS` poll and re-reads immediately. A poll that gave up renders
+      `ProgressUnreadable` with a restart button. The generated form below is untouched.
+      Verify: `pnpm --filter aurora-front build` **exit 0**.
+- [x] 6.3 Do NOT add the new files to `features/index.ts` or `data-access/index.ts` (D1/HR-BARRELS-003
+      rationale: those barrels are regenerated output and widening them buys an `.origin` conflict
+      for no consumer). Import them by relative path from within the module. Verify: `git diff` shows
+      no change to either `index.ts`.
+      **Confirmed.** `git diff --stat` over `features/index.ts` and `data-access/index.ts` is
+      **empty** — neither barrel changed. Every new file is imported by relative path from inside
+      the module (`../data-access/…`, `./…`).
+- [x] 6.4 Confirm no route and no navigation file is touched. Verify: `git status --short` lists
+      neither `biller.routes.ts` nor `biller.navigation.ts` nor `biller-icons.providers.ts`.
+      **Confirmed.** `git status --short` lists no `biller.routes.ts`, no `biller.navigation.ts`
+      and no `biller-icons.providers.ts`. The whole working tree is the two edited generated
+      components, the two i18n bundles and the ten new module-local files.
+
+## 7. Translations
+
+- [x] 7.1 Add the panel's keys under `billing-run` in `frontend/public/i18n/biller/es.json` and
+      `frontend/public/i18n/biller/en.json` — English keys, Spanish values in `es.json` (D10). Cover
+      at minimum: the two page subtitles, `Period`/`Cycle` control labels, the launch button, the
+      delete action, the delete confirmation title and body (naming the period and stating the
+      deletion is physical and irreversible), the six stage names, the stage statuses, the
+      "starting" wording, the retry action, the simulated-failure label, the "no cycle to bill"
+      message, the empty-error-list message and the poll-failure message with its restart action.
+      Verify: both files parse as JSON and every key the templates use resolves.
+      **Added** — 22 new keys under `billing-run` in both bundles, English keys with Spanish values
+      in `es.json` (D10). They cover the two page subtitles (`ListSubtitle`, `DetailSubtitle`), the
+      launch button (`Launch`) and its toast, the delete action (`DeleteMonth`), the confirmation
+      title and body (`DeleteMonthTitle` / `DeleteMonthConfirmation`, both naming `{{period}}`, the
+      body stating the deletion is physical and irreversible and the month billable again), the
+      stage statuses (`StageStatus.finished|current|pending`), the "starting" wording (`Starting`),
+      the retry action (`Retry`) and its toast, the simulated-failure label (`SimulatedFailure`),
+      the "no cycle to bill" message (`NoCycleToBill`), the empty-error-list message
+      (`NoUnresolvedErrors`), the poll-failure message and its restart action (`ProgressUnreadable`
+      / `RestartPolling`), and `NothingToDelete` for a period that was never billed. The six stage
+      names were **already present** and are reused rather than duplicated:
+      `biller.billing-run-stage.Stage.{SYNC,CYCLE,CUSTOMER,INVOICE,PDF,REMITTANCE}`.
+      Verify: both files parse as JSON (rewritten through `json.load`/`json.dump`), and a script
+      that extracts every `t('biller.…')` literal from the five components — expanding the three
+      concatenated prefixes into their real enum sets and adding the seven
+      `biller.billing-run.State.*` keys `au-status-badge` resolves — reports
+      **50 keys checked against both bundles, 0 missing**. `git diff --stat` on the two bundles:
+      `24 +++, 1 -` each, additions only.
+- [ ] 7.2 Confirm no raw key reaches the screen: run the app in Spanish, open both screens and read
+      every literal the control plane adds. Verify: no `biller.*` string is visible, per the delta
+      spec's "No raw key reaches the screen" scenario.
+      **NOT ticked — needs the running application, so it belongs with group 8.** What could be
+      verified without a browser was: a script extracting every `t('biller.…')` literal from the
+      five components (expanding the three concatenated prefixes into their enum sets, plus the
+      seven `biller.billing-run.State.*` keys `au-status-badge` resolves) found **50 keys, 0
+      missing** in `es.json` and `en.json`. That proves no key is absent from the bundle; it does
+      not prove the rendered screen shows no raw key, which is what this task asks.
+- [x] 7.3 Do NOT create a new Transloco scope and do NOT touch `app.config.ts`. Verify:
+      `git status --short frontend/src/app/app.config.ts frontend/public/i18n` shows only the two
+      biller bundles changed.
+      **Confirmed.** `git status --short frontend/src/app/app.config.ts frontend/public/i18n` lists
+      exactly two entries: ` M frontend/public/i18n/biller/en.json` and
+      ` M frontend/public/i18n/biller/es.json`. `app.config.ts` is untouched and no new scope was
+      declared — every new component uses the existing `provideTranslocoScope('biller')`.
+
+## 8. Manual verification against the state the app is actually in
+
+- [ ] 8.1 With an empty customer master: open `/biller/billing-run` and confirm the cycle control is
+      empty, the Facturar button is disabled, and the screen says there is no cycle to bill —
+      not a bare empty control.
+- [ ] 8.2 Seed one customer with a `billingCycle`, reload, and confirm the cycle is preselected;
+      launch a period and confirm the new run appears in the table in state `CREATED` without a
+      manual refresh.
+- [ ] 8.3 Open that run and confirm all six stages render, un-started ones as pending with zero
+      counters, and that the stepper never shows an empty area between launch and the first counter.
+- [ ] 8.4 Launch the SAME period again and confirm exactly ONE error message is presented (the
+      shared pipeline's), the table gains no row, and the controls keep the operator's selection.
+      Record the message text verbatim in the task note — per D6 it is expected to be the backend's
+      English sentence today, and that is not a defect of this change.
+- [ ] 8.5 Confirm the poll stops: leave the run screen and confirm no further request for that run
+      in the network panel; hide the tab and confirm the ticks stop; return and confirm one
+      immediate re-fetch.
+- [ ] 8.6 Delete the month: confirm the dialog names the period and states the deletion is physical,
+      that dismissing it sends nothing, and that confirming it leaves the run `CANCELLED` in the
+      history and the period launchable again.
+- [ ] 8.7 Ask to delete a period that was never billed and confirm the operator is told there is
+      nothing to delete and NO request is sent.
+- [ ] 8.8 With a customer whose simulated-failure switch is on, run the period, and confirm the
+      error list shows the simulated label, that Reintentar acts on that customer only, and that the
+      run reaches `COMPLETED` once the last error resolves — then confirm the poll restarted for the
+      retry and stopped again afterwards.
+- [ ] 8.9 With an operator holding only `biller.billingRun.get`, confirm the list renders its table
+      and offers no launch and no delete, and the run screen offers no retry.
+
+## 9. Verification gates
+
+- [ ] 9.1 Full frontend suite green: `pnpm --filter aurora-front test`, foreground, exit code
+      captured and recorded. Any pre-existing failure identified as pre-existing by stashing and
+      re-running on clean `main`.
+- [ ] 9.2 Types green: `pnpm --filter aurora-front build`, exit code captured.
+- [ ] 9.3 **SPEC CONFORMITY** — run in FRESH context, NOT by the implementer, with a READ-ONLY
+      verifier (Read/Grep/Glob plus Bash for scoped tests; it never edits code). Walk EVERY
+      requirement and EVERY scenario of
+      `openspec/changes/add-biller-billing-control-panel/specs/biller-billing-control-panel/spec.md`
+      and classify each as implemented, partial or missing, citing `file:line` and the covering
+      test. Checked boxes in this file are self-reported and are NOT evidence. Any partial or
+      missing item goes back to implementation BEFORE 9.4 runs.
+- [ ] 9.4 **`judgment-day`** (Complex tier) — blind dual review in FRESH context, NOT by the
+      implementer. Require each judge to assess TEST QUALITY, not presence: for every new test, would
+      it FAIL if the logic it covers were broken? A test that passes regardless, or that asserts a
+      mock, is a finding to fix. Apply confirmed fixes, then re-judge.
+      No `/security-review` task: the change touches no security surface — no guard, no permission
+      definition, no endpoint, no secret, no upload, no raw query, no token or session handling. The
+      permission checks are client-side affordances over permissions the session already carries;
+      `@Auth` on the resolvers remains the boundary and is untouched (D12).
+
+## 10. Close the change
+
+- [ ] 10.1 Regenerate the packager mirror LAST, after every source edit is final:
+      `node scripts/packager/publish.mjs`, then `pnpm test:packager` green. Never hand-edit
+      `packages/cli/src/templates/**`. This change touches no mirrored path, so a no-op diff is the
+      expected result — running it is the cheap guard the CI drift gate expects, not a hunch.
+- [ ] 10.2 Commit on `feat/biller-billing-control-panel` with Conventional Commits, and open the PR
+      to `main` per `superpowers:finishing-a-development-branch`. Verify: the PR body links this
+      change directory and states the backend scope is zero.
+- [ ] 10.3 `/opsx:archive` the change once the PR is merged. Verify: the delta spec is promoted to
+      `openspec/specs/biller-billing-control-panel/spec.md` with its `## Purpose` intact.
+- [ ] 10.4 `/business-rules:promote` immediately after the archive — the proposal declares one
+      `extiende` (BR-BILLER-005) and two `Nuevas` rules under `biller/billing-run`, so the catalog
+      goes out of sync if this is skipped. Fill each new rule's body by hand (the script scaffolds
+      it as `state: proposed` with `[VERIFICAR]` markers; it never auto-fills the statement or the
+      case table), then `pnpm br:generate && pnpm br:validate` green before committing.
