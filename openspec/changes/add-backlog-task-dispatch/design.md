@@ -245,11 +245,20 @@ reusing a worktree holding the only copy. A retry continues on that branch. *Rej
 save after — the next acquisition's `git reset --hard` destroys the evidence being diagnosed.
 
 **(l) Backlog state lives only in the main checkout.** Reached via `BACKLOG_CWD`; `.backlog/` tracked,
-`auto_commit: true` (board moves committed where they belong), `check_active_branches: false`
-(cross-branch resolution would read stale copies out of three slots). Slots never touch their own
-`.backlog/`, which is excluded from work PRs and from the scope check; `.backlog/.dispatch/` is
-gitignored. *Rejected:* per-worktree backlog state — three checkouts writing the same task files is a
-merge-conflict generator.
+`auto_commit: false` and the reconciler's maintenance pass commits any pending `.backlog/**` changes
+in the main checkout itself, with a Conventional Commit message (e.g.
+`chore(backlog): sync board state (AU-12 -> In Progress)`) — board moves still land where they belong,
+through the repo's normal commit path, hooks included. `check_active_branches: false` (cross-branch
+resolution would read stale copies out of three slots). Slots never touch their own `.backlog/`, which
+is excluded from work PRs and from the scope check; `.backlog/.dispatch/` is gitignored. *Rejected:*
+Backlog.md's own `auto_commit: true` — its auto-generated commit messages ("Create task AU-2", "Update
+task AU-2") are not Conventional Commits and are rejected by the repo's `commit-msg` hook
+(commitlint); with `bypass_git_hooks: false` this does not merely fail loudly, it silently loses the
+write (the task file never lands on disk — measured 2026-09-06). Bypassing hooks instead was also
+rejected: it would let every Backlog-authored commit skip the repo's Conventional Commits rule, and
+the fix belongs with the reconciler (which already owns writing to the main checkout), not with a
+blanket hook bypass. *Also rejected:* per-worktree backlog state — three checkouts writing the same
+task files is a merge-conflict generator.
 
 **(m) `Blocked` is the only human column; there is no `Review`.** Ambiguity, an undeclared artifact,
 `judgment-day` ESCALATED, an unanswered `needs-guidance`, a promote decision, an exhausted retry budget
@@ -303,28 +312,33 @@ Data on disk:
 A lock is dead when `process.kill(pid, 0)` throws or `heartbeatAt` is older than the TTL; the stream
 reader refreshes `heartbeatAt` while the worker emits events.
 
-`scripts/backlog/lanes.yaml` and one settings file per lane:
+`scripts/backlog/lanes.json` and one settings file per lane:
 
-```yaml
-slotsRoot: .claude/worktrees
-slots: [dispatch-a, dispatch-b, dispatch-c]
-attempts: 3
-lanes:
-  local:
-    settings: scripts/backlog/lanes/local.settings.json
-    maxParallel: 1
-    bare: true
-    effort: medium
-    maxTurns: 40
-    tiers: [minor]
-    health: http://localhost:1234/api/v0/models
-  frontier:
-    settings: scripts/backlog/lanes/frontier.settings.json
-    maxParallel: 2
-    bare: false
-    maxTurns: 200
-    maxBudgetUsd: 8
-    model: { direct: sonnet, sdd: opus }
+```json
+{
+  "slotsRoot": ".claude/worktrees",
+  "slots": ["dispatch-a", "dispatch-b", "dispatch-c"],
+  "attempts": 3,
+  "lanes": {
+    "local": {
+      "settings": "scripts/backlog/lanes/local.settings.json",
+      "maxParallel": 1,
+      "bare": true,
+      "effort": "medium",
+      "maxTurns": 40,
+      "tiers": ["minor"],
+      "health": "http://localhost:1234/api/v0/models"
+    },
+    "frontier": {
+      "settings": "scripts/backlog/lanes/frontier.settings.json",
+      "maxParallel": 2,
+      "bare": false,
+      "maxTurns": 200,
+      "maxBudgetUsd": 8,
+      "model": { "direct": "sonnet", "sdd": "opus" }
+    }
+  }
+}
 ```
 
 ```json
@@ -470,13 +484,76 @@ an open PR; an SDD frontier task on the security frontier from `Queued` to an op
 `/security-review` executed; a deliberately failing task to `Blocked`, re-queued, completed on the same
 branch.
 
-**Verifications explicitly pending** (each becomes a task): whether `--settings` injects `env` into the
-process (fallback: the spawn environment, already measured to work); Edit/Write permission rules scoped
-by file path in the executor allowlist; the two hook scripts driven with synthetic stdin (`{prompt, cwd}`
-and the tool-input envelope); `--max-budget-usd` semantics (per run or per turn, behaviour on
-exhaustion); LM Studio's prompt-cache lifetime versus model load; `check_active_branches: false` under
-three slots; Jest `testPathPatterns` matching a slot directory name, and `CLAUDE_PROJECT_DIR` avoiding the
-HR-BARRELS false positives worktrees are known to produce.
+**Verifications — Phase 1 spikes (measured 2026-09-06, evidence under the spike scratchpad;
+raw logs and JSON results not committed, only the conclusions below)**:
+
+- **`--settings` env injection (1.1):** CONFIRMED. `claude --settings <file>` with an `env` block
+  injects it into the spawned process, with and without `--bare` — verified by unsetting every
+  `ANTHROPIC_*` var (including the real `ANTHROPIC_API_KEY`) from the parent shell and still getting
+  a successful `qwen/qwen3.8-27b` response, corroborated by the LM Studio server log receiving the
+  request in the same window. `--bare` still strips the harness cost as before (1,215 vs 23,844 input
+  tokens). Decision: spawn-env stays the default (simpler, already proven in Phase 0, no stale
+  settings-file risk across lane profiles); `--settings` is a validated fallback if `launch.ts` ever
+  needs to carry more than env vars in one file.
+- **Path-scoped Edit/Write rules (1.2):** CONFIRMED for `Edit(<relative-glob>)` — `Edit(allowed/**)`
+  let an edit inside the glob succeed and denied one outside it (`permission_denials` recorded the
+  denied `file_path`; the model's own denial text was the generic "Claude Code is running in don't
+  ask mode" message, not a path-specific one). INCONCLUSIVE for `Write(<glob>)` — the local model
+  never attempted a `Write` tool call at all under that rule (no `Write` entries in
+  `permission_denials`), so neither a pass nor a fail was observed; this looks like a weak-model
+  quirk, not a syntax failure, but it is not verified. Decision: use `Edit(<glob>)` as the executor
+  allowlist's primary path-scoping mechanism (task 1.2's premise holds); re-verify `Write(<glob>)`
+  with a stronger model before relying on it for new-file creation.
+- **Hook scripts via synthetic stdin (1.3):** CONFIRMED for both. `inject-prompt-context.ts` accepts
+  `{prompt, cwd}` on stdin and emits its plain-text blocks to stdout (exit 0), no live
+  UserPromptSubmit event needed. `business-rules-injector.ts` accepts the PreToolUse envelope
+  `{tool_name, tool_input:{file_path}, cwd}` and emits the documented
+  `{"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":...}}` JSON (exit 0).
+  Discovery: this hook WRITES `.claude/.cache/br-injected.json` (a running set of already-injected
+  rule IDs) that persists across invocations outside a real session (no SessionStart to wipe it); a
+  second run against the same file emitted nothing because both rules were already marked injected.
+  Decision: the dispatcher's per-attempt hook-precompute step (task 4.3) MUST delete/reset
+  `.claude/.cache/br-injected.json` before each dispatched task attempt, or a rule injected for one
+  task silently fails to surface for the next.
+- **`--max-budget-usd` semantics (1.4):** CONFIRMED as a hard stop (`is_error:true`,
+  `subtype:"error_max_budget_usd"`, `terminal_reason:"budget_exhausted"`), never warning-only. But it
+  is enforced at TURN BOUNDARIES, not pre-flight and not mid-generation: the turn already in flight
+  always completes and its real cost can overshoot the cap arbitrarily (every run here blew past its
+  cap on the very first turn that ran), and the exact turn at which the check catches the overshoot
+  varied (1 turn vs. 3 turns for the identical near-zero budget and prompt) — likely a race between
+  cost accounting and turn/tool-result processing. Decision: `--max-budget-usd` is a coarse,
+  approximate safety net layered on top of `--max-turns`, never the sole or precise stop mechanism.
+- **`onStatusChange` detached latency (1.5):** CONFIRMED via `strings` on the installed Backlog.md
+  1.51.0 binary (`Bun.spawn(["sh","-c",command],...)` then `await W.exited` plus draining
+  stdout/stderr) and an empirical timing test: a detached callback
+  (`nohup sh -c "sleep 30" > /dev/null 2>&1 &`) returned control to `backlog task edit -s ...` in
+  ~0.13 s regardless of the 30 s background job; a non-detached callback (`sleep 5`) blocked the same
+  command for the full ~5.15 s. Decision: the `nohup ... &` form in tasks.md 2.1's `onStatusChange`
+  one-liner is a REQUIRED pattern, not an optional optimization — without it, any status edit
+  (human, MCP, or script) blocks for the full dispatched run's duration.
+- **LM Studio readiness check (1.6):** CONFIRMED. `GET /api/v0/models` returns
+  `data[].{id, state, loaded_context_length, quantization, capabilities}`; the loaded model shows
+  `"state":"loaded"` (others show `"not-loaded"`), e.g.
+  `{"id":"qwen/qwen3.8-27b","state":"loaded","loaded_context_length":80896,"quantization":"6bit",
+  "capabilities":["tool_use"]}`. Decision: the readiness check (task 3.10) matches on
+  `data[].id === <configured model>` AND `data[].state === "loaded"`; `loaded_context_length` is
+  useful as a secondary sanity check (non-zero implies actually warmed), not required for the
+  pass/fail gate.
+
+- **`auto_commit: true` vs. the repo's `commit-msg` hook (Phase 2, measured 2026-09-06):**
+  CONFIRMED broken. Backlog.md's own auto-commit writes non-Conventional-Commit messages ("Create
+  task AU-2", "Update task AU-2"); this repo's husky `commit-msg` hook (commitlint,
+  `@commitlint/config-conventional`) rejects them, and — with `bypass_git_hooks: false` — the
+  rejected commit is not a loud failure: the task file itself is never persisted (`backlog task
+  create`/`task edit` silently loses the write; reproduced twice). Setting `bypass_git_hooks: true`
+  makes the write succeed, but was rejected (see decision (l)) because it would let every
+  Backlog-authored commit skip the repo's Conventional Commits rule. Decision: `auto_commit: false`;
+  the reconciler's maintenance pass owns committing pending `.backlog/**` changes in the main
+  checkout, with a Conventional Commit message, through the repo's normal (hooked) commit path.
+
+Deferred (not part of Phase 1, not blocking): LM Studio's prompt-cache lifetime versus model load;
+`check_active_branches: false` under three slots; Jest `testPathPatterns` matching a slot directory
+name; `CLAUDE_PROJECT_DIR` avoiding the HR-BARRELS false positives worktrees are known to produce.
 
 ## Risks / Trade-offs
 
