@@ -287,7 +287,7 @@ describe('BillerCalculateInvoiceService — line composition (CN-7, §4b.2)', ()
         sourceRef: null,
       },
       {
-        concept: 'Devolución cuota (prorrateo 01/08/2026 – 09/01/2027)',
+        concept: 'Devolución cuota (prorrateo 01/08/2026 – 31/12/2026)',
         deviceCount: 1,
         quantity: '1.00',
         netAmount: '-25.00',

@@ -88,12 +88,52 @@ describe('billerBuildRefundConcept', () => {
       );
 
       expect(concept).toEqual({
-        concept: 'Devolución cuota (prorrateo 01/04/2026 – 09/03/2027)',
+        concept: 'Devolución cuota (prorrateo 01/04/2026 – 28/02/2027)',
         deviceCount: 1,
         quantity: '1.00',
         netAmount: '-110.00',
         sourceRef: null,
       });
+    });
+
+    it('refunds eleven twelfths when the cancellation falls EARLIER in the anniversary month than the delivery day', () => {
+      // Mutation this catches: deriving the charged year from the anniversary DATE while the fee is
+      // charged on a MONTH comparison. A device delivered on the 15th and cancelled on the 10th of
+      // its anniversary month is charged a whole fresh year by the annual fee rule, so the refund
+      // must open that same fresh year. Reading the anniversary date instead puts the refund a year
+      // behind — it believes the PREVIOUS year is all but consumed — and returns nothing at all,
+      // leaving the customer paying a full year for a device that ceased on the 10th.
+      const concept = billerBuildRefundConcept(
+        buildInput({
+          period: '202701',
+          periodStart: '2027-01-01',
+          periodEnd: '2027-01-31',
+          devices: [buildDevice({ deliveredAt: '2025-01-15', deregisteredAt: '2027-01-10' })],
+        }),
+      );
+
+      expect(concept).toEqual({
+        concept: 'Devolución cuota (prorrateo 01/02/2027 – 31/12/2027)',
+        deviceCount: 1,
+        quantity: '1.00',
+        netAmount: '-110.00',
+        sourceRef: null,
+      });
+    });
+
+    it('prints a window that spans exactly the months it refunds', () => {
+      // Mutation this catches: closing the window on the day before the next anniversary while the
+      // amount counts whole months. The money says nine months; a window running to 14/01/2027 says
+      // nine months and fourteen days, so the invoice contradicts itself in print.
+      const concept = billerBuildRefundConcept(
+        buildInput({
+          ...MARCH_2026,
+          devices: [buildDevice({ deliveredAt: '2025-01-15', deregisteredAt: '2026-03-20' })],
+        }),
+      );
+
+      expect(concept?.netAmount).toBe('-90.00');
+      expect(concept?.concept).toBe('Devolución cuota (prorrateo 01/04/2026 – 31/12/2026)');
     });
 
     it('emits NO line for a deregistration in the twelfth month, because zero months are unconsumed', () => {
@@ -164,7 +204,11 @@ describe('billerBuildRefundConcept', () => {
       expect(concept?.netAmount).toBe('-58.33');
     });
 
-    it('clamps a 29 February anniversary to the 28th in a non-leap year (design D6)', () => {
+    it('counts a 29 February anniversary from the first of February, like every other month', () => {
+      // The fee was charged in February 2026 and covers February to January. A cancellation on 15
+      // May therefore consumes February, March, April and May — four months — and returns eight.
+      // Counting from the anniversary DAY instead of the month gave nine, one month of the
+      // customer's money too many, because it treated the year as running 28/02 to 27/02.
       const concept = billerBuildRefundConcept(
         buildInput({
           period: '202605',
@@ -175,10 +219,10 @@ describe('billerBuildRefundConcept', () => {
       );
 
       expect(concept).toEqual({
-        concept: 'Devolución cuota (prorrateo 01/06/2026 – 27/02/2027)',
+        concept: 'Devolución cuota (prorrateo 01/06/2026 – 31/01/2027)',
         deviceCount: 1,
         quantity: '1.00',
-        netAmount: '-90.00',
+        netAmount: '-80.00',
         sourceRef: null,
       });
     });
@@ -202,7 +246,7 @@ describe('billerBuildRefundConcept', () => {
       // -90.00 (nine twelfths of 120.00) plus -50.00 (ten twelfths of 60.00), over the widest
       // window the two refunds span.
       expect(concept).toEqual({
-        concept: 'Devolución cuota (prorrateo 01/04/2026 – 09/02/2027)',
+        concept: 'Devolución cuota (prorrateo 01/04/2026 – 31/01/2027)',
         deviceCount: 2,
         quantity: '2.00',
         netAmount: '-140.00',

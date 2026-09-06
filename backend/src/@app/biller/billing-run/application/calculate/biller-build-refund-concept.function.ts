@@ -26,16 +26,27 @@ function asPrintedDate(date: string): string {
 }
 
 /**
- * The start of the annual period the device was charged for: the last anniversary of `deliveredAt`
- * on or before the deregistration. `deregisteredAt` lies inside `[A, A + 1 year)` by construction.
+ * The start of the annual period the device was charged for, aligned to the MONTH because that is
+ * how the fee is charged: `billerBuildAnnualFeeConcept` compares only the month of `deliveredAt`
+ * against the period, and prints the covered window as whole months (`01/2027 – 12/2027`).
+ *
+ * Deriving it from the anniversary DATE instead put the two rules a year apart whenever the
+ * cancellation fell earlier in the anniversary month than the delivery day: the fee rule opened a
+ * fresh year while the refund still believed the previous one was all but consumed, so a device
+ * delivered on the 15th and cancelled on the 10th was charged a whole year with nothing returned.
  */
 function annualPeriodStart(device: BillerBillingDeviceSnapshot, deregisteredAt: string): string {
   const yearOfDeregistration = Number(deregisteredAt.slice(0, 4));
-  const anniversaryThisYear = billerAnniversaryInYear(device.deliveredAt, yearOfDeregistration);
+  const monthStartThisYear = firstDayOfAnniversaryMonth(device.deliveredAt, yearOfDeregistration);
 
-  return anniversaryThisYear <= deregisteredAt
-    ? anniversaryThisYear
-    : billerAnniversaryInYear(device.deliveredAt, yearOfDeregistration - 1);
+  return monthStartThisYear <= deregisteredAt
+    ? monthStartThisYear
+    : firstDayOfAnniversaryMonth(device.deliveredAt, yearOfDeregistration - 1);
+}
+
+/** `YYYY-MM-01` for the month of `deliveredAt` in `year`. */
+function firstDayOfAnniversaryMonth(deliveredAt: string, year: number): string {
+  return `${year}-${deliveredAt.slice(5, 7)}-01`;
 }
 
 /**
@@ -58,8 +69,8 @@ function refundOf(
   }
 
   const yearOpen = annualPeriodStart(device, deregisteredAt);
-  const nextAnniversary = billerAnniversaryInYear(device.deliveredAt, Number(yearOpen.slice(0, 4)) + 1);
-  const windowEnd = billerAddDaysToDate(nextAnniversary, -1);
+  const nextYearOpen = firstDayOfAnniversaryMonth(device.deliveredAt, Number(yearOpen.slice(0, 4)) + 1);
+  const windowEnd = billerAddDaysToDate(nextYearOpen, -1);
 
   if (input.parameters.prorationBase === 'DAILY') {
     const windowStart = billerAddDaysToDate(deregisteredAt, 1);
