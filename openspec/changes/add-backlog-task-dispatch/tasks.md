@@ -1,41 +1,41 @@
 ## 1. Verifications and spikes (pre-implementation)
 
-- [ ] 1.1 Spike: confirm whether `claude --settings <file>` injects the file's `env` block into the
+- [x] 1.1 Spike: confirm whether `claude --settings <file>` injects the file's `env` block into the
       spawned process (or only the fallback of setting env on the spawn call works); record the
       result and the chosen approach in design.md's Assumptions section (Verifications explicitly
       pending list)
-- [ ] 1.2 Spike: confirm whether `--allowedTools` supports Edit/Write permission rules scoped by
+- [x] 1.2 Spike: confirm whether `--allowedTools` supports Edit/Write permission rules scoped by
       file path (e.g. `Edit(scripts/backlog/**)`) or only by tool name; record the result and its
       impact on the executor allowlist (`local.settings.json`) in design.md
-- [ ] 1.3 Spike: confirm `inject-prompt-context.ts` and `business-rules-injector.ts` can be driven
+- [x] 1.3 Spike: confirm `inject-prompt-context.ts` and `business-rules-injector.ts` can be driven
       with synthetic stdin (`{prompt, cwd}` and the tool-input envelope respectively) from a script
       rather than from a live UserPromptSubmit/PreToolUse event; record the result in design.md
-- [ ] 1.4 Spike: confirm `--max-budget-usd` semantics — enforced per run or per turn, and observed
+- [x] 1.4 Spike: confirm `--max-budget-usd` semantics — enforced per run or per turn, and observed
       behavior on exhaustion (hard stop vs warning) — record the result in design.md
-- [ ] 1.5 Spike: measure that `onStatusChange`'s detached invocation (`nohup ... &`) returns control
+- [x] 1.5 Spike: measure that `onStatusChange`'s detached invocation (`nohup ... &`) returns control
       to the Backlog.md CLI/MCP caller immediately, without waiting on the reconciler; record the
       measured latency in design.md (implements backlog-task-dispatcher: Detached callback
       invocation)
-- [ ] 1.6 Spike: confirm LM Studio's `GET /api/v0/models` response shape reports which model is
+- [x] 1.6 Spike: confirm LM Studio's `GET /api/v0/models` response shape reports which model is
       currently loaded, and record the exact field used for the readiness check in design.md
       (implements backlog-task-dispatcher: Local-lane model readiness check)
 
 ## 2. Backlog config and repo plumbing
 
-- [ ] 2.1 Write `.backlog/config.yml`: five states `To Do`/`Queued`/`In Progress`/`Done`/`Blocked`,
+- [x] 2.1 Write `.backlog/config.yml`: five states `To Do`/`Queued`/`In Progress`/`Done`/`Blocked`,
       label taxonomy `tier:`/`lane:`/`path:`/`bc:`, Definition of Done defaults, `auto_commit: true`,
       `check_active_branches: false`, and the single-quoted `onStatusChange` one-liner
       (`nohup npx --loglevel=error tsx scripts/backlog/dispatch.ts > ".backlog/.dispatch/$TASK_ID.log" 2>&1 &`);
       verify with `backlog config get --plain` that the five states and labels load (implements
       backlog-task-lifecycle: Task label taxonomy and required fields, Five-state lifecycle)
-- [ ] 2.2 Track `.backlog/` in git and add `.backlog/.dispatch/` to `.gitignore`; verify with
+- [x] 2.2 Track `.backlog/` in git and add `.backlog/.dispatch/` to `.gitignore`; verify with
       `git check-ignore -v .backlog/.dispatch/anything` and `git status` showing `.backlog/config.yml`
       as tracked (implements backlog-task-dispatcher: Reconciler operates only on the main checkout)
-- [ ] 2.3 Add npm scripts to root `package.json`: `backlog:dispatch`
+- [x] 2.3 Add npm scripts to root `package.json`: `backlog:dispatch`
       (`tsx scripts/backlog/dispatch.ts`), `backlog:watch` (`tsx scripts/backlog/watch.ts`),
       `test:backlog` (`node --import tsx --test "scripts/backlog/**/*.test.ts"`); verify with
       `pnpm run` listing all three
-- [ ] 2.4 Write the launchd plist template `scripts/backlog/dev.aurora.backlog-dispatch.plist`
+- [x] 2.4 Write the launchd plist template `scripts/backlog/dev.aurora.backlog-dispatch.plist`
       (`StartInterval`, `WorkingDirectory` set to the main checkout, the same dispatch entry point)
       plus install notes (`launchctl load`) in `scripts/backlog/README.md`'s stub; verify the plist
       validates with `plutil -lint scripts/backlog/dev.aurora.backlog-dispatch.plist` (implements
@@ -43,84 +43,88 @@
 
 ## 3. Dispatcher core (TDD per module)
 
-- [ ] 3.1 Write a failing test for `evaluateGuards(task, board, slots)` covering all six guards in
+- [x] 3.1 Write a failing test for `evaluateGuards(task, board, slots)` covering all six guards in
       order (missing triage, Complex on local, unmet dependency, security path on local, attempts
       exhausted, no free slot) plus the requeue-vs-block distinction — `scripts/backlog/guards.test.ts`,
       run with `node --import tsx --test scripts/backlog/guards.test.ts`
-- [ ] 3.2 Implement `scripts/backlog/guards.ts` (`evaluateGuards`) to make 3.1 pass (implements
+- [x] 3.2 Implement `scripts/backlog/guards.ts` (`evaluateGuards`) to make 3.1 pass (implements
       backlog-task-dispatcher: Six dispatch guards over the selected task)
-- [ ] 3.3 Write a failing test for `deriveParentStatus(children, ownPrMerged)` over the full
+- [x] 3.3 Write a failing test for `deriveParentStatus(children, ownPrMerged)` over the full
       precedence table, recursive grandchild derivation, and "a new To Do child reopens a Done
       parent" — `scripts/backlog/parent.test.ts`, run with
       `node --import tsx --test scripts/backlog/parent.test.ts`
-- [ ] 3.4 Implement `scripts/backlog/parent.ts` (`deriveParentStatus`) to make 3.3 pass (implements
+- [x] 3.4 Implement `scripts/backlog/parent.ts` (`deriveParentStatus`) to make 3.3 pass (implements
       backlog-task-lifecycle: Derived parent state, Reopening a Done parent)
-- [ ] 3.5 Write a failing test for slot/lock lifecycle — acquire, heartbeat refresh, dead-PID
+- [x] 3.5 Write a failing test for slot/lock lifecycle — acquire, heartbeat refresh, dead-PID
       detection (`process.kill(pid, 0)` throws), expired-TTL detection, release, double-acquire
       refused, and lane capacity caps (1 local, 2 frontier) — `scripts/backlog/slots.test.ts`, run
       with `node --import tsx --test scripts/backlog/slots.test.ts`
-- [ ] 3.6 Implement `scripts/backlog/slots.ts` (acquire/release a worktree slot, lock file read/write
+- [x] 3.6 Implement `scripts/backlog/slots.ts` (acquire/release a worktree slot, lock file read/write
       at `.backlog/.dispatch/locks/<TASK_ID>.json`, lockfile-hash install check, capacity caps) to
       make 3.5 pass (implements backlog-task-dispatcher: Lane capacity caps)
-- [ ] 3.7 Write a failing test for branch resolution — a retry checks out the existing remote
+- [x] 3.7 Write a failing test for branch resolution — a retry checks out the existing remote
       `task/<id>` branch, a first-time subtask branches from its parent's branch, a first-time
       non-subtask branches from `main` — added to `scripts/backlog/slots.test.ts`
-- [ ] 3.8 Implement branch resolution in `scripts/backlog/slots.ts` (reset and clean the slot, then
+- [x] 3.8 Implement branch resolution in `scripts/backlog/slots.ts` (reset and clean the slot, then
       checkout-or-create the branch per 3.7's cases) to make 3.7 pass (implements
       backlog-task-dispatcher: Slot acquisition and branch resolution)
-- [ ] 3.9 Write a failing test for lane and model resolution — `tier:complex` refused on
+- [x] 3.9 Write a failing test for lane and model resolution — `tier:complex` refused on
       `lane:local`, only `tier:minor` accepted on the local lane, `path:direct` resolves to Sonnet
       and `path:sdd` to Opus on the frontier lane, and the local-lane launch is refused when the LM
       Studio health check reports the profile's model not loaded — `scripts/backlog/launch.test.ts`,
       run with `node --import tsx --test scripts/backlog/launch.test.ts`
-- [ ] 3.10 Implement `scripts/backlog/launch.ts` (per-lane command/env builder, model alias
+- [x] 3.10 Implement `scripts/backlog/launch.ts` (per-lane command/env builder, model alias
       resolution, LM Studio `/api/v0/models` health check per 1.6's finding) to make 3.9 pass
       (implements backlog-task-dispatcher: Per-lane launch preparation, Local-lane model readiness
       check; headless-harness-execution: Sub-agent model resolution inside a worker)
-- [ ] 3.11 Write a failing test for the close planner's ordering — success path returns
+- [x] 3.11 Write a failing test for the close planner's ordering — success path returns
       scope-check → format/lint/test → reviewer-or-AC-check → PR → release-slot → recompute-parent →
       drain; a mechanical scope-check or push failure returns save-then-release (never
       release-then-save); a failed push keeps the slot held; the third failed attempt returns a
       terminal block (no further retry) — `scripts/backlog/close.test.ts`, run with
       `node --import tsx --test scripts/backlog/close.test.ts`
-- [ ] 3.12 Implement `scripts/backlog/close.ts` (mechanical scope check per lane — allowlist for
+- [x] 3.12 Implement `scripts/backlog/close.ts` (mechanical scope check per lane — allowlist for
       local, forbidden-paths list for frontier — prettier, lint-barrels, scoped test, the local
       lane's Sonnet reviewer, AC/DoD evidence check, commit+push+PR, the save-before-release failure
       path, the 3-attempt cap) to make 3.11 pass (implements backlog-task-dispatcher: Dispatch close
       ordering, Failure path preserves work before blocking, Retry reuses the same branch and prior
       context; headless-harness-execution: Security paths never dispatch to the local lane — the
       close-time re-check)
-- [ ] 3.13 Write a failing test for the `stream-json` event renderer — mapping representative event
+- [x] 3.13 Write a failing test for the `stream-json` event renderer — mapping representative event
       types (tool call, tool result, text delta, error, session end) to human-readable log lines —
       `scripts/backlog/render.test.ts`, run with
       `node --import tsx --test scripts/backlog/render.test.ts`
-- [ ] 3.14 Implement `scripts/backlog/render.ts` to make 3.13 pass, exporting the renderer for reuse
+- [x] 3.14 Implement `scripts/backlog/render.ts` to make 3.13 pass, exporting the renderer for reuse
       by `watch.ts`
-- [ ] 3.15 Write a failing test for the maintenance pass — releasing a lock with a dead PID,
+- [x] 3.15 Write a failing test for the maintenance pass — releasing a lock with a dead PID,
       releasing a slot with no live process, moving a task with a merged PR to `Done` (mocked `gh`
-      response), recomputing every parent's derived state before any task is selected, and killing a
-      manually-cancelled `In Progress` task's worker only after its work is saved —
+      response), recomputing every parent's derived state before any task is selected, killing a
+      manually-cancelled `In Progress` task's worker only after its work is saved, and committing
+      pending `.backlog/**` changes with a conventional message (`chore(backlog): ...`) —
       `scripts/backlog/maintenance.test.ts`, run with
       `node --import tsx --test scripts/backlog/maintenance.test.ts`
-- [ ] 3.16 Implement `scripts/backlog/maintenance.ts` to make 3.15 pass (implements
-      backlog-task-dispatcher: Maintenance pass precedes task selection; backlog-task-lifecycle:
-      Derived parent state; backlog-task-dispatcher: Manual cancellation kills the worker after
-      saving work)
-- [ ] 3.17 Write a failing test for the entry/orchestration module — `BACKLOG_CWD` resolution via
+- [x] 3.16 Implement `scripts/backlog/maintenance.ts` to make 3.15 pass, including committing
+      pending `.backlog/**` changes with a conventional message (`chore(backlog): ...`) — Backlog.md's
+      own `auto_commit` stays `false` (see design.md decision (l): its non-conventional commit
+      messages fail this repo's `commit-msg` hook and, with `bypass_git_hooks: false`, silently lose
+      the write) — (implements backlog-task-dispatcher: Maintenance pass precedes task selection;
+      backlog-task-lifecycle: Derived parent state; backlog-task-dispatcher: Manual cancellation kills
+      the worker after saving work)
+- [x] 3.17 Write a failing test for the entry/orchestration module — `BACKLOG_CWD` resolution via
       `findRepoRoot`, a single-flight file lock rejecting a concurrent second invocation, the
       anti-loop guard (acts only when `NEW_STATUS == Queued && OLD_STATUS != Queued`), setting
       `BACKLOG_DISPATCH_ACTIVE=1` in every worker's environment, and task selection ordered by
       priority then age — `scripts/backlog/entry.test.ts`, run with
       `node --import tsx --test scripts/backlog/entry.test.ts`
-- [ ] 3.18 Implement `scripts/backlog/entry.ts` and the `scripts/backlog/dispatch.ts` executable
+- [x] 3.18 Implement `scripts/backlog/entry.ts` and the `scripts/backlog/dispatch.ts` executable
       entry point wiring maintenance → task selection → guards → slot acquisition → launch → close,
       to make 3.17 pass (implements backlog-task-dispatcher: Anti-loop guard on status transitions,
       Task selection ordering, Reconciler operates only on the main checkout)
-- [ ] 3.19 Add recorded `stream-json` fixtures under `scripts/backlog/__fixtures__/` (success,
+- [x] 3.19 Add recorded `stream-json` fixtures under `scripts/backlog/__fixtures__/` (success,
       `needs-guidance`, mid-run crash, budget exhaustion) and write contract tests replaying each
       through the renderer and the close planner — `scripts/backlog/contract.test.ts`, run with
       `node --import tsx --test scripts/backlog/contract.test.ts`
-- [ ] 3.20 Adjust `render.ts`/`close.ts` as needed to make 3.19 pass, then implement
+- [x] 3.20 Adjust `render.ts`/`close.ts` as needed to make 3.19 pass, then implement
       `scripts/backlog/watch.ts` (`pnpm backlog:watch <id>` tails that attempt's `run.log`; no id
       lists busy slots from `slots.json`) and verify manually by tailing one of the recorded fixtures
       (implements backlog-task-dispatcher: Observability of running and busy dispatch state)

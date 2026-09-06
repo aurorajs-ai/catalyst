@@ -52,7 +52,11 @@ addressed via `BACKLOG_CWD`, never in a worktree slot's own copy of the backlog.
 The system SHALL run a maintenance pass at the start of every reconciler invocation, before
 selecting a task to dispatch: releasing locks whose PID is dead or whose age exceeds the
 configured threshold, releasing slots with no running process, moving tasks whose PR has merged
-to `Done`, and recomputing every parent task's derived state.
+to `Done`, recomputing every parent task's derived state, and committing any pending
+`.backlog/**` changes in the main checkout with a Conventional Commit message. Backlog state
+lives only in the main checkout, addressed via `BACKLOG_CWD`; `auto_commit` stays `false` so
+Backlog.md never commits on its own — the reconciler is the only writer of board-state commits,
+through the repo's normal (hooked) commit path.
 
 #### Scenario: A dead-PID lock is released before selection
 
@@ -65,6 +69,13 @@ to `Done`, and recomputing every parent task's derived state.
 - **WHEN** the maintenance pass finds a task whose PR has merged
 - **THEN** it moves that task to `Done` and recomputes its parent's derived state, ahead of
   selecting the next task to dispatch
+
+#### Scenario: Pending board changes are committed during maintenance
+
+- **WHEN** the maintenance pass finds uncommitted changes under `.backlog/**` in the main checkout
+- **THEN** it commits them with a Conventional Commit message (for example
+  `chore(backlog): sync board state (AU-12 -> In Progress)`) before selecting the next task to
+  dispatch
 
 ### Requirement: Anti-loop guard on status transitions
 

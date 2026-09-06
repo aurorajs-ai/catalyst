@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Template: replace the ProgramArguments[0] and WorkingDirectory paths below with your
+	     own machine's `which npx` output and main checkout path before installing. -->
+	<key>Label</key>
+	<string>dev.aurora.backlog-dispatch</string>
+
+	<key>ProgramArguments</key>
+	<array>
+		<!-- Absolute path required: launchd does not source a login shell's PATH (no nvm). -->
+		<string>/Users/carlos/.nvm/versions/node/v24.16.0/bin/npx</string>
+		<string>--loglevel=error</string>
+		<string>tsx</string>
+		<string>scripts/backlog/dispatch.ts</string>
+	</array>
+
+	<!-- Same entry point onStatusChange invokes in .backlog/config.yml, so the timer trigger
+	     and the callback trigger run the identical reconciler pass. -->
+	<key>WorkingDirectory</key>
+	<string>/Users/carlos/Projects/aurora/aurora-catalyst</string>
+
+	<!-- Recovery path for a missed onStatusChange/PR-merge event, not the primary trigger:
+	     5 minutes is a conservative default, tuned after the first real dispatch runs
+	     (see design.md's Assumptions). -->
+	<key>StartInterval</key>
+	<integer>300</integer>
+
+	<key>RunAtLoad</key>
+	<true/>
+
+	<key>StandardOutPath</key>
+	<string>/Users/carlos/Projects/aurora/aurora-catalyst/.backlog/.dispatch/launchd.log</string>
+
+	<key>StandardErrorPath</key>
+	<string>/Users/carlos/Projects/aurora/aurora-catalyst/.backlog/.dispatch/launchd.log</string>
+</dict>
+</plist>
