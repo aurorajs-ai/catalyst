@@ -28,6 +28,7 @@ import { IamDeletePermissionByIdHandler } from './application/delete/iam-delete-
 import { IamDeletePermissionsHandler } from './application/delete/iam-delete-permissions.handler';
 import { IamFindPermissionByIdHandler } from './application/find/iam-find-permission-by-id.handler';
 import { IamFindPermissionHandler } from './application/find/iam-find-permission.handler';
+import { IamGetPermissionsWithoutRoleHandler } from './application/get-permissions-without-role/iam-get-permissions-without-role.handler';
 import { IamGetPermissionsHandler } from './application/get/iam-get-permissions.handler';
 import { IamPaginatePermissionsHandler } from './application/paginate/iam-paginate-permissions.handler';
 import { IamUpdatePermissionByIdHandler } from './application/update/iam-update-permission-by-id.handler';
@@ -38,6 +39,7 @@ export const IamPermissionHandlers = [
   IamCreatePermissionsHandler,
   IamPaginatePermissionsHandler,
   IamGetPermissionsHandler,
+  IamGetPermissionsWithoutRoleHandler,
   IamFindPermissionByIdHandler,
   IamFindPermissionHandler,
   IamUpdatePermissionByIdHandler,
@@ -81,8 +83,8 @@ export {
   IamFindPermissionByIdHandler,
   IamFindPermissionHandler,
   IamGetPermissionsHandler,
+  IamGetPermissionsWithoutRoleHandler,
   IamPaginatePermissionsHandler,
   IamUpdatePermissionByIdHandler,
   IamUpdatePermissionsHandler,
 };
-
