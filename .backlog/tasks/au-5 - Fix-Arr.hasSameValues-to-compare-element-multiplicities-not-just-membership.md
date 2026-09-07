@@ -4,7 +4,7 @@ title: 'Fix Arr.hasSameValues to compare element multiplicities, not just member
 status: Queued
 assignee: []
 created_date: '2026-09-07 16:39'
-updated_date: '2026-09-07 17:38'
+updated_date: '2026-09-07 17:54'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -40,14 +40,14 @@ Files to touch:
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Fix hasSameValues to use Map-based multiplicity comparison: build a count map from arr1, decrement while walking arr2, return false on any underflow. Added failing test for [1,1,2] vs [1,2,2] first (TDD), then implemented fix. Updated JSDoc to reflect multiplicity semantics.
+Verified prior implementation on this branch. All changes already committed: (1) arr.ts hasSameValues now uses Map-based multiplicity comparison, (2) arr.spec.ts has new test for [1,1,2] vs [1,2,2]. Confirmed: 33/33 tests pass, new test fails with old implementation (Expected false, Received true), file matches committed state.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -56,6 +56,12 @@ Fix hasSameValues to use Map-based multiplicity comparison: build a count map fr
 AC#1: Test 'should return false when duplicate multiplicities differ' asserts Arr.hasSameValues([1,1,2],[1,2,2]) is false. Passes with the Map-based multiplicity fix. AC#2: All 33 tests pass (32 existing + 1 new) via pnpm --filter @aurorajs.dev/core-back test arr.spec.ts. The case [1,1,2] vs [1,2,1] still returns true. AC#3: The new test was written first (TDD) and confirmed failing (Expected: false, Received: true) before implementing the fix, proving it exercises the multiplicity check.
 
 lock probe 1788802230
+
+AC#1: arr.spec.ts:137-139 'should return false when duplicate multiplicities differ' asserts Arr.hasSameValues([1,1,2],[1,2,2]) is false. Test passes (33/33 green via pnpm --filter @aurorajs.dev/core-back test arr.spec.ts).
+
+AC#2: All 33 tests pass (32 existing + 1 new). arr.spec.ts:133-135 confirms [1,1,2] vs [1,2,1] still returns true. Full run: pnpm --filter @aurorajs.dev/core-back test arr.spec.ts → Tests: 33 passed, 33 total.
+
+AC#3: Temporarily reverted hasSameValues to old membership-based implementation (arr1.every(e => arr2.includes(e))). New test 'should return false when duplicate multiplicities differ' failed: Expected false, Received true (arr.spec.ts:138). Restored fix; all 33 tests pass again. Proves the test exercises the multiplicity check.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -157,5 +163,22 @@ index e9d904edd..3114903cf 100644
 created: 2026-09-07 17:24
 ---
 Reviewer failed because the dispatcher shell carried a stale ANTHROPIC_API_KEY; the reviewer no longer inherits ANTHROPIC_* (fixed in scripts/backlog). Retrying on the same branch.
+---
+
+created: 2026-09-07 17:48
+---
+open-pr-failed
+Error: Command failed: gh pr view task/AU-5 --json url,state
+HTTP 401: Bad credentials (https://api.github.com/graphql)
+Try authenticating with:  gh auth login
+
+Rama: task/AU-5
+Log: .backlog/.dispatch/AU-5/intento-2/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-07 17:54
+---
+open-pr failed on a stale GITHUB_TOKEN in the dispatcher shell; dispatcher-owned gh calls now run without GITHUB_TOKEN/GH_TOKEN so the keyring login is used. Retrying (attempt 3, last).
 ---
 <!-- COMMENTS:END -->
