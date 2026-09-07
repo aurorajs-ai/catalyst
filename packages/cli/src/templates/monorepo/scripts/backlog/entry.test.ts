@@ -856,7 +856,7 @@ describe('runOnce — local-lane model readiness gate', () => {
           baseTask({ lane: LANE.FRONTIER, tier: TIER.MEDIUM, testCommand: 'pnpm --filter aurora-back test' }),
         ],
         loadFrontierSettings: () => ({
-          permissions: { allow: ['Read', 'Edit(./**)', 'Bash(pnpm --filter * test:*)'] },
+          permissions: { allow: ['Read', 'Edit(./**)', 'Bash(pnpm --filter * test)'] },
         }),
         loadSettingsAllowRules: () => projectRules('Bash(pnpm test:hooks:*)', 'Bash(pnpm --filter aurora-back test:*)'),
       },

@@ -44,6 +44,7 @@ import {
   type LocalLaneProfile,
   type SettingsSource,
 } from './launch.js';
+import { isDeadBashRule } from './guards.js';
 import { EXECUTION_PATH, LANE, TIER, type SettingsAllowRule, type SlotInfo, type Task } from './types.js';
 
 /** Loaded allow rules as the PROJECT file contributes them — the source most tests are about. */
@@ -348,6 +349,23 @@ describe('lanes/local.settings.json — the executor permission surface', () => 
   });
 });
 
+// AU-7: measured 2026-09-07 (Claude Code 2.1.263) — a Bash rule combining a mid-rule `*` with a
+// trailing `:*` matches NOTHING, ever. Both shipped lane files are asserted against that shape so
+// a future edit cannot reintroduce the five now-fixed frontier rules' mistake, silently, in either
+// file: the rule would read as a grant in review and block/deny nothing at runtime.
+describe('lane settings — no dead Bash rule ships in either lane file', () => {
+  for (const file of ['local.settings.json', 'frontier.settings.json']) {
+    it(`ships no dead Bash rule in ${file}`, () => {
+      const loaded = JSON.parse(
+        fs.readFileSync(path.join(import.meta.dirname, 'lanes', file), 'utf8'),
+      ) as { permissions?: { allow?: string[]; deny?: string[] } };
+      const rules = [...(loaded.permissions?.allow ?? []), ...(loaded.permissions?.deny ?? [])];
+      const dead = rules.filter(isDeadBashRule);
+      assert.deepEqual(dead, [], `${file} ships a dead Bash rule: ${dead.join(', ')}`);
+    });
+  }
+});
+
 describe('lanes/frontier.settings.json', () => {
   const settings = JSON.parse(
     fs.readFileSync(path.join(import.meta.dirname, 'lanes', 'frontier.settings.json'), 'utf8'),
@@ -388,15 +406,25 @@ describe('lanes/frontier.settings.json', () => {
     'Bash(git symbolic-ref:*)',
     'Bash(openspec:*)',
     'Bash(catalyst:*)',
-    'Bash(pnpm --filter * test:*)',
-    'Bash(pnpm --filter * exec prettier --check:*)',
-    'Bash(pnpm --filter * exec tsc --noEmit:*)',
+    // AU-7: each command is TWO rules, an exact form and a with-arguments form, never one rule with
+    // a trailing `:*`. Measured (2026-09-07, Claude Code 2.1.263): a Bash rule combining a mid-rule
+    // `*` with a trailing `:*` matches NOTHING — `Bash(pnpm --filter * test:*)` never matched
+    // `pnpm --filter aurora-back test`, and neither did its four siblings. `Bash(cmd * sub)` matches
+    // the command exactly; `Bash(cmd * sub *)` matches it with one or more extra arguments.
+    'Bash(pnpm --filter * test)',
+    'Bash(pnpm --filter * test *)',
+    'Bash(pnpm --filter * exec prettier --check)',
+    'Bash(pnpm --filter * exec prettier --check *)',
+    'Bash(pnpm --filter * exec tsc --noEmit)',
+    'Bash(pnpm --filter * exec tsc --noEmit *)',
     // AU-6: the split subtasks of a Postgres-enum-to-varchar change need to regenerate and verify
     // a Drizzle migration — both offline (a diff against the last snapshot), never against a real
     // database, so granting them adds no reach the "no database" boundary above did not already
     // assume.
-    'Bash(pnpm --filter * db:generate:*)',
-    'Bash(pnpm --filter * db:check:*)',
+    'Bash(pnpm --filter * db:generate)',
+    'Bash(pnpm --filter * db:generate *)',
+    'Bash(pnpm --filter * db:check)',
+    'Bash(pnpm --filter * db:check *)',
     // Q1: named here rather than inherited. The launch now denies every project allow rule the lane
     // does not grant, and the engram read/write tools were reaching this worker ONLY through the
     // project list — a blanket deny would have taken the memory protocol out with the rest.
@@ -769,7 +797,7 @@ describe('settingsSourcePaths', () => {
 
   // The local lane passes `--setting-sources user`, so the project file is not loaded into it — and
   // a file that is not loaded must not be subtracted either: denying a rule nobody granted can only
-  // cancel one the lane grants (the project's `Bash(pnpm --filter * test:*)` over this lane's
+  // cancel one the lane grants (the project's `Bash(pnpm --filter * test)` over this lane's
   // per-task test grant).
   it('names ONLY the user file for the LOCAL lane, matching the one source it passes', () => {
     assert.deepEqual(settingsSourcePaths(LANE.LOCAL, '/repo', '/home/carlos'), [
@@ -845,9 +873,9 @@ describe('loadSettingsAllowRules feeding settingsAllowRulesToDeny', () => {
 
     assert.deepEqual(loaded, [{ rule: 'Bash(eslint:*)', source: 'project' }]);
     // And with it out, the broader-than-granted refusal those two wildcards would have triggered
-    // against `Bash(git status:*)` / `Bash(pnpm --filter * test:*)` cannot fire.
+    // against `Bash(git status:*)` / `Bash(pnpm --filter * test)` cannot fire.
     assert.doesNotThrow(() =>
-      settingsAllowRulesToDeny(loaded, ['Read', 'Edit(./**)', 'Bash(git status:*)', 'Bash(pnpm --filter * test:*)']),
+      settingsAllowRulesToDeny(loaded, ['Read', 'Edit(./**)', 'Bash(git status:*)', 'Bash(pnpm --filter * test)']),
     );
   });
 });
@@ -871,9 +899,11 @@ describe('settingsAllowRulesToDeny', () => {
     assert.deepEqual(settingsAllowRulesToDeny(project, granted), []);
   });
 
+  // AU-7: the granted rule is the exact-form half of the shipped pair — its base has no trailing
+  // `:*`, so it is not `isDeadBashRule`, and it still covers the project's per-package rule.
   it('reads the wildcard inside a granted rule when deciding coverage', () => {
     assert.deepEqual(
-      settingsAllowRulesToDeny(projectRules('Bash(pnpm --filter aurora-back test:*)'), ['Bash(pnpm --filter * test:*)']),
+      settingsAllowRulesToDeny(projectRules('Bash(pnpm --filter aurora-back test:*)'), ['Bash(pnpm --filter * test)']),
       [],
     );
   });
@@ -881,7 +911,7 @@ describe('settingsAllowRulesToDeny', () => {
   it('denies a project rule that only looks similar to a granted one', () => {
     const deny = settingsAllowRulesToDeny(
       projectRules('Bash(pnpm exec prettier --check:*)'),
-      ['Bash(pnpm --filter * exec prettier --check:*)'],
+      ['Bash(pnpm --filter * exec prettier --check)'],
     );
     assert.deepEqual(deny, ['Bash(pnpm exec prettier --check:*)']);
   });
@@ -941,7 +971,7 @@ describe('the shipped .claude/settings.json against the shipped frontier lane fi
   // The whole subtraction over the two shipped files, as a list rather than as a property: these 13
   // rules are the ONLY ones the lane already grants (five read-only git verbs it names identically,
   // the four `openspec` and two `catalyst origin` rules its own `Bash(openspec:*)`/`Bash(catalyst:*)`
-  // cover, `pnpm --filter aurora-back test` under `Bash(pnpm --filter * test:*)`, and the engram
+  // cover, `pnpm --filter aurora-back test` under `Bash(pnpm --filter * test)`, and the engram
   // search tool). Every other project rule is denied. Add a rule to either file and this list is
   // what tells you which side it landed on.
   it('leaves granted exactly the project rules the lane covers, and denies the other 30', () => {
@@ -1207,6 +1237,52 @@ describe('buildLaunch', () => {
           workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
         }),
       /allow/i,
+    );
+  });
+
+  // AU-7: a dead Bash rule is a silent hole, not a narrow grant — refusing the launch and naming
+  // the rule is the only safe reaction, on BOTH lanes and on either list (allow or deny).
+  it('refuses to launch a local worker whose settings carry a dead Bash rule, naming it', () => {
+    assert.throws(
+      () =>
+        buildLaunch({
+          task: baseTask(),
+          lane: 'local',
+          settingsAllow: [],
+          slot,
+          attempt: 1,
+          prompt: 'p',
+          laneProfile: localProfile,
+          settings: {
+            ...localSettings,
+            permissions: { allow: ['Read', 'Edit(./**)', 'Bash(pnpm --filter * test:*)'] },
+          },
+          mainCheckoutPath: '/repo',
+          workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+        }),
+      /Bash\(pnpm --filter \* test:\*\)/,
+    );
+  });
+
+  it('refuses to launch a local worker whose deny list carries a dead Bash rule too', () => {
+    assert.throws(
+      () =>
+        buildLaunch({
+          task: baseTask(),
+          lane: 'local',
+          settingsAllow: [],
+          slot,
+          attempt: 1,
+          prompt: 'p',
+          laneProfile: localProfile,
+          settings: {
+            ...localSettings,
+            permissions: { allow: ['Read', 'Edit(./**)'], deny: ['Bash(mkdir * end:*)'] },
+          },
+          mainCheckoutPath: '/repo',
+          workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+        }),
+      /Bash\(mkdir \* end:\*\)/,
     );
   });
 
@@ -1689,6 +1765,33 @@ describe('buildLaunch', () => {
           model: 'sonnet',
         }),
       /allow/i,
+    );
+  });
+
+  // AU-7: same refusal on the frontier lane — a dead Bash rule in its OWN settings file (never a
+  // project/user rule loaded through --setting-sources, out of scope for this check) is a silent
+  // hole, named rather than trusted.
+  it('refuses to launch a frontier worker whose settings carry a dead Bash rule, naming it', () => {
+    assert.throws(
+      () =>
+        buildLaunch({
+          task: baseTask({ lane: LANE.FRONTIER, path: EXECUTION_PATH.DIRECT }),
+          lane: 'frontier',
+          settingsAllow: NO_LOADED_SETTINGS,
+          workerSystemPromptPath: FRONTIER_ADDENDUM_PATH,
+          slot: { ...slot, lane: LANE.FRONTIER },
+          attempt: 1,
+          prompt: 'p',
+          laneProfile: frontierProfile,
+          settings: {
+            permissions: {
+              allow: [...frontierSettings.permissions!.allow!, 'Bash(pnpm --filter * test:*)'],
+            },
+          },
+          mainCheckoutPath: '/repo',
+          model: 'sonnet',
+        }),
+      /Bash\(pnpm --filter \* test:\*\)/,
     );
   });
 

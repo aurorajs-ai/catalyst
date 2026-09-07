@@ -646,6 +646,17 @@ const PRETTIER_WORKSPACES: readonly { prefix: string; packageName: string }[] = 
 ];
 
 /**
+ * Files under a prettier workspace that must never reach `--write`: drizzle-kit's own OUTPUT
+ * (`migration.sql` and `snapshot.json`), not hand-written code. Measured (AU-6.1, first real
+ * frontier dispatch): the repo's shipped `snapshot.json` files are NOT prettier-formatted
+ * (`prettier --check` warns on every one, 432 KB each), so a `--write` would rewrite a tool-owned
+ * artifact into a huge noise-only diff — and `migration.sql` has no inferrable parser at all.
+ * Excluded from both prettier buckets entirely; still counted for the scope check like any other
+ * changed file.
+ */
+const PRETTIER_TOOL_OWNED_PREFIXES: readonly string[] = ['backend/src/database/migrations/drizzle/'];
+
+/**
  * The roots HR-BARRELS governs (`scripts/harness-rules/lint-barrels.ts`'s `collectGoverned`).
  * Passing the linter a file outside them makes it lint code the rule was never written for; passing
  * it nothing at all makes it sweep the WHOLE repo, which is red on `main` today for pre-existing
@@ -679,6 +690,12 @@ export function planMechanicalChecks(input: PlanMechanicalChecksInput): Mechanic
 
   const byWorkspace = new Map<string, { packageName: string; files: string[] }>();
   for (const file of presentFiles) {
+    // Tool-owned output IS covered by a prettier workspace, so it does not belong in
+    // `skippedPrettierFiles` either — that list means "no workspace covers this", and reporting a
+    // deliberate exclusion there would misname it as a coverage gap for a person to chase.
+    if (PRETTIER_TOOL_OWNED_PREFIXES.some((prefix) => file.startsWith(prefix))) {
+      continue;
+    }
     const workspace = PRETTIER_WORKSPACES.find((candidate) => file.startsWith(candidate.prefix));
     if (!workspace) {
       skippedPrettierFiles.push(file);
@@ -702,8 +719,11 @@ export function planMechanicalChecks(input: PlanMechanicalChecksInput): Mechanic
         checks.push({
           label: `prettier ${mode} (${packageName})`,
           command: 'pnpm',
-          // `--` because a changed path beginning with a dash is otherwise read as a flag.
-          args: ['--filter', packageName, 'exec', 'prettier', mode, '--', ...bucket.files],
+          // `--ignore-unknown` because a file prettier has no parser for (measured: a `.sql` file,
+          // "No parser could be inferred") otherwise exits 2 and fails the whole triad over a file
+          // prettier was never going to format anyway. `--` because a changed path beginning with a
+          // dash is otherwise read as a flag.
+          args: ['--filter', packageName, 'exec', 'prettier', mode, '--ignore-unknown', '--', ...bucket.files],
         });
       }
     }

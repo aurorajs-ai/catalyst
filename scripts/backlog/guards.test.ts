@@ -18,6 +18,7 @@ import {
   evaluateGuards,
   findPermissionConflict,
   grantCovers,
+  isDeadBashRule,
   resolveTestCommand,
   SECURITY_PATH_PATTERNS,
   TEST_COMMAND_REFUSED,
@@ -186,7 +187,8 @@ const frontierGrants = (...extra: string[]): string[] => [
   'Edit(./**)',
   'Write(./**)',
   'Bash(openspec:*)',
-  'Bash(pnpm --filter * test:*)',
+  'Bash(pnpm --filter * test)',
+  'Bash(pnpm --filter * test *)',
   ...extra,
 ];
 
@@ -344,8 +346,11 @@ describe('grantCovers', () => {
     assert.equal(grantCovers('Bash(openspec:*)', 'Bash(openspec status:*)'), true);
   });
 
+  // AU-7: the granted rule is the exact-form half of the pair the lane ships (no trailing `:*`,
+  // so it is not `isDeadBashRule`) — its base has no trailing space, so the remainder after the
+  // match is empty and coverage holds without needing a boundary character.
   it('reads a mid-rule * as a wildcard', () => {
-    assert.equal(grantCovers('Bash(pnpm --filter * test:*)', 'Bash(pnpm --filter aurora-back test:*)'), true);
+    assert.equal(grantCovers('Bash(pnpm --filter * test)', 'Bash(pnpm --filter aurora-back test:*)'), true);
   });
 
   // R3a: a prefix match is not coverage on its own. `Bash(git status:*)` matches the string
@@ -386,11 +391,11 @@ describe('grantCovers', () => {
   });
 
   // R11: `:` separates a pnpm script name from its subcommand, so it is a token boundary exactly
-  // like a space. Reading it as mid-token made `Bash(pnpm --filter * test:*)` NOT cover
+  // like a space. Reading it as mid-token made `Bash(pnpm --filter * test)` NOT cover
   // `Bash(pnpm --filter aurora-back test:extra:*)`, and a rule the lane does grant was then
   // composed into the deny list — where it revoked the grant it duplicated.
   it('treats a colon as a token boundary, like a space', () => {
-    assert.equal(grantCovers('Bash(pnpm --filter * test:*)', 'Bash(pnpm --filter aurora-back test:extra:*)'), true);
+    assert.equal(grantCovers('Bash(pnpm --filter * test)', 'Bash(pnpm --filter aurora-back test:extra:*)'), true);
     assert.equal(grantCovers('Bash(pnpm test:*)', 'Bash(pnpm test:hooks x:*)'), true);
   });
 
@@ -416,7 +421,7 @@ describe('grantCovers', () => {
 describe('denyWouldRevoke', () => {
   it('reads the deny as a raw prefix, with no token boundary required', () => {
     assert.equal(denyWouldRevoke('Bash(pnpm test:*)', 'Bash(pnpm test:hooks x:*)'), true);
-    assert.equal(denyWouldRevoke('Bash(pnpm *)', 'Bash(pnpm --filter * test:*)'), true);
+    assert.equal(denyWouldRevoke('Bash(pnpm *)', 'Bash(pnpm --filter * test)'), true);
   });
 
   it('does not care that the grant carries a shell operator: a deny still matches it', () => {
@@ -424,7 +429,7 @@ describe('denyWouldRevoke', () => {
   });
 
   it('is false when the prefix does not reach the grant at all', () => {
-    assert.equal(denyWouldRevoke('Bash(pnpm test:*)', 'Bash(pnpm --filter * test:*)'), false);
+    assert.equal(denyWouldRevoke('Bash(pnpm test:*)', 'Bash(pnpm --filter * test)'), false);
     assert.equal(denyWouldRevoke('Edit(/etc/**)', 'Edit(./**)'), false);
   });
 
@@ -434,8 +439,34 @@ describe('denyWouldRevoke', () => {
   });
 });
 
+// AU-7: measured 2026-09-07 (Claude Code 2.1.263, `claude -p` probes, `--setting-sources user`
+// with 0 allow rules, `--permission-mode dontAsk`, non-read-only `mkdir` commands). A Bash rule
+// combining a mid-rule `*` with a trailing `:*` matches NOTHING — the five frontier-lane rules
+// this shape used to describe (`Bash(pnpm --filter * test:*)` and its four siblings) were dead.
+describe('isDeadBashRule', () => {
+  it('flags a mid-rule * combined with a trailing :* suffix — the measured dead shape', () => {
+    assert.equal(isDeadBashRule('Bash(pnpm --filter * test:*)'), true);
+    assert.equal(isDeadBashRule('Bash(mkdir * end:*)'), true);
+  });
+
+  it('does not flag the exact-form / with-arguments glob pair the fix replaces it with', () => {
+    assert.equal(isDeadBashRule('Bash(pnpm --filter * test)'), false);
+    assert.equal(isDeadBashRule('Bash(pnpm --filter * test *)'), false);
+  });
+
+  it('does not flag an ordinary trailing :* rule with no mid-rule wildcard', () => {
+    assert.equal(isDeadBashRule('Bash(git status:*)'), false);
+    assert.equal(isDeadBashRule('Bash(openspec:*)'), false);
+  });
+
+  it('ignores non-Bash rules, including a bare tool rule and a path glob', () => {
+    assert.equal(isDeadBashRule('Read'), false);
+    assert.equal(isDeadBashRule('Edit(./**)'), false);
+  });
+});
+
 describe('findPermissionConflict', () => {
-  const laneGrants = ['Read', 'Edit(./**)', 'Bash(pnpm --filter * test:*)'];
+  const laneGrants = ['Read', 'Edit(./**)', 'Bash(pnpm --filter * test)'];
 
   // The shape that made this a finding: the settings rule is broader than the grant, the strict
   // coverage predicate said "unrelated", and the launch denied it — revoking the grant.
@@ -443,7 +474,7 @@ describe('findPermissionConflict', () => {
     assert.deepEqual(findPermissionConflict(projectRules('Bash(pnpm *)'), laneGrants), {
       kind: 'broader',
       rule: 'Bash(pnpm *)',
-      granted: 'Bash(pnpm --filter * test:*)',
+      granted: 'Bash(pnpm --filter * test)',
     });
     assert.deepEqual(findPermissionConflict(projectRules('Bash(pnpm test:*)'), ['Bash(pnpm test:hooks x:*)']), {
       kind: 'broader',

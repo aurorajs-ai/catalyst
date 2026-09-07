@@ -234,13 +234,20 @@
       slot; record evidence on AU-1 (implements backlog-task-dispatcher: Observability of running and
       busy dispatch state)
 - [ ] 9.7 Manual: on a dispatched frontier task, confirm from `stream.jsonl` the three assumptions
-      the whole permission layering rests on, none of them measured in this repo yet — (i)
-      deny-beats-allow-from-any-source: a command the project allow list grants and the lane does not
-      (`fd .`) is REFUSED, while a command the lane grants under a rule broader than the project's
-      (`openspec list`) still runs; (ii) a mid-rule `*` is a wildcard: `Bash(pnpm --filter * test:*)`
-      actually allows `pnpm --filter aurora-back test <file>`; (iii) command splitting: a compound
-      line (`git status && fd .`) is REFUSED rather than admitted by its allowed prefix — the
-      coverage comparison in `guards.ts` assumes all three, and treats a compound candidate as
+      the whole permission layering rests on — (i) deny-beats-allow-from-any-source: a command the
+      project allow list grants and the lane does not (`fd .`) is REFUSED, while a command the lane
+      grants under a rule broader than the project's (`openspec list`) still runs — still unmeasured;
+      (ii) a mid-rule `*` is a wildcard — MEASURED (AU-7, 2026-09-07, Claude Code 2.1.263, `claude -p`
+      probes with `--setting-sources user` and 0 allow rules, `--permission-mode dontAsk`), and the
+      original claim was WRONG as stated: `Bash(pnpm --filter * test:*)` does NOT allow
+      `pnpm --filter aurora-back test <file>` — that combination of a mid-rule `*` with a trailing
+      `:*` matches nothing at all. The five frontier-lane rules shaped like that were dead; fixed by
+      shipping each command as an exact-form/with-arguments PAIR instead (`Bash(pnpm --filter * test)`
+      + `Bash(pnpm --filter * test *)`), which DOES match, per the same probes. `guards.ts` now
+      exposes `isDeadBashRule` and `launch.ts`'s `assertNoDeadBashRules` refuses to launch a lane
+      whose settings carry the dead combination; (iii) command splitting: a compound line
+      (`git status && fd .`) is REFUSED rather than admitted by its allowed prefix — still unmeasured.
+      The coverage comparison in `guards.ts` assumes all three, and treats a compound candidate as
       uncovered on that basis; record evidence on AU-1 (implements headless-harness-execution:
       Headless orchestrator launch configuration)
 
