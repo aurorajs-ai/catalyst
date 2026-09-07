@@ -559,6 +559,14 @@ Decision 13 records, measured on this repository — not assumed from the backen
       its job. `node scripts/packager/publish.mjs` exited 0 across all 13 packager scripts;
       `pnpm test:packager` exited 0 with 163 tests over 21 suites, including the drift-check
       lockstep test.
+      **Run a SECOND time, and this task's own position in the list is the reason.** "LAST, after
+      every source edit is final" cannot be satisfied at 10.1 when 10.4 still has to promote the
+      business rules: `pnpm br:generate` rewrites `cliter/business-rules-index.json` and
+      `docs/business-rules/INDEX.md`, and BOTH are mirrored paths. The CI drift gate on PR #91
+      caught exactly those two files and was right to. Re-published after the promotion; the gate is
+      clean and `pnpm test:packager` is green again. **The mirror step belongs after the rule
+      promotion, not before it** — worth carrying into the next change's task list rather than
+      re-discovering it in CI.
 - [x] 10.2 Commit on `feat/biller-billing-control-panel` with Conventional Commits, and open the PR
       to `main` per `superpowers:finishing-a-development-branch`. Verify: the PR body links this
       change directory and states the backend scope is zero.
