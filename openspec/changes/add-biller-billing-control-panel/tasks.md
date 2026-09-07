@@ -460,6 +460,34 @@ Decision 13 records, measured on this repository — not assumed from the backen
       and classify each as implemented, partial or missing, citing `file:line` and the covering
       test. Checked boxes in this file are self-reported and are NOT evidence. Any partial or
       missing item goes back to implementation BEFORE 9.4 runs.
+      **Ran read-only in fresh context. NOTHING missing**: all 12 requirements and all 38 scenarios
+      implemented, each cited to `file:line` and its covering test. It also confirmed the three
+      defects fixed during manual verification are really fixed, and that the two areas verified by
+      test rather than live (the tab-visibility branch of the poll, the restricted-operator
+      affordances) are covered by GENUINE tests — they drive the real seams and fail when a guard is
+      deleted. Six coverage findings came back. **Four are fixed, each proved sensitive by
+      reintroducing the defect and watching the test fail:**
+      *F1, highest* — the cross-bounded-context fix had no regression guard, and a regeneration
+      restores it silently. Added `billing-run.cross-context.spec.ts`; with the column and the
+      fragment block put back, two of its three assertions fail.
+      *F2* — the whole delete-month flow (R9, five scenarios) was untested, and `onRequestDeleteMonth`
+      decided inside the component against this change's own D2. The decision is now
+      `resolveRunToCancel` in the pure view file with three tests, and a new
+      `billing-run-list.component.spec.ts` covers the eight orchestration paths, including the two
+      that must send NOTHING. Removing the nothing-to-delete guard fails "sends NO mutation for a
+      period that was never billed".
+      *F3* — the progress-bar fix was guarded by arithmetic only: rebinding the template to the old
+      `[value]="jobsCompleted" [max]="jobsTotal"` passed all 71 tests. The stepper spec now asserts
+      the rendered `aria-valuenow`; with the old binding it fails "expected '1' to be '100'".
+      *F4* — two vacuous assertions, exactly what this gate exists to catch. `it('shows the run
+      state')` only asserted that an unconditional `div` existed, and was the sole coverage of
+      scenario 4.1; it now asserts the badge's rendered label, and breaking `[status]` fails it. The
+      second asserted a `data-testid` that exists nowhere in the codebase and could never fail.
+      **Two are recorded as deferred follow-ups in `design.md` rather than built**: no guard that the
+      module's i18n keys exist in both bundles (all 65 audited and present today; a bundle-diff test
+      is a new CATEGORY of test and is not mine to create on my own initiative), and a run deleted
+      from under an open screen being polled forever (a consequence of D4's "never blank the screen",
+      so it is a known choice). Module spec set after the fixes: 8 files, 87 tests, exit 0.
 - [ ] 9.4 **`judgment-day`** (Complex tier) — blind dual review in FRESH context, NOT by the
       implementer. Require each judge to assess TEST QUALITY, not presence: for every new test, would
       it FAIL if the logic it covers were broken? A test that passes regardless, or that asserts a
