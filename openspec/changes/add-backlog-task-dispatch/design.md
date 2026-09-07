@@ -440,8 +440,12 @@ emitted, on BOTH lanes, even when a list is empty — `--permission-mode dontAsk
 The list is `Read`, `Grep`, `Glob`, `Edit(./**)`, `Write(./**)`, `Agent`, `Skill`, `TodoWrite`,
 `Bash(git status:*)`, `Bash(git diff:*)`, `Bash(git log:*)`, `Bash(git show:*)`,
 `Bash(git rev-parse:*)`, `Bash(git symbolic-ref:*)`, `Bash(openspec:*)`, `Bash(catalyst:*)`,
-`Bash(pnpm --filter * test:*)`, `Bash(pnpm --filter * exec prettier --check:*)` and
-`Bash(pnpm --filter * exec tsc --noEmit:*)`. The file tools are there because under `dontAsk` a tool
+`Bash(pnpm --filter * test)` + `Bash(pnpm --filter * test *)`,
+`Bash(pnpm --filter * exec prettier --check)` + `Bash(pnpm --filter * exec prettier --check *)` and
+`Bash(pnpm --filter * exec tsc --noEmit)` + `Bash(pnpm --filter * exec tsc --noEmit *)` — each command
+shipped as an exact-form/with-arguments PAIR rather than one colon-terminated rule: measured (AU-7,
+2026-09-07, Claude Code 2.1.263) a Bash rule combining a mid-rule `*` with a trailing `:*` matches
+NOTHING, so the single-rule form this section originally described was dead on arrival. The file tools are there because under `dontAsk` a tool
 with no allow rule is denied, and a lane holding only `Bash` rules is not a restricted worker but a
 worker that cannot open a file; `Agent` and `Skill` because a frontier worker is a full orchestrator,
 which means it delegates and reads skills. The commands are what that job needs: inspect the tree
@@ -498,7 +502,7 @@ behind the guard. Over the shipped project file the case is per-task and has one
 test command that is a narrower form of one of its five script rules (`pnpm test:hooks`,
 `test:contracts`, `test:packager`, `test:catalyst-regen`, `cli:test`, each with an argument); the
 remedy is to declare the command as `pnpm --filter <pkg> test <file>`, which the lane's
-`Bash(pnpm --filter * test:*)` covers outright, or to narrow the settings rule.
+`Bash(pnpm --filter * test)` covers outright, or to narrow the settings rule.
 The five engram MCP tools the memory protocol uses are now named in the
 lane's `allow` for the same reason the subtraction exists: they reached this worker only through the
 project list, and the subtraction would have denied them with the rest.
