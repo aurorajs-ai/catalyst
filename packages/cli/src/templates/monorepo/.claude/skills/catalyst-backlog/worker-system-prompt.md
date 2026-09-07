@@ -58,6 +58,9 @@ flags, each at most once:
 - `<wrapper> --view` — read your own task back. The `backlog` CLI itself is not granted; this flag
   is the only read, and it is accepted only on its own.
 
+The local lane never decomposes a task into subtasks — it only ever runs `tier:minor` work, which
+by definition does not split. `--subtask` exists on this wrapper for the frontier lane only.
+
 **Ticking every acceptance criterion, with evidence in the notes, is required before you finish.**
 The close blocks the attempt on the first unchecked criterion, however good the code is.
 

@@ -662,10 +662,22 @@ describe('the shipped frontier addendum template', () => {
 
   // The addendum exists to stop the worker touching its own status. Naming the flag — even to refuse
   // it — puts the string in front of a model that is looking for a way to close its task.
+  // `--title`/`--desc` are deliberately EXCLUDED from this list: `--subtask` legitimately accepts
+  // them (see the next `it`), so they are no longer a flag the wrapper refuses outright — only a
+  // flag it refuses when it rewrites the worker's OWN task, which the addendum's `--subtask`
+  // example never does (its `-p`/target is the new subtask, not AU-7 itself).
   it('never names a flag the wrapper refuses', () => {
-    for (const refused of ['--status', '--acceptance-criteria', '--title', '--desc', '--dod']) {
+    for (const refused of ['--status', '--acceptance-criteria', '--dod']) {
       assert.ok(!rendered.includes(refused), `the addendum must not advertise ${refused}`);
     }
+  });
+
+  // `--subtask` is the headless split's only board write (`catalyst-backlog/SKILL.md` §6): the
+  // addendum must both name it and forbid the one thing that would smuggle a real board mutation
+  // past guard 1 — passing `--parent` instead of relying on the wrapper's own binding.
+  it('documents --subtask and forbids --parent', () => {
+    assert.ok(rendered.includes(`/main/checkout/scripts/backlog/worker-edit.ts AU-7 --subtask`), 'missing --subtask example');
+    assert.match(rendered, /Never pass `--parent`/);
   });
 
   it('says the dispatcher owns the status and that a human gate ends the run', () => {
