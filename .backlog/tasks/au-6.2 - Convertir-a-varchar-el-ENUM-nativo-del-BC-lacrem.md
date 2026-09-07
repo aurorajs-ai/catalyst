@@ -1,10 +1,10 @@
 ---
 id: AU-6.2
 title: Convertir a varchar el ENUM nativo del BC lacrem
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-07 20:34'
-updated_date: '2026-09-07 22:47'
+updated_date: '2026-09-07 22:50'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -41,16 +41,28 @@ Test command: pnpm --filter aurora-back test drizzle
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Existe la carpeta de migracion con migration.sql y snapshot.json, y el snapshot encadena con prevIds al id del snapshot de AU-6.1
-- [ ] #2 El migration.sql convierte lacrem_shipment.status con guarda por el tipo real de la columna, cualificada por public, y elimina enum_lacrem_shipment_status con DROP TYPE IF EXISTS sin CASCADE
-- [ ] #3 pnpm db:check termina con exit 0
-- [ ] #4 pnpm --filter aurora-back test drizzle pasa en verde
+- [x] #1 Existe la carpeta de migracion con migration.sql y snapshot.json, y el snapshot encadena con prevIds al id del snapshot de AU-6.1
+- [x] #2 El migration.sql convierte lacrem_shipment.status con guarda por el tipo real de la columna, cualificada por public, y elimina enum_lacrem_shipment_status con DROP TYPE IF EXISTS sin CASCADE
+- [x] #3 pnpm db:check termina con exit 0
+- [x] #4 pnpm --filter aurora-back test drizzle pasa en verde
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Carpeta backend/src/database/migrations/drizzle/20260907224811_normalize-lacrem-native-enums/ creada con 'pnpm --filter aurora-back db:generate --name normalize-lacrem-native-enums --custom'. snapshot.json: id=e24cce12-5ce8-46cc-8942-644fe1deddee, prevIds=[f943b382-9f55-458a-8424-b38f70460724] (id del snapshot de AU-6.1 tools), sin edicion manual.
+
+migration.sql: bloque DO $$ guarda por pg_type.typtype='e' cualificado por nspname='public', sobre lacrem_shipment.status; ALTER COLUMN TYPE varchar USING status::text (sin default que reponer, el modelo no declara uno); DROP TYPE IF EXISTS public."enum_lacrem_shipment_status" sin CASCADE. Copia exacta del patron de AU-6.1.
+
+'pnpm --filter aurora-back db:check' -> 'Sin drift: *.schema.ts está alineado con el snapshot.' exit 0.
+
+'pnpm --filter aurora-back test drizzle' -> 4 test suites passed, 43 tests passed (aurora-drizzle-schema.spec.ts, drizzle-migrations.module.spec.ts, dashboard-drizzle-layout.schema.spec.ts y otro).
+<!-- SECTION:NOTES:END -->

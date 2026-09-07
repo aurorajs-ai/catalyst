@@ -4,7 +4,7 @@ title: Dispatch backlog tasks to local and frontier Claude Code workers
 status: In Progress
 assignee: []
 created_date: '2026-09-05 23:37'
-updated_date: '2026-09-07 22:15'
+updated_date: '2026-09-07 22:48'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -88,4 +88,6 @@ Follow-ups recorded, not done:
 Probes with claude -p (Haiku, --setting-sources user with 0 allow rules, dontAsk, non read-only mkdir because echo is auto-approved): Bash(mkdir * end:*) does NOT match `mkdir mid end` (a mid-rule * combined with the :* suffix is a dead rule); Bash(mkdir * end) matches it (glob form works); Bash(mkdir aa * bb *) matches `mkdir aa mid bb tail1 tail2` but not `mkdir aa mid bb` nor `mkdir aa mid cc`; deny Bash(echo mid *) beats allow Bash(echo mid end:*) and the read-only auto-approval. Consequence: the five frontier rules `Bash(pnpm --filter * <script>:*)` were dead (tests ran only through the per-launch verbatim grant of the declared test command); fix in progress: glob pairs plus a loader that refuses a dead rule. README line 554 had asserted the opposite without measuring.
 
 AU-6.1 attempt 1 (2026-09-08, frontier, Opus, 52 turns, 9.5 min, estimate 5.66 USD, no cap): the worker read the change, planned, and wrote the migration folder by hand per D2; db:check was denied (dead mid-asterisk rule) and cp was denied, so it copied the 432 KB snapshot.json through Read/Write and left 167 bytes; the close failed at prettier --write (no parser for .sql; broken JSON). Fixes: frontier rules rewritten as glob pairs plus a loader that refuses a dead rule; close passes --ignore-unknown and excludes backend/src/database/migrations/drizzle/ from prettier; measured pnpm --filter aurora-back db:generate --name X --custom creates the chained snapshot and an empty migration.sql, db:check clean; AU-6.1 description rewritten to use it and to update D2; branch task/AU-6.1 cleaned with a commit dropping the truncated folder. Retry after the fix PR merges.
+
+AU-6.1 attempt 2 (2026-09-08, frontier, Sonnet, 39 turns, 5.5 min, estimate 1.29 USD): db:generate --custom, db:check and the declared test all allowed under the glob-pair rules; snapshot 432 KB valid and chained; SQL per D4; design.md D2 rewritten by the worker and the open question closed honestly (mv/rm denied, so the no-snapshot probe was not run). Close: scope, prettier with --ignore-unknown and drizzle output excluded, test, mirror-regen (CLI templates got the migration folder), PR #102 -> task/AU-6, CI green; merged by the person; reconciler pass moved AU-6.1 to Done. 9.5 partial evidence: parent AU-6 derived In Progress (one child Done, four To Do). Descriptions of AU-6.2..6.5 rewritten to the db:generate --custom procedure before queueing; AU-6.2 queued and dispatched to dispatch-a from origin/task/AU-6.
 <!-- SECTION:NOTES:END -->
