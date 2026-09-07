@@ -15,6 +15,8 @@
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it } from 'node:test';
 import {
   buildPrCreateArgs,
@@ -29,15 +31,21 @@ import {
   executeClose,
   formatBlockComment,
   needsGuidanceQuestion,
+  parseMirroredRoots,
   planClose,
   planMechanicalChecks,
   resolveBaseBranch,
   resolveBaseRef,
+  runMirrorRegen,
   runScopeCheck,
   sanitizeCommentBody,
+  touchesMirroredRoot,
   type CloseRunners,
 } from './close.js';
 import { EXECUTION_PATH, LANE, TASK_STATUS, TIER, type Task } from './types.js';
+
+/** This checkout's root — `scripts/backlog/` is two levels down from it. */
+const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 
 // ── planClose: success ordering ────────────────────────────────────────────────
 
@@ -50,6 +58,7 @@ describe('planClose — success path', () => {
         'board-check',
         'scope-check',
         'format-lint-test',
+        'mirror-regen',
         'reviewer',
         'ac-check',
         'open-pr',
@@ -64,7 +73,17 @@ describe('planClose — success path', () => {
     const plan = planClose({ outcome: 'success', lane: LANE.FRONTIER });
     assert.deepEqual(
       plan.map((step) => step.kind),
-      ['board-check', 'scope-check', 'format-lint-test', 'ac-check', 'open-pr', 'release-slot', 'recompute-parent', 'drain'],
+      [
+        'board-check',
+        'scope-check',
+        'format-lint-test',
+        'mirror-regen',
+        'ac-check',
+        'open-pr',
+        'release-slot',
+        'recompute-parent',
+        'drain',
+      ],
     );
   });
 
@@ -74,6 +93,25 @@ describe('planClose — success path', () => {
     const kinds = planClose({ outcome: 'success', lane: LANE.LOCAL }).map((step) => step.kind);
     assert.equal(kinds[0], 'board-check');
   });
+
+  // The mirror regen sits between the triad and the reviewer, and BOTH edges are load-bearing:
+  //   - AFTER `format-lint-test`, because that step runs `prettier --write` over the attempt's own
+  //     source files. A mirror regenerated before it would be a byte-copy of the UNFORMATTED source
+  //     and would be stale again the moment the triad rewrote it.
+  //   - BEFORE `reviewer` and `ac-check`, because the reviewer judges the diff that will actually be
+  //     pushed. Regenerating after it would put files in the PR that no reviewer ever saw.
+  //   - AFTER `scope-check`, which is what keeps `packages/cli/` forbidden for the WORKER: the scope
+  //     verdict is taken over the pre-regen file set, so a hand-written mirror edit is still a
+  //     violation and the dispatcher-owned output arrives after the judging is done.
+  for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
+    it(`places mirror-regen after the triad and before the reviewer/AC gate on the ${lane} lane`, () => {
+      const kinds = planClose({ outcome: 'success', lane }).map((step) => step.kind);
+      assert.equal(kinds[kinds.indexOf('format-lint-test') + 1], 'mirror-regen');
+      assert.ok(kinds.indexOf('scope-check') < kinds.indexOf('mirror-regen'));
+      assert.ok(kinds.indexOf('mirror-regen') < kinds.indexOf('ac-check'));
+      assert.ok(kinds.indexOf('mirror-regen') < kinds.indexOf('open-pr'));
+    });
+  }
 });
 
 // ── planClose: failure ordering ────────────────────────────────────────────────
@@ -354,6 +392,10 @@ function recordingRunners(overrides: Partial<CloseRunners> = {}): { calls: strin
       calls.push('formatLintTest');
       return { ok: true };
     },
+    mirrorRegen: () => {
+      calls.push('mirrorRegen');
+      return { ok: true };
+    },
     reviewer: () => {
       calls.push('reviewer');
       return { ok: true };
@@ -406,6 +448,7 @@ describe('executeClose', () => {
       'boardCheck',
       'scopeCheck',
       'formatLintTest',
+      'mirrorRegen',
       'reviewer',
       'acCheck',
       'openPr',
@@ -496,7 +539,16 @@ describe('executeClose', () => {
       logPath: '.backlog/.dispatch/AU-1/intento-2/run.log',
     });
 
-    assert.deepEqual(calls, ['boardCheck', 'scopeCheck', 'formatLintTest', 'reviewer', 'saveWork', 'block', 'releaseSlot']);
+    assert.deepEqual(calls, [
+      'boardCheck',
+      'scopeCheck',
+      'formatLintTest',
+      'mirrorRegen',
+      'reviewer',
+      'saveWork',
+      'block',
+      'releaseSlot',
+    ]);
   });
 
   it('a session-level failure (needs-guidance/timeout/crash) starts the plan directly at save-work', () => {
@@ -711,6 +763,222 @@ describe('resolveBaseBranch / resolveBaseRef', () => {
     assert.equal(resolveBaseBranch(baseTask({ parentId: 'AU-10' })), 'task/AU-10');
     assert.equal(resolveBaseRef(baseTask({ parentId: 'AU-10' })), 'origin/task/AU-10');
   });
+});
+
+// ── mirror-regen: the CLI scaffold mirror the drift gate compares against ─────
+
+/**
+ * Measured defect (PR #96, dispatched task AU-3): the worker edited `backend/src/@app/iam/**` and
+ * `frontend/src/app/domains/admin/apps/iam/**`, both of which the packager mirrors into
+ * `packages/cli/src/templates/**`. The PR failed the `Check mirror <-> source drift` CI gate, and
+ * the worker could not possibly fix it — `packages/cli/` is in `FORBIDDEN_PATHS`, correctly, since
+ * the generator is not a dispatched worker's business. Nobody regenerated the mirror either, so any
+ * dispatched task touching a mirrored root could never pass CI on its own.
+ */
+const DRIFT_CHECK_WORKFLOW_FIXTURE = `name: CLI template drift check
+
+on:
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - 'package.json'
+      - 'docs/**'
+      - 'cliter/harness-rules-index.json'
+      - '.github/workflows/cli-template-drift-check.yml'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+`;
+
+describe('parseMirroredRoots', () => {
+  it("reads the roots off the drift-check workflow's own paths: filter", () => {
+    assert.deepEqual(parseMirroredRoots(DRIFT_CHECK_WORKFLOW_FIXTURE), [
+      'backend/**',
+      'frontend/**',
+      'package.json',
+      'docs/**',
+      'cliter/harness-rules-index.json',
+      '.github/workflows/cli-template-drift-check.yml',
+    ]);
+  });
+
+  // The mirror is the packager's OUTPUT, never one of its source roots: were `packages/cli/**` ever
+  // added to that filter, a mirror file appearing in the diff would make the step regenerate again.
+  it('drops packages/cli/** — the mirror is output, not a source root', () => {
+    const withMirrorRoot = DRIFT_CHECK_WORKFLOW_FIXTURE.replace(
+      "      - 'backend/**'",
+      "      - 'backend/**'\n      - 'packages/cli/**'",
+    );
+    const roots = parseMirroredRoots(withMirrorRoot);
+    assert.ok(roots.includes('backend/**'));
+    assert.ok(!roots.includes('packages/cli/**'));
+  });
+
+  it('returns nothing when the workflow carries no paths: list at all', () => {
+    assert.deepEqual(parseMirroredRoots('name: something else\non:\n  pull_request:\n'), []);
+  });
+
+  // The real file, not a fixture: `scripts/packager/drift-check-paths.test.mjs` already keeps that
+  // list in lockstep with `copyMonorepo()`, which is exactly why it is the runtime source of truth
+  // here instead of a second hardcoded copy of the roots inside the dispatcher.
+  it('parses the repository real workflow, covering backend and frontend', () => {
+    const roots = parseMirroredRoots(
+      fs.readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'cli-template-drift-check.yml'), 'utf8'),
+    );
+    assert.ok(roots.includes('backend/**'), 'backend/** must be a mirrored root');
+    assert.ok(roots.includes('frontend/**'), 'frontend/** must be a mirrored root');
+    assert.ok(!roots.some((root) => root.startsWith('packages/cli')));
+  });
+});
+
+describe('touchesMirroredRoot', () => {
+  const roots = parseMirroredRoots(DRIFT_CHECK_WORKFLOW_FIXTURE);
+
+  it('is false when nothing the attempt changed lives under a mirrored root', () => {
+    assert.equal(touchesMirroredRoot(['openspec/changes/x/design.md', 'cliter/foo.aurora.yaml'], roots), false);
+  });
+
+  it('is true for a file under a /** root', () => {
+    assert.equal(touchesMirroredRoot(['backend/src/@app/iam/x.ts'], roots), true);
+  });
+
+  it('is true for an exact-file root', () => {
+    assert.equal(touchesMirroredRoot(['package.json'], roots), true);
+  });
+
+  // `package.json` is an EXACT entry in that filter, not a prefix: the packager copies the root one
+  // and nothing else, so `backend/package.json` is not what makes the mirror stale (a worker cannot
+  // touch either — both are in `FORBIDDEN_PATHS` — but the matcher must not over-claim).
+  it('does not read an exact-file root as a prefix', () => {
+    assert.equal(touchesMirroredRoot(['backend-tools/package.json.bak'], roots), false);
+  });
+
+  it('is false with no roots at all rather than matching everything', () => {
+    assert.equal(touchesMirroredRoot(['backend/src/@app/iam/x.ts'], []), false);
+  });
+});
+
+describe('runMirrorRegen', () => {
+  const gitAnswering = (changed: readonly string[]) => (args: string[]) =>
+    args[0] === 'diff' ? `${changed.join('\n')}\n` : '';
+
+  it('never runs the packager when nothing under a mirrored root changed', () => {
+    let packagerRuns = 0;
+    const result = runMirrorRegen({
+      base: 'origin/main',
+      runGit: gitAnswering(['openspec/changes/x/design.md']),
+      driftCheckWorkflow: DRIFT_CHECK_WORKFLOW_FIXTURE,
+      runPackager: () => {
+        packagerRuns += 1;
+      },
+    });
+
+    assert.deepEqual(result, { ok: true, regenerated: false, mirrorFiles: [] });
+    assert.equal(packagerRuns, 0, 'the packager is a whole repo-wide copy: it must not run for nothing');
+  });
+
+  it('runs the packager when a mirrored root changed, and reports the mirror files it produced', () => {
+    const gitCalls: string[][] = [];
+    let packagerRuns = 0;
+    const result = runMirrorRegen({
+      base: 'origin/main',
+      runGit: (args) => {
+        gitCalls.push(args);
+        if (args[0] !== 'diff') {
+          return packagerRuns === 0 ? '' : ' M packages/cli/src/templates/backend/packages/iam/x.ts\0';
+        }
+        return 'backend/src/@app/iam/x.ts\n';
+      },
+      driftCheckWorkflow: DRIFT_CHECK_WORKFLOW_FIXTURE,
+      runPackager: () => {
+        packagerRuns += 1;
+      },
+    });
+
+    assert.equal(packagerRuns, 1);
+    assert.equal(result.ok, true);
+    assert.equal(result.regenerated, true);
+    assert.deepEqual(result.mirrorFiles, ['packages/cli/src/templates/backend/packages/iam/x.ts']);
+    // Re-collected AFTER the regen: that second read is what makes the mirror part of the attempt.
+    assert.equal(gitCalls.filter((args) => args[0] === 'diff').length, 2);
+  });
+
+  it('fails the step with the packager stderr when the regen blows up', () => {
+    const result = runMirrorRegen({
+      base: 'origin/main',
+      runGit: gitAnswering(['frontend/src/app/domains/admin/apps/iam/x.ts']),
+      driftCheckWorkflow: DRIFT_CHECK_WORKFLOW_FIXTURE,
+      runPackager: () => {
+        throw new Error('Command failed: node scripts/packager/publish.mjs — stderr: ENOENT fast-glob');
+      },
+    });
+
+    assert.equal(result.ok, false);
+    assert.equal(result.reason, 'mirror-regen-failed');
+    assert.match(result.question ?? '', /ENOENT fast-glob/);
+    assert.equal(result.regenerated, false);
+  });
+
+  it('fails the step when git cannot be read, rather than assuming nothing was mirrored', () => {
+    const result = runMirrorRegen({
+      base: 'origin/main',
+      runGit: () => {
+        throw new Error('fatal: not a git repository');
+      },
+      driftCheckWorkflow: DRIFT_CHECK_WORKFLOW_FIXTURE,
+      runPackager: () => assert.fail('the packager must not run on an unreadable diff'),
+    });
+
+    assert.equal(result.ok, false);
+    assert.equal(result.reason, 'mirror-regen-failed');
+    assert.match(result.question ?? '', /not a git repository/);
+  });
+
+  // A generated project has no `.github/` and no packager at all (`copyMonorepo()` ships
+  // `scripts/backlog/**` but not `scripts/packager/**`), so there is no mirror to keep there. The
+  // gate does not apply, and failing every close in a scaffolded project would be an alarm about
+  // this repository's own CI ringing in someone else's.
+  it('skips entirely when the repo has no drift-check workflow', () => {
+    const result = runMirrorRegen({
+      base: 'origin/main',
+      runGit: () => assert.fail('nothing to ask git about when the gate does not exist'),
+      driftCheckWorkflow: null,
+      runPackager: () => assert.fail('there is no packager in a scaffolded project'),
+    });
+
+    assert.deepEqual(result, { ok: true, regenerated: false, mirrorFiles: [] });
+  });
+
+  // The workflow is THERE but its `paths:` list did not parse: the roots are unknown, so whether
+  // the mirror needs regenerating is unknowable — the same case `runScopeCheck` refuses to trust.
+  it('fails when the workflow exists but its paths: list cannot be read', () => {
+    const result = runMirrorRegen({
+      base: 'origin/main',
+      runGit: () => '',
+      driftCheckWorkflow: 'name: CLI template drift check\non:\n  pull_request:\n',
+      runPackager: () => assert.fail('unknown roots must not trigger a repo-wide copy'),
+    });
+
+    assert.equal(result.ok, false);
+    assert.equal(result.reason, 'mirror-regen-failed');
+    assert.match(result.question ?? '', /paths:/);
+  });
+});
+
+// The regen's exemption is the STEP ORDER, not a hole in the forbidden list: `scope-check` returns
+// its verdict over the pre-regen file set, so a mirror path the WORKER wrote by hand is still a
+// violation — and the dispatcher-owned output that appears afterwards is never re-judged.
+describe('checkScope — the mirror stays forbidden for the worker itself', () => {
+  for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
+    it(`flags a hand-written packages/cli/src/templates/ edit on the ${lane} lane`, () => {
+      const file = 'packages/cli/src/templates/backend/packages/iam/x.ts';
+      const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
+      assert.equal(result.ok, false, 'declaring the mirror must not authorise writing it');
+      assert.deepEqual(result.violatingFiles, [file]);
+    });
+  }
 });
 
 describe('runScopeCheck', () => {
