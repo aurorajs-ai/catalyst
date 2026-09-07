@@ -208,6 +208,34 @@ label with the user directly instead.
   `Blocked` asking a person to review the split before queueing; **in an interactive session**,
   the parent returns straight to `To Do` — the human already approved the split in conversation.
 
+**Headless decomposition** (no person present) does not go through `backlog task create` at all —
+that command, and the backlog MCP write tools, are both denied to a dispatched worker. Its only
+board write is the same wrapper it uses to report progress, `scripts/backlog/worker-edit.ts`, in a
+second mode:
+
+```bash
+npx --loglevel=error tsx scripts/backlog/worker-edit.ts AU-10 --subtask \
+  --title "IPC bridge" \
+  --desc $'Bootstrap the IPC channel between renderer and main process.\n\nTest command: pnpm --filter aurora-desktop test' \
+  --labels tier:medium,lane:frontier,path:direct,bc:desktop \
+  --ac "Renderer can invoke a main-process handler and receive its result" \
+  --priority Medium --type feature --depends-on AU-9
+```
+
+`<parentId>` is always the worker's own dispatched task — the wrapper refuses a `--parent` flag in
+the argv for the same reason it refuses `-s`/`--status`: the parent is what `BACKLOG_TASK_ID`
+already names, not something the argv gets to reassert. `--title`, `--desc` and `--labels` are
+mandatory; `--labels` must carry exactly one `tier:`/`lane:`/`path:`/`bc:` with legal values
+(`tier:complex` still forces `lane:frontier`), and `--desc` must carry a `Test command:` line the
+same allowlist (`resolveTestCommand`) accepts — plus a `Files to touch:` line when the subtask is
+`lane:local`. A subtask that fails any of that is refused before `backlog task create` ever runs,
+exit code 2, same as every other refusal this wrapper reports.
+
+After creating the subtasks this way, the worker reports `status: needs-guidance` with the split
+summary — never `completed` — because the parent's move to `Blocked` for a person to review the
+split (the rule two bullets up) is not something the worker itself can trigger; it is what the
+dispatcher's close does once it sees the report.
+
 ## 7. Allowed new artifacts
 
 Every task carries an "allowed new artifacts" field, **empty by default**. Leave it empty unless
