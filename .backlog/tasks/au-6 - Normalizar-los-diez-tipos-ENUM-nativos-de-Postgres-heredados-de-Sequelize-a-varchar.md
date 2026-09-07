@@ -3,9 +3,10 @@ id: AU-6
 title: >-
   Normalizar los diez tipos ENUM nativos de Postgres heredados de Sequelize a
   varchar
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-07 19:54'
+updated_date: '2026-09-07 20:21'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
