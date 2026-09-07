@@ -320,15 +320,26 @@ Decision 13 records, measured on this repository — not assumed from the backen
       `biller.billing-run.State.*` keys `au-status-badge` resolves — reports
       **50 keys checked against both bundles, 0 missing**. `git diff --stat` on the two bundles:
       `24 +++, 1 -` each, additions only.
-- [ ] 7.2 Confirm no raw key reaches the screen: run the app in Spanish, open both screens and read
+- [x] 7.2 Confirm no raw key reaches the screen: run the app in Spanish, open both screens and read
       every literal the control plane adds. Verify: no `biller.*` string is visible, per the delta
       spec's "No raw key reaches the screen" scenario.
-      **NOT ticked — needs the running application, so it belongs with group 8.** What could be
-      verified without a browser was: a script extracting every `t('biller.…')` literal from the
-      five components (expanding the three concatenated prefixes into their enum sets, plus the
-      seven `biller.billing-run.State.*` keys `au-status-badge` resolves) found **50 keys, 0
-      missing** in `es.json` and `en.json`. That proves no key is absent from the bundle; it does
-      not prove the rendered screen shows no raw key, which is what this task asks.
+      Before the browser: a script extracting every `t('biller.…')` literal from the five components
+      (expanding the three concatenated prefixes into their enum sets, plus the seven
+      `biller.billing-run.State.*` keys `au-status-badge` resolves) found **50 keys, 0 missing** in
+      `es.json` and `en.json`; the later spec-conformity pass re-audited the module's full set of 65
+      and found the same. That proves no key is ABSENT; it does not prove the rendered screen shows
+      none, which is what this task asks.
+      **PASSES on the running app.** Both screens swept in Spanish with a DOM scan for any text node
+      whose whole content starts with `biller.` or `navigation.`: **zero** on the list and zero on
+      the run screen. Every literal reads as Spanish prose — "Procesos de facturación", "Periodo",
+      "Ciclo", "Facturar", "Borrar facturación del mes", "Avance del proceso", the six stage names,
+      the four counter captions, "Finalizada", "Completado", "Errores sin resolver",
+      "Fallo simulado (demo)", "Reintentar" — as do the four toasts and the deletion dialog quoted
+      in group 8.
+      One key needed its own check because no earlier pass could have seen it: `CyclesUnavailable`
+      was added in the review's second round and only renders when the cycles read is REFUSED. Its
+      state was forced on the live component, and it rendered "No se han podido leer los ciclos de
+      facturación. Recarga la pantalla; si persiste, comprueba que tu cuenta puede leer clientes."
 - [x] 7.3 Do NOT create a new Transloco scope and do NOT touch `app.config.ts`. Verify:
       `git status --short frontend/src/app/app.config.ts frontend/public/i18n` shows only the two
       biller bundles changed.
@@ -453,7 +464,7 @@ Decision 13 records, measured on this repository — not assumed from the backen
       so no pre-existing failure needed isolating.
 - [x] 9.2 Types green: `pnpm --filter aurora-front build`, exit code captured. **GREEN, exit code
       0** — bundle generated in 12.1 s.
-- [ ] 9.3 **SPEC CONFORMITY** — run in FRESH context, NOT by the implementer, with a READ-ONLY
+- [x] 9.3 **SPEC CONFORMITY** — run in FRESH context, NOT by the implementer, with a READ-ONLY
       verifier (Read/Grep/Glob plus Bash for scoped tests; it never edits code). Walk EVERY
       requirement and EVERY scenario of
       `openspec/changes/add-biller-billing-control-panel/specs/biller-billing-control-panel/spec.md`
@@ -488,7 +499,7 @@ Decision 13 records, measured on this repository — not assumed from the backen
       is a new CATEGORY of test and is not mine to create on my own initiative), and a run deleted
       from under an open screen being polled forever (a consequence of D4's "never blank the screen",
       so it is a known choice). Module spec set after the fixes: 8 files, 87 tests, exit 0.
-- [ ] 9.4 **`judgment-day`** (Complex tier) — blind dual review in FRESH context, NOT by the
+- [x] 9.4 **`judgment-day`** (Complex tier) — blind dual review in FRESH context, NOT by the
       implementer. Require each judge to assess TEST QUALITY, not presence: for every new test, would
       it FAIL if the logic it covers were broken? A test that passes regardless, or that asserts a
       mock, is a finding to fix. Apply confirmed fixes, then re-judge.
@@ -556,9 +567,26 @@ Decision 13 records, measured on this repository — not assumed from the backen
       is EMPTY, and `packages/` carries one file only because the packager mirrors `docs/`. It also
       records that a backend line was changed mid-branch and reverted, since the branch history
       carries both commits and a reader deserves to know which one stands.
-- [ ] 10.3 `/opsx:archive` the change once the PR is merged. Verify: the delta spec is promoted to
+- [x] 10.3 `/opsx:archive` the change once the PR is merged. Verify: the delta spec is promoted to
       `openspec/specs/biller-billing-control-panel/spec.md` with its `## Purpose` intact.
-- [ ] 10.4 `/business-rules:promote` immediately after the archive — the proposal declares one
+      **Done after PR #90 merged as `9a47a309e`.** The capability is new, so the whole delta was
+      `## ADDED Requirements` and the promotion is the delta minus that header: `## Purpose` intact,
+      `## Requirements` in its place. `openspec validate biller-billing-control-panel --type spec
+      --strict` reports it valid. (`--specs --strict` over the whole tree reports 62 passed and 94
+      failed; that is the repository's pre-existing state, unrelated to this promotion.) The change
+      directory moved to `openspec/changes/archive/2026-09-07-add-biller-billing-control-panel`,
+      `.openspec.yaml` with it, and no active change remains for this work.
+      **The promoted spec is NOT a verbatim copy, and that is deliberate: a main spec records what
+      the system does, not what was planned.** The review rounds changed observable behaviour twice,
+      so two requirements were amended as they were promoted. The cycle control's master now has
+      THREE states rather than two — read with cycles, read and empty, not known — with two new
+      scenarios, because only the middle one licenses a claim about the customer master. And the
+      poll's rest rule no longer judges `COMPLETED_WITH_ERRORS` from the run state: the engine keeps
+      a run in that state while a retried customer is re-processed, so the spec now says the counters
+      decide, with three scenarios covering rest, a retry followed until it lands, and a terminal run
+      stopping even when a sibling read keeps failing. The old prose ("its poll is at rest until a
+      retry restarts it") described the round-one fix that round two proved wrong.
+- [x] 10.4 `/business-rules:promote` immediately after the archive — the proposal declares one
       `extiende` (BR-BILLER-005) and two `Nuevas` rules under `biller/billing-run`, so the catalog
       goes out of sync if this is skipped. Fill each new rule's body by hand (the script scaffolds
       it as `state: proposed` with `[VERIFICAR]` markers; it never auto-fills the statement or the
@@ -576,3 +604,31 @@ Decision 13 records, measured on this repository — not assumed from the backen
       `promote.ts:79-81`), so the two new rules will land under the right aggregate.
       Run `--dry-run` first: the archived path is what the script reads, so this cannot be rehearsed
       before 10.3.
+      **Done, and the dry run confirmed both predictions exactly.** It reported 8 actions applied
+      (one `extiende`, seven `mantiene`) and 2 new rules to scaffold — so the bullet list was read —
+      and it printed both new titles TRUNCATED at the line break, verbatim: "El panel etiqueta como
+      simulado el fallo de un cliente cuyo" and "Borrar la facturación de un mes exige una
+      confirmación". The real run created **BR-BILLER-026** and **BR-BILLER-027** in
+      `cliter/biller/business-rules/billing-run.md`.
+      Both bodies were then written by hand and both carry the full statement rather than the
+      truncated one: 026 (`informational`) extends BR-BILLER-005's labelling obligation from the
+      customer form to the run's error list, with five cases — including the one this change's own
+      review uncovered, where the relation is not requested and the rule is broken SILENTLY, with no
+      error and no visible gap; 027 (`blocking`) governs the month-deletion confirmation, with seven
+      cases covering the two paths that must send nothing at all. Every `Implementa` citation is a
+      real `file:line`, every `Tests` citation a real test name, and both carry
+      `Reglas relacionadas`. BR-BILLER-005 gained its back-link to 026, which the script explicitly
+      leaves to a human.
+      Zero `[VERIFICAR]` markers remain and neither rule is left `proposed`.
+      `pnpm br:generate` → 109 rules (97 active, 12 derogated, **0 proposed**) over 34 files;
+      `pnpm br:validate` → 0 errors, 0 warnings.
+- [x] 10.5 Land the three backlog tasks this work produced. **Done in this same branch rather than
+      handed over**: `.backlog/` is tracked in `main`, so no manual move is needed. AU-2 (the IAM
+      account form) and AU-3 (seeded permissions assigned to no role) go as written. **AU-4 was
+      REWRITTEN, because it carried the diagnosis this change later disproved.** It claimed the
+      launch mutation fails and no run is created; both are false. Its title, description,
+      acceptance criteria and notes now describe the generator defect that is actually there, point
+      at `docs/PRD-RELACIONES-CRUZADAS.md`, record that the origin is confirmed rather than
+      suspected (`relations-builder.ts:146`), and state that the local patch protects one module of
+      eighteen. Its first acceptance criterion is now the open question: what decides whether a case
+      fails loudly or silently.

@@ -111,6 +111,9 @@ declara formalmente es `cliter/biller/customer.aurora.yaml:99-103`.
 
 - **BR-BILLER-008** — la extiende: el motor de facturación que el caso 2 daba por futuro ya existe,
   y es quien reacciona al valor del interruptor.
+- **BR-BILLER-026** — la extiende: lleva la obligación de etiquetado desde el formulario, que es lo
+  único que cubría la tabla de casos de esta regla, hasta la pantalla donde se ve el resultado del
+  interruptor — la lista de errores sin resolver de una ejecución.
 
 ---
 
