@@ -1,10 +1,10 @@
 ---
 id: AU-6.5
 title: Convertir a varchar los ENUM nativos del BC o-auth y cerrar la documentacion
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-07 20:35'
-updated_date: '2026-09-07 22:47'
+updated_date: '2026-09-07 23:28'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
