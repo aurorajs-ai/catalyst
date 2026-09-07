@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-07 19:54'
-updated_date: '2026-09-07 21:08'
+updated_date: '2026-09-07 23:47'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -92,5 +92,10 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 created: 2026-09-07 20:45
 ---
 Split reviewed and approved by the person (2026-09-07): five subtasks by bounded context, chained by snapshot prevIds. AU-6.2 and AU-6.4 relabelled lane:frontier (the local lane accepts Minor only). Subtasks will be queued in order; the parent is re-queued at the end to open its PR to main.
+---
+
+created: 2026-09-07 23:47
+---
+Las cinco subtareas AU-6.1..AU-6.5 estan en Done y sus PRs mergeadas en task/AU-6: las diez columnas ya tienen su migracion en la rama. Trabajo que queda en este intento, y SOLO este: (1) verifica la cadena completa en la rama con pnpm --filter aurora-back db:check y con el comando de test declarado; (2) marca en openspec/changes/normalize-legacy-native-enums/tasks.md las tareas ya cumplidas por las subtareas, con evidencia (carpeta y PR), y deja sin marcar lo que no este hecho; (3) escribe en las notas de la tarea el resumen final de la cadena (cinco carpetas, orden, prevIds, el cuarto tipo huerfano de sap-integration). NO crees ninguna migracion nueva, NO toques aurora.yaml ni schema.ts ni ficheros generados, NO archives el change (lo hace una persona con /opsx:archive tras el merge a main). El cierre abrira la PR de task/AU-6 a main. Ejecuta cada comando solo y completo, sin tuberias ni && ni asignaciones delante.
 ---
 <!-- COMMENTS:END -->
