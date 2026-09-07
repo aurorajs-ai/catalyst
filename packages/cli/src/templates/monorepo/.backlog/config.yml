@@ -1,0 +1,35 @@
+project_name: "aurora-catalyst"
+default_status: "To Do"
+statuses: ["To Do", "Queued", "In Progress", "Done", "Blocked"]
+# Suggestion list only — Backlog.md does not validate task labels against this list
+# (confirmed empirically: `backlog task create` accepts labels not listed here).
+# `bc:<context>` is free-form per bounded context and intentionally NOT enumerated:
+# there is no fixed, enumerable set of BC names to list. See scripts/backlog/README.md.
+labels:
+  [
+    "tier:minor",
+    "tier:medium",
+    "tier:complex",
+    "lane:local",
+    "lane:frontier",
+    "path:direct",
+    "path:sdd",
+  ]
+definition_of_done:
+  - "Scoped tests pass with the command declared in the task"
+  - "Prettier and barrels lint pass on the diff"
+  - "Every acceptance criterion is checked with evidence"
+  - "PR opened to main or to the parent branch"
+date_format: yyyy-mm-dd
+max_column_width: 20
+default_editor: "nano"
+auto_open_browser: true
+default_port: 6420
+remote_operations: true
+auto_commit: false
+filesystem_only: false
+bypass_git_hooks: false
+check_active_branches: false
+active_branch_days: 30
+task_prefix: "au"
+onStatusChange: 'mkdir -p .backlog/.dispatch && nohup npx --loglevel=error tsx scripts/backlog/dispatch.ts >> ".backlog/.dispatch/$TASK_ID.log" 2>&1 &'

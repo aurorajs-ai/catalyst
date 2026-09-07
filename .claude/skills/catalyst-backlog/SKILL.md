@@ -1,0 +1,299 @@
+---
+name: catalyst-backlog
+description: >
+  Creates and manages Backlog.md tasks for Aurora Catalyst's headless dispatch workflow: the
+  label taxonomy (`tier:`/`lane:`/`path:`/`bc:`), the field mapping from a triage decision to
+  `backlog` CLI flags, the PRD planning loop, subtask rules, and how to release a `Blocked`
+  task. Trigger: creating a task for a Medium/Complex request, queueing or releasing a task,
+  planning a PRD, or ANY mention of backlog, Queued, Blocked, dispatcher, encolar, PRD, subtarea,
+  `tier:` or `lane:` — even if the user only says "encola esto" or "por qué está bloqueada AU-12".
+  The bare words "task"/"tarea" are deliberately NOT triggers: they appear in almost every prompt in
+  this repo, so a trigger on them fires always and therefore says nothing.
+  Does NOT cover the dispatched worker's own system prompts (see
+  `worker-system-prompt.md` and `frontier-worker-addendum.md`, beside this file) or the
+  reconciler's internals (see
+  `scripts/backlog/README.md`) — this skill is for the orchestrator CREATING and MANAGING
+  tasks, not for the dispatched worker or the dispatcher process itself.
+license: MIT
+metadata:
+  author: aurora
+  version: '1.0'
+  # Literal substrings the UserPromptSubmit hook matches (`.claude/skills-triggers-index.json` is
+  # GENERATED from this list by `.claude/scripts/generate-skills-index.ts`). Every entry must be
+  # unambiguous: `task`, `tarea` and `planificación` were dropped because they appear in nearly
+  # every prompt here, and `tier`/`lane` carry the colon so they match the LABEL rather than the
+  # English words.
+  triggers:
+    - backlog
+    - Queued
+    - Blocked
+    - dispatcher
+    - encolar
+    - subtarea
+    - PRD
+    - 'tier:'
+    - 'lane:'
+---
+
+## When to Use
+
+- Creating a task for a Medium or Complex request (Task-Weight Triage's mandatory rule — every
+  Medium/Complex request gets one, Minor only if the user defers it).
+- Queueing a `To Do` task (`Queued`) or naming one in a session ("trabajemos AU-12").
+- Planning a PRD: a request larger than one change, decomposed into pieces.
+- Creating subtasks under a decomposed Complex task.
+- Releasing a `Blocked` task after answering its question.
+
+Two worker-facing files live beside this one, both passed by the dispatcher via
+`--append-system-prompt-file`, and neither is for the orchestrator that creates tasks:
+
+- `worker-system-prompt.md` — the WHOLE context a local-lane executor gets (it runs `--bare`).
+- `frontier-worker-addendum.md` — a template, rendered per launch, appended on top of the full
+  harness a frontier-lane orchestrator already loads: only the facts an interactive session would
+  have made false.
+
+This SKILL.md is for the orchestrator CREATING and MANAGING tasks on the board.
+
+## 1. Field mapping table
+
+Triage output → `backlog task create`/`task edit` fields. There is no CLI field for "files to
+touch" or "a scoped test command" (see the Note below the table) — the convention this skill
+defines fills that gap.
+
+| Triage output | Field | Flag | Notes |
+| --- | --- | --- | --- |
+| Outcome, one line, no implementation detail | `title` | positional argument | |
+| The WHY: problem, trigger, user value; **and** the `Test command:` / `Files to touch:` lines | `description` | `-d`/`--desc` | See the Note below |
+| feature / bug / chore / docs / spike / enhancement | `type` | `--type` | |
+| Urgency | `priority` | `--priority High\|Medium\|Low` | |
+| `tier:`/`lane:`/`path:`/`bc:` | `labels` | `-l tier:...,lane:...,path:...,bc:...` | Comma-separated or repeatable `-l` |
+| PRD piece | `milestone` | `-m <milestone>` | |
+| Design docs, API specs, manuals | `documentation` | `--doc <path-or-url>` (repeatable) | |
+| GitHub issues/PRs/tickets/URLs | `references` | `--ref <path-or-url>` (repeatable) | |
+| What will be true when done | `acceptanceCriteria` | `--ac <text>` (repeatable) | One atomic, testable item per criterion |
+| Task-specific completion hygiene, beyond the project defaults | `definitionOfDone` (task-specific only) | `--dod <text>` (repeatable) | Do not copy project defaults here — see DoD defaults below |
+| Subtask's parent | — | `-p`/`--parent <taskId>` | Not a milestone id |
+| Ordering between decomposed pieces | `dependencies` | `--depends-on <taskIds>` (`task edit`) | |
+| Implementation plan | `plan` | `--plan <text>` | **Only** for already-started work created directly in an active status (e.g. `In Progress`) — never at `To Do` creation, and never used by this skill's own creation flow |
+| Progress notes during execution | `notes` | `--notes` (append with `--append-notes`) | Written while working the task, never at creation. A DISPATCHED worker writes them through the dispatcher's wrapper (`scripts/backlog/worker-edit.ts`), its only board command; the orchestrator in an interactive session uses `backlog task edit` directly |
+| PR-style completion summary | `finalSummary` | `--final-summary` (`task edit`) | Written at `Done`, not at creation |
+
+**Note — no native "files to touch"/"test command" fields.** The `backlog` CLI has no flag for
+either, so both are conventions inside `description`, each on its own labelled line, and both are
+parsed back out mechanically by `scripts/backlog/task-view.ts`:
+
+```
+Test command: pnpm --filter backend test -- session.spec.ts
+
+Files to touch:
+- backend/src/@app/o-auth/session/application/refresh.handler.ts
+- backend/src/@app/o-auth/session/application/refresh.handler.spec.ts
+```
+
+`Files to touch:` also accepts an inline comma list on the same line. That list is load-bearing,
+not decoration: it is the allowlist the local lane's close-time scope check runs the real diff
+against, and the list the security-path guard inspects before a task is ever dispatched to
+`lane:local`. Do not invent a new label or field for either — extending `description` is the
+existing declarative surface, not a new one.
+
+Entries are **repo-relative paths**, and the scope check reads three shapes:
+
+| Entry | Covers |
+| --- | --- |
+| `backend/src/@app/o-auth/session/application/refresh.handler.ts` | exactly that file |
+| `backend/src/@app/o-auth/session/` | everything under that directory (note the trailing `/`) |
+| a declared source file | its sibling `.spec.ts` / `.test.ts` too, without declaring it |
+
+The sibling-test rule exists because TDD is mandatory for a dispatched task: declaring
+`refresh.handler.ts` and then blocking the attempt for writing `refresh.handler.spec.ts` would
+punish the executor for obeying the harness. Declare a directory only when the task really owns the
+whole module — the allowlist is the only thing standing between a weak executor and scope creep.
+
+**`Test command:` is MANDATORY on both lanes** — guard 1 blocks a task that declares none, naming
+the missing line, and the close's pre-PR gate refuses to pass an attempt whose "scoped tests pass"
+Definition-of-Done item is still unticked (the close ticks it only when a test actually ran and
+passed). It is executed by the close, so it is restricted to one grammar — the repo's own
+convention and nothing else:
+
+```
+pnpm [--filter <pkg> | --dir <relative-path>] [run] <test | cli:test | test:*> [args…]
+```
+
+The line may also contain no shell metacharacter (`;`, `&`, `|`, backticks, `$(...)`, `<`, `>`), and
+a `--filter` value must be a plain package name, never another flag. Naming `pnpm` is not enough:
+`pnpm dlx <package>` is the same arbitrary-package fetch-and-execute `npx` is refused for, and
+`pnpm add`/`install`/`exec` reach just as far outside this repository. `--dir` is the alternative
+selector, and it exists for `packages/cli`, which is deliberately not a workspace member (root
+`CLAUDE.md`, D8) so `--filter` matches nothing there; its value must be a RELATIVE path with no `..`
+segment. The command is spawned directly, never through a shell. A line that breaks any rule fails
+the close with `test command no permitido` — it is not silently skipped.
+
+The same validated line becomes the executor's ONLY `Bash` permission for running tests
+(`Bash(<command>:*)`, granted per launch), so a task that declares no command leaves its worker
+unable to run one — which is why TDD needs it.
+
+Both lines are read at LAUNCH time and travel with the task from there, so editing them while a
+worker runs changes nothing about how that attempt is verified.
+
+A **`lane:local` task with no `Files to touch:` line is blocked by guard 1**, not dispatched: an
+empty allowlist is not "no restriction" — the close's local-lane scope check would report every
+changed file as undeclared, and the security-path guard would have nothing to inspect.
+
+**A task that must change a dependency is not dispatchable at all — on either lane.** `package.json`
+(root or any workspace one), `pnpm-lock.yaml` and `node_modules/` are in the close's
+`FORBIDDEN_PATHS`, so declaring one in `Files to touch:` does not authorise it: they define the
+environment the close then runs Prettier, the barrels lint and the task's own test command in, and a
+rewritten `test` script is code the dispatcher executes moments later. Do the dependency change in
+an interactive session, where a person reads the install and its diff; queue the work that USES it
+afterwards.
+
+## 2. Label taxonomy
+
+Every task carries all four labels, no exceptions:
+
+| Label | Legal values | Notes |
+| --- | --- | --- |
+| `tier:` | `minor` \| `medium` \| `complex` | Task-Weight Triage's tier |
+| `lane:` | `local` \| `frontier` | **`tier:complex` always implies `lane:frontier`**, regardless of where the task is later queued — the local lane accepts `tier:minor` only (Phase 0 measured one Minor task, not a Medium; see design.md decision (n)) |
+| `path:` | `direct` \| `sdd` | Resolves the frontier lane's orchestrator model: `direct` → Sonnet, `sdd` → Opus |
+| `bc:` | free text | The bounded context this task's work lives in; not enumerated — there is no fixed BC list |
+
+A **Complex task queued on `lane:local` is a dispatcher guard failure** (`Blocked`, not a silent
+downgrade) — never label a Complex task `lane:local` to "make it fit."
+
+## 3. The task rule
+
+- **Minor**: execute now, no task. Create one only if the user explicitly asks to defer it.
+- **Medium or Complex**: always create a task in `To Do`, before any code change, regardless of
+  who will end up working it (a person in a session, or a dispatched worker).
+
+## 4. When the orchestrator creates it
+
+| Path | Creation point |
+| --- | --- |
+| SDD (`path:sdd`) | At `/opsx:propose` — the change references the task, and the proposal carries the task id |
+| Direct (`path:direct`), Medium | Before the first code change |
+
+A subtask (SDD decomposition, or a PRD piece) follows the same rule as its own path once
+created.
+
+## 5. The PRD planning loop
+
+A request larger than one change becomes a PRD, not a single task:
+
+1. Create a backlog document (`backlog doc create`) and a milestone (`backlog milestone add`) with
+   the user.
+2. Decompose the PRD into pieces. For EACH piece, dry-run the head: Intent Gate, Task-Weight
+   Triage, feature/bug, direct/SDD, lane, files, AC, DoD, allowed new artifacts.
+3. Create every piece as a `To Do` task linked to the milestone (`-m <milestone>`) — **including
+   Minor pieces**, not just Medium/Complex ones.
+4. Wire cross-piece ordering with `--depends-on` before either task is queued.
+5. The human reviews the full decomposition before any piece is queued.
+
+Triage at this stage is an estimate. A dispatched worker that finds a piece's tier wrong moves it
+to `Blocked` proposing the correction (see release flow below) rather than silently reclassifying
+or executing under the wrong label; in an interactive session, the orchestrator corrects the
+label with the user directly instead.
+
+## 6. Subtask rules
+
+- Create with `-p`/`--parent <taskId>` — never pass a milestone id here.
+- A subtask's branch is created from its **parent's branch**, not from `main`.
+- Its PR targets the **parent's branch**, not `main` — the parent's own PR is what reaches `main`.
+- The parent's state is **derived**, never written by hand (`scripts/backlog/parent.ts`'s
+  precedence rule: any child `Blocked` wins; any child `Queued`/`In Progress`, or a `Done`+`To Do`
+  mix, means `In Progress`; all children `Done` plus the parent's own PR merged means `Done`; all
+  `To Do` means `To Do`).
+- After an SDD design phase splits a Complex task into subtasks: **headless**, the parent moves to
+  `Blocked` asking a person to review the split before queueing; **in an interactive session**,
+  the parent returns straight to `To Do` — the human already approved the split in conversation.
+
+## 7. Allowed new artifacts
+
+Every task carries an "allowed new artifacts" field, **empty by default**. Leave it empty unless
+the task explicitly anticipates a new architectural artifact (new directory, new category of
+anything, new convention — see the root `CLAUDE.md`'s Architectural Artifact Gate). Anything a
+worker discovers it needs beyond what this field names is NOT a green light to create it: the
+worker stops and asks (session), or moves the task to `Blocked` describing the need (headless) —
+it never creates the artifact itself.
+
+## 8. Entrada-de-prompt gate criterion
+
+One criterion decides whether a prompt naming a task enters its session: **does it express
+intent to work the task now**, or does it only ask about it?
+
+- "trabajemos AU-12", "continúa AU-12", "haz AU-12" → intent to work it → the task moves to
+  `In Progress` directly (never through `Queued`).
+- "¿por qué está bloqueada AU-12?", "¿qué hace AU-12?" → a question → the task's state is
+  unchanged, no session gate fires.
+
+Before starting a session on a named task, check its current state: `Done` or `Blocked` warns and
+refuses to start; `In Progress` under a live lock warns about the conflict instead of starting a
+competing session.
+
+## 9. DoD defaults
+
+Project-level Definition of Done defaults live in `.backlog/config.yml`'s `definition_of_done`
+list (today: scoped tests pass with the declared command, Prettier and barrels lint pass, every
+AC is checked with evidence, PR opened to `main` or the parent branch). These apply automatically
+to every new task — do not copy them into `--dod` when creating a task. Use `--dod` only for
+genuinely task-specific completion hygiene beyond the project defaults; use
+`--no-dod-defaults` only when a task truly should skip the project defaults (exceptional).
+
+## 10. Releasing a `Blocked` task
+
+1. Read the task's comment — it states the cause and the open question (design.md decision (m):
+   `Blocked` is the ONLY human column, so the comment always carries enough to act on).
+2. Answer the question: correct a mislabeled tier, resolve an ambiguity, approve a decomposition,
+   or fix whatever stopped the push.
+3. Record the answer as a comment (`--comment`), then move the task:
+   - `Queued` — the dispatcher retries on the **same branch**, with the prior comment and any
+     reviewer findings carried into the retry prompt automatically.
+   - `To Do` — a person will work it in a session instead.
+
+Never re-queue a task whose `Blocked` question was never answered — that reproduces the same
+failure with a fresh context and no new information.
+
+## Commands
+
+```bash
+# Create a Medium direct task, To Do, before the first code change
+backlog task create "Fix session expiry redirect" \
+  --desc $'Users are bounced to /login with no message when the session token expires mid-request.\n\nTest command: pnpm --filter backend test -- session.spec.ts\n\nFiles to touch:\n- backend/src/@app/o-auth/session/application/refresh.handler.ts\n- backend/src/@app/o-auth/session/application/refresh.handler.spec.ts' \
+  --type bug --priority High \
+  -l tier:medium,lane:frontier,path:direct,bc:o-auth \
+  --ac "Expired-token requests redirect to /login with a visible message" \
+  --ac "A refreshed token never triggers this redirect" \
+  --ref "https://github.com/aurora/aurora-catalyst/issues/123"
+
+# Queue it for the dispatcher
+backlog task edit AU-42 -s Queued
+
+# From a worktree slot, the CLI must read/write the MAIN checkout's board state (design.md
+# decision (l): backlog state lives only there) — point it there with BACKLOG_CWD
+BACKLOG_CWD=/Users/carlos/Projects/aurora/aurora-catalyst backlog task view AU-42 --plain
+
+# Create a PRD document (opens the editor for content; use `doc update --content` to set it
+# non-interactively) and a milestone, then a decomposed piece (including a Minor one)
+backlog doc create "Desktop application" -t specification
+backlog doc update doc-1 --content "$(cat prd-desktop-app.md)"
+backlog milestone add "Desktop application" -d "Electron shell, IPC bridge, UI adaptation, packaging"
+# Both convention lines are guard-1 blockers: "Test command:" on EITHER lane, and
+# "Files to touch:" additionally on lane:local.
+backlog task create "Electron shell setup" -m "Desktop application" \
+  -l tier:minor,lane:local,path:direct,bc:desktop \
+  --desc $'Bootstrap the Electron main process so the renderer can be loaded.\n\nTest command: pnpm --filter aurora-desktop test\n\nFiles to touch:\n- desktop/src/main.ts\n- desktop/src/window.factory.ts' \
+  --ac "App window opens and loads the renderer"
+
+# Record a dependency between two decomposed pieces
+backlog task edit AU-12 --depends-on AU-11
+
+# Create a subtask under a decomposed Complex task
+backlog task create "IPC bridge" -p AU-10 -m "Desktop application" \
+  -l tier:medium,lane:frontier,path:direct,bc:desktop \
+  --ac "Renderer can invoke a main-process handler and receive its result"
+
+# Release a Blocked task: read the comment, answer it, then re-queue on the same branch
+backlog task view AU-42 --plain
+backlog task edit AU-42 --comment "Corrected tier to Medium per the worker's proposal." -s Queued
+```

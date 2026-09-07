@@ -29,6 +29,9 @@ import {
   buildBusinessRulesBlock,
   buildHarnessRulesBlock,
   buildSkillPointersBlock,
+  buildTaskBlock,
+  isDispatchedRun,
+  resolveBoardRoot,
   scoreKeywords,
 } from './inject-prompt-context.ts';
 
@@ -211,6 +214,168 @@ describe('buildSkillPointersBlock — content is a pointer, never a body (D6)', 
   });
 });
 
+/** Writes a fixture `.backlog/config.yml` at `root` declaring the given `task_prefix`. */
+function writeBacklogConfigFixture(root: string, taskPrefix: string): void {
+  mkdirSync(join(root, '.backlog'), { recursive: true });
+  writeFileSync(join(root, '.backlog', 'config.yml'), `task_prefix: "${taskPrefix}"\n`, 'utf-8');
+}
+
+let taskFixtureRoot: string;
+
+before(() => {
+  taskFixtureRoot = mkdtempSync(join(tmpdir(), 'task-block-'));
+  writeBacklogConfigFixture(taskFixtureRoot, 'au');
+});
+
+after(() => {
+  rmSync(taskFixtureRoot, { recursive: true, force: true });
+});
+
+describe('buildTaskBlock — matching (task 7.1)', () => {
+  it('returns null when the prompt names no task at all', () => {
+    const block = buildTaskBlock(taskFixtureRoot, 'necesito ayuda con este modulo', () => {
+      throw new Error('viewTask must not be called when there is no match');
+    });
+    assert.equal(block, null);
+  });
+
+  it('matches the configured prefix case-insensitively', () => {
+    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos au-12 por favor', (id) => {
+      assert.equal(id, 'AU-12');
+      return 'Title: Fix the thing\nStatus: To Do';
+    });
+    assert.ok(block);
+  });
+
+  it('keeps a dotted subtask suffix whole (AU-3.1 is not AU-3)', () => {
+    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos au-3.1', (id) => {
+      assert.equal(id, 'AU-3.1');
+      return 'Title: Child task\nStatus: To Do';
+    });
+    assert.ok(block);
+  });
+
+  it('is word-bounded — a prefix glued to a preceding letter is not a match', () => {
+    const block = buildTaskBlock(taskFixtureRoot, 'algo-eau-12 no es una tarea', () => {
+      throw new Error('viewTask must not be called on a non-word-boundary match');
+    });
+    assert.equal(block, null);
+  });
+
+  it('reads task_prefix from config — a different prefix matches its own ids, not au-', () => {
+    const customRoot = mkdtempSync(join(tmpdir(), 'task-block-custom-'));
+    try {
+      writeBacklogConfigFixture(customRoot, 'ac');
+      const noMatch = buildTaskBlock(customRoot, 'trabajemos au-12', () => {
+        throw new Error('AU- must not match the "ac" prefix');
+      });
+      assert.equal(noMatch, null);
+
+      const match = buildTaskBlock(customRoot, 'trabajemos ac-7', (id) => {
+        assert.equal(id, 'AC-7');
+        return 'Title: Something\nStatus: To Do';
+      });
+      assert.ok(match);
+    } finally {
+      rmSync(customRoot, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('buildTaskBlock — fail-open contract (task 7.1)', () => {
+  it('returns null when the task view runner reports the task absent', () => {
+    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos au-999', () => {
+      throw new Error('backlog task view: task AU-999 not found');
+    });
+    assert.equal(block, null);
+  });
+
+  it('returns null on CLI failure or timeout (viewTask throws)', () => {
+    const block = buildTaskBlock(taskFixtureRoot, 'continua au-1', () => {
+      throw new Error('ETIMEDOUT');
+    });
+    assert.equal(block, null);
+  });
+
+  it('returns null when the config cannot be read (no task_prefix to match against)', () => {
+    const noConfigRoot = mkdtempSync(join(tmpdir(), 'task-block-no-config-'));
+    try {
+      const block = buildTaskBlock(noConfigRoot, 'trabajemos au-1', () => {
+        throw new Error('viewTask must not be called without a resolvable prefix');
+      });
+      assert.equal(block, null);
+    } finally {
+      rmSync(noConfigRoot, { recursive: true, force: true });
+    }
+  });
+});
+
+// L3: the board lives ONLY in the main checkout. A dispatched worker runs in a worktree slot whose
+// own `.backlog/` copy holds no tasks, so a hook that derives the board root from its cwd finds no
+// `task_prefix`, matches nothing, and injects no task block at all.
+describe('resolveBoardRoot — BACKLOG_CWD wins over the derived repo root', () => {
+  it('uses BACKLOG_CWD when the caller set it', () => {
+    assert.equal(resolveBoardRoot('/slots/dispatch-a', { BACKLOG_CWD: '/main/checkout' }), '/main/checkout');
+  });
+
+  it('falls back to the derived repo root when it is absent or blank', () => {
+    assert.equal(resolveBoardRoot('/slots/dispatch-a', {}), '/slots/dispatch-a');
+    assert.equal(resolveBoardRoot('/slots/dispatch-a', { BACKLOG_CWD: '   ' }), '/slots/dispatch-a');
+  });
+});
+
+describe('isDispatchedRun', () => {
+  it('is true only for the dispatcher own sentinel value', () => {
+    assert.equal(isDispatchedRun({ BACKLOG_DISPATCH_ACTIVE: '1' }), true);
+    assert.equal(isDispatchedRun({ BACKLOG_DISPATCH_ACTIVE: '0' }), false);
+    assert.equal(isDispatchedRun({}), false);
+  });
+});
+
+// L3: in a dispatched run the Task Gate has already been walked by the dispatcher — it set the task
+// `In Progress` before the worker existed, and the worker may not write the status at all. Pointing
+// a headless worker at the interactive gate invites exactly the write the close then fails it for.
+describe('buildTaskBlock — the footer depends on who is reading it', () => {
+  const view = (): string => 'Title: Fix the thing\nStatus: In Progress';
+
+  it('interactive: points at the Task Gate for the intent judgment', () => {
+    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos au-12', view, false);
+    assert.ok(block);
+    assert.match(block, /Task Gate/);
+    assert.ok(!/despachada/i.test(block));
+  });
+
+  it('dispatched: states the fact and forbids the status write instead', () => {
+    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos au-12', view, true);
+    assert.ok(block);
+    assert.match(block, /Ejecución despachada/);
+    assert.match(block, /no cambies su estado/);
+    assert.ok(!/Task Gate/.test(block), 'a headless worker has no interactive gate to follow');
+  });
+});
+
+describe('buildTaskBlock — content and truncation (task 7.1)', () => {
+  it('emits the task id and its text under a dedicated heading', () => {
+    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos au-12', () =>
+      'Title: Fix the thing\nStatus: To Do\nDescription: details here',
+    );
+    assert.ok(block);
+    assert.match(block, /AU-12/);
+    assert.match(block, /Fix the thing/);
+  });
+
+  it('truncates the task text at MAX_TASK_BLOCK_CHARS', () => {
+    const longText = 'x'.repeat(10_000);
+    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos au-12', () => longText);
+    assert.ok(block);
+    // The block carries heading/footer text besides the task body, so assert
+    // it is meaningfully shorter than the untruncated 10,000-char body rather
+    // than pin an exact byte count.
+    assert.ok(block.length < 6000, `expected a truncated block, got ${block.length} chars`);
+    assert.match(block, /truncat/i);
+  });
+});
+
 describe('Full hook subprocess — fail-open stderr contract + block order', () => {
   it('index absent: exits 0 and writes no stderr notice about skills', () => {
     // Never touch the REAL versioned `.claude/skills-triggers-index.json` —
@@ -240,5 +405,49 @@ describe('Full hook subprocess — fail-open stderr contract + block order', () 
     assert.ok(hrIdx !== -1, 'expected an HR block');
     assert.ok(skillsIdx !== -1, 'expected a skills block');
     assert.ok(brIdx < hrIdx && hrIdx < skillsIdx, 'expected order BR -> HR -> skills');
+  });
+
+  it('emits the task block before the skill block (task 7.2)', () => {
+    const tempRoot = mkdtempSync(join(tmpdir(), 'hook-task-order-'));
+    const binDir = join(tempRoot, 'fakebin');
+    try {
+      writeFileSync(join(tempRoot, 'package.json'), JSON.stringify({ name: 'aurora-catalyst' }), 'utf-8');
+      writeBacklogConfigFixture(tempRoot, 'au');
+      writeSkillIndexFixture(tempRoot, [
+        { name: 'catalyst-langs', path: '.claude/skills/catalyst-langs/SKILL.md', triggers: ['idiomas'] },
+      ]);
+      mkdirSync(binDir, { recursive: true });
+      const fakeBacklogPath = join(binDir, 'backlog');
+      writeFileSync(
+        fakeBacklogPath,
+        [
+          '#!/bin/sh',
+          'if [ "$1" = "task" ] && [ "$2" = "view" ] && [ "$3" = "AU-1" ] && [ "$4" = "--plain" ]; then',
+          '  echo "Title: Test task"',
+          '  echo "Status: To Do"',
+          '  exit 0',
+          'fi',
+          'exit 1',
+          '',
+        ].join('\n'),
+        { mode: 0o755 },
+      );
+
+      const result = spawnSync('npx', ['tsx', HOOK_PATH], {
+        input: JSON.stringify({ prompt: 'trabajemos au-1, y necesito ayuda con idiomas', cwd: tempRoot }),
+        cwd: tempRoot,
+        encoding: 'utf-8',
+        env: { ...process.env, PATH: `${binDir}:${process.env.PATH}` },
+      });
+
+      assert.equal(result.status, 0);
+      const taskIdx = result.stdout.indexOf('AU-1');
+      const skillsIdx = result.stdout.indexOf('Skills relevantes para este prompt');
+      assert.ok(taskIdx !== -1, `expected the task block, got: ${result.stdout}`);
+      assert.ok(skillsIdx !== -1, `expected the skills block, got: ${result.stdout}`);
+      assert.ok(taskIdx < skillsIdx, 'expected the task block before the skill block');
+    } finally {
+      rmSync(tempRoot, { recursive: true, force: true });
+    }
   });
 });

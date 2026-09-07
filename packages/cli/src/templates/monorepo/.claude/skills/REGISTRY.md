@@ -49,6 +49,12 @@ Apply to the whole project, stack-agnostic.
 | `openspec-propose`        | Create a new change proposal with all artifacts in one step        | `.claude/skills/openspec-propose/SKILL.md`        |
 | `openspec-sync-specs`     | Sync delta specs from a change into main specs without archiving   | `.claude/skills/openspec-sync-specs/SKILL.md`     |
 
+### Workflow — Task Dispatch
+
+| Skill              | Trigger                                                                                                                                                                                                                                                        | Path                                          |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `catalyst-backlog` | Creating a task for a Medium/Complex request, queueing or releasing a task, planning a PRD, or ANY mention of backlog, Queued, Blocked, dispatcher, encolar, PRD, subtarea, `tier:` or `lane:` | `.claude/skills/catalyst-backlog/SKILL.md`    |
+
 ### Meta
 
 | Skill                             | Trigger                                                                                                                                                                                                                                              | Path                                                      |

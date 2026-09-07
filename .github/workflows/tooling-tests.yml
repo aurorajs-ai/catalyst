@@ -13,7 +13,7 @@
 #   • `test:peer-singleton`  → cli-tests.yml, core-back-tests.yml, core-front-tests.yml
 #
 # Path-filtered, same convention as the sibling workflows: an unrelated product PR has no reason to
-# run these. The filter is the UNION of what the seven suites cover — `.claude/hooks/**` and
+# run these. The filter is the UNION of what the eight suites cover — `.claude/hooks/**` and
 # `.claude/scripts/**` for the harness ones, `scripts/**` for packager/catalog/theme/release-helpers
 # — plus the lockfile and `package.json`, because a resolution change or a renamed script breaks
 # them without touching a single test file.
@@ -93,3 +93,6 @@ jobs:
 
       - name: Cross-side contracts
         run: pnpm test:contracts
+
+      - name: Backlog dispatcher
+        run: pnpm test:backlog

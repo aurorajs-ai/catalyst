@@ -17,6 +17,21 @@
       ]
     },
     {
+      "name": "catalyst-backlog",
+      "path": ".claude/skills/catalyst-backlog/SKILL.md",
+      "triggers": [
+        "backlog",
+        "Queued",
+        "Blocked",
+        "dispatcher",
+        "encolar",
+        "subtarea",
+        "PRD",
+        "tier:",
+        "lane:"
+      ]
+    },
+    {
       "name": "catalyst-delegation",
       "path": ".claude/skills/catalyst-delegation/SKILL.md",
       "triggers": [
