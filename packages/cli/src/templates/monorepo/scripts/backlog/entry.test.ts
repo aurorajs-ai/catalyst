@@ -16,6 +16,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   acquireSingleFlight,
+  isDispatcherOwnedCallback,
   releaseSingleFlight,
   resolveContext,
   runOnce,
@@ -41,6 +42,7 @@ import {
 /** Loaded allow rules as the PROJECT settings file contributes them. */
 const projectRules = (...rules: string[]): SettingsAllowRule[] =>
   rules.map((rule) => ({ rule, source: 'project' as const }));
+const userRules = (...rules: string[]): SettingsAllowRule[] => rules.map((rule) => ({ rule, source: 'user' as const }));
 
 describe('resolveContext', () => {
   it('resolves the main checkout path via the injected findRepoRoot, from the given cwd', () => {
@@ -165,6 +167,35 @@ describe('shouldDispatchFromCallback', () => {
 
   it('refuses a worker-spawned invocation with no NEW_STATUS at all: the sentinel wins outright', () => {
     assert.equal(shouldDispatchFromCallback({ BACKLOG_DISPATCH_ACTIVE: '1' }), false);
+  });
+});
+
+// ── isDispatcherOwnedCallback ────────────────────────────────────────────────
+//
+// Measured defect (AU-5, 2026-09-07): `shouldDispatchFromCallback` only ever suppresses task
+// SELECTION — `runOnce` still runs maintenance unconditionally underneath it (spec: "Maintenance
+// pass precedes task selection"). A dispatcher-owned write (`setInProgress`, `onBlock`, ...) used
+// to fire `onStatusChange` with no sentinel at all, so the nested pass it spawned ran its OWN
+// maintenance sweep — including a `.backlog` git commit — concurrently with the pass that was
+// still mid-dispatch in the SAME checkout, and that concurrent commit is what failed with git
+// exit 128. `dispatch.ts`'s own `realBacklog`/`tickOwnedDod` writes now carry
+// `BACKLOG_DISPATCH_ACTIVE='1'` in their env (see `dispatch.test.ts`), so this predicate is what
+// `main()` checks BEFORE resolving context or running maintenance at all, to skip the nested pass
+// outright rather than merely skip its selection step.
+describe('isDispatcherOwnedCallback', () => {
+  it('is true for the callback a dispatcher-owned write fires — TASK_ID, a status, and the sentinel', () => {
+    assert.equal(
+      isDispatcherOwnedCallback({ TASK_ID: 'AU-5', NEW_STATUS: 'In Progress', BACKLOG_DISPATCH_ACTIVE: '1' }),
+      true,
+    );
+  });
+
+  it('is false for a genuine human callback with no sentinel, even with TASK_ID and NEW_STATUS present', () => {
+    assert.equal(isDispatcherOwnedCallback({ TASK_ID: 'AU-5', NEW_STATUS: 'Queued' }), false);
+  });
+
+  it('is false for the launchd timer / gh-poll trigger — no TASK_ID at all, sentinel or not', () => {
+    assert.equal(isDispatcherOwnedCallback({ BACKLOG_DISPATCH_ACTIVE: '1' }), false);
   });
 });
 
@@ -711,6 +742,51 @@ describe('runOnce — local-lane model readiness gate', () => {
     for (const taken of ['updateSlots', 'writeLock', 'beginAttempt', 'spawnWorker']) {
       assert.ok(!calls.includes(taken), `guard 1b must decide before ${taken}`);
     }
+  });
+
+  // The same guard on the LOCAL lane, which now loads a settings source too (`--setting-sources
+  // user`). Measured AU-5 defect: with no `--setting-sources` the launch got the DEFAULT set, so
+  // the user file, the project file AND the click-approval overlay all reached a `--bare` worker.
+  it('blocks a local task whose test command a loaded USER rule swallows, taking no slot', async () => {
+    const calls: string[] = [];
+    const ctx = makeRunOnceContext(
+      {
+        tasks: [baseTask({ testCommand: 'pnpm test:hooks scripts/x.test.ts' })],
+        loadSettingsAllowRules: () => userRules('Bash(pnpm test:hooks:*)'),
+      },
+      calls,
+    );
+    const result = await runOnce(ctx);
+
+    assert.deepEqual(result.outcome, { kind: 'blocked', reason: 'permission-conflict' });
+    assert.ok(calls.includes('onBlock'));
+    for (const taken of ['updateSlots', 'writeLock', 'beginAttempt', 'spawnWorker']) {
+      assert.ok(!calls.includes(taken), `guard 1b must decide before ${taken}`);
+    }
+  });
+
+  // And the loaded rules reach the LAUNCH, not just the guard: a click-approval the lane does not
+  // grant must come back out as a deny, or `--allowedTools` merely added to it.
+  it('denies a loaded user rule the local lane does not grant', async () => {
+    const calls: string[] = [];
+    let capturedArgs: string[] = [];
+    const ctx = makeRunOnceContext(
+      {
+        tasks: [baseTask()],
+        loadSettingsAllowRules: () => userRules('Bash(python3 -c *)'),
+        spawnWorker: async (launch, onLine) => {
+          capturedArgs = launch.args;
+          calls.push('spawnWorker');
+          onLine('{"type":"result","subtype":"success","is_error":false}');
+        },
+      },
+      calls,
+    );
+    const result = await runOnce(ctx);
+
+    assert.equal(result.outcome.kind, 'dispatched');
+    assert.equal(capturedArgs[capturedArgs.indexOf('--setting-sources') + 1], 'user');
+    assert.ok(capturedArgs[capturedArgs.indexOf('--disallowedTools') + 1].includes('Bash(python3 -c *)'));
   });
 
   it('launches a frontier task whose test command sits inside a rule the lane already grants', async () => {

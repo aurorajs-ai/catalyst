@@ -208,7 +208,7 @@
 
 ## 9. End-to-end manual checklist (evidence recorded on AU-1)
 
-- [ ] 9.1 Manual: move a Minor local task to `Queued` and confirm it reaches an open PR with the
+- [x] 9.1 Manual: move a Minor local task to `Queued` and confirm it reaches an open PR with the
       local lane's Sonnet reviewer's conformity check attached; record the task id, branch, and PR
       link on AU-1 (implements backlog-task-lifecycle: Two ways to work a To Do task from the board —
       Queueing a task; backlog-task-dispatcher: Dispatch close ordering)
@@ -216,7 +216,7 @@
       keeps it off the local lane and it runs `/security-review` on the frontier lane before
       reaching an open PR; record evidence on AU-1 (implements headless-harness-execution: Security
       paths never dispatch to the local lane)
-- [ ] 9.3 Manual: deliberately fail a dispatched task (e.g. a scoped test left red), confirm it
+- [x] 9.3 Manual: deliberately fail a dispatched task (e.g. a scoped test left red), confirm it
       lands in `Blocked` with a pushed WIP branch and logs under
       `.backlog/.dispatch/<id>/intento-N/`, re-queue it, and confirm the retry continues on the same
       branch through to completion; record evidence on AU-1 (implements backlog-task-dispatcher:
@@ -229,7 +229,7 @@
       parent's derived state transitions through `In Progress` to `Done` exactly per the precedence
       rule; record the observed transitions on AU-1 (implements backlog-task-lifecycle: Derived
       parent state)
-- [ ] 9.6 Manual: while a task is dispatched, run `pnpm backlog:watch <id>` and confirm it tails the
+- [x] 9.6 Manual: while a task is dispatched, run `pnpm backlog:watch <id>` and confirm it tails the
       live human-rendered log, then run `pnpm backlog:watch` with no id and confirm it lists the busy
       slot; record evidence on AU-1 (implements backlog-task-dispatcher: Observability of running and
       busy dispatch state)

@@ -30,7 +30,7 @@
 		<string>-c</string>
 		<!-- Absolute path to npx required: launchd does not source a login shell's PATH (no nvm).
 		     The cwd is WorkingDirectory below, so the relative paths here resolve against it. -->
-		<string>mkdir -p .backlog/.dispatch &amp;&amp; nohup /Users/carlos/.nvm/versions/node/v24.16.0/bin/npx --loglevel=error tsx scripts/backlog/dispatch.ts &gt;&gt; .backlog/.dispatch/reconciler.log 2&gt;&amp;1 &amp;</string>
+		<string>nohup sh -c &quot;mkdir -p .backlog/.dispatch &amp;&amp; /Users/carlos/.nvm/versions/node/v24.16.0/bin/npx --loglevel=error tsx scripts/backlog/dispatch.ts&quot; &gt;&gt; .backlog/.dispatch/reconciler.log 2&gt;&amp;1 &lt; /dev/null &amp;</string>
 	</array>
 
 	<!-- Same entry point onStatusChange invokes in .backlog/config.yml, so the timer trigger

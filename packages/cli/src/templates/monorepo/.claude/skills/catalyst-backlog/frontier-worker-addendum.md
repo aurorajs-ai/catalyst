@@ -3,9 +3,10 @@
   task id and the wrapper command bound to it, per launch, and writes the result to
   `.backlog/.dispatch/<id>/intento-N/frontier-addendum.md` — which is the path the frontier launch
   passes to `--append-system-prompt-file`. Edit the prose here; never hardcode a task id or a path,
-  and use only the two placeholders this comment names — TASK_ID and WORKER_EDIT_COMMAND, each
-  written in double braces (an unknown one throws at render time). They are named WITHOUT the braces
-  here on purpose: written as placeholders they would be substituted in this comment too.
+  and use only the four placeholders this comment names — TASK_ID, WORKER_EDIT_COMMAND, SLOT_PATH
+  and MAIN_CHECKOUT_PATH, each written in double braces (an unknown one throws at render time). They
+  are named WITHOUT the braces here on purpose: written as placeholders they would be substituted in
+  this comment too.
   This HTML comment is the one part of the file the worker does not read as an instruction.
 -->
 
@@ -15,6 +16,13 @@ You are a headless orchestrator dispatched by `scripts/backlog/dispatch.ts`, wor
 {{TASK_ID}} in a reserved worktree slot on branch `task/{{TASK_ID}}`. The project `CLAUDE.md` and
 every skill it points at still apply, and they describe an INTERACTIVE session. Below is the short
 list of facts that differ when nobody is present.
+
+## Working directory
+
+Your working directory is `{{SLOT_PATH}}` — every path in this task is relative to it. The main
+checkout `{{MAIN_CHECKOUT_PATH}}` is NOT yours: never read, edit or run anything there. The board
+file path shown in the task block lives in the main checkout; do not treat its directory as your
+repository root.
 
 ## You do not own the task status
 

@@ -506,11 +506,13 @@ function checkTriage(task: Task): GuardResult | null {
 
 /**
  * The two permission lists guard 1b compares, loaded by the CALLER (this module stays pure): every
- * `permissions.allow` rule the frontier worker's settings sources contribute, and the whole surface
- * the launch would grant it — the lane's allow list plus the per-task rules (the `worker-edit.ts`
+ * `permissions.allow` rule this worker's settings sources contribute, and the whole surface the
+ * launch would grant it — the lane's allow list plus the per-task rules (the `worker-edit.ts`
  * wrapper and the validated test command).
  *
- * `null` on the local lane, which runs `--bare` and loads no settings source at all.
+ * Composed on BOTH lanes now: they differ in WHICH sources they load (`user` locally,
+ * `user,project` on the frontier lane), not in whether a loaded rule needs cancelling. `null` only
+ * when the task carries no usable lane at all, which guard 1 blocks on its own.
  */
 export interface PermissionComposition {
   settingsAllow: readonly SettingsAllowRule[];
@@ -530,17 +532,20 @@ function permissionConflictComment(conflict: PermissionConflict): string {
 }
 
 /**
- * Guard 1b: on the frontier lane, no loaded settings rule may be broader than a rule this launch
- * grants (nor scope a file tool the lane does not cover). It ran inside `buildLaunch` before, which
- * is after the slot is acquired and the attempt directory is created — so a conflict only a person
- * can resolve burned a worktree slot and an attempt to report itself. Nothing about it depends on
- * the slot, so it is decided here, where a block costs nothing.
+ * Guard 1b: on EITHER lane, no loaded settings rule may be broader than a rule this launch grants
+ * (nor scope a file tool the lane does not cover). It ran inside `buildLaunch` before, which is
+ * after the slot is acquired and the attempt directory is created — so a conflict only a person can
+ * resolve burned a worktree slot and an attempt to report itself. Nothing about it depends on the
+ * slot, so it is decided here, where a block costs nothing.
  *
- * The local lane is exempt by construction: it passes no `--setting-sources`, so there is no loaded
- * allow list to conflict with its own.
+ * It was frontier-only while the local lane was believed to load no settings source at all. That
+ * reading was measured wrong (AU-5, 2026-09-07): `--bare` skips hooks, LSP, plugin sync,
+ * auto-memory, keychain reads and `CLAUDE.md` discovery — not settings files. The local lane now
+ * names its source (`--setting-sources user`) and composes the same deny list, so the same overlap
+ * with no safe answer is reachable on it.
  */
 function checkPermissionComposition(task: Task, permissions: PermissionComposition | null): GuardResult | null {
-  if (task.lane !== LANE.FRONTIER || permissions === null) {
+  if (permissions === null) {
     return null;
   }
   const conflict = findPermissionConflict(permissions.settingsAllow, permissions.grantedAllow);

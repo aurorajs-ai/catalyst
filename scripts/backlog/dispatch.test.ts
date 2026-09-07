@@ -19,14 +19,20 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import {
+  BOARD_WRITE_RETRY_DEFAULTS,
   buildCloseRunners,
   buildHookRunners,
+  describeExecFailure,
   findSlotPathForTask,
+  ghEnv,
   loadBoard,
   parseReleaseSlotArg,
+  realBacklog,
   realGh,
   realGit,
   releaseSlotByName,
+  tickOwnedDod,
+  withBoardWriteRetry,
 } from './dispatch.js';
 import { type SingleFlightResult } from './entry.js';
 import { EXECUTION_PATH, LANE, TASK_STATUS, TIER, type DispatchLock, type SlotRegistry, type Task } from './types.js';
@@ -135,6 +141,54 @@ describe('findSlotPathForTask', () => {
 
   it('returns null — never the main checkout — when slots.json does not exist yet', () => {
     assert.equal(findSlotPathForTask(checkoutWithRegistry(null), 'AU-1'), null);
+  });
+});
+
+/**
+ * Measured defect (AU-5, 2026-09-07): the reviewer step failed with `El revisor no se pudo
+ * ejecutar: Error: Command failed: claude -p …` and nothing else, so `review.md` said only that a
+ * subprocess died. The reason was in the child's stderr, which nobody rendered — the same defect
+ * `describeExecFailure` was written for, applied to the one runner that spawns `claude`.
+ */
+describe('buildCloseRunners — the reviewer failure carries the child stderr', () => {
+  it('renders the reviewer subprocess stderr into the step question and into review.md', () => {
+    const slot = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    const attemptDir = path.join(MAIN_CHECKOUT, '.backlog', '.dispatch', 'AU-1', 'intento-1');
+    fs.mkdirSync(attemptDir, { recursive: true });
+
+    const runners = buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      task: task(),
+      attempt: 1,
+      branch: 'task/AU-1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: {},
+      boardComplete: true,
+      slotPathFor: () => slot,
+      // `git` answers (the diff collection), `claude` throws the way `execFileSync` does: an Error
+      // whose `message` is generic and whose `stderr` holds the only useful text.
+      run: (command) => {
+        if (command === 'claude') {
+          throw Object.assign(new Error('Command failed: claude -p …'), {
+            stderr:
+              'claude.ai connectors are disabled because ANTHROPIC_API_KEY or another auth source is set',
+          });
+        }
+        return 'diff --git a/x.ts b/x.ts\n+const a = 1;';
+      },
+      runCapturing: () => ({ status: 0, output: '' }),
+      viewTask: () => boardView(),
+    });
+
+    const result = runners.reviewer();
+
+    assert.equal(result.ok, false);
+    assert.equal(result.reason, 'reviewer-failed');
+    assert.match(result.question ?? '', /ANTHROPIC_API_KEY or another auth source is set/);
+    assert.match(fs.readFileSync(path.join(attemptDir, 'review.md'), 'utf8'), /another auth source is set/);
   });
 });
 
@@ -442,6 +496,49 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
     const created = recorded.find((call) => call.command === 'gh' && call.args[1] === 'create');
     assert.ok(created, 'with no PR to reuse, the close must create one');
   });
+
+  // Measured defect (AU-5, 2026-09-07, real e2e): the close's own `gh pr view`/`gh pr create` ran
+  // with the dispatcher's inherited env, so a stale `GITHUB_TOKEN` in the developer shell took
+  // precedence over `gh`'s keyring login and the close failed at `open-pr` with `HTTP 401: Bad
+  // credentials`. Every `gh` call this step makes (the reuse check AND the create) must run with
+  // an env stripped of it.
+  it('runs every gh call (the reuse check and the create) without GITHUB_TOKEN', () => {
+    const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    const ghEnvs: Array<Record<string, string> | undefined> = [];
+    const result = buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      task: task(),
+      attempt: 2,
+      branch: 'task/AU-1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: {},
+      boardComplete: true,
+      slotPathFor: () => slotPath,
+      run: (command, args, options) => {
+        if (command === 'gh') {
+          ghEnvs.push(options.env);
+          if (args[1] === 'view') {
+            throw new Error('no pull requests found for branch "task/AU-1"');
+          }
+          return 'https://github.com/o/r/pull/8\n';
+        }
+        return '';
+      },
+      runCapturing: () => ({ status: 0, output: '' }),
+      viewTask: () => boardView(),
+      runOsascript: () => {},
+    }).openPr();
+
+    assert.deepEqual(result, { ok: true, compareUrl: 'https://github.com/o/r/pull/8' });
+    assert.equal(ghEnvs.length, 2, 'both the reuse check and the create must have run gh');
+    for (const env of ghEnvs) {
+      assert.ok(env, 'every gh call must receive an explicit env');
+      assert.equal(env?.GITHUB_TOKEN, undefined);
+    }
+  });
 });
 
 // ── N3: the board load reports whether what it returned is the WHOLE board ────────────────────
@@ -693,6 +790,55 @@ describe('realGh — isPrMerged', () => {
 
     assert.equal(merged, false);
   });
+
+  // Measured defect (AU-5, 2026-09-07, real e2e, close attempt 2): `gh pr view task/AU-5` returned
+  // `HTTP 401: Bad credentials`. `gh` prefers an env `GITHUB_TOKEN` over its own keyring login, and
+  // the dispatcher process inherits a STALE one from the developer shell it was launched from
+  // (`GITHUB_TOKEN= gh auth status` on the same machine showed a valid keyring login all along).
+  // The real collaborator must therefore hand `gh` an env with that key stripped, never the bare
+  // `process.env` a caller who forgot could pass through unfiltered.
+  it('runs gh with an env stripped of GITHUB_TOKEN, so a stale token never outranks the keyring login', () => {
+    let capturedEnv: Record<string, string> | undefined;
+    realGh('/repo', (command, args, options) => {
+      capturedEnv = options.env;
+      return JSON.stringify({ state: 'MERGED', mergedAt: '2026-09-06T10:00:00Z' });
+    }).isPrMerged('task/AU-1');
+
+    assert.ok(capturedEnv, 'the real collaborator must receive an explicit env');
+    assert.equal(capturedEnv?.GITHUB_TOKEN, undefined);
+  });
+});
+
+// ── ghEnv (AU-5 fix) ────────────────────────────────────────────────────────────
+
+describe('ghEnv', () => {
+  it('drops GITHUB_TOKEN, keeping the rest of the environment', () => {
+    const env = ghEnv({ PATH: '/usr/bin', GITHUB_TOKEN: 'ghp_stale' });
+    assert.deepEqual(env, { PATH: '/usr/bin' });
+  });
+
+  it('drops every gh-preferred token key: GH_TOKEN, GH_ENTERPRISE_TOKEN, GITHUB_ENTERPRISE_TOKEN', () => {
+    const env = ghEnv({
+      PATH: '/usr/bin',
+      GITHUB_TOKEN: 'a',
+      GH_TOKEN: 'b',
+      GH_ENTERPRISE_TOKEN: 'c',
+      GITHUB_ENTERPRISE_TOKEN: 'd',
+    });
+    assert.deepEqual(env, { PATH: '/usr/bin' });
+  });
+
+  it('drops undefined values rather than passing them through as "undefined"', () => {
+    assert.deepEqual(ghEnv({ A: undefined, B: 'b' }), { B: 'b' });
+  });
+
+  // Unlike `reviewerEnv`, `ghEnv` must NOT strip every credential-shaped key: the dispatcher's own
+  // `gh` calls still need whatever else the shell carries (HOME for `gh`'s own config, and any
+  // other token an unrelated tool in the same shell happens to export).
+  it('leaves every other key alone, including other credential-shaped ones and HOME', () => {
+    const env = ghEnv({ PATH: '/usr/bin', HOME: '/Users/x', NPM_TOKEN: 'npm_x', AWS_SECRET_ACCESS_KEY: 'aws_x' });
+    assert.deepEqual(env, { PATH: '/usr/bin', HOME: '/Users/x', NPM_TOKEN: 'npm_x', AWS_SECRET_ACCESS_KEY: 'aws_x' });
+  });
 });
 
 // K2: the board commit staged `.backlog` and then ran a BARE commit. Staging only adds; it does
@@ -714,6 +860,273 @@ describe('realGit — the board commit', () => {
         cwd: MAIN_CHECKOUT,
       },
     ]);
+  });
+});
+
+// Measured defect (AU-5, 2026-09-07): the dispatcher's own `backlog task edit -s ...` calls carried
+// no env override at all, so the `onStatusChange` callback THEY fired never saw
+// `BACKLOG_DISPATCH_ACTIVE` — only a worker's writes (via `worker-edit.ts`) did. A dispatcher-owned
+// write must carry the same sentinel, so the nested pass its own callback spawns can recognize
+// itself (`isDispatcherOwnedCallback`, entry.ts) and skip outright instead of racing the pass that
+// made the write over the same `.backlog` git commit.
+describe('realBacklog — the dispatcher-owned write sentinel', () => {
+  it('passes BACKLOG_DISPATCH_ACTIVE=1 on setStatus, so its own onStatusChange callback can recognize itself', () => {
+    const recorded: Array<{ args: string[]; env: NodeJS.ProcessEnv | undefined }> = [];
+    realBacklog(MAIN_CHECKOUT, {
+      run: (args, options) => recorded.push({ args, env: options.env }),
+    }).setStatus('AU-5', TASK_STATUS.IN_PROGRESS);
+
+    assert.equal(recorded.length, 1);
+    assert.deepEqual(recorded[0].args, ['task', 'edit', 'AU-5', '-s', 'In Progress']);
+    assert.equal(recorded[0].env?.BACKLOG_DISPATCH_ACTIVE, '1');
+  });
+
+  it('passes BACKLOG_DISPATCH_ACTIVE=1 on comment too', () => {
+    const recorded: Array<{ args: string[]; env: NodeJS.ProcessEnv | undefined }> = [];
+    realBacklog(MAIN_CHECKOUT, {
+      run: (args, options) => recorded.push({ args, env: options.env }),
+    }).comment('AU-5', 'hola');
+
+    assert.equal(recorded.length, 1);
+    assert.deepEqual(recorded[0].args, ['task', 'edit', 'AU-5', '--comment', 'hola']);
+    assert.equal(recorded[0].env?.BACKLOG_DISPATCH_ACTIVE, '1');
+  });
+
+  it('still appends --comment on setStatus when a comment is given, sentinel included', () => {
+    const recorded: Array<{ args: string[]; env: NodeJS.ProcessEnv | undefined }> = [];
+    realBacklog(MAIN_CHECKOUT, {
+      run: (args, options) => recorded.push({ args, env: options.env }),
+    }).setStatus('AU-5', TASK_STATUS.BLOCKED, 'no se pudo empujar la rama');
+
+    assert.deepEqual(recorded[0].args, ['task', 'edit', 'AU-5', '-s', 'Blocked', '--comment', 'no se pudo empujar la rama']);
+    assert.equal(recorded[0].env?.BACKLOG_DISPATCH_ACTIVE, '1');
+  });
+});
+
+// Measured defect (AU-5, 2026-09-07, real e2e): Backlog.md holds a per-task lock while
+// `onStatusChange` runs AND while it waits for the callback's stdio to close — the dispatcher's own
+// `-s In Progress` edit collided with it and failed with `AU-5 is being modified by another
+// process; retry if appropriate.` The callback line is now fixed to detach its stdio (so the hold is
+// brief), but a person or a second reconciler can still hold that lock for a moment at any time —
+// hence a bounded retry with linear backoff on the busy symptom specifically, never on anything else.
+describe('withBoardWriteRetry', () => {
+  const busyError = (): Error =>
+    new Error(
+      'dispatch.ts: backlog task edit AU-5 -s In Progress failed: Command failed — stderr: Error: AU-5 is being ' +
+        'modified by another process; retry if appropriate.',
+    );
+
+  it('retries a busy write and returns once it succeeds', () => {
+    let calls = 0;
+    const sleeps: number[] = [];
+    const result = withBoardWriteRetry(
+      'backlog task edit AU-5 -s In Progress',
+      () => {
+        calls += 1;
+        if (calls < 3) {
+          throw busyError();
+        }
+        return 'ok';
+      },
+      { attempts: 6, baseDelayMs: 250, sleep: (ms) => sleeps.push(ms) },
+    );
+
+    assert.equal(result, 'ok');
+    assert.equal(calls, 3);
+    assert.deepEqual(sleeps, [250, 500]);
+  });
+
+  it('gives up after the last attempt and rethrows the original error untouched', () => {
+    let calls = 0;
+    const sleeps: number[] = [];
+    const original = busyError();
+
+    assert.throws(
+      () =>
+        withBoardWriteRetry(
+          'backlog task edit AU-5 -s In Progress',
+          () => {
+            calls += 1;
+            throw original;
+          },
+          { attempts: 6, baseDelayMs: 250, sleep: (ms) => sleeps.push(ms) },
+        ),
+      (error: unknown) => error === original,
+    );
+
+    assert.equal(calls, 6);
+    assert.deepEqual(sleeps, [250, 500, 750, 1000, 1250]);
+  });
+
+  it('does not retry a failure that is not lock contention', () => {
+    let calls = 0;
+    const sleeps: number[] = [];
+    const notBusy = new Error('dispatch.ts: backlog task edit AU-5 -s In Progress failed: Command failed — stderr: boom');
+
+    assert.throws(
+      () =>
+        withBoardWriteRetry(
+          'backlog task edit AU-5 -s In Progress',
+          () => {
+            calls += 1;
+            throw notBusy;
+          },
+          { attempts: 6, baseDelayMs: 250, sleep: (ms) => sleeps.push(ms) },
+        ),
+      (error: unknown) => error === notBusy,
+    );
+
+    assert.equal(calls, 1);
+    assert.deepEqual(sleeps, []);
+  });
+
+  it('runs the default linear backoff sequence 250/500/750/1000/1250 across six attempts', () => {
+    const sleeps: number[] = [];
+
+    assert.throws(() =>
+      withBoardWriteRetry(
+        'backlog task edit AU-5 -s In Progress',
+        () => {
+          throw busyError();
+        },
+        { ...BOARD_WRITE_RETRY_DEFAULTS, sleep: (ms) => sleeps.push(ms) },
+      ),
+    );
+
+    assert.deepEqual(sleeps, [250, 500, 750, 1000, 1250]);
+  });
+});
+
+describe('realBacklog — retries a busy board write', () => {
+  it('retries setStatus through the shared helper and succeeds without throwing', () => {
+    let calls = 0;
+    const sleeps: number[] = [];
+    realBacklog(MAIN_CHECKOUT, {
+      run: () => {
+        calls += 1;
+        if (calls < 2) {
+          throw new Error(
+            'dispatch.ts: backlog task edit AU-5 -s In Progress failed: Command failed — stderr: Error: AU-5 is ' +
+              'being modified by another process; retry if appropriate.',
+          );
+        }
+      },
+      retry: { attempts: 6, baseDelayMs: 250, sleep: (ms) => sleeps.push(ms) },
+    }).setStatus('AU-5', TASK_STATUS.IN_PROGRESS);
+
+    assert.equal(calls, 2);
+    assert.deepEqual(sleeps, [250]);
+  });
+
+  it('does not retry a non-contention failure from setStatus', () => {
+    let calls = 0;
+    assert.throws(() =>
+      realBacklog(MAIN_CHECKOUT, {
+        run: () => {
+          calls += 1;
+          throw new Error('dispatch.ts: backlog task edit AU-5 -s In Progress failed: Command failed — stderr: boom');
+        },
+        retry: { attempts: 6, baseDelayMs: 250, sleep: () => {} },
+      }).setStatus('AU-5', TASK_STATUS.IN_PROGRESS),
+    );
+    assert.equal(calls, 1);
+  });
+});
+
+// `tickOwnedDod`'s default write also shells out to `backlog task edit --check-dod`, so it needs the
+// same retry: a `--check-dod` tick racing the same lock a status edit just released is the same
+// symptom, not a different one.
+describe('tickOwnedDod — retries a busy --check-dod write', () => {
+  const dodTaskText = [
+    'Task AU-5 - A task',
+    '',
+    'Status: In Progress',
+    '',
+    'Definition of Done:',
+    '--------------------------------------------------',
+    '- [ ] #1 every acceptance criterion is checked',
+    '',
+  ].join('\n');
+  const pattern = /every acceptance criterion is checked/i;
+
+  it('retries the write and never throws once it succeeds', () => {
+    let calls = 0;
+    const sleeps: number[] = [];
+    assert.doesNotThrow(() =>
+      tickOwnedDod(MAIN_CHECKOUT, 'AU-5', dodTaskText, pattern, {
+        run: () => {
+          calls += 1;
+          if (calls < 2) {
+            throw new Error(
+              'dispatch.ts: backlog task edit AU-5 --check-dod 1 failed: Command failed — stderr: Error: AU-5 is ' +
+                'being modified by another process; retry if appropriate.',
+            );
+          }
+        },
+        retry: { attempts: 6, baseDelayMs: 250, sleep: (ms) => sleeps.push(ms) },
+      }),
+    );
+
+    assert.equal(calls, 2);
+    assert.deepEqual(sleeps, [250]);
+  });
+
+  it('gives up after 6 attempts and swallows the failure — best-effort, never blocks the close', () => {
+    let calls = 0;
+    assert.doesNotThrow(() =>
+      tickOwnedDod(MAIN_CHECKOUT, 'AU-5', dodTaskText, pattern, {
+        run: () => {
+          calls += 1;
+          throw new Error(
+            'dispatch.ts: backlog task edit AU-5 --check-dod 1 failed: Command failed — stderr: Error: AU-5 is ' +
+              'being modified by another process; retry if appropriate.',
+          );
+        },
+        retry: { attempts: 6, baseDelayMs: 1, sleep: () => {} },
+      }),
+    );
+
+    assert.equal(calls, 6);
+  });
+});
+
+// Measured defect (AU-5, 2026-09-07): the `-s In Progress` edit failed with exit 1 and
+// `stderr: null` — the call ran with stderr silenced (`stdio: 'ignore'`), so the real cause (a
+// second reconciler pass touching the same task) never reached the `Blocked` comment or the log.
+describe('describeExecFailure', () => {
+  it('appends the captured stderr, trimmed, to the bare exec message', () => {
+    const error = Object.assign(new Error('Command failed: backlog task edit AU-5 -s In Progress'), {
+      stderr: Buffer.from('Error: AU-5 is already In Progress\n'),
+    });
+
+    assert.equal(
+      describeExecFailure(error),
+      'Command failed: backlog task edit AU-5 -s In Progress — stderr: Error: AU-5 is already In Progress',
+    );
+  });
+
+  it('falls back to the bare message when stderr was never captured (null, as `stdio: \'ignore\'` used to leave it)', () => {
+    const error = Object.assign(new Error('Command failed: git add .backlog'), { stderr: null });
+
+    assert.equal(describeExecFailure(error), 'Command failed: git add .backlog');
+  });
+
+  it('truncates stderr to the first 500 chars', () => {
+    const error = Object.assign(new Error('Command failed: git commit'), {
+      stderr: Buffer.from('x'.repeat(600)),
+    });
+
+    assert.equal(describeExecFailure(error), `Command failed: git commit — stderr: ${'x'.repeat(500)}`);
+  });
+
+  it('handles a stderr already given as a string, not a Buffer', () => {
+    const error = Object.assign(new Error('Command failed: gh pr view'), { stderr: '  not found  ' });
+
+    assert.equal(describeExecFailure(error), 'Command failed: gh pr view — stderr: not found');
+  });
+
+  it('falls back to String(error) when the thrown value carries no message at all', () => {
+    assert.equal(describeExecFailure('boom'), 'boom');
   });
 });
 
