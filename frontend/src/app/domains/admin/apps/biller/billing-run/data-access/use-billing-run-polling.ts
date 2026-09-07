@@ -80,7 +80,16 @@ export function useBillingRunPolling(
       return;
     }
 
-    if (state === BillerBillingRunStateEnum.COMPLETED_WITH_ERRORS && !resumed) {
+    if (state === BillerBillingRunStateEnum.COMPLETED_WITH_ERRORS) {
+      // A restart buys exactly ONE reading of this state and no more. The retry's worker has not
+      // necessarily moved the run by the time `restart()` reads it, so believing the first reading
+      // would disarm the poll before the retry could show. Believing every reading is worse: a run
+      // that settles BACK here is at rest again, and polling it costs three requests every three
+      // seconds for as long as the screen stays open.
+      if (resumed) {
+        resumed = false;
+        return;
+      }
       armed = false;
     }
   }

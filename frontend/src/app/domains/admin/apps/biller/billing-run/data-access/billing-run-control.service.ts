@@ -13,7 +13,7 @@ import { getQuery as getBillingPeriodsQuery } from '../../billing-period/data-ac
 import { getQuery as getBillingRunErrorsQuery } from '../../billing-run-error/data-access/billing-run-error.graphql';
 import { getQuery as getBillingRunStagesQuery } from '../../billing-run-stage/data-access/billing-run-stage.graphql';
 import { getQuery as getCustomersQuery } from '../../customer/data-access/customer.graphql';
-import { resolveDistinctCycles } from '../features/billing-run-panel.view';
+import { resolveDistinctCycles } from './billing-run.derive';
 import {
   cancelBillingRunBillingRunMutation,
   findByIdQuery as findBillingRunByIdQuery,

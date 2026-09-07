@@ -24,12 +24,29 @@ import { billerBillingRunFields } from './data-access/billing-run.graphql';
 const FOREIGN_RELATIONS = ['launchedByAccount'];
 
 describe('the billing-run module asks for no relation that crosses a bounded context', () => {
+  // On the COLUMNS, not only on the compiled node: `getRelationsNode` returns `undefined` whenever
+  // no column declares a relation, so an assertion that only reads its output is satisfied by the
+  // function doing nothing — and a nested `include` chain would never reach the top level it reads.
   it('declares no column that pulls a foreign relation into the pagination', () => {
-    const relations = getRelationsNode(getBillingRunStandaloneColumns());
+    const columns = getBillingRunStandaloneColumns();
+    const declared = JSON.stringify(columns.map((column) => [column.id, column.relation]));
 
     for (const relation of FOREIGN_RELATIONS) {
-      expect(relations?.[relation]).toBeUndefined();
+      expect(declared).not.toContain(relation);
     }
+    expect(getRelationsNode(columns)).toBeUndefined();
+  });
+
+  // The positive control for the assertion above: it proves the detector still detects, so the
+  // guard cannot pass by having quietly stopped guarding.
+  it('still detects a relation when a column declares one', () => {
+    const columns = getBillingRunStandaloneColumns();
+    const withRelation = [
+      ...columns,
+      { id: 'probe', relation: { association: 'probe' } } as (typeof columns)[number],
+    ];
+
+    expect(getRelationsNode(withRelation)).toEqual({ probe: true });
   });
 
   it('selects no foreign navigation in the fragment every query on the aggregate shares', () => {

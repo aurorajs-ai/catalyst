@@ -3,7 +3,7 @@
  *
  * They were reachable only by hand until now, and they are the handlers that SEND things: a launch,
  * a cancellation, and — importantly — the two paths that must send nothing at all. The pure
- * decisions live in `billing-run-panel.view.ts` and are tested there; what is measured here is the
+ * decisions live in `billing-run.derive.ts` and are tested there; what is measured here is the
  * orchestration around them, which is where a stray mutation would hide.
  *
  * The class is built inside an injection context rather than rendered: the assertions are about
@@ -14,11 +14,18 @@
  */
 import '@angular/compiler';
 import { ActivatedRoute, Router } from '@angular/router';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CurrentAccountService } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
+import { toast } from '@spartan-ng/brain/sonner';
+import { BillerBillingRunStateEnum as State } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
-import { of, throwError } from 'rxjs';
+import { of, throwError, type Observable } from 'rxjs';
+import {
+  BILLING_RUN_POLLING_FAILURE_BUDGET,
+  BILLING_RUN_POLLING_INTERVAL_MS,
+} from '../data-access/use-billing-run-polling';
 import { BillingRunControlService } from '../data-access/billing-run-control.service';
 import BillingRunListComponent from './billing-run-list.component';
 
@@ -32,21 +39,43 @@ const control = {
 
 const apollo = { query: vi.fn(), mutate: vi.fn() };
 
-function build(): BillingRunListComponent {
+/** Flipped by a test that wants to arrive BEFORE the account load has settled. */
+const permissionsLoaded = signal(true);
+const granted = signal<string[]>(['biller.billingRun.launch', 'biller.billingRun.cancel']);
+
+function build(
+  options: { seededRunState?: State; cycles?: Observable<string[]> } = {},
+): BillingRunListComponent {
+  const rows = options.seededRunState
+    ? [{ __typename: 'BillerBillingRun', id: 'run-1', rowId: 1, state: options.seededRunState }]
+    : [];
+
   control.launch.mockReturnValue(of({ id: 'run-9' }));
-  control.cancel.mockReturnValue(of({ id: 'run-7' }));
+  control.cancel.mockReturnValue(of(true));
   control.findPeriodRegistry.mockReturnValue(of(null));
-  control.getCustomerCycles.mockReturnValue(of(['C01']));
+  control.getCustomerCycles.mockReturnValue(options.cycles ?? of(['C01']));
   apollo.query.mockReturnValue(of({ data: { pagination: { total: 0, count: 0, rows: [] } } }));
 
   TestBed.configureTestingModule({
     providers: [
       { provide: BillingRunControlService, useValue: control },
       { provide: Apollo, useValue: apollo },
-      { provide: CurrentAccountService, useValue: { hasPermission: () => true } },
+      {
+        provide: CurrentAccountService,
+        useValue: {
+          permissionsLoaded,
+          hasPermission: (permission: string) =>
+            permissionsLoaded() && granted().includes(permission),
+        },
+      },
       { provide: TranslocoService, useValue: { translate: (key: string) => key } },
       { provide: Router, useValue: { navigate: vi.fn() } },
-      { provide: ActivatedRoute, useValue: { snapshot: { data: {} } } },
+      {
+        provide: ActivatedRoute,
+        useValue: {
+          snapshot: { data: { pagination: { total: rows.length, count: rows.length, rows } } },
+        },
+      },
     ],
   });
 
@@ -54,7 +83,22 @@ function build(): BillingRunListComponent {
 }
 
 describe('BillingRunListComponent control plane', () => {
-  afterEach(() => vi.clearAllMocks());
+  // `vi.spyOn` on the object, not `vi.mock` on the module: this runner has `isolate: false`, where
+  // module mocking is flaky.
+  beforeEach(() => {
+    permissionsLoaded.set(true);
+    granted.set(['biller.billingRun.launch', 'biller.billingRun.cancel']);
+    vi.useFakeTimers();
+    vi.spyOn(toast, 'success').mockImplementation(() => 0);
+    vi.spyOn(toast, 'error').mockImplementation(() => 0);
+    vi.spyOn(toast, 'info').mockImplementation(() => 0);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+    vi.clearAllMocks();
+  });
 
   describe('launching', () => {
     it('launches exactly the period and cycle the controls hold', async () => {
@@ -65,13 +109,126 @@ describe('BillingRunListComponent control plane', () => {
       expect(control.launch).toHaveBeenCalledExactlyOnceWith('202611', 'C01');
     });
 
-    it('re-enables the controls after a refusal, and adds no message of its own', async () => {
+    // Both halves of the claim, because `launching` is ALSO false before the call: asserting only
+    // its final value passes even if the whole method body is replaced with `return`.
+    it('holds the controls closed while in flight and re-opens them on a refusal', async () => {
       const component = build();
+      let seenWhileInFlight: boolean | null = null;
+      control.launch.mockImplementation(() => {
+        seenWhileInFlight = component['launching']();
+        return throwError(() => new Error('already billed'));
+      });
+
+      await component.onLaunch({ period: '202611', cycle: 'C01' });
+
+      expect(seenWhileInFlight).toBe(true);
+      expect(component['launching']()).toBe(false);
+    });
+
+    it('adds no message of its own on a refusal, and does not re-read the table', async () => {
+      const component = build();
+      const queriesBefore = apollo.query.mock.calls.length;
       control.launch.mockReturnValue(throwError(() => new Error('already billed')));
 
       await component.onLaunch({ period: '202611', cycle: 'C01' });
 
-      expect(component['launching']()).toBe(false);
+      expect(toast.success).not.toHaveBeenCalled();
+      expect(toast.error).not.toHaveBeenCalled();
+      expect(apollo.query.mock.calls.length).toBe(queriesBefore);
+    });
+
+    it('announces a launch it accepted, and re-reads the table', async () => {
+      const component = build();
+      const queriesBefore = apollo.query.mock.calls.length;
+
+      await component.onLaunch({ period: '202611', cycle: 'C01' });
+
+      expect(toast.success).toHaveBeenCalledOnce();
+      expect(apollo.query.mock.calls.length).toBeGreaterThan(queriesBefore);
+    });
+  });
+
+  // `hasPermission` answers false until the account load settles, that load is fired
+  // asynchronously, and this route carries no permission guard. A constructor that merely ASKS
+  // loses the race silently and for good: the master is never read, and the panel — whose own gate
+  // IS reactive — then offers a launch with no cycle to pick.
+  describe('reading the customer master behind the launch permission', () => {
+    it('waits for the account to settle instead of asking before it has', () => {
+      permissionsLoaded.set(false);
+      const component = build();
+
+      expect(control.getCustomerCycles).not.toHaveBeenCalled();
+      expect(component['cycles']()).toBeNull();
+
+      permissionsLoaded.set(true);
+      TestBed.tick();
+
+      expect(control.getCustomerCycles).toHaveBeenCalledOnce();
+      expect(component['cycles']()).toEqual(['C01']);
+    });
+
+    it('reads nothing for an operator who cannot launch, once the account has settled', () => {
+      granted.set(['biller.billingRun.get']);
+      const component = build();
+      TestBed.tick();
+
+      expect(control.getCustomerCycles).not.toHaveBeenCalled();
+      expect(component['cycles']()).toBeNull();
+    });
+
+    // The failure leaves the master UNKNOWN, never "empty": the panel must not claim a fact about
+    // a master it could not read.
+    it('leaves the master unknown when the read is refused', () => {
+      const component = build({ cycles: throwError(() => new Error('403')) });
+      TestBed.tick();
+
+      expect(component['cycles']()).toBeNull();
+    });
+
+    it('records an empty master only when the read actually answered empty', () => {
+      const component = build({ cycles: of([]) });
+      TestBed.tick();
+
+      expect(component['cycles']()).toEqual([]);
+    });
+  });
+
+  describe('watching a run in flight from the list', () => {
+    it('re-reads the table while a visible run can still advance', () => {
+      const component = build({ seededRunState: State.IN_PROGRESS });
+      const before = apollo.query.mock.calls.length;
+
+      vi.advanceTimersByTime(BILLING_RUN_POLLING_INTERVAL_MS * 2);
+
+      expect(apollo.query.mock.calls.length).toBe(before + 2);
+      expect(component).toBeDefined();
+    });
+
+    it('re-reads nothing when no visible run can advance', () => {
+      build({ seededRunState: State.COMPLETED });
+      const before = apollo.query.mock.calls.length;
+
+      vi.advanceTimersByTime(BILLING_RUN_POLLING_INTERVAL_MS * 3);
+
+      expect(apollo.query.mock.calls.length).toBe(before);
+    });
+
+    // Without a budget, a downed API is re-read every three seconds for as long as the screen
+    // stays open — each tick raising an error toast AND an unhandled promise rejection, because
+    // the table's refetch re-throws and the call site never caught it. The rows it left behind
+    // still read as in flight, so nothing else could stop the tick either.
+    it('gives up re-reading after a budget of consecutive failures', async () => {
+      build({ seededRunState: State.IN_PROGRESS });
+      apollo.query.mockReturnValue(throwError(() => new Error('api down')));
+      const before = apollo.query.mock.calls.length;
+
+      // `advanceTimersByTimeAsync` drains the microtasks between ticks, so each failure is counted
+      // before the next tick reads the budget.
+      for (let i = 0; i < BILLING_RUN_POLLING_FAILURE_BUDGET + 3; i++) {
+        await vi.advanceTimersByTimeAsync(BILLING_RUN_POLLING_INTERVAL_MS);
+      }
+
+      expect(apollo.query.mock.calls.length - before).toBe(BILLING_RUN_POLLING_FAILURE_BUDGET);
     });
   });
 

@@ -21,7 +21,7 @@ import { lastValueFrom } from 'rxjs';
 import { BillingRunControlService } from '../data-access/billing-run-control.service';
 import { useBillingRunPolling } from '../data-access/use-billing-run-polling';
 import { BillingRunErrorsComponent } from './billing-run-errors.component';
-import { resolveStageSteps } from './billing-run-panel.view';
+import { resolveStageSteps } from '../data-access/billing-run.derive';
 import { BillingRunStepperComponent } from './billing-run-stepper.component';
 // #endregion
 

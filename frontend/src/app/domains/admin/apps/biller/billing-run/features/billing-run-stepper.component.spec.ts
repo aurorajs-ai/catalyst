@@ -7,7 +7,7 @@ import {
   type BillerBillingRunStage,
 } from '@src/src/app/aurora.types';
 import { BillingRunStepperComponent } from './billing-run-stepper.component';
-import { resolveStageSteps } from './billing-run-panel.view';
+import { resolveStageSteps } from '../data-access/billing-run.derive';
 
 function makeStage(overrides: Partial<BillerBillingRunStage>): BillerBillingRunStage {
   return {
@@ -169,7 +169,7 @@ describe('BillingRunStepperComponent', () => {
   // The bar takes a percentage and ignores `max`: bind the raw counters and a finished stage paints
   // a two-percent stub, which is what the operator complained about. Assert what the DOM ends up
   // with, because the arithmetic alone passing is what let that ship.
-  it('fills the whole track for a finished stage and leaves it empty for a failed one', () => {
+  it('fills the whole track for a finished stage and draws none for a stage with no job', () => {
     setup(inFlight, State.IN_PROGRESS);
 
     const bar = (stage: Stage) => row(stage).querySelector('[role="progressbar"]');

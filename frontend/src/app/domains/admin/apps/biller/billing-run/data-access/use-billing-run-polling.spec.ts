@@ -154,9 +154,45 @@ describe('useBillingRunPolling', () => {
 
     polling.restart();
     expect(service.findRun).toHaveBeenCalledTimes(afterLoad + 1);
+  });
 
-    tick(2);
-    expect(service.findRun).toHaveBeenCalledTimes(afterLoad + 3);
+  // A retry's worker has not necessarily moved the run by the time `restart()` reads it, so the
+  // restart buys exactly ONE reading of the state it is trying to leave. Exactly one: a run that
+  // settles BACK on COMPLETED_WITH_ERRORS is at rest again, and polling a run that cannot change
+  // without an operator is three requests every three seconds for as long as the screen stays open.
+  it('grants a restart one reading of COMPLETED_WITH_ERRORS before believing it', () => {
+    service.findRun.mockReturnValue(of(makeRun(State.COMPLETED_WITH_ERRORS)));
+    const polling = mount();
+    polling.restart();
+    const afterRestart = service.findRun.mock.calls.length;
+
+    tick(1);
+
+    expect(service.findRun).toHaveBeenCalledTimes(afterRestart + 1);
+  });
+
+  it('returns to rest when the retried run settles back on COMPLETED_WITH_ERRORS', () => {
+    service.findRun.mockReturnValue(of(makeRun(State.COMPLETED_WITH_ERRORS)));
+    const polling = mount();
+    polling.restart();
+
+    tick(1);
+    const afterSettling = service.findRun.mock.calls.length;
+    tick(5);
+
+    expect(service.findRun).toHaveBeenCalledTimes(afterSettling);
+  });
+
+  it('re-arms on a SECOND retry, so one exhausted restart does not disable the poll', () => {
+    service.findRun.mockReturnValue(of(makeRun(State.COMPLETED_WITH_ERRORS)));
+    const polling = mount();
+    polling.restart();
+    tick(3);
+    const atRest = service.findRun.mock.calls.length;
+
+    polling.restart();
+
+    expect(service.findRun).toHaveBeenCalledTimes(atRest + 1);
   });
 
   it('stops again once the restarted run reaches a state that can no longer advance', () => {
