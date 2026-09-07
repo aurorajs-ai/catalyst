@@ -766,13 +766,39 @@ const TRUNCATION_TAIL = '\n\n(truncado; ver review.md)';
  * a reviewer verdict embeds a whole findings list — makes the comment unreadable. A rejected
  * comment is not a cosmetic loss: the `Blocked` comment is the ONLY channel telling a person why
  * the task stopped, so losing it turns a diagnosable failure into a silent one.
+ *
+ * `tail` defaults to pointing at `review.md` (the reviewer-verdict case this was written for); a
+ * caller truncating a DIFFERENT source of truth — `needsGuidanceQuestion` below points at
+ * `run.log`, since that is where the worker's full report actually survives — passes its own.
  */
-export function sanitizeCommentBody(body: string): string {
+export function sanitizeCommentBody(body: string, tail: string = TRUNCATION_TAIL): string {
   const withoutRules = body.replace(STANDALONE_RULE_LINE, '___');
   if (withoutRules.length <= MAX_COMMENT_CHARS) {
     return withoutRules;
   }
-  return `${withoutRules.slice(0, MAX_COMMENT_CHARS - TRUNCATION_TAIL.length)}${TRUNCATION_TAIL}`;
+  return `${withoutRules.slice(0, MAX_COMMENT_CHARS - tail.length)}${tail}`;
+}
+
+const RUN_LOG_TRUNCATION_TAIL = '\n\n(truncado; ver run.log)';
+
+/**
+ * The `Blocked` comment's `question` for a `needs-guidance` outcome: the worker's own final report
+ * (`render.ts`'s `extractResultText` — the terminal `result` event's `result` field), sanitized the
+ * same way every other question is, but capped with a tail pointing at `run.log` rather than
+ * `review.md` — `run.log` is where the FULL report (AU-6's split summary and its three design
+ * decisions) survives once this truncates it, not a reviewer verdict.
+ *
+ * There is, as of this writing, no parser that extracts a structured `questions:` block (the
+ * escalation-protocol shape `catalyst-delegation/SKILL.md` documents) out of that text — so the
+ * whole report becomes the question, prose or not. `undefined` in, `undefined` out: a stream with
+ * no terminal `result` event (or one whose `result` field is empty) leaves the comment naming just
+ * the outcome, as it did before this function existed.
+ */
+export function needsGuidanceQuestion(resultText: string | undefined): string | undefined {
+  if (resultText === undefined || resultText.trim().length === 0) {
+    return undefined;
+  }
+  return sanitizeCommentBody(resultText, RUN_LOG_TRUNCATION_TAIL);
 }
 
 /** The `Blocked` comment carries everything design.md decision (m) says a person needs to act. */

@@ -366,8 +366,11 @@ describe('lanes/frontier.settings.json', () => {
   // The commands are the ones a frontier ORCHESTRATOR needs to do its job: inspect the tree it is
   // working in (`git status`/`diff`/`log`/`show`/`rev-parse`/`symbolic-ref` — read-only verbs, none
   // of which stage, commit, move a branch or discard a file), run the SDD flow (`openspec`), run the
-  // generator (`catalyst`), and verify its own work in a workspace (a scoped `test`, Prettier's
-  // `--check`, `tsc --noEmit`). Nothing here runs a script out of the tree the worker can write to.
+  // generator (`catalyst`), verify its own work in a workspace (a scoped `test`, Prettier's
+  // `--check`, `tsc --noEmit`), and evolve the database schema OFFLINE (`db:generate` diffs
+  // `*.schema.ts` against the last `snapshot.json`; `db:check` is the same offline comparison — see
+  // `catalyst-schema-migrations`; neither touches a real database, which stays out of reach). Nothing
+  // here runs a script out of the tree the worker can write to.
   const FRONTIER_ALLOW: readonly string[] = [
     'Read',
     'Grep',
@@ -388,6 +391,12 @@ describe('lanes/frontier.settings.json', () => {
     'Bash(pnpm --filter * test:*)',
     'Bash(pnpm --filter * exec prettier --check:*)',
     'Bash(pnpm --filter * exec tsc --noEmit:*)',
+    // AU-6: the split subtasks of a Postgres-enum-to-varchar change need to regenerate and verify
+    // a Drizzle migration — both offline (a diff against the last snapshot), never against a real
+    // database, so granting them adds no reach the "no database" boundary above did not already
+    // assume.
+    'Bash(pnpm --filter * db:generate:*)',
+    'Bash(pnpm --filter * db:check:*)',
     // Q1: named here rather than inherited. The launch now denies every project allow rule the lane
     // does not grant, and the engram read/write tools were reaching this worker ONLY through the
     // project list — a blanket deny would have taken the memory protocol out with the rest.
