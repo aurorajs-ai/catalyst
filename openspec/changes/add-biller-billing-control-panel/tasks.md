@@ -496,6 +496,44 @@ Decision 13 records, measured on this repository — not assumed from the backen
       definition, no endpoint, no secret, no upload, no raw query, no token or session handling. The
       permission checks are client-side affordances over permissions the session already carries;
       `@Auth` on the resolvers remains the boundary and is untouched (D12).
+      **Two blind judges, two rounds. Round one: seven defects both judges confirmed, all fixed;
+      three raised by one judge each, verified before acting.** The heaviest was not in this
+      change's own code: the launch stop-gap applied on the backend was **inert**, and its comment
+      named a cause it did not have. Both judges traced the read path independently — the launch
+      resolver passes no constraint, `findById` substitutes an empty one, and the Drizzle `with`
+      clause derives only from the statement's own relations — so the handler is REVERTED and
+      byte-identical to `main`. `docs/PRD-RELACIONES-CRUZADAS.md` is corrected on fresh
+      measurements, including its "a list degrades quietly" claim: the same shape of request returns
+      one row with no error in `business-partner-portal` and rejects the whole page in `biller`,
+      both measured on the running app, and what decides which is NOT known. The document now names
+      its hypothesis and says it is unconfirmed. Also fixed in round one: the run screen's poll
+      never returned to rest after a retry; the list's poll had no failure budget, so a downed API
+      meant an error toast and an unhandled rejection every three seconds; the cycles read sat
+      behind a permission the code merely ASKED for, racing the async account load; one message
+      covered an empty customer master, an unread one and a refused read alike; the cycle control
+      had no accessible name; the cross-context guard could be satisfied by its own detector doing
+      nothing; and a launch-refusal test asserted a value that was already false before the call.
+      **Round two — the scoped re-judgment found that the poll fix had introduced its own defect,
+      and both judges agreed.** The retry handler never writes the run state (a run keeps
+      `COMPLETED_WITH_ERRORS` while any customer is unresolved), so a one-reading policy disarmed the
+      poll while the retried job was still running, and the restart affordance is gated on a failure
+      state that was not set. The rule is redesigned onto data the tick already carries: the run is at
+      rest in that state only when nothing is pending AND an unresolved error remains. **Verifying
+      that against the running engine exposed a third case neither judge named** — a retry can land
+      BEFORE the restart's own read, leaving no pending job and no unresolved error, which is a run
+      the rollup is about to move rather than one at rest; the rule covers it, with a test. Round two
+      also fixed: the list's budget could never be refilled, so a nine-second blip killed the live
+      refresh for the visit; the self-destroying effect destroyed itself BEFORE its reads, which
+      re-registers a dead node as a live consumer of an app-scoped service and retains the component
+      for the session; `for="billing-run-cycle"` pointed at a custom element instead of the select's
+      inner button (`buttonId` is the seam, as ten other selects in this repo already show); the
+      failure message was shown during a NORMAL load, recreating the same class of falsehood in the
+      opposite direction; three `resolveRunToCancel` tests had been deleted as collateral; the
+      permission-race test never flushed while the account was unsettled, so it survived deleting the
+      very guard it existed for; and the cross-context guard would have flagged the harmless FK
+      scalar. Every fix in both rounds was proved by reintroducing the defect and watching a named
+      test fail. Four findings are recorded as deferred follow-ups in `design.md` rather than built.
+      Module set 8 files / 107 tests; full suite 1880 tests; build green.
 
 ## 10. Close the change
 

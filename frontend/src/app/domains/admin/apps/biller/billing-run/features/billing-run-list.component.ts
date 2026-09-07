@@ -99,6 +99,7 @@ import { isPollingActive, resolveRunToCancel } from '../data-access/billing-run.
       <!-- Control plane: pick a month, pick a cycle, launch it — or delete the month (PRD CN-8) -->
       <au-billing-run-launch-panel
         [cycles]="cycles()"
+        [cyclesFailed]="cyclesFailed()"
         [launching]="launching()"
         (launch)="onLaunch($event)"
         (deleteMonth)="onRequestDeleteMonth($event)"
@@ -237,6 +238,8 @@ export default class BillingRunListComponent {
    * unread one and never claim the first when it means the second.
    */
   protected readonly cycles = signal<string[] | null>(null);
+  /** True once the cycles read was refused; the panel says so instead of blaming the master. */
+  protected readonly cyclesFailed = signal(false);
   /** True while a launch awaits its answer, so a second press cannot double-launch. */
   protected readonly launching = signal(false);
   /** The period the confirmation dialog is naming, and the run the registry resolved it to. */
@@ -308,8 +311,14 @@ export default class BillingRunListComponent {
     // this reads once per screen, exactly as before.
     const awaitPermissions = effect(() => {
       if (!this.account.permissionsLoaded()) return;
+
+      // Read FIRST, destroy LAST. Destroying an effect from inside its own run does not stop that
+      // run, and every signal read after the destroy re-registers the dead node as a live consumer
+      // of the account service — which is app-scoped, so it would retain this component, its view
+      // and its DOM for the rest of the session, one per visit.
+      const mayLaunch = this.account.hasPermission('biller.billingRun.launch');
       awaitPermissions.destroy();
-      if (!this.account.hasPermission('biller.billingRun.launch')) return;
+      if (!mayLaunch) return;
 
       this.control
         .getCustomerCycles()
@@ -319,9 +328,17 @@ export default class BillingRunListComponent {
           // screen cannot claim the master is empty when it never managed to read it.
           next: (cycles) => this.cycles.set(cycles),
           error: () => {
-            // message shown by GRAPHQL_ERROR_HANDLER
+            // The message itself is the shared pipeline's. What matters here is that the panel can
+            // tell a REFUSED read from one still in flight, and claim neither as an empty master.
+            this.cyclesFailed.set(true);
           },
         });
+    });
+
+    // Any read that landed clears the failure streak, whichever call site issued it.
+    effect(() => {
+      this.paginated.data();
+      this.consecutivePollFailures = 0;
     });
 
     // Shared tick: while the visible page still holds a run that can advance, re-run the SAME
@@ -338,15 +355,10 @@ export default class BillingRunListComponent {
         if (document.hidden || !this.hasRunInFlight()) return;
         if (this.consecutivePollFailures >= BILLING_RUN_POLLING_FAILURE_BUDGET) return;
 
-        this.paginated.refetch().then(
-          () => {
-            this.consecutivePollFailures = 0;
-          },
-          () => {
-            // The message itself is the shared error pipeline's; this only stops the bleeding.
-            this.consecutivePollFailures += 1;
-          },
-        );
+        this.paginated.refetch().catch(() => {
+          // The message itself is the shared error pipeline's; this only stops the bleeding.
+          this.consecutivePollFailures += 1;
+        });
       });
     // #endregion
   }
@@ -355,7 +367,14 @@ export default class BillingRunListComponent {
   private readonly hasRunInFlight = computed(() =>
     this.paginated.data().rows.some((row) => isPollingActive(row.state)),
   );
-  /** Consecutive failed ticks of the list poll; the budget above reads it. */
+  /**
+   * Consecutive failed ticks of the list poll; the budget above reads it.
+   *
+   * "Consecutive" has to survive the budget being spent, and the tick's own success handler cannot
+   * do that — once the budget stops the tick, nothing inside it runs again. So the counter is
+   * cleared by any read that ACTUALLY LANDED, whoever issued it: a tick, a search, a sort, a page
+   * change, a launch, a deletion. A blip therefore costs three ticks, not the rest of the visit.
+   */
   private consecutivePollFailures = 0;
   // #endregion
 

@@ -91,7 +91,7 @@ does not fit a row, and it would put the run's whole story in a transient surfac
 ### D2 — Every decision the panel makes lives in a pure `*.view.ts`; the components only render it
 
 Following the `purchase-invoice-header-supplier-document.view.ts` precedent, one module-local file
-`features/billing-run-panel.view.ts` holds the projections, as plain exported functions over plain
+`data-access/billing-run.derive.ts` holds the projections, as plain exported functions over plain
 data:
 
 - `resolveStageSteps(stageRows)` → the six stages in fixed order, each classified `finished` /
@@ -99,7 +99,7 @@ data:
   timestamp and no end timestamp**, per the `biller-billing-run` requirement "Stage counters are the
   panel's data source"; a stage with no row is `pending` with zero counters.
 - `resolveDistinctCycles(customers)` → the sorted, de-duplicated non-empty `billingCycle` values.
-- `toPeriod(monthValue)` / `toMonthValue(period)` → `YYYY-MM` ⇄ `AAAAMM`.
+- `toPeriod(monthValue)` → `YYYY-MM` to the `AAAAMM` the engine takes, range-checking the month.
 - `isPollingActive(runState)` → `true` for `CREATED`, `VALIDATING`, `IN_PROGRESS`.
 
 Three thin components consume them and do nothing else of consequence:
@@ -296,7 +296,7 @@ false green.
 
 **TDD is active** for every hand-written unit here, red → green → refactor.
 
-- `features/billing-run-panel.view.spec.ts` — the whole of D2's projection surface. These are the
+- `data-access/billing-run.derive.spec.ts` — the whole of D2's projection surface. These are the
   tests that would fail if the logic broke: a stepper built from rows out of order, a run with
   three rows and three missing, two stages open at once, a `202607` ⇄ `2026-07` round trip, a
   customer list with blank and duplicate cycles.
@@ -366,6 +366,23 @@ mechanism and its entry point.
   repository, and this project does not create an architectural artifact on AI initiative. Entry
   point: a data spec beside `billing-run.cross-context.spec.ts`, which would generalize to every
   module and therefore deserves the conversation first.
+- **The customer master is read WHOLE, with its PII, to derive a list of cycle codes.**
+  `getCustomerCycles()` issues the module's generated `getQuery` with no `variables` at all — no
+  limit and no narrowing — and the fragment it spreads selects `iban`, `taxId`, `email`, `address`
+  and `postalCode`. Every customer's bank details therefore reach the browser on every visit to the
+  runs list, and the payload grows with the master, all to read one field per row. D8 justified the
+  ROW count and never addressed the field set. → Not built here because the cheap half (a limit) and
+  the right half (a narrow document of its own) differ, and the second contradicts this service's
+  own rule that it adds no GraphQL of its own — a product and design call rather than a defect fix.
+  Entry point: `billing-run-control.service.ts`'s `getCustomerCycles`.
+- **The three mutations' GraphQL variables are untested.** `billing-run-control.service.spec.ts`
+  asserts the two read statements; `launch(period, cycle)`, `retryCustomer(runId, customerId)` and
+  `cancel(runId)` have no assertion on the `variables` they build, and two of them take positionally
+  interchangeable ids. Swapping `{ runId: customerId, customerId: runId }` in `retryCustomer` would
+  retry the wrong entity in production and leave every test in this change green, because the list
+  and detail specs assert the arguments passed to a DOUBLED service, one layer above the mapping.
+  → Not built here: three assertions in an existing spec, deliberately left as the next cheap win
+  rather than folded into a review-fix round.
 - **A run deleted from under an open run screen is polled forever.**
   `use-billing-run-polling.ts` counts a `findRun` that resolves to `null` as a SUCCESSFUL tick and
   never touches `armed`, so the screen keeps asking on a stale snapshot. → No spec scenario covers

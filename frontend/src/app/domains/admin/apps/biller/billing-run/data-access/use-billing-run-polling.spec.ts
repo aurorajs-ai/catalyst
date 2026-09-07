@@ -21,7 +21,7 @@ function makeRun(state: State): BillerBillingRun {
   return { __typename: 'BillerBillingRun', id: 'run-1', state } as BillerBillingRun;
 }
 
-function makeStage(): BillerBillingRunStage {
+function makeStage(overrides: Partial<BillerBillingRunStage> = {}): BillerBillingRunStage {
   return {
     __typename: 'BillerBillingRunStage',
     id: 'stage-1',
@@ -30,7 +30,13 @@ function makeStage(): BillerBillingRunStage {
     jobsCompleted: 5,
     jobsFailed: 1,
     jobsPending: 1,
+    ...overrides,
   } as BillerBillingRunStage;
+}
+
+/** A CUSTOMER stage with nothing in flight: the shape of a run that is genuinely at rest. */
+function settledStage(): BillerBillingRunStage {
+  return makeStage({ jobsFailed: 1, jobsPending: 0 });
 }
 
 function makeError(): BillerBillingRunError {
@@ -144,38 +150,43 @@ describe('useBillingRunPolling', () => {
     expect(polling.failed()).toBe(false);
   });
 
-  it('goes idle on COMPLETED_WITH_ERRORS and polls again only after restart()', () => {
+  // COMPLETED_WITH_ERRORS is the one state the run cannot leave on its own, and the run state
+  // ALONE cannot say whether a retry is in flight: the retry handler never writes it (a run keeps
+  // that state while any customer is unresolved). What it does write is the CUSTOMER stage, moving
+  // one job from failed to pending before it enqueues. So the counters, not the state, decide
+  // whether there is anything left to watch.
+  it('rests on COMPLETED_WITH_ERRORS when no job is in flight', () => {
     service.findRun.mockReturnValue(of(makeRun(State.COMPLETED_WITH_ERRORS)));
-    const polling = mount();
+    service.getStages.mockReturnValue(of([settledStage()]));
+    mount();
     const afterLoad = service.findRun.mock.calls.length;
 
     tick(3);
-    expect(service.findRun).toHaveBeenCalledTimes(afterLoad);
 
-    polling.restart();
-    expect(service.findRun).toHaveBeenCalledTimes(afterLoad + 1);
+    expect(service.findRun).toHaveBeenCalledTimes(afterLoad);
   });
 
-  // A retry's worker has not necessarily moved the run by the time `restart()` reads it, so the
-  // restart buys exactly ONE reading of the state it is trying to leave. Exactly one: a run that
-  // settles BACK on COMPLETED_WITH_ERRORS is at rest again, and polling a run that cannot change
-  // without an operator is three requests every three seconds for as long as the screen stays open.
-  it('grants a restart one reading of COMPLETED_WITH_ERRORS before believing it', () => {
+  it('keeps reading while the retried job is still pending, however long it takes', () => {
     service.findRun.mockReturnValue(of(makeRun(State.COMPLETED_WITH_ERRORS)));
+    service.getStages.mockReturnValue(of([makeStage({ jobsFailed: 0, jobsPending: 1 })]));
     const polling = mount();
     polling.restart();
     const afterRestart = service.findRun.mock.calls.length;
 
-    tick(1);
+    tick(5);
 
-    expect(service.findRun).toHaveBeenCalledTimes(afterRestart + 1);
+    expect(service.findRun).toHaveBeenCalledTimes(afterRestart + 5);
   });
 
-  it('returns to rest when the retried run settles back on COMPLETED_WITH_ERRORS', () => {
+  it('rests again once the retry lands and the run is still COMPLETED_WITH_ERRORS', () => {
     service.findRun.mockReturnValue(of(makeRun(State.COMPLETED_WITH_ERRORS)));
+    service.getStages.mockReturnValue(of([makeStage({ jobsFailed: 0, jobsPending: 1 })]));
     const polling = mount();
     polling.restart();
+    tick(1);
 
+    // the retry failed again: the job left the queue and the error is unresolved once more
+    service.getStages.mockReturnValue(of([settledStage()]));
     tick(1);
     const afterSettling = service.findRun.mock.calls.length;
     tick(5);
@@ -183,20 +194,40 @@ describe('useBillingRunPolling', () => {
     expect(service.findRun).toHaveBeenCalledTimes(afterSettling);
   });
 
-  it('re-arms on a SECOND retry, so one exhausted restart does not disable the poll', () => {
+  // Measured against the running engine: a retry can land BEFORE the restart's own read, which then
+  // sees COMPLETED_WITH_ERRORS with nothing pending and nothing unresolved. That is not a run at
+  // rest — it is a run the rollup is about to move — and resting there leaves the screen showing a
+  // state the run has already left, with the resolved error still on it.
+  it('keeps reading a COMPLETED_WITH_ERRORS run that has no unresolved error left', () => {
     service.findRun.mockReturnValue(of(makeRun(State.COMPLETED_WITH_ERRORS)));
+    service.getStages.mockReturnValue(of([settledStage()]));
+    service.getUnresolvedErrors.mockReturnValue(of([]));
+    mount();
+    const afterLoad = service.findRun.mock.calls.length;
+
+    tick(2);
+
+    expect(service.findRun).toHaveBeenCalledTimes(afterLoad + 2);
+  });
+
+  it('restart() reads immediately and re-arms whatever it read last time', () => {
+    service.findRun.mockReturnValue(of(makeRun(State.COMPLETED_WITH_ERRORS)));
+    service.getStages.mockReturnValue(of([settledStage()]));
     const polling = mount();
-    polling.restart();
     tick(3);
     const atRest = service.findRun.mock.calls.length;
 
+    service.getStages.mockReturnValue(of([makeStage({ jobsFailed: 0, jobsPending: 1 })]));
     polling.restart();
-
     expect(service.findRun).toHaveBeenCalledTimes(atRest + 1);
+
+    tick(2);
+    expect(service.findRun).toHaveBeenCalledTimes(atRest + 3);
   });
 
   it('stops again once the restarted run reaches a state that can no longer advance', () => {
     service.findRun.mockReturnValue(of(makeRun(State.COMPLETED_WITH_ERRORS)));
+    service.getStages.mockReturnValue(of([makeStage({ jobsFailed: 0, jobsPending: 1 })]));
     const polling = mount();
     polling.restart();
 

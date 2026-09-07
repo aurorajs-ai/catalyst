@@ -29,7 +29,10 @@ describe('the billing-run module asks for no relation that crosses a bounded con
   // function doing nothing — and a nested `include` chain would never reach the top level it reads.
   it('declares no column that pulls a foreign relation into the pagination', () => {
     const columns = getBillingRunStandaloneColumns();
-    const declared = JSON.stringify(columns.map((column) => [column.id, column.relation]));
+    // Only the `relation` field, which is the one `getRelationsNode` reads. Matching the column ids
+    // too would flag the harmless FK scalar `launchedByAccountId`, whose name contains the
+    // relation's.
+    const declared = JSON.stringify(columns.map((column) => column.relation ?? null));
 
     for (const relation of FOREIGN_RELATIONS) {
       expect(declared).not.toContain(relation);
