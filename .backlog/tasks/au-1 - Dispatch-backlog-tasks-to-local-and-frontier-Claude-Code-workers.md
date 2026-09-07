@@ -4,7 +4,7 @@ title: Dispatch backlog tasks to local and frontier Claude Code workers
 status: In Progress
 assignee: []
 created_date: '2026-09-05 23:37'
-updated_date: '2026-09-07 23:18'
+updated_date: '2026-09-07 23:26'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -94,4 +94,6 @@ AU-6.1 attempt 2 (2026-09-08, frontier, Sonnet, 39 turns, 5.5 min, estimate 1.29
 Follow-up approved by the person (2026-09-08) for the next hardening PR: backlog:watch <id> must exit on its own when the lock of the task disappears, after flushing the last chunk of run.log. Today followFile is an endless setInterval; two watchers launched in the background for AU-5 (9.6) lived six hours as orphans, four processes each (shell, pnpm, tsx, node).
 
 AU-6.2 (Sonnet, 27 turns, 98 s, 0.67 USD) and AU-6.3 (Sonnet, 35 turns, 208 s, 0.96 USD) closed on attempt 1 each: db:generate --custom, db:check, declared test, mirror-regen, PRs #103 and #104 to task/AU-6, CI green, merged by the person, reconciler moved both to Done. AU-6.3 could not run the D5 catalog query (no psql, no read-only SQL script) and recorded the gap instead of guessing; the person ran the query from the main checkout: the fourth type is enum_sap_integration_sap_connection_type, orphan (no live column), so its DROP TYPE and the closed question were added to the branch by hand before merge, plus a mirror regen (the drift check had passed with a stale migration mirror: the check does not cover that path). Follow-up candidate: a read-only catalog query command in backend/scripts/db/ so a headless worker can do D5-style discovery. AU-6.4 queued and dispatched to dispatch-a.
+
+AU-6.4 (Sonnet, 29 turns, 116 s, 0.75 USD) closed on attempt 1: PR #105 -> task/AU-6, CI green. Gap measured: the PR body the close composes is only 'Dispatched attempt N for <id>' — the implementation notes, AC list and run stats stay on the board, so the merger reads nothing useful on GitHub; the login-lock note of AU-6.4 had to be posted as a PR comment by hand. Follow-up for the next hardening PR (with the backlog:watch exit): compose the PR body from the task (title, description summary, implementation notes, AC with evidence, attempt stats).
 <!-- SECTION:NOTES:END -->

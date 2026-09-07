@@ -1,10 +1,10 @@
 ---
 id: AU-6.4
 title: Convertir a varchar el ENUM nativo del BC iam
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-07 20:34'
-updated_date: '2026-09-07 23:20'
+updated_date: '2026-09-07 23:27'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -62,3 +62,12 @@ Test command: pnpm --filter aurora-back test drizzle
 <!-- SECTION:NOTES:BEGIN -->
 Carpeta 20260907231830_normalize-iam-native-enums creada con db:generate --custom (nunca a mano); snapshot.json de 432951 bytes, prevIds encadena al id del snapshot de AU-6.3 (9726b954-a32d-46bf-8799-81523e7169c5). migration.sql: guarda por pg_type.typtype='e' cualificada por public sobre iam_account.type (sin default en el modelo), DROP TYPE IF EXISTS enum_iam_account_type sin CASCADE. pnpm db:check: sin drift. pnpm --filter aurora-back test drizzle: 4 suites / 43 tests en verde. Ningun aurora.yaml/schema.ts/generado tocado; no se ejecuto DDL contra ninguna base de datos. AVISO PARA EL PR: iam_account es tabla de cuentas, no un log; el ALTER COLUMN TYPE toma lock ACCESS EXCLUSIVE, breve pero bloquea el login mientras dura.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-07 23:27
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
