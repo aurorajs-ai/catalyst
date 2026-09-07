@@ -134,6 +134,10 @@ describe('Arr', () => {
       expect(Arr.hasSameValues([1, 1, 2], [1, 2, 1])).toBe(true);
     });
 
+    it('should return false when duplicate multiplicities differ', () => {
+      expect(Arr.hasSameValues([1, 1, 2], [1, 2, 2])).toBe(false);
+    });
+
     it('should work with string arrays', () => {
       expect(Arr.hasSameValues(['a', 'b', 'c'], ['c', 'b', 'a'])).toBe(true);
       expect(Arr.hasSameValues(['a', 'b'], ['a', 'c'])).toBe(false);
