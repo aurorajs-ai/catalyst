@@ -189,53 +189,9 @@ Para estrenar una BD desde cero: regenerar el baseline desde la BD real
 cualificado por tabla; identity para autoIncrement), y regenerar. Briefing
 registrado para framework mode.
 
-## Tipos ENUM nativos heredados de Sequelize
+## Regla: ningún tipo ENUM nativo nuevo
 
-Diez columnas son de tipo ENUM NATIVO de Postgres en toda BD heredada de la era
-Sequelize, mientras sus `*.schema.ts` las declaran `varchar`. `db:generate` y
-`db:check` no ven esa divergencia: comparan los `*.schema.ts` contra el
-snapshot, nunca contra la BD. El síntoma llega en runtime — insertar un valor
-que el ENUM nativo no conoce falla con `invalid input value for enum`, aunque el
-`enumOptions` del YAML sí lo declare.
-
-| BC | Tabla | Columna |
-| --- | --- | --- |
-| o-auth | `o_auth_credential` | `grant_type` |
-| o-auth | `o_auth_client` | `grant_type` |
-| iam | `iam_account` | `type` |
-| lacrem | `lacrem_shipment` | `status` |
-| sap-integration | `sap_integration_sap_event_log` | `status` |
-| sap-integration | `sap_integration_sap_sync_error` | `source` |
-| sap-integration | `sap_integration_sap_sync_error` | `stage` |
-| sap-integration | *(cuarto tipo `enum_sap_integration_*`, pendiente de identificar)* | |
-| tools | `tools_key_value` | `type` |
-| tools | `tools_procedure` | `type` |
-
-**Cómo se reconcilia.** El change `normalize-legacy-native-enums` define una
-migración por bounded context que convierte esas columnas a `varchar` y elimina
-el tipo ENUM huérfano. Cada migración lleva una guarda `DO $$` que pregunta al
-catálogo si la columna es de ALGÚN tipo ENUM (`pg_type.typtype = 'e'`), no si el
-tipo se llama de una forma concreta: así es un no-op limpio sobre una BD ya
-convertida y sobre una BD construida solo desde el historial de migraciones. Las
-cinco migraciones van encadenadas — cada `snapshot.json` apunta al `id` del
-anterior — y una persona las aplica sobre la BD compartida al mergear.
-
-**Cómo saber si una BD está convertida.** Consultar el catálogo:
-
-```sql
-SELECT c.relname AS tabla, a.attname AS columna, t.typname AS tipo
-FROM pg_type t
-JOIN pg_namespace n ON n.oid = t.typnamespace
-LEFT JOIN pg_attribute a ON a.atttypid = t.oid AND a.attnum > 0 AND NOT a.attisdropped
-LEFT JOIN pg_class c ON c.oid = a.attrelid
-WHERE t.typtype = 'e' AND n.nspname = 'public'
-ORDER BY t.typname;
-```
-
-Cero filas = BD reconciliada. Esta sección se retira cuando las diez columnas
-estén convertidas (tarea 7.1 del change).
-
-**Regla para migraciones nuevas.** Ninguna `migration.sql` nueva debe contener
+Ninguna `migration.sql` nueva debe contener
 `CREATE TYPE ... AS ENUM` ni `ALTER TYPE ... ADD VALUE`. El conjunto de valores
 admitidos de un campo vive en el `enumOptions` de su `*.aurora.yaml` y en el
 `*.field-schema.ts` que de él se genera. El `ALTER TYPE ... ADD VALUE` de
