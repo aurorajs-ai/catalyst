@@ -1699,10 +1699,11 @@ describe('spawnWorker', () => {
 
   it('splits on newlines, not on chunk boundaries — a long stream-json line survives whole', async () => {
     const lines: string[] = [];
-    const long = 'x'.repeat(200_000);
-    await spawnWorker(nodeLaunch(`console.log("${long}")`), (line) => lines.push(line));
+    // The child builds the long line itself: Linux caps a single argv entry at 128 KB (E2BIG).
+    const longLength = 200_000;
+    await spawnWorker(nodeLaunch(`console.log("x".repeat(${longLength}))`), (line) => lines.push(line));
     assert.equal(lines.length, 1);
-    assert.equal(lines[0].length, long.length);
+    assert.equal(lines[0].length, longLength);
   });
 
   it('resolves rather than throwing when the process exits non-zero (the close classifies the stream)', async () => {

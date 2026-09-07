@@ -47,6 +47,9 @@ coverage/
 .claude/.cache/
 .claude/worktrees/
 
+# Backlog dispatcher runtime state (logs, locks, slots) — not board data
+.backlog/.dispatch/
+
 # Git worktrees (local isolation)
 .worktrees/
 
