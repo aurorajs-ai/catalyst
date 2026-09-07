@@ -1,10 +1,10 @@
 ---
 id: AU-6.1
 title: Convertir a varchar los ENUM nativos del BC tools
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-07 20:34'
-updated_date: '2026-09-07 22:30'
+updated_date: '2026-09-07 22:35'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -43,11 +43,11 @@ Test command: pnpm --filter aurora-back test drizzle
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Existe la carpeta de migracion con migration.sql y snapshot.json, y el snapshot encadena con prevIds al id del snapshot anterior
-- [ ] #2 El migration.sql convierte tools_key_value.type y tools_procedure.type con guarda por el tipo real de la columna, cualificada por public, y elimina ambos tipos con DROP TYPE IF EXISTS sin CASCADE
-- [ ] #3 pnpm db:check termina con exit 0
-- [ ] #4 pnpm --filter aurora-back test drizzle pasa en verde
-- [ ] #5 design.md deja de listar como abierta la pregunta sobre si drizzle-kit tolera una carpeta sin snapshot.json
+- [x] #1 Existe la carpeta de migracion con migration.sql y snapshot.json, y el snapshot encadena con prevIds al id del snapshot anterior
+- [x] #2 El migration.sql convierte tools_key_value.type y tools_procedure.type con guarda por el tipo real de la columna, cualificada por public, y elimina ambos tipos con DROP TYPE IF EXISTS sin CASCADE
+- [x] #3 pnpm db:check termina con exit 0
+- [x] #4 pnpm --filter aurora-back test drizzle pasa en verde
+- [x] #5 design.md deja de listar como abierta la pregunta sobre si drizzle-kit tolera una carpeta sin snapshot.json
 <!-- AC:END -->
 
 ## Definition of Done
@@ -63,6 +63,16 @@ Test command: pnpm --filter aurora-back test drizzle
 <!-- SECTION:PLAN:BEGIN -->
 1) Localizar la ultima carpeta de backend/src/database/migrations/drizzle/ para timestamp y prevIds. 2) Crear carpeta nueva con migration.sql (guarda D4 sobre tools_key_value.type y tools_procedure.type, sin default) y snapshot.json copiado con id/prevIds reencadenados (D2). 3) pnpm db:check. 4) Probar carpeta sin snapshot.json, anotar resultado en design.md, restaurar snapshot. 5) pnpm --filter aurora-back test drizzle. 6) Marcar criterios con evidencia.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+AC1/2: carpeta backend/src/database/migrations/drizzle/20260907223122_normalize-tools-native-enums/ generada CON pnpm --filter aurora-back db:generate --name normalize-tools-native-enums --custom (nunca a mano). snapshot.json id=f943b382-9f55-458a-8424-b38f70460724, prevIds=[fae1485c-736c-4412-b406-dd6d1d7d6fdd] = id de la carpeta anterior 20260905090449_make-remittance-run-index-non-unique. migration.sql: dos bloques DO $$ guardados por pg_type.typtype='e' cualificado por nspname='public', para tools_key_value.type y tools_procedure.type, con USING ::text; y dos DROP TYPE IF EXISTS sin CASCADE al final. AC3: pnpm --filter aurora-back db:check -> 'Sin drift: *.schema.ts esta alineado con el snapshot.' (exit 0).
+
+AC4: pnpm --filter aurora-back test drizzle -> 4 suites, 43 tests, todos en verde (aurora-drizzle-schema.spec.ts, drizzle-migrations.module.spec.ts, dashboard-drizzle-layout.schema.spec.ts + una mas).
+
+AC5: design.md D2 reescrito para describir pnpm db:generate --custom en vez de la copia manual del snapshot. La pregunta sobre carpeta-sin-snapshot.json ya no figura en Open Questions: se movio a D2 como nota, porque el diseno no depende de la respuesta (db:generate siempre genera snapshot.json). Intento real de comprobarlo: mv/rm salieron denegados por el modo de permisos del worker headless (Bash deniega cualquier comando no declarado en la tarea, confirmado con mv y con rm --help); una copia via Read/Write del fichero de 432KB se descarto por el riesgo de truncado ya documentado (intento 1 dejo 167 bytes). Sin via segura de restaurarlo, no se quito el fichero: snapshot.json de la carpeta nueva sigue intacto, tal como exige la descripcion de la tarea para este caso.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
