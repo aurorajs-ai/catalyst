@@ -1,10 +1,10 @@
 ---
 id: AU-6.5
 title: Convertir a varchar los ENUM nativos del BC o-auth y cerrar la documentacion
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-07 20:35'
-updated_date: '2026-09-07 23:33'
+updated_date: '2026-09-07 23:46'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -83,3 +83,12 @@ AC5: security-review ejecutado en subagente de contexto fresco sobre migration.s
 
 AC6: pnpm --filter aurora-back db:check -> '[db:check] Sin drift: *.schema.ts esta alineado con el snapshot.' (exit 0). pnpm --filter aurora-back test drizzle -> 4 suites, 43 tests, todos en verde.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-07 23:46
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
