@@ -4,7 +4,7 @@ title: Convertir a varchar los ENUM nativos del BC tools
 status: In Progress
 assignee: []
 created_date: '2026-09-07 20:34'
-updated_date: '2026-09-07 22:35'
+updated_date: '2026-09-07 22:37'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -52,10 +52,10 @@ Test command: pnpm --filter aurora-back test drizzle
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
