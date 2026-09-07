@@ -47,22 +47,55 @@ addressed via `BACKLOG_CWD`, never in a worktree slot's own copy of the backlog.
 - **THEN** all backlog reads and writes it triggers resolve to the main checkout via `BACKLOG_CWD`,
   not to any backlog files present in the slot
 
+### Requirement: A worker writes to the board only through the dispatcher's wrapper
+
+The system SHALL grant a dispatched worker exactly two board commands — a read of its own task, and
+a dispatcher-owned wrapper bound to that same task id — and SHALL deny it every direct write, both
+to the `backlog` CLI and to the backlog files in its slot.
+
+The wrapper exists because a permission rule matches a prefix and cannot narrow what follows it, so
+a per-flag grant still admitted a trailing status change. The wrapper validates the whole argument
+list before anything reaches the CLI: the task id must be the dispatched one, and only the write
+flags a worker legitimately needs are accepted, each at most once. Anything else is refused with a
+distinct exit code and writes nothing.
+
+#### Scenario: A worker attempt to change its own status is refused
+
+- **WHEN** a dispatched worker invokes the wrapper with an allowed flag followed by a status flag
+- **THEN** the wrapper writes nothing and exits with its refusal code, naming the flag it refused
+
+#### Scenario: A worker cannot reach the board files in its slot
+
+- **WHEN** a dispatched worker edits a file under `.backlog/` in its own slot
+- **THEN** the lane's permissions deny the write, and the close's scope check reports any such
+  change as a scope violation on either lane
+
 ### Requirement: Maintenance pass precedes task selection
 
 The system SHALL run a maintenance pass at the start of every reconciler invocation, before
 selecting a task to dispatch: releasing locks whose PID is dead or whose age exceeds the
 configured threshold, releasing slots with no running process, moving tasks whose PR has merged
-to `Done`, recomputing every parent task's derived state, and committing any pending
-`.backlog/**` changes in the main checkout with a Conventional Commit message. Backlog state
-lives only in the main checkout, addressed via `BACKLOG_CWD`; `auto_commit` stays `false` so
-Backlog.md never commits on its own — the reconciler is the only writer of board-state commits,
-through the repo's normal (hooked) commit path.
+to `Done` — except a task whose lock is still alive, which is a live attempt its own close will
+resolve — recomputing every parent task's derived state, and committing any pending `.backlog/**`
+changes in the main checkout with a Conventional Commit message and a `.backlog` pathspec, so the
+commit takes the board and nothing a person had staged there. Backlog state lives only in the main
+checkout, addressed via `BACKLOG_CWD`; `auto_commit` stays `false` so Backlog.md never commits on
+its own — the reconciler is the only writer of board-state commits, and every commit it makes
+bypasses the repo hooks, since on a dispatched attempt those hook files are working-tree content the
+worker under dispatch could have written.
 
 #### Scenario: A dead-PID lock is released before selection
 
 - **WHEN** the reconciler starts and a task's lock file names a PID that is no longer running
 - **THEN** the maintenance pass releases that lock before any `Queued` task is considered for
   dispatch
+
+#### Scenario: A live attempt is not closed by its previous attempt merged PR
+
+- **WHEN** the maintenance pass finds a merged PR for the branch of a task whose dispatch lock is
+  still alive
+- **THEN** the task stays `In Progress` and the pass leaves it to its own close, since a retry runs
+  on the same branch and the merged PR belongs to an earlier attempt
 
 #### Scenario: A merged PR closes its task during maintenance
 
@@ -117,17 +150,36 @@ priority and then by age.
 ### Requirement: Six dispatch guards over the selected task
 
 The system SHALL evaluate six guards over the selected `Queued` task, in order, before acquiring a
-slot: (1) missing `tier`/`lane`/`path` triage moves it to `Blocked`; (2) `tier:complex` on
-`lane:local` moves it to `Blocked`; (3) an unmet dependency leaves it `Queued` for re-evaluation;
-(4) `lane:local` with a declared file under a security path moves it to `Blocked`; (5) exhausted
-attempts (3) moves it to `Blocked`; (6) no free slot for its lane leaves it `Queued` and the
-reconciler returns.
+slot: (1) an incomplete declared contract moves it to `Blocked`; (2) `tier:complex` on `lane:local`
+moves it to `Blocked`; (3) an unmet dependency leaves it `Queued` for re-evaluation; (4)
+`lane:local` with a declared file under a security path moves it to `Blocked`; (5) attempts
+exhausted against the configured cap moves it to `Blocked`; (6) no free slot for its lane leaves it
+`Queued` and the reconciler returns.
+
+Guard 1 blocks for three distinct reasons, each with its own cause: missing `tier`/`lane`/`path`
+triage; a `lane:local` task that declares no files to touch, since the declared list is both the
+allowlist the close checks the real diff against and what the security-path guard inspects; and a
+task whose `Test command:` line is absent or refused by the allowlist that the close's own triad
+reads, so a line nothing may run is never dispatched.
 
 #### Scenario: Missing triage blocks the task
 
 - **WHEN** the selected task lacks one of `tier`, `lane`, or `path`
 - **THEN** the reconciler moves it to `Blocked` with a "sin triage" comment and does not attempt
   slot acquisition
+
+#### Scenario: A local task with no declared files blocks
+
+- **WHEN** the selected task carries `lane:local` and declares no `Files to touch:`
+- **THEN** the reconciler moves it to `Blocked` naming the missing line, since the close would
+  report every changed file as undeclared and the attempt is doomed before it starts
+
+#### Scenario: A refused test command blocks before anything is spawned
+
+- **WHEN** the selected task declares a `Test command:` line that the test-command allowlist
+  refuses
+- **THEN** the reconciler moves it to `Blocked` with the refusal and the offending line, and no
+  worker process starts
 
 #### Scenario: Complex on the local lane blocks the task
 
@@ -162,19 +214,23 @@ timestamp; and SHALL set the task to `In Progress` once the slot is acquired.
 
 ### Requirement: Lane capacity caps
 
-The system SHALL cap concurrent slots at one for the local lane and two for the frontier lane.
+The system SHALL read the slot pool, the per-lane concurrency caps and the attempt cap from
+`lanes.json` rather than from a code constant, defaulting to three slots, one concurrent local
+dispatch and two concurrent frontier dispatches.
 
 #### Scenario: A second local task waits for the single local slot
 
 - **WHEN** the local lane's one slot is occupied and another `tier:minor` task on `lane:local`
   reaches selection
-- **THEN** the no-free-slot guard leaves it `Queued` rather than exceeding the local cap of one
+- **THEN** the no-free-slot guard leaves it `Queued` rather than exceeding the lane's configured
+  cap of one
 
 #### Scenario: A third frontier task waits
 
 - **WHEN** both of the frontier lane's two slots are occupied and a third frontier task reaches
   selection
-- **THEN** the no-free-slot guard leaves it `Queued` rather than exceeding the frontier cap of two
+- **THEN** the no-free-slot guard leaves it `Queued` rather than exceeding the lane's configured
+  cap of two
 
 ### Requirement: Local-lane model readiness check
 
@@ -194,7 +250,7 @@ modelo" comment when it is not.
 The system SHALL prepare a local-lane launch with the executor prompt, the task, precomputed hook
 outputs, injected skill paths, the delegation contract, an allowlist of tools and files,
 `--bare`, `--effort medium`, and `--max-turns`; and SHALL prepare a frontier-lane launch with a
-prompt naming the task, the full harness, `dontAsk` permission mode with the project allowlist,
+prompt naming the task, the full harness, `dontAsk` permission mode with the lane's own explicit allowlist,
 `--max-turns`, `--max-budget-usd`, and a timeout, resolving the model to Sonnet for `path:direct`
 and Opus for `path:sdd`.
 
@@ -210,11 +266,35 @@ and Opus for `path:sdd`.
 
 ### Requirement: Dispatch close ordering
 
-The system SHALL close a dispatch in this order: verify completion status, run a mechanical scope
-verification specific to the lane, run the local lane's Sonnet reviewer (skipped on the frontier
-lane), check acceptance criteria and Definition of Done with evidence, open a PR to `main` or to
-the parent's branch, release the slot, recompute the parent's derived state, and then drain the
-next `Queued` task.
+The system SHALL close a dispatch in this order: board integrity check, mechanical scope
+verification specific to the lane, the format/lint/test triad, the local lane's reviewer (skipped on
+the frontier lane), the acceptance-criteria and Definition-of-Done gate, opening the PR, releasing
+the slot, recomputing the parent's derived state, and draining the next `Queued` task.
+
+The board integrity check runs FIRST because every later step trusts what the board says: it
+re-reads the task and fails the attempt when the status, the acceptance-criteria or
+Definition-of-Done texts, the title, the declared files or the declared test command have moved
+since launch, whether a worker or a person moved them.
+
+The triad runs scoped to the attempt's own changed files: Prettier per workspace that ships it, once
+to write and once to check that the write took, the barrels linter over the changed governed files,
+and then the task's own declared test command.
+
+Opening the PR reuses the pull request already open on the task's branch when there is one, since a
+retry pushes to the same branch and that push has already updated it; it creates one only when the
+branch has none.
+
+#### Scenario: A board that no longer describes the launched task fails the attempt
+
+- **WHEN** the close re-reads the task and its title, acceptance criteria, declared files or
+  declared test command differ from the snapshot taken at launch
+- **THEN** the close fails the attempt naming the differences, before running any step that would
+  judge the attempt against the changed contract
+
+#### Scenario: A retry reuses the pull request already open on its branch
+
+- **WHEN** the close reaches the PR step on a branch that already has an open pull request
+- **THEN** it reuses that pull request instead of failing on a duplicate creation
 
 #### Scenario: Frontier close skips the extra reviewer
 
@@ -235,7 +315,8 @@ The system SHALL, on any dispatch failure, commit and push the worker's in-progr
 `.backlog/.dispatch/<id>/intento-N/`, and move the task to `Blocked` with the cause, an open
 question if any, a branch/compare link, and the log path; if the push itself fails, the system
 SHALL keep the slot held and leave the task `Blocked` for the reconciler to retry the push. The
-system SHALL cap dispatch attempts at 3.
+system SHALL cap dispatch attempts at `lanes.json`'s configured `attempts` value, three by
+default.
 
 #### Scenario: A mechanical-check failure saves work before blocking
 

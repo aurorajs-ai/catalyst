@@ -250,7 +250,7 @@ function runInjection(): void {
   // Task block third, BEFORE the skill block (design.md — Hook extension: "the block is emitted
   // before the skill block, which the existing spec pins as last"). States the fact only — the
   // intent judgment (work it vs ask about it) stays with the orchestrator's Task Gate.
-  const taskOutput = buildTaskBlock(repoRoot, promptLower);
+  const taskOutput = buildTaskBlock(resolveBoardRoot(repoRoot), promptLower);
   if (taskOutput !== null) {
     process.stdout.write(taskOutput);
   }
@@ -411,27 +411,50 @@ function runBacklogTaskView(id: string, repoRoot: string): string {
 }
 
 /**
- * Builds the fourth labeled block: the task the prompt names, verified against the real board.
+ * Where the BOARD lives, which is not always where this hook runs. `.backlog/` exists only in the
+ * main checkout: a dispatched worker runs inside a worktree slot whose own copy holds no tasks, so
+ * deriving the board root from the cwd found no `task_prefix` and injected no task block at all.
+ * `dispatch.ts` passes `BACKLOG_CWD` for exactly this, the same way it points every `backlog` CLI
+ * invocation it makes at the main checkout.
+ */
+export function resolveBoardRoot(repoRoot: string, env: NodeJS.ProcessEnv = process.env): string {
+  return env.BACKLOG_CWD?.trim() || repoRoot;
+}
+
+/**
+ * Whether this invocation belongs to a dispatched headless run (`dispatch.ts` sets the sentinel on
+ * every worker and every hook it drives). It decides only what the task block's footer SAYS: a
+ * headless worker has no Task Gate to walk, and no business writing its own status.
+ */
+export function isDispatchedRun(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.BACKLOG_DISPATCH_ACTIVE === '1';
+}
+
+/**
+ * Builds the third labeled block: the task the prompt names, verified against the real board.
  * Implements `specs/backlog-task-lifecycle/spec.md` — "Entrada-de-prompt gate" (the MECHANICAL
  * half only: match, verify, attach; the intent judgment — work it vs ask about it — stays with
  * the orchestrator's Task Gate). Fails open (`null`) on every path: no `task_prefix` to read, no
  * match in the prompt, the task absent, or a CLI failure/timeout.
  */
 export function buildTaskBlock(
-  repoRoot: string,
+  boardRoot: string,
   promptLower: string,
   viewTask: TaskViewRunner = runBacklogTaskView,
+  dispatched: boolean = isDispatchedRun(),
 ): string | null {
-  const prefix = readTaskPrefix(repoRoot);
+  const prefix = readTaskPrefix(boardRoot);
   if (!prefix) return null;
 
-  const match = promptLower.match(new RegExp(`\\b${prefix}-\\d+\\b`, 'i'));
+  // The dotted suffix of a subtask id (`AU-3.1`) is part of the id: matching `\bAU-\d+\b` alone
+  // would attach the PARENT's task to a prompt that named the child.
+  const match = promptLower.match(new RegExp(`\\b${prefix}-\\d+(?:\\.\\d+)*\\b`, 'i'));
   if (!match) return null;
   const taskId = match[0].toUpperCase();
 
   let taskText: string;
   try {
-    taskText = viewTask(taskId, repoRoot);
+    taskText = viewTask(taskId, boardRoot);
   } catch {
     return null;
   }
@@ -449,7 +472,9 @@ export function buildTaskBlock(
   lines.push(body);
   lines.push('---');
   lines.push(
-    `Hecho verificado: ${taskId} existe en el tablero. Si el prompt expresa intención de trabajarla (no solo una pregunta), sigue la Task Gate (ZEROTH gate) del CLAUDE.md raíz.`,
+    dispatched
+      ? `Hecho verificado: ${taskId} existe en el tablero. Ejecución despachada: el dispatcher ya puso la tarea In Progress; no cambies su estado.`
+      : `Hecho verificado: ${taskId} existe en el tablero. Si el prompt expresa intención de trabajarla (no solo una pregunta), sigue la Task Gate (ZEROTH gate) del CLAUDE.md raíz.`,
   );
 
   return lines.join('\n') + '\n';

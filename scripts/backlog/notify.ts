@@ -15,9 +15,17 @@
 
 export type OsascriptRunner = (args: string[]) => void;
 
-/** Escapes `"` and `\` so the value stays a single valid AppleScript string literal. */
+/**
+ * Escapes `"` and `\` so the value stays a single valid AppleScript string literal, and turns any
+ * line ending into the two-character `\n` escape. A RAW newline is not a formatting nuisance here:
+ * it terminates the literal mid-script, so `osascript` fails and the notification is lost — and the
+ * bodies passed in are `Blocked` comments and reviewer verdicts, which are routinely multi-line.
+ */
 function escapeForAppleScript(value: string): string {
-  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  return value
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"')
+    .replace(/\r\n|[\n\r]/g, '\\n');
 }
 
 /**

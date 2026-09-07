@@ -202,7 +202,16 @@ export const STREAM_OUTCOME = {
   BUDGET: 'budget',
 } as const;
 
-export type StreamOutcome = (typeof STREAM_OUTCOME)[keyof typeof STREAM_OUTCOME];
+/**
+ * One of the four named outcomes, or — for a terminal `result` that failed in a way this module has
+ * no name for — the raw `subtype` the CLI reported. Anything other than `COMPLETED` is a failure.
+ */
+export type StreamOutcome = (typeof STREAM_OUTCOME)[keyof typeof STREAM_OUTCOME] | (string & {});
+
+/** The `planClose` branch an outcome takes. The ONE place that decides what "success" means. */
+export function planKindForOutcome(outcome: StreamOutcome): 'success' | 'failure' {
+  return outcome === STREAM_OUTCOME.COMPLETED ? 'success' : 'failure';
+}
 
 function parseEvents(lines: readonly string[]): Array<Record<string, unknown>> {
   return lines
@@ -249,6 +258,12 @@ export function classifyStreamOutcome(lines: readonly string[]): StreamOutcome {
   }
   if (resultEvent.subtype === 'error_max_budget_usd') {
     return STREAM_OUTCOME.BUDGET;
+  }
+  // Anything the CLI itself calls a failure is one, whatever its name: `error_max_turns` and every
+  // future subtype used to fall through to COMPLETED, which sent a truncated session straight into
+  // the success close (scope check, PR) instead of saving the work and blocking.
+  if (resultEvent.is_error === true || (typeof resultEvent.subtype === 'string' && resultEvent.subtype !== 'success')) {
+    return typeof resultEvent.subtype === 'string' ? resultEvent.subtype : STREAM_OUTCOME.CRASH;
   }
   if (NEEDS_GUIDANCE_PATTERN.test(lastAssistantText(events))) {
     return STREAM_OUTCOME.NEEDS_GUIDANCE;

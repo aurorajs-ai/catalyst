@@ -24,24 +24,95 @@
  *     the matching runners. This is why the WIP commit always precedes the slot release in the
  *     recorded call order, never the reverse (design.md decision (k)).
  */
-import { LANE, MAX_DISPATCH_ATTEMPTS, type Lane } from './types.js';
-import { SECURITY_PATH_PATTERNS } from './guards.js';
+import { DEFAULT_DISPATCH_LIMITS, LANE, TASK_STATUS, type Lane, type Task } from './types.js';
+import { resolveTestCommand, SECURITY_PATH_PATTERNS } from './guards.js';
+import {
+  findOwnedDefinitionOfDone,
+  findUncheckedAcceptanceCriteria,
+  findUnownedUncheckedDefinitionOfDone,
+  parseChecklistItems,
+  parseFilesToTouch,
+  parseParentId,
+  parseTaskStatus,
+  parseTaskTitle,
+  parseTestCommand,
+  ACCEPTANCE_CRITERIA_HEADING,
+  DEFINITION_OF_DONE_HEADING,
+} from './task-view.js';
 
 // ── Mechanical scope check (design.md decision (i)) ────────────────────────────
 
 /**
  * Forbidden for the frontier lane's close-time re-check. A frontier orchestrator legitimately
- * discovers files a task could not predict (design.md decision (i)), so — unlike the local
- * lane — it is NOT checked against a declared-files allowlist, only against this list of paths no
- * dispatched task may ever touch, security paths included plus the dispatcher's own machinery.
+ * discovers files a task could not predict (design.md decision (i)), so — unlike the local lane —
+ * it is NOT checked against a declared-files allowlist, only against this list: the generator, the
+ * harness's own permission surface, and the dispatcher's lane profiles. Security paths are NOT
+ * here — they are a LOCAL-lane rule (`SECURITY_PATH_PATTERNS`, applied in the branch below); a
+ * frontier orchestrator running the full harness may legitimately touch auth code.
+ *
+ * `.backlog/` IS here. The check used to strip it from the diff instead, on the theory that a slot
+ * never touches its own board copy — but nothing enforced that theory, and a worker that did write
+ * there rewrote the very acceptance criteria the close judges the attempt against, invisibly. The
+ * board is dispatcher state, reachable only through `worker-edit.ts`; a change to it in the slot is
+ * a violation on both lanes.
+ *
+ * `.claude/hooks/` and `.claude/scripts/` are here because the harness EXECUTES them inside the
+ * slot: the project's `PostToolUse` hook runs `$CLAUDE_PROJECT_DIR/.claude/hooks/format-with-prettier.ts`
+ * after every Write/Edit, and `CLAUDE_PROJECT_DIR` is the slot the worker is writing to — so a hook
+ * it writes there runs as the worker on its very next edit, past every permission rule. The lane
+ * settings deny the writes; this is the second mechanism, over the real diff.
+ *
+ * `scripts/backlog/` is the WHOLE dispatcher, not just its `lanes/` profiles: the guards that
+ * admitted the task, this close, and the `worker-edit.ts` wrapper that is the worker's only board
+ * channel all live there. An attempt that edits any of them edits its own examiner — and a dispatched
+ * change to the dispatcher is a job for an interactive session, where a person reads the diff.
+ *
+ * `package.json`, `pnpm-lock.yaml` and `node_modules/` are here for the same reason on BOTH lanes:
+ * they define the ENVIRONMENT this close then runs its Prettier, its barrels lint and the task's
+ * own test command in. A rewritten `test` script or lockfile is code the dispatcher executes
+ * moments later. The cost is deliberate and documented (README, `catalyst-backlog`): a task that
+ * must add a dependency cannot be dispatched — that change belongs in an interactive session.
  */
 export const FORBIDDEN_PATHS: readonly string[] = [
-  '.backlog/',
   'packages/cli/',
   '.claude/settings.json',
+  // The local overlay is the same surface as the file above — hooks and permissions — and it is
+  // NOT caught by that pattern: `.claude/settings.local.json` does not contain
+  // `.claude/settings.json` as a substring. It is also the file Claude Code reads LAST, so a rule
+  // written there outranks the one it overlays.
+  '.claude/settings.local.json',
+  '.claude/hooks/',
+  '.claude/scripts/',
   '.husky/',
-  'scripts/backlog/lanes/',
+  'scripts/backlog/',
+  '.backlog/',
+  'package.json',
+  'pnpm-lock.yaml',
+  'node_modules/',
 ];
+
+/**
+ * Forbidden on both lanes by BASENAME rather than as a substring. `CLAUDE.md` is the instruction
+ * file every later reader treats as law — the next dispatched worker on this slot included — and it
+ * lives at the root of the repo and of every scope, so there is no directory prefix to match. A
+ * substring pattern would also swallow unrelated names that merely contain it (`claude.mdx`), which
+ * is why the match is on the file name itself.
+ */
+export const FORBIDDEN_BASENAMES: readonly string[] = ['CLAUDE.md'];
+
+/**
+ * Forbidden for the LOCAL lane, on top of `FORBIDDEN_PATHS`: everything that RUNS during the close
+ * or governs what the worker may do. The lane settings deny writes to these paths already, but a
+ * permission rule is one mechanism and this is the second: a rule that silently fails to match
+ * would otherwise let a `tier:minor` executor write `.husky/pre-commit` and have the dispatcher's
+ * own `git commit` execute it moments later.
+ *
+ * Matched as substrings (like `FORBIDDEN_PATHS`), so `scripts/` also catches `backend/src/scripts/`
+ * — and `package.json` in the shared list catches `backend/package.json`. Deliberately wide: the
+ * local lane takes `tier:minor` product fixes only; nothing it legitimately does lives under any of
+ * these.
+ */
+export const LOCAL_FORBIDDEN_PATHS: readonly string[] = [...FORBIDDEN_PATHS, '.claude/', 'scripts/', '.git/'];
 
 export interface CheckScopeInput {
   lane: Lane;
@@ -59,27 +130,567 @@ function matchesAnyPattern(file: string, patterns: readonly string[]): boolean {
   return patterns.some((pattern) => lowerFile.includes(pattern.toLowerCase()));
 }
 
+/** `FORBIDDEN_BASENAMES` over one path — the file NAME, so `backend/CLAUDE.md` is a hit too. */
+function matchesForbiddenBasename(file: string): boolean {
+  const basename = file.slice(file.lastIndexOf('/') + 1).toLowerCase();
+  return FORBIDDEN_BASENAMES.some((forbidden) => forbidden.toLowerCase() === basename);
+}
+
+/** The two forbidden-path mechanisms as one question: a substring pattern, or a forbidden basename. */
+function isForbidden(file: string, patterns: readonly string[]): boolean {
+  return matchesAnyPattern(file, patterns) || matchesForbiddenBasename(file);
+}
+
+const SIBLING_TEST_SUFFIX = /\.(spec|test)\.[cm]?[jt]sx?$/;
+
 /**
- * Local: every changed file must have been declared before launch AND none may match a security
+ * Whether a declared entry covers a changed file. Three shapes, all of them things a person writing
+ * "Files to touch" actually means:
+ *
+ *   - an exact path — the literal case;
+ *   - an entry ending in `/` — the whole subtree under it ("this module is mine");
+ *   - the sibling `.spec.ts`/`.test.ts` of a declared source file — TDD is mandatory for a
+ *     dispatched task, so declaring `x.service.ts` and then failing the scope check for writing
+ *     `x.service.spec.ts` would punish the executor for obeying the harness.
+ */
+function isDeclared(file: string, declaredFiles: readonly string[]): boolean {
+  return declaredFiles.some((declared) => {
+    if (declared === file) {
+      return true;
+    }
+    if (declared.endsWith('/')) {
+      return file.startsWith(declared);
+    }
+    return SIBLING_TEST_SUFFIX.test(file) && file.replace(SIBLING_TEST_SUFFIX, '') === declared.replace(/\.[cm]?[jt]sx?$/, '');
+  });
+}
+
+/**
+ * Local: every changed file must have been declared before launch, AND none may match a security
  * path (the close-time half of the double check — the pre-launch half is `guards.ts`'s
- * `checkSecurityPathOnLocal`, over DECLARED files only). `.backlog/**` is excluded entirely: slots
- * never touch their own backlog copy (design.md decision (l)), so a stray change there is not a
- * scope violation to report.
+ * `checkSecurityPathOnLocal`, over DECLARED files only) or a `LOCAL_FORBIDDEN_PATHS` entry. Being
+ * declared is not enough for the second list: a task may not authorise itself into the harness's
+ * own machinery — `.backlog/` included, since declaring the board would authorise a worker to edit
+ * the criteria it is judged against.
  *
  * Frontier: no allowlist (see `FORBIDDEN_PATHS`'s doc comment) — only the forbidden-paths list.
  */
 export function checkScope(input: CheckScopeInput): ScopeCheckResult {
-  const relevantChangedFiles = input.changedFiles.filter((file) => !file.startsWith('.backlog/'));
-
   if (input.lane === LANE.LOCAL) {
-    const undeclared = relevantChangedFiles.filter((file) => !input.declaredFiles.includes(file));
-    const securityViolations = relevantChangedFiles.filter((file) => matchesAnyPattern(file, SECURITY_PATH_PATTERNS));
-    const violatingFiles = Array.from(new Set([...undeclared, ...securityViolations]));
+    const undeclared = input.changedFiles.filter((file) => !isDeclared(file, input.declaredFiles));
+    const forbidden = input.changedFiles.filter((file) =>
+      isForbidden(file, [...SECURITY_PATH_PATTERNS, ...LOCAL_FORBIDDEN_PATHS]),
+    );
+    const violatingFiles = Array.from(new Set([...undeclared, ...forbidden]));
     return { ok: violatingFiles.length === 0, violatingFiles };
   }
 
-  const violatingFiles = relevantChangedFiles.filter((file) => matchesAnyPattern(file, FORBIDDEN_PATHS));
+  const violatingFiles = input.changedFiles.filter((file) => isForbidden(file, FORBIDDEN_PATHS));
   return { ok: violatingFiles.length === 0, violatingFiles };
+}
+
+// ── Base ref: the one answer to "what does this task branch off, and merge back into?" ────
+
+/**
+ * The BRANCH a task's work merges back into: `main` normally, the parent's branch for a subtask
+ * (design.md decision (e) — the parent integrates to `main` with one PR, so `main` never holds half
+ * a decomposed change). This is the name `gh pr create --base` takes, which is why it is not the
+ * remote-tracking form below.
+ */
+export function resolveBaseBranch(task: Task): string {
+  return task.parentId ? `task/${task.parentId}` : 'main';
+}
+
+/**
+ * The REF the work is measured against and branched from: `origin/<base branch>`. Remote-tracking,
+ * not local: a reusable slot's local `main` is whatever the last `git fetch` left behind and can be
+ * days stale, which would diff the attempt against the wrong base and branch new work off it.
+ * A subtask still measures against its PARENT's branch — diffing a child against `main` would
+ * report every file the parent already changed as this child's scope violation.
+ */
+export function resolveBaseRef(task: Task): string {
+  return `origin/${resolveBaseBranch(task)}`;
+}
+
+// ── Scope check over the REAL diff ─────────────────────────────────────────────
+
+export interface RunScopeCheckInput {
+  lane: Lane;
+  declaredFiles: readonly string[];
+  /** From `resolveBaseRef` — `main`, or the parent's branch for a subtask. */
+  base: string;
+  /** Runs `git` in the slot and returns its stdout; injected so this never needs a real repo. */
+  runGit: (args: string[]) => string;
+}
+
+/** `XY<space><path>` — the two status columns, a separator, then the path, all the way to the NUL. */
+const PORCELAIN_ENTRY = /^(..) (.+)$/s;
+
+/** A rename or a copy is the one entry shape that carries a SECOND path (its source) after it. */
+const PORCELAIN_HAS_SOURCE_PATH = /^[RC]|^.[RC]/;
+
+/**
+ * Every path `git status --porcelain -z --untracked-files=all` reports as dirty, untracked files
+ * included.
+ *
+ * `-z` rather than the default line format, because that format is lossy on exactly the paths this
+ * check exists to catch: a filename with a space, a quote or a newline comes back quoted and
+ * C-escaped, so the string compared against the task's declared allowlist is not the path on disk.
+ * With `-z` each entry is terminated by a NUL and nothing is escaped.
+ *
+ * A rename/copy is ONE entry followed by a SECOND NUL-terminated field holding its SOURCE path
+ * (measured: `R  new name.txt\0old.txt\0`). Only the new path is a file the attempt produced, so
+ * the source field is consumed and dropped — left in, it read as a phantom changed file that the
+ * task never declared and the scope check duly failed on.
+ */
+function parsePorcelainPaths(output: string): string[] {
+  const fields = output.split('\0');
+  const paths: string[] = [];
+  for (let index = 0; index < fields.length; index += 1) {
+    const match = PORCELAIN_ENTRY.exec(fields[index]);
+    if (!match) {
+      continue;
+    }
+    paths.push(match[2]);
+    if (PORCELAIN_HAS_SOURCE_PATH.test(match[1])) {
+      index += 1;
+    }
+  }
+  return paths.filter(Boolean);
+}
+
+/**
+ * Runs the close's mechanical scope verification against the slot's real changes and feeds them to
+ * `checkScope`. Two git reads, unioned, because either one alone leaves a hole:
+ *
+ *   - `git diff --name-only <base>...HEAD` covers what the attempt COMMITTED. Three dots, not two:
+ *     `...` compares against the merge base, so commits that landed on `base` after the branch
+ *     started are not reported as this task's changes.
+ *   - `git status --porcelain --untracked-files=all` covers what it did NOT commit. The executor is
+ *     explicitly forbidden from invoking `git` at all (the lane's deny list blocks it), so a normal
+ *     successful attempt leaves everything in the working tree — checking HEAD alone would let a
+ *     scope violation through by simply not committing it, and an untracked new file never appears
+ *     in a `git diff` under any flags.
+ *
+ * A `git` failure fails the check rather than passing it: an unverifiable diff is exactly the case
+ * design.md decision (i) refuses to trust ("the 4-bit probe produced scope creep while reporting
+ * success").
+ */
+export interface CollectChangedFilesInput {
+  base: string;
+  runGit: (args: string[]) => string;
+}
+
+/**
+ * Every repo-relative path this attempt produced: what it COMMITTED (`<base>...HEAD`) plus what it
+ * left dirty or untracked. Exported because the mechanical triad scopes its Prettier and barrels
+ * runs to exactly this set — running them repo-wide fails every attempt on someone else's diff.
+ * Throws on a git failure; the callers turn that into a mechanical failure with the reason.
+ */
+export function collectChangedFiles(input: CollectChangedFilesInput): string[] {
+  const committed = input
+    .runGit(['diff', '--name-only', `${input.base}...HEAD`])
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const dirty = parsePorcelainPaths(input.runGit(['status', '--porcelain', '-z', '--untracked-files=all']));
+  return [...new Set([...committed, ...dirty])];
+}
+
+export function runScopeCheck(input: RunScopeCheckInput): MechanicalStepResult {
+  let changedFiles: string[];
+  try {
+    changedFiles = collectChangedFiles({ base: input.base, runGit: input.runGit });
+  } catch (error) {
+    return { ok: false, reason: 'scope-check-failed', question: `git no se pudo ejecutar: ${String(error)}` };
+  }
+
+  const result = checkScope({ lane: input.lane, changedFiles, declaredFiles: input.declaredFiles });
+  if (result.ok) {
+    return { ok: true };
+  }
+  return {
+    ok: false,
+    reason: 'scope-check-failed',
+    question: `Ficheros fuera del alcance declarado: ${result.violatingFiles.join(', ')}`,
+  };
+}
+
+export interface CollectAttemptDiffInput {
+  base: string;
+  runGit: (args: string[]) => string;
+}
+
+/**
+ * The whole diff an attempt produced, for the reviewer to read: what it committed
+ * (`<base>...HEAD`) plus what it left in the working tree (`diff HEAD`). Both halves matter for the
+ * same reason `runScopeCheck` reads both — the executor is forbidden from running `git`, so a
+ * successful attempt usually has committed nothing at all, and handing the reviewer an empty diff
+ * would earn a `VERDICT: pass` on code it never saw.
+ *
+ * The intent-to-add FIRST is what makes the second half honest. No `git diff` under any flags
+ * renders an UNTRACKED file, and on a dispatched attempt every created file is untracked — the
+ * executor is forbidden from running git, so nothing ever staged them. The reviewer was handed a
+ * diff with every new file silently missing and approved code it never saw. `add -N -A` registers
+ * their paths in the index without their content, which is exactly what makes them appear in the
+ * next `diff HEAD`.
+ *
+ * Side effect, deliberate and harmless: the slot's index is left carrying those intent-to-add
+ * entries. Every path that continues from here (`open-pr`, the failure path's WIP auto-save) runs
+ * `git add -A` over the whole tree anyway, so nothing downstream can observe the difference.
+ *
+ * THROWS on a git failure instead of returning a note. A note reads to the reviewer as the diff
+ * itself, so "git blew up" became "there is nothing here to object to" and the attempt passed the
+ * one gate meant to be adversarial. The caller turns the throw into a `reviewer-failed` step.
+ */
+export function collectAttemptDiff(input: CollectAttemptDiffInput): string {
+  input.runGit(['add', '-N', '-A', '--', '.']);
+  const parts = [input.runGit(['diff', `${input.base}...HEAD`]), input.runGit(['diff', 'HEAD'])]
+    .map((part) => part.trim())
+    .filter(Boolean);
+  return parts.length > 0 ? parts.join('\n') : '(sin cambios detectables en el slot)';
+}
+
+// ── PR creation args ───────────────────────────────────────────────────────────
+
+export interface BuildPrCreateArgsInput {
+  task: Task;
+  branch: string;
+  attempt: number;
+  title: string;
+}
+
+export interface FindOpenPrInput {
+  branch: string;
+  /** Runs `gh` and returns its stdout; injected so this never needs a network or a real repo. */
+  runGh: (args: string[]) => string;
+}
+
+/** `gh` says this when the branch has no PR at all — the one failure that means "go create one". */
+const NO_PR_FOUND = /no pull requests? found/i;
+
+/**
+ * The URL of the PR already OPEN on this branch, or `null` when there is none to reuse.
+ *
+ * A retry pushes to the same `task/AU-nn` branch, so `pr create` on the second attempt fails with
+ * "a pull request for branch … already exists" — failing a close whose code is already on the
+ * remote, with a perfectly good PR open. Asking first turns that into a reuse.
+ *
+ * Only "no pull requests found" counts as absence. A revoked token or a dead network is not an
+ * absent PR, and swallowing it would have the close create a duplicate the moment `gh` recovered,
+ * so it propagates.
+ */
+export function findOpenPrUrl(input: FindOpenPrInput): string | null {
+  let raw: string;
+  try {
+    raw = input.runGh(['pr', 'view', input.branch, '--json', 'url,state']);
+  } catch (error) {
+    if (NO_PR_FOUND.test(String(error))) {
+      return null;
+    }
+    throw error;
+  }
+  const parsed = JSON.parse(raw) as { url?: string; state?: string };
+  return parsed.state === 'OPEN' && parsed.url ? parsed.url : null;
+}
+
+/** The exact `gh` argv for the close's PR, with `--base` resolved by `resolveBaseBranch`. */
+export function buildPrCreateArgs(input: BuildPrCreateArgsInput): string[] {
+  return [
+    'pr',
+    'create',
+    '--base',
+    resolveBaseBranch(input.task),
+    '--head',
+    input.branch,
+    '--title',
+    input.title,
+    '--body',
+    `Dispatched attempt ${input.attempt} for ${input.task.id}.`,
+  ];
+}
+
+// ── The WIP auto-save commit message ──────────────────────────────────────────
+
+/**
+ * The message the failure path's WIP commit uses. It stays a Conventional Commit even though the
+ * dispatcher's own commits run with `--no-verify` (a slot's hooks are files the worker could have
+ * just written): this is what lands on `task/AU-nn` for a person to read, and `close.test.ts` runs
+ * it through the repo's real commitlint so the machine's history reads like everyone else's.
+ *
+ * The scope is the task id lowercased — the same casing `buildAttemptCommitMessage` uses, so both
+ * dispatcher-authored commits are greppable with one pattern.
+ */
+export function buildWipCommitMessage(taskId: string): string {
+  return `chore(${taskId.toLowerCase()}): wip dispatcher auto-save`;
+}
+
+/** The green path's commit, in the same shape and casing as the WIP auto-save above. */
+export function buildAttemptCommitMessage(taskId: string, attempt: number): string {
+  return `feat(${taskId.toLowerCase()}): dispatched attempt ${attempt}`;
+}
+
+/**
+ * The PR title: `<id>: <task title>`. The id alone was unreadable on a list of open PRs — every
+ * dispatched PR looked the same and had to be opened to find out what it was. A title that could
+ * not be read back off the board falls back to the bare id rather than to a placeholder.
+ */
+export function buildPrTitle(taskId: string, title: string | null): string {
+  const trimmed = title?.trim();
+  return trimmed ? `${taskId}: ${trimmed}` : taskId;
+}
+
+// ── The mechanical triad (format, barrels lint, scoped test) ──────────────────
+
+export interface MechanicalCheck {
+  label: string;
+  command: string;
+  args: string[];
+}
+
+export interface PlanMechanicalChecksInput {
+  /** The task's declared `Test command:` line, or `null` when it declared none. */
+  testCommand: string | null;
+  /** Whether the repo exposes the barrels linter (`pnpm hr:lint-barrels`). */
+  lintBarrels: boolean;
+  /** Repo-relative paths the attempt actually changed — `runScopeCheck`'s union of diff + status. */
+  changedFiles: readonly string[];
+  /**
+   * Whether a repo-relative path is still on disk in the slot. A DELETED file is a changed file, and
+   * both `prettier --check` and the barrels linter fail outright on a path that is not there — so a
+   * legitimate deletion would fail the triad. Injected rather than read here so this stays pure.
+   */
+  exists: (repoRelativePath: string) => boolean;
+}
+
+export interface MechanicalPlan {
+  checks: MechanicalCheck[];
+  /** Set when the declared test command was refused; the triad fails with exactly this reason. */
+  refusal: string | null;
+  /** Changed files no workspace's Prettier covers — the caller logs them, nothing runs on them. */
+  skippedPrettierFiles: string[];
+}
+
+const LINT_BARRELS_SCRIPT = 'hr:lint-barrels';
+
+/**
+ * The workspaces that actually ship Prettier, longest prefix first so `packages/core-back/` wins
+ * over a shorter accidental match. `npx prettier` at the repo root exits 127 — Prettier is NOT a
+ * root dependency here — so a repo-wide `npx prettier --check .` was a triad that could never pass.
+ */
+const PRETTIER_WORKSPACES: readonly { prefix: string; packageName: string }[] = [
+  { prefix: 'packages/core-back/', packageName: '@aurorajs.dev/core-back' },
+  { prefix: 'packages/core-front/', packageName: '@aurorajs.dev/core-front' },
+  { prefix: 'backend/', packageName: 'aurora-back' },
+  { prefix: 'frontend/', packageName: 'aurora-front' },
+];
+
+/**
+ * The roots HR-BARRELS governs (`scripts/harness-rules/lint-barrels.ts`'s `collectGoverned`).
+ * Passing the linter a file outside them makes it lint code the rule was never written for; passing
+ * it nothing at all makes it sweep the WHOLE repo, which is red on `main` today for pre-existing
+ * violations in generated frontend code — either way the attempt gets blamed for someone else's diff.
+ */
+const BARRELS_GOVERNED_PREFIXES: readonly string[] = [
+  'backend/src/@api/',
+  'backend/src/@app/',
+  'backend/src/@bridges/',
+  'backend/src/@aurora/',
+  'frontend/src/app/domains/admin/apps/',
+];
+
+/**
+ * The ordered mechanical checks a green close must pass, cheapest first and scoped to THIS
+ * attempt's changed files: Prettier per workspace that has it, the barrels linter over the governed
+ * `.ts` files, then the task's own test command. Scoping is the whole point — a repo-wide run would
+ * fail every attempt on pre-existing violations the task never touched, so the triad would be an
+ * alarm that always fires.
+ *
+ * A missing test command drops the step (the caller logs the gap); a REFUSED one fails the triad,
+ * because "the command is not allowed" is a real problem a person has to look at, not a gap.
+ */
+export function planMechanicalChecks(input: PlanMechanicalChecksInput): MechanicalPlan {
+  const checks: MechanicalCheck[] = [];
+  const skippedPrettierFiles: string[] = [];
+
+  // Deleted paths drop out before anything is planned over them: neither tool can read a file that
+  // is correctly gone, and reporting one as a "skipped prettier file" would misname a deletion.
+  const presentFiles = input.changedFiles.filter((file) => input.exists(file));
+
+  const byWorkspace = new Map<string, { packageName: string; files: string[] }>();
+  for (const file of presentFiles) {
+    const workspace = PRETTIER_WORKSPACES.find((candidate) => file.startsWith(candidate.prefix));
+    if (!workspace) {
+      skippedPrettierFiles.push(file);
+      continue;
+    }
+    const bucket = byWorkspace.get(workspace.prefix) ?? { packageName: workspace.packageName, files: [] };
+    // `pnpm --filter <pkg> exec` runs in the package directory, so the paths must be relative to it.
+    bucket.files.push(file.slice(workspace.prefix.length));
+    byWorkspace.set(workspace.prefix, bucket);
+  }
+
+  for (const { prefix, packageName } of PRETTIER_WORKSPACES) {
+    const bucket = byWorkspace.get(prefix);
+    if (bucket) {
+      // Format, THEN verify. design.md decision (h) puts the format hook in the close "where a
+      // deterministic script enforces them": a bare `--check` only reports, and the executor is
+      // never asked to run Prettier, so an indentation nit failed a whole attempt over something
+      // the close can fix in place. The `--check` after the write is not redundant — it is what
+      // proves the write actually took (a syntax error makes Prettier rewrite nothing).
+      for (const mode of ['--write', '--check'] as const) {
+        checks.push({
+          label: `prettier ${mode} (${packageName})`,
+          command: 'pnpm',
+          // `--` because a changed path beginning with a dash is otherwise read as a flag.
+          args: ['--filter', packageName, 'exec', 'prettier', mode, '--', ...bucket.files],
+        });
+      }
+    }
+  }
+
+  const barrelsFiles = presentFiles.filter(
+    (file) => file.endsWith('.ts') && BARRELS_GOVERNED_PREFIXES.some((prefix) => file.startsWith(prefix)),
+  );
+  if (input.lintBarrels && barrelsFiles.length > 0) {
+    checks.push({ label: 'lint-barrels', command: 'pnpm', args: [LINT_BARRELS_SCRIPT, '--', ...barrelsFiles] });
+  }
+
+  const testCommand = resolveTestCommand(input.testCommand);
+  if (testCommand.kind === 'refused') {
+    return { checks, refusal: testCommand.reason, skippedPrettierFiles };
+  }
+  if (testCommand.kind === 'ok') {
+    checks.push({ label: 'test', command: testCommand.command, args: testCommand.args });
+  }
+
+  return { checks, refusal: null, skippedPrettierFiles };
+}
+
+// ── The pre-PR acceptance gate (design.md's close diagram, `AC`) ──────────────
+
+/**
+ * The "scoped tests pass" Definition-of-Done default, and what the gate says when it is still
+ * unticked. Exported so `dispatch.ts` uses the SAME pattern for the tick as the gate uses for the
+ * check — two regexes that drifted apart would make the gate unpassable or toothless.
+ */
+export const DOD_SCOPED_TESTS = /scoped tests pass/i;
+
+const NO_TEST_COMMAND_QUESTION =
+  'la tarea no declara Test command: nada probó este intento, así que "scoped tests pass" no puede darse por cumplido.';
+
+/**
+ * The gate that stands between a finished attempt and its PR. It judges ACCEPTANCE CRITERIA — what
+ * the task asked for — plus any Definition-of-Done item no close step proves. The dispatcher-owned
+ * DoD defaults are excluded and ticked by the close itself once the step that proves them passed
+ * (`task-view.ts`'s `DISPATCHER_OWNED_DOD_PATTERNS`): blocking on them here would fail every green
+ * attempt on bookkeeping the worker was never asked to do.
+ *
+ * A task with NO acceptance criteria fails: there is then nothing to verify the work against, so a
+ * pass would mean "the gate approved something it could not read".
+ */
+export function evaluateAcceptanceGate(taskText: string): MechanicalStepResult {
+  if (parseChecklistItems(taskText, ACCEPTANCE_CRITERIA_HEADING).length === 0) {
+    return { ok: false, reason: 'ac-check-failed', question: 'la tarea no declara criterios de aceptación' };
+  }
+
+  // The one dispatcher-owned item this gate still judges. The triad ticks it ONLY when a test
+  // command actually ran and passed, so an unticked one here means nothing tested this attempt —
+  // and excluding it as "dispatcher-owned" let exactly that reach a PR with the box ticked by
+  // nobody. Guard 1 refuses an undeclared `Test command:` before launch; this is the second half
+  // of the same rule, against the board as it stands at the gate.
+  if (findOwnedDefinitionOfDone(taskText, DOD_SCOPED_TESTS).length > 0) {
+    return { ok: false, reason: 'ac-check-failed', question: NO_TEST_COMMAND_QUESTION };
+  }
+
+  const pending = [
+    ...findUncheckedAcceptanceCriteria(taskText).map((item) => `AC #${item.index}: ${item.text}`),
+    ...findUnownedUncheckedDefinitionOfDone(taskText).map((item) => `DoD #${item.index}: ${item.text}`),
+  ];
+  if (pending.length === 0) {
+    return { ok: true };
+  }
+  return {
+    ok: false,
+    reason: 'ac-check-failed',
+    question: `Quedan criterios sin marcar con evidencia:\n- ${pending.join('\n- ')}`,
+  };
+}
+
+// ── Board integrity: the task still says what it said at launch ───────────────
+
+export interface CheckBoardIntegrityInput {
+  /** `backlog task view <id> --plain`, re-read AFTER the worker exited. */
+  taskText: string;
+  /** The task as it was SNAPSHOTTED at launch — the contract the attempt was dispatched under. */
+  task: Task;
+}
+
+/**
+ * The first close gate: the board still describes the task the dispatcher launched.
+ *
+ * The worker holds the dispatcher's `worker-edit.ts` wrapper on its own task for its whole run — it
+ * has to, since that is its only channel for ticking criteria and recording notes. The wrapper is
+ * the BARRIER (it reads the whole argv before anything reaches the CLI); this gate is the DETECTOR
+ * behind it, for the case where a permission rule silently fails to match anyway:
+ *
+ *   - **status**: a worker that set itself to `Done` gets a maintenance sweep reading a finished
+ *     task nobody verified; one that set itself to `Queued` gets dispatched again by the next pass
+ *     while this close is still running. Anything but `In Progress` fails the attempt.
+ *   - **checklist texts**: the pre-PR gate and the reviewer both judge the attempt against exactly
+ *     these criteria, so a criterion rewritten into something the attempt can meet is a gate the
+ *     thing under test authored itself. Only the TEXTS are compared — the checked state is what the
+ *     worker is supposed to change, and comparing it would fail every correct run.
+ *   - **title, `Files to touch:` and `Test command:`**: the rest of the contract the attempt is
+ *     judged against — the title names the PR, the declared files are the allowlist the scope check
+ *     runs, and the test command is what the triad executes. All three are description text the
+ *     board write channel can reach, so all three are compared against the launch snapshot.
+ *   - **`Parent:`**: it decides the PR's base branch (`resolveBaseBranch`) and the ref the attempt
+ *     is diffed against. A parent that appeared after launch would open the PR against a branch the
+ *     task never declared; one that vanished diffs a child against `main`, reporting every file the
+ *     parent already changed as this attempt's scope violation.
+ *
+ * An unreadable view fails closed: it is indistinguishable from a task that no longer exists.
+ */
+export function checkBoardIntegrity(input: CheckBoardIntegrityInput): MechanicalStepResult {
+  const status = parseTaskStatus(input.taskText);
+  if (status !== TASK_STATUS.IN_PROGRESS) {
+    return {
+      ok: false,
+      reason: 'status-changed-by-worker',
+      question: `El tablero ya no dice "In Progress" para esta tarea, sino "${status}": el worker cambió su propio estado, así que el cierre no puede fiarse de él.`,
+    };
+  }
+
+  const drifted = (heading: string, snapshot: readonly string[]): string | null => {
+    const current = parseChecklistItems(input.taskText, heading).map((item) => item.text);
+    return current.length === snapshot.length && current.every((text, index) => text === snapshot[index])
+      ? null
+      : `${heading}: se esperaba [${snapshot.join(' | ')}] y el tablero dice [${current.join(' | ')}]`;
+  };
+
+  const changed = (label: string, snapshot: string | null, current: string | null): string | null =>
+    snapshot === current ? null : `${label}: se esperaba "${snapshot ?? ''}" y el tablero dice "${current ?? ''}"`;
+
+  const differences = [
+    drifted(ACCEPTANCE_CRITERIA_HEADING, input.task.acceptanceCriteria),
+    drifted(DEFINITION_OF_DONE_HEADING, input.task.definitionOfDone),
+    changed('Title', input.task.title ?? null, parseTaskTitle(input.taskText)),
+    changed('Parent', input.task.parentId ?? null, parseParentId(input.taskText)),
+    changed('Files to touch', input.task.filesToTouch.join(', '), parseFilesToTouch(input.taskText).join(', ')),
+    changed('Test command', input.task.testCommand, parseTestCommand(input.taskText)),
+  ].filter((difference): difference is string => difference !== null);
+
+  if (differences.length > 0) {
+    return {
+      ok: false,
+      reason: 'ac-tampered',
+      question:
+        'Los criterios, el título o el alcance cambiaron desde el lanzamiento (worker o persona). Re-encolar vuelve a ' +
+        `tomar la instantánea.\n- ${differences.join('\n- ')}`,
+    };
+  }
+  return { ok: true };
 }
 
 // ── Close plan (discriminated union of steps) ─────────────────────────────────
@@ -93,11 +704,12 @@ export interface BlockDetails {
   whatToDo: string;
   /** The attempt number a retry would run as (current attempt + 1). */
   attempt: number;
-  /** True once the attempt that just failed reached `MAX_DISPATCH_ATTEMPTS` — no further retry. */
+  /** True once the attempt that just failed reached the configured attempt cap — no retry left. */
   terminal: boolean;
 }
 
 export type CloseStep =
+  | { kind: 'board-check' }
   | { kind: 'scope-check' }
   | { kind: 'format-lint-test' }
   | { kind: 'reviewer' }
@@ -114,8 +726,8 @@ export type ClosePlan = CloseStep[];
 
 const WHAT_TO_DO_RETRY =
   'Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.';
-const WHAT_TO_DO_TERMINAL =
-  'Se agotaron los 3 intentos de dispatch; revisa el fallo manualmente, no se reintentará solo.';
+const whatToDoTerminal = (maxAttempts: number): string =>
+  `Se agotaron los ${maxAttempts} intentos de dispatch; revisa el fallo manualmente, no se reintentará solo.`;
 
 interface BuildBlockDetailsInput {
   reason: string;
@@ -125,20 +737,55 @@ interface BuildBlockDetailsInput {
   logPath: string;
   /** The attempt that just ran and failed. */
   attempt: number;
+  /** `lanes.json`'s `attempts`; guard 5 caps on the same number, so both must read one source. */
+  maxAttempts: number;
 }
 
 function buildBlockDetails(input: BuildBlockDetailsInput): BlockDetails {
-  const terminal = input.attempt >= MAX_DISPATCH_ATTEMPTS;
+  const terminal = input.attempt >= input.maxAttempts;
   return {
     reason: input.reason,
     question: input.question,
     branch: input.branch,
     compareUrl: input.compareUrl,
     logPath: input.logPath,
-    whatToDo: terminal ? WHAT_TO_DO_TERMINAL : WHAT_TO_DO_RETRY,
+    whatToDo: terminal ? whatToDoTerminal(input.maxAttempts) : WHAT_TO_DO_RETRY,
     attempt: input.attempt + 1,
     terminal,
   };
+}
+
+/** `backlog task edit --comment` refuses a body carrying a standalone `---` line outright. */
+const STANDALONE_RULE_LINE = /^[^\S\n]*-{3,}[^\S\n]*$/gm;
+const MAX_COMMENT_CHARS = 4000;
+const TRUNCATION_TAIL = '\n\n(truncado; ver review.md)';
+
+/**
+ * Makes a body the `backlog` CLI will actually accept. Two failure modes, both measured: a
+ * standalone `---` line is reserved (exit 1, no comment written at all), and an unbounded body —
+ * a reviewer verdict embeds a whole findings list — makes the comment unreadable. A rejected
+ * comment is not a cosmetic loss: the `Blocked` comment is the ONLY channel telling a person why
+ * the task stopped, so losing it turns a diagnosable failure into a silent one.
+ */
+export function sanitizeCommentBody(body: string): string {
+  const withoutRules = body.replace(STANDALONE_RULE_LINE, '___');
+  if (withoutRules.length <= MAX_COMMENT_CHARS) {
+    return withoutRules;
+  }
+  return `${withoutRules.slice(0, MAX_COMMENT_CHARS - TRUNCATION_TAIL.length)}${TRUNCATION_TAIL}`;
+}
+
+/** The `Blocked` comment carries everything design.md decision (m) says a person needs to act. */
+export function formatBlockComment(details: BlockDetails): string {
+  const body = [
+    details.reason,
+    details.question ? `\n${details.question}` : '',
+    `\nRama: ${details.branch}`,
+    details.compareUrl ? `\nPR/compare: ${details.compareUrl}` : '',
+    `\nLog: ${details.logPath}`,
+    `\n${details.whatToDo}`,
+  ].join('');
+  return sanitizeCommentBody(body);
 }
 
 export interface PlanCloseSuccessInput {
@@ -158,12 +805,15 @@ export interface PlanCloseFailureInput {
   attempt: number;
   /** Already known: `saveWork`'s WIP commit-and-push already ran by the time this is called. */
   pushSucceeded: boolean;
+  /** `lanes.json`'s `attempts`; defaults to the shipped cap when the caller has no config. */
+  maxAttempts?: number;
 }
 
 export type PlanCloseInput = PlanCloseSuccessInput | PlanCloseFailureInput;
 
 /**
- * Pure planner. Success returns the happy-path order (spec: "Dispatch close ordering") —
+ * Pure planner. Success returns the happy-path order (spec: "Dispatch close ordering") — starting
+ * at `board-check`, since everything after it reads the board the worker could have edited —
  * `reviewer` inserted only for the local lane, `ac-check` always present, matching the design.md
  * close diagram (`SR -- accepted --> AC` for local, `RV -- frontier --> AC` directly). Failure
  * always starts at `save-work` (spec: "Failure path preserves work before blocking"): a successful
@@ -173,7 +823,10 @@ export type PlanCloseInput = PlanCloseSuccessInput | PlanCloseFailureInput;
  */
 export function planClose(input: PlanCloseInput): ClosePlan {
   if (input.outcome === 'success') {
-    const steps: ClosePlan = [{ kind: 'scope-check' }, { kind: 'format-lint-test' }];
+    // `board-check` FIRST: every step after it trusts what the board says — the scope check reads
+    // the declared files, the triad the test command, the pre-PR gate and the reviewer the
+    // acceptance criteria. Verifying the board last would mean verifying it after acting on it.
+    const steps: ClosePlan = [{ kind: 'board-check' }, { kind: 'scope-check' }, { kind: 'format-lint-test' }];
     if (input.lane === LANE.LOCAL) {
       steps.push({ kind: 'reviewer' });
     }
@@ -187,7 +840,7 @@ export function planClose(input: PlanCloseInput): ClosePlan {
     return steps;
   }
 
-  const details = buildBlockDetails(input);
+  const details = buildBlockDetails({ ...input, maxAttempts: input.maxAttempts ?? DEFAULT_DISPATCH_LIMITS.maxAttempts });
   if (!input.pushSucceeded) {
     return [{ kind: 'save-work' }, { kind: 'block-keep-slot', details }];
   }
@@ -211,6 +864,7 @@ export interface SaveWorkResult {
 }
 
 export interface CloseRunners {
+  boardCheck: () => MechanicalStepResult;
   scopeCheck: () => MechanicalStepResult;
   formatLintTest: () => MechanicalStepResult;
   reviewer: () => MechanicalStepResult;
@@ -230,6 +884,8 @@ export interface ExecuteCloseContext {
   attempt: number;
   branch: string;
   logPath: string;
+  /** `lanes.json`'s `attempts`; defaults to the shipped cap when the caller has no config. */
+  maxAttempts?: number;
 }
 
 /** Reads the failure fields already baked into a `block`/`block-keep-slot` step's details. */
@@ -253,8 +909,30 @@ function peekFailureContext(
 export function executeClose(plan: ClosePlan, runners: CloseRunners, context: ExecuteCloseContext): string[] {
   const executed: string[] = [];
 
+  /**
+   * Runs one mechanical runner, turning a THROW into an ordinary failure result. A `git`, `gh` or
+   * `pnpm` shell-out that blows up (binary missing, ENOENT on the slot, a JSON parse of empty
+   * output) would otherwise escape `executeClose` entirely and skip the save-before-release path —
+   * the one thing design.md decision (k) forbids. The slot stays held and the work stays unsaved.
+   */
+  const attempt = (label: string, run: () => MechanicalStepResult): MechanicalStepResult => {
+    try {
+      return run();
+    } catch (error) {
+      return { ok: false, reason: `${label}-crashed`, question: String(error) };
+    }
+  };
+
   const divert = (reason: string, question: string | undefined, compareUrl: string | undefined): void => {
-    const { pushSucceeded } = runners.saveWork();
+    // A throwing `saveWork` is treated as a FAILED push: the slot is kept for the recovery retry
+    // rather than released over work that may never have been committed.
+    let pushSucceeded: boolean;
+    try {
+      ({ pushSucceeded } = runners.saveWork());
+    } catch (error) {
+      console.error('close.ts: saveWork threw; keeping the slot for recovery:', error);
+      pushSucceeded = false;
+    }
     executed.push('saveWork');
 
     const details = buildBlockDetails({
@@ -264,6 +942,7 @@ export function executeClose(plan: ClosePlan, runners: CloseRunners, context: Ex
       branch: context.branch,
       logPath: context.logPath,
       attempt: context.attempt,
+      maxAttempts: context.maxAttempts ?? DEFAULT_DISPATCH_LIMITS.maxAttempts,
     });
 
     if (pushSucceeded) {
@@ -280,8 +959,17 @@ export function executeClose(plan: ClosePlan, runners: CloseRunners, context: Ex
   for (let index = 0; index < plan.length; index += 1) {
     const step = plan[index];
     switch (step.kind) {
+      case 'board-check': {
+        const result = attempt('board-check', runners.boardCheck);
+        executed.push('boardCheck');
+        if (!result.ok) {
+          divert(result.reason ?? 'board-check-failed', result.question, undefined);
+          return executed;
+        }
+        break;
+      }
       case 'scope-check': {
-        const result = runners.scopeCheck();
+        const result = attempt('scope-check', runners.scopeCheck);
         executed.push('scopeCheck');
         if (!result.ok) {
           divert(result.reason ?? 'scope-check-failed', result.question, undefined);
@@ -290,7 +978,7 @@ export function executeClose(plan: ClosePlan, runners: CloseRunners, context: Ex
         break;
       }
       case 'format-lint-test': {
-        const result = runners.formatLintTest();
+        const result = attempt('format-lint-test', runners.formatLintTest);
         executed.push('formatLintTest');
         if (!result.ok) {
           divert(result.reason ?? 'format-lint-test-failed', result.question, undefined);
@@ -299,7 +987,7 @@ export function executeClose(plan: ClosePlan, runners: CloseRunners, context: Ex
         break;
       }
       case 'reviewer': {
-        const result = runners.reviewer();
+        const result = attempt('reviewer', runners.reviewer);
         executed.push('reviewer');
         if (!result.ok) {
           divert(result.reason ?? 'reviewer-rejected', result.question, undefined);
@@ -308,7 +996,7 @@ export function executeClose(plan: ClosePlan, runners: CloseRunners, context: Ex
         break;
       }
       case 'ac-check': {
-        const result = runners.acCheck();
+        const result = attempt('ac-check', runners.acCheck);
         executed.push('acCheck');
         if (!result.ok) {
           divert(result.reason ?? 'ac-check-failed', result.question, undefined);
@@ -317,7 +1005,7 @@ export function executeClose(plan: ClosePlan, runners: CloseRunners, context: Ex
         break;
       }
       case 'open-pr': {
-        const result = runners.openPr();
+        const result = attempt('open-pr', runners.openPr) as OpenPrResult;
         executed.push('openPr');
         if (!result.ok) {
           divert(result.reason ?? 'open-pr-failed', result.question, result.compareUrl);

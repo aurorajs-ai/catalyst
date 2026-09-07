@@ -233,16 +233,26 @@
       live human-rendered log, then run `pnpm backlog:watch` with no id and confirm it lists the busy
       slot; record evidence on AU-1 (implements backlog-task-dispatcher: Observability of running and
       busy dispatch state)
+- [ ] 9.7 Manual: on a dispatched frontier task, confirm from `stream.jsonl` the three assumptions
+      the whole permission layering rests on, none of them measured in this repo yet — (i)
+      deny-beats-allow-from-any-source: a command the project allow list grants and the lane does not
+      (`fd .`) is REFUSED, while a command the lane grants under a rule broader than the project's
+      (`openspec list`) still runs; (ii) a mid-rule `*` is a wildcard: `Bash(pnpm --filter * test:*)`
+      actually allows `pnpm --filter aurora-back test <file>`; (iii) command splitting: a compound
+      line (`git status && fd .`) is REFUSED rather than admitted by its allowed prefix — the
+      coverage comparison in `guards.ts` assumes all three, and treats a compound candidate as
+      uncovered on that basis; record evidence on AU-1 (implements headless-harness-execution:
+      Headless orchestrator launch configuration)
 
 ## 10. Verification gates
 
-- [ ] 10.1 SPEC CONFORMITY: in a fresh context, with a read-only verifier (Read/Grep/Glob plus Bash
+- [x] 10.1 SPEC CONFORMITY: in a fresh context, with a read-only verifier (Read/Grep/Glob plus Bash
       for the scoped tests only — no edits), walk every requirement and scenario in
       `specs/backlog-task-lifecycle/spec.md`, `specs/backlog-task-dispatcher/spec.md`, and
       `specs/headless-harness-execution/spec.md`, classifying each as implemented, partial, or
       missing with file:line evidence and the covering test; fix any partial or missing requirement
       before proceeding to 10.2
-- [ ] 10.2 FINAL VERIFICATION: run `judgment-day` (blind dual review → fix → re-judge, at most two
+- [x] 10.2 FINAL VERIFICATION: run `judgment-day` (blind dual review → fix → re-judge, at most two
       scoped rounds) over the full diff in fresh context, not by the implementer; resolve every
       confirmed finding
 - [ ] 10.3 Update tracking task AU-1 with the final summary: PR links from section 9's manual runs,

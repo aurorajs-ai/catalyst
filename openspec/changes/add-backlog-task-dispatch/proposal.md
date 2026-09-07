@@ -25,7 +25,7 @@ cheap local lane a measured option rather than a bet.
 - A **task queue in Backlog.md** becomes the audit trail of the triage decision: `.backlog/config.yml`
   declares the five states `To Do`, `Queued`, `In Progress`, `Done`, `Blocked` (no `Review`), the label
   taxonomy `tier:minor|medium|complex`, `lane:local|frontier`, `path:direct|sdd`, `bc:<context>`, the
-  Definition of Done defaults, `auto_commit: true`, `check_active_branches: false`, and an
+  Definition of Done defaults, `auto_commit: false`, `check_active_branches: false`, and an
   `onStatusChange` callback that launches the dispatcher detached. Replacing the default status list is
   a board-vocabulary change, not a code contract: nothing in the repository reads those strings today.
 - A **task-creation protocol**: Minor is executed on the spot with no task (a task only if the user
@@ -182,7 +182,7 @@ work is Framework mode by definition. No `blocking` rule is violated, so nothing
 - **launchd**: a user LaunchAgent runs the reconciler every N minutes; it is the recovery path when
   `onStatusChange` misses an event.
 - **Backlog state**: lives only in the main checkout, reached with `BACKLOG_CWD`; `.backlog/` is tracked,
-  `auto_commit: true`, `check_active_branches: false`; slots never touch their own `.backlog/` copy, and
+  `auto_commit: false`, `check_active_branches: false`; slots never touch their own `.backlog/` copy, and
   `.backlog/` is excluded from work PRs and from the scope check.
 - **Worktrees**: a pool of three reusable slots under `.claude/worktrees/` with neutral names, installing
   dependencies only when the lockfile changed and running with `CLAUDE_PROJECT_DIR` set to the slot; caps

@@ -12,6 +12,12 @@
  * only — a `lane:frontier` task keeps the minimal "trabajemos <id>" entry prompt (spec:
  * "Headless orchestrator entry"), which this module has no part in.
  */
+import {
+  ACCEPTANCE_CRITERIA_HEADING,
+  DEFINITION_OF_DONE_HEADING,
+  parseChecklistItems,
+} from './task-view.js';
+import { workerEditCommand } from './worker-edit.js';
 import type { Task } from './types.js';
 
 // ── Hook precompute (Phase 1 spike 1.3's confirmed approach) ──────────────────
@@ -46,14 +52,26 @@ export interface HookRunners {
 }
 
 /**
- * The representative "prompt" text fed to `inject-prompt-context.ts` for a dispatched task: the
- * task carries no free-text title/description on the `Task` shape the dispatcher reads (see
- * `types.ts`), so the best available signal is its id, its bounded context, and the files it
- * declares — the same three things a human would type into a prompt naming this task and its
- * scope. Exported so `computeHookOutputs`'s expected input is independently testable.
+ * The representative "prompt" text fed to `inject-prompt-context.ts` for a dispatched task: its
+ * bounded context and the files it declares. That is the whole signal the hook needs — it resolves
+ * the BR, HR and skill blocks by BC and by file path, which is the only reason this text exists.
+ *
+ * The `title` the `Task` shape carries is deliberately left OUT. It is prose written for a human
+ * reader, it matches no rule catalog and no skill trigger by design, and adding it would only feed
+ * the matcher words that resolve nothing. Block 1 of the executor envelope already gives the worker
+ * the whole task view, title included, in the format the close reads back.
+ *
+ * The task ID is deliberately NOT in it. It used to lead the string, and the hook matched its own
+ * `task_prefix` against it and injected a whole task block — the same task text the executor
+ * prompt's block 1 already carries verbatim, in the format the close reads. The worker got its task
+ * twice, and the second copy came with the interactive Task Gate framing it has no business walking.
+ * The frontier lane still gets that block, and should: there the hook runs against the REAL prompt
+ * (`trabajemos <id>`), which is the case the block was built for.
+ *
+ * Exported so `computeHookOutputs`'s expected input is independently testable.
  */
 export function buildHookPromptText(task: Task, declaredFiles: readonly string[]): string {
-  return [task.id, task.bc ?? '', ...declaredFiles].filter((part) => part.length > 0).join(' ');
+  return [task.bc ?? '', ...declaredFiles].filter((part) => part.length > 0).join(' ');
 }
 
 /**
@@ -133,54 +151,34 @@ export function extractDelegationContract(skillMdText: string): string {
 
 // ── Envelope extraction from `backlog task view --plain` text ─────────────────
 //
-// `Task` (types.ts) has no structured `acceptanceCriteria`/`dod`/`testCommand` fields — AC and DoD
-// only exist today as `backlog task create --ac/--dod` checklist items, rendered mechanically by
-// `--plain` as a heading, a dashed underline, and `- [ ] #N <text>` lines (verified against a real
-// `backlog task view --plain` capture, see prompt.test.ts). There is no CLI field for a scoped
-// test command at all, so `catalyst-backlog`'s convention (SKILL.md field mapping table) is a
-// `Test command: <cmd>` line inside the task description — `parseTestCommand` reads that
-// convention back out mechanically.
-
-function parseChecklistSection(taskText: string, heading: string): string[] {
-  const headingPattern = new RegExp(`^${heading}:\\s*\\n-+\\s*\\n`, 'm');
-  const match = headingPattern.exec(taskText);
-  if (!match) {
-    return [];
-  }
-  const rest = taskText.slice(match.index + match[0].length);
-  const items: string[] = [];
-  for (const line of rest.split('\n')) {
-    const itemMatch = /^- \[[ xX]\] #\d+ (.+)$/.exec(line);
-    if (itemMatch) {
-      items.push(itemMatch[1]);
-      continue;
-    }
-    break; // a blank line or any other content ends the section.
-  }
-  return items;
-}
+// `Task` (types.ts) has no structured `acceptanceCriteria`/`dod` fields — both only exist today as
+// `backlog task create --ac/--dod` checklist items. The `--plain` checklist format itself is owned
+// by `task-view.ts` (one parser for one format, `parseTestCommand` included); the two readers below
+// just drop the checked state, which an executor prompt has no use for.
 
 /** Extracts `--ac`-created acceptance criteria from `backlog task view --plain` output. */
 export function parseAcceptanceCriteria(taskText: string): string[] {
-  return parseChecklistSection(taskText, 'Acceptance Criteria');
+  return parseChecklistItems(taskText, ACCEPTANCE_CRITERIA_HEADING).map((item) => item.text);
+}
+
+/**
+ * The same criteria WITH their `#N`, for the operating envelope. The reviewer only needs the texts
+ * (it judges, it does not tick); the executor needs the index, because that is the argument
+ * `backlog task edit --check-ac` takes.
+ */
+export function parseIndexedAcceptanceCriteria(taskText: string): { index: number; text: string }[] {
+  return parseChecklistItems(taskText, ACCEPTANCE_CRITERIA_HEADING).map((item) => ({ index: item.index, text: item.text }));
 }
 
 /** Extracts `--dod`-created Definition of Done items from `backlog task view --plain` output. */
 export function parseDefinitionOfDone(taskText: string): string[] {
-  return parseChecklistSection(taskText, 'Definition of Done');
-}
-
-const TEST_COMMAND_LINE = /^(?:Scoped )?test command:\s*(.+)$/im;
-
-/** Extracts the `catalyst-backlog` convention's "Test command: <cmd>" description line, or
- * `null` when the task's description does not declare one. */
-export function parseTestCommand(taskText: string): string | null {
-  const match = TEST_COMMAND_LINE.exec(taskText);
-  return match ? match[1].trim() : null;
+  return parseChecklistItems(taskText, DEFINITION_OF_DONE_HEADING).map((item) => item.text);
 }
 
 const COMMENTS_HEADING = /^Comments:\s*\n-+\s*\n/m;
 const COMMENT_ENTRY_HEADING = /^#\d+ - .+\(UTC\)$/m;
+/** Any other `--plain` section heading (`Implementation Notes:` + its dashed underline). */
+const NEXT_SECTION_HEADING = /\n[A-Z][^\n:]*:\n-{5,}\n/;
 
 /**
  * Extracts the most recent comment's body from `backlog task view --plain` output's "Comments:"
@@ -198,8 +196,12 @@ export function parseLastComment(taskText: string): string | null {
     return null;
   }
   const lastStart = entryStarts[entryStarts.length - 1]!;
-  const afterLastHeading = section.slice(lastStart).replace(/^#\d+ - .+\(UTC\)\n/, '');
-  const body = afterLastHeading.split(/\n\s*\n/)[0]!.trim();
+  // The body runs to the NEXT comment heading, not to the first blank line: a `Blocked` comment is
+  // routinely several paragraphs (cause, then a bulleted list, then what to do), and cutting at the
+  // blank line handed the retry prompt only its first sentence.
+  const afterHeading = section.slice(lastStart).replace(/^#\d+ - .+\(UTC\)\n/, '');
+  const nextSection = NEXT_SECTION_HEADING.exec(afterHeading);
+  const body = (nextSection ? afterHeading.slice(0, nextSection.index) : afterHeading).trim();
   return body.length > 0 ? body : null;
 }
 
@@ -209,7 +211,20 @@ export interface OperatingEnvelope {
   allowedFiles: readonly string[];
   forbiddenPaths: readonly string[];
   testCommand: string;
-  acceptanceCriteria: readonly string[];
+  /** The worker's own task id: the `backlog` grant, and every command below, are scoped to it. */
+  taskId: string;
+  /**
+   * The one board-write command the launch granted (`worker-edit.ts`'s `workerEditCommand`),
+   * already bound to this task id. Passed in rather than composed here so the string the prompt
+   * prints and the string the permission rule was built from are the same one — a drift between
+   * them is a command the worker is told to run and then denied.
+   */
+  editCommand: string;
+  /**
+   * Rendered WITH the `#N` the CLI prints, because that number is the argument `--check-ac` takes.
+   * Texts alone left the worker to guess an index, and a wrong guess ticks someone else's criterion.
+   */
+  acceptanceCriteria: readonly { index: number; text: string }[];
   dod: readonly string[];
 }
 
@@ -262,6 +277,36 @@ function renderSkillPathsBlock(skillPaths: readonly string[]): string {
   return lines.join('\n');
 }
 
+/**
+ * How to tick a criterion, and why it is not optional. Nothing in the prompt used to say ANY of
+ * this, while the close's pre-PR gate fails the attempt on the first unchecked criterion — so the
+ * lane was one instruction short of a run that could ever pass.
+ *
+ * The command is the dispatcher's `worker-edit.ts` wrapper, not the `backlog` CLI: a permission
+ * rule matches a PREFIX, so `Bash(backlog task edit <id> --notes:*)` still admitted a trailing
+ * `--status Done`. The wrapper validates the whole argv, which is why it — and not the flag order —
+ * is what a refusal comes from.
+ */
+function renderTickingInstructions(envelope: OperatingEnvelope): string[] {
+  return [
+    '### Ticking your acceptance criteria (REQUIRED before you finish)',
+    '',
+    `- Tick each criterion as you produce the evidence for it: \`${envelope.editCommand} --check-ac <N>\`,`,
+    '  with the `#N` shown above.',
+    `- Record the evidence with \`${envelope.editCommand} --append-notes "<what proves it>"\` (or`,
+    '  `--notes` to replace them wholesale). A tick with no evidence behind it is a claim, not a result.',
+    `- Read your own task back with \`${envelope.editCommand} --view\`. That is the only read you are`,
+    '  granted: the `backlog` CLI itself is not.',
+    '- That wrapper is your ONLY channel to the board, and it reads the whole command line: only',
+    '  `--check-ac`, `--notes`, `--append-notes` and `--plan`, each at most once. Anything else — `-s`,',
+    '  `--status`, `--ac`, `--acceptance-criteria`, `--title`, `--desc`, a repeated flag, a second task',
+    '  id — exits 2 without writing, wherever in the command line it appears.',
+    '- Your own status and your own criteria are not yours to change: the close re-reads both and fails',
+    '  the attempt if either moved.',
+    '- Leaving any criterion unchecked BLOCKS the attempt at the close, however good the code is.',
+  ];
+}
+
 function renderEnvelopeBlock(envelope: OperatingEnvelope, retry: RetryContext | undefined): string {
   const lines: string[] = [
     '## Operating envelope',
@@ -276,20 +321,88 @@ function renderEnvelopeBlock(envelope: OperatingEnvelope, retry: RetryContext | 
     envelope.testCommand,
     '',
     '### Acceptance criteria',
-    ...envelope.acceptanceCriteria.map((ac) => `- ${ac}`),
+    ...envelope.acceptanceCriteria.map((ac) => `- #${ac.index} ${ac.text}`),
+    '',
+    ...renderTickingInstructions(envelope),
     '',
     '### Definition of Done',
     ...envelope.dod.map((item) => `- ${item}`),
   ];
 
   if (retry) {
-    lines.push('', '## Retry — this attempt continues a prior failed one', '', '### Prior Blocked comment', retry.blockedComment);
-    if (retry.reviewerFindings) {
-      lines.push('', '### Reviewer findings', retry.reviewerFindings);
-    }
+    lines.push('', renderRetryBlock(retry));
   }
 
   return lines.join('\n');
+}
+
+/**
+ * The prior attempt's `Blocked` comment and reviewer findings, as a prompt block. Exported because
+ * BOTH lanes need it: the local lane appends it to the assembled envelope, and the frontier lane —
+ * whose prompt is just `trabajemos <id>` — appends it to that. Without it a frontier retry started
+ * in fresh context with no idea why the previous attempt was blocked, and reliably repeated it.
+ */
+export function renderRetryBlock(retry: RetryContext): string {
+  const lines = ['## Retry — this attempt continues a prior failed one', '', '### Prior Blocked comment', retry.blockedComment];
+  if (retry.reviewerFindings) {
+    lines.push('', '### Reviewer findings', retry.reviewerFindings);
+  }
+  return lines.join('\n');
+}
+
+/**
+ * The frontier lane's whole user prompt: the same deterministic `trabajemos <id>` entry an
+ * interactive session uses (spec: "Headless orchestrator entry"), plus the retry block when this is
+ * not the first attempt. The orchestrator reads the task itself through the harness, so it needs no
+ * envelope — but nothing in the board tells it that a PREVIOUS attempt failed or why, and a retry
+ * that starts in fresh context without that reliably reproduces the failure it is retrying.
+ */
+export function buildFrontierPrompt(taskId: string, retry?: RetryContext): string {
+  const entry = `trabajemos ${taskId}`;
+  return retry ? [entry, '', '---', '', renderRetryBlock(retry)].join('\n') : entry;
+}
+
+// ── The frontier lane's system-prompt addendum ────────────────────────────────
+
+export interface BuildFrontierAddendumInput {
+  /** `.claude/skills/catalyst-backlog/frontier-worker-addendum.md`, verbatim. */
+  template: string;
+  taskId: string;
+  /** Where the granted wrapper lives — the MAIN checkout's copy, never the slot's. */
+  mainCheckoutPath: string;
+}
+
+/** The only placeholders the template may use; anything else is a typo the worker would read raw. */
+const FRONTIER_ADDENDUM_PLACEHOLDER = /\{\{([A-Z_]+)\}\}/g;
+
+/**
+ * Renders the frontier worker's system-prompt addendum: the short list of facts a DISPATCHED run
+ * adds to what `CLAUDE.md` already says, with the per-launch parts (the task id and the wrapper
+ * command bound to it) filled in.
+ *
+ * It exists because the frontier lane was launched with no system-prompt file at all. `CLAUDE.md`
+ * describes an interactive session — it knows nothing about `worker-edit.ts` — so the worker reached
+ * for `backlog task edit`, was denied, and finished with every acceptance criterion unticked; the
+ * close's AC gate then failed the attempt for a command nobody had told it about.
+ *
+ * The static file is the TEMPLATE (a skill file people can read and edit); the dynamic halves are
+ * rendered here, per attempt, and written into the attempt directory. Pure — the caller reads the
+ * template and writes the result.
+ */
+export function buildFrontierAddendum(input: BuildFrontierAddendumInput): string {
+  const values: Record<string, string> = {
+    TASK_ID: input.taskId,
+    WORKER_EDIT_COMMAND: workerEditCommand(input.mainCheckoutPath, input.taskId),
+  };
+  return input.template.replace(FRONTIER_ADDENDUM_PLACEHOLDER, (_match, name: string) => {
+    const value = values[name];
+    if (value === undefined) {
+      // Left in place it would reach the worker as literal `{{...}}` text — a system prompt that
+      // reads as a broken template is a system prompt nobody follows.
+      throw new Error(`buildFrontierAddendum: unknown placeholder {{${name}}} in the addendum template`);
+    }
+    return value;
+  });
 }
 
 /**

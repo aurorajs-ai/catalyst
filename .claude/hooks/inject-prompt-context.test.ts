@@ -30,6 +30,8 @@ import {
   buildHarnessRulesBlock,
   buildSkillPointersBlock,
   buildTaskBlock,
+  isDispatchedRun,
+  resolveBoardRoot,
   scoreKeywords,
 } from './inject-prompt-context.ts';
 
@@ -245,6 +247,14 @@ describe('buildTaskBlock — matching (task 7.1)', () => {
     assert.ok(block);
   });
 
+  it('keeps a dotted subtask suffix whole (AU-3.1 is not AU-3)', () => {
+    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos au-3.1', (id) => {
+      assert.equal(id, 'AU-3.1');
+      return 'Title: Child task\nStatus: To Do';
+    });
+    assert.ok(block);
+  });
+
   it('is word-bounded — a prefix glued to a preceding letter is not a match', () => {
     const block = buildTaskBlock(taskFixtureRoot, 'algo-eau-12 no es una tarea', () => {
       throw new Error('viewTask must not be called on a non-word-boundary match');
@@ -297,6 +307,50 @@ describe('buildTaskBlock — fail-open contract (task 7.1)', () => {
     } finally {
       rmSync(noConfigRoot, { recursive: true, force: true });
     }
+  });
+});
+
+// L3: the board lives ONLY in the main checkout. A dispatched worker runs in a worktree slot whose
+// own `.backlog/` copy holds no tasks, so a hook that derives the board root from its cwd finds no
+// `task_prefix`, matches nothing, and injects no task block at all.
+describe('resolveBoardRoot — BACKLOG_CWD wins over the derived repo root', () => {
+  it('uses BACKLOG_CWD when the caller set it', () => {
+    assert.equal(resolveBoardRoot('/slots/dispatch-a', { BACKLOG_CWD: '/main/checkout' }), '/main/checkout');
+  });
+
+  it('falls back to the derived repo root when it is absent or blank', () => {
+    assert.equal(resolveBoardRoot('/slots/dispatch-a', {}), '/slots/dispatch-a');
+    assert.equal(resolveBoardRoot('/slots/dispatch-a', { BACKLOG_CWD: '   ' }), '/slots/dispatch-a');
+  });
+});
+
+describe('isDispatchedRun', () => {
+  it('is true only for the dispatcher own sentinel value', () => {
+    assert.equal(isDispatchedRun({ BACKLOG_DISPATCH_ACTIVE: '1' }), true);
+    assert.equal(isDispatchedRun({ BACKLOG_DISPATCH_ACTIVE: '0' }), false);
+    assert.equal(isDispatchedRun({}), false);
+  });
+});
+
+// L3: in a dispatched run the Task Gate has already been walked by the dispatcher — it set the task
+// `In Progress` before the worker existed, and the worker may not write the status at all. Pointing
+// a headless worker at the interactive gate invites exactly the write the close then fails it for.
+describe('buildTaskBlock — the footer depends on who is reading it', () => {
+  const view = (): string => 'Title: Fix the thing\nStatus: In Progress';
+
+  it('interactive: points at the Task Gate for the intent judgment', () => {
+    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos au-12', view, false);
+    assert.ok(block);
+    assert.match(block, /Task Gate/);
+    assert.ok(!/despachada/i.test(block));
+  });
+
+  it('dispatched: states the fact and forbids the status write instead', () => {
+    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos au-12', view, true);
+    assert.ok(block);
+    assert.match(block, /Ejecución despachada/);
+    assert.match(block, /no cambies su estado/);
+    assert.ok(!/Task Gate/.test(block), 'a headless worker has no interactive gate to follow');
   });
 });
 
