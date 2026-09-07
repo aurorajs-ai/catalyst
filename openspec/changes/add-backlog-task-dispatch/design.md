@@ -553,11 +553,11 @@ unchecked criterion blocks the attempt, `needs-guidance` as the end of a run tha
 no `git`/`gh`/install. Without it the frontier worker knew nothing about the wrapper, reached for
 `backlog task edit`, was denied, and failed the AC gate every time.
 
-The local lane's user prompt is assembled from five blocks, in order: (1) the task text (`backlog task view AU-nn --plain`), followed immediately by the WORKING DIRECTORY block — the slot path, "every path in this task is relative to it", and the main checkout named as a tree the worker must never touch (the AU-5 executor read the board file's path out of the task text and aimed its first `Edit` at the main checkout); (2) the hook
+The local lane's user prompt is assembled from six blocks, in order: (1) the task text (`backlog task view AU-nn --plain`), followed immediately by (2) the WORKING DIRECTORY block — the slot path, "every path in this task is relative to it", and the main checkout named as a tree the worker must never touch (the AU-5 executor read the board file's path out of the task text and aimed its first `Edit` at the main checkout); (3) the hook
 output — `inject-prompt-context.ts` over the task text and `business-rules-injector.ts` over each
-declared file, both fed synthetic stdin; (3) the exact `SKILL.md` paths matched for this task; (4) the
+declared file, both fed synthetic stdin; (4) the exact `SKILL.md` paths matched for this task; (5) the
 delegation contract verbatim (`skill_resolution` and `status` reporting fields plus the escalation
-protocol from `.claude/skills/catalyst-delegation/SKILL.md`); (5) the operating envelope — allowed files,
+protocol from `.claude/skills/catalyst-delegation/SKILL.md`); (6) the operating envelope — allowed files,
 forbidden paths, the scoped test command, AC and DoD, and on a retry the previous `Blocked` comment and
 reviewer findings.
 
