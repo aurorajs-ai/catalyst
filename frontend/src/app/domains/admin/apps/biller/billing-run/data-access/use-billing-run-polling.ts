@@ -66,31 +66,41 @@ export function useBillingRunPolling(
   const loading = signal(false);
   const failed = signal(false);
 
-  // Armed until the run reaches a state it cannot advance from. `resumed` records that an operator
-  // retried a customer, which is the only thing that moves a COMPLETED_WITH_ERRORS run: before a
-  // retry that state is at rest, after one it is in flight again.
+  // Armed until there is nothing left to watch.
   let armed = true;
-  let resumed = false;
   let consecutiveFailures = 0;
 
-  function applyState(state: BillerBillingRunStateEnum): void {
+  /**
+   * Decides, from the tick that has just landed WHOLE, whether the next one is worth a request.
+   *
+   * The run state alone cannot answer this for `COMPLETED_WITH_ERRORS`. That is the one state a run
+   * cannot leave on its own, so at first sight it means "at rest" — but it is ALSO the state a run
+   * sits in while a retried customer is being re-processed: the retry handler never writes the run
+   * state, because the run keeps that state while any customer is still unresolved. Believing the
+   * state would freeze the screen mid-retry, and the operator has no way to ask again.
+   *
+   * The counters this tick already carries do answer it, on two grounds. A pending job anywhere is
+   * work in flight: enqueuing a retry moves one CUSTOMER job from failed to pending and commits
+   * that before the mutation returns. And a run in this state with NO unresolved error left is a
+   * run the rollup is about to move out of it — measured against the running engine, a retry can
+   * land before the restart's own read, and resting there would leave the screen showing a state
+   * the run has already left, with the resolved error still on it.
+   *
+   * So the run is at rest here only when nothing is pending AND an unresolved error remains, which
+   * is precisely the case an operator has to act on.
+   */
+  function applyProgress(): void {
+    const state = run()?.state;
+    if (!state) return;
+
     if (TERMINAL_STATES.includes(state)) {
       armed = false;
-      resumed = false;
       return;
     }
 
     if (state === BillerBillingRunStateEnum.COMPLETED_WITH_ERRORS) {
-      // A restart buys exactly ONE reading of this state and no more. The retry's worker has not
-      // necessarily moved the run by the time `restart()` reads it, so believing the first reading
-      // would disarm the poll before the retry could show. Believing every reading is worse: a run
-      // that settles BACK here is at rest again, and polling it costs three requests every three
-      // seconds for as long as the screen stays open.
-      if (resumed) {
-        resumed = false;
-        return;
-      }
-      armed = false;
+      const inFlight = stages().some((stage) => (stage?.jobsPending ?? 0) > 0);
+      armed = inFlight || errors().length === 0;
     }
   }
 
@@ -122,16 +132,16 @@ export function useBillingRunPolling(
       if (settled === 3) {
         loading.set(false);
         settle(ok);
+        // Only now: the decision reads the run AND its stages, and a half-landed tick would
+        // weigh this tick's state against the previous tick's counters.
+        if (ok) applyProgress();
       }
     };
 
     service.findRun(id).subscribe({
       next: (value) => {
         // A failed read must NOT blank the screen, so the snapshot is only replaced on success.
-        if (value) {
-          run.set(value);
-          applyState(value.state);
-        }
+        if (value) run.set(value);
         done(true);
       },
       error: () => done(false),
@@ -157,7 +167,6 @@ export function useBillingRunPolling(
   function restart(): void {
     consecutiveFailures = 0;
     failed.set(false);
-    resumed = true;
     armed = true;
     doFetch();
   }

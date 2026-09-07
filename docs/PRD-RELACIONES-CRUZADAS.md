@@ -13,9 +13,9 @@ esa relación en **todas** las capas menos en la única que tiene que resolverla
 
 ## 2. Qué se rompe, en concreto
 
-El **listado de ejecuciones** carga vacío. La tabla dice "No se encontraron procesos de facturación"
-sobre cinco filas que sí están en la base de datos, porque la columna "Cuenta" pide la relación y el
-servidor rechaza la consulta entera:
+El **listado de ejecuciones** cargaba vacío. La tabla decía "No se encontraron procesos de
+facturación" sobre cinco filas que sí estaban en la base de datos, porque la columna "Cuenta" pedía
+la relación y el servidor rechazaba la consulta entera:
 
 ```
 Unknown relation "launchedByAccount" requested on "BillerBillingRun"
@@ -107,9 +107,11 @@ declarada en `businessPartnerPortalSupplierDocument` dentro de
 `business-partner-portal.relations.ts` — solo lo están `businessPartner` y `purchaseInvoiceHeader`.
 Un dato que falta y nadie avisa.
 
-**Modo ruidoso.** Medido en `/biller/billing-run`: la paginación pide
-`relations: { launchedByAccount: true }` y el servidor rechaza la consulta entera con el mensaje del
-apartado 2. Cero filas.
+**Modo ruidoso.** Medido en `/biller/billing-run` **antes del arreglo local de esta rama**, que
+quitó la columna "Cuenta" y con ella la petición (una regresión la devolvería, y por eso
+`billing-run.cross-context.spec.ts` la vigila). Entonces la paginación pedía
+`relations: { launchedByAccount: true }` y el servidor rechazaba la consulta entera con el mensaje
+del apartado 2. Cero filas.
 
 **La misma forma de petición, dos respuestas opuestas.** La sospecha está en
 `assertKnownRelations` (`packages/core-back/.../drizzle-base.repository.ts`), que empieza con

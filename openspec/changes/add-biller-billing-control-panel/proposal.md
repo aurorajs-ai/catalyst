@@ -128,7 +128,7 @@ New hand-written files inside the same module:
 - `features/billing-run-launch-panel.component.ts` — period + cycle + Facturar + delete
 - `features/billing-run-stepper.component.ts` — the six stages and their counters
 - `features/billing-run-errors.component.ts` — unresolved errors and per-customer retry
-- `features/billing-run-panel.view.ts` — the pure projection functions (current step, per-stage
+- `data-access/billing-run.derive.ts` — the pure projection functions (current step, per-stage
   status, distinct cycles, period formatting) and their spec
 - `data-access/billing-run-control.service.ts` — the Apollo calls for the three scalar mutations and
   the panel's reads

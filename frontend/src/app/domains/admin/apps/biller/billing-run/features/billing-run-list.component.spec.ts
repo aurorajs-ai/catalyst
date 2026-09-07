@@ -157,6 +157,9 @@ describe('BillingRunListComponent control plane', () => {
       permissionsLoaded.set(false);
       const component = build();
 
+      // Flush while the account is STILL unsettled: without this the effect has simply not run
+      // yet, and the assertion below would hold for any effect body at all.
+      TestBed.tick();
       expect(control.getCustomerCycles).not.toHaveBeenCalled();
       expect(component['cycles']()).toBeNull();
 
@@ -178,11 +181,19 @@ describe('BillingRunListComponent control plane', () => {
 
     // The failure leaves the master UNKNOWN, never "empty": the panel must not claim a fact about
     // a master it could not read.
-    it('leaves the master unknown when the read is refused', () => {
+    it('records a refused read as refused, and leaves the master unknown', () => {
       const component = build({ cycles: throwError(() => new Error('403')) });
       TestBed.tick();
 
       expect(component['cycles']()).toBeNull();
+      expect(component['cyclesFailed']()).toBe(true);
+    });
+
+    it('records no failure when the read simply answers', () => {
+      const component = build();
+      TestBed.tick();
+
+      expect(component['cyclesFailed']()).toBe(false);
     });
 
     it('records an empty master only when the read actually answered empty', () => {
@@ -229,6 +240,35 @@ describe('BillingRunListComponent control plane', () => {
       }
 
       expect(apollo.query.mock.calls.length - before).toBe(BILLING_RUN_POLLING_FAILURE_BUDGET);
+    });
+
+    // "Consecutive" has to mean consecutive. A budget that cannot be refilled turns a nine-second
+    // blip into a dead screen for the rest of the visit, and the tick's own success handler cannot
+    // refill it — once the budget stops the tick, nothing inside it runs again.
+    it('resumes re-reading after a read lands, however it was issued', async () => {
+      const component = build({ seededRunState: State.IN_PROGRESS });
+      apollo.query.mockReturnValue(throwError(() => new Error('api down')));
+      for (let i = 0; i < BILLING_RUN_POLLING_FAILURE_BUDGET; i++) {
+        await vi.advanceTimersByTimeAsync(BILLING_RUN_POLLING_INTERVAL_MS);
+      }
+
+      apollo.query.mockReturnValue(
+        of({
+          data: {
+            pagination: {
+              total: 1,
+              count: 1,
+              rows: [{ __typename: 'BillerBillingRun', id: 'run-1', rowId: 1, state: State.IN_PROGRESS }],
+            },
+          },
+        }),
+      );
+      await component.onLaunch({ period: '202611', cycle: 'C01' });
+      const afterRecovery = apollo.query.mock.calls.length;
+
+      await vi.advanceTimersByTimeAsync(BILLING_RUN_POLLING_INTERVAL_MS * 2);
+
+      expect(apollo.query.mock.calls.length).toBe(afterRecovery + 2);
     });
   });
 

@@ -57,20 +57,23 @@ import { toPeriod } from '../data-access/billing-run.derive';
 
       @if (canLaunch()) {
         <div class="flex flex-col gap-1">
+          <!-- The for attribute targets the select's inner button, which is the labelable control;
+               the host custom element is not one. It is dropped when no select is rendered, so the
+               caption never points at an id that is not on the page. -->
           <label
             class="text-muted-foreground text-xs"
-            for="billing-run-cycle"
+            [attr.for]="showSelect() ? 'billing-run-cycle' : null"
           >
             {{ t('biller.billing-run.Cycle') }}
           </label>
-          @if (cyclesUnknown()) {
+          @if (cyclesFailed()) {
             <p
               class="text-muted-foreground max-w-xs text-sm"
-              data-testid="cycles-unknown-message"
+              data-testid="cycles-failed-message"
             >
               {{ t('biller.billing-run.CyclesUnavailable') }}
             </p>
-          } @else if (availableCycles().length > 0) {
+          } @else if (showSelect()) {
             <hlm-select
               class="w-40"
               data-testid="launch-cycle"
@@ -78,7 +81,7 @@ import { toPeriod } from '../data-access/billing-run.derive';
               (ngModelChange)="cycle.set($event)"
             >
               <hlm-select-trigger
-                id="billing-run-cycle"
+                buttonId="billing-run-cycle"
                 class="h-9 w-full"
                 size="sm"
               >
@@ -92,7 +95,7 @@ import { toPeriod } from '../data-access/billing-run.derive';
                 </hlm-select-group>
               </hlm-select-content>
             </hlm-select>
-          } @else {
+          } @else if (cycles() !== null) {
             <p
               class="text-muted-foreground max-w-xs text-sm"
               data-testid="no-cycle-message"
@@ -140,12 +143,17 @@ import { toPeriod } from '../data-access/billing-run.derive';
 })
 export class BillingRunLaunchPanelComponent {
   /**
-   * Distinct billing cycles present in the customer master. THREE states, and the difference
-   * matters on screen: a list means those are the cycles, an EMPTY list means the master was read
-   * and carries none, and `null` means the master is not known yet — the read has not answered, or
-   * it was refused. Only the empty list may claim anything about the master.
+   * Distinct billing cycles present in the customer master: a list means those are the cycles, an
+   * EMPTY list means the master was read and carries none, and `null` means it has not answered
+   * yet. Only the empty list may claim anything about the master.
    */
   readonly cycles = input.required<string[] | null>();
+  /**
+   * True when the read was REFUSED, which is a different thing from not having answered yet. Both
+   * leave the operator without a cycle, but only one of them is worth telling them about — saying
+   * "could not be read, reload the screen" during a normal sub-second load is its own falsehood.
+   */
+  readonly cyclesFailed = input(false);
   /** True while a launch is awaiting its answer, so a second press cannot double-launch. */
   readonly launching = input(false);
 
@@ -162,10 +170,12 @@ export class BillingRunLaunchPanelComponent {
     this.account.hasPermission('biller.billingRun.cancel'),
   );
 
-  /** True while the customer master has not been read, so no claim about it can be made. */
-  protected readonly cyclesUnknown = computed(() => this.cycles() === null);
-  /** The cycles to offer, with the unknown state flattened to none. */
+  /** The cycles to offer, with the not-answered-yet state flattened to none. */
   protected readonly availableCycles = computed(() => this.cycles() ?? []);
+  /** Whether there is a control to render at all, and therefore a control to label. */
+  protected readonly showSelect = computed(
+    () => !this.cyclesFailed() && this.availableCycles().length > 0,
+  );
 
   /** What the `<input type="month">` holds, `YYYY-MM`. */
   readonly monthValue = signal('');

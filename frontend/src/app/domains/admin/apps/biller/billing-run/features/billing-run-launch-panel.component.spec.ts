@@ -11,9 +11,19 @@ describe('BillingRunLaunchPanelComponent', () => {
   let fixture: ComponentFixture<BillingRunLaunchPanelComponent>;
 
   function setup(
-    options: { cycles?: string[] | null; launching?: boolean; permissions?: string[] } = {},
+    options: {
+      cycles?: string[] | null;
+      cyclesFailed?: boolean;
+      launching?: boolean;
+      permissions?: string[];
+    } = {},
   ) {
-    const { cycles = ['C01'], launching = false, permissions = [LAUNCH, CANCEL] } = options;
+    const {
+      cycles = ['C01'],
+      cyclesFailed = false,
+      launching = false,
+      permissions = [LAUNCH, CANCEL],
+    } = options;
 
     TestBed.configureTestingModule({
       imports: [
@@ -33,6 +43,7 @@ describe('BillingRunLaunchPanelComponent', () => {
 
     fixture = TestBed.createComponent(BillingRunLaunchPanelComponent);
     fixture.componentRef.setInput('cycles', cycles);
+    fixture.componentRef.setInput('cyclesFailed', cyclesFailed);
     fixture.componentRef.setInput('launching', launching);
     fixture.detectChanges();
   }
@@ -133,29 +144,54 @@ describe('BillingRunLaunchPanelComponent', () => {
     expect(byTestId<HTMLButtonElement>('delete-month-button')!.disabled).toBe(true);
   });
 
-  // Three states, not two. "No cycle to bill: no customer carries a billing cycle" is a claim about
-  // the customer master, and it must not be made when the master was never read — a cycles request
-  // that has not answered yet, or that was refused, is not an empty master.
-  it('says nothing about the customer master while the cycles are not known', () => {
+  // Three states, not two, and the third splits again. "No cycle to bill: no customer carries a
+  // billing cycle" is a claim about the customer master and must not be made when the master was
+  // never read. "Could not be read, reload the screen" is a claim about the REQUEST, and must not
+  // be made while it is simply still in flight.
+  it('says nothing at all while the cycles have not answered yet', () => {
     setup({ cycles: null });
 
     expect(byTestId('no-cycle-message')).toBeNull();
-    expect(byTestId('cycles-unknown-message')).not.toBeNull();
+    expect(byTestId('cycles-failed-message')).toBeNull();
     expect(byTestId('launch-cycle')).toBeNull();
   });
 
-  it('keeps the launch unavailable while the cycles are not known', () => {
+  it('keeps the launch unavailable while the cycles have not answered yet', () => {
     setup({ cycles: null });
     typeMonth('2026-07');
 
     expect(byTestId<HTMLButtonElement>('launch-button')!.disabled).toBe(true);
   });
 
+  it('reports a refused read as a refused read, not as an empty master', () => {
+    setup({ cycles: null, cyclesFailed: true });
+
+    expect(byTestId('cycles-failed-message')).not.toBeNull();
+    expect(byTestId('no-cycle-message')).toBeNull();
+    expect(byTestId('launch-cycle')).toBeNull();
+  });
+
   it('claims an empty master only once the master was actually read', () => {
     setup({ cycles: [] });
 
     expect(byTestId('no-cycle-message')).not.toBeNull();
-    expect(byTestId('cycles-unknown-message')).toBeNull();
+    expect(byTestId('cycles-failed-message')).toBeNull();
+  });
+
+  // The label has to name the control the operator focuses, which is the button the select renders
+  // — the host custom element is not labelable, so pointing at it names nothing.
+  it('names the cycle control with the caption above it', () => {
+    setup({ cycles: ['C01', 'C02'] });
+
+    const label = fixture.nativeElement.querySelector('label[for="billing-run-cycle"]');
+    expect(label).not.toBeNull();
+    expect(document.getElementById('billing-run-cycle')!.tagName).toBe('BUTTON');
+  });
+
+  it('points the caption at nothing when there is no control to point at', () => {
+    setup({ cycles: [] });
+
+    expect(fixture.nativeElement.querySelector('label[for="billing-run-cycle"]')).toBeNull();
   });
 
   it('offers no launch control without the launch permission', () => {

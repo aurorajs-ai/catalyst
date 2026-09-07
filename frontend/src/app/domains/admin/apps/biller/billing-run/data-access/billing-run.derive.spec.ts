@@ -245,6 +245,32 @@ describe('resolveDistinctCycles', () => {
   });
 });
 
+describe('resolveRunToCancel', () => {
+  const registry = (currentBillingRunId: string | null) =>
+    ({
+      __typename: 'BillerBillingPeriod',
+      id: 'p1',
+      period: '202607',
+      currentBillingRunId,
+    }) as never;
+
+  it('resolves the period to the ONE run its registry entry carries', () => {
+    expect(resolveRunToCancel(registry('run-7'))).toBe('run-7');
+  });
+
+  it('resolves a period with no registry entry to nothing to delete', () => {
+    expect(resolveRunToCancel(null)).toBeNull();
+    expect(resolveRunToCancel(undefined)).toBeNull();
+  });
+
+  // The deletion this gates is PHYSICAL and irreversible, so an entry whose run is gone must never
+  // fall back to the most recent run of that period — the history keeps every cancelled attempt.
+  it('resolves an entry with no run to nothing to delete rather than guessing', () => {
+    expect(resolveRunToCancel(registry(null))).toBeNull();
+    expect(resolveRunToCancel(registry(''))).toBeNull();
+  });
+});
+
 describe('toPeriod', () => {
   it('converts a month input value to the AAAAMM the engine takes', () => {
     expect(toPeriod('2026-07')).toBe('202607');
