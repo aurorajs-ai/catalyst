@@ -83,6 +83,7 @@
     "Role": "Rol",
     "RoleDetails": "Detalles del rol",
     "RoleDetailsDescription": "Rellena la información del rol.",
+    "PermissionsSessionRestartNotice": "Los permisos que vincules aquí no se aplican en la sesión actual. Quien tenga este rol debe cerrar sesión y volver a entrar para verlos.",
     "RowId": "Id de fila",
     "Title": "Roles"
   },

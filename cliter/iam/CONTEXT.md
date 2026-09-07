@@ -47,3 +47,40 @@ Core identity and access management domain handling authentication, authorizatio
 - **JSONB for Permissions**: denormalizedPermissions uses JSONB for efficient key existence checks.
 - **Additional APIs**: check-unique-username, check-unique-email for validation; update-me for self-service profile updates.
 - **Excluded Operations**: Most aggregates exclude raw SQL, upsert, and batch operations for security.
+
+## Seeded permissions need a manual role assignment
+
+Every bounded context seeds its permissions with `roleIds: []` **on purpose** (see any
+`<bc>.seed.ts`). Linking a permission to a role is a human decision, taken in the IAM panel. No
+process does it automatically, and none should.
+
+Nothing fails when the step is pending, so the gap is easy to miss. The `biller` bounded context
+shipped three changes with its 88 permissions assigned to no role: its section never appeared in the
+sidebar, because navigation filters on `biller.access`. The symptom is worse on a screen whose
+controls are permission-gated — the screen paints nothing and looks broken.
+
+### 1. List the permissions that have no role
+
+Run this from the `backend/` directory. It reads the database and writes nothing:
+
+```bash
+pnpm exec tsx scripts/iam/permissions-without-role.ts
+```
+
+It prints the orphan permissions grouped by bounded context, and exits non-zero when it finds any.
+Run it after delivering a change that seeds new permissions. It stays silent once every permission
+has a role, so the output means something when it appears.
+
+### 2. Assign them to a role — a person does this
+
+1. Open the IAM panel, Roles, and the role you want.
+2. Use the **Link** dialog of the Permissions card.
+3. Set the page size to **All**, so the whole set is selected at once instead of page by page.
+
+### 3. Sign out and sign in again
+
+`denormalizedPermissions` is a snapshot on the account, recomputed only when the account loader asks
+for `refreshPermissions` — which happens when the token is issued, that is, at sign-in. A permission
+linked mid-session is invisible until the person signs out and signs in again. This is the designed
+behaviour, specified in `openspec/specs/account-loader-permission-refresh`; the role detail screen
+states it beside the Permissions card.
