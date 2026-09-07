@@ -1,10 +1,10 @@
 ---
 id: AU-5
 title: 'Fix Arr.hasSameValues to compare element multiplicities, not just membership'
-status: Blocked
+status: Queued
 assignee: []
 created_date: '2026-09-07 16:39'
-updated_date: '2026-09-07 16:58'
+updated_date: '2026-09-07 17:24'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -150,5 +150,10 @@ index e9d904edd..3114903cf 100644
 +      co
 
 (truncado; ver review.md)
+---
+
+created: 2026-09-07 17:24
+---
+Reviewer failed because the dispatcher shell carried a stale ANTHROPIC_API_KEY; the reviewer no longer inherits ANTHROPIC_* (fixed in scripts/backlog). Retrying on the same branch.
 ---
 <!-- COMMENTS:END -->
