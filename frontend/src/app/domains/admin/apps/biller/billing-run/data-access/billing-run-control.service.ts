@@ -125,7 +125,13 @@ export class BillingRunControlService {
         .query({
           query: getBillingRunErrorsQuery,
           variables: {
-            query: { where: { billingRunId: { eq: runId }, isResolved: { eq: false } } },
+            query: {
+              where: { billingRunId: { eq: runId }, isResolved: { eq: false } },
+              // The fragment selects the customer, but the resolver only resolves a relation the
+              // statement asks for. Without this the row shows a dash and loses the
+              // simulated-failure label with it.
+              relations: { customer: true },
+            },
           },
           fetchPolicy: 'network-only',
         })
