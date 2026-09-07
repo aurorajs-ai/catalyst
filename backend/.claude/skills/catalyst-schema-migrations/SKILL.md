@@ -74,13 +74,16 @@ runtime auto-sync. Two independent moments:
 The practical consequence: renaming a migration folder is safe (a DB that already applied it, under
 the old name, will just get a new row — but `pnpm db:migrate`/boot on a DB that never applied it
 runs the regenerated SQL, which describes the same end state). What is NOT safe is editing
-`migration.sql` by hand without regenerating `snapshot.json` — see [Gotchas](#gotchas-verified).
+`migration.sql` by hand without regenerating `snapshot.json` — see [Gotchas](#gotchas-verified). When
+the MODEL itself does not change and only DDL/data must run (a data-only backfill, a hand-written
+index tweak), `--custom` is the supported way in: see the table below.
 
 ## generate vs migrate vs push
 
 | Command | Diffs against | Touches the DB? | Use it for |
 | --- | --- | --- | --- |
 | `drizzle-kit generate` (`pnpm db:generate --name <x>`) | last `snapshot.json` | No | Authoring a new migration after editing `*.schema.ts`. The only path that produces a reviewable, committable `migration.sql`. |
+| `drizzle-kit generate --custom` (`pnpm db:generate --name <x> --custom`) | nothing (no `*.schema.ts` diff) | No | The MODEL doesn't change, only DDL/data must run. Creates the folder with an EMPTY `migration.sql` to fill in and a `snapshot.json` correctly CHAINED to the previous one (new `id`, `prevIds` pointing at it) — measured (AU-6.1): never hand-copy or hand-edit a snapshot instead. |
 | `migrate()` (`pnpm db:migrate`, or automatically at boot) | `drizzle.__drizzle_migrations.name` on the target DB | Yes (DDL apply) | Applying already-generated, already-committed migrations. Never diffs schema — it only replays files that exist on disk. |
 | `drizzle-kit push` | live DB schema directly | Yes (writes DDL immediately, no file produced) | **Local, disposable prototyping only.** It is interactive/destructive on renames and produces **no artifact** — nothing to review, commit, or replay elsewhere. |
 
@@ -150,6 +153,10 @@ Decide once per environment, before the first boot.
    folder back to the **exact original name** — `migrate()` matches by folder name against
    `__drizzle_migrations.name`, so a database that already applied the old name skips it after the
    rename; only a database that never applied it runs the (equivalent) regenerated SQL.
+   **When the model doesn't change and you only need to add hand-written DDL/data, don't repeat this
+   incident by hand-copying a snapshot** — `pnpm db:generate --name <x> --custom` produces a
+   correctly chained `snapshot.json` plus an empty `migration.sql` for you to fill in (measured,
+   AU-6.1: a hand-copy without `cp` truncated a 432 KB snapshot to 167 bytes).
 2. **Worktrees share the dev database, and migrate-on-boot runs automatically.** Booting a
    feature-branch worktree with `DATABASE_MIGRATE_ON_BOOT` at its default `true` applies that
    branch's unmerged migrations to the shared dev database immediately — before anyone reviewed the

@@ -199,6 +199,24 @@ export function normalizeRule(rule: string): string {
   return rule.trim().replace(/\s+/g, ' ');
 }
 
+/**
+ * Whether `rule` combines a mid-rule `*` with a trailing `:*` suffix — the ONE shape measured
+ * (AU-7, 2026-09-07, Claude Code 2.1.263, `claude -p` probes with `--setting-sources user` and 0
+ * allow rules, `--permission-mode dontAsk`) to match NOTHING at all: `Bash(mkdir * end:*)` does not
+ * match `mkdir mid end`, while the exact same base spelled either as a bare glob
+ * (`Bash(mkdir * end)`) or with a trailing ` *` (`Bash(mkdir * end *)`) does. A rule shaped like
+ * this is not a narrow grant, it is a silent hole: it reads as coverage in a review and matches
+ * nothing at runtime. `launch.ts`'s `assertNoDeadBashRules` refuses to launch a lane whose shipped
+ * settings carry one, naming it, rather than trusting a rule that grants an illusion.
+ */
+export function isDeadBashRule(rule: string): boolean {
+  const { tool, argument } = parseRule(normalizeRule(rule));
+  if (tool !== 'Bash' || argument === null || !argument.endsWith(':*')) {
+    return false;
+  }
+  return argument.slice(0, -':*'.length).includes('*');
+}
+
 /** The tools whose rule argument is a path glob rather than a command line. */
 const PATH_TOOLS: readonly string[] = ['Read', 'Edit', 'Write', 'Glob', 'Grep'];
 
@@ -256,8 +274,13 @@ function prefixPattern(base: string): RegExp {
 /**
  * Does `granted` grant everything `candidate` grants? A permission rule matches a PREFIX, so
  * `Bash(openspec:*)` covers `Bash(openspec status:*)`, and a `*` inside the rule is a wildcard, so
- * `Bash(pnpm --filter * test:*)` covers `Bash(pnpm --filter aurora-back test:*)`. A bare tool rule
+ * `Bash(pnpm --filter * test)` covers `Bash(pnpm --filter aurora-back test:*)`. A bare tool rule
  * (`Read`) covers every scoping of that tool and is covered by none of them.
+ *
+ * The granted rule must not itself be `isDeadBashRule` — a mid-rule `*` combined with a trailing
+ * `:*` matches nothing in the real harness (measured AU-7), so treating it as coverage here would
+ * approve a launch on a grant that is actually empty. `launch.ts` refuses to build one before this
+ * function is ever asked to compare it.
  *
  * A prefix match alone is not coverage for a COMMAND rule: `Bash(git status:*)` matches the string
  * `git statusfoo`, which is a different command, and `git status && fd .`, which is two — so what

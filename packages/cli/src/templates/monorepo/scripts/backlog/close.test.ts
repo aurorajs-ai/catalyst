@@ -1228,22 +1228,40 @@ describe('planMechanicalChecks', () => {
       {
         label: 'prettier --write (aurora-back)',
         command: 'pnpm',
-        args: ['--filter', 'aurora-back', 'exec', 'prettier', '--write', '--', 'src/@app/o-auth/session.service.ts'],
+        args: [
+          '--filter',
+          'aurora-back',
+          'exec',
+          'prettier',
+          '--write',
+          '--ignore-unknown',
+          '--',
+          'src/@app/o-auth/session.service.ts',
+        ],
       },
       {
         label: 'prettier --check (aurora-back)',
         command: 'pnpm',
-        args: ['--filter', 'aurora-back', 'exec', 'prettier', '--check', '--', 'src/@app/o-auth/session.service.ts'],
+        args: [
+          '--filter',
+          'aurora-back',
+          'exec',
+          'prettier',
+          '--check',
+          '--ignore-unknown',
+          '--',
+          'src/@app/o-auth/session.service.ts',
+        ],
       },
       {
         label: 'prettier --write (aurora-front)',
         command: 'pnpm',
-        args: ['--filter', 'aurora-front', 'exec', 'prettier', '--write', '--', 'src/app/x.component.ts'],
+        args: ['--filter', 'aurora-front', 'exec', 'prettier', '--write', '--ignore-unknown', '--', 'src/app/x.component.ts'],
       },
       {
         label: 'prettier --check (aurora-front)',
         command: 'pnpm',
-        args: ['--filter', 'aurora-front', 'exec', 'prettier', '--check', '--', 'src/app/x.component.ts'],
+        args: ['--filter', 'aurora-front', 'exec', 'prettier', '--check', '--ignore-unknown', '--', 'src/app/x.component.ts'],
       },
       {
         label: 'lint-barrels',
@@ -1288,6 +1306,44 @@ describe('planMechanicalChecks', () => {
     });
     assert.deepEqual(plan.checks, []);
     assert.deepEqual(plan.skippedPrettierFiles, ['scripts/backlog/close.ts', '.claude/hooks/x.ts']);
+  });
+
+  // AU-6.1: measured on the first real frontier dispatch — Prettier exits 2 on a `.sql` file with
+  // "No parser could be inferred", failing the whole triad over a file Prettier was never going to
+  // format anyway. `--ignore-unknown` makes it skip such a file instead.
+  it('passes --ignore-unknown to both prettier invocations, so an unrecognised file skips rather than fails', () => {
+    const plan = planMechanicalChecks({
+      testCommand: null,
+      lintBarrels: false,
+      changedFiles: ['backend/src/database/seed.sql'],
+      exists: () => true,
+    });
+    const prettierRuns = plan.checks.filter((check) => check.label.startsWith('prettier'));
+    assert.equal(prettierRuns.length, 2);
+    for (const check of prettierRuns) {
+      assert.ok(check.args.includes('--ignore-unknown'), `${check.label} must carry --ignore-unknown`);
+    }
+  });
+
+  // AU-6.1: the drizzle-kit OUTPUT under a migration folder (`migration.sql` and the 432 KB
+  // `snapshot.json`) is tool-owned, not hand-written, and is not Prettier-formatted in this repo
+  // (measured: `prettier --check` warns on every shipped `snapshot.json`). A `--write` over one
+  // would turn a generated artifact into a huge noise-only diff, so it is excluded from BOTH
+  // prettier buckets — and, being genuinely covered by the `backend/` workspace, it is not reported
+  // as "no prettier workspace covers this" either, which would misname a deliberate exclusion as a
+  // coverage gap.
+  it('excludes tool-owned drizzle migration output from prettier entirely, without flagging it as skipped', () => {
+    const plan = planMechanicalChecks({
+      testCommand: null,
+      lintBarrels: false,
+      changedFiles: [
+        'backend/src/database/migrations/drizzle/20260905090449_x/migration.sql',
+        'backend/src/database/migrations/drizzle/20260905090449_x/snapshot.json',
+      ],
+      exists: () => true,
+    });
+    assert.deepEqual(plan.checks, []);
+    assert.deepEqual(plan.skippedPrettierFiles, []);
   });
 
   it('lints barrels only over the .ts files under the roots HR-BARRELS actually governs', () => {
@@ -1340,12 +1396,12 @@ describe('planMechanicalChecks', () => {
       {
         label: 'prettier --write (aurora-back)',
         command: 'pnpm',
-        args: ['--filter', 'aurora-back', 'exec', 'prettier', '--write', '--', 'src/@api/kept.ts'],
+        args: ['--filter', 'aurora-back', 'exec', 'prettier', '--write', '--ignore-unknown', '--', 'src/@api/kept.ts'],
       },
       {
         label: 'prettier --check (aurora-back)',
         command: 'pnpm',
-        args: ['--filter', 'aurora-back', 'exec', 'prettier', '--check', '--', 'src/@api/kept.ts'],
+        args: ['--filter', 'aurora-back', 'exec', 'prettier', '--check', '--ignore-unknown', '--', 'src/@api/kept.ts'],
       },
       { label: 'lint-barrels', command: 'pnpm', args: ['hr:lint-barrels', '--', 'backend/src/@api/kept.ts'] },
     ]);
