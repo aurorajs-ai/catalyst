@@ -50,6 +50,7 @@ import {
 } from './close.js';
 import {
   acquireSingleFlight,
+  isDispatcherOwnedCallback,
   releaseSingleFlight,
   resolveContext,
   runOnce,
@@ -264,10 +265,41 @@ function realMaintenanceFs(mainCheckoutPath: string, repoRoot: string) {
 }
 
 /** The `gh` runner shape, injected so `realGh` is testable without a real `gh` or a real repo. */
-type GhRunner = (command: string, args: string[], options: { cwd: string }) => string;
+type GhRunner = (command: string, args: string[], options: { cwd: string; env?: Record<string, string> }) => string;
 
 const defaultGhRunner: GhRunner = (command, args, options) =>
-  execFileSync(command, args, { cwd: options.cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  execFileSync(command, args, { cwd: options.cwd, env: options.env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+
+/** The four env keys `gh` itself prefers over its own keyring login, in that order of precedence
+ * (measured against `gh`'s own auth resolution: an enterprise token wins for an enterprise host,
+ * `GH_TOKEN`/`GITHUB_TOKEN` otherwise). `ghEnv` does not need to reproduce that order — it only
+ * needs every one of them gone. */
+const GH_ENV_DENY = new Set(['GITHUB_TOKEN', 'GH_TOKEN', 'GH_ENTERPRISE_TOKEN', 'GITHUB_ENTERPRISE_TOKEN']);
+
+/**
+ * The parent environment minus the four keys `gh` prefers over its own keyring login.
+ *
+ * Measured defect (AU-5, 2026-09-07, real e2e, close attempt 2): the dispatcher's own `gh pr view
+ * task/AU-5` failed with `HTTP 401: Bad credentials`. The reconciler process inherits the developer
+ * shell's `GITHUB_TOKEN`, which is stale on this machine, and `gh` prefers an env token over its
+ * keyring login even when that login is valid (`GITHUB_TOKEN= gh auth status` on the same machine
+ * showed "Logged in to github.com account … (keyring)" throughout). Workers already run with every
+ * credential stripped (`launch.ts`'s `sanitizeInheritedEnv`); this is the same fix for the
+ * dispatcher's OWN `gh` calls, deliberately narrower: unlike `reviewerEnv` — which the reviewer
+ * subprocess can afford, since it never touches `gh` — this keeps every OTHER key (HOME, for `gh`'s
+ * own config; any unrelated token another tool in the same shell happens to export) so a dispatcher
+ * `gh` call loses nothing it did not need to lose.
+ */
+export function ghEnv(parentEnv: NodeJS.ProcessEnv = process.env): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const [key, value] of Object.entries(parentEnv)) {
+    if (value === undefined || GH_ENV_DENY.has(key)) {
+      continue;
+    }
+    env[key] = value;
+  }
+  return env;
+}
 
 /**
  * `gh` resolves the repository from the CWD it runs in, so `cwd` is not optional here: without it
@@ -280,7 +312,10 @@ export function realGh(repoRoot: string, run: GhRunner = defaultGhRunner) {
   return {
     isPrMerged: (branch: string): boolean => {
       try {
-        const output = run('gh', ['pr', 'view', branch, '--json', 'state,mergedAt'], { cwd: repoRoot });
+        const output = run('gh', ['pr', 'view', branch, '--json', 'state,mergedAt'], {
+          cwd: repoRoot,
+          env: ghEnv(),
+        });
         const parsed = JSON.parse(output) as { state?: string; mergedAt?: string | null };
         return parsed.state === 'MERGED' && Boolean(parsed.mergedAt);
       } catch {
@@ -290,17 +325,148 @@ export function realGh(repoRoot: string, run: GhRunner = defaultGhRunner) {
   };
 }
 
-function realBacklog(mainCheckoutPath: string) {
+/**
+ * Renders a failed `execFileSync` into a message that carries the child's actual stderr, not just
+ * the generic "Command failed: <cmd>" `error.message` gives on its own.
+ *
+ * Measured defect (AU-5, 2026-09-07): every dispatcher-owned `backlog`/`git` write ran with stderr
+ * explicitly silenced (`stdio: 'ignore'`, or `['ignore', 'pipe', 'ignore']`), so a failed
+ * `-s In Progress` edit surfaced as exit 1 with `stderr: null` — the one piece of text that would
+ * have named the real cause (a second reconciler pass already touching the same task) was thrown
+ * away before it ever reached a `Blocked` comment or a log line. Capped at 500 chars: a comment or
+ * a log line is not the place for a multi-KB stack dump.
+ */
+export function describeExecFailure(error: unknown): string {
+  const failure = error as { message?: string; stderr?: Buffer | string | null } | null;
+  const message = failure?.message ?? String(error);
+  const stderrText = Buffer.isBuffer(failure?.stderr)
+    ? failure.stderr.toString('utf8')
+    : typeof failure?.stderr === 'string'
+      ? failure.stderr
+      : '';
+  const trimmed = stderrText.trim();
+  return trimmed ? `${message} — stderr: ${trimmed.slice(0, 500)}` : message;
+}
+
+/**
+ * Backlog.md's own wording for "another process holds this task's lock right now" (verified
+ * against the real CLI's stderr, AU-5's measured e2e run). Matched case-insensitively against the
+ * FULL failure message — `describeExecFailure` folds stderr into it — never against a raw
+ * `error.message` alone, which for a silenced `execFileSync` carries only "Command failed: …".
+ */
+const BOARD_BUSY_PATTERN = /being modified by another process/i;
+
+export interface BoardWriteRetryOptions {
+  /** Total tries, including the first one. Real callers pass 6. */
+  attempts: number;
+  /** Linear backoff step: the Nth failed attempt sleeps `baseDelayMs * N` before the next try. */
+  baseDelayMs: number;
+  /** Injected by tests so a retry never blocks on a real timer. Defaults to a blocking real sleep. */
+  sleep?: (ms: number) => void;
+}
+
+export const BOARD_WRITE_RETRY_DEFAULTS: BoardWriteRetryOptions = { attempts: 6, baseDelayMs: 250 };
+
+/** Blocks the calling thread — the same pattern `slots.ts`'s registry lock retry uses, and for the
+ * same reason: the reconciler has nothing useful to do while Backlog.md's own lock is held, and the
+ * alternative is making every dispatcher-owned write asynchronous. */
+function defaultBlockingSleep(ms: number): void {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+/**
+ * Retries a dispatcher-owned `backlog` WRITE when Backlog.md's per-task lock is held by someone
+ * else at that exact instant — a person editing the same task, or a second reconciler pass.
+ *
+ * Measured defect (AU-5, 2026-09-07, real e2e): the dispatcher's own `task edit AU-5 -s In Progress`
+ * collided with the lock `onStatusChange` holds for the length of its callback and failed outright
+ * with `AU-5 is being modified by another process; retry if appropriate.` The callback line is now
+ * fixed to detach its stdio so the hold is brief, but the dispatcher must still tolerate the
+ * instant a person or a second reconciler holds it — hence this bounded, linear-backoff retry.
+ *
+ * `command` names the call for the retry log line ONLY; it never reaches a shell. Any failure whose
+ * message does NOT match Backlog.md's own busy wording is not a contention symptom and rethrows at
+ * once — retrying it would only delay the real error behind a fixed backoff. After the last attempt
+ * the ORIGINAL error is rethrown untouched, so a caller (or a human reading the comment/log it
+ * produced) still sees the real cause, not a synthetic "gave up" wrapper.
+ */
+export function withBoardWriteRetry<T>(
+  command: string,
+  run: () => T,
+  options: BoardWriteRetryOptions = BOARD_WRITE_RETRY_DEFAULTS,
+): T {
+  const sleep = options.sleep ?? defaultBlockingSleep;
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= options.attempts; attempt += 1) {
+    try {
+      return run();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!BOARD_BUSY_PATTERN.test(message)) {
+        throw error;
+      }
+      lastError = error;
+      if (attempt === options.attempts) {
+        break;
+      }
+      console.error(`dispatch.ts: board busy, retry ${attempt}/${options.attempts} for ${command}`);
+      sleep(options.baseDelayMs * attempt);
+    }
+  }
+  throw lastError;
+}
+
+export interface RealBacklogDeps {
+  /**
+   * Injected by tests so no `backlog` CLI ever runs; the default wraps a real, stderr-capturing
+   * `execFileSync` and is what tests assert `env.BACKLOG_DISPATCH_ACTIVE` against.
+   */
+  run?: (args: string[], options: { cwd: string; env: NodeJS.ProcessEnv }) => void;
+  /** Overrides `withBoardWriteRetry`'s defaults — tests inject a synchronous, instant `sleep`. */
+  retry?: Partial<BoardWriteRetryOptions>;
+}
+
+const defaultBacklogRun: NonNullable<RealBacklogDeps['run']> = (args, options) => {
+  try {
+    execFileSync('backlog', args, { cwd: options.cwd, env: options.env, stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch (error) {
+    throw new Error(`dispatch.ts: backlog ${args.join(' ')} failed: ${describeExecFailure(error)}`);
+  }
+};
+
+/**
+ * Every write here is a DISPATCHER-OWNED status/comment edit, and every one of them now runs with
+ * `BACKLOG_DISPATCH_ACTIVE='1'` in its env — not because this process itself must recognize its own
+ * writes (it already tracks that via the per-task lock and the single-flight lock), but because the
+ * `onStatusChange` callback THIS EDIT FIRES inherits whatever env the `backlog` CLI child ran with.
+ * Without the sentinel, that nested invocation had no way to tell a dispatcher-owned write apart
+ * from a genuine human one — see `entry.ts`'s `isDispatcherOwnedCallback`, and the measured AU-5
+ * defect in `dispatch.test.ts`'s "the dispatcher-owned write sentinel" suite.
+ *
+ * Every write also goes through `withBoardWriteRetry`: Backlog.md holds the SAME per-task lock a
+ * person or a second reconciler pass can be holding at this exact instant — see that function's own
+ * header for the measured AU-5 defect this closes.
+ */
+export function realBacklog(mainCheckoutPath: string, deps: RealBacklogDeps = {}) {
+  const run = deps.run ?? defaultBacklogRun;
+  const retryOptions: BoardWriteRetryOptions = { ...BOARD_WRITE_RETRY_DEFAULTS, ...deps.retry };
+  const ownedWrite = (args: string[]): void =>
+    withBoardWriteRetry(
+      `backlog ${args.join(' ')}`,
+      () => run(args, { cwd: mainCheckoutPath, env: { ...process.env, BACKLOG_DISPATCH_ACTIVE: '1' } }),
+      retryOptions,
+    );
+
   return {
     setStatus: (taskId: string, status: TaskStatus, comment?: string): void => {
       const args = ['task', 'edit', taskId, '-s', status];
       if (comment) {
         args.push('--comment', comment);
       }
-      execFileSync('backlog', args, { cwd: mainCheckoutPath, stdio: 'ignore' });
+      ownedWrite(args);
     },
     comment: (taskId: string, comment: string): void => {
-      execFileSync('backlog', ['task', 'edit', taskId, '--comment', comment], { cwd: mainCheckoutPath, stdio: 'ignore' });
+      ownedWrite(['task', 'edit', taskId, '--comment', comment]);
     },
   };
 }
@@ -341,7 +507,15 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
   const slotPathFor =
     deps.slotPathFor ?? ((taskId: string): string | null => findSlotPathForTask(mainCheckoutPath, taskId));
   const resolveSlotPath = (branch: string): string | null => slotPathFor(branch.replace(/^task\//, ''));
-  const run = deps.run ?? ((command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'ignore' }));
+  const run =
+    deps.run ??
+    ((command, args, cwd) => {
+      try {
+        execFileSync(command, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+      } catch (error) {
+        throw new Error(`dispatch.ts: ${command} ${args.join(' ')} failed: ${describeExecFailure(error)}`);
+      }
+    });
 
   return {
     hasPendingBacklogChanges: (): boolean => {
@@ -569,13 +743,23 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         model: input.reviewerModel,
         diff,
         acceptanceCriteria: parseAcceptanceCriteria(readTask()),
-        // The reviewer runs on the ACCOUNT, never on LM Studio. `reviewerEnv` drops the lane's
-        // whole overlay — `ANTHROPIC_BASE_URL` and friends — so a weak local executor can never end
-        // up reviewing itself (design.md's close diagram, `SR`), while KEEPING a parent
-        // `ANTHROPIC_API_KEY`: that one is the account credential, not a lane knob, and a reviewer
-        // with no credential fails closed on every attempt. Bounded, because it runs while this
-        // process still owns the slot.
-        run: (command, args) => runIn(command, args, { cwd, env: reviewerEnv(), timeout: input.reviewerTimeoutMs }),
+        // The reviewer runs on the ACCOUNT, never on LM Studio. `reviewerEnv` drops every
+        // `ANTHROPIC_*` key — the lane's LM Studio overlay so a weak local executor can never end up
+        // reviewing itself (design.md's close diagram, `SR`), and the API key with it, because a
+        // stale one in the dispatcher's shell takes precedence over the account's claude.ai login
+        // and left the reviewer unable to start at all. Bounded, because it runs while this process
+        // still owns the slot.
+        //
+        // The failure is rendered with the child's stderr: `execFileSync`'s own `error.message` is
+        // "Command failed: claude -p …", and the AU-5 run's `review.md` said exactly that and
+        // nothing more — the auth error that explained it was in the stderr nobody printed.
+        run: (command, args) => {
+          try {
+            return runIn(command, args, { cwd, env: reviewerEnv(), timeout: input.reviewerTimeoutMs });
+          } catch (error) {
+            throw new Error(describeExecFailure(error));
+          }
+        },
         writeReview: (content) => fs.writeFileSync(path.join(attemptDir, 'review.md'), content),
       });
     },
@@ -609,7 +793,10 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         // A retry pushes to the same branch, so the PR from the previous attempt is still open and
         // the push above already updated it. Creating a second one is impossible (`gh` refuses) —
         // asking first is what turns that refusal into the reuse it should always have been.
-        const existing = findOpenPrUrl({ branch, runGh: (args) => runIn('gh', args, { cwd }) });
+        // `env: ghEnv()` on every gh call below: see `ghEnv`'s own header for the measured 401 this
+        // closes (AU-5, 2026-09-07) — without it, a stale `GITHUB_TOKEN` in the dispatcher's shell
+        // outranks `gh`'s own keyring login.
+        const existing = findOpenPrUrl({ branch, runGh: (args) => runIn('gh', args, { cwd, env: ghEnv() }) });
         if (existing !== null) {
           console.error(`dispatch.ts: PR existente reutilizada para ${branch}: ${existing}`);
           notify(`${task.id}: PR existente reutilizada`, existing, osascript);
@@ -618,7 +805,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         }
 
         const title = buildPrTitle(task.id, parseTaskTitle(readTask()));
-        const output = runIn('gh', buildPrCreateArgs({ task, branch, attempt, title }), { cwd });
+        const output = runIn('gh', buildPrCreateArgs({ task, branch, attempt, title }), { cwd, env: ghEnv() });
         notify(`${task.id}: PR abierta`, output.trim(), osascript);
         tickOwnedDod(mainCheckoutPath, task.id, readTask(), DOD_PR_OPENED);
         return { ok: true, compareUrl: output.trim() };
@@ -718,21 +905,54 @@ function readTaskText(mainCheckoutPath: string, taskId: string): string {
   }
 }
 
+export interface TickOwnedDodDeps {
+  /** Injected by tests so no `backlog` CLI ever runs; the default wraps a real, stderr-capturing `execFileSync`. */
+  run?: (taskId: string, index: number) => void;
+  /** Overrides `withBoardWriteRetry`'s defaults — tests inject a synchronous, instant `sleep`. */
+  retry?: Partial<BoardWriteRetryOptions>;
+}
+
 /**
  * Ticks the dispatcher-owned Definition-of-Done items matching `pattern` in `taskText`, by TEXT
  * rather than by a guessed index: `--check-dod` takes the `#N` the CLI prints, and that number shifts as soon as a
  * task adds a DoD item of its own. Best-effort — a failed tick is a bookkeeping loss, never a
  * reason to fail a close that already proved the thing.
+ *
+ * Goes through `withBoardWriteRetry` like every other dispatcher-owned write: a `--check-dod` tick
+ * can race the SAME per-task lock a status edit or a person's own edit just took (measured AU-5
+ * defect, see that function's header). A failure that survives every retry still only logs — this
+ * tick was always best-effort, and that does not change because the failure now took longer to
+ * surface.
  */
-function tickOwnedDod(mainCheckoutPath: string, taskId: string, taskText: string, pattern: RegExp): void {
+export function tickOwnedDod(
+  mainCheckoutPath: string,
+  taskId: string,
+  taskText: string,
+  pattern: RegExp,
+  deps: TickOwnedDodDeps = {},
+): void {
+  const run =
+    deps.run ??
+    ((id: string, index: number): void => {
+      try {
+        execFileSync('backlog', ['task', 'edit', id, '--check-dod', String(index)], {
+          cwd: mainCheckoutPath,
+          env: { ...process.env, BACKLOG_DISPATCH_ACTIVE: '1' },
+          stdio: ['ignore', 'pipe', 'pipe'],
+        });
+      } catch (error) {
+        throw new Error(`dispatch.ts: backlog task edit ${id} --check-dod ${index} failed: ${describeExecFailure(error)}`);
+      }
+    });
+  const retryOptions: BoardWriteRetryOptions = { ...BOARD_WRITE_RETRY_DEFAULTS, ...deps.retry };
+
   for (const item of findOwnedDefinitionOfDone(taskText, pattern)) {
     try {
-      execFileSync('backlog', ['task', 'edit', taskId, '--check-dod', String(item.index)], {
-        cwd: mainCheckoutPath,
-        stdio: 'ignore',
-      });
+      // A `task edit`, so it runs with the same dispatcher-owned-write sentinel `realBacklog` uses —
+      // see `isDispatcherOwnedCallback` (entry.ts) and the measured AU-5 defect this closes.
+      withBoardWriteRetry(`backlog task edit ${taskId} --check-dod ${item.index}`, () => run(taskId, item.index), retryOptions);
     } catch (error) {
-      console.error(`dispatch.ts: could not tick DoD #${item.index} on ${taskId}:`, error);
+      console.error(`dispatch.ts: could not tick DoD #${item.index} on ${taskId}:`, describeExecFailure(error));
     }
   }
 }
@@ -861,6 +1081,11 @@ function buildLocalExecutorPrompt(mainCheckoutPath: string, repoRoot: string, ta
 
   return assembleExecutorPrompt({
     task: taskText,
+    // Named in the prompt because the worker cannot infer it: the task text carries the BOARD
+    // file's path, which lives in the main checkout — and the AU-5 executor read that as its
+    // repository root and aimed its first `Edit` there.
+    slotPath: slotDir,
+    mainCheckoutPath,
     hookOutputs,
     skillPaths,
     contract,
@@ -1087,6 +1312,30 @@ function realReleaseSlotDeps(mainCheckoutPath: string, repoRoot: string): Releas
 }
 
 async function main(): Promise<void> {
+  // Checked FIRST, before resolving context or running any maintenance at all: a dispatcher-owned
+  // write (`realBacklog`, `tickOwnedDod`) now runs with `BACKLOG_DISPATCH_ACTIVE='1'` in its env, so
+  // the `onStatusChange` callback it fires inherits the sentinel alongside the `TASK_ID`/`NEW_STATUS`
+  // Backlog.md sets. `shouldDispatchFromCallback` only ever suppressed task SELECTION — maintenance
+  // ran unconditionally underneath it — so this nested invocation used to run its own maintenance
+  // sweep (a `.backlog` git commit among other things) concurrently with the pass that made the
+  // write and was still mid-dispatch in the SAME checkout. That race is the measured AU-5 defect:
+  // two passes committing `.backlog` in the same checkout failed with git exit 128, and the
+  // dispatcher-owned edits that followed then failed too, with no visible cause. This exits before
+  // any of that runs — a genuine human callback (no sentinel) and the launchd timer / `gh`-poll
+  // trigger (no `TASK_ID` at all) are unaffected and still run their normal pass.
+  if (
+    isDispatcherOwnedCallback({
+      TASK_ID: process.env.TASK_ID,
+      NEW_STATUS: process.env.NEW_STATUS,
+      BACKLOG_DISPATCH_ACTIVE: process.env.BACKLOG_DISPATCH_ACTIVE,
+    })
+  ) {
+    console.log(
+      `dispatch.ts: callback from a dispatcher-owned write (${process.env.TASK_ID} → ${process.env.NEW_STATUS}); no pass`,
+    );
+    return;
+  }
+
   const { mainCheckoutPath } = resolveContext({ cwd: process.cwd(), env: { BACKLOG_CWD: process.env.BACKLOG_CWD }, findRepoRoot });
   // Never BACKLOG_CWD-overridden: the code assets lanes.json describes (settings files, worktree
   // slots) belong to THIS machine's aurora-catalyst checkout, regardless of which backlog project
@@ -1190,9 +1439,9 @@ async function runPass(input: RunPassInput) {
   // Fetch before reading the remote branch list: a stale list makes a retry look like a first
   // dispatch, which branches fresh off `origin/main` and abandons the previous attempt's work.
   try {
-    execFileSync('git', ['fetch', 'origin', '--prune'], { cwd: repoRoot, stdio: 'ignore' });
+    execFileSync('git', ['fetch', 'origin', '--prune'], { cwd: repoRoot, stdio: ['ignore', 'pipe', 'pipe'] });
   } catch (error) {
-    console.error('dispatch.ts: git fetch failed; the remote branch list may be stale:', error);
+    console.error('dispatch.ts: git fetch failed; the remote branch list may be stale:', describeExecFailure(error));
   }
 
   let remoteBranches: string[] = [];
@@ -1249,7 +1498,13 @@ async function runPass(input: RunPassInput) {
       });
       return install && lockfileHash !== null ? { ...slot, lockfileHash } : slot;
     },
-    runGit: (args, cwd) => execFileSync('git', args, { cwd, stdio: 'ignore' }),
+    runGit: (args, cwd) => {
+      try {
+        execFileSync('git', args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+      } catch (error) {
+        throw new Error(`dispatch.ts: git ${args.join(' ')} failed: ${describeExecFailure(error)}`);
+      }
+    },
     writeLock: (lock) => {
       const file = path.join(dispatchDir, 'locks', `${lock.taskId}.json`);
       fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -1286,12 +1541,20 @@ async function runPass(input: RunPassInput) {
     // this task's id and the wrapper command bound to it, neither of which a shared file can carry.
     writeFrontierAddendum: (task, attempt) => {
       const target = path.join(dispatchDir, task.id, `intento-${attempt}`, 'frontier-addendum.md');
+      const slotDir = findSlotPathForTask(mainCheckoutPath, task.id);
+      if (slotDir === null) {
+        // Unreachable in the real flow (the slot registry is written before the launch is built),
+        // and a throw is the right answer anyway: the abort path releases the slot and blocks the
+        // task, rather than telling a worker its working directory is the main checkout.
+        throw new Error(`dispatch.ts: ${task.id} has no slot assigned; cannot render its frontier addendum.`);
+      }
       fs.writeFileSync(
         target,
         buildFrontierAddendum({
           template: fs.readFileSync(path.join(repoRoot, FRONTIER_ADDENDUM_TEMPLATE_PATH), 'utf8'),
           taskId: task.id,
           mainCheckoutPath,
+          slotPath: slotDir,
         }),
       );
       return target;
@@ -1300,12 +1563,13 @@ async function runPass(input: RunPassInput) {
     loadLocalSettings: localSettings,
     loadFrontierSettings: (): FrontierLaneSettings =>
       JSON.parse(fs.readFileSync(path.join(repoRoot, laneConfig.lanes.frontier.settings), 'utf8')) as FrontierLaneSettings,
-    // All three sources the frontier worker loads (user file, project file, local overlay), read
-    // from `repoRoot` — the DISPATCHER's own checkout, the one every slot is a worktree of — and
-    // never from the slot, for the same reason the lane settings above come from there: the list
-    // that bounds a worker cannot be a file that worker can edit, and both operands of the
-    // subtraction must come from the same source or the comparison is between two different files.
-    loadSettingsAllowRules: () => loadSettingsAllowRules(settingsSourcePaths(repoRoot, os.homedir())),
+    // The settings sources THIS LANE loads — the user file alone on the local lane, the user and
+    // project files on the frontier one — read from `repoRoot`, the DISPATCHER's own checkout (the
+    // one every slot is a worktree of) and never from the slot, for the same reason the lane
+    // settings above come from there: the list that bounds a worker cannot be a file that worker
+    // can edit, and both operands of the subtraction must come from the same source or the
+    // comparison is between two different files.
+    loadSettingsAllowRules: (lane) => loadSettingsAllowRules(settingsSourcePaths(lane, repoRoot, os.homedir())),
     spawnWorker,
     logPathFor: (taskId, attempt) => path.join(DISPATCH_SUBDIR, taskId, `intento-${attempt}`, 'run.log'),
     buildCloseRunners: (task, attempt, branch) =>

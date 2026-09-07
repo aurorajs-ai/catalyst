@@ -106,11 +106,23 @@ describe('reviewerEnv', () => {
     assert.deepEqual(env, { PATH: '/usr/bin' });
   });
 
-  // The reason the reviewer no longer runs under --bare: without --bare it can reach the keychain,
-  // but a machine authenticated by API key has nothing else. Stripping the key left NO credential.
-  it('keeps a parent ANTHROPIC_API_KEY — it is the account credential, not a lane overlay', () => {
-    const env = reviewerEnv({ ANTHROPIC_API_KEY: 'sk-real', ANTHROPIC_BASE_URL: 'http://localhost:1234' });
-    assert.deepEqual(env, { ANTHROPIC_API_KEY: 'sk-real' });
+  // Measured defect (AU-5, 2026-09-07): the reviewer failed to start at all. This machine's
+  // account credential is the claude.ai login (a keychain read, which is why the reviewer does not
+  // pass `--bare`), and the dispatcher's own shell carried a STALE `ANTHROPIC_API_KEY`. Keeping it
+  // made it win: a probe with the reviewer's flags returned `terminal_reason: api_error`, 0 tokens,
+  // and "claude.ai connectors are disabled because ANTHROPIC_API_KEY or another auth source is set
+  // and takes precedence over your claude.ai login". So the sweep is now the whole `ANTHROPIC_*`
+  // prefix, with no exception: an env key can only ever REPLACE the login the reviewer needs.
+  it('drops a parent ANTHROPIC_API_KEY: it takes precedence over the claude.ai login and breaks it', () => {
+    const env = reviewerEnv({ ANTHROPIC_API_KEY: 'sk-stale', ANTHROPIC_BASE_URL: 'http://localhost:1234' });
+    assert.deepEqual(env, {});
+  });
+
+  // Not just the keys the lane file happens to declare: any `ANTHROPIC_*` the dispatcher's shell
+  // exports would reach the subprocess and outrank the login the same way.
+  it('drops every ANTHROPIC_* key, including one no lane file names', () => {
+    const env = reviewerEnv({ PATH: '/usr/bin', ANTHROPIC_CUSTOM_HEADERS: 'x', ANTHROPIC_BETA: 'y' });
+    assert.deepEqual(env, { PATH: '/usr/bin' });
   });
 
   it('drops undefined values rather than passing them through as "undefined"', () => {
@@ -119,8 +131,8 @@ describe('reviewerEnv', () => {
 
   // N4: the reviewer is a dispatched child like any other. It reads a diff and writes a verdict —
   // it has no business holding the credentials that push, publish or decrypt this repo's secrets.
-  // `ANTHROPIC_API_KEY` is the exception above, and the only one.
-  it('drops every other credential-shaped key, keeping only the account credential', () => {
+  // There is no exception any more: `ANTHROPIC_API_KEY` goes with them.
+  it('drops every credential-shaped key, with no exception for the API key', () => {
     const env = reviewerEnv({
       PATH: '/usr/bin',
       ANTHROPIC_API_KEY: 'sk-real',
@@ -130,7 +142,7 @@ describe('reviewerEnv', () => {
       AWS_SECRET_ACCESS_KEY: 'aws-x',
       MY_SERVICE_PASSWORD: 'p',
     });
-    assert.deepEqual(env, { PATH: '/usr/bin', ANTHROPIC_API_KEY: 'sk-real' });
+    assert.deepEqual(env, { PATH: '/usr/bin' });
   });
 
   it('leaves the rest of the environment alone — PATH and HOME still reach the subprocess', () => {

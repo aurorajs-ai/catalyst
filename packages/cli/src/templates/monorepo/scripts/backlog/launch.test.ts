@@ -24,6 +24,7 @@ import { describe, it } from 'node:test';
 import {
   backlogRulesForTask,
   buildLaunch,
+  settingSourcesFlag,
   checkLocalModelLoaded,
   composeGrantedAllow,
   dispatchLimitsFrom,
@@ -48,6 +49,9 @@ import { EXECUTION_PATH, LANE, TIER, type SettingsAllowRule, type SlotInfo, type
 /** Loaded allow rules as the PROJECT file contributes them — the source most tests are about. */
 const projectRules = (...rules: string[]): SettingsAllowRule[] =>
   rules.map((rule) => ({ rule, source: 'project' as const }));
+
+/** Loaded allow rules as the USER file contributes them — the only source the LOCAL lane loads. */
+const userRules = (...rules: string[]): SettingsAllowRule[] => rules.map((rule) => ({ rule, source: 'user' as const }));
 
 const LANES_JSON_PATH = path.join(import.meta.dirname, 'lanes.json');
 
@@ -625,21 +629,42 @@ describe('loadSettingsAllowRules', () => {
 });
 
 describe('settingsSourcePaths', () => {
-  it('names the user file and the project file, in load order, tagged with which is which', () => {
-    assert.deepEqual(settingsSourcePaths('/repo', '/home/carlos'), [
+  it('names the user file and the project file for the FRONTIER lane, in load order, tagged with which is which', () => {
+    assert.deepEqual(settingsSourcePaths(LANE.FRONTIER, '/repo', '/home/carlos'), [
       { source: 'user', path: '/home/carlos/.claude/settings.json' },
       { source: 'project', path: '/repo/.claude/settings.json' },
     ]);
   });
 
-  // The launch passes `--setting-sources user,project`, so the overlay is not loaded — and what is
-  // not loaded must not be subtracted either: denying a rule nobody granted only risks cancelling
-  // one the lane grants. It is the click-approval file (`Bash(git *)`, `Bash(pnpm *)` on the machine
-  // this was measured on), and since Claude Code 2.1.211 a worktree reads the MAIN checkout's copy,
-  // so a slot would inherit it whole.
-  it('leaves the local overlay out entirely: it is neither loaded nor subtracted', () => {
-    for (const { path: file } of settingsSourcePaths('/repo', '/home/carlos')) {
-      assert.ok(!file.includes('settings.local.json'), `${file} is the click-approval overlay`);
+  // The local lane passes `--setting-sources user`, so the project file is not loaded into it — and
+  // a file that is not loaded must not be subtracted either: denying a rule nobody granted can only
+  // cancel one the lane grants (the project's `Bash(pnpm --filter * test:*)` over this lane's
+  // per-task test grant).
+  it('names ONLY the user file for the LOCAL lane, matching the one source it passes', () => {
+    assert.deepEqual(settingsSourcePaths(LANE.LOCAL, '/repo', '/home/carlos'), [
+      { source: 'user', path: '/home/carlos/.claude/settings.json' },
+    ]);
+  });
+
+  // The flag value and the subtraction must describe the same set of files, so both are derived
+  // from ONE map instead of being kept in step by hand.
+  it('derives its files from the very --setting-sources value each lane passes', () => {
+    for (const lane of [LANE.LOCAL, LANE.FRONTIER]) {
+      assert.deepEqual(
+        settingsSourcePaths(lane, '/repo', '/home/carlos').map((source) => source.source),
+        settingSourcesFlag(lane).split(','),
+      );
+    }
+  });
+
+  // Neither lane loads the overlay: it is the click-approval file (`Bash(git *)`, `Bash(pnpm *)`,
+  // `Bash(python3 -c *)` on the machine this was measured on), and since Claude Code 2.1.211 a
+  // worktree reads the MAIN checkout's copy, so a slot would inherit it whole.
+  it('leaves the local overlay out entirely on BOTH lanes: it is neither loaded nor subtracted', () => {
+    for (const lane of [LANE.LOCAL, LANE.FRONTIER]) {
+      for (const { path: file } of settingsSourcePaths(lane, '/repo', '/home/carlos')) {
+        assert.ok(!file.includes('settings.local.json'), `${file} is the click-approval overlay`);
+      }
     }
   });
 });
@@ -685,7 +710,7 @@ describe('loadSettingsAllowRules feeding settingsAllowRulesToDeny', () => {
     );
     fs.writeFileSync(path.join(home, '.claude', 'settings.json'), JSON.stringify({ permissions: { allow: [] } }));
 
-    const loaded = loadSettingsAllowRules(settingsSourcePaths(checkout, home));
+    const loaded = loadSettingsAllowRules(settingsSourcePaths(LANE.FRONTIER, checkout, home));
 
     assert.deepEqual(loaded, [{ rule: 'Bash(eslint:*)', source: 'project' }]);
     // And with it out, the broader-than-granted refusal those two wildcards would have triggered
@@ -935,6 +960,7 @@ describe('buildLaunch', () => {
     const launch = buildLaunch({
       task: baseTask(),
       lane: 'local',
+      settingsAllow: [],
       slot,
       attempt: 1,
       prompt: 'assembled prompt text',
@@ -950,6 +976,8 @@ describe('buildLaunch', () => {
       'assembled prompt text',
       '--bare',
       '--strict-mcp-config',
+      '--setting-sources',
+      'user',
       '--disable-slash-commands',
       '--append-system-prompt-file',
       '.claude/skills/catalyst-backlog/worker-system-prompt.md',
@@ -985,6 +1013,7 @@ describe('buildLaunch', () => {
     const launch = buildLaunch({
       task: baseTask(),
       lane: 'local',
+      settingsAllow: [],
       slot,
       attempt: 1,
       prompt: 'assembled prompt text',
@@ -1015,6 +1044,7 @@ describe('buildLaunch', () => {
     const launch = buildLaunch({
       task: baseTask(),
       lane: 'local',
+      settingsAllow: [],
       slot,
       attempt: 1,
       prompt: 'assembled prompt text',
@@ -1036,6 +1066,7 @@ describe('buildLaunch', () => {
         buildLaunch({
           task: baseTask(),
           lane: 'local',
+          settingsAllow: [],
           slot,
           attempt: 1,
           prompt: 'p',
@@ -1048,12 +1079,93 @@ describe('buildLaunch', () => {
     );
   });
 
+  // Measured defect (AU-5, 2026-09-07): `--bare` does NOT skip settings loading. `claude --help`
+  // lists what it does skip — hooks, LSP, plugin sync, attribution, auto-memory, background
+  // prefetches, keychain reads, `CLAUDE.md` auto-discovery — and settings files are not on that
+  // list. With no `--setting-sources` at all the launch got the DEFAULT (user + project + local
+  // overlay), so the executor ran `python3 -c` (writing a file in the MAIN checkout), `npx prettier`
+  // and `pnpm exec prettier` through rules the lane grants nowhere: they came from this machine's
+  // 61 click-approvals. `user` is the narrowest value the flag accepts — an empty one is not in the
+  // grammar — and it is the same value the close's reviewer passes.
+  it('names its settings source explicitly: --bare does not stop the project file and the overlay loading', () => {
+    const launch = buildLaunch({
+      task: baseTask(),
+      lane: 'local',
+      settingsAllow: [],
+      slot,
+      attempt: 1,
+      prompt: 'p',
+      laneProfile: localProfile,
+      settings: localSettings,
+      mainCheckoutPath: '/repo',
+      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+    });
+
+    const sourcesIndex = launch.args.indexOf('--setting-sources');
+    assert.notEqual(sourcesIndex, -1, 'the local launch passes no --setting-sources at all');
+    assert.equal(launch.args[sourcesIndex + 1], 'user');
+    // The isolation flags stay: `--bare` for the prefill cost, `--strict-mcp-config` for the MCP
+    // servers the user file would otherwise bring in with its settings.
+    assert.ok(launch.args.includes('--bare'));
+    assert.ok(launch.args.includes('--strict-mcp-config'));
+  });
+
+  // The consequence of loading a source: `--allowedTools` ADDS to what it grants, so the only thing
+  // that takes a loaded rule away is a deny — composed exactly as the frontier lane composes it.
+  it('denies every user-file rule the lane does not grant, click-approvals included', () => {
+    const launch = buildLaunch({
+      task: baseTask(),
+      lane: 'local',
+      settingsAllow: userRules('Bash(python3 -c *)', 'Bash(git *)', 'Read'),
+      slot,
+      attempt: 1,
+      prompt: 'p',
+      laneProfile: localProfile,
+      settings: localSettings,
+      mainCheckoutPath: '/repo',
+      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+    });
+
+    // Asserted over the joined value, not a `split(' ')`: a rule carries spaces of its own
+    // (`Bash(python3 -c *)`), which is exactly why the CLI splits outside parentheses.
+    const deny = launch.args[launch.args.indexOf('--disallowedTools') + 1];
+    assert.ok(deny.includes('Bash(python3 -c *)'), 'the click-approval that wrote outside the slot is not denied');
+    assert.ok(deny.includes('Bash(git *)'));
+    // The lane's own static deny list survives alongside them.
+    assert.ok(deny.includes('WebFetch'));
+    // `Read` is already granted by the lane, so denying it by spelling would revoke that grant.
+    assert.doesNotMatch(deny, /(^| )Read( |$)/);
+  });
+
+  // The same no-safe-answer overlap the frontier lane has, now reachable on this lane too: a loaded
+  // rule BROADER than the per-task test grant is either denied (revoking the task's own command) or
+  // kept (a runner that executes files out of a tree the worker can write to).
+  it('throws on a user-file rule broader than the per-task test-command grant', () => {
+    assert.throws(
+      () =>
+        buildLaunch({
+          task: baseTask({ testCommand: 'pnpm test:hooks scripts/x.test.ts' }),
+          lane: 'local',
+          settingsAllow: userRules('Bash(pnpm test:hooks:*)'),
+          slot,
+          attempt: 1,
+          prompt: 'p',
+          laneProfile: localProfile,
+          settings: localSettings,
+          mainCheckoutPath: '/repo',
+          workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+        }),
+      /pnpm test:hooks/,
+    );
+  });
+
   // H8: the test command is snapshotted at launch and already validated by `resolveTestCommand`,
   // so the executor gets a rule for THAT command and nothing wider.
   it('grants the task own snapshotted test command as a scoped Bash rule', () => {
     const launch = buildLaunch({
       task: baseTask({ testCommand: 'pnpm --filter aurora-back test session.spec.ts' }),
       lane: 'local',
+      settingsAllow: [],
       slot,
       attempt: 1,
       prompt: 'p',
@@ -1071,6 +1183,7 @@ describe('buildLaunch', () => {
     const launch = buildLaunch({
       task: baseTask(),
       lane: 'local',
+      settingsAllow: [],
       slot,
       attempt: 1,
       prompt: 'p',
@@ -1097,6 +1210,7 @@ describe('buildLaunch', () => {
     const launch = buildLaunch({
       task: baseTask({ testCommand: 'pnpm dlx some-package' }),
       lane: 'local',
+      settingsAllow: [],
       slot,
       attempt: 1,
       prompt: 'p',
@@ -1342,12 +1456,14 @@ describe('buildLaunch', () => {
     assert.equal(launch.args[launch.args.indexOf('--disallowedTools') + 1], '');
   });
 
-  // The local lane loads NO settings file at all (`--bare`), so there is nothing to subtract there:
-  // its deny list is the lane file's own, and a project rule must never appear in it.
-  it('leaves the local lane deny list alone: --bare loads no project settings', () => {
+  // With nothing loaded from the user file, the local lane's deny list is the lane file's own — and
+  // the PROJECT file contributes nothing to it on this lane whatever it holds, because
+  // `--setting-sources user` never loads it.
+  it('leaves the local lane deny list alone when its one loaded source grants nothing', () => {
     const launch = buildLaunch({
       task: baseTask(),
       lane: 'local',
+      settingsAllow: [],
       slot,
       attempt: 1,
       prompt: 'AU-1',
@@ -1439,6 +1555,7 @@ describe('buildLaunch', () => {
         buildLaunch({
           task: baseTask(),
           lane: 'local',
+          settingsAllow: [],
           slot,
           attempt: 1,
           prompt: 'p',
@@ -1806,9 +1923,12 @@ describe('dev.aurora.backlog-dispatch.plist', () => {
 
   it('runs the reconciler detached and lets the launcher exit, so launchd is free to fire again', () => {
     assert.match(plist, /<string>\/bin\/sh<\/string>/);
-    const command = /<string>mkdir -p [^<]*<\/string>/.exec(plist)?.[0] ?? '';
+    const command = /<string>nohup sh -c [^<]*<\/string>/.exec(plist)?.[0] ?? '';
     assert.ok(command.includes('nohup'), 'the reconciler must survive the launcher exiting');
     assert.ok(command.endsWith('&amp;</string>'), 'the launcher must background it and return');
+    // Every stdio of the detached block is redirected — stdin included. A caller that waits for the
+    // callback's pipes to close (Backlog.md does, while holding the task lock) must not wait for us.
+    assert.ok(command.includes('2&gt;&amp;1 &lt; /dev/null &amp;'), 'stdout, stderr and stdin must all be detached');
     assert.ok(!command.includes('exec '), 'exec would make the reconciler the pid launchd tracks');
   });
 
@@ -1818,7 +1938,7 @@ describe('dev.aurora.backlog-dispatch.plist', () => {
   // readable.
   it('redirects the detached reconciler into its OWN log, separate from launchd own', () => {
     assert.match(plist, /&gt;&gt; \.backlog\/\.dispatch\/reconciler\.log 2&gt;&amp;1/);
-    const command = /<string>mkdir -p [^<]*<\/string>/.exec(plist)?.[0] ?? '';
+    const command = /<string>nohup sh -c [^<]*<\/string>/.exec(plist)?.[0] ?? '';
     assert.ok(!command.includes('launchd.log'), 'the reconciler must not write into launchd own log');
     assert.match(plist, /<key>StandardOutPath<\/key>\s*\n\s*<string>[^<]*launchd\.log<\/string>/);
   });
