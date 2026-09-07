@@ -119,6 +119,12 @@ import { RoleFormComponent } from './role-form.component';
               <h3 hlmCardTitle>{{ t('iam.role.Permissions') }}</h3>
             </div>
             <div hlmCardContent>
+              <!-- dPermissions es una instantánea denormalizada en la cuenta, recalculada solo al
+                   emitir el token. Vincular aquí NO se ve hasta reiniciar sesión, y sin este aviso
+                   parece un defecto de la pantalla que filtra por permiso. -->
+              <p class="text-muted-foreground mb-4 text-sm">
+                {{ t('iam.role.PermissionsSessionRestartNotice') }}
+              </p>
               <au-grid-select-multiple-elements
                 [linkedData]="permissionPivot.linked.data()"
                 [linkedColumns]="permissionLinkedColumns"
