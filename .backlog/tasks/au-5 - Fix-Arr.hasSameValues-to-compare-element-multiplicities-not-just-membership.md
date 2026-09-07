@@ -4,7 +4,7 @@ title: 'Fix Arr.hasSameValues to compare element multiplicities, not just member
 status: Queued
 assignee: []
 created_date: '2026-09-07 16:39'
-updated_date: '2026-09-07 17:24'
+updated_date: '2026-09-07 17:38'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -54,6 +54,8 @@ Fix hasSameValues to use Map-based multiplicity comparison: build a count map fr
 
 <!-- SECTION:NOTES:BEGIN -->
 AC#1: Test 'should return false when duplicate multiplicities differ' asserts Arr.hasSameValues([1,1,2],[1,2,2]) is false. Passes with the Map-based multiplicity fix. AC#2: All 33 tests pass (32 existing + 1 new) via pnpm --filter @aurorajs.dev/core-back test arr.spec.ts. The case [1,1,2] vs [1,2,1] still returns true. AC#3: The new test was written first (TDD) and confirmed failing (Expected: false, Received: true) before implementing the fix, proving it exercises the multiplicity check.
+
+lock probe 1788802230
 <!-- SECTION:NOTES:END -->
 
 ## Comments
