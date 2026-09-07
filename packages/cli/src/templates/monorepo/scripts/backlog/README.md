@@ -19,16 +19,16 @@ this file documents how the pieces fit together operationally.
 | --- | --- |
 | `entry.ts` | Orchestration root: resolves `BACKLOG_CWD`, serializes concurrent invocations with a single-flight file lock, applies the anti-loop guard to a status-change trigger, selects the next `Queued` task, and wires maintenance → selection → guards → model readiness → slot acquisition → launch → close into one pass (`runOnce`, async). It also RELEASES the single-flight lock mid-pass — see "Process model" below |
 | `maintenance.ts` | Runs first on every pass, and RETURNS the post-sweep slot registry the rest of the pass acts on: retries a push a previous pass could not complete, sweeps locks with a dead PID or an expired heartbeat (killing a hung worker first, saving its branch before releasing anything), releases slots with no live process, moves a task with a merged PR to `Done` (via `gh`, one poll per branch per pass) — skipping any task with an ALIVE lock, since a retry runs on the same branch and the PREVIOUS attempt's merged PR would otherwise declare the task `Done` mid-run, which the cancellation sweep then reads as "not cancelled" and leaves the worker running against a closed task, recomputes every parent's derived state, kills a manually-cancelled task's WORKER after its work is saved — a cancellation being an EXPLICIT `Blocked`/`To Do`, or a task gone from a board that was read in FULL (`boardComplete`), never merely "not `In Progress`" — and commits any pending `.backlog/**` changes with a conventional message |
-| `guards.ts` | `evaluateGuards(task, board, slots, limits, permissions)` — the dispatch guards over the selected task, in fixed order (missing triage — **also, on `lane:local`, no declared `Files to touch:`, and on EITHER lane no declared `Test command:`, or one the allowlist refuses** — then **guard 1b, frontier only: a loaded settings allow rule with no safe deny** — Complex on local, unmet dependency, security path on local, attempts exhausted, no free slot), returning `launch` / `wait` (stays `Queued`, as `dependency-not-done`, `no-free-slot` or `push-pending`) / `block` (moves to `Blocked` with a Spanish cause). The two caps arrive as `limits`, derived from `lanes.json` by `launch.ts`'s `dispatchLimitsFrom` rather than from a module constant; `permissions` (the loaded settings allow list and the whole surface the launch would grant) is composed by `entry.ts`, so this module keeps taking no filesystem access. The board it reads is the one re-read AFTER the maintenance sweep, so a dependency this very pass moved to `Done` unblocks its dependent immediately. Also owns `resolveTestCommand`, the single allowlist for a declared `Test command:` line — read by guard 1 here, by `launch.ts` for the per-task Bash grant, and by `close.ts` for the triad — and `grantCovers`/`denyWouldRevoke`/`findPermissionConflict`, the permission-rule comparison guard 1b decides with and `launch.ts` composes its deny list from, in that dependency direction — two predicates because the two directions are different questions: coverage ("already granted, skip it") is stricter than the real matcher, revocation ("would a deny for this kill that grant?") is exactly as coarse as it |
+| `guards.ts` | `evaluateGuards(task, board, slots, limits, permissions)` — the dispatch guards over the selected task, in fixed order (missing triage — **also, on `lane:local`, no declared `Files to touch:`, and on EITHER lane no declared `Test command:`, or one the allowlist refuses** — then **guard 1b, on BOTH lanes: a loaded settings allow rule with no safe deny** — Complex on local, unmet dependency, security path on local, attempts exhausted, no free slot), returning `launch` / `wait` (stays `Queued`, as `dependency-not-done`, `no-free-slot` or `push-pending`) / `block` (moves to `Blocked` with a Spanish cause). The two caps arrive as `limits`, derived from `lanes.json` by `launch.ts`'s `dispatchLimitsFrom` rather than from a module constant; `permissions` (the loaded settings allow list and the whole surface the launch would grant) is composed by `entry.ts`, so this module keeps taking no filesystem access. The board it reads is the one re-read AFTER the maintenance sweep, so a dependency this very pass moved to `Done` unblocks its dependent immediately. Also owns `resolveTestCommand`, the single allowlist for a declared `Test command:` line — read by guard 1 here, by `launch.ts` for the per-task Bash grant, and by `close.ts` for the triad — and `grantCovers`/`denyWouldRevoke`/`findPermissionConflict`, the permission-rule comparison guard 1b decides with and `launch.ts` composes its deny list from, in that dependency direction — two predicates because the two directions are different questions: coverage ("already granted, skip it") is stricter than the real matcher, revocation ("would a deny for this kill that grant?") is exactly as coarse as it |
 | `slots.ts` | Acquires and releases one of the three reusable worktrees, provisions one on demand (`git worktree add --detach origin/main` → `scripts/worktree-link.sh` → `pnpm install`), the dispatch-lock lifecycle (PID + heartbeat — `writeLock`, `releaseLock` and `refreshHeartbeat` all run under the SAME per-task exclusive lock, since a mutex only one participant enters is not a mutex), the lockfile-hash install check, branch resolution (reuse the existing `task/AU-nn` branch on retry, branch from `origin/task/<parent>` on a first-time subtask, from `origin/main` otherwise — or when the parent's branch is not on the remote yet), `slotPathForTask` (the directory holding a task's work, or `null`), `releaseSlotAndDetach` — the ONE release procedure every path uses — `releaseHeldSlotEntries` (the MANUAL rescue behind `--release-slot`, the only release that clears `heldForRecovery`), and `updateSlots`/`createRegistryLock`, the ONE mutation primitive every `slots.json` write goes through |
-| `launch.ts` | Per-lane launch preparation: lane/model resolution from task labels, the exact `claude` command for each lane (the lane settings' `permissions.allow`/`deny` become `--allowedTools`/`--disallowedTools`, merged on both lanes with `backlogRulesForTask`'s ONE rule — the dispatcher-owned `worker-edit.ts` wrapper bound to that task id, which both reads (`--view`) and writes — plus `testCommandRuleForTask`'s rule for the task's own declared test, with an argument containing whitespace re-quoted so the granted string is the one the close spawns), `settingsSourcePaths` + `loadSettingsAllowRules` (each loaded rule tagged with the source file it came from, since a path glob is relative to that file) + `settingsAllowRulesToDeny` + `composeGrantedAllow` (the one composition of the whole granted surface — lane list plus the per-task grants — that guard 1b compares and `buildLaunch` writes into `--allowedTools`) (the frontier lane loads two settings sources on purpose — `--setting-sources user,project`, never the click-approval overlay — so every allow rule those two contribute and the lane does not grant is emitted as a deny; coverage-aware through `guards.ts`'s `findPermissionConflict`, whose no-safe-deny verdict guard 1b already turned into a block before this ran — the throw here is the invariant behind that guard), `assertLaneGrantsFileAccess` (refuses to launch unless the merged allow list actually grants a read AND a write rule — a lane holding only `Bash` rules is not a restricted worker, it is a worker that cannot open a file), `dispatchLimitsFrom` (the `maxParallel`/`attempts` caps the guards and the slot acquisition read), `sanitizeInheritedEnv` (drops every inherited `ANTHROPIC_*`/`CLAUDE_CODE_*` key and every other credential-shaped one — `isCredentialEnvKey`), the async line-streamed `spawnWorker` (detached, reporting the child pid through `onSpawn`), `killProcessTree`, and the LM Studio `/api/v0/models` readiness check before a local-lane launch |
+| `launch.ts` | Per-lane launch preparation: lane/model resolution from task labels, the exact `claude` command for each lane (the lane settings' `permissions.allow`/`deny` become `--allowedTools`/`--disallowedTools`, merged on both lanes with `backlogRulesForTask`'s ONE rule — the dispatcher-owned `worker-edit.ts` wrapper bound to that task id, which both reads (`--view`) and writes — plus `testCommandRuleForTask`'s rule for the task's own declared test, with an argument containing whitespace re-quoted so the granted string is the one the close spawns), `settingsSourcePaths` + `loadSettingsAllowRules` (each loaded rule tagged with the source file it came from, since a path glob is relative to that file) + `settingsAllowRulesToDeny` + `composeGrantedAllow` (the one composition of the whole granted surface — lane list plus the per-task grants — that guard 1b compares and `buildLaunch` writes into `--allowedTools`) (BOTH lanes load a settings source on purpose and name it — `--setting-sources user` locally, `user,project` on the frontier lane, never the click-approval overlay, with `LANE_SETTING_SOURCES` the one list the flag value and the loaded files both derive from — so every allow rule those sources contribute and the lane does not grant is emitted as a deny; coverage-aware through `guards.ts`'s `findPermissionConflict`, whose no-safe-deny verdict guard 1b already turned into a block before this ran — the throw here is the invariant behind that guard), `assertLaneGrantsFileAccess` (refuses to launch unless the merged allow list actually grants a read AND a write rule — a lane holding only `Bash` rules is not a restricted worker, it is a worker that cannot open a file), `dispatchLimitsFrom` (the `maxParallel`/`attempts` caps the guards and the slot acquisition read), `sanitizeInheritedEnv` (drops every inherited `ANTHROPIC_*`/`CLAUDE_CODE_*` key and every other credential-shaped one — `isCredentialEnvKey`), the async line-streamed `spawnWorker` (detached, reporting the child pid through `onSpawn`), `killProcessTree`, and the LM Studio `/api/v0/models` readiness check before a local-lane launch |
 | `close.ts` | The dispatch close: `checkBoardIntegrity` (the board still says `In Progress`, and the acceptance/DoD texts, the title, the parent, the declared files and the declared test command still read as they did at launch), `checkScope` (declared-files allowlist + security paths + `LOCAL_FORBIDDEN_PATHS` on local, `FORBIDDEN_PATHS` on frontier — the generator, `.claude/settings.json` and `.claude/settings.local.json` (the overlay is the same surface and is read LAST, and it is NOT caught by the other pattern — these are substring matches), `.claude/hooks/` and `.claude/scripts/` since the harness EXECUTES those inside the slot, every `CLAUDE.md` (matched by basename, `FORBIDDEN_BASENAMES`) since it is the instruction file the next reader treats as law, `.husky/`, `.backlog/`, the WHOLE of `scripts/backlog/` since an attempt that edits the dispatcher edits its own examiner, and `package.json`/`pnpm-lock.yaml`/`node_modules/` since those define the environment the close itself runs in) and `runScopeCheck`/`collectChangedFiles` over the slot's real changes, `resolveBaseBranch` (the PR's `--base`) and `resolveBaseRef` (the `origin/…` ref the work is diffed against and branched from), `planMechanicalChecks` (Prettier `--write` then `--check` per workspace → barrels lint → the task's declared test — validated by `guards.ts`'s `resolveTestCommand`, which this module READS rather than owns — all scoped to the attempt's own changed files), `evaluateAcceptanceGate` (the pre-PR gate), `buildWipCommitMessage`/`buildAttemptCommitMessage`/`buildPrTitle`, `formatBlockComment`/`sanitizeCommentBody`, `buildPrCreateArgs`, `collectAttemptDiff`, `planClose` (a pure planner over the ordered steps), and `executeClose` (walks the plan through injected runners, always saving work before releasing a slot on any failure) |
 | `parent.ts` | `deriveParentStatus(children, ownPrMerged)` — the parent-state precedence table, applied recursively to grandchildren; parent state is NEVER written by hand |
 | `render.ts` | Maps one `stream-json` event to a human-readable log line (`renderEvent`) and replays a whole recorded session (`renderStream`); shared by the close's `run.log` writer and `watch.ts`'s live tail |
 | `watch.ts` | `pnpm backlog:watch <id>` tails that attempt's rendered `run.log`; with no id, lists busy slots from `slots.json`. Read-only — never writes board state, a lock, or a slot |
 | `notify.ts` | Fires a macOS notification (`osascript`) on `Blocked` and on PR-opened; a no-op on any non-`darwin` platform so unit tests and non-Mac runs never fail on a missing `osascript` binary |
 | `attempt.ts` | The per-attempt record under `.backlog/.dispatch/<TASK_ID>/intento-<N>/`: `countAttempts` (what `lanes.json`'s `attempts` cap counts), `createAttemptDir` (opened BEFORE the worker starts, so `backlog:watch` can tail it live) and `createAttemptSink` (appends `stream.jsonl` line by line, renders `run.log` on `finish`, and refreshes the lock heartbeat on a 30 s TIMER until `stopHeartbeat` — which the close calls at its very end, not when the worker exits) |
-| `reviewer.ts` | The local lane's close reviewer: the isolated, read-only `claude` argv (`--setting-sources user --strict-mcp-config --disable-slash-commands`, no write tool — deliberately NOT `--bare`, see below) and `reviewerEnv` (drops the local lane's overlay, keeps the account credential), the dual-verdict prompt (defects, conformity per acceptance criterion, and "would this test fail if its logic broke?") with the diff fenced as untrusted data, and the `REVIEW COMPLETE` + `VERDICT: pass|fail` parse. Fails closed — no verdict blocks the task |
+| `reviewer.ts` | The local lane's close reviewer: the isolated, read-only `claude` argv (`--setting-sources user --strict-mcp-config --disable-slash-commands`, no write tool — deliberately NOT `--bare`, see below) and `reviewerEnv` (drops every `ANTHROPIC_*` key, so the account's claude.ai login authenticates), the dual-verdict prompt (defects, conformity per acceptance criterion, and "would this test fail if its logic broke?") with the diff fenced as untrusted data, and the `REVIEW COMPLETE` + `VERDICT: pass|fail` parse. Fails closed — no verdict blocks the task |
 | `task-view.ts` | The single parser for the `backlog` CLI's plain output, with every reader bounded to the region that can legitimately answer for it. Section readers see the DECLARATION REGION — everything above the first `Implementation Plan:`/`Implementation Notes:`/`Notes:`/`Comments:` heading (heading meaning label line PLUS its dashed underline, so a description with a `Notes:` line of its own does not truncate the contract), since those are the sections a worker's own `--plan`/`--append-notes` writes into and a first-match parser read a heading it forged there as if the CLI had rendered it. Header readers (`Status:`, `Priority:`, `Created:`, `Labels:`, `Parent:`, the title heading) see the HEADER REGION — everything above the first rendered section — because those fields exist nowhere else, and a `Parent:` forged in the notes was the first match on a top-level task and rerouted the PR's base branch: `parseBoardTaskIds` (one id per `task list` row, never an id merely mentioned in a title), the `Task` shape (its `tier`/`lane`/`path` resolved against the real label values, so a typo reads as no triage rather than as a lane nothing matches), the `Files to touch:` and `Test command:` description conventions, the acceptance/DoD TEXTS snapshotted at launch for the close's integrity gate, and the AC/DoD checklists with their checked state and CLI index |
 | `worker-edit.ts` | The ONLY board channel a dispatched worker is granted, read included: `validateWorkerEditArgs` reads the whole argv (exactly the dispatched id, then `--check-ac`/`--notes`/`--append-notes`/`--plan`, each at most once, no value that is itself a flag — or `--view` alone) and forwards to `backlog task edit`, or to `backlog task view … --plain`, in the main checkout — which it requires `BACKLOG_CWD` to name, since `execFileSync` with no `cwd` would run in the SLOT, whose `.backlog/` copy holds no tasks; anything else exits 2 explaining the refusal. It exists because a permission rule matches a PREFIX and cannot narrow what follows it — the four per-flag grants it replaced all admitted a trailing `--status Done`, and the separate `Bash(backlog task view <id>:*)` read grant admitted any longer command line beginning with those words |
 | `dispatch.ts` | The executable entry point every trigger invokes: wires the REAL collaborators (real `fs` under `.backlog/.dispatch/`, real `git`/`gh`/`backlog` shell-outs, a real `claude` spawn) and calls `entry.ts`'s `runOnce`. It also owns the one flag the script takes — `releaseSlotByName`, the `--release-slot` rescue, which runs its read→decide→detach under the SAME single-flight lock a reconciler pass holds for its selection (a rescue that interleaved with a pass could detach the very worktree that pass had just acquired) and REFUSES (exit 2) both a pass already running and a slot whose task lock is still alive, unless the slot is `heldForRecovery` or `--force` is passed |
@@ -209,15 +209,62 @@ resolves that from the task's `path:` label (`path:direct` → Sonnet, `path:sdd
 `catalyst-delegation`'s model table) and passes it as `--model`, which would always beat a value in
 the file.
 
-The local lane's `--allowedTools` is its WHOLE permission surface: the launch deliberately does not
-pass `--setting-sources project`, so the repo's own `.claude/settings.json` (43 allow rules,
-`Bash(git push:*)` and `Bash(gh pr:*)` among them) never loads on top of it. That surface is
-path-scoped: `Edit(./**)`/`Write(./**)` rather than bare `Edit`/`Write` (the cwd is the slot), and
+**`--bare` does NOT stop settings loading, so the local lane names its source too.** Measured
+(AU-5, 2026-09-07): `claude --help` lists what `--bare` skips — hooks, LSP, plugin sync, attribution,
+auto-memory, background prefetches, keychain reads, `CLAUDE.md` auto-discovery — and settings files
+are not on that list. The launch used to pass `--bare` and no `--setting-sources` at all, on the
+reading that the flag covered it; what it actually got was the DEFAULT set, so the USER file, the
+PROJECT file and `.claude/settings.local.json` all loaded into the executor. The consequence is in
+that attempt's `stream.jsonl`: the worker ran `python3 -c` (writing a file in the MAIN checkout,
+outside its slot, and reverting it by hand afterwards), `npx prettier` and `pnpm exec prettier`
+through `Bash` — this machine's overlay carries `Bash(python3 -c *)`, `Bash(git *)`, `Bash(pnpm *)`
+and ~60 more click-approvals, and the lane grants no such rule anywhere. The launch now passes
+`--setting-sources user`, the narrowest value the flag accepts (an empty one is not in the grammar —
+the same value the close's reviewer passes), and composes its deny list from that one loaded source
+exactly as the frontier lane does: `loadSettingsAllowRules` over the USER file, then
+`settingsAllowRulesToDeny` against the whole granted surface, with guard 1b deciding the overlaps
+that have no safe answer. `--bare` and `--strict-mcp-config` stay: the prefill cost and the MCP
+servers are what they are for. The flag does not cost the lane its credential — measured in the same
+probe below, a `--bare --setting-sources user` run authenticated against LM Studio through the lane's
+own `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN` and completed normally.
+
+Two things follow, and both are load-bearing. **The `--setting-sources` value and the subtraction
+come from one list**, `launch.ts`'s `LANE_SETTING_SOURCES` (`local: user`, `frontier: user,project`):
+`settingSourcesFlag` joins it into the flag, `settingsSourcePaths` turns it into the files, so the
+flag and the deny list cannot describe different sets. And **guard 1b now runs on BOTH lanes** — it
+was frontier-only precisely because of the `--bare` misreading above.
+
+**A read-only `Bash` command needs no allow rule at all.** Measured with the free local model, from
+a temp git repo, `--bare --strict-mcp-config --setting-sources user --permission-mode dontAsk
+--allowedTools 'Read'`: a bare `ls` through `Bash` was ALLOWED, with `permission_denials: []`, while
+a compound `ls -la; cat a.txt; echo …` was DENIED in the same conditions. So Claude Code auto-approves
+a Bash command it can statically read as read-only, whatever the allow list says — which is where the
+AU-5 run's `find`, `ls`, `pwd` and `grep` came from, not from the overlay. The lane's `--allowedTools`
+therefore bounds every WRITE and every non-trivial command, not literally every `Bash` invocation.
+
+Beyond that, the local lane's `--allowedTools` is its permission surface. It is path-scoped:
+`Edit(./**)`/`Write(./**)` rather than bare `Edit`/`Write` (the cwd is the slot), and
 the `deny` half additionally refuses `Edit`/`Write` on `.husky/**`, `.claude/**`, `scripts/**`,
 `package.json`, `pnpm-lock.yaml`, `node_modules/**` and `.git/**` — everything that GOVERNS or RUNS
 the dispatcher itself. The close's `FORBIDDEN_PATHS`/`LOCAL_FORBIDDEN_PATHS` re-check the same paths
 against the real diff, because a permission rule that silently fails to match must not be the only
 barrier.
+
+**The `Edit(./**)` spelling is measured, not assumed.** Spike 1.2 had measured a bare relative glob
+(`Edit(allowed/**)`) working under `--allowedTools`; whether the `./` prefix matches was left
+untested until now. Same probe as above (free local model, temp git repo, `Read` plus the rule under
+test, prompt "append the line hello to a.txt using the Edit tool"):
+
+| Rule under test | Edit allowed? | Evidence |
+| --- | --- | --- |
+| `Edit(./**)` | yes | tool_result "has been updated successfully", `permission_denials: []`, `a.txt` appended |
+| `Edit(**)` | yes | same, `permission_denials: []` |
+| `Edit(a.txt)` | yes | same; the run ended `error_max_turns` for an unrelated denied compound `Bash` |
+
+All three admit an Edit whose `file_path` argument is the ABSOLUTE path inside the cwd, so the
+shipped `Edit(./**)`/`Write(./**)` spelling stays — it is the one that also states the intent (the
+scoping is the slot), and `grantCovers` already normalises a leading `./` on both sides when
+comparing it against a loaded rule.
 
 **A task that must change a dependency cannot be dispatched.** `package.json` (root and every
 workspace one — the patterns are matched as substrings, so `backend/package.json` is a hit),
@@ -338,22 +385,25 @@ question — 43 `Bash` rules satisfy it.
 **But the launch is not the only source of `allow`.** The frontier lane passes
 `--setting-sources user,project`: this worker runs the FULL harness and needs what those two files
 carry — the project's hooks, and the user file's MCP setup, where the memory protocol's engram server
-lives (`.mcp.json` is not a settings source and loads regardless). **The click-approval overlay is
-NOT among them.** `.claude/settings.local.json` is where a person's ad-hoc "yes, allow that" answers
-pile up — 61 rules on this machine, `Bash(git *)` and `Bash(pnpm *)` among them, which is every git
-and every pnpm subcommand including the ones the lane's list deliberately withholds — and since Claude
-Code 2.1.211 a worktree reads the MAIN checkout's copy, so a slot would inherit the lot. A headless
-worker must never inherit a person's click-approvals, so the file is excluded at the source: not
-loaded, therefore nothing to subtract, and no dilemma between revoking a reviewed lane grant and
-blocking the task.
+lives (`.mcp.json` is not a settings source and loads regardless). The local lane passes
+`--setting-sources user`, because `--bare` does not stop settings loading (see the local-lane section
+above) and one source is the least the flag can name. **The click-approval overlay is NOT among them,
+on either lane.** `.claude/settings.local.json` is where a person's ad-hoc "yes, allow that" answers
+pile up — 61 rules on this machine, `Bash(git *)`, `Bash(pnpm *)` and `Bash(python3 -c *)` among them,
+which is every git and every pnpm subcommand including the ones the lane's list deliberately withholds
+— and since Claude Code 2.1.211 a worktree reads the MAIN checkout's copy, so a slot would inherit the
+lot. A headless worker must never inherit a person's click-approvals, so the file is excluded at the
+source: not loaded, therefore nothing to subtract, and no dilemma between revoking a reviewed lane
+grant and blocking the task.
 
-The two sources that DO load still bring their `permissions.allow`, and `--allowedTools` ADDS to what
-they grant rather than replacing it. Writing the lane's list out therefore bounds only what the LAUNCH
-grants; the project file's 43 approved rules load with the hooks (the user file contributes none on
-this machine). The layering, in order:
+Whatever DOES load still brings its `permissions.allow`, and `--allowedTools` ADDS to what that grants
+rather than replacing it. Writing a lane's list out therefore bounds only what the LAUNCH grants; on
+the frontier lane the project file's 43 approved rules load with the hooks, and on the local lane the
+user file loads alone (it contributes none on this machine — an empty `permissions.allow`). The
+layering, in order, on EITHER lane:
 
-1. the two settings sources load — user, then project — bringing the project hooks AND their
-   `permissions.allow`;
+1. the lane's settings sources load — user, then project on the frontier lane — bringing the project
+   hooks AND their `permissions.allow`;
 2. the launch adds the lane allow list plus the two per-task grants (the `worker-edit.ts` wrapper,
    the validated test command);
 3. the launch denies its static deny list PLUS **every allow rule those loaded sources contribute
@@ -361,10 +411,10 @@ this machine). The layering, in order:
 4. a deny outranks every allow, whatever its source — so step 3 is what makes step 2 the whole
    surface.
 
-Step 3 is `launch.ts`'s `settingsSourcePaths` + `loadSettingsAllowRules` (the union of the two
-sources, in load order, deduped) + `settingsAllowRulesToDeny`; `settingsSourcePaths` names exactly
-the files `--setting-sources user,project` loads, so the flag and the subtraction cannot describe
-different sets. They are read from the DISPATCHER's own checkout — the one every slot is a worktree
+Step 3 is `launch.ts`'s `settingsSourcePaths` + `loadSettingsAllowRules` (the union of the lane's
+sources, in load order, deduped) + `settingsAllowRulesToDeny`. Both `settingsSourcePaths` and the
+`--setting-sources` value are derived from one per-lane list (`LANE_SETTING_SOURCES`), so the flag and
+the subtraction cannot describe different sets. They are read from the DISPATCHER's own checkout — the one every slot is a worktree
 of, and the same place the lane settings file comes from — never from the slot. `.claude/settings.json`
 is in the close's `FORBIDDEN_PATHS` and the lane denies writing it, but "the file it edited decides
 what it may do" is not a property to rest on two other mechanisms holding; and comparing a list from
@@ -383,10 +433,11 @@ worker a runner that executes files out of a tree it can write to. So the task i
 rule, or the task's test command. That visibility is the point — a permission conflict nobody sees is
 the failure mode this whole section exists for.
 
-**That refusal is guard 1b, not a launch failure.** It is a property of the task and of two files in
-the dispatcher's own checkout, so it is knowable before anything is taken: `guards.ts`'s
-`checkPermissionComposition` runs right after the triage checks, on the frontier lane only, and the
-task never reaches slot acquisition. Deciding it inside `buildLaunch` — as it did until round 10 —
+**That refusal is guard 1b, not a launch failure.** It is a property of the task and of the settings
+files in the dispatcher's own checkout, so it is knowable before anything is taken: `guards.ts`'s
+`checkPermissionComposition` runs right after the triage checks, on BOTH lanes (it was frontier-only
+while the local lane was believed to load no settings source at all), and the task never reaches slot
+acquisition. Deciding it inside `buildLaunch` — as it did until round 10 —
 cost a worktree slot, a lock, an attempt directory and a `dispatch-failed` block to report a
 conflict that no attempt could have resolved. `settingsAllowRulesToDeny` still throws on it, as the
 last-resort invariant behind the guard for a caller that composes a launch without evaluating it, and
@@ -516,6 +567,13 @@ is the moving target this lane just stopped inheriting. So a read-only Bash comm
 though no lane rule names it — and nothing that WRITES or EXECUTES may, because the hook refuses
 those and the deny list refuses them again.
 
+The hook is not the only reason that happens. Measured on the local lane (which loads no hook at all
+under `--bare`): with `--allowedTools 'Read'` and nothing else, a bare `ls` through `Bash` was
+allowed with `permission_denials: []`, while a compound `ls -la; cat a.txt; echo …` was denied. Claude
+Code itself auto-approves a Bash command it can statically read as read-only. The hook's value is that
+it is the vetted table we OWN — but "no allow rule names it, therefore it cannot run" was never true
+of a read-only command on either lane.
+
 **A deny rule is what holds regardless of source.** A deny outranks any allow rule, from the lane
 file, from whatever settings the harness loads, or from a hook answering `allow` — which is why the
 list below keeps rules the lane's own allowlist no longer contains.
@@ -576,10 +634,25 @@ criterion unticked, which the close's AC gate then failed it for, every time. `p
 `buildFrontierAddendum` renders `.claude/skills/catalyst-backlog/frontier-worker-addendum.md` — the
 template — into `.backlog/.dispatch/<id>/intento-N/frontier-addendum.md`, filling in the task id and
 the wrapper command bound to it, and the launch passes THAT path to
-`--append-system-prompt-file`. It carries only the four facts `CLAUDE.md` cannot: the dispatcher
-already set the task `In Progress` and the worker never writes the status; the four wrapper flags and
-the fact that an unchecked criterion blocks the attempt; a gate needing a person ends the run as
-`needs-guidance` (the close is what moves the task to `Blocked`); and no `git`, `gh`, or install.
+`--append-system-prompt-file`. It carries only the five facts `CLAUDE.md` cannot: which directory it
+works in (its slot, named in full, with the main checkout named as the tree it must never touch —
+`{{SLOT_PATH}}`/`{{MAIN_CHECKOUT_PATH}}`, rendered per attempt like the wrapper command); the
+dispatcher already set the task `In Progress` and the worker never writes the status; the four wrapper
+flags and the fact that an unchecked criterion blocks the attempt; a gate needing a person ends the
+run as `needs-guidance` (the close is what moves the task to `Blocked`); and no `git`, `gh`, or
+install.
+
+**Both prompts name the working directory, because the worker cannot infer it.** Measured (AU-5,
+2026-09-07): the local executor's FIRST `Edit` targeted the MAIN checkout's copy of the file it had to
+change, not its slot's. It had taken the repository root off the `File: …/.backlog/tasks/au-5 …` line
+of the task block — the board lives in the main checkout — and nothing in the envelope said where it
+actually was. `Edit(./**)` denied it, correctly (the cwd is the slot), so the attempt spent turns
+being refused a path nobody had told it about. The local envelope now opens, immediately after the
+task text, with the slot path, "every path in this task is relative to it", the main checkout named as
+a tree it must never read, edit or run anything in, and the reason the confusion arose ("the board
+file path shown in the task block lives in the main checkout; do not treat its directory as your
+repository root"). The frontier addendum carries the same block. A permission rule is the barrier;
+this is what stops a worker walking into it.
 
 **Cost knob:** `ANTHROPIC_DEFAULT_OPUS_MODEL` is the value to change if Opus-priced frontier work
 gets too expensive — set it in `frontier.settings.json`'s `env` (currently empty) to redirect
@@ -682,14 +755,28 @@ left at all — and a reviewer that cannot start fails closed, blocking every lo
 `user`, `project`, `local`; an empty one is not in the grammar), and it is also where an
 `apiKeyHelper` lives.
 
-Its environment is `reviewerEnv`, not `sanitizeInheritedEnv`: it drops the local lane's whole
-overlay by NAME (`ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_MODEL`, the three
-`ANTHROPIC_DEFAULT_*_MODEL` aliases and `CLAUDE_CODE_SUBAGENT_MODEL`) so a weak local executor can
-never review itself, while KEEPING a parent `ANTHROPIC_API_KEY` — that one is the account
-credential, not a lane knob. A `/^ANTHROPIC_/` prefix sweep is right for a worker and wrong here: it
-takes the key too. It DOES apply the same `isCredentialEnvKey` filter the worker env applies, with
-`ANTHROPIC_API_KEY` as its single exception: the reviewer reads a diff and writes a verdict, so
-`GITHUB_TOKEN`, `NPM_TOKEN` and the SOPS/cloud keys are reach it has no use for. The diff it judges is collected with an intent-to-add first (`git add -N -A -- .`), then
+Its environment is `reviewerEnv`, not `sanitizeInheritedEnv`: it drops every `ANTHROPIC_*` key plus
+`CLAUDE_CODE_SUBAGENT_MODEL`, and applies the same `isCredentialEnvKey` filter the worker env
+applies, with NO exception — the reviewer reads a diff and writes a verdict, so `GITHUB_TOKEN`,
+`NPM_TOKEN` and the SOPS/cloud keys are reach it has no use for. **The reviewer authenticates with
+the machine's claude.ai login; a stale `ANTHROPIC_API_KEY` in the dispatcher's shell would otherwise
+take precedence and break it.** That key used to be kept, on the reading that it is the account
+credential rather than a lane knob. Measured wrong (AU-5, 2026-09-07): the reviewer failed to start
+at all (`El revisor no se pudo ejecutar: … claude -p …`), and a probe with the reviewer's own flags
+returned `terminal_reason: api_error`, 0 tokens, and stderr "claude.ai connectors are disabled
+because ANTHROPIC_API_KEY or another auth source is set and takes precedence over your claude.ai
+login". An inherited key can only ever REPLACE the credential this process needs, never supply one:
+a machine that really authenticates by API key declares it in the settings source the reviewer loads
+(`--setting-sources user`, where an `apiKeyHelper` lives), not in the shell the dispatcher happens to
+be started from. The overlay half of the sweep is unchanged in effect — `ANTHROPIC_BASE_URL`,
+`ANTHROPIC_AUTH_TOKEN` and the model aliases still go, so a weak local executor can never review
+itself.
+
+**A failed reviewer subprocess reports its stderr.** `execFileSync`'s own `error.message` is
+"Command failed: claude -p …" and nothing else, so the AU-5 `review.md` recorded exactly that while
+the auth error above sat in the stderr nobody rendered. The runner now wraps the spawn in
+`describeExecFailure` (the same renderer the dispatcher's `backlog`/`git` writes use), so the step's
+`Blocked` comment and `review.md` both carry the child's own message. The diff it judges is collected with an intent-to-add first (`git add -N -A -- .`), then
 `diff <base>...HEAD` plus `diff HEAD`. The intent-to-add is what makes the second half honest: no
 `git diff` under any flags renders an UNTRACKED file, and on a dispatched attempt every created file
 is untracked — the executor may not run git, so nothing ever staged them. Without it the reviewer
@@ -732,6 +819,15 @@ reutilizada". Only "no pull requests found" counts as absence: a `CLOSED`/`MERGE
 reusable (pushing again would leave the attempt with no open PR and the DoD item a lie), and any
 other `gh` failure — a revoked token, no network — propagates instead of being read as an absent PR,
 because swallowing it would create a duplicate the moment `gh` recovered.
+
+The dispatcher's own `gh` calls — this `gh pr view`/`gh pr create` pair, and `maintenance.ts`'s
+merged-PR poll — run with an env stripped of `GITHUB_TOKEN`/`GH_TOKEN`/`GH_ENTERPRISE_TOKEN`/
+`GITHUB_ENTERPRISE_TOKEN` (`dispatch.ts`'s `ghEnv`), so `gh`'s own keyring login (`gh auth login`)
+is what authenticates. Without it, a stale token in the dispatcher's shell would otherwise take
+precedence over that login and return `HTTP 401: Bad credentials` right here at `open-pr` — measured
+(AU-5, 2026-09-07): the reconciler process inherits whatever `GITHUB_TOKEN` the developer shell that
+launched it exports, and `gh` prefers an env token over the keyring even when the keyring login is
+valid.
 
 ## Failure path: work is saved before anything is released
 
@@ -840,6 +936,36 @@ callback), and the maintenance pass's `gh` poll (a merge that happened outside a
 Every trigger runs through the identical idempotent pass, so a missed or duplicated event
 self-heals on the next one.
 
+### Anti-loop: a dispatcher-owned write must not spawn its own pass
+
+Every `backlog task edit` this reconciler runs against ITSELF — `dispatch.ts`'s `realBacklog`
+(`setStatus`, `comment`) and `tickOwnedDod`'s `--check-dod` — carries `BACKLOG_DISPATCH_ACTIVE='1'`
+in its `env`, exactly like a worker's own writes through `worker-edit.ts` already do. That edit's
+`onStatusChange` callback inherits the sentinel from the `backlog` CLI child it fires from, so the
+nested `dispatch.ts` invocation it spawns can tell a dispatcher-owned write apart from a genuine
+human one.
+
+`main()` checks this BEFORE resolving `BACKLOG_CWD` or running any maintenance at all
+(`entry.ts`'s `isDispatcherOwnedCallback`: `TASK_ID` and `NEW_STATUS` present, and
+`BACKLOG_DISPATCH_ACTIVE === '1'`) — logs one line and exits 0, no pass at all. This is a stronger
+guard than `shouldDispatchFromCallback`'s: that one only ever suppressed task SELECTION, while
+maintenance (including a `.backlog` git commit) ran unconditionally underneath it regardless. A
+callback with no sentinel (a human moving a task) and the launchd timer / `gh`-poll trigger (no
+`TASK_ID` at all) are unaffected and still run their normal pass.
+
+Measured (2026-09-07, AU-5's first real e2e run): the reconciler's own `-s In Progress` edit fired
+a nested pass with no sentinel at the time, which ran its OWN maintenance sweep — including its own
+`.backlog` git commit — concurrently with the pass that made the write and was still mid-dispatch
+in the SAME checkout; that race is what failed `git add .backlog` with exit 128, and the
+dispatcher's own edits that followed failed too. Every `backlog`/`git` collaborator this file owns
+also now captures stderr (`stdio: ['ignore', 'pipe', 'pipe']`, previously silenced) and renders it
+through `describeExecFailure` before throwing or logging — the same run left every one of those
+failures as exit 1 with `stderr: null`, so the actual cause never reached the `Blocked` comment or
+the log at all.
+
+Backlog.md holds the task lock while `onStatusChange` runs; the callback detaches its stdio so it
+returns at once, and the dispatcher retries a busy-board write six times with linear backoff.
+
 ## npm scripts
 
 | Script | Command | Use |
@@ -904,7 +1030,11 @@ the callback ran). Both invoke the same `scripts/backlog/dispatch.ts` entry poin
    missing parents — so the first run on a new machine produced no log at all, including no record
    of why, hence the `mkdir -p`; and the detached process is no longer launchd's child, so its own
    output is redirected into that same log explicitly rather than inherited.
-2. There is no other manual setup. `.backlog/.dispatch/` is created by the `onStatusChange` callback
+2. The one manual prerequisite: `gh auth login` on the machine that runs the dispatcher, once. The
+   dispatcher's own `gh` calls (`open-pr`'s reuse check and create, the maintenance sweep's merged-PR
+   poll) deliberately run without an inherited `GITHUB_TOKEN`/`GH_TOKEN` — see "`open-pr` reuses the
+   PR already on the branch" above — so that keyring login is the only credential they ever get.
+   Otherwise there is no other manual setup. `.backlog/.dispatch/` is created by the `onStatusChange` callback
    and by `dispatch.ts` itself, and the three worktree slots are provisioned on demand the first time
    a task acquires one (`fetch origin --prune`, `worktree prune`, `worktree add --detach
    origin/main`, `scripts/worktree-link.sh`, `pnpm install`) — so the first dispatch into a fresh

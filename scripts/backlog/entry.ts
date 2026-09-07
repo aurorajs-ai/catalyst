@@ -148,6 +148,32 @@ export function shouldDispatchFromCallback(env: DispatchTriggerEnv): boolean {
   return env.NEW_STATUS === TASK_STATUS.QUEUED && env.OLD_STATUS !== TASK_STATUS.QUEUED;
 }
 
+export interface CallbackTriggerEnv {
+  TASK_ID?: string;
+  NEW_STATUS?: string;
+  BACKLOG_DISPATCH_ACTIVE?: string;
+}
+
+/**
+ * Whether this invocation is the `onStatusChange` callback fired by a write the DISPATCHER ITSELF
+ * made — a stronger question than `shouldDispatchFromCallback`'s, which only decides whether to
+ * SELECT a task: maintenance runs unconditionally before that check (spec: "Maintenance pass
+ * precedes task selection"), so a dispatcher-owned write's callback used to run a full maintenance
+ * sweep — including a `.backlog` git commit — concurrently with the pass that made the write and
+ * was still mid-dispatch in the SAME checkout. `dispatch.ts`'s `realBacklog`/`tickOwnedDod` now run
+ * every write with `BACKLOG_DISPATCH_ACTIVE='1'` in their env, so the callback they trigger
+ * inherits it — `main()` checks this predicate BEFORE resolving context or running maintenance at
+ * all, and skips the whole pass when it is true.
+ *
+ * `TASK_ID` is required alongside the sentinel, not just the sentinel alone: it is what tells this
+ * apart from the launchd timer / `gh`-poll trigger, neither of which is an `onStatusChange`
+ * callback at all and both of which must still run their normal recovery pass regardless of
+ * whatever the invoking shell's own environment happens to carry.
+ */
+export function isDispatcherOwnedCallback(env: CallbackTriggerEnv): boolean {
+  return env.BACKLOG_DISPATCH_ACTIVE === '1' && Boolean(env.TASK_ID) && env.NEW_STATUS !== undefined;
+}
+
 // ── Task selection: priority, then age ─────────────────────────────────────────
 
 /**
@@ -245,16 +271,17 @@ export interface RunOnceContext {
   loadLocalSettings: () => LocalLaneSettings;
   loadFrontierSettings: () => FrontierLaneSettings;
   /**
-   * Every `permissions.allow` rule the settings sources load into a FRONTIER worker: the union of
-   * the USER file and the PROJECT file, the two `--setting-sources user,project` names. The
-   * click-approval overlay (`.claude/settings.local.json`) is deliberately not among them, so it
-   * contributes nothing here either. `--allowedTools` ADDS to what those two grant, so the launch
-   * turns every rule the lane does not grant into a deny — see `settingsAllowRulesToDeny` — and
-   * guard 1b refuses the launch outright when one of them is broader than a rule it grants.
-   * Injected because it reads files; not needed on the local lane, which runs `--bare` and passes
-   * no `--setting-sources` at all.
+   * Every `permissions.allow` rule the settings sources load into a worker on the GIVEN lane: the
+   * USER file alone on the local lane (`--setting-sources user`), the user file plus the PROJECT
+   * file on the frontier one (`--setting-sources user,project`). The click-approval overlay
+   * (`.claude/settings.local.json`) is deliberately not among them on either lane, so it
+   * contributes nothing here either. `--allowedTools` ADDS to what a loaded source grants, so the
+   * launch turns every rule the lane does not grant into a deny — see `settingsAllowRulesToDeny` —
+   * and guard 1b refuses the launch outright when one of them is broader than a rule it grants.
+   * Injected because it reads files. Lane-keyed rather than fixed: `--bare` does NOT stop settings
+   * loading (measured, AU-5), so the local lane loads a source too, just a narrower one.
    */
-  loadSettingsAllowRules: () => SettingsAllowRule[];
+  loadSettingsAllowRules: (lane: Lane) => SettingsAllowRule[];
   /**
    * Spawns the worker and resolves when it exits, feeding every stdout line to `onLine`. `onSpawn`
    * receives the CHILD's pid the moment it exists, so the lock can name the process a cancellation
@@ -333,29 +360,36 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
   const limits = dispatchLimitsFrom(ctx.laneConfig);
 
   // Loaded HERE, before the guards, and reused by the launch below: guard 1b compares the two lists
-  // (what the frontier worker's settings sources grant vs. what this launch would grant it) and a
-  // conflict between them has no safe automatic answer. Deciding it at launch time meant deciding
-  // it after the slot, the lock and the attempt directory already existed. Only the frontier lane
-  // loads a settings source at all, so the local lane composes nothing.
-  const frontierLaunch =
+  // (what this worker's settings sources grant vs. what this launch would grant it) and a conflict
+  // between them has no safe automatic answer. Deciding it at launch time meant deciding it after
+  // the slot, the lock and the attempt directory already existed.
+  //
+  // BOTH lanes load a source, so both compose it. The local lane's `--bare` was read as "no
+  // settings load here" until the AU-5 run measured otherwise — see `launch.ts`'s settings-source
+  // section. `null` only when the task carries no lane, which guard 1 blocks below anyway.
+  const laneLaunch =
     selected.lane === LANE.FRONTIER
-      ? { settings: ctx.loadFrontierSettings(), settingsAllow: ctx.loadSettingsAllowRules() }
-      : null;
+      ? ({ lane: LANE.FRONTIER, settings: ctx.loadFrontierSettings(), settingsAllow: ctx.loadSettingsAllowRules(LANE.FRONTIER) } as const)
+      : selected.lane === LANE.LOCAL
+        ? ({ lane: LANE.LOCAL, settings: ctx.loadLocalSettings(), settingsAllow: ctx.loadSettingsAllowRules(LANE.LOCAL) } as const)
+        : null;
   const guardResult = evaluateGuards(
     selected,
     board,
     slots,
     limits,
-    frontierLaunch === null
+    laneLaunch === null
       ? null
       : {
-          settingsAllow: frontierLaunch.settingsAllow,
+          settingsAllow: laneLaunch.settingsAllow,
           // The same composition `buildLaunch` writes into `--allowedTools`, from the same
           // function: the guard has to compare the surface the launch actually grants, and two
           // hand-rolled spellings of "the lane list plus the per-task grants" can drift apart.
           grantedAllow: composeGrantedAllow(
             selected,
-            frontierLaunch.settings.permissions?.allow ?? [],
+            laneLaunch.lane === LANE.FRONTIER
+              ? (laneLaunch.settings.permissions?.allow ?? [])
+              : laneLaunch.settings.permissions.allow,
             ctx.mainCheckoutPath,
           ),
         },
@@ -477,7 +511,7 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
     openSink = ctx.beginAttempt(selected, attempt);
     const prompt = ctx.buildPrompt(selected, attempt);
     const launch =
-      resolved.kind === 'local'
+      resolved.kind === 'local' && laneLaunch?.lane === LANE.LOCAL
         ? buildLaunch({
             task: selected,
             lane: 'local',
@@ -485,11 +519,13 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
             attempt,
             prompt,
             laneProfile: ctx.laneConfig.lanes.local as LocalLaneProfile,
-            settings: ctx.loadLocalSettings(),
+            // The SAME two lists guard 1b compared, never a second read — see the frontier branch.
+            settings: laneLaunch.settings,
+            settingsAllow: laneLaunch.settingsAllow,
             mainCheckoutPath: ctx.mainCheckoutPath,
             workerSystemPromptPath: ctx.workerSystemPromptPath,
           })
-        : resolved.kind === 'frontier' && frontierLaunch !== null
+        : resolved.kind === 'frontier' && laneLaunch?.lane === LANE.FRONTIER
           ? buildLaunch({
               task: selected,
               lane: 'frontier',
@@ -501,8 +537,8 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
               // The SAME two lists guard 1b compared, never a second read: re-reading them here
               // would let a file edited between the guard and the launch decide the surface, with
               // the conflict check already spent on the previous contents.
-              settings: frontierLaunch.settings,
-              settingsAllow: frontierLaunch.settingsAllow,
+              settings: laneLaunch.settings,
+              settingsAllow: laneLaunch.settingsAllow,
               mainCheckoutPath: ctx.mainCheckoutPath,
               model: resolved.model,
             })
@@ -510,8 +546,8 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
 
     if (!launch) {
       // Unreachable: guards.ts's checkTriage/checkComplexOnLocal already guarantee resolveLane
-      // cannot refuse a task that just passed evaluateGuards, and `resolveLane` answers `frontier`
-      // only for the very `lane` value that composed `frontierLaunch` above.
+      // cannot refuse a task that just passed evaluateGuards, and `resolveLane` answers a lane only
+      // for the very `lane` value that composed `laneLaunch` above.
       throw new Error(
         `entry.ts: no launch shape for a task that already passed evaluateGuards (${selected.id}, lane ${lane})`,
       );

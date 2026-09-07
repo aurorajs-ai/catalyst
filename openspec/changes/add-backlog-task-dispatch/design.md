@@ -553,7 +553,7 @@ unchecked criterion blocks the attempt, `needs-guidance` as the end of a run tha
 no `git`/`gh`/install. Without it the frontier worker knew nothing about the wrapper, reached for
 `backlog task edit`, was denied, and failed the AC gate every time.
 
-The local lane's user prompt is assembled from five blocks, in order: (1) the task text (`backlog task view AU-nn --plain`); (2) the hook
+The local lane's user prompt is assembled from five blocks, in order: (1) the task text (`backlog task view AU-nn --plain`), followed immediately by the WORKING DIRECTORY block — the slot path, "every path in this task is relative to it", and the main checkout named as a tree the worker must never touch (the AU-5 executor read the board file's path out of the task text and aimed its first `Edit` at the main checkout); (2) the hook
 output — `inject-prompt-context.ts` over the task text and `business-rules-injector.ts` over each
 declared file, both fed synthetic stdin; (3) the exact `SKILL.md` paths matched for this task; (4) the
 delegation contract verbatim (`skill_resolution` and `status` reporting fields plus the escalation
@@ -563,7 +563,7 @@ reviewer findings.
 
 ```bash
 # local (executor)
-claude -p "<assembled prompt>" --bare --strict-mcp-config --disable-slash-commands \
+claude -p "<assembled prompt>" --bare --strict-mcp-config --setting-sources user --disable-slash-commands \
   --append-system-prompt-file .claude/skills/catalyst-backlog/worker-system-prompt.md \
   --permission-mode dontAsk \
   --allowedTools "<lane allowlist> Bash(<worker-edit.ts wrapper bound to AU-nn>:*) Bash(<task test command>:*)" \
@@ -586,12 +586,19 @@ Neither lane passes `--settings`. Phase 1 spike 1.1 measured spawn-env as the in
 actually takes effect (`--settings` is kept only as a validated fallback), and the settings FILES are
 read by `launch.ts` and translated into the flags above.
 
-The LOCAL lane additionally passes no `--setting-sources` at all, so those flags are its whole
-permission surface: loading the project settings would silently add the repo's 43 allow rules
-(`Bash(git push:*)` and `Bash(gh pr:*)` among them) on top of a list whose deny half exists to
-prevent exactly that.
+The LOCAL lane passes `--setting-sources user` — the narrowest value the flag accepts (an empty one is
+not in the grammar). It used to pass none at all, on the reading that `--bare` already kept settings
+out; measured wrong (AU-5, 2026-09-07): `claude --help` lists what `--bare` skips — hooks, LSP, plugin
+sync, attribution, auto-memory, background prefetches, keychain reads, `CLAUDE.md` auto-discovery —
+and settings files are not among them. What the flag's absence actually got was the DEFAULT set, so
+the project file's 43 allow rules AND `.claude/settings.local.json`'s 61 click-approvals loaded into
+the executor: that attempt ran `python3 -c` (writing a file in the MAIN checkout, outside its slot),
+`npx prettier` and `pnpm exec prettier` through rules the lane grants nowhere. With one source named,
+the lane composes its deny list from it exactly as the frontier lane does — every loaded allow rule
+the lane does not grant becomes a deny — and guard 1b decides the overlaps with no safe answer before
+a slot is taken, on both lanes now.
 
-The FRONTIER lane does load two of them — `--setting-sources user,project` — deliberately: it runs the
+The FRONTIER lane loads two of them — `--setting-sources user,project` — deliberately: it runs the
 full harness and needs what those files carry (the project's hooks, the user file's MCP setup, where
 the memory protocol's engram server lives). The click-approval overlay
 (`.claude/settings.local.json`) is excluded at the source, because a headless worker must never
