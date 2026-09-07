@@ -104,7 +104,10 @@ describe('loadLaneConfig', () => {
     assert.equal(config.lanes.frontier.maxParallel, 2);
     assert.deepEqual(config.lanes.frontier.model, { direct: 'sonnet', sdd: 'opus' });
     assert.equal(config.lanes.frontier.maxTurns, 120);
-    assert.equal(config.lanes.frontier.maxBudgetUsd, 5);
+    // This machine authenticates with a claude.ai subscription: nothing is billed per token, so the
+    // shipped lanes.json declares no maxBudgetUsd (AU-3 measured a free local-lane run printing
+    // `cost=$2.40` — the estimate is real, the bill is not, and the cap only truncated the work).
+    assert.equal(config.lanes.frontier.maxBudgetUsd, undefined);
     assert.equal(config.lanes.frontier.timeoutMinutes, 90);
   });
 
@@ -154,6 +157,75 @@ describe('loadLaneConfig', () => {
     fs.writeFileSync(file, JSON.stringify({ slotsRoot: 123, slots: [], attempts: 3, lanes: { local: {}, frontier: { model: {} } } }));
 
     assert.throws(() => loadLaneConfig(file), /expected a string at "slotsRoot"/);
+  });
+
+  // AU-3: a claude.ai subscription login is not billed per token, so `--max-budget-usd` compares a
+  // cost ESTIMATE against a cap and cuts legitimate work — `maxBudgetUsd` is therefore the one lane
+  // field that may be absent.
+  describe('maxBudgetUsd — optional (a subscription login is not billed per token)', () => {
+    const writeSyntheticLanesJson = (frontierOverrides: Record<string, unknown>): string => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'backlog-lanes-'));
+      const file = path.join(dir, 'lanes.json');
+      fs.writeFileSync(
+        file,
+        JSON.stringify({
+          slotsRoot: '.claude/worktrees',
+          slots: ['dispatch-a'],
+          attempts: 3,
+          lanes: {
+            local: {
+              settings: 'scripts/backlog/lanes/local.settings.json',
+              maxParallel: 1,
+              effort: 'medium',
+              maxTurns: 40,
+              timeoutMinutes: 30,
+              healthCheckUrl: 'http://localhost:1234',
+              reviewerModel: 'sonnet',
+            },
+            frontier: {
+              settings: 'scripts/backlog/lanes/frontier.settings.json',
+              maxParallel: 2,
+              model: { direct: 'sonnet', sdd: 'opus' },
+              maxTurns: 120,
+              timeoutMinutes: 90,
+              ...frontierOverrides,
+            },
+          },
+        }),
+      );
+      return file;
+    };
+
+    it('parses a profile that declares no maxBudgetUsd as undefined', () => {
+      const config = loadLaneConfig(writeSyntheticLanesJson({}));
+      assert.equal(config.lanes.frontier.maxBudgetUsd, undefined);
+    });
+
+    it('parses a profile that declares a positive maxBudgetUsd', () => {
+      const config = loadLaneConfig(writeSyntheticLanesJson({ maxBudgetUsd: 5 }));
+      assert.equal(config.lanes.frontier.maxBudgetUsd, 5);
+    });
+
+    it('throws on a non-numeric maxBudgetUsd', () => {
+      assert.throws(
+        () => loadLaneConfig(writeSyntheticLanesJson({ maxBudgetUsd: 'five' })),
+        /expected a number at "lanes.frontier.maxBudgetUsd"/,
+      );
+    });
+
+    it('throws on a zero maxBudgetUsd (present but not a hard stop is worse than absent)', () => {
+      assert.throws(
+        () => loadLaneConfig(writeSyntheticLanesJson({ maxBudgetUsd: 0 })),
+        /expected a positive number at "lanes.frontier.maxBudgetUsd"/,
+      );
+    });
+
+    it('throws on a negative maxBudgetUsd', () => {
+      assert.throws(
+        () => loadLaneConfig(writeSyntheticLanesJson({ maxBudgetUsd: -1 })),
+        /expected a positive number at "lanes.frontier.maxBudgetUsd"/,
+      );
+    });
   });
 });
 
@@ -420,6 +492,56 @@ describe('lanes/frontier.settings.json', () => {
     const deny = settings.permissions?.deny ?? [];
     assert.ok(deny.includes('Edit(.backlog/**)'));
     assert.ok(deny.includes('Write(.backlog/**)'));
+  });
+
+  // AU-3: measured — the frontier worker's init event listed 152 tools, including eleven personal
+  // claude.ai connectors (Gmail, Notion, Linear, Asana, Atlassian, Box, Canva, Figma, HubSpot,
+  // Intercom, monday.com) loaded through the account login rather than through any settings file —
+  // the same way `.mcp.json` "is not a settings source and loads regardless" (see this README's
+  // Lane profiles section). A headless worker must not reach a person's mail or project tools, and
+  // a deny rule is what holds "regardless of source" (same section), so each connector's whole MCP
+  // server is denied by name.
+  describe('the personal claude.ai connector deny list (AU-3)', () => {
+    const PERSONAL_CONNECTOR_SERVERS = [
+      'claude_ai_Asana',
+      'claude_ai_Atlassian',
+      'claude_ai_Box',
+      'claude_ai_Canva',
+      'claude_ai_Figma',
+      'claude_ai_Gmail',
+      'claude_ai_HubSpot',
+      'claude_ai_Intercom',
+      'claude_ai_Linear',
+      'claude_ai_Notion',
+      'claude_ai_monday_com',
+    ];
+
+    it('denies each personal connector server by its own mcp__<server>__* rule', () => {
+      const deny = settings.permissions?.deny ?? [];
+      for (const server of PERSONAL_CONNECTOR_SERVERS) {
+        assert.ok(deny.includes(`mcp__${server}__*`), `frontier deny list is missing mcp__${server}__*`);
+      }
+    });
+
+    // A tiny matcher using the SAME prefix semantics Claude Code documents for an MCP deny rule
+    // ending in `__*`: "MCP server-level specs (mcp__server, mcp__server__*, mcp__*) remove every
+    // tool from the named server" — i.e. the rule matches any tool name sharing the prefix up to
+    // and including that trailing `*`.
+    const matchesMcpDenyRule = (rule: string, toolName: string): boolean =>
+      rule.endsWith('*') ? toolName.startsWith(rule.slice(0, -1)) : rule === toolName;
+
+    it('the shipped Gmail rule denies a real Gmail tool name by prefix', () => {
+      const deny = settings.permissions?.deny ?? [];
+      const gmailRule = deny.find((rule) => rule.startsWith('mcp__claude_ai_Gmail'));
+      assert.ok(gmailRule, 'frontier deny list carries no rule for claude_ai_Gmail');
+      assert.ok(matchesMcpDenyRule(gmailRule!, 'mcp__claude_ai_Gmail__send_message'));
+    });
+
+    it('a connector rule does not accidentally deny an unrelated server sharing its prefix', () => {
+      const deny = settings.permissions?.deny ?? [];
+      const gmailRule = deny.find((rule) => rule.startsWith('mcp__claude_ai_Gmail'))!;
+      assert.ok(!matchesMcpDenyRule(gmailRule, 'mcp__plugin_engram_engram__mem_search'));
+    });
   });
 
   // M1: the parity check used to compare only the push/`gh` rules, so the frontier lane could (and
@@ -1295,6 +1417,48 @@ describe('buildLaunch', () => {
       BACKLOG_TASK_ID: 'AU-1',
       CLAUDE_PROJECT_DIR: slot.path,
     });
+  });
+
+  // AU-3: a claude.ai subscription login is not billed per token, so a profile with no
+  // `maxBudgetUsd` (this machine's shipped lanes.json, since the fix) must not emit a flag Claude
+  // Code cannot parse (`--max-budget-usd undefined`) — it must emit no flag at all.
+  it('omits --max-budget-usd entirely when the profile carries no value', () => {
+    const launch = buildLaunch({
+      task: baseTask({ lane: LANE.FRONTIER, path: EXECUTION_PATH.DIRECT }),
+      lane: 'frontier',
+      settingsAllow: NO_LOADED_SETTINGS,
+      workerSystemPromptPath: FRONTIER_ADDENDUM_PATH,
+      slot: { ...slot, lane: LANE.FRONTIER },
+      attempt: 1,
+      prompt: 'trabajemos AU-1',
+      laneProfile: { ...frontierProfile, maxBudgetUsd: undefined },
+      settings: frontierSettings,
+      mainCheckoutPath: '/Users/carlos/Projects/aurora/aurora-catalyst',
+      model: 'sonnet',
+    });
+
+    assert.ok(!launch.args.includes('--max-budget-usd'));
+    assert.deepEqual(launch.args, [
+      '-p',
+      'trabajemos AU-1',
+      '--setting-sources',
+      'user,project',
+      '--append-system-prompt-file',
+      FRONTIER_ADDENDUM_PATH,
+      '--permission-mode',
+      'dontAsk',
+      '--allowedTools',
+      'Read Grep Glob Edit(./**) Write(./**) Agent Skill TodoWrite Bash(npx --loglevel=error tsx /Users/carlos/Projects/aurora/aurora-catalyst/scripts/backlog/worker-edit.ts AU-1:*)',
+      '--disallowedTools',
+      'Bash(git push:*) Bash(gh:*) WebFetch WebSearch',
+      '--max-turns',
+      '120',
+      '--output-format',
+      'stream-json',
+      '--verbose',
+      '--model',
+      'sonnet',
+    ]);
   });
 
   // G4: `--permission-mode dontAsk` with no `--allowedTools` is UNRESTRICTED, not restricted — the

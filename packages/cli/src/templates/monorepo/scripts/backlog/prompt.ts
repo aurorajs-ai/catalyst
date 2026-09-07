@@ -348,6 +348,15 @@ function renderEnvelopeBlock(envelope: OperatingEnvelope, retry: RetryContext | 
     '### Scoped test command',
     envelope.testCommand,
     '',
+    // AU-3: measured — a worker piped this command through `grep`/`tail` to trim ts-jest noise and
+    // was DENIED. `Bash(<test command>:*)` grants only the declared command; Claude Code evaluates
+    // each segment of a compound line separately, so the piped/appended segments carry no
+    // permission of their own — and filtering the output buys nothing anyway, because the close
+    // runs this SAME bare command again afterwards.
+    'Run the declared test command EXACTLY as written — no pipes, no `&&`, no redirections, no `cd`.',
+    'Claude Code evaluates each segment of a compound line separately and the extra segments have no',
+    'permission; the close runs the same command afterwards, so filtering its output buys nothing.',
+    '',
     '### Acceptance criteria',
     ...envelope.acceptanceCriteria.map((ac) => `- #${ac.index} ${ac.text}`),
     '',
