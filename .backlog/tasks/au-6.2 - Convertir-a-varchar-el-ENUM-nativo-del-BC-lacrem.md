@@ -1,10 +1,10 @@
 ---
 id: AU-6.2
 title: Convertir a varchar el ENUM nativo del BC lacrem
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-07 20:34'
-updated_date: '2026-09-07 22:50'
+updated_date: '2026-09-07 22:56'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -66,3 +66,12 @@ migration.sql: bloque DO $$ guarda por pg_type.typtype='e' cualificado por nspna
 
 'pnpm --filter aurora-back test drizzle' -> 4 test suites passed, 43 tests passed (aurora-drizzle-schema.spec.ts, drizzle-migrations.module.spec.ts, dashboard-drizzle-layout.schema.spec.ts y otro).
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-07 22:56
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
