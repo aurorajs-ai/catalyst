@@ -537,10 +537,17 @@ Decision 13 records, measured on this repository — not assumed from the backen
 
 ## 10. Close the change
 
-- [ ] 10.1 Regenerate the packager mirror LAST, after every source edit is final:
+- [x] 10.1 Regenerate the packager mirror LAST, after every source edit is final:
       `node scripts/packager/publish.mjs`, then `pnpm test:packager` green. Never hand-edit
       `packages/cli/src/templates/**`. This change touches no mirrored path, so a no-op diff is the
       expected result — running it is the cheap guard the CI drift gate expects, not a hunch.
+      **Done, and the prediction in this task was WRONG — which is precisely why the guard is run
+      rather than reasoned about.** The publish is not a no-op: `docs/` IS a mirrored path, so
+      `docs/PRD-RELACIONES-CRUZADAS.md` was copied into
+      `packages/cli/src/templates/monorepo/docs/`. That is the only diff, and it is the mirror doing
+      its job. `node scripts/packager/publish.mjs` exited 0 across all 13 packager scripts;
+      `pnpm test:packager` exited 0 with 163 tests over 21 suites, including the drift-check
+      lockstep test.
 - [ ] 10.2 Commit on `feat/biller-billing-control-panel` with Conventional Commits, and open the PR
       to `main` per `superpowers:finishing-a-development-branch`. Verify: the PR body links this
       change directory and states the backend scope is zero.
