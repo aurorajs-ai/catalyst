@@ -238,6 +238,10 @@ export interface RetryContext {
 export interface AssembleExecutorPromptInput {
   /** Block 1 — `backlog task view <id> --plain`'s output, verbatim. */
   task: string;
+  /** The worktree slot this attempt runs in — the worker's cwd, and the root every path resolves against. */
+  slotPath: string;
+  /** The dispatcher's own checkout: the tree the worker must never read, edit or run anything in. */
+  mainCheckoutPath: string;
   /** Block 2. */
   hookOutputs: HookOutputs;
   /** Block 3 — exact `SKILL.md` paths matched by `matchSkillPaths`. */
@@ -248,6 +252,29 @@ export interface AssembleExecutorPromptInput {
   envelope: OperatingEnvelope;
   /** Appended to block 5 on a retry only. */
   retry?: RetryContext;
+}
+
+/**
+ * Which of the two checkouts the worker is in, named rather than left to inference.
+ *
+ * Measured defect (AU-5, 2026-09-07): the executor's FIRST `Edit` targeted the MAIN checkout's copy
+ * of the file it had to change, not its slot's. It had read the repository root off the `File:` line
+ * of the task block — which names the board file, and the board lives in the main checkout — and
+ * nothing in the prompt said otherwise. `Edit(./**)` denied it (the cwd is the slot), so the attempt
+ * spent turns being refused a path it was never told about; a `python3 -c` in the same run, granted
+ * by a click-approval the lane did not intend to load, DID write there.
+ *
+ * A permission rule is the barrier; this is the instruction that stops the worker walking into it.
+ */
+function renderWorkingDirectoryBlock(slotPath: string, mainCheckoutPath: string): string {
+  return [
+    '## Working directory',
+    '',
+    `Your working directory is \`${slotPath}\` — every path in this task is relative to it.`,
+    `The main checkout \`${mainCheckoutPath}\` is NOT yours: never read, edit or run anything there.`,
+    'The board file path shown in the task block lives in the main checkout; do not treat its',
+    'directory as your repository root.',
+  ].join('\n');
 }
 
 function renderHookOutputsBlock(hookOutputs: HookOutputs): string {
@@ -370,6 +397,8 @@ export interface BuildFrontierAddendumInput {
   taskId: string;
   /** Where the granted wrapper lives — the MAIN checkout's copy, never the slot's. */
   mainCheckoutPath: string;
+  /** The worktree slot this attempt runs in: the worker's cwd, and the only tree it may change. */
+  slotPath: string;
 }
 
 /** The only placeholders the template may use; anything else is a typo the worker would read raw. */
@@ -393,6 +422,8 @@ export function buildFrontierAddendum(input: BuildFrontierAddendumInput): string
   const values: Record<string, string> = {
     TASK_ID: input.taskId,
     WORKER_EDIT_COMMAND: workerEditCommand(input.mainCheckoutPath, input.taskId),
+    SLOT_PATH: input.slotPath,
+    MAIN_CHECKOUT_PATH: input.mainCheckoutPath,
   };
   return input.template.replace(FRONTIER_ADDENDUM_PLACEHOLDER, (_match, name: string) => {
     const value = values[name];
@@ -411,10 +442,15 @@ export function buildFrontierAddendum(input: BuildFrontierAddendumInput): string
  * delegation contract verbatim, and the operating envelope (with a retry's prior `Blocked`
  * comment and reviewer findings appended to that last block). Pure — every input is already
  * resolved by the caller (`dispatch.ts`'s `buildPrompt` callback for `lane:local` tasks).
+ *
+ * The working directory is named immediately AFTER the task, because that is where the wrong answer
+ * came from: the task text carries the board file's path in the main checkout, and a worker that
+ * reads it as its repository root edits the wrong tree (see `renderWorkingDirectoryBlock`).
  */
 export function assembleExecutorPrompt(input: AssembleExecutorPromptInput): string {
   const blocks = [
     ['## Task', input.task].join('\n'),
+    renderWorkingDirectoryBlock(input.slotPath, input.mainCheckoutPath),
     renderHookOutputsBlock(input.hookOutputs),
     renderSkillPathsBlock(input.skillPaths),
     ['## Delegation contract (verbatim)', input.contract].join('\n'),

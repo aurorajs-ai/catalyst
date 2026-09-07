@@ -12,9 +12,10 @@
  *
  *   - it runs on the lane's `reviewerModel`, on the logged-in account — NOT on LM Studio, so the
  *     model that wrote the code is never the model that approves it. `reviewerEnv` is what
- *     guarantees that, and it is also why the reviewer is the one dispatched process that does NOT
- *     get `--bare`: that flag makes `ANTHROPIC_API_KEY`/`apiKeyHelper` the only accepted auth, and
- *     the account credential this reviewer runs on may well be neither;
+ *     guarantees that: it strips every `ANTHROPIC_*` key, the stale API key in the dispatcher's own
+ *     shell included, so the account's claude.ai login is what authenticates. That login is also
+ *     why the reviewer is the one dispatched process that does NOT get `--bare`: that flag makes
+ *     `ANTHROPIC_API_KEY`/`apiKeyHelper` the only accepted auth, and the keychain is never read;
  *   - it is read-only (no `Edit`, no `Write`): a reviewer that can fix what it finds stops being an
  *     independent judge and starts being a second author;
  *   - it fails CLOSED. No verdict line, or a crashed subprocess, blocks the task — unreviewed code
@@ -78,6 +79,10 @@ const REVIEWER_SETTING_SOURCES = 'user';
  * through the lane's own `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN`; the reviewer runs on the
  * ACCOUNT with all of that stripped (`reviewerEnv`), so under `--bare` it had no credential left at
  * all — and a reviewer that cannot start fails closed, blocking every local-lane attempt.
+ *
+ * `--setting-sources user` is therefore load-bearing twice: it keeps the project's 43 allow rules
+ * out of the process judging a weak model's diff, and it is where an `apiKeyHelper` lives for a
+ * machine that really does authenticate by API key — since `reviewerEnv` now passes none.
  */
 export function buildReviewerCommand(input: BuildReviewerCommandInput): { command: string; args: string[] } {
   return {
@@ -106,45 +111,37 @@ export function buildReviewerCommand(input: BuildReviewerCommandInput): { comman
 // ── The reviewer's environment ─────────────────────────────────────────────────
 
 /**
- * The LOCAL LANE's env overlay, spelled out key by key (`lanes/local.settings.json`'s `env`, plus
- * the sub-agent alias the harness reads). These are what point a process at LM Studio, and the
- * reviewer must never inherit one: the model that wrote the code would then be the model that
- * approves it.
+ * Every `ANTHROPIC_*` key, and the sub-agent model alias beside it. Two different reasons, one
+ * sweep:
  *
- * A prefix sweep (`/^ANTHROPIC_/`) is the right tool for a WORKER and the wrong one here: it also
- * takes `ANTHROPIC_API_KEY`, which is not a lane overlay but the ACCOUNT credential this machine
- * may be authenticated with, leaving the reviewer with no way to authenticate at all.
+ *   - the LOCAL LANE's overlay (`lanes/local.settings.json`'s `env`:`ANTHROPIC_BASE_URL`,
+ *     `ANTHROPIC_AUTH_TOKEN`, the model aliases) is what points a process at LM Studio, and a
+ *     reviewer that inherited it would be the model that wrote the code approving it;
+ *   - `ANTHROPIC_API_KEY` used to be kept, on the theory that it is the ACCOUNT credential a
+ *     machine may be authenticated with. Measured wrong (AU-5, 2026-09-07): this machine's account
+ *     credential is the claude.ai login the reviewer reads from the keychain (which is why it does
+ *     not pass `--bare`), the dispatcher's shell carried a STALE `ANTHROPIC_API_KEY`, and keeping it
+ *     made it WIN — a probe with the reviewer's own flags returned `terminal_reason: api_error`,
+ *     0 tokens, and "claude.ai connectors are disabled because ANTHROPIC_API_KEY or another auth
+ *     source is set and takes precedence over your claude.ai login". Every local-lane attempt then
+ *     failed closed on a reviewer that never started.
+ *
+ * An inherited key can therefore only ever REPLACE the credential the reviewer needs, never supply
+ * one: a machine that really authenticates by API key sets it in the SETTINGS the reviewer loads
+ * (`--setting-sources user`, where an `apiKeyHelper` lives), not in the dispatcher's shell.
  */
-const REVIEWER_ENV_DENY: readonly string[] = [
-  'ANTHROPIC_BASE_URL',
-  'ANTHROPIC_AUTH_TOKEN',
-  'ANTHROPIC_MODEL',
-  'ANTHROPIC_DEFAULT_SONNET_MODEL',
-  'ANTHROPIC_DEFAULT_OPUS_MODEL',
-  'ANTHROPIC_DEFAULT_HAIKU_MODEL',
-  'CLAUDE_CODE_SUBAGENT_MODEL',
-];
+const REVIEWER_ENV_DENY = /^(ANTHROPIC_|CLAUDE_CODE_SUBAGENT_MODEL$)/;
 
 /**
- * The account credential this reviewer authenticates with — the ONE credential-shaped key that
- * survives `isCredentialEnvKey` here, because without it a machine authenticated by API key has no
- * way to authenticate at all and every review fails closed.
- */
-const REVIEWER_ACCOUNT_CREDENTIAL = 'ANTHROPIC_API_KEY';
-
-/**
- * The parent environment minus the local lane's overlay AND minus every other credential the
+ * The parent environment minus every `ANTHROPIC_*` key AND minus every other credential the
  * dispatcher must not hand a child (`launch.ts`'s `isCredentialEnvKey`): a reviewer reads a diff and
  * writes a verdict, so `GITHUB_TOKEN`, `NPM_TOKEN` and the SOPS/cloud keys are reach it has no use
- * for. The account credential above is kept.
+ * for. It authenticates from the settings source it loads, not from this env.
  */
 export function reviewerEnv(parentEnv: NodeJS.ProcessEnv = process.env): Record<string, string> {
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(parentEnv)) {
-    if (value === undefined || REVIEWER_ENV_DENY.includes(key)) {
-      continue;
-    }
-    if (key !== REVIEWER_ACCOUNT_CREDENTIAL && isCredentialEnvKey(key)) {
+    if (value === undefined || REVIEWER_ENV_DENY.test(key) || isCredentialEnvKey(key)) {
       continue;
     }
     env[key] = value;

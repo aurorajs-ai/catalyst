@@ -297,34 +297,55 @@ function requoteIfSpaced(arg: string): string {
   return /\s/.test(arg) ? `"${arg}"` : arg;
 }
 
-// ── The allow list the frontier worker also loads ─────────────────────────────
+// ── The allow list a worker also loads from its settings sources ──────────────
 //
-// The frontier launch passes `--setting-sources user,project`: this worker runs the FULL harness
-// and needs what those two files carry (the project's hooks; the user file's MCP setup, where the
-// memory protocol's engram server lives — `.mcp.json` is not a settings source and loads anyway).
-// What it must NOT inherit is `.claude/settings.local.json`, the file a person's click-approvals
-// accumulate in: measured on this machine it holds 61 rules, `Bash(git *)` and `Bash(pnpm *)`
-// among them — every git and every pnpm subcommand, including the ones the lane's own list
-// deliberately withholds — and since Claude Code 2.1.211 a worktree reads the MAIN checkout's copy,
-// so a slot would inherit it whole. Excluded at the source: not loaded, therefore nothing to
-// subtract, and no dilemma between revoking a reviewed lane grant and refusing the launch.
+// BOTH lanes name their settings sources explicitly, and the local lane's `--bare` is not a
+// substitute for doing so. Measured (AU-5, 2026-09-07): `claude --help` lists what `--bare` skips —
+// hooks, LSP, plugin sync, attribution, auto-memory, background prefetches, keychain reads,
+// `CLAUDE.md` auto-discovery — and settings files are NOT on that list. Launching a `--bare` worker
+// with no `--setting-sources` therefore got the DEFAULT set (user + project + the local overlay),
+// and the AU-5 executor duly ran `python3 -c` — writing a file in the MAIN checkout, outside its
+// slot — plus `npx prettier` and `pnpm exec prettier`, through rules its lane grants nowhere.
 //
-// The two sources that DO load still bring their `permissions.allow` with them, and
-// `--allowedTools` ADDS to what they grant rather than replacing it. So writing the lane's
-// allowance out explicitly bounds only what the LAUNCH grants; the 43 rules a person approved for
-// their own interactive session in the project file (`Bash(fd:*)`, `Bash(git restore:*)`,
-// `Bash(eslint:*)`, `Bash(npm test:*)`, `Bash(pnpm test:packager:*)` among them) reach the headless
-// worker.
+// What neither lane may inherit is `.claude/settings.local.json`, the file a person's
+// click-approvals accumulate in: measured on this machine it holds 61 rules, `Bash(git *)`,
+// `Bash(pnpm *)` and `Bash(python3 -c *)` among them — every git and every pnpm subcommand,
+// including the ones the lanes deliberately withhold — and since Claude Code 2.1.211 a worktree
+// reads the MAIN checkout's copy, so a slot would inherit it whole. Excluded at the source: not
+// loaded, therefore nothing to subtract, and no dilemma between revoking a reviewed lane grant and
+// refusing the launch.
 //
-// A deny is the only thing that takes an allow away: Claude Code evaluates deny rules before allow
-// rules from ANY source. So the launch composes one deny per rule those two sources contribute and
-// the lane does not grant.
+// The frontier lane loads two sources because it runs the FULL harness and needs what they carry
+// (the project's hooks; the user file's MCP setup, where the memory protocol's engram server lives —
+// `.mcp.json` is not a settings source and loads anyway). The local executor needs none of that, so
+// it loads the narrowest value the flag accepts: `user` (an empty one is not in the grammar, and it
+// is the same value the close's reviewer passes).
+//
+// Whatever DOES load still brings its `permissions.allow` with it, and `--allowedTools` ADDS to
+// what that grants rather than replacing it. So writing a lane's allowance out explicitly bounds
+// only what the LAUNCH grants. A deny is the only thing that takes an allow away — Claude Code
+// evaluates deny rules before allow rules from ANY source — so each launch composes one deny per
+// rule its sources contribute and its lane does not grant.
 
 /** `.claude/settings.json`, relative to a checkout root or to a home directory. */
 export const SETTINGS_RELATIVE_PATH = '.claude/settings.json';
 
-/** The `--setting-sources` value the frontier launch passes. The overlay is deliberately absent. */
-export const FRONTIER_SETTING_SOURCES = 'user,project';
+/**
+ * The settings sources each lane loads, in the order Claude Code reads them. ONE list per lane,
+ * used twice: `settingSourcesFlag` joins it into the `--setting-sources` value the launch passes,
+ * and `settingsSourcePaths` turns it into the files the deny list is subtracted from — so the flag
+ * and the subtraction cannot describe different sets. The click-approval overlay (`local`) is
+ * absent from both lanes on purpose.
+ */
+export const LANE_SETTING_SOURCES = {
+  [LANE.LOCAL]: ['user'],
+  [LANE.FRONTIER]: ['user', 'project'],
+} as const satisfies Record<Lane, readonly SettingsAllowSource[]>;
+
+/** The exact `--setting-sources` value this lane's launch passes. */
+export function settingSourcesFlag(lane: Lane): string {
+  return LANE_SETTING_SOURCES[lane].join(',');
+}
 
 /** One loadable settings file, tagged with WHICH of the two sources it is. */
 export interface SettingsSource {
@@ -332,17 +353,23 @@ export interface SettingsSource {
   path: string;
 }
 
+/** Where each settings source lives: the user file in the home directory, the project file in a checkout. */
+const SETTINGS_SOURCE_FILE: Record<SettingsAllowSource, (checkoutPath: string, homeDir: string) => string> = {
+  user: (_checkoutPath, homeDir) => path.join(homeDir, SETTINGS_RELATIVE_PATH),
+  project: (checkoutPath) => path.join(checkoutPath, SETTINGS_RELATIVE_PATH),
+};
+
 /**
- * The settings sources the frontier worker loads, in the order Claude Code reads them — the user
- * file and the project file, matching `FRONTIER_SETTING_SOURCES` rule for rule. The checkout is the
- * DISPATCHER's own, never the slot: the list that bounds a worker cannot be a file that worker
- * edits, and both operands of the subtraction must come from the same place.
+ * The settings files this lane's worker loads, in the order Claude Code reads them, matching the
+ * `--setting-sources` value rule for rule. The checkout is the DISPATCHER's own, never the slot:
+ * the list that bounds a worker cannot be a file that worker edits, and both operands of the
+ * subtraction must come from the same place.
  */
-export function settingsSourcePaths(checkoutPath: string, homeDir: string): SettingsSource[] {
-  return [
-    { source: 'user', path: path.join(homeDir, SETTINGS_RELATIVE_PATH) },
-    { source: 'project', path: path.join(checkoutPath, SETTINGS_RELATIVE_PATH) },
-  ];
+export function settingsSourcePaths(lane: Lane, checkoutPath: string, homeDir: string): SettingsSource[] {
+  return LANE_SETTING_SOURCES[lane].map((source) => ({
+    source,
+    path: SETTINGS_SOURCE_FILE[source](checkoutPath, homeDir),
+  }));
 }
 
 /**
@@ -505,6 +532,16 @@ export interface BuildLocalLaunchInput extends BuildLaunchCommonInput {
   lane: 'local';
   laneProfile: LocalLaneProfile;
   settings: LocalLaneSettings;
+  /**
+   * Every `permissions.allow` rule the USER settings file contributes to this worker — the one
+   * source `--setting-sources user` loads on this lane (`loadSettingsAllowRules` over
+   * `settingsSourcePaths(LANE.LOCAL, …)`).
+   *
+   * Required, not optional, for the reason the AU-5 run measured: `--allowedTools` ADDS to whatever
+   * a loaded source grants, so a launch that forgets this list silently reopens every rule that
+   * file holds — with no deny to cancel it.
+   */
+  settingsAllow: readonly SettingsAllowRule[];
 }
 
 export interface BuildFrontierLaunchInput extends BuildLaunchCommonInput {
@@ -514,7 +551,7 @@ export interface BuildFrontierLaunchInput extends BuildLaunchCommonInput {
   /**
    * Every `permissions.allow` rule the loaded settings sources contribute to THIS worker — the
    * union of the user and project files (`loadSettingsAllowRules` over `settingsSourcePaths`, the
-   * same two `FRONTIER_SETTING_SOURCES` names). Required rather than optional: a launch that forgets
+   * same two `LANE_SETTING_SOURCES` names). Required rather than optional: a launch that forgets
    * it silently reopens every rule those files hold, which is the whole reason the deny list below
    * is computed.
    *
@@ -549,34 +586,39 @@ export function buildLaunch(input: BuildLaunchInput): Launch {
   };
 
   if (input.lane === 'local') {
-    assertLaneGrantsFileAccess(LANE.LOCAL, input.settings.permissions.allow);
+    const laneAllow = [...new Set(input.settings.permissions.allow)];
+    assertLaneGrantsFileAccess(LANE.LOCAL, laneAllow);
+    const allow = composeGrantedAllow(input.task, laneAllow, input.mainCheckoutPath);
+    // The lane's static deny list PLUS one deny per rule the USER file contributes and this launch
+    // does not grant — composed exactly as the frontier lane composes it, because the two lanes
+    // differ in WHICH sources they load, not in whether a loaded rule needs cancelling.
+    const deny = [
+      ...new Set([...(input.settings.permissions.deny ?? []).map(normalizeRule), ...settingsAllowRulesToDeny(input.settingsAllow, allow)]),
+    ];
     const args = [
       '-p',
       input.prompt,
       '--bare',
       '--strict-mcp-config',
+      // Named explicitly, because `--bare` does NOT stop settings loading (see the section comment
+      // above): with the flag absent the DEFAULT set loaded, and the project file plus a person's
+      // 61 click-approvals reached the executor. `user` is the narrowest value the flag accepts.
+      '--setting-sources',
+      settingSourcesFlag(LANE.LOCAL),
       '--disable-slash-commands',
-      // No `--setting-sources project`: the lane's own allow/deny list below IS the local worker's
-      // whole permission surface. Loading the project settings would silently add the repo's 43
-      // allow rules (`Bash(git push:*)`, `Bash(gh pr:*)` among them) on top of it, which is exactly
-      // what the lane's deny list exists to prevent.
       '--append-system-prompt-file',
       input.workerSystemPromptPath,
       '--permission-mode',
       'dontAsk',
       '--allowedTools',
-      [
-        ...input.settings.permissions.allow,
-        ...backlogRulesForTask(input.task.id, input.mainCheckoutPath),
-        ...testCommandRuleForTask(input.task.testCommand),
-      ].join(' '),
+      allow.join(' '),
       // The deny list is NOT the complement of the allowlist: `--allowedTools` gates tool NAMES,
       // while a `Bash(git push:*)` deny rule narrows a tool the allowlist already opened. Emitted
       // unconditionally, empty list included, so "both flags are always emitted" holds on BOTH
       // lanes — a reader who sees the flag on one launch and not the next cannot tell a deliberate
       // empty list from a dropped one.
       '--disallowedTools',
-      (input.settings.permissions.deny ?? []).join(' '),
+      deny.join(' '),
       '--effort',
       input.laneProfile.effort,
       '--max-turns',
@@ -623,7 +665,7 @@ export function buildLaunch(input: BuildLaunchInput): Launch {
     // Claude Code 2.1.211. A headless worker must never inherit that file; `user,project` keeps what
     // it does need (the project hooks, the user file's MCP setup) and stops there.
     '--setting-sources',
-    FRONTIER_SETTING_SOURCES,
+    settingSourcesFlag(LANE.FRONTIER),
     // MCP stays loaded on this lane: the worker runs the FULL harness and its memory protocol lives in
     // an MCP server (engram). The backlog MCP's write tools are neutralised by the lane's deny list.
     '--append-system-prompt-file',

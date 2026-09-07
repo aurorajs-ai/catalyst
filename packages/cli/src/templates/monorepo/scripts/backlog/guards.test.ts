@@ -132,12 +132,14 @@ describe('evaluateGuards — guard 1: a task with no "Test command:" line', () =
   });
 });
 
-// ── Guard 1b: permission composition (frontier lane only) ─────────────────────
+// ── Guard 1b: permission composition (BOTH lanes) ─────────────────────────────
 //
 // R2 (round 10): this refusal used to live in `buildLaunch`, which runs AFTER the slot is acquired
 // and the attempt directory is created — so a conflict only a person can resolve cost a worktree
-// slot, an attempt and a `dispatch-failed` block. It is a property of the task and the two files
-// the launch reads, knowable before anything is taken, so it belongs with the other guard-1 checks.
+// slot, an attempt and a `dispatch-failed` block. It is a property of the task and the settings
+// files the launch reads, knowable before anything is taken, so it belongs with the other guard-1
+// checks. It was also frontier-only, because `--bare` was read as "the local lane loads no settings
+// source" — measured wrong in AU-5, so the local lane composes the same lists now.
 
 /** Loaded allow rules tagged with the settings file they came from — the shape guard 1b compares. */
 const projectRules = (...rules: string[]): SettingsAllowRule[] =>
@@ -250,16 +252,38 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
     assert.equal(result.kind, 'launch');
   });
 
-  it('never fires on the local lane, which loads no settings source', () => {
+  // It used to be frontier-only, on the reading that `--bare` made the local lane load no settings
+  // file at all. Measured wrong (AU-5, 2026-09-07): `--bare` skips hooks, LSP, plugin sync,
+  // auto-memory, keychain reads and `CLAUDE.md` discovery — not settings. The local lane now passes
+  // `--setting-sources user` and composes the same deny list, so the same overlap with no safe
+  // answer is reachable on it, and the same guard decides it before a slot is taken.
+  it('fires on the local lane too: a user-file rule broader than its per-task test grant', () => {
     const result = evaluateGuards(
       baseTask({ testCommand: 'pnpm test:hooks scripts/x.test.ts' }),
       emptyBoard,
       freeSlots(),
       DEFAULT_DISPATCH_LIMITS,
       {
-        settingsAllow: projectRules('Bash(pnpm test:hooks:*)'),
-        grantedAllow: ['Bash(pnpm test:hooks scripts/x.test.ts:*)'],
+        settingsAllow: userRules('Bash(pnpm test:hooks:*)'),
+        grantedAllow: ['Read', 'Edit(./**)', 'Bash(pnpm test:hooks scripts/x.test.ts:*)'],
       },
+    );
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'permission-conflict');
+      assert.ok(result.comment.includes('Bash(pnpm test:hooks:*)'));
+    }
+  });
+
+  // And it stays silent when the loaded user file grants nothing the lane does not already cover —
+  // the shape of this machine, whose user file declares an empty `permissions.allow`.
+  it('launches a local task whose user file adds nothing the lane does not grant', () => {
+    const result = evaluateGuards(
+      baseTask({ testCommand: 'pnpm --filter aurora-back test' }),
+      emptyBoard,
+      freeSlots(),
+      DEFAULT_DISPATCH_LIMITS,
+      { settingsAllow: [], grantedAllow: ['Read', 'Edit(./**)', 'Bash(pnpm --filter aurora-back test:*)'] },
     );
     assert.equal(result.kind, 'launch');
   });

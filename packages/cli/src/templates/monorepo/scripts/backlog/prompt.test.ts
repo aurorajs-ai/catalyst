@@ -371,7 +371,9 @@ describe('parseLastComment', () => {
 
 describe('assembleExecutorPrompt', () => {
   const baseInput = {
-    task: 'Task AU-42: fix session expiry redirect',
+    task: 'Task AU-42: fix session expiry redirect\nFile: /main/checkout/.backlog/tasks/au-42 - fix.md',
+    slotPath: '/main/checkout/.claude/worktrees/dispatch-a',
+    mainCheckoutPath: '/main/checkout',
     hookOutputs: { promptContext: '# Skills relevantes\n- foo', fileRules: [{ filePath: 'a.ts', context: 'BR-1 — ...' }] },
     skillPaths: ['.claude/skills/catalyst-langs/SKILL.md'],
     contract: 'CONTRACT VERBATIM TEXT',
@@ -388,6 +390,32 @@ describe('assembleExecutorPrompt', () => {
       dod: ['Scoped tests pass'],
     },
   };
+
+  // Measured defect (AU-5, 2026-09-07): the executor's FIRST `Edit` targeted the MAIN checkout's
+  // copy of the file, not its slot's — it had inferred the repository root from the `File:` line of
+  // the task block, which names the board file in the main checkout. `Edit(./**)` denied it (the cwd
+  // is the slot), so the attempt spent turns on a denial for a path nothing had told it about:
+  // nothing in the envelope named its working directory at all.
+  describe('the working-directory block', () => {
+    it('names the slot as the working directory, before anything else the prompt says', () => {
+      const prompt = assembleExecutorPrompt(baseInput);
+
+      const slotIdx = prompt.indexOf(baseInput.slotPath);
+      assert.ok(slotIdx >= 0, 'the slot path is nowhere in the prompt');
+      assert.ok(slotIdx < prompt.indexOf(baseInput.hookOutputs.promptContext), 'it must come before the hook block');
+      assert.match(prompt, /every path in this task is relative to it/i);
+    });
+
+    it('forbids the main checkout by name, and says the board path in the task lives there', () => {
+      // Whitespace-collapsed: the block is hard-wrapped prose, and a line break must not decide
+      // whether this assertion holds.
+      const prompt = assembleExecutorPrompt(baseInput).replace(/\s+/g, ' ');
+
+      assert.ok(prompt.includes(baseInput.mainCheckoutPath));
+      assert.match(prompt, /never read, edit or run anything there/i);
+      assert.match(prompt, /do not treat its directory as your repository root/i);
+    });
+  });
 
   it('renders the five blocks in order: task, hook outputs, skill paths, contract, envelope', () => {
     const prompt = assembleExecutorPrompt(baseInput);
@@ -536,10 +564,17 @@ describe('buildFrontierAddendum', () => {
     'The dispatcher already set {{TASK_ID}} to `In Progress`; never write the task status.',
     '',
     'Tick with `{{WORKER_EDIT_COMMAND}} --check-ac <N>`, read with `{{WORKER_EDIT_COMMAND}} --view`.',
+    '',
+    'You work in {{SLOT_PATH}}; {{MAIN_CHECKOUT_PATH}} is not yours.',
   ].join('\n');
 
   const rendered = (): string =>
-    buildFrontierAddendum({ template, taskId: 'AU-42', mainCheckoutPath: '/Users/carlos/repo' });
+    buildFrontierAddendum({
+      template,
+      taskId: 'AU-42',
+      mainCheckoutPath: '/Users/carlos/repo',
+      slotPath: '/Users/carlos/repo/.claude/worktrees/dispatch-b',
+    });
 
   it('renders the wrapper command bound to this attempt task id', () => {
     assert.ok(rendered().includes('/Users/carlos/repo/scripts/backlog/worker-edit.ts AU-42 --check-ac <N>'));
@@ -553,6 +588,13 @@ describe('buildFrontierAddendum', () => {
     assert.match(rendered(), /AU-42 to `In Progress`/);
   });
 
+  // Same measured defect as the local envelope's working-directory block: the worker had no way to
+  // know which of the two checkouts it was in, and inferred the wrong one from the task text.
+  it('renders the slot it works in and the main checkout it must not touch', () => {
+    assert.ok(rendered().includes('/Users/carlos/repo/.claude/worktrees/dispatch-b'));
+    assert.ok(rendered().includes('/Users/carlos/repo is not yours'));
+  });
+
   // The whole point of the addendum: the worker must never touch its own status, and the wrapper
   // refuses `--status` anyway. Advertising it would spend turns on a denial.
   it('never mentions --status', () => {
@@ -561,8 +603,14 @@ describe('buildFrontierAddendum', () => {
 
   it('refuses a template with an unknown placeholder rather than shipping it verbatim', () => {
     assert.throws(
-      () => buildFrontierAddendum({ template: 'see {{SLOT_PATH}}', taskId: 'AU-42', mainCheckoutPath: '/repo' }),
-      /SLOT_PATH/,
+      () =>
+        buildFrontierAddendum({
+          template: 'see {{BRANCH_NAME}}',
+          taskId: 'AU-42',
+          mainCheckoutPath: '/repo',
+          slotPath: '/repo/.claude/worktrees/dispatch-b',
+        }),
+      /BRANCH_NAME/,
     );
   });
 });
@@ -578,6 +626,7 @@ describe('the shipped frontier addendum template', () => {
     ),
     taskId: 'AU-7',
     mainCheckoutPath: '/main/checkout',
+    slotPath: '/main/checkout/.claude/worktrees/dispatch-b',
   });
 
   it('renders with no placeholder left behind', () => {
@@ -601,5 +650,13 @@ describe('the shipped frontier addendum template', () => {
   it('says the dispatcher owns the status and that a human gate ends the run', () => {
     assert.match(rendered, /Never write the task status/);
     assert.match(rendered, /status: needs-guidance/);
+  });
+
+  it('names the slot as the working directory and forbids the main checkout', () => {
+    // Whitespace-collapsed for the same reason as the local envelope's block: hard-wrapped prose.
+    const flat = rendered.replace(/\s+/g, ' ');
+    assert.ok(flat.includes('/main/checkout/.claude/worktrees/dispatch-b'));
+    assert.match(flat, /never read, edit or run anything there/i);
+    assert.match(flat, /do not treat its directory as your repository root/i);
   });
 });
