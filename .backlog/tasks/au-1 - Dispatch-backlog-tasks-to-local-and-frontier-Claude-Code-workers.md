@@ -4,7 +4,7 @@ title: Dispatch backlog tasks to local and frontier Claude Code workers
 status: In Progress
 assignee: []
 created_date: '2026-09-05 23:37'
-updated_date: '2026-09-07 18:51'
+updated_date: '2026-09-07 19:12'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -69,4 +69,8 @@ Fixes measured and applied on main (uncommitted, to go in a fix PR): dispatcher-
 Still unmeasured: mid-rule `*` wildcard in Bash rules; compound-line splitting; deny-beats-allow (9.7 on the first frontier task).
 
 9.1 closed end to end: PR #93 merged by the person; the next reconciler pass moved AU-5 to Done (isPrMerged). Hardening PRs #94 and #95 merged; main carries the measured callback shape.
+
+## 9.2 evidence (2026-09-07) — frontier, path:sdd, security path (AU-3)
+Dispatched from the callback; Opus; 20 turns, 16 min, cost estimate 4.96 USD (cap 5 was still loaded for this run). Worker delegated to two Sonnet subagents, TDD on the backend handler (167 iam tests green), ticked the four ACs with notes, PR #96 opened (8 files, +419). 9.7 measured from its denials: compound lines are split and evaluated per segment (`ls && node -e` denied); a deny rule beats the read-only auto-allow (`find | head` denied); the declared test command was denied when piped (`| grep | tail`) — prompts now tell the worker to run it bare. Mid-rule `*` still unmeasured.
+Gaps found: the worker skipped the SDD flow (no openspec change) and no /security-review ran despite editing iam/ — the addendum now makes the path label binding and names the security gate. `Files to touch` in the task declared a wrong frontend path (`modules/` instead of `domains/`); the worker used the real one. Personal claude.ai MCP connectors were visible to the worker — now denied on the frontier lane.
 <!-- SECTION:NOTES:END -->
