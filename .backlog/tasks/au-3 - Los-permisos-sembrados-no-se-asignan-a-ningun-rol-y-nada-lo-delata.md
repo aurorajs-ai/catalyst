@@ -1,15 +1,16 @@
 ---
 id: AU-3
 title: Los permisos sembrados no se asignan a ningun rol y nada lo delata
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-07 00:30'
-updated_date: '2026-09-07 00:30'
+updated_date: '2026-09-07 18:53'
 labels:
   - 'tier:medium'
+  - 'lane:frontier'
+  - 'path:sdd'
   - 'bc:iam'
   - 'kind:gap'
-  - 'path:harness'
 dependencies: []
 references:
   - openspec/specs/account-loader-permission-refresh
@@ -33,15 +34,21 @@ Segundo mordisco, encadenado: vincular un permiso a un rol a mitad de sesion no 
 **Lo que se pide no es cambiar el diseno**, sino que el hueco sea visible. Opciones a valorar, sin decidir aqui: un aviso al cerrar un change cuyo BC siembra permisos nuevos; un comando que liste permisos sembrados sin rol; una nota en el panel de roles que recuerde el cierre de sesion; o una tarea de cierre en la plantilla de `tasks.md` de cualquier change que siembre permisos.
 
 Dato util para quien lo arregle a mano mientras tanto: el dialogo de Vincular del formulario de rol tiene opcion "All" en el tamano de pagina, asi que los 88 se seleccionan y vinculan de una vez, no pagina a pagina.
+
+Test command: pnpm --filter aurora-back test iam
+
+Files to touch:
+- backend/src/@app/iam/
+- frontend/src/app/modules/admin/apps/iam/
+- cliter/iam/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
-
 <!-- AC:BEGIN -->
 - [ ] #1 Existe una forma de saber, sin abrir el panel, que hay permisos sembrados sin ningun rol asignado
 - [ ] #2 Quien asigna un permiso desde el panel se entera de que necesita reiniciar sesion para verlo
 - [ ] #3 La solucion elegida no convierte la asignacion manual en automatica: sigue siendo una decision humana
-- [ ] #4 Los 88 permisos de `biller` quedan asignados al rol que use la demostracion, y verificado que la seccion aparece en el menu
+- [ ] #4 El paso manual de asignar permisos a un rol desde el panel IAM, y el reinicio de sesion posterior, quedan documentados junto al comando que lista permisos sembrados sin rol; la asignacion en la base de datos la hace una persona
 <!-- AC:END -->
 
 ## Implementation Plan
