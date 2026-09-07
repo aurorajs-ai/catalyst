@@ -66,6 +66,26 @@ function asNumber(value: unknown, path_: string): number {
   return value;
 }
 
+/**
+ * `maxBudgetUsd` is the one lane field that is OPTIONAL: on a claude.ai subscription login
+ * nothing is billed per token, so Claude Code's cost ESTIMATE is not a real dollar figure and the
+ * cap only truncates legitimate work (measured: a free local-lane run printed `cost=$2.40`). A
+ * machine authenticating with an API key still wants a hard stop, so the field stays supported —
+ * absent → `undefined` (no flag emitted), present → must be a positive number, same as every other
+ * declared field (zero or negative would silently make `--max-budget-usd` abort the very first
+ * turn).
+ */
+function asOptionalPositiveNumber(value: unknown, path_: string): number | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  const parsed = asNumber(value, path_);
+  if (parsed <= 0) {
+    throw new Error(`lanes.json: expected a positive number at "${path_}"`);
+  }
+  return parsed;
+}
+
 function asStringArray(value: unknown, path_: string): string[] {
   if (!Array.isArray(value)) {
     throw new Error(`lanes.json: expected an array at "${path_}"`);
@@ -109,7 +129,13 @@ export interface FrontierLaneProfile {
   maxParallel: number;
   model: { direct: string; sdd: string };
   maxTurns: number;
-  maxBudgetUsd: number;
+  /**
+   * A hard dollar stop on Claude Code's cost ESTIMATE, or `undefined` to omit it. Set a number when
+   * the machine authenticates with an API key and a real dollar cap matters; omit it on a
+   * subscription login, where the estimate is not billed and the cap only truncates legitimate work
+   * — `maxTurns` and `timeoutMinutes` are the guards that always apply regardless.
+   */
+  maxBudgetUsd?: number;
   timeoutMinutes: number;
 }
 
@@ -158,7 +184,7 @@ export function loadLaneConfig(lanesJsonPath: string): LanesConfig {
           sdd: asString(frontierModel.sdd, 'lanes.frontier.model.sdd'),
         },
         maxTurns: asNumber(frontier.maxTurns, 'lanes.frontier.maxTurns'),
-        maxBudgetUsd: asNumber(frontier.maxBudgetUsd, 'lanes.frontier.maxBudgetUsd'),
+        maxBudgetUsd: asOptionalPositiveNumber(frontier.maxBudgetUsd, 'lanes.frontier.maxBudgetUsd'),
         timeoutMinutes: asNumber(frontier.timeoutMinutes, 'lanes.frontier.timeoutMinutes'),
       },
     },
@@ -678,8 +704,10 @@ export function buildLaunch(input: BuildLaunchInput): Launch {
     deny.join(' '),
     '--max-turns',
     String(input.laneProfile.maxTurns),
-    '--max-budget-usd',
-    String(input.laneProfile.maxBudgetUsd),
+    // Omitted entirely when the profile carries no value (a subscription login, where the estimate
+    // is not billed) — never emitted as `--max-budget-usd undefined`, which is not a flag Claude
+    // Code parses as "no cap".
+    ...(input.laneProfile.maxBudgetUsd === undefined ? [] : ['--max-budget-usd', String(input.laneProfile.maxBudgetUsd)]),
     '--output-format',
     'stream-json',
     '--verbose',

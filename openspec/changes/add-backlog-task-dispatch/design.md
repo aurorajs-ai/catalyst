@@ -353,7 +353,6 @@ reader refreshes `heartbeatAt` while the worker emits events.
       "settings": "scripts/backlog/lanes/frontier.settings.json",
       "maxParallel": 2,
       "maxTurns": 120,
-      "maxBudgetUsd": 5,
       "timeoutMinutes": 90,
       "model": { "direct": "sonnet", "sdd": "opus" }
     }
@@ -365,7 +364,10 @@ reader refreshes `heartbeatAt` while the worker emits events.
 no `tiers` field: `launch.ts`'s `resolveLane` is what refuses anything but `tier:minor` on the local
 lane, so a second declaration of the same rule could only drift from it. `reviewerTimeoutMinutes`
 bounds the close reviewer, which runs while the dispatcher still owns the slot — omit it and it
-defaults to 15.
+defaults to 15. `lanes.frontier.maxBudgetUsd` is OPTIONAL and omitted above: set a number when the
+machine authenticates with an API key and you want a hard dollar stop; omit it on a subscription
+login, where Claude Code's cost ESTIMATE is not billed and the cap only truncates work — `maxTurns`
+and `timeoutMinutes` are the guards that always apply.
 
 ```json
 // scripts/backlog/lanes/local.settings.json — standard Claude Code settings
@@ -578,7 +580,7 @@ claude -p "trabajemos AU-nn" \
   --permission-mode dontAsk \
   --allowedTools "<lane allow list + the per-task wrapper and test-command rules>" \
   --disallowedTools "<lane deny list>" \
-  --max-turns 120 --max-budget-usd 5 --output-format stream-json --verbose \
+  --max-turns 120 [--max-budget-usd <n>] --output-format stream-json --verbose \
   --model "<sonnet for path:direct, opus for path:sdd>"
 ```
 
@@ -743,6 +745,11 @@ raw logs and JSON results not committed, only the conclusions below)**:
   varied (1 turn vs. 3 turns for the identical near-zero budget and prompt) — likely a race between
   cost accounting and turn/tool-result processing. Decision: `--max-budget-usd` is a coarse,
   approximate safety net layered on top of `--max-turns`, never the sole or precise stop mechanism.
+  Superseded in part (AU-3, 2026-09-07): the cap compares this ESTIMATE against a dollar figure, and
+  on a claude.ai subscription login nothing is billed per token — a free local-lane run measured
+  `cost=$2.40` for work nobody was charged for. `lanes.json`'s `maxBudgetUsd` is therefore OPTIONAL
+  on the frontier lane: present only when the machine authenticates with an API key; `maxTurns` and
+  `timeoutMinutes` are the guards that apply regardless of login kind.
 - **`onStatusChange` detached latency (1.5):** CONFIRMED via `strings` on the installed Backlog.md
   1.51.0 binary (`Bun.spawn(["sh","-c",command],...)` then `await W.exited` plus draining
   stdout/stderr) and an empirical timing test: a detached callback

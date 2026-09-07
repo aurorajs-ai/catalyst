@@ -179,6 +179,12 @@ never loop the whole queue in one process.
 pool, `maxParallel`, `attempts`, `effort`, the direct/sdd model split, the LM Studio health-check
 URL, and the close reviewer's model and timeout).
 
+`lanes.frontier.maxBudgetUsd` is OPTIONAL — set a number when the machine authenticates with an
+API key and you want a hard dollar stop; omit it on a subscription login, where the estimate is not
+billed and the cap only truncates work; `maxTurns` and `timeoutMinutes` are the guards that always
+apply. `loadLaneConfig` still validates a DECLARED value — non-numeric or zero throws, same as
+every other field — it is absence, not presence, that is unchecked.
+
 `maxParallel` (per lane) and `attempts` (global) are the dispatcher's two caps, and they are LIVE:
 `launch.ts`'s `dispatchLimitsFrom` turns the loaded config into the object guard 5, guard 6 and
 `acquireSlot` all read. Editing either number in this file changes what the dispatcher does on the
@@ -627,6 +633,21 @@ deny rules rather than `--strict-mcp-config` are what stand between the worker a
 write. A write reachable by either route re-statuses the task or rewrites the criteria the close
 judges it against.
 
+**The frontier lane also denies eleven personal claude.ai connector servers.** Measured (AU-3,
+2026-09-07): the frontier worker's init event listed 152 tools, including
+`mcp__claude_ai_Gmail__*`, `mcp__claude_ai_Notion__*`, `mcp__claude_ai_Linear__*`,
+`mcp__claude_ai_Asana__*`, `mcp__claude_ai_Atlassian__*`, `mcp__claude_ai_Box__*`,
+`mcp__claude_ai_Canva__*`, `mcp__claude_ai_Figma__*`, `mcp__claude_ai_HubSpot__*`,
+`mcp__claude_ai_Intercom__*` and `mcp__claude_ai_monday_com__*` — loaded through the account login
+rather than through any settings file this launch reads, the same way `.mcp.json` "is not a settings
+source and loads regardless" (see Lane profiles above). A headless worker must never reach a
+person's mail or project-management tools, so each connector's whole server is denied by name using
+the shape Claude Code documents for an MCP server-level spec (`mcp__<server>`, `mcp__<server>__*` or
+`mcp__*` remove every tool from the named server, or from all servers) — there is no glob that spans
+multiple distinct server names, which is why the eleven are spelled out rather than matched by a
+shared `claude_ai_` prefix. A deny rule holds regardless of source (see above), so it denies the
+connectors whichever mechanism loaded them.
+
 **The frontier worker gets a system prompt of its own.** It runs the harness, so it reads `CLAUDE.md`
 — which describes an INTERACTIVE session and says nothing about `worker-edit.ts`. Launched without
 one, the worker reached for `backlog task edit`, was denied, and finished with every acceptance
@@ -634,11 +655,24 @@ criterion unticked, which the close's AC gate then failed it for, every time. `p
 `buildFrontierAddendum` renders `.claude/skills/catalyst-backlog/frontier-worker-addendum.md` — the
 template — into `.backlog/.dispatch/<id>/intento-N/frontier-addendum.md`, filling in the task id and
 the wrapper command bound to it, and the launch passes THAT path to
-`--append-system-prompt-file`. It carries only the five facts `CLAUDE.md` cannot: which directory it
-works in (its slot, named in full, with the main checkout named as the tree it must never touch —
-`{{SLOT_PATH}}`/`{{MAIN_CHECKOUT_PATH}}`, rendered per attempt like the wrapper command); the
-dispatcher already set the task `In Progress` and the worker never writes the status; the four wrapper
-flags and the fact that an unchecked criterion blocks the attempt; a gate needing a person ends the
+`--append-system-prompt-file`. It carries only the facts `CLAUDE.md` cannot, because it describes an
+INTERACTIVE session: which directory it works in (its slot, named in full, with the main checkout
+named as the tree it must never touch — `{{SLOT_PATH}}`/`{{MAIN_CHECKOUT_PATH}}`, rendered per
+attempt like the wrapper command); running its test command EXACTLY as declared, with no pipes,
+`&&`, redirections or `cd` (AU-3: a worker piped one through `grep`/`tail` and was denied — Claude
+Code evaluates each segment of a compound line separately, and the close runs the same bare command
+again anyway); the dispatcher already set the task `In Progress` and the worker never writes the
+status; the four wrapper flags and the fact that an unchecked criterion blocks the attempt; that the
+task's `path:` label is BINDING, not a recommendation — `path:sdd` runs the SDD flow
+(`/opsx:propose` then `/opsx:apply`, Automatic mode) before any code change, `path:direct` takes the
+direct path with the tier's gates, and `CLAUDE.md`'s interactive "recommend SDD and let the user
+choose" rule cannot apply headless, because there is no user to choose (AU-3 measured a worker read
+that rule and implemented directly under `path:sdd` anyway, with no `openspec/changes/<name>` ever
+created); that a diff touching the security surface (`o-auth/`, `iam/`, a guard, `@Auth`, secrets or
+env config, a new public endpoint, an upload, a raw query, crypto/token/session handling) still gets
+a `/security-review` pass before finishing, reported in the task notes, exactly as the root
+`CLAUDE.md`'s security gate requires (the same AU-3 run edited `backend/src/@app/iam/**` with no
+such pass — that gate has no person to trigger it headless either); a gate needing a person ends the
 run as `needs-guidance` (the close is what moves the task to `Blocked`); and no `git`, `gh`, or
 install.
 
@@ -1188,6 +1222,14 @@ the human decision above regardless.
   flight always completes first — real spend can overshoot the configured cap, sometimes on the
   very first turn. Treat it as a coarse safety net layered on top of `--max-turns`, never as a
   precise or sole stop mechanism.
+- **`maxBudgetUsd` compares an ESTIMATE against a cap, and on a subscription login nothing is
+  billed per token.** `--max-budget-usd` cuts a worker off when Claude Code's own cost ESTIMATE
+  crosses the configured number — measured (AU-3, 2026-09-07): this machine's local-lane run
+  printed `cost=$2.40` for a run nothing actually billed. `lanes.json`'s `maxBudgetUsd` is
+  therefore OPTIONAL on the frontier lane: set a number when the machine authenticates with an API
+  key and you want a hard dollar stop; omit it on a subscription login, where the estimate is not
+  billed and the cap only truncates legitimate work. `maxTurns` and `timeoutMinutes` are the guards
+  that always apply, on either kind of login.
 - **A slot never keeps a task branch checked out.** EVERY release goes through
   `slots.ts`'s `releaseSlotAndDetach` (or, in the maintenance sweep, its `git.detachSlot`
   collaborator), which runs `git checkout --detach` before clearing the registry entry: the close's

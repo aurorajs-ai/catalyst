@@ -525,6 +525,26 @@ describe('assembleExecutorPrompt', () => {
     });
     assert.ok(prompt.includes('(none)'));
   });
+
+  // AU-3: measured — a worker piped the declared test command through `grep`/`tail` to trim
+  // ts-jest noise and was DENIED: `Bash(<test command>:*)` grants only the declared command, and
+  // Claude Code evaluates each segment of a compound line separately, so the piped segments carry
+  // no permission of their own. Filtering the output bought nothing anyway — the close runs the
+  // SAME bare command again afterwards. Nothing in the envelope said any of this.
+  describe('the bare-test-command instruction (AU-3)', () => {
+    it('tells the worker to run the declared test command with no pipes, &&, redirections or cd', () => {
+      const prompt = assembleExecutorPrompt(baseInput);
+      assert.match(prompt, /EXACTLY as written/);
+      assert.match(prompt, /no pipes, no `&&`, no redirections, no `cd`/);
+    });
+
+    it('places the instruction next to the scoped test command it governs', () => {
+      const prompt = assembleExecutorPrompt(baseInput);
+      const testCommandIdx = prompt.indexOf(baseInput.envelope.testCommand);
+      const instructionIdx = prompt.indexOf('EXACTLY as written');
+      assert.ok(testCommandIdx >= 0 && instructionIdx > testCommandIdx, 'instruction must follow the test command');
+    });
+  });
 });
 
 // ── G16: the frontier lane's retry needs the prior failure too ────────────────
@@ -659,5 +679,34 @@ describe('the shipped frontier addendum template', () => {
     assert.ok(flat.includes('/main/checkout/.claude/worktrees/dispatch-b'));
     assert.match(flat, /never read, edit or run anything there/i);
     assert.match(flat, /do not treat its directory as your repository root/i);
+  });
+
+  // AU-3: same measured defect as the local envelope (see prompt.test.ts's "bare-test-command"
+  // block above) — a frontier orchestrator has no envelope block naming its test command at all,
+  // so the instruction has to live in the addendum's static prose instead.
+  it('tells the worker to run its test command with no pipes, &&, redirections or cd', () => {
+    assert.match(rendered, /EXACTLY as written/);
+    assert.match(rendered, /no pipes, no `&&`, no redirections, no `cd`/);
+  });
+
+  // AU-3: measured — the frontier worker read the skills describing `path:sdd` and then
+  // implemented directly, skipping the SDD flow entirely: no `openspec/changes/<name>` was ever
+  // created. `CLAUDE.md`'s Medium-tier rule ("RECOMMEND SDD and let the user choose") does not
+  // resolve headless — there is no user to ask — so the addendum has to say the label decides.
+  it('says the path: label is binding and names both branches', () => {
+    const flat = rendered.replace(/\s+/g, ' ');
+    assert.match(flat, /`path:`.*binding/i);
+    assert.match(flat, /path:sdd.*opsx:propose.*opsx:apply/i);
+    assert.match(flat, /path:direct.*direct path/i);
+    assert.match(flat, /needs-guidance/);
+  });
+
+  // AU-3: the same run edited `backend/src/@app/iam/**` (a security surface) with no
+  // `/security-review` pass — the root `CLAUDE.md`'s security gate has no person to trigger it
+  // headless either.
+  it('requires a /security-review pass before finishing when the diff touches the security surface', () => {
+    assert.match(rendered, /\/security-review/);
+    assert.match(rendered, /o-auth\//);
+    assert.match(rendered, /iam\//);
   });
 });

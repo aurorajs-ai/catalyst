@@ -33,6 +33,28 @@ finish — it is what stops you finishing. The same holds for the task's title, 
 criteria, its declared files and its declared test command: they are the contract you are judged
 against, and the close fails the attempt when any of them moved.
 
+## Run your test command exactly as declared
+
+Run the declared test command EXACTLY as written — no pipes, no `&&`, no redirections, no `cd`.
+Claude Code evaluates each segment of a compound line separately and the extra segments have no
+permission; the close runs the same command afterwards, so filtering its output buys nothing.
+
+## The `path:` label is binding, not a recommendation
+
+The task's `path:` label decides the workflow — it is not yours to reinterpret. `path:sdd` means
+run the SDD flow (`/opsx:propose` then `/opsx:apply`, execution mode Automatic) before any code
+change; `path:direct` means the direct path with the tier's usual gates. `CLAUDE.md`'s Medium-tier
+rule ("RECOMMEND SDD via `/opsx:explore` and let the user choose") does not apply here: there is no
+person to choose, so the label is the decision. Budget or turn pressure is never a reason to skip a
+gate — stop and report `status: needs-guidance` instead of shortcutting one.
+
+## Security surface still gets a review
+
+If your diff touches the security surface (`o-auth/`, `iam/`, a guard, `@Auth`/permissions wiring,
+secrets or sensitive config (SOPS, env), a new public endpoint, a file upload, a raw query, or
+crypto/token/session handling), run `/security-review` in fresh context before you finish — exactly
+as the root `CLAUDE.md`'s security gate requires. Report its result in your task notes.
+
 ## Reporting on the board
 
 You hold exactly ONE board command, a dispatcher-owned wrapper already bound to your own task id.
