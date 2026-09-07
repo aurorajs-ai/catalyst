@@ -287,12 +287,21 @@ the allowlist refuses, gets no rule. The rule it replaced (`Bash(pnpm --filter *
 trailing glob that matched any pnpm subcommand whose words happened to line up.
 
 The local lane carries no standing `pnpm` rule at all, so that grant is its only one. The frontier
-lane carries five, and they are narrow and colon-terminated on purpose:
-`Bash(pnpm --filter * test:*)`, `Bash(pnpm --filter * exec prettier --check:*)`,
-`Bash(pnpm --filter * exec tsc --noEmit:*)`, `Bash(pnpm --filter * db:generate:*)` and
-`Bash(pnpm --filter * db:check:*)` — a frontier orchestrator writes tests and type-checks across
-workspaces as it works, and a worker that can only run the one line its task declared cannot do
-that. The last two are BOTH offline (`catalyst-schema-migrations`): `db:generate` diffs a
+lane carries five COMMANDS, and each is shipped as a PAIR of rules rather than one colon-terminated
+rule: `Bash(pnpm --filter * test)` + `Bash(pnpm --filter * test *)`,
+`Bash(pnpm --filter * exec prettier --check)` + `Bash(pnpm --filter * exec prettier --check *)`,
+`Bash(pnpm --filter * exec tsc --noEmit)` + `Bash(pnpm --filter * exec tsc --noEmit *)`,
+`Bash(pnpm --filter * db:generate)` + `Bash(pnpm --filter * db:generate *)`, and
+`Bash(pnpm --filter * db:check)` + `Bash(pnpm --filter * db:check *)` — a frontier orchestrator
+writes tests and type-checks across workspaces as it works, and a worker that can only run the one
+line its task declared cannot do that. **Why a pair, and never the single `Bash(pnpm --filter *
+test:*)` rule this used to be:** measured (AU-7, 2026-09-07, Claude Code 2.1.263) — a Bash rule that
+combines a mid-rule `*` with a trailing `:*` matches NOTHING. `Bash(pnpm --filter * test:*)` never
+matched `pnpm --filter aurora-back test`, on either lane, ever; it looked like a working scoped
+grant in review and was actually five silent holes. The exact-form half (`Bash(pnpm --filter * test)`)
+matches the command with no extra argument; the with-arguments half (`Bash(pnpm --filter * test *)`)
+matches it with one or more. See "A mid-rule `*` is a wildcard" further down in this section for the
+full measurement. The last two commands are BOTH offline (`catalyst-schema-migrations`): `db:generate` diffs a
 workspace's `*.schema.ts` files against its last `snapshot.json`, and `db:check` runs the same
 comparison — neither ever reaches a real database, so granting them widens no boundary the other
 three did not already assume. Each names a `--filter`ed workspace and a fixed verb: no
@@ -348,9 +357,11 @@ Read  Grep  Glob  Edit(./**)  Write(./**)  Agent  Skill  TodoWrite
 Bash(git status:*)  Bash(git diff:*)  Bash(git log:*)  Bash(git show:*)
 Bash(git rev-parse:*)  Bash(git symbolic-ref:*)
 Bash(openspec:*)  Bash(catalyst:*)
-Bash(pnpm --filter * test:*)  Bash(pnpm --filter * exec prettier --check:*)
-Bash(pnpm --filter * exec tsc --noEmit:*)
-Bash(pnpm --filter * db:generate:*)  Bash(pnpm --filter * db:check:*)
+Bash(pnpm --filter * test)  Bash(pnpm --filter * test *)
+Bash(pnpm --filter * exec prettier --check)  Bash(pnpm --filter * exec prettier --check *)
+Bash(pnpm --filter * exec tsc --noEmit)  Bash(pnpm --filter * exec tsc --noEmit *)
+Bash(pnpm --filter * db:generate)  Bash(pnpm --filter * db:generate *)
+Bash(pnpm --filter * db:check)  Bash(pnpm --filter * db:check *)
 mcp__plugin_engram_engram__mem_search  mcp__plugin_engram_engram__mem_context
 mcp__plugin_engram_engram__mem_save  mcp__plugin_engram_engram__mem_session_summary
 mcp__plugin_engram_engram__mem_get_observation
@@ -437,7 +448,7 @@ the slot against a lane list from the checkout would be comparing two different 
 **"Does not grant" is decided by COVERAGE, not by string inequality**, because a deny is coarse. The
 project file's `Bash(openspec status:*)` is already covered by the lane's `Bash(openspec:*)`, so
 denying it by spelling would revoke the lane's own grant — and with it the SDD flow this lane exists
-to run; `Bash(pnpm --filter aurora-back test:*)` sits inside `Bash(pnpm --filter * test:*)` the same
+to run; `Bash(pnpm --filter aurora-back test:*)` sits inside `Bash(pnpm --filter * test)` the same
 way, with the `*` read as a wildcard. A loaded rule the granted list already covers grants nothing new
 and is skipped. The reverse overlap has no safe answer: a loaded rule BROADER than a rule the launch
 grants — the project file's `Bash(pnpm test:hooks:*)` over a task whose declared test command is
@@ -476,7 +487,7 @@ match is not the same question as coverage:
   refusing. Both read as UNCOVERED, so they are denied rather than waved through as "the lane already
   grants that".
 - **A boundary is a space OR a `:`, and a granted base can supply its own.** `:` separates a pnpm
-  script from its subcommand, so `Bash(pnpm --filter * test:*)` covers
+  script from its subcommand, so `Bash(pnpm --filter * test)` covers
   `Bash(pnpm --filter aurora-back test:extra:*)`; and a granted base whose trailing boundary was
   consumed by its own wildcard (`Bash(git *)` → `git `) has already matched at one, so
   `Bash(git status:*)` is covered by it.
@@ -535,25 +546,32 @@ ARGUMENT is blocked with `permission-conflict` before a slot is taken:
 
 Both rules are named in the block comment. **The resolution is per-task: declare a command the
 project list does not cover** — the repo's own convention, `pnpm --filter <pkg> test <file>`, which
-the lane's `Bash(pnpm --filter * test:*)` covers outright. Declaring the command exactly as the
+the lane's `Bash(pnpm --filter * test)` covers outright. Declaring the command exactly as the
 project rule spells it (no argument) also clears it, since an identical rule is covered rather than
 broader. **Never widen the lane's allow list to clear one of these**: the lane list is the reviewed
 surface of EVERY frontier task, and widening it to unblock one task grants that runner to all of
 them — a task-shaped problem paid for by every task that follows. (Excluding the overlay is what removed the lane-wide case:
 `Bash(git *)` and `Bash(pnpm *)` in it are broader than `Bash(git status:*)` and
-`Bash(pnpm --filter * test:*)`, so while that file was a source, every single frontier launch
+`Bash(pnpm --filter * test)`, so while that file was a source, every single frontier launch
 refused.)
 
-**Three assumptions under all of this are documented Claude Code behaviour and NOT yet measured in
-this repo.** The phase-9 end-to-end run (tasks.md 9.7) must confirm each one from `stream.jsonl` on a
-dispatched frontier task:
+**Three assumptions under all of this were documented Claude Code behaviour; one of them has since
+been MEASURED, and the measurement corrected it.** The phase-9 end-to-end run (tasks.md 9.7) must
+still confirm the other two from `stream.jsonl` on a dispatched frontier task:
 
 1. **Deny beats allow from any source.** A command the project list allows and the lane does not
    (`fd .`) is refused, and a command the lane grants under a rule broader than the project's
    (`openspec list`) still runs. Everything in this section rests on it.
-2. **A mid-rule `*` is a wildcard.** `Bash(pnpm --filter * test:*)` actually allows
-   `pnpm --filter aurora-back test <file>` — the coverage comparison treats it that way, and the whole
-   "13 rules already covered" result depends on it.
+2. **A mid-rule `*` is a wildcard — but ONLY in glob form, never combined with a trailing `:*`.**
+   Measured (AU-7, 2026-09-07, Claude Code 2.1.263, `claude -p` probes with `--setting-sources user`
+   and 0 allow rules, `--permission-mode dontAsk`): `Bash(pnpm --filter * test:*)` does **not** allow
+   `pnpm --filter aurora-back test` — that combination of a mid-rule `*` with a trailing `:*` matches
+   NOTHING at all, on any command line. The coverage comparison (`grantCovers`) still treats a
+   mid-rule `*` as a wildcard, and that stays correct for the shape the frontier lane ships instead
+   of the retired rule: `Bash(pnpm --filter * test)` (exact form, no trailing glob) and
+   `Bash(pnpm --filter * test *)` (with one or more arguments) — see "The task's own test command is
+   granted per launch" above. The "13 rules already covered" result below rests on the EXACT-FORM
+   half of that pair.
 3. **Commands are split before matching.** A compound line (`git status && fd .`) is refused rather
    than admitted by its allowed prefix. The comparison assumes this and refuses coverage for a
    compound candidate; if the real matcher were to admit one, that assumption is the barrier that
@@ -736,14 +754,22 @@ the string compared against the declared allowlist would not be the path on disk
 entry carrying two NUL-separated paths, and only the new one is a file the attempt produced):
 
 - **Prettier**, two runs per workspace that ships it (`backend/`, `frontend/`, `packages/core-back/`,
-  `packages/core-front/`): `pnpm --filter <pkg> exec prettier --write <files>`, then the same with
-  `--check`. design.md decision (h) puts the format hook in the close "where a deterministic script
-  ENFORCES them" — a bare `--check` only reports, and the executor is never asked to run Prettier,
-  so an indentation nit failed a whole attempt over something the close can fix in place. The
-  `--check` after the write is not redundant: it is what proves the write actually took (a syntax
-  error makes Prettier rewrite nothing). Prettier is NOT a root dependency here — `npx prettier` at
-  the repo root exits 127 — so a repo-wide run was a check that could never pass. A changed file outside those four workspaces (`scripts/`, `.claude/`) has no
-  formatter to run and is reported in the log, not silently treated as formatted.
+  `packages/core-front/`): `pnpm --filter <pkg> exec prettier --write --ignore-unknown <files>`, then
+  the same with `--check`. design.md decision (h) puts the format hook in the close "where a
+  deterministic script ENFORCES them" — a bare `--check` only reports, and the executor is never
+  asked to run Prettier, so an indentation nit failed a whole attempt over something the close can
+  fix in place. The `--check` after the write is not redundant: it is what proves the write actually
+  took (a syntax error makes Prettier rewrite nothing). Prettier is NOT a root dependency here — `npx
+  prettier` at the repo root exits 127 — so a repo-wide run was a check that could never pass. A
+  changed file outside those four workspaces (`scripts/`, `.claude/`) has no formatter to run and is
+  reported in the log, not silently treated as formatted. `--ignore-unknown` is measured (AU-6.1,
+  first real frontier dispatch): a `.sql` file with no inferrable parser otherwise exits Prettier 2
+  ("No parser could be inferred"), failing the whole triad over a file Prettier was never going to
+  format. A drizzle-kit migration folder
+  (`backend/src/database/migrations/drizzle/<folder>/{migration.sql,snapshot.json}`) is excluded
+  from BOTH runs entirely rather than merely ignored: it is tool OUTPUT, not hand-written code, the
+  repo's shipped `snapshot.json` files are not Prettier-formatted (measured: `--check` warns on every
+  one, 432 KB each), and a `--write` would turn a generated artifact into a huge noise-only diff.
 - **Barrels lint**, `pnpm hr:lint-barrels <files>`, over the changed `.ts` files under the roots
   HR-BARRELS actually governs. Scoped for the same reason: `pnpm hr:lint-barrels` with no arguments
   sweeps the whole repo, which is red on `main` today for pre-existing violations in generated

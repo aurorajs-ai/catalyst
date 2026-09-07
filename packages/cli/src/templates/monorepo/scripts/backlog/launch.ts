@@ -23,6 +23,7 @@ import {
   describePermissionConflict,
   findPermissionConflict,
   grantCovers,
+  isDeadBashRule,
   normalizeRule,
   resolveTestCommand,
 } from './guards.js';
@@ -535,6 +536,27 @@ function assertLaneGrantsFileAccess(lane: Lane, laneRules: readonly string[]): v
   }
 }
 
+/**
+ * Refuses to build a launch whose lane settings carry a dead Bash rule — a mid-rule `*` combined
+ * with a trailing `:*` (`isDeadBashRule`, guards.ts). Measured (AU-7, 2026-09-07): that shape
+ * matches nothing at all, so a rule spelled that way is not a narrow grant a reviewer approved, it
+ * is a silent hole — the lane file reads as if it grants a scoped command and actually grants
+ * nothing, with no visible symptom until the declared command is refused at runtime for a reason
+ * nobody can see in the settings file. Checked over BOTH the allow and the deny list of the lane's
+ * OWN settings file, before either becomes part of the launch — a project/user rule loaded through
+ * `--setting-sources` is a different file this dispatcher does not own and is out of scope here.
+ */
+function assertNoDeadBashRules(lane: Lane, rules: readonly string[]): void {
+  const dead = rules.filter(isDeadBashRule);
+  if (dead.length > 0) {
+    throw new Error(
+      `launch.ts: the ${lane} lane's settings carry a dead Bash rule (a mid-rule "*" combined with a trailing ` +
+        `":*" matches nothing — measured 2026-09-07): ${dead.join(', ')}. Rewrite it as an exact-form/` +
+        'with-arguments glob pair instead (e.g. `Bash(cmd * sub)` + `Bash(cmd * sub *)`).',
+    );
+  }
+}
+
 interface BuildLaunchCommonInput {
   task: Task;
   slot: SlotInfo;
@@ -613,6 +635,7 @@ export function buildLaunch(input: BuildLaunchInput): Launch {
 
   if (input.lane === 'local') {
     const laneAllow = [...new Set(input.settings.permissions.allow)];
+    assertNoDeadBashRules(LANE.LOCAL, [...laneAllow, ...(input.settings.permissions.deny ?? [])]);
     assertLaneGrantsFileAccess(LANE.LOCAL, laneAllow);
     const allow = composeGrantedAllow(input.task, laneAllow, input.mainCheckoutPath);
     // The lane's static deny list PLUS one deny per rule the USER file contributes and this launch
@@ -675,6 +698,7 @@ export function buildLaunch(input: BuildLaunchInput): Launch {
   // was silently wrong the moment one did. The frontier lane's allowance is now written out in
   // `frontier.settings.json`, where what SURVIVES review is the list itself.
   const laneRules = [...new Set(permissions?.allow ?? [])];
+  assertNoDeadBashRules(LANE.FRONTIER, [...laneRules, ...(permissions?.deny ?? [])]);
   assertLaneGrantsFileAccess(LANE.FRONTIER, laneRules);
   const allow = composeGrantedAllow(input.task, laneRules, input.mainCheckoutPath);
   // The lane's static deny list PLUS one deny per rule the loaded settings sources contribute and
