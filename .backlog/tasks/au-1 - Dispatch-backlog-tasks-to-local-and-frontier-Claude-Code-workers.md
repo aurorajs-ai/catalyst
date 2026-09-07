@@ -4,7 +4,7 @@ title: Dispatch backlog tasks to local and frontier Claude Code workers
 status: In Progress
 assignee: []
 created_date: '2026-09-05 23:37'
-updated_date: '2026-09-07 18:03'
+updated_date: '2026-09-07 18:51'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -67,4 +67,6 @@ Follow-ups left open (exposure nil on this machine: the user settings file has 0
 9.6 backlog:watch AU-5 followed the live stream and the final summary.
 Fixes measured and applied on main (uncommitted, to go in a fix PR): dispatcher-owned writes carry BACKLOG_DISPATCH_ACTIVE and never spawn a pass; stderr captured on failures; onStatusChange/plist detach all stdio (Backlog.md holds the task lock while the callback's pipes are open); board writes retry 6x on "being modified by another process"; local lane --setting-sources user + deny composition (--bare does NOT skip settings; overlay Bash(python3 -c *) had leaked); envelope names the slot cwd; reviewer drops every ANTHROPIC_*; dispatcher gh calls drop GITHUB_TOKEN/GH_TOKEN; Edit(./**) measured as working.
 Still unmeasured: mid-rule `*` wildcard in Bash rules; compound-line splitting; deny-beats-allow (9.7 on the first frontier task).
+
+9.1 closed end to end: PR #93 merged by the person; the next reconciler pass moved AU-5 to Done (isPrMerged). Hardening PRs #94 and #95 merged; main carries the measured callback shape.
 <!-- SECTION:NOTES:END -->
