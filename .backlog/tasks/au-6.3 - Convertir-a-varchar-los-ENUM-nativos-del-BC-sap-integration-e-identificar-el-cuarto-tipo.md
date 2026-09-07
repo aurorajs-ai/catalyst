@@ -3,10 +3,10 @@ id: AU-6.3
 title: >-
   Convertir a varchar los ENUM nativos del BC sap-integration e identificar el
   cuarto tipo
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-07 20:34'
-updated_date: '2026-09-07 23:01'
+updated_date: '2026-09-07 23:17'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -70,3 +70,12 @@ Test command: pnpm --filter aurora-back test drizzle
 <!-- SECTION:NOTES:BEGIN -->
 Descubrimiento D5: sin herramienta permitida para ejecutar la consulta (no hay psql; backend/scripts/db/ solo expone generate.ts/migrate.ts/check.ts, ninguno ejecuta SQL arbitrario de solo lectura). Documentado en design.md (Open Questions y fila del inventario) como pendiente para una persona, tal como autoriza explicitamente la descripcion de la tarea. Migracion generada con la herramienta: pnpm --filter aurora-back db:generate --name normalize-sap-integration-native-enums --custom -> backend/src/database/migrations/drizzle/20260907225915_normalize-sap-integration-native-enums/ (encadenada a 20260907224811_normalize-northwind-native-enums). migration.sql convierte las 3 columnas conocidas (sap_event_log.status con DROP DEFAULT + TYPE varchar + SET DEFAULT 'RECEIVED'; sap_sync_error.source; sap_sync_error.stage), cada bloque DO guarda por t.typtype='e' cualificado por nspname='public', y 3 DROP TYPE IF EXISTS sin CASCADE. El cuarto tipo enum_sap_integration_* queda fuera del SQL por nombre desconocido; su DROP TYPE se anade en una migracion de seguimiento cuando una persona ejecute la consulta D5. pnpm --filter aurora-back db:check -> 'Sin drift'. pnpm --filter aurora-back test drizzle -> 4 suites / 43 tests en verde.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-07 23:17
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
