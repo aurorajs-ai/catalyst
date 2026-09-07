@@ -1918,28 +1918,79 @@ describe('spawnWorker', () => {
 // and the reconciler outlives its whole worker, so the timer went silent for the length of every
 // dispatch, exactly when a `StartInterval` recovery pass matters most. The launcher must therefore
 // detach the reconciler and exit, the same way the `onStatusChange` callback does.
-describe('dev.aurora.backlog-dispatch.plist', () => {
+// R1: the OLD shape opened the log redirection (`>> ...log`) around the WHOLE `nohup sh -c
+// "mkdir -p ... && npx ..."` compound — the shell resolves that redirection's target BEFORE
+// running anything inside the quotes, so it failed outright on a fresh clone where
+// `.backlog/.dispatch/` does not exist yet. MEASURED correct shape (0.01s return, log created in a
+// clean dir): `mkdir -p .backlog/.dispatch; nohup <cmd> >> "<log>" 2>&1 < /dev/null &` — a
+// SEMICOLON after `mkdir`, so `&` backgrounds only the `nohup` command; with `&&` the whole list is
+// backgrounded and its subshell holds the caller's pipes for the whole run (measured 3s vs 0.01s).
+describe('trigger command shape — invariants shared by the plist and .backlog/config.yml', () => {
   const plist = fs.readFileSync(path.join(import.meta.dirname, 'dev.aurora.backlog-dispatch.plist'), 'utf8');
+  const config = fs.readFileSync(path.join(import.meta.dirname, '..', '..', '.backlog', 'config.yml'), 'utf8');
 
-  it('runs the reconciler detached and lets the launcher exit, so launchd is free to fire again', () => {
-    assert.match(plist, /<string>\/bin\/sh<\/string>/);
-    const command = /<string>nohup sh -c [^<]*<\/string>/.exec(plist)?.[0] ?? '';
-    assert.ok(command.includes('nohup'), 'the reconciler must survive the launcher exiting');
-    assert.ok(command.endsWith('&amp;</string>'), 'the launcher must background it and return');
-    // Every stdio of the detached block is redirected — stdin included. A caller that waits for the
-    // callback's pipes to close (Backlog.md does, while holding the task lock) must not wait for us.
-    assert.ok(command.includes('2&gt;&amp;1 &lt; /dev/null &amp;'), 'stdout, stderr and stdin must all be detached');
-    assert.ok(!command.includes('exec '), 'exec would make the reconciler the pid launchd tracks');
+  // The plist's `-c` argument is the third <string> in ProgramArguments — extracted by matching the
+  // one that contains `mkdir`, since the surrounding array also holds the bare `/bin/sh`/`-c`
+  // strings, which never do.
+  const plistStringMatch = /<string>([^<]*mkdir[^<]*)<\/string>/.exec(plist);
+  const plistCommand = plistStringMatch?.[1] ?? '';
+
+  const onStatusChangeMatch = /onStatusChange:\s*'([^']*)'/.exec(config);
+  const configCommand = onStatusChangeMatch?.[1] ?? '';
+
+  it('runs the plist command through /bin/sh -c', () => {
+    assert.match(plist, /<string>\/bin\/sh<\/string>\s*\n\s*<string>-c<\/string>/);
   });
+
+  const commands: Array<[string, string]> = [
+    ['plist', plistCommand],
+    ['config.yml onStatusChange', configCommand],
+  ];
+
+  for (const [label, command] of commands) {
+    describe(label, () => {
+      it('is non-empty (the extraction regex actually matched)', () => {
+        assert.ok(command.length > 0, `expected to extract a non-empty command from ${label}`);
+      });
+
+      it('runs mkdir -p .backlog/.dispatch BEFORE the first redirection', () => {
+        const mkdirIdx = command.indexOf('mkdir -p .backlog/.dispatch');
+        const firstRedirectIdx = command.indexOf(label === 'plist' ? '&gt;&gt;' : '>>');
+        assert.ok(mkdirIdx >= 0, 'mkdir -p .backlog/.dispatch must be present');
+        assert.ok(firstRedirectIdx >= 0, 'a >> redirection must be present');
+        assert.ok(mkdirIdx < firstRedirectIdx, 'mkdir must run before the log file is opened');
+      });
+
+      it('follows the mkdir with a semicolon, not &&, so & backgrounds only the nohup command', () => {
+        assert.match(command, /mkdir -p \.backlog\/\.dispatch;/, 'a ; must separate mkdir from the nohup command');
+        assert.ok(
+          !command.includes('mkdir -p .backlog/.dispatch &&') && !command.includes('mkdir -p .backlog/.dispatch &amp;&amp;'),
+          'mkdir must not be joined to nohup with &&: that backgrounds the whole compound list instead of just nohup',
+        );
+      });
+
+      it('ends with 2>&1 < /dev/null & (XML-escaped in the plist), so every stdio is detached', () => {
+        const tail = label === 'plist' ? '2&gt;&amp;1 &lt; /dev/null &amp;' : '2>&1 < /dev/null &';
+        assert.ok(command.trimEnd().endsWith(tail), `expected the command to end with ${tail}, got: ${command}`);
+      });
+
+      it('contains nohup', () => {
+        assert.match(command, /nohup/);
+      });
+
+      it('never uses exec (which would make the reconciler the pid launchd/Backlog.md tracks)', () => {
+        assert.ok(!command.includes('exec '));
+      });
+    });
+  }
 
   // L11: two logs, not one. `launchd.log` is what launchd itself opens (StandardOutPath), and it
   // only ever holds the LAUNCHER's output — a failing `mkdir` or `nohup`. The detached reconciler,
   // which runs for tens of minutes, gets `reconciler.log`: interleaved into one file, neither was
   // readable.
-  it('redirects the detached reconciler into its OWN log, separate from launchd own', () => {
+  it('redirects the detached plist reconciler into its OWN log, separate from launchd own', () => {
     assert.match(plist, /&gt;&gt; \.backlog\/\.dispatch\/reconciler\.log 2&gt;&amp;1/);
-    const command = /<string>nohup sh -c [^<]*<\/string>/.exec(plist)?.[0] ?? '';
-    assert.ok(!command.includes('launchd.log'), 'the reconciler must not write into launchd own log');
+    assert.ok(!plistCommand.includes('launchd.log'), 'the reconciler must not write into launchd own log');
     assert.match(plist, /<key>StandardOutPath<\/key>\s*\n\s*<string>[^<]*launchd\.log<\/string>/);
   });
 });
