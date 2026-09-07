@@ -1,10 +1,10 @@
 ---
 id: AU-6.1
 title: Convertir a varchar los ENUM nativos del BC tools
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-09-07 20:34'
-updated_date: '2026-09-07 21:08'
+updated_date: '2026-09-07 22:14'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -24,9 +24,13 @@ Primera migracion de la cadena definida por el change OpenSpec openspec/changes/
 
 Convierte a varchar dos columnas que hoy son ENUM nativo de Postgres en toda BD heredada de Sequelize, mientras su schema.ts ya las declara varchar: tools_key_value.type (tipo enum_tools_key_value_type) y tools_procedure.type (tipo enum_tools_procedure_type). Ninguna de las dos lleva default en el modelo.
 
-Crea la carpeta backend/src/database/migrations/drizzle/TIMESTAMP_normalize-tools-native-enums/ con migration.sql escrito a mano y snapshot.json copiado del de la carpeta inmediatamente anterior, cambiando SOLO id, que es un uuid nuevo, y prevIds, que pasa a ser el id del anterior. El SQL sigue el bloque guardado de design.md D4: la guarda pregunta por pg_type.typtype igual a e, es decir por el tipo REAL de la columna y NUNCA por el nombre del tipo, cualificada por nspname igual a public; luego ALTER COLUMN TYPE varchar con USING a texto; y al final DROP TYPE IF EXISTS sin CASCADE. Sin CASCADE es deliberado: si algo depende todavia del tipo, la migracion debe fallar en vez de borrar en cascada.
+Crea la carpeta de migracion CON LA HERRAMIENTA, nunca a mano: ejecuta pnpm --filter aurora-back db:generate --name normalize-tools-native-enums --custom. Ese comando crea backend/src/database/migrations/drizzle/TIMESTAMP_normalize-tools-native-enums/ con un snapshot.json ya encadenado al anterior (id nuevo, prevIds del anterior, ddl identico) y un migration.sql vacio. Medido el 2026-09-08: pnpm --filter aurora-back db:check termina sin drift con esa carpeta. NO copies ni escribas snapshot.json a mano: pesa 432 KB y una copia via Read/Write sale truncada (el intento 1 dejo 167 bytes). Escribe el SQL SOLO en el migration.sql generado.
 
-Esta subtarea establece el patron para las otras cuatro. Ademas responde la open question de design.md: comprobar si drizzle-kit tolera una carpeta de migracion SIN snapshot.json, quitandolo, ejecutando pnpm db:check y restaurandolo, y anotar el resultado en design.md.
+El SQL sigue el bloque guardado de design.md D4: la guarda pregunta por pg_type.typtype igual a e, es decir por el tipo REAL de la columna y NUNCA por el nombre del tipo, cualificada por nspname igual a public; luego ALTER COLUMN TYPE varchar con USING a texto; y al final DROP TYPE IF EXISTS sin CASCADE. Sin CASCADE es deliberado: si algo depende todavia del tipo, la migracion debe fallar en vez de borrar en cascada.
+
+Esta subtarea establece el patron para las otras cuatro. Actualiza design.md D2 para que describa el procedimiento con db:generate --custom en lugar de la copia manual del snapshot, y responde la open question de design.md: comprobar si drizzle-kit tolera una carpeta de migracion SIN snapshot.json, quitandolo, ejecutando pnpm --filter aurora-back db:check y restaurandolo, y anotar el resultado en design.md. Si no puedes restaurarlo con las herramientas permitidas, no lo quites: anota la open question como pendiente.
+
+Ejecuta cada comando de shell solo y completo, sin tuberias, sin && ni asignaciones de variables delante: las reglas de permisos evaluan cada segmento por separado.
 
 NO toques ningun aurora.yaml, ningun schema.ts ni ningun fichero generado: el modelo ya es correcto, lo que diverge es la base de datos. NO ejecutes DDL contra ninguna base de datos compartida; la aplica una persona al mergear.
 
@@ -53,3 +57,22 @@ Test command: pnpm --filter aurora-back test drizzle
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1) Localizar la ultima carpeta de backend/src/database/migrations/drizzle/ para timestamp y prevIds. 2) Crear carpeta nueva con migration.sql (guarda D4 sobre tools_key_value.type y tools_procedure.type, sin default) y snapshot.json copiado con id/prevIds reencadenados (D2). 3) pnpm db:check. 4) Probar carpeta sin snapshot.json, anotar resultado en design.md, restaurar snapshot. 5) pnpm --filter aurora-back test drizzle. 6) Marcar criterios con evidencia.
+<!-- SECTION:PLAN:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-07 22:08
+---
+format-lint-test-failed
+Falló "prettier --write (aurora-back)"; mira test.log.
+Rama: task/AU-6.1
+Log: .backlog/.dispatch/AU-6.1/intento-1/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->
