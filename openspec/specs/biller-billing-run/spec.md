@@ -308,20 +308,28 @@ invoice can no longer join any of them, so a new remittance is produced for the 
 - **WHEN** the dead-lettered customer is retried successfully after every remittance of the run has been sent
 - **THEN** a new remittance is created for the same run, the retried invoice is incorporated into it, and the sent remittance is left unchanged
 
-### Requirement: The pipeline runs before the calculation rules exist
+### Requirement: The calculator is the pipeline's only pricing seam
 
-The pipeline SHALL produce structurally complete invoices without implementing any pricing rule, so the execution model can be demonstrated end to end before the calculation rules are written.
+The pipeline SHALL take every amount on an invoice from one calculation over a period's gathered data, so that changing how invoices are priced changes no state, no stage, no counter, no number and no reversal behaviour of the run.
 
-An invoice produced by this change has its customer, its period, its number, its totals and its
-relationship to its run and its remittance; the amounts are zero and the line set is empty until the
-calculator is implemented.
-
-#### Scenario: A run completes with arithmetically empty invoices
-
-- **WHEN** a run is launched for a period with billable customers before any calculation rule is implemented
-- **THEN** the run reaches `COMPLETED`, each processed customer has an invoice with a number, a period and totals of zero, and the stepper data shows every stage closed
+The run gathers a customer's devices, transits, services and pending charges for the period, hands
+them to the calculation once, and persists what comes back. Nothing else in the pipeline computes an
+amount, and the calculation reads nothing else — no repository, no queue, no clock and no
+configuration, only the parameters frozen on the run (implements BR-BILLER-012). Whether the
+calculation prices a period or declines to (see the `biller-calculation-rules` capability), the run's
+observable behaviour is the same.
 
 #### Scenario: Implementing the calculator changes no pipeline behaviour
 
 - **WHEN** the calculator is replaced by one that computes real amounts
 - **THEN** the states, the stages, the counters, the numbering, the idempotency and the deletion behave exactly as specified here, because the calculator is a single seam consuming a period's data and returning a draft
+
+#### Scenario: The pipeline computes no amount of its own
+
+- **WHEN** a run produces an invoice for a customer
+- **THEN** every total and every line amount on that invoice came from the one calculation over that customer's period, and no stage of the pipeline derived, adjusted or re-rounded any of them
+
+#### Scenario: A period with no priceable content still walks the whole chain
+
+- **WHEN** a run is launched for a period in which some selected customers produce no invoice
+- **THEN** the run still reaches a terminal completed state with every stage closed, and those customers are counted as processed, because declining to price a customer is a normal outcome of the seam rather than a failure
