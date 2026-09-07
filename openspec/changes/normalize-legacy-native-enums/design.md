@@ -31,7 +31,7 @@ Nueve columnas están verificadas contra el código. La décima no: la descripci
 | sap-integration | `sap_integration_sap_event_log` | `status` | `enum_sap_integration_sap_event_log_status` | `'RECEIVED'` |
 | sap-integration | `sap_integration_sap_sync_error` | `source` | `enum_sap_integration_sap_sync_error_source` | — |
 | sap-integration | `sap_integration_sap_sync_error` | `stage` | `enum_sap_integration_sap_sync_error_stage` | — |
-| sap-integration | *(por descubrir)* | *(por descubrir)* | `enum_sap_integration_*` | *(por descubrir)* |
+| sap-integration | *(pendiente para una persona)* | *(pendiente para una persona)* | `enum_sap_integration_*` (cuarto tipo) | *(pendiente para una persona)* |
 | tools | `tools_key_value` | `type` | `enum_tools_key_value_type` | — |
 | tools | `tools_procedure` | `type` | `enum_tools_procedure_type` | — |
 
@@ -282,9 +282,17 @@ revisa en el PR.
 
 ## Open Questions
 
-- **¿Cuál es el cuarto tipo `enum_sap_integration_*`?** Se responde con la consulta de D5 contra la
-  base de datos de desarrollo, dentro de la subtarea de `sap-integration`. No cambia el enfoque ni el
-  reparto en subtareas, porque la guarda de D4 no depende del nombre del tipo.
+- **¿Cuál es el cuarto tipo `enum_sap_integration_*`?** Pendiente para una persona (AU-6.3,
+  2026-09-08): el worker headless de esta subtarea no tuvo ninguna herramienta permitida para
+  ejecutar la consulta de catálogo de D5 contra la base de datos de desarrollo — no hay `psql` en el
+  entorno, y `backend/scripts/db/` solo expone `generate.ts`, `migrate.ts` y `check.ts`, ninguno de
+  los tres ejecuta SQL arbitrario de solo lectura. Por eso esta migración convierte solo las tres
+  columnas ya verificadas del inventario (`sap_event_log.status`, `sap_sync_error.source`,
+  `sap_sync_error.stage`); el cuarto tipo queda fuera de `migration.sql`. Quien tenga acceso de shell
+  o de cliente Postgres a la base de datos de desarrollo puede ejecutar la consulta de D5, y si el
+  cuarto tipo respalda una columna viva, esa conversión se añade en una migración de seguimiento con
+  el mismo patrón de D4 — no cambia el enfoque ni el reparto en subtareas, porque la guarda de D4 no
+  depende del nombre del tipo.
 
 Cerrada (ya no es una pregunta abierta del diseño): si `drizzle-kit` tolera una carpeta de migración
 sin `snapshot.json`. Ver la nota al final de D2 — el diseño no depende de la respuesta, así que deja
