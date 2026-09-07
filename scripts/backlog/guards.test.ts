@@ -78,6 +78,38 @@ describe('evaluateGuards — guard 1: missing triage', () => {
   }
 });
 
+// ── AU-6: guard 1 also refuses a tier:medium task on lane:local ───────────────
+//
+// Measured open: `worker-edit.ts --subtask`'s own label validator only ever refused tier:complex on
+// lane:local, so a tier:medium subtask reached the board, guard 1 let it through too, and
+// `resolveLane` only threw LATER — after a slot was already taken (`dispatch-failed`). tier:complex
+// keeps its own dedicated guard 2 (`complex-on-local`) unchanged — see the last case below.
+
+describe('evaluateGuards — guard 1: lane:local requires tier:minor', () => {
+  it('blocks tier:medium + lane:local, naming the mismatch', () => {
+    const task = baseTask({ tier: 'medium', lane: LANE.LOCAL });
+    const result = evaluateGuards(task, emptyBoard, freeSlots());
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'tier-lane-mismatch');
+      assert.match(result.comment, /tier:minor/);
+    }
+  });
+
+  it('lets tier:minor + lane:local through unaffected', () => {
+    assert.deepEqual(evaluateGuards(baseTask(), emptyBoard, freeSlots()), { kind: 'launch' });
+  });
+
+  it('still reports complex-on-local (guard 2), not tier-lane-mismatch, for tier:complex + lane:local', () => {
+    const task = baseTask({ tier: 'complex', lane: LANE.LOCAL });
+    const result = evaluateGuards(task, emptyBoard, freeSlots());
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'complex-on-local');
+    }
+  });
+});
+
 // ── G11: guard 1 also refuses a local task with no declared files ─────────────
 
 describe('evaluateGuards — guard 1: a local task with no "Files to touch:" line', () => {

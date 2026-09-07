@@ -12,7 +12,7 @@
  * a real filesystem, git repository, or `claude` process — see `entry.test.ts`.
  */
 import { type AttemptSink } from './attempt.js';
-import { executeClose, planClose, type CloseRunners } from './close.js';
+import { executeClose, needsGuidanceQuestion, planClose, type CloseRunners } from './close.js';
 import { evaluateGuards, type GuardBlockReason, type GuardWaitReason } from './guards.js';
 import {
   buildLaunch,
@@ -27,7 +27,7 @@ import {
   type LocalLaneSettings,
 } from './launch.js';
 import { runMaintenance, type MaintenanceContext, type MaintenanceResult } from './maintenance.js';
-import { classifyStreamOutcome, planKindForOutcome } from './render.js';
+import { classifyStreamOutcome, extractResultText, planKindForOutcome, STREAM_OUTCOME } from './render.js';
 import { acquireSlot, prepareSlot, releaseSlotAndDetach } from './slots.js';
 import {
   LANE,
@@ -575,7 +575,8 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
     // HEARTBEAT keeps running past it, all the way to the `finally` below: the close's own steps
     // (scoped tests, the reviewer subprocess, the PR) routinely outlast the lock's TTL, and the
     // single-flight lock is already released — a frozen heartbeat gets this live close swept.
-    const streamOutcome = classifyStreamOutcome(span.sink.finish());
+    const streamLines = span.sink.finish();
+    const streamOutcome = classifyStreamOutcome(streamLines);
 
     // Nothing in the close is safe once this pass stopped owning the task. The single-flight lock
     // was dropped the moment the worker started, so a maintenance sweep in ANOTHER pass may have
@@ -601,6 +602,15 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
             outcome: 'failure',
             lane,
             reason: streamOutcome,
+            // AU-6 measured a `Blocked` comment with no trace of the worker's own report — only
+            // the outcome, the branch and the log path. `needs-guidance` is the one outcome where
+            // that report IS the actionable content (a person reads it to answer the question), so
+            // it alone gets the terminal `result` event's text; a crash/budget/turns failure has no
+            // such report to carry.
+            question:
+              streamOutcome === STREAM_OUTCOME.NEEDS_GUIDANCE
+                ? needsGuidanceQuestion(extractResultText(streamLines))
+                : undefined,
             branch: span.branch,
             logPath,
             attempt,

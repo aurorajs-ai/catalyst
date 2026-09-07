@@ -28,6 +28,7 @@ import {
   evaluateAcceptanceGate,
   executeClose,
   formatBlockComment,
+  needsGuidanceQuestion,
   planClose,
   planMechanicalChecks,
   resolveBaseBranch,
@@ -1320,6 +1321,42 @@ describe('sanitizeCommentBody', () => {
     const sanitized = sanitizeCommentBody('x'.repeat(6000));
     assert.ok(sanitized.length <= 4000);
     assert.match(sanitized, /\(truncado; ver review\.md\)$/);
+  });
+
+  it('truncates with a CALLER-given tail instead, when one is passed', () => {
+    const sanitized = sanitizeCommentBody('x'.repeat(6000), '\n\n(truncado; ver run.log)');
+    assert.ok(sanitized.length <= 4000);
+    assert.match(sanitized, /\(truncado; ver run\.log\)$/);
+    assert.ok(!/review\.md/.test(sanitized));
+  });
+});
+
+// ── needsGuidanceQuestion: the Blocked comment's `question` for a needs-guidance outcome ──────
+//
+// AU-6 measured a `Blocked` comment carrying only the reason, the branch and the log path for a
+// needs-guidance outcome — never the worker's own report (the split summary and its three design
+// decisions), which survived only in `stream.jsonl`/`run.log`. This is what fixes that: the
+// terminal `result` event's own text becomes the question, sanitized and capped like every other
+// one — but pointing at `run.log`, where the FULL report lives, not `review.md`.
+describe('needsGuidanceQuestion', () => {
+  it('returns undefined for an absent or blank result text — the comment then names just the outcome', () => {
+    assert.equal(needsGuidanceQuestion(undefined), undefined);
+    assert.equal(needsGuidanceQuestion('   '), undefined);
+  });
+
+  it('carries the worker\'s own report through verbatim when it fits', () => {
+    assert.equal(needsGuidanceQuestion('status: needs-guidance (ver preguntas en el texto)'), 'status: needs-guidance (ver preguntas en el texto)');
+  });
+
+  it('sanitizes a standalone --- line, exactly like every other comment body', () => {
+    assert.equal(needsGuidanceQuestion('antes\n---\ndespués'), 'antes\n___\ndespués');
+  });
+
+  it('truncates an over-long report and points at run.log, never review.md', () => {
+    const question = needsGuidanceQuestion('x'.repeat(6000));
+    assert.ok((question?.length ?? 0) <= 4000);
+    assert.match(question ?? '', /\(truncado; ver run\.log\)$/);
+    assert.ok(!/review\.md/.test(question ?? ''));
   });
 });
 

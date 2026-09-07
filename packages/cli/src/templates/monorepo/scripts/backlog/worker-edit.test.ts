@@ -13,7 +13,13 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { BOARD_CWD_ENV, TASK_ID_ENV, validateWorkerEditArgs, workerEditCommand, WORKER_EDIT_FLAGS } from './worker-edit.js';
+import {
+  BOARD_CWD_ENV,
+  TASK_ID_ENV,
+  validateWorkerEditArgs,
+  workerEditCommand,
+  WORKER_EDIT_FLAGS,
+} from './worker-edit.js';
 
 describe('validateWorkerEditArgs — accepted shapes', () => {
   it('accepts the task own id followed by one allowed flag and its value', () => {
@@ -233,6 +239,14 @@ describe('validateWorkerEditArgs — subtask refusals', () => {
       argv: withLabels('tier:complex,lane:local,path:direct,bc:desktop'),
       expected: /tier:complex exige lane:frontier/,
     },
+    // AU-6 measured this hole open: only tier:complex was refused on lane:local, so a tier:medium
+    // subtask reached the board, guard 1 let it through too, and `resolveLane` only threw LATER —
+    // after a slot was already taken (`dispatch-failed`).
+    {
+      name: 'tier:medium on lane:local',
+      argv: withLabels('tier:medium,lane:local,path:direct,bc:desktop'),
+      expected: /lane:local exige tier:minor, no "tier:medium"/,
+    },
     {
       name: 'a description with no "Test command:" line',
       argv: withDesc('Split into IPC bridge work, no test line here.'),
@@ -265,6 +279,101 @@ describe('validateWorkerEditArgs — subtask refusals', () => {
       }
     });
   }
+});
+
+// ── AU-6: --desc-file, the robust way to pass multi-line text without `$'…\n…'` ──────────
+//
+// Four of five `--subtask` invocations were measured DENIED by the permission matcher for using
+// `$'…\n…'` ANSI-C quoting: `$'` reads to it as a `$` expansion, not a quoted literal. `--desc-file`
+// reads the description from a file instead, so a multi-line body never has to survive that quoting
+// at all.
+
+describe('validateWorkerEditArgs — subtask --desc-file', () => {
+  const argvWithDescFile = (relativePath: string): string[] => {
+    const argv = validSubtaskArgv();
+    const descIndex = argv.indexOf('--desc');
+    argv.splice(descIndex, 2, '--desc-file', relativePath);
+    return argv;
+  };
+
+  it('reads the description from the file via the injected reader', () => {
+    const result = validateWorkerEditArgs(argvWithDescFile('notes/subtask-desc.txt'), 'AU-10', {
+      readDescFile: (relativePath) => {
+        assert.equal(relativePath, 'notes/subtask-desc.txt');
+        return FRONTIER_DESC;
+      },
+    });
+    assert.equal(result.kind, 'subtask');
+    if (result.kind === 'subtask') {
+      assert.equal(result.fields.desc, FRONTIER_DESC);
+    }
+  });
+
+  it('refuses --desc and --desc-file together — the two are mutually exclusive', () => {
+    const argv = [...validSubtaskArgv(), '--desc-file', 'notes/x.txt'];
+    const result = validateWorkerEditArgs(argv, 'AU-10', { readDescFile: () => FRONTIER_DESC });
+    assert.equal(result.kind, 'refused');
+    if (result.kind === 'refused') {
+      assert.match(result.reason, /mutuamente excluyentes/);
+    }
+  });
+
+  it('refuses when neither --desc nor --desc-file is given', () => {
+    const argv = validSubtaskArgv();
+    const descIndex = argv.indexOf('--desc');
+    argv.splice(descIndex, 2);
+    const result = validateWorkerEditArgs(argv, 'AU-10');
+    assert.equal(result.kind, 'refused');
+    if (result.kind === 'refused') {
+      assert.match(result.reason, /falta "--desc" o "--desc-file"/);
+    }
+  });
+
+  it('refuses an absolute --desc-file path', () => {
+    const result = validateWorkerEditArgs(argvWithDescFile('/etc/passwd'), 'AU-10', { readDescFile: () => FRONTIER_DESC });
+    assert.equal(result.kind, 'refused');
+    if (result.kind === 'refused') {
+      assert.match(result.reason, /ruta absoluta/);
+    }
+  });
+
+  it('refuses a --desc-file path starting with ~', () => {
+    const result = validateWorkerEditArgs(argvWithDescFile('~/notes.txt'), 'AU-10', { readDescFile: () => FRONTIER_DESC });
+    assert.equal(result.kind, 'refused');
+    if (result.kind === 'refused') {
+      assert.match(result.reason, /ruta absoluta/);
+    }
+  });
+
+  it('refuses a --desc-file path with a ".." segment', () => {
+    const result = validateWorkerEditArgs(argvWithDescFile('../../etc/passwd'), 'AU-10', { readDescFile: () => FRONTIER_DESC });
+    assert.equal(result.kind, 'refused');
+    if (result.kind === 'refused') {
+      assert.match(result.reason, /no admite "\.\."/);
+    }
+  });
+
+  it('refuses when the file cannot be read, without throwing', () => {
+    const result = validateWorkerEditArgs(argvWithDescFile('notes/missing.txt'), 'AU-10', {
+      readDescFile: () => {
+        throw new Error('ENOENT: no such file or directory');
+      },
+    });
+    assert.equal(result.kind, 'refused');
+    if (result.kind === 'refused') {
+      assert.match(result.reason, /no se pudo leer/);
+    }
+  });
+
+  it('still validates the file\'s content against the Test command:/Files to touch: rules', () => {
+    const result = validateWorkerEditArgs(argvWithDescFile('notes/subtask-desc.txt'), 'AU-10', {
+      readDescFile: () => 'Split into IPC bridge work, no test line here.',
+    });
+    assert.equal(result.kind, 'refused');
+    if (result.kind === 'refused') {
+      assert.match(result.reason, /debe declarar la línea "Test command:"/);
+    }
+  });
 });
 
 describe('the executable itself — --subtask', () => {
@@ -321,5 +430,40 @@ describe('the executable itself — --subtask', () => {
       '--depends-on',
       'AU-9',
     ]);
+  });
+
+  // End to end, with NO injected reader: the real `fs.readFileSync` path, resolved against the
+  // spawned process's own cwd. `spawnSync` inherits the test runner's cwd (the repo root) when no
+  // `cwd` override is given — the worker's real slot has its own `node_modules`, which a scratch
+  // temp directory does not, and `tsx` needs to resolve from wherever the child's cwd lands.
+  it('reads --desc-file relative to the process cwd with the real filesystem, end to end', async () => {
+    const fs = await import('node:fs');
+    const os = await import('node:os');
+
+    const descFileRelativePath = path.join('scripts', 'backlog', '__fixtures__', '.desc-file-test.txt');
+    const descFileAbsolutePath = path.join(import.meta.dirname, '__fixtures__', '.desc-file-test.txt');
+    fs.writeFileSync(descFileAbsolutePath, FRONTIER_DESC, 'utf8');
+
+    const binDir = fs.mkdtempSync(path.join(os.tmpdir(), 'worker-edit-fake-backlog-'));
+    const logPath = path.join(binDir, 'backlog-argv.json');
+    fs.writeFileSync(
+      path.join(binDir, 'backlog'),
+      `#!/usr/bin/env node\nrequire('node:fs').writeFileSync(${JSON.stringify(logPath)}, JSON.stringify(process.argv.slice(2)));\n`,
+      { mode: 0o755 },
+    );
+
+    try {
+      const argv = ['AU-10', '--subtask', '--title', 'IPC bridge', '--desc-file', descFileRelativePath, '--labels', FRONTIER_LABELS];
+      const result = spawnSync(process.execPath, ['--import', 'tsx', path.join(import.meta.dirname, 'worker-edit.ts'), ...argv], {
+        encoding: 'utf8',
+        env: { ...process.env, PATH: `${binDir}${path.delimiter}${process.env.PATH ?? ''}`, [TASK_ID_ENV]: 'AU-10', [BOARD_CWD_ENV]: binDir },
+      });
+
+      assert.equal(result.status, 0, result.stderr);
+      const loggedArgv = JSON.parse(fs.readFileSync(logPath, 'utf8'));
+      assert.ok(loggedArgv.includes(FRONTIER_DESC), 'the logged backlog argv must carry the file content as --desc');
+    } finally {
+      fs.rmSync(descFileAbsolutePath, { force: true });
+    }
   });
 });

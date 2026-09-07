@@ -3,22 +3,25 @@
  *
  * Runner: `node --import tsx --test scripts/backlog/contract.test.ts`
  *
- * Replays four recorded `stream-json` sessions under `__fixtures__/` — derived from the real
- * Phase 0 probe logs (`/private/tmp/.../scratchpad/probe-run.jsonl`), trimmed to <= 40 lines and
- * edited only at the terminal `result` event / final assistant text, per design.md's Testing
- * strategy — through BOTH `renderStream` (never throws, always returns human lines) and
+ * Replays recorded `stream-json` sessions under `__fixtures__/` — derived from the real Phase 0
+ * probe logs (`/private/tmp/.../scratchpad/probe-run.jsonl`), trimmed to <= 40 lines and edited
+ * only at the terminal `result` event / final assistant text, per design.md's Testing strategy —
+ * through BOTH `renderStream` (never throws, always returns human lines) and
  * `classifyStreamOutcome` + `planClose` (the classified outcome must produce the plan `entry.ts`
  * would actually build for it): `completed` -> a success plan starting at `board-check`;
  * `needs-guidance`/`crash`/`budget` -> a failure plan starting at `save-work` (a session-level
  * failure with no mechanical step attempted, exactly as `close.test.ts`'s
  * "starts the plan directly at save-work" case already covers for a hand-built input).
+ * `stream-needs-guidance-prose.jsonl` is a second `needs-guidance` fixture (AU-6): its terminal
+ * `result` field is a full prose report, not the terse placeholder the first fixture carries —
+ * `extractResultText`/`needsGuidanceQuestion`'s wiring below asserts against BOTH.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { planClose } from './close.js';
-import { classifyStreamOutcome, planKindForOutcome, renderStream, STREAM_OUTCOME, type StreamOutcome } from './render.js';
+import { needsGuidanceQuestion, planClose } from './close.js';
+import { classifyStreamOutcome, extractResultText, planKindForOutcome, renderStream, STREAM_OUTCOME, type StreamOutcome } from './render.js';
 import { LANE } from './types.js';
 
 const FIXTURES_DIR = path.join(import.meta.dirname, '__fixtures__');
@@ -36,6 +39,7 @@ function readFixtureLines(name: string): string[] {
 const FIXTURES: Array<{ file: string; expectedOutcome: StreamOutcome; expectedPlan: 'success' | 'failure' }> = [
   { file: 'stream-success.jsonl', expectedOutcome: STREAM_OUTCOME.COMPLETED, expectedPlan: 'success' },
   { file: 'stream-needs-guidance.jsonl', expectedOutcome: STREAM_OUTCOME.NEEDS_GUIDANCE, expectedPlan: 'failure' },
+  { file: 'stream-needs-guidance-prose.jsonl', expectedOutcome: STREAM_OUTCOME.NEEDS_GUIDANCE, expectedPlan: 'failure' },
   { file: 'stream-crash.jsonl', expectedOutcome: STREAM_OUTCOME.CRASH, expectedPlan: 'failure' },
   { file: 'stream-budget.jsonl', expectedOutcome: STREAM_OUTCOME.BUDGET, expectedPlan: 'failure' },
   { file: 'stream-max-turns.jsonl', expectedOutcome: 'error_max_turns', expectedPlan: 'failure' },
@@ -120,4 +124,51 @@ describe('classified outcome -> the plan entry.ts would actually build', () => {
       assert.equal(plan[0].kind, expectedPlan === 'success' ? 'board-check' : 'save-work');
     });
   }
+});
+
+// ── AU-6: the needs-guidance Blocked comment carries the worker's own report ──────────────
+
+describe('needs-guidance -> the question entry.ts would actually attach to the Blocked comment', () => {
+  const buildFailurePlan = (file: string) => {
+    const lines = readFixtureLines(file);
+    const outcome = classifyStreamOutcome(lines);
+    return planClose({
+      outcome: 'failure',
+      lane: LANE.LOCAL,
+      reason: outcome,
+      question: outcome === STREAM_OUTCOME.NEEDS_GUIDANCE ? needsGuidanceQuestion(extractResultText(lines)) : undefined,
+      branch: 'task/AU-6',
+      logPath: '.backlog/.dispatch/AU-6/intento-1/run.log',
+      attempt: 1,
+      pushSucceeded: true,
+    });
+  };
+
+  it('carries the terse placeholder verbatim for the original fixture', () => {
+    const plan = buildFailurePlan('stream-needs-guidance.jsonl');
+    const blockStep = plan.find((step) => step.kind === 'block' || step.kind === 'block-keep-slot');
+    assert.ok(blockStep && (blockStep.kind === 'block' || blockStep.kind === 'block-keep-slot'));
+    if (blockStep && (blockStep.kind === 'block' || blockStep.kind === 'block-keep-slot')) {
+      assert.equal(blockStep.details.question, 'status: needs-guidance (ver preguntas en el texto)');
+    }
+  });
+
+  it('carries the FULL prose report for the prose-only variant, not a summary of it', () => {
+    const plan = buildFailurePlan('stream-needs-guidance-prose.jsonl');
+    const blockStep = plan.find((step) => step.kind === 'block' || step.kind === 'block-keep-slot');
+    assert.ok(blockStep && (blockStep.kind === 'block' || blockStep.kind === 'block-keep-slot'));
+    if (blockStep && (blockStep.kind === 'block' || blockStep.kind === 'block-keep-slot')) {
+      assert.match(blockStep.details.question ?? '', /He creado cinco subtareas/);
+      assert.match(blockStep.details.question ?? '', /sap-integration/);
+    }
+  });
+
+  it('leaves the question undefined for a crash — there is no worker report to carry', () => {
+    const plan = buildFailurePlan('stream-crash.jsonl');
+    const blockStep = plan.find((step) => step.kind === 'block' || step.kind === 'block-keep-slot');
+    assert.ok(blockStep && (blockStep.kind === 'block' || blockStep.kind === 'block-keep-slot'));
+    if (blockStep && (blockStep.kind === 'block' || blockStep.kind === 'block-keep-slot')) {
+      assert.equal(blockStep.details.question, undefined);
+    }
+  });
 });

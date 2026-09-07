@@ -270,3 +270,20 @@ export function classifyStreamOutcome(lines: readonly string[]): StreamOutcome {
   }
   return STREAM_OUTCOME.COMPLETED;
 }
+
+/**
+ * The terminal `result` event's OWN `result` field — the worker's final account of what it did, as
+ * opposed to `run.log`'s rendered lines (which `entry.ts`/`close.ts` never keep past the attempt).
+ * AU-6 measured that a `needs-guidance` close carried NO trace of this text at all: the `Blocked`
+ * comment it builds had only the reason, the branch and the log path, so the worker's split summary
+ * and its three design decisions survived only in `stream.jsonl`, unreadable from the board.
+ *
+ * `undefined` when the stream has no terminal `result` event (a crash), or that event's `result`
+ * field is missing or not a string (an older or malformed capture) — a caller building a `Blocked`
+ * comment then falls back to naming just the outcome, exactly as before this function existed.
+ */
+export function extractResultText(lines: readonly string[]): string | undefined {
+  const events = parseEvents(lines);
+  const resultEvent = events.find((event) => event.type === 'result');
+  return resultEvent && typeof resultEvent.result === 'string' ? resultEvent.result : undefined;
+}
