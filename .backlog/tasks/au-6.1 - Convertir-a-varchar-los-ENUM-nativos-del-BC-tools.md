@@ -1,10 +1,10 @@
 ---
 id: AU-6.1
 title: Convertir a varchar los ENUM nativos del BC tools
-status: Blocked
+status: Queued
 assignee: []
 created_date: '2026-09-07 20:34'
-updated_date: '2026-09-07 22:14'
+updated_date: '2026-09-07 22:30'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -74,5 +74,10 @@ Falló "prettier --write (aurora-back)"; mira test.log.
 Rama: task/AU-6.1
 Log: .backlog/.dispatch/AU-6.1/intento-1/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-07 22:30
+---
+Causa real del intento 1: la regla de permisos de db:check estaba muerta (arreglado en PR #101) y sin cp el snapshot.json copiado a mano quedo truncado. La rama task/AU-6.1 ya no contiene esa carpeta. Procedimiento corregido en la descripcion: crea la carpeta con pnpm --filter aurora-back db:generate --name normalize-tools-native-enums --custom y escribe el SQL solo en el migration.sql generado; verifica con pnpm --filter aurora-back db:check. Ejecuta cada comando solo, sin tuberias ni asignaciones delante.
 ---
 <!-- COMMENTS:END -->
