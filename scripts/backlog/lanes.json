@@ -21,7 +21,6 @@
         "sdd": "opus"
       },
       "maxTurns": 120,
-      "maxBudgetUsd": 5,
       "timeoutMinutes": 90
     }
   }

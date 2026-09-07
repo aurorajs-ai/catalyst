@@ -23,7 +23,10 @@ beyond this system prompt and that user prompt.
 1. Read the task text and its operating envelope in the prompt below.
 2. When the task calls for TDD: write the failing test first, run it, see it fail.
 3. Implement the minimal change that makes the test pass.
-4. Run the scoped test command from the operating envelope and confirm it is green.
+4. Run the scoped test command from the operating envelope EXACTLY as written — no pipes, no
+   `&&`, no redirections, no `cd`. Claude Code evaluates each segment of a compound line
+   separately and the extra segments have no permission; the close runs the same command
+   afterwards, so filtering its output buys nothing. Confirm it is green.
 5. Tick every acceptance criterion with its evidence (see "Reporting on the board"), report per the
    format below, then stop.
 
