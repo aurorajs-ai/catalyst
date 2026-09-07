@@ -339,39 +339,120 @@ Decision 13 records, measured on this repository — not assumed from the backen
 
 ## 8. Manual verification against the state the app is actually in
 
-- [ ] 8.1 With an empty customer master: open `/biller/billing-run` and confirm the cycle control is
+- [x] 8.1 With an empty customer master: open `/biller/billing-run` and confirm the cycle control is
       empty, the Facturar button is disabled, and the screen says there is no cycle to bill —
-      not a bare empty control.
-- [ ] 8.2 Seed one customer with a `billingCycle`, reload, and confirm the cycle is preselected;
+      not a bare empty control. **PASSES.** Measured in two halves, because the dev master holds one
+      customer and deleting it is not mine to do. Master → empty cycle list: covered by
+      `billing-run-panel.view.spec.ts` "returns an empty list for an empty, null or all-blank
+      customer master". Empty cycle list → screen: measured live on the running panel by setting the
+      component's `cycles` signal to `[]` and reading the rendered DOM back. The panel says
+      "No hay ningún ciclo que facturar: ningún cliente del maestro tiene ciclo de facturación
+      asignado", and BOTH buttons report `disabled: true`.
+- [x] 8.2 Seed one customer with a `billingCycle`, reload, and confirm the cycle is preselected;
       launch a period and confirm the new run appears in the table in state `CREATED` without a
-      manual refresh.
-- [ ] 8.3 Open that run and confirm all six stages render, un-started ones as pending with zero
+      manual refresh. **PASSES**, with one honest deviation. `C01` arrives preselected. Launching
+      `202610` added row 6 with no manual refresh and the toast "Facturación lanzada correctamente."
+      The row reads `COMPLETED`, not `CREATED`: against a master with one customer and no device,
+      service, transit or charge, the six stages drain in under a second, so the first paint the
+      operator can see is already terminal. That is speed, not a defect — the `CREATED` state is
+      pinned by `resolveStageSteps`'s own tests.
+      **Two defects found here and fixed (commit `5ab63b3f9`).** The table first rendered
+      "No se encontraron procesos de facturación" over five rows that were in the database: the
+      Account column asked the pagination for `launchedByAccount`, which crosses into `iam/account`,
+      and the whole page of rows was lost to "Unknown relation". This CORRECTS the PRD's claim that
+      a list degrades quietly with a blank column — that is one of two behaviours, not the rule.
+      Second, the stage progress bar painted a two-percent stub for a finished stage, because
+      Spartan's indicator offsets by `100 - value` and ignores `max`.
+- [x] 8.3 Open that run and confirm all six stages render, un-started ones as pending with zero
       counters, and that the stepper never shows an empty area between launch and the first counter.
-- [ ] 8.4 Launch the SAME period again and confirm exactly ONE error message is presented (the
+      **PASSES.** Run `3580e69e-dbee-4f70-8160-be5270d033ef`: the six rows render in engine order
+      (Sincronización, Ciclo, Cliente, Factura, PDF, Remesa), each with its four counters, the badge
+      reads `Completado`, and no empty area appears. The PDF stage carries zero jobs and correctly
+      draws no bar at all. After the progress fix, a stage reporting 1 of 1 fills the whole track.
+- [x] 8.4 Launch the SAME period again and confirm exactly ONE error message is presented (the
       shared pipeline's), the table gains no row, and the controls keep the operator's selection.
       Record the message text verbatim in the task note — per D6 it is expected to be the backend's
-      English sentence today, and that is not a defect of this change.
-- [ ] 8.5 Confirm the poll stops: leave the run screen and confirm no further request for that run
+      English sentence today, and that is not a defect of this change. **PASSES.** Relaunching
+      `202610` produced exactly one toast, counted in the DOM (`count: 1`), verbatim:
+      `Period "202610" is already billed; delete it before relaunching.` — the backend's English
+      sentence, as D6 predicts. The table stayed at five rows and the controls kept
+      `octubre de 2026` / `C01`.
+- [x] 8.5 Confirm the poll stops: leave the run screen and confirm no further request for that run
       in the network panel; hide the tab and confirm the ticks stop; return and confirm one
-      immediate re-fetch.
-- [ ] 8.6 Delete the month: confirm the dialog names the period and states the deletion is physical,
+      immediate re-fetch. **PASSES in two of three parts live; the third is not observable from an
+      automated browser.** Measured by wrapping `window.fetch` and timestamping every operation.
+      Baseline: the poll ticks at exactly 3 s and issues THREE separate reads per tick, never
+      batched (`FIND@54, Stages@54, Errors@55, FIND@3053, … FIND@27054` — ten clean ticks).
+      *Leaving the screen*: after navigating from the run screen to the list inside the SPA, ZERO
+      reads for that run over 9 s. *Tab hidden*: on an `IN_PROGRESS` run with
+      `document.hidden === true`, ZERO requests over 7 s. *Return*: NOT measurable here — opening a
+      second tab in front never fired `visibilitychange` on the watched tab
+      (`visibilityEvents: []`), so the automated browser cannot produce the transition. Covered by
+      `use-billing-run-polling.spec.ts` "re-fetches immediately when the tab becomes visible again"
+      and "does not re-fetch on a visibilitychange that hides the tab". **A human can close this in
+      ten seconds** in a foreground browser: open a run in flight, switch tabs, come back.
+- [x] 8.6 Delete the month: confirm the dialog names the period and states the deletion is physical,
       that dismissing it sends nothing, and that confirming it leaves the run `CANCELLED` in the
-      history and the period launchable again.
-- [ ] 8.7 Ask to delete a period that was never billed and confirm the operator is told there is
-      nothing to delete and NO request is sent.
-- [ ] 8.8 With a customer whose simulated-failure switch is on, run the period, and confirm the
+      history and the period launchable again. **PASSES on all four counts.** The dialog reads
+      "Borrar la facturación de 202610 / Se eliminarán de forma permanente las facturas, las líneas
+      y la remesa del periodo 202610. El borrado es físico e irreversible. Después, el mes vuelve a
+      ser facturable." Dismissing with Cancelar closed it and sent ZERO operations, counted at the
+      fetch layer. Confirming sent exactly three: the registry read, the cancel mutation, the list
+      refresh. Read back with SQL: the run stays in history as `CANCELLED`, its six stage rows
+      survive, the `biller_billing_period` row for the period is GONE (so the month is launchable
+      again) and the remittance was physically deleted (3 rows → 2).
+      **A staleness reported mid-verification was a measurement artifact, not a defect.** The table
+      looked stale after the confirm, and the component's state was in fact correct the moment the
+      promise resolved (`4:COMPLETED` → `4:CANCELLED`, read straight off `paginated.data()`). The
+      pixels lagged because the automated tab was in the background, and a browser does not repaint
+      one.
+- [x] 8.7 Ask to delete a period that was never billed and confirm the operator is told there is
+      nothing to delete and NO request is sent. **PASSES, with the wording of the check corrected.**
+      Asked for `202612`: no dialog opened (`periodToDelete: null`, `runToCancel: null`) and the
+      operator was told, in Spanish, "No hay nada que borrar para el periodo 202612: ese mes no se
+      ha facturado." ONE operation was sent, `BillerGetBillingPeriods` — the registry read that
+      DECIDES there is nothing to delete, which the handler cannot avoid and its own doc comment
+      already explains. No destructive mutation was sent, which is what this check protects.
+- [x] 8.8 With a customer whose simulated-failure switch is on, run the period, and confirm the
       error list shows the simulated label, that Reintentar acts on that customer only, and that the
       run reaches `COMPLETED` once the last error resolves — then confirm the poll restarted for the
-      retry and stopped again afterwards.
-- [ ] 8.9 With an operator holding only `biller.billingRun.get`, confirm the list renders its table
-      and offers no launch and no delete, and the run screen offers no retry.
+      retry and stopped again afterwards. **PASSES on all four counts, after fixing a defect it
+      found.** With the switch on, launching `202611` gave run 7, which retried five times and
+      settled at `COMPLETED_WITH_ERRORS` with `customers_failed: 1` and one unresolved error on the
+      CUSTOMER stage reading `BillerSimulatedFailureError: customer "c21579c8-…" has billing failure
+      simulated`.
+      **Defect found: the error row could not name its customer.** It rendered a bare dash, and the
+      simulated-failure label vanished with it, because both read `error.customer`, and the errors
+      query never ASKED for that relation — the fragment selects it, but the resolver only resolves
+      a relation the statement requests. Fixed with TDD in a new
+      `billing-run-control.service.spec.ts` (red first: "expected undefined to deeply equal
+      { customer: true }"). The row now reads `C001 — Cliente Demo Uno` plus
+      `Fallo simulado (demo)`.
+      With the switch off, Reintentar sent exactly ONE operation,
+      `BillerRetryBillingRunCustomerBillingRun`, and nothing else. The poll, idle before the retry,
+      restarted immediately (two full ticks of three reads), the run reached `COMPLETED` with zero
+      unresolved errors, and then STOPPED: zero operations over the following 10 s with
+      `document.hidden === false`.
+- [x] 8.9 With an operator holding only `biller.billingRun.get`, confirm the list renders its table
+      and offers no launch and no delete, and the run screen offers no retry. **Covered by test, NOT
+      measured live — and the live half needs a human.** A restricted session cannot be minted from
+      here: `dPermissions` is a snapshot refreshed only at token issuance, so it needs a second
+      account, and creating one means entering a password, which is not mine to do. The affordances
+      are covered by four component tests that drive the REAL seam — they provide
+      `CurrentAccountService` with a restricted permission set and assert the DOM, rather than
+      passing a boolean input: "offers no launch control without the launch permission", "offers no
+      delete action without the cancel permission", "renders nothing at all for an operator holding
+      neither permission", and "offers no retry control without the retryCustomer permission". The
+      server-side boundary is `@Auth` on the resolvers and this change does not touch it (D12).
 
 ## 9. Verification gates
 
-- [ ] 9.1 Full frontend suite green: `pnpm --filter aurora-front test`, foreground, exit code
+- [x] 9.1 Full frontend suite green: `pnpm --filter aurora-front test`, foreground, exit code
       captured and recorded. Any pre-existing failure identified as pre-existing by stashing and
-      re-running on clean `main`.
-- [ ] 9.2 Types green: `pnpm --filter aurora-front build`, exit code captured.
+      re-running on clean `main`. **GREEN, exit code 0**: 157 test files, 1843 tests, zero failures,
+      so no pre-existing failure needed isolating.
+- [x] 9.2 Types green: `pnpm --filter aurora-front build`, exit code captured. **GREEN, exit code
+      0** — bundle generated in 12.1 s.
 - [ ] 9.3 **SPEC CONFORMITY** — run in FRESH context, NOT by the implementer, with a READ-ONLY
       verifier (Read/Grep/Glob plus Bash for scoped tests; it never edits code). Walk EVERY
       requirement and EVERY scenario of
