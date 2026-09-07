@@ -1,10 +1,10 @@
 ---
 id: AU-6.4
 title: Convertir a varchar el ENUM nativo del BC iam
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-07 20:34'
-updated_date: '2026-09-07 22:47'
+updated_date: '2026-09-07 23:17'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
