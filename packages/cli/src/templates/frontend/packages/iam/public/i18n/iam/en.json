@@ -83,6 +83,7 @@
     "Role": "Role",
     "RoleDetails": "Role details",
     "RoleDetailsDescription": "Fill in the role information.",
+    "PermissionsSessionRestartNotice": "The permissions you link here do not apply to the current session. A person with this role must sign out and sign in again to see them.",
     "RowId": "RowId",
     "Title": "Roles"
   },
