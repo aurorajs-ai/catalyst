@@ -3,10 +3,10 @@ id: AU-6.3
 title: >-
   Convertir a varchar los ENUM nativos del BC sap-integration e identificar el
   cuarto tipo
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-07 20:34'
-updated_date: '2026-09-07 22:47'
+updated_date: '2026-09-07 22:57'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
