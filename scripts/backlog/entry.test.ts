@@ -16,6 +16,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   acquireSingleFlight,
+  formatOutcome,
   isDispatcherOwnedCallback,
   releaseSingleFlight,
   resolveContext,
@@ -413,6 +414,10 @@ function makeRunOnceContext(
         calls.push('formatLintTest');
         return { ok: true };
       },
+      mirrorRegen: () => {
+        calls.push('mirrorRegen');
+        return { ok: true };
+      },
       reviewer: () => {
         calls.push('reviewer');
         return { ok: true };
@@ -493,7 +498,7 @@ describe('runOnce', () => {
     );
     const result = await runOnce(ctx);
 
-    assert.deepEqual(result.outcome, { kind: 'waiting', reason: 'no-free-slot' });
+    assert.deepEqual(result.outcome, { kind: 'waiting', reason: 'no-free-slot', taskId: 'AU-1' });
     assert.deepEqual(calls, []);
   });
 
@@ -562,6 +567,7 @@ describe('runOnce', () => {
       'boardCheck',
       'scopeCheck',
       'formatLintTest',
+      'mirrorRegen',
       'reviewer',
       'acCheck',
       'openPr',
@@ -642,6 +648,7 @@ describe('runOnce', () => {
       boardCheck: () => ({ ok: true }),
       scopeCheck: () => ({ ok: true }),
       formatLintTest: () => ({ ok: true }),
+      mirrorRegen: () => ({ ok: true }),
       reviewer: () => ({ ok: true }),
       acCheck: () => ({ ok: true }),
       openPr: () => ({ ok: true }),
@@ -746,7 +753,7 @@ describe('runOnce — local-lane model readiness gate', () => {
     const ctx = makeRunOnceContext({ tasks: [baseTask()], isLocalModelLoaded: async () => false }, calls);
     const result = await runOnce(ctx);
 
-    assert.deepEqual(result.outcome, { kind: 'blocked', reason: 'local-model-not-loaded' });
+    assert.deepEqual(result.outcome, { kind: 'blocked', reason: 'local-model-not-loaded', taskId: 'AU-1' });
     assert.deepEqual(calls, ['onLocalModelMissing']);
   });
 
@@ -789,7 +796,7 @@ describe('runOnce — local-lane model readiness gate', () => {
     );
     const result = await runOnce(ctx);
 
-    assert.deepEqual(result.outcome, { kind: 'blocked', reason: 'permission-conflict' });
+    assert.deepEqual(result.outcome, { kind: 'blocked', reason: 'permission-conflict', taskId: 'AU-1' });
     assert.ok(calls.includes('onBlock'));
     for (const taken of ['updateSlots', 'writeLock', 'beginAttempt', 'spawnWorker']) {
       assert.ok(!calls.includes(taken), `guard 1b must decide before ${taken}`);
@@ -810,7 +817,7 @@ describe('runOnce — local-lane model readiness gate', () => {
     );
     const result = await runOnce(ctx);
 
-    assert.deepEqual(result.outcome, { kind: 'blocked', reason: 'permission-conflict' });
+    assert.deepEqual(result.outcome, { kind: 'blocked', reason: 'permission-conflict', taskId: 'AU-1' });
     assert.ok(calls.includes('onBlock'));
     for (const taken of ['updateSlots', 'writeLock', 'beginAttempt', 'spawnWorker']) {
       assert.ok(!calls.includes(taken), `guard 1b must decide before ${taken}`);
@@ -1057,7 +1064,7 @@ describe('runOnce — the task branch is checked out in another slot', () => {
 
     const result = await runOnce(ctx);
 
-    assert.deepEqual(result.outcome, { kind: 'waiting', reason: 'branch-in-use' });
+    assert.deepEqual(result.outcome, { kind: 'waiting', reason: 'branch-in-use', taskId: 'AU-1' });
     assert.ok(!calls.includes('spawnWorker'));
     assert.equal(written.at(-1)?.slots[0].taskId, null, 'the slot must go back to the pool');
   });
@@ -1101,7 +1108,7 @@ describe('runOnce — the acquisition-to-spawn span aborts cleanly', () => {
 
       const result = await runOnce(ctx);
 
-      assert.deepEqual(result.outcome, { kind: 'blocked', reason: 'dispatch-failed' });
+      assert.deepEqual(result.outcome, { kind: 'blocked', reason: 'dispatch-failed', taskId: 'AU-1' });
       assert.ok(calls.includes('removeLock'), 'the dispatch lock must not outlive the failed span');
       assert.ok(calls.includes('onDispatchFailure'), 'the task must say why it stopped');
       assert.equal(written.at(-1)?.slots[0].taskId, null, 'the slot must go back to the pool');
@@ -1185,6 +1192,36 @@ describe('runOnce — the board is re-read after maintenance', () => {
 
     const result = await runOnce(ctx);
 
-    assert.deepEqual(result.outcome, { kind: 'waiting', reason: 'dependency-not-done' });
+    assert.deepEqual(result.outcome, { kind: 'waiting', reason: 'dependency-not-done', taskId: 'AU-3' });
+  });
+});
+
+// ── AU-6.1: the "pass complete" log line must name WHICH task and WHY ─────────
+//
+// Before this, `dispatch.ts` logged only the outcome KIND — every wait and every block collapsed
+// into the same bare word (`outcome=waiting`), so a task stuck behind an undeclared dependency
+// looked identical in the log to one waiting on a free slot, with no task id to even look up.
+describe('formatOutcome', () => {
+  it('names the task and the reason for a waiting outcome', () => {
+    assert.equal(
+      formatOutcome({ kind: 'waiting', reason: 'dependency-not-done', taskId: 'AU-6.1' }),
+      'waiting (AU-6.1: dependency-not-done)',
+    );
+  });
+
+  it('names the task and the reason for a blocked outcome', () => {
+    assert.equal(
+      formatOutcome({ kind: 'blocked', reason: 'security-path-on-local', taskId: 'AU-2' }),
+      'blocked (AU-2: security-path-on-local)',
+    );
+  });
+
+  it('names the task for a dispatched outcome', () => {
+    assert.equal(formatOutcome({ kind: 'dispatched', taskId: 'AU-1', closeExecuted: [] }), 'dispatched (AU-1)');
+  });
+
+  it('reports the bare kind for the two outcomes that carry no task at all', () => {
+    assert.equal(formatOutcome({ kind: 'skipped-by-guard' }), 'skipped-by-guard');
+    assert.equal(formatOutcome({ kind: 'no-queued-task' }), 'no-queued-task');
   });
 });

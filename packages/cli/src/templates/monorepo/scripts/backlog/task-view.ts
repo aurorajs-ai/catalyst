@@ -132,8 +132,17 @@ export function parseTaskTitle(taskText: string): string | null {
  * Only the id at the head of a branch counts: a depended-on task's TITLE routinely mentions other
  * task ids ("Fix AU-7 regression"), and treating those as dependencies would deadlock the task
  * behind an id it never declared.
+ *
+ * The graph carries up to TWO subsections — "Depends on (…):" (what this task waits on) and
+ * "Dependents (…):" (what waits on THIS task) — in that order, separated by a blank line, either
+ * one optional on its own. Only the first one counts as a dependency: a task with no "Depends on"
+ * heading depends on nothing, however long its "Dependents" chain is. Reading every branch under
+ * the whole "Dependency Graph:" heading regardless of subsection (AU-6.1, 2026-09-07) made a
+ * dependents-only task wait forever on ids it never declared — the tree it renders is who is
+ * blocked ON it, not what blocks it.
  */
 const DEPENDENCY_SECTION = /^Dependency Graph:\s*\n-+\s*\n/m;
+const DEPENDS_ON_HEADING = /^Depends on \(\d+ direct, \d+ total\):/;
 const DEPENDENCY_BRANCH = new RegExp(String.raw`^[^\S\n]*[├└][^\S\n]*─[^\S\n]*(${TASK_ID.source})\b`, 'gm');
 
 function parseDependencies(fullText: string): string[] {
@@ -142,8 +151,15 @@ function parseDependencies(fullText: string): string[] {
   if (!sectionMatch) {
     return [];
   }
-  const section = taskText.slice(sectionMatch.index + sectionMatch[0].length).split(/\n\s*\n/)[0] ?? '';
-  return [...section.matchAll(DEPENDENCY_BRANCH)].map((match) => match[1]);
+  // The first blank-line-delimited block after the heading is EITHER "Depends on" or "Dependents"
+  // — whichever the CLI rendered first. Nested (transitive) branches inside that same subsection
+  // carry no blank line between them, so they stay in this one block; a second subsection always
+  // starts its own block, past the blank line.
+  const block = taskText.slice(sectionMatch.index + sectionMatch[0].length).split(/\n\s*\n/)[0] ?? '';
+  if (!DEPENDS_ON_HEADING.test(block)) {
+    return [];
+  }
+  return [...block.matchAll(DEPENDENCY_BRANCH)].map((match) => match[1]);
 }
 
 // ── "Files to touch" convention ────────────────────────────────────────────────

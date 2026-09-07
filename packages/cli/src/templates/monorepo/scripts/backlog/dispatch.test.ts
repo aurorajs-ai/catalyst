@@ -297,8 +297,113 @@ describe('buildCloseRunners — R3: git/gh stderr reaches the step question', ()
   });
 });
 
+/**
+ * The `mirror-regen` wiring. Measured defect (PR #96, dispatched task AU-3): a worker edited
+ * `backend/src/@app/iam/**` and `frontend/.../iam/**`, both packager-mirrored roots, and the PR
+ * failed CI's `Check mirror <-> source drift`. The worker could not fix it — `packages/cli/` is
+ * forbidden to it — and no close step regenerated the mirror, so the task could never pass CI.
+ *
+ * The decision itself (which roots, when to run) is `close.ts`'s and is tested there; what is wired
+ * HERE is the slot resolution, the workflow read from the slot, the packager invocation and the
+ * stderr rendering.
+ */
+describe('buildCloseRunners — mirrorRegen', () => {
+  function slotWithDriftCheck(paths: readonly string[]): string {
+    const slot = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    fs.mkdirSync(path.join(slot, '.github', 'workflows'), { recursive: true });
+    fs.writeFileSync(
+      path.join(slot, '.github', 'workflows', 'cli-template-drift-check.yml'),
+      ['on:', '  pull_request:', '    paths:', ...paths.map((entry) => `      - '${entry}'`), ''].join('\n'),
+    );
+    return slot;
+  }
+
+  function runnersFor(slot: string, run: (command: string, args: string[], cwd: string) => string) {
+    return buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      task: task(),
+      attempt: 1,
+      branch: 'task/AU-1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: {},
+      boardComplete: true,
+      slotPathFor: () => slot,
+      run: (command, args, options) => run(command, args, options.cwd),
+      runCapturing: () => ({ status: 0, output: '' }),
+      viewTask: () => boardView(),
+    });
+  }
+
+  it('runs the packager IN THE SLOT when the attempt touched a mirrored root', () => {
+    const slot = slotWithDriftCheck(['backend/**', 'frontend/**']);
+    const recorded: RunCall[] = [];
+    const runners = runnersFor(slot, (command, args, cwd) => {
+      recorded.push({ command, args, cwd });
+      return command === 'git' && args[0] === 'diff' ? 'backend/src/@app/iam/x.ts\n' : '';
+    });
+
+    const result = runners.mirrorRegen();
+
+    assert.equal(result.ok, true);
+    const packagerCalls = recorded.filter((call) => call.command === 'node');
+    assert.deepEqual(
+      packagerCalls,
+      [{ command: 'node', args: ['scripts/packager/publish.mjs'], cwd: slot }],
+      'the mirror is regenerated exactly once, in the slot — never in the main checkout',
+    );
+  });
+
+  it('never runs the packager when the attempt touched nothing mirrored', () => {
+    const slot = slotWithDriftCheck(['backend/**', 'frontend/**']);
+    const recorded: RunCall[] = [];
+    const runners = runnersFor(slot, (command, args, cwd) => {
+      recorded.push({ command, args, cwd });
+      return command === 'git' && args[0] === 'diff' ? 'openspec/changes/x/design.md\n' : '';
+    });
+
+    assert.equal(runners.mirrorRegen().ok, true);
+    assert.deepEqual(recorded.filter((call) => call.command === 'node'), []);
+  });
+
+  it('blocks with the packager own stderr when the regen fails', () => {
+    const slot = slotWithDriftCheck(['backend/**']);
+    const runners = runnersFor(slot, (command, args) => {
+      if (command === 'node') {
+        throw Object.assign(new Error('Command failed: node scripts/packager/publish.mjs'), {
+          stderr: "Error: ENOENT: no such file or directory, scandir 'frontend/src'",
+        });
+      }
+      return args[0] === 'diff' ? 'backend/src/@app/iam/x.ts\n' : '';
+    });
+
+    const result = runners.mirrorRegen();
+
+    assert.equal(result.ok, false);
+    assert.equal(result.reason, 'mirror-regen-failed');
+    assert.match(result.question ?? '', /ENOENT: no such file or directory/);
+  });
+
+  // A generated project ships `scripts/backlog/**` but neither `.github/**` nor the packager, so
+  // there is no mirror there and no gate to satisfy. Failing every close in a scaffolded project
+  // would be this repository's CI ringing an alarm in someone else's.
+  it('skips silently in a repo with no drift-check workflow', () => {
+    const slot = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    const recorded: RunCall[] = [];
+    const runners = runnersFor(slot, (command, args, cwd) => {
+      recorded.push({ command, args, cwd });
+      return '';
+    });
+
+    assert.equal(runners.mirrorRegen().ok, true);
+    assert.deepEqual(recorded, [], 'no gate, nothing to ask git about and nothing to regenerate');
+  });
+});
+
 describe('buildCloseRunners — no slot holds the task', () => {
-  for (const step of ['scopeCheck', 'formatLintTest', 'reviewer', 'openPr'] as const) {
+  for (const step of ['scopeCheck', 'formatLintTest', 'mirrorRegen', 'reviewer', 'openPr'] as const) {
     it(`fails ${step} instead of running it against the main checkout`, () => {
       const recorded: RunCall[] = [];
       const result = runnersWithoutSlot(recorded)[step]();
@@ -320,6 +425,7 @@ describe('buildCloseRunners — no slot holds the task', () => {
     runners.boardCheck();
     runners.scopeCheck();
     runners.formatLintTest();
+    runners.mirrorRegen();
     runners.reviewer();
     runners.acCheck();
     runners.openPr();
