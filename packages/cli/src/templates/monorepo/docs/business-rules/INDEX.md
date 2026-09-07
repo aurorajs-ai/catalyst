@@ -3,8 +3,8 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **107**
-  - Activas: 95
+- Reglas totales: **109**
+  - Activas: 97
   - Derogadas: 12
   - Propuestas: 0
 - Archivos: 34
@@ -38,6 +38,8 @@
 | `BR-BILLER-023` | El resumen de la factura son seis conceptos en orden fijo, y un concepto cuyo importe es cero no se emite | biller | invoice, invoice-line, billing-run, billing-run-stage, remittance | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/invoice.md) |
 | `BR-BILLER-024` | El IVA se calcula sobre la base de la factura, su redondeo lo decide `vatRounding` y el cuadre es total = base + IVA | biller | invoice, invoice-line, billing-run, billing-run-stage, remittance | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/invoice.md) |
 | `BR-BILLER-025` | Un cliente cuyo periodo no produce ninguna línea no genera factura (criterio refinado de CN-11, extiende BR-BILLER-015) | biller | invoice, invoice-line, billing-run, billing-run-stage, remittance | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/invoice.md) |
+| `BR-BILLER-026` | El panel etiqueta como simulado el fallo de un cliente cuyo interruptor de fallo simulado está activo, para que un fallo de demostración nunca se lea como una incidencia real | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `active` | `informational` | 2026-09-05 | [link](../../cliter/biller/business-rules/billing-run.md) |
+| `BR-BILLER-027` | Borrar la facturación de un mes exige una confirmación explícita que nombre el periodo y advierta de que el borrado es físico e irreversible | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/billing-run.md) |
 | `BR-BPP-001` | Provisión atómica del IamTenant hijo al crear un business-partner | business-partner-portal | business-partner | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/business-partner.md) |
 | `BR-BPP-002` | Deprovisión atómica en cascada al borrar un business-partner | business-partner-portal | business-partner | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/business-partner.md) |
 | `BR-BPP-003` | El flag isUser gobierna el ciclo de vida de la cuenta del contacto | business-partner-portal | partner-contact | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |

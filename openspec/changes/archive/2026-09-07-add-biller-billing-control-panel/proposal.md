@@ -87,8 +87,11 @@ None. The engine's requirements are unchanged — this change consumes them.
 
 ## Harness rules applicable
 
-Paths this change touches: `frontend/src/app/domains/admin/apps/biller/billing-run/**` and
-`frontend/public/i18n/biller/*.json`. No path under `backend/`, `packages/` or `cliter/` is touched.
+Paths this change touches: `frontend/src/app/domains/admin/apps/biller/billing-run/**`,
+`frontend/public/i18n/biller/*.json` and `docs/`. No path under `backend/` or `cliter/` is touched.
+One path under `packages/` is: `packages/cli/src/templates/monorepo/docs/`, written by the packager
+because `docs/` is a mirrored path — never by hand. Nothing under `packages/cli/src/generator/` or
+the generation contract is touched.
 
 - `HR-CODEGEN-001` (blocking, `frontend/src/app/**`) — **COMPLY**. The two generated components
   (`billing-run-list.component.ts`, `billing-run-detail.component.ts`) are edited **in place**
