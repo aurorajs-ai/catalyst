@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-09-06T16:01:18.330Z",
+  "generatedAt": "2026-09-07T12:05:34.732Z",
   "totalFiles": 34,
-  "totalRules": 107,
-  "activeRules": 95,
+  "totalRules": 109,
+  "activeRules": 97,
   "derogatedRules": 12,
   "proposedRules": 0,
   "byId": {
@@ -160,6 +160,84 @@
     "BR-BILLER-012": {
       "id": "BR-BILLER-012",
       "title": "Los parámetros de facturación se congelan en la ejecución en el momento de lanzarla",
+      "filePath": "cliter/biller/business-rules/billing-run.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/billing-run",
+        "biller/billing-period",
+        "biller/billing-run-error",
+        "biller/billing-run-stage"
+      ],
+      "paths": [
+        "cliter/biller/billing-run.aurora.yaml",
+        "cliter/biller/billing-period.aurora.yaml",
+        "backend/src/@app/biller/billing-run/application/launch-billing-run/biller-launch-billing-run-billing-run.handler.ts",
+        "backend/src/@app/biller/billing-run/application/retry-billing-run-customer/biller-retry-billing-run-customer-billing-run.handler.ts",
+        "backend/src/@app/biller/billing-run/application/cancel-billing-run/biller-cancel-billing-run-billing-run.handler.ts",
+        "backend/src/@app/biller/billing-run/application/workers/biller-sync-worker.ts",
+        "backend/src/@app/biller/billing-run/application/workers/biller-customer-worker.ts",
+        "backend/src/@app/biller/billing-run/shared/services/biller-billing-run-rollup.service.ts",
+        "backend/src/@app/biller/billing-run/shared/services/biller-billing-parameter-reader.service.ts"
+      ],
+      "keywords": [
+        "ejecución de facturación",
+        "billing run",
+        "registro de periodo",
+        "period registry",
+        "una ejecución vigente por periodo",
+        "periodo ya facturado",
+        "reintento por cliente",
+        "parámetros congelados",
+        "frozen parameters"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-05"
+    },
+    "BR-BILLER-026": {
+      "id": "BR-BILLER-026",
+      "title": "El panel etiqueta como simulado el fallo de un cliente cuyo interruptor de fallo simulado está activo, para que un fallo de demostración nunca se lea como una incidencia real",
+      "filePath": "cliter/biller/business-rules/billing-run.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/billing-run",
+        "biller/billing-period",
+        "biller/billing-run-error",
+        "biller/billing-run-stage"
+      ],
+      "paths": [
+        "cliter/biller/billing-run.aurora.yaml",
+        "cliter/biller/billing-period.aurora.yaml",
+        "backend/src/@app/biller/billing-run/application/launch-billing-run/biller-launch-billing-run-billing-run.handler.ts",
+        "backend/src/@app/biller/billing-run/application/retry-billing-run-customer/biller-retry-billing-run-customer-billing-run.handler.ts",
+        "backend/src/@app/biller/billing-run/application/cancel-billing-run/biller-cancel-billing-run-billing-run.handler.ts",
+        "backend/src/@app/biller/billing-run/application/workers/biller-sync-worker.ts",
+        "backend/src/@app/biller/billing-run/application/workers/biller-customer-worker.ts",
+        "backend/src/@app/biller/billing-run/shared/services/biller-billing-run-rollup.service.ts",
+        "backend/src/@app/biller/billing-run/shared/services/biller-billing-parameter-reader.service.ts"
+      ],
+      "keywords": [
+        "ejecución de facturación",
+        "billing run",
+        "registro de periodo",
+        "period registry",
+        "una ejecución vigente por periodo",
+        "periodo ya facturado",
+        "reintento por cliente",
+        "parámetros congelados",
+        "frozen parameters"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-09-05"
+    },
+    "BR-BILLER-027": {
+      "id": "BR-BILLER-027",
+      "title": "Borrar la facturación de un mes exige una confirmación explícita que nombre el periodo y advierta de que el borrado es físico e irreversible",
       "filePath": "cliter/biller/business-rules/billing-run.md",
       "bounded_contexts": [
         "biller"
@@ -5349,6 +5427,8 @@
       "BR-BILLER-010",
       "BR-BILLER-011",
       "BR-BILLER-012",
+      "BR-BILLER-026",
+      "BR-BILLER-027",
       "BR-BILLER-018",
       "BR-BILLER-005",
       "BR-BILLER-008",
@@ -5521,6 +5601,8 @@
       "BR-BILLER-010",
       "BR-BILLER-011",
       "BR-BILLER-012",
+      "BR-BILLER-026",
+      "BR-BILLER-027",
       "BR-BILLER-005",
       "BR-BILLER-008",
       "BR-BILLER-014",
@@ -5537,6 +5619,8 @@
       "BR-BILLER-010",
       "BR-BILLER-011",
       "BR-BILLER-012",
+      "BR-BILLER-026",
+      "BR-BILLER-027",
       "BR-BILLER-018",
       "BR-BILLER-005",
       "BR-BILLER-008",
@@ -5553,6 +5637,8 @@
       "BR-BILLER-010",
       "BR-BILLER-011",
       "BR-BILLER-012",
+      "BR-BILLER-026",
+      "BR-BILLER-027",
       "BR-BILLER-018"
     ],
     "biller/billing-run-error": [
@@ -5560,6 +5646,8 @@
       "BR-BILLER-010",
       "BR-BILLER-011",
       "BR-BILLER-012",
+      "BR-BILLER-026",
+      "BR-BILLER-027",
       "BR-BILLER-005",
       "BR-BILLER-008"
     ],
@@ -5912,43 +6000,57 @@
       "BR-BILLER-009",
       "BR-BILLER-010",
       "BR-BILLER-011",
-      "BR-BILLER-012"
+      "BR-BILLER-012",
+      "BR-BILLER-026",
+      "BR-BILLER-027"
     ],
     "billing run": [
       "BR-BILLER-009",
       "BR-BILLER-010",
       "BR-BILLER-011",
-      "BR-BILLER-012"
+      "BR-BILLER-012",
+      "BR-BILLER-026",
+      "BR-BILLER-027"
     ],
     "registro de periodo": [
       "BR-BILLER-009",
       "BR-BILLER-010",
       "BR-BILLER-011",
-      "BR-BILLER-012"
+      "BR-BILLER-012",
+      "BR-BILLER-026",
+      "BR-BILLER-027"
     ],
     "period registry": [
       "BR-BILLER-009",
       "BR-BILLER-010",
       "BR-BILLER-011",
-      "BR-BILLER-012"
+      "BR-BILLER-012",
+      "BR-BILLER-026",
+      "BR-BILLER-027"
     ],
     "una ejecución vigente por periodo": [
       "BR-BILLER-009",
       "BR-BILLER-010",
       "BR-BILLER-011",
-      "BR-BILLER-012"
+      "BR-BILLER-012",
+      "BR-BILLER-026",
+      "BR-BILLER-027"
     ],
     "periodo ya facturado": [
       "BR-BILLER-009",
       "BR-BILLER-010",
       "BR-BILLER-011",
-      "BR-BILLER-012"
+      "BR-BILLER-012",
+      "BR-BILLER-026",
+      "BR-BILLER-027"
     ],
     "reintento por cliente": [
       "BR-BILLER-009",
       "BR-BILLER-010",
       "BR-BILLER-011",
       "BR-BILLER-012",
+      "BR-BILLER-026",
+      "BR-BILLER-027",
       "BR-BILLER-005",
       "BR-BILLER-008"
     ],
@@ -5956,13 +6058,17 @@
       "BR-BILLER-009",
       "BR-BILLER-010",
       "BR-BILLER-011",
-      "BR-BILLER-012"
+      "BR-BILLER-012",
+      "BR-BILLER-026",
+      "BR-BILLER-027"
     ],
     "frozen parameters": [
       "BR-BILLER-009",
       "BR-BILLER-010",
       "BR-BILLER-011",
-      "BR-BILLER-012"
+      "BR-BILLER-012",
+      "BR-BILLER-026",
+      "BR-BILLER-027"
     ],
     "cargo": [
       "BR-BILLER-018"
@@ -9052,7 +9158,9 @@
         "BR-BILLER-009",
         "BR-BILLER-010",
         "BR-BILLER-011",
-        "BR-BILLER-012"
+        "BR-BILLER-012",
+        "BR-BILLER-026",
+        "BR-BILLER-027"
       ]
     },
     {
@@ -9063,6 +9171,8 @@
         "BR-BILLER-010",
         "BR-BILLER-011",
         "BR-BILLER-012",
+        "BR-BILLER-026",
+        "BR-BILLER-027",
         "BR-BILLER-018",
         "BR-BILLER-005",
         "BR-BILLER-008",
@@ -9095,7 +9205,9 @@
         "BR-BILLER-009",
         "BR-BILLER-010",
         "BR-BILLER-011",
-        "BR-BILLER-012"
+        "BR-BILLER-012",
+        "BR-BILLER-026",
+        "BR-BILLER-027"
       ]
     },
     {
@@ -9104,7 +9216,9 @@
         "BR-BILLER-009",
         "BR-BILLER-010",
         "BR-BILLER-011",
-        "BR-BILLER-012"
+        "BR-BILLER-012",
+        "BR-BILLER-026",
+        "BR-BILLER-027"
       ]
     },
     {
@@ -9113,7 +9227,9 @@
         "BR-BILLER-009",
         "BR-BILLER-010",
         "BR-BILLER-011",
-        "BR-BILLER-012"
+        "BR-BILLER-012",
+        "BR-BILLER-026",
+        "BR-BILLER-027"
       ]
     },
     {
@@ -9122,7 +9238,9 @@
         "BR-BILLER-009",
         "BR-BILLER-010",
         "BR-BILLER-011",
-        "BR-BILLER-012"
+        "BR-BILLER-012",
+        "BR-BILLER-026",
+        "BR-BILLER-027"
       ]
     },
     {
@@ -9132,6 +9250,8 @@
         "BR-BILLER-010",
         "BR-BILLER-011",
         "BR-BILLER-012",
+        "BR-BILLER-026",
+        "BR-BILLER-027",
         "BR-BILLER-018"
       ]
     },
@@ -9141,7 +9261,9 @@
         "BR-BILLER-009",
         "BR-BILLER-010",
         "BR-BILLER-011",
-        "BR-BILLER-012"
+        "BR-BILLER-012",
+        "BR-BILLER-026",
+        "BR-BILLER-027"
       ]
     },
     {
@@ -9150,7 +9272,9 @@
         "BR-BILLER-009",
         "BR-BILLER-010",
         "BR-BILLER-011",
-        "BR-BILLER-012"
+        "BR-BILLER-012",
+        "BR-BILLER-026",
+        "BR-BILLER-027"
       ]
     },
     {

@@ -411,3 +411,131 @@ propio: dependen del `onApplicationBootstrap` del sembrador y del `onConflict` d
   aplica la misma política que el caso 2 de esta regla: un arranque nunca pisa un valor que ya
   existe. Aquí el mecanismo es el sembrador de claves-valor (`TOOLS_KEY_VALUE_SEEDER`).
 - **BR-BILLER-017** — el formato del número de factura es uno de los parámetros congelados.
+
+---
+
+## BR-BILLER-026 — El panel etiqueta como simulado el fallo de un cliente cuyo interruptor de fallo simulado está activo, para que un fallo de demostración nunca se lea como una incidencia real
+
+| Campo     | Valor                                                                              |
+| --------- | ---------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                           |
+| Severidad | `informational`                                                                    |
+| Origen    | `openspec/changes/archive/2026-09-07-add-biller-billing-control-panel/proposal.md` |
+
+### Enunciado
+
+Extiende a **BR-BILLER-005**, que obliga al panel a presentar `isBillingFailureSimulated` etiquetado
+como utilidad de demostración y cuya tabla de casos cubría únicamente el formulario de cliente. La
+misma obligación alcanza ahora la pantalla donde se ve el **resultado** de ese interruptor: en la
+lista de errores sin resolver de una ejecución, la fila de un cliente cuyo interruptor está activo se
+marca visiblemente como fallo de demostración, para que nadie la lea como una incidencia real de
+facturación.
+
+La etiqueta depende de un dato que hay que **pedir**: el fragmento GraphQL selecciona el cliente del
+error, pero el resolver solo resuelve la relación que la consulta pide explícitamente. Sin ese
+`relations: { customer: true }` la fila no puede nombrar al cliente NI etiquetar el fallo — las dos
+cosas leen `error.customer` — y la regla se incumple en silencio, sin error y sin hueco visible.
+
+### Casos exhaustivos
+
+| #   | Situación                                                                | Resultado                                                                                          |
+| --- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| 1   | Error sin resolver de un cliente con `isBillingFailureSimulated = true`  | La fila muestra el código y el nombre del cliente **y** la etiqueta `Fallo simulado (demo)`         |
+| 2   | Error sin resolver de un cliente con `isBillingFailureSimulated = false` | La fila muestra el cliente **sin** etiqueta alguna: es una incidencia real                          |
+| 3   | Error cuya relación `customer` no se pidió en la consulta                | La fila no puede nombrar al cliente ni etiquetar el fallo — incumplimiento silencioso, no un error  |
+| 4   | Error ya resuelto                                                        | No aparece en la lista (solo se leen los `isResolved = false`), así que no hay etiqueta que poner   |
+| 5   | Ejecución sin errores sin resolver                                       | La pantalla dice explícitamente que no hay ninguno; no se pinta una lista vacía sin explicación     |
+
+### Implementa
+
+- `frontend/src/app/domains/admin/apps/biller/billing-run/features/billing-run-errors.component.ts:54,63`
+  — la etiqueta es condicional a `error.customer?.isBillingFailureSimulated` y su literal es
+  `biller.billing-run.SimulatedFailure`.
+- `frontend/src/app/domains/admin/apps/biller/billing-run/data-access/billing-run-control.service.ts:133`
+  — `relations: { customer: true }` en la lectura de errores sin resolver. Es la línea que hace la
+  regla observable; sin ella la etiqueta desaparece junto con el nombre del cliente.
+- `frontend/public/i18n/biller/{es,en}.json` — la clave `biller.billing-run.SimulatedFailure`.
+
+### Tests
+
+- `frontend/src/app/domains/admin/apps/biller/billing-run/features/billing-run-errors.component.spec.ts`
+  — "marks a simulated failure as a demonstration" y "carries no simulation label on a real failure"
+  (casos 1 y 2).
+- `frontend/src/app/domains/admin/apps/biller/billing-run/data-access/billing-run-control.service.spec.ts`
+  — "asks for the customer of every unresolved error, which the row needs to name it" (caso 3): el
+  test afirma sobre la CONSULTA que se envía, que es donde vivía el defecto.
+
+### Reglas relacionadas
+
+- **BR-BILLER-005** — la obligación de etiquetado que esta regla extiende del formulario a la
+  pantalla del resultado.
+- **BR-BILLER-008** — el motor descarta deliberadamente al cliente con el interruptor activo; esta
+  regla solo gobierna cómo se presenta ese descarte.
+
+---
+
+## BR-BILLER-027 — Borrar la facturación de un mes exige una confirmación explícita que nombre el periodo y advierta de que el borrado es físico e irreversible
+
+| Campo     | Valor                                                                              |
+| --------- | ---------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                           |
+| Severidad | `blocking`                                                                         |
+| Origen    | `openspec/changes/archive/2026-09-07-add-biller-billing-control-panel/proposal.md` |
+
+### Enunciado
+
+Ninguna acción del panel borra la facturación de un mes sin una confirmación previa que **nombre el
+periodo** y diga con claridad que se eliminan de forma permanente las facturas, sus líneas y la
+remesa, y que el borrado es físico e irreversible. Descartar el diálogo no envía nada.
+
+El periodo se resuelve a **una** ejecución a través del registro de periodos, que guarda como mucho
+una entrada por periodo y nombra la ejecución a la que pertenece. No hay heurística: una entrada
+inexistente, o existente pero sin ejecución, significa que no hay nada que borrar, y entonces no se
+envía ninguna mutación. Nunca se recurre a "la ejecución más reciente de ese periodo", porque el
+historial conserva todos los intentos anulados y eso anularía una ejecución que el operador no pidió.
+
+### Casos exhaustivos
+
+| #   | Situación                                                                      | Resultado                                                                                                                  |
+| --- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| 1   | El periodo tiene entrada de registro con ejecución, y el operador confirma     | Se anula esa ejecución; queda `CANCELLED` en el historial, la fila del registro desaparece y el mes vuelve a ser facturable |
+| 2   | El periodo tiene entrada con ejecución, y el operador descarta el diálogo      | **Cero** operaciones enviadas; el periodo y su ejecución quedan intactos                                                   |
+| 3   | El periodo no tiene entrada de registro (mes nunca facturado)                  | El diálogo NO se abre, se avisa de que no hay nada que borrar y no se envía ninguna mutación                               |
+| 4   | La entrada de registro existe pero no nombra ejecución (`null` o cadena vacía) | Se trata como "nada que borrar"; no se adivina ninguna ejecución                                                            |
+| 5   | El operador confirma sin ejecución resuelta                                    | No se envía nada                                                                                                           |
+| 6   | La anulación es rechazada por el servidor                                       | El mensaje lo da la tubería de errores compartida; el panel limpia su estado pendiente y no añade aviso propio              |
+| 7   | El operador no tiene el permiso `biller.billingRun.cancel`                     | La acción no se ofrece; el límite real sigue siendo `@Auth` en el resolver                                                 |
+
+### Implementa
+
+- `frontend/src/app/domains/admin/apps/biller/billing-run/features/billing-run-list.component.ts:184-207`
+  — el diálogo de confirmación, con el periodo interpolado en el título y en el cuerpo.
+- `.../billing-run-list.component.ts:417-440` — `onRequestDeleteMonth`: lee el registro ANTES de
+  preguntar nada y, si no hay nada que borrar, avisa y retorna sin enviar mutación.
+- `.../billing-run-list.component.ts:442-445` — `onDismissDeleteMonth`: limpia el estado pendiente.
+- `.../billing-run-list.component.ts:447-465` — `onConfirmDeleteMonth`: la única ruta que envía la
+  anulación, y solo con una ejecución resuelta.
+- `frontend/src/app/domains/admin/apps/biller/billing-run/data-access/billing-run.derive.ts` —
+  `resolveRunToCancel`, la decisión pura: entrada del registro a una ejecución o a nada, sin
+  heurística.
+- `frontend/public/i18n/biller/{es,en}.json` — `DeleteMonthTitle`, `DeleteMonthConfirmation` (que
+  nombra el periodo y dice "físico e irreversible") y `NothingToDelete`.
+
+### Tests
+
+- `frontend/src/app/domains/admin/apps/biller/billing-run/data-access/billing-run.derive.spec.ts`
+  — los tres casos de `resolveRunToCancel`, incluido "rather than guessing" (casos 3 y 4).
+- `frontend/src/app/domains/admin/apps/biller/billing-run/features/billing-run-list.component.spec.ts`
+  — el bloque "deleting a month": abre el diálogo sin enviar nada, no envía mutación para un mes
+  nunca facturado, no envía nada al descartar, anula una sola vez al confirmar, y limpia el estado
+  pendiente aunque la anulación sea rechazada (casos 1, 2, 3, 5 y 6).
+- Verificación manual registrada en el archive, tareas 8.6 y 8.7: el texto del diálogo, las cero
+  operaciones al descartar, y la lectura por SQL de que la fila del registro desaparece y la remesa
+  se borra de verdad.
+
+### Reglas relacionadas
+
+- **BR-BILLER-009** — una ejecución vigente por periodo: es la regla que hace que el registro de
+  periodos resuelva a una sola ejecución, y por tanto la que hace innecesaria cualquier heurística.
+- **BR-BILLER-018** — el borrado del mes devuelve los cargos consumidos a pendiente. La reversión es
+  del backend; esta regla solo gobierna la confirmación que la precede.
