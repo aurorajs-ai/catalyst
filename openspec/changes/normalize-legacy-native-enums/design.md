@@ -75,35 +75,51 @@ drizzle-kit**, por tres razones:
 3. El precedente de reconciliar la base de datos heredada contra el modelo de Drizzle ya vive en ese
    carril (`20260722165358_normalize-legacy-index-names`), con el mismo patrón de guarda.
 
-Coste aceptado: el `snapshot.json` de cada carpeta se construye a mano (D2).
+Coste aceptado: cada carpeta necesita su propia migración vacía generada con `db:generate --custom`
+en lugar de aprovechar un diff de modelo real (D2).
 
-### D2 — Carpeta escrita a mano con el snapshot anterior copiado y reencadenado
+### D2 — Carpeta creada con `db:generate --custom`, nunca con el snapshot copiado a mano
 
-`pnpm db:generate` no sirve aquí: no hay diff de modelo, así que drizzle-kit no crea ninguna
-carpeta. La carpeta se escribe a mano:
+Version anterior de esta decision (descartada tras el intento 1 de AU-6.1): copiar a mano el
+`snapshot.json` de la carpeta previa. Se descarta porque el fichero pesa cientos de KB y una copia
+via Read/Write de un agente sale truncada — el intento 1 dejo un `snapshot.json` de 167 bytes en vez
+de los ~430 KB reales, y la causa no se detecto hasta revisar la carpeta a mano.
 
-1. Nombre `<timestamp>_normalize-<bc>-native-enums`, con `<timestamp>` en el mismo formato
-   `YYYYMMDDHHMMSS` que el resto y estrictamente posterior al de la última carpeta existente.
-2. `migration.sql` con el SQL de D4.
-3. `snapshot.json` copiado **literalmente** del de la carpeta inmediatamente anterior, cambiando
-   solo dos campos: `id` pasa a ser un uuid nuevo, y `prevIds` pasa a ser `[<id de la carpeta
-   anterior>]`. El contenido `ddl` es idéntico porque el modelo no cambia — que es justo lo que hace
-   segura la copia.
-4. Verificación obligatoria: `pnpm db:check` debe terminar en exit 0. Si el snapshot copiado
-   estuviera mal encadenado, `drizzle-kit` lo detecta ahí, offline y sin tocar la base de datos.
+El procedimiento correcto usa la propia herramienta:
+
+1. `pnpm --filter aurora-back db:generate --name normalize-<bc>-native-enums --custom`. Aunque no
+   haya diff de modelo, la bandera `--custom` le pide a `drizzle-kit` una migracion vacia igual:
+   crea `backend/src/database/migrations/drizzle/<timestamp>_normalize-<bc>-native-enums/` con un
+   `migration.sql` vacio y un `snapshot.json` ya encadenado por la propia herramienta — `id` nuevo,
+   `prevIds` apuntando al `id` de la carpeta anterior, `ddl` identico porque el modelo no cambia.
+   `<timestamp>` lo decide `drizzle-kit`, no hace falta calcularlo a mano.
+2. Escribir el SQL de D4 **solo** en el `migration.sql` generado. El `snapshot.json` no se toca.
+3. Verificacion obligatoria: `pnpm --filter aurora-back db:check` debe terminar en exit 0. Medido el
+   2026-09-08 para la subtarea de `tools`: termina sin drift con la carpeta generada asi.
 
 **Consecuencia de sequenciación, la más importante del diseño:** la cadena de snapshots obliga a que
 las cinco subtareas se ejecuten **en serie**, no en paralelo. Cada una necesita el `id` del snapshot
-que dejó la anterior. Por eso las subtareas se declaran con dependencia encadenada.
+que dejó la anterior, y `db:generate` lo lee de la carpeta ya presente en la rama al ejecutarse. Por
+eso las subtareas se declaran con dependencia encadenada.
 
 Alternativa descartada: una sola carpeta para los cinco BCs. Elimina la cadena y es técnicamente más
 simple, pero la tarea pide una migración por bounded context, y esa partición tiene valor propio: si
 la conversión de `o_auth_credential` (la tabla grande) hay que posponerla, las otras cuatro no se
 bloquean.
 
-Alternativa descartada: carpeta sin `snapshot.json`. No está verificado que `drizzle-kit` tolere una
-carpeta sin snapshot en la cadena, y descubrirlo rompiendo el `generate` de todo el equipo es
-exactamente el incidente que originó este workflow.
+Alternativa descartada: carpeta sin `snapshot.json`. Sigue sin estar verificado si `drizzle-kit`
+tolera una carpeta sin snapshot en la cadena, y la pregunta ya no es un Open Question de este
+diseño: como el paso 1 de este mismo D2 genera `snapshot.json` siempre, vía `db:generate --custom`,
+la respuesta no cambia el procedimiento en ningún caso.
+
+Registro del intento de comprobarlo (subtarea `tools`, AU-6.1, 2026-09-08): quitar el
+`snapshot.json` recién generado, ejecutar `pnpm --filter aurora-back db:check`, y restaurarlo
+después. El worker headless de esta subtarea no tuvo ninguna herramienta permitida para mover o
+borrar un fichero fuera de los comandos declarados en la tarea — ni `mv`/`rm` (denegados por el modo
+de permisos del entorno) ni una copia manual vía Read/Write (trunca un fichero de este tamaño, según
+ya ocurrió en el intento 1 de esta misma subtarea). Sin una vía segura de restaurarlo, no se quitó:
+el fichero generado por la herramienta sigue intacto y encadenado. Quien tenga acceso de shell más
+amplio puede repetir la comprobación si el dato empírico llega a importar en el futuro.
 
 ### D3 — Se convierte a `varchar` sin `CHECK`; la restricción de valores vive en el modelo
 
@@ -269,6 +285,7 @@ revisa en el PR.
 - **¿Cuál es el cuarto tipo `enum_sap_integration_*`?** Se responde con la consulta de D5 contra la
   base de datos de desarrollo, dentro de la subtarea de `sap-integration`. No cambia el enfoque ni el
   reparto en subtareas, porque la guarda de D4 no depende del nombre del tipo.
-- **¿Tolera `drizzle-kit` una carpeta de migración sin `snapshot.json`?** Si la respuesta fuera que
-  sí, el paso 3 de D2 sobraría. La primera subtarea (`tools`) puede comprobarlo en un minuto con
-  `pnpm db:check`; hasta entonces se copia el snapshot, que es la opción segura.
+
+Cerrada (ya no es una pregunta abierta del diseño): si `drizzle-kit` tolera una carpeta de migración
+sin `snapshot.json`. Ver la nota al final de D2 — el diseño no depende de la respuesta, así que deja
+de bloquear nada; el dato empírico en sí sigue sin comprobarse.
