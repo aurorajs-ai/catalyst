@@ -548,9 +548,14 @@ Decision 13 records, measured on this repository — not assumed from the backen
       its job. `node scripts/packager/publish.mjs` exited 0 across all 13 packager scripts;
       `pnpm test:packager` exited 0 with 163 tests over 21 suites, including the drift-check
       lockstep test.
-- [ ] 10.2 Commit on `feat/biller-billing-control-panel` with Conventional Commits, and open the PR
+- [x] 10.2 Commit on `feat/biller-billing-control-panel` with Conventional Commits, and open the PR
       to `main` per `superpowers:finishing-a-development-branch`. Verify: the PR body links this
       change directory and states the backend scope is zero.
+      **Done: PR #90.** Ten conventional commits. The body links this change directory and states
+      the backend scope is zero, with the evidence: `git diff origin/main...HEAD -- backend cliter`
+      is EMPTY, and `packages/` carries one file only because the packager mirrors `docs/`. It also
+      records that a backend line was changed mid-branch and reverted, since the branch history
+      carries both commits and a reader deserves to know which one stands.
 - [ ] 10.3 `/opsx:archive` the change once the PR is merged. Verify: the delta spec is promoted to
       `openspec/specs/biller-billing-control-panel/spec.md` with its `## Purpose` intact.
 - [ ] 10.4 `/business-rules:promote` immediately after the archive — the proposal declares one
