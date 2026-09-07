@@ -1,10 +1,10 @@
 ---
 id: AU-6.4
 title: Convertir a varchar el ENUM nativo del BC iam
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-07 20:34'
-updated_date: '2026-09-07 23:17'
+updated_date: '2026-09-07 23:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -43,16 +43,22 @@ Test command: pnpm --filter aurora-back test drizzle
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Existe la carpeta de migracion con migration.sql y snapshot.json, y el snapshot encadena con prevIds al id del snapshot de AU-6.3
-- [ ] #2 El migration.sql convierte iam_account.type con guarda por el tipo real de la columna, cualificada por public, y elimina enum_iam_account_type con DROP TYPE IF EXISTS sin CASCADE
-- [ ] #3 pnpm db:check termina con exit 0
-- [ ] #4 pnpm --filter aurora-back test drizzle pasa en verde
+- [x] #1 Existe la carpeta de migracion con migration.sql y snapshot.json, y el snapshot encadena con prevIds al id del snapshot de AU-6.3
+- [x] #2 El migration.sql convierte iam_account.type con guarda por el tipo real de la columna, cualificada por public, y elimina enum_iam_account_type con DROP TYPE IF EXISTS sin CASCADE
+- [x] #3 pnpm db:check termina con exit 0
+- [x] #4 pnpm --filter aurora-back test drizzle pasa en verde
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Carpeta 20260907231830_normalize-iam-native-enums creada con db:generate --custom (nunca a mano); snapshot.json de 432951 bytes, prevIds encadena al id del snapshot de AU-6.3 (9726b954-a32d-46bf-8799-81523e7169c5). migration.sql: guarda por pg_type.typtype='e' cualificada por public sobre iam_account.type (sin default en el modelo), DROP TYPE IF EXISTS enum_iam_account_type sin CASCADE. pnpm db:check: sin drift. pnpm --filter aurora-back test drizzle: 4 suites / 43 tests en verde. Ningun aurora.yaml/schema.ts/generado tocado; no se ejecuto DDL contra ninguna base de datos. AVISO PARA EL PR: iam_account es tabla de cuentas, no un log; el ALTER COLUMN TYPE toma lock ACCESS EXCLUSIVE, breve pero bloquea el login mientras dura.
+<!-- SECTION:NOTES:END -->
