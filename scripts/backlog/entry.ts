@@ -308,9 +308,30 @@ export type WaitReason = GuardWaitReason | 'branch-in-use';
 export type RunOnceOutcome =
   | { kind: 'skipped-by-guard' }
   | { kind: 'no-queued-task' }
-  | { kind: 'blocked'; reason: BlockReason }
-  | { kind: 'waiting'; reason: WaitReason }
+  | { kind: 'blocked'; reason: BlockReason; taskId: string }
+  | { kind: 'waiting'; reason: WaitReason; taskId: string }
   | { kind: 'dispatched'; taskId: string; closeExecuted: string[] };
+
+/**
+ * The `dispatch.ts: pass N complete — outcome=…` log line used to print only the outcome KIND
+ * (`waiting`, `blocked`), which is useless on its own: every guard that waits or blocks a task
+ * collapses into the same word, so a task stuck `Queued` behind an undeclared dependency (AU-6.1,
+ * 2026-09-07) looked identical in the log to one waiting on a free slot. Pure and exported so
+ * `dispatch.ts` can log it without re-deriving the task id or reason itself, and so the format is
+ * unit-tested here rather than eyeballed in a launchd log file.
+ */
+export function formatOutcome(outcome: RunOnceOutcome): string {
+  switch (outcome.kind) {
+    case 'blocked':
+    case 'waiting':
+      return `${outcome.kind} (${outcome.taskId}: ${outcome.reason})`;
+    case 'dispatched':
+      return `${outcome.kind} (${outcome.taskId})`;
+    case 'skipped-by-guard':
+    case 'no-queued-task':
+      return outcome.kind;
+  }
+}
 
 export interface RunOnceResult {
   maintenance: MaintenanceResult;
@@ -396,10 +417,10 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
   );
   if (guardResult.kind === 'block') {
     ctx.onBlock(selected, guardResult);
-    return { maintenance: maintenanceResult, outcome: { kind: 'blocked', reason: guardResult.reason } };
+    return { maintenance: maintenanceResult, outcome: { kind: 'blocked', reason: guardResult.reason, taskId: selected.id } };
   }
   if (guardResult.kind === 'wait') {
-    return { maintenance: maintenanceResult, outcome: { kind: 'waiting', reason: guardResult.reason } };
+    return { maintenance: maintenanceResult, outcome: { kind: 'waiting', reason: guardResult.reason, taskId: selected.id } };
   }
 
   // guardResult.kind === 'launch': tier/lane/path are present (guard 1 already confirmed it).
@@ -411,14 +432,14 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
   // (spec: "Local-lane model readiness check" — "no worker process starts").
   if (resolved.kind === 'local' && !(await ctx.isLocalModelLoaded())) {
     ctx.onLocalModelMissing(selected);
-    return { maintenance: maintenanceResult, outcome: { kind: 'blocked', reason: 'local-model-not-loaded' } };
+    return { maintenance: maintenanceResult, outcome: { kind: 'blocked', reason: 'local-model-not-loaded', taskId: selected.id } };
   }
 
   const acquireResult = acquireSlot(lane, selected.id, slots, limits.capacity);
   if (acquireResult.kind !== 'acquired') {
     // Guard 6 already checked capacity against the SAME registry, so this is unreachable in
     // practice; kept as a defensive requeue rather than a thrown error.
-    return { maintenance: maintenanceResult, outcome: { kind: 'waiting', reason: 'no-free-slot' } };
+    return { maintenance: maintenanceResult, outcome: { kind: 'waiting', reason: 'no-free-slot', taskId: selected.id } };
   }
   const attempt = ctx.attempt(selected);
 
@@ -460,7 +481,7 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
     releaseTheSlot();
     ctx.removeLock(selected.id);
     ctx.onDispatchFailure(selected, error);
-    return { maintenance: maintenanceResult, outcome: { kind: 'blocked', reason: 'dispatch-failed' } };
+    return { maintenance: maintenanceResult, outcome: { kind: 'blocked', reason: 'dispatch-failed', taskId: selected.id } };
   };
 
   let openSink: AttemptSink | null = null;
@@ -488,7 +509,7 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
       // failing the whole pass over it would starve every other queued task.
       console.warn(`entry.ts: ${selected.id} waits — ${prepared.ref} is checked out in another slot.`);
       releaseTheSlot();
-      return { maintenance: maintenanceResult, outcome: { kind: 'waiting', reason: 'branch-in-use' } };
+      return { maintenance: maintenanceResult, outcome: { kind: 'waiting', reason: 'branch-in-use', taskId: selected.id } };
     }
 
     const nowIso = new Date().toISOString();

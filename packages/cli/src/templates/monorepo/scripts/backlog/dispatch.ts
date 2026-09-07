@@ -44,12 +44,14 @@ import {
   findOpenPrUrl,
   formatBlockComment,
   planMechanicalChecks,
+  runMirrorRegen,
   resolveBaseRef,
   runScopeCheck,
   type CloseRunners,
 } from './close.js';
 import {
   acquireSingleFlight,
+  formatOutcome,
   isDispatcherOwnedCallback,
   releaseSingleFlight,
   resolveContext,
@@ -728,6 +730,47 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
       tickOwnedDod(mainCheckoutPath, task.id, taskText, DOD_PRETTIER_BARRELS);
       return { ok: true };
     },
+    // Regenerates the CLI scaffold mirror when the attempt touched a root the packager reads, so the
+    // PR passes CI's `Check mirror <-> source drift`. It runs AFTER the triad on purpose: that step
+    // rewrites the attempt's own files with `prettier --write`, and a mirror copied before it would
+    // be stale the moment it did. See `runMirrorRegen` for the rest of the reasoning.
+    mirrorRegen: () => {
+      const cwd = slotPath(task.id);
+      if (cwd === null) {
+        return { ok: false, reason: 'mirror-regen-failed', question: NO_SLOT_QUESTION };
+      }
+
+      // Both callbacks re-throw through `describeExecFailure`: an `execFileSync` throw carries only
+      // "Command failed: node scripts/packager/publish.mjs" in its `message`, and the packager's
+      // real complaint (a missing source directory, an fs-extra error) is in the stderr nobody
+      // prints. The `Blocked` comment is the only channel telling a person why the attempt stopped.
+      const result = runMirrorRegen({
+        base,
+        runGit: (args) => {
+          try {
+            return runIn('git', args, { cwd });
+          } catch (error) {
+            throw new Error(describeExecFailure(error));
+          }
+        },
+        driftCheckWorkflow: readDriftCheckWorkflow(cwd),
+        runPackager: () => {
+          try {
+            runIn('node', [MIRROR_PACKAGER_SCRIPT], { cwd });
+          } catch (error) {
+            throw new Error(describeExecFailure(error));
+          }
+        },
+      });
+
+      if (result.regenerated) {
+        console.error(
+          `dispatch.ts: ${task.id} — espejo del scaffold regenerado (${result.mirrorFiles.length} ficheros bajo ` +
+            'packages/cli/src/templates/); viajan en el commit del intento.',
+        );
+      }
+      return result;
+    },
     reviewer: () => {
       const cwd = slotPath(task.id);
       if (cwd === null) {
@@ -889,6 +932,27 @@ function spawnCapture(command: string, args: string[], cwd: string): { status: n
   } catch (error) {
     const failure = error as { status?: number; stdout?: string; stderr?: string };
     return { status: failure.status ?? 1, output: `${failure.stdout ?? ''}${failure.stderr ?? ''}` };
+  }
+}
+
+/** What `mirrorRegen` spawns, relative to the slot it runs in. */
+const MIRROR_PACKAGER_SCRIPT = 'scripts/packager/publish.mjs';
+
+/** The CI gate whose `paths:` filter IS the mirrored-root list `runMirrorRegen` reads. */
+const DRIFT_CHECK_WORKFLOW_PATH = path.join('.github', 'workflows', 'cli-template-drift-check.yml');
+
+/**
+ * The drift-check workflow as it stands IN THE SLOT, or `null` when the repo has none — a generated
+ * project, where `copyMonorepo()` ships `scripts/backlog/**` but neither `.github/**` nor
+ * `scripts/packager/**`. Read from the slot rather than from the main checkout for the same reason
+ * every other close read is: the attempt may legitimately have changed that file, and the roots the
+ * mirror needs are the ones the PR will be judged against.
+ */
+function readDriftCheckWorkflow(slotPath: string): string | null {
+  try {
+    return fs.readFileSync(path.join(slotPath, DRIFT_CHECK_WORKFLOW_PATH), 'utf8');
+  } catch {
+    return null;
   }
 }
 
@@ -1384,7 +1448,7 @@ async function main(): Promise<void> {
           drainRequested = true;
         },
       });
-      console.log(`dispatch.ts: pass ${pass} complete — outcome=${result.outcome.kind}`);
+      console.log(`dispatch.ts: pass ${pass} complete — outcome=${formatOutcome(result.outcome)}`);
     } finally {
       releaseSingleFlight(singleFlightFs, process.pid);
     }

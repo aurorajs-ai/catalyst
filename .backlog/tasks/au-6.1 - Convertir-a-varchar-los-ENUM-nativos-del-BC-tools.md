@@ -1,9 +1,10 @@
 ---
 id: AU-6.1
 title: Convertir a varchar los ENUM nativos del BC tools
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-07 20:34'
+updated_date: '2026-09-07 21:08'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
