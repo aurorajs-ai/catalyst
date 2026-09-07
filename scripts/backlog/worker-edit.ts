@@ -14,10 +14,21 @@
  *
  * The close's `checkBoardIntegrity` remains the DETECTOR behind this barrier — it re-reads the
  * board and fails the attempt when the status, the criteria, the title or the declared scope moved.
+ *
+ * `--subtask` is the same wrapper's second capability: the ONLY way a headless Complex task's SDD
+ * design phase can create the subtasks a split produces, since raw `backlog task create`/`task
+ * edit` and the backlog MCP write tools are all denied to a dispatched worker (design.md Tramo 4,
+ * `catalyst-backlog/SKILL.md` §6). It is mutually exclusive with the edit flags and `--view` — one
+ * invocation edits the worker's own task, reads it back, or creates a subtask under it, never two
+ * of those at once — and it never accepts `--parent`: the parent is the worker's OWN task id,
+ * already the first argv token this wrapper validates against `BACKLOG_TASK_ID`.
  */
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolveTestCommand } from './guards.js';
+import { parseFilesToTouch, parseTestCommand } from './task-view.js';
+import { EXECUTION_PATH, LANE, TIER, type ExecutionPath, type Lane, type Tier } from './types.js';
 
 /**
  * The write flags a worker legitimately needs on its own task: tick a criterion it has evidence
@@ -38,12 +49,204 @@ const CHECK_AC_INDEX = /^\d+$/;
  */
 const VIEW_FLAG = '--view';
 
+/** The subtask fields a validated `--subtask` invocation carries, ready for `backlog task create`. */
+export interface SubtaskFields {
+  parentId: string;
+  title: string;
+  desc: string;
+  labels: string;
+  ac: string[];
+  priority?: string;
+  type?: string;
+  dependsOn?: string;
+}
+
 export type WorkerEditValidation =
   | { kind: 'ok'; taskId: string; args: string[] }
   | { kind: 'view'; taskId: string }
+  | { kind: 'subtask'; fields: SubtaskFields }
   | { kind: 'refused'; reason: string };
 
 const refuse = (reason: string): WorkerEditValidation => ({ kind: 'refused', reason });
+
+// ── Subtask creation mode ───────────────────────────────────────────────────────
+
+const SUBTASK_FLAG = '--subtask';
+
+/** The three fields a subtask cannot be created without. */
+const SUBTASK_REQUIRED_FLAGS = ['--title', '--desc', '--labels'] as const;
+/** Accepted once each, like the required ones — only `--ac` may repeat. */
+const SUBTASK_OPTIONAL_SINGLE_FLAGS = ['--priority', '--type', '--depends-on'] as const;
+const SUBTASK_SINGLE_FLAGS: readonly string[] = [...SUBTASK_REQUIRED_FLAGS, ...SUBTASK_OPTIONAL_SINGLE_FLAGS];
+/** `backlog task create --ac` is itself repeatable — one acceptance criterion per occurrence. */
+const SUBTASK_AC_FLAG = '--ac';
+const SUBTASK_ALL_FLAGS: readonly string[] = [...SUBTASK_SINGLE_FLAGS, SUBTASK_AC_FLAG];
+
+/** A refusal narrowed to just that variant, so the two sub-validators below need no cast. */
+type Refused = { kind: 'refused'; reason: string };
+const refuseSubtask = (reason: string): Refused => ({ kind: 'refused', reason });
+
+/**
+ * Every `tier:`/`lane:`/`path:`/`bc:` label a subtask must carry, read against the SAME const maps
+ * `types.ts` exports for the board taxonomy — a typo here must fail the same way a typo in an
+ * interactive `backlog task create -l ...` invocation would eventually fail guard 1, not silently
+ * create a task guard 1 then blocks.
+ */
+function validateSubtaskLabels(labelsRaw: string): { kind: 'ok'; lane: Lane } | Refused {
+  const entries = labelsRaw
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0);
+  const findPrefix = (prefix: string): string[] => entries.filter((entry) => entry.startsWith(prefix));
+
+  const tierEntries = findPrefix('tier:');
+  const laneEntries = findPrefix('lane:');
+  const pathEntries = findPrefix('path:');
+  const bcEntries = findPrefix('bc:');
+  if (tierEntries.length !== 1) {
+    return refuseSubtask(`--labels debe declarar exactamente un "tier:" (encontrados: ${tierEntries.length}).`);
+  }
+  if (laneEntries.length !== 1) {
+    return refuseSubtask(`--labels debe declarar exactamente un "lane:" (encontrados: ${laneEntries.length}).`);
+  }
+  if (pathEntries.length !== 1) {
+    return refuseSubtask(`--labels debe declarar exactamente un "path:" (encontrados: ${pathEntries.length}).`);
+  }
+  if (bcEntries.length !== 1) {
+    return refuseSubtask(`--labels debe declarar exactamente un "bc:" (encontrados: ${bcEntries.length}).`);
+  }
+
+  const tierValue = tierEntries[0].slice('tier:'.length);
+  const laneValue = laneEntries[0].slice('lane:'.length);
+  const pathValue = pathEntries[0].slice('path:'.length);
+  const legalTiers: readonly string[] = Object.values(TIER);
+  const legalLanes: readonly string[] = Object.values(LANE);
+  const legalPaths: readonly string[] = Object.values(EXECUTION_PATH);
+
+  if (!legalTiers.includes(tierValue)) {
+    return refuseSubtask(`valor de "tier:" no permitido: "${tierValue}". Válidos: ${legalTiers.join(', ')}.`);
+  }
+  if (!legalLanes.includes(laneValue)) {
+    return refuseSubtask(`valor de "lane:" no permitido: "${laneValue}". Válidos: ${legalLanes.join(', ')}.`);
+  }
+  if (!legalPaths.includes(pathValue)) {
+    return refuseSubtask(`valor de "path:" no permitido: "${pathValue}". Válidos: ${legalPaths.join(', ')}.`);
+  }
+  // Mirrors the label taxonomy's own rule (SKILL.md §2): tier:complex never dispatches to
+  // lane:local, regardless of where the subtask is later queued.
+  if ((tierValue as Tier) === TIER.COMPLEX && (laneValue as Lane) !== LANE.FRONTIER) {
+    return refuseSubtask(`tier:complex exige lane:frontier, no "lane:${laneValue}".`);
+  }
+
+  return { kind: 'ok', lane: laneValue as Lane };
+}
+
+/**
+ * Both description conventions guard 1 enforces on an already-queued task (SKILL.md's field-mapping
+ * Note), checked here BEFORE the subtask is ever created: a `Test command:` line the allowlist
+ * accepts on every lane, and a `Files to touch:` line on `lane:local` besides — an empty allowlist
+ * there is not "no restriction", it is a task guard 1 would immediately re-block.
+ */
+function validateSubtaskDescription(desc: string, lane: Lane): { kind: 'ok' } | Refused {
+  const declaredTestCommand = parseTestCommand(desc);
+  if (!declaredTestCommand) {
+    return refuseSubtask('la descripción debe declarar la línea "Test command:".');
+  }
+  const resolved = resolveTestCommand(declaredTestCommand);
+  if (resolved.kind !== 'ok') {
+    return refuseSubtask(`el "Test command:" declarado no pasa la allowlist: "${declaredTestCommand}".`);
+  }
+  if (lane === LANE.LOCAL && parseFilesToTouch(desc).length === 0) {
+    return refuseSubtask('lane:local exige la línea "Files to touch:" en la descripción.');
+  }
+  return { kind: 'ok' };
+}
+
+/**
+ * Validates a `--subtask` invocation's argv (with the leading parent id already stripped and
+ * confirmed to be the worker's own task, and `--subtask` itself still present). Every other allowed
+ * edit flag or `--view` mixed in is refused outright — see the module doc comment for why.
+ */
+function validateSubtaskArgs(rest: readonly string[], parentId: string): WorkerEditValidation {
+  const mixedWith = rest.find((token) => WORKER_EDIT_FLAGS.includes(token) || token === VIEW_FLAG);
+  if (mixedWith !== undefined) {
+    return refuse(`"${SUBTASK_FLAG}" no se puede combinar con "${mixedWith}".`);
+  }
+
+  const tokens = rest.filter((token) => token !== SUBTASK_FLAG);
+  const collected = new Map<string, string[]>();
+  for (let index = 0; index < tokens.length; index += 2) {
+    const flag = tokens[index];
+    if (flag === '--parent' || flag === '-p') {
+      return refuse(`no se acepta "${flag}": el padre de un --subtask es la tarea despachada (${parentId}), no un argumento.`);
+    }
+    if (!SUBTASK_ALL_FLAGS.includes(flag)) {
+      return refuse(`bandera no permitida: "${flag}". En modo ${SUBTASK_FLAG} solo ${SUBTASK_ALL_FLAGS.join(', ')}.`);
+    }
+    const value = tokens[index + 1];
+    if (value === undefined) {
+      return refuse(`la bandera "${flag}" no lleva valor.`);
+    }
+    if (value.startsWith('--')) {
+      return refuse(`el valor de "${flag}" no puede ser otra bandera ("${value}").`);
+    }
+    if (flag !== SUBTASK_AC_FLAG && collected.has(flag)) {
+      return refuse(`bandera repetida: "${flag}".`);
+    }
+    collected.set(flag, [...(collected.get(flag) ?? []), value]);
+  }
+
+  for (const required of SUBTASK_REQUIRED_FLAGS) {
+    if (!collected.get(required)?.[0]) {
+      return refuse(`falta "${required}", obligatorio en modo ${SUBTASK_FLAG}.`);
+    }
+  }
+
+  const title = collected.get('--title')![0];
+  const desc = collected.get('--desc')![0];
+  const labels = collected.get('--labels')![0];
+  const ac = collected.get(SUBTASK_AC_FLAG) ?? [];
+  const priority = collected.get('--priority')?.[0];
+  const type = collected.get('--type')?.[0];
+  const dependsOn = collected.get('--depends-on')?.[0];
+
+  const labelsResult = validateSubtaskLabels(labels);
+  if (labelsResult.kind === 'refused') {
+    return labelsResult;
+  }
+  const descResult = validateSubtaskDescription(desc, labelsResult.lane);
+  if (descResult.kind === 'refused') {
+    return descResult;
+  }
+
+  return {
+    kind: 'subtask',
+    fields: { parentId, title, desc, labels, ac, priority, type, dependsOn },
+  };
+}
+
+/**
+ * The `backlog task create` argv for a validated subtask, in one fixed order: the launch spawns
+ * this directly (never through a shell), so the order only has to match what a person reading
+ * `run.log` expects — the SKILL.md command examples' own order (title, `-p`, `--desc`, `-l`, then
+ * the repeatable/optional fields).
+ */
+export function buildSubtaskCreateArgs(fields: SubtaskFields): string[] {
+  const args = ['task', 'create', fields.title, '-p', fields.parentId, '--desc', fields.desc, '-l', fields.labels];
+  for (const criterion of fields.ac) {
+    args.push('--ac', criterion);
+  }
+  if (fields.priority) {
+    args.push('--priority', fields.priority);
+  }
+  if (fields.type) {
+    args.push('--type', fields.type);
+  }
+  if (fields.dependsOn) {
+    args.push('--depends-on', fields.dependsOn);
+  }
+  return args;
+}
 
 /**
  * Validates the whole argv a worker passed to this wrapper: exactly the dispatched task id, then
@@ -59,6 +262,11 @@ export function validateWorkerEditArgs(argv: readonly string[], expectedTaskId: 
   }
   if (rest.length === 0) {
     return refuse('no hay nada que hacer: falta la bandera y su valor.');
+  }
+  // Checked before `--view` on purpose: `--subtask` mixed with `--view` must report the
+  // subtask-specific "cannot combine" reason, not the unrelated "--view alone" one.
+  if (rest.includes(SUBTASK_FLAG)) {
+    return validateSubtaskArgs(rest, taskId);
   }
   // One thing per invocation: a read and a write in the same command line has no honest meaning, so
   // `--view` is accepted only alone.
@@ -142,7 +350,11 @@ function main(argv: string[]): void {
     process.exit(REFUSED_EXIT_CODE);
   }
   const cliArgs =
-    result.kind === 'view' ? ['task', 'view', result.taskId, '--plain'] : ['task', 'edit', result.taskId, ...result.args];
+    result.kind === 'view'
+      ? ['task', 'view', result.taskId, '--plain']
+      : result.kind === 'subtask'
+        ? buildSubtaskCreateArgs(result.fields)
+        : ['task', 'edit', result.taskId, ...result.args];
   execFileSync('backlog', cliArgs, {
     cwd: boardCwd,
     stdio: 'inherit',

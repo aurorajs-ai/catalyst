@@ -67,9 +67,32 @@ exist:
   (`--notes` replaces the notes wholesale instead).
 - `{{WORKER_EDIT_COMMAND}} --plan "<text>"` — your implementation plan.
 - `{{WORKER_EDIT_COMMAND}} --view` — read your own task back. This is your only read of the board.
+- `{{WORKER_EDIT_COMMAND}} --subtask --title <t> --desc <text> --labels <csv> [--ac <text>]...
+  [--priority High|Medium|Low] [--type <type>] [--depends-on <ids>]` — the ONLY way to create a
+  subtask under {{TASK_ID}}, when an SDD design phase splits this Complex task. Example:
 
-Each flag is accepted at most once per invocation, `--view` only on its own, and anything else exits
-2 without writing, wherever in the command line it appears.
+  ```
+  {{WORKER_EDIT_COMMAND}} --subtask \
+    --title "IPC bridge" \
+    --desc $'Bootstrap the IPC channel between renderer and main process.\n\nTest command: pnpm --filter aurora-desktop test' \
+    --labels tier:medium,lane:frontier,path:direct,bc:desktop \
+    --ac "Renderer can invoke a main-process handler and receive its result"
+  ```
+
+  Never pass `--parent`: {{TASK_ID}} IS the parent, already bound by the wrapper. `--title`,
+  `--desc` and `--labels` are mandatory, `--labels` needs exactly one `tier:`/`lane:`/`path:`/`bc:`
+  (`tier:complex` forces `lane:frontier`), and `--desc` needs a `Test command:` line the same
+  allowlist accepts — plus a `Files to touch:` line if the subtask is `lane:local`. Mixing
+  `--subtask` with any of the four flags above, or with `--view`, is refused.
+
+Each flag is accepted at most once per invocation (`--ac` may repeat under `--subtask`), `--view`
+only on its own, and anything else exits 2 without writing, wherever in the command line it
+appears.
+
+**After creating the subtasks, report `status: needs-guidance` with the split summary — never
+`completed`.** The dispatcher's close moves {{TASK_ID}} to `Blocked` so a person reviews the split
+before any subtask is queued (headless decomposition rule); that move is the close's job, not
+something this wrapper does for you.
 
 **Ticking every acceptance criterion, with its evidence in the notes, is required before you
 finish.** The close blocks the attempt on the first unchecked criterion, however good the code is.
