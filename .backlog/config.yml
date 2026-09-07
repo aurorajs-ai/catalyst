@@ -32,4 +32,4 @@ bypass_git_hooks: false
 check_active_branches: false
 active_branch_days: 30
 task_prefix: "au"
-onStatusChange: 'nohup sh -c "mkdir -p .backlog/.dispatch && npx --loglevel=error tsx scripts/backlog/dispatch.ts" >> ".backlog/.dispatch/$TASK_ID.log" 2>&1 < /dev/null &'
+onStatusChange: 'mkdir -p .backlog/.dispatch; nohup npx --loglevel=error tsx scripts/backlog/dispatch.ts >> ".backlog/.dispatch/$TASK_ID.log" 2>&1 < /dev/null &'

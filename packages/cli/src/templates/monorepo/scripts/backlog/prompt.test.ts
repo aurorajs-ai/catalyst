@@ -3,9 +3,10 @@
  *
  * Runner: `node --import tsx --test scripts/backlog/prompt.test.ts`
  *
- * Covers design.md's "Executor prompt contract": `assembleExecutorPrompt`'s five ordered blocks
- * (task text, precomputed hook outputs, injected skill paths, the delegation contract verbatim,
- * the operating envelope) plus retry inclusion (the prior `Blocked` comment and reviewer
+ * Covers design.md's "Executor prompt contract": `assembleExecutorPrompt`'s six ordered blocks
+ * (task text, the working directory block, precomputed hook outputs, injected skill paths, the
+ * delegation contract verbatim, the operating envelope) plus retry inclusion (the prior `Blocked`
+ * comment and reviewer
  * findings); `matchSkillPaths` against a small inline triggers index; `computeHookOutputs`'s
  * runner invocation shapes (reset-then-drive, synthetic-stdin-shaped calls); and
  * `extractDelegationContract`'s verbatim extraction of `catalyst-delegation`'s section 3 block.
@@ -417,7 +418,7 @@ describe('assembleExecutorPrompt', () => {
     });
   });
 
-  it('renders the five blocks in order: task, hook outputs, skill paths, contract, envelope', () => {
+  it('renders the six blocks in order: task, working directory, hook outputs, skill paths, contract, envelope', () => {
     const prompt = assembleExecutorPrompt(baseInput);
 
     const taskIdx = prompt.indexOf(baseInput.task);

@@ -122,7 +122,7 @@ waiting for the close. `review.md` is written by the close's reviewer step, on e
 including a crashed reviewer, because a retry's prompt reads it back.
 
 `.backlog/.dispatch/` is created by the `onStatusChange` callback itself (it is prefixed with
-`mkdir -p .backlog/.dispatch &&` — see "Trigger wiring"), and by `dispatch.ts` on every run. Nothing
+`mkdir -p .backlog/.dispatch;` — see "Trigger wiring"), and by `dispatch.ts` on every run. Nothing
 has to be created by hand in a fresh clone.
 
 ## Process model
@@ -910,7 +910,7 @@ must not be undone by a bookkeeping failure.
 letting the shell expand it):
 
 ```yaml
-onStatusChange: 'mkdir -p .backlog/.dispatch && nohup npx --loglevel=error tsx scripts/backlog/dispatch.ts >> ".backlog/.dispatch/$TASK_ID.log" 2>&1 &'
+onStatusChange: 'mkdir -p .backlog/.dispatch; nohup npx --loglevel=error tsx scripts/backlog/dispatch.ts >> ".backlog/.dispatch/$TASK_ID.log" 2>&1 < /dev/null &'
 ```
 
 The redirect APPENDS (`>>`), like the launchd launcher's. One task's log is written by every
@@ -918,11 +918,19 @@ reconciler run that task's status transitions start — `Queued`, then the close
 release after `Blocked` — and a truncating `>` threw away the previous run's output each time,
 which is the output someone reading a failed dispatch needs.
 
-The `mkdir -p` is what makes a FRESH CLONE work. `.backlog/.dispatch/` is gitignored, so it does not
-exist until something creates it — and the redirect the callback performs cannot create its own
-target directory, so without this the very first status change failed with a redirection error and
-dispatched nothing at all. `&` terminates the whole `&&` list, so the `mkdir` is backgrounded along
-with the rest and the callback still returns immediately.
+The `mkdir -p` is what makes a FRESH CLONE work: `.backlog/.dispatch/` is gitignored, so it does not
+exist until something creates it, and `>> "..."` cannot create its own target directory — a
+redirection resolves its target BEFORE anything after it runs. That ordering is also why the
+`mkdir` is joined to `nohup` with a **semicolon, not `&&`**: `&&` makes the two commands one list,
+and `&` backgrounds the WHOLE list — its subshell then holds the caller's own stdio open for as
+long as the reconciler runs, because the shell that opened the log file for the redirection is the
+same one `&` puts in the background. A bare `;` runs `mkdir` in the FOREGROUND (near-instant, no
+redirection to open early) and only backgrounds the `nohup npx ...` command that follows —
+so `&` detaches exactly the long-running part. Measured: the `&&` shape returns in ~3s (however
+long the dispatched run takes to get its own stdio open); the `;` shape returns in ~0.01s. The
+`< /dev/null` alongside the nohup command's own `>>`/`2>&1` is what lets Backlog.md see every one
+of its pipes close AT ONCE — it holds the task lock until then — rather than waiting on stdin to be
+inherited from a caller that never closes it.
 
 The `nohup ... &` is REQUIRED, not an optional optimization: Backlog.md runs this callback
 **synchronously** and blocks the caller (CLI, MCP, or web UI) until it returns. Measured: a
@@ -965,6 +973,12 @@ the log at all.
 
 Backlog.md holds the task lock while `onStatusChange` runs; the callback detaches its stdio so it
 returns at once, and the dispatcher retries a busy-board write six times with linear backoff.
+
+The sentinel is not pid-bound by design: it is an env var, not a lock tied to the process that set
+it. A human shell that exported `BACKLOG_DISPATCH_ACTIVE=1` (to silence the callback while
+debugging, say) would have every subsequent `backlog task edit` it runs — including a genuine
+status change a person made — ignored by the callback exactly like a dispatcher-owned one, with
+only one log line in that task's `<id>.log` to say why nothing dispatched.
 
 ## npm scripts
 
@@ -1013,9 +1027,9 @@ the callback ran). Both invoke the same `scripts/backlog/dispatch.ts` entry poin
      ~/Library/LaunchAgents/dev.aurora.backlog-dispatch.plist
    ```
 
-   The command itself is `sh -c 'mkdir -p .backlog/.dispatch && nohup <npx> --loglevel=error tsx
-   scripts/backlog/dispatch.ts >> .backlog/.dispatch/reconciler.log 2>&1 &'` — a short LAUNCHER that
-   detaches the reconciler and **exits**, not the reconciler itself.
+   The command itself is `sh -c 'mkdir -p .backlog/.dispatch; nohup <npx> --loglevel=error tsx
+   scripts/backlog/dispatch.ts >> .backlog/.dispatch/reconciler.log 2>&1 < /dev/null &'` — a short
+   LAUNCHER that detaches the reconciler and **exits**, not the reconciler itself.
 
    That is the load-bearing part. launchd tracks the pid of what it starts and will not start a
    second instance while that process is alive, and the reconciler lives as long as its worker —
@@ -1029,7 +1043,13 @@ the callback ran). Both invoke the same `scripts/backlog/dispatch.ts` entry poin
    therefore absent on a fresh clone, and launchd opens `StandardOutPath` itself without creating
    missing parents — so the first run on a new machine produced no log at all, including no record
    of why, hence the `mkdir -p`; and the detached process is no longer launchd's child, so its own
-   output is redirected into that same log explicitly rather than inherited.
+   output is redirected into that same log explicitly rather than inherited. That `mkdir -p` runs
+   BEFORE the `>>` opens `reconciler.log`, and is joined to `nohup` with a **semicolon, not `&&`** —
+   `&&` would make `mkdir; nohup ...` one list, and `&` backgrounds the WHOLE list, so the shell that
+   opened the log file stays foregrounded for as long as the reconciler runs (measured ~3s vs the
+   `;` shape's ~0.01s). The `< /dev/null` alongside the nohup command's own `>>`/`2>&1` is what lets
+   whoever is waiting on this callback (Backlog.md holds the task lock until then) see every one of
+   its pipes close at once, instead of blocking on a stdin nothing ever closes.
 2. The one manual prerequisite: `gh auth login` on the machine that runs the dispatcher, once. The
    dispatcher's own `gh` calls (`open-pr`'s reuse check and create, the maintenance sweep's merged-PR
    poll) deliberately run without an inherited `GITHUB_TOKEN`/`GH_TOKEN` — see "`open-pr` reuses the

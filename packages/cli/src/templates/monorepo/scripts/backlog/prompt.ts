@@ -1,8 +1,9 @@
 /**
- * prompt.ts — assembles the local-lane executor's user prompt: the five ordered blocks from
- * design.md's "Executor prompt contract" (task text, precomputed hook outputs, injected skill
- * paths, the delegation contract verbatim, the operating envelope — with the prior `Blocked`
- * comment and reviewer findings appended on a retry), plus the pieces that feed them
+ * prompt.ts — assembles the local-lane executor's user prompt: the six ordered blocks from
+ * design.md's "Executor prompt contract" (task text, the working directory block, precomputed
+ * hook outputs, injected skill paths, the delegation contract verbatim, the operating envelope —
+ * with the prior `Blocked` comment and reviewer findings appended on a retry), plus the pieces that
+ * feed them
  * (`computeHookOutputs`, `matchSkillPaths`, `extractDelegationContract`).
  *
  * Implements `specs/headless-harness-execution/spec.md` — "Executor startup contract". Every
@@ -437,7 +438,7 @@ export function buildFrontierAddendum(input: BuildFrontierAddendumInput): string
 }
 
 /**
- * Assembles the executor's user prompt from the five blocks design.md's "Executor prompt
+ * Assembles the executor's user prompt from the six blocks design.md's "Executor prompt
  * contract" mandates, IN ORDER: task text, precomputed hook outputs, injected skill paths, the
  * delegation contract verbatim, and the operating envelope (with a retry's prior `Blocked`
  * comment and reviewer findings appended to that last block). Pure — every input is already
