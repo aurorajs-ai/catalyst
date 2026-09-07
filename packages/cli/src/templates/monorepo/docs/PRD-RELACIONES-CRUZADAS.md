@@ -13,14 +13,24 @@ esa relación en **todas** las capas menos en la única que tiene que resolverla
 
 ## 2. Qué se rompe, en concreto
 
-Al pulsar **Facturar** en el panel de facturación, con un cliente sembrado y un periodo válido, la
-mutación falla y no se crea ninguna ejecución. El mensaje es literal:
+El **listado de ejecuciones** cargaba vacío. La tabla decía "No se encontraron procesos de
+facturación" sobre cinco filas que sí estaban en la base de datos, porque la columna "Cuenta" pedía
+la relación y el servidor rechazaba la consulta entera:
 
 ```
 Unknown relation "launchedByAccount" requested on "BillerBillingRun"
 — no such relation is declared in the schema.
 Check the `relations` DSL block for a typo or a stale field.
 ```
+
+> **Corrección medida (2026-09-07).** La primera versión de este documento atribuía el fallo a la
+> **mutación de lanzamiento**, y eso era falso. La mutación funciona: la ejecución se crea y el
+> pipeline entero corre. Lo que fallaba era el refresco del listado que el panel lanza justo
+> después, y de ahí venía el síntoma que se observó ("el aviso de error aparece y no aparece
+> ninguna fila"). Se comprobó leyendo la cadena completa de lectura: el resolver de lanzamiento no
+> pasa ninguna restricción, `findById` ya la sustituye por `{}`, y la cláusula `with` de Drizzle se
+> deriva **exclusivamente** de `queryStatement.relations`. Un arreglo que se aplicó en ese handler
+> (pasar `{ relations: {} }` en lugar de `undefined`) era, por tanto, **inerte**, y se ha revertido.
 
 ## 3. La cadena completa, capa por capa
 
@@ -87,17 +97,32 @@ No es un caso aislado de `biller`. Barriendo todos los `*.aurora.yaml` del repos
 Esto es lo más importante del documento, porque explica que el problema lleva meses ahí sin que
 nadie lo note.
 
-**Modo silencioso.** Una consulta de listado no revienta: la relación se resuelve a nada y la
-columna sale **vacía**. Medido cargando `/business-partner-portal/supplier-document`: la lista
-carga sin ningún error y la columna **Tenant** aparece en blanco en la única fila que hay. Un dato
-que falta y nadie avisa.
+Los dos modos son reales y están medidos. Lo que **no** está explicado es qué decide cuál de los dos
+te toca, y esa es la pregunta que hay que responder antes de arreglar nada.
 
-**Modo ruidoso.** Una lectura que resuelve las relaciones **declaradas en el field schema** — como
-el `findById` con el que el handler de lanzamiento devuelve la ejecución recién creada — sí exige
-la relación a Drizzle, y ahí falla en duro.
+**Modo silencioso.** Medido en `/business-partner-portal/supplier-document`: la paginación pide
+`relations: { tenant: true, businessPartner: true, purchaseInvoiceHeader: true }`, el servidor
+responde `total: 1` **sin ningún error**, y la columna **Tenant** sale en blanco. `tenant` no está
+declarada en `businessPartnerPortalSupplierDocument` dentro de
+`business-partner-portal.relations.ts` — solo lo están `businessPartner` y `purchaseInvoiceHeader`.
+Un dato que falta y nadie avisa.
 
-Por eso el fallo llevaba meses invisible: la mayoría de pantallas usan listados, y un listado con
-una columna vacía se lee como "ese dato no está informado", no como un defecto.
+**Modo ruidoso.** Medido en `/biller/billing-run` **antes del arreglo local de esta rama**, que
+quitó la columna "Cuenta" y con ella la petición (una regresión la devolvería, y por eso
+`billing-run.cross-context.spec.ts` la vigila). Entonces la paginación pedía
+`relations: { launchedByAccount: true }` y el servidor rechazaba la consulta entera con el mensaje
+del apartado 2. Cero filas.
+
+**La misma forma de petición, dos respuestas opuestas.** La sospecha está en
+`assertKnownRelations` (`packages/core-back/.../drizzle-base.repository.ts`), que empieza con
+`if (!tableRelations) return;`: cuando el registro de relaciones no resuelve la tabla del agregado,
+la comprobación se salta por completo y la relación desconocida se ignora en silencio. Eso
+explicaría el modo silencioso, pero **no se ha confirmado** cuál de las dos tablas resuelve su
+registro y cuál no. Hasta saberlo, cualquier estimación de cuántos de los 30 casos revientan y
+cuántos callan es una conjetura.
+
+Por eso el fallo llevaba meses invisible: donde calla, un listado con una columna vacía se lee como
+"ese dato no está informado", no como un defecto.
 
 ## 7. Qué proponemos hacer
 
@@ -160,6 +185,10 @@ lo necesita para operar.
 
 Dicho para que nadie lo dé por hecho:
 
+- **Qué decide si un caso revienta o calla.** Es el hueco más importante del documento. Se midieron
+  dos módulos y dieron respuestas opuestas ante la misma forma de petición. Hay una hipótesis
+  concreta en el apartado 6 (`if (!tableRelations) return;`) y **no está confirmada**; sin
+  confirmarla no se sabe cuántos de los 30 casos revientan.
 - **Si el modo silencioso afecta a los 18 módulos o solo a algunos.** Se midió uno
   (`supplier-document`), y la lista cargó con la columna vacía. Los otros diecisiete no se
   abrieron.
