@@ -20,6 +20,15 @@ export const BILLING_RUN_POLLING_INTERVAL_MS = 3_000;
  */
 export const BILLING_RUN_POLLING_FAILURE_BUDGET = 3;
 
+/**
+ * How many ticks the poll waits for a run to leave `COMPLETED_WITH_ERRORS` once nothing is pending
+ * and no unresolved error is left. Bounded on purpose: the rollup that closes the run is one write
+ * away, but it is not in the same transaction as the write that resolved the error, so a run can
+ * be left in that pair for good — and polling it for the rest of the visit is the failure mode this
+ * whole rule exists to prevent.
+ */
+export const BILLING_RUN_CLOSING_GRACE_TICKS = 2;
+
 /** States a run can no longer advance from, whatever the operator does (a deletion navigates away). */
 const TERMINAL_STATES: readonly BillerBillingRunStateEnum[] = [
   BillerBillingRunStateEnum.COMPLETED,
@@ -69,6 +78,7 @@ export function useBillingRunPolling(
   // Armed until there is nothing left to watch.
   let armed = true;
   let consecutiveFailures = 0;
+  let closingTicks = 0;
 
   /**
    * Decides, from the tick that has just landed WHOLE, whether the next one is worth a request.
@@ -91,17 +101,26 @@ export function useBillingRunPolling(
    */
   function applyProgress(): void {
     const state = run()?.state;
-    if (!state) return;
+    if (state !== BillerBillingRunStateEnum.COMPLETED_WITH_ERRORS) return;
 
-    if (TERMINAL_STATES.includes(state)) {
-      armed = false;
+    if (stages().some((stage) => (stage?.jobsPending ?? 0) > 0)) {
+      closingTicks = 0;
+      armed = true;
       return;
     }
 
-    if (state === BillerBillingRunStateEnum.COMPLETED_WITH_ERRORS) {
-      const inFlight = stages().some((stage) => (stage?.jobsPending ?? 0) > 0);
-      armed = inFlight || errors().length === 0;
+    if (errors().length === 0) {
+      // The close is ONE write away, and it is not in the same transaction as the write that
+      // resolved the error. So wait for it — but only for a bounded moment: if it never lands, the
+      // run sits in this state for good, and polling it for the rest of the visit would be the
+      // very thing this rule exists to prevent.
+      closingTicks += 1;
+      armed = closingTicks <= BILLING_RUN_CLOSING_GRACE_TICKS;
+      return;
     }
+
+    closingTicks = 0;
+    armed = false;
   }
 
   function settle(ok: boolean): void {
@@ -141,7 +160,13 @@ export function useBillingRunPolling(
     service.findRun(id).subscribe({
       next: (value) => {
         // A failed read must NOT blank the screen, so the snapshot is only replaced on success.
-        if (value) run.set(value);
+        if (value) {
+          run.set(value);
+          // From this read ALONE: a terminal run cannot move again, and waiting for the whole tick
+          // would keep it alive whenever a sibling read fails — burning the failure budget and
+          // raising the unreadable-progress banner on a run that read perfectly.
+          if (TERMINAL_STATES.includes(value.state)) armed = false;
+        }
         done(true);
       },
       error: () => done(false),
@@ -167,6 +192,7 @@ export function useBillingRunPolling(
   function restart(): void {
     consecutiveFailures = 0;
     failed.set(false);
+    closingTicks = 0;
     armed = true;
     doFetch();
   }

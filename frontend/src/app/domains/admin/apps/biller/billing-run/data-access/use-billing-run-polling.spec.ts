@@ -11,6 +11,7 @@ import {
 import { of, throwError } from 'rxjs';
 import { BillingRunControlService } from './billing-run-control.service';
 import {
+  BILLING_RUN_CLOSING_GRACE_TICKS,
   BILLING_RUN_POLLING_FAILURE_BUDGET,
   BILLING_RUN_POLLING_INTERVAL_MS,
   useBillingRunPolling,
@@ -155,6 +156,37 @@ describe('useBillingRunPolling', () => {
   // that state while any customer is unresolved). What it does write is the CUSTOMER stage, moving
   // one job from failed to pending before it enqueues. So the counters, not the state, decide
   // whether there is anything left to watch.
+  // A terminal run needs nothing but its own state to be known to be over, so ONE failing read
+  // among the three must not keep it alive. Otherwise an operator who can read the run and its
+  // stages but not its errors burns the whole failure budget on a COMPLETED run and gets the red
+  // "progress unreadable" banner beside a stepper that is showing perfectly correct stages.
+  it('stops a terminal run on the first read, even if a sibling read keeps failing', () => {
+    service.findRun.mockReturnValue(of(makeRun(State.COMPLETED)));
+    service.getUnresolvedErrors.mockReturnValue(throwError(() => new Error('403')));
+    const polling = mount();
+    const afterLoad = service.findRun.mock.calls.length;
+
+    tick(5);
+
+    expect(service.findRun).toHaveBeenCalledTimes(afterLoad);
+    expect(polling.failed()).toBe(false);
+  });
+
+  // The rollup that moves a run out of COMPLETED_WITH_ERRORS is one write away when no unresolved
+  // error is left, and that write is NOT in the same transaction as the one that resolved the
+  // error. If it never lands, the run sits there for good — so the wait for it is bounded.
+  it('waits a bounded number of ticks for the close, then rests', () => {
+    service.findRun.mockReturnValue(of(makeRun(State.COMPLETED_WITH_ERRORS)));
+    service.getStages.mockReturnValue(of([settledStage()]));
+    service.getUnresolvedErrors.mockReturnValue(of([]));
+    mount();
+    const afterLoad = service.findRun.mock.calls.length;
+
+    tick(8);
+
+    expect(service.findRun).toHaveBeenCalledTimes(afterLoad + BILLING_RUN_CLOSING_GRACE_TICKS);
+  });
+
   it('rests on COMPLETED_WITH_ERRORS when no job is in flight', () => {
     service.findRun.mockReturnValue(of(makeRun(State.COMPLETED_WITH_ERRORS)));
     service.getStages.mockReturnValue(of([settledStage()]));

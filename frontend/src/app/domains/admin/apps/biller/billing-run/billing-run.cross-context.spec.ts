@@ -23,33 +23,40 @@ import { billerBillingRunFields } from './data-access/billing-run.graphql';
 /** Every relation target that lives outside the `biller` bounded context. */
 const FOREIGN_RELATIONS = ['launchedByAccount'];
 
+/**
+ * What every column declares, and nothing else. Reading the whole column would drag in the ids, and
+ * the harmless foreign-key scalar `launchedByAccountId` contains the relation's own name. Reading
+ * only `getRelationsNode`'s output would miss a NESTED `include` chain, which never surfaces at the
+ * top level it returns.
+ */
+function declaredRelations(columns: ReturnType<typeof getBillingRunStandaloneColumns>): string {
+  return JSON.stringify(columns.map((column) => column.relation ?? null));
+}
+
 describe('the billing-run module asks for no relation that crosses a bounded context', () => {
-  // On the COLUMNS, not only on the compiled node: `getRelationsNode` returns `undefined` whenever
-  // no column declares a relation, so an assertion that only reads its output is satisfied by the
-  // function doing nothing — and a nested `include` chain would never reach the top level it reads.
   it('declares no column that pulls a foreign relation into the pagination', () => {
     const columns = getBillingRunStandaloneColumns();
-    // Only the `relation` field, which is the one `getRelationsNode` reads. Matching the column ids
-    // too would flag the harmless FK scalar `launchedByAccountId`, whose name contains the
-    // relation's.
-    const declared = JSON.stringify(columns.map((column) => column.relation ?? null));
 
     for (const relation of FOREIGN_RELATIONS) {
-      expect(declared).not.toContain(relation);
+      expect(declaredRelations(columns)).not.toContain(relation);
     }
     expect(getRelationsNode(columns)).toBeUndefined();
   });
 
-  // The positive control for the assertion above: it proves the detector still detects, so the
-  // guard cannot pass by having quietly stopped guarding.
-  it('still detects a relation when a column declares one', () => {
+  // The positive control, over BOTH detectors the assertion above relies on: a guard whose detector
+  // has quietly stopped detecting passes every negative assertion in this file.
+  it('still detects a relation when a column declares one, nested or not', () => {
     const columns = getBillingRunStandaloneColumns();
-    const withRelation = [
-      ...columns,
-      { id: 'probe', relation: { association: 'probe' } } as (typeof columns)[number],
-    ];
+    const probe = { id: 'probe', relation: { association: 'probe' } } as (typeof columns)[number];
+    const nested = {
+      id: 'nested',
+      relation: { association: 'probe', include: [{ association: 'launchedByAccount' }] },
+    } as (typeof columns)[number];
 
-    expect(getRelationsNode(withRelation)).toEqual({ probe: true });
+    expect(getRelationsNode([...columns, probe])).toEqual({ probe: true });
+    expect(declaredRelations([...columns, probe])).toContain('probe');
+    // The nested chain the top-level node cannot show is exactly what the string form catches.
+    expect(declaredRelations([...columns, nested])).toContain('launchedByAccount');
   });
 
   it('selects no foreign navigation in the fragment every query on the aggregate shares', () => {

@@ -383,14 +383,23 @@ mechanism and its entry point.
   and detail specs assert the arguments passed to a DOUBLED service, one layer above the mapping.
   → Not built here: three assertions in an existing spec, deliberately left as the next cheap win
   rather than folded into a review-fix round.
-- **A run deleted from under an open run screen is polled forever.**
-  `use-billing-run-polling.ts` counts a `findRun` that resolves to `null` as a SUCCESSFUL tick and
-  never touches `armed`, so the screen keeps asking on a stale snapshot. → No spec scenario covers
-  it: deletion happens from the list, which navigates nowhere near this poll. The shape is a
-  consequence of D4's "a failed read must not blank the screen", so treating a `null` as an error
-  would trade one defect for another. Recorded so it is a known choice rather than an oversight; the
-  real remedy is to distinguish "read failed" from "run is gone", which needs a decision about what
-  the screen should then say.
+- **A run deleted from under an open run screen keeps its stale snapshot on screen.**
+  `use-billing-run-polling.ts` replaces its snapshot only on a successful read, so a run that goes
+  away leaves the last one visible. In practice the read does not resolve to `null` at all — the
+  generated find-by-id handler throws `NotFoundException` — so the tick FAILS, and after the budget
+  the screen says the progress is unreadable rather than saying the run is gone. → No spec scenario
+  covers it: deletion happens from the list, which navigates nowhere near this poll. The shape is a
+  consequence of D4's "a failed read must not blank the screen". Recorded so it is a known choice
+  rather than an oversight; the real remedy is to tell "read failed" from "run is gone", which needs
+  a decision about what the screen should then say.
+- **The list and the run screen disagree about a retried run.** `isPollingActive` excludes
+  `COMPLETED_WITH_ERRORS`, so the list stops re-reading a run whose retry is in flight, while the
+  run screen — which reads the stage counters instead of the state — keeps following it. An operator
+  who retries from the run screen and walks back to the list sees a badge that does not move until
+  something else re-reads the table. → Not changed here: making the list follow that state would put
+  every run at rest in it back under a three-second poll, which is the failure mode the run screen's
+  own rule exists to prevent. The remedy is for the list to ask the same finer question, which means
+  reading stage counters it does not fetch today.
 
 ## Migration Plan
 

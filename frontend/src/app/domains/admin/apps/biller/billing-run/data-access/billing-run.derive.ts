@@ -152,9 +152,14 @@ export function toPeriod(monthValue: string | null | undefined): string {
 }
 
 /**
- * Whether the run can still advance on its own, and therefore whether polling it is worth a
- * request. `COMPLETED_WITH_ERRORS` is deliberately absent: the engine only moves it once an
- * operator retries a customer, so its poll is at rest until the retry re-arms it.
+ * Whether the run can still advance on its own, and therefore whether the LIST is worth re-reading.
+ * `COMPLETED_WITH_ERRORS` is deliberately absent: the engine only moves it once an operator retries
+ * a customer, and the list is not where that happens.
+ *
+ * The run screen asks a finer question and answers it from the stage counters rather than from the
+ * state (see `use-billing-run-polling.ts`), because a retried run keeps this state while its job is
+ * in flight. The consequence, accepted here: a run retried from its own screen keeps a still badge
+ * on the list until something else re-reads it.
  */
 export function isPollingActive(state: BillerBillingRunStateEnum | null | undefined): boolean {
   return (
