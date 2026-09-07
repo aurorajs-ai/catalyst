@@ -18,6 +18,9 @@ const CLI_DEST = 'packages/cli/src/templates/monorepo';
 async function copyMonorepo() {
   const files = await fg(
     [
+      // `.backlog/config.yml` only: statuses, labels, DoD defaults and the `onStatusChange`
+      // callback are generic; the tasks under `.backlog/tasks/` belong to this repository.
+      '.backlog/config.yml',
       '.claude/**',
       '.husky/**',
       '.vscode/**',
@@ -27,6 +30,9 @@ async function copyMonorepo() {
       'docs/**',
       'openspec/config.yaml',
       'scripts/_catalog-runtime/**',
+      // The dispatcher ships with the harness it belongs to: `.claude/**` already carries the
+      // `catalyst-backlog` skill, the task block of the hook and the Task Gate that describe it.
+      'scripts/backlog/**',
       'scripts/business-rules/**',
       'scripts/catalyst/**',
       'scripts/harness-rules/**',

@@ -75,6 +75,10 @@ Skills Used | Role Performed.
 
 You are a COORDINATOR, not an executor. Maintain one thin conversation thread, delegate ALL real work to sub-agents, synthesize results.
 
+### Task Gate (ZEROTH gate)
+
+Does the prompt name an existing task in order to work it? The `inject-prompt-context.ts` hook attaches the task when the prompt matches the backlog prefix and the task exists; you judge the intent. Working it ("trabajemos AU-12", "continúa AU-12") → skip classification, the task already carries the triage: set it `In Progress` and go to the Worktree Gate. Asking about it → answer, change no state. No task named → continue to the Intent Gate. Headless (`BACKLOG_DISPATCH_ACTIVE=1`): the dispatcher already set `In Progress`; a worker never writes task status.
+
 ### Intent Gate (FIRST gate)
 
 Before classifying, confirm you can triage the request **with confidence** — the classification is only as good as your understanding of what is actually being asked.
@@ -94,6 +98,10 @@ Classify every request BEFORE delegating or touching code; re-run the triage if 
 | **Medium**  | Catalyst CLI run (`catalyst generate`) AND/OR custom code on top of the standard module shape (list + detail); several files within the established architecture          | RECOMMEND SDD via `/opsx:explore` and let the user choose. Never silently skip the recommendation; never force it.                |
 | **Complex** | Large volume of custom code; OR outside the standard module shape — new flows/transports, cross-BC wiring, new aggregates with non-trivial logic, architectural changes | SDD MANDATORY via `/opsx:explore`. Bypass only if the user explicitly orders it AFTER the warning — never assume the override.    |
 
+**Every Medium and Complex request gets a Backlog task**, created by the orchestrator with `.claude/skills/catalyst-backlog/SKILL.md` — at `/opsx:propose` on the SDD path, before the first code change on the direct path. Minor is executed on the spot with no task; create one only if the user defers it.
+
+**Exception — dispatched Minor:** a Minor executed headlessly on the local lane carries TDD and a reviewer pass anyway. The tier exempts a human writing two lines, not a weak model writing them unattended.
+
 ### Worktree Gate (THIRD gate — after triage, before touching code)
 
 For **Medium** and **Complex** tasks — on ANY execution path (superpowers, OpenSpec `/opsx:*`, or direct) — BEFORE the first code change, propose isolating the work in a git worktree with its own branch, closing the cycle with a PR when done. **Optional but highly recommended**: offer it in one line ("¿Trabajamos en un worktree con rama propia y PR al final? Muy recomendado para este cambio."), respect the answer, never create it silently, never insist after a "no".
@@ -105,6 +113,7 @@ For **Medium** and **Complex** tasks — on ANY execution path (superpowers, Ope
 - **Working on `packages/cli`:** the root `pnpm install` above does NOT install its dependencies — it is deliberately excluded from workspace membership (D8). Run `pnpm --dir packages/cli install` (or `cd packages/cli && pnpm install`) once per worktree, then `pnpm cli:test`/`pnpm cli:build` from the root, or plain `pnpm test`/`pnpm build` from inside `packages/cli`.
 - On completion: finish with a PR to `main` (follow `superpowers:finishing-a-development-branch`); the verification/security gates below run BEFORE that PR as usual.
 - **Minor** tasks (localized change, 1–2 files) do NOT trigger this proposal — never offer a worktree for them.
+- **Headless execution:** a task dispatched by `scripts/backlog/dispatch.ts` already runs in a reserved worktree slot on its own `task/AU-nn` branch. The gate is satisfied by the slot — do not offer it, do not create anything, go straight to the work.
 
 ### Architectural Artifact Gate (FOURTH gate — no artifact is created on AI initiative)
 
@@ -148,6 +157,8 @@ the cost of a wrong artifact is every future reader inheriting it.
 
 If consent is not given, record the need as a deferred follow-up (with its reason and entry point)
 instead of building it.
+
+**Headless invariant.** With `BACKLOG_DISPATCH_ACTIVE=1` there is no human to ask. Any gate that needs a person — Intent Gate ambiguity, an artifact not listed in the task's *allowed new artifacts*, `judgment-day` ESCALATED, a `needs-guidance` you cannot answer, a `business-rules:promote` decision — ends the run by reporting `status: needs-guidance` with the question; the dispatcher's close moves the task to `Blocked` and records the question. Never assume the answer.
 
 ### Quality Gates by Task Weight
 
@@ -261,6 +272,8 @@ The structured planning layer for substantial changes, driven by the OpenSpec ex
 On the FIRST opsx invocation of a session (command or equivalent natural-language request), ASK which execution mode the user prefers and cache it for the session: **Automatic** (phases back-to-back via sub-agents, show final result only) or **Interactive** (after each delegation returns: concise summary of what the phase produced, what the next phase will do, then "¿Continuamos? / Continue?" — incorporate any feedback before proceeding). Default to **Interactive** if unspecified.
 
 **Explore discipline.** When `/opsx:explore` runs and the approach is genuinely open (more than one reasonable design — typical of Complex changes), shape the solution before converging: restate the real goal, list the load-bearing assumptions, and lay ≥2 approaches on the table with tradeoffs, then recommend one with the reason. Shape it with the user in the coordinator thread; delegate the grounding investigation per the Delegation Rules. If the approach is predetermined (standard module shape, one obvious design), say so in one line and skip — never manufacture alternatives.
+
+In a headless run the execution mode is **Automatic**; the mode question is not asked.
 <!-- /catalyst-ai:sdd -->
 
 ## Engram Memory — project conventions
@@ -324,7 +337,7 @@ it encapsulates the full regeneration procedure for `REGISTRY.md` (scan, classif
 duplicates, format).
 
 <!-- catalyst-ai:skills-index -->
-[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/business-rules-guard:{SKILL.md,audit.md,format.md,workflow.md}|skills/catalyst-cli:{SKILL.md,origin-conciliation.md,schema-versioning.md}|skills/catalyst-delegation:{SKILL.md}|skills/catalyst-langs:{SKILL.md}|skills/catalyst-query-dsl:{SKILL.md,query-language.md}|skills/catalyst-report-creator:{SKILL.md,cube-authoring.md}|skills/catalyst-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/catalyst-skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/catalyst-update-skill-registry:{SKILL.md}|skills/harness-rules-guard:{SKILL.md,enforcement.md,format.md}|skills/judgment-day:{SKILL.md,prompts-and-formats.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/openspec-sync-specs:{SKILL.md}|skills/typescript:{SKILL.md}|commands:{apply.md,archive.md,audit.md,catalyst-dev-mode.md,check.md,create-schema.md,document.md,explore.md,load-skill.md,promote.md,propose.md,review-module.md,sync.md}|agents:{catalyst-schema-manager.md,jd-fix-agent.md,jd-judge-a.md,jd-judge-b.md}|rules:{route-aurora-components.md,route-aurora-yaml.md,route-backend-test.md,route-drizzle-schema.md,route-eta.md,route-skill-md.md,scope-backend.md,scope-cli.md,scope-frontend.md}|skills:{REGISTRY.md}
+[Project Skills Index]|root:.claude|IMPORTANT:Prefer retrieval-led reasoning over pre-training.Read SKILL.md first,then related files.|skills/business-rules-guard:{SKILL.md,audit.md,format.md,workflow.md}|skills/catalyst-backlog:{SKILL.md,frontier-worker-addendum.md,worker-system-prompt.md}|skills/catalyst-cli:{SKILL.md,origin-conciliation.md,schema-versioning.md}|skills/catalyst-delegation:{SKILL.md}|skills/catalyst-langs:{SKILL.md}|skills/catalyst-query-dsl:{SKILL.md,query-language.md}|skills/catalyst-report-creator:{SKILL.md,cube-authoring.md}|skills/catalyst-schema:{SKILL.md,patterns-workflow.md,types-reference.md}|skills/catalyst-skill-creator:{SKILL.md,SKILL-TEMPLATE.md}|skills/catalyst-update-skill-registry:{SKILL.md}|skills/harness-rules-guard:{SKILL.md,enforcement.md,format.md}|skills/judgment-day:{SKILL.md,prompts-and-formats.md}|skills/openspec-apply-change:{SKILL.md}|skills/openspec-archive-change:{SKILL.md}|skills/openspec-explore:{SKILL.md}|skills/openspec-propose:{SKILL.md}|skills/openspec-sync-specs:{SKILL.md}|skills/typescript:{SKILL.md}|commands:{apply.md,archive.md,audit.md,catalyst-dev-mode.md,check.md,create-schema.md,document.md,explore.md,load-skill.md,promote.md,propose.md,review-module.md,sync.md}|agents:{catalyst-schema-manager.md,jd-fix-agent.md,jd-judge-a.md,jd-judge-b.md}|rules:{route-aurora-components.md,route-aurora-yaml.md,route-backend-test.md,route-drizzle-schema.md,route-eta.md,route-skill-md.md,scope-backend.md,scope-cli.md,scope-frontend.md}|skills:{REGISTRY.md}
 <!-- /catalyst-ai:skills-index -->
 
 <!-- BACKLOG.MD MCP GUIDELINES START -->

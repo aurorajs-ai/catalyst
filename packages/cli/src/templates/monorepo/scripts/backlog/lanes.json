@@ -1,0 +1,28 @@
+{
+  "slotsRoot": ".claude/worktrees",
+  "slots": ["dispatch-a", "dispatch-b", "dispatch-c"],
+  "attempts": 3,
+  "lanes": {
+    "local": {
+      "settings": "scripts/backlog/lanes/local.settings.json",
+      "maxParallel": 1,
+      "effort": "medium",
+      "maxTurns": 40,
+      "timeoutMinutes": 30,
+      "healthCheckUrl": "http://localhost:1234",
+      "reviewerModel": "sonnet",
+      "reviewerTimeoutMinutes": 15
+    },
+    "frontier": {
+      "settings": "scripts/backlog/lanes/frontier.settings.json",
+      "maxParallel": 2,
+      "model": {
+        "direct": "sonnet",
+        "sdd": "opus"
+      },
+      "maxTurns": 120,
+      "maxBudgetUsd": 5,
+      "timeoutMinutes": 90
+    }
+  }
+}

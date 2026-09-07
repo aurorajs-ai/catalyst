@@ -31,6 +31,7 @@
  * `{ prompt, cwd, ... }`), writes context text to stdout (anything written
  * gets injected before the user prompt).
  */
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,6 +47,14 @@ interface HookInput {
 const BR_INDEX_FILE = 'cliter/business-rules-index.json';
 const HR_INDEX_FILE = 'cliter/harness-rules-index.json';
 const SKILL_INDEX_FILE = '.claude/skills-triggers-index.json';
+const BACKLOG_CONFIG_FILE = '.backlog/config.yml';
+
+// The task block gets its OWN budget, for the same reason BR/HR/skills each have one: one
+// truncated task must never crowd out the other three blocks (design.md — Hook extension).
+const MAX_TASK_BLOCK_CHARS = 4000;
+// `backlog task view` shells out to a real CLI; a short timeout turns a hung or missing binary
+// into a fail-open `null` instead of hanging the prompt (design.md — Hook extension).
+const TASK_VIEW_TIMEOUT_MS = 2000;
 
 const MAX_RULES_INJECTED = 3;
 const MAX_BODY_CHARS_PER_RULE = 4000;
@@ -238,7 +247,15 @@ function runInjection(): void {
     process.stdout.write(harnessRulesOutput);
   }
 
-  // Skills block third and LAST (spec: "The skill block is emitted last"). No
+  // Task block third, BEFORE the skill block (design.md — Hook extension: "the block is emitted
+  // before the skill block, which the existing spec pins as last"). States the fact only — the
+  // intent judgment (work it vs ask about it) stays with the orchestrator's Task Gate.
+  const taskOutput = buildTaskBlock(resolveBoardRoot(repoRoot), promptLower);
+  if (taskOutput !== null) {
+    process.stdout.write(taskOutput);
+  }
+
+  // Skills block fourth and LAST (spec: "The skill block is emitted last"). No
   // missing-index stderr notice here (unlike HR, D7): an absent skill index is
   // the expected state on a fresh clone before the first SessionStart, not a
   // degraded enforcement posture worth flagging.
@@ -356,7 +373,115 @@ export function buildHarnessRulesBlock(repoRoot: string, promptLower: string): s
 }
 
 /**
- * Builds the Skills block: a THIRD and LAST labeled block (spec: "The skill
+ * Reads `task_prefix` from `.backlog/config.yml`. A minimal regex extraction rather than a full
+ * YAML parser — matching this repo's `scripts/` convention of parsing simple config/CLI text
+ * with a handful of targeted regexes (`scripts/backlog/dispatch.ts`'s board loader does the
+ * same for `backlog task list/view --plain` output). Returns `null` when the file is missing,
+ * unreadable, or the key is absent; the caller treats that as "no prefix to match against".
+ */
+function readTaskPrefix(repoRoot: string): string | null {
+  try {
+    const raw = readFileSync(resolve(repoRoot, BACKLOG_CONFIG_FILE), 'utf-8');
+    const match = raw.match(/^\s*task_prefix:\s*["']?([A-Za-z0-9]+)["']?\s*$/m);
+    return match ? match[1] : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Injectable so `buildTaskBlock` unit-tests without a real `backlog` CLI or a real board — the
+ * test harness passes a mock; only the real hook invocation uses `runBacklogTaskView` below.
+ */
+export type TaskViewRunner = (id: string, repoRoot: string) => string;
+
+/**
+ * The real runner: `backlog task view <id> --plain`, scoped to the repo root via `BACKLOG_CWD`
+ * (design.md — Hook extension). A non-zero exit or a timeout both throw, which `buildTaskBlock`
+ * treats identically as "no task" and fails open — the CLI-failure and timeout paths share one
+ * code path by construction, not by coincidence.
+ */
+function runBacklogTaskView(id: string, repoRoot: string): string {
+  return execFileSync('backlog', ['task', 'view', id, '--plain'], {
+    cwd: repoRoot,
+    env: { ...process.env, BACKLOG_CWD: repoRoot },
+    timeout: TASK_VIEW_TIMEOUT_MS,
+    encoding: 'utf-8',
+  });
+}
+
+/**
+ * Where the BOARD lives, which is not always where this hook runs. `.backlog/` exists only in the
+ * main checkout: a dispatched worker runs inside a worktree slot whose own copy holds no tasks, so
+ * deriving the board root from the cwd found no `task_prefix` and injected no task block at all.
+ * `dispatch.ts` passes `BACKLOG_CWD` for exactly this, the same way it points every `backlog` CLI
+ * invocation it makes at the main checkout.
+ */
+export function resolveBoardRoot(repoRoot: string, env: NodeJS.ProcessEnv = process.env): string {
+  return env.BACKLOG_CWD?.trim() || repoRoot;
+}
+
+/**
+ * Whether this invocation belongs to a dispatched headless run (`dispatch.ts` sets the sentinel on
+ * every worker and every hook it drives). It decides only what the task block's footer SAYS: a
+ * headless worker has no Task Gate to walk, and no business writing its own status.
+ */
+export function isDispatchedRun(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.BACKLOG_DISPATCH_ACTIVE === '1';
+}
+
+/**
+ * Builds the third labeled block: the task the prompt names, verified against the real board.
+ * Implements `specs/backlog-task-lifecycle/spec.md` — "Entrada-de-prompt gate" (the MECHANICAL
+ * half only: match, verify, attach; the intent judgment — work it vs ask about it — stays with
+ * the orchestrator's Task Gate). Fails open (`null`) on every path: no `task_prefix` to read, no
+ * match in the prompt, the task absent, or a CLI failure/timeout.
+ */
+export function buildTaskBlock(
+  boardRoot: string,
+  promptLower: string,
+  viewTask: TaskViewRunner = runBacklogTaskView,
+  dispatched: boolean = isDispatchedRun(),
+): string | null {
+  const prefix = readTaskPrefix(boardRoot);
+  if (!prefix) return null;
+
+  // The dotted suffix of a subtask id (`AU-3.1`) is part of the id: matching `\bAU-\d+\b` alone
+  // would attach the PARENT's task to a prompt that named the child.
+  const match = promptLower.match(new RegExp(`\\b${prefix}-\\d+(?:\\.\\d+)*\\b`, 'i'));
+  if (!match) return null;
+  const taskId = match[0].toUpperCase();
+
+  let taskText: string;
+  try {
+    taskText = viewTask(taskId, boardRoot);
+  } catch {
+    return null;
+  }
+  if (!taskText.trim()) return null;
+
+  let body = taskText.trim();
+  if (body.length > MAX_TASK_BLOCK_CHARS) {
+    body = body.slice(0, MAX_TASK_BLOCK_CHARS) + '\n\n... (truncated)';
+  }
+
+  const lines: string[] = [];
+  lines.push('---');
+  lines.push(`# El prompt nombra la tarea ${taskId}`);
+  lines.push('');
+  lines.push(body);
+  lines.push('---');
+  lines.push(
+    dispatched
+      ? `Hecho verificado: ${taskId} existe en el tablero. Ejecución despachada: el dispatcher ya puso la tarea In Progress; no cambies su estado.`
+      : `Hecho verificado: ${taskId} existe en el tablero. Si el prompt expresa intención de trabajarla (no solo una pregunta), sigue la Task Gate (ZEROTH gate) del CLAUDE.md raíz.`,
+  );
+
+  return lines.join('\n') + '\n';
+}
+
+/**
+ * Builds the Skills block: a FOURTH and LAST labeled block (spec: "The skill
  * block is emitted last") that injects only PATHS + matched terms, never a
  * skill's body (D6) — a `SKILL.md` is orders of magnitude larger than a rule
  * section, so the failure mode this block exists to fix (under-triggering,
