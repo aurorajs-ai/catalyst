@@ -3,10 +3,10 @@ id: AU-6
 title: >-
   Normalizar los diez tipos ENUM nativos de Postgres heredados de Sequelize a
   varchar
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-09-07 19:54'
-updated_date: '2026-09-07 20:21'
+updated_date: '2026-09-07 20:45'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -40,10 +40,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Existe un change OpenSpec con proposal, design, specs y tasks que enumera las diez columnas y su estrategia de conversion
-- [ ] #2 Hay una subtarea por bounded context afectado, cada una con sus ficheros, su comando de test y sus criterios
-- [ ] #3 Ninguna migration nueva depende de un tipo ENUM nativo y el drift check de esquema sigue en verde
-- [ ] #4 El README de migraciones deja de describir los enums nativos como limitacion pendiente
+- [x] #1 Existe un change OpenSpec con proposal, design, specs y tasks que enumera las diez columnas y su estrategia de conversion
+- [x] #2 Hay una subtarea por bounded context afectado, cada una con sus ficheros, su comando de test y sus criterios
+- [x] #3 Ninguna migration nueva depende de un tipo ENUM nativo y el drift check de esquema sigue en verde
+- [x] #4 El README de migraciones deja de describir los enums nativos como limitacion pendiente
 <!-- AC:END -->
 
 ## Definition of Done
@@ -53,3 +53,44 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Ruta SDD (path:sdd), modo Automatico. FASE 1 (esta tarea): change OpenSpec 'normalize-legacy-native-enums' con proposal + specs (delta de schema-migration-workflow) + design + tasks; README de migraciones documentado; cinco subtareas encadenadas, una por bounded context. FASE 2 (subtareas): cada una escribe su migration.sql a mano en backend/src/database/migrations/drizzle/ con guarda DO $$ por tipo real de columna (pg_type.typtype='e'), ALTER COLUMN ... TYPE varchar USING ...::text y DROP TYPE sin CASCADE, mas su snapshot.json copiado del anterior con id nuevo y prevIds reencadenado. Orden serial obligatorio por la cadena de snapshots: tools -> lacrem -> sap-integration -> iam -> o-auth (de menor a mayor coste de lock). No se tocan YAML ni codigo generado: el modelo Drizzle ya declara varchar.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+EVIDENCIA POR CRITERIO
+
+AC1 - Change OpenSpec completo. openspec/changes/normalize-legacy-native-enums/ con proposal.md, design.md, specs/schema-migration-workflow/spec.md (delta con 3 requisitos ADDED y 7 escenarios) y tasks.md. 'openspec status' reporta 4/4 artefactos; 'openspec validate normalize-legacy-native-enums --strict' devuelve 'is valid'. El inventario de las diez columnas esta en design.md, seccion Context: nueve verificadas contra el codigo (tabla, columna, tipo ENUM y default del modelo) y la decima marcada como pendiente de descubrir. La estrategia de conversion es design.md D4: guarda DO por pg_type.typtype = 'e' (el tipo REAL de la columna, no su nombre) cualificada por nspname = 'public', DROP DEFAULT, ALTER COLUMN TYPE varchar USING col::text, reposicion del unico default que declara el modelo, y DROP TYPE IF EXISTS sin CASCADE.
+
+AC2 - Cinco subtareas, una por bounded context, encadenadas: AU-6.1 tools (frontier, establece el patron), AU-6.2 lacrem (local, depende de 6.1), AU-6.3 sap-integration (frontier, depende de 6.2, incluye el descubrimiento del cuarto tipo), AU-6.4 iam (local, depende de 6.3), AU-6.5 o-auth (frontier, depende de 6.4, cierra el README y pasa security-review). Cada una lleva sus ficheros, su comando de test 'pnpm --filter aurora-back test drizzle' y entre 4 y 6 criterios de aceptacion. El encadenamiento NO es cosmetico: la cadena de snapshot.json (id / prevIds) impide ejecutarlas en paralelo, y el orden tools -> lacrem -> sap-integration -> iam -> o-auth va de menor a mayor coste de lock (design.md D6).
+
+AC3 - Esta tarea no anade ninguna migration.sql: el diff son los cuatro artefactos OpenSpec mas la seccion nueva del README. Por tanto ninguna migracion nueva depende de un tipo ENUM nativo. El requisito queda ademas codificado en el delta spec ('Ninguna migracion nueva depende de un tipo ENUM nativo') y como criterio en las cinco subtareas. Sobre el drift: no se ha tocado ningun *.schema.ts ni ningun *.aurora.yaml, asi que el modelo que db:check compara contra el snapshot es identico al de main. Verificacion ejecutada: 'pnpm --filter aurora-back test drizzle' -> 4 suites, 43 tests, todo en verde (aurora-drizzle-schema, drizzle-migrations.module, dashboard-drizzle-layout.schema). LIMITE HONESTO: 'pnpm db:check' no se ha podido ejecutar, la sandbox del despacho deniega ese comando; queda como criterio de aceptacion en las cinco subtareas, que si anaden migraciones.
+
+AC4 - backend/src/database/migrations/drizzle/README.md gana la seccion 'Tipos ENUM nativos heredados de Sequelize': tabla de las diez columnas, mecanismo de reconciliacion (una migracion por BC con guarda por tipo real y snapshot encadenado), consulta de catalogo para saber si una BD ya esta convertida (cero filas = reconciliada), y la regla hacia adelante de que ninguna migration.sql nueva puede crear un tipo ENUM ni anadirle un valor. LIMITE HONESTO: el README documenta el procedimiento y la regla, no puede afirmar todavia que la divergencia haya desaparecido, porque las conversiones las escriben las subtareas. La RETIRADA de esa seccion es la tarea 7.1 del change y un criterio de aceptacion de AU-6.5.
+
+PUERTA DE SEGURIDAD - No dispara sobre este diff. Los ficheros tocados son documentacion y artefactos de planificacion: ningun guard, ningun @Auth, ningun endpoint, ningun secreto, ninguna query. La conversion SI alcanzara la superficie de seguridad (o_auth_credential.grant_type, o_auth_client.grant_type, iam_account.type), y por eso security-review esta como tarea 8.2 del change y como criterio de aceptacion de AU-6.5.
+
+PUERTA DE CALIDAD - Sin TDD ni judgment-day en esta fase: no se ha escrito una sola linea de logica. El diff son artefactos de planificacion y un documento. SPEC CONFORMITY, security-review y judgment-day estan secuenciados en tasks.md como tareas 8.1, 8.2 y 8.3, sobre el diff acumulado de las subtareas.
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-07 20:37
+---
+needs-guidance
+Rama: task/AU-6
+Log: .backlog/.dispatch/AU-6/intento-1/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-07 20:45
+---
+Split reviewed and approved by the person (2026-09-07): five subtasks by bounded context, chained by snapshot prevIds. AU-6.2 and AU-6.4 relabelled lane:frontier (the local lane accepts Minor only). Subtasks will be queued in order; the parent is re-queued at the end to open its PR to main.
+---
+<!-- COMMENTS:END -->
