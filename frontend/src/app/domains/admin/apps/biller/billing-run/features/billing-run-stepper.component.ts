@@ -79,8 +79,8 @@ export const BILLING_RUN_STATE_COLORS: StatusColorMap = {
             @if (step.jobsTotal > 0) {
               <hlm-progress
                 class="mt-2 h-1.5"
-                [value]="step.jobsCompleted"
-                [max]="step.jobsTotal"
+                [value]="step.progressPercent"
+                [max]="100"
               >
                 <hlm-progress-indicator />
               </hlm-progress>

@@ -184,6 +184,34 @@ describe('resolveStageSteps', () => {
     ]);
     expect(steps.find((step) => step.stage === Stage.SYNC)!.jobsTotal).toBe(0);
   });
+
+  // The progress bar takes a PERCENTAGE, not a fraction: Spartan's indicator offsets by
+  // `100 - value` and ignores `max`, so a stage that reports 1 of 1 must arrive as 100.
+  it('states the progress of a stage as a percentage of its own job total', () => {
+    const [sync, cycle, customer] = resolveStageSteps([
+      makeStage({ stage: Stage.SYNC, jobsTotal: 1, jobsCompleted: 1 }),
+      makeStage({ stage: Stage.CYCLE, jobsTotal: 4, jobsCompleted: 1 }),
+      makeStage({ stage: Stage.CUSTOMER, jobsTotal: 3, jobsCompleted: 2 }),
+    ]);
+
+    expect(sync.progressPercent).toBe(100);
+    expect(cycle.progressPercent).toBe(25);
+    expect(customer.progressPercent).toBe(67);
+  });
+
+  it('states zero progress for a stage with no job rather than dividing by zero', () => {
+    const steps = resolveStageSteps([makeStage({ stage: Stage.SYNC, jobsTotal: 0 })]);
+
+    expect(steps.every((step) => step.progressPercent === 0)).toBe(true);
+  });
+
+  it('never states more than full progress when the counters overshoot the total', () => {
+    const [sync] = resolveStageSteps([
+      makeStage({ stage: Stage.SYNC, jobsTotal: 2, jobsCompleted: 3 }),
+    ]);
+
+    expect(sync.progressPercent).toBe(100);
+  });
 });
 
 describe('resolveDistinctCycles', () => {

@@ -32,6 +32,11 @@ export interface StageStep {
   jobsCompleted: number;
   jobsFailed: number;
   jobsPending: number;
+  /**
+   * How far the stage has got, as a PERCENTAGE. Spartan's progress indicator offsets itself by
+   * `100 - value` and ignores `max`, so a fraction would paint a stub for a finished stage.
+   */
+  progressPercent: number;
   startedAt: string | null;
   finishedAt: string | null;
 }
@@ -76,18 +81,28 @@ export function resolveStageSteps(rows: readonly StageRow[] | null | undefined):
         ? 'current'
         : 'pending';
 
+    const jobsTotal = count(row?.jobsTotal);
+    const jobsCompleted = count(row?.jobsCompleted);
+
     return {
       stage,
       status,
       hasRow: !!row,
-      jobsTotal: count(row?.jobsTotal),
-      jobsCompleted: count(row?.jobsCompleted),
+      jobsTotal,
+      jobsCompleted,
       jobsFailed: count(row?.jobsFailed),
       jobsPending: count(row?.jobsPending),
+      progressPercent: percentOf(jobsCompleted, jobsTotal),
       startedAt: row?.startedAt ?? null,
       finishedAt: row?.finishedAt ?? null,
     };
   });
+}
+
+/** A whole percentage, clamped to the track, with no job total treated as no progress. */
+function percentOf(done: number, total: number): number {
+  if (total <= 0) return 0;
+  return Math.min(100, Math.round((done / total) * 100));
 }
 
 /**
