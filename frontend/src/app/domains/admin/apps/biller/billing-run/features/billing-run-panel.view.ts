@@ -124,6 +124,20 @@ export function resolveDistinctCycles(
   return [...cycles].sort();
 }
 
+/**
+ * The run a period's deletion has to resolve, or `null` when there is nothing to delete.
+ *
+ * The period registry holds at most one entry per period and that entry names the run it belongs
+ * to, so a period resolves to zero or one run with no heuristic. There is deliberately no "most
+ * recent run of that period" fallback: the history keeps every cancelled attempt, and picking one
+ * of those would cancel a run the operator never asked about.
+ */
+export function resolveRunToCancel(
+  registry: { currentBillingRunId?: string | null } | null | undefined,
+): string | null {
+  return registry?.currentBillingRunId ? registry.currentBillingRunId : null;
+}
+
 const MONTH_VALUE = /^(\d{4})-(\d{2})$/;
 const PERIOD = /^(\d{4})(\d{2})$/;
 

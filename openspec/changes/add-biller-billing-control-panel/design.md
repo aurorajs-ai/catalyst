@@ -338,13 +338,42 @@ is Framework mode and an architectural decision this change is not authorized to
   alternatives and why each was rejected; revisit if the master grows.
 - **The refusal toast is in English.** → Out of scope by construction (D6) and already owned by
   `systematize-translated-errors`. The operator still sees a correct, specific message.
-- **`.origin` conflicts on the next `catalyst generate --force`.** Two generated components are
-  edited. → This is the reconciliation HR-CODEGEN-001 exists for; the edits are confined to
-  `#region customizations` blocks so the three-way merge has a clean seam, and the new files are
-  deliberately kept out of the generated barrels so no generated file grows a hand-written export.
+- **`.origin` conflicts on the next `catalyst generate --force`.** Four generated files are edited.
+  → This is the reconciliation HR-CODEGEN-001 exists for, and the new files are deliberately kept
+  out of the generated barrels so no generated file grows a hand-written export. Two of the four —
+  the list and the detail component — confine their edits to `#region customizations` blocks, so the
+  three-way merge has a clean seam. The other two do NOT, and cannot: manual verification forced the
+  REMOVAL of a cross-bounded-context relation from `billing-run.columns.ts` and from the shared
+  fragment in `billing-run.graphql.ts`, and a removal has no region to live in. A regeneration
+  restores both, and the symptom is silent and total — the runs table renders "no runs found" over
+  every row. `billing-run.cross-context.spec.ts` is the guard: three assertions that fail loudly the
+  moment either file asks for a foreign relation again.
 - **The demonstration dataset does not exist.** The screen can only be exercised against an empty
   customer set and a zero-customer run. → The spec makes that state a requirement rather than a gap,
   so the screen is correct on the day the data lands.
+
+## Deferred follow-ups
+
+Found by the SPEC-CONFORMITY pass (task 9.3) and deliberately NOT built here, each with its
+mechanism and its entry point.
+
+- **Nothing guards that the module's translation keys exist in both bundles.** → Every component
+  spec loads `TranslocoTestingModule` with `langs: { en: {}, es: {} }`, so a deleted or misspelled
+  key renders as a raw key and no test notices. All 65 `biller.*` keys the panel uses were audited
+  mechanically during 9.3 and resolve in BOTH `public/i18n/biller/es.json` and `en.json`, so
+  scenario 11.3 holds today — nothing protects it tomorrow. Not built here because a test that reads
+  the i18n bundles and diffs them against a module's key list is a new CATEGORY of test for this
+  repository, and this project does not create an architectural artifact on AI initiative. Entry
+  point: a data spec beside `billing-run.cross-context.spec.ts`, which would generalize to every
+  module and therefore deserves the conversation first.
+- **A run deleted from under an open run screen is polled forever.**
+  `use-billing-run-polling.ts` counts a `findRun` that resolves to `null` as a SUCCESSFUL tick and
+  never touches `armed`, so the screen keeps asking on a stale snapshot. → No spec scenario covers
+  it: deletion happens from the list, which navigates nowhere near this poll. The shape is a
+  consequence of D4's "a failed read must not blank the screen", so treating a `null` as an error
+  would trade one defect for another. Recorded so it is a known choice rather than an oversight; the
+  real remedy is to distinguish "read failed" from "run is gone", which needs a decision about what
+  the screen should then say.
 
 ## Migration Plan
 

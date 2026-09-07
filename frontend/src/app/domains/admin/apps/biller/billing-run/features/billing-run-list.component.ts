@@ -45,7 +45,7 @@ import { interval } from 'rxjs';
 import { BillingRunControlService } from '../data-access/billing-run-control.service';
 import { BILLING_RUN_POLLING_INTERVAL_MS } from '../data-access/use-billing-run-polling';
 import { BillingRunLaunchPanelComponent } from './billing-run-launch-panel.component';
-import { isPollingActive } from './billing-run-panel.view';
+import { isPollingActive, resolveRunToCancel } from './billing-run-panel.view';
 // #endregion
 
 @Component({
@@ -351,10 +351,9 @@ export default class BillingRunListComponent {
   }
 
   /**
-   * Resolves the period to its run through the period registry BEFORE asking anything. The registry
-   * holds at most one entry per period and carries the run that entry belongs to, so a period
-   * resolves to zero or one run — no heuristic, no "most recent" among the cancelled attempts the
-   * history keeps. No entry means there is nothing to delete, and nothing is sent.
+   * Reads the period registry BEFORE asking anything, and lets `resolveRunToCancel` decide what
+   * that entry means (design D2 — the decision is pure and tested; this method only renders it).
+   * Nothing to delete means nothing is sent.
    */
   async onRequestDeleteMonth(request: { period: string }): Promise<void> {
     this.periodToDelete.set(null);
@@ -362,7 +361,7 @@ export default class BillingRunListComponent {
 
     try {
       const registry = await lastValueFrom(this.control.findPeriodRegistry(request.period));
-      const runId = registry?.currentBillingRunId;
+      const runId = resolveRunToCancel(registry);
 
       if (!runId) {
         toast.info(

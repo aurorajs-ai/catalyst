@@ -102,7 +102,12 @@ describe('BillingRunStepperComponent', () => {
 
     expect(rows()).toHaveLength(6);
     expect(rows().every((el) => el.dataset['status'] === 'pending')).toBe(true);
-    expect(fixture.nativeElement.querySelector('[data-testid="stepper-empty"]')).toBeNull();
+    // "Never an empty area between the launch and the first counter": every row carries its four
+    // counters at zero, so the operator reads six waiting stages rather than blank space.
+    expect(rows().every((el) => el.querySelectorAll('[data-testid^="stage-"]').length === 4)).toBe(
+      true,
+    );
+    expect(counter(Stage.SYNC, 'total')).toBe('0');
   });
 
   it.each([State.CREATED, State.VALIDATING])(
@@ -144,9 +149,36 @@ describe('BillingRunStepperComponent', () => {
     expect(counter(Stage.CUSTOMER, 'total')).toBe('0');
   });
 
-  it('shows the run state', () => {
+  // The badge itself, not the box around it: that box is unconditional in the template, so
+  // asserting its presence proved nothing. Transloco carries no bundle here, so the badge renders
+  // the key it was given — which is exactly the binding under test.
+  it('shows the state the run is actually in, not merely a place to show one', () => {
     setup(inFlight, State.IN_PROGRESS);
 
-    expect(fixture.nativeElement.querySelector('[data-testid="stepper-state"]')).not.toBeNull();
+    const badge = fixture.nativeElement.querySelector('[data-testid="stepper-state"]');
+    expect(badge.textContent).toContain(State.IN_PROGRESS);
+  });
+
+  it('shows a terminal state as readily as one in flight', () => {
+    setup(inFlight, State.COMPLETED_WITH_ERRORS);
+
+    const badge = fixture.nativeElement.querySelector('[data-testid="stepper-state"]');
+    expect(badge.textContent).toContain(State.COMPLETED_WITH_ERRORS);
+  });
+
+  // The bar takes a percentage and ignores `max`: bind the raw counters and a finished stage paints
+  // a two-percent stub, which is what the operator complained about. Assert what the DOM ends up
+  // with, because the arithmetic alone passing is what let that ship.
+  it('fills the whole track for a finished stage and leaves it empty for a failed one', () => {
+    setup(inFlight, State.IN_PROGRESS);
+
+    const bar = (stage: Stage) => row(stage).querySelector('[role="progressbar"]');
+
+    expect(bar(Stage.SYNC)!.getAttribute('aria-valuenow')).toBe('100');
+    expect(bar(Stage.SYNC)!.getAttribute('aria-valuemax')).toBe('100');
+    // 5 of 7 completed.
+    expect(bar(Stage.CUSTOMER)!.getAttribute('aria-valuenow')).toBe('71');
+    // Zero jobs draws no track at all rather than a full or an empty one.
+    expect(bar(Stage.PDF)).toBeNull();
   });
 });
