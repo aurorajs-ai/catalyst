@@ -1,0 +1,605 @@
+/**
+ * TDD spec for `scripts/backlog/prompt.ts` (tasks 4.2/4.3).
+ *
+ * Runner: `node --import tsx --test scripts/backlog/prompt.test.ts`
+ *
+ * Covers design.md's "Executor prompt contract": `assembleExecutorPrompt`'s five ordered blocks
+ * (task text, precomputed hook outputs, injected skill paths, the delegation contract verbatim,
+ * the operating envelope) plus retry inclusion (the prior `Blocked` comment and reviewer
+ * findings); `matchSkillPaths` against a small inline triggers index; `computeHookOutputs`'s
+ * runner invocation shapes (reset-then-drive, synthetic-stdin-shaped calls); and
+ * `extractDelegationContract`'s verbatim extraction of `catalyst-delegation`'s section 3 block.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, it } from 'node:test';
+import {
+  assembleExecutorPrompt,
+  buildFrontierAddendum,
+  buildFrontierPrompt,
+  buildHookPromptText,
+  computeHookOutputs,
+  extractDelegationContract,
+  matchSkillPaths,
+  parseAcceptanceCriteria,
+  parseDefinitionOfDone,
+  parseLastComment,
+  renderRetryBlock,
+  type HookRunners,
+} from './prompt.js';
+import { LANE, TASK_STATUS, type Task } from './types.js';
+
+const baseTask = (overrides: Partial<Task> = {}): Task => ({
+  id: 'AU-42',
+  status: TASK_STATUS.QUEUED,
+  tier: 'minor',
+  lane: LANE.LOCAL,
+  path: 'direct',
+  bc: 'o-auth',
+  filesToTouch: ['backend/src/@app/o-auth/session.service.ts'],
+  testCommand: 'pnpm --filter aurora-back test',
+  acceptanceCriteria: [],
+  definitionOfDone: [],
+  dependsOn: [],
+  attempts: 0,
+  priority: 1,
+  createdAt: 0,
+  ...overrides,
+});
+
+// ── buildHookPromptText ────────────────────────────────────────────────────────
+
+describe('buildHookPromptText', () => {
+  it('combines the bc and the declared files into one string', () => {
+    const text = buildHookPromptText(baseTask(), ['backend/src/@app/o-auth/session.service.ts']);
+    assert.equal(text, 'o-auth backend/src/@app/o-auth/session.service.ts');
+  });
+
+  // M9: the id used to lead this string, which made the hook match its own task prefix and inject a
+  // WHOLE task block — the same task text block 1 of the envelope already carries verbatim. The
+  // local worker read its task twice, in two formats, one of them describing an interactive Task
+  // Gate it has no business walking.
+  it('omits the task id, so the hook task block never fires inside the executor prompt', () => {
+    assert.ok(!buildHookPromptText(baseTask(), ['a.ts']).includes('AU-42'));
+  });
+
+  it('drops a missing bc without leaving a stray space', () => {
+    const text = buildHookPromptText(baseTask({ bc: undefined }), ['a.ts']);
+    assert.equal(text, 'a.ts');
+  });
+
+  it('comes back empty when the task declares neither a bc nor a file', () => {
+    assert.equal(buildHookPromptText(baseTask({ bc: undefined }), []), '');
+  });
+});
+
+// ── computeHookOutputs ─────────────────────────────────────────────────────────
+
+describe('computeHookOutputs', () => {
+  it('resets the injector cache before driving either hook', () => {
+    const calls: string[] = [];
+    const runners: HookRunners = {
+      resetInjectorCache: () => calls.push('reset'),
+      runInjectPromptContext: (prompt) => {
+        calls.push(`prompt:${prompt}`);
+        return '';
+      },
+      runBusinessRulesInjector: (filePath) => {
+        calls.push(`br:${filePath}`);
+        return '';
+      },
+    };
+
+    computeHookOutputs(runners, baseTask(), ['a.ts', 'b.ts']);
+
+    assert.equal(calls[0], 'reset');
+  });
+
+  it('drives runInjectPromptContext once with the task-derived prompt text', () => {
+    const promptsSeen: string[] = [];
+    const runners: HookRunners = {
+      resetInjectorCache: () => {},
+      runInjectPromptContext: (prompt) => {
+        promptsSeen.push(prompt);
+        return '';
+      },
+      runBusinessRulesInjector: () => '',
+    };
+
+    computeHookOutputs(runners, baseTask(), ['a.ts']);
+
+    assert.deepEqual(promptsSeen, [buildHookPromptText(baseTask(), ['a.ts'])]);
+  });
+
+  it('drives runBusinessRulesInjector once per declared file, in order', () => {
+    const filesSeen: string[] = [];
+    const runners: HookRunners = {
+      resetInjectorCache: () => {},
+      runInjectPromptContext: () => '',
+      runBusinessRulesInjector: (filePath) => {
+        filesSeen.push(filePath);
+        return '';
+      },
+    };
+
+    computeHookOutputs(runners, baseTask(), ['a.ts', 'b.ts', 'c.ts']);
+
+    assert.deepEqual(filesSeen, ['a.ts', 'b.ts', 'c.ts']);
+  });
+
+  it('maps blank hook output to a null promptContext and drops blank per-file results', () => {
+    const runners: HookRunners = {
+      resetInjectorCache: () => {},
+      runInjectPromptContext: () => '   ',
+      runBusinessRulesInjector: () => '',
+    };
+
+    const result = computeHookOutputs(runners, baseTask(), ['a.ts']);
+
+    assert.equal(result.promptContext, null);
+    assert.deepEqual(result.fileRules, []);
+  });
+
+  it('carries non-blank hook output through verbatim', () => {
+    const runners: HookRunners = {
+      resetInjectorCache: () => {},
+      runInjectPromptContext: () => '# Skills relevantes\n- foo',
+      runBusinessRulesInjector: (filePath) => (filePath === 'a.ts' ? 'BR-OAUTH-001 — ...' : ''),
+    };
+
+    const result = computeHookOutputs(runners, baseTask(), ['a.ts', 'b.ts']);
+
+    assert.equal(result.promptContext, '# Skills relevantes\n- foo');
+    assert.deepEqual(result.fileRules, [{ filePath: 'a.ts', context: 'BR-OAUTH-001 — ...' }]);
+  });
+});
+
+// ── matchSkillPaths ────────────────────────────────────────────────────────────
+
+describe('matchSkillPaths', () => {
+  const triggersIndex = {
+    skills: [
+      {
+        name: 'catalyst-langs',
+        path: '.claude/skills/catalyst-langs/SKILL.md',
+        triggers: ['i18n', 'idiomas', 'CommonLang'],
+      },
+      {
+        name: 'business-rules-guard',
+        path: '.claude/skills/business-rules-guard/SKILL.md',
+        triggers: ['cliter/business-rules', 'derogar'],
+      },
+    ],
+  };
+
+  it('matches a skill whose trigger appears in a declared file path', () => {
+    const matched = matchSkillPaths(['cliter/business-rules/o-auth.md'], triggersIndex);
+    assert.deepEqual(matched, ['.claude/skills/business-rules-guard/SKILL.md']);
+  });
+
+  it('returns no matches when no trigger appears in any declared file', () => {
+    const matched = matchSkillPaths(['backend/src/@app/o-auth/session.service.ts'], triggersIndex);
+    assert.deepEqual(matched, []);
+  });
+
+  it('is case-insensitive and deduplicates a skill matched by more than one file', () => {
+    const matched = matchSkillPaths(
+      ['frontend/src/@aurora/modules/I18N/foo.ts', 'frontend/src/environments/environment.type.ts (i18n)'],
+      triggersIndex,
+    );
+    assert.deepEqual(matched, ['.claude/skills/catalyst-langs/SKILL.md']);
+  });
+
+  it('returns matches sorted alphabetically by path', () => {
+    const matched = matchSkillPaths(['cliter/business-rules/x.md (i18n)'], triggersIndex);
+    assert.deepEqual(matched, [
+      '.claude/skills/business-rules-guard/SKILL.md',
+      '.claude/skills/catalyst-langs/SKILL.md',
+    ]);
+  });
+});
+
+// ── extractDelegationContract ──────────────────────────────────────────────────
+
+describe('extractDelegationContract', () => {
+  const skillMd = [
+    '## 2. Pre-flight before every Agent call',
+    '',
+    'Some unrelated section.',
+    '',
+    '## 3. Injectable contract blocks (copy verbatim into the prompt)',
+    '',
+    '```',
+    '## Skills to load before work',
+    'Read these files BEFORE starting the task:',
+    '- <repo-relative path to SKILL.md>',
+    '```',
+    '',
+    '## 4. Reading the returned fields',
+    '',
+    'Some other unrelated section.',
+  ].join('\n');
+
+  it('extracts exactly the fenced block under section 3', () => {
+    const contract = extractDelegationContract(skillMd);
+    assert.equal(
+      contract,
+      ['## Skills to load before work', 'Read these files BEFORE starting the task:', '- <repo-relative path to SKILL.md>'].join('\n'),
+    );
+  });
+
+  it('throws a descriptive error when section 3 is missing', () => {
+    assert.throws(() => extractDelegationContract('no section here'), /section 3/i);
+  });
+});
+
+// ── envelope extraction from `backlog task view --plain` text ─────────────────
+
+describe('parseAcceptanceCriteria / parseDefinitionOfDone', () => {
+  // Verbatim `backlog task view AU-2 --plain` output (captured 2026-09-06), the real shape these
+  // parsers must handle — checklist items numbered `#N`, a dashed underline under each heading,
+  // and a blank line ending each section.
+  const realTaskView = [
+    'Task AU-2 - Scratch inspection task',
+    '==================================================',
+    '',
+    'Status: ○ To Do',
+    'Priority: Medium',
+    'Type: task',
+    'Ordinal: 1000',
+    'Created: 2026-09-06 14:14 (UTC)',
+    'Labels: tier:minor, lane:local, path:direct, bc:scratch',
+    '',
+    'Description:',
+    '--------------------------------------------------',
+    'Test command: pnpm --filter backend test -- session.spec.ts',
+    '',
+    'Acceptance Criteria:',
+    '--------------------------------------------------',
+    '- [ ] #1 First AC',
+    '- [ ] #2 Second AC',
+    '',
+    'Definition of Done:',
+    '--------------------------------------------------',
+    '- [ ] #1 Scoped tests pass with the command declared in the task',
+    '- [ ] #2 Prettier and barrels lint pass on the diff',
+    '',
+  ].join('\n');
+
+  it('parses acceptance criteria stripped of their "- [ ] #N " prefix', () => {
+    assert.deepEqual(parseAcceptanceCriteria(realTaskView), ['First AC', 'Second AC']);
+  });
+
+  it('parses Definition of Done items the same way', () => {
+    assert.deepEqual(parseDefinitionOfDone(realTaskView), [
+      'Scoped tests pass with the command declared in the task',
+      'Prettier and barrels lint pass on the diff',
+    ]);
+  });
+
+  it('returns an empty array when a section heading is absent', () => {
+    assert.deepEqual(parseAcceptanceCriteria('Task AU-1\n\nNo sections here.\n'), []);
+  });
+
+});
+
+describe('parseLastComment', () => {
+  // Verbatim `backlog task view --plain` shape for the Comments section (captured 2026-09-06):
+  // heading, dashed underline, then `#N - <timestamp> (UTC)` followed by the comment body.
+  const withComments = [
+    'Comments:',
+    '--------------------------------------------------',
+    '#1 - 2026-09-06 14:10 (UTC)',
+    'First attempt failed on a flaky test.',
+    '',
+    '#2 - 2026-09-06 14:17 (UTC)',
+    'Push failed: no disk space. Please retry.',
+    '',
+  ].join('\n');
+
+  it('returns the most recent comment body', () => {
+    assert.equal(parseLastComment(withComments), 'Push failed: no disk space. Please retry.');
+  });
+
+  it('returns null when there is no Comments section', () => {
+    assert.equal(parseLastComment('Task AU-1\n\nNo comments here.\n'), null);
+  });
+
+  it('keeps a multi-paragraph comment whole, stopping only at the next comment heading', () => {
+    const multiline = [
+      'Comments:',
+      '--------------------------------------------------',
+      '#1 - 2026-09-06 14:10 (UTC)',
+      'Old comment.',
+      '',
+      '#2 - 2026-09-06 14:17 (UTC)',
+      'El scope check falló:',
+      '',
+      '- backend/src/x.ts no estaba declarado',
+      '- frontend/src/y.ts tampoco',
+      '',
+      'Declara ambos en "Files to touch" antes de reencolar.',
+      '',
+    ].join('\n');
+    assert.equal(
+      parseLastComment(multiline),
+      [
+        'El scope check falló:',
+        '',
+        '- backend/src/x.ts no estaba declarado',
+        '- frontend/src/y.ts tampoco',
+        '',
+        'Declara ambos en "Files to touch" antes de reencolar.',
+      ].join('\n'),
+    );
+  });
+
+  it('stops at the next --plain section heading when Comments is not the last block', () => {
+    const withTrailingSection = [
+      'Comments:',
+      '--------------------------------------------------',
+      '#1 - 2026-09-06 14:10 (UTC)',
+      'Cuerpo del comentario.',
+      '',
+      'Implementation Notes:',
+      '--------------------------------------------------',
+      'No forma parte del comentario.',
+      '',
+    ].join('\n');
+    assert.equal(parseLastComment(withTrailingSection), 'Cuerpo del comentario.');
+  });
+
+  it('stops a multi-paragraph comment at the NEXT comment heading, never swallowing it', () => {
+    const multiline = [
+      'Comments:',
+      '--------------------------------------------------',
+      '#1 - 2026-09-06 14:10 (UTC)',
+      'Primer párrafo.',
+      '',
+      'Segundo párrafo.',
+      '',
+      '#2 - 2026-09-06 14:17 (UTC)',
+      'El último.',
+      '',
+    ].join('\n');
+    assert.equal(parseLastComment(multiline), 'El último.');
+  });
+});
+
+// ── assembleExecutorPrompt ──────────────────────────────────────────────────────
+
+describe('assembleExecutorPrompt', () => {
+  const baseInput = {
+    task: 'Task AU-42: fix session expiry redirect',
+    hookOutputs: { promptContext: '# Skills relevantes\n- foo', fileRules: [{ filePath: 'a.ts', context: 'BR-1 — ...' }] },
+    skillPaths: ['.claude/skills/catalyst-langs/SKILL.md'],
+    contract: 'CONTRACT VERBATIM TEXT',
+    envelope: {
+      allowedFiles: ['a.ts'],
+      forbiddenPaths: ['o-auth/', 'iam/'],
+      testCommand: 'pnpm --filter backend test -- a.spec.ts',
+      taskId: 'AU-42',
+      editCommand: 'npx --loglevel=error tsx /repo/scripts/backlog/worker-edit.ts AU-42',
+      acceptanceCriteria: [
+        { index: 1, text: 'Expired-token requests redirect to /login' },
+        { index: 2, text: 'The redirect preserves the original path' },
+      ],
+      dod: ['Scoped tests pass'],
+    },
+  };
+
+  it('renders the five blocks in order: task, hook outputs, skill paths, contract, envelope', () => {
+    const prompt = assembleExecutorPrompt(baseInput);
+
+    const taskIdx = prompt.indexOf(baseInput.task);
+    const hookIdx = prompt.indexOf(baseInput.hookOutputs.promptContext);
+    const fileRuleIdx = prompt.indexOf('BR-1 — ...');
+    const skillIdx = prompt.indexOf(baseInput.skillPaths[0]);
+    const contractIdx = prompt.indexOf(baseInput.contract);
+    const envelopeIdx = prompt.indexOf(baseInput.envelope.testCommand);
+
+    assert.ok(taskIdx >= 0, 'task text missing');
+    assert.ok(hookIdx > taskIdx, 'hook output block out of order');
+    assert.ok(fileRuleIdx > taskIdx, 'per-file BR block out of order');
+    assert.ok(skillIdx > hookIdx && skillIdx > fileRuleIdx, 'skill paths block out of order');
+    assert.ok(contractIdx > skillIdx, 'contract block out of order');
+    assert.ok(envelopeIdx > contractIdx, 'envelope block out of order');
+  });
+
+  it('includes every envelope field', () => {
+    const prompt = assembleExecutorPrompt(baseInput);
+    assert.ok(prompt.includes('o-auth/'));
+    assert.ok(prompt.includes('iam/'));
+    assert.ok(prompt.includes('Expired-token requests redirect to /login'));
+    assert.ok(prompt.includes('Scoped tests pass'));
+  });
+
+  // J3: nothing in the prompt ever told the worker to tick anything, yet the pre-PR gate FAILS the
+  // attempt on any unchecked criterion. The whole lane was one instruction short of ever passing.
+  describe('the acceptance-criteria ticking instructions (J3)', () => {
+    it('renders each criterion with the #N index --check-ac actually takes', () => {
+      const prompt = assembleExecutorPrompt(baseInput);
+      assert.ok(prompt.includes('#1 Expired-token requests redirect to /login'));
+      assert.ok(prompt.includes('#2 The redirect preserves the original path'));
+    });
+
+    // K1: the raw `backlog task edit` is not granted any more — a prefix rule could not narrow the
+    // flags that followed it. The prompt must print the wrapper the launch actually granted, or the
+    // worker spends its turns on a command it is denied.
+    it('gives the exact wrapper command, scoped to the task id', () => {
+      const prompt = assembleExecutorPrompt(baseInput);
+      assert.ok(prompt.includes(`${baseInput.envelope.editCommand} --check-ac <N>`));
+      assert.ok(!prompt.includes('backlog task edit AU-42'), 'the ungranted raw CLI write must not be advertised');
+    });
+
+    // L6: the read is the same wrapper (`--view`). The separate `Bash(backlog task view <id>:*)`
+    // grant is gone, so a prompt still advertising the raw read sends the worker into a denial.
+    it('tells the worker to read its own task through the wrapper --view', () => {
+      const prompt = assembleExecutorPrompt(baseInput);
+      assert.ok(prompt.includes(`${baseInput.envelope.editCommand} --view`));
+      assert.ok(!prompt.includes('backlog task view AU-42'), 'the ungranted raw CLI read must not be advertised');
+    });
+
+    it('names the evidence flags, so a tick is never a bare claim', () => {
+      const prompt = assembleExecutorPrompt(baseInput);
+      assert.ok(prompt.includes('--append-notes'));
+    });
+
+    it('says the close BLOCKS the attempt when a criterion is left unchecked', () => {
+      const prompt = assembleExecutorPrompt(baseInput);
+      assert.match(prompt, /unchecked/i);
+      assert.match(prompt, /block/i);
+    });
+
+    // K1: "anything else is denied" was false — the granted prefix ended at the first flag, so a
+    // trailing `--status` was permitted. The wrapper is what refuses it, and the prompt says so
+    // rather than repeating a guarantee the permission layer never gave.
+    it('names the wrapper as the barrier instead of claiming everything else is denied', () => {
+      const prompt = assembleExecutorPrompt(baseInput);
+      assert.match(prompt, /worker-edit\.ts/);
+      assert.ok(!/anything else is denied/i.test(prompt));
+    });
+
+    it('forbids the flags that would let the worker re-status itself or rewrite its criteria', () => {
+      const prompt = assembleExecutorPrompt(baseInput);
+      for (const flag of ['--status', '--ac', '--title']) {
+        assert.ok(prompt.includes(flag), `the envelope must name ${flag} as forbidden`);
+      }
+    });
+  });
+
+  it('omits the retry section when no retry is given', () => {
+    const prompt = assembleExecutorPrompt(baseInput);
+    assert.ok(!/Retry/i.test(prompt));
+  });
+
+  it('includes the prior Blocked comment and reviewer findings on a retry, after the envelope', () => {
+    const prompt = assembleExecutorPrompt({
+      ...baseInput,
+      retry: { blockedComment: 'Push failed: no disk space', reviewerFindings: 'Missing null check on line 42' },
+    });
+
+    const envelopeIdx = prompt.indexOf(baseInput.envelope.testCommand);
+    const blockedIdx = prompt.indexOf('Push failed: no disk space');
+    const findingsIdx = prompt.indexOf('Missing null check on line 42');
+
+    assert.ok(blockedIdx > envelopeIdx, 'retry block out of order');
+    assert.ok(findingsIdx > blockedIdx);
+  });
+
+  it('renders "(none)" placeholders when hook outputs and skill paths are both empty', () => {
+    const prompt = assembleExecutorPrompt({
+      ...baseInput,
+      hookOutputs: { promptContext: null, fileRules: [] },
+      skillPaths: [],
+    });
+    assert.ok(prompt.includes('(none)'));
+  });
+});
+
+// ── G16: the frontier lane's retry needs the prior failure too ────────────────
+
+describe('buildFrontierPrompt', () => {
+  it('is the bare deterministic entry on the first attempt', () => {
+    assert.equal(buildFrontierPrompt('AU-12'), 'trabajemos AU-12');
+  });
+
+  it('appends the prior Blocked comment and reviewer findings on a retry', () => {
+    const prompt = buildFrontierPrompt('AU-12', {
+      blockedComment: 'scope-check-failed: tocó packages/cli/',
+      reviewerFindings: 'VERDICT: fail — el test no falla si rompes la lógica',
+    });
+
+    assert.ok(prompt.startsWith('trabajemos AU-12'));
+    assert.ok(prompt.includes('scope-check-failed: tocó packages/cli/'));
+    assert.ok(prompt.includes('el test no falla si rompes la lógica'));
+  });
+
+  it('reuses the same retry block the local lane renders, not a second copy of it', () => {
+    const retry = { blockedComment: 'motivo previo' };
+    assert.ok(buildFrontierPrompt('AU-12', retry).includes(renderRetryBlock(retry)));
+  });
+});
+
+// ── buildFrontierAddendum (L1) ────────────────────────────────────────────────
+//
+// The frontier worker used to be launched with NO system-prompt file at all: it read `CLAUDE.md`
+// through the harness, which says nothing about the dispatcher's wrapper — so it reached for
+// `backlog task edit`, was denied, and left every acceptance criterion unticked. The close's AC gate
+// then failed the attempt, every time, for a command nobody had told it about.
+
+describe('buildFrontierAddendum', () => {
+  const template = [
+    '# Dispatched worker',
+    '',
+    'The dispatcher already set {{TASK_ID}} to `In Progress`; never write the task status.',
+    '',
+    'Tick with `{{WORKER_EDIT_COMMAND}} --check-ac <N>`, read with `{{WORKER_EDIT_COMMAND}} --view`.',
+  ].join('\n');
+
+  const rendered = (): string =>
+    buildFrontierAddendum({ template, taskId: 'AU-42', mainCheckoutPath: '/Users/carlos/repo' });
+
+  it('renders the wrapper command bound to this attempt task id', () => {
+    assert.ok(rendered().includes('/Users/carlos/repo/scripts/backlog/worker-edit.ts AU-42 --check-ac <N>'));
+  });
+
+  it('substitutes every placeholder — a leftover would reach the worker as literal text', () => {
+    assert.ok(!/\{\{[A-Z_]+\}\}/.test(rendered()));
+  });
+
+  it('names the task id wherever the template asked for it', () => {
+    assert.match(rendered(), /AU-42 to `In Progress`/);
+  });
+
+  // The whole point of the addendum: the worker must never touch its own status, and the wrapper
+  // refuses `--status` anyway. Advertising it would spend turns on a denial.
+  it('never mentions --status', () => {
+    assert.ok(!rendered().includes('--status'));
+  });
+
+  it('refuses a template with an unknown placeholder rather than shipping it verbatim', () => {
+    assert.throws(
+      () => buildFrontierAddendum({ template: 'see {{SLOT_PATH}}', taskId: 'AU-42', mainCheckoutPath: '/repo' }),
+      /SLOT_PATH/,
+    );
+  });
+});
+
+// The REAL template, not a synthetic one: the builder can only refuse placeholders it does not
+// know, so everything else about the shipped file — that it renders with no leftover `{{...}}`, and
+// that it never advertises a flag the wrapper refuses — is only pinned here.
+describe('the shipped frontier addendum template', () => {
+  const rendered = buildFrontierAddendum({
+    template: fs.readFileSync(
+      path.join(import.meta.dirname, '..', '..', '.claude', 'skills', 'catalyst-backlog', 'frontier-worker-addendum.md'),
+      'utf8',
+    ),
+    taskId: 'AU-7',
+    mainCheckoutPath: '/main/checkout',
+  });
+
+  it('renders with no placeholder left behind', () => {
+    assert.ok(!/\{\{/.test(rendered), 'a leftover placeholder reaches the worker as literal text');
+  });
+
+  it('carries the wrapper command bound to this task, and its four flags', () => {
+    for (const flag of ['--check-ac', '--append-notes', '--plan', '--view']) {
+      assert.ok(rendered.includes(`/main/checkout/scripts/backlog/worker-edit.ts AU-7 ${flag}`), `missing ${flag}`);
+    }
+  });
+
+  // The addendum exists to stop the worker touching its own status. Naming the flag — even to refuse
+  // it — puts the string in front of a model that is looking for a way to close its task.
+  it('never names a flag the wrapper refuses', () => {
+    for (const refused of ['--status', '--acceptance-criteria', '--title', '--desc', '--dod']) {
+      assert.ok(!rendered.includes(refused), `the addendum must not advertise ${refused}`);
+    }
+  });
+
+  it('says the dispatcher owns the status and that a human gate ends the run', () => {
+    assert.match(rendered, /Never write the task status/);
+    assert.match(rendered, /status: needs-guidance/);
+  });
+});
