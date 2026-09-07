@@ -1,10 +1,10 @@
 ---
 id: AU-5
 title: 'Fix Arr.hasSameValues to compare element multiplicities, not just membership'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-07 16:39'
-updated_date: '2026-09-07 18:02'
+updated_date: '2026-09-07 18:51'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -182,5 +182,10 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 created: 2026-09-07 17:54
 ---
 open-pr failed on a stale GITHUB_TOKEN in the dispatcher shell; dispatcher-owned gh calls now run without GITHUB_TOKEN/GH_TOKEN so the keyring login is used. Retrying (attempt 3, last).
+---
+
+created: 2026-09-07 18:51
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
