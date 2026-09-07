@@ -105,13 +105,6 @@ export class BillerLaunchBillingRunBillingRunHandler {
 
     await this.syncQueue.add('sync', { runId });
 
-    // An EXPLICIT empty `relations` rather than `undefined`: the run declares `launchedByAccount`,
-    // which points at `iam/account` — another bounded context — and a relation that crosses one
-    // cannot be expressed in the Drizzle layer, so asking for it fails the whole launch with
-    // "Unknown relation launchedByAccount". The scalar `launchedByAccountId` is on the row and is
-    // all any caller needs; read the account through the cross-bounded-context port if a screen
-    // ever has to show it. See `docs/PRD-RELACIONES-CRUZADAS.md` (backlog AU-4) for the real fix,
-    // which belongs to the generator.
-    return this.findRunByIdService.main(runId, { relations: {} }, handlerMeta);
+    return this.findRunByIdService.main(runId, undefined, handlerMeta);
   }
 }

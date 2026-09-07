@@ -3,7 +3,7 @@ import { StatusBadge, type StatusColorMap } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { BillerBillingRunStateEnum } from '@src/src/app/aurora.types';
 import { HlmProgressImports } from '@spartan-ng/helm/progress';
-import { type StageStep } from './billing-run-panel.view';
+import { type StageStep } from '../data-access/billing-run.derive';
 
 /** Which colour each run state takes. The module owns the policy; `@aurora` only paints the token. */
 export const BILLING_RUN_STATE_COLORS: StatusColorMap = {

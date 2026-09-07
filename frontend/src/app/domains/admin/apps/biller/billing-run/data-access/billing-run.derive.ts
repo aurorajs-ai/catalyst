@@ -138,8 +138,9 @@ export function resolveRunToCancel(
   return registry?.currentBillingRunId ? registry.currentBillingRunId : null;
 }
 
-const MONTH_VALUE = /^(\d{4})-(\d{2})$/;
-const PERIOD = /^(\d{4})(\d{2})$/;
+// The month is RANGE-checked, not merely shaped: where `<input type="month">` degrades to a
+// plain text field the operator can type 2026-13, and a period of 202613 would reach the engine.
+const MONTH_VALUE = /^(\d{4})-(0[1-9]|1[0-2])$/;
 
 /**
  * `YYYY-MM` (what an `<input type="month">` holds) → `AAAAMM` (what the engine takes).
@@ -148,12 +149,6 @@ const PERIOD = /^(\d{4})(\d{2})$/;
 export function toPeriod(monthValue: string | null | undefined): string {
   const match = MONTH_VALUE.exec(monthValue ?? '');
   return match ? `${match[1]}${match[2]}` : '';
-}
-
-/** `AAAAMM` → `YYYY-MM`, the inverse of {@link toPeriod}. */
-export function toMonthValue(period: string | null | undefined): string {
-  const match = PERIOD.exec(period ?? '');
-  return match ? `${match[1]}-${match[2]}` : '';
 }
 
 /**

@@ -7,7 +7,7 @@ import { lucidePlay, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { toPeriod } from './billing-run-panel.view';
+import { toPeriod } from '../data-access/billing-run.derive';
 
 /**
  * The control plane above the runs table: pick a month, pick a cycle, launch it — or delete the
@@ -57,8 +57,20 @@ import { toPeriod } from './billing-run-panel.view';
 
       @if (canLaunch()) {
         <div class="flex flex-col gap-1">
-          <label class="text-muted-foreground text-xs">{{ t('biller.billing-run.Cycle') }}</label>
-          @if (cycles().length > 0) {
+          <label
+            class="text-muted-foreground text-xs"
+            for="billing-run-cycle"
+          >
+            {{ t('biller.billing-run.Cycle') }}
+          </label>
+          @if (cyclesUnknown()) {
+            <p
+              class="text-muted-foreground max-w-xs text-sm"
+              data-testid="cycles-unknown-message"
+            >
+              {{ t('biller.billing-run.CyclesUnavailable') }}
+            </p>
+          } @else if (availableCycles().length > 0) {
             <hlm-select
               class="w-40"
               data-testid="launch-cycle"
@@ -66,6 +78,7 @@ import { toPeriod } from './billing-run-panel.view';
               (ngModelChange)="cycle.set($event)"
             >
               <hlm-select-trigger
+                id="billing-run-cycle"
                 class="h-9 w-full"
                 size="sm"
               >
@@ -73,7 +86,7 @@ import { toPeriod } from './billing-run-panel.view';
               </hlm-select-trigger>
               <hlm-select-content *hlmSelectPortal>
                 <hlm-select-group>
-                  @for (option of cycles(); track option) {
+                  @for (option of availableCycles(); track option) {
                     <hlm-select-item [value]="option">{{ option }}</hlm-select-item>
                   }
                 </hlm-select-group>
@@ -126,8 +139,13 @@ import { toPeriod } from './billing-run-panel.view';
   `,
 })
 export class BillingRunLaunchPanelComponent {
-  /** Distinct billing cycles present in the customer master; empty means there is nothing to bill. */
-  readonly cycles = input.required<string[]>();
+  /**
+   * Distinct billing cycles present in the customer master. THREE states, and the difference
+   * matters on screen: a list means those are the cycles, an EMPTY list means the master was read
+   * and carries none, and `null` means the master is not known yet — the read has not answered, or
+   * it was refused. Only the empty list may claim anything about the master.
+   */
+  readonly cycles = input.required<string[] | null>();
   /** True while a launch is awaiting its answer, so a second press cannot double-launch. */
   readonly launching = input(false);
 
@@ -144,6 +162,11 @@ export class BillingRunLaunchPanelComponent {
     this.account.hasPermission('biller.billingRun.cancel'),
   );
 
+  /** True while the customer master has not been read, so no claim about it can be made. */
+  protected readonly cyclesUnknown = computed(() => this.cycles() === null);
+  /** The cycles to offer, with the unknown state flattened to none. */
+  protected readonly availableCycles = computed(() => this.cycles() ?? []);
+
   /** What the `<input type="month">` holds, `YYYY-MM`. */
   readonly monthValue = signal('');
   /** The month as the engine takes it, `AAAAMM`; empty while the control is empty or half-typed. */
@@ -154,7 +177,7 @@ export class BillingRunLaunchPanelComponent {
    * → none, because guessing which population to bill is worse than asking.
    */
   readonly cycle = linkedSignal<string[], string>({
-    source: this.cycles,
+    source: this.availableCycles,
     computation: (cycles, previous) =>
       previous?.value && cycles.includes(previous.value)
         ? previous.value

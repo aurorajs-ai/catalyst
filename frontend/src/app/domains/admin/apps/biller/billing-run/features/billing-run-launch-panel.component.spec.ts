@@ -10,7 +10,9 @@ const CANCEL = 'biller.billingRun.cancel';
 describe('BillingRunLaunchPanelComponent', () => {
   let fixture: ComponentFixture<BillingRunLaunchPanelComponent>;
 
-  function setup(options: { cycles?: string[]; launching?: boolean; permissions?: string[] } = {}) {
+  function setup(
+    options: { cycles?: string[] | null; launching?: boolean; permissions?: string[] } = {},
+  ) {
     const { cycles = ['C01'], launching = false, permissions = [LAUNCH, CANCEL] } = options;
 
     TestBed.configureTestingModule({
@@ -129,6 +131,31 @@ describe('BillingRunLaunchPanelComponent', () => {
     setup();
 
     expect(byTestId<HTMLButtonElement>('delete-month-button')!.disabled).toBe(true);
+  });
+
+  // Three states, not two. "No cycle to bill: no customer carries a billing cycle" is a claim about
+  // the customer master, and it must not be made when the master was never read — a cycles request
+  // that has not answered yet, or that was refused, is not an empty master.
+  it('says nothing about the customer master while the cycles are not known', () => {
+    setup({ cycles: null });
+
+    expect(byTestId('no-cycle-message')).toBeNull();
+    expect(byTestId('cycles-unknown-message')).not.toBeNull();
+    expect(byTestId('launch-cycle')).toBeNull();
+  });
+
+  it('keeps the launch unavailable while the cycles are not known', () => {
+    setup({ cycles: null });
+    typeMonth('2026-07');
+
+    expect(byTestId<HTMLButtonElement>('launch-button')!.disabled).toBe(true);
+  });
+
+  it('claims an empty master only once the master was actually read', () => {
+    setup({ cycles: [] });
+
+    expect(byTestId('no-cycle-message')).not.toBeNull();
+    expect(byTestId('cycles-unknown-message')).toBeNull();
   });
 
   it('offers no launch control without the launch permission', () => {

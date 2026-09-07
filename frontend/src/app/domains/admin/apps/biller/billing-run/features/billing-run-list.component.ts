@@ -39,13 +39,17 @@ import { getBillingRunStandaloneColumns } from '../billing-run.columns';
 import { BILLING_RUN_LIST_CONFIG } from '../data-access/billing-run.list-config';
 import { BillingRunListActionsCell } from './billing-run-list-actions-cell.component';
 // #region customizations
+import { DestroyRef, effect } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CurrentAccountService } from '@aurora';
 import { interval } from 'rxjs';
 import { BillingRunControlService } from '../data-access/billing-run-control.service';
-import { BILLING_RUN_POLLING_INTERVAL_MS } from '../data-access/use-billing-run-polling';
+import {
+  BILLING_RUN_POLLING_FAILURE_BUDGET,
+  BILLING_RUN_POLLING_INTERVAL_MS,
+} from '../data-access/use-billing-run-polling';
 import { BillingRunLaunchPanelComponent } from './billing-run-launch-panel.component';
-import { isPollingActive, resolveRunToCancel } from './billing-run-panel.view';
+import { isPollingActive, resolveRunToCancel } from '../data-access/billing-run.derive';
 // #endregion
 
 @Component({
@@ -224,10 +228,15 @@ export default class BillingRunListComponent {
   // #region customizations
   private readonly control = inject(BillingRunControlService);
   private readonly account = inject(CurrentAccountService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly deleteMonthDialog = viewChild<HlmAlertDialog>('deleteMonthDialog');
 
-  /** Distinct cycles in the customer master; the launch panel's dropdown is filled from these. */
-  protected readonly cycles = signal<string[]>([]);
+  /**
+   * Distinct cycles in the customer master; the launch panel's dropdown is filled from these.
+   * `null` until the master is actually read, so the panel can tell an EMPTY master from an
+   * unread one and never claim the first when it means the second.
+   */
+  protected readonly cycles = signal<string[] | null>(null);
   /** True while a launch awaits its answer, so a second press cannot double-launch. */
   protected readonly launching = signal(false);
   /** The period the confirmation dialog is naming, and the run the registry resolved it to. */
@@ -289,26 +298,55 @@ export default class BillingRunListComponent {
     // #region customizations
     // The cycle list is only read for an operator who can actually launch — a control that would
     // fail is not offered, and neither is the request that fills it.
-    if (this.account.hasPermission('biller.billingRun.launch')) {
+    //
+    // The permission has to be WAITED FOR, not merely asked. `hasPermission` answers false until
+    // the account load settles, that load is fired asynchronously and this route carries no
+    // permission guard to serialise it. A plain constructor check therefore races an HTTP round
+    // trip, and losing the race is silent and permanent: the read never happens, `cycles` stays
+    // unknown for the visit, and the panel — whose own gate IS reactive — renders the launch
+    // controls with no cycle to pick. The effect destroys itself the moment it has an answer, so
+    // this reads once per screen, exactly as before.
+    const awaitPermissions = effect(() => {
+      if (!this.account.permissionsLoaded()) return;
+      awaitPermissions.destroy();
+      if (!this.account.hasPermission('biller.billingRun.launch')) return;
+
       this.control
         .getCustomerCycles()
-        .pipe(takeUntilDestroyed())
+        .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
+          // An empty list is a read master with no cycle; a failure leaves `cycles` UNKNOWN, so the
+          // screen cannot claim the master is empty when it never managed to read it.
           next: (cycles) => this.cycles.set(cycles),
           error: () => {
-            // error displayed by GRAPHQL_ERROR_HANDLER
+            // message shown by GRAPHQL_ERROR_HANDLER
           },
         });
-    }
+    });
 
     // Shared tick: while the visible page still holds a run that can advance, re-run the SAME
     // paginate call the table already uses, so the operator watches the state badge and the
     // counters move without leaving the screen. One request per tick, no new document.
+    //
+    // The budget is not decoration. The table's refetch RE-THROWS, and the rows a failed tick
+    // leaves behind still read as in flight, so an unbounded tick against a downed API re-reads
+    // forever — an error toast and an unhandled rejection every three seconds, with nothing able
+    // to stop it. The run screen's own poll carries the same budget for the same reason.
     interval(BILLING_RUN_POLLING_INTERVAL_MS)
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
         if (document.hidden || !this.hasRunInFlight()) return;
-        void this.paginated.refetch();
+        if (this.consecutivePollFailures >= BILLING_RUN_POLLING_FAILURE_BUDGET) return;
+
+        this.paginated.refetch().then(
+          () => {
+            this.consecutivePollFailures = 0;
+          },
+          () => {
+            // The message itself is the shared error pipeline's; this only stops the bleeding.
+            this.consecutivePollFailures += 1;
+          },
+        );
       });
     // #endregion
   }
@@ -317,6 +355,8 @@ export default class BillingRunListComponent {
   private readonly hasRunInFlight = computed(() =>
     this.paginated.data().rows.some((row) => isPollingActive(row.state)),
   );
+  /** Consecutive failed ticks of the list poll; the budget above reads it. */
+  private consecutivePollFailures = 0;
   // #endregion
 
   // ─── methods ────────────────────────────────────────────────

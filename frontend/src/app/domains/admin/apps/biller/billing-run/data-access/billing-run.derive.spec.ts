@@ -11,9 +11,8 @@ import {
   resolveDistinctCycles,
   resolveRunToCancel,
   resolveStageSteps,
-  toMonthValue,
   toPeriod,
-} from './billing-run-panel.view';
+} from './billing-run.derive';
 
 /**
  * Pure-function seam for the billing control panel. Every decision the panel makes about what to
@@ -246,51 +245,26 @@ describe('resolveDistinctCycles', () => {
   });
 });
 
-describe('toPeriod / toMonthValue', () => {
+describe('toPeriod', () => {
   it('converts a month input value to the AAAAMM the engine takes', () => {
     expect(toPeriod('2026-07')).toBe('202607');
     expect(toPeriod('2026-12')).toBe('202612');
   });
 
-  it('converts an AAAAMM period back to a month input value', () => {
-    expect(toMonthValue('202607')).toBe('2026-07');
-    expect(toMonthValue('202612')).toBe('2026-12');
-  });
-
-  it('round-trips both ways', () => {
-    expect(toMonthValue(toPeriod('2026-07'))).toBe('2026-07');
-    expect(toPeriod(toMonthValue('202607'))).toBe('202607');
-  });
-
   it('returns an empty string for an absent or malformed value rather than a half-period', () => {
-    expect(toPeriod('')).toBe('');
     expect(toPeriod(null)).toBe('');
     expect(toPeriod(undefined)).toBe('');
+    expect(toPeriod('')).toBe('');
     expect(toPeriod('2026')).toBe('');
-    expect(toMonthValue('')).toBe('');
-    expect(toMonthValue(null)).toBe('');
-    expect(toMonthValue('2026')).toBe('');
-  });
-});
-
-describe('resolveRunToCancel', () => {
-  const registry = (currentBillingRunId: string | null) =>
-    ({ __typename: 'BillerBillingPeriod', id: 'p1', period: '202607', currentBillingRunId }) as never;
-
-  it('resolves the period to the ONE run its registry entry carries', () => {
-    expect(resolveRunToCancel(registry('run-7'))).toBe('run-7');
+    expect(toPeriod('2026-7')).toBe('');
   });
 
-  it('resolves a period with no registry entry to nothing to delete', () => {
-    expect(resolveRunToCancel(null)).toBeNull();
-    expect(resolveRunToCancel(undefined)).toBeNull();
-  });
-
-  // A registry row whose run is already gone is still nothing to delete, and must never fall back
-  // to guessing the most recent run of that period — the history keeps the cancelled attempts.
-  it('resolves an entry with no run to nothing to delete rather than guessing', () => {
-    expect(resolveRunToCancel(registry(null))).toBeNull();
-    expect(resolveRunToCancel(registry(''))).toBeNull();
+  // Where `<input type="month">` degrades to a plain text field the operator can type an impossible
+  // month, and nothing downstream would catch a period of 202613.
+  it('refuses a month that does not exist', () => {
+    expect(toPeriod('2026-00')).toBe('');
+    expect(toPeriod('2026-13')).toBe('');
+    expect(toPeriod('2026-99')).toBe('');
   });
 });
 

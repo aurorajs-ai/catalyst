@@ -169,6 +169,7 @@
     "Launch": "Launch billing",
     "LaunchRequested": "Billing run launched successfully.",
     "NoCycleToBill": "There is no cycle to bill: no customer in the master carries a billing cycle.",
+    "CyclesUnavailable": "The billing cycles could not be read. Reload the screen; if it persists, check that your account can read customers.",
     "DeleteMonth": "Delete the month's billing",
     "DeleteMonthTitle": "Delete the billing of {{period}}",
     "DeleteMonthConfirmation": "The invoices, lines and remittance of period {{period}} will be removed permanently. The deletion is physical and irreversible. Afterwards the month can be billed again.",
