@@ -4,7 +4,7 @@ title: Dispatch backlog tasks to local and frontier Claude Code workers
 status: In Progress
 assignee: []
 created_date: '2026-09-05 23:37'
-updated_date: '2026-09-07 19:12'
+updated_date: '2026-09-07 22:15'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -73,4 +73,19 @@ Still unmeasured: mid-rule `*` wildcard in Bash rules; compound-line splitting; 
 ## 9.2 evidence (2026-09-07) — frontier, path:sdd, security path (AU-3)
 Dispatched from the callback; Opus; 20 turns, 16 min, cost estimate 4.96 USD (cap 5 was still loaded for this run). Worker delegated to two Sonnet subagents, TDD on the backend handler (167 iam tests green), ticked the four ACs with notes, PR #96 opened (8 files, +419). 9.7 measured from its denials: compound lines are split and evaluated per segment (`ls && node -e` denied); a deny rule beats the read-only auto-allow (`find | head` denied); the declared test command was denied when piped (`| grep | tail`) — prompts now tell the worker to run it bare. Mid-rule `*` still unmeasured.
 Gaps found: the worker skipped the SDD flow (no openspec change) and no /security-review ran despite editing iam/ — the addendum now makes the path label binding and names the security gate. `Files to touch` in the task declared a wrong frontend path (`modules/` instead of `domains/`); the worker used the real one. Personal claude.ai MCP connectors were visible to the worker — now denied on the frontier lane.
+
+## 9.4 evidence (2026-09-07) — Complex on frontier, SDD decomposition (AU-6)
+AU-6 (ten native Postgres ENUM types inherited from Sequelize -> varchar) dispatched on the frontier lane, path:sdd. The worker created the OpenSpec change normalize-legacy-native-enums on task/AU-6, then split the work into five subtasks AU-6.1..AU-6.5 through worker-edit.ts --subtask --desc-file (the first attempt with --subtask and a quoted description was denied: a rule with a trailing quote never matches). The parent moved to Blocked with the split for a person to review; the person approved it in the session and AU-6.1 was queued. Measured and fixed on the way (PRs #98, #99, #100): subtasks created as tier:medium,lane:local were caught by guard 1 (tier-lane-mismatch); the Blocked comment now carries the worker report (needsGuidanceQuestion); db:check allowed on the frontier lane; parseDependencies read the Dependents subsection as dependencies and left AU-6.1 waiting; the close now regenerates the CLI mirror when the diff touches a mirrored root (PR #96 had failed the drift gate because a worker may not write packages/cli).
+AU-6.1 dispatched by a manual pass after PR #100 (slot dispatch-a, branch task/AU-6.1 from origin/task/AU-6). Chain: 6.1 -> 6.2 -> 6.3 -> 6.4 -> 6.5, each PR to task/AU-6; then the parent is re-queued to open its PR to main (9.5: parent derivation).
+
+Follow-ups recorded, not done:
+- Board commits: the reconciler message names only the status transition; a notes-only or AC-only write lands as a generic housekeeping commit. Decide whether the message should list the touched task ids.
+- packages/core-back/dist is tracked and rebuilt only at release; the packager rewrites it on a regen, so a mirror-regen on a slot ignores that artifact. Verify the release process tolerates a stale dist between releases.
+- AU-4 is not dispatchable: it changes packages/cli (FORBIDDEN_PATHS on both lanes). Work it in an interactive session in framework mode.
+- AU-2 (IAM account edit form) is a candidate for the second frontier direct run once the chain of AU-6 is done.
+
+## 9.7 measured (2026-09-07) — mid-rule `*`, Claude Code 2.1.263
+Probes with claude -p (Haiku, --setting-sources user with 0 allow rules, dontAsk, non read-only mkdir because echo is auto-approved): Bash(mkdir * end:*) does NOT match `mkdir mid end` (a mid-rule * combined with the :* suffix is a dead rule); Bash(mkdir * end) matches it (glob form works); Bash(mkdir aa * bb *) matches `mkdir aa mid bb tail1 tail2` but not `mkdir aa mid bb` nor `mkdir aa mid cc`; deny Bash(echo mid *) beats allow Bash(echo mid end:*) and the read-only auto-approval. Consequence: the five frontier rules `Bash(pnpm --filter * <script>:*)` were dead (tests ran only through the per-launch verbatim grant of the declared test command); fix in progress: glob pairs plus a loader that refuses a dead rule. README line 554 had asserted the opposite without measuring.
+
+AU-6.1 attempt 1 (2026-09-08, frontier, Opus, 52 turns, 9.5 min, estimate 5.66 USD, no cap): the worker read the change, planned, and wrote the migration folder by hand per D2; db:check was denied (dead mid-asterisk rule) and cp was denied, so it copied the 432 KB snapshot.json through Read/Write and left 167 bytes; the close failed at prettier --write (no parser for .sql; broken JSON). Fixes: frontier rules rewritten as glob pairs plus a loader that refuses a dead rule; close passes --ignore-unknown and excludes backend/src/database/migrations/drizzle/ from prettier; measured pnpm --filter aurora-back db:generate --name X --custom creates the chained snapshot and an empty migration.sql, db:check clean; AU-6.1 description rewritten to use it and to update D2; branch task/AU-6.1 cleaned with a commit dropping the truncated folder. Retry after the fix PR merges.
 <!-- SECTION:NOTES:END -->
