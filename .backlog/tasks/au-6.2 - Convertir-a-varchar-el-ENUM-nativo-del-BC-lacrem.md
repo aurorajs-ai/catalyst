@@ -1,7 +1,7 @@
 ---
 id: AU-6.2
 title: Convertir a varchar el ENUM nativo del BC lacrem
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-07 20:34'
 updated_date: '2026-09-07 22:47'
