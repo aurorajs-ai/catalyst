@@ -396,8 +396,13 @@ export function withBoardWriteRetry<T>(
   options: BoardWriteRetryOptions = BOARD_WRITE_RETRY_DEFAULTS,
 ): T {
   const sleep = options.sleep ?? defaultBlockingSleep;
+  // A non-positive `attempts` made the loop condition false on iteration 1: `run()` never executed,
+  // `lastError` stayed `undefined`, and `throw lastError` threw `undefined` instead of a real error —
+  // hiding whatever misconfiguration produced the bad count behind a useless stack trace. Guaranteed
+  // at least one real attempt runs, the same way every other bounded-retry helper in this file does.
+  const attempts = Math.max(1, options.attempts);
   let lastError: unknown;
-  for (let attempt = 1; attempt <= options.attempts; attempt += 1) {
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
       return run();
     } catch (error) {
@@ -406,10 +411,10 @@ export function withBoardWriteRetry<T>(
         throw error;
       }
       lastError = error;
-      if (attempt === options.attempts) {
+      if (attempt === attempts) {
         break;
       }
-      console.error(`dispatch.ts: board busy, retry ${attempt}/${options.attempts} for ${command}`);
+      console.error(`dispatch.ts: board busy, retry ${attempt}/${attempts} for ${command}`);
       sleep(options.baseDelayMs * attempt);
     }
   }
@@ -685,7 +690,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
       try {
         changedFiles = collectChangedFiles({ base, runGit: (args) => runIn('git', args, { cwd }) });
       } catch (error) {
-        return { ok: false, reason: 'format-lint-test-failed', question: `git no se pudo ejecutar: ${String(error)}` };
+        return { ok: false, reason: 'format-lint-test-failed', question: `git no se pudo ejecutar: ${describeExecFailure(error)}` };
       }
 
       const plan = planMechanicalChecks({
@@ -735,7 +740,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
       try {
         diff = collectAttemptDiff({ base, runGit: (args) => runIn('git', args, { cwd }) });
       } catch (error) {
-        return { ok: false, reason: 'reviewer-failed', question: `no se pudo obtener el diff: ${String(error)}` };
+        return { ok: false, reason: 'reviewer-failed', question: `no se pudo obtener el diff: ${describeExecFailure(error)}` };
       }
 
       return runReviewer({
@@ -810,7 +815,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         tickOwnedDod(mainCheckoutPath, task.id, readTask(), DOD_PR_OPENED);
         return { ok: true, compareUrl: output.trim() };
       } catch (error) {
-        return { ok: false, reason: 'open-pr-failed', question: String(error) };
+        return { ok: false, reason: 'open-pr-failed', question: describeExecFailure(error) };
       }
     },
     releaseSlot: () => {
@@ -1043,7 +1048,7 @@ export function buildHookRunners(
 }
 
 /**
- * Builds the local lane's full five-block executor prompt (design.md's "Executor prompt
+ * Builds the local lane's full six-block executor prompt (design.md's "Executor prompt
  * contract"; `prompt.ts`'s `assembleExecutorPrompt`). `taskText` is the same
  * `backlog task view --plain` output the board loader already knows how to fetch; the operating
  * envelope's acceptance criteria, Definition of Done, and test command are parsed back out of that

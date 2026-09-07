@@ -192,6 +192,111 @@ describe('buildCloseRunners — the reviewer failure carries the child stderr', 
   });
 });
 
+// R3: `formatLintTest`'s `collectChangedFiles` catch, the reviewer's `collectAttemptDiff` catch,
+// and `openPr`'s catch-all rendered a failing git/gh call through bare `String(error)` — a plain
+// `execFileSync` throw whose `message` is generic ("Command failed: git …") and whose `stderr`
+// holds the only useful text, exactly the defect `describeExecFailure` was written to fix
+// elsewhere (the reviewer's own subprocess, see above). None of these three call sites folded
+// stderr in, so the same silent-cause failure could still reach a `Blocked` comment.
+describe('buildCloseRunners — R3: git/gh stderr reaches the step question', () => {
+  it('formatLintTest renders the failing git call stderr into the question', () => {
+    const slot = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    const runners = buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      task: task(),
+      attempt: 1,
+      branch: 'task/AU-1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: {},
+      boardComplete: true,
+      slotPathFor: () => slot,
+      run: () => {
+        throw Object.assign(new Error('Command failed: git diff --name-only'), {
+          stderr: 'fatal: no se pudo leer el arbol de trabajo',
+        });
+      },
+      runCapturing: () => ({ status: 0, output: '' }),
+      viewTask: () => boardView(),
+    });
+
+    const result = runners.formatLintTest();
+
+    assert.equal(result.ok, false);
+    assert.equal(result.reason, 'format-lint-test-failed');
+    assert.match(result.question ?? '', /no se pudo leer el arbol de trabajo/);
+  });
+
+  it('reviewer renders the failing diff-collection git call stderr into the question', () => {
+    const slot = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    const runners = buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      task: task(),
+      attempt: 1,
+      branch: 'task/AU-1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: {},
+      boardComplete: true,
+      slotPathFor: () => slot,
+      run: (command) => {
+        if (command === 'git') {
+          throw Object.assign(new Error('Command failed: git add -N -A -- .'), {
+            stderr: 'fatal: index file corrupt',
+          });
+        }
+        return '';
+      },
+      runCapturing: () => ({ status: 0, output: '' }),
+      viewTask: () => boardView(),
+    });
+
+    const result = runners.reviewer();
+
+    assert.equal(result.ok, false);
+    assert.equal(result.reason, 'reviewer-failed');
+    assert.match(result.question ?? '', /index file corrupt/);
+  });
+
+  it('openPr puts the failing command stderr in the question, not just its bare message', () => {
+    const slot = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    const runners = buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      task: task(),
+      attempt: 1,
+      branch: 'task/AU-1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: {},
+      boardComplete: true,
+      slotPathFor: () => slot,
+      run: (command, args) => {
+        if (command === 'git' && args[0] === 'push') {
+          throw Object.assign(new Error('Command failed: git push'), {
+            stderr: '! [rejected] task/AU-1 -> task/AU-1 (non-fast-forward)',
+          });
+        }
+        return '';
+      },
+      runCapturing: () => ({ status: 0, output: '' }),
+      viewTask: () => boardView(),
+      runOsascript: () => {},
+    });
+
+    const result = runners.openPr();
+
+    assert.equal(result.ok, false);
+    assert.equal(result.reason, 'open-pr-failed');
+    assert.match(result.question ?? '', /non-fast-forward/);
+  });
+});
+
 describe('buildCloseRunners — no slot holds the task', () => {
   for (const step of ['scopeCheck', 'formatLintTest', 'reviewer', 'openPr'] as const) {
     it(`fails ${step} instead of running it against the main checkout`, () => {
@@ -994,6 +1099,40 @@ describe('withBoardWriteRetry', () => {
     );
 
     assert.deepEqual(sleeps, [250, 500, 750, 1000, 1250]);
+  });
+
+  // R4: `attempts: 0` (or negative) made the loop's condition false on iteration 1 — `run()` never
+  // executed, `lastError` stayed `undefined`, and `throw lastError` threw `undefined` instead of a
+  // real error, hiding whatever misconfiguration produced the bad count behind a useless stack
+  // trace with no message at all.
+  it('runs at least once even when attempts is 0 or negative', () => {
+    let calls = 0;
+    const result = withBoardWriteRetry(
+      'backlog task edit AU-5 -s In Progress',
+      () => {
+        calls += 1;
+        return 'ok';
+      },
+      { attempts: 0, baseDelayMs: 250 },
+    );
+
+    assert.equal(result, 'ok');
+    assert.equal(calls, 1);
+  });
+
+  it('rethrows the real busy error, not undefined, when attempts is non-positive', () => {
+    const original = busyError();
+    assert.throws(
+      () =>
+        withBoardWriteRetry(
+          'backlog task edit AU-5 -s In Progress',
+          () => {
+            throw original;
+          },
+          { attempts: -1, baseDelayMs: 250, sleep: () => {} },
+        ),
+      (error: unknown) => error === original,
+    );
   });
 });
 
