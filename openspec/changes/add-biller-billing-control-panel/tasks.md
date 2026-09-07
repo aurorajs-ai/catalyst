@@ -563,3 +563,16 @@ Decision 13 records, measured on this repository — not assumed from the backen
       goes out of sync if this is skipped. Fill each new rule's body by hand (the script scaffolds
       it as `state: proposed` with `[VERIFICAR]` markers; it never auto-fills the statement or the
       case table), then `pnpm br:generate && pnpm br:validate` green before committing.
+      **Two traps checked against `scripts/business-rules/promote.ts` BEFORE the run, so the
+      post-merge session does not discover them the hard way.** (1) The parser reads the section as a
+      BULLET LIST, not a table — this proposal's is a list, so the eight `mantiene`/`extiende`
+      actions and the two `Nuevas` will be seen. (2) It matches each action on ONE line
+      (`/—\s*(.+)$/`), and both `Nuevas` titles wrap over three lines because Prettier reflows
+      markdown at 100 characters. **The scaffolded titles will therefore arrive TRUNCATED**
+      mid-sentence ("…el fallo de un cliente cuyo"). That is not a reason to unwrap the bullets — a
+      one-line title would just be reflowed again — it is a reason to expect it: the statement is
+      written by hand in this same step anyway, per the instruction above. The `BR-BILLER en
+      \`biller/billing-run\`` prefix shape IS accepted by the parser (verified at
+      `promote.ts:79-81`), so the two new rules will land under the right aggregate.
+      Run `--dry-run` first: the archived path is what the script reads, so this cannot be rehearsed
+      before 10.3.
