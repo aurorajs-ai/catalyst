@@ -279,6 +279,89 @@ describe('parseTaskView — parent and dependencies', () => {
     assert.deepEqual(task.dependsOn, []);
     assert.equal(task.parentId, undefined);
   });
+
+  // AU-6.1 (2026-09-07): a task with only DEPENDENTS (nothing it depends on) had every branch
+  // under its "Dependency Graph:" heading read as a dependency, regardless of subsection — guard 3
+  // then waited on ids the task never declared, and a top-level task with a long dependents chain
+  // could never leave `Queued`. Verbatim `backlog task view AU-6.1 --plain` capture (main checkout,
+  // 2026-09-07), trimmed to the Dependency Graph section.
+  const DEPENDENTS_ONLY_VIEW = [
+    'Task AU-6.1 - Convertir a varchar los ENUM nativos del BC tools',
+    '==================================================',
+    '',
+    'Status: ○ Queued',
+    'Priority: Medium',
+    '',
+    'Dependency Graph:',
+    '--------------------------------------------------',
+    'Dependents (1 direct, 4 total):',
+    '└─ AU-6.2 - Convertir a varchar el ENUM nativo del BC northwind [To Do]',
+    '   └─ AU-6.3 - Convertir a varchar los ENUM nativos del BC sap-integration [To Do]',
+    '      └─ AU-6.4 - Convertir a varchar el ENUM nativo del BC iam [To Do]',
+    '         └─ AU-6.5 - Convertir a varchar los ENUM nativos del BC o-auth [To Do]',
+    '',
+    'Description:',
+    '--------------------------------------------------',
+    'Primera migracion de la cadena.',
+    '',
+  ].join('\n');
+
+  it('reports no dependencies for a task that only has DEPENDENTS (AU-6.1 regression)', () => {
+    const task = parseTaskView({ id: 'AU-6.1', output: DEPENDENTS_ONLY_VIEW, attempts: 0 });
+    assert.deepEqual(task.dependsOn, []);
+  });
+
+  // Verbatim `backlog task view AU-6.2 --plain` capture (main checkout, 2026-09-07), trimmed: BOTH
+  // subsections present, "Depends on" first and "Dependents" second, separated by a blank line.
+  const BOTH_SECTIONS_VIEW = [
+    'Task AU-6.2 - Convertir a varchar el ENUM nativo del BC northwind',
+    '==================================================',
+    '',
+    'Status: ○ To Do',
+    'Priority: Medium',
+    '',
+    'Dependency Graph:',
+    '--------------------------------------------------',
+    'Depends on (1 direct, 1 total):',
+    '└─ AU-6.1 - Convertir a varchar los ENUM nativos del BC tools [Queued]',
+    '',
+    'Dependents (1 direct, 3 total):',
+    '└─ AU-6.3 - Convertir a varchar los ENUM nativos del BC sap-integration [To Do]',
+    '   └─ AU-6.4 - Convertir a varchar el ENUM nativo del BC iam [To Do]',
+    '      └─ AU-6.5 - Convertir a varchar los ENUM nativos del BC o-auth [To Do]',
+    '',
+    'Description:',
+    '--------------------------------------------------',
+    'Segunda migracion de la cadena.',
+    '',
+  ].join('\n');
+
+  it('reads only the Depends on ids when both subsections are present, ignoring Dependents', () => {
+    const task = parseTaskView({ id: 'AU-6.2', output: BOTH_SECTIONS_VIEW, attempts: 0 });
+    assert.deepEqual(task.dependsOn, ['AU-6.1']);
+  });
+
+  it('reads every id in a "Depends on" tree that is itself nested (transitive dependencies)', () => {
+    const output = [
+      'Task AU-9 - A task with a chain of dependencies',
+      '==================================================',
+      '',
+      'Status: ○ To Do',
+      '',
+      'Dependency Graph:',
+      '--------------------------------------------------',
+      'Depends on (1 direct, 3 total):',
+      '└─ AU-8 - Direct dependency [To Do]',
+      '   └─ AU-7 - Transitive dependency [To Do]',
+      '      └─ AU-6 - Transitive dependency [Done]',
+      '',
+      'Description:',
+      '--------------------------------------------------',
+      'Depends transitively on the whole chain.',
+      '',
+    ].join('\n');
+    assert.deepEqual(parseTaskView({ id: 'AU-9', output, attempts: 0 }).dependsOn, ['AU-8', 'AU-7', 'AU-6']);
+  });
 });
 
 describe('parseTaskView — priority, age and attempts', () => {

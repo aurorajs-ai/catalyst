@@ -267,9 +267,10 @@ and Opus for `path:sdd`.
 ### Requirement: Dispatch close ordering
 
 The system SHALL close a dispatch in this order: board integrity check, mechanical scope
-verification specific to the lane, the format/lint/test triad, the local lane's reviewer (skipped on
-the frontier lane), the acceptance-criteria and Definition-of-Done gate, opening the PR, releasing
-the slot, recomputing the parent's derived state, and draining the next `Queued` task.
+verification specific to the lane, the format/lint/test triad, the CLI scaffold mirror regeneration,
+the local lane's reviewer (skipped on the frontier lane), the acceptance-criteria and
+Definition-of-Done gate, opening the PR, releasing the slot, recomputing the parent's derived state,
+and draining the next `Queued` task.
 
 The board integrity check runs FIRST because every later step trusts what the board says: it
 re-reads the task and fails the attempt when the status, the acceptance-criteria or
@@ -279,6 +280,14 @@ since launch, whether a worker or a person moved them.
 The triad runs scoped to the attempt's own changed files: Prettier per workspace that ships it, once
 to write and once to check that the write took, the barrels linter over the changed governed files,
 and then the task's own declared test command.
+
+The mirror regeneration runs the packager only when the attempt changed a source root the packager
+mirrors, taking those roots from the drift-check workflow's own path filter minus the mirror's own
+output directory; its output joins the attempt's diff and its commit. It runs after the triad
+because the triad rewrites the attempt's source files, and before the reviewer because the reviewer
+judges the diff that will be pushed. Because it runs after the scope verification, the mirror
+directory stays forbidden to the worker itself: a mirror path present before the regeneration is
+still a scope violation. A repository with no drift-check workflow skips the step.
 
 Opening the PR reuses the pull request already open on the task's branch when there is one, since a
 retry pushes to the same branch and that push has already updated it; it creates one only when the
@@ -295,6 +304,33 @@ branch has none.
 
 - **WHEN** the close reaches the PR step on a branch that already has an open pull request
 - **THEN** it reuses that pull request instead of failing on a duplicate creation
+
+#### Scenario: An attempt touching a mirrored root regenerates the CLI scaffold mirror
+
+- **WHEN** the close reaches the mirror step after an attempt that changed a source root the
+  packager mirrors into the CLI scaffold
+- **THEN** it regenerates the mirror before the reviewer and the acceptance gate, so the mirror
+  travels in the attempt's own commit and the pull request passes the drift check the worker itself
+  is forbidden from satisfying
+
+#### Scenario: An attempt touching no mirrored root does not run the packager
+
+- **WHEN** the close reaches the mirror step after an attempt whose changed files lie outside every
+  mirrored source root
+- **THEN** the packager is not run at all, since a repository-wide copy for nothing would cost the
+  attempt time and hand the reviewer a diff it has no reason to read
+
+#### Scenario: A failing mirror regeneration blocks the attempt
+
+- **WHEN** the packager fails while regenerating the mirror
+- **THEN** the close fails the attempt with the packager's own error output, saving the work before
+  blocking like any other mechanical step
+
+#### Scenario: A hand-written mirror edit is still a scope violation
+
+- **WHEN** the attempt itself changed a file under the CLI scaffold mirror before the close ran
+- **THEN** the mechanical scope verification fails it, since the scope verdict is taken before the
+  regeneration and the mirror is dispatcher-owned output rather than a worker's writing surface
 
 #### Scenario: Frontier close skips the extra reviewer
 

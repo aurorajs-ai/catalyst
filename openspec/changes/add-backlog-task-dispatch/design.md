@@ -160,7 +160,10 @@ flowchart TD
   LK -- yes --> BI{board still In Progress and criteria unchanged}
   BI -- yes --> V{completed and mechanical scope check by lane}
   V -- pass --> F[prettier write then check, lint-barrels, scoped test]
-  F -- pass --> RV{lane}
+  F -- pass --> MR{attempt touched a packager-mirrored root}
+  MR -- no --> RV
+  MR -- yes --> RG[regenerate the CLI scaffold mirror: node scripts/packager/publish.mjs]
+  RG -- pass --> RV{lane}
   RV -- local --> SR[sonnet reviewer: defects plus conformity per acceptance criterion]
   RV -- frontier --> AC[check AC and DoD with evidence]
   SR -- accepted --> AC
@@ -170,6 +173,7 @@ flowchart TD
   BI -- no --> SAVE
   V -- fail --> SAVE
   F -- fail --> SAVE
+  RG -- fail --> SAVE
   SR -- rejected --> SAVE
   E -- needs-guidance, timeout, budget, crash --> SAVE
   SAVE[SAVE WORK FIRST: WIP commit on task branch, push, write logs] --> PUSHED{push succeeded}
@@ -177,6 +181,16 @@ flowchart TD
   PUSHED -- yes --> BL[Blocked with cause, question, branch and compare link, log path, attempt plus one]
   BL --> REL2[release slot]
 ```
+
+The mirror regen sits between the triad and the reviewer because both edges are load-bearing: the
+triad's `prettier --write` rewrites the attempt's own source files, so a mirror copied before it
+would be stale immediately; and the reviewer judges the diff that will actually be pushed. It also
+sits AFTER the scope check, which is what keeps `packages/cli/` forbidden to the WORKER — the scope
+verdict is taken over the pre-regen file set, so a hand-written mirror edit is still a violation and
+the dispatcher-owned output arrives once the judging is done. The mirrored roots are read at close
+time from the slot's `.github/workflows/cli-template-drift-check.yml` `paths:` filter (minus
+`packages/cli/**`, which is packager output rather than a source root); a repo without that workflow
+— a generated project — skips the step entirely.
 
 A retry checks out the existing `task/AU-nn` branch: fresh context, same code, with the `Blocked`
 comment and the reviewer findings in the prompt. Starting over means deleting the remote branch before

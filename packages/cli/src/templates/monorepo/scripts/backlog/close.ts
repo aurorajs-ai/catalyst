@@ -316,6 +316,166 @@ export function runScopeCheck(input: RunScopeCheckInput): MechanicalStepResult {
   };
 }
 
+// ── mirror-regen: keeping the CLI scaffold mirror in step with the attempt ────
+
+/**
+ * Where the packager WRITES. `scripts/packager/publish.mjs` mirrors `backend/`, `frontend/` and the
+ * monorepo root into these three directories, and `.github/workflows/cli-template-drift-check.yml`
+ * fails a PR whose committed mirror no longer matches its sources.
+ *
+ * Measured defect (PR #96, dispatched task AU-3): the attempt edited `backend/src/@app/iam/**` and
+ * `frontend/src/app/domains/admin/apps/iam/**`, both mirrored roots, and the PR failed that gate.
+ * The worker could not fix it — `packages/cli/` is in `FORBIDDEN_PATHS`, correctly: the generator is
+ * not a dispatched worker's business — and no close step regenerated the mirror either, so ANY
+ * dispatched task touching a mirrored root could never pass CI on its own. This step closes that.
+ */
+const MIRROR_OUTPUT_PREFIX = 'packages/cli/src/templates/';
+
+/**
+ * The packager's own output root, subtracted from the mirrored-root list. The drift-check filter
+ * does not list it today — but if it ever did, a mirror file appearing in the diff would make this
+ * step regenerate on its own output, so the subtraction is what keeps "changed a SOURCE root" the
+ * question being asked.
+ */
+const MIRROR_OUTPUT_ROOT = 'packages/cli';
+
+/**
+ * `paths:` followed by its quoted list. Deliberately the SAME shape
+ * `scripts/packager/drift-check-paths.test.mjs` parses with — that test fails when a
+ * `copyMonorepo()` glob is missing from this list, which is precisely why the workflow is read at
+ * runtime here instead of the dispatcher keeping a second, silently divergent copy of the roots.
+ */
+const WORKFLOW_PATHS_BLOCK = /paths:\n((?:[ \t]*-[ \t]*'[^']*'\n?)+)/;
+
+/** A `/**`-suffixed glob is a subtree; anything else is one exact path. */
+const SUBTREE_GLOB_SUFFIX = '/**';
+
+/**
+ * The source roots the packager mirrors, read off the drift-check workflow's `paths:` filter.
+ * Returns `[]` when the workflow carries no parseable list — the caller treats that as "unknown",
+ * not as "nothing", since an unverifiable answer here is the same class of problem
+ * `runScopeCheck` refuses to trust.
+ */
+export function parseMirroredRoots(workflowYaml: string): string[] {
+  const block = WORKFLOW_PATHS_BLOCK.exec(workflowYaml);
+  if (!block) {
+    return [];
+  }
+  return [...block[1].matchAll(/'([^']+)'/g)]
+    .map((match) => match[1])
+    .filter((root) => root !== MIRROR_OUTPUT_ROOT && !root.startsWith(`${MIRROR_OUTPUT_ROOT}/`));
+}
+
+/**
+ * Whether this attempt changed anything the packager reads. A `backend/**`-shaped root matches its
+ * whole subtree; every other entry (`package.json`, `openspec/config.yaml`, `.prettierrc`) is an
+ * EXACT path — the packager copies that one file and no other, so matching it as a prefix would
+ * regenerate the whole mirror over an unrelated `backend-tools/package.json.bak`.
+ */
+export function touchesMirroredRoot(changedFiles: readonly string[], roots: readonly string[]): boolean {
+  const matches = (file: string, root: string): boolean => {
+    if (!root.endsWith(SUBTREE_GLOB_SUFFIX)) {
+      return file === root;
+    }
+    const directory = `${root.slice(0, -SUBTREE_GLOB_SUFFIX.length)}/`;
+    return file.startsWith(directory);
+  };
+  return changedFiles.some((file) => roots.some((root) => matches(file, root)));
+}
+
+export interface RunMirrorRegenInput {
+  /** From `resolveBaseRef` — the same base the scope check and the triad measure against. */
+  base: string;
+  /** Runs `git` in the slot; throws carry the child's stderr (the caller folds it in). */
+  runGit: (args: string[]) => string;
+  /**
+   * `.github/workflows/cli-template-drift-check.yml` as it stands IN THE SLOT, or `null` when the
+   * repo has none. A generated project is the `null` case: `copyMonorepo()` ships
+   * `scripts/backlog/**` but neither `.github/**` nor `scripts/packager/**`, so there is no mirror
+   * to keep there and no gate to satisfy.
+   */
+  driftCheckWorkflow: string | null;
+  /** Runs `node scripts/packager/publish.mjs` in the slot; throws on failure. */
+  runPackager: () => void;
+}
+
+export interface MirrorRegenResult extends MechanicalStepResult {
+  /** Whether the packager actually ran, as opposed to the step finding nothing to do. */
+  regenerated: boolean;
+  /** The mirror paths the regen left in the working tree, for the log. */
+  mirrorFiles: string[];
+}
+
+/** A factory, not a shared constant: every caller gets its own `mirrorFiles` array to hold. */
+const mirrorRegenSkipped = (): MirrorRegenResult => ({ ok: true, regenerated: false, mirrorFiles: [] });
+
+const mirrorRegenFailure = (question: string): MirrorRegenResult => ({
+  ok: false,
+  reason: 'mirror-regen-failed',
+  question,
+  regenerated: false,
+  mirrorFiles: [],
+});
+
+/**
+ * Regenerates the CLI scaffold mirror when — and only when — the attempt touched a root the
+ * packager reads. The regen's output lands in the working tree and is picked up by the `git add -A`
+ * `open-pr` already runs, so the mirror travels in the attempt's own commit and its PR passes the
+ * drift gate.
+ *
+ * It is NOT unconditional: `publish.mjs` is a repo-wide copy of `backend/`, `frontend/` and half the
+ * root, and running it on an attempt that changed a `cliter/*.aurora.yaml` and nothing else would
+ * spend that cost — and put a several-thousand-file mirror diff in front of the reviewer — for no
+ * reason at all.
+ *
+ * The scope check's silence about `packages/cli/src/templates/**` is the STEP ORDER, not a hole in
+ * `FORBIDDEN_PATHS`: `scope-check` already returned its verdict over the pre-regen file set, so a
+ * mirror path the WORKER wrote by hand is still a violation, and this dispatcher-owned output
+ * simply arrives after the judging is done.
+ */
+export function runMirrorRegen(input: RunMirrorRegenInput): MirrorRegenResult {
+  if (input.driftCheckWorkflow === null) {
+    return mirrorRegenSkipped();
+  }
+
+  const roots = parseMirroredRoots(input.driftCheckWorkflow);
+  if (roots.length === 0) {
+    return mirrorRegenFailure(
+      'cli-template-drift-check.yml existe pero no se pudo leer su lista paths:, así que no se sabe qué raíces ' +
+        'espeja el packager. Sin esa lista el espejo no se puede regenerar con criterio.',
+    );
+  }
+
+  let changedFiles: string[];
+  try {
+    changedFiles = collectChangedFiles({ base: input.base, runGit: input.runGit });
+  } catch (error) {
+    return mirrorRegenFailure(`git no se pudo ejecutar: ${String(error)}`);
+  }
+
+  if (!touchesMirroredRoot(changedFiles, roots)) {
+    return mirrorRegenSkipped();
+  }
+
+  try {
+    input.runPackager();
+  } catch (error) {
+    return mirrorRegenFailure(`el packager falló al regenerar el espejo del scaffold: ${String(error)}`);
+  }
+
+  // Re-read AFTER the regen: the mirror files it just wrote are part of this attempt's diff from
+  // here on — the reviewer reads them, and `open-pr`'s `git add -A` commits them.
+  let afterRegen: string[];
+  try {
+    afterRegen = collectChangedFiles({ base: input.base, runGit: input.runGit });
+  } catch (error) {
+    return mirrorRegenFailure(`git no se pudo ejecutar tras regenerar el espejo: ${String(error)}`);
+  }
+
+  const mirrorFiles = afterRegen.filter((file) => file.startsWith(MIRROR_OUTPUT_PREFIX));
+  return { ok: true, regenerated: true, mirrorFiles };
+}
+
 export interface CollectAttemptDiffInput {
   base: string;
   runGit: (args: string[]) => string;
@@ -712,6 +872,7 @@ export type CloseStep =
   | { kind: 'board-check' }
   | { kind: 'scope-check' }
   | { kind: 'format-lint-test' }
+  | { kind: 'mirror-regen' }
   | { kind: 'reviewer' }
   | { kind: 'ac-check' }
   | { kind: 'open-pr' }
@@ -852,7 +1013,24 @@ export function planClose(input: PlanCloseInput): ClosePlan {
     // `board-check` FIRST: every step after it trusts what the board says — the scope check reads
     // the declared files, the triad the test command, the pre-PR gate and the reviewer the
     // acceptance criteria. Verifying the board last would mean verifying it after acting on it.
-    const steps: ClosePlan = [{ kind: 'board-check' }, { kind: 'scope-check' }, { kind: 'format-lint-test' }];
+    //
+    // `mirror-regen` sits between the triad and the reviewer, and BOTH edges are load-bearing:
+    //   - AFTER `format-lint-test`, because that step runs `prettier --write` over the attempt's own
+    //     source files. A mirror regenerated before it would be a byte-copy of the UNFORMATTED
+    //     source and would be stale again the moment the triad rewrote it — the exact drift this
+    //     step exists to close.
+    //   - BEFORE `reviewer` and `ac-check`, because the reviewer judges the diff that will actually
+    //     be pushed. Regenerating afterwards would put thousands of mirror lines in the PR that no
+    //     reviewer ever saw, and would leave the gate reading a tree the PR does not contain.
+    //   - AFTER `scope-check`, which is what keeps `packages/cli/` forbidden for the WORKER: the
+    //     scope verdict is taken over the pre-regen file set, so a hand-written mirror edit is still
+    //     a violation, and this dispatcher-owned output arrives after the judging is done.
+    const steps: ClosePlan = [
+      { kind: 'board-check' },
+      { kind: 'scope-check' },
+      { kind: 'format-lint-test' },
+      { kind: 'mirror-regen' },
+    ];
     if (input.lane === LANE.LOCAL) {
       steps.push({ kind: 'reviewer' });
     }
@@ -893,6 +1071,7 @@ export interface CloseRunners {
   boardCheck: () => MechanicalStepResult;
   scopeCheck: () => MechanicalStepResult;
   formatLintTest: () => MechanicalStepResult;
+  mirrorRegen: () => MechanicalStepResult;
   reviewer: () => MechanicalStepResult;
   acCheck: () => MechanicalStepResult;
   openPr: () => OpenPrResult;
@@ -1008,6 +1187,15 @@ export function executeClose(plan: ClosePlan, runners: CloseRunners, context: Ex
         executed.push('formatLintTest');
         if (!result.ok) {
           divert(result.reason ?? 'format-lint-test-failed', result.question, undefined);
+          return executed;
+        }
+        break;
+      }
+      case 'mirror-regen': {
+        const result = attempt('mirror-regen', runners.mirrorRegen);
+        executed.push('mirrorRegen');
+        if (!result.ok) {
+          divert(result.reason ?? 'mirror-regen-failed', result.question, undefined);
           return executed;
         }
         break;

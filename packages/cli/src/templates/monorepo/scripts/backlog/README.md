@@ -782,6 +782,44 @@ attempt deleted is still a changed file, and neither tool can read a path that i
 Both receive their file list after a `--` separator, so a changed path beginning with a dash is read
 as a file and not as a flag.
 
+**Then the CLI scaffold mirror is regenerated, when — and only when — the attempt touched a root the
+packager reads.** `scripts/packager/publish.mjs` mirrors `backend/`, `frontend/` and much of the
+monorepo root into `packages/cli/src/templates/{backend,frontend,monorepo}`, and CI's
+`Check mirror <-> source drift` fails any PR whose committed mirror no longer matches its sources.
+A dispatched worker cannot satisfy that gate itself: `packages/cli/` is in `FORBIDDEN_PATHS` —
+correctly, the generator is not a worker's business — so before this step existed, **any dispatched
+task touching a mirrored root could never pass CI on its own** (measured: PR #96, task AU-3, which
+edited `backend/src/@app/iam/**` and `frontend/src/app/domains/admin/apps/iam/**` and failed the
+gate with "The committed CLI scaffold mirror is out of date").
+
+- **Which roots count** is read at close time from the slot's own
+  `.github/workflows/cli-template-drift-check.yml` — its `paths:` filter, minus `packages/cli/**`
+  (packager OUTPUT, not a source root). That list is not copied into the dispatcher, because
+  `scripts/packager/drift-check-paths.test.mjs` already fails when a `copyMonorepo()` glob is
+  missing from it: reading the file that is kept in lockstep is one source of truth, a second
+  hardcoded copy would be a third thing to drift.
+- **It is conditional.** `publish.mjs` is a repo-wide copy; running it on an attempt that changed
+  only a `cliter/*.aurora.yaml` would spend that cost and put a several-thousand-file mirror diff in
+  front of the reviewer for nothing.
+- **Where it sits is the whole design.** AFTER the triad, because `prettier --write` rewrites the
+  attempt's own source files — a mirror copied before it would be a byte-copy of the unformatted
+  source and stale the moment the triad ran. BEFORE the reviewer and the pre-PR gate, because the
+  reviewer judges the diff that will actually be pushed. And AFTER the scope check, which is what
+  keeps `packages/cli/` forbidden **to the worker**: the scope verdict is taken over the pre-regen
+  file set, so a mirror path the worker wrote by hand is still a scope violation, and the
+  dispatcher-owned output only appears once the judging is done. There is no exemption in
+  `checkScope` at all — the ordering is the exemption.
+- The regenerated files stay in the working tree and travel in the attempt's own commit
+  (`open-pr` already runs `git add -A`).
+- **A failing packager fails the attempt** (`mirror-regen-failed`, work saved then `Blocked` like
+  any other step), with the child's stderr folded in through `describeExecFailure` — an
+  `execFileSync` throw says only "Command failed: node scripts/packager/publish.mjs" on its own.
+- **A repo with no drift-check workflow skips the step entirely.** A generated project is that case:
+  `copyMonorepo()` ships `scripts/backlog/**` but neither `.github/**` nor `scripts/packager/**`, so
+  there is no mirror to keep and no gate to satisfy. A workflow that IS there but whose `paths:`
+  list does not parse fails instead — unknown roots make the question unanswerable, and an
+  unverifiable answer is the one thing this close refuses to trust.
+
 The reviewer step (local lane) is spawned isolated from the harness — `--strict-mcp-config` keeps
 every MCP server out, `--disable-slash-commands` removes the command surface, `--setting-sources
 user` keeps the project's 43 allow rules out — plus an explicit deny list covering `Edit`, `Write`,
