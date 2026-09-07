@@ -4,7 +4,7 @@ title: Dispatch backlog tasks to local and frontier Claude Code workers
 status: In Progress
 assignee: []
 created_date: '2026-09-05 23:37'
-updated_date: '2026-09-06 00:05'
+updated_date: '2026-09-07 15:57'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -48,4 +48,15 @@ El harness de Aurora Catalyst solo se ejecuta en sesiones interactivas. Queremos
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-09-06: propuesta completa en openspec/changes/add-backlog-task-dispatch (proposal, design, 3 specs, tasks: 53 tareas en 10 fases). openspec validate --strict OK. Consentimiento del usuario a los seis artefactos arquitectonicos dado sobre la propuesta. Pendiente: /opsx:apply.
+
+## Judgment Day (2026-09-07) — ESCALATED, 12 rounds
+
+Suites: backlog 205 -> 789, hooks 208 -> 214; strict tsc clean; openspec validate --strict valid.
+Rounds 1-3 closed 6 wiring CRITICALs (WIP commit type, prettier location, AC gate before PR, slot provisioning, worker PID, backlog grant). Rounds 4-8 hardened the frontier lane (credentials, writable hooks, inherited git commit, worker-edit.ts wrapper, explicit allow list). Rounds 9-12 built the permission composition (settings sources user+project, coverage-aware deny, guard 1b).
+
+Follow-ups left open (exposure nil on this machine: the user settings file has 0 allow rules):
+- guards.ts: a USER-file relative path rule (Edit(Documents/**)) reads as covered by Edit(./**) and is neither denied nor blocked; ancestor globs (../**, ~/**) fall through to a deny that would revoke the slot's Edit(./**). Fix: resolve against the slot path; user path rules covered only by a bare grant.
+- guards.ts: PATH_TOOLS vs FILE_TOOLS asymmetry between the user-source check and the escalation; permissionConflictComment wording for the user-source branch.
+- guards.test.ts: assert the conflict kind for the user-file bare Edit case; cover Read/Write in the FILE_TOOLS loops.
+- Phase 9 (task 9.7) must measure: deny beats allow from any source; mid-rule `*` as wildcard; compound-line splitting before rule matching.
 <!-- SECTION:NOTES:END -->
