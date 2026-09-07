@@ -721,4 +721,22 @@ describe('the shipped frontier addendum template', () => {
     assert.match(rendered, /o-auth\//);
     assert.match(rendered, /iam\//);
   });
+
+  // AU-6: measured four `--subtask` invocations out of five DENIED by the Bash permission matcher
+  // for `--desc $'…\n…'` — `$'` reads to it as a `$` expansion, not a quoted literal. The addendum
+  // may still WARN about that quoting in prose (hence no blanket "no $'" assertion) — what it must
+  // never do again is MODEL it as the copy-paste example.
+  it("never models --desc \$'…' as the copy-paste example, and points to --desc-file instead", () => {
+    assert.ok(!rendered.includes("--desc $'"), 'the addendum must not demonstrate the ANSI-C quoting that gets denied');
+    assert.match(rendered, /--desc-file/);
+  });
+
+  // AU-6: the split subtasks of a Complex task's SDD design phase implement an EXISTING OpenSpec
+  // change — a subtask labelled path:sdd must run /opsx:apply on it, never re-propose it.
+  it('says path:sdd on an existing OpenSpec change means /opsx:apply, never a second /opsx:propose', () => {
+    const flat = rendered.replace(/\s+/g, ' ');
+    assert.match(flat, /openspec\/changes\/<name>/);
+    assert.match(flat, /opsx:apply <name>/);
+    assert.match(flat, /never a second `?\/opsx:propose/i);
+  });
 });

@@ -608,6 +608,58 @@ describe('runOnce', () => {
     assert.equal(result.outcome.kind, 'dispatched');
     assert.deepEqual(calls.slice(calls.indexOf('spawnWorker')), ['spawnWorker', 'finishAttempt', 'saveWork', 'block', 'releaseSlot', 'stopHeartbeat']);
   });
+
+  // AU-6: the Blocked comment used to carry only the reason, the branch and the log path for a
+  // needs-guidance outcome — never the worker's own report. `block`'s `details.question` is where
+  // `entry.ts` must now attach it.
+  it('attaches the worker\'s final report to the Blocked details on a needs-guidance outcome', async () => {
+    const calls: string[] = [];
+    let blockedQuestion: string | undefined;
+    const ctx = makeRunOnceContext(
+      {
+        tasks: [baseTask()],
+        spawnWorker: async (_launch, onLine) => {
+          calls.push('spawnWorker');
+          onLine(
+            JSON.stringify({
+              type: 'assistant',
+              message: { role: 'assistant', content: [{ type: 'text', text: 'status: needs-guidance' }] },
+            }),
+          );
+          onLine(
+            JSON.stringify({
+              type: 'result',
+              subtype: 'success',
+              is_error: false,
+              result: 'No pude confirmar el alcance exacto.\n\nstatus: needs-guidance',
+            }),
+          );
+        },
+      },
+      calls,
+    );
+    ctx.buildCloseRunners = () => ({
+      boardCheck: () => ({ ok: true }),
+      scopeCheck: () => ({ ok: true }),
+      formatLintTest: () => ({ ok: true }),
+      reviewer: () => ({ ok: true }),
+      acCheck: () => ({ ok: true }),
+      openPr: () => ({ ok: true }),
+      releaseSlot: () => {},
+      recomputeParent: () => {},
+      drain: () => {},
+      saveWork: () => ({ pushSucceeded: true }),
+      block: (details) => {
+        blockedQuestion = details.question;
+      },
+      blockKeepSlot: () => {},
+    });
+
+    const result = await runOnce(ctx);
+
+    assert.equal(result.outcome.kind, 'dispatched');
+    assert.equal(blockedQuestion, 'No pude confirmar el alcance exacto.\n\nstatus: needs-guidance');
+  });
 });
 
 // ── J9: the close only runs while this pass still owns the task's lock ────────

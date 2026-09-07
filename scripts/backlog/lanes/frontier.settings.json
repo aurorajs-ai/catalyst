@@ -21,6 +21,8 @@
       "Bash(pnpm --filter * test:*)",
       "Bash(pnpm --filter * exec prettier --check:*)",
       "Bash(pnpm --filter * exec tsc --noEmit:*)",
+      "Bash(pnpm --filter * db:generate:*)",
+      "Bash(pnpm --filter * db:check:*)",
       "mcp__plugin_engram_engram__mem_search",
       "mcp__plugin_engram_engram__mem_context",
       "mcp__plugin_engram_engram__mem_save",

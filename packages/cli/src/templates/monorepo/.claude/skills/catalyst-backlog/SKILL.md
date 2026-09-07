@@ -216,20 +216,36 @@ second mode:
 ```bash
 npx --loglevel=error tsx scripts/backlog/worker-edit.ts AU-10 --subtask \
   --title "IPC bridge" \
-  --desc $'Bootstrap the IPC channel between renderer and main process.\n\nTest command: pnpm --filter aurora-desktop test' \
+  --desc-file .claude/worktrees/dispatch-b/subtask-desc.txt \
   --labels tier:medium,lane:frontier,path:direct,bc:desktop \
   --ac "Renderer can invoke a main-process handler and receive its result" \
   --priority Medium --type feature --depends-on AU-9
 ```
 
+**Never quote a multi-line `--desc` with `$'…\n…'` (ANSI-C quoting).** AU-6 measured four `--subtask`
+invocations out of five DENIED by the Bash permission matcher for exactly that shape — `$'` reads to
+it as a `$` expansion, not a quoted literal, so the command is refused before it ever reaches this
+wrapper. Write the description to a file with the Write tool, inside the worker's own slot, and pass
+`--desc-file <path>` instead (relative, no `..` segment, must exist) — `--desc` and `--desc-file` are
+mutually exclusive.
+
 `<parentId>` is always the worker's own dispatched task — the wrapper refuses a `--parent` flag in
 the argv for the same reason it refuses `-s`/`--status`: the parent is what `BACKLOG_TASK_ID`
-already names, not something the argv gets to reassert. `--title`, `--desc` and `--labels` are
-mandatory; `--labels` must carry exactly one `tier:`/`lane:`/`path:`/`bc:` with legal values
-(`tier:complex` still forces `lane:frontier`), and `--desc` must carry a `Test command:` line the
+already names, not something the argv gets to reassert. `--title` and `--labels` are mandatory, plus
+exactly one of `--desc`/`--desc-file`; `--labels` must carry exactly one `tier:`/`lane:`/`path:`/`bc:`
+with legal values (`tier:complex` still forces `lane:frontier`, and **`lane:local` forces
+`tier:minor`** — AU-6 measured this the other way open: only the complex case was refused, so a
+`tier:medium` subtask reached `lane:local`, guard 1 let it through, and `resolveLane` only threw
+later, after a slot was already taken), and the description must carry a `Test command:` line the
 same allowlist (`resolveTestCommand`) accepts — plus a `Files to touch:` line when the subtask is
 `lane:local`. A subtask that fails any of that is refused before `backlog task create` ever runs,
 exit code 2, same as every other refusal this wrapper reports.
+
+If the task's `References:` or description names an EXISTING OpenSpec change under
+`openspec/changes/<name>` — the usual case for a subtask of a split Complex task — `path:sdd` on
+that subtask means `/opsx:apply <name>` on its slice of that change's `tasks.md`, never a second
+`/opsx:propose`: the change already exists, and re-proposing it would fork the design the split
+already agreed on.
 
 After creating the subtasks this way, the worker reports `status: needs-guidance` with the split
 summary — never `completed` — because the parent's move to `Blocked` for a person to review the

@@ -48,6 +48,12 @@ rule ("RECOMMEND SDD via `/opsx:explore` and let the user choose") does not appl
 person to choose, so the label is the decision. Budget or turn pressure is never a reason to skip a
 gate — stop and report `status: needs-guidance` instead of shortcutting one.
 
+**Check for an existing change before proposing a new one.** If the task's `References:` line or its
+description names an existing OpenSpec change under `openspec/changes/<name>` (a subtask of a split
+Complex task usually does — check both before assuming there is none), `path:sdd` means
+`/opsx:apply <name>` on your slice of that change's `tasks.md`, never a second `/opsx:propose` on top
+of a change that already exists.
+
 ## Security surface still gets a review
 
 If your diff touches the security surface (`o-auth/`, `iam/`, a guard, `@Auth`/permissions wiring,
@@ -67,23 +73,29 @@ exist:
   (`--notes` replaces the notes wholesale instead).
 - `{{WORKER_EDIT_COMMAND}} --plan "<text>"` — your implementation plan.
 - `{{WORKER_EDIT_COMMAND}} --view` — read your own task back. This is your only read of the board.
-- `{{WORKER_EDIT_COMMAND}} --subtask --title <t> --desc <text> --labels <csv> [--ac <text>]...
-  [--priority High|Medium|Low] [--type <type>] [--depends-on <ids>]` — the ONLY way to create a
-  subtask under {{TASK_ID}}, when an SDD design phase splits this Complex task. Example:
+- `{{WORKER_EDIT_COMMAND}} --subtask --title <t> (--desc <text> | --desc-file <path>) --labels <csv>
+  [--ac <text>]... [--priority High|Medium|Low] [--type <type>] [--depends-on <ids>]` — the ONLY way
+  to create a subtask under {{TASK_ID}}, when an SDD design phase splits this Complex task. **Never
+  quote a description with `$'…\n…'`** — a Bash permission rule reads the leading `$'` as a `$`
+  expansion, not a quoted literal, and denies the command before it ever reaches this wrapper. For
+  multi-line text, write it to a file with the Write tool inside your own slot and pass
+  `--desc-file <path>` instead (a relative path, inside your slot, no `..` segment). Example:
 
   ```
   {{WORKER_EDIT_COMMAND}} --subtask \
     --title "IPC bridge" \
-    --desc $'Bootstrap the IPC channel between renderer and main process.\n\nTest command: pnpm --filter aurora-desktop test' \
+    --desc-file .claude/worktrees/dispatch-b/subtask-desc.txt \
     --labels tier:medium,lane:frontier,path:direct,bc:desktop \
     --ac "Renderer can invoke a main-process handler and receive its result"
   ```
 
-  Never pass `--parent`: {{TASK_ID}} IS the parent, already bound by the wrapper. `--title`,
-  `--desc` and `--labels` are mandatory, `--labels` needs exactly one `tier:`/`lane:`/`path:`/`bc:`
-  (`tier:complex` forces `lane:frontier`), and `--desc` needs a `Test command:` line the same
-  allowlist accepts — plus a `Files to touch:` line if the subtask is `lane:local`. Mixing
-  `--subtask` with any of the four flags above, or with `--view`, is refused.
+  Never pass `--parent`: {{TASK_ID}} IS the parent, already bound by the wrapper. `--title` and
+  `--labels` are mandatory, plus exactly one of `--desc`/`--desc-file` (never both). `--labels` needs
+  exactly one `tier:`/`lane:`/`path:`/`bc:` (`tier:complex` forces `lane:frontier`, and `lane:local`
+  forces `tier:minor` — the local lane never accepts a `tier:medium` or `tier:complex` subtask), and
+  the description needs a `Test command:` line the same allowlist accepts — plus a
+  `Files to touch:` line if the subtask is `lane:local`. Mixing `--subtask` with any of the four
+  flags above, or with `--view`, is refused.
 
 Each flag is accepted at most once per invocation (`--ac` may repeat under `--subtask`), `--view`
 only on its own, and anything else exits 2 without writing, wherever in the command line it

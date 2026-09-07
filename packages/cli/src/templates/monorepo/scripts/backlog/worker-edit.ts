@@ -24,6 +24,7 @@
  * already the first argv token this wrapper validates against `BACKLOG_TASK_ID`.
  */
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolveTestCommand } from './guards.js';
@@ -73,11 +74,26 @@ const refuse = (reason: string): WorkerEditValidation => ({ kind: 'refused', rea
 
 const SUBTASK_FLAG = '--subtask';
 
-/** The three fields a subtask cannot be created without. */
-const SUBTASK_REQUIRED_FLAGS = ['--title', '--desc', '--labels'] as const;
+/** The two fields a subtask cannot be created without on top of its description (see `--desc`/`--desc-file` below). */
+const SUBTASK_REQUIRED_FLAGS = ['--title', '--labels'] as const;
 /** Accepted once each, like the required ones — only `--ac` may repeat. */
 const SUBTASK_OPTIONAL_SINGLE_FLAGS = ['--priority', '--type', '--depends-on'] as const;
-const SUBTASK_SINGLE_FLAGS: readonly string[] = [...SUBTASK_REQUIRED_FLAGS, ...SUBTASK_OPTIONAL_SINGLE_FLAGS];
+/**
+ * `--desc-file <path>` reads the description from a file instead of the argv, so a multi-line
+ * body never has to survive `$'…\n…'` ANSI-C quoting — AU-6 measured four of five `--subtask`
+ * invocations DENIED by the permission matcher for exactly that shape: `$'` reads to it as a `$`
+ * expansion, not a quoted literal. Mutually exclusive with `--desc` — exactly one of the two is
+ * required, checked below rather than in `SUBTASK_REQUIRED_FLAGS`, since "required" there means
+ * "always", and here it is "required unless the other one is present".
+ */
+const DESC_FLAG = '--desc';
+const DESC_FILE_FLAG = '--desc-file';
+const SUBTASK_SINGLE_FLAGS: readonly string[] = [
+  ...SUBTASK_REQUIRED_FLAGS,
+  DESC_FLAG,
+  DESC_FILE_FLAG,
+  ...SUBTASK_OPTIONAL_SINGLE_FLAGS,
+];
 /** `backlog task create --ac` is itself repeatable — one acceptance criterion per occurrence. */
 const SUBTASK_AC_FLAG = '--ac';
 const SUBTASK_ALL_FLAGS: readonly string[] = [...SUBTASK_SINGLE_FLAGS, SUBTASK_AC_FLAG];
@@ -85,6 +101,66 @@ const SUBTASK_ALL_FLAGS: readonly string[] = [...SUBTASK_SINGLE_FLAGS, SUBTASK_A
 /** A refusal narrowed to just that variant, so the two sub-validators below need no cast. */
 type Refused = { kind: 'refused'; reason: string };
 const refuseSubtask = (reason: string): Refused => ({ kind: 'refused', reason });
+
+/**
+ * Collaborators `--subtask`'s validation needs from outside — today, just the file read behind
+ * `--desc-file`. Injected (rather than a bare `fs.readFileSync` call inline) so the validator stays
+ * testable without touching a real filesystem; `main()` passes the real reader.
+ */
+export interface WorkerEditDeps {
+  /** Reads an already-path-validated `--desc-file` value (relative, no `..`) as UTF-8 text. */
+  readDescFile?: (relativePath: string) => string;
+}
+
+const realReadDescFile = (relativePath: string): string => fs.readFileSync(path.resolve(process.cwd(), relativePath), 'utf8');
+
+/**
+ * `--desc-file`'s path must stay inside the worker's own cwd (the worktree slot): no absolute
+ * path (which could name anything on the machine) and no `..` segment (which climbs out of the
+ * slot through an otherwise-relative-looking path) — the same shape `guards.ts`'s `--dir` test
+ * command validation requires, for the same reason.
+ */
+function validateDescFilePath(rawPath: string): { kind: 'ok' } | Refused {
+  if (rawPath.startsWith('/') || rawPath.startsWith('~')) {
+    return refuseSubtask(`"${DESC_FILE_FLAG}" no admite una ruta absoluta: "${rawPath}".`);
+  }
+  if (rawPath.split('/').includes('..')) {
+    return refuseSubtask(`"${DESC_FILE_FLAG}" no admite ".." en la ruta: "${rawPath}".`);
+  }
+  return { kind: 'ok' };
+}
+
+/**
+ * Resolves the subtask's description from whichever of `--desc`/`--desc-file` was collected: exactly
+ * one is required, the file variant's path is validated before it is ever opened, and a read failure
+ * (missing file, permission error) is reported the same way every other refusal is — exit 2, nothing
+ * written — rather than as an uncaught throw.
+ */
+function resolveSubtaskDesc(
+  descValue: string | undefined,
+  descFileValue: string | undefined,
+  deps: WorkerEditDeps,
+): { kind: 'ok'; desc: string } | Refused {
+  if (descValue !== undefined && descFileValue !== undefined) {
+    return refuseSubtask(`"${DESC_FLAG}" y "${DESC_FILE_FLAG}" son mutuamente excluyentes; usa solo una.`);
+  }
+  if (descValue !== undefined) {
+    return { kind: 'ok', desc: descValue };
+  }
+  if (descFileValue === undefined) {
+    return refuseSubtask(`falta "${DESC_FLAG}" o "${DESC_FILE_FLAG}", una de las dos es obligatoria en modo ${SUBTASK_FLAG}.`);
+  }
+  const pathCheck = validateDescFilePath(descFileValue);
+  if (pathCheck.kind === 'refused') {
+    return pathCheck;
+  }
+  try {
+    const read = deps.readDescFile ?? realReadDescFile;
+    return { kind: 'ok', desc: read(descFileValue) };
+  } catch (error) {
+    return refuseSubtask(`"${DESC_FILE_FLAG}" no se pudo leer "${descFileValue}": ${String(error)}`);
+  }
+}
 
 /**
  * Every `tier:`/`lane:`/`path:`/`bc:` label a subtask must carry, read against the SAME const maps
@@ -137,6 +213,14 @@ function validateSubtaskLabels(labelsRaw: string): { kind: 'ok'; lane: Lane } | 
   if ((tierValue as Tier) === TIER.COMPLEX && (laneValue as Lane) !== LANE.FRONTIER) {
     return refuseSubtask(`tier:complex exige lane:frontier, no "lane:${laneValue}".`);
   }
+  // AU-6 measured this hole open: the check above only ever fires for tier:complex, so a
+  // tier:medium subtask sailed straight past it onto lane:local — a combination the local lane
+  // does not accept either (design.md decision (n): the local lane accepts tier:minor ONLY).
+  // `guards.ts`'s `checkTriage` blocks the same combination on the board, but a task guard 1
+  // blocks is a slot never taken; refusing it HERE means it is never created at all.
+  if ((laneValue as Lane) === LANE.LOCAL && (tierValue as Tier) !== TIER.MINOR) {
+    return refuseSubtask(`lane:local exige tier:minor, no "tier:${tierValue}".`);
+  }
 
   return { kind: 'ok', lane: laneValue as Lane };
 }
@@ -167,7 +251,7 @@ function validateSubtaskDescription(desc: string, lane: Lane): { kind: 'ok' } | 
  * confirmed to be the worker's own task, and `--subtask` itself still present). Every other allowed
  * edit flag or `--view` mixed in is refused outright — see the module doc comment for why.
  */
-function validateSubtaskArgs(rest: readonly string[], parentId: string): WorkerEditValidation {
+function validateSubtaskArgs(rest: readonly string[], parentId: string, deps: WorkerEditDeps): WorkerEditValidation {
   const mixedWith = rest.find((token) => WORKER_EDIT_FLAGS.includes(token) || token === VIEW_FLAG);
   if (mixedWith !== undefined) {
     return refuse(`"${SUBTASK_FLAG}" no se puede combinar con "${mixedWith}".`);
@@ -203,12 +287,19 @@ function validateSubtaskArgs(rest: readonly string[], parentId: string): WorkerE
   }
 
   const title = collected.get('--title')![0];
-  const desc = collected.get('--desc')![0];
+  const descValue = collected.get(DESC_FLAG)?.[0];
+  const descFileValue = collected.get(DESC_FILE_FLAG)?.[0];
   const labels = collected.get('--labels')![0];
   const ac = collected.get(SUBTASK_AC_FLAG) ?? [];
   const priority = collected.get('--priority')?.[0];
   const type = collected.get('--type')?.[0];
   const dependsOn = collected.get('--depends-on')?.[0];
+
+  const descResolution = resolveSubtaskDesc(descValue, descFileValue, deps);
+  if (descResolution.kind === 'refused') {
+    return descResolution;
+  }
+  const desc = descResolution.desc;
 
   const labelsResult = validateSubtaskLabels(labels);
   if (labelsResult.kind === 'refused') {
@@ -255,7 +346,11 @@ export function buildSubtaskCreateArgs(fields: SubtaskFields): string[] {
  * flag — is refused outright rather than trimmed, because a command that half means what it says
  * is a command nobody can audit.
  */
-export function validateWorkerEditArgs(argv: readonly string[], expectedTaskId: string): WorkerEditValidation {
+export function validateWorkerEditArgs(
+  argv: readonly string[],
+  expectedTaskId: string,
+  deps: WorkerEditDeps = {},
+): WorkerEditValidation {
   const [taskId, ...rest] = argv;
   if (taskId !== expectedTaskId) {
     return refuse(`el primer argumento debe ser la tarea despachada (${expectedTaskId}), no "${taskId ?? ''}".`);
@@ -266,7 +361,7 @@ export function validateWorkerEditArgs(argv: readonly string[], expectedTaskId: 
   // Checked before `--view` on purpose: `--subtask` mixed with `--view` must report the
   // subtask-specific "cannot combine" reason, not the unrelated "--view alone" one.
   if (rest.includes(SUBTASK_FLAG)) {
-    return validateSubtaskArgs(rest, taskId);
+    return validateSubtaskArgs(rest, taskId, deps);
   }
   // One thing per invocation: a read and a write in the same command line has no honest meaning, so
   // `--view` is accepted only alone.

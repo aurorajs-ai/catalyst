@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { classifyStreamOutcome, planKindForOutcome, renderEvent, renderStream, STREAM_OUTCOME } from './render.js';
+import { classifyStreamOutcome, extractResultText, planKindForOutcome, renderEvent, renderStream, STREAM_OUTCOME } from './render.js';
 
 const FIXTURE_PATH = path.join(import.meta.dirname, '__fixtures__', 'stream-success.jsonl');
 
@@ -196,5 +196,52 @@ describe('classifyStreamOutcome — unrecognized terminal failures', () => {
     assert.equal(planKindForOutcome(STREAM_OUTCOME.COMPLETED), 'success');
     assert.equal(planKindForOutcome('error_max_turns'), 'failure');
     assert.equal(planKindForOutcome(STREAM_OUTCOME.CRASH), 'failure');
+  });
+});
+
+// ── extractResultText: the terminal `result` event's OWN report ───────────────
+//
+// AU-6 measured a `Blocked` comment with no trace of the worker's report at all — only the reason,
+// the branch and the log path. This is the read `close.ts`'s `needsGuidanceQuestion` builds on.
+
+describe('extractResultText', () => {
+  const resultLine = (fields: Record<string, unknown>): string[] => [JSON.stringify({ type: 'result', ...fields })];
+
+  it('returns the terminal result event\'s own `result` string', () => {
+    assert.equal(
+      extractResultText(resultLine({ subtype: 'success', is_error: false, result: 'status: needs-guidance (see questions)' })),
+      'status: needs-guidance (see questions)',
+    );
+  });
+
+  it('returns undefined when the stream has no terminal result event (a crash)', () => {
+    assert.equal(extractResultText(['{"type":"assistant","message":{"role":"assistant","content":[]}}']), undefined);
+  });
+
+  it('returns undefined when the result event carries no `result` field, or not a string', () => {
+    assert.equal(extractResultText(resultLine({ subtype: 'success' })), undefined);
+    assert.equal(extractResultText(resultLine({ subtype: 'success', result: 42 })), undefined);
+  });
+
+  it('skips an unparseable line rather than throwing', () => {
+    assert.equal(extractResultText(['not json at all', ...resultLine({ subtype: 'success', result: 'ok' })]), 'ok');
+  });
+
+  it('extracts the real needs-guidance fixture\'s terse result string', () => {
+    const lines = fs
+      .readFileSync(path.join(import.meta.dirname, '__fixtures__', 'stream-needs-guidance.jsonl'), 'utf8')
+      .split('\n')
+      .filter((line) => line.trim() !== '');
+    assert.equal(extractResultText(lines), 'status: needs-guidance (ver preguntas en el texto)');
+  });
+
+  it('extracts the prose-only variant\'s full report, not just a terse placeholder', () => {
+    const lines = fs
+      .readFileSync(path.join(import.meta.dirname, '__fixtures__', 'stream-needs-guidance-prose.jsonl'), 'utf8')
+      .split('\n')
+      .filter((line) => line.trim() !== '');
+    const result = extractResultText(lines);
+    assert.ok(result?.includes('He creado cinco subtareas'), 'must carry the actual prose report, not a summary of it');
+    assert.match(result ?? '', /status: needs-guidance/);
   });
 });

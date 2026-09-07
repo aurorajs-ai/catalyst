@@ -23,11 +23,13 @@ import {
   DEFAULT_DISPATCH_LIMITS,
   LANE,
   TASK_STATUS,
+  TIER,
   type Board,
   type DispatchLimits,
   type SettingsAllowRule,
   type SlotRegistry,
   type Task,
+  type Tier,
 } from './types.js';
 
 // ── Security path list ─────────────────────────────────────────────────────────
@@ -417,6 +419,7 @@ export function describePermissionConflict(conflict: PermissionConflict): string
 
 export const GUARD_BLOCK_REASON = {
   MISSING_TRIAGE: 'missing-triage',
+  TIER_LANE_MISMATCH: 'tier-lane-mismatch',
   MISSING_FILES_TO_TOUCH: 'missing-files-to-touch',
   MISSING_TEST_COMMAND: 'missing-test-command',
   REFUSED_TEST_COMMAND: 'refused-test-command',
@@ -456,6 +459,18 @@ const wait = (reason: GuardWaitReason): GuardResult => ({ kind: 'wait', reason }
 const MISSING_TRIAGE_COMMENT =
   'Bloqueado: sin triage completo (falta tier, lane o path).';
 
+/**
+ * `tier:complex` already has its own dedicated check (guard 2, `checkComplexOnLocal`) with its own
+ * established reason and message — this one is scoped to `tier:medium` on purpose so it never
+ * shadows that guard's `complex-on-local` verdict for the complex+local combination.
+ */
+function tierLaneMismatchComment(tier: Tier): string {
+  return (
+    `Bloqueado: lane:local solo admite tier:minor (design.md decision (n) / catalyst-backlog/SKILL.md ` +
+    `§2); esta tarea declara tier:${tier}, no puede ejecutarse en local.`
+  );
+}
+
 const MISSING_TEST_COMMAND_COMMENT =
   'Bloqueado: la tarea no declara la línea "Test command:" en su descripción — sin ella el close no ' +
   'puede probar nada, y el criterio "scoped tests pass" de la Definition of Done se quedaría sin ' +
@@ -487,6 +502,14 @@ function refusedTestCommandComment(declared: string, reason: string): string {
 function checkTriage(task: Task): GuardResult | null {
   if (!task.tier || !task.lane || !task.path) {
     return block(GUARD_BLOCK_REASON.MISSING_TRIAGE, MISSING_TRIAGE_COMMENT);
+  }
+  // AU-6 measured this hole open: `worker-edit.ts --subtask`'s own label validator only ever
+  // refused tier:complex on lane:local, so a tier:medium subtask reached the board, guard 1 let it
+  // through, and `resolveLane` only threw LATER — after a slot was already taken
+  // (`dispatch-failed`). tier:complex is excluded here on purpose: it already has its own guard
+  // (guard 2, `checkComplexOnLocal`) with its own established reason, and this check runs first.
+  if (task.lane === 'local' && task.tier === TIER.MEDIUM) {
+    return block(GUARD_BLOCK_REASON.TIER_LANE_MISMATCH, tierLaneMismatchComment(task.tier));
   }
   if (task.lane === 'local' && task.filesToTouch.length === 0) {
     return block(GUARD_BLOCK_REASON.MISSING_FILES_TO_TOUCH, MISSING_FILES_TO_TOUCH_COMMENT);
