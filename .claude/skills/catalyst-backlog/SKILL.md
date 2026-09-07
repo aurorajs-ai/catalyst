@@ -5,29 +5,34 @@ description: >
   label taxonomy (`tier:`/`lane:`/`path:`/`bc:`), the field mapping from a triage decision to
   `backlog` CLI flags, the PRD planning loop, subtask rules, and how to release a `Blocked`
   task. Trigger: creating a task for a Medium/Complex request, queueing or releasing a task,
-  planning a PRD, or ANY mention of backlog, tarea, task, Queued, Blocked, dispatcher, encolar,
-  planificación, PRD, subtarea, tier, or lane — even if the user only says "encola esto" or
-  "por qué está bloqueada AU-12". Does NOT cover the executor's own system prompt (see
-  `worker-system-prompt.md`, beside this file) or the reconciler's internals (see
+  planning a PRD, or ANY mention of backlog, Queued, Blocked, dispatcher, encolar, PRD, subtarea,
+  `tier:` or `lane:` — even if the user only says "encola esto" or "por qué está bloqueada AU-12".
+  The bare words "task"/"tarea" are deliberately NOT triggers: they appear in almost every prompt in
+  this repo, so a trigger on them fires always and therefore says nothing.
+  Does NOT cover the dispatched worker's own system prompts (see
+  `worker-system-prompt.md` and `frontier-worker-addendum.md`, beside this file) or the
+  reconciler's internals (see
   `scripts/backlog/README.md`) — this skill is for the orchestrator CREATING and MANAGING
   tasks, not for the dispatched worker or the dispatcher process itself.
 license: MIT
 metadata:
   author: aurora
   version: '1.0'
+  # Literal substrings the UserPromptSubmit hook matches (`.claude/skills-triggers-index.json` is
+  # GENERATED from this list by `.claude/scripts/generate-skills-index.ts`). Every entry must be
+  # unambiguous: `task`, `tarea` and `planificación` were dropped because they appear in nearly
+  # every prompt here, and `tier`/`lane` carry the colon so they match the LABEL rather than the
+  # English words.
   triggers:
     - backlog
-    - tarea
-    - task
     - Queued
     - Blocked
     - dispatcher
     - encolar
-    - planificación
-    - PRD
     - subtarea
-    - tier
-    - lane
+    - PRD
+    - 'tier:'
+    - 'lane:'
 ---
 
 ## When to Use
@@ -39,10 +44,15 @@ metadata:
 - Creating subtasks under a decomposed Complex task.
 - Releasing a `Blocked` task after answering its question.
 
-The executor's own system prompt lives beside this file at
-`.claude/skills/catalyst-backlog/worker-system-prompt.md` — the dispatcher passes it via
-`--append-system-prompt-file`. That file is for the dispatched local-lane worker; this SKILL.md
-is for the orchestrator that creates and manages tasks on the board.
+Two worker-facing files live beside this one, both passed by the dispatcher via
+`--append-system-prompt-file`, and neither is for the orchestrator that creates tasks:
+
+- `worker-system-prompt.md` — the WHOLE context a local-lane executor gets (it runs `--bare`).
+- `frontier-worker-addendum.md` — a template, rendered per launch, appended on top of the full
+  harness a frontier-lane orchestrator already loads: only the facts an interactive session would
+  have made false.
+
+This SKILL.md is for the orchestrator CREATING and MANAGING tasks on the board.
 
 ## 1. Field mapping table
 
@@ -53,7 +63,7 @@ defines fills that gap.
 | Triage output | Field | Flag | Notes |
 | --- | --- | --- | --- |
 | Outcome, one line, no implementation detail | `title` | positional argument | |
-| The WHY: problem, trigger, user value; **and** `Test command: <cmd>` on its own line | `description` | `-d`/`--desc` | See the Note below |
+| The WHY: problem, trigger, user value; **and** the `Test command:` / `Files to touch:` lines | `description` | `-d`/`--desc` | See the Note below |
 | feature / bug / chore / docs / spike / enhancement | `type` | `--type` | |
 | Urgency | `priority` | `--priority High\|Medium\|Low` | |
 | `tier:`/`lane:`/`path:`/`bc:` | `labels` | `-l tier:...,lane:...,path:...,bc:...` | Comma-separated or repeatable `-l` |
@@ -65,16 +75,77 @@ defines fills that gap.
 | Subtask's parent | — | `-p`/`--parent <taskId>` | Not a milestone id |
 | Ordering between decomposed pieces | `dependencies` | `--depends-on <taskIds>` (`task edit`) | |
 | Implementation plan | `plan` | `--plan <text>` | **Only** for already-started work created directly in an active status (e.g. `In Progress`) — never at `To Do` creation, and never used by this skill's own creation flow |
-| Progress notes during execution | `notes` | `--notes` (`task edit`, append with `--append-notes`) | Worker/orchestrator writes these while working the task, not at creation |
+| Progress notes during execution | `notes` | `--notes` (append with `--append-notes`) | Written while working the task, never at creation. A DISPATCHED worker writes them through the dispatcher's wrapper (`scripts/backlog/worker-edit.ts`), its only board command; the orchestrator in an interactive session uses `backlog task edit` directly |
 | PR-style completion summary | `finalSummary` | `--final-summary` (`task edit`) | Written at `Done`, not at creation |
 
 **Note — no native "files to touch"/"test command" fields.** The `backlog` CLI has no flag for
-either. This skill's convention: state the scoped test command as a `Test command: <cmd>` line
-inside `description` (the dispatch prompt assembler parses it back out — see
-`scripts/backlog/prompt.ts`'s `parseTestCommand`); state the files a task may touch as part of
-the description's WHY, since the mechanical scope check (dispatch close) still runs against the
-real diff even when the declared list is thin. Do not invent a new label or field for either —
-extending `description` is the existing declarative surface, not a new one.
+either, so both are conventions inside `description`, each on its own labelled line, and both are
+parsed back out mechanically by `scripts/backlog/task-view.ts`:
+
+```
+Test command: pnpm --filter backend test -- session.spec.ts
+
+Files to touch:
+- backend/src/@app/o-auth/session/application/refresh.handler.ts
+- backend/src/@app/o-auth/session/application/refresh.handler.spec.ts
+```
+
+`Files to touch:` also accepts an inline comma list on the same line. That list is load-bearing,
+not decoration: it is the allowlist the local lane's close-time scope check runs the real diff
+against, and the list the security-path guard inspects before a task is ever dispatched to
+`lane:local`. Do not invent a new label or field for either — extending `description` is the
+existing declarative surface, not a new one.
+
+Entries are **repo-relative paths**, and the scope check reads three shapes:
+
+| Entry | Covers |
+| --- | --- |
+| `backend/src/@app/o-auth/session/application/refresh.handler.ts` | exactly that file |
+| `backend/src/@app/o-auth/session/` | everything under that directory (note the trailing `/`) |
+| a declared source file | its sibling `.spec.ts` / `.test.ts` too, without declaring it |
+
+The sibling-test rule exists because TDD is mandatory for a dispatched task: declaring
+`refresh.handler.ts` and then blocking the attempt for writing `refresh.handler.spec.ts` would
+punish the executor for obeying the harness. Declare a directory only when the task really owns the
+whole module — the allowlist is the only thing standing between a weak executor and scope creep.
+
+**`Test command:` is MANDATORY on both lanes** — guard 1 blocks a task that declares none, naming
+the missing line, and the close's pre-PR gate refuses to pass an attempt whose "scoped tests pass"
+Definition-of-Done item is still unticked (the close ticks it only when a test actually ran and
+passed). It is executed by the close, so it is restricted to one grammar — the repo's own
+convention and nothing else:
+
+```
+pnpm [--filter <pkg> | --dir <relative-path>] [run] <test | cli:test | test:*> [args…]
+```
+
+The line may also contain no shell metacharacter (`;`, `&`, `|`, backticks, `$(...)`, `<`, `>`), and
+a `--filter` value must be a plain package name, never another flag. Naming `pnpm` is not enough:
+`pnpm dlx <package>` is the same arbitrary-package fetch-and-execute `npx` is refused for, and
+`pnpm add`/`install`/`exec` reach just as far outside this repository. `--dir` is the alternative
+selector, and it exists for `packages/cli`, which is deliberately not a workspace member (root
+`CLAUDE.md`, D8) so `--filter` matches nothing there; its value must be a RELATIVE path with no `..`
+segment. The command is spawned directly, never through a shell. A line that breaks any rule fails
+the close with `test command no permitido` — it is not silently skipped.
+
+The same validated line becomes the executor's ONLY `Bash` permission for running tests
+(`Bash(<command>:*)`, granted per launch), so a task that declares no command leaves its worker
+unable to run one — which is why TDD needs it.
+
+Both lines are read at LAUNCH time and travel with the task from there, so editing them while a
+worker runs changes nothing about how that attempt is verified.
+
+A **`lane:local` task with no `Files to touch:` line is blocked by guard 1**, not dispatched: an
+empty allowlist is not "no restriction" — the close's local-lane scope check would report every
+changed file as undeclared, and the security-path guard would have nothing to inspect.
+
+**A task that must change a dependency is not dispatchable at all — on either lane.** `package.json`
+(root or any workspace one), `pnpm-lock.yaml` and `node_modules/` are in the close's
+`FORBIDDEN_PATHS`, so declaring one in `Files to touch:` does not authorise it: they define the
+environment the close then runs Prettier, the barrels lint and the task's own test command in, and a
+rewritten `test` script is code the dispatcher executes moments later. Do the dependency change in
+an interactive session, where a person reads the install and its diff; queue the work that USES it
+afterwards.
 
 ## 2. Label taxonomy
 
@@ -188,7 +259,7 @@ failure with a fresh context and no new information.
 ```bash
 # Create a Medium direct task, To Do, before the first code change
 backlog task create "Fix session expiry redirect" \
-  --desc $'Users are bounced to /login with no message when the session token expires mid-request.\n\nTest command: pnpm --filter backend test -- session.spec.ts' \
+  --desc $'Users are bounced to /login with no message when the session token expires mid-request.\n\nTest command: pnpm --filter backend test -- session.spec.ts\n\nFiles to touch:\n- backend/src/@app/o-auth/session/application/refresh.handler.ts\n- backend/src/@app/o-auth/session/application/refresh.handler.spec.ts' \
   --type bug --priority High \
   -l tier:medium,lane:frontier,path:direct,bc:o-auth \
   --ac "Expired-token requests redirect to /login with a visible message" \
@@ -207,8 +278,12 @@ BACKLOG_CWD=/Users/carlos/Projects/aurora/aurora-catalyst backlog task view AU-4
 backlog doc create "Desktop application" -t specification
 backlog doc update doc-1 --content "$(cat prd-desktop-app.md)"
 backlog milestone add "Desktop application" -d "Electron shell, IPC bridge, UI adaptation, packaging"
+# Both convention lines are guard-1 blockers: "Test command:" on EITHER lane, and
+# "Files to touch:" additionally on lane:local.
 backlog task create "Electron shell setup" -m "Desktop application" \
-  -l tier:minor,lane:local,path:direct,bc:desktop --ac "App window opens and loads the renderer"
+  -l tier:minor,lane:local,path:direct,bc:desktop \
+  --desc $'Bootstrap the Electron main process so the renderer can be loaded.\n\nTest command: pnpm --filter aurora-desktop test\n\nFiles to touch:\n- desktop/src/main.ts\n- desktop/src/window.factory.ts' \
+  --ac "App window opens and loads the renderer"
 
 # Record a dependency between two decomposed pieces
 backlog task edit AU-12 --depends-on AU-11

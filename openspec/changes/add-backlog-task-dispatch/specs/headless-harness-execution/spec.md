@@ -33,18 +33,19 @@ and a `--max-turns` cap.
 The system SHALL constrain a local-lane executor to touch only its declared files, to follow TDD
 when the task requires it, to stop and return `needs-guidance` on any permission denial or doubt
 rather than improvising, to write its plan, notes, and acceptance-criteria evidence through the
-`backlog` CLI, and to never invoke `git` or an install command directly.
+dispatcher's wrapper (`worker-edit.ts`), and to never invoke `git` or an install command directly.
 
 #### Scenario: A denied action stops the executor
 
 - **WHEN** a local-lane executor's action is denied by its tool or file allowlist
 - **THEN** it stops and reports `needs-guidance` instead of retrying with a different approach
 
-#### Scenario: Plan and evidence go through the backlog CLI
+#### Scenario: Plan and evidence go through the dispatcher's wrapper
 
 - **WHEN** a local-lane executor records its plan, notes, or acceptance-criteria evidence
-- **THEN** it writes them through the `backlog` CLI, not by editing task files directly or
-  invoking `git`
+- **THEN** it writes them through the dispatcher's wrapper (`worker-edit.ts`), the only board
+  command it is granted — not through the `backlog` CLI, not by editing task files directly, and not
+  by invoking `git`
 
 ### Requirement: Headless orchestrator entry
 
@@ -83,41 +84,62 @@ isolated workspace.
 ### Requirement: Headless orchestrator launch configuration
 
 The system SHALL launch the headless orchestrator with `dontAsk` permission mode scoped to the
-project's allowlist, a `--max-turns` cap, a `--max-budget-usd` cap, and a wall-clock timeout.
+frontier lane's own explicit allowlist, a `--max-turns` cap, a `--max-budget-usd` cap, and a
+wall-clock timeout.
 
 #### Scenario: A frontier launch carries all four bounds
 
 - **WHEN** the dispatcher launches a frontier-lane headless orchestrator
-- **THEN** the launch sets `dontAsk` with the project allowlist, `--max-turns`,
+- **THEN** the launch sets `dontAsk` with the lane allowlist, `--max-turns`,
   `--max-budget-usd`, and a timeout together
+
+#### Scenario: The allow list the loaded settings files bring is denied back out
+
+- **WHEN** the dispatcher launches a frontier-lane headless orchestrator, which loads the user and
+  project settings sources on purpose (it runs the full harness and needs their hooks and MCP setup)
+  and never the local click-approval overlay
+- **THEN** the launch emits a deny rule for every allow rule those loaded sources contribute and the
+  lane's own allowlist does not grant, so that allowlist is the worker's whole allowance
+
+#### Scenario: A loaded rule with no safe deny blocks the task before a slot is taken
+
+- **WHEN** a loaded settings allow rule is broader than a rule the launch grants, or scopes a file
+  tool the lane's allowlist does not cover — so denying it would revoke a granted rule and keeping
+  it would widen the worker past what was reviewed
+- **THEN** the dispatcher moves the task to `Blocked` naming both rules, before any worktree slot is
+  taken
 
 ### Requirement: Every human-required gate ends in Blocked with the question
 
-The system SHALL end headless execution in `Blocked`, with the open question written in the task,
-whenever it reaches a gate that an interactive session would put to a human: an ambiguous Intent
+The system SHALL end a headless run by reporting `status: needs-guidance` with the open question
+whenever it reaches a gate that an interactive session would put to a human — an ambiguous Intent
 Gate, an Architectural Artifact Gate for an artifact the task did not declare, a judgment-day
 verdict of ESCALATED, an unresolved `needs-guidance` escalation, or a `business-rules:promote`
-decision the tool cannot make on its own.
+decision the tool cannot make on its own — and the dispatcher's close SHALL move that task to
+`Blocked` with the question recorded on it. The orchestrator never writes the status itself: the
+close re-reads it and fails any attempt whose status moved.
 
-#### Scenario: Intent ambiguity blocks instead of guessing
+#### Scenario: Intent ambiguity ends the run instead of guessing
 
 - **WHEN** a headless orchestrator's Intent Gate finds the task's request ambiguous in a way that
   would change scope or acceptance criteria
-- **THEN** it moves the task to `Blocked` with the ambiguity written as the open question, instead
-  of guessing an interpretation
+- **THEN** it reports `status: needs-guidance` with the ambiguity as the open question, instead of
+  guessing an interpretation, and the dispatcher's close moves the task to `Blocked` with that
+  question
 
-#### Scenario: An undeclared artifact blocks instead of creating it
+#### Scenario: An undeclared artifact ends the run instead of being created
 
 - **WHEN** headless execution determines it needs an architectural artifact the task did not list
   under allowed new artifacts
-- **THEN** it moves the task to `Blocked` describing the needed artifact and its justification,
-  and does not create it
+- **THEN** it reports `status: needs-guidance` describing the needed artifact and its
+  justification, does not create it, and the dispatcher's close moves the task to `Blocked` with
+  that question
 
-#### Scenario: judgment-day ESCALATED blocks the task
+#### Scenario: judgment-day ESCALATED ends the run
 
 - **WHEN** a headless `judgment-day` review returns an ESCALATED verdict
-- **THEN** the task moves to `Blocked` with the escalation reason, rather than the orchestrator
-  choosing a resolution on its own
+- **THEN** the orchestrator reports `status: needs-guidance` with the escalation reason rather than
+  choosing a resolution on its own, and the dispatcher's close moves the task to `Blocked` with it
 
 ### Requirement: Automatic decomposition into subtasks
 

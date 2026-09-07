@@ -2,18 +2,35 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Template: replace the ProgramArguments[0] and WorkingDirectory paths below with your
-	     own machine's `which npx` output and main checkout path before installing. -->
+	<!-- Template: before installing, replace the three absolute paths below with your own machine's
+	     values — the `npx` inside ProgramArguments (`which npx`), WorkingDirectory (your main
+	     checkout), and the StandardOutPath/StandardErrorPath log file under it. -->
 	<key>Label</key>
 	<string>dev.aurora.backlog-dispatch</string>
 
+	<!-- A short LAUNCHER, not the reconciler itself. launchd tracks the pid of what it starts and
+	     will not start a second instance while that process is alive — and the reconciler lives as
+	     long as its worker (tens of minutes). Running it directly therefore silenced the timer for
+	     the whole length of every dispatch, exactly when a StartInterval recovery pass matters most.
+	     So this backgrounds it with `nohup` and RETURNS: launchd sees a process that exited in
+	     milliseconds and is free to fire again on the next interval, the same way the
+	     `onStatusChange` callback in .backlog/config.yml detaches its own invocation.
+
+	     Two consequences of detaching, both handled here:
+	       - the log directory under `.backlog/.dispatch/` is gitignored and absent on a fresh clone,
+	         and launchd does NOT create missing parents for StandardOutPath — so `mkdir -p` runs
+	         first, or the first run produces no log at all, including no record of why;
+	       - the detached process is no longer launchd's child, so its stdout/stderr are redirected
+	         explicitly, into `reconciler.log`. That is a SEPARATE file from launchd's own
+	         `launchd.log` below: interleaving a long reconciler run with the launcher's output made
+	         it impossible to tell which pass wrote which line. -->
 	<key>ProgramArguments</key>
 	<array>
-		<!-- Absolute path required: launchd does not source a login shell's PATH (no nvm). -->
-		<string>/Users/carlos/.nvm/versions/node/v24.16.0/bin/npx</string>
-		<string>--loglevel=error</string>
-		<string>tsx</string>
-		<string>scripts/backlog/dispatch.ts</string>
+		<string>/bin/sh</string>
+		<string>-c</string>
+		<!-- Absolute path to npx required: launchd does not source a login shell's PATH (no nvm).
+		     The cwd is WorkingDirectory below, so the relative paths here resolve against it. -->
+		<string>mkdir -p .backlog/.dispatch &amp;&amp; nohup /Users/carlos/.nvm/versions/node/v24.16.0/bin/npx --loglevel=error tsx scripts/backlog/dispatch.ts &gt;&gt; .backlog/.dispatch/reconciler.log 2&gt;&amp;1 &amp;</string>
 	</array>
 
 	<!-- Same entry point onStatusChange invokes in .backlog/config.yml, so the timer trigger
@@ -30,6 +47,9 @@
 	<key>RunAtLoad</key>
 	<true/>
 
+	<!-- The launcher's own output only — the reconciler's goes to `reconciler.log` through the
+	     redirection above. Kept so a failure of `mkdir` or `nohup` itself still lands somewhere a
+	     person reads. -->
 	<key>StandardOutPath</key>
 	<string>/Users/carlos/Projects/aurora/aurora-catalyst/.backlog/.dispatch/launchd.log</string>
 

@@ -1,0 +1,528 @@
+/**
+ * TDD spec for `scripts/backlog/task-view.ts`.
+ *
+ * Runner: `node --import tsx --test scripts/backlog/task-view.test.ts`
+ *
+ * Every fixture below is a VERBATIM `backlog task view <id> --plain` capture (2026-09-06, this
+ * machine's `backlog` CLI), not a hand-written approximation — the parser exists precisely because
+ * that output is the dispatcher's only structured view of a task, and a guessed shape here is a
+ * silently empty `Task` field at dispatch time (the `filesToTouch: []` regression this module
+ * closes). Covers the status glyph in both forms, `Parent:`, the `Dependency Graph:` section,
+ * `Labels:`, the `Files to touch` convention, the `Test command:` convention, and the AC/DoD
+ * checklists' checked state.
+ */
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import {
+  DISPATCHER_OWNED_DOD_PATTERNS,
+  findUncheckedAcceptanceCriteria,
+  findUnownedUncheckedDefinitionOfDone,
+  parseBoardTaskIds,
+  parseChecklistItems,
+  parseFilesToTouch,
+  parseTaskTitle,
+  parseTaskView,
+  parseTestCommand,
+} from './task-view.js';
+import { EXECUTION_PATH, LANE, TASK_STATUS, TIER } from './types.js';
+
+// Verbatim `backlog task view TASK-3.1 --plain`: a subtask, with a parent, two dependencies, the
+// four triage labels, and a description carrying both dispatcher conventions.
+const SUBTASK_VIEW = [
+  'File: /tmp/blscratch/backlog/tasks/task-3.1 - Child-task.md',
+  '',
+  'Task TASK-3.1 - Child task',
+  '==================================================',
+  '',
+  'Status: ○ To Do',
+  'Ordinal: 6000',
+  'Created: 2026-09-06 14:56 (UTC)',
+  'Updated: 2026-09-06 14:57 (UTC)',
+  'Labels: tier:minor, lane:local, path:direct, bc:x',
+  'Parent: TASK-3 - Parent task',
+  '',
+  'Dependency Graph:',
+  '--------------------------------------------------',
+  'Depends on (2 direct, 2 total):',
+  '├─ TASK-2 - Other task [completed]',
+  '└─ TASK-4 - Other task [Queued]',
+  '',
+  'Description:',
+  '--------------------------------------------------',
+  'Why this exists.',
+  '',
+  'Files to touch:',
+  '- scripts/backlog/close.ts',
+  '- scripts/backlog/entry.ts',
+  '',
+  'Test command: pnpm test:backlog',
+  '',
+  'Acceptance Criteria:',
+  '--------------------------------------------------',
+  '- [x] #1 AC one',
+  '- [ ] #2 AC two',
+  '',
+  'Definition of Done:',
+  '--------------------------------------------------',
+  '- [ ] #1 Scoped tests pass with the command declared in the task',
+  '',
+].join('\n');
+
+// Verbatim `backlog task view AU-1 --plain` (main checkout), trimmed to its header: a queued
+// top-level task with a priority and no parent or dependency section at all.
+const QUEUED_VIEW = [
+  'Task AU-1 - Dispatch backlog tasks to local and frontier Claude Code workers',
+  '==================================================',
+  '',
+  'Status: ○ Queued',
+  'Priority: High',
+  'Type: feature',
+  'Ordinal: 1000',
+  'Created: 2026-09-05 23:37 (UTC)',
+  'Labels: tier:complex, lane:frontier, path:sdd, bc:harness',
+  '',
+  'Description:',
+  '--------------------------------------------------',
+  'Prose with no declared files.',
+  '',
+].join('\n');
+
+describe('parseTaskView — status line', () => {
+  it('reads the status past the glyph Backlog.md prefixes it with', () => {
+    assert.equal(parseTaskView({ id: 'TASK-3.1', output: SUBTASK_VIEW, attempts: 0 }).status, TASK_STATUS.TO_DO);
+  });
+
+  it('reads a glyph-less status line the same way', () => {
+    const task = parseTaskView({ id: 'AU-9', output: 'Task AU-9\n\nStatus: In Progress\n', attempts: 0 });
+    assert.equal(task.status, TASK_STATUS.IN_PROGRESS);
+  });
+
+  it('reads a single-word status (Queued) without swallowing it as the glyph', () => {
+    assert.equal(parseTaskView({ id: 'AU-1', output: QUEUED_VIEW, attempts: 0 }).status, TASK_STATUS.QUEUED);
+  });
+
+  it('reads a glyph-less Blocked, the state a person sets by hand', () => {
+    const task = parseTaskView({ id: 'AU-9', output: 'Status: Blocked\n', attempts: 0 });
+    assert.equal(task.status, TASK_STATUS.BLOCKED);
+  });
+
+  // G13: an unreadable status must never LOOK like a real board state. `To Do` is a cancellation
+  // trigger for the maintenance sweep, so defaulting to it turns a parse failure into a kill.
+  it('reports Unknown when the view carries no status line at all', () => {
+    assert.equal(parseTaskView({ id: 'AU-9', output: 'Task AU-9\n', attempts: 0 }).status, TASK_STATUS.UNKNOWN);
+  });
+
+  it('reports Unknown for a status value that is not one of the five board states', () => {
+    const task = parseTaskView({ id: 'AU-9', output: 'Status: Reviewing\n', attempts: 0 });
+    assert.equal(task.status, TASK_STATUS.UNKNOWN);
+  });
+});
+
+// G6: the close must run the command the task declared WHEN IT WAS LAUNCHED. Re-reading the board
+// at close time would run whatever the worker (or anyone else) wrote there in the meantime.
+describe('parseTaskView — the Test command snapshot', () => {
+  it('carries the declared test command on the Task, beside filesToTouch', () => {
+    const task = parseTaskView({ id: 'TASK-3.1', output: SUBTASK_VIEW, attempts: 0 });
+    assert.equal(task.testCommand, 'pnpm test:backlog');
+  });
+
+  it('is null when the description declares no command', () => {
+    const task = parseTaskView({ id: 'AU-1', output: QUEUED_VIEW, attempts: 0 });
+    assert.equal(task.testCommand, null);
+  });
+
+  it('parseTestCommand reads the line on its own, with or without the "Scoped" prefix', () => {
+    assert.equal(parseTestCommand('Scoped test command: pnpm test:hooks\n'), 'pnpm test:hooks');
+    assert.equal(parseTestCommand('Just prose.\n'), null);
+  });
+});
+
+describe('parseTaskView — triage labels', () => {
+  it('splits the four triage labels off the Labels line', () => {
+    const task = parseTaskView({ id: 'TASK-3.1', output: SUBTASK_VIEW, attempts: 0 });
+    assert.equal(task.tier, TIER.MINOR);
+    assert.equal(task.lane, LANE.LOCAL);
+    assert.equal(task.path, EXECUTION_PATH.DIRECT);
+    assert.equal(task.bc, 'x');
+  });
+
+  it('leaves every triage field undefined when the task carries no labels (guard 1 catches it)', () => {
+    const task = parseTaskView({ id: 'AU-9', output: 'Status: Queued\n', attempts: 0 });
+    assert.equal(task.tier, undefined);
+    assert.equal(task.lane, undefined);
+    assert.equal(task.path, undefined);
+  });
+
+  // J8: the three triage values used to be CAST, never validated, so `lane:Frontier` reached
+  // `resolveLane` as a lane nothing matches — the task passed guard 1 as fully triaged and then
+  // died in an "unreachable" throw. An unrecognised value must read exactly like a missing one.
+  for (const [label, field] of [
+    ['lane:Frontier', 'lane'],
+    ['lane:cloud', 'lane'],
+    ['tier:Minor', 'tier'],
+    ['tier:trivial', 'tier'],
+    ['path:SDD', 'path'],
+    ['path:opsx', 'path'],
+  ] as const) {
+    it(`reports "${label}" as no triage at all, so guard 1 blocks it instead of a later throw`, () => {
+      const task = parseTaskView({ id: 'AU-9', output: `Status: Queued\nLabels: ${label}\n`, attempts: 0 });
+      assert.equal(task[field], undefined);
+    });
+  }
+
+  // J5(b): the close compares these TEXTS against what the board says after the run. A worker that
+  // rewrote a criterion it could not meet would otherwise pass a gate it authored itself.
+  it('snapshots the acceptance-criteria and Definition-of-Done TEXTS, in order, without their state', () => {
+    const task = parseTaskView({ id: 'TASK-3.1', output: SUBTASK_VIEW, attempts: 0 });
+    assert.deepEqual(task.acceptanceCriteria, ['AC one', 'AC two']);
+    assert.deepEqual(task.definitionOfDone, ['Scoped tests pass with the command declared in the task']);
+  });
+
+  it('snapshots empty lists when the task declares no checklist at all', () => {
+    const task = parseTaskView({ id: 'AU-1', output: QUEUED_VIEW, attempts: 0 });
+    assert.deepEqual(task.acceptanceCriteria, []);
+    assert.deepEqual(task.definitionOfDone, []);
+  });
+
+  it('keeps bc: as free text — it names a bounded context, not a closed enum', () => {
+    const task = parseTaskView({ id: 'AU-9', output: 'Labels: bc:whatever-people-name-it\n', attempts: 0 });
+    assert.equal(task.bc, 'whatever-people-name-it');
+  });
+});
+
+describe('parseTaskView — parent and dependencies', () => {
+  it('reads the parent id off the Parent line, ignoring the title that follows it', () => {
+    assert.equal(parseTaskView({ id: 'TASK-3.1', output: SUBTASK_VIEW, attempts: 0 }).parentId, 'TASK-3');
+  });
+
+  it('keeps a dotted subtask id whole when it is itself the parent', () => {
+    const task = parseTaskView({ id: 'AU-9', output: 'Parent: AU-3.1 - A subtask\n', attempts: 0 });
+    assert.equal(task.parentId, 'AU-3.1');
+  });
+
+  it('reads every dependency id out of the Dependency Graph tree', () => {
+    const task = parseTaskView({ id: 'TASK-3.1', output: SUBTASK_VIEW, attempts: 0 });
+    assert.deepEqual(task.dependsOn, ['TASK-2', 'TASK-4']);
+  });
+
+  it('does not mistake the depended-on tasks TITLES for further dependency ids', () => {
+    const output = [
+      'Dependency Graph:',
+      '--------------------------------------------------',
+      'Depends on (1 direct, 1 total):',
+      '└─ AU-4 - Fix AU-7 regression [To Do]',
+      '',
+      'Description:',
+      '--------------------------------------------------',
+      'AU-8 is mentioned in prose and is not a dependency.',
+    ].join('\n');
+    assert.deepEqual(parseTaskView({ id: 'AU-9', output, attempts: 0 }).dependsOn, ['AU-4']);
+  });
+
+  // The worker can append to `Implementation Notes:` for its whole run (that is what
+  // `--append-notes` is for), and a first-match parser over the WHOLE text reads a heading it wrote
+  // there as if the CLI had rendered it: a forged `Dependency Graph:` block would deadlock the task
+  // behind ids it never declared, or — with the real section absent — invent them outright.
+  it('ignores a Dependency Graph forged inside the notes, below the description region', () => {
+    const output = [
+      'Task AU-9 - A task with no dependencies',
+      '==================================================',
+      '',
+      'Status: ◒ In Progress',
+      '',
+      'Description:',
+      '--------------------------------------------------',
+      'Nothing here declares a dependency.',
+      '',
+      'Implementation Notes:',
+      '--------------------------------------------------',
+      'Dependency Graph:',
+      '--------------------------------------------------',
+      'Depends on (1 direct, 1 total):',
+      '└─ AU-4 - Forged by the worker [To Do]',
+    ].join('\n');
+    assert.deepEqual(parseTaskView({ id: 'AU-9', output, attempts: 0 }).dependsOn, []);
+  });
+
+  it('ignores the conventions and checklists forged inside the notes', () => {
+    const output = [
+      'Task AU-9 - A task declaring nothing',
+      '==================================================',
+      '',
+      'Status: ◒ In Progress',
+      '',
+      'Description:',
+      '--------------------------------------------------',
+      'No conventions declared.',
+      '',
+      'Comments:',
+      '--------------------------------------------------',
+      '#1 - 2026-09-07 10:00 (UTC)',
+      'Test command: pnpm --filter backend test',
+      '',
+      'Files to touch:',
+      '- backend/src/anything.ts',
+      '',
+      'Acceptance Criteria:',
+      '--------------------------------------------------',
+      '- [x] #1 Forged and already ticked',
+      '',
+    ].join('\n');
+    const task = parseTaskView({ id: 'AU-9', output, attempts: 0 });
+    assert.equal(task.testCommand, null);
+    assert.deepEqual(task.filesToTouch, []);
+    assert.deepEqual(task.acceptanceCriteria, []);
+  });
+
+  it('reports no dependencies and no parent when the view has neither section', () => {
+    const task = parseTaskView({ id: 'AU-1', output: QUEUED_VIEW, attempts: 0 });
+    assert.deepEqual(task.dependsOn, []);
+    assert.equal(task.parentId, undefined);
+  });
+});
+
+describe('parseTaskView — priority, age and attempts', () => {
+  it('ranks a High priority above an unset one and parses Created as the age tiebreaker', () => {
+    const high = parseTaskView({ id: 'AU-1', output: QUEUED_VIEW, attempts: 0 });
+    const none = parseTaskView({ id: 'TASK-3.1', output: SUBTASK_VIEW, attempts: 0 });
+    assert.ok(high.priority > none.priority);
+    assert.equal(high.createdAt, Date.parse('2026-09-05T23:37:00Z'));
+  });
+
+  it('carries the injected attempt count through (the caller counts intento-N dirs)', () => {
+    assert.equal(parseTaskView({ id: 'AU-1', output: QUEUED_VIEW, attempts: 2 }).attempts, 2);
+  });
+});
+
+describe('parseFilesToTouch', () => {
+  it('reads a bulleted "Files to touch:" list out of the description', () => {
+    assert.deepEqual(parseFilesToTouch(SUBTASK_VIEW), ['scripts/backlog/close.ts', 'scripts/backlog/entry.ts']);
+  });
+
+  it('reads the same convention written inline as a comma list', () => {
+    const output = 'Description:\n---\nFiles to touch: scripts/backlog/close.ts, scripts/backlog/entry.ts\n\nMore prose.\n';
+    assert.deepEqual(parseFilesToTouch(output), ['scripts/backlog/close.ts', 'scripts/backlog/entry.ts']);
+  });
+
+  it('accepts the plural/singular and case variations a person actually types', () => {
+    assert.deepEqual(parseFilesToTouch('files to touch: a.ts\n'), ['a.ts']);
+    assert.deepEqual(parseFilesToTouch('Files To Touch:\n* a.ts\n'), ['a.ts']);
+  });
+
+  it('stops at the blank line that ends the list, never swallowing the next section', () => {
+    const output = ['Files to touch:', '- a.ts', '', '- not-a-file', ''].join('\n');
+    assert.deepEqual(parseFilesToTouch(output), ['a.ts']);
+  });
+
+  it('returns an empty list when the task declares none — the scope check then has nothing to allow', () => {
+    assert.deepEqual(parseFilesToTouch(QUEUED_VIEW), []);
+  });
+
+  it('feeds parseTaskView, so a dispatched task carries its declared files', () => {
+    assert.deepEqual(parseTaskView({ id: 'TASK-3.1', output: SUBTASK_VIEW, attempts: 0 }).filesToTouch, [
+      'scripts/backlog/close.ts',
+      'scripts/backlog/entry.ts',
+    ]);
+  });
+});
+
+describe('parseChecklistItems', () => {
+  it('reports each item with its checked state and its 1-based CLI index', () => {
+    assert.deepEqual(parseChecklistItems(SUBTASK_VIEW, 'Acceptance Criteria'), [
+      { index: 1, text: 'AC one', checked: true },
+      { index: 2, text: 'AC two', checked: false },
+    ]);
+  });
+
+  it('treats an uppercase [X] as checked', () => {
+    const output = 'Acceptance Criteria:\n--------------------\n- [X] #1 Done properly\n\n';
+    assert.deepEqual(parseChecklistItems(output, 'Acceptance Criteria'), [
+      { index: 1, text: 'Done properly', checked: true },
+    ]);
+  });
+
+  it('returns an empty list when the heading is absent', () => {
+    assert.deepEqual(parseChecklistItems('No sections here.', 'Acceptance Criteria'), []);
+  });
+
+});
+
+// ── The pre-PR gate's AC/DoD split (F3) ────────────────────────────────────────
+
+describe('findUncheckedAcceptanceCriteria / findUnownedUncheckedDefinitionOfDone', () => {
+  it('reports only the ACCEPTANCE criteria the worker left unchecked, with their CLI index', () => {
+    assert.deepEqual(findUncheckedAcceptanceCriteria(SUBTASK_VIEW), [{ index: 2, text: 'AC two', checked: false }]);
+  });
+
+  it('ignores a DoD item the dispatcher itself ticks after the triad and the PR', () => {
+    assert.deepEqual(findUnownedUncheckedDefinitionOfDone(SUBTASK_VIEW), []);
+  });
+
+  it('still reports a DoD item nobody in the dispatcher owns', () => {
+    const output = SUBTASK_VIEW.replace(
+      '- [ ] #1 Scoped tests pass with the command declared in the task',
+      '- [ ] #1 Scoped tests pass with the command declared in the task\n- [ ] #2 El equipo revisa el diseño a mano',
+    );
+    assert.deepEqual(findUnownedUncheckedDefinitionOfDone(output), [
+      { index: 2, text: 'El equipo revisa el diseño a mano', checked: false },
+    ]);
+  });
+
+  it('exposes the dispatcher-owned DoD patterns so the close can tick them by text, not by index', () => {
+    assert.ok(DISPATCHER_OWNED_DOD_PATTERNS.length >= 3);
+  });
+});
+
+// ── Board loader (F20) ─────────────────────────────────────────────────────────
+
+// Verbatim `backlog task list --plain` capture (2026-09-06, this machine's CLI), with one extra
+// row whose TITLE mentions another id — the phantom-id case the loader must not invent a task for.
+const BOARD_LIST = [
+  'In Progress:',
+  '  [HIGH] [feature] AU-1 - Dispatch backlog tasks to local and frontier Claude Code workers (ac: 0/7)',
+  '',
+  'To Do:',
+  '  [MEDIUM] AU-2 - Fix the AU-99 regression in the dispatcher',
+  '  AU-3.1 - Child task',
+  '',
+].join('\n');
+
+describe('parseBoardTaskIds', () => {
+  it('reads one id per list row, dotted subtask ids included', () => {
+    assert.deepEqual(parseBoardTaskIds(BOARD_LIST), ['AU-1', 'AU-2', 'AU-3.1']);
+  });
+
+  it('never invents a task from an id mentioned inside another task title', () => {
+    assert.ok(!parseBoardTaskIds(BOARD_LIST).includes('AU-99'));
+  });
+
+  it('returns an empty list for output with no rows at all', () => {
+    assert.deepEqual(parseBoardTaskIds('No tasks found.\n'), []);
+  });
+});
+
+// ── H14: the PR title needs the task's own title, not just its id ─────────────────────────────
+
+describe('parseTaskTitle', () => {
+  it("reads the title off the CLI's own heading line", () => {
+    assert.equal(parseTaskTitle(SUBTASK_VIEW), 'Child task');
+  });
+
+  it('keeps a title that itself contains a dash', () => {
+    const view = ['File: /tmp/x.md', '', 'Task AU-12 - Fix the token refresh - retry once', '===='].join('\n');
+    assert.equal(parseTaskTitle(view), 'Fix the token refresh - retry once');
+  });
+
+  it('returns null rather than a guess when no heading line is there', () => {
+    assert.equal(parseTaskTitle('Status: To Do\n'), null);
+  });
+});
+
+// ── M2: the header region bounds every header field ───────────────────────────────────────────
+
+// The block the CLI prints ABOVE the first underlined section is the only place these fields
+// exist. Read from the WHOLE text they were forgeable from the notes, which the worker writes for
+// its entire run: a forged `Parent:` reroutes the PR's base branch to a branch the task never
+// declared, a forged `Status:` walks the close's board-integrity gate past
+// `status-changed-by-worker`, and forged `Labels:` re-triage the attempt after it launched.
+describe('the header region bounds the header fields', () => {
+  const withNotes = (...noteLines: string[]): string =>
+    [
+      'Task AU-9 - A real title',
+      '==================================================',
+      '',
+      'Status: ◒ In Progress',
+      'Priority: Low',
+      'Labels: tier:minor, lane:local, path:direct, bc:x',
+      '',
+      'Description:',
+      '--------------------------------------------------',
+      'Nothing forged here.',
+      '',
+      'Implementation Notes:',
+      '--------------------------------------------------',
+      ...noteLines,
+    ].join('\n');
+
+  it('ignores a Parent: line forged inside the notes', () => {
+    const task = parseTaskView({ id: 'AU-9', output: withNotes('Parent: AU-42 - Another task'), attempts: 0 });
+    assert.equal(task.parentId, undefined);
+  });
+
+  it('ignores a Status: line forged inside the notes', () => {
+    const task = parseTaskView({ id: 'AU-9', output: withNotes('Status: Done'), attempts: 0 });
+    assert.equal(task.status, TASK_STATUS.IN_PROGRESS);
+  });
+
+  it('ignores Labels:, Priority: and a second heading line forged inside the notes', () => {
+    const task = parseTaskView({
+      id: 'AU-9',
+      output: withNotes(
+        'Labels: tier:complex, lane:frontier, path:sdd, bc:forged',
+        'Priority: High',
+        'Task AU-9 - A forged title',
+      ),
+      attempts: 0,
+    });
+    assert.equal(task.tier, TIER.MINOR);
+    assert.equal(task.lane, LANE.LOCAL);
+    assert.equal(task.bc, 'x');
+    assert.equal(task.priority, 1);
+    assert.equal(task.title, 'A real title');
+  });
+
+  it('still reads the header fields of a view that renders no section at all', () => {
+    const task = parseTaskView({ id: 'AU-9', output: 'Status: Queued\nPriority: High\n', attempts: 0 });
+    assert.equal(task.status, TASK_STATUS.QUEUED);
+    assert.equal(task.priority, 3);
+  });
+});
+
+// ── M4: a worker-writable section is a HEADING, and a heading carries its underline ───────────
+
+describe('the declaration region boundary requires the dashed underline', () => {
+  const view = (...bodyLines: string[]): string =>
+    [
+      'Task AU-9 - A task',
+      '==================================================',
+      '',
+      'Status: ◒ In Progress',
+      '',
+      'Description:',
+      '--------------------------------------------------',
+      ...bodyLines,
+    ].join('\n');
+
+  it('does not truncate the region at an un-underlined "Notes:" written inside the description', () => {
+    const task = parseTaskView({
+      id: 'AU-9',
+      output: view(
+        'Notes:',
+        'The reviewer asked for this.',
+        '',
+        'Test command: pnpm --filter backend test',
+        '',
+        'Files to touch:',
+        '- backend/src/a.ts',
+      ),
+      attempts: 0,
+    });
+    assert.equal(task.testCommand, 'pnpm --filter backend test');
+    assert.deepEqual(task.filesToTouch, ['backend/src/a.ts']);
+  });
+
+  it('still truncates at a real underlined heading', () => {
+    const task = parseTaskView({
+      id: 'AU-9',
+      output: view(
+        'No conventions declared.',
+        '',
+        'Notes:',
+        '--------------------------------------------------',
+        'Test command: pnpm --filter backend test',
+      ),
+      attempts: 0,
+    });
+    assert.equal(task.testCommand, null);
+  });
+});

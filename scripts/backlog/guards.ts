@@ -12,8 +12,23 @@
  * cause and a user-facing Spanish comment, since the board is in Spanish). The six guards run in
  * a FIXED order and the first one that fires wins — later guards are never evaluated once an
  * earlier one has decided the outcome (see the "evaluation order" tests in `guards.test.ts`).
+ *
+ * It also owns `resolveTestCommand`, the single allowlist for a task's declared `Test command:`
+ * line: guard 1 refuses a line it rejects, `launch.ts` turns the argv it returns into the worker's
+ * one Bash grant, and `close.ts` runs it as the triad's last check. It lives HERE and not in
+ * `close.ts` so that dependency stays one-way — the close already reads this module for
+ * `SECURITY_PATH_PATTERNS`, and pre-launch validation is upstream of the close by definition.
  */
-import { LANE_CAPACITY, MAX_DISPATCH_ATTEMPTS, TASK_STATUS, type Board, type SlotRegistry, type Task } from './types.js';
+import {
+  DEFAULT_DISPATCH_LIMITS,
+  LANE,
+  TASK_STATUS,
+  type Board,
+  type DispatchLimits,
+  type SettingsAllowRule,
+  type SlotRegistry,
+  type Task,
+} from './types.js';
 
 // ── Security path list ─────────────────────────────────────────────────────────
 
@@ -44,10 +59,368 @@ function declaresSecurityPath(filesToTouch: readonly string[]): boolean {
   });
 }
 
+// ── Declared test command: the allowlist guard 1 and the close's triad share ──────
+//
+// Guard 1 refuses a line this validator rejects, and the close's `planMechanicalChecks` runs the
+// argv it returns. It lives here rather than in `close.ts` so the dependency stays one-way — the
+// close already reads this module for `SECURITY_PATH_PATTERNS`, and pre-launch validation is
+// upstream of the close by definition.
+
+/**
+ * Splits a shell-ish command line into argv, honoring double and single quotes so a test path with
+ * a space survives as ONE argument. Deliberately not a shell: no expansion, no operators — the
+ * declared test command is spawned directly, never through `sh`.
+ */
+function tokenize(commandLine: string): string[] {
+  return [...commandLine.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((match) => match[1] ?? match[2] ?? match[3]);
+}
+
+/**
+ * The only binary a task may name in its `Test command:` line. `pnpm` alone, because that IS the
+ * repo's convention (`pnpm --filter <pkg> test …`) and because `npx` is not a test runner but an
+ * arbitrary-package fetch-and-execute: `npx <anything>` in a line a weak model wrote would run code
+ * that is not in this repository at all.
+ */
+const ALLOWED_TEST_BINARIES: readonly string[] = ['pnpm'];
+
+/**
+ * The scripts a task may ask for. Naming `pnpm` was never the permission — `pnpm dlx <package>` is
+ * the same fetch-and-execute `npx` is refused for, and `pnpm add`/`install`/`exec` reach just as far
+ * outside this repository. So the SCRIPT is allowlisted too, and everything else falls out for free:
+ * no rejection list to keep in sync with pnpm's own command set.
+ */
+const ALLOWED_TEST_SCRIPT = /^(?:test|cli:test|test:[\w-]+)$/;
+
+/**
+ * A `--filter` value must be a plain package name. Anchored on a first character that is NOT a dash,
+ * because `pnpm --filter --shell-mode test` otherwise reads as a package called `--shell-mode` and
+ * smuggles a second flag past the check.
+ */
+const PACKAGE_NAME = /^[@\w][\w@./-]*$/;
+
+/**
+ * A `--dir` value must be a RELATIVE path made of ordinary path characters. `packages/cli` is why
+ * the option is accepted at all: it is deliberately not a workspace member (root `CLAUDE.md`, D8),
+ * so `--filter` matches nothing there and `--dir` is the only way to run its tests. Anchored on a
+ * non-dash first character for the same reason `PACKAGE_NAME` is — otherwise a second flag smuggles
+ * itself in as a "directory" — and an absolute path or any `..` segment is refused, because a test
+ * command is only allowed to reach inside the slot it runs in.
+ */
+const RELATIVE_DIR = /^[\w.][\w./-]*$/;
+
+function isSlotRelativeDir(value: string | undefined): value is string {
+  return Boolean(value) && RELATIVE_DIR.test(value as string) && !(value as string).split('/').includes('..');
+}
+
+/** Anything a shell would interpret. The command is spawned directly, so these can only be an attack or a typo. */
+const SHELL_METACHARACTERS = /[;&|`$<>(){}\\\n]/;
+
+export const TEST_COMMAND_REFUSED = 'test command no permitido';
+
+export type TestCommandResolution =
+  | { kind: 'ok'; command: string; args: string[] }
+  | { kind: 'refused'; reason: string }
+  | { kind: 'absent' };
+
+/**
+ * Validates the `Test command:` line before anything spawns it. The line is free text a person (or
+ * a weak model) typed into a task description, and the close runs it with the dispatcher's own
+ * privileges in a real checkout — so any shell metacharacter is a refusal, never a "best effort"
+ * run, and BOTH the binary and the script it names are allowlisted. The accepted shapes are the
+ * repo's own convention and nothing else:
+ *
+ *   pnpm [--filter <pkg> | --dir <relative-path>] [run] <test | cli:test | test:*> [args…]
+ */
+export function resolveTestCommand(declared: string | null): TestCommandResolution {
+  if (!declared || declared.trim().length === 0) {
+    return { kind: 'absent' };
+  }
+  if (SHELL_METACHARACTERS.test(declared)) {
+    return { kind: 'refused', reason: TEST_COMMAND_REFUSED };
+  }
+  const [command, ...args] = tokenize(declared);
+  if (!command || !ALLOWED_TEST_BINARIES.includes(command)) {
+    return { kind: 'refused', reason: TEST_COMMAND_REFUSED };
+  }
+
+  // Walk the optional prefixes the repo's convention allows — one package selector (`--filter` for
+  // a workspace member, `--dir` for a package that is not one), then `run` — and require whatever
+  // follows them to be an allowlisted test script.
+  let index = 0;
+  if (args[index] === '--filter') {
+    const packageName = args[index + 1];
+    if (!packageName || !PACKAGE_NAME.test(packageName)) {
+      return { kind: 'refused', reason: TEST_COMMAND_REFUSED };
+    }
+    index += 2;
+  } else if (args[index] === '--dir') {
+    if (!isSlotRelativeDir(args[index + 1])) {
+      return { kind: 'refused', reason: TEST_COMMAND_REFUSED };
+    }
+    index += 2;
+  }
+  if (args[index] === 'run') {
+    index += 1;
+  }
+  if (!args[index] || !ALLOWED_TEST_SCRIPT.test(args[index])) {
+    return { kind: 'refused', reason: TEST_COMMAND_REFUSED };
+  }
+
+  return { kind: 'ok', command, args };
+}
+
+// ── Permission-rule coverage: the primitive guard 1b and the launch both read ──────
+//
+// A frontier worker loads two settings sources on purpose (`--setting-sources user,project`), so
+// every `permissions.allow` rule those files carry reaches it on top of the lane's own list. The
+// launch cancels them with one deny per rule the lane does not grant — and "does not grant" is
+// decided by COVERAGE, not by string inequality, because a deny is coarse: denying
+// `Bash(openspec status:*)` for not being spelled like the lane's `Bash(openspec:*)` would revoke
+// the lane's own grant.
+//
+// The comparison lives HERE for the same reason `resolveTestCommand` does: guard 1b decides the
+// pre-launch refusal and `launch.ts` composes the deny list from the same verdict, so the two
+// cannot disagree, and the dependency stays one-way (`launch.ts` → `guards.ts`).
+
+/** `Bash(git status:*)` → `{ tool: 'Bash', argument: 'git status:*' }`; `Read` → argument `null`. */
+function parseRule(rule: string): { tool: string; argument: string | null } {
+  const match = /^([^()]+)\((.*)\)$/.exec(rule);
+  return match ? { tool: match[1], argument: match[2] } : { tool: rule, argument: null };
+}
+
+/**
+ * Collapses the whitespace inside a permission rule, so `Bash(git  status:*)` and
+ * `Bash(git status:*)` are the same rule to the comparison below. Without it a re-spaced copy of a
+ * granted rule would be emitted as a deny — and that deny would then revoke the grant.
+ */
+export function normalizeRule(rule: string): string {
+  return rule.trim().replace(/\s+/g, ' ');
+}
+
+/** The tools whose rule argument is a path glob rather than a command line. */
+const PATH_TOOLS: readonly string[] = ['Read', 'Edit', 'Write', 'Glob', 'Grep'];
+
+/**
+ * The tools whose non-covered scoping refuses a launch instead of being denied: a deny on one of
+ * them does not narrow the worker, it stops it opening files at all.
+ */
+const FILE_TOOLS: readonly string[] = ['Read', 'Edit', 'Write'];
+
+/**
+ * Anything a shell reads as a second command. A rule whose command line carries one is not "the
+ * granted command with arguments" — it is that command AND another one, which on this lane is how a
+ * denied binary would ride in on an allowed prefix. Tested over the whole candidate rather than
+ * only the part after the prefix, because a `*` in the granted rule is greedy and would otherwise
+ * swallow the operator into the match.
+ */
+const RULE_METACHARACTERS = /&&|\|\||\$\(|[;|`\n<>]/;
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * The part of a rule argument that must match, with the trailing `:*` / `*` / `**` stripped — and,
+ * for a path rule, with a leading `./` removed on both sides of the comparison. The lane spells its
+ * file scopings `./**` because the cwd is the slot, so without that normalization every
+ * `Edit(<dir>/**)` a settings source carries read as uncovered, and the deny composed for it would
+ * have taken the worker's write access to that directory.
+ */
+function patternBase(tool: string, argument: string): string {
+  const base = argument.replace(/:?\*+$/, '');
+  return PATH_TOOLS.includes(tool) ? base.replace(/^\.\//, '') : base;
+}
+
+/**
+ * A path scoping that leaves the working directory. It is compared separately because the `./`
+ * normalization above turns the lane's `Edit(./**)` into an empty prefix, which would then "cover"
+ * an absolute `Edit(/etc/**)` — the one scoping that is emphatically not inside the slot. `..`
+ * climbs out of it just as effectively, and reads as an ordinary relative glob to a prefix match.
+ */
+function leavesWorkingDirectory(base: string): boolean {
+  return base.startsWith('/') || base.startsWith('~') || base === '..' || base.startsWith('../');
+}
+
+/** The base a rule matches on, with a bare rule (no argument) reading as the widest base of all. */
+function ruleBase(rule: { tool: string; argument: string | null }): string {
+  return rule.argument === null ? '' : patternBase(rule.tool, rule.argument);
+}
+
+/** `grantedBase` as the anchored regex a prefix match uses, with every `*` as a wildcard. */
+function prefixPattern(base: string): RegExp {
+  return new RegExp(`^${base.split('*').map(escapeRegExp).join('.*')}`);
+}
+
+/**
+ * Does `granted` grant everything `candidate` grants? A permission rule matches a PREFIX, so
+ * `Bash(openspec:*)` covers `Bash(openspec status:*)`, and a `*` inside the rule is a wildcard, so
+ * `Bash(pnpm --filter * test:*)` covers `Bash(pnpm --filter aurora-back test:*)`. A bare tool rule
+ * (`Read`) covers every scoping of that tool and is covered by none of them.
+ *
+ * A prefix match alone is not coverage for a COMMAND rule: `Bash(git status:*)` matches the string
+ * `git statusfoo`, which is a different command, and `git status && fd .`, which is two — so what
+ * the candidate adds must start at a token boundary and carry no shell operator. A boundary is a
+ * space or a `:` (the pnpm script separator: `pnpm test:hooks` is `test` scoped, not a token called
+ * `test:hooks` for this purpose), and the requirement is already met when the granted base ends at
+ * one itself — `Bash(git *)` matched `git ` before the candidate's own text began.
+ *
+ * This is the "already granted, skip it" direction, and it is deliberately STRICTER than how Claude
+ * Code matches a rule: a false "not covered" costs a deny for a rule the launch would have granted
+ * anyway, while a false "covered" hands the worker surface nobody reviewed. The opposite direction —
+ * "would a deny for this rule revoke that grant?" — must be raw instead: see `denyWouldRevoke`.
+ */
+export function grantCovers(granted: string, candidate: string): boolean {
+  if (normalizeRule(granted) === normalizeRule(candidate)) {
+    return true;
+  }
+  const grantedRule = parseRule(normalizeRule(granted));
+  const candidateRule = parseRule(normalizeRule(candidate));
+  if (grantedRule.tool !== candidateRule.tool) {
+    return false;
+  }
+  if (grantedRule.argument === null) {
+    return true;
+  }
+  if (candidateRule.argument === null) {
+    return false;
+  }
+  const candidateBase = patternBase(candidateRule.tool, candidateRule.argument);
+  const grantedBase = patternBase(grantedRule.tool, grantedRule.argument);
+  if (
+    PATH_TOOLS.includes(grantedRule.tool) &&
+    leavesWorkingDirectory(candidateBase) !== leavesWorkingDirectory(grantedBase)
+  ) {
+    return false;
+  }
+  const match = prefixPattern(grantedBase).exec(candidateBase);
+  if (match === null) {
+    return false;
+  }
+  if (PATH_TOOLS.includes(grantedRule.tool)) {
+    return true;
+  }
+  const remainder = candidateBase.slice(match[0].length);
+  const boundaryConsumed = /[\s:]$/.test(grantedBase);
+  return (
+    !RULE_METACHARACTERS.test(candidateBase) &&
+    (remainder.length === 0 || boundaryConsumed || /^[\s:]/.test(remainder))
+  );
+}
+
+/**
+ * Would a deny for `rule` revoke `grant`? This is how Claude Code actually matches: a RAW prefix,
+ * with `*` as a wildcard, and no opinion about token boundaries or shell operators — a deny is
+ * coarse, which is exactly why it outranks every allow.
+ *
+ * It is the mirror of `grantCovers` and cannot be that function: asking the strict predicate in
+ * this direction made a settings rule BROADER than a grant (`Bash(pnpm test:*)` over the task's own
+ * `Bash(pnpm test:hooks x:*)`) read as unrelated to it, and the launch then emitted it as a deny
+ * that killed the grant. Here the answer must err the other way: a rule that MIGHT revoke a grant
+ * is reported as a conflict for a person to resolve, never denied silently.
+ *
+ * A bare deny (`Edit`) revokes every scoping of that tool. A scoped deny does not revoke a BARE
+ * grant: it narrows it, which is what the file-tool check below decides separately.
+ */
+export function denyWouldRevoke(rule: string, grant: string): boolean {
+  const denyRule = parseRule(normalizeRule(rule));
+  const grantRule = parseRule(normalizeRule(grant));
+  if (denyRule.tool !== grantRule.tool) {
+    return false;
+  }
+  if (denyRule.argument === null) {
+    return true;
+  }
+  if (grantRule.argument === null) {
+    return false;
+  }
+  return prefixPattern(patternBase(denyRule.tool, denyRule.argument)).test(
+    patternBase(grantRule.tool, grantRule.argument),
+  );
+}
+
+/**
+ * The loaded allow rule that has no safe answer, or `null` when every rule can be either skipped
+ * (the granted list already covers it) or denied.
+ *
+ * Three shapes qualify. A rule BROADER than one the launch grants — the project file's
+ * `Bash(pnpm test:hooks:*)` over a task whose declared test command is `pnpm test:hooks <file>` — is
+ * either denied, revoking the task's own test grant, or kept, handing the worker a runner that
+ * executes files out of a tree it can write to. A non-covered scoping of a FILE tool that reaches
+ * INSIDE the slot would be denied into a worker that cannot read or write there at all — while one
+ * that only reaches outside it (`/etc/**`, `~/notes/**`, `../**`) is denied like any other rule,
+ * which is the whole point of the subtraction. And a USER-file path rule with no scoping of its own
+ * (`Edit`, `Edit(**)`, `Edit(./**)`) is relative to the home directory, not to the slot: the lane
+ * has no way to grant that, so the apparent coverage by its slot-scoped `Edit(./**)` is an artefact
+ * of the `./` normalization, not a real one.
+ *
+ * None of the three is a choice to make unattended, so the task is blocked with the rules named.
+ */
+export type PermissionConflict =
+  | { kind: 'broader'; rule: string; granted: string }
+  | { kind: 'file-tool'; rule: string };
+
+/**
+ * Would a deny for this file-tool rule reach inside the slot? A bare rule and an unscoped glob take
+ * the tool away wholesale; a relative glob narrows a directory the worker may well be working in.
+ */
+function denyReachesInsideSlot(rule: { tool: string; argument: string | null }): boolean {
+  const base = ruleBase(rule);
+  return base.length === 0 || !leavesWorkingDirectory(base);
+}
+
+export function findPermissionConflict(
+  settingsAllow: readonly SettingsAllowRule[],
+  grantedAllow: readonly string[],
+): PermissionConflict | null {
+  const granted = grantedAllow.map(normalizeRule);
+  const grantsToolUnscoped = (tool: string): boolean =>
+    granted.some((grant) => {
+      const parsed = parseRule(grant);
+      return parsed.tool === tool && parsed.argument === null;
+    });
+
+  for (const entry of settingsAllow) {
+    const rule = normalizeRule(entry.rule);
+    const parsed = parseRule(rule);
+    // Checked BEFORE coverage on purpose: coverage is what gets this wrong. Only a BARE lane grant
+    // reaches outside the slot, so only a bare grant can cover a home-relative rule.
+    if (entry.source === 'user' && PATH_TOOLS.includes(parsed.tool) && ruleBase(parsed).length === 0) {
+      if (!grantsToolUnscoped(parsed.tool)) {
+        return { kind: 'file-tool', rule };
+      }
+    }
+    if (granted.some((grant) => grantCovers(grant, rule))) {
+      continue;
+    }
+    const revoked = granted.find((grant) => denyWouldRevoke(rule, grant));
+    if (revoked !== undefined) {
+      return { kind: 'broader', rule, granted: revoked };
+    }
+    if (FILE_TOOLS.includes(parsed.tool) && denyReachesInsideSlot(parsed)) {
+      return { kind: 'file-tool', rule };
+    }
+  }
+  return null;
+}
+
+/** The conflict as one English sentence, for the launch's last-resort invariant throw. */
+export function describePermissionConflict(conflict: PermissionConflict): string {
+  return conflict.kind === 'broader'
+    ? `the settings allow rule ${conflict.rule} is broader than ${conflict.granted}, which this launch grants; ` +
+        'a deny for it would revoke that grant. Narrow the settings rule or the task test command.'
+    : `the settings allow rule ${conflict.rule} scopes a file tool this launch does not cover; ` +
+        'a deny for it would leave the worker unable to open a file with that tool. Narrow the settings rule ' +
+        "or widen the lane's allow list.";
+}
+
 // ── Result type ────────────────────────────────────────────────────────────────
 
 export const GUARD_BLOCK_REASON = {
   MISSING_TRIAGE: 'missing-triage',
+  MISSING_FILES_TO_TOUCH: 'missing-files-to-touch',
+  MISSING_TEST_COMMAND: 'missing-test-command',
+  REFUSED_TEST_COMMAND: 'refused-test-command',
+  PERMISSION_CONFLICT: 'permission-conflict',
   COMPLEX_ON_LOCAL: 'complex-on-local',
   UNKNOWN_DEPENDENCY: 'unknown-dependency',
   SECURITY_PATH_ON_LOCAL: 'security-path-on-local',
@@ -59,6 +432,8 @@ export type GuardBlockReason = (typeof GUARD_BLOCK_REASON)[keyof typeof GUARD_BL
 export const GUARD_WAIT_REASON = {
   DEPENDENCY_NOT_DONE: 'dependency-not-done',
   NO_FREE_SLOT: 'no-free-slot',
+  /** This task's OWN slot still holds work that never reached the remote — see guard 6. */
+  PUSH_PENDING: 'push-pending',
 } as const;
 
 export type GuardWaitReason = (typeof GUARD_WAIT_REASON)[keyof typeof GUARD_WAIT_REASON];
@@ -81,12 +456,97 @@ const wait = (reason: GuardWaitReason): GuardResult => ({ kind: 'wait', reason }
 const MISSING_TRIAGE_COMMENT =
   'Bloqueado: sin triage completo (falta tier, lane o path).';
 
-/** Guard 1: `tier`/`lane`/`path` triage must all be present. */
+const MISSING_TEST_COMMAND_COMMENT =
+  'Bloqueado: la tarea no declara la línea "Test command:" en su descripción — sin ella el close no ' +
+  'puede probar nada, y el criterio "scoped tests pass" de la Definition of Done se quedaría sin ' +
+  'evidencia. Declara el comando con el que se verifica el cambio (p. ej. "pnpm --filter aurora-back test").';
+
+const MISSING_FILES_TO_TOUCH_COMMENT =
+  'Bloqueado: una tarea lane:local necesita la línea "Files to touch:" en su descripción — es la ' +
+  'lista contra la que el close verifica el diff real y la que inspecciona el guard de rutas de ' +
+  'seguridad. Sin ella no hay alcance declarado que comprobar.';
+
+/**
+ * Guard 1: `tier`/`lane`/`path` triage must all be present, a `lane:local` task must declare its
+ * files, and EVERY task must declare its test command. An empty allowlist is not "no restriction":
+ * the close's local-lane scope check would then report EVERY changed file as undeclared, so the
+ * attempt is doomed before it starts — and the security-path guard below would have nothing to
+ * inspect. A missing test command is refused here rather than downstream because the close's
+ * "scoped tests pass" DoD item can only be ticked by a test that actually ran: without a command
+ * the attempt would reach the pre-PR gate with that item unticked and fail there, having burned a
+ * whole run to discover a line a person could have written in five seconds.
+ */
+function refusedTestCommandComment(declared: string, reason: string): string {
+  return (
+    `Bloqueado: el "Test command:" declarado no pasa la allowlist (${reason}): "${declared}". ` +
+    'Se admite solo la convención del repo — pnpm [--filter <pkg> | --dir <ruta>] [run] <test | cli:test | test:*> ' +
+    '[args…] — sin metacaracteres de shell. Corrige la línea y vuelve a encolar.'
+  );
+}
+
 function checkTriage(task: Task): GuardResult | null {
   if (!task.tier || !task.lane || !task.path) {
     return block(GUARD_BLOCK_REASON.MISSING_TRIAGE, MISSING_TRIAGE_COMMENT);
   }
+  if (task.lane === 'local' && task.filesToTouch.length === 0) {
+    return block(GUARD_BLOCK_REASON.MISSING_FILES_TO_TOUCH, MISSING_FILES_TO_TOUCH_COMMENT);
+  }
+  if (!task.testCommand) {
+    return block(GUARD_BLOCK_REASON.MISSING_TEST_COMMAND, MISSING_TEST_COMMAND_COMMENT);
+  }
+  // A line the allowlist refuses is worse than a missing one: it read as present here, so the whole
+  // attempt ran and the close failed the triad on `refusal` at the very end. Same validator, same
+  // verdict, paid before anything is spawned.
+  const resolved = resolveTestCommand(task.testCommand);
+  if (resolved.kind === 'refused') {
+    return block(GUARD_BLOCK_REASON.REFUSED_TEST_COMMAND, refusedTestCommandComment(task.testCommand, resolved.reason));
+  }
   return null;
+}
+
+/**
+ * The two permission lists guard 1b compares, loaded by the CALLER (this module stays pure): every
+ * `permissions.allow` rule the frontier worker's settings sources contribute, and the whole surface
+ * the launch would grant it — the lane's allow list plus the per-task rules (the `worker-edit.ts`
+ * wrapper and the validated test command).
+ *
+ * `null` on the local lane, which runs `--bare` and loads no settings source at all.
+ */
+export interface PermissionComposition {
+  settingsAllow: readonly SettingsAllowRule[];
+  grantedAllow: readonly string[];
+}
+
+function permissionConflictComment(conflict: PermissionConflict): string {
+  return conflict.kind === 'broader'
+    ? `Bloqueado: conflicto de permisos — la regla de settings ${conflict.rule} es más amplia que ` +
+        `${conflict.granted}, que el launch concede. Denegarla revocaría esa concesión y no denegarla daría al ` +
+        'worker una regla más amplia de la revisada. La salida habitual es declarar un "Test command:" que la ' +
+        'lista del proyecto no cubra — la forma "pnpm --filter <pkg> test <fichero>" — en vez de ampliar el ' +
+        'allowlist del lane, que vale para todas las tareas y no solo para esta.'
+    : `Bloqueado: conflicto de permisos — la regla de settings ${conflict.rule} acota una herramienta de ` +
+        'ficheros dentro del slot y el allowlist del lane no la cubre. Denegarla dejaría al worker sin poder ' +
+        'abrir ficheros con ella. Estrecha la regla de settings o amplía el allowlist del lane.';
+}
+
+/**
+ * Guard 1b: on the frontier lane, no loaded settings rule may be broader than a rule this launch
+ * grants (nor scope a file tool the lane does not cover). It ran inside `buildLaunch` before, which
+ * is after the slot is acquired and the attempt directory is created — so a conflict only a person
+ * can resolve burned a worktree slot and an attempt to report itself. Nothing about it depends on
+ * the slot, so it is decided here, where a block costs nothing.
+ *
+ * The local lane is exempt by construction: it passes no `--setting-sources`, so there is no loaded
+ * allow list to conflict with its own.
+ */
+function checkPermissionComposition(task: Task, permissions: PermissionComposition | null): GuardResult | null {
+  if (task.lane !== LANE.FRONTIER || permissions === null) {
+    return null;
+  }
+  const conflict = findPermissionConflict(permissions.settingsAllow, permissions.grantedAllow);
+  return conflict === null
+    ? null
+    : block(GUARD_BLOCK_REASON.PERMISSION_CONFLICT, permissionConflictComment(conflict));
 }
 
 /** Guard 2: Complex never dispatches to the local lane. */
@@ -133,19 +593,25 @@ function checkSecurityPathOnLocal(task: Task): GuardResult | null {
   return null;
 }
 
-/** Guard 5: dispatch attempts are capped at `MAX_DISPATCH_ATTEMPTS` (3). */
-function checkAttemptsExhausted(task: Task): GuardResult | null {
-  if (task.attempts >= MAX_DISPATCH_ATTEMPTS) {
+/** Guard 5: dispatch attempts are capped at `lanes.json`'s `attempts`. */
+function checkAttemptsExhausted(task: Task, limits: DispatchLimits): GuardResult | null {
+  if (task.attempts >= limits.maxAttempts) {
     return block(
       GUARD_BLOCK_REASON.ATTEMPTS_EXHAUSTED,
-      `Bloqueado: se agotaron los ${MAX_DISPATCH_ATTEMPTS} intentos de dispatch.`,
+      `Bloqueado: se agotaron los ${limits.maxAttempts} intentos de dispatch.`,
     );
   }
   return null;
 }
 
-/** Guard 6: a free slot must exist for the task's lane, respecting `LANE_CAPACITY`. */
-function checkFreeSlot(task: Task, slots: SlotRegistry): GuardResult | null {
+/**
+ * Guard 6: a free slot must exist for the task's lane, respecting the lane's `maxParallel`.
+ *
+ * A slot still holding THIS task's unpushed work is reported apart from a plain capacity wait: both
+ * leave the task `Queued`, but only `push-pending` says why re-queueing changes nothing until the
+ * maintenance pass's push retry succeeds.
+ */
+function checkFreeSlot(task: Task, slots: SlotRegistry, limits: DispatchLimits): GuardResult | null {
   const lane = task.lane;
   if (!lane) {
     // Unreachable in practice: guard 1 already blocks a missing lane. Guarded here only so this
@@ -153,8 +619,12 @@ function checkFreeSlot(task: Task, slots: SlotRegistry): GuardResult | null {
     return block(GUARD_BLOCK_REASON.MISSING_TRIAGE, MISSING_TRIAGE_COMMENT);
   }
 
+  if (slots.slots.some((slot) => slot.taskId === task.id && slot.heldForRecovery)) {
+    return wait(GUARD_WAIT_REASON.PUSH_PENDING);
+  }
+
   const busyCount = slots.slots.filter((slot) => slot.lane === lane && slot.taskId !== null).length;
-  if (busyCount >= LANE_CAPACITY[lane]) {
+  if (busyCount >= limits.capacity[lane]) {
     return wait(GUARD_WAIT_REASON.NO_FREE_SLOT);
   }
   return null;
@@ -167,13 +637,23 @@ function checkFreeSlot(task: Task, slots: SlotRegistry): GuardResult | null {
  * `null` to fall through to the next one, or a terminal `GuardResult` that short-circuits the
  * rest. Reaching the end with every guard falling through means the task is clear to launch.
  */
-export function evaluateGuards(task: Task, board: Board, slots: SlotRegistry): GuardResult {
+export function evaluateGuards(
+  task: Task,
+  board: Board,
+  slots: SlotRegistry,
+  limits: DispatchLimits = DEFAULT_DISPATCH_LIMITS,
+  permissions: PermissionComposition | null = null,
+): GuardResult {
   return (
     checkTriage(task) ??
+    // After the triage checks on purpose: the granted list the caller composed includes the rule for
+    // the task's declared test command, so a line the allowlist refuses must be reported as that
+    // refusal rather than as whatever the (absent) rule fails to conflict with.
+    checkPermissionComposition(task, permissions) ??
     checkComplexOnLocal(task) ??
     checkDependencies(task, board) ??
     checkSecurityPathOnLocal(task) ??
-    checkAttemptsExhausted(task) ??
-    checkFreeSlot(task, slots) ?? { kind: 'launch' }
+    checkAttemptsExhausted(task, limits) ??
+    checkFreeSlot(task, slots, limits) ?? { kind: 'launch' }
   );
 }

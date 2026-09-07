@@ -37,11 +37,24 @@ describe('notify', () => {
     assert.equal(calls[0][1], 'display notification "ruta C:\\\\temp" with title "AU-1 dijo \\"hola\\""');
   });
 
-  it('defaults to the real process.platform when none is injected', () => {
+  it('collapses a newline in the message so the script stays one valid string literal', () => {
     const calls: string[][] = [];
-    notify('title', 'message', (args) => calls.push(args));
-    // Whatever this machine's platform is, the call either happened (darwin) or didn't (anything
-    // else) — both are correct; this just proves the default parameter doesn't throw.
-    assert.ok(calls.length === 0 || calls.length === 1);
+    notify('AU-1 blocked', 'primera línea\nsegunda línea', (args) => calls.push(args), 'darwin');
+
+    assert.ok(!calls[0][1].includes('\n'), 'a raw newline ends the AppleScript literal mid-script');
+    assert.match(calls[0][1], /primera línea\\nsegunda línea/);
+  });
+
+  it('collapses a carriage return too — AppleScript treats it as a line ending as well', () => {
+    const calls: string[][] = [];
+    notify('AU-1\rblocked', 'x\r\ny', (args) => calls.push(args), 'darwin');
+
+    assert.ok(!/[\n\r]/.test(calls[0][1]));
+  });
+
+  it('defaults to the real process.platform when none is injected, on any OS', () => {
+    // The platform decides whether the runner is called at all, so there is nothing OS-independent
+    // to assert about the outcome — only that omitting the parameter is a supported call shape.
+    assert.doesNotThrow(() => notify('title', 'message', () => {}));
   });
 });

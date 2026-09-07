@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { renderEvent, renderStream } from './render.js';
+import { classifyStreamOutcome, planKindForOutcome, renderEvent, renderStream, STREAM_OUTCOME } from './render.js';
 
 const FIXTURE_PATH = path.join(import.meta.dirname, '__fixtures__', 'stream-success.jsonl');
 
@@ -169,5 +169,32 @@ describe('renderStream', () => {
   it('skips unparseable lines instead of throwing', () => {
     const lines = ['not json at all', ...readFixtureLines().slice(0, 3)];
     assert.doesNotThrow(() => renderStream(lines));
+  });
+});
+
+// ── classifyStreamOutcome: a failure that is not one of the three named shapes ─────
+
+describe('classifyStreamOutcome — unrecognized terminal failures', () => {
+  const resultLine = (fields: Record<string, unknown>): string[] => [JSON.stringify({ type: 'result', ...fields })];
+
+  it('reports the raw subtype of a result that is neither success nor a named failure', () => {
+    assert.equal(classifyStreamOutcome(resultLine({ subtype: 'error_max_turns', is_error: true })), 'error_max_turns');
+  });
+
+  it('treats is_error:true as a failure even when the subtype says success', () => {
+    assert.equal(classifyStreamOutcome(resultLine({ subtype: 'success', is_error: true })), 'success');
+  });
+
+  it('still recognizes the budget stop by its own name', () => {
+    assert.equal(
+      classifyStreamOutcome(resultLine({ subtype: 'error_max_budget_usd', is_error: true })),
+      STREAM_OUTCOME.BUDGET,
+    );
+  });
+
+  it('maps every non-completed outcome to a failure plan, completed to a success one', () => {
+    assert.equal(planKindForOutcome(STREAM_OUTCOME.COMPLETED), 'success');
+    assert.equal(planKindForOutcome('error_max_turns'), 'failure');
+    assert.equal(planKindForOutcome(STREAM_OUTCOME.CRASH), 'failure');
   });
 });

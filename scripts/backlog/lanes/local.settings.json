@@ -9,7 +9,36 @@
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "qwen/qwen3.8-27b"
   },
   "permissions": {
-    "allow": ["Read", "Grep", "Glob", "Edit", "Write", "Bash(pnpm --filter * test*)"],
-    "deny": ["Bash(git push*)", "Bash(gh *)", "WebFetch", "WebSearch"]
+    "allow": [
+      "Read",
+      "Grep",
+      "Glob",
+      "Edit(./**)",
+      "Write(./**)"
+    ],
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(git push*)",
+      "Bash(gh:*)",
+      "Bash(gh *)",
+      "WebFetch",
+      "WebSearch",
+      "Edit(.backlog/**)",
+      "Write(.backlog/**)",
+      "Edit(.husky/**)",
+      "Write(.husky/**)",
+      "Edit(.claude/**)",
+      "Write(.claude/**)",
+      "Edit(scripts/**)",
+      "Write(scripts/**)",
+      "Edit(package.json)",
+      "Write(package.json)",
+      "Edit(pnpm-lock.yaml)",
+      "Write(pnpm-lock.yaml)",
+      "Edit(node_modules/**)",
+      "Write(node_modules/**)",
+      "Edit(.git/**)",
+      "Write(.git/**)"
+    ]
   }
 }

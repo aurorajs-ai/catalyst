@@ -90,6 +90,17 @@ describe('deriveParentStatus — recursive grandchild derivation', () => {
   });
 });
 
+// G13: a child whose status could not be parsed is an unknown, not a To Do.
+describe('deriveParentStatus — a child whose status is Unknown', () => {
+  it('derives nothing at all, so the caller leaves the parent where it is', () => {
+    assert.equal(deriveParentStatus([leaf(TASK_STATUS.DONE), leaf(TASK_STATUS.UNKNOWN)], true), null);
+  });
+
+  it('never reads an Unknown child as To Do (which would move an all-Done parent off Done)', () => {
+    assert.notEqual(deriveParentStatus([leaf(TASK_STATUS.UNKNOWN)], false), TASK_STATUS.TO_DO);
+  });
+});
+
 describe('deriveParentStatus — reopening a Done parent', () => {
   it('a new To Do child added after all-Done-and-merged moves the parent out of Done', () => {
     const beforeNewChild = [leaf(TASK_STATUS.DONE), leaf(TASK_STATUS.DONE)];

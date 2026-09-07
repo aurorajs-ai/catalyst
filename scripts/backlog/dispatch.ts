@@ -4,36 +4,50 @@
  *
  * Builds the REAL collaborators (real fs under `.backlog/.dispatch/`, real `git`/`gh`/`backlog`
  * CLI shell-outs, a real `claude` spawn) and calls `runOnce` from `entry.ts` — every actual
- * decision (maintenance order, the anti-loop guard, task selection, the six guards, the close
- * ordering) lives in the pure/injectable modules this file only wires together. See those
- * modules' own tests for the decisions themselves; this file has no test of its own beyond the
- * manual smoke run recorded in tasks.md 9.
+ * decision (maintenance order, the anti-loop guard, task selection, the six guards, the model
+ * readiness gate, the close ordering, the scope diff, the reviewer verdict, the AC/DoD gate) lives
+ * in the pure/injectable modules this file only wires together. See those modules' own tests for
+ * the decisions themselves; this file has no test of its own beyond the manual smoke run recorded
+ * in tasks.md 9.
  *
- * Known simplifications, intentionally out of this change's scope (3.15–3.20) and left for the
- * executor-prompt-assets phase (tasks.md group 4) and later hardening:
- *   - `buildPrompt` now assembles the full five-block executor prompt (`prompt.ts`) for a
- *     `lane:local` task — hook precompute, matched skill paths, the delegation contract, and the
- *     operating envelope, with `filesToTouch` still empty per the simplification noted below — and
- *     keeps the minimal "trabajemos <id>" entry for `lane:frontier` (spec: "Headless orchestrator
- *     entry" — a frontier worker enters the SAME way an interactive session would).
- *   - The local lane's Sonnet reviewer and the mechanical format/lint/test triad are wired through
- *     `close.ts`'s existing runner shape but with a minimal real implementation (prettier --check
- *     only); the fuller reviewer subprocess and scoped-test wiring are the same follow-up.
- *   - The board loader below parses `backlog task list/view --plain` text output with a handful of
- *     regexes — good enough for real operation today, not a hardened parser. `filesToTouch` is not
- *     yet extracted from a task's references, so the close-time scope check runs with an empty
- *     declared list until that's added.
- *   - `ctx.tasks` is fetched once per pass, before maintenance's edits; a maintenance-driven status
- *     change is only visible to task selection on the NEXT pass. Every trigger re-invokes this
- *     script, so this self-heals within one interval — never a permanent staleness.
+ * Process model (design.md's Tramo 7, README's "process model"): the pass holds the single-flight
+ * lock only until the slot is taken and the task is `In Progress` — `entry.ts` then calls
+ * `releaseSingleFlight`, and this process lives on, detached by the callback's `nohup`, until its
+ * worker exits. `launch.ts`'s `spawnWorker` runs the worker ASYNCHRONOUSLY and streams its stdout
+ * line by line into the attempt's `stream.jsonl`, which is also what refreshes the task lock's
+ * heartbeat. A concurrent invocation can therefore run its own maintenance pass and dispatch a
+ * second frontier task while this one is still streaming.
+ *
+ * Remaining simplification, deliberate: `ctx.tasks` is fetched once per pass, before maintenance's
+ * edits, so a maintenance-driven status change is only visible to task selection on the NEXT pass.
+ * Every trigger re-invokes this script, so it self-heals within one interval — never permanent
+ * staleness.
  */
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isSkillTriggerIndex, loadJsonIndex } from '../_catalog-runtime/index.js';
 import { findRepoRoot } from '../_catalog-runtime/repo-root.js';
-import type { CloseRunners } from './close.js';
+import { countAttempts, createAttemptDir, createAttemptSink } from './attempt.js';
+import {
+  buildAttemptCommitMessage,
+  buildPrCreateArgs,
+  buildPrTitle,
+  buildWipCommitMessage,
+  checkBoardIntegrity,
+  collectAttemptDiff,
+  collectChangedFiles,
+  DOD_SCOPED_TESTS,
+  evaluateAcceptanceGate,
+  findOpenPrUrl,
+  formatBlockComment,
+  planMechanicalChecks,
+  resolveBaseRef,
+  runScopeCheck,
+  type CloseRunners,
+} from './close.js';
 import {
   acquireSingleFlight,
   releaseSingleFlight,
@@ -42,92 +56,149 @@ import {
   shouldDispatchFromCallback,
   type RunOnceContext,
   type SingleFlightFs,
+  type SingleFlightResult,
 } from './entry.js';
 import { SECURITY_PATH_PATTERNS } from './guards.js';
-import { loadLaneConfig, resetInjectorCache, type FrontierLaneSettings, type Launch, type LocalLaneSettings } from './launch.js';
-import type { MaintenanceContext, MaintenanceGit } from './maintenance.js';
-import { notify } from './notify.js';
+import {
+  checkLocalModelLoaded,
+  killProcessTree,
+  loadLaneConfig,
+  loadSettingsAllowRules,
+  settingsSourcePaths,
+  resetInjectorCache,
+  spawnWorker,
+  type FrontierLaneSettings,
+  type LocalLaneSettings,
+} from './launch.js';
+import { recomputeParent, type MaintenanceContext, type MaintenanceGit } from './maintenance.js';
+import { notify, type OsascriptRunner } from './notify.js';
 import {
   assembleExecutorPrompt,
+  buildFrontierAddendum,
+  buildFrontierPrompt,
   computeHookOutputs,
   extractDelegationContract,
   matchSkillPaths,
   parseAcceptanceCriteria,
   parseDefinitionOfDone,
+  parseIndexedAcceptanceCriteria,
   parseLastComment,
-  parseTestCommand,
   type HookRunners,
   type OperatingEnvelope,
 } from './prompt.js';
-import { isProcessAlive } from './slots.js';
-import { LANE, TASK_STATUS, type DispatchLock, type SlotRegistry, type Task, type TaskStatus } from './types.js';
+import { reviewerEnv, runReviewer } from './reviewer.js';
+import {
+  computeLockfileHash,
+  createRegistryLock,
+  detachSlot,
+  isLockAlive,
+  isProcessAlive,
+  needsInstall,
+  provisionSlot,
+  readLock,
+  refreshHeartbeat,
+  releaseHeldSlotEntries,
+  releaseLock,
+  releaseSlotAndDetach,
+  slotPathForTask,
+  updateSlots,
+  type SlotRegistryStore,
+} from './slots.js';
+import {
+  findOwnedDefinitionOfDone,
+  parseBoardTaskIds,
+  parseTaskStatus,
+  parseTaskTitle,
+  parseTaskView,
+  parseTestCommand,
+} from './task-view.js';
+import {
+  LANE,
+  TASK_STATUS,
+  type BoardLoad,
+  type DispatchLock,
+  type SlotInfo,
+  type SlotRegistry,
+  type Task,
+  type TaskStatus,
+} from './types.js';
+import { workerEditCommand } from './worker-edit.js';
 
 const DISPATCH_SUBDIR = '.backlog/.dispatch';
 const SKILL_TRIGGERS_INDEX_FILE = '.claude/skills-triggers-index.json';
 const DELEGATION_CONTRACT_FILE = '.claude/skills/catalyst-delegation/SKILL.md';
 const WORKER_SYSTEM_PROMPT_PATH = '.claude/skills/catalyst-backlog/worker-system-prompt.md';
+/** The frontier addendum's TEMPLATE — rendered per attempt by `prompt.ts`'s `buildFrontierAddendum`. */
+const FRONTIER_ADDENDUM_TEMPLATE_PATH = '.claude/skills/catalyst-backlog/frontier-worker-addendum.md';
+const LINT_BARRELS_SCRIPT = 'hr:lint-barrels';
+/**
+ * How long a lock may go without a heartbeat before it counts as dead. Read by the maintenance
+ * sweep AND by the manual `--release-slot` guard: two different answers to "is this worker alive"
+ * is how a rescue releases a slot the sweep still considers busy.
+ */
+const LOCK_TTL_MS = 10 * 60_000;
+
+/**
+ * The dispatcher-owned Definition-of-Done items, and the close step that PROVES each one. The close
+ * ticks them itself once that step passed — see `task-view.ts`'s `DISPATCHER_OWNED_DOD_PATTERNS`.
+ * `DOD_SCOPED_TESTS` comes from `close.ts` instead of being redeclared here: the pre-PR gate FAILS
+ * on that item still being unticked, so the tick and the check must read one pattern.
+ */
+const DOD_PRETTIER_BARRELS = /prettier and barrels lint/i;
+const DOD_EVERY_AC = /every acceptance criterion is checked/i;
+const DOD_PR_OPENED = /pr opened to main/i;
 
 // ── Board loader: `backlog task list/view --plain` → `Task[]` ─────────────────
 
-const PRIORITY_RANK: Record<string, number> = { high: 3, medium: 2, low: 1 };
-const STATUS_LINE = /^Status:\s*[^\s]*\s*(.+)$/m;
-const PRIORITY_LINE = /^Priority:\s*(\w+)$/m;
-const LABELS_LINE = /^Labels:\s*(.+)$/m;
-const CREATED_LINE = /^Created:\s*(.+?)(?:\s*\(UTC\))?$/m;
-const PARENT_LINE = /^Parent:\s*([A-Za-z]+-\d+)/m;
-const DEPENDENCIES_LINE = /^Dependencies?:\s*(.+)$/m;
-
-function countAttempts(mainCheckoutPath: string, taskId: string): number {
-  const taskDir = path.join(mainCheckoutPath, DISPATCH_SUBDIR, taskId);
-  if (!fs.existsSync(taskDir)) {
-    return 0;
-  }
-  return fs.readdirSync(taskDir).filter((name) => /^intento-\d+$/.test(name)).length;
+function viewTask(mainCheckoutPath: string, taskId: string): string {
+  return execFileSync('backlog', ['task', 'view', taskId, '--plain'], { cwd: mainCheckoutPath, encoding: 'utf8' });
 }
 
-function parseTaskView(mainCheckoutPath: string, id: string, output: string): Task {
-  const status = (STATUS_LINE.exec(output)?.[1].trim() as TaskStatus | undefined) ?? TASK_STATUS.TO_DO;
-  const priority = PRIORITY_RANK[PRIORITY_LINE.exec(output)?.[1].toLowerCase() ?? ''] ?? 0;
-  const labels = (LABELS_LINE.exec(output)?.[1] ?? '').split(',').map((label) => label.trim()).filter(Boolean);
-  const labelValue = (prefix: string): string | undefined => labels.find((label) => label.startsWith(prefix))?.slice(prefix.length);
-  const createdRaw = CREATED_LINE.exec(output)?.[1];
-  const queuedAt = createdRaw ? Date.parse(createdRaw) || 0 : 0;
-  const dependsOn = Array.from((DEPENDENCIES_LINE.exec(output)?.[1] ?? '').matchAll(/[A-Za-z]+-\d+/g)).map((match) => match[0]);
-
-  return {
-    id,
-    status,
-    tier: labelValue('tier:') as Task['tier'],
-    lane: labelValue('lane:') as Task['lane'],
-    path: labelValue('path:') as Task['path'],
-    bc: labelValue('bc:'),
-    filesToTouch: [], // known simplification — see file header.
-    dependsOn,
-    attempts: countAttempts(mainCheckoutPath, id),
-    parentId: PARENT_LINE.exec(output)?.[1],
-    priority,
-    queuedAt,
-  };
+/** The board reads `loadBoard` needs, injected so the loader is testable without a real CLI. */
+export interface BoardReader {
+  /** `backlog task list --plain`. */
+  list: () => string;
+  /** `backlog task view <id> --plain`. */
+  view: (taskId: string) => string;
+  /** How many attempt directories this task already has. */
+  attempts: (taskId: string) => number;
 }
 
-function loadAllTasks(mainCheckoutPath: string): Task[] {
+/**
+ * The board, plus whether reading it succeeded in full. Pure over the injected reader.
+ *
+ * An id whose `task view` fails is DROPPED, never stubbed: a stub carries `To Do`, no labels and no
+ * declared files, which reads on the board as a real untriaged task and makes every dependency on it
+ * look unmet. What the drop must NOT do is stay silent — hence `complete`.
+ */
+export function loadBoard(reader: BoardReader): BoardLoad {
   let listOutput: string;
   try {
-    listOutput = execFileSync('backlog', ['task', 'list', '--plain'], { cwd: mainCheckoutPath, encoding: 'utf8' });
+    listOutput = reader.list();
   } catch (error) {
-    console.error('dispatch.ts: backlog task list failed, treating the board as empty:', error);
-    return [];
+    console.error('dispatch.ts: backlog task list failed; reporting an INCOMPLETE empty board:', error);
+    return { tasks: [], complete: false };
   }
-  const ids = Array.from(new Set(Array.from(listOutput.matchAll(/\b([A-Za-z]+-\d+)\b/g)).map((match) => match[1].toUpperCase())));
 
-  return ids.map((id) => {
+  let complete = true;
+  const tasks = parseBoardTaskIds(listOutput).flatMap((id) => {
     try {
-      const viewOutput = execFileSync('backlog', ['task', 'view', id, '--plain'], { cwd: mainCheckoutPath, encoding: 'utf8' });
-      return parseTaskView(mainCheckoutPath, id, viewOutput);
+      return [parseTaskView({ id, output: reader.view(id), attempts: reader.attempts(id) })];
     } catch (error) {
-      console.error(`dispatch.ts: backlog task view ${id} failed:`, error);
-      return { id, status: TASK_STATUS.TO_DO, filesToTouch: [], dependsOn: [], attempts: 0, priority: 0, queuedAt: 0 } satisfies Task;
+      console.error(`dispatch.ts: backlog task view ${id} failed; dropping it from this pass:`, error);
+      complete = false;
+      return [];
     }
+  });
+  return { tasks, complete };
+}
+
+function loadAllTasks(mainCheckoutPath: string): BoardLoad {
+  const dispatchRoot = path.join(mainCheckoutPath, DISPATCH_SUBDIR);
+  return loadBoard({
+    list: () => execFileSync('backlog', ['task', 'list', '--plain'], { cwd: mainCheckoutPath, encoding: 'utf8' }),
+    view: (taskId) => viewTask(mainCheckoutPath, taskId),
+    attempts: (taskId) => countAttempts(dispatchRoot, taskId),
   });
 }
 
@@ -147,27 +218,38 @@ function realMaintenanceFs(mainCheckoutPath: string, repoRoot: string) {
   const slotsPath = path.join(dispatchDir, 'slots.json');
   const locksDir = path.join(dispatchDir, 'locks');
 
-  return {
-    readSlots: (): SlotRegistry => {
-      if (!fs.existsSync(slotsPath)) {
-        const laneConfig = loadLaneConfig(path.join(repoRoot, 'scripts/backlog/lanes.json'));
-        return {
-          slots: laneConfig.slots.map((name) => ({
-            name,
-            path: path.join(repoRoot, laneConfig.slotsRoot, name),
-            lane: null,
-            taskId: null,
-            pid: null,
-            lockfileHash: null,
-          })),
-        };
-      }
-      return JSON.parse(fs.readFileSync(slotsPath, 'utf8')) as SlotRegistry;
-    },
-    writeSlots: (registry: SlotRegistry): void => {
+  const readSlots = (): SlotRegistry => {
+    if (!fs.existsSync(slotsPath)) {
+      const laneConfig = loadLaneConfig(path.join(repoRoot, 'scripts/backlog/lanes.json'));
+      return {
+        slots: laneConfig.slots.map((name) => ({
+          name,
+          path: path.join(repoRoot, laneConfig.slotsRoot, name),
+          lane: null,
+          taskId: null,
+          pid: null,
+          lockfileHash: null,
+        })),
+      };
+    }
+    return JSON.parse(fs.readFileSync(slotsPath, 'utf8')) as SlotRegistry;
+  };
+
+  // ONE store, so every writer in this process goes through the same lock file. The lock lives
+  // beside the registry it guards; `updateSlots` re-reads inside it, so two concurrent passes can
+  // never overwrite each other's slot.
+  const store: SlotRegistryStore = {
+    readSlots,
+    writeSlots: (registry) => {
       fs.mkdirSync(dispatchDir, { recursive: true });
       fs.writeFileSync(slotsPath, JSON.stringify(registry, null, 2));
     },
+    withLock: createRegistryLock(path.join(dispatchDir, 'slots.lock')),
+  };
+
+  return {
+    readSlots,
+    updateSlots: (mutate: (current: SlotRegistry) => SlotRegistry): SlotRegistry => updateSlots(store, mutate),
     readLocks: (): DispatchLock[] => {
       if (!fs.existsSync(locksDir)) {
         return [];
@@ -177,23 +259,28 @@ function realMaintenanceFs(mainCheckoutPath: string, repoRoot: string) {
         .filter((name) => name.endsWith('.json'))
         .map((name) => JSON.parse(fs.readFileSync(path.join(locksDir, name), 'utf8')) as DispatchLock);
     },
-    removeLock: (taskId: string): void => {
-      const file = path.join(locksDir, `${taskId}.json`);
-      if (fs.existsSync(file)) {
-        fs.rmSync(file);
-      }
-    },
+    removeLock: (taskId: string): void => releaseLock(dispatchDir, taskId),
   };
 }
 
-function realGh() {
+/** The `gh` runner shape, injected so `realGh` is testable without a real `gh` or a real repo. */
+type GhRunner = (command: string, args: string[], options: { cwd: string }) => string;
+
+const defaultGhRunner: GhRunner = (command, args, options) =>
+  execFileSync(command, args, { cwd: options.cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+
+/**
+ * `gh` resolves the repository from the CWD it runs in, so `cwd` is not optional here: without it
+ * the call inherited whatever directory launched the reconciler — under launchd, `/` — and `gh pr
+ * view` then answered about no repository at all (or, from a nested checkout, about the wrong one).
+ * `false` is the answer either way, so the failure is silent: a merged subtask never moves to `Done`
+ * and its parent never derives.
+ */
+export function realGh(repoRoot: string, run: GhRunner = defaultGhRunner) {
   return {
     isPrMerged: (branch: string): boolean => {
       try {
-        const output = execFileSync('gh', ['pr', 'view', branch, '--json', 'state,mergedAt'], {
-          encoding: 'utf8',
-          stdio: ['ignore', 'pipe', 'ignore'],
-        });
+        const output = run('gh', ['pr', 'view', branch, '--json', 'state,mergedAt'], { cwd: repoRoot });
         const parsed = JSON.parse(output) as { state?: string; mergedAt?: string | null };
         return parsed.state === 'MERGED' && Boolean(parsed.mergedAt);
       } catch {
@@ -212,29 +299,49 @@ function realBacklog(mainCheckoutPath: string) {
       }
       execFileSync('backlog', args, { cwd: mainCheckoutPath, stdio: 'ignore' });
     },
+    comment: (taskId: string, comment: string): void => {
+      execFileSync('backlog', ['task', 'edit', taskId, '--comment', comment], { cwd: mainCheckoutPath, stdio: 'ignore' });
+    },
   };
 }
 
 /**
- * Looks up the worktree slot currently assigned to `taskId` in `slots.json`, falling back to the
- * main checkout when no slot is assigned yet (e.g. the lookup runs before slot acquisition writes
- * the registry). Shared by every real collaborator below that needs "the directory this task's
- * work actually lives in" — the git helpers, the close runners, and the executor-prompt assembly.
+ * The worktree slot currently assigned to `taskId`, or `null` when no slot holds it.
+ *
+ * `null` is a real answer the caller MUST handle, never a directory to fall back to. Falling back
+ * to the main checkout pointed every close runner at the developer's own working tree: a `git add
+ * -A` + WIP commit over whatever was in progress there, a scope diff of somebody else's changes,
+ * and a `gh pr create` off the main checkout's branch.
  */
-function findSlotPathForTask(mainCheckoutPath: string, taskId: string): string {
+export function findSlotPathForTask(mainCheckoutPath: string, taskId: string): string | null {
   const slotsPath = path.join(mainCheckoutPath, DISPATCH_SUBDIR, 'slots.json');
-  if (fs.existsSync(slotsPath)) {
-    const registry = JSON.parse(fs.readFileSync(slotsPath, 'utf8')) as SlotRegistry;
-    const slot = registry.slots.find((entry) => entry.taskId === taskId);
-    if (slot) {
-      return slot.path;
-    }
+  if (!fs.existsSync(slotsPath)) {
+    return null;
   }
-  return mainCheckoutPath;
+  return slotPathForTask(JSON.parse(fs.readFileSync(slotsPath, 'utf8')) as SlotRegistry, taskId);
 }
 
-function realGit(mainCheckoutPath: string): MaintenanceGit {
-  const resolveSlotPath = (branch: string): string => findSlotPathForTask(mainCheckoutPath, branch.replace(/^task\//, ''));
+export interface RealGitDeps {
+  /** Injected by tests so no lookup ever reaches the real `slots.json` of a live checkout. */
+  slotPathFor?: (taskId: string) => string | null;
+  /** Injected by tests so no `git` ever runs; the default is a real, output-silenced `execFileSync`. */
+  run?: (command: string, args: string[], cwd: string) => void;
+}
+
+/**
+ * The dispatcher's own git side effects. Every `git commit` here runs `--no-verify`, and that is a
+ * safety property, not a convenience: a slot's `.husky/` hooks are FILES IN THE WORKING TREE the
+ * worker just wrote in, so committing its work through them would execute code the model under
+ * dispatch authored — with the dispatcher's own privileges. The board commit takes the same flag
+ * because it runs unattended in the main checkout, where a hook that stashes (lint-staged does)
+ * would reach into whatever a person has in progress there. Nothing is lost by it: both messages
+ * are machine-built and `close.test.ts` runs them through the repo's real commitlint.
+ */
+export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): MaintenanceGit {
+  const slotPathFor =
+    deps.slotPathFor ?? ((taskId: string): string | null => findSlotPathForTask(mainCheckoutPath, taskId));
+  const resolveSlotPath = (branch: string): string | null => slotPathFor(branch.replace(/^task\//, ''));
+  const run = deps.run ?? ((command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'ignore' }));
 
   return {
     hasPendingBacklogChanges: (): boolean => {
@@ -250,20 +357,31 @@ function realGit(mainCheckoutPath: string): MaintenanceGit {
       }
     },
     commitBacklogChanges: (message: string): void => {
-      execFileSync('git', ['add', '.backlog'], { cwd: mainCheckoutPath, stdio: 'ignore' });
-      execFileSync('git', ['commit', '-m', message], { cwd: mainCheckoutPath, stdio: 'ignore' });
+      run('git', ['add', '.backlog'], mainCheckoutPath);
+      // The trailing pathspec, not the `add`, is what bounds this commit: staging adds to the index
+      // but does not narrow what a commit takes, so a person's own already-staged work in the main
+      // checkout would otherwise ride along inside an unattended machine commit.
+      run('git', ['commit', '-m', message, '--no-verify', '--', '.backlog'], mainCheckoutPath);
     },
     saveWipAndPush: (branch: string) => {
       const cwd = resolveSlotPath(branch);
+      if (cwd === null) {
+        // No slot holds this task, so there is no work to save — and running `git add -A` in the
+        // main checkout would commit whatever a person has in progress there.
+        console.error(`dispatch.ts: no slot holds ${branch}; nothing to save.`);
+        return { pushSucceeded: false };
+      }
+      const taskId = branch.replace(/^task\//, '');
       try {
-        execFileSync('git', ['add', '-A'], { cwd, stdio: 'ignore' });
-        execFileSync('git', ['commit', '-m', 'wip: dispatcher auto-save', '--allow-empty'], { cwd, stdio: 'ignore' });
-        execFileSync('git', ['push', 'origin', branch], { cwd, stdio: 'ignore' });
+        run('git', ['add', '-A'], cwd);
+        run('git', ['commit', '-m', buildWipCommitMessage(taskId), '--allow-empty', '--no-verify'], cwd);
+        run('git', ['push', 'origin', branch], cwd);
         return { pushSucceeded: true };
       } catch {
         return { pushSucceeded: false };
       }
     },
+    detachSlot: (slotPath: string): void => detachSlot(slotPath, (args, at) => run('git', args, at)),
   };
 }
 
@@ -275,57 +393,352 @@ function runOsascript(args: string[]): void {
   }
 }
 
-function buildCloseRunners(mainCheckoutPath: string, repoRoot: string, task: Task, attempt: number, branch: string): CloseRunners {
-  const slotPath = (): string => findSlotPathForTask(mainCheckoutPath, task.id);
+// ── Close runners ──────────────────────────────────────────────────────────────
+
+export interface BuildCloseRunnersInput {
+  mainCheckoutPath: string;
+  repoRoot: string;
+  task: Task;
+  attempt: number;
+  branch: string;
+  reviewerModel: string;
+  /** Wall-clock bound on the reviewer subprocess (`lanes.json`'s `reviewerTimeoutMinutes`). */
+  reviewerTimeoutMs: number;
+  /** Set by the close's `drain` step: main runs one more pass when the slot frees up. */
+  requestDrain: () => void;
+  /** The board snapshot this pass read, for the parent recomputation. */
+  tasksById: Record<string, Task>;
+  /**
+   * Whether that snapshot is the WHOLE board (`BoardLoad.complete` of the post-sweep re-read). The
+   * parent recomputation is SKIPPED when it is false: a derivation over some of the children
+   * produces a confident wrong answer — the same reason the maintenance sweep refuses it — and
+   * `reloadTasks` used to drop the flag, so the close derived from a partial board unaware.
+   */
+  boardComplete: boolean;
+  /** Injected by tests; defaults to the real `slots.json` lookup. `null` = no slot holds the task. */
+  slotPathFor?: (taskId: string) => string | null;
+  /** Injected by tests; defaults to a real `execFileSync` returning stdout. */
+  run?: RunInSlot;
+  /** Injected by tests; defaults to `spawnCapture` — never throws, reports the exit status. */
+  runCapturing?: (command: string, args: string[], cwd: string) => { status: number; output: string };
+  /**
+   * Reads `backlog task view <id> --plain`. Injected so the board reads every runner makes — the
+   * integrity gate, the pre-PR gate, the PR title, the DoD ticks, the parent recomputation — are
+   * driven in tests without spawning `backlog`, which is what lets the "no runner ever operates on
+   * the main checkout" suite actually exercise them instead of stopping at the four that shell out.
+   */
+  viewTask?: (taskId: string) => string;
+  /** Injected by tests; defaults to the real `osascript` call, which would pop a real notification. */
+  runOsascript?: OsascriptRunner;
+}
+
+type RunInSlot = (
+  command: string,
+  args: string[],
+  options: { cwd: string; env?: Record<string, string>; timeout?: number },
+) => string;
+
+/**
+ * A whole attempt diff routinely runs into megabytes, and `execFileSync`'s 1 MB default turns that
+ * into a THROWN ENOBUFS rather than a big string — silently, on exactly the large changes most
+ * worth reviewing. Same reason on the reviewer: its transcript carries the diff back.
+ */
+const LARGE_OUTPUT_MAX_BUFFER = 50 * 1024 * 1024;
+
+/** Why every runner fails when no slot holds the task — see `findSlotPathForTask`. */
+const NO_SLOT_QUESTION =
+  'la tarea no tiene slot asignado en slots.json: no hay directorio donde verificar ni guardar su trabajo.';
+
+export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
+  const { mainCheckoutPath, repoRoot, task, attempt, branch } = input;
+  const slotPath = input.slotPathFor ?? ((taskId: string): string | null => findSlotPathForTask(mainCheckoutPath, taskId));
+  const runIn: RunInSlot =
+    input.run ??
+    ((command, args, options) =>
+      execFileSync(command, args, {
+        cwd: options.cwd,
+        encoding: 'utf8',
+        env: options.env,
+        timeout: options.timeout,
+        maxBuffer: LARGE_OUTPUT_MAX_BUFFER,
+      }));
+  const runCapturing = input.runCapturing ?? spawnCapture;
+  const osascript = input.runOsascript ?? runOsascript;
+  const readTask = (): string => {
+    try {
+      return (input.viewTask ?? ((taskId: string) => viewTask(mainCheckoutPath, taskId)))(task.id);
+    } catch (error) {
+      console.error(`dispatch.ts: backlog task view ${task.id} failed:`, error);
+      return '';
+    }
+  };
+  const attemptDir = path.join(mainCheckoutPath, DISPATCH_SUBDIR, task.id, `intento-${attempt}`);
+  const base = resolveBaseRef(task);
 
   return {
-    scopeCheck: () => ({ ok: true }), // real diffing against declaredFiles is a follow-up — see file header.
-    formatLintTest: () => {
-      const result = spawnSync('npx', ['prettier', '--check', '.'], { cwd: slotPath(), encoding: 'utf8' });
-      return result.status === 0 ? { ok: true } : { ok: false, reason: 'format-lint-test-failed' };
+    // Re-read the board and compare it against the launch snapshot BEFORE any step trusts it. The
+    // worker held a `backlog task edit` grant on this task for its whole run.
+    boardCheck: () => checkBoardIntegrity({ taskText: readTask(), task }),
+    // An absent lane is unreachable here (guard 1 blocks it), so the fallback only decides which
+    // way to be wrong: LOCAL is the stricter check of the two.
+    scopeCheck: () => {
+      const cwd = slotPath(task.id);
+      if (cwd === null) {
+        return { ok: false, reason: 'scope-check-failed', question: NO_SLOT_QUESTION };
+      }
+      return runScopeCheck({
+        lane: task.lane ?? LANE.LOCAL,
+        declaredFiles: task.filesToTouch,
+        base,
+        runGit: (args) => runIn('git', args, { cwd }),
+      });
     },
-    reviewer: () => ({ ok: true }), // the real Sonnet-reviewer subprocess is task-group 4 work.
-    acCheck: () => ({ ok: true }),
-    openPr: () => {
+    formatLintTest: () => {
+      const cwd = slotPath(task.id);
+      if (cwd === null) {
+        return { ok: false, reason: 'format-lint-test-failed', question: NO_SLOT_QUESTION };
+      }
+      // The command SNAPSHOTTED at launch, never re-read here: the worker had `backlog task edit`
+      // on its own task all run, so a close that re-reads the board runs whatever the thing under
+      // test decided it should be verified with.
+      //
+      // `task.testCommand` is non-null on every REAL dispatch: guard 1 blocks a task that declares
+      // no `Test command:` line before a worker ever starts, so this close only ever sees one that
+      // passed that guard. `planMechanicalChecks` still handles the null (it is a pure planner with
+      // its own tests) — there is simply no branch to take here.
+
+      let changedFiles: string[];
       try {
-        const output = execFileSync(
-          'gh',
-          ['pr', 'create', '--head', branch, '--title', `${task.id}`, '--body', `Dispatched attempt ${attempt} for ${task.id}.`],
-          { cwd: slotPath(), encoding: 'utf8' },
-        );
-        notify(`${task.id}: PR abierta`, output.trim(), runOsascript);
+        changedFiles = collectChangedFiles({ base, runGit: (args) => runIn('git', args, { cwd }) });
+      } catch (error) {
+        return { ok: false, reason: 'format-lint-test-failed', question: `git no se pudo ejecutar: ${String(error)}` };
+      }
+
+      const plan = planMechanicalChecks({
+        testCommand: task.testCommand,
+        lintBarrels: hasLintBarrelsScript(repoRoot),
+        changedFiles,
+        exists: (file) => fs.existsSync(path.join(cwd, file)),
+      });
+      if (plan.skippedPrettierFiles.length > 0) {
+        // Prettier is not a root dependency, so a file outside `backend/`, `frontier/` or the two
+        // core packages has no formatter to run — reported, not silently treated as formatted.
+        console.warn(`dispatch.ts: ${task.id} — no prettier workspace covers: ${plan.skippedPrettierFiles.join(', ')}`);
+      }
+      if (plan.refusal) {
+        return { ok: false, reason: 'format-lint-test-failed', question: plan.refusal };
+      }
+
+      for (const check of plan.checks) {
+        const result = runCapturing(check.command, check.args, cwd);
+        fs.appendFileSync(path.join(attemptDir, 'test.log'), `$ ${check.command} ${check.args.join(' ')}\n${result.output}\n`);
+        if (result.status !== 0) {
+          return { ok: false, reason: 'format-lint-test-failed', question: `Falló "${check.label}"; mira test.log.` };
+        }
+      }
+
+      // The triad just proved these; ticking them here is what keeps the pre-PR gate from failing
+      // a green attempt on bookkeeping the worker was never asked to do. "Scoped tests pass" is
+      // ticked ONLY when a test check actually ran: ticking it because the step as a whole returned
+      // green would assert a test that never existed, and the gate that follows is what turns that
+      // silence into a failed attempt rather than into a PR.
+      const taskText = readTask();
+      if (plan.checks.some((check) => check.label === 'test')) {
+        tickOwnedDod(mainCheckoutPath, task.id, taskText, DOD_SCOPED_TESTS);
+      }
+      tickOwnedDod(mainCheckoutPath, task.id, taskText, DOD_PRETTIER_BARRELS);
+      return { ok: true };
+    },
+    reviewer: () => {
+      const cwd = slotPath(task.id);
+      if (cwd === null) {
+        return { ok: false, reason: 'reviewer-failed', question: NO_SLOT_QUESTION };
+      }
+
+      // An uncollectable diff FAILS the step. Handing the reviewer a note saying git blew up reads
+      // to it as an empty change set, and it duly approves code it never saw.
+      let diff: string;
+      try {
+        diff = collectAttemptDiff({ base, runGit: (args) => runIn('git', args, { cwd }) });
+      } catch (error) {
+        return { ok: false, reason: 'reviewer-failed', question: `no se pudo obtener el diff: ${String(error)}` };
+      }
+
+      return runReviewer({
+        taskId: task.id,
+        model: input.reviewerModel,
+        diff,
+        acceptanceCriteria: parseAcceptanceCriteria(readTask()),
+        // The reviewer runs on the ACCOUNT, never on LM Studio. `reviewerEnv` drops the lane's
+        // whole overlay — `ANTHROPIC_BASE_URL` and friends — so a weak local executor can never end
+        // up reviewing itself (design.md's close diagram, `SR`), while KEEPING a parent
+        // `ANTHROPIC_API_KEY`: that one is the account credential, not a lane knob, and a reviewer
+        // with no credential fails closed on every attempt. Bounded, because it runs while this
+        // process still owns the slot.
+        run: (command, args) => runIn(command, args, { cwd, env: reviewerEnv(), timeout: input.reviewerTimeoutMs }),
+        writeReview: (content) => fs.writeFileSync(path.join(attemptDir, 'review.md'), content),
+      });
+    },
+    acCheck: () => {
+      // Re-read the task: the worker ticked its acceptance criteria through the `backlog` CLI while
+      // it worked, so the snapshot this pass started with is stale by definition here.
+      const result = evaluateAcceptanceGate(readTask());
+      if (result.ok) {
+        tickOwnedDod(mainCheckoutPath, task.id, readTask(), DOD_EVERY_AC);
+      }
+      return result;
+    },
+    openPr: () => {
+      const cwd = slotPath(task.id);
+      if (cwd === null) {
+        return { ok: false, reason: 'open-pr-failed', question: NO_SLOT_QUESTION };
+      }
+      try {
+        // Commit and push FIRST: `gh pr create --head <branch>` needs the branch on the remote, and
+        // the executor is forbidden from running `git` itself, so on a green attempt everything it
+        // wrote is still an uncommitted working tree at this point (design.md's close diagram:
+        // "commit on task branch, push, PR to main or to the parent branch" is ONE step).
+        runIn('git', ['add', '-A'], { cwd });
+        // `--no-verify` for the same reason the WIP auto-save carries it: the hooks that would run
+        // here live in the slot's working tree, which is where the worker has been writing.
+        runIn('git', ['commit', '-m', buildAttemptCommitMessage(task.id, attempt), '--allow-empty', '--no-verify'], {
+          cwd,
+        });
+        runIn('git', ['push', '-u', 'origin', branch], { cwd });
+
+        // A retry pushes to the same branch, so the PR from the previous attempt is still open and
+        // the push above already updated it. Creating a second one is impossible (`gh` refuses) —
+        // asking first is what turns that refusal into the reuse it should always have been.
+        const existing = findOpenPrUrl({ branch, runGh: (args) => runIn('gh', args, { cwd }) });
+        if (existing !== null) {
+          console.error(`dispatch.ts: PR existente reutilizada para ${branch}: ${existing}`);
+          notify(`${task.id}: PR existente reutilizada`, existing, osascript);
+          tickOwnedDod(mainCheckoutPath, task.id, readTask(), DOD_PR_OPENED);
+          return { ok: true, compareUrl: existing };
+        }
+
+        const title = buildPrTitle(task.id, parseTaskTitle(readTask()));
+        const output = runIn('gh', buildPrCreateArgs({ task, branch, attempt, title }), { cwd });
+        notify(`${task.id}: PR abierta`, output.trim(), osascript);
+        tickOwnedDod(mainCheckoutPath, task.id, readTask(), DOD_PR_OPENED);
         return { ok: true, compareUrl: output.trim() };
       } catch (error) {
         return { ok: false, reason: 'open-pr-failed', question: String(error) };
       }
     },
     releaseSlot: () => {
-      const fs_ = realMaintenanceFs(mainCheckoutPath, repoRoot);
-      fs_.writeSlots({
-        slots: fs_.readSlots().slots.map((slot) => (slot.taskId === task.id ? { ...slot, lane: null, taskId: null, pid: null } : slot)),
+      // The one release procedure every path shares (`slots.ts`): detach, then clear the entry.
+      releaseSlotAndDetach({
+        taskId: task.id,
+        slotPath: slotPath(task.id),
+        runGit: (args, at) => runIn('git', args, { cwd: at }),
+        updateSlots: realMaintenanceFs(mainCheckoutPath, repoRoot).updateSlots,
       });
+      releaseLock(path.join(mainCheckoutPath, DISPATCH_SUBDIR), task.id);
     },
     recomputeParent: () => {
-      // The next reconciler pass's maintenance step already recomputes every parent; nothing
-      // needed synchronously here.
+      if (!task.parentId) {
+        return;
+      }
+      if (!input.boardComplete) {
+        console.error(
+          `dispatch.ts: the post-sweep board read was incomplete; skipping ${task.parentId}'s recomputation. ` +
+            'A parent derived from half its children is a confident wrong answer — the next pass, with a readable board, does it.',
+        );
+        return;
+      }
+      const recomputed = recomputeParent({
+        parentId: task.parentId,
+        // The child just finished, so its snapshot status (`In Progress`) is stale; the parent's
+        // derivation must see what the board now says, not what this pass read at its start.
+        tasksById: { ...input.tasksById, [task.id]: { ...task, status: parseTaskStatus(readTask()) } },
+        gh: realGh(repoRoot),
+        backlog: realBacklog(mainCheckoutPath),
+      });
+      if (recomputed) {
+        console.log(`dispatch.ts: parent ${recomputed.id} recomputed ${recomputed.from} -> ${recomputed.to}`);
+      }
     },
-    drain: () => {
-      // The next trigger (timer, or this same process re-invoked) drains the queue; `runOnce`
-      // dispatches at most one task per pass by design.
-    },
-    saveWork: () => {
-      const git = realGit(mainCheckoutPath);
-      return git.saveWipAndPush(branch);
-    },
+    drain: () => input.requestDrain(),
+    saveWork: () =>
+      realGit(mainCheckoutPath, {
+        slotPathFor: slotPath,
+        run: (command, args, cwd) => void runIn(command, args, { cwd }),
+      }).saveWipAndPush(branch),
     block: (details) => {
-      realBacklog(mainCheckoutPath).setStatus(task.id, TASK_STATUS.BLOCKED, `${details.reason}. ${details.whatToDo}`);
-      notify(`${task.id} blocked: ${details.reason}`, details.logPath, runOsascript);
+      // Blocked FIRST, released after: a task whose slot is already free but whose status still
+      // says `In Progress` looks to the maintenance sweep like a worker that vanished. The reverse
+      // window is the accepted one — for the few milliseconds between these two lines the task is
+      // `Blocked` while its slot still names it, and step 4's manual-cancellation branch could act
+      // on it. All that branch does is save work already saved and release a slot about to be
+      // released, so the cost of the race is a redundant no-op, not a lost attempt.
+      realBacklog(mainCheckoutPath).setStatus(task.id, TASK_STATUS.BLOCKED, formatBlockComment(details));
+      notify(`${task.id} blocked: ${details.reason}`, details.logPath, osascript);
     },
     blockKeepSlot: (details) => {
-      realBacklog(mainCheckoutPath).setStatus(task.id, TASK_STATUS.BLOCKED, `${details.reason}. ${details.whatToDo}`);
-      notify(`${task.id} blocked: ${details.reason}`, details.logPath, runOsascript);
+      // The push failed, so this slot holds the ONLY copy of the work: mark it so the next
+      // maintenance pass retries the push, and so no acquisition ever reuses it meanwhile. The lock
+      // goes, though — this reconciler process is about to exit, and its pid would be swept anyway.
+      // Only the `heldForRecovery` flag is touched, so a concurrent pass's own slot survives.
+      realMaintenanceFs(mainCheckoutPath, repoRoot).updateSlots((current) => ({
+        slots: current.slots.map((slot) => (slot.taskId === task.id ? { ...slot, heldForRecovery: true } : slot)),
+      }));
+      releaseLock(path.join(mainCheckoutPath, DISPATCH_SUBDIR), task.id);
+      realBacklog(mainCheckoutPath).setStatus(task.id, TASK_STATUS.BLOCKED, formatBlockComment(details));
+      notify(`${task.id} blocked: ${details.reason}`, details.logPath, osascript);
     },
   };
+}
+
+function spawnCapture(command: string, args: string[], cwd: string): { status: number; output: string } {
+  try {
+    const output = execFileSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    return { status: 0, output };
+  } catch (error) {
+    const failure = error as { status?: number; stdout?: string; stderr?: string };
+    return { status: failure.status ?? 1, output: `${failure.stdout ?? ''}${failure.stderr ?? ''}` };
+  }
+}
+
+function hasLintBarrelsScript(repoRoot: string): boolean {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8')) as { scripts?: Record<string, string> };
+    return Boolean(pkg.scripts?.[LINT_BARRELS_SCRIPT]);
+  } catch {
+    return false;
+  }
+}
+
+function readTaskText(mainCheckoutPath: string, taskId: string): string {
+  try {
+    return viewTask(mainCheckoutPath, taskId);
+  } catch (error) {
+    console.error(`dispatch.ts: backlog task view ${taskId} failed:`, error);
+    return '';
+  }
+}
+
+/**
+ * Ticks the dispatcher-owned Definition-of-Done items matching `pattern` in `taskText`, by TEXT
+ * rather than by a guessed index: `--check-dod` takes the `#N` the CLI prints, and that number shifts as soon as a
+ * task adds a DoD item of its own. Best-effort — a failed tick is a bookkeeping loss, never a
+ * reason to fail a close that already proved the thing.
+ */
+function tickOwnedDod(mainCheckoutPath: string, taskId: string, taskText: string, pattern: RegExp): void {
+  for (const item of findOwnedDefinitionOfDone(taskText, pattern)) {
+    try {
+      execFileSync('backlog', ['task', 'edit', taskId, '--check-dod', String(item.index)], {
+        cwd: mainCheckoutPath,
+        stdio: 'ignore',
+      });
+    } catch (error) {
+      console.error(`dispatch.ts: could not tick DoD #${item.index} on ${taskId}:`, error);
+    }
+  }
+}
+
+function readTaskStatus(mainCheckoutPath: string, taskId: string): TaskStatus {
+  return parseTaskView({ id: taskId, output: readTaskText(mainCheckoutPath, taskId), attempts: 0 }).status;
 }
 
 // ── Executor prompt assembly (tasks.md 4.2/4.3) ───────────────────────────────
@@ -334,13 +747,32 @@ function buildCloseRunners(mainCheckoutPath: string, repoRoot: string, task: Tas
 // see `.claude/settings.json`), just fed synthetic stdin instead of a live UserPromptSubmit/
 // PreToolUse event — Phase 1 spike 1.3's confirmed approach. `cwd` is always the task's own
 // worktree slot, so both hooks resolve their repo root (and, for the BR injector, its per-slot
-// `.claude/.cache/br-injected.json`) against that checkout, not the main one.
+// `.claude/.cache/br-injected.json`) against that checkout, not the main one — while `BACKLOG_CWD`
+// in their env points the BOARD read at the main checkout, the only place tasks live.
 
-function runHookScript(repoRoot: string, hookRelativePath: string, cwd: string, stdinPayload: unknown): string {
+/**
+ * Injected so `buildHookRunners`'s environment contract is testable without spawning a hook.
+ * `repoRoot` is bound by the caller; `env` is layered over the inherited one.
+ */
+export type HookScriptRunner = (
+  hookRelativePath: string,
+  cwd: string,
+  env: Record<string, string>,
+  stdinPayload: unknown,
+) => string;
+
+function runHookScript(
+  repoRoot: string,
+  hookRelativePath: string,
+  cwd: string,
+  env: Record<string, string>,
+  stdinPayload: unknown,
+): string {
   try {
     const result = execFileSync('npx', ['--loglevel=error', 'tsx', path.join(repoRoot, hookRelativePath)], {
       input: JSON.stringify(stdinPayload),
       cwd,
+      env: { ...process.env, ...env },
       encoding: 'utf8',
       stdio: ['pipe', 'pipe', 'ignore'],
     });
@@ -350,12 +782,32 @@ function runHookScript(repoRoot: string, hookRelativePath: string, cwd: string, 
   }
 }
 
-function buildHookRunners(repoRoot: string, cwd: string): HookRunners {
+/**
+ * The two hook subprocesses `prompt.ts`'s precompute drives. They run with the SLOT as cwd (so they
+ * resolve rules and the injector cache against the checkout the work happens in), but with
+ * `BACKLOG_CWD` naming the MAIN checkout: the board lives only there, and a slot's own `.backlog/`
+ * copy has no tasks in it. `BACKLOG_DISPATCH_ACTIVE` is what makes the hook state the dispatched
+ * fact ("the dispatcher already set it In Progress") instead of pointing at the interactive Task
+ * Gate.
+ *
+ * Both still travel even though the LOCAL precompute no longer asks the hook for a task block
+ * (`prompt.ts`'s `buildHookPromptText` names no id, since block 1 already carries the task text):
+ * they are the environment the hook is entitled to, and the moment anything here names an id again
+ * the block must resolve against the real board and read as dispatched, not as a Task Gate.
+ */
+export function buildHookRunners(
+  repoRoot: string,
+  cwd: string,
+  mainCheckoutPath: string,
+  runHook: HookScriptRunner = (hookRelativePath, hookCwd, env, payload) =>
+    runHookScript(repoRoot, hookRelativePath, hookCwd, env, payload),
+): HookRunners {
+  const env = { BACKLOG_CWD: mainCheckoutPath, BACKLOG_DISPATCH_ACTIVE: '1' };
   return {
     resetInjectorCache: () => resetInjectorCache(cwd),
-    runInjectPromptContext: (prompt) => runHookScript(repoRoot, '.claude/hooks/inject-prompt-context.ts', cwd, { prompt, cwd }),
+    runInjectPromptContext: (prompt) => runHook('.claude/hooks/inject-prompt-context.ts', cwd, env, { prompt, cwd }),
     runBusinessRulesInjector: (filePath) => {
-      const raw = runHookScript(repoRoot, '.claude/hooks/business-rules-injector.ts', cwd, {
+      const raw = runHook('.claude/hooks/business-rules-injector.ts', cwd, env, {
         tool_name: 'Edit',
         tool_input: { file_path: filePath },
         cwd,
@@ -380,16 +832,17 @@ function buildHookRunners(repoRoot: string, cwd: string): HookRunners {
  * `review.md`, when one was written.
  */
 function buildLocalExecutorPrompt(mainCheckoutPath: string, repoRoot: string, task: Task, attempt: number): string {
-  let taskText: string;
-  try {
-    taskText = execFileSync('backlog', ['task', 'view', task.id, '--plain'], { cwd: mainCheckoutPath, encoding: 'utf8' });
-  } catch (error) {
-    taskText = `Task ${task.id} (backlog task view failed: ${String(error)})`;
-  }
+  const taskText = readTaskText(mainCheckoutPath, task.id) || `Task ${task.id} (backlog task view failed)`;
 
   const declaredFiles = task.filesToTouch;
   const slotDir = findSlotPathForTask(mainCheckoutPath, task.id);
-  const hookOutputs = computeHookOutputs(buildHookRunners(repoRoot, slotDir), task, declaredFiles);
+  if (slotDir === null) {
+    // Unreachable in the real flow (`runOnce` writes the registry before it builds the prompt), and
+    // a throw is the right answer anyway: the abort path releases the slot and blocks the task,
+    // rather than running the hooks against the main checkout.
+    throw new Error(`dispatch.ts: ${task.id} has no slot assigned; cannot assemble its executor prompt.`);
+  }
+  const hookOutputs = computeHookOutputs(buildHookRunners(repoRoot, slotDir, mainCheckoutPath), task, declaredFiles);
   const triggersIndex = loadJsonIndex(repoRoot, SKILL_TRIGGERS_INDEX_FILE, isSkillTriggerIndex) ?? { skills: [] };
   const skillPaths = matchSkillPaths(declaredFiles, triggersIndex);
   const contract = extractDelegationContract(fs.readFileSync(path.join(repoRoot, DELEGATION_CONTRACT_FILE), 'utf8'));
@@ -397,14 +850,14 @@ function buildLocalExecutorPrompt(mainCheckoutPath: string, repoRoot: string, ta
   const envelope: OperatingEnvelope = {
     allowedFiles: declaredFiles,
     forbiddenPaths: SECURITY_PATH_PATTERNS,
-    testCommand: parseTestCommand(taskText) ?? 'No test command declared on the task — stop and return needs-guidance.',
-    acceptanceCriteria: parseAcceptanceCriteria(taskText),
+    testCommand: task.testCommand ?? 'No test command declared on the task — stop and return needs-guidance.',
+    taskId: task.id,
+    // The same string `backlogRulesForTask` turned into the launch's `Bash(...)` rule, so the
+    // command the prompt prints is the command the worker is actually allowed to run.
+    editCommand: workerEditCommand(mainCheckoutPath, task.id),
+    acceptanceCriteria: parseIndexedAcceptanceCriteria(taskText),
     dod: parseDefinitionOfDone(taskText),
   };
-
-  const blockedComment = attempt > 1 ? parseLastComment(taskText) : null;
-  const reviewPath = path.join(mainCheckoutPath, DISPATCH_SUBDIR, task.id, `intento-${attempt - 1}`, 'review.md');
-  const reviewerFindings = attempt > 1 && fs.existsSync(reviewPath) ? fs.readFileSync(reviewPath, 'utf8') : undefined;
 
   return assembleExecutorPrompt({
     task: taskText,
@@ -412,23 +865,190 @@ function buildLocalExecutorPrompt(mainCheckoutPath: string, repoRoot: string, ta
     skillPaths,
     contract,
     envelope,
-    retry: blockedComment ? { blockedComment, reviewerFindings } : undefined,
+    retry: readRetryContext(mainCheckoutPath, task.id, attempt),
   });
+}
+
+/**
+ * The prior attempt's `Blocked` comment and reviewer findings, or `undefined` on a first attempt.
+ * Shared by both lanes: the frontier orchestrator gets the same context appended to its
+ * `trabajemos <id>` entry, since nothing on the board tells it a previous attempt failed.
+ */
+function readRetryContext(
+  mainCheckoutPath: string,
+  taskId: string,
+  attempt: number,
+): { blockedComment: string; reviewerFindings?: string } | undefined {
+  if (attempt <= 1) {
+    return undefined;
+  }
+  const blockedComment = parseLastComment(readTaskText(mainCheckoutPath, taskId));
+  if (!blockedComment) {
+    return undefined;
+  }
+  const reviewPath = path.join(mainCheckoutPath, DISPATCH_SUBDIR, taskId, `intento-${attempt - 1}`, 'review.md');
+  return {
+    blockedComment,
+    reviewerFindings: fs.existsSync(reviewPath) ? fs.readFileSync(reviewPath, 'utf8') : undefined,
+  };
+}
+
+/**
+ * Branch names currently checked out in ANY worktree of this repo. git refuses to check the same
+ * branch out twice, so a task whose branch is still held by a slot that has not released yet has to
+ * wait rather than fail.
+ */
+function readCheckedOutBranches(repoRoot: string): string[] {
+  try {
+    const output = execFileSync('git', ['worktree', 'list', '--porcelain'], { cwd: repoRoot, encoding: 'utf8' });
+    return output
+      .split('\n')
+      .filter((line) => line.startsWith('branch '))
+      .map((line) => line.slice('branch '.length).trim().replace(/^refs\/heads\//, ''))
+      .filter(Boolean);
+  } catch (error) {
+    console.error('dispatch.ts: git worktree list failed; assuming no branch is checked out:', error);
+    return [];
+  }
+}
+
+/** `null` when the lockfile cannot be read — the install check then never fires spuriously. */
+function readLockfileHash(repoRoot: string): string | null {
+  try {
+    return computeLockfileHash(path.join(repoRoot, 'pnpm-lock.yaml'));
+  } catch (error) {
+    console.error('dispatch.ts: could not hash pnpm-lock.yaml; skipping the slot install check:', error);
+    return null;
+  }
 }
 
 // ── main ────────────────────────────────────────────────────────────────────────
 
-function main(): void {
-  const { mainCheckoutPath } = resolveContext({ cwd: process.cwd(), env: { BACKLOG_CWD: process.env.BACKLOG_CWD }, findRepoRoot });
-  // Never BACKLOG_CWD-overridden: the code assets lanes.json describes (settings files, worktree
-  // slots) belong to THIS machine's aurora-catalyst checkout, regardless of which backlog project
-  // BACKLOG_CWD points board data at (see realMaintenanceFs's doc comment).
-  const repoRoot = findRepoRoot(process.cwd());
-  const dispatchDir = path.join(mainCheckoutPath, DISPATCH_SUBDIR);
-  fs.mkdirSync(dispatchDir, { recursive: true });
+/** A drained pass may itself drain; two is the cap, so one trigger can never loop the queue. */
+const MAX_PASSES_PER_INVOCATION = 2;
 
+/** The one flag this script takes: the manual rescue of a slot held for push recovery. */
+const RELEASE_SLOT_FLAG = '--release-slot';
+/** The override for a slot the release guard refuses — see `releaseSlotByName`. */
+const FORCE_FLAG = '--force';
+
+export interface ReleaseSlotRequest {
+  slot: string;
+  force: boolean;
+}
+
+/**
+ * The `--release-slot` request, or `null` when the flag is absent. Refuses a missing or flag-shaped
+ * value rather than releasing something unnamed — which is how a rescue turns into a second
+ * incident. `--force` is read from anywhere in the argv; the slot NAME must follow its own flag.
+ */
+export function parseReleaseSlotArg(argv: readonly string[]): ReleaseSlotRequest | null {
+  const index = argv.indexOf(RELEASE_SLOT_FLAG);
+  if (index === -1) {
+    return null;
+  }
+  const value = argv[index + 1];
+  if (value === undefined || value.startsWith('-')) {
+    throw new Error(`dispatch.ts: ${RELEASE_SLOT_FLAG} needs a slot name (e.g. ${RELEASE_SLOT_FLAG} dispatch-1).`);
+  }
+  return { slot: value, force: argv.includes(FORCE_FLAG) };
+}
+
+/** Every side effect the manual release performs, injected so the guard below is testable. */
+export interface ReleaseSlotDeps {
+  readSlots: () => SlotRegistry;
+  readLock: (taskId: string) => DispatchLock | null;
+  isPidAlive: (pid: number) => boolean;
+  now: number;
+  ttlMs: number;
+  detach: (slotPath: string) => void;
+  removeLock: (taskId: string) => void;
+  updateSlots: (mutate: (current: SlotRegistry) => SlotRegistry) => void;
+  log: (message: string) => void;
+  /**
+   * The same single-flight lock a reconciler pass runs its selection under. The rescue is a
+   * read→decide→detach over the very state a pass mutates, so without it the two interleave: a pass
+   * that acquired this slot between the read and the detach loses its worktree under a worker that
+   * is just starting.
+   */
+  acquireSingleFlight: () => SingleFlightResult;
+  releaseSingleFlight: () => void;
+}
+
+export type ReleaseSlotOutcome = { kind: 'released' } | { kind: 'refused'; reason: string };
+
+/**
+ * The manual counterpart to an exhausted push recovery (`maintenance.ts`'s `MAX_RECOVERY_ATTEMPTS`,
+ * README's "Releasing a `Blocked` task"): clears the hold and the task binding, and detaches the
+ * worktree so the branch is free for a later dispatch. A pass does NOT run — this is a person
+ * rescuing a slot, not a trigger.
+ *
+ * It REFUSES a slot that is genuinely busy, because "release this slot" and "kill what is running in
+ * it" are different requests and the flag only ever advertised the first. Detaching a worktree under
+ * a live `claude` loses its uncommitted work, drops the lock the close re-reads before it runs, and
+ * hands the directory to the next dispatch. A slot may be released when it is flagged
+ * `heldForRecovery` (the documented case: the work is already committed, only the push failed) or
+ * when its task lock is absent or dead — no such process, or a heartbeat past the TTL — which is
+ * exactly the liveness question the maintenance sweep asks. `--force` is the override for a person
+ * who has looked and decided.
+ */
+export function releaseSlotByName(slotName: string, force: boolean, deps: ReleaseSlotDeps): ReleaseSlotOutcome {
+  const singleFlight = deps.acquireSingleFlight();
+  if (singleFlight.kind === 'already-running' && !force) {
+    return {
+      kind: 'refused',
+      reason:
+        `a reconciler pass is already running (pid ${singleFlight.pid}); releasing a slot underneath it would ` +
+        `detach a worktree it is about to write in. Wait for the pass, or re-run with ${FORCE_FLAG} if you have ` +
+        'looked and decided.',
+    };
+  }
+  try {
+    return releaseSlotUnderSingleFlight(slotName, force, deps);
+  } finally {
+    // Only a lock this call actually took: with `--force` past a running pass there is nothing of
+    // ours to release, and removing that pass's lock would let a third one start alongside it.
+    if (singleFlight.kind === 'acquired') {
+      deps.releaseSingleFlight();
+    }
+  }
+}
+
+function releaseSlotUnderSingleFlight(slotName: string, force: boolean, deps: ReleaseSlotDeps): ReleaseSlotOutcome {
+  const slot = deps.readSlots().slots.find((entry) => entry.name === slotName);
+  if (!slot) {
+    return { kind: 'refused', reason: `no slot named ${slotName} in the registry.` };
+  }
+
+  const lock = slot.taskId ? deps.readLock(slot.taskId) : null;
+  const busy = lock !== null && isLockAlive(lock, deps.now, deps.ttlMs, deps.isPidAlive);
+  if (busy && !slot.heldForRecovery && !force) {
+    return {
+      kind: 'refused',
+      reason:
+        `${slotName} is running ${slot.taskId} (pid ${lock.workerPid ?? lock.pid}) and is not held for push recovery. ` +
+        `Releasing it would detach the worktree under a live worker and lose its uncommitted work. ` +
+        `Wait for the attempt, cancel the task on the board, or re-run with ${FORCE_FLAG} if you have looked and decided.`,
+    };
+  }
+
+  deps.detach(slot.path);
+  if (slot.taskId) {
+    deps.removeLock(slot.taskId);
+  }
+  deps.updateSlots((current) => ({ slots: releaseHeldSlotEntries(current.slots, slotName) }));
+  deps.log(`dispatch.ts: ${slotName} released (was holding ${slot.taskId ?? 'nothing'}); it is back in the pool.`);
+  return { kind: 'released' };
+}
+
+/**
+ * The single-flight lock file, as one PID a process writes and reads back. Built here rather than
+ * inline in `main` because the `--release-slot` rescue serializes on the SAME file: two callers of
+ * one lock must not be two spellings of its path.
+ */
+function realSingleFlightFs(dispatchDir: string): SingleFlightFs {
   const singleFlightFile = path.join(dispatchDir, 'dispatch.lock');
-  const singleFlightFs: SingleFlightFs = {
+  return {
     readLockPid: () => {
       if (!fs.existsSync(singleFlightFile)) {
         return null;
@@ -444,110 +1064,274 @@ function main(): void {
       }
     },
   };
+}
 
-  const acquireResult = acquireSingleFlight(singleFlightFs, process.pid, isProcessAlive);
-  if (acquireResult.kind === 'already-running') {
-    console.error(`dispatch.ts: another reconciler pass is already running (pid ${acquireResult.pid}); exiting.`);
-    process.exit(0);
+/** The real collaborators for `releaseSlotByName`, wired the way every other real runner is. */
+function realReleaseSlotDeps(mainCheckoutPath: string, repoRoot: string): ReleaseSlotDeps {
+  const slotsFs = realMaintenanceFs(mainCheckoutPath, repoRoot);
+  const dispatchDir = path.join(mainCheckoutPath, DISPATCH_SUBDIR);
+  const singleFlightFs = realSingleFlightFs(dispatchDir);
+  return {
+    acquireSingleFlight: (): SingleFlightResult => acquireSingleFlight(singleFlightFs, process.pid, isProcessAlive),
+    releaseSingleFlight: () => releaseSingleFlight(singleFlightFs, process.pid),
+    readSlots: () => slotsFs.readSlots(),
+    readLock: (taskId) => readLock(dispatchDir, taskId),
+    isPidAlive: isProcessAlive,
+    now: Date.now(),
+    ttlMs: LOCK_TTL_MS,
+    detach: (slotPath) => detachSlot(slotPath, (args, at) => void execFileSync('git', args, { cwd: at, stdio: 'ignore' })),
+    removeLock: (taskId) => releaseLock(dispatchDir, taskId),
+    updateSlots: (mutate) => void slotsFs.updateSlots(mutate),
+    log: (message) => console.log(message),
+  };
+}
+
+async function main(): Promise<void> {
+  const { mainCheckoutPath } = resolveContext({ cwd: process.cwd(), env: { BACKLOG_CWD: process.env.BACKLOG_CWD }, findRepoRoot });
+  // Never BACKLOG_CWD-overridden: the code assets lanes.json describes (settings files, worktree
+  // slots) belong to THIS machine's aurora-catalyst checkout, regardless of which backlog project
+  // BACKLOG_CWD points board data at (see realMaintenanceFs's doc comment).
+  const repoRoot = findRepoRoot(process.cwd());
+  const dispatchDir = path.join(mainCheckoutPath, DISPATCH_SUBDIR);
+  fs.mkdirSync(dispatchDir, { recursive: true });
+
+  const releaseRequest = parseReleaseSlotArg(process.argv.slice(2));
+  if (releaseRequest !== null) {
+    const outcome = releaseSlotByName(releaseRequest.slot, releaseRequest.force, realReleaseSlotDeps(mainCheckoutPath, repoRoot));
+    if (outcome.kind === 'refused') {
+      // Exit 2, not 1: a refusal is this script declining a request, not a run that broke — the
+      // same distinction `worker-edit.ts` draws against the `backlog` CLI's own 1.
+      console.error(`dispatch.ts: ${outcome.reason}`);
+      process.exit(2);
+    }
+    return;
   }
 
-  try {
-    const tasks = loadAllTasks(mainCheckoutPath);
-    const laneConfig = loadLaneConfig(path.join(repoRoot, 'scripts/backlog/lanes.json'));
-    const maintenance: MaintenanceContext = {
-      now: Date.now(),
-      ttlMs: 10 * 60_000,
-      isPidAlive: isProcessAlive,
-      tasks,
-      fs: realMaintenanceFs(mainCheckoutPath, repoRoot),
-      gh: realGh(),
-      backlog: realBacklog(mainCheckoutPath),
-      git: realGit(mainCheckoutPath),
-      killProcess: (pid) => {
-        try {
-          process.kill(pid, 'SIGTERM');
-        } catch {
-          // Already dead — nothing to do.
-        }
-      },
-    };
+  const singleFlightFs = realSingleFlightFs(dispatchDir);
 
-    const env = { NEW_STATUS: process.env.NEW_STATUS, OLD_STATUS: process.env.OLD_STATUS, BACKLOG_DISPATCH_ACTIVE: process.env.BACKLOG_DISPATCH_ACTIVE };
-    const slotsFs = realMaintenanceFs(mainCheckoutPath, repoRoot);
+  const laneConfig = loadLaneConfig(path.join(repoRoot, 'scripts/backlog/lanes.json'));
 
-    let remoteBranches: string[] = [];
-    try {
-      const output = execFileSync('git', ['branch', '-r', '--format=%(refname:short)'], { cwd: repoRoot, encoding: 'utf8' });
-      remoteBranches = output
-        .split('\n')
-        .map((line) => line.trim().replace(/^origin\//, ''))
-        .filter(Boolean);
-    } catch {
-      remoteBranches = [];
+  for (let pass = 1; pass <= MAX_PASSES_PER_INVOCATION; pass += 1) {
+    const acquireResult = acquireSingleFlight(singleFlightFs, process.pid, isProcessAlive);
+    if (acquireResult.kind === 'already-running') {
+      console.error(`dispatch.ts: another reconciler pass is already running (pid ${acquireResult.pid}); exiting.`);
+      return;
     }
 
-    const ctx: RunOnceContext = {
-      shouldSelect: shouldDispatchFromCallback(env),
-      maintenance,
-      tasks,
-      slots: slotsFs.readSlots(),
-      writeSlots: (registry) => slotsFs.writeSlots(registry),
-      mainCheckoutPath,
-      currentPid: process.pid,
-      attempt: (task) => task.attempts + 1,
-      onBlock: (task, guardResult) => {
-        realBacklog(mainCheckoutPath).setStatus(task.id, TASK_STATUS.BLOCKED, guardResult.comment);
-        notify(`${task.id} blocked: ${guardResult.reason}`, guardResult.comment, runOsascript);
-      },
-      remoteBranches,
-      parentBranchOf: (parentId) => `task/${parentId}`,
-      runGit: (args, cwd) => execFileSync('git', args, { cwd, stdio: 'ignore' }),
-      writeLock: (lock) => {
-        const file = path.join(dispatchDir, 'locks', `${lock.taskId}.json`);
-        fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.writeFileSync(file, JSON.stringify(lock, null, 2));
-      },
-      setInProgress: (taskId) => realBacklog(mainCheckoutPath).setStatus(taskId, TASK_STATUS.IN_PROGRESS),
-      resetInjectorCache,
-      buildPrompt: (task, attempt) =>
-        task.lane === LANE.LOCAL
-          ? buildLocalExecutorPrompt(mainCheckoutPath, repoRoot, task, attempt)
-          : `trabajemos ${task.id}`, // frontier: same deterministic entry an interactive session uses.
-      workerSystemPromptPath: WORKER_SYSTEM_PROMPT_PATH,
-      laneConfig,
-      loadLocalSettings: (): LocalLaneSettings =>
-        JSON.parse(fs.readFileSync(path.join(repoRoot, laneConfig.lanes.local.settings), 'utf8')) as LocalLaneSettings,
-      loadFrontierSettings: (): FrontierLaneSettings =>
-        JSON.parse(fs.readFileSync(path.join(repoRoot, laneConfig.lanes.frontier.settings), 'utf8')) as FrontierLaneSettings,
-      spawnWorker: (launch: Launch) => {
-        const result = spawnSync(launch.command, launch.args, {
-          cwd: launch.cwd,
-          env: { ...process.env, ...launch.env },
-          encoding: 'utf8',
-          timeout: launch.timeoutMs,
-        });
-        const lines = (result.stdout ?? '').split('\n').filter((line) => line.trim().length > 0);
-        return { lines };
-      },
-      logPathFor: (taskId, attempt) => path.join(DISPATCH_SUBDIR, taskId, `intento-${attempt}`, 'run.log'),
-      buildCloseRunners: (task, attempt, branch) => buildCloseRunners(mainCheckoutPath, repoRoot, task, attempt, branch),
-    };
+    let drainRequested = false;
+    try {
+      const result = await runPass({
+        mainCheckoutPath,
+        repoRoot,
+        dispatchDir,
+        laneConfig,
+        releaseSingleFlight: () => releaseSingleFlight(singleFlightFs, process.pid),
+        requestDrain: () => {
+          drainRequested = true;
+        },
+      });
+      console.log(`dispatch.ts: pass ${pass} complete — outcome=${result.outcome.kind}`);
+    } finally {
+      releaseSingleFlight(singleFlightFs, process.pid);
+    }
 
-    const result = runOnce(ctx);
-    console.log(`dispatch.ts: pass complete — outcome=${result.outcome.kind}`);
-  } finally {
-    releaseSingleFlight(singleFlightFs);
+    if (!drainRequested) {
+      return;
+    }
+    console.log('dispatch.ts: draining — re-running one pass for the next Queued task.');
   }
+}
+
+interface RunPassInput {
+  mainCheckoutPath: string;
+  repoRoot: string;
+  dispatchDir: string;
+  laneConfig: ReturnType<typeof loadLaneConfig>;
+  releaseSingleFlight: () => void;
+  requestDrain: () => void;
+}
+
+async function runPass(input: RunPassInput) {
+  const { mainCheckoutPath, repoRoot, dispatchDir, laneConfig } = input;
+  // The snapshot maintenance sweeps over. `reloadTasks` below re-reads AFTER that sweep and keeps
+  // `tasksById` current, so the close's parent recomputation never derives from a pre-sweep board.
+  const board = loadAllTasks(mainCheckoutPath);
+  let tasksById = Object.fromEntries(board.tasks.map((task) => [task.id, task]));
+  // Tracked alongside `tasksById` and from the SAME read: the close's parent derivation must know
+  // whether the snapshot it derives from is the whole board (see `BuildCloseRunnersInput`).
+  let boardComplete = board.complete;
+  const localSettings = (): LocalLaneSettings =>
+    JSON.parse(fs.readFileSync(path.join(repoRoot, laneConfig.lanes.local.settings), 'utf8')) as LocalLaneSettings;
+
+  const maintenance: MaintenanceContext = {
+    now: Date.now(),
+    ttlMs: LOCK_TTL_MS,
+    isPidAlive: isProcessAlive,
+    tasks: board.tasks,
+    // A partial read must not let the sweep infer a deletion (see `MaintenanceContext`).
+    boardComplete: board.complete,
+    fs: realMaintenanceFs(mainCheckoutPath, repoRoot),
+    gh: realGh(repoRoot),
+    backlog: realBacklog(mainCheckoutPath),
+    git: realGit(mainCheckoutPath),
+    // The whole GROUP, not the pid: a `claude` worker spawns hooks, `pnpm test` and sub-agents, and
+    // killing only its own pid leaves those running in the slot the sweep is about to release.
+    killProcess: (pid) => killProcessTree(pid),
+    notify: (title, body) => notify(title, body, runOsascript),
+  };
+
+  const env = {
+    NEW_STATUS: process.env.NEW_STATUS,
+    OLD_STATUS: process.env.OLD_STATUS,
+    BACKLOG_DISPATCH_ACTIVE: process.env.BACKLOG_DISPATCH_ACTIVE,
+  };
+  const slotsFs = realMaintenanceFs(mainCheckoutPath, repoRoot);
+
+  // Fetch before reading the remote branch list: a stale list makes a retry look like a first
+  // dispatch, which branches fresh off `origin/main` and abandons the previous attempt's work.
+  try {
+    execFileSync('git', ['fetch', 'origin', '--prune'], { cwd: repoRoot, stdio: 'ignore' });
+  } catch (error) {
+    console.error('dispatch.ts: git fetch failed; the remote branch list may be stale:', error);
+  }
+
+  let remoteBranches: string[] = [];
+  try {
+    const output = execFileSync('git', ['branch', '-r', '--format=%(refname:short)'], { cwd: repoRoot, encoding: 'utf8' });
+    remoteBranches = output
+      .split('\n')
+      .map((line) => line.trim().replace(/^origin\//, ''))
+      .filter(Boolean);
+  } catch {
+    remoteBranches = [];
+  }
+
+  const branchesCheckedOutElsewhere = readCheckedOutBranches(repoRoot);
+  const lockfileHash = readLockfileHash(repoRoot);
+
+  const ctx: RunOnceContext = {
+    shouldSelect: shouldDispatchFromCallback(env),
+    maintenance,
+    reloadTasks: () => {
+      const current = loadAllTasks(mainCheckoutPath);
+      tasksById = Object.fromEntries(current.tasks.map((task) => [task.id, task]));
+      boardComplete = current.complete;
+      return current;
+    },
+    updateSlots: (mutate) => slotsFs.updateSlots(mutate),
+    removeLock: (taskId) => releaseLock(dispatchDir, taskId),
+    onDispatchFailure: (task, error) => {
+      const comment = `Bloqueado: el dispatch falló antes de que el worker terminara: ${String(error)}`;
+      realBacklog(mainCheckoutPath).setStatus(task.id, TASK_STATUS.BLOCKED, comment);
+      notify(`${task.id} blocked: dispatch-failed`, comment, runOsascript);
+    },
+    mainCheckoutPath,
+    currentPid: process.pid,
+    attempt: (task) => task.attempts + 1,
+    onBlock: (task, guardResult) => {
+      realBacklog(mainCheckoutPath).setStatus(task.id, TASK_STATUS.BLOCKED, guardResult.comment);
+      notify(`${task.id} blocked: ${guardResult.reason}`, guardResult.comment, runOsascript);
+    },
+    remoteBranches,
+    branchesCheckedOutElsewhere,
+    parentBranchOf: (parentId) => `task/${parentId}`,
+    provisionSlot: (slot) => {
+      const install = lockfileHash !== null && needsInstall(slot, lockfileHash);
+      provisionSlot({
+        slotPath: slot.path,
+        repoRoot,
+        slotExists: fs.existsSync(slot.path),
+        needsInstall: install,
+        run: (command, args, cwd) => {
+          console.log(`dispatch.ts: provisioning ${slot.name} — ${command} ${args.join(' ')}`);
+          execFileSync(command, args, { cwd, stdio: 'inherit' });
+        },
+      });
+      return install && lockfileHash !== null ? { ...slot, lockfileHash } : slot;
+    },
+    runGit: (args, cwd) => execFileSync('git', args, { cwd, stdio: 'ignore' }),
+    writeLock: (lock) => {
+      const file = path.join(dispatchDir, 'locks', `${lock.taskId}.json`);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(lock, null, 2));
+    },
+    readLock: (taskId) => readLock(dispatchDir, taskId),
+    setInProgress: (taskId) => realBacklog(mainCheckoutPath).setStatus(taskId, TASK_STATUS.IN_PROGRESS),
+    releaseSingleFlight: input.releaseSingleFlight,
+    resetInjectorCache,
+    isLocalModelLoaded: () => checkLocalModelLoaded(fetch, laneConfig.lanes.local.healthCheckUrl, localSettings().model),
+    onLocalModelMissing: (task) => {
+      const comment = `Bloqueado: servidor local sin el modelo ${localSettings().model} cargado en ${laneConfig.lanes.local.healthCheckUrl}. Cárgalo en LM Studio y vuelve a poner la tarea en Queued.`;
+      realBacklog(mainCheckoutPath).setStatus(task.id, TASK_STATUS.BLOCKED, comment);
+      notify(`${task.id} blocked: servidor local sin el modelo`, comment, runOsascript);
+    },
+    beginAttempt: (task, attempt) => {
+      const dir = createAttemptDir(dispatchDir, task.id, attempt);
+      return createAttemptSink({
+        appendStreamLine: (line) => fs.appendFileSync(path.join(dir, 'stream.jsonl'), `${line}\n`),
+        writeRunLog: (lines) => fs.writeFileSync(path.join(dir, 'run.log'), lines.length > 0 ? `${lines.join('\n')}\n` : ''),
+        refreshHeartbeat: (isoNow) => refreshHeartbeat(dispatchDir, task.id, isoNow),
+        now: () => Date.now(),
+      });
+    },
+    buildPrompt: (task, attempt) =>
+      task.lane === LANE.LOCAL
+        ? buildLocalExecutorPrompt(mainCheckoutPath, repoRoot, task, attempt)
+        : // frontier: the same deterministic entry an interactive session uses, plus the prior
+          // attempt's failure on a retry — the orchestrator reads the task itself, but nothing on
+          // the board tells it that a previous attempt was blocked or why.
+          buildFrontierPrompt(task.id, readRetryContext(mainCheckoutPath, task.id, attempt)),
+    workerSystemPromptPath: WORKER_SYSTEM_PROMPT_PATH,
+    // Rendered into the attempt directory rather than handed over as the static skill file: it names
+    // this task's id and the wrapper command bound to it, neither of which a shared file can carry.
+    writeFrontierAddendum: (task, attempt) => {
+      const target = path.join(dispatchDir, task.id, `intento-${attempt}`, 'frontier-addendum.md');
+      fs.writeFileSync(
+        target,
+        buildFrontierAddendum({
+          template: fs.readFileSync(path.join(repoRoot, FRONTIER_ADDENDUM_TEMPLATE_PATH), 'utf8'),
+          taskId: task.id,
+          mainCheckoutPath,
+        }),
+      );
+      return target;
+    },
+    laneConfig,
+    loadLocalSettings: localSettings,
+    loadFrontierSettings: (): FrontierLaneSettings =>
+      JSON.parse(fs.readFileSync(path.join(repoRoot, laneConfig.lanes.frontier.settings), 'utf8')) as FrontierLaneSettings,
+    // All three sources the frontier worker loads (user file, project file, local overlay), read
+    // from `repoRoot` — the DISPATCHER's own checkout, the one every slot is a worktree of — and
+    // never from the slot, for the same reason the lane settings above come from there: the list
+    // that bounds a worker cannot be a file that worker can edit, and both operands of the
+    // subtraction must come from the same source or the comparison is between two different files.
+    loadSettingsAllowRules: () => loadSettingsAllowRules(settingsSourcePaths(repoRoot, os.homedir())),
+    spawnWorker,
+    logPathFor: (taskId, attempt) => path.join(DISPATCH_SUBDIR, taskId, `intento-${attempt}`, 'run.log'),
+    buildCloseRunners: (task, attempt, branch) =>
+      buildCloseRunners({
+        mainCheckoutPath,
+        repoRoot,
+        task,
+        attempt,
+        branch,
+        reviewerModel: laneConfig.lanes.local.reviewerModel,
+        reviewerTimeoutMs: laneConfig.lanes.local.reviewerTimeoutMinutes * 60_000,
+        requestDrain: input.requestDrain,
+        tasksById,
+        boardComplete,
+      }),
+  };
+
+  return runOnce(ctx);
 }
 
 // Guarda de entry-point: el fichero se importa desde entry.ts y otros módulos, que no deben
 // disparar un pase real del reconciliador. `fileURLToPath`, no `new URL(...).pathname` — ver
 // release-cli.ts para el mismo razonamiento (un espacio en la ruta rompería la comparación).
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  try {
-    main();
-  } catch (error) {
+  main().catch((error) => {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);
-  }
+  });
 }

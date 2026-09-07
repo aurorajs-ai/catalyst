@@ -17,9 +17,26 @@ export const TASK_STATUS = {
   IN_PROGRESS: 'In Progress',
   DONE: 'Done',
   BLOCKED: 'Blocked',
+  /**
+   * Not a board column: what the PARSER reports when `task view --plain` carries no status line, or
+   * one this dispatcher does not recognise. It exists so an unreadable status can never be mistaken
+   * for a real one — `To Do` is a cancellation trigger for the maintenance sweep, so defaulting to
+   * it turned a parse failure into a killed worker. Every consumer treats it as "do nothing"; the
+   * dispatcher never WRITES it.
+   */
+  UNKNOWN: 'Unknown',
 } as const;
 
 export type TaskStatus = (typeof TASK_STATUS)[keyof typeof TASK_STATUS];
+
+/** The five real board columns — everything `.backlog/config.yml`'s `statuses` lists. */
+export const BOARD_STATUSES: readonly TaskStatus[] = [
+  TASK_STATUS.TO_DO,
+  TASK_STATUS.QUEUED,
+  TASK_STATUS.IN_PROGRESS,
+  TASK_STATUS.DONE,
+  TASK_STATUS.BLOCKED,
+];
 
 // ── Task label taxonomy ────────────────────────────────────────────────────────
 
@@ -45,33 +62,67 @@ export const EXECUTION_PATH = {
 
 export type ExecutionPath = (typeof EXECUTION_PATH)[keyof typeof EXECUTION_PATH];
 
-/** One dispatch cap per lane (design.md — Component design, Slot pool). */
-export const LANE_CAPACITY: Readonly<Record<Lane, number>> = {
-  [LANE.LOCAL]: 1,
-  [LANE.FRONTIER]: 2,
-};
+/**
+ * The two dispatch caps `lanes.json` declares: one concurrency cap per lane (`maxParallel`,
+ * design.md — Component design, Slot pool) and the attempt ceiling (`attempts`, design.md decision
+ * (k)). Threaded into the guards, the slot acquisition and the close rather than compiled in as
+ * constants — otherwise editing `lanes.json` changes nothing and the file lies to its reader.
+ */
+export interface DispatchLimits {
+  capacity: Readonly<Record<Lane, number>>;
+  maxAttempts: number;
+}
 
-/** Dispatch attempts are capped at 3 (design.md decision (k), spec: "Failure path…"). */
-export const MAX_DISPATCH_ATTEMPTS = 3;
+/** The fallback for a caller with no config in hand — the values `lanes.json` ships with. */
+export const DEFAULT_DISPATCH_LIMITS: DispatchLimits = {
+  capacity: { [LANE.LOCAL]: 1, [LANE.FRONTIER]: 2 },
+  maxAttempts: 3,
+};
 
 // ── Task (a backlog board item, as read by the dispatcher) ────────────────────
 
 export interface Task {
   id: string;
   status: TaskStatus;
+  /**
+   * The task's heading title as it read at LAUNCH, or absent when the view carried no heading. Part
+   * of the contract the close verifies: it names the PR, and a worker that rewrote it would be
+   * judged against a task description it authored itself.
+   */
+  title?: string;
   /** Missing when the task has not been triaged yet — the first dispatch guard catches this. */
   tier?: Tier;
   lane?: Lane;
   path?: ExecutionPath;
   bc?: string;
   filesToTouch: string[];
+  /**
+   * The `Test command:` line as it read at LAUNCH time, or `null` when the task declared none.
+   * Snapshotted onto the task for the same reason `filesToTouch` is: the close must verify the
+   * attempt against the contract the task carried when it was dispatched, not against whatever the
+   * worker (or anyone else) left on the board while it ran.
+   */
+  testCommand: string | null;
+  /**
+   * The acceptance-criteria and Definition-of-Done TEXTS as they read at LAUNCH, in board order and
+   * without their checked state. The close re-reads the board for the checked state — the worker
+   * ticks items while it works — but compares the texts against these: the worker holds a
+   * `backlog task edit` grant on its own task all run, and a criterion it rewrote to something it
+   * could meet is a gate it authored itself.
+   */
+  acceptanceCriteria: string[];
+  definitionOfDone: string[];
   /** Ids of tasks this one depends on (`--depends-on`); may reference an id absent from the board. */
   dependsOn: string[];
   attempts: number;
   parentId?: string;
   priority: number;
-  /** Epoch ms the task entered `Queued` — the tie-breaker after priority. */
-  queuedAt: number;
+  /**
+   * Epoch ms of the task's CREATION (`Created:` in `task view --plain`) — the available proxy for
+   * queue age, since the CLI records no "entered Queued" timestamp. It is the tie-breaker after
+   * priority, so a task re-queued after a block keeps its original place in the line.
+   */
+  createdAt: number;
 }
 
 /** The subset of board state the dispatcher needs to resolve dependencies. */
@@ -90,6 +141,19 @@ export interface SlotInfo {
   pid: number | null;
   /** Hash of the `pnpm-lock.yaml` last installed in this slot, or `null` if never installed. */
   lockfileHash: string | null;
+  /**
+   * Set when a close or a maintenance sweep could not PUSH the work this slot holds. The slot then
+   * holds the only copy of that work, so it is neither released nor reassigned until the
+   * maintenance pass's push retry succeeds (design.md decision (k)).
+   */
+  heldForRecovery?: boolean;
+  /**
+   * How many maintenance passes have already retried this slot's pending push and failed. Capped by
+   * `MAX_RECOVERY_ATTEMPTS`: past it the retry stops and a person is told, because a push that
+   * failed three times fails for a reason no further retry addresses (no remote, a rejected
+   * non-fast-forward, a broken worktree) and an unbounded retry hides that behind a quiet loop.
+   */
+  recoveryAttempts?: number;
 }
 
 export interface SlotRegistry {
@@ -101,11 +165,54 @@ export interface SlotRegistry {
 export interface DispatchLock {
   taskId: string;
   slot: string;
+  /** The RECONCILER's pid — what the single-flight/alive semantics probe. */
   pid: number;
+  /**
+   * The spawned `claude` worker's pid, written as soon as the child exists. Cancelling a task must
+   * kill THIS (its whole process group), not `pid`: killing the reconciler leaves the worker
+   * orphaned in the slot, still writing files nobody is watching.
+   */
+  workerPid?: number | null;
   /** ISO timestamps: dispatch start, and last heartbeat while the worker streams events. */
   startedAt: string;
   heartbeatAt: string;
   lane: Lane;
   attempt: number;
   branch: string;
+}
+
+// ── Board read ─────────────────────────────────────────────────────────────────
+
+export interface BoardLoad {
+  tasks: Task[];
+  /**
+   * Whether `tasks` is the WHOLE board. False when `backlog task list` failed outright or any single
+   * `task view` was dropped — and that distinction is load-bearing, not informational. The
+   * maintenance sweep infers a manual cancellation from a task's ABSENCE (a bare empty list used to
+   * read as "a person deleted every task", cancelling every live worker at once), and both the
+   * sweep's and the close's parent derivation refuse to run over half a board, since deriving a
+   * parent from only some of its children produces a confident wrong answer.
+   *
+   * It lives here rather than in `dispatch.ts` because `entry.ts`'s `reloadTasks` returns this shape
+   * too, and `entry.ts` cannot import from `dispatch.ts` — that is the direction the wiring runs.
+   */
+  complete: boolean;
+}
+
+// ── Loaded settings allow rules ────────────────────────────────────────────────
+
+/**
+ * The settings file an allow rule was loaded FROM — the two sources the frontier launch names in
+ * `--setting-sources user,project`.
+ *
+ * The source is part of the rule because a path glob is resolved relative to the file that declares
+ * it: `Edit(**)` in the project file scopes the checkout the worker runs in, while the same rule in
+ * the USER file scopes the whole home directory. Without the tag the second read as covered by the
+ * lane's slot-scoped `Edit(./**)`.
+ */
+export type SettingsAllowSource = 'user' | 'project';
+
+export interface SettingsAllowRule {
+  rule: string;
+  source: SettingsAllowSource;
 }

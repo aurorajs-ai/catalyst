@@ -17,14 +17,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findRepoRoot } from '../_catalog-runtime/repo-root.js';
+import { ATTEMPT_DIR_PATTERN } from './attempt.js';
 import { resolveContext } from './entry.js';
 import type { DispatchLock, SlotInfo, SlotRegistry } from './types.js';
 
 const DISPATCH_SUBDIR = '.backlog/.dispatch';
 
 // ── latestAttemptDirName ────────────────────────────────────────────────────────
-
-const ATTEMPT_DIR_PATTERN = /^intento-(\d+)$/;
 
 /** Picks the highest-numbered `intento-N` entry among a task's dispatch directory listing. */
 export function latestAttemptDirName(entries: readonly string[]): string | null {

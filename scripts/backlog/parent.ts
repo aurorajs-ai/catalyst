@@ -55,6 +55,13 @@ export function deriveParentStatus(
 
   const statuses = children.map(effectiveStatus);
 
+  // An unreadable child status is missing information, not a state: deriving from it would let a
+  // failed `task view` parse silently move a parent (the "all To Do" branch below is where an
+  // Unknown would otherwise land). `null` keeps the parent exactly where it is.
+  if (statuses.some((status) => status === TASK_STATUS.UNKNOWN)) {
+    return null;
+  }
+
   if (statuses.some((status) => status === TASK_STATUS.BLOCKED)) {
     return TASK_STATUS.BLOCKED;
   }
