@@ -12,7 +12,13 @@
  * a real filesystem, git repository, or `claude` process — see `entry.test.ts`.
  */
 import { type AttemptSink } from './attempt.js';
-import { executeClose, needsGuidanceQuestion, planClose, type CloseRunners } from './close.js';
+import {
+  checkBranchNotMerged,
+  executeClose,
+  needsGuidanceQuestion,
+  planClose,
+  type CloseRunners,
+} from './close.js';
 import { evaluateGuards, type GuardBlockReason, type GuardWaitReason } from './guards.js';
 import {
   buildLaunch,
@@ -660,8 +666,24 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
     const logPath = ctx.logPathFor(selected.id, attempt);
     const closeRunners = ctx.buildCloseRunners(selected, attempt, span.branch);
 
+    // AU-8 point 4/7: never push to a branch whose PR GitHub already reports merged — measured
+    // incident (AU-6.3), two late commits pushed to an already-merged branch never reached the
+    // parent and were lost silently. This runs BEFORE either push a close plan can make: the
+    // success path's `open-pr` step (its own commit-and-push) and the failure path's `save-work`
+    // WIP commit both push, so the check must gate the plan itself, not one branch of it. Reuses
+    // the SAME `isPrMerged` seam the maintenance sweep already asks GitHub with, rather than a
+    // second way to ask the same question.
+    const branchAlreadyMergedPlan = checkBranchNotMerged({
+      branch: span.branch,
+      isPrMerged: ctx.maintenance.gh.isPrMerged,
+      logPath,
+      attempt,
+      maxAttempts: limits.maxAttempts,
+    });
+
     const plan =
-      planKindForOutcome(streamOutcome) === 'success'
+      branchAlreadyMergedPlan ??
+      (planKindForOutcome(streamOutcome) === 'success'
         ? planClose({ outcome: 'success', lane })
         : planClose({
             outcome: 'failure',
@@ -683,7 +705,7 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
             // recomputes it from the runner's real return value; this is a placeholder plan input.
             pushSucceeded: true,
             maxAttempts: limits.maxAttempts,
-          });
+          }));
 
     const executed = executeClose(plan, closeRunners, {
       lane,
