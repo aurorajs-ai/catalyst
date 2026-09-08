@@ -488,6 +488,19 @@ const BOARD_BUSY_PATTERN = /being modified by another process/i;
  */
 const REMOTE_REF_ALREADY_GONE_PATTERN = /remote ref does not exist/i;
 
+/**
+ * Git's own FIXED wording for "this ref does not resolve to anything" (`git rev-parse --verify
+ * <ref>`, deliberately without `--quiet` — see `branchHasUnmergedCommits`'s own comment for why).
+ * Measured directly (2026-09-08): a genuinely absent ref fails with exactly this text, exit 128; a
+ * missing `git` binary fails with `spawnSync git ENOENT` (no such text, no `Command failed:`
+ * prefix at all); a broken checkout (`fatal: not a git repository…`) fails with DIFFERENT text.
+ * Matched so `branchHasUnmergedCommits`'s first check can tell a confirmed-absent remote-tracking
+ * ref (safe: nothing survives on the remote to lose) apart from any OTHER failure of the same
+ * call (S2, 2026-09-08: the previous version read every failure of this call the same way,
+ * silently authorising a delete on a question it never actually answered).
+ */
+const BRANCH_REF_NOT_FOUND_PATTERN = /needed a single revision/i;
+
 export interface BoardWriteRetryOptions {
   /** Total tries, including the first one. Real callers pass 6. */
   attempts: number;
@@ -758,17 +771,28 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
       // never checks the branch out itself. `entry.ts` runs `git fetch origin --prune` at the top
       // of every pass, before maintenance ever executes, so this remote-tracking ref is fresh for
       // the SAME pass that is about to compare it — no extra fetch needed here.
+      //
+      // Deliberately WITHOUT `--quiet`: that flag suppresses git's own diagnostic on the exact
+      // failure this check needs to recognise, collapsing it into the SAME silent, empty-stderr
+      // failure a missing `git` binary or a broken checkout also produces through this `run` seam
+      // (which only ever surfaces a thrown Error's `.message`, never the raw exit code). Keeping
+      // the diagnostic is what lets `BRANCH_REF_NOT_FOUND_PATTERN` tell them apart.
       try {
-        run(
-          'git',
-          ['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${branch}`],
-          mainCheckoutPath,
-        );
-      } catch {
-        // No remote-tracking ref at all (already deleted — GitHub's own auto-delete, or an earlier
-        // pass — or never pushed): nothing survives on the remote to lose, so there is nothing to
-        // refuse either.
-        return false;
+        run('git', ['rev-parse', '--verify', `refs/remotes/origin/${branch}`], mainCheckoutPath);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (BRANCH_REF_NOT_FOUND_PATTERN.test(message)) {
+          // No remote-tracking ref at all (already deleted — GitHub's own auto-delete, or an
+          // earlier pass — or never pushed): nothing survives on the remote to lose, so there is
+          // nothing to refuse either.
+          return false;
+        }
+        // S2 [LOW], 2026-09-08: any OTHER failure of this call (the `git` binary missing, a
+        // corrupted checkout, a permissions error) is NOT a confirmed-absent answer — it is an
+        // unanswerable question, and `deleteLocalBranch` runs right after this on a `true` result,
+        // so misreading it as "nothing to lose" destroys the only copy of the branch on a mere
+        // inability to check. Fail in the SAME safe direction as the merge-base check below.
+        return true;
       }
       // `git merge-base --is-ancestor A B` exits 0 iff A is reachable from B — i.e. the branch's
       // tip is fully contained in the base, so it carries nothing beyond it. Reuses the SAME `run`
