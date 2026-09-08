@@ -290,6 +290,17 @@ export interface MaintenanceResult {
   /** AU-8 point 10: orphan `In Progress` tasks this pass moved to `Blocked`. */
   orphanInProgressBlocked: string[];
   /**
+   * Defect 8 (2026-09-08): task ids whose recovery retry (step 0) or dead-worker rescue (step 1)
+   * this pass refused to push AT ALL because the branch's PR already reads `merged` — the SAME
+   * push gate `close.ts`'s `checkBranchNotMerged` (AU-8 point 4) already applies before the
+   * close's own pushes, extended here to maintenance's two pushers. Pushing anyway would have
+   * landed commits nobody would ever look at (the branch's own PR already merged without them),
+   * and AU-8 point 5 now deletes that branch once the task reaches `Done` — so a commit landed
+   * there is not merely stranded, it is destroyed (the AU-6.3 incident this task cites). See
+   * `isBranchConfirmedMerged`'s own JSDoc for why `unknown` never lands a task here.
+   */
+  pushRefusedMergedBranches: string[];
+  /**
    * The registry AFTER every release this pass performed. The caller must use THIS for slot
    * acquisition: reading `slots.json` again before maintenance ran (or using the snapshot it was
    * given) sees a slot as busy that this very pass just freed, so the task waits a whole interval
@@ -398,6 +409,59 @@ export function recomputeParent(input: RecomputeParentInput): RecomputedParent |
 function deadWorkerComment(lock: DispatchLock, workSaved: boolean): string {
   const pid = lock.workerPid ?? lock.pid;
   return `el worker murió sin cerrar (pid ${pid}); rama ${lock.branch}; trabajo guardado: ${workSaved ? 'sí' : 'no'}`;
+}
+
+/**
+ * Defect 8 (2026-09-08): the SAME push gate `close.ts`'s `checkBranchNotMerged` (AU-8 point 4)
+ * already applies before the close's own pushes, extended to maintenance's two other pushers — the
+ * recovery retry (step 0) and the dead-worker rescue (step 1). Neither consulted it before, so
+ * either could still land commits on a branch whose PR already merged; AU-8 point 5 now deletes
+ * that branch once the task reaches `Done`, turning a stranded commit into a destroyed one (the
+ * AU-6.3 incident this task cites).
+ *
+ * Reuses the SAME tri-state `mergedState` step 3b relies on (AU-8 defect 1) rather than
+ * `isPrMerged`'s boolean, specifically so `unknown` (a `gh` outage — missing binary, expired
+ * token, network down) gets a DELIBERATE answer instead of collapsing into the same `false` a
+ * confirmed "not merged" gets. The answer for `unknown` is still "not confirmed merged" — i.e.
+ * this returns `false`, and the push proceeds — because both callers exist to RESCUE work that
+ * might otherwise be the only copy left: a dead worker's slot about to be released, or a WIP push
+ * that has already failed once. Refusing to push on a mere `gh` hiccup sacrifices that whole
+ * purpose for a maybe; the worst case of pushing under genuine uncertainty is a few commits that
+ * land on an already-merged branch and go unused (recoverable — they still exist, on the remote),
+ * while the worst case of refusing is the ONLY copy of the work never reaching the remote at all.
+ * Only a CONFIRMED `merged` answer blocks the push.
+ */
+function isBranchConfirmedMerged(gh: Pick<MaintenanceGh, 'mergedState'>, branch: string): boolean {
+  return (gh.mergedState?.(branch) ?? PR_MERGE_STATE.UNKNOWN) === PR_MERGE_STATE.MERGED;
+}
+
+/**
+ * Defect 8's `Blocked` comment for the dead-worker rescue (step 1): unlike `deadWorkerComment`,
+ * the push was never attempted — pushing would have landed commits on a branch whose PR already
+ * merged, silently lost the moment AU-8 point 5 deletes that branch. Names the branch and the slot
+ * so a person can decide by hand whether the unpushed work still matters.
+ */
+function deadWorkerBranchAlreadyMergedComment(lock: DispatchLock): string {
+  const pid = lock.workerPid ?? lock.pid;
+  return (
+    `el worker murió sin cerrar (pid ${pid}); la PR de ${lock.branch} ya consta como mergeada, así ` +
+    'que el trabajo pendiente en el slot NO se empujó (habría llegado después de la mergeada y se ' +
+    'habría perdido en silencio al borrarse la rama — AU-6.3). Revísalo a mano en el slot antes de liberarlo.'
+  );
+}
+
+/**
+ * Defect 8's comment for the recovery retry (step 0) when it stops for the same reason: the held
+ * WIP was never pushed because the branch's PR already merged, so retrying it again next pass would
+ * only repeat the same refusal. Names the branch and the slot path, same as the exhausted-retries
+ * comment just below.
+ */
+function recoveryBranchAlreadyMergedComment(branch: string, slotPath: string): string {
+  return (
+    `recuperación del push detenida: la PR de ${branch} ya consta como mergeada, así que el WIP ` +
+    `pendiente en ${slotPath} no se empujó (habría llegado después de la mergeada y se habría ` +
+    'perdido en silencio al borrarse la rama — AU-6.3). Revísalo a mano.'
+  );
 }
 
 /**
@@ -536,6 +600,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
   // task selection. A slot marked in THIS pass is not retried here — it just failed.
   const recoveredPushes: string[] = [];
   const exhaustedRecoveries: string[] = [];
+  const pushRefusedMergedBranches: string[] = [];
   for (const slot of slots) {
     if (!slot.heldForRecovery || !slot.taskId) {
       continue;
@@ -544,6 +609,18 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
     const priorAttempts = slot.recoveryAttempts ?? 0;
     // Already given up on: a person owns this slot now, and retrying would only re-notify them.
     if (priorAttempts >= MAX_RECOVERY_ATTEMPTS) {
+      continue;
+    }
+    // Defect 8: a branch whose PR already merged never gets retried — see `isBranchConfirmedMerged`
+    // for why `unknown` does not land here, only a CONFIRMED merge. Marked exhausted immediately
+    // (not incremented one attempt at a time) because a merge does not un-merge on the next pass —
+    // reusing the SAME cap the comment/notify above it already guards against renotifying forever.
+    if (isBranchConfirmedMerged(ctx.gh, branchFor(taskId))) {
+      countRecoveryAttempt(slot.name, MAX_RECOVERY_ATTEMPTS);
+      const comment = recoveryBranchAlreadyMergedComment(branchFor(taskId), slot.path);
+      ctx.backlog.comment(taskId, comment);
+      ctx.notify(`${taskId}: rama ya mergeada`, comment);
+      pushRefusedMergedBranches.push(taskId);
       continue;
     }
     if (!ctx.git.saveWipAndPush(branchFor(taskId)).pushSucceeded) {
@@ -594,6 +671,29 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
     const workerPid = lock.workerPid ?? lock.pid;
     if (ctx.isPidAlive(workerPid)) {
       ctx.killProcess(workerPid);
+    }
+
+    // Defect 8: never push a dead worker's WIP onto a branch whose PR already merged — those
+    // commits would land after the merge and be lost the moment AU-8 point 5 deletes the branch.
+    // The slot still holds the ONLY copy of the unpushed work, so it is held for recovery exactly
+    // like a failed push, just without ever attempting one — see `isBranchConfirmedMerged` for why
+    // `unknown` does not take this branch.
+    if (isBranchConfirmedMerged(ctx.gh, lock.branch)) {
+      ctx.fs.removeLock(lock.taskId);
+      holdForRecovery(lock.taskId);
+      heldForRecovery.push(lock.taskId);
+      ctx.backlog.setStatus(
+        lock.taskId,
+        TASK_STATUS.BLOCKED,
+        deadWorkerBranchAlreadyMergedComment(lock),
+      );
+      transitions.push(`${lock.taskId} -> ${TASK_STATUS.BLOCKED}`);
+      if (tasksById[lock.taskId]) {
+        tasksById[lock.taskId] = { ...tasksById[lock.taskId], status: TASK_STATUS.BLOCKED };
+      }
+      releasedLocks.push(lock.taskId);
+      pushRefusedMergedBranches.push(lock.taskId);
+      continue;
     }
 
     // Save BEFORE releasing (design.md decision (k)): the slot is the only copy of this work.
@@ -846,6 +946,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
     cleanedUpBranches,
     revertedHandwrittenDone,
     orphanInProgressBlocked,
+    pushRefusedMergedBranches,
     slots: finalRegistry,
   };
 }
