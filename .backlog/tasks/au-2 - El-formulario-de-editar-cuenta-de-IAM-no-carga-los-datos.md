@@ -1,10 +1,10 @@
 ---
 id: AU-2
 title: El formulario de editar cuenta de IAM no carga los datos de la cuenta
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-07 00:30'
-updated_date: '2026-09-07 00:30'
+updated_date: '2026-09-08 10:53'
 labels:
   - 'tier:medium'
   - 'bc:iam'
@@ -15,7 +15,7 @@ references:
   - openspec/changes/extend-iam-account-form-with-user-and-tooltips
 priority: high
 type: bug
-ordinal: 2000
+ordinal: 1000
 ---
 
 ## Description
