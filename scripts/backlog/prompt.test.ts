@@ -46,6 +46,7 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   attempts: 0,
   priority: 1,
   createdAt: 0,
+  updatedAt: 0,
   ...overrides,
 });
 
@@ -186,7 +187,10 @@ describe('matchSkillPaths', () => {
 
   it('is case-insensitive and deduplicates a skill matched by more than one file', () => {
     const matched = matchSkillPaths(
-      ['frontend/src/@aurora/modules/I18N/foo.ts', 'frontend/src/environments/environment.type.ts (i18n)'],
+      [
+        'frontend/src/@aurora/modules/I18N/foo.ts',
+        'frontend/src/environments/environment.type.ts (i18n)',
+      ],
       triggersIndex,
     );
     assert.deepEqual(matched, ['.claude/skills/catalyst-langs/SKILL.md']);
@@ -226,7 +230,11 @@ describe('extractDelegationContract', () => {
     const contract = extractDelegationContract(skillMd);
     assert.equal(
       contract,
-      ['## Skills to load before work', 'Read these files BEFORE starting the task:', '- <repo-relative path to SKILL.md>'].join('\n'),
+      [
+        '## Skills to load before work',
+        'Read these files BEFORE starting the task:',
+        '- <repo-relative path to SKILL.md>',
+      ].join('\n'),
     );
   });
 
@@ -282,7 +290,6 @@ describe('parseAcceptanceCriteria / parseDefinitionOfDone', () => {
   it('returns an empty array when a section heading is absent', () => {
     assert.deepEqual(parseAcceptanceCriteria('Task AU-1\n\nNo sections here.\n'), []);
   });
-
 });
 
 describe('parseLastComment', () => {
@@ -375,7 +382,10 @@ describe('assembleExecutorPrompt', () => {
     task: 'Task AU-42: fix session expiry redirect\nFile: /main/checkout/.backlog/tasks/au-42 - fix.md',
     slotPath: '/main/checkout/.claude/worktrees/dispatch-a',
     mainCheckoutPath: '/main/checkout',
-    hookOutputs: { promptContext: '# Skills relevantes\n- foo', fileRules: [{ filePath: 'a.ts', context: 'BR-1 — ...' }] },
+    hookOutputs: {
+      promptContext: '# Skills relevantes\n- foo',
+      fileRules: [{ filePath: 'a.ts', context: 'BR-1 — ...' }],
+    },
     skillPaths: ['.claude/skills/catalyst-langs/SKILL.md'],
     contract: 'CONTRACT VERBATIM TEXT',
     envelope: {
@@ -403,7 +413,10 @@ describe('assembleExecutorPrompt', () => {
 
       const slotIdx = prompt.indexOf(baseInput.slotPath);
       assert.ok(slotIdx >= 0, 'the slot path is nowhere in the prompt');
-      assert.ok(slotIdx < prompt.indexOf(baseInput.hookOutputs.promptContext), 'it must come before the hook block');
+      assert.ok(
+        slotIdx < prompt.indexOf(baseInput.hookOutputs.promptContext),
+        'it must come before the hook block',
+      );
       assert.match(prompt, /every path in this task is relative to it/i);
     });
 
@@ -459,7 +472,10 @@ describe('assembleExecutorPrompt', () => {
     it('gives the exact wrapper command, scoped to the task id', () => {
       const prompt = assembleExecutorPrompt(baseInput);
       assert.ok(prompt.includes(`${baseInput.envelope.editCommand} --check-ac <N>`));
-      assert.ok(!prompt.includes('backlog task edit AU-42'), 'the ungranted raw CLI write must not be advertised');
+      assert.ok(
+        !prompt.includes('backlog task edit AU-42'),
+        'the ungranted raw CLI write must not be advertised',
+      );
     });
 
     // L6: the read is the same wrapper (`--view`). The separate `Bash(backlog task view <id>:*)`
@@ -467,7 +483,10 @@ describe('assembleExecutorPrompt', () => {
     it('tells the worker to read its own task through the wrapper --view', () => {
       const prompt = assembleExecutorPrompt(baseInput);
       assert.ok(prompt.includes(`${baseInput.envelope.editCommand} --view`));
-      assert.ok(!prompt.includes('backlog task view AU-42'), 'the ungranted raw CLI read must not be advertised');
+      assert.ok(
+        !prompt.includes('backlog task view AU-42'),
+        'the ungranted raw CLI read must not be advertised',
+      );
     });
 
     it('names the evidence flags, so a tick is never a bare claim', () => {
@@ -506,7 +525,10 @@ describe('assembleExecutorPrompt', () => {
   it('includes the prior Blocked comment and reviewer findings on a retry, after the envelope', () => {
     const prompt = assembleExecutorPrompt({
       ...baseInput,
-      retry: { blockedComment: 'Push failed: no disk space', reviewerFindings: 'Missing null check on line 42' },
+      retry: {
+        blockedComment: 'Push failed: no disk space',
+        reviewerFindings: 'Missing null check on line 42',
+      },
     });
 
     const envelopeIdx = prompt.indexOf(baseInput.envelope.testCommand);
@@ -542,7 +564,10 @@ describe('assembleExecutorPrompt', () => {
       const prompt = assembleExecutorPrompt(baseInput);
       const testCommandIdx = prompt.indexOf(baseInput.envelope.testCommand);
       const instructionIdx = prompt.indexOf('EXACTLY as written');
-      assert.ok(testCommandIdx >= 0 && instructionIdx > testCommandIdx, 'instruction must follow the test command');
+      assert.ok(
+        testCommandIdx >= 0 && instructionIdx > testCommandIdx,
+        'instruction must follow the test command',
+      );
     });
   });
 });
@@ -598,7 +623,9 @@ describe('buildFrontierAddendum', () => {
     });
 
   it('renders the wrapper command bound to this attempt task id', () => {
-    assert.ok(rendered().includes('/Users/carlos/repo/scripts/backlog/worker-edit.ts AU-42 --check-ac <N>'));
+    assert.ok(
+      rendered().includes('/Users/carlos/repo/scripts/backlog/worker-edit.ts AU-42 --check-ac <N>'),
+    );
   });
 
   it('substitutes every placeholder — a leftover would reach the worker as literal text', () => {
@@ -642,7 +669,15 @@ describe('buildFrontierAddendum', () => {
 describe('the shipped frontier addendum template', () => {
   const rendered = buildFrontierAddendum({
     template: fs.readFileSync(
-      path.join(import.meta.dirname, '..', '..', '.claude', 'skills', 'catalyst-backlog', 'frontier-worker-addendum.md'),
+      path.join(
+        import.meta.dirname,
+        '..',
+        '..',
+        '.claude',
+        'skills',
+        'catalyst-backlog',
+        'frontier-worker-addendum.md',
+      ),
       'utf8',
     ),
     taskId: 'AU-7',
@@ -656,7 +691,10 @@ describe('the shipped frontier addendum template', () => {
 
   it('carries the wrapper command bound to this task, and its four flags', () => {
     for (const flag of ['--check-ac', '--append-notes', '--plan', '--view']) {
-      assert.ok(rendered.includes(`/main/checkout/scripts/backlog/worker-edit.ts AU-7 ${flag}`), `missing ${flag}`);
+      assert.ok(
+        rendered.includes(`/main/checkout/scripts/backlog/worker-edit.ts AU-7 ${flag}`),
+        `missing ${flag}`,
+      );
     }
   });
 
@@ -676,7 +714,10 @@ describe('the shipped frontier addendum template', () => {
   // addendum must both name it and forbid the one thing that would smuggle a real board mutation
   // past guard 1 — passing `--parent` instead of relying on the wrapper's own binding.
   it('documents --subtask and forbids --parent', () => {
-    assert.ok(rendered.includes(`/main/checkout/scripts/backlog/worker-edit.ts AU-7 --subtask`), 'missing --subtask example');
+    assert.ok(
+      rendered.includes(`/main/checkout/scripts/backlog/worker-edit.ts AU-7 --subtask`),
+      'missing --subtask example',
+    );
     assert.match(rendered, /Never pass `--parent`/);
   });
 
@@ -727,7 +768,10 @@ describe('the shipped frontier addendum template', () => {
   // may still WARN about that quoting in prose (hence no blanket "no $'" assertion) — what it must
   // never do again is MODEL it as the copy-paste example.
   it("never models --desc \$'…' as the copy-paste example, and points to --desc-file instead", () => {
-    assert.ok(!rendered.includes("--desc $'"), 'the addendum must not demonstrate the ANSI-C quoting that gets denied');
+    assert.ok(
+      !rendered.includes("--desc $'"),
+      'the addendum must not demonstrate the ANSI-C quoting that gets denied',
+    );
     assert.match(rendered, /--desc-file/);
   });
 

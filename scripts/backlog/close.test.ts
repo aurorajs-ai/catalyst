@@ -735,6 +735,7 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   attempts: 0,
   priority: 0,
   createdAt: 0,
+  updatedAt: 0,
   ...overrides,
 });
 
