@@ -79,7 +79,20 @@ export interface ParentDerivationNode {
   closeAttempted?: boolean;
 }
 
-function effectiveStatus(node: ParentDerivationNode): TaskStatus {
+/**
+ * A node's REAL status for the purpose of deriving one of its ancestors: for a leaf (no children)
+ * this is just its own literal `status`, but for a node that is ITSELF a parent, its literal
+ * `status` field is exactly what THIS function keeps correct elsewhere — so it is recomputed here,
+ * recursively, rather than trusted at face value.
+ *
+ * Exported (defect 11, 2026-09-08): `prompt.ts`'s `isParentCloseAttempt` used to answer "is this
+ * child done" by reading its LITERAL board `.status` instead of calling this — two independent
+ * answers to the same question, the same shape AU-4.1 measured for a task's base branch
+ * (`guards.ts`'s `resolveTaskBase`, now the ONE place that question is answered). A caller that
+ * needs to know whether dispatching a Complex parent right now IS its automated close attempt must
+ * use THIS function for every child, not the board's possibly-not-yet-written-back literal status.
+ */
+export function effectiveStatus(node: ParentDerivationNode): TaskStatus {
   if (node.children && node.children.length > 0) {
     const derived = deriveParentStatus(
       node.children,
