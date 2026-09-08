@@ -1,7 +1,7 @@
 ---
 id: AU-4
 title: El generador emite una relacion cruzada que la capa de datos no puede servir
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-09-07 00:50'
 updated_date: '2026-09-08 12:50'
@@ -62,3 +62,12 @@ La sospecha esta en `assertKnownRelations` (`packages/core-back/.../drizzle-base
 
 **Lo local ya esta parcheado; el defecto de fondo no.** En `biller/billing-run` se retiraron la columna Cuenta y el bloque de navegacion del fragmento, y `frontend/src/app/domains/admin/apps/biller/billing-run/billing-run.cross-context.spec.ts` vigila que un regenerado no los devuelva — porque las dos ediciones son BORRADOS, y un borrado no tiene region de personalizacion donde vivir. Esa guardia protege un modulo de dieciocho. Los otros diecisiete siguen expuestos.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-08 12:50
+---
+Bloqueado: sin triage completo (falta tier, lane o path).
+---
+<!-- COMMENTS:END -->
