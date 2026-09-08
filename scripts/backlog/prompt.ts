@@ -18,8 +18,8 @@ import {
   DEFINITION_OF_DONE_HEADING,
   parseChecklistItems,
 } from './task-view.js';
+import { TASK_STATUS, TIER, type Board, type Task } from './types.js';
 import { workerEditCommand } from './worker-edit.js';
-import type { Task } from './types.js';
 
 // ── Hook precompute (Phase 1 spike 1.3's confirmed approach) ──────────────────
 
@@ -81,7 +81,11 @@ export function buildHookPromptText(task: Task, declaredFiles: readonly string[]
  * `inject-prompt-context.ts` once against the task's derived prompt text and
  * `business-rules-injector.ts` once per declared file, dropping blank results.
  */
-export function computeHookOutputs(runners: HookRunners, task: Task, declaredFiles: readonly string[]): HookOutputs {
+export function computeHookOutputs(
+  runners: HookRunners,
+  task: Task,
+  declaredFiles: readonly string[],
+): HookOutputs {
   runners.resetInjectorCache();
 
   const rawPromptContext = runners.runInjectPromptContext(buildHookPromptText(task, declaredFiles));
@@ -113,7 +117,10 @@ export interface SkillTriggerIndexLike {
  * since a dispatched task has no free-text prompt of its own. Case-insensitive; returns each
  * matched skill's path at most once, sorted for a deterministic prompt.
  */
-export function matchSkillPaths(declaredFiles: readonly string[], triggersIndex: SkillTriggerIndexLike): string[] {
+export function matchSkillPaths(
+  declaredFiles: readonly string[],
+  triggersIndex: SkillTriggerIndexLike,
+): string[] {
   const haystack = declaredFiles.join(' ').toLowerCase();
   const matched = new Set<string>();
   for (const skill of triggersIndex.skills) {
@@ -140,7 +147,9 @@ const CONTRACT_SECTION_HEADING = /^## 3\. Injectable contract blocks.*$/m;
 export function extractDelegationContract(skillMdText: string): string {
   const headingMatch = CONTRACT_SECTION_HEADING.exec(skillMdText);
   if (!headingMatch) {
-    throw new Error('extractDelegationContract: section 3 ("Injectable contract blocks") heading not found');
+    throw new Error(
+      'extractDelegationContract: section 3 ("Injectable contract blocks") heading not found',
+    );
   }
   const afterHeading = skillMdText.slice(headingMatch.index + headingMatch[0].length);
   const fenceMatch = /```[^\n]*\n([\s\S]*?)```/.exec(afterHeading);
@@ -167,8 +176,13 @@ export function parseAcceptanceCriteria(taskText: string): string[] {
  * (it judges, it does not tick); the executor needs the index, because that is the argument
  * `backlog task edit --check-ac` takes.
  */
-export function parseIndexedAcceptanceCriteria(taskText: string): { index: number; text: string }[] {
-  return parseChecklistItems(taskText, ACCEPTANCE_CRITERIA_HEADING).map((item) => ({ index: item.index, text: item.text }));
+export function parseIndexedAcceptanceCriteria(
+  taskText: string,
+): { index: number; text: string }[] {
+  return parseChecklistItems(taskText, ACCEPTANCE_CRITERIA_HEADING).map((item) => ({
+    index: item.index,
+    text: item.text,
+  }));
 }
 
 /** Extracts `--dod`-created Definition of Done items from `backlog task view --plain` output. */
@@ -192,7 +206,9 @@ export function parseLastComment(taskText: string): string | null {
     return null;
   }
   const section = taskText.slice(headingMatch.index + headingMatch[0].length);
-  const entryStarts = [...section.matchAll(new RegExp(COMMENT_ENTRY_HEADING, 'gm'))].map((m) => m.index);
+  const entryStarts = [...section.matchAll(new RegExp(COMMENT_ENTRY_HEADING, 'gm'))].map(
+    (m) => m.index,
+  );
   if (entryStarts.length === 0) {
     return null;
   }
@@ -340,10 +356,14 @@ function renderEnvelopeBlock(envelope: OperatingEnvelope, retry: RetryContext | 
     '## Operating envelope',
     '',
     '### Allowed files',
-    ...(envelope.allowedFiles.length > 0 ? envelope.allowedFiles.map((file) => `- ${file}`) : ['(none declared)']),
+    ...(envelope.allowedFiles.length > 0
+      ? envelope.allowedFiles.map((file) => `- ${file}`)
+      : ['(none declared)']),
     '',
     '### Forbidden paths',
-    ...(envelope.forbiddenPaths.length > 0 ? envelope.forbiddenPaths.map((forbiddenPath) => `- ${forbiddenPath}`) : ['(none)']),
+    ...(envelope.forbiddenPaths.length > 0
+      ? envelope.forbiddenPaths.map((forbiddenPath) => `- ${forbiddenPath}`)
+      : ['(none)']),
     '',
     '### Scoped test command',
     envelope.testCommand,
@@ -380,7 +400,12 @@ function renderEnvelopeBlock(envelope: OperatingEnvelope, retry: RetryContext | 
  * in fresh context with no idea why the previous attempt was blocked, and reliably repeated it.
  */
 export function renderRetryBlock(retry: RetryContext): string {
-  const lines = ['## Retry — this attempt continues a prior failed one', '', '### Prior Blocked comment', retry.blockedComment];
+  const lines = [
+    '## Retry — this attempt continues a prior failed one',
+    '',
+    '### Prior Blocked comment',
+    retry.blockedComment,
+  ];
   if (retry.reviewerFindings) {
     lines.push('', '### Reviewer findings', retry.reviewerFindings);
   }
@@ -397,6 +422,110 @@ export function renderRetryBlock(retry: RetryContext): string {
 export function buildFrontierPrompt(taskId: string, retry?: RetryContext): string {
   const entry = `trabajemos ${taskId}`;
   return retry ? [entry, '', '---', '', renderRetryBlock(retry)].join('\n') : entry;
+}
+
+// ── AU-8, last point: the parent's one automated close attempt ─────────────────
+//
+// `parent.ts`'s `deriveParentStatus` (rules 4/5) enqueues a Complex parent for exactly ONE close
+// attempt once every child reads `Done` — see that module's doc comment for the "exactly once"
+// mechanism. What runs once it is dispatched still needs deciding: the parent's own DESCRIPTION is
+// whatever brief it was created with (the decomposition — "split this into subtasks"), not a close
+// brief, and a frontier orchestrator that read `trabajemos <id>` the normal way would try to
+// re-plan or re-implement work its subtasks already finished. So this dispatch gets a DIFFERENT,
+// FIXED prompt instead of the task-derived `buildFrontierPrompt` above — the human decision this
+// implements (2026-09-08, "Option B") names it explicitly: "un brief fijo: ejecutar las puertas
+// 8.x del change sobre el diff acumulado de la rama del padre, marcar tasks.md con evidencia, sin
+// implementación nueva".
+
+/**
+ * Whether dispatching `task` right now IS a Complex parent's automated close attempt: it has at
+ * least one child on the board, its own tier is `complex`, and every child currently reads `Done`.
+ *
+ * Recomputed at LAUNCH time from the board rather than carried as a flag from the maintenance pass
+ * that enqueued it (`parent.ts`'s rule 4): the condition is pure, cheap, and — critically —
+ * idempotent to ask again. A RETRY of a close attempt that failed a gate (the `Blocked` release
+ * flow, `catalyst-backlog/SKILL.md` section 10, re-queues the SAME task) reaches this exact same
+ * `true`, with no separate "why was this dispatched" marker to keep in sync with the board.
+ */
+export function isParentCloseAttempt(task: Task, board: Board): boolean {
+  if (task.tier !== TIER.COMPLEX) {
+    return false;
+  }
+  const children = Object.values(board.tasksById).filter(
+    (candidate) => candidate.parentId === task.id,
+  );
+  if (children.length === 0) {
+    return false;
+  }
+  return children.every((child) => child.status === TASK_STATUS.DONE);
+}
+
+/**
+ * The parent close attempt's FIXED brief — deliberately NOT derived from `taskId`'s own
+ * description (contrast `buildFrontierPrompt`, which hands the orchestrator the task verbatim).
+ * Opens with the same `trabajemos <id>` entry the harness's Task Gate recognises (root `CLAUDE.md`'s
+ * zeroth gate: "the prompt matches the backlog prefix and the task exists"), then immediately
+ * overrides what that would normally mean, because the task's own description is the ORIGINAL
+ * decomposition brief and reading it as "what to build" here would re-open work its subtasks
+ * already closed.
+ *
+ * The brief instructs, in order: locate the OpenSpec change this task's `References:`/description
+ * names; run that change's verification-gate tasks (SPEC CONFORMITY, `/security-review` if the
+ * surface applies, and the FINAL verification — `judgment-day` for a Complex change) over the
+ * diff `task/<taskId>` now holds (every subtask merged into it, so it is the WHOLE accumulated
+ * change) using the frontier lane's own read-only `git diff`/`git log` grants — never `git push`,
+ * `git commit`, or an Edit outside `openspec/changes/<name>/tasks.md` and the board; tick that
+ * `tasks.md` with the evidence the gate produced; and write NO new implementation, ever — a
+ * confirmed finding is reported via `status: needs-guidance`, never fixed here, because a "quick
+ * fix" IS new implementation and this brief forbids it outright. `needs-guidance` is what turns a
+ * finding into a `Blocked` a person can act on: the close reads the worker's own report text as the
+ * `Blocked` comment (`entry.ts`'s `needsGuidanceQuestion(extractResultText(...))`, already wired —
+ * AU-8 point 7 needed no new code, only this prompt telling the orchestrator to use it), so the
+ * verdict IS the actionable comment, not a summary of one.
+ *
+ * On a clean run the close-attempt's own acceptance criteria get ticked and the attempt finishes
+ * normally, which the ALREADY-WIRED close then reads as success: `close.ts`'s `resolveBaseBranch`
+ * delegates to `guards.ts`'s `taskBaseBranch`, which answers `main` for any task with no
+ * `parentId` — the top-level parent itself — so the PR this close opens is `task/<taskId>` ->
+ * `main` with no special-casing needed here (AU-8 point 5).
+ */
+export function buildParentCloseAttemptPrompt(taskId: string, retry?: RetryContext): string {
+  const branch = `task/${taskId}`;
+  const brief = [
+    `trabajemos ${taskId}`,
+    '',
+    '---',
+    '',
+    '## Intento de cierre del padre — brief fijo (no derivado de la descripción de la tarea)',
+    '',
+    `Todos los hijos de ${taskId} están \`Done\`. Su rama \`${branch}\` acumula ahora el diff`,
+    'completo del change: cada subtarea ha fusionado su propio PR contra ella. La descripción de',
+    `${taskId} que verás más abajo es el brief ORIGINAL de descomposición — no es tu trabajo de`,
+    'hoy. Tu única tarea es CERRAR el padre. No planifiques, no repartas trabajo nuevo, no',
+    'implementes nada: solo verificación y evidencia.',
+    '',
+    '1. Localiza el change de OpenSpec de esta tarea (`References:` o la descripción nombran',
+    '   `openspec/changes/<name>` — comprueba también `openspec/changes/archive/` si ya se',
+    '   archivó parcialmente).',
+    '2. Con los comandos `git` de solo lectura que tu lane concede (`git diff`, `git log`,',
+    `   \`git show\`), inspecciona el diff ACUMULADO de \`${branch}\` frente a \`origin/main\`.`,
+    '3. Ejecuta las puertas de verificación de `tasks.md` — SPEC CONFORMITY, `/security-review`',
+    '   si el diff toca la superficie de seguridad, y la verificación FINAL (`judgment-day` para',
+    '   un change Complex) — sobre ese diff acumulado, no sobre un archivo aislado.',
+    '4. Marca en `tasks.md` cada puerta con su evidencia (fichero:línea, el test que la cubre).',
+    '   Checked boxes sin evidencia no cuentan — igual que en `/opsx:apply`.',
+    '',
+    '**No hay implementación nueva, bajo ninguna circunstancia.** Si `judgment-day` o cualquier',
+    'otra puerta encuentra un hallazgo confirmado, no lo arregles — arreglarlo ES implementación',
+    'nueva, y este brief la prohíbe. Termina el informe con `status: needs-guidance` y el veredicto',
+    'completo como pregunta: el cierre lee ese texto tal cual como comentario de `Blocked`, así que',
+    'debe bastarle a una persona para actuar sin tener que investigar por su cuenta.',
+    '',
+    'Si todas las puertas pasan limpias: marca las acceptance criteria propias de esta tarea con',
+    'su evidencia (el wrapper de `worker-edit.ts` de siempre) y termina normalmente. El cierre',
+    `abre entonces el PR \`${branch}\` -> \`main\` — no lo abras tú, ni hagas \`git push\`.`,
+  ].join('\n');
+  return retry ? [brief, '', '---', '', renderRetryBlock(retry)].join('\n') : brief;
 }
 
 // ── The frontier lane's system-prompt addendum ────────────────────────────────
@@ -440,7 +569,9 @@ export function buildFrontierAddendum(input: BuildFrontierAddendumInput): string
     if (value === undefined) {
       // Left in place it would reach the worker as literal `{{...}}` text — a system prompt that
       // reads as a broken template is a system prompt nobody follows.
-      throw new Error(`buildFrontierAddendum: unknown placeholder {{${name}}} in the addendum template`);
+      throw new Error(
+        `buildFrontierAddendum: unknown placeholder {{${name}}} in the addendum template`,
+      );
     }
     return value;
   });
