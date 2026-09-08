@@ -4,7 +4,7 @@ title: El formulario de editar cuenta de IAM no carga los datos de la cuenta
 status: In Progress
 assignee: []
 created_date: '2026-09-07 00:30'
-updated_date: '2026-09-08 11:19'
+updated_date: '2026-09-08 11:24'
 labels:
   - 'tier:medium'
   - 'bc:iam'
@@ -39,7 +39,7 @@ Reproducido TRES veces el 2026-09-07: dos entrando desde el menu "..." de la fil
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Abrir `/iam/account/edit/:id` de una cuenta con datos muestra tipo, codigo, email, tenants, etiquetas y roles rellenos con los valores de la fila
+- [x] #1 Abrir `/iam/account/edit/:id` de una cuenta con datos muestra tipo, codigo, email, tenants, etiquetas y roles rellenos con los valores de la fila
 - [ ] #2 Existe un test que falla si el formulario deja de recibir los valores cargados
 - [x] #3 Se ha medido que pasa hoy al pulsar Guardar con el formulario vacio, y el resultado esta escrito en las notas
 - [x] #4 Se ha decidido y escrito si el arreglo va sobre el formulario actual o sobre el que trae `extend-iam-account-form-with-user-and-tooltips`
@@ -151,6 +151,36 @@ respuesta nunca llega a la interfaz.
 
 Estado del dato: la fila desechable y sus filas relacionadas se borraron al terminar. La cuenta
 ADMIN NO se ha tocado en ningun momento; sigue con sus 12 elementos NULL en d_tenants.
+
+2026-09-08 — AC #1 CUMPLIDO. Dato reparado y formulario verificado.
+
+Antes de reparar se comprobo que la pivote iam_tenant_account es fuente de verdad valida para esta
+cuenta: 15 filas, las 15 apuntan a un iam_tenant vivo, ninguna con deleted_at, y los 3 elementos no
+nulos que sobrevivian en d_tenants estan todos entre esas 15.
+
+Reparacion aplicada:
+
+  update iam_account
+  set d_tenants = (select array_agg(ta.tenant_id order by ta.tenant_id)
+                   from iam_tenant_account ta where ta.account_id = '<admin>'),
+      updated_at = now()
+  where id = 'e49586f6-bd9b-40b6-839e-84128ee87636';
+
+  ANTES:   len 15, nulls 12
+  DESPUES: len 15, nulls 0, fuera_de_pivote 0
+
+Verificacion en el navegador: /iam/account/edit/e49586f6-... carga completo. Tipo Usuario, Codigo
+ADMIN, email carlos.rodriguez@avvale.com, los 15 tenants, etiqueta TAG1, rol Administrator, y el
+bloque Usuario con Jose Carlos / Palacin / English.
+
+IMPORTANTE — esto repara el DATO, no el CODIGO. La cadena de silencio del frontend sigue intacta:
+cualquier futura corrupcion vuelve a producir el mismo formulario vacio sin aviso. El AC #2 (test de
+regresion) y el endurecimiento del frontend son el trabajo que queda en esta tarea.
+
+HALLAZGO DERIVADO, movido a su propia tarea por la regla de congelacion de alcance: AU-12, "Las
+columnas derivadas de IamAccount no deben ser escribibles desde el payload". Prioridad alta, con
+risk:security, porque el mismo hueco deja fijar dPermissions, que es el campo que lee el guard de
+autorizacion. AU-12 referencia a AU-2.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
