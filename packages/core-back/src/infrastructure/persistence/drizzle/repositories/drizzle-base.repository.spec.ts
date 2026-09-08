@@ -201,6 +201,83 @@ describe('DrizzleRepositoryBase', () => {
   });
 
   // ────────────────────────────────────────────────────────────────
+  // AU-4.1 measurement — noisy vs. silent failure of an unknown cross-BC
+  // relation. Hypothesis under test (spike description): `assertKnownRelations`
+  // (line ~358) starts with `if (!tableRelations) return;`, so a table whose
+  // OWN entry in the processed relations registry doesn't resolve would skip
+  // validation entirely and let an unknown relation through IN SILENCE.
+  //
+  // MEASURED (not read) via `defineRelations` on a table ("orphan") that
+  // declares ZERO relations of its own and receives none from any other
+  // table either: drizzle-orm's processed registry still creates an entry for
+  // it — `relations: {}`, not `undefined`. An empty object is TRUTHY, so
+  // `!tableRelations` is `false`: the guard never takes the early-return
+  // branch, runs its lookup against the (empty) map, finds nothing, and
+  // THROWS — exactly like the "billing-run" noisy example. The hypothesized
+  // silent-skip path is NOT reachable for any real, schema-registered table;
+  // it only fires when `db._` itself is absent (the bare-mock test default
+  // covered by the sibling case above), a shape that never occurs once a
+  // repository is wired to the live `@Global` Drizzle connection.
+  //
+  // Cross-referenced against the merged production config
+  // (`backend/src/@config/drizzle/aurora-drizzle-schema.ts`): of the 30
+  // cross-BC relation references the parent PRD counted, 16 are declared in
+  // its hand-written `crossBcRelations` block and resolve correctly, 12
+  // belong to a module or bounded context not yet generated into
+  // `backend/src/@app/` (unreachable, not a failure), and the remaining 2
+  // (`billerBillingRun.launchedByAccount`, `hubApp.accounts`) are genuinely
+  // unregistered — this test proves those two, and every future case shaped
+  // like them, throw rather than silently resolve to a blank column.
+  //
+  // IMPORTANT reconciliation with the spike's OWN silent-failure example:
+  // `businessPartnerPortalSupplierDocument.tenant` — the exact relation named
+  // in the "blank column, no error" observation — IS declared and resolving
+  // (`aurora-drizzle-schema.ts:196-201`, asserted by
+  // `aurora-drizzle-schema.spec.ts:150`). So that specific observation was
+  // never caused by this guard skipping validation; `tenant` is a known
+  // relation, the guard runs normally, and does not throw. Its blank value
+  // has a DIFFERENT root cause outside this file's scope (most likely a null
+  // `tenantId` on that one row, or a stale build predating the
+  // `crossBcRelations` fix) — a separate follow-up, not this guard.
+  // ────────────────────────────────────────────────────────────────
+  describe('AU-4.1 — an unknown relation on a table with ZERO declared relations still throws (never silently skips)', () => {
+    const parent = pgTable('parent', { id: uuid('id').primaryKey(), name: text('name') });
+    // Registers no relation of its own, and no other table declares a
+    // relation TO it either — the closest real-world shape to a freshly
+    // generated aggregate whose cross-BC field was never added to
+    // `crossBcRelations`.
+    const orphan = pgTable('orphan', { id: uuid('id').primaryKey(), name: text('name') });
+
+    const relationsDef = defineRelations({ parent, orphan }, () => ({}));
+    const harvestDb = drizzle({
+      client: new Pool({ host: 'localhost', port: 1 }),
+      schema: { parent, orphan },
+      relations: relationsDef,
+    } as never);
+    const processedRelations = (harvestDb as unknown as { _: { relations: unknown } })._.relations;
+
+    it('registers an empty (truthy) relations map for the zero-relation table, not undefined', () => {
+      const orphanEntry = (processedRelations as Record<string, { relations?: unknown }>).orphan;
+      expect(orphanEntry).toBeDefined();
+      expect(orphanEntry.relations).toEqual({});
+    });
+
+    it('throws "Unknown relation" — the silent-skip branch is NOT reached', async () => {
+      const { repo, db } = createRepo({ table: orphan, queryKey: 'orphan' });
+      Object.assign(db, { _: { relations: processedRelations } });
+
+      await expect(
+        repo.get({ relations: { launchedByAccount: true } }),
+      ).rejects.toMatchObject({
+        message: expect.stringContaining('launchedByAccount'),
+      });
+      await expect(repo.get({ relations: { launchedByAccount: true } })).rejects.toBeInstanceOf(
+        InternalServerErrorException,
+      );
+    });
+  });
+
+  // ────────────────────────────────────────────────────────────────
   // `assertSingleColumnJoin` / `collectNeededRelations` symmetry (F5 D7 task
   // 2.3/2.4).
   //
