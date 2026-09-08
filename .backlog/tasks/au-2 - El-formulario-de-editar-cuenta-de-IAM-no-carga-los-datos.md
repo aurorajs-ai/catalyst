@@ -4,7 +4,7 @@ title: El formulario de editar cuenta de IAM no carga los datos de la cuenta
 status: In Progress
 assignee: []
 created_date: '2026-09-07 00:30'
-updated_date: '2026-09-08 11:24'
+updated_date: '2026-09-08 12:46'
 labels:
   - 'tier:medium'
   - 'bc:iam'
@@ -181,6 +181,65 @@ HALLAZGO DERIVADO, movido a su propia tarea por la regla de congelacion de alcan
 columnas derivadas de IamAccount no deben ser escribibles desde el payload". Prioridad alta, con
 risk:security, porque el mismo hueco deja fijar dPermissions, que es el campo que lee el guard de
 autorizacion. AU-12 referencia a AU-2.
+
+2026-09-08 — REVISION Y MEDICION: la primera vía del arreglo se descarta, con datos.
+
+Primer intento: hacer que `queryFindById` LANCE cuando la respuesta trae `result.error`, y capturarlo
+en el resolver de cuenta. Paso los tests, pero la revision adversarial y una medicion posterior lo
+tumbaron.
+
+Correccion tecnica al diagnostico previo: con Apollo Client 4 y `errorPolicy: 'all'`,
+`apollo.query()` NO devuelve un array `result.errors`. Devuelve `result.error`, un unico `ErrorLike`.
+El array es la forma del nivel link, la que consume el `ErrorLink`. Verificado leyendo
+`node_modules/@apollo/client/core/ApolloClient.d.ts` y `core/QueryManager.js`.
+
+SEGUNDA FUENTE DE SILENCIO, que no se habia visto: el `ErrorLink` SI se ejecuta aunque
+`errorPolicy` sea 'all' (vive por debajo, en la capa de links). Lo que descarta el error es
+`extractGraphqlErrorTranslations` en `frontend/src/@aurora/modules/graphql/graphql.ts:98`:
+
+    if (!hasOriginalError(error.extensions)) return false;
+
+Un error de propagacion de no-nulidad lo genera el motor de GraphQL, no una excepcion del backend,
+asi que no lleva `extensions.originalError` y el filtro lo tira. Ese filtro es la causa raiz del
+silencio, y afecta a TODA la aplicacion, no solo a este formulario.
+
+MEDICION con el Router real de Angular (spec desechable, ejecutado y borrado). Ruta cuyo ResolveFn
+lanza, contra la misma ruta con un resolver que devuelve null:
+
+  Caso                  | Resolver que LANZA                         | Resolver que devuelve null
+  ----------------------|--------------------------------------------|---------------------------
+  Navegacion por clic   | promesa RECHAZA; router.url NO cambia;      | navega y renderiza
+                        | el outlet conserva el componente anterior   |
+  Deep link (inicial)   | promesa rechaza; router.url = '/';          | navega y renderiza
+                        | outlet raiz VACIO, textContent: ""          |
+  Rechazo sin capturar  | real (tracker de proceso de Vitest)         | no aplica
+
+Conteos verificados a mano: 61 resolvers usan `queryFindById`, 60 llevan cabecera
+`@aurora-catalyst-generated`, solo 1 tiene `catchError`. Protegerlos exigiria tocar la plantilla de
+`packages/cli/`, fuera de limites en solution mode.
+
+Conclusion: el `throw` en el fetcher compartido cambia un silencio por otro peor — "pulso Editar y no
+pasa nada" en 60 pantallas, y pantalla en blanco por enlace directo. Es exactamente lo que la
+instruccion del humano prohibia.
+
+Otros hallazgos confirmados de la revision:
+- `errorPolicy: 'all'` existe para entregar datos parciales MAS errores. El throw los descarta antes
+  de mirarlos.
+- El `catchError` del resolver anadia un SEGUNDO toast sobre el que ya emite el `ErrorLink`.
+- `handleNetworkError` es el metodo equivocado para un error GraphQL, pero cambiarlo a
+  `handleGraphQLErrors` DEVOLVERIA el silencio, porque ese camino pasa por el filtro de arriba.
+- `router.navigate()` en el constructor no detiene el resto del constructor: se renderiza un frame
+  del formulario vacio antes de que la navegacion destruya el componente.
+
+Un veredicto de la revision se descarto por falso: afirmaba que el AC #1 sigue incumplido porque el
+diff es solo frontend. El revisor leyo el `.backlog` del worktree, que es copia del punto de rama y
+no lleva las notas de esta tarea. El dato esta reparado y verificado en el navegador.
+
+DECISION del humano: mover el arreglo al filtro. Revertir el throw; hacer que
+`extractGraphqlErrorTranslations` (o una rama de reserva en el `ErrorLink`) deje de tirar al suelo un
+error sin `extensions.originalError`; quitar el `catchError` del resolver; y mover la guarda de la
+pantalla de cuenta del constructor a un `RedirectCommand` en el resolver. Cubre las 61 pantallas de
+detalle y tambien los listados, sin deuda en las plantillas del CLI.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
