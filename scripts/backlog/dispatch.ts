@@ -79,8 +79,10 @@ import {
   assembleExecutorPrompt,
   buildFrontierAddendum,
   buildFrontierPrompt,
+  buildParentCloseAttemptPrompt,
   computeHookOutputs,
   extractDelegationContract,
+  isParentCloseAttempt,
   matchSkillPaths,
   parseAcceptanceCriteria,
   parseDefinitionOfDone,
@@ -1909,13 +1911,24 @@ async function runPass(input: RunPassInput) {
         now: () => Date.now(),
       });
     },
-    buildPrompt: (task, attempt) =>
-      task.lane === LANE.LOCAL
-        ? buildLocalExecutorPrompt(mainCheckoutPath, repoRoot, task, attempt)
-        : // frontier: the same deterministic entry an interactive session uses, plus the prior
-          // attempt's failure on a retry — the orchestrator reads the task itself, but nothing on
-          // the board tells it that a previous attempt was blocked or why.
-          buildFrontierPrompt(task.id, readRetryContext(mainCheckoutPath, task.id, attempt)),
+    buildPrompt: (task, attempt) => {
+      if (task.lane === LANE.LOCAL) {
+        return buildLocalExecutorPrompt(mainCheckoutPath, repoRoot, task, attempt);
+      }
+      const retry = readRetryContext(mainCheckoutPath, task.id, attempt);
+      // AU-8, last point: a Complex parent whose children are all Done gets the FIXED close-attempt
+      // brief instead of the task-derived entry below — read against `tasksById` as it stands at
+      // THIS call (kept current by `reloadTasks` above, never the snapshot `runPass` started with),
+      // since `runOnce` calls `buildPrompt` only after its own post-maintenance reload. See
+      // `prompt.ts`'s `isParentCloseAttempt` for why this is re-derived here rather than threaded
+      // through as a flag from the maintenance pass that enqueued it.
+      return isParentCloseAttempt(task, { tasksById })
+        ? buildParentCloseAttemptPrompt(task.id, retry)
+        : // frontier, ordinary work: the same deterministic entry an interactive session uses, plus
+          // the prior attempt's failure on a retry — the orchestrator reads the task itself, but
+          // nothing on the board tells it that a previous attempt was blocked or why.
+          buildFrontierPrompt(task.id, retry);
+    },
     workerSystemPromptPath: WORKER_SYSTEM_PROMPT_PATH,
     // Rendered into the attempt directory rather than handed over as the static skill file: it names
     // this task's id and the wrapper command bound to it, neither of which a shared file can carry.

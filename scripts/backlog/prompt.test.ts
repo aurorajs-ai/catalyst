@@ -20,8 +20,10 @@ import {
   buildFrontierAddendum,
   buildFrontierPrompt,
   buildHookPromptText,
+  buildParentCloseAttemptPrompt,
   computeHookOutputs,
   extractDelegationContract,
+  isParentCloseAttempt,
   matchSkillPaths,
   parseAcceptanceCriteria,
   parseDefinitionOfDone,
@@ -29,7 +31,7 @@ import {
   renderRetryBlock,
   type HookRunners,
 } from './prompt.js';
-import { LANE, TASK_STATUS, type Task } from './types.js';
+import { LANE, TASK_STATUS, TIER, type Board, type Task } from './types.js';
 
 const baseTask = (overrides: Partial<Task> = {}): Task => ({
   id: 'AU-42',
@@ -593,6 +595,100 @@ describe('buildFrontierPrompt', () => {
   it('reuses the same retry block the local lane renders, not a second copy of it', () => {
     const retry = { blockedComment: 'motivo previo' };
     assert.ok(buildFrontierPrompt('AU-12', retry).includes(renderRetryBlock(retry)));
+  });
+});
+
+// ── AU-8, last point: the parent's one automated close attempt ────────────────
+//
+// A Complex parent's own work is the decomposition plus, once every subtask has merged into
+// `task/<parentId>`, a FINAL close — see `parent.ts`'s rules 4/5 for the "exactly once" derivation
+// that gets it dispatched. `isParentCloseAttempt` re-derives, at LAUNCH time, whether THIS dispatch
+// is that close attempt (rather than threading a flag through from the maintenance pass that
+// enqueued it): the condition is cheap, pure, and idempotent to recompute, and re-deriving it here
+// means a RETRY of the same close attempt (the human release flow, section 10 of the skill) is
+// recognised exactly the same way as the first dispatch, with no separate "why was this launched"
+// state to keep in sync.
+
+const board = (tasks: Task[]): Board => ({
+  tasksById: Object.fromEntries(tasks.map((task) => [task.id, task])),
+});
+
+describe('isParentCloseAttempt', () => {
+  it('is true for a Complex parent whose children are all Done', () => {
+    const parent = baseTask({ id: 'AU-10', tier: TIER.COMPLEX });
+    const child = baseTask({ id: 'AU-11', parentId: 'AU-10', status: TASK_STATUS.DONE });
+    assert.equal(isParentCloseAttempt(parent, board([parent, child])), true);
+  });
+
+  it('is false while any child is still short of Done', () => {
+    const parent = baseTask({ id: 'AU-10', tier: TIER.COMPLEX });
+    const done = baseTask({ id: 'AU-11', parentId: 'AU-10', status: TASK_STATUS.DONE });
+    const inProgress = baseTask({
+      id: 'AU-12',
+      parentId: 'AU-10',
+      status: TASK_STATUS.IN_PROGRESS,
+    });
+    assert.equal(isParentCloseAttempt(parent, board([parent, done, inProgress])), false);
+  });
+
+  it('is false for a task with no children — it is not a parent at all', () => {
+    const task = baseTask({ id: 'AU-10', tier: TIER.COMPLEX });
+    assert.equal(isParentCloseAttempt(task, board([task])), false);
+  });
+
+  it('is false for a non-Complex parent, even with every child Done', () => {
+    const parent = baseTask({ id: 'AU-10', tier: TIER.MEDIUM });
+    const child = baseTask({ id: 'AU-11', parentId: 'AU-10', status: TASK_STATUS.DONE });
+    assert.equal(isParentCloseAttempt(parent, board([parent, child])), false);
+  });
+
+  it('is false for a parent carrying no tier at all (an untriaged board entry)', () => {
+    const parent = baseTask({ id: 'AU-10', tier: undefined });
+    const child = baseTask({ id: 'AU-11', parentId: 'AU-10', status: TASK_STATUS.DONE });
+    assert.equal(isParentCloseAttempt(parent, board([parent, child])), false);
+  });
+});
+
+describe('buildParentCloseAttemptPrompt', () => {
+  it('is deterministic — the SAME fixed brief regardless of the task id', () => {
+    const promptA = buildParentCloseAttemptPrompt('AU-10');
+    const promptB = buildParentCloseAttemptPrompt('AU-99').replaceAll('AU-99', 'AU-10');
+    assert.equal(promptA, promptB);
+  });
+
+  it('opens with the deterministic entry the harness Task Gate recognises', () => {
+    assert.ok(buildParentCloseAttemptPrompt('AU-10').startsWith('trabajemos AU-10'));
+  });
+
+  it('states plainly this is NOT the task-derived brief — the description below is not the job', () => {
+    const prompt = buildParentCloseAttemptPrompt('AU-10');
+    assert.match(prompt, /brief fijo/i);
+    assert.match(prompt, /no.*(implementación nueva|new implementation)/i);
+  });
+
+  it('names the accumulated diff on the parent branch as what gets reviewed', () => {
+    assert.match(buildParentCloseAttemptPrompt('AU-10'), /task\/AU-10/);
+  });
+
+  it('instructs ticking tasks.md with evidence, never writing new implementation', () => {
+    const prompt = buildParentCloseAttemptPrompt('AU-10');
+    assert.match(prompt, /tasks\.md/);
+    assert.match(prompt, /evidencia|evidence/i);
+  });
+
+  it('routes any confirmed finding to needs-guidance instead of a self-fix (no new implementation allowed)', () => {
+    const prompt = buildParentCloseAttemptPrompt('AU-10');
+    assert.match(prompt, /needs-guidance/);
+  });
+
+  it('appends the retry block on a retry, exactly like the standard frontier prompt', () => {
+    const retry = { blockedComment: 'scope-check-failed: tocó packages/cli/' };
+    const prompt = buildParentCloseAttemptPrompt('AU-10', retry);
+    assert.ok(prompt.includes(renderRetryBlock(retry)));
+  });
+
+  it('has no retry block on a first attempt', () => {
+    assert.ok(!buildParentCloseAttemptPrompt('AU-10').includes('Retry — this attempt continues'));
   });
 });
 

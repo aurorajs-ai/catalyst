@@ -215,6 +215,20 @@ label with the user directly instead.
   precedence rule: any child `Blocked` wins; any child `Queued`/`In Progress`, or a `Done`+`To Do`
   mix, means `In Progress`; all children `Done` plus the parent's own PR merged means `Done`; all
   `To Do` means `To Do`).
+- **A `tier:complex` parent whose children are all `Done` and whose own PR has NOT merged yet gets
+  enqueued for exactly ONE automated close attempt** (AU-8, 2026-09-08, decision "Option B"),
+  instead of parking at `In Progress` forever: the maintenance pass moves it to `Queued` on the
+  frontier lane, and the dispatch hands it a FIXED brief (`scripts/backlog/prompt.ts`'s
+  `buildParentCloseAttemptPrompt`, never the task's own task-derived description) — run the
+  change's verification-gate tasks over the diff `task/<parentId>` now accumulates from every
+  merged subtask, tick `tasks.md` with evidence, write NO new implementation. A confirmed
+  `judgment-day` finding reports `status: needs-guidance` instead of being fixed there, which the
+  close turns into `Blocked` with the full verdict as the comment (section 10 releases it exactly
+  like any other `Blocked` task). A clean run finishes normally and the ALREADY-WIRED close opens
+  `task/<parentId>` -> `main`. This runs exactly once: `scripts/backlog/parent.ts`'s derivation
+  never re-enqueues a Complex parent that has already been dispatched for its close attempt
+  (`task.attempts > 0`), so a live retry or a `Blocked` review is never clobbered back to `Queued`
+  by the next maintenance pass. A non-Complex parent, or one with no children, is unaffected.
 - After an SDD design phase splits a Complex task into subtasks: **headless**, the parent moves to
   `Blocked` asking a person to review the split before queueing; **in an interactive session**,
   the parent returns straight to `To Do` — the human already approved the split in conversation.
