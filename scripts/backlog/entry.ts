@@ -229,10 +229,15 @@ export interface RunOnceContext {
   attempt: (task: Task) => number;
   /** Sets the task `Blocked` with the guard's comment, and notifies. */
   onBlock: (task: Task, guardResult: { reason: GuardBlockReason; comment: string }) => void;
+  /**
+   * The live `git branch -r` list. Read by guard 4b (`checkParentBranchOnRemote`, via
+   * `evaluateGuards`) to refuse a subtask whose parent branch is not there BEFORE a slot is ever
+   * taken, and by `prepareSlot` just below to resolve the branch to check the slot out onto — the
+   * SAME list for both, so a guard that passed and the checkout that follows it can never disagree.
+   */
   remoteBranches: string[];
   /** Branch names other worktrees already have checked out (`git worktree list --porcelain`). */
   branchesCheckedOutElsewhere: string[];
-  parentBranchOf: (parentId: string) => string | null;
   runGit: (args: string[], cwd: string) => void;
   /**
    * Brings the slot's worktree into existence and installs it if the lockfile moved, returning the
@@ -429,6 +434,7 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
             ctx.mainCheckoutPath,
           ),
         },
+    ctx.remoteBranches,
   );
   if (guardResult.kind === 'block') {
     ctx.onBlock(selected, guardResult);
@@ -527,7 +533,7 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
     const prepared = prepareSlot({
       slotPath: slot.path,
       taskId: selected.id,
-      parentBranch: selected.parentId ? ctx.parentBranchOf(selected.parentId) : null,
+      parentId: selected.parentId,
       remoteBranches: ctx.remoteBranches,
       branchesCheckedOutElsewhere: ctx.branchesCheckedOutElsewhere,
       runGit: ctx.runGit,

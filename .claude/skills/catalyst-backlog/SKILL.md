@@ -200,6 +200,17 @@ label with the user directly instead.
 - Create with `-p`/`--parent <taskId>` — never pass a milestone id here.
 - A subtask's branch is created from its **parent's branch**, not from `main`.
 - Its PR targets the **parent's branch**, not `main` — the parent's own PR is what reaches `main`.
+- **The parent's branch must be ON THE REMOTE before a subtask is queued.** `origin/task/<parentId>`
+  is both the ref the subtask branches from and the ref its close diffs and opens its PR against, so
+  a dispatch guard (`missing-parent-branch`) refuses the subtask and moves it to `Blocked` when that
+  branch is absent. The refusal lands BEFORE a slot is taken, which is the point: AU-4.1 measured the
+  old behaviour, where the branch was missing, the attempt ran to completion on `origin/main` anyway,
+  and the close then failed `scope-check-failed` against a ref dispatch never created — one whole
+  frontier run spent on work nobody could merge. Create and push the branch first:
+  `git push origin origin/main:refs/heads/task/<parentId>`.
+- This bites hardest on the shape the bullet below prescribes: after an INTERACTIVE decomposition the
+  parent goes straight back to `To Do`, so it has no branch at all. A `path:sdd` parent may never be
+  dispatched, and therefore may never grow one on its own.
 - The parent's state is **derived**, never written by hand (`scripts/backlog/parent.ts`'s
   precedence rule: any child `Blocked` wins; any child `Queued`/`In Progress`, or a `Done`+`To Do`
   mix, means `In Progress`; all children `Done` plus the parent's own PR merged means `Done`; all
@@ -289,7 +300,8 @@ genuinely task-specific completion hygiene beyond the project defaults; use
 1. Read the task's comment — it states the cause and the open question (design.md decision (m):
    `Blocked` is the ONLY human column, so the comment always carries enough to act on).
 2. Answer the question: correct a mislabeled tier, resolve an ambiguity, approve a decomposition,
-   or fix whatever stopped the push.
+   or fix whatever stopped the push. A `missing-parent-branch` block asks for one concrete action and
+   nothing else: create and push `task/<parentId>` (see section 6), then re-queue.
 3. Record the answer as a comment (`--comment`), then move the task:
    - `Queued` — the dispatcher retries on the **same branch**, with the prior comment and any
      reviewer findings carried into the retry prompt automatically.

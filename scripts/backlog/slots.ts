@@ -17,6 +17,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { resolveTaskBase } from './guards.js';
 import {
   DEFAULT_DISPATCH_LIMITS,
   type DispatchLock,
@@ -417,8 +418,10 @@ export function computeLockfileHash(lockfilePath: string): string {
 
 export interface ResolveBranchInput {
   taskId: string;
-  /** The parent task's branch ref, or `null`/`undefined` when this task has no parent. */
-  parentBranch?: string | null;
+  /** This task's PARENT id — NOT its branch name, `guards.ts`'s `resolveTaskBase` owns that naming
+   *  convention — or `undefined` when this task has no parent. Matches `Task.parentId`'s own type
+   *  (`types.ts`: `parentId?: string`, never `null`) so passing it through needs no conversion. */
+  parentId?: string;
   remoteBranches: string[];
 }
 
@@ -431,42 +434,48 @@ export interface ResolveBranchResult {
    * local `main` silently reintroduces days-old code.
    */
   base: 'existing' | string;
-  /** Set when the resolution had to deviate from the obvious base; the caller logs it. */
-  note?: string;
 }
 
 /**
  * Resolves the branch a slot should end up on: reuse the existing remote `task/<id>` branch on a
  * retry, otherwise branch fresh from the parent's branch (a first-time subtask) or from `main` (a
- * first-time non-subtask).
+ * first-time non-subtask) — `guards.ts`'s `resolveTaskBase` is the ONE place that names a task's
+ * base and says whether it exists on the remote; this function adds only the retry-reuse case on
+ * top of it.
  *
- * A subtask whose parent branch is not on the remote yet falls back to `origin/main`. The parent's
- * branch only exists once the parent itself has been dispatched, and `checkout -b <ref>
- * origin/task/<parent>` against a ref that is not there fails — taking down a pass that had already
- * taken the slot and marked the task `In Progress`.
+ * THROWS when `resolveTaskBase` reports the parent's branch missing from the remote (AU-14,
+ * 2026-09-08 — superseding the note below, kept for the history). It used to fall back to
+ * `origin/main` silently instead: the parent's branch only exists once the parent itself has been
+ * dispatched, and `checkout -b <ref> origin/task/<parent>` against a ref that is not there fails —
+ * taking down a pass that had already taken the slot and marked the task `In Progress`.
+ * `guards.ts`'s pre-launch guard (`checkParentBranchOnRemote`) now refuses that dispatch before ANY
+ * slot is taken, so reaching this function with a missing parent branch is a programming error, not
+ * a case to route around: AU-4.1 measured the fallback's real cost — `close.ts` never adopted the
+ * same fallback, so the two disagreed on this task's base, and the close failed diffing against a
+ * ref dispatch never created. Throwing here — caught by `entry.ts`'s dispatch-abort path, same as
+ * any other slot-preparation failure — is the honest answer; a silent substitution is not.
  */
 export function resolveBranch(input: ResolveBranchInput): ResolveBranchResult {
   const ref = `task/${input.taskId}`;
   if (input.remoteBranches.includes(ref)) {
     return { ref, base: 'existing' };
   }
-  if (input.parentBranch) {
-    if (input.remoteBranches.includes(input.parentBranch)) {
-      return { ref, base: `origin/${input.parentBranch}` };
-    }
-    return {
-      ref,
-      base: 'origin/main',
-      note: `origin/${input.parentBranch} is not on the remote yet; branching ${ref} off origin/main instead.`,
-    };
+  const resolution = resolveTaskBase({ parentId: input.parentId }, input.remoteBranches);
+  if (resolution.kind === 'missing-parent-branch') {
+    throw new Error(
+      `slots.ts: ${input.taskId}'s parent branch is missing from the remote (origin/${resolution.branch} not ` +
+        "found). guards.ts's pre-launch guard (checkParentBranchOnRemote) should have blocked this dispatch " +
+        'before a slot was ever taken; reaching this point is a programming error.',
+    );
   }
-  return { ref, base: 'origin/main' };
+  return { ref, base: `origin/${resolution.branch}` };
 }
 
 export interface PrepareSlotInput {
   slotPath: string;
   taskId: string;
-  parentBranch?: string | null;
+  /** Matches `Task.parentId`'s own type (`types.ts`: `parentId?: string`, never `null`). */
+  parentId?: string;
   remoteBranches: string[];
   /** Branch names other worktrees currently have checked out (`git worktree list --porcelain`). */
   branchesCheckedOutElsewhere: readonly string[];
@@ -494,16 +503,12 @@ export function prepareSlot(input: PrepareSlotInput): PrepareSlotResult {
 
   const resolved = resolveBranch({
     taskId: input.taskId,
-    parentBranch: input.parentBranch,
+    parentId: input.parentId,
     remoteBranches: input.remoteBranches,
   });
 
   if (input.branchesCheckedOutElsewhere.includes(resolved.ref)) {
     return { kind: 'branch-in-use', ref: resolved.ref };
-  }
-
-  if (resolved.note) {
-    console.warn(`slots.ts: ${resolved.note}`);
   }
 
   runGit(['reset', '--hard'], slotPath);

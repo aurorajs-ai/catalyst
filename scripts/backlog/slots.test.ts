@@ -443,7 +443,6 @@ describe('resolveBranch', () => {
   it('a retry checks out the existing remote task/<id> branch', () => {
     const result = resolveBranch({
       taskId: 'AU-12',
-      parentBranch: null,
       remoteBranches: ['main', 'task/AU-12'],
     });
     assert.deepEqual(result, { ref: 'task/AU-12', base: 'existing' });
@@ -452,7 +451,7 @@ describe('resolveBranch', () => {
   it("a first-time subtask branches from its parent's branch", () => {
     const result = resolveBranch({
       taskId: 'AU-13',
-      parentBranch: 'task/AU-12',
+      parentId: 'AU-12',
       remoteBranches: ['main', 'task/AU-12'],
     });
     assert.deepEqual(result, { ref: 'task/AU-13', base: 'origin/task/AU-12' });
@@ -461,33 +460,41 @@ describe('resolveBranch', () => {
   it('a first-time non-subtask branches from origin/main, never from the slot local main', () => {
     const result = resolveBranch({
       taskId: 'AU-14',
-      parentBranch: null,
       remoteBranches: ['main'],
     });
     assert.deepEqual(result, { ref: 'task/AU-14', base: 'origin/main' });
   });
 
-  // G5: the parent's branch only exists on the remote once the parent itself has been dispatched.
-  // Branching from a ref that is not there fails the checkout and takes the whole pass down with it.
-  it('falls back to origin/main when the parent branch is not on the remote yet, saying why', () => {
-    const result = resolveBranch({
-      taskId: 'AU-13',
-      parentBranch: 'task/AU-12',
-      remoteBranches: ['main'],
-    });
-    assert.equal(result.ref, 'task/AU-13');
-    assert.equal(result.base, 'origin/main');
-    assert.match(result.note ?? '', /task\/AU-12/);
+  // G5 (superseded by AU-14, 2026-09-08): the parent's branch only exists on the remote once the
+  // parent itself has been dispatched, and branching from a ref that is not there fails the
+  // checkout — which used to take the whole pass down AFTER the slot was already marked busy. This
+  // function used to paper over that by falling back to `origin/main` silently. AU-4.1 measured the
+  // real cost of that fallback: `close.ts` never adopted the same fallback, so a subtask's dispatch
+  // and its close disagreed on its base branch, and the close failed `scope-check-failed` diffing
+  // against a ref that was never created. `guards.ts`'s pre-launch guard
+  // (`checkParentBranchOnRemote`) now refuses that dispatch before ANY slot is taken, so a missing
+  // parent branch reaching this function is a programming error — it throws instead of silently
+  // substituting a different branch (see `resolveTaskBase`'s doc comment in `guards.ts` for the
+  // shared rule this function now consults rather than reimplementing).
+  it('throws instead of silently falling back when the parent branch is not on the remote', () => {
+    assert.throws(
+      () =>
+        resolveBranch({
+          taskId: 'AU-13',
+          parentId: 'AU-12',
+          remoteBranches: ['main'],
+        }),
+      /AU-13.*parent branch.*origin\/task\/AU-12/s,
+    );
   });
 
-  it('leaves no note when the parent branch IS on the remote', () => {
+  it('branches off the parent branch with no throw when it IS on the remote', () => {
     const result = resolveBranch({
       taskId: 'AU-13',
-      parentBranch: 'task/AU-12',
+      parentId: 'AU-12',
       remoteBranches: ['main', 'task/AU-12'],
     });
     assert.equal(result.base, 'origin/task/AU-12');
-    assert.equal(result.note, undefined);
   });
 });
 
@@ -683,7 +690,6 @@ describe('prepareSlot', () => {
     const result = prepareSlot({
       slotPath: '/slots/dispatch-a',
       taskId: 'AU-12',
-      parentBranch: null,
       remoteBranches: ['main', 'task/AU-12'],
       branchesCheckedOutElsewhere: [],
       runGit: (args: string[], cwd: string) => {
@@ -709,7 +715,7 @@ describe('prepareSlot', () => {
     const result = prepareSlot({
       slotPath: '/slots/dispatch-b',
       taskId: 'AU-13',
-      parentBranch: 'task/AU-12',
+      parentId: 'AU-12',
       remoteBranches: ['main', 'task/AU-12'],
       branchesCheckedOutElsewhere: [],
       runGit: (args: string[]) => {
@@ -731,7 +737,6 @@ describe('prepareSlot', () => {
     const result = prepareSlot({
       slotPath: '/slots/dispatch-c',
       taskId: 'AU-14',
-      parentBranch: null,
       remoteBranches: ['main'],
       branchesCheckedOutElsewhere: [],
       runGit: (args: string[]) => {
@@ -750,7 +755,6 @@ describe('prepareSlot', () => {
     prepareSlot({
       slotPath: '/slots/dispatch-c',
       taskId: 'AU-15',
-      parentBranch: null,
       remoteBranches: ['main'],
       branchesCheckedOutElsewhere: [],
       runGit: (args: string[]) => {
@@ -766,7 +770,6 @@ describe('prepareSlot', () => {
     const result = prepareSlot({
       slotPath: '/slots/dispatch-c',
       taskId: 'AU-14',
-      parentBranch: null,
       remoteBranches: ['main'],
       branchesCheckedOutElsewhere: ['task/AU-14'],
       runGit: (args: string[]) => {
@@ -776,6 +779,28 @@ describe('prepareSlot', () => {
 
     assert.deepEqual(result, { kind: 'branch-in-use', ref: 'task/AU-14' });
     assert.deepEqual(calls, [], 'nothing may run against a slot whose branch is taken');
+  });
+
+  // AU-14 (2026-09-08): reaching this with a missing parent branch is now a programming error —
+  // `guards.ts`'s pre-launch guard (`checkParentBranchOnRemote`) refuses the dispatch before a slot
+  // is ever taken. Throwing here, before any `git` call, means the slot is never reset/cleaned
+  // against a base that does not exist — `entry.ts`'s dispatch-abort path handles the throw the same
+  // way it handles any other slot-preparation failure.
+  it("throws — without running any git command — when the subtask's parent branch is missing", () => {
+    const calls: string[][] = [];
+    assert.throws(() =>
+      prepareSlot({
+        slotPath: '/slots/dispatch-c',
+        taskId: 'AU-13',
+        parentId: 'AU-12',
+        remoteBranches: ['main'],
+        branchesCheckedOutElsewhere: [],
+        runGit: (args: string[]) => {
+          calls.push(args);
+        },
+      }),
+    );
+    assert.deepEqual(calls, [], 'nothing may run against a slot whose base does not exist');
   });
 });
 
