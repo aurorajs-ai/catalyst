@@ -11,7 +11,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { buildSlotsTable, formatSlotsTable, latestAttemptDirName, readNewBytes } from './watch.js';
+import { buildSlotsTable, followTick, formatSlotsTable, latestAttemptDirName, readNewBytes } from './watch.js';
 import { LANE, type DispatchLock, type SlotInfo } from './types.js';
 
 // ── latestAttemptDirName ────────────────────────────────────────────────────────
@@ -125,5 +125,70 @@ describe('readNewBytes', () => {
   it('treats a shrunk file (truncated/rotated) as nothing new, never a negative range', () => {
     const result = readNewBytes({ previousSize: 200, currentSize: 10, readRange: () => 'unexpected' });
     assert.deepEqual(result, { content: '', newSize: 200 });
+  });
+});
+
+// ── followTick (AU-8 point 1: stop-on-lock-disappearance, with a final flush) ───
+
+describe('followTick', () => {
+  it('keeps following (done: false) while the lock is still there, even with nothing new to read', () => {
+    const result = followTick({
+      previousSize: 100,
+      currentSize: 100,
+      lockExists: true,
+      readRange: () => 'should not be called',
+    });
+    assert.deepEqual(result, { content: '', newSize: 100, done: false });
+  });
+
+  it('reads new bytes normally while the lock is alive', () => {
+    const result = followTick({
+      previousSize: 10,
+      currentSize: 20,
+      lockExists: true,
+      readRange: (start) => {
+        assert.equal(start, 10);
+        return 'tail growth';
+      },
+    });
+    assert.deepEqual(result, { content: 'tail growth', newSize: 20, done: false });
+  });
+
+  // The load-bearing case: the lock disappeared, but the file grew since the last tick (the close
+  // renders `run.log` BEFORE it removes the lock — see `attempt.ts`'s `finish`/`stopHeartbeat`
+  // ordering — so the final growth and the lock's disappearance are typically observed on the very
+  // same tick). The tick must still return that growth: `done: true` tells the caller to stop
+  // AFTER this flush, never instead of it.
+  it('flushes the final growth on the SAME tick the lock disappears, and reports done', () => {
+    const result = followTick({
+      previousSize: 50,
+      currentSize: 90,
+      lockExists: false,
+      readRange: (start) => {
+        assert.equal(start, 50);
+        return 'the last lines of run.log';
+      },
+    });
+    assert.deepEqual(result, { content: 'the last lines of run.log', newSize: 90, done: true });
+  });
+
+  it('reports done with no content when the lock is gone and nothing grew since the last tick', () => {
+    const result = followTick({
+      previousSize: 90,
+      currentSize: 90,
+      lockExists: false,
+      readRange: () => 'should not be called',
+    });
+    assert.deepEqual(result, { content: '', newSize: 90, done: true });
+  });
+
+  it('a live lock never sets done, no matter how the file moved', () => {
+    const result = followTick({
+      previousSize: 90,
+      currentSize: 90,
+      lockExists: true,
+      readRange: () => 'should not be called',
+    });
+    assert.equal(result.done, false);
   });
 });
