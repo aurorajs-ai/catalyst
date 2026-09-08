@@ -298,6 +298,30 @@ genuinely task-specific completion hygiene beyond the project defaults; use
 Never re-queue a task whose `Blocked` question was never answered — that reproduces the same
 failure with a fresh context and no new information.
 
+## 11. Scope freeze after `Queued`
+
+A task's scope is a contract the moment it enters `Queued`: the dispatcher snapshots description,
+AC and DoD at launch and the close fails the attempt if the board says something else (`board-check`),
+and a worker can only tick AC, write notes and plan, and create subtasks. The same discipline binds
+the orchestrator and the person in a session — AU-1 accumulated thirteen follow-ups as notes before
+they became tasks, which is exactly the drift this rule prevents.
+
+| State | Frozen (never edit) | Still open |
+| --- | --- | --- |
+| `To Do` | nothing | everything — this is where scope is shaped |
+| `Queued`, `In Progress`, `Done` | title, description (incl. `Test command:` / `Files to touch:`), AC add/remove, DoD, labels, parent, dependencies | `--notes` / `--append-notes`, `--comment`, `--check-ac`, `--plan`, the status |
+| `Blocked` | nothing while the person answers its question: correcting a mislabeled tier or a wrong path is the release flow of section 10 | everything |
+
+Anything new that the work uncovers — a defect, a gap, an improvement, a measurement worth acting on —
+becomes its OWN task, created in `To Do` with `--ref <original-id>` and, when the ordering matters,
+`--depends-on`. Record the discovery as a note or comment on the original task if it explains what
+happened there, but never widen its AC or its `Files to touch` to absorb the new work: the original
+attempt's evidence stops matching its contract, the local lane's scope check has nothing stable to
+judge, and a `Done` stops meaning "this contract was met".
+
+A hook that refuses the frozen edits mechanically is planned (see AU-8); until it lands, this section
+is the guard.
+
 ## Commands
 
 ```bash
