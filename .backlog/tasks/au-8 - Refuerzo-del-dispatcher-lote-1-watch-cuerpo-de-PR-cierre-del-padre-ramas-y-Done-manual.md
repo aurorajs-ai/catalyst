@@ -24,7 +24,7 @@ ordinal: 3000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Lote 1 de refuerzo del dispatcher, con lo medido en los ciclos reales de AU-5, AU-3 y la cadena AU-6 (evidencia en las notas de AU-1). Siete puntos, todos acotados al cierre y al reconciliador, sin superficie nueva:
+Lote 1 de refuerzo del dispatcher, con lo medido en los ciclos reales de AU-5, AU-3 y la cadena AU-6 (evidencia en las notas de AU-1). Todos los puntos estan acotados al cierre y al reconciliador, sin superficie nueva: del 1 al 7 aqui, el 8 y el 9 en las notas de implementacion, y el 10 anadido el 2026-09-08. No se renumera nada, para que las referencias existentes sigan valiendo.
 
 1. backlog:watch <id> termina solo cuando desaparece el lock de la tarea, tras volcar el ultimo trozo de run.log (hoy followFile es un setInterval sin condicion de salida; dos watchers vivieron seis horas huerfanos).
 2. El cierre compone el cuerpo de la PR desde la tarea: titulo, resumen de la descripcion, notas de implementacion, AC con evidencia y estadisticas del intento (hoy solo dice "Dispatched attempt N for <id>").
@@ -33,6 +33,7 @@ Lote 1 de refuerzo del dispatcher, con lo medido en los ciclos reales de AU-5, A
 5. Al pasar una tarea a Done, el reconciliador borra la referencia local task/<id> (git branch -D; el slot ya esta liberado y en detached) y la remota si aun existe. Nunca en Blocked. GitHub "Automatically delete head branches" esta activo desde el 2026-09-08 como primera capa.
 6. Una rama de tarea no puede llevar ninguna version de un fichero de .backlog/, ni la de main: el cierre lo detecta y lo rechaza (una persona tuvo que resetear uno al merge-base a mano porque cada commit de tablero en main dejaba la PR en conflicto).
 7. El paso 3 del reconciliador revierte a In Progress un Done escrito a mano cuya PR GitHub no reporta como mergeada, con un comentario que nombra la rama y el estado de la PR; un Done sin rama ni PR se deja tal cual.
+10. Un In Progress sin huella de despacho es un huerfano: el mantenimiento lo detecta, escribe el motivo en la tarea y la pasa a Blocked. Hoy la barrida recorre los locks (maintenance.ts:350), no las tareas, asi que una tarea NO despachable puesta a mano en In Progress no la vigila nadie; medido con esta misma tarea el 2026-09-08, cuatro horas en In Progress sin rama, sin carpeta de intento, sin lock y sin slot. Condicion de huerfano, las cuatro a la vez: sin lock en .backlog/.dispatch/locks/, sin slot que la reclame en slots.json, sin carpeta .backlog/.dispatch/<id>/ y con updated_date mas viejo que un umbral nuevo en lanes.json (por defecto 4h). El umbral es la unica defensa contra matar una sesion interactiva viva, porque esa sesion no deja lock ni slot; si refresca updated_date al escribir notas o plan, sobrevive a la barrida. El comentario nombra las cuatro comprobaciones y su resultado, para que la persona pueda actuar sin investigar. Una tarea con lock o slot vivo no se toca: ese caso ya es la barrida de worker muerto.
 
 NO despachable: scripts/backlog/ esta en FORBIDDEN_PATHS para los workers de ambos carriles. Se trabaja en sesion interactiva, TDD, code-review en contexto fresco, espejo del CLI regenerado, PR a main. Referencia: notas de AU-1, lista consolidada del 2026-09-08.
 
@@ -53,6 +54,7 @@ Files to touch:
 - [ ] #5 Al pasar a Done desaparecen la referencia local y la remota de task/<id>; en Blocked no se toca ninguna
 - [ ] #6 Un diff de tarea que incluya un fichero de .backlog/ falla el cierre con motivo
 - [ ] #7 Un Done escrito a mano sin PR mergeada vuelve a In Progress con comentario
+- [ ] #8 Un In Progress sin lock, sin slot, sin carpeta de intento y con updated_date mas viejo que el umbral pasa a Blocked con un comentario que nombra las cuatro comprobaciones y su resultado; con lock o slot vivo, o por debajo del umbral, no se toca
 <!-- AC:END -->
 
 ## Definition of Done
