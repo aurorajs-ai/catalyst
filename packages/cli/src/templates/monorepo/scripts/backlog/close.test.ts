@@ -1518,6 +1518,10 @@ describe('composePrBody', () => {
     assert.ok(body.endsWith('## Estadísticas del intento\n\nIntento 2 de 3.'));
   });
 
+  // F7 (2026-09-08): the previous assertions here (`typeof body === 'string'` and `body.length >
+  // 0`) passed even with BOTH fallback strings below deleted from `composePrBody` — `# ${heading}`
+  // is pushed unconditionally, so any non-empty heading alone satisfies them. Anchored to the two
+  // fallbacks themselves, the exact behaviour this test claims to cover.
   it('degrades gracefully when the task declares no description and no AC at all', () => {
     const bareText = [
       'Task AU-12 - Bare task',
@@ -1527,8 +1531,8 @@ describe('composePrBody', () => {
       '',
     ].join('\n');
     const body = composePrBody({ title: 'AU-12', taskId: 'AU-12', taskText: bareText, attempt: 1 });
-    assert.equal(typeof body, 'string');
-    assert.ok(body.length > 0);
+    assert.match(body, /\(la tarea no declara descripción\)/);
+    assert.match(body, /\(sin criterios de aceptación declarados\)/);
   });
 
   it('falls back to the bare task id when no title is given', () => {
