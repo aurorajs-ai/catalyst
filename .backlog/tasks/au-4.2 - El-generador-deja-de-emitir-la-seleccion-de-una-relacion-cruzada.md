@@ -1,10 +1,10 @@
 ---
 id: AU-4.2
 title: El generador emite el lado que sirve una relacion cruzada
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-08 12:57'
-updated_date: '2026-09-08 16:35'
+updated_date: '2026-09-08 21:38'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
