@@ -40,7 +40,7 @@
  * execute that code as the dispatcher.
  */
 import { taskBaseBranch } from './guards.js';
-import { deriveParentStatus, type ParentDerivationNode } from './parent.js';
+import { deriveParentStatus, effectiveStatus, type ParentDerivationNode } from './parent.js';
 import { isLockAlive, releaseSlotEntries } from './slots.js';
 import {
   TASK_STATUS,
@@ -433,8 +433,19 @@ export interface RecomputeParentInput {
   parentId: string;
   /** The board snapshot, keyed by id — children are found by their `parentId`. */
   tasksById: Record<string, Task>;
-  /** Only `isPrMerged` is used: the derivation never needs the branch's PR state text. */
-  gh: Pick<MaintenanceGh, 'isPrMerged'>;
+  /**
+   * `isPrMerged` feeds `toDerivationNode`'s recursive tree (nested parents, unaffected by F1
+   * below); `mergedState` is what THIS parent's own merge state is decided from when every child is
+   * Done (F1, 2026-09-08). The two-line claim this JSDoc used to make — "only `isPrMerged` is used,
+   * the derivation never needs the branch's PR state text" — was wrong: `isPrMerged` collapses a
+   * genuine "not merged" and a `gh` outage (missing binary, expired token, network down) into the
+   * SAME `false` (see `MaintenanceGh.mergedState`'s own JSDoc for the identical trap step 3b was
+   * built to avoid), and when every child is Done, THIS parent's own merge state is the one thing
+   * standing between `Done` and a derived `In Progress`/`Queued` that differs from the board and
+   * therefore gets WRITTEN. `mergedState` is optional for the same reason it is everywhere else in
+   * this module: an unwired caller must default to `unknown`, never to a guessed answer.
+   */
+  gh: Pick<MaintenanceGh, 'isPrMerged' | 'mergedState'>;
   /** Only `setStatus` is used: a derivation either moves the parent or does nothing at all. */
   backlog: Pick<MaintenanceBacklog, 'setStatus'>;
   /**
@@ -453,6 +464,15 @@ export interface RecomputeParentInput {
  * must move its parent before anyone looks at the board, not on whatever pass comes next (spec:
  * "Dispatch close ordering"). `runMaintenance`'s own step 5 is this same function over every
  * parent, so the derivation has one implementation and one set of tests.
+ *
+ * F1 [BLOCKER], 2026-09-08: when every child is Done, `deriveParentStatus`'s rules 3/4/6 all key
+ * off whether THIS parent's own PR merged — the one case `toDerivationNode`'s `isPrMerged`-sourced
+ * `ownPrMerged` is unsafe for (see `RecomputeParentInput.gh`'s own JSDoc). So this function asks
+ * `mergedState` for THAT one branch, exactly once, only when it would actually be consulted, and
+ * bails entirely — `return null`, deriving nothing this pass, same as step 3b's own `unknown` skip
+ * — rather than let a two-state `false` read as "GitHub confirms not merged" and write a derived
+ * `In Progress` (or, worse, a Complex parent's `Queued`, burning the irreversible one-shot close-
+ * attempt marker) on top of a `Done` board is actually correct about.
  */
 export function recomputeParent(input: RecomputeParentInput): RecomputedParent | null {
   const parentTask = input.tasksById[input.parentId];
@@ -461,23 +481,49 @@ export function recomputeParent(input: RecomputeParentInput): RecomputedParent |
   }
 
   const node = toDerivationNode(input.parentId, input.tasksById, input.gh, input.fs);
+  const children = node.children ?? [];
+
+  // Only the all-Done branch of `deriveParentStatus` (rules 3/4/6) ever reads `ownPrMerged` — every
+  // other outcome (Blocked, active, a Done/To-Do mix, all To Do) is decided by the children's
+  // statuses alone. So the merge-state question is asked, and can bail the WHOLE derivation, only
+  // when it would actually matter.
+  const allChildrenDone =
+    children.length > 0 && children.every((child) => effectiveStatus(child) === TASK_STATUS.DONE);
+  let ownPrMerged = node.ownPrMerged ?? false;
+  if (allChildrenDone) {
+    const mergeState = input.gh.mergedState?.(branchFor(input.parentId)) ?? PR_MERGE_STATE.UNKNOWN;
+    if (mergeState === PR_MERGE_STATE.UNKNOWN) {
+      return null; // gh outage: cannot tell "merged" from "not yet" — say nothing this pass.
+    }
+    ownPrMerged = mergeState === PR_MERGE_STATE.MERGED;
+  }
+
   const newStatus = deriveParentStatus(
-    node.children ?? [],
-    node.ownPrMerged ?? false,
+    children,
+    ownPrMerged,
     node.tier,
     node.closeAttempted ?? false,
   );
+
+  // F2 [MEDIUM], 2026-09-08: `TASK_STATUS.QUEUED` is returned by `deriveParentStatus` ONLY when
+  // rule 4 fires (the tri-state `closeAttempted` false-branch — rule 5 answers `null` instead when
+  // it is true), so this condition alone is rule 4 firing, independent of whether the board already
+  // reads `Queued`. The marker must be set THEN, not only when the write below actually happens: a
+  // person can set a Complex parent to `Queued` by hand while children are still running (the
+  // release flow, section 10 of the skill); once the last one finishes, rule 4 derives `Queued`
+  // again — same as the board — and skipping the marker here would leave it `false` even though the
+  // one automated close attempt this pass is ABOUT to consume just started. The next pass, reading
+  // that stale `false`, would then re-derive `Queued` on top of whatever the close attempt left
+  // behind (a live retry, or worse, a human-facing `Blocked` review), clobbering it.
+  if (newStatus === TASK_STATUS.QUEUED) {
+    input.fs.markCloseAttemptEnqueued(input.parentId);
+  }
+
   if (newStatus === null || newStatus === parentTask.status) {
     return null;
   }
 
   input.backlog.setStatus(input.parentId, newStatus);
-  if (newStatus === TASK_STATUS.QUEUED) {
-    // Rule 4 (parent.ts) just fired for THIS parent, right now: mark it enqueued durably, before
-    // any guard, slot, lock or attempt directory exists — see `MaintenanceFs
-    // .hasCloseAttemptBeenEnqueued`'s own JSDoc for the four paths this closes.
-    input.fs.markCloseAttemptEnqueued(input.parentId);
-  }
   return { id: input.parentId, from: parentTask.status, to: newStatus };
 }
 
@@ -726,12 +772,16 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
     );
   };
 
-  // `gh pr view` is a network round-trip per branch, and the same branch is asked about by step 3,
-  // step 3b (point 7's revert check) and every parent derivation below. One answer per branch per
-  // pass. Narrowed to `isPrMerged` only — `prState` is asked at most once per hand-written `Done`,
-  // so it is never worth caching and step 3b calls `ctx.gh.prState` directly.
+  // `gh pr view`/`gh pr list` is a network round-trip per branch, and the same branch is asked
+  // about by step 3, step 3b (point 7's revert check) and every parent derivation below. One answer
+  // per branch per pass, for each of the two questions asked here — `prState` is asked at most once
+  // per hand-written `Done`, so it is never worth caching and step 3b calls `ctx.gh.prState`
+  // directly. `mergedState` joined this cache alongside `isPrMerged` for F1 (2026-09-08):
+  // `recomputeParent` (step 5) now asks it for every all-Done parent, on top of whatever step 3/3b
+  // already asked it for the SAME branch this same pass.
   const prMergedCache = new Map<string, boolean>();
-  const gh: Pick<MaintenanceGh, 'isPrMerged'> = {
+  const mergeStateCache = new Map<string, PrMergeState>();
+  const gh: Pick<MaintenanceGh, 'isPrMerged' | 'mergedState'> = {
     isPrMerged: (branch) => {
       const cached = prMergedCache.get(branch);
       if (cached !== undefined) {
@@ -740,6 +790,15 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
       const merged = ctx.gh.isPrMerged(branch);
       prMergedCache.set(branch, merged);
       return merged;
+    },
+    mergedState: (branch) => {
+      const cached = mergeStateCache.get(branch);
+      if (cached !== undefined) {
+        return cached;
+      }
+      const state = ctx.gh.mergedState?.(branch) ?? PR_MERGE_STATE.UNKNOWN;
+      mergeStateCache.set(branch, state);
+      return state;
     },
   };
 
