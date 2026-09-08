@@ -34,8 +34,8 @@ export const BOARD_STATUSES: readonly TaskStatus[] = [
   TASK_STATUS.TO_DO,
   TASK_STATUS.QUEUED,
   TASK_STATUS.IN_PROGRESS,
-  TASK_STATUS.DONE,
   TASK_STATUS.BLOCKED,
+  TASK_STATUS.DONE,
 ];
 
 // ── Task label taxonomy ────────────────────────────────────────────────────────
