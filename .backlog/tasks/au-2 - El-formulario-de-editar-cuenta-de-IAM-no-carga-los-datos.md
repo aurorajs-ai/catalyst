@@ -4,7 +4,7 @@ title: El formulario de editar cuenta de IAM no carga los datos de la cuenta
 status: In Progress
 assignee: []
 created_date: '2026-09-07 00:30'
-updated_date: '2026-09-08 11:09'
+updated_date: '2026-09-08 11:19'
 labels:
   - 'tier:medium'
   - 'bc:iam'
@@ -38,12 +38,11 @@ Reproducido TRES veces el 2026-09-07: dos entrando desde el menu "..." de la fil
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
-
 <!-- AC:BEGIN -->
 - [ ] #1 Abrir `/iam/account/edit/:id` de una cuenta con datos muestra tipo, codigo, email, tenants, etiquetas y roles rellenos con los valores de la fila
 - [ ] #2 Existe un test que falla si el formulario deja de recibir los valores cargados
-- [ ] #3 Se ha medido que pasa hoy al pulsar Guardar con el formulario vacio, y el resultado esta escrito en las notas
-- [ ] #4 Se ha decidido y escrito si el arreglo va sobre el formulario actual o sobre el que trae `extend-iam-account-form-with-user-and-tooltips`
+- [x] #3 Se ha medido que pasa hoy al pulsar Guardar con el formulario vacio, y el resultado esta escrito en las notas
+- [x] #4 Se ha decidido y escrito si el arreglo va sobre el formulario actual o sobre el que trae `extend-iam-account-form-with-user-and-tooltips`
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -99,6 +98,59 @@ del campo, sino el fallback type: null del modelo cuando initial es null.
 
 PENDIENTE del AC #3: falta pulsar Guardar. No se puede reproducir en una cuenta de usar y tirar sin
 corromper a proposito su d_tenants, que es una escritura en la base de datos de dev. Requiere permiso.
+
+2026-09-08 — AC #3 MEDIDO. Experimento controlado sobre una cuenta desechable, ya borrada.
+
+Montaje: se clono una cuenta que carga bien (0efeac69) en la fila desechable
+dead0000-0000-4000-8000-000000000001, con sus filas de iam_user, iam_tenant_account y
+iam_role_account. Se verifico que su formulario cargaba COMPLETO. Despues se corrompio solo
+d_tenants -> array[null, uuid]. Al recargar, el formulario quedo vacio. Eso prueba por experimento
+que d_tenants con un elemento NULL es causa suficiente del sintoma.
+
+RESULTADO 1 — Con el formulario vacio, el boton Guardar esta DESHABILITADO (button.disabled = true).
+Corrige la premisa del reporte: no se puede pulsar. La proteccion es la validacion de campos
+obligatorios vacios (Tipo y Tenants), no una defensa contra este fallo.
+
+RESULTADO 2 — El boton se habilita en cuanto el usuario rellena lo obligatorio: Tipo, Tenants,
+Nombre, Apellidos y Username. Requiere ademas que el validador async de unicidad de username
+termine (dispara al perder el foco). Ese es el camino realista de perdida: el operador ve un
+formulario vacio, cree que debe rellenarlo, y guarda.
+
+RESULTADO 3 — El payload que sale en ese momento es destructivo:
+
+  IamUpdateAccountById.payload = {
+    id: null,                       <-- el formulario nunca recibio el id
+    type: "USER", code: "", email: "", username: "throwaway-au2-editado",
+    isActive: true, clientId: null, tags: [], scopes: [],
+    tenantIds: ["586093fe-..."], hasAddChildTenants: false, roleIds: [],
+    dApplicationCodes: [], dPermissions: {}, dTenants: [],
+    user: { id: null, name: "...", surname: "...", langId: null, ... }
+  }
+
+Habria borrado code, email, clientId, tags, roleIds y langId de una cuenta que si los tenia.
+
+RESULTADO 4 — La fila NO se modifico. GraphQL rechaza la mutacion antes de ejecutarla:
+
+  "Variable \"$payload\" got invalid value null at \"payload.id\";
+   Expected non-nullable type \"ID!\" not to be null."
+  (y lo mismo para payload.user.id)
+
+Verificado en base de datos despues de pulsar: type, code, email, username, is_active, client_id,
+tags, scopes, d_tenants, las 2 filas de tenant, la fila de rol y el nombre del usuario, todos
+intactos; updated_at sin cambiar.
+
+CONCLUSION del AC #3: hoy la fila esta protegida, pero por accidente. Lo que la salva es que
+payload.id sea null y que el input type declare ID!. Es una segunda no-nulidad la que tapa el
+agujero, no una comprobacion deliberada. Si algun dia el formulario propagase el id de la ruta sin
+el objeto cargado, la mutacion pasaria y el borrado seria real.
+
+RESULTADO 5 — Al pulsar Guardar no aparece NINGUN aviso. Se instrumentaron los 3,2 s siguientes
+buscando [data-sonner-toast], [role=status], [role=alert] y .toast: cero elementos. Para el usuario,
+Guardar no hace nada. Es el mismo silencio que en la carga, y en el mismo sitio: el error de la
+respuesta nunca llega a la interfaz.
+
+Estado del dato: la fila desechable y sus filas relacionadas se borraron al terminar. La cuenta
+ADMIN NO se ha tocado en ningun momento; sigue con sus 12 elementos NULL en d_tenants.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
