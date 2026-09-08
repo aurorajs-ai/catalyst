@@ -4,7 +4,7 @@ title: El formulario de editar cuenta de IAM no carga los datos de la cuenta
 status: In Progress
 assignee: []
 created_date: '2026-09-07 00:30'
-updated_date: '2026-09-08 10:56'
+updated_date: '2026-09-08 11:09'
 labels:
   - 'tier:medium'
   - 'bc:iam'
@@ -56,6 +56,49 @@ Reproducido TRES veces el 2026-09-07: dos entrando desde el menu "..." de la fil
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-09-07: encontrado mientras se verificaba el panel de control de facturacion en el navegador. Ajeno a ese cambio, que es solo frontend del bounded context biller. No se pulso Guardar en ningun momento: se salio del formulario con Cancelar.
+
+2026-09-08 — CAUSA RAIZ MEDIDA (navegador + base de datos de dev, sin escrituras).
+
+Respuesta GraphQL real de IamFindAccountById para la cuenta ADMIN:
+  HTTP 200
+  data:   { "object": null }
+  errors: [ "Cannot return null for non-nullable field IamAccount.dTenants." ]
+  path:   ["object", "dTenants", 0]
+
+El path senala el ELEMENTO 0, no el array. Comprobado en base de datos:
+
+  code  | array_length(d_tenants,1) | elementos NULL
+  ADMIN |                        15 |             12
+  resto |                       1-4 |              0
+
+La columna iam_account.d_tenants de la cuenta ADMIN contiene 12 elementos NULL. El schema declara
+dTenants: [ID!]!, asi que el elemento nulo hace que GraphQL anule el objeto entero por propagacion
+de no-nulidad. Ninguna otra cuenta tiene un solo NULL: por eso solo falla esta.
+
+Control ejecutado con la misma query sobre otras tres cuentas (948a5308, 0efeac69, d315d0b4): las
+tres devuelven el objeto completo, con dTenants de 1, 2 y 4 elementos y sin errores.
+
+Por que la LISTA si funciona con la misma fila: iamPaginateAccounts devuelve rows: [JSON]!, un
+escalar opaco que GraphQL no valida por dentro. La query de detalle usa el fragment tipado
+IamAccountFields, donde el mismo dato si dispara la validacion.
+
+CADENA DE SILENCIO en el frontend (tres eslabones, todos verificados en codigo):
+1. apollo.factory.ts:281-284 — query usa errorPolicy: 'all', asi que Apollo resuelve en vez de fallar.
+2. @aurora/modules/graphql/fetchers/query-find-by-id.ts:26 — map(result => result.data?.[key] ?? null):
+   descarta result.errors sin mirarlo ni loguearlo.
+3. account-detail.component.ts:144 — if (resolved?.item) { this.shell.setInitial(resolved.item); }:
+   con null no hace nada y no avisa. El linkedSignal del formulario cae a sus valores por defecto.
+
+Por que el interruptor Activo aparece encendido: account-form.component.ts:556 declara
+isActive: init?.isActive ?? true. Es el fallback, no un valor cargado. Coincide visualmente con un
+valor real, a diferencia de null / '' / [].
+
+NOTA sobre el campo type: ya esta declarado nullable: false en cliter/iam/account.aurora.yaml:34 y la
+columna es NOT NULL en base de datos. El Tipo vacio del formulario no es un problema de nulabilidad
+del campo, sino el fallback type: null del modelo cuando initial es null.
+
+PENDIENTE del AC #3: falta pulsar Guardar. No se puede reproducir en una cuenta de usar y tirar sin
+corromper a proposito su d_tenants, que es una escritura en la base de datos de dev. Requiere permiso.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
