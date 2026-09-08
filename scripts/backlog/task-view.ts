@@ -378,6 +378,7 @@ export function parseTaskView(input: ParseTaskViewInput): Task {
 
   const createdMatch = CREATED_LINE.exec(header);
   const updatedMatch = UPDATED_LINE.exec(header);
+  const createdAt = createdMatch ? parseCreatedAt(createdMatch[1], Boolean(createdMatch[2])) : 0;
 
   return {
     id: input.id,
@@ -400,7 +401,14 @@ export function parseTaskView(input: ParseTaskViewInput): Task {
     attempts: input.attempts,
     parentId: parseParentId(output) ?? undefined,
     priority: PRIORITY_RANK[PRIORITY_LINE.exec(header)?.[1].toLowerCase() ?? ''] ?? 0,
-    createdAt: createdMatch ? parseCreatedAt(createdMatch[1], Boolean(createdMatch[2])) : 0,
-    updatedAt: updatedMatch ? parseCreatedAt(updatedMatch[1], Boolean(updatedMatch[2])) : 0,
+    createdAt,
+    // AU-8 defect 4: a task never edited since creation carries NO `Updated:` line at all —
+    // measured against the real CLI, `backlog task view AU-9 --plain` renders none when only
+    // `created_date` is set. Falling back to `0` there reads as INFINITELY old to the maintenance
+    // sweep's `now - updatedAt` age check (`maintenance.ts`'s step 3c orphan detection), blocking a
+    // fresh, correctly-triaged task on its very first pass. `createdAt` is the honest fallback: a
+    // task with no more recent edit has no timestamp more recent than its own creation to report —
+    // never a timestamp older than time itself.
+    updatedAt: updatedMatch ? parseCreatedAt(updatedMatch[1], Boolean(updatedMatch[2])) : createdAt,
   };
 }

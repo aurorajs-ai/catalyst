@@ -65,11 +65,13 @@ function makeTask(overrides: Partial<Task> & { id: string }): Task {
     dependsOn: [],
     attempts: 1,
     priority: 0,
-    createdAt: 0,
-    // Fresh by default: a stale `updatedAt` (the historical default of `0`) would read as an
-    // orphan under the point-10 age check in EVERY pre-existing fixture that carries no lock or
-    // slot — every one of those tests would start blocking tasks it never meant to touch. A test
-    // for the orphan sweep itself overrides this to something older than the threshold.
+    // Both fresh by default (AU-8 defect 4, 2026-09-08): `task-view.ts`'s real parser now falls
+    // back `updatedAt` to `createdAt` when a task carries no `Updated:` line, so a fixture with a
+    // sane, non-zero `createdAt` needs no separate compensation for the point-10 orphan check any
+    // more — a mismatched `createdAt: 0` / `updatedAt: NOW` pair here would just re-hide the same
+    // hazard the parser now closes for real. A test for the orphan sweep itself overrides
+    // `updatedAt` to something older than the threshold.
+    createdAt: NOW,
     updatedAt: NOW,
     ...overrides,
   };
