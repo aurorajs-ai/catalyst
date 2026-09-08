@@ -1,9 +1,10 @@
 ---
 id: AU-12
 title: Las columnas derivadas de IamAccount no deben ser escribibles desde el payload
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-08 11:24'
+updated_date: '2026-09-08 11:25'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -17,7 +18,7 @@ references:
   - AU-2
 priority: high
 type: bug
-ordinal: 17000
+ordinal: 1000
 ---
 
 ## Description
