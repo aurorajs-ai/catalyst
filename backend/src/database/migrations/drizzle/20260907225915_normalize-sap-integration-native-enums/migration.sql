@@ -54,5 +54,5 @@ END $$;
 DROP TYPE IF EXISTS public."enum_sap_integration_sap_event_log_status";
 DROP TYPE IF EXISTS public."enum_sap_integration_sap_sync_error_source";
 DROP TYPE IF EXISTS public."enum_sap_integration_sap_sync_error_stage";
--- Cuarto tipo del BC (D5): huérfano, ninguna columna viva lo usa; solo hay que retirarlo.
+-- Fourth type of the BC (D5): orphan, no live column uses it; it only needs to be dropped.
 DROP TYPE IF EXISTS public."enum_sap_integration_sap_connection_type";
