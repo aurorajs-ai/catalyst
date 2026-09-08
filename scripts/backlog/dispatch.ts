@@ -752,6 +752,37 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
         return REMOTE_BRANCH_DELETE_RESULT.FAILED;
       }
     },
+    branchHasUnmergedCommits: (branch: string, baseRef: string): boolean => {
+      // The remote-tracking ref, not the local one: the rescue push (`saveWipAndPush`) lands its
+      // commits on `origin/<branch>` from inside a SLOT, and this runs in the main checkout, which
+      // never checks the branch out itself. `entry.ts` runs `git fetch origin --prune` at the top
+      // of every pass, before maintenance ever executes, so this remote-tracking ref is fresh for
+      // the SAME pass that is about to compare it — no extra fetch needed here.
+      try {
+        run(
+          'git',
+          ['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${branch}`],
+          mainCheckoutPath,
+        );
+      } catch {
+        // No remote-tracking ref at all (already deleted — GitHub's own auto-delete, or an earlier
+        // pass — or never pushed): nothing survives on the remote to lose, so there is nothing to
+        // refuse either.
+        return false;
+      }
+      // `git merge-base --is-ancestor A B` exits 0 iff A is reachable from B — i.e. the branch's
+      // tip is fully contained in the base, so it carries nothing beyond it. Reuses the SAME `run`
+      // seam every other method here does (no new collaborator, no stdout to capture): any other
+      // outcome — genuinely not an ancestor, or an unreachable/unresolvable ref — throws through
+      // `run`'s wrapper, and both collapse to the SAME fail-safe refusal, since deletion is
+      // destructive and only a CONFIRMED-clean answer authorises it.
+      try {
+        run('git', ['merge-base', '--is-ancestor', `origin/${branch}`, baseRef], mainCheckoutPath);
+        return false;
+      } catch {
+        return true;
+      }
+    },
   };
 }
 

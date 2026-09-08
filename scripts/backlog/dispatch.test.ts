@@ -1352,6 +1352,77 @@ describe('realGit — deleteRemoteBranch', () => {
   });
 });
 
+// ── realGit — branchHasUnmergedCommits (the AU-8 point 5 safety check) ───────────────────────
+describe('realGit — branchHasUnmergedCommits', () => {
+  it('reports false (safe to delete) when the branch is an ancestor of its base', () => {
+    const recorded: RunCall[] = [];
+    const result = realGit(MAIN_CHECKOUT, {
+      run: (command, args, cwd) => recorded.push({ command, args, cwd }),
+    }).branchHasUnmergedCommits?.('task/AU-20', 'origin/main');
+
+    assert.equal(result, false);
+    assert.deepEqual(
+      recorded.map((call) => call.args),
+      [
+        ['rev-parse', '--verify', '--quiet', 'refs/remotes/origin/task/AU-20'],
+        ['merge-base', '--is-ancestor', 'origin/task/AU-20', 'origin/main'],
+      ],
+    );
+  });
+
+  // The measured AU-6.3 shape: a `gh`-outage rescue push lands a WIP commit on a branch AFTER its
+  // PR already merged. The branch is no longer an ancestor of its base, and `merge-base
+  // --is-ancestor` exits non-zero — refuse, never delete.
+  it('reports true (refuse) when the branch carries a commit not reachable from its base', () => {
+    const result = realGit(MAIN_CHECKOUT, {
+      run: (command, args) => {
+        if (args[0] === 'merge-base') {
+          throw new Error('fatal: exit status 1'); // not an ancestor
+        }
+      },
+    }).branchHasUnmergedCommits?.('task/AU-20', 'origin/main');
+
+    assert.equal(result, true);
+  });
+
+  it('reports false when the remote-tracking ref does not exist at all — nothing left to lose', () => {
+    const result = realGit(MAIN_CHECKOUT, {
+      run: () => {
+        throw new Error("fatal: bad revision 'refs/remotes/origin/task/AU-20'");
+      },
+    }).branchHasUnmergedCommits?.('task/AU-20', 'origin/main');
+
+    assert.equal(result, false);
+  });
+
+  it('refuses (fails safe) when the comparison itself cannot be run — a bad or missing base ref', () => {
+    const result = realGit(MAIN_CHECKOUT, {
+      run: (command, args) => {
+        if (args[0] === 'rev-parse') {
+          return; // the branch's remote-tracking ref exists.
+        }
+        throw new Error("fatal: ambiguous argument 'origin/task/AU-10': unknown revision");
+      },
+    }).branchHasUnmergedCommits?.('task/AU-20', 'origin/task/AU-10');
+
+    assert.equal(result, true);
+  });
+
+  it('resolves the base a SUBTASK compares against to its parent branch, never main', () => {
+    const recorded: RunCall[] = [];
+    realGit(MAIN_CHECKOUT, {
+      run: (command, args, cwd) => recorded.push({ command, args, cwd }),
+    }).branchHasUnmergedCommits?.('task/AU-20', 'origin/task/AU-10');
+
+    assert.deepEqual(recorded[1].args, [
+      'merge-base',
+      '--is-ancestor',
+      'origin/task/AU-20',
+      'origin/task/AU-10',
+    ]);
+  });
+});
+
 // ── realGh — prState (AU-8 point 3) ─────────────────────────────────────────────
 describe('realGh — prState', () => {
   it("returns the branch's PR state exactly as GitHub reports it", () => {

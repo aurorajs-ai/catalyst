@@ -94,6 +94,8 @@ interface FakeCollaborators {
   notifications: () => Array<{ title: string; body: string }>;
   deletedLocalBranches: () => string[];
   deletedRemoteBranches: () => string[];
+  /** Every `(branch, baseRef)` pair `branchHasUnmergedCommits` was asked about, in call order. */
+  branchCleanupChecks: () => Array<{ branch: string; baseRef: string }>;
   /** Simulates another pass writing the registry between this pass's read and its write. */
   mutateRegistryConcurrently: (mutate: (slots: SlotInfo[]) => SlotInfo[]) => void;
 }
@@ -114,6 +116,12 @@ function makeCollaborators(input: {
   branchExists?: (branch: string) => boolean;
   /** Defaults to `REMOTE_BRANCH_DELETE_RESULT.DELETED` — a defect-7 test overrides it. */
   deleteRemoteBranchResult?: (branch: string) => RemoteBranchDeleteResult;
+  /**
+   * Defaults to `false` (no commit beyond the base — the branch is confirmed clean) so every
+   * pre-existing branch-cleanup test keeps deleting exactly as it did before this safety check
+   * existed. A test for the check itself overrides it to `true`.
+   */
+  branchHasUnmergedCommits?: (branch: string, baseRef: string) => boolean;
   hasAttemptDir?: (taskId: string) => boolean;
   orphanInProgressThresholdMs?: number;
   /** Task ids whose close-attempt marker (AU-8 defect 3) already exists before this pass runs. */
@@ -130,6 +138,7 @@ function makeCollaborators(input: {
   const boardCommits: string[] = [];
   const deletedLocalBranches: string[] = [];
   const deletedRemoteBranches: string[] = [];
+  const branchCleanupChecks: Array<{ branch: string; baseRef: string }> = [];
 
   const ctx: MaintenanceContext = {
     now: NOW,
@@ -207,6 +216,11 @@ function makeCollaborators(input: {
         calls.push(`deleteRemoteBranch(${branch})`);
         return input.deleteRemoteBranchResult?.(branch) ?? REMOTE_BRANCH_DELETE_RESULT.DELETED;
       },
+      branchHasUnmergedCommits: (branch, baseRef) => {
+        branchCleanupChecks.push({ branch, baseRef });
+        calls.push(`branchHasUnmergedCommits(${branch},${baseRef})`);
+        return input.branchHasUnmergedCommits?.(branch, baseRef) ?? false;
+      },
     },
     killProcess: (pid) => {
       calls.push(`killProcess(${pid})`);
@@ -229,6 +243,7 @@ function makeCollaborators(input: {
     notifications: () => notifications,
     deletedLocalBranches: () => deletedLocalBranches,
     deletedRemoteBranches: () => deletedRemoteBranches,
+    branchCleanupChecks: () => branchCleanupChecks,
     mutateRegistryConcurrently: (mutate) => {
       slots = mutate(slots);
     },
@@ -489,6 +504,116 @@ describe('runMaintenance — branch cleanup on Done', () => {
 
     runMaintenance(collaborators.ctx);
 
+    assert.deepEqual(collaborators.deletedLocalBranches(), []);
+    assert.deepEqual(collaborators.deletedRemoteBranches(), []);
+  });
+
+  // The remaining AU-8 point 5 data-loss path (2026-09-08), the exact AU-6.3 shape: a `gh` outage
+  // makes the dead-worker rescue (step 1) push WIP commits onto task/AU-20, whose PR was in fact
+  // already merged (defect 8's deliberate `unknown` → still-push behaviour, which must stay). `gh`
+  // then recovers, step 3 reads `merged`, and — before this fix — deleted both refs unconditionally,
+  // destroying those commits outright rather than merely stranding them. Before this fix,
+  // `branchHasUnmergedCommits` did not exist at all and `cleanupBranchOnDone` always deleted once
+  // the PR read merged, so this assertion FAILS against that code: `cleanedUpBranches` held `AU-20`
+  // and both branches were deleted.
+  it('refuses to delete a Done task branch that carries commits not reachable from its base', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'AU-20', status: TASK_STATUS.IN_PROGRESS })],
+      isPrMerged: (branch) => branch === 'task/AU-20',
+      // Simulates the rescue push having landed a WIP commit after the merge: git confirms the
+      // branch is NOT fully contained in its base.
+      branchHasUnmergedCommits: (branch) => branch === 'task/AU-20',
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.movedToDone, ['AU-20'], 'the task still reaches Done on its own merit');
+    assert.deepEqual(
+      result.cleanedUpBranches,
+      [],
+      'a branch with unmerged commits must never read as cleaned up',
+    );
+    assert.deepEqual(
+      result.branchCleanupRefused,
+      ['AU-20'],
+      'the refusal must be reported, distinct from cleanedUpBranches and from a delete failure',
+    );
+    assert.deepEqual(
+      collaborators.deletedLocalBranches(),
+      [],
+      'neither ref may be touched once the branch fails the safety check',
+    );
+    assert.deepEqual(collaborators.deletedRemoteBranches(), []);
+    // Two comments land on AU-20: the setStatus one from moving it to Done, and this refusal's
+    // own — matched by its content, not just the id, since `.find` on id alone would silently pick
+    // whichever comment happens to come first.
+    const comment =
+      collaborators
+        .comments()
+        .find((entry) => entry.id === 'AU-20' && /NO borrada/.test(entry.comment))?.comment ?? '';
+    assert.match(comment, /task\/AU-20/, 'the comment must name the branch');
+    assert.match(comment, /origin\/main/, 'the comment must name the base it was compared against');
+  });
+
+  it('deletes the branch normally once the safety check confirms it carries nothing beyond base', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'AU-20', status: TASK_STATUS.IN_PROGRESS })],
+      isPrMerged: (branch) => branch === 'task/AU-20',
+      branchHasUnmergedCommits: () => false,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.cleanedUpBranches, ['AU-20']);
+    assert.deepEqual(result.branchCleanupRefused, []);
+    assert.deepEqual(collaborators.deletedLocalBranches(), ['task/AU-20']);
+    assert.deepEqual(collaborators.deletedRemoteBranches(), ['task/AU-20']);
+  });
+
+  // A subtask's base is its PARENT's branch, never `main` — comparing against `main` would report
+  // every commit the parent branch already carries as this subtask's own and refuse every subtask
+  // cleanup. Uses `resolveTaskBase`'s naming (`guards.ts`'s `taskBaseBranch`), the SAME base the
+  // scope check and the PR diff already use.
+  it('compares a subtask against its PARENT branch, never main', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'AU-21', parentId: 'AU-10', status: TASK_STATUS.IN_PROGRESS })],
+      isPrMerged: (branch) => branch === 'task/AU-21',
+      branchHasUnmergedCommits: () => false,
+    });
+
+    runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(collaborators.branchCleanupChecks(), [
+      { branch: 'task/AU-21', baseRef: 'origin/task/AU-10' },
+    ]);
+  });
+
+  // Refusal on the PARENT-recomputation path (step 5), not just the leaf path (step 3).
+  it('also refuses branch cleanup on the parent-recomputation path when unmerged commits remain', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [
+        makeTask({ id: 'AU-30', status: TASK_STATUS.TO_DO }),
+        makeTask({ id: 'AU-31', parentId: 'AU-30', status: TASK_STATUS.DONE }),
+      ],
+      isPrMerged: (branch) => branch === 'task/AU-30',
+      branchHasUnmergedCommits: (branch) => branch === 'task/AU-30',
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.recomputedParents, [
+      { id: 'AU-30', from: TASK_STATUS.TO_DO, to: TASK_STATUS.DONE },
+    ]);
+    assert.deepEqual(result.cleanedUpBranches, []);
+    assert.deepEqual(result.branchCleanupRefused, ['AU-30']);
     assert.deepEqual(collaborators.deletedLocalBranches(), []);
     assert.deepEqual(collaborators.deletedRemoteBranches(), []);
   });

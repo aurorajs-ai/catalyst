@@ -19,7 +19,9 @@
  * person; (1) sweep dead/expired locks — kill a hung worker first, SAVE its work, then
  * release its slot (or hold the slot when the push failed) and block the task; (2) release orphan
  * slots (occupied but with no lock at all, and not held for recovery); (3) move a merged-PR task to
- * `Done`, deleting its `task/<id>` branch (AU-8 point 5 — never on the `Blocked` path); (3b) revert
+ * `Done`, deleting its `task/<id>` branch ONLY once it is confirmed to carry no commit beyond its
+ * base (AU-8 point 5 — never on the `Blocked` path; a branch that fails that check is left alone
+ * for a person to rescue, see `MaintenanceGit.branchHasUnmergedCommits`); (3b) revert
  * a hand-written `Done` whose branch exists but whose PR GitHub does not report merged (AU-8 point
  * 7 — the mirror of step 3, left alone when the task carries no branch at all); (3c) block an
  * orphan `In Progress` — no lock, no slot, no attempt directory, and an `updated_date` older than
@@ -37,6 +39,7 @@
  * files in a working tree a dispatched worker may have just written, and running them here would
  * execute that code as the dispatcher.
  */
+import { taskBaseBranch } from './guards.js';
 import { deriveParentStatus, type ParentDerivationNode } from './parent.js';
 import { isLockAlive, releaseSlotEntries } from './slots.js';
 import {
@@ -241,6 +244,35 @@ export interface MaintenanceGit {
    * outcome `cleanupBranchOnDone` gave before this outcome-returning contract existed.
    */
   deleteRemoteBranch?(branch: string): RemoteBranchDeleteResult;
+  /**
+   * The safety check `cleanupBranchOnDone` runs before EITHER delete — the remaining AU-8 point 5
+   * data-loss path (2026-09-08). Two AU-8 fixes already on this branch interact to open it: the
+   * recovery retry (step 0) and the dead-worker rescue (step 1) deliberately still push on a `gh`
+   * outage — `unknown` reads as "not confirmed merged" (see `isBranchConfirmedMerged`'s own JSDoc),
+   * because refusing to push on mere uncertainty risks losing the only copy of the work. When `gh`
+   * recovers and later reports the SAME branch's PR as `merged`, this pass used to delete both refs
+   * unconditionally — turning a rescue push that landed AFTER the merge into commits destroyed
+   * outright rather than merely stranded (the AU-6.3 incident AU-8 point 5 already cites, made
+   * worse instead of better by the branch-deletion it introduced).
+   *
+   * `baseRef` is `origin/<base>` from `guards.ts`'s `taskBaseBranch` — the SAME naming a subtask's
+   * scope check and PR diff already use. Comparing against a hand-rolled `main` would report every
+   * commit a subtask's PARENT branch already carries as this subtask's own extra work and refuse
+   * every subtask cleanup.
+   *
+   * `true` means "confirmed extra commits beyond `baseRef`, OR the comparison itself could not be
+   * trusted" — deletion is destructive, so both collapse to the same refusal; only a comparison
+   * that POSITIVELY confirms zero extra commits returns `false`. A branch with no surviving remote
+   * ref at all (already deleted — GitHub's own auto-delete, or an earlier pass) has nothing left to
+   * lose either way, and the real implementation reads that as `false` too: there is nothing to
+   * refuse.
+   *
+   * OPTIONAL until `dispatch.ts` wires a real implementation — but unlike `deleteLocalBranch`/
+   * `deleteRemoteBranch`, an unwired caller here must NOT silently fall back to the old
+   * unconditional-delete behaviour: `cleanupBranchOnDone` treats an absent method as `true`
+   * (refuse), the fail-safe default.
+   */
+  branchHasUnmergedCommits?(branch: string, baseRef: string): boolean;
 }
 
 export interface MaintenanceContext {
@@ -318,6 +350,16 @@ export interface MaintenanceResult {
    * `MaintenanceGit.deleteRemoteBranch`. See `cleanupBranchOnDone`'s own JSDoc.
    */
   cleanedUpBranches: string[];
+  /**
+   * Tasks whose `task/<id>` branch this pass reached `Done` on but did NOT delete because it
+   * carries at least one commit not reachable from its base (or the check could not confirm
+   * otherwise) — the fourth outcome `MaintenanceGit.branchHasUnmergedCommits` exists for, distinct
+   * from both `cleanedUpBranches` (deleted, or already gone) and a genuine remote-delete FAILURE
+   * (logged via `console.error`, absent from every result array, same as before this check
+   * existed). A task lands here with a comment on the board naming the branch and its base, so a
+   * person can rescue the commits by hand.
+   */
+  branchCleanupRefused: string[];
   /** AU-8 point 7: hand-written `Done` tasks this pass reverted to `In Progress` because GitHub does not report their PR merged. */
   revertedHandwrittenDone: string[];
   /** AU-8 point 10: orphan `In Progress` tasks this pass moved to `Blocked`. */
@@ -502,6 +544,31 @@ function recoveryBranchAlreadyMergedComment(branch: string, slotPath: string): s
 }
 
 /**
+ * The three outcomes `cleanupBranchOnDone` can report — the safety check adds a genuine THIRD
+ * outcome, distinct from both success and a delete failure (see `MaintenanceResult
+ * .branchCleanupRefused`'s own JSDoc for what tells each apart in the result).
+ */
+export const BRANCH_CLEANUP_OUTCOME = {
+  /** Both refs confirmed gone this pass, or already absent — `MaintenanceResult#cleanedUpBranches`. */
+  CLEANED: 'cleaned',
+  /**
+   * The branch carries commits beyond its base (or the check could not confirm otherwise): NEITHER
+   * ref was touched. `MaintenanceResult#branchCleanupRefused`.
+   */
+  REFUSED_UNMERGED_COMMITS: 'refused-unmerged-commits',
+  /**
+   * The safety check passed (the branch is confirmed clean) but the remote delete itself genuinely
+   * failed (bad auth, a protected-branch rule, a network timeout) — logged via `console.error`,
+   * absent from BOTH result arrays, exactly as an unconditional failure read before this check
+   * existed (defect 7, 2026-09-08).
+   */
+  DELETE_FAILED: 'delete-failed',
+} as const;
+
+export type BranchCleanupOutcome =
+  (typeof BRANCH_CLEANUP_OUTCOME)[keyof typeof BRANCH_CLEANUP_OUTCOME];
+
+/**
  * AU-8 point 5: deletes the `task/<id>` branch once a task reaches `Done` WITHIN THIS PASS — local
  * first, then the remote copy if GitHub's own "Automatically delete head branches" has not already
  * removed it. Called from exactly two places, both a task's own transition TO `Done` (step 3's
@@ -509,7 +576,16 @@ function recoveryBranchAlreadyMergedComment(branch: string, slotPath: string): s
  * `Blocked`, which is the whole point — a blocked task's branch is the only copy of the work a
  * person will come back to.
  *
- * Returns whether the remote branch is CONFIRMED gone — `deleted` this pass, or already absent —
+ * BEFORE touching either ref, verifies the branch carries nothing beyond `baseRef` (the remaining
+ * data-loss path this same point still had: a `gh`-outage rescue push landing WIP commits on a
+ * branch whose PR turns out already merged — see `MaintenanceGit.branchHasUnmergedCommits`'s own
+ * JSDoc for the full incident shape). A branch that fails that check is left ENTIRELY alone —
+ * neither `deleteLocalBranch` nor `deleteRemoteBranch` runs — and the caller reports
+ * `REFUSED_UNMERGED_COMMITS` rather than attempting a delete that would destroy the very commits a
+ * person needs to rescue.
+ *
+ * Only once the branch is confirmed clean does this call `deleteLocalBranch`/`deleteRemoteBranch`,
+ * returning whether the remote branch is CONFIRMED gone — `deleted` this pass, or already absent —
  * so the caller can decide whether this task truly belongs in `cleanedUpBranches` (defect 7,
  * 2026-09-08). A refused delete (bad auth, a protected-branch rule, a network timeout) used to be
  * swallowed identically to the harmless "already gone" case and still counted as cleanup — leaving
@@ -519,9 +595,23 @@ function recoveryBranchAlreadyMergedComment(branch: string, slotPath: string): s
  */
 function cleanupBranchOnDone(
   taskId: string,
-  git: Pick<MaintenanceGit, 'deleteLocalBranch' | 'deleteRemoteBranch'>,
-): boolean {
+  git: Pick<
+    MaintenanceGit,
+    'deleteLocalBranch' | 'deleteRemoteBranch' | 'branchHasUnmergedCommits'
+  >,
+  baseRef: string,
+): BranchCleanupOutcome {
   const branch = branchFor(taskId);
+  // Fail-safe default when unwired (see the method's own JSDoc): `true`, never the old
+  // unconditional-delete behaviour this check exists to replace.
+  const hasUnmergedCommits = git.branchHasUnmergedCommits?.(branch, baseRef) ?? true;
+  if (hasUnmergedCommits) {
+    console.error(
+      `maintenance.ts: task/${taskId} carries commits not reachable from ${baseRef}; leaving both ` +
+        'refs alone for a person to rescue.',
+    );
+    return BRANCH_CLEANUP_OUTCOME.REFUSED_UNMERGED_COMMITS;
+  }
   // Both methods are optional (see their own JSDoc): an unwired `git` collaborator still gets the
   // `Done` transition itself, just no branch cleanup, rather than a crash on a missing method.
   git.deleteLocalBranch?.(branch);
@@ -530,9 +620,20 @@ function cleanupBranchOnDone(
     console.error(
       `maintenance.ts: git push origin --delete task/${taskId} failed; the remote branch is still alive.`,
     );
-    return false;
+    return BRANCH_CLEANUP_OUTCOME.DELETE_FAILED;
   }
-  return true;
+  return BRANCH_CLEANUP_OUTCOME.CLEANED;
+}
+
+/**
+ * `branchCleanupRefused`'s board comment: names the branch and the base it was compared against, so
+ * a person can rescue the commits without first working out where the dispatcher measured from.
+ */
+function branchCleanupRefusedComment(branch: string, baseRef: string): string {
+  return (
+    `rama ${branch} NO borrada: conserva commits que no están en ${baseRef} (posible push de ` +
+    'rescate sobre una PR ya mergeada — AU-6.3). Revísala a mano antes de borrarla.'
+  );
 }
 
 /**
@@ -786,6 +887,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
   // rests on that task's own status plus its own PR — never on another task's absence.
   const movedToDone: string[] = [];
   const cleanedUpBranches: string[] = [];
+  const branchCleanupRefused: string[] = [];
   for (const task of ctx.tasks) {
     if (aliveLocksByTaskId.has(task.id)) {
       continue;
@@ -796,9 +898,15 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
       transitions.push(`${task.id} -> ${TASK_STATUS.DONE}`);
       tasksById[task.id] = { ...task, status: TASK_STATUS.DONE };
       // AU-8 point 5 — never reached on the Blocked path. Defect 7: only push it when the remote
-      // half is CONFIRMED gone, not merely attempted.
-      if (cleanupBranchOnDone(task.id, ctx.git)) {
+      // half is CONFIRMED gone, not merely attempted. `taskBaseBranch` is the subtask's OWN base —
+      // its parent's branch, never `main` — the same naming `close.ts`'s PR diff already uses.
+      const baseRef = `origin/${taskBaseBranch(task)}`;
+      const outcome = cleanupBranchOnDone(task.id, ctx.git, baseRef);
+      if (outcome === BRANCH_CLEANUP_OUTCOME.CLEANED) {
         cleanedUpBranches.push(task.id);
+      } else if (outcome === BRANCH_CLEANUP_OUTCOME.REFUSED_UNMERGED_COMMITS) {
+        branchCleanupRefused.push(task.id);
+        ctx.backlog.comment(task.id, branchCleanupRefusedComment(branchFor(task.id), baseRef));
       }
     }
   }
@@ -963,9 +1071,15 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
       if (recomputed.to === TASK_STATUS.DONE) {
         // AU-8 point 5 applies here too: a parent that reaches Done because every child did, and
         // its own PR merged, gets the same branch cleanup a leaf task gets from step 3. Defect 7:
-        // same "confirmed gone" condition as the leaf path above.
-        if (cleanupBranchOnDone(parentId, ctx.git)) {
+        // same "confirmed gone" condition as the leaf path above. The base is THIS parent's own
+        // `parentId` (its grandparent's branch, or `main`) — a parent can itself be a subtask.
+        const baseRef = `origin/${taskBaseBranch(tasksById[parentId])}`;
+        const outcome = cleanupBranchOnDone(parentId, ctx.git, baseRef);
+        if (outcome === BRANCH_CLEANUP_OUTCOME.CLEANED) {
           cleanedUpBranches.push(parentId);
+        } else if (outcome === BRANCH_CLEANUP_OUTCOME.REFUSED_UNMERGED_COMMITS) {
+          branchCleanupRefused.push(parentId);
+          ctx.backlog.comment(parentId, branchCleanupRefusedComment(branchFor(parentId), baseRef));
         }
       }
     }
@@ -1001,6 +1115,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
     heldForRecovery,
     exhaustedRecoveries,
     cleanedUpBranches,
+    branchCleanupRefused,
     revertedHandwrittenDone,
     orphanInProgressBlocked,
     pushRefusedMergedBranches,
