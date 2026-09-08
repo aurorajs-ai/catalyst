@@ -1,0 +1,78 @@
+> **Runner for every generator task**: `pnpm cli:test` (or `pnpm --dir packages/cli test`), mocha.
+> NEVER `pnpm --filter` — `packages/cli` is not a workspace member, so the filter matches nothing and exits zero having run nothing.
+> **Mode**: framework. **Not dispatchable**: `packages/cli/` is in the dispatcher's `FORBIDDEN_PATHS` on both lanes.
+> TDD is mandatory: every implementation task below is preceded by its failing-test task.
+
+## 1. Pin the current behaviour before changing it
+
+- [ ] 1.1 Read `packages/cli/src/generator/utils/relations-file.ts` end to end (136 lines) and `packages/cli/src/generator/domain/relations-builder.ts` around `isSameBoundedContext` (line 59) and its use (line 146); write a one-paragraph note in the change folder naming the three AST anchors `upsertBcRelationsFile` touches, verified by the note existing and citing the anchor names
+- [ ] 1.2 Add a characterisation test asserting that a property whose `relationship.modulePath` names another bounded context currently produces NO relation entry, and verify it PASSES against today's code (it documents the gate that is about to open)
+- [ ] 1.3 Add a characterisation test over the real `backend/src/@config/drizzle/aurora-drizzle-schema.ts` shape asserting the two structures the upsert must anchor — the `crossBcRelations` const built with `defineRelationsPart`, and the named union properties following the spreads in `auroraDrizzleRelations` — and verify it passes
+
+## 2. Emit a cross-bounded-context relation entry
+
+- [ ] 2.1 Write a FAILING test: a one-relation owner whose `relationship.modulePath` is `o-auth/application` produces an entry labelled from `relationship.field`, naming the target bounded context's table, with explicit `from`/`to`; verify it fails with no entry produced
+- [ ] 2.2 Open the gate at `relations-builder.ts:146` for the cross-BC case and add the cross-BC entry builder beside the existing same-BC ones; verify 2.1 passes
+- [ ] 2.3 Write a FAILING test for the cross-BC many-relation shape (one-to-many and many-to-many), asserting an explicit `from`/`to` pair rather than a bare accessor, and verify it fails
+- [ ] 2.4 Implement the cross-BC many-relation entry; verify 2.3 passes
+- [ ] 2.5 Verify no regression on same-bounded-context entries: the full `pnpm cli:test` suite is green and the pre-existing same-BC entry tests are byte-identical in expectation
+
+## 3. Upsert the entry at the merged assembly point
+
+- [ ] 3.1 Write a FAILING test: upserting one cross-BC entry into a fixture assembly file adds the property inside `crossBcRelations` AND the matching named union property in `auroraDrizzleRelations`; verify it fails
+- [ ] 3.2 Implement the assembly-point upsert by extending the existing ts-morph mechanism (same structural-anchor approach as `upsertBcRelationsFile`, not text markers); verify 3.1 passes
+- [ ] 3.3 Write a FAILING test for per-entry idempotency — applying the same entry twice yields identical file content, and a different entry for a registered key replaces that property in place while every other property is untouched; verify it fails, then verify it passes after 3.2 is complete
+- [ ] 3.4 Write a FAILING test that the union property preserves the table's OWN-BC relations (own set and cross set both present, neither replacing the other); implement and verify it passes
+- [ ] 3.5 Write a FAILING test that a reshaped or missing assembly file is a reported no-op rather than a clobber or a throw (mirroring the existing "non-canonical shape is skipped with a warning" safety valve); implement and verify it passes
+
+## 4. Resolution gate and skip reporting
+
+- [ ] 4.1 Write a FAILING test: a declared cross-BC relation whose target module has a YAML in `cliter/` but NO generated module in the backend produces no entry AND emits a report naming the relation and the unresolved target; verify it fails
+- [ ] 4.2 Implement the resolution check against the generated backend module (NOT against the presence of a YAML) plus the skip report; verify 4.1 passes
+- [ ] 4.3 Write a FAILING test that a run containing unresolvable targets still completes and still writes every resolvable entry; implement and verify it passes
+- [ ] 4.4 Verify the report reaches the operator: run the generator over a fixture with at least one unresolvable pair and confirm the skip line appears in the output naming both sides
+
+## 5. Either endpoint completes the pair
+
+- [ ] 5.1 Write a FAILING test: generating module `A` (target `B` absent) writes nothing for `A`→`B`, and generating `B` afterwards writes the `A`→`B` entry while modifying no other property; verify it fails
+- [ ] 5.2 Implement the bidirectional trigger — generating a module re-evaluates every declared cross-BC relation whose source OR target is that module; verify 5.1 passes
+- [ ] 5.3 Write a FAILING test for the order-independence acceptance property: generating the pair A-then-B and B-then-A from the same starting file yields BYTE-IDENTICAL assembly files; verify it fails, then implement until it passes
+- [ ] 5.4 Verify the property holds for three or more bounded contexts interleaved, not just a single pair
+
+## 6. Expose the cross-BC navigation field in the GraphQL schema
+
+- [ ] 6.1 Write a FAILING test: an aggregate declaring a many-to-many whose target lives in another bounded context emits the navigation list field in its generated schema definition, as a NULLABLE list per the existing navigation-field rule; verify it fails
+- [ ] 6.2 Implement the SDL emission for the cross-BC navigation field; verify 6.1 passes
+- [ ] 6.3 Verify `hub.app.accounts` end to end against a fixture: the schema exposes `accounts` on the owning aggregate AND the relations entry exists — both halves, since either alone leaves the relation broken
+
+## 7. Switch the assembly file over
+
+- [ ] 7.1 Extend `backend/src/@config/drizzle/aurora-drizzle-schema.spec.ts` to pin the GENERATED cross-BC shape (entry count per table and the union invariant) BEFORE any generated output replaces the hand-written block, and verify the extended spec passes against the current hand-written file
+- [ ] 7.2 Rewrite the assembly file's header doc comment: record that the cross-BC block is generated, why a single assembly point is still irreducible, and — stated openly, not buried — the single-database assumption the whole mechanism rests on; verify the previous measured explanation is UPDATED rather than deleted
+- [ ] 7.3 Regenerate one bounded context that declares cross-BC relations, reconcile its `.origin` files, and verify the generated cross-BC entries match what 7.1 pinned
+- [ ] 7.4 Regenerate the remaining bounded contexts that declare cross-BC relations — `business-partner-portal`, `hub`, `o-auth`, `reporting`, `dashboard`, `iam`, `production-planning`, `biller` — per bounded context, never module-by-module; verify `pnpm --filter aurora-back test` is green and no legitimate customization was clobbered
+- [ ] 7.5 Verify the two measured runtime failures are closed: `hub.app.accounts` and `biller.billingRun.launchedByAccount` resolve instead of raising `Unknown relation`
+- [ ] 7.6 Verify the DI boot probe still passes (`app.e2e-spec`), since the assembly file feeds the global Drizzle engine and a malformed relations object fails at boot
+
+## 8. Resolve the one inconsistency the investigation surfaced
+
+- [ ] 8.1 Determine whether `hub.app.application` is genuinely loadable on the four HUB read paths, given that BR-HUB-APP-003 states `hubSanitizeEagerLoads()` strips `relations`/`include` there while the frontend consumes `application.name` as a sortable, filterable column; verify by measurement (a request, or a test over the handler), not by reading
+- [ ] 8.2 Record the answer in the change folder and, if it reveals a real gap in either the rule or the sanitisation, raise it as its own task rather than widening this change; verify a written conclusion exists either way
+
+## 9. Documentation and mirror
+
+- [ ] 9.1 Update `docs/PRD-RELACIONES-CRUZADAS.md` to record that the emission gate is closed and how a cross-BC relation now reaches the resolving layer; verify the document no longer describes the hand-written block as the mechanism
+- [ ] 9.2 Regenerate the packager mirror so `packages/cli/src/templates/monorepo/docs/` matches its source, and verify the CLI template drift check passes on the diff
+
+## 10. Spec conformity (FRESH context, read-only verifier, NOT the implementer)
+
+- [ ] 10.1 Walk EVERY requirement and scenario in `specs/backend-module-generator/spec.md` and classify each as implemented, partial, or missing, citing evidence as `file:line` plus the covering test; checked boxes above are self-reported and do NOT count as evidence. Verifier gets Read/Grep/Glob plus Bash for scoped tests only — it never edits code. Any partial or missing requirement returns to implementation BEFORE task 11 runs
+
+## 11. Security review (FRESH context, NOT the implementer)
+
+- [ ] 11.1 Run `/security-review` over the change's diff. It MUST reach an explicit verdict on the declared surface: systematising cross-BC emission systematises cross-BC filtering, ordering and searching through `relationsFilterToSQL()` against the merged registry, and `hub.app.application` targets the aggregate holding the one-shot OAuth secret. Confirm the masked-property query guard still rejects a masked property referenced through the relational path (BR-IAM-USER-002, BR-OAUTH-ACCESSTOKEN-002), and record whether exposing a related bounded context's NON-masked columns for filtering and ordering is intended. Confirmed findings are fixed before task 12
+
+## 12. Final verification (FRESH context, NOT the implementer)
+
+- [ ] 12.1 Run `judgment-day` (blind dual review → fix confirmed findings → re-judge) over the full diff. The review MUST judge TEST QUALITY, not presence: for each new test ask "would this FAIL if I broke the logic it covers?", and treat a test that passes regardless or only asserts a mock as a finding to fix
+- [ ] 12.2 Verify the whole gate is green before archive: `pnpm cli:test` and `pnpm --filter aurora-back test` both pass, the order-independence property of 5.3 holds, and every task above is either checked with evidence or explicitly deferred with its owner named
