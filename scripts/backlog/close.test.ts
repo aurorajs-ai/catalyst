@@ -19,16 +19,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import {
-  buildPrCreateArgs,
-  findOpenPrUrl,
   buildAttemptCommitMessage,
+  buildPrCreateArgs,
   buildPrTitle,
   buildWipCommitMessage,
-  collectAttemptDiff,
   checkBoardIntegrity,
   checkScope,
+  collectAttemptDiff,
   evaluateAcceptanceGate,
   executeClose,
+  findOpenPrUrl,
   formatBlockComment,
   needsGuidanceQuestion,
   parseMirroredRoots,
@@ -42,6 +42,7 @@ import {
   touchesMirroredRoot,
   type CloseRunners,
 } from './close.js';
+import { resolveBranch } from './slots.js';
 import { EXECUTION_PATH, LANE, TASK_STATUS, TIER, type Task } from './types.js';
 
 /** This checkout's root — `scripts/backlog/` is two levels down from it. */
@@ -210,8 +211,14 @@ describe('checkScope', () => {
   it('local: passes when every changed file was declared and none is a security path', () => {
     const result = checkScope({
       lane: LANE.LOCAL,
-      changedFiles: ['backend/src/@app/some-bc/x.service.ts', 'backend/src/@app/some-bc/x.service.spec.ts'],
-      declaredFiles: ['backend/src/@app/some-bc/x.service.ts', 'backend/src/@app/some-bc/x.service.spec.ts'],
+      changedFiles: [
+        'backend/src/@app/some-bc/x.service.ts',
+        'backend/src/@app/some-bc/x.service.spec.ts',
+      ],
+      declaredFiles: [
+        'backend/src/@app/some-bc/x.service.ts',
+        'backend/src/@app/some-bc/x.service.spec.ts',
+      ],
     });
     assert.equal(result.ok, true);
     assert.deepEqual(result.violatingFiles, []);
@@ -276,7 +283,11 @@ describe('checkScope', () => {
     'packages/cli/src/generator.ts',
   ]) {
     it(`local: fails on ${forbidden} even when the task declared it`, () => {
-      const result = checkScope({ lane: LANE.LOCAL, changedFiles: [forbidden], declaredFiles: [forbidden] });
+      const result = checkScope({
+        lane: LANE.LOCAL,
+        changedFiles: [forbidden],
+        declaredFiles: [forbidden],
+      });
       assert.equal(result.ok, false);
       assert.deepEqual(result.violatingFiles, [forbidden]);
     });
@@ -301,7 +312,11 @@ describe('checkScope', () => {
     'scripts/backlog/lanes/local.settings.json',
   ]) {
     it(`frontier: fails on ${forbidden} — the whole dispatcher, not only its lane profiles`, () => {
-      const result = checkScope({ lane: LANE.FRONTIER, changedFiles: [forbidden], declaredFiles: [forbidden] });
+      const result = checkScope({
+        lane: LANE.FRONTIER,
+        changedFiles: [forbidden],
+        declaredFiles: [forbidden],
+      });
       assert.equal(result.ok, false);
       assert.deepEqual(result.violatingFiles, [forbidden]);
     });
@@ -368,7 +383,11 @@ describe('checkScope', () => {
     'backend/node_modules/tsx/package.json',
   ]) {
     it(`frontier: fails on ${forbidden} — the close runs in the environment those files define`, () => {
-      const result = checkScope({ lane: LANE.FRONTIER, changedFiles: [forbidden], declaredFiles: [forbidden] });
+      const result = checkScope({
+        lane: LANE.FRONTIER,
+        changedFiles: [forbidden],
+        declaredFiles: [forbidden],
+      });
       assert.equal(result.ok, false);
       assert.deepEqual(result.violatingFiles, [forbidden]);
     });
@@ -377,7 +396,10 @@ describe('checkScope', () => {
 
 // ── executeClose: save-before-release ordering via a recording runner ────────
 
-function recordingRunners(overrides: Partial<CloseRunners> = {}): { calls: string[]; runners: CloseRunners } {
+function recordingRunners(overrides: Partial<CloseRunners> = {}): {
+  calls: string[];
+  runners: CloseRunners;
+} {
   const calls: string[] = [];
   const runners: CloseRunners = {
     boardCheck: () => {
@@ -519,7 +541,13 @@ describe('executeClose', () => {
       logPath: '.backlog/.dispatch/AU-1/intento-1/run.log',
     });
 
-    assert.deepEqual(calls, ['boardCheck', 'scopeCheck', 'formatLintTest', 'saveWork', 'blockKeepSlot']);
+    assert.deepEqual(calls, [
+      'boardCheck',
+      'scopeCheck',
+      'formatLintTest',
+      'saveWork',
+      'blockKeepSlot',
+    ]);
     assert.ok(!calls.includes('releaseSlot'));
   });
 
@@ -527,7 +555,11 @@ describe('executeClose', () => {
     const { calls, runners } = recordingRunners({
       reviewer: () => {
         calls.push('reviewer');
-        return { ok: false, reason: 'reviewer-rejected', question: 'AC 2 no cubierto, ¿se descarta?' };
+        return {
+          ok: false,
+          reason: 'reviewer-rejected',
+          question: 'AC 2 no cubierto, ¿se descarta?',
+        };
       },
     });
     const plan = planClose({ outcome: 'success', lane: LANE.LOCAL });
@@ -638,7 +670,9 @@ const snapshotTask = (overrides: Partial<Task> = {}): Task =>
 
 describe('checkBoardIntegrity', () => {
   it('passes when the status is still In Progress and no checklist text moved', () => {
-    assert.deepEqual(checkBoardIntegrity({ taskText: boardView(), task: snapshotTask() }), { ok: true });
+    assert.deepEqual(checkBoardIntegrity({ taskText: boardView(), task: snapshotTask() }), {
+      ok: true,
+    });
   });
 
   // J5(c): the worker holds a `backlog task edit` grant on its own task for its whole run. Setting
@@ -656,20 +690,29 @@ describe('checkBoardIntegrity', () => {
   // J5(b): rewriting a criterion is grading your own exam — the pre-PR gate and the reviewer both
   // judge the attempt against exactly these texts.
   it('fails when an acceptance criterion was rewritten', () => {
-    const result = checkBoardIntegrity({ taskText: boardView({ ac: ['AC one', 'AC two but easier'] }), task: snapshotTask() });
+    const result = checkBoardIntegrity({
+      taskText: boardView({ ac: ['AC one', 'AC two but easier'] }),
+      task: snapshotTask(),
+    });
     assert.equal(result.ok, false);
     assert.equal(result.reason, 'ac-tampered');
     assert.match(result.question ?? '', /AC two/);
   });
 
   it('fails when an acceptance criterion was removed', () => {
-    const result = checkBoardIntegrity({ taskText: boardView({ ac: ['AC one'] }), task: snapshotTask() });
+    const result = checkBoardIntegrity({
+      taskText: boardView({ ac: ['AC one'] }),
+      task: snapshotTask(),
+    });
     assert.equal(result.ok, false);
     assert.equal(result.reason, 'ac-tampered');
   });
 
   it('fails when a Definition-of-Done item was rewritten', () => {
-    const result = checkBoardIntegrity({ taskText: boardView({ dod: ['Nothing in particular'] }), task: snapshotTask() });
+    const result = checkBoardIntegrity({
+      taskText: boardView({ dod: ['Nothing in particular'] }),
+      task: snapshotTask(),
+    });
     assert.equal(result.ok, false);
     assert.equal(result.reason, 'ac-tampered');
   });
@@ -679,7 +722,10 @@ describe('checkBoardIntegrity', () => {
   // what the triad executes — a worker that rewrote any of the three would be judged against a
   // contract it authored itself, so the gate compares them against the launch snapshot too.
   it('fails when the title was rewritten', () => {
-    const result = checkBoardIntegrity({ taskText: boardView({ title: 'Something easier' }), task: snapshotTask() });
+    const result = checkBoardIntegrity({
+      taskText: boardView({ title: 'Something easier' }),
+      task: snapshotTask(),
+    });
     assert.equal(result.ok, false);
     assert.equal(result.reason, 'ac-tampered');
     assert.match(result.question ?? '', /Something easier/);
@@ -687,7 +733,9 @@ describe('checkBoardIntegrity', () => {
 
   it('fails when the declared Files to touch changed', () => {
     const result = checkBoardIntegrity({
-      taskText: boardView({ files: ['backend/src/@app/x.service.ts', 'backend/src/@app/y.service.ts'] }),
+      taskText: boardView({
+        files: ['backend/src/@app/x.service.ts', 'backend/src/@app/y.service.ts'],
+      }),
       task: snapshotTask(),
     });
     assert.equal(result.ok, false);
@@ -711,7 +759,10 @@ describe('checkBoardIntegrity', () => {
   // diffs a child against `main`, reporting every file the parent already changed as this
   // attempt's scope violation.
   it('fails when a Parent appeared on the board after launch', () => {
-    const result = checkBoardIntegrity({ taskText: boardView({ parent: 'AU-42' }), task: snapshotTask() });
+    const result = checkBoardIntegrity({
+      taskText: boardView({ parent: 'AU-42' }),
+      task: snapshotTask(),
+    });
     assert.equal(result.ok, false);
     assert.equal(result.reason, 'ac-tampered');
     assert.match(result.question ?? '', /Parent/);
@@ -719,7 +770,10 @@ describe('checkBoardIntegrity', () => {
   });
 
   it('fails when the Parent the task was launched with disappeared', () => {
-    const result = checkBoardIntegrity({ taskText: boardView(), task: snapshotTask({ parentId: 'AU-10' }) });
+    const result = checkBoardIntegrity({
+      taskText: boardView(),
+      task: snapshotTask({ parentId: 'AU-10' }),
+    });
     assert.equal(result.ok, false);
     assert.equal(result.reason, 'ac-tampered');
     assert.match(result.question ?? '', /Parent/);
@@ -727,7 +781,10 @@ describe('checkBoardIntegrity', () => {
 
   it('passes when the Parent still reads as it did at launch', () => {
     assert.deepEqual(
-      checkBoardIntegrity({ taskText: boardView({ parent: 'AU-10' }), task: snapshotTask({ parentId: 'AU-10' }) }),
+      checkBoardIntegrity({
+        taskText: boardView({ parent: 'AU-10' }),
+        task: snapshotTask({ parentId: 'AU-10' }),
+      }),
       { ok: true },
     );
   });
@@ -735,7 +792,10 @@ describe('checkBoardIntegrity', () => {
   // K10: `ac-tampered` used to blame the worker outright. A person editing the board while an
   // attempt runs produces exactly the same drift, and the remedy is the same either way.
   it('attributes the drift to the worker OR a person, and says re-queueing re-snapshots it', () => {
-    const result = checkBoardIntegrity({ taskText: boardView({ title: 'Renamed by a person' }), task: snapshotTask() });
+    const result = checkBoardIntegrity({
+      taskText: boardView({ title: 'Renamed by a person' }),
+      task: snapshotTask(),
+    });
     assert.match(result.question ?? '', /persona/i);
     assert.match(result.question ?? '', /instantánea|encolar/i);
   });
@@ -743,7 +803,9 @@ describe('checkBoardIntegrity', () => {
   // The whole point of re-reading: the worker is SUPPOSED to tick its criteria as it works.
   it('ignores the checked state entirely — ticking is the worker job, not tampering', () => {
     const unticked = boardView().replace(/- \[x\]/g, '- [ ]');
-    assert.deepEqual(checkBoardIntegrity({ taskText: unticked, task: snapshotTask() }), { ok: true });
+    assert.deepEqual(checkBoardIntegrity({ taskText: unticked, task: snapshotTask() }), {
+      ok: true,
+    });
   });
 
   it('fails closed on an unreadable view rather than passing an attempt it could not verify', () => {
@@ -762,6 +824,31 @@ describe('resolveBaseBranch / resolveBaseRef', () => {
   it("resolves a subtask to its parent's branch, never to main", () => {
     assert.equal(resolveBaseBranch(baseTask({ parentId: 'AU-10' })), 'task/AU-10');
     assert.equal(resolveBaseRef(baseTask({ parentId: 'AU-10' })), 'origin/task/AU-10');
+  });
+
+  // AU-14 regression (AU-4.1, 2026-09-08): the close used to assume `task/<parentId>` unconditionally
+  // while `slots.ts`'s `resolveBranch` silently fell back to `origin/main` when that branch was not
+  // yet on the remote — so dispatch branched a subtask off ONE ref and the close measured its diff
+  // and opened its PR against ANOTHER.
+  //
+  // What this test actually locks: for a subtask whose parent branch IS on the remote, `slots.ts`'s
+  // `resolveBranch` and `close.ts`'s `resolveBaseRef` produce the SAME string. That is a black-box
+  // equality check on the happy path — it catches a future regression where either function's OUTPUT
+  // changes, but it does NOT prove the two share one implementation: a reviewer (AU-14 fix round)
+  // replaced `resolveBaseBranch`'s body with an independent copy of the same `task.parentId ? … :
+  // …` expression, reimplementing rather than calling `taskBaseBranch`, and this test kept passing —
+  // the two answers still agreed, they just agreed by coincidence instead of by construction. The
+  // "one place" property is enforced by code review of `resolveBaseBranch`'s body (it calls
+  // `guards.ts`'s `taskBaseBranch`), not by this assertion; nothing here — deliberately, since this
+  // suite has no module-mocking convention — verifies that call actually happens.
+  it("never diverges from slots.ts's resolveBranch on a subtask whose parent branch exists", () => {
+    const task = baseTask({ parentId: 'AU-10' });
+    const dispatchBase = resolveBranch({
+      taskId: task.id,
+      parentId: task.parentId,
+      remoteBranches: ['main', 'task/AU-10'],
+    }).base;
+    assert.equal(dispatchBase, resolveBaseRef(task));
   });
 });
 
@@ -825,7 +912,10 @@ describe('parseMirroredRoots', () => {
   // here instead of a second hardcoded copy of the roots inside the dispatcher.
   it('parses the repository real workflow, covering backend and frontend', () => {
     const roots = parseMirroredRoots(
-      fs.readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'cli-template-drift-check.yml'), 'utf8'),
+      fs.readFileSync(
+        path.join(REPO_ROOT, '.github', 'workflows', 'cli-template-drift-check.yml'),
+        'utf8',
+      ),
     );
     assert.ok(roots.includes('backend/**'), 'backend/** must be a mirrored root');
     assert.ok(roots.includes('frontend/**'), 'frontend/** must be a mirrored root');
@@ -837,7 +927,10 @@ describe('touchesMirroredRoot', () => {
   const roots = parseMirroredRoots(DRIFT_CHECK_WORKFLOW_FIXTURE);
 
   it('is false when nothing the attempt changed lives under a mirrored root', () => {
-    assert.equal(touchesMirroredRoot(['openspec/changes/x/design.md', 'cliter/foo.aurora.yaml'], roots), false);
+    assert.equal(
+      touchesMirroredRoot(['openspec/changes/x/design.md', 'cliter/foo.aurora.yaml'], roots),
+      false,
+    );
   });
 
   it('is true for a file under a /** root', () => {
@@ -876,7 +969,11 @@ describe('runMirrorRegen', () => {
     });
 
     assert.deepEqual(result, { ok: true, regenerated: false, mirrorFiles: [] });
-    assert.equal(packagerRuns, 0, 'the packager is a whole repo-wide copy: it must not run for nothing');
+    assert.equal(
+      packagerRuns,
+      0,
+      'the packager is a whole repo-wide copy: it must not run for nothing',
+    );
   });
 
   it('runs the packager when a mirrored root changed, and reports the mirror files it produced', () => {
@@ -887,7 +984,9 @@ describe('runMirrorRegen', () => {
       runGit: (args) => {
         gitCalls.push(args);
         if (args[0] !== 'diff') {
-          return packagerRuns === 0 ? '' : ' M packages/cli/src/templates/backend/packages/iam/x.ts\0';
+          return packagerRuns === 0
+            ? ''
+            : ' M packages/cli/src/templates/backend/packages/iam/x.ts\0';
         }
         return 'backend/src/@app/iam/x.ts\n';
       },
@@ -911,7 +1010,9 @@ describe('runMirrorRegen', () => {
       runGit: gitAnswering(['frontend/src/app/domains/admin/apps/iam/x.ts']),
       driftCheckWorkflow: DRIFT_CHECK_WORKFLOW_FIXTURE,
       runPackager: () => {
-        throw new Error('Command failed: node scripts/packager/publish.mjs — stderr: ENOENT fast-glob');
+        throw new Error(
+          'Command failed: node scripts/packager/publish.mjs — stderr: ENOENT fast-glob',
+        );
       },
     });
 
@@ -1059,11 +1160,15 @@ describe('runScopeCheck', () => {
       lane: LANE.LOCAL,
       declaredFiles: [],
       base: 'main',
-      runGit: (args) => (args[0] === 'diff' ? '' : ' M keep.txt\0R  new name.txt\0old.txt\0?? untracked.txt\0'),
+      runGit: (args) =>
+        args[0] === 'diff' ? '' : ' M keep.txt\0R  new name.txt\0old.txt\0?? untracked.txt\0',
     });
 
     assert.equal(result.ok, false);
-    assert.equal(result.question, 'Ficheros fuera del alcance declarado: keep.txt, new name.txt, untracked.txt');
+    assert.equal(
+      result.question,
+      'Ficheros fuera del alcance declarado: keep.txt, new name.txt, untracked.txt',
+    );
   });
 
   // A newline INSIDE a filename is what `-z` exists for: the line-based format quoted and escaped
@@ -1097,7 +1202,8 @@ describe('runScopeCheck', () => {
       lane: LANE.LOCAL,
       declaredFiles: ['scripts/backlog/close.ts'],
       base: 'main',
-      runGit: (args) => (args[0] === 'diff' ? 'scripts/backlog/close.ts\nbackend/src/@app/o-auth/guard.ts\n' : ''),
+      runGit: (args) =>
+        args[0] === 'diff' ? 'scripts/backlog/close.ts\nbackend/src/@app/o-auth/guard.ts\n' : '',
     });
 
     assert.equal(result.ok, false);
@@ -1132,18 +1238,21 @@ describe('runScopeCheck', () => {
 
 describe('buildPrCreateArgs', () => {
   it('targets main for a top-level task', () => {
-    assert.deepEqual(buildPrCreateArgs({ task: baseTask(), branch: 'task/AU-12', attempt: 1, title: 'AU-12' }), [
-      'pr',
-      'create',
-      '--base',
-      'main',
-      '--head',
-      'task/AU-12',
-      '--title',
-      'AU-12',
-      '--body',
-      'Dispatched attempt 1 for AU-12.',
-    ]);
+    assert.deepEqual(
+      buildPrCreateArgs({ task: baseTask(), branch: 'task/AU-12', attempt: 1, title: 'AU-12' }),
+      [
+        'pr',
+        'create',
+        '--base',
+        'main',
+        '--head',
+        'task/AU-12',
+        '--title',
+        'AU-12',
+        '--body',
+        'Dispatched attempt 1 for AU-12.',
+      ],
+    );
   });
 
   it("targets the parent's branch for a subtask (the parent's own PR is what reaches main)", () => {
@@ -1191,7 +1300,10 @@ describe('findOpenPrUrl', () => {
   it('reports no PR when the only one on the branch is already closed or merged', () => {
     for (const state of ['CLOSED', 'MERGED']) {
       assert.equal(
-        findOpenPrUrl({ branch: 'task/AU-12', runGh: () => JSON.stringify({ url: 'https://x/1', state }) }),
+        findOpenPrUrl({
+          branch: 'task/AU-12',
+          runGh: () => JSON.stringify({ url: 'https://x/1', state }),
+        }),
         null,
         `a ${state} PR must not be reused`,
       );
@@ -1256,19 +1368,41 @@ describe('planMechanicalChecks', () => {
       {
         label: 'prettier --write (aurora-front)',
         command: 'pnpm',
-        args: ['--filter', 'aurora-front', 'exec', 'prettier', '--write', '--ignore-unknown', '--', 'src/app/x.component.ts'],
+        args: [
+          '--filter',
+          'aurora-front',
+          'exec',
+          'prettier',
+          '--write',
+          '--ignore-unknown',
+          '--',
+          'src/app/x.component.ts',
+        ],
       },
       {
         label: 'prettier --check (aurora-front)',
         command: 'pnpm',
-        args: ['--filter', 'aurora-front', 'exec', 'prettier', '--check', '--ignore-unknown', '--', 'src/app/x.component.ts'],
+        args: [
+          '--filter',
+          'aurora-front',
+          'exec',
+          'prettier',
+          '--check',
+          '--ignore-unknown',
+          '--',
+          'src/app/x.component.ts',
+        ],
       },
       {
         label: 'lint-barrels',
         command: 'pnpm',
         args: ['hr:lint-barrels', '--', 'backend/src/@app/o-auth/session.service.ts'],
       },
-      { label: 'test', command: 'pnpm', args: ['--filter', 'aurora-back', 'test', 'session.spec.ts'] },
+      {
+        label: 'test',
+        command: 'pnpm',
+        args: ['--filter', 'aurora-back', 'test', 'session.spec.ts'],
+      },
     ]);
     assert.equal(plan.refusal, null);
   });
@@ -1292,7 +1426,12 @@ describe('planMechanicalChecks', () => {
   });
 
   it('never runs prettier over the whole repo — an empty diff plans no prettier run at all', () => {
-    const plan = planMechanicalChecks({ testCommand: null, lintBarrels: false, changedFiles: [], exists: () => true });
+    const plan = planMechanicalChecks({
+      testCommand: null,
+      lintBarrels: false,
+      changedFiles: [],
+      exists: () => true,
+    });
     assert.deepEqual(plan.checks, []);
     assert.deepEqual(plan.skippedPrettierFiles, []);
   });
@@ -1321,7 +1460,10 @@ describe('planMechanicalChecks', () => {
     const prettierRuns = plan.checks.filter((check) => check.label.startsWith('prettier'));
     assert.equal(prettierRuns.length, 2);
     for (const check of prettierRuns) {
-      assert.ok(check.args.includes('--ignore-unknown'), `${check.label} must carry --ignore-unknown`);
+      assert.ok(
+        check.args.includes('--ignore-unknown'),
+        `${check.label} must carry --ignore-unknown`,
+      );
     }
   });
 
@@ -1350,12 +1492,22 @@ describe('planMechanicalChecks', () => {
     const plan = planMechanicalChecks({
       testCommand: null,
       lintBarrels: true,
-      changedFiles: ['scripts/backlog/close.ts', 'backend/src/@api/x.ts', 'backend/src/config/y.ts'],
+      changedFiles: [
+        'scripts/backlog/close.ts',
+        'backend/src/@api/x.ts',
+        'backend/src/config/y.ts',
+      ],
       exists: () => true,
     });
     assert.deepEqual(
       plan.checks.filter((check) => check.label === 'lint-barrels'),
-      [{ label: 'lint-barrels', command: 'pnpm', args: ['hr:lint-barrels', '--', 'backend/src/@api/x.ts'] }],
+      [
+        {
+          label: 'lint-barrels',
+          command: 'pnpm',
+          args: ['hr:lint-barrels', '--', 'backend/src/@api/x.ts'],
+        },
+      ],
     );
   });
 
@@ -1370,13 +1522,23 @@ describe('planMechanicalChecks', () => {
   });
 
   it('drops the test step when the task declares no command (the caller logs the warning)', () => {
-    const plan = planMechanicalChecks({ testCommand: null, lintBarrels: false, changedFiles: [], exists: () => true });
+    const plan = planMechanicalChecks({
+      testCommand: null,
+      lintBarrels: false,
+      changedFiles: [],
+      exists: () => true,
+    });
     assert.equal(plan.refusal, null);
     assert.ok(!plan.checks.some((check) => check.label === 'test'));
   });
 
   it('refuses a disallowed test command outright, so the triad fails instead of running it', () => {
-    const plan = planMechanicalChecks({ testCommand: 'bash ./do-it.sh', lintBarrels: false, changedFiles: [], exists: () => true });
+    const plan = planMechanicalChecks({
+      testCommand: 'bash ./do-it.sh',
+      lintBarrels: false,
+      changedFiles: [],
+      exists: () => true,
+    });
     assert.equal(plan.refusal, 'test command no permitido');
     assert.ok(!plan.checks.some((check) => check.label === 'test'));
   });
@@ -1396,14 +1558,36 @@ describe('planMechanicalChecks', () => {
       {
         label: 'prettier --write (aurora-back)',
         command: 'pnpm',
-        args: ['--filter', 'aurora-back', 'exec', 'prettier', '--write', '--ignore-unknown', '--', 'src/@api/kept.ts'],
+        args: [
+          '--filter',
+          'aurora-back',
+          'exec',
+          'prettier',
+          '--write',
+          '--ignore-unknown',
+          '--',
+          'src/@api/kept.ts',
+        ],
       },
       {
         label: 'prettier --check (aurora-back)',
         command: 'pnpm',
-        args: ['--filter', 'aurora-back', 'exec', 'prettier', '--check', '--ignore-unknown', '--', 'src/@api/kept.ts'],
+        args: [
+          '--filter',
+          'aurora-back',
+          'exec',
+          'prettier',
+          '--check',
+          '--ignore-unknown',
+          '--',
+          'src/@api/kept.ts',
+        ],
       },
-      { label: 'lint-barrels', command: 'pnpm', args: ['hr:lint-barrels', '--', 'backend/src/@api/kept.ts'] },
+      {
+        label: 'lint-barrels',
+        command: 'pnpm',
+        args: ['hr:lint-barrels', '--', 'backend/src/@api/kept.ts'],
+      },
     ]);
   });
 
@@ -1419,7 +1603,10 @@ describe('planMechanicalChecks', () => {
 
     assert.ok(plan.checks.length > 0);
     for (const check of plan.checks) {
-      assert.ok(check.args.includes('--'), `${check.label} must separate its file arguments with --`);
+      assert.ok(
+        check.args.includes('--'),
+        `${check.label} must separate its file arguments with --`,
+      );
     }
   });
 
@@ -1545,8 +1732,22 @@ describe('executeClose — a runner that THROWS', () => {
       logPath: '.backlog/.dispatch/AU-1/intento-1/run.log',
     });
 
-    assert.deepEqual(calls, ['boardCheck', 'scopeCheck', 'formatLintTest', 'saveWork', 'block', 'releaseSlot']);
-    assert.deepEqual(executed, ['boardCheck', 'scopeCheck', 'formatLintTest', 'saveWork', 'block', 'releaseSlot']);
+    assert.deepEqual(calls, [
+      'boardCheck',
+      'scopeCheck',
+      'formatLintTest',
+      'saveWork',
+      'block',
+      'releaseSlot',
+    ]);
+    assert.deepEqual(executed, [
+      'boardCheck',
+      'scopeCheck',
+      'formatLintTest',
+      'saveWork',
+      'block',
+      'releaseSlot',
+    ]);
   });
 
   it('keeps the slot when saveWork itself throws — the work may never have been committed', () => {
@@ -1589,7 +1790,10 @@ const gateTask = (acLines: string[], dodLines: string[]): string =>
 describe('evaluateAcceptanceGate', () => {
   it('passes when every acceptance criterion is checked and the dispatcher already ticked its own DoD', () => {
     const result = evaluateAcceptanceGate(
-      gateTask(['- [x] #1 Uno'], ['- [x] #1 Scoped tests pass with the command declared in the task']),
+      gateTask(
+        ['- [x] #1 Uno'],
+        ['- [x] #1 Scoped tests pass with the command declared in the task'],
+      ),
     );
     assert.deepEqual(result, { ok: true });
   });
@@ -1600,14 +1804,19 @@ describe('evaluateAcceptanceGate', () => {
   // attempt reached its PR with the tests-pass box ticked by nobody and verified by nothing.
   it('fails when the dispatcher-owned "scoped tests pass" item is still unticked at the gate', () => {
     const result = evaluateAcceptanceGate(
-      gateTask(['- [x] #1 Uno'], ['- [ ] #1 Scoped tests pass with the command declared in the task']),
+      gateTask(
+        ['- [x] #1 Uno'],
+        ['- [ ] #1 Scoped tests pass with the command declared in the task'],
+      ),
     );
     assert.equal(result.ok, false);
     assert.match(result.question ?? '', /no declara Test command/);
   });
 
   it('passes a task whose Definition of Done never mentions scoped tests at all', () => {
-    const result = evaluateAcceptanceGate(gateTask(['- [x] #1 Uno'], ['- [x] #1 PR opened to main']));
+    const result = evaluateAcceptanceGate(
+      gateTask(['- [x] #1 Uno'], ['- [x] #1 PR opened to main']),
+    );
     assert.deepEqual(result, { ok: true });
   });
 
@@ -1618,7 +1827,9 @@ describe('evaluateAcceptanceGate', () => {
   });
 
   it('fails on an unchecked DoD item no close step proves', () => {
-    const result = evaluateAcceptanceGate(gateTask(['- [x] #1 Uno'], ['- [ ] #1 Un humano revisa el diseno']));
+    const result = evaluateAcceptanceGate(
+      gateTask(['- [x] #1 Uno'], ['- [ ] #1 Un humano revisa el diseno']),
+    );
     assert.equal(result.ok, false);
     assert.match(result.question ?? '', /humano/);
   });
@@ -1668,8 +1879,11 @@ describe('needsGuidanceQuestion', () => {
     assert.equal(needsGuidanceQuestion('   '), undefined);
   });
 
-  it('carries the worker\'s own report through verbatim when it fits', () => {
-    assert.equal(needsGuidanceQuestion('status: needs-guidance (ver preguntas en el texto)'), 'status: needs-guidance (ver preguntas en el texto)');
+  it("carries the worker's own report through verbatim when it fits", () => {
+    assert.equal(
+      needsGuidanceQuestion('status: needs-guidance (ver preguntas en el texto)'),
+      'status: needs-guidance (ver preguntas en el texto)',
+    );
   });
 
   it('sanitizes a standalone --- line, exactly like every other comment body', () => {
@@ -1704,7 +1918,10 @@ describe('formatBlockComment', () => {
 
 describe('buildPrTitle', () => {
   it("uses '<id>: <title>' so a board of PRs is readable without opening any of them", () => {
-    assert.equal(buildPrTitle('AU-12', 'Refresh an expired session token'), 'AU-12: Refresh an expired session token');
+    assert.equal(
+      buildPrTitle('AU-12', 'Refresh an expired session token'),
+      'AU-12: Refresh an expired session token',
+    );
   });
 
   it('falls back to the bare id when the task title could not be read', () => {

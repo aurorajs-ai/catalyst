@@ -27,7 +27,12 @@ import {
   type LocalLaneSettings,
 } from './launch.js';
 import { runMaintenance, type MaintenanceContext, type MaintenanceResult } from './maintenance.js';
-import { classifyStreamOutcome, extractResultText, planKindForOutcome, STREAM_OUTCOME } from './render.js';
+import {
+  classifyStreamOutcome,
+  extractResultText,
+  planKindForOutcome,
+  STREAM_OUTCOME,
+} from './render.js';
 import { acquireSlot, prepareSlot, releaseSlotAndDetach } from './slots.js';
 import {
   LANE,
@@ -36,8 +41,8 @@ import {
   type BoardLoad,
   type DispatchLock,
   type Lane,
-  type SlotInfo,
   type SettingsAllowRule,
+  type SlotInfo,
   type SlotRegistry,
   type Task,
 } from './types.js';
@@ -171,7 +176,9 @@ export interface CallbackTriggerEnv {
  * whatever the invoking shell's own environment happens to carry.
  */
 export function isDispatcherOwnedCallback(env: CallbackTriggerEnv): boolean {
-  return env.BACKLOG_DISPATCH_ACTIVE === '1' && Boolean(env.TASK_ID) && env.NEW_STATUS !== undefined;
+  return (
+    env.BACKLOG_DISPATCH_ACTIVE === '1' && Boolean(env.TASK_ID) && env.NEW_STATUS !== undefined
+  );
 }
 
 // ── Task selection: priority, then age ─────────────────────────────────────────
@@ -222,10 +229,15 @@ export interface RunOnceContext {
   attempt: (task: Task) => number;
   /** Sets the task `Blocked` with the guard's comment, and notifies. */
   onBlock: (task: Task, guardResult: { reason: GuardBlockReason; comment: string }) => void;
+  /**
+   * The live `git branch -r` list. Read by guard 4b (`checkParentBranchOnRemote`, via
+   * `evaluateGuards`) to refuse a subtask whose parent branch is not there BEFORE a slot is ever
+   * taken, and by `prepareSlot` just below to resolve the branch to check the slot out onto — the
+   * SAME list for both, so a guard that passed and the checkout that follows it can never disagree.
+   */
   remoteBranches: string[];
   /** Branch names other worktrees already have checked out (`git worktree list --porcelain`). */
   branchesCheckedOutElsewhere: string[];
-  parentBranchOf: (parentId: string) => string | null;
   runGit: (args: string[], cwd: string) => void;
   /**
    * Brings the slot's worktree into existence and installs it if the lockfile moved, returning the
@@ -390,9 +402,17 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
   // section. `null` only when the task carries no lane, which guard 1 blocks below anyway.
   const laneLaunch =
     selected.lane === LANE.FRONTIER
-      ? ({ lane: LANE.FRONTIER, settings: ctx.loadFrontierSettings(), settingsAllow: ctx.loadSettingsAllowRules(LANE.FRONTIER) } as const)
+      ? ({
+          lane: LANE.FRONTIER,
+          settings: ctx.loadFrontierSettings(),
+          settingsAllow: ctx.loadSettingsAllowRules(LANE.FRONTIER),
+        } as const)
       : selected.lane === LANE.LOCAL
-        ? ({ lane: LANE.LOCAL, settings: ctx.loadLocalSettings(), settingsAllow: ctx.loadSettingsAllowRules(LANE.LOCAL) } as const)
+        ? ({
+            lane: LANE.LOCAL,
+            settings: ctx.loadLocalSettings(),
+            settingsAllow: ctx.loadSettingsAllowRules(LANE.LOCAL),
+          } as const)
         : null;
   const guardResult = evaluateGuards(
     selected,
@@ -414,13 +434,20 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
             ctx.mainCheckoutPath,
           ),
         },
+    ctx.remoteBranches,
   );
   if (guardResult.kind === 'block') {
     ctx.onBlock(selected, guardResult);
-    return { maintenance: maintenanceResult, outcome: { kind: 'blocked', reason: guardResult.reason, taskId: selected.id } };
+    return {
+      maintenance: maintenanceResult,
+      outcome: { kind: 'blocked', reason: guardResult.reason, taskId: selected.id },
+    };
   }
   if (guardResult.kind === 'wait') {
-    return { maintenance: maintenanceResult, outcome: { kind: 'waiting', reason: guardResult.reason, taskId: selected.id } };
+    return {
+      maintenance: maintenanceResult,
+      outcome: { kind: 'waiting', reason: guardResult.reason, taskId: selected.id },
+    };
   }
 
   // guardResult.kind === 'launch': tier/lane/path are present (guard 1 already confirmed it).
@@ -432,14 +459,20 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
   // (spec: "Local-lane model readiness check" — "no worker process starts").
   if (resolved.kind === 'local' && !(await ctx.isLocalModelLoaded())) {
     ctx.onLocalModelMissing(selected);
-    return { maintenance: maintenanceResult, outcome: { kind: 'blocked', reason: 'local-model-not-loaded', taskId: selected.id } };
+    return {
+      maintenance: maintenanceResult,
+      outcome: { kind: 'blocked', reason: 'local-model-not-loaded', taskId: selected.id },
+    };
   }
 
   const acquireResult = acquireSlot(lane, selected.id, slots, limits.capacity);
   if (acquireResult.kind !== 'acquired') {
     // Guard 6 already checked capacity against the SAME registry, so this is unreachable in
     // practice; kept as a defensive requeue rather than a thrown error.
-    return { maintenance: maintenanceResult, outcome: { kind: 'waiting', reason: 'no-free-slot', taskId: selected.id } };
+    return {
+      maintenance: maintenanceResult,
+      outcome: { kind: 'waiting', reason: 'no-free-slot', taskId: selected.id },
+    };
   }
   const attempt = ctx.attempt(selected);
 
@@ -481,7 +514,10 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
     releaseTheSlot();
     ctx.removeLock(selected.id);
     ctx.onDispatchFailure(selected, error);
-    return { maintenance: maintenanceResult, outcome: { kind: 'blocked', reason: 'dispatch-failed', taskId: selected.id } };
+    return {
+      maintenance: maintenanceResult,
+      outcome: { kind: 'blocked', reason: 'dispatch-failed', taskId: selected.id },
+    };
   };
 
   let openSink: AttemptSink | null = null;
@@ -497,7 +533,7 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
     const prepared = prepareSlot({
       slotPath: slot.path,
       taskId: selected.id,
-      parentBranch: selected.parentId ? ctx.parentBranchOf(selected.parentId) : null,
+      parentId: selected.parentId,
       remoteBranches: ctx.remoteBranches,
       branchesCheckedOutElsewhere: ctx.branchesCheckedOutElsewhere,
       runGit: ctx.runGit,
@@ -507,9 +543,14 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
       // Another slot still has this task's branch checked out (a close that has not released yet).
       // Hand the slot back and leave the task `Queued`: git would refuse the checkout anyway, and
       // failing the whole pass over it would starve every other queued task.
-      console.warn(`entry.ts: ${selected.id} waits — ${prepared.ref} is checked out in another slot.`);
+      console.warn(
+        `entry.ts: ${selected.id} waits — ${prepared.ref} is checked out in another slot.`,
+      );
       releaseTheSlot();
-      return { maintenance: maintenanceResult, outcome: { kind: 'waiting', reason: 'branch-in-use', taskId: selected.id } };
+      return {
+        maintenance: maintenanceResult,
+        outcome: { kind: 'waiting', reason: 'branch-in-use', taskId: selected.id },
+      };
     }
 
     const nowIso = new Date().toISOString();
@@ -610,7 +651,10 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
       console.error(
         `entry.ts: ${selected.id} is no longer locked by this pass (pid ${ctx.currentPid}); skipping its close.`,
       );
-      return { maintenance: maintenanceResult, outcome: { kind: 'dispatched', taskId: selected.id, closeExecuted: [] } };
+      return {
+        maintenance: maintenanceResult,
+        outcome: { kind: 'dispatched', taskId: selected.id, closeExecuted: [] },
+      };
     }
 
     const logPath = ctx.logPathFor(selected.id, attempt);
@@ -649,7 +693,10 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
       maxAttempts: limits.maxAttempts,
     });
 
-    return { maintenance: maintenanceResult, outcome: { kind: 'dispatched', taskId: selected.id, closeExecuted: executed } };
+    return {
+      maintenance: maintenanceResult,
+      outcome: { kind: 'dispatched', taskId: selected.id, closeExecuted: executed },
+    };
   } finally {
     span.sink.stopHeartbeat();
   }

@@ -44,8 +44,8 @@ import {
   findOpenPrUrl,
   formatBlockComment,
   planMechanicalChecks,
-  runMirrorRegen,
   resolveBaseRef,
+  runMirrorRegen,
   runScopeCheck,
   type CloseRunners,
 } from './close.js';
@@ -67,8 +67,8 @@ import {
   killProcessTree,
   loadLaneConfig,
   loadSettingsAllowRules,
-  settingsSourcePaths,
   resetInjectorCache,
+  settingsSourcePaths,
   spawnWorker,
   type FrontierLaneSettings,
   type LocalLaneSettings,
@@ -113,14 +113,12 @@ import {
   parseTaskStatus,
   parseTaskTitle,
   parseTaskView,
-  parseTestCommand,
 } from './task-view.js';
 import {
   LANE,
   TASK_STATUS,
   type BoardLoad,
   type DispatchLock,
-  type SlotInfo,
   type SlotRegistry,
   type Task,
   type TaskStatus,
@@ -132,7 +130,8 @@ const SKILL_TRIGGERS_INDEX_FILE = '.claude/skills-triggers-index.json';
 const DELEGATION_CONTRACT_FILE = '.claude/skills/catalyst-delegation/SKILL.md';
 const WORKER_SYSTEM_PROMPT_PATH = '.claude/skills/catalyst-backlog/worker-system-prompt.md';
 /** The frontier addendum's TEMPLATE — rendered per attempt by `prompt.ts`'s `buildFrontierAddendum`. */
-const FRONTIER_ADDENDUM_TEMPLATE_PATH = '.claude/skills/catalyst-backlog/frontier-worker-addendum.md';
+const FRONTIER_ADDENDUM_TEMPLATE_PATH =
+  '.claude/skills/catalyst-backlog/frontier-worker-addendum.md';
 const LINT_BARRELS_SCRIPT = 'hr:lint-barrels';
 /**
  * How long a lock may go without a heartbeat before it counts as dead. Read by the maintenance
@@ -154,7 +153,10 @@ const DOD_PR_OPENED = /pr opened to main/i;
 // ── Board loader: `backlog task list/view --plain` → `Task[]` ─────────────────
 
 function viewTask(mainCheckoutPath: string, taskId: string): string {
-  return execFileSync('backlog', ['task', 'view', taskId, '--plain'], { cwd: mainCheckoutPath, encoding: 'utf8' });
+  return execFileSync('backlog', ['task', 'view', taskId, '--plain'], {
+    cwd: mainCheckoutPath,
+    encoding: 'utf8',
+  });
 }
 
 /** The board reads `loadBoard` needs, injected so the loader is testable without a real CLI. */
@@ -179,7 +181,10 @@ export function loadBoard(reader: BoardReader): BoardLoad {
   try {
     listOutput = reader.list();
   } catch (error) {
-    console.error('dispatch.ts: backlog task list failed; reporting an INCOMPLETE empty board:', error);
+    console.error(
+      'dispatch.ts: backlog task list failed; reporting an INCOMPLETE empty board:',
+      error,
+    );
     return { tasks: [], complete: false };
   }
 
@@ -188,7 +193,10 @@ export function loadBoard(reader: BoardReader): BoardLoad {
     try {
       return [parseTaskView({ id, output: reader.view(id), attempts: reader.attempts(id) })];
     } catch (error) {
-      console.error(`dispatch.ts: backlog task view ${id} failed; dropping it from this pass:`, error);
+      console.error(
+        `dispatch.ts: backlog task view ${id} failed; dropping it from this pass:`,
+        error,
+      );
       complete = false;
       return [];
     }
@@ -199,7 +207,11 @@ export function loadBoard(reader: BoardReader): BoardLoad {
 function loadAllTasks(mainCheckoutPath: string): BoardLoad {
   const dispatchRoot = path.join(mainCheckoutPath, DISPATCH_SUBDIR);
   return loadBoard({
-    list: () => execFileSync('backlog', ['task', 'list', '--plain'], { cwd: mainCheckoutPath, encoding: 'utf8' }),
+    list: () =>
+      execFileSync('backlog', ['task', 'list', '--plain'], {
+        cwd: mainCheckoutPath,
+        encoding: 'utf8',
+      }),
     view: (taskId) => viewTask(mainCheckoutPath, taskId),
     attempts: (taskId) => countAttempts(dispatchRoot, taskId),
   });
@@ -252,7 +264,8 @@ function realMaintenanceFs(mainCheckoutPath: string, repoRoot: string) {
 
   return {
     readSlots,
-    updateSlots: (mutate: (current: SlotRegistry) => SlotRegistry): SlotRegistry => updateSlots(store, mutate),
+    updateSlots: (mutate: (current: SlotRegistry) => SlotRegistry): SlotRegistry =>
+      updateSlots(store, mutate),
     readLocks: (): DispatchLock[] => {
       if (!fs.existsSync(locksDir)) {
         return [];
@@ -260,23 +273,39 @@ function realMaintenanceFs(mainCheckoutPath: string, repoRoot: string) {
       return fs
         .readdirSync(locksDir)
         .filter((name) => name.endsWith('.json'))
-        .map((name) => JSON.parse(fs.readFileSync(path.join(locksDir, name), 'utf8')) as DispatchLock);
+        .map(
+          (name) => JSON.parse(fs.readFileSync(path.join(locksDir, name), 'utf8')) as DispatchLock,
+        );
     },
     removeLock: (taskId: string): void => releaseLock(dispatchDir, taskId),
   };
 }
 
 /** The `gh` runner shape, injected so `realGh` is testable without a real `gh` or a real repo. */
-type GhRunner = (command: string, args: string[], options: { cwd: string; env?: Record<string, string> }) => string;
+type GhRunner = (
+  command: string,
+  args: string[],
+  options: { cwd: string; env?: Record<string, string> },
+) => string;
 
 const defaultGhRunner: GhRunner = (command, args, options) =>
-  execFileSync(command, args, { cwd: options.cwd, env: options.env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  execFileSync(command, args, {
+    cwd: options.cwd,
+    env: options.env,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  });
 
 /** The four env keys `gh` itself prefers over its own keyring login, in that order of precedence
  * (measured against `gh`'s own auth resolution: an enterprise token wins for an enterprise host,
  * `GH_TOKEN`/`GITHUB_TOKEN` otherwise). `ghEnv` does not need to reproduce that order — it only
  * needs every one of them gone. */
-const GH_ENV_DENY = new Set(['GITHUB_TOKEN', 'GH_TOKEN', 'GH_ENTERPRISE_TOKEN', 'GITHUB_ENTERPRISE_TOKEN']);
+const GH_ENV_DENY = new Set([
+  'GITHUB_TOKEN',
+  'GH_TOKEN',
+  'GH_ENTERPRISE_TOKEN',
+  'GITHUB_ENTERPRISE_TOKEN',
+]);
 
 /**
  * The parent environment minus the four keys `gh` prefers over its own keyring login.
@@ -435,7 +464,11 @@ export interface RealBacklogDeps {
 
 const defaultBacklogRun: NonNullable<RealBacklogDeps['run']> = (args, options) => {
   try {
-    execFileSync('backlog', args, { cwd: options.cwd, env: options.env, stdio: ['ignore', 'pipe', 'pipe'] });
+    execFileSync('backlog', args, {
+      cwd: options.cwd,
+      env: options.env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
   } catch (error) {
     throw new Error(`dispatch.ts: backlog ${args.join(' ')} failed: ${describeExecFailure(error)}`);
   }
@@ -460,7 +493,8 @@ export function realBacklog(mainCheckoutPath: string, deps: RealBacklogDeps = {}
   const ownedWrite = (args: string[]): void =>
     withBoardWriteRetry(
       `backlog ${args.join(' ')}`,
-      () => run(args, { cwd: mainCheckoutPath, env: { ...process.env, BACKLOG_DISPATCH_ACTIVE: '1' } }),
+      () =>
+        run(args, { cwd: mainCheckoutPath, env: { ...process.env, BACKLOG_DISPATCH_ACTIVE: '1' } }),
       retryOptions,
     );
 
@@ -512,15 +546,19 @@ export interface RealGitDeps {
  */
 export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): MaintenanceGit {
   const slotPathFor =
-    deps.slotPathFor ?? ((taskId: string): string | null => findSlotPathForTask(mainCheckoutPath, taskId));
-  const resolveSlotPath = (branch: string): string | null => slotPathFor(branch.replace(/^task\//, ''));
+    deps.slotPathFor ??
+    ((taskId: string): string | null => findSlotPathForTask(mainCheckoutPath, taskId));
+  const resolveSlotPath = (branch: string): string | null =>
+    slotPathFor(branch.replace(/^task\//, ''));
   const run =
     deps.run ??
     ((command, args, cwd) => {
       try {
         execFileSync(command, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
       } catch (error) {
-        throw new Error(`dispatch.ts: ${command} ${args.join(' ')} failed: ${describeExecFailure(error)}`);
+        throw new Error(
+          `dispatch.ts: ${command} ${args.join(' ')} failed: ${describeExecFailure(error)}`,
+        );
       }
     });
 
@@ -555,14 +593,19 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
       const taskId = branch.replace(/^task\//, '');
       try {
         run('git', ['add', '-A'], cwd);
-        run('git', ['commit', '-m', buildWipCommitMessage(taskId), '--allow-empty', '--no-verify'], cwd);
+        run(
+          'git',
+          ['commit', '-m', buildWipCommitMessage(taskId), '--allow-empty', '--no-verify'],
+          cwd,
+        );
         run('git', ['push', 'origin', branch], cwd);
         return { pushSucceeded: true };
       } catch {
         return { pushSucceeded: false };
       }
     },
-    detachSlot: (slotPath: string): void => detachSlot(slotPath, (args, at) => run('git', args, at)),
+    detachSlot: (slotPath: string): void =>
+      detachSlot(slotPath, (args, at) => run('git', args, at)),
   };
 }
 
@@ -601,7 +644,11 @@ export interface BuildCloseRunnersInput {
   /** Injected by tests; defaults to a real `execFileSync` returning stdout. */
   run?: RunInSlot;
   /** Injected by tests; defaults to `spawnCapture` — never throws, reports the exit status. */
-  runCapturing?: (command: string, args: string[], cwd: string) => { status: number; output: string };
+  runCapturing?: (
+    command: string,
+    args: string[],
+    cwd: string,
+  ) => { status: number; output: string };
   /**
    * Reads `backlog task view <id> --plain`. Injected so the board reads every runner makes — the
    * integrity gate, the pre-PR gate, the PR title, the DoD ticks, the parent recomputation — are
@@ -632,7 +679,9 @@ const NO_SLOT_QUESTION =
 
 export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
   const { mainCheckoutPath, repoRoot, task, attempt, branch } = input;
-  const slotPath = input.slotPathFor ?? ((taskId: string): string | null => findSlotPathForTask(mainCheckoutPath, taskId));
+  const slotPath =
+    input.slotPathFor ??
+    ((taskId: string): string | null => findSlotPathForTask(mainCheckoutPath, taskId));
   const runIn: RunInSlot =
     input.run ??
     ((command, args, options) =>
@@ -692,7 +741,11 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
       try {
         changedFiles = collectChangedFiles({ base, runGit: (args) => runIn('git', args, { cwd }) });
       } catch (error) {
-        return { ok: false, reason: 'format-lint-test-failed', question: `git no se pudo ejecutar: ${describeExecFailure(error)}` };
+        return {
+          ok: false,
+          reason: 'format-lint-test-failed',
+          question: `git no se pudo ejecutar: ${describeExecFailure(error)}`,
+        };
       }
 
       const plan = planMechanicalChecks({
@@ -704,7 +757,9 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
       if (plan.skippedPrettierFiles.length > 0) {
         // Prettier is not a root dependency, so a file outside `backend/`, `frontier/` or the two
         // core packages has no formatter to run — reported, not silently treated as formatted.
-        console.warn(`dispatch.ts: ${task.id} — no prettier workspace covers: ${plan.skippedPrettierFiles.join(', ')}`);
+        console.warn(
+          `dispatch.ts: ${task.id} — no prettier workspace covers: ${plan.skippedPrettierFiles.join(', ')}`,
+        );
       }
       if (plan.refusal) {
         return { ok: false, reason: 'format-lint-test-failed', question: plan.refusal };
@@ -712,9 +767,16 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
 
       for (const check of plan.checks) {
         const result = runCapturing(check.command, check.args, cwd);
-        fs.appendFileSync(path.join(attemptDir, 'test.log'), `$ ${check.command} ${check.args.join(' ')}\n${result.output}\n`);
+        fs.appendFileSync(
+          path.join(attemptDir, 'test.log'),
+          `$ ${check.command} ${check.args.join(' ')}\n${result.output}\n`,
+        );
         if (result.status !== 0) {
-          return { ok: false, reason: 'format-lint-test-failed', question: `Falló "${check.label}"; mira test.log.` };
+          return {
+            ok: false,
+            reason: 'format-lint-test-failed',
+            question: `Falló "${check.label}"; mira test.log.`,
+          };
         }
       }
 
@@ -783,7 +845,11 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
       try {
         diff = collectAttemptDiff({ base, runGit: (args) => runIn('git', args, { cwd }) });
       } catch (error) {
-        return { ok: false, reason: 'reviewer-failed', question: `no se pudo obtener el diff: ${describeExecFailure(error)}` };
+        return {
+          ok: false,
+          reason: 'reviewer-failed',
+          question: `no se pudo obtener el diff: ${describeExecFailure(error)}`,
+        };
       }
 
       return runReviewer({
@@ -803,7 +869,11 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         // nothing more — the auth error that explained it was in the stderr nobody printed.
         run: (command, args) => {
           try {
-            return runIn(command, args, { cwd, env: reviewerEnv(), timeout: input.reviewerTimeoutMs });
+            return runIn(command, args, {
+              cwd,
+              env: reviewerEnv(),
+              timeout: input.reviewerTimeoutMs,
+            });
           } catch (error) {
             throw new Error(describeExecFailure(error));
           }
@@ -833,9 +903,19 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         runIn('git', ['add', '-A'], { cwd });
         // `--no-verify` for the same reason the WIP auto-save carries it: the hooks that would run
         // here live in the slot's working tree, which is where the worker has been writing.
-        runIn('git', ['commit', '-m', buildAttemptCommitMessage(task.id, attempt), '--allow-empty', '--no-verify'], {
-          cwd,
-        });
+        runIn(
+          'git',
+          [
+            'commit',
+            '-m',
+            buildAttemptCommitMessage(task.id, attempt),
+            '--allow-empty',
+            '--no-verify',
+          ],
+          {
+            cwd,
+          },
+        );
         runIn('git', ['push', '-u', 'origin', branch], { cwd });
 
         // A retry pushes to the same branch, so the PR from the previous attempt is still open and
@@ -844,7 +924,10 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         // `env: ghEnv()` on every gh call below: see `ghEnv`'s own header for the measured 401 this
         // closes (AU-5, 2026-09-07) — without it, a stale `GITHUB_TOKEN` in the dispatcher's shell
         // outranks `gh`'s own keyring login.
-        const existing = findOpenPrUrl({ branch, runGh: (args) => runIn('gh', args, { cwd, env: ghEnv() }) });
+        const existing = findOpenPrUrl({
+          branch,
+          runGh: (args) => runIn('gh', args, { cwd, env: ghEnv() }),
+        });
         if (existing !== null) {
           console.error(`dispatch.ts: PR existente reutilizada para ${branch}: ${existing}`);
           notify(`${task.id}: PR existente reutilizada`, existing, osascript);
@@ -853,7 +936,10 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         }
 
         const title = buildPrTitle(task.id, parseTaskTitle(readTask()));
-        const output = runIn('gh', buildPrCreateArgs({ task, branch, attempt, title }), { cwd, env: ghEnv() });
+        const output = runIn('gh', buildPrCreateArgs({ task, branch, attempt, title }), {
+          cwd,
+          env: ghEnv(),
+        });
         notify(`${task.id}: PR abierta`, output.trim(), osascript);
         tickOwnedDod(mainCheckoutPath, task.id, readTask(), DOD_PR_OPENED);
         return { ok: true, compareUrl: output.trim() };
@@ -886,12 +972,17 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         parentId: task.parentId,
         // The child just finished, so its snapshot status (`In Progress`) is stale; the parent's
         // derivation must see what the board now says, not what this pass read at its start.
-        tasksById: { ...input.tasksById, [task.id]: { ...task, status: parseTaskStatus(readTask()) } },
+        tasksById: {
+          ...input.tasksById,
+          [task.id]: { ...task, status: parseTaskStatus(readTask()) },
+        },
         gh: realGh(repoRoot),
         backlog: realBacklog(mainCheckoutPath),
       });
       if (recomputed) {
-        console.log(`dispatch.ts: parent ${recomputed.id} recomputed ${recomputed.from} -> ${recomputed.to}`);
+        console.log(
+          `dispatch.ts: parent ${recomputed.id} recomputed ${recomputed.from} -> ${recomputed.to}`,
+        );
       }
     },
     drain: () => input.requestDrain(),
@@ -907,7 +998,11 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
       // `Blocked` while its slot still names it, and step 4's manual-cancellation branch could act
       // on it. All that branch does is save work already saved and release a slot about to be
       // released, so the cost of the race is a redundant no-op, not a lost attempt.
-      realBacklog(mainCheckoutPath).setStatus(task.id, TASK_STATUS.BLOCKED, formatBlockComment(details));
+      realBacklog(mainCheckoutPath).setStatus(
+        task.id,
+        TASK_STATUS.BLOCKED,
+        formatBlockComment(details),
+      );
       notify(`${task.id} blocked: ${details.reason}`, details.logPath, osascript);
     },
     blockKeepSlot: (details) => {
@@ -916,22 +1011,39 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
       // goes, though — this reconciler process is about to exit, and its pid would be swept anyway.
       // Only the `heldForRecovery` flag is touched, so a concurrent pass's own slot survives.
       realMaintenanceFs(mainCheckoutPath, repoRoot).updateSlots((current) => ({
-        slots: current.slots.map((slot) => (slot.taskId === task.id ? { ...slot, heldForRecovery: true } : slot)),
+        slots: current.slots.map((slot) =>
+          slot.taskId === task.id ? { ...slot, heldForRecovery: true } : slot,
+        ),
       }));
       releaseLock(path.join(mainCheckoutPath, DISPATCH_SUBDIR), task.id);
-      realBacklog(mainCheckoutPath).setStatus(task.id, TASK_STATUS.BLOCKED, formatBlockComment(details));
+      realBacklog(mainCheckoutPath).setStatus(
+        task.id,
+        TASK_STATUS.BLOCKED,
+        formatBlockComment(details),
+      );
       notify(`${task.id} blocked: ${details.reason}`, details.logPath, osascript);
     },
   };
 }
 
-function spawnCapture(command: string, args: string[], cwd: string): { status: number; output: string } {
+function spawnCapture(
+  command: string,
+  args: string[],
+  cwd: string,
+): { status: number; output: string } {
   try {
-    const output = execFileSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const output = execFileSync(command, args, {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
     return { status: 0, output };
   } catch (error) {
     const failure = error as { status?: number; stdout?: string; stderr?: string };
-    return { status: failure.status ?? 1, output: `${failure.stdout ?? ''}${failure.stderr ?? ''}` };
+    return {
+      status: failure.status ?? 1,
+      output: `${failure.stdout ?? ''}${failure.stderr ?? ''}`,
+    };
   }
 }
 
@@ -958,7 +1070,9 @@ function readDriftCheckWorkflow(slotPath: string): string | null {
 
 function hasLintBarrelsScript(repoRoot: string): boolean {
   try {
-    const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8')) as { scripts?: Record<string, string> };
+    const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8')) as {
+      scripts?: Record<string, string>;
+    };
     return Boolean(pkg.scripts?.[LINT_BARRELS_SCRIPT]);
   } catch {
     return false;
@@ -1010,7 +1124,9 @@ export function tickOwnedDod(
           stdio: ['ignore', 'pipe', 'pipe'],
         });
       } catch (error) {
-        throw new Error(`dispatch.ts: backlog task edit ${id} --check-dod ${index} failed: ${describeExecFailure(error)}`);
+        throw new Error(
+          `dispatch.ts: backlog task edit ${id} --check-dod ${index} failed: ${describeExecFailure(error)}`,
+        );
       }
     });
   const retryOptions: BoardWriteRetryOptions = { ...BOARD_WRITE_RETRY_DEFAULTS, ...deps.retry };
@@ -1019,15 +1135,23 @@ export function tickOwnedDod(
     try {
       // A `task edit`, so it runs with the same dispatcher-owned-write sentinel `realBacklog` uses —
       // see `isDispatcherOwnedCallback` (entry.ts) and the measured AU-5 defect this closes.
-      withBoardWriteRetry(`backlog task edit ${taskId} --check-dod ${item.index}`, () => run(taskId, item.index), retryOptions);
+      withBoardWriteRetry(
+        `backlog task edit ${taskId} --check-dod ${item.index}`,
+        () => run(taskId, item.index),
+        retryOptions,
+      );
     } catch (error) {
-      console.error(`dispatch.ts: could not tick DoD #${item.index} on ${taskId}:`, describeExecFailure(error));
+      console.error(
+        `dispatch.ts: could not tick DoD #${item.index} on ${taskId}:`,
+        describeExecFailure(error),
+      );
     }
   }
 }
 
 function readTaskStatus(mainCheckoutPath: string, taskId: string): TaskStatus {
-  return parseTaskView({ id: taskId, output: readTaskText(mainCheckoutPath, taskId), attempts: 0 }).status;
+  return parseTaskView({ id: taskId, output: readTaskText(mainCheckoutPath, taskId), attempts: 0 })
+    .status;
 }
 
 // ── Executor prompt assembly (tasks.md 4.2/4.3) ───────────────────────────────
@@ -1058,13 +1182,17 @@ function runHookScript(
   stdinPayload: unknown,
 ): string {
   try {
-    const result = execFileSync('npx', ['--loglevel=error', 'tsx', path.join(repoRoot, hookRelativePath)], {
-      input: JSON.stringify(stdinPayload),
-      cwd,
-      env: { ...process.env, ...env },
-      encoding: 'utf8',
-      stdio: ['pipe', 'pipe', 'ignore'],
-    });
+    const result = execFileSync(
+      'npx',
+      ['--loglevel=error', 'tsx', path.join(repoRoot, hookRelativePath)],
+      {
+        input: JSON.stringify(stdinPayload),
+        cwd,
+        env: { ...process.env, ...env },
+        encoding: 'utf8',
+        stdio: ['pipe', 'pipe', 'ignore'],
+      },
+    );
     return result;
   } catch {
     return ''; // Fail open — an unavailable/erroring hook must never block prompt assembly.
@@ -1094,7 +1222,8 @@ export function buildHookRunners(
   const env = { BACKLOG_CWD: mainCheckoutPath, BACKLOG_DISPATCH_ACTIVE: '1' };
   return {
     resetInjectorCache: () => resetInjectorCache(cwd),
-    runInjectPromptContext: (prompt) => runHook('.claude/hooks/inject-prompt-context.ts', cwd, env, { prompt, cwd }),
+    runInjectPromptContext: (prompt) =>
+      runHook('.claude/hooks/inject-prompt-context.ts', cwd, env, { prompt, cwd }),
     runBusinessRulesInjector: (filePath) => {
       const raw = runHook('.claude/hooks/business-rules-injector.ts', cwd, env, {
         tool_name: 'Edit',
@@ -1120,8 +1249,14 @@ export function buildHookRunners(
  * and a retry (`attempt > 1`) carries the task's most recent comment plus the prior attempt's
  * `review.md`, when one was written.
  */
-function buildLocalExecutorPrompt(mainCheckoutPath: string, repoRoot: string, task: Task, attempt: number): string {
-  const taskText = readTaskText(mainCheckoutPath, task.id) || `Task ${task.id} (backlog task view failed)`;
+function buildLocalExecutorPrompt(
+  mainCheckoutPath: string,
+  repoRoot: string,
+  task: Task,
+  attempt: number,
+): string {
+  const taskText =
+    readTaskText(mainCheckoutPath, task.id) || `Task ${task.id} (backlog task view failed)`;
 
   const declaredFiles = task.filesToTouch;
   const slotDir = findSlotPathForTask(mainCheckoutPath, task.id);
@@ -1129,17 +1264,28 @@ function buildLocalExecutorPrompt(mainCheckoutPath: string, repoRoot: string, ta
     // Unreachable in the real flow (`runOnce` writes the registry before it builds the prompt), and
     // a throw is the right answer anyway: the abort path releases the slot and blocks the task,
     // rather than running the hooks against the main checkout.
-    throw new Error(`dispatch.ts: ${task.id} has no slot assigned; cannot assemble its executor prompt.`);
+    throw new Error(
+      `dispatch.ts: ${task.id} has no slot assigned; cannot assemble its executor prompt.`,
+    );
   }
-  const hookOutputs = computeHookOutputs(buildHookRunners(repoRoot, slotDir, mainCheckoutPath), task, declaredFiles);
-  const triggersIndex = loadJsonIndex(repoRoot, SKILL_TRIGGERS_INDEX_FILE, isSkillTriggerIndex) ?? { skills: [] };
+  const hookOutputs = computeHookOutputs(
+    buildHookRunners(repoRoot, slotDir, mainCheckoutPath),
+    task,
+    declaredFiles,
+  );
+  const triggersIndex = loadJsonIndex(repoRoot, SKILL_TRIGGERS_INDEX_FILE, isSkillTriggerIndex) ?? {
+    skills: [],
+  };
   const skillPaths = matchSkillPaths(declaredFiles, triggersIndex);
-  const contract = extractDelegationContract(fs.readFileSync(path.join(repoRoot, DELEGATION_CONTRACT_FILE), 'utf8'));
+  const contract = extractDelegationContract(
+    fs.readFileSync(path.join(repoRoot, DELEGATION_CONTRACT_FILE), 'utf8'),
+  );
 
   const envelope: OperatingEnvelope = {
     allowedFiles: declaredFiles,
     forbiddenPaths: SECURITY_PATH_PATTERNS,
-    testCommand: task.testCommand ?? 'No test command declared on the task — stop and return needs-guidance.',
+    testCommand:
+      task.testCommand ?? 'No test command declared on the task — stop and return needs-guidance.',
     taskId: task.id,
     // The same string `backlogRulesForTask` turned into the launch's `Bash(...)` rule, so the
     // command the prompt prints is the command the worker is actually allowed to run.
@@ -1180,7 +1326,13 @@ function readRetryContext(
   if (!blockedComment) {
     return undefined;
   }
-  const reviewPath = path.join(mainCheckoutPath, DISPATCH_SUBDIR, taskId, `intento-${attempt - 1}`, 'review.md');
+  const reviewPath = path.join(
+    mainCheckoutPath,
+    DISPATCH_SUBDIR,
+    taskId,
+    `intento-${attempt - 1}`,
+    'review.md',
+  );
   return {
     blockedComment,
     reviewerFindings: fs.existsSync(reviewPath) ? fs.readFileSync(reviewPath, 'utf8') : undefined,
@@ -1194,14 +1346,25 @@ function readRetryContext(
  */
 function readCheckedOutBranches(repoRoot: string): string[] {
   try {
-    const output = execFileSync('git', ['worktree', 'list', '--porcelain'], { cwd: repoRoot, encoding: 'utf8' });
+    const output = execFileSync('git', ['worktree', 'list', '--porcelain'], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+    });
     return output
       .split('\n')
       .filter((line) => line.startsWith('branch '))
-      .map((line) => line.slice('branch '.length).trim().replace(/^refs\/heads\//, ''))
+      .map((line) =>
+        line
+          .slice('branch '.length)
+          .trim()
+          .replace(/^refs\/heads\//, ''),
+      )
       .filter(Boolean);
   } catch (error) {
-    console.error('dispatch.ts: git worktree list failed; assuming no branch is checked out:', error);
+    console.error(
+      'dispatch.ts: git worktree list failed; assuming no branch is checked out:',
+      error,
+    );
     return [];
   }
 }
@@ -1211,7 +1374,10 @@ function readLockfileHash(repoRoot: string): string | null {
   try {
     return computeLockfileHash(path.join(repoRoot, 'pnpm-lock.yaml'));
   } catch (error) {
-    console.error('dispatch.ts: could not hash pnpm-lock.yaml; skipping the slot install check:', error);
+    console.error(
+      'dispatch.ts: could not hash pnpm-lock.yaml; skipping the slot install check:',
+      error,
+    );
     return null;
   }
 }
@@ -1243,7 +1409,9 @@ export function parseReleaseSlotArg(argv: readonly string[]): ReleaseSlotRequest
   }
   const value = argv[index + 1];
   if (value === undefined || value.startsWith('-')) {
-    throw new Error(`dispatch.ts: ${RELEASE_SLOT_FLAG} needs a slot name (e.g. ${RELEASE_SLOT_FLAG} dispatch-1).`);
+    throw new Error(
+      `dispatch.ts: ${RELEASE_SLOT_FLAG} needs a slot name (e.g. ${RELEASE_SLOT_FLAG} dispatch-1).`,
+    );
   }
   return { slot: value, force: argv.includes(FORCE_FLAG) };
 }
@@ -1286,7 +1454,11 @@ export type ReleaseSlotOutcome = { kind: 'released' } | { kind: 'refused'; reaso
  * exactly the liveness question the maintenance sweep asks. `--force` is the override for a person
  * who has looked and decided.
  */
-export function releaseSlotByName(slotName: string, force: boolean, deps: ReleaseSlotDeps): ReleaseSlotOutcome {
+export function releaseSlotByName(
+  slotName: string,
+  force: boolean,
+  deps: ReleaseSlotDeps,
+): ReleaseSlotOutcome {
   const singleFlight = deps.acquireSingleFlight();
   if (singleFlight.kind === 'already-running' && !force) {
     return {
@@ -1308,7 +1480,11 @@ export function releaseSlotByName(slotName: string, force: boolean, deps: Releas
   }
 }
 
-function releaseSlotUnderSingleFlight(slotName: string, force: boolean, deps: ReleaseSlotDeps): ReleaseSlotOutcome {
+function releaseSlotUnderSingleFlight(
+  slotName: string,
+  force: boolean,
+  deps: ReleaseSlotDeps,
+): ReleaseSlotOutcome {
   const slot = deps.readSlots().slots.find((entry) => entry.name === slotName);
   if (!slot) {
     return { kind: 'refused', reason: `no slot named ${slotName} in the registry.` };
@@ -1331,7 +1507,9 @@ function releaseSlotUnderSingleFlight(slotName: string, force: boolean, deps: Re
     deps.removeLock(slot.taskId);
   }
   deps.updateSlots((current) => ({ slots: releaseHeldSlotEntries(current.slots, slotName) }));
-  deps.log(`dispatch.ts: ${slotName} released (was holding ${slot.taskId ?? 'nothing'}); it is back in the pool.`);
+  deps.log(
+    `dispatch.ts: ${slotName} released (was holding ${slot.taskId ?? 'nothing'}); it is back in the pool.`,
+  );
   return { kind: 'released' };
 }
 
@@ -1366,14 +1544,19 @@ function realReleaseSlotDeps(mainCheckoutPath: string, repoRoot: string): Releas
   const dispatchDir = path.join(mainCheckoutPath, DISPATCH_SUBDIR);
   const singleFlightFs = realSingleFlightFs(dispatchDir);
   return {
-    acquireSingleFlight: (): SingleFlightResult => acquireSingleFlight(singleFlightFs, process.pid, isProcessAlive),
+    acquireSingleFlight: (): SingleFlightResult =>
+      acquireSingleFlight(singleFlightFs, process.pid, isProcessAlive),
     releaseSingleFlight: () => releaseSingleFlight(singleFlightFs, process.pid),
     readSlots: () => slotsFs.readSlots(),
     readLock: (taskId) => readLock(dispatchDir, taskId),
     isPidAlive: isProcessAlive,
     now: Date.now(),
     ttlMs: LOCK_TTL_MS,
-    detach: (slotPath) => detachSlot(slotPath, (args, at) => void execFileSync('git', args, { cwd: at, stdio: 'ignore' })),
+    detach: (slotPath) =>
+      detachSlot(
+        slotPath,
+        (args, at) => void execFileSync('git', args, { cwd: at, stdio: 'ignore' }),
+      ),
     removeLock: (taskId) => releaseLock(dispatchDir, taskId),
     updateSlots: (mutate) => void slotsFs.updateSlots(mutate),
     log: (message) => console.log(message),
@@ -1405,7 +1588,11 @@ async function main(): Promise<void> {
     return;
   }
 
-  const { mainCheckoutPath } = resolveContext({ cwd: process.cwd(), env: { BACKLOG_CWD: process.env.BACKLOG_CWD }, findRepoRoot });
+  const { mainCheckoutPath } = resolveContext({
+    cwd: process.cwd(),
+    env: { BACKLOG_CWD: process.env.BACKLOG_CWD },
+    findRepoRoot,
+  });
   // Never BACKLOG_CWD-overridden: the code assets lanes.json describes (settings files, worktree
   // slots) belong to THIS machine's aurora-catalyst checkout, regardless of which backlog project
   // BACKLOG_CWD points board data at (see realMaintenanceFs's doc comment).
@@ -1415,7 +1602,11 @@ async function main(): Promise<void> {
 
   const releaseRequest = parseReleaseSlotArg(process.argv.slice(2));
   if (releaseRequest !== null) {
-    const outcome = releaseSlotByName(releaseRequest.slot, releaseRequest.force, realReleaseSlotDeps(mainCheckoutPath, repoRoot));
+    const outcome = releaseSlotByName(
+      releaseRequest.slot,
+      releaseRequest.force,
+      realReleaseSlotDeps(mainCheckoutPath, repoRoot),
+    );
     if (outcome.kind === 'refused') {
       // Exit 2, not 1: a refusal is this script declining a request, not a run that broke — the
       // same distinction `worker-edit.ts` draws against the `backlog` CLI's own 1.
@@ -1432,7 +1623,9 @@ async function main(): Promise<void> {
   for (let pass = 1; pass <= MAX_PASSES_PER_INVOCATION; pass += 1) {
     const acquireResult = acquireSingleFlight(singleFlightFs, process.pid, isProcessAlive);
     if (acquireResult.kind === 'already-running') {
-      console.error(`dispatch.ts: another reconciler pass is already running (pid ${acquireResult.pid}); exiting.`);
+      console.error(
+        `dispatch.ts: another reconciler pass is already running (pid ${acquireResult.pid}); exiting.`,
+      );
       return;
     }
 
@@ -1479,7 +1672,9 @@ async function runPass(input: RunPassInput) {
   // whether the snapshot it derives from is the whole board (see `BuildCloseRunnersInput`).
   let boardComplete = board.complete;
   const localSettings = (): LocalLaneSettings =>
-    JSON.parse(fs.readFileSync(path.join(repoRoot, laneConfig.lanes.local.settings), 'utf8')) as LocalLaneSettings;
+    JSON.parse(
+      fs.readFileSync(path.join(repoRoot, laneConfig.lanes.local.settings), 'utf8'),
+    ) as LocalLaneSettings;
 
   const maintenance: MaintenanceContext = {
     now: Date.now(),
@@ -1507,20 +1702,48 @@ async function runPass(input: RunPassInput) {
 
   // Fetch before reading the remote branch list: a stale list makes a retry look like a first
   // dispatch, which branches fresh off `origin/main` and abandons the previous attempt's work.
+  //
+  // This list now decides more than a base ref (AU-14, 2026-09-08): `guards.ts`'s guard 4b reads it
+  // to refuse a subtask whose parent branch is missing, BEFORE anything else runs. A stale list can
+  // therefore produce a false BLOCK (a branch that IS on the remote reads as missing here) as much
+  // as it can a false PASS (a branch pruned on the remote is still present in a stale local
+  // remote-tracking copy — `--prune` above is what is supposed to prevent that, so its own failure
+  // is exactly the case where it cannot). Measured, not hypothetical: this machine's reconciler log
+  // carries `ssh: connect to host github.com port 22: Operation timed out` from a fetch that failed
+  // on 2026-09-08, the same day this guard shipped.
   try {
-    execFileSync('git', ['fetch', 'origin', '--prune'], { cwd: repoRoot, stdio: ['ignore', 'pipe', 'pipe'] });
+    execFileSync('git', ['fetch', 'origin', '--prune'], {
+      cwd: repoRoot,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
   } catch (error) {
-    console.error('dispatch.ts: git fetch failed; the remote branch list may be stale:', describeExecFailure(error));
+    console.error(
+      'dispatch.ts: git fetch failed; the remote branch list may be stale, which can now produce ' +
+        'a false Blocked (guard 4b) as well as a stale base ref:',
+      describeExecFailure(error),
+    );
   }
 
   let remoteBranches: string[] = [];
   try {
-    const output = execFileSync('git', ['branch', '-r', '--format=%(refname:short)'], { cwd: repoRoot, encoding: 'utf8' });
+    const output = execFileSync('git', ['branch', '-r', '--format=%(refname:short)'], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+    });
     remoteBranches = output
       .split('\n')
       .map((line) => line.trim().replace(/^origin\//, ''))
       .filter(Boolean);
-  } catch {
+  } catch (error) {
+    // Silent before AU-14: an empty list used to mean "branch off origin/main", a fallback the
+    // pass just ran with. Now it means EVERY subtask on the board is refused by guard 4b with a
+    // cause that names a branch which may well already be on the remote — so a swallowed failure
+    // here left nobody able to tell a genuine missing branch from `git branch -r` itself failing.
+    console.error(
+      'dispatch.ts: git branch -r failed; treating the remote branch list as empty, which now ' +
+        'blocks EVERY subtask on the board (guard 4b) with a cause that may not be true:',
+      describeExecFailure(error),
+    );
     remoteBranches = [];
   }
 
@@ -1552,7 +1775,6 @@ async function runPass(input: RunPassInput) {
     },
     remoteBranches,
     branchesCheckedOutElsewhere,
-    parentBranchOf: (parentId) => `task/${parentId}`,
     provisionSlot: (slot) => {
       const install = lockfileHash !== null && needsInstall(slot, lockfileHash);
       provisionSlot({
@@ -1580,10 +1802,12 @@ async function runPass(input: RunPassInput) {
       fs.writeFileSync(file, JSON.stringify(lock, null, 2));
     },
     readLock: (taskId) => readLock(dispatchDir, taskId),
-    setInProgress: (taskId) => realBacklog(mainCheckoutPath).setStatus(taskId, TASK_STATUS.IN_PROGRESS),
+    setInProgress: (taskId) =>
+      realBacklog(mainCheckoutPath).setStatus(taskId, TASK_STATUS.IN_PROGRESS),
     releaseSingleFlight: input.releaseSingleFlight,
     resetInjectorCache,
-    isLocalModelLoaded: () => checkLocalModelLoaded(fetch, laneConfig.lanes.local.healthCheckUrl, localSettings().model),
+    isLocalModelLoaded: () =>
+      checkLocalModelLoaded(fetch, laneConfig.lanes.local.healthCheckUrl, localSettings().model),
     onLocalModelMissing: (task) => {
       const comment = `Bloqueado: servidor local sin el modelo ${localSettings().model} cargado en ${laneConfig.lanes.local.healthCheckUrl}. Cárgalo en LM Studio y vuelve a poner la tarea en Queued.`;
       realBacklog(mainCheckoutPath).setStatus(task.id, TASK_STATUS.BLOCKED, comment);
@@ -1593,7 +1817,11 @@ async function runPass(input: RunPassInput) {
       const dir = createAttemptDir(dispatchDir, task.id, attempt);
       return createAttemptSink({
         appendStreamLine: (line) => fs.appendFileSync(path.join(dir, 'stream.jsonl'), `${line}\n`),
-        writeRunLog: (lines) => fs.writeFileSync(path.join(dir, 'run.log'), lines.length > 0 ? `${lines.join('\n')}\n` : ''),
+        writeRunLog: (lines) =>
+          fs.writeFileSync(
+            path.join(dir, 'run.log'),
+            lines.length > 0 ? `${lines.join('\n')}\n` : '',
+          ),
         refreshHeartbeat: (isoNow) => refreshHeartbeat(dispatchDir, task.id, isoNow),
         now: () => Date.now(),
       });
@@ -1615,7 +1843,9 @@ async function runPass(input: RunPassInput) {
         // Unreachable in the real flow (the slot registry is written before the launch is built),
         // and a throw is the right answer anyway: the abort path releases the slot and blocks the
         // task, rather than telling a worker its working directory is the main checkout.
-        throw new Error(`dispatch.ts: ${task.id} has no slot assigned; cannot render its frontier addendum.`);
+        throw new Error(
+          `dispatch.ts: ${task.id} has no slot assigned; cannot render its frontier addendum.`,
+        );
       }
       fs.writeFileSync(
         target,
@@ -1631,16 +1861,20 @@ async function runPass(input: RunPassInput) {
     laneConfig,
     loadLocalSettings: localSettings,
     loadFrontierSettings: (): FrontierLaneSettings =>
-      JSON.parse(fs.readFileSync(path.join(repoRoot, laneConfig.lanes.frontier.settings), 'utf8')) as FrontierLaneSettings,
+      JSON.parse(
+        fs.readFileSync(path.join(repoRoot, laneConfig.lanes.frontier.settings), 'utf8'),
+      ) as FrontierLaneSettings,
     // The settings sources THIS LANE loads — the user file alone on the local lane, the user and
     // project files on the frontier one — read from `repoRoot`, the DISPATCHER's own checkout (the
     // one every slot is a worktree of) and never from the slot, for the same reason the lane
     // settings above come from there: the list that bounds a worker cannot be a file that worker
     // can edit, and both operands of the subtraction must come from the same source or the
     // comparison is between two different files.
-    loadSettingsAllowRules: (lane) => loadSettingsAllowRules(settingsSourcePaths(lane, repoRoot, os.homedir())),
+    loadSettingsAllowRules: (lane) =>
+      loadSettingsAllowRules(settingsSourcePaths(lane, repoRoot, os.homedir())),
     spawnWorker,
-    logPathFor: (taskId, attempt) => path.join(DISPATCH_SUBDIR, taskId, `intento-${attempt}`, 'run.log'),
+    logPathFor: (taskId, attempt) =>
+      path.join(DISPATCH_SUBDIR, taskId, `intento-${attempt}`, 'run.log'),
     buildCloseRunners: (task, attempt, branch) =>
       buildCloseRunners({
         mainCheckoutPath,

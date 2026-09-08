@@ -1,15 +1,17 @@
 /**
- * guards.ts — the six dispatch guards over a selected `Queued` task.
+ * guards.ts — the eight dispatch guards over a selected `Queued` task (the original six, plus
+ * guard 1b and guard 4b, added after the fact — see their own doc comments).
  *
  * Implements `specs/backlog-task-dispatcher/spec.md` — "Six dispatch guards over the selected
  * task", "Lane capacity caps" — and `specs/headless-harness-execution/spec.md` — "Security paths
  * never dispatch to the local lane" (the pre-launch half; the close-time re-check against the
- * real diff is `close.ts`, task 3.12, out of this module's scope).
+ * real diff is `close.ts`, task 3.12, out of this module's scope). The spec's own section title
+ * still says "six": it has not been updated for guards 1b/4b yet, tracked apart from this file.
  *
  * Pure function, no filesystem or process access: `evaluateGuards` takes the already-loaded task,
  * board (for dependency lookups) and slot registry, and returns one of three outcomes —
  * `launch`, `wait` (leave `Queued`, re-evaluate next pass), or `block` (move to `Blocked` with a
- * cause and a user-facing Spanish comment, since the board is in Spanish). The six guards run in
+ * cause and a user-facing Spanish comment, since the board is in Spanish). The eight guards run in
  * a FIXED order and the first one that fires wins — later guards are never evaluated once an
  * earlier one has decided the outcome (see the "evaluation order" tests in `guards.test.ts`).
  *
@@ -20,8 +22,6 @@
  * `SECURITY_PATH_PATTERNS`, and pre-launch validation is upstream of the close by definition.
  */
 import {
-  DEFAULT_DISPATCH_LIMITS,
-  LANE,
   TASK_STATUS,
   TIER,
   type Board,
@@ -74,7 +74,9 @@ function declaresSecurityPath(filesToTouch: readonly string[]): boolean {
  * declared test command is spawned directly, never through `sh`.
  */
 function tokenize(commandLine: string): string[] {
-  return [...commandLine.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((match) => match[1] ?? match[2] ?? match[3]);
+  return [...commandLine.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map(
+    (match) => match[1] ?? match[2] ?? match[3],
+  );
 }
 
 /**
@@ -111,7 +113,11 @@ const PACKAGE_NAME = /^[@\w][\w@./-]*$/;
 const RELATIVE_DIR = /^[\w.][\w./-]*$/;
 
 function isSlotRelativeDir(value: string | undefined): value is string {
-  return Boolean(value) && RELATIVE_DIR.test(value as string) && !(value as string).split('/').includes('..');
+  return (
+    Boolean(value) &&
+    RELATIVE_DIR.test(value as string) &&
+    !(value as string).split('/').includes('..')
+  );
 }
 
 /** Anything a shell would interpret. The command is spawned directly, so these can only be an attack or a typo. */
@@ -169,6 +175,55 @@ export function resolveTestCommand(declared: string | null): TestCommandResoluti
   }
 
   return { kind: 'ok', command, args };
+}
+
+// ── Subtask base branch: the ONE place a task's base is named (AU-14, 2026-09-08) ──
+//
+// A subtask branches from, and its close diffs and opens its PR against, its PARENT's branch —
+// never `main` directly (design.md decision (e): the parent integrates to `main` with ONE PR, so
+// `main` never holds half a decomposed change). `taskBaseBranch` is the naming convention alone
+// (`task/<parentId>`, or `main` for a top-level task); `resolveTaskBase` wraps it with the ONE
+// question the naming alone cannot answer — does that branch actually exist on the remote yet?
+//
+// `close.ts`'s `resolveBaseBranch`/`resolveBaseRef` call `taskBaseBranch` directly: by the time
+// either runs, `checkParentBranchOnRemote` below has already refused a subtask whose parent branch
+// is missing, so there is nothing left to check. `slots.ts`'s `resolveBranch` calls
+// `resolveTaskBase` instead, because it is the one place that actually runs `git checkout` against
+// the answer and must fail loudly — not silently — if that invariant is ever violated.
+//
+// AU-4.1 (2026-09-08) measured what happens without a single shared answer: `slots.ts` fell back to
+// `origin/main` on its own when a subtask's parent branch was not yet on the remote (its own doc
+// comment recorded why — a `checkout` against a missing ref used to take the whole pass down AFTER
+// the slot was already taken), while `close.ts` kept assuming `task/<parentId>` regardless. The
+// worker finished correctly, on `origin/main`, and the close then failed `scope-check-failed`
+// diffing against `origin/task/AU-4` — a ref dispatch never created. One frontier run lost to two
+// functions quietly disagreeing. `checkParentBranchOnRemote` removes the REASON `slots.ts`'s
+// fallback existed for — a missing parent branch is now refused before a slot is ever taken — so
+// the fallback is gone rather than kept as a second, divergent answer.
+
+/** The naming convention alone, with no remote check: `task/<parentId>`, or `main` for a top-level task. */
+export function taskBaseBranch(task: Pick<Task, 'parentId'>): string {
+  return task.parentId ? `task/${task.parentId}` : 'main';
+}
+
+export type TaskBaseResolution =
+  { kind: 'ok'; branch: string } | { kind: 'missing-parent-branch'; branch: string };
+
+/**
+ * `taskBaseBranch` PLUS the remote-existence check. `remoteBranches` is the same live `git branch
+ * -r` list `slots.ts`'s `prepareSlot` and `checkParentBranchOnRemote` below both read — a top-level
+ * task (no parent) is always `ok`, since `main` is assumed to exist; a subtask is `ok` only when
+ * its parent's branch is actually on the remote, and `missing-parent-branch` otherwise.
+ */
+export function resolveTaskBase(
+  task: Pick<Task, 'parentId'>,
+  remoteBranches: readonly string[],
+): TaskBaseResolution {
+  const branch = taskBaseBranch(task);
+  if (!task.parentId || remoteBranches.includes(branch)) {
+    return { kind: 'ok', branch };
+  }
+  return { kind: 'missing-parent-branch', branch };
 }
 
 // ── Permission-rule coverage: the primitive guard 1b and the launch both read ──────
@@ -381,8 +436,7 @@ export function denyWouldRevoke(rule: string, grant: string): boolean {
  * None of the three is a choice to make unattended, so the task is blocked with the rules named.
  */
 export type PermissionConflict =
-  | { kind: 'broader'; rule: string; granted: string }
-  | { kind: 'file-tool'; rule: string };
+  { kind: 'broader'; rule: string; granted: string } | { kind: 'file-tool'; rule: string };
 
 /**
  * Would a deny for this file-tool rule reach inside the slot? A bare rule and an unscoped glob take
@@ -409,7 +463,11 @@ export function findPermissionConflict(
     const parsed = parseRule(rule);
     // Checked BEFORE coverage on purpose: coverage is what gets this wrong. Only a BARE lane grant
     // reaches outside the slot, so only a bare grant can cover a home-relative rule.
-    if (entry.source === 'user' && PATH_TOOLS.includes(parsed.tool) && ruleBase(parsed).length === 0) {
+    if (
+      entry.source === 'user' &&
+      PATH_TOOLS.includes(parsed.tool) &&
+      ruleBase(parsed).length === 0
+    ) {
       if (!grantsToolUnscoped(parsed.tool)) {
         return { kind: 'file-tool', rule };
       }
@@ -448,6 +506,7 @@ export const GUARD_BLOCK_REASON = {
   REFUSED_TEST_COMMAND: 'refused-test-command',
   PERMISSION_CONFLICT: 'permission-conflict',
   COMPLEX_ON_LOCAL: 'complex-on-local',
+  MISSING_PARENT_BRANCH: 'missing-parent-branch',
   UNKNOWN_DEPENDENCY: 'unknown-dependency',
   SECURITY_PATH_ON_LOCAL: 'security-path-on-local',
   ATTEMPTS_EXHAUSTED: 'attempts-exhausted',
@@ -479,8 +538,7 @@ const wait = (reason: GuardWaitReason): GuardResult => ({ kind: 'wait', reason }
 
 // ── Guards ──────────────────────────────────────────────────────────────────────
 
-const MISSING_TRIAGE_COMMENT =
-  'Bloqueado: sin triage completo (falta tier, lane o path).';
+const MISSING_TRIAGE_COMMENT = 'Bloqueado: sin triage completo (falta tier, lane o path).';
 
 /**
  * `tier:complex` already has its own dedicated check (guard 2, `checkComplexOnLocal`) with its own
@@ -545,7 +603,10 @@ function checkTriage(task: Task): GuardResult | null {
   // verdict, paid before anything is spawned.
   const resolved = resolveTestCommand(task.testCommand);
   if (resolved.kind === 'refused') {
-    return block(GUARD_BLOCK_REASON.REFUSED_TEST_COMMAND, refusedTestCommandComment(task.testCommand, resolved.reason));
+    return block(
+      GUARD_BLOCK_REASON.REFUSED_TEST_COMMAND,
+      refusedTestCommandComment(task.testCommand, resolved.reason),
+    );
   }
   return null;
 }
@@ -590,7 +651,10 @@ function permissionConflictComment(conflict: PermissionConflict): string {
  * names its source (`--setting-sources user`) and composes the same deny list, so the same overlap
  * with no safe answer is reachable on it.
  */
-function checkPermissionComposition(task: Task, permissions: PermissionComposition | null): GuardResult | null {
+function checkPermissionComposition(
+  task: Task,
+  permissions: PermissionComposition | null,
+): GuardResult | null {
   if (permissions === null) {
     return null;
   }
@@ -644,6 +708,62 @@ function checkSecurityPathOnLocal(task: Task): GuardResult | null {
   return null;
 }
 
+function missingParentBranchComment(branch: string): string {
+  return (
+    `Bloqueado: el padre de esta subtarea no tiene rama publicada en el remoto (${branch} no existe ` +
+    'en origin). El close diferencia el trabajo y abre el PR contra la rama del padre (design.md ' +
+    'decisión (e)) — sin ella, el dispatch fallaría después de ya haber tomado un slot. Una persona ' +
+    `debe crear y empujar ${branch} antes de volver a encolar esta subtarea.`
+  );
+}
+
+/**
+ * Guard 4b: a subtask's parent branch must exist on the remote before dispatch ever takes a slot.
+ * `resolveTaskBase` is the single answer both this guard and `slots.ts`'s `resolveBranch` consult —
+ * see that function's doc comment for the AU-4.1 measurement this guard exists to prevent from
+ * recurring: a whole frontier worker run wasted on work that finished correctly and only failed
+ * because the close measured it against a branch dispatch never actually used.
+ *
+ * A top-level task (no `parentId`) never reaches the remote check at all — `resolveTaskBase` is
+ * unconditionally `ok` for it — so `remoteBranches` costs nothing for the common case.
+ *
+ * PLACED AFTER `checkSecurityPathOnLocal` (guard 4) and BEFORE `checkAttemptsExhausted` (guard 5),
+ * deliberately, not where it first landed (right after guard 2). Two reasons, per the same
+ * ordering discipline `checkPermissionComposition`'s doc comment above states for guard 1b:
+ *
+ *   - The security signal must never be masked. A `lane:local` subtask that BOTH declares a file
+ *     under `SECURITY_PATH_PATTERNS` AND has an unpushed parent branch has to report
+ *     `security-path-on-local` — the refusal a person cannot work around — not
+ *     `missing-parent-branch`, which reads as actionable ("push the branch") and would send that
+ *     person to fix a branch, re-queue, and only THEN discover the real, unfixable-by-them refusal.
+ *     Reporting the security gate first costs nothing: pushing the parent branch never changes
+ *     whether the task declares a security path.
+ *   - Guard 6's `push-pending` (a WAIT — the one outcome that explains why re-queueing changes
+ *     nothing until the maintenance pass's push retry succeeds) must stay a wait, not become a
+ *     terminal block underneath a guard that runs earlier. This guard sitting after guard 4 and
+ *     before guard 5/6 keeps that ordering intact; it never reaches guard 6's slot-capacity checks
+ *     until its own condition has already passed.
+ *
+ * `push-pending` and `missing-parent-branch` CAN still both apply to the same task at once (this
+ * task's OWN unpushed work, from a PRIOR attempt, sitting in a held slot — guard 6 — while its
+ * PARENT's branch is separately missing — this guard, which runs first since it is earlier in the
+ * chain). That overlap is acceptable and left as is: both conditions need a person to resolve, and
+ * the maintenance sweep retries the push independently of whatever this guard reports meanwhile.
+ */
+function checkParentBranchOnRemote(
+  task: Task,
+  remoteBranches: readonly string[],
+): GuardResult | null {
+  const resolution = resolveTaskBase(task, remoteBranches);
+  if (resolution.kind === 'missing-parent-branch') {
+    return block(
+      GUARD_BLOCK_REASON.MISSING_PARENT_BRANCH,
+      missingParentBranchComment(resolution.branch),
+    );
+  }
+  return null;
+}
+
 /** Guard 5: dispatch attempts are capped at `lanes.json`'s `attempts`. */
 function checkAttemptsExhausted(task: Task, limits: DispatchLimits): GuardResult | null {
   if (task.attempts >= limits.maxAttempts) {
@@ -662,7 +782,11 @@ function checkAttemptsExhausted(task: Task, limits: DispatchLimits): GuardResult
  * leave the task `Queued`, but only `push-pending` says why re-queueing changes nothing until the
  * maintenance pass's push retry succeeds.
  */
-function checkFreeSlot(task: Task, slots: SlotRegistry, limits: DispatchLimits): GuardResult | null {
+function checkFreeSlot(
+  task: Task,
+  slots: SlotRegistry,
+  limits: DispatchLimits,
+): GuardResult | null {
   const lane = task.lane;
   if (!lane) {
     // Unreachable in practice: guard 1 already blocks a missing lane. Guarded here only so this
@@ -684,16 +808,35 @@ function checkFreeSlot(task: Task, slots: SlotRegistry, limits: DispatchLimits):
 // ── Entry point ───────────────────────────────────────────────────────────────
 
 /**
- * Evaluates the six dispatch guards, in the fixed order the spec defines. Each guard returns
- * `null` to fall through to the next one, or a terminal `GuardResult` that short-circuits the
- * rest. Reaching the end with every guard falling through means the task is clear to launch.
+ * Evaluates the eight dispatch guards — the original six, plus 1b and 4b, added after the fact
+ * (see their own doc comments) — in the fixed order the spec defines. Each guard returns `null` to
+ * fall through to the next one, or a terminal `GuardResult` that short-circuits the rest. Reaching
+ * the end with every guard falling through means the task is clear to launch.
+ *
+ * `remoteBranches` has NO default (AU-14 fix round, 2026-09-08). It used to default to `[]`, on the
+ * reasoning that an empty list "costs nothing" for a task with no parent — true, but irrelevant: a
+ * caller that DROPS the argument entirely for a task that DOES have a parent gets the same `[]`,
+ * silently, and guard 4b then blocks that subtask with a message telling a person to push a branch
+ * that may already be on the remote. Every existing test fixture happened to use a task with no
+ * `parentId`, so that regression passed the whole suite at 963/963 — proven by deleting the call
+ * argument at the one production call site and re-running it. Every caller must now pass a live
+ * list explicitly, `[]` included for one with genuinely none in hand.
+ *
+ * `limits` and `permissions` lost their defaults in the same change, not because either one was
+ * measured unsafe, but because TypeScript refuses a required parameter after an optional one
+ * (TS1016) — `remoteBranches` becoming required forces every parameter after it, and the two before
+ * it, into the same shape. `tsx` strips types without checking them (the same gap `resolveTaskBase`
+ * hit in `slots.ts`, see F3 in the AU-14 fix round), so this would otherwise be exactly as invisible
+ * as the bug being fixed. Every call site already passes real values for both — `DEFAULT_DISPATCH_LIMITS`
+ * and `null` are still the right values to reach for, they are simply no longer implicit.
  */
 export function evaluateGuards(
   task: Task,
   board: Board,
   slots: SlotRegistry,
-  limits: DispatchLimits = DEFAULT_DISPATCH_LIMITS,
-  permissions: PermissionComposition | null = null,
+  limits: DispatchLimits,
+  permissions: PermissionComposition | null,
+  remoteBranches: readonly string[],
 ): GuardResult {
   return (
     checkTriage(task) ??
@@ -703,7 +846,11 @@ export function evaluateGuards(
     checkPermissionComposition(task, permissions) ??
     checkComplexOnLocal(task) ??
     checkDependencies(task, board) ??
+    // Guard 4b runs AFTER security (guard 4) and BEFORE attempts/free-slot (guards 5/6) — see its
+    // own doc comment for why: the security refusal must never be masked by an actionable-looking
+    // "push a branch" message, and guard 6's push-pending wait must stay reachable as a wait.
     checkSecurityPathOnLocal(task) ??
+    checkParentBranchOnRemote(task, remoteBranches) ??
     checkAttemptsExhausted(task, limits) ??
     checkFreeSlot(task, slots, limits) ?? { kind: 'launch' }
   );

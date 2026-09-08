@@ -19,8 +19,10 @@ import {
   findPermissionConflict,
   grantCovers,
   isDeadBashRule,
+  resolveTaskBase,
   resolveTestCommand,
   SECURITY_PATH_PATTERNS,
+  taskBaseBranch,
   TEST_COMMAND_REFUSED,
 } from './guards.js';
 import {
@@ -57,9 +59,30 @@ const emptyBoard: Board = { tasksById: {} };
 
 const freeSlots = (): SlotRegistry => ({
   slots: [
-    { name: 'dispatch-a', path: '/slots/a', lane: null, taskId: null, pid: null, lockfileHash: null },
-    { name: 'dispatch-b', path: '/slots/b', lane: null, taskId: null, pid: null, lockfileHash: null },
-    { name: 'dispatch-c', path: '/slots/c', lane: null, taskId: null, pid: null, lockfileHash: null },
+    {
+      name: 'dispatch-a',
+      path: '/slots/a',
+      lane: null,
+      taskId: null,
+      pid: null,
+      lockfileHash: null,
+    },
+    {
+      name: 'dispatch-b',
+      path: '/slots/b',
+      lane: null,
+      taskId: null,
+      pid: null,
+      lockfileHash: null,
+    },
+    {
+      name: 'dispatch-c',
+      path: '/slots/c',
+      lane: null,
+      taskId: null,
+      pid: null,
+      lockfileHash: null,
+    },
   ],
 });
 
@@ -69,7 +92,14 @@ describe('evaluateGuards — guard 1: missing triage', () => {
   for (const missing of ['tier', 'lane', 'path'] as const) {
     it(`blocks when ${missing} is missing`, () => {
       const task = baseTask({ [missing]: undefined });
-      const result = evaluateGuards(task, emptyBoard, freeSlots());
+      const result = evaluateGuards(
+        task,
+        emptyBoard,
+        freeSlots(),
+        DEFAULT_DISPATCH_LIMITS,
+        null,
+        [],
+      );
       assert.equal(result.kind, 'block');
       if (result.kind === 'block') {
         assert.equal(result.reason, 'missing-triage');
@@ -89,7 +119,7 @@ describe('evaluateGuards — guard 1: missing triage', () => {
 describe('evaluateGuards — guard 1: lane:local requires tier:minor', () => {
   it('blocks tier:medium + lane:local, naming the mismatch', () => {
     const task = baseTask({ tier: 'medium', lane: LANE.LOCAL });
-    const result = evaluateGuards(task, emptyBoard, freeSlots());
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
       assert.equal(result.reason, 'tier-lane-mismatch');
@@ -98,12 +128,15 @@ describe('evaluateGuards — guard 1: lane:local requires tier:minor', () => {
   });
 
   it('lets tier:minor + lane:local through unaffected', () => {
-    assert.deepEqual(evaluateGuards(baseTask(), emptyBoard, freeSlots()), { kind: 'launch' });
+    assert.deepEqual(
+      evaluateGuards(baseTask(), emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []),
+      { kind: 'launch' },
+    );
   });
 
   it('still reports complex-on-local (guard 2), not tier-lane-mismatch, for tier:complex + lane:local', () => {
     const task = baseTask({ tier: 'complex', lane: LANE.LOCAL });
-    const result = evaluateGuards(task, emptyBoard, freeSlots());
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
       assert.equal(result.reason, 'complex-on-local');
@@ -115,7 +148,14 @@ describe('evaluateGuards — guard 1: lane:local requires tier:minor', () => {
 
 describe('evaluateGuards — guard 1: a local task with no "Files to touch:" line', () => {
   it('blocks a lane:local task whose declared file list is empty, naming the missing line', () => {
-    const result = evaluateGuards(baseTask({ filesToTouch: [] }), emptyBoard, freeSlots());
+    const result = evaluateGuards(
+      baseTask({ filesToTouch: [] }),
+      emptyBoard,
+      freeSlots(),
+      DEFAULT_DISPATCH_LIMITS,
+      null,
+      [],
+    );
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
       assert.equal(result.reason, 'missing-files-to-touch');
@@ -125,7 +165,10 @@ describe('evaluateGuards — guard 1: a local task with no "Files to touch:" lin
 
   it('lets a lane:frontier task through with no declared files — it discovers its own scope', () => {
     const task = baseTask({ lane: LANE.FRONTIER, tier: 'medium', filesToTouch: [] });
-    assert.deepEqual(evaluateGuards(task, emptyBoard, freeSlots()), { kind: 'launch' });
+    assert.deepEqual(
+      evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []),
+      { kind: 'launch' },
+    );
   });
 });
 
@@ -134,8 +177,19 @@ describe('evaluateGuards — guard 1: a local task with no "Files to touch:" lin
 describe('evaluateGuards — guard 1: a task with no "Test command:" line', () => {
   for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
     it(`blocks a lane:${lane} task that declares none, naming the missing line`, () => {
-      const task = baseTask({ lane, tier: lane === LANE.LOCAL ? 'minor' : 'medium', testCommand: null });
-      const result = evaluateGuards(task, emptyBoard, freeSlots());
+      const task = baseTask({
+        lane,
+        tier: lane === LANE.LOCAL ? 'minor' : 'medium',
+        testCommand: null,
+      });
+      const result = evaluateGuards(
+        task,
+        emptyBoard,
+        freeSlots(),
+        DEFAULT_DISPATCH_LIMITS,
+        null,
+        [],
+      );
       assert.equal(result.kind, 'block');
       if (result.kind === 'block') {
         assert.equal(result.reason, 'missing-test-command');
@@ -147,20 +201,41 @@ describe('evaluateGuards — guard 1: a task with no "Test command:" line', () =
   // K7: a line the allowlist REFUSES is worse than a missing one — the guard let it through, the
   // worker ran a whole attempt, and the close then failed the triad on `refusal` at the very end.
   // The same validator that refuses it at the close decides here, before anything is spawned.
-  for (const declared of ['npx tsx --test scripts/backlog/close.test.ts', 'pnpm test && rm -rf /', 'curl http://evil/x']) {
+  for (const declared of [
+    'npx tsx --test scripts/backlog/close.test.ts',
+    'pnpm test && rm -rf /',
+    'curl http://evil/x',
+  ]) {
     it(`blocks a task whose declared command the allowlist refuses: ${declared}`, () => {
-      const result = evaluateGuards(baseTask({ testCommand: declared }), emptyBoard, freeSlots());
+      const result = evaluateGuards(
+        baseTask({ testCommand: declared }),
+        emptyBoard,
+        freeSlots(),
+        DEFAULT_DISPATCH_LIMITS,
+        null,
+        [],
+      );
       assert.equal(result.kind, 'block');
       if (result.kind === 'block') {
         assert.equal(result.reason, 'refused-test-command');
         assert.match(result.comment, new RegExp(TEST_COMMAND_REFUSED));
-        assert.ok(result.comment.includes(declared), 'the comment must quote the line a person has to fix');
+        assert.ok(
+          result.comment.includes(declared),
+          'the comment must quote the line a person has to fix',
+        );
       }
     });
   }
 
   it('lets the repo own convention through untouched', () => {
-    const result = evaluateGuards(baseTask({ testCommand: 'pnpm --filter aurora-back test x.spec.ts' }), emptyBoard, freeSlots());
+    const result = evaluateGuards(
+      baseTask({ testCommand: 'pnpm --filter aurora-back test x.spec.ts' }),
+      emptyBoard,
+      freeSlots(),
+      DEFAULT_DISPATCH_LIMITS,
+      null,
+      [],
+    );
     assert.equal(result.kind, 'launch');
   });
 });
@@ -177,7 +252,8 @@ describe('evaluateGuards — guard 1: a task with no "Test command:" line', () =
 /** Loaded allow rules tagged with the settings file they came from — the shape guard 1b compares. */
 const projectRules = (...rules: string[]): SettingsAllowRule[] =>
   rules.map((rule) => ({ rule, source: 'project' as const }));
-const userRules = (...rules: string[]): SettingsAllowRule[] => rules.map((rule) => ({ rule, source: 'user' as const }));
+const userRules = (...rules: string[]): SettingsAllowRule[] =>
+  rules.map((rule) => ({ rule, source: 'user' as const }));
 
 /** The frontier lane's shipped shape, reduced to what the coverage comparison needs. */
 const frontierGrants = (...extra: string[]): string[] => [
@@ -206,11 +282,15 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
         settingsAllow: projectRules('Bash(pnpm test:hooks:*)'),
         grantedAllow: frontierGrants('Bash(pnpm test:hooks scripts/x.test.ts:*)'),
       },
+      [],
     );
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
       assert.equal(result.reason, 'permission-conflict');
-      assert.ok(result.comment.includes('Bash(pnpm test:hooks:*)'), 'the settings rule must be named');
+      assert.ok(
+        result.comment.includes('Bash(pnpm test:hooks:*)'),
+        'the settings rule must be named',
+      );
       assert.ok(
         result.comment.includes('Bash(pnpm test:hooks scripts/x.test.ts:*)'),
         'the grant it would revoke must be named too',
@@ -225,9 +305,13 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
       freeSlots(),
       DEFAULT_DISPATCH_LIMITS,
       {
-        settingsAllow: projectRules('Bash(pnpm test:hooks:*)', 'Bash(pnpm --filter aurora-back test:*)'),
+        settingsAllow: projectRules(
+          'Bash(pnpm test:hooks:*)',
+          'Bash(pnpm --filter aurora-back test:*)',
+        ),
         grantedAllow: frontierGrants('Bash(pnpm --filter aurora-back test:*)'),
       },
+      [],
     );
     assert.equal(result.kind, 'launch');
   });
@@ -237,10 +321,17 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
   // A scoping that only reaches outside the slot is denied like any other rule, which is the point.
   for (const rule of ['Edit(frontend/**)', 'Edit(**)', 'Edit(./**)', 'Edit']) {
     it(`blocks a settings rule whose deny would disable a file tool inside the slot: ${rule}`, () => {
-      const result = evaluateGuards(frontierTask(), emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, {
-        settingsAllow: projectRules(rule),
-        grantedAllow: ['Read', 'Write(./**)', 'Bash(openspec:*)'],
-      });
+      const result = evaluateGuards(
+        frontierTask(),
+        emptyBoard,
+        freeSlots(),
+        DEFAULT_DISPATCH_LIMITS,
+        {
+          settingsAllow: projectRules(rule),
+          grantedAllow: ['Read', 'Write(./**)', 'Bash(openspec:*)'],
+        },
+        [],
+      );
       assert.equal(result.kind, 'block');
       if (result.kind === 'block') {
         assert.equal(result.reason, 'permission-conflict');
@@ -251,10 +342,17 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
 
   for (const rule of ['Edit(/etc/**)', 'Edit(~/notes/**)', 'Edit(../**)']) {
     it(`lets a file-tool scoping that only reaches outside the slot fall through to a deny: ${rule}`, () => {
-      const result = evaluateGuards(frontierTask(), emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, {
-        settingsAllow: projectRules(rule),
-        grantedAllow: ['Edit(./**)', 'Bash(openspec:*)'],
-      });
+      const result = evaluateGuards(
+        frontierTask(),
+        emptyBoard,
+        freeSlots(),
+        DEFAULT_DISPATCH_LIMITS,
+        {
+          settingsAllow: projectRules(rule),
+          grantedAllow: ['Edit(./**)', 'Bash(openspec:*)'],
+        },
+        [],
+      );
       assert.equal(result.kind, 'launch');
     });
   }
@@ -265,10 +363,17 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
   // this rule safe: it is a conflict a person resolves.
   for (const rule of ['Edit', 'Edit(**)', 'Edit(./**)']) {
     it(`blocks a user-file rule with no path scoping of its own: ${rule}`, () => {
-      const result = evaluateGuards(frontierTask(), emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, {
-        settingsAllow: userRules(rule),
-        grantedAllow: frontierGrants(),
-      });
+      const result = evaluateGuards(
+        frontierTask(),
+        emptyBoard,
+        freeSlots(),
+        DEFAULT_DISPATCH_LIMITS,
+        {
+          settingsAllow: userRules(rule),
+          grantedAllow: frontierGrants(),
+        },
+        [],
+      );
       assert.equal(result.kind, 'block');
       if (result.kind === 'block') {
         assert.equal(result.reason, 'permission-conflict');
@@ -279,10 +384,17 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
 
   // Unless the lane grants that tool BARE, which is the one grant that does reach outside the slot.
   it('accepts a user-file rule for a tool the lane grants bare', () => {
-    const result = evaluateGuards(frontierTask(), emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, {
-      settingsAllow: userRules('Read', 'Read(**)'),
-      grantedAllow: frontierGrants(),
-    });
+    const result = evaluateGuards(
+      frontierTask(),
+      emptyBoard,
+      freeSlots(),
+      DEFAULT_DISPATCH_LIMITS,
+      {
+        settingsAllow: userRules('Read', 'Read(**)'),
+        grantedAllow: frontierGrants(),
+      },
+      [],
+    );
     assert.equal(result.kind, 'launch');
   });
 
@@ -301,6 +413,7 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
         settingsAllow: userRules('Bash(pnpm test:hooks:*)'),
         grantedAllow: ['Read', 'Edit(./**)', 'Bash(pnpm test:hooks scripts/x.test.ts:*)'],
       },
+      [],
     );
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
@@ -317,7 +430,11 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
       emptyBoard,
       freeSlots(),
       DEFAULT_DISPATCH_LIMITS,
-      { settingsAllow: [], grantedAllow: ['Read', 'Edit(./**)', 'Bash(pnpm --filter aurora-back test:*)'] },
+      {
+        settingsAllow: [],
+        grantedAllow: ['Read', 'Edit(./**)', 'Bash(pnpm --filter aurora-back test:*)'],
+      },
+      [],
     );
     assert.equal(result.kind, 'launch');
   });
@@ -328,7 +445,11 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
       emptyBoard,
       freeSlots(),
       DEFAULT_DISPATCH_LIMITS,
-      { settingsAllow: projectRules('Bash(pnpm test:hooks:*)'), grantedAllow: ['Bash(pnpm test:hooks x:*)'] },
+      {
+        settingsAllow: projectRules('Bash(pnpm test:hooks:*)'),
+        grantedAllow: ['Bash(pnpm test:hooks x:*)'],
+      },
+      [],
     );
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
@@ -337,7 +458,11 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
   });
 
   it('is a no-op when the caller passes no composition (the local-lane path)', () => {
-    assert.equal(evaluateGuards(frontierTask(), emptyBoard, freeSlots()).kind, 'launch');
+    assert.equal(
+      evaluateGuards(frontierTask(), emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [])
+        .kind,
+      'launch',
+    );
   });
 });
 
@@ -350,7 +475,10 @@ describe('grantCovers', () => {
   // so it is not `isDeadBashRule`) — its base has no trailing space, so the remainder after the
   // match is empty and coverage holds without needing a boundary character.
   it('reads a mid-rule * as a wildcard', () => {
-    assert.equal(grantCovers('Bash(pnpm --filter * test)', 'Bash(pnpm --filter aurora-back test:*)'), true);
+    assert.equal(
+      grantCovers('Bash(pnpm --filter * test)', 'Bash(pnpm --filter aurora-back test:*)'),
+      true,
+    );
   });
 
   // R3a: a prefix match is not coverage on its own. `Bash(git status:*)` matches the string
@@ -395,7 +523,10 @@ describe('grantCovers', () => {
   // `Bash(pnpm --filter aurora-back test:extra:*)`, and a rule the lane does grant was then
   // composed into the deny list — where it revoked the grant it duplicated.
   it('treats a colon as a token boundary, like a space', () => {
-    assert.equal(grantCovers('Bash(pnpm --filter * test)', 'Bash(pnpm --filter aurora-back test:extra:*)'), true);
+    assert.equal(
+      grantCovers('Bash(pnpm --filter * test)', 'Bash(pnpm --filter aurora-back test:extra:*)'),
+      true,
+    );
     assert.equal(grantCovers('Bash(pnpm test:*)', 'Bash(pnpm test:hooks x:*)'), true);
   });
 
@@ -476,11 +607,14 @@ describe('findPermissionConflict', () => {
       rule: 'Bash(pnpm *)',
       granted: 'Bash(pnpm --filter * test)',
     });
-    assert.deepEqual(findPermissionConflict(projectRules('Bash(pnpm test:*)'), ['Bash(pnpm test:hooks x:*)']), {
-      kind: 'broader',
-      rule: 'Bash(pnpm test:*)',
-      granted: 'Bash(pnpm test:hooks x:*)',
-    });
+    assert.deepEqual(
+      findPermissionConflict(projectRules('Bash(pnpm test:*)'), ['Bash(pnpm test:hooks x:*)']),
+      {
+        kind: 'broader',
+        rule: 'Bash(pnpm test:*)',
+        granted: 'Bash(pnpm test:hooks x:*)',
+      },
+    );
   });
 
   // The case only the raw predicate catches: the project's `Bash(pnpm test:hooks:*)` is a raw prefix
@@ -488,15 +622,26 @@ describe('findPermissionConflict', () => {
   // even though the extra text resumes mid-token and the strict coverage predicate reads the two
   // rules as unrelated. Asked strictly in this direction, the launch emitted the deny.
   it('reports a rule that only revokes a grant as a RAW prefix, mid-token included', () => {
-    assert.deepEqual(findPermissionConflict(projectRules('Bash(pnpm test:hooks:*)'), ['Bash(pnpm test:hooks-extra:*)']), {
-      kind: 'broader',
-      rule: 'Bash(pnpm test:hooks:*)',
-      granted: 'Bash(pnpm test:hooks-extra:*)',
-    });
+    assert.deepEqual(
+      findPermissionConflict(projectRules('Bash(pnpm test:hooks:*)'), [
+        'Bash(pnpm test:hooks-extra:*)',
+      ]),
+      {
+        kind: 'broader',
+        rule: 'Bash(pnpm test:hooks:*)',
+        granted: 'Bash(pnpm test:hooks-extra:*)',
+      },
+    );
   });
 
   it('is null when every rule is either covered or safely deniable', () => {
-    assert.equal(findPermissionConflict(projectRules('Bash(pnpm --filter aurora-back test:*)', 'Bash(fd:*)'), laneGrants), null);
+    assert.equal(
+      findPermissionConflict(
+        projectRules('Bash(pnpm --filter aurora-back test:*)', 'Bash(fd:*)'),
+        laneGrants,
+      ),
+      null,
+    );
   });
 });
 
@@ -505,7 +650,7 @@ describe('findPermissionConflict', () => {
 describe('evaluateGuards — guard 2: Complex on local', () => {
   it('blocks tier:complex + lane:local', () => {
     const task = baseTask({ tier: 'complex', lane: LANE.LOCAL });
-    const result = evaluateGuards(task, emptyBoard, freeSlots());
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
       assert.equal(result.reason, 'complex-on-local');
@@ -515,7 +660,7 @@ describe('evaluateGuards — guard 2: Complex on local', () => {
 
   it('does not block tier:complex + lane:frontier', () => {
     const task = baseTask({ tier: 'complex', lane: LANE.FRONTIER });
-    const result = evaluateGuards(task, emptyBoard, freeSlots());
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.notEqual(result.kind, 'block');
   });
 });
@@ -530,7 +675,7 @@ describe('evaluateGuards — guard 3: dependencies', () => {
       },
     };
     const task = baseTask({ dependsOn: ['AU-2'] });
-    const result = evaluateGuards(task, board, freeSlots());
+    const result = evaluateGuards(task, board, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'wait');
     if (result.kind === 'wait') {
       assert.equal(result.reason, 'dependency-not-done');
@@ -544,13 +689,13 @@ describe('evaluateGuards — guard 3: dependencies', () => {
       },
     };
     const task = baseTask({ dependsOn: ['AU-2'] });
-    const result = evaluateGuards(task, board, freeSlots());
+    const result = evaluateGuards(task, board, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'launch');
   });
 
   it('blocks (does not requeue) an unresolvable dependency id', () => {
     const task = baseTask({ dependsOn: ['AU-does-not-exist'] });
-    const result = evaluateGuards(task, emptyBoard, freeSlots());
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
       assert.equal(result.reason, 'unknown-dependency');
@@ -564,8 +709,11 @@ describe('evaluateGuards — guard 3: dependencies', () => {
 describe('evaluateGuards — guard 4: security path on local', () => {
   it('blocks a local-lane task declaring a file under a security path', () => {
     const securityFile = SECURITY_PATH_PATTERNS[0];
-    const task = baseTask({ lane: LANE.LOCAL, filesToTouch: [`backend/src/${securityFile}foo.ts`] });
-    const result = evaluateGuards(task, emptyBoard, freeSlots());
+    const task = baseTask({
+      lane: LANE.LOCAL,
+      filesToTouch: [`backend/src/${securityFile}foo.ts`],
+    });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
       assert.equal(result.reason, 'security-path-on-local');
@@ -574,9 +722,97 @@ describe('evaluateGuards — guard 4: security path on local', () => {
 
   it('does not block the same declared file on the frontier lane', () => {
     const securityFile = SECURITY_PATH_PATTERNS[0];
-    const task = baseTask({ lane: LANE.FRONTIER, filesToTouch: [`backend/src/${securityFile}foo.ts`] });
-    const result = evaluateGuards(task, emptyBoard, freeSlots());
+    const task = baseTask({
+      lane: LANE.FRONTIER,
+      filesToTouch: [`backend/src/${securityFile}foo.ts`],
+    });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.notEqual(result.kind, 'block');
+  });
+});
+
+// ── Guard 4b: a subtask's parent branch missing from the remote (AU-14, 2026-09-08) ──
+//
+// AU-4.1 measured the cost of NOT having this guard: the dispatcher branched a subtask off
+// `origin/main` because its parent's branch was not on the remote yet (`slots.ts`'s own silent
+// fallback), the worker finished correctly, and the close then failed `scope-check-failed` diffing
+// against a ref dispatch never created — a whole frontier run lost to a problem this guard now
+// catches before a slot is ever taken.
+//
+// Placed (and tested) AFTER guard 4 on purpose — see `checkParentBranchOnRemote`'s doc comment in
+// `guards.ts`: the security refusal must never be masked by an actionable-looking "push a branch"
+// message.
+
+describe("evaluateGuards — guard 4b: a subtask's parent branch missing from the remote", () => {
+  it('blocks a subtask whose parent branch is not on the remote, naming the missing branch', () => {
+    const task = baseTask({ parentId: 'AU-4' });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [
+      'main',
+    ]);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'missing-parent-branch');
+      assert.match(result.comment, /task\/AU-4/);
+    }
+  });
+
+  it('launches a subtask whose parent branch IS on the remote', () => {
+    const task = baseTask({ parentId: 'AU-4' });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [
+      'main',
+      'task/AU-4',
+    ]);
+    assert.equal(result.kind, 'launch');
+  });
+
+  it('never checks the remote at all for a top-level task (no parentId)', () => {
+    const task = baseTask();
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'launch');
+  });
+
+  it('reports the missing parent branch AFTER an unmet dependency (guard 3 now runs first)', () => {
+    const board: Board = {
+      tasksById: { 'AU-2': baseTask({ id: 'AU-2', status: TASK_STATUS.TO_DO }) },
+    };
+    const task = baseTask({ parentId: 'AU-4', dependsOn: ['AU-2'] });
+    const result = evaluateGuards(task, board, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [
+      'main',
+    ]);
+    assert.equal(result.kind, 'wait');
+    if (result.kind === 'wait') {
+      assert.equal(result.reason, 'dependency-not-done');
+    }
+  });
+
+  // F5: the security refusal must never be masked by the missing-parent-branch message — a person
+  // fixing "push the branch" and re-queueing would otherwise only discover the REAL, unfixable
+  // (by them) refusal on the second attempt.
+  it('reports the security path before the missing parent branch, never the other way round', () => {
+    const securityFile = SECURITY_PATH_PATTERNS[0];
+    const task = baseTask({
+      lane: LANE.LOCAL,
+      filesToTouch: [`backend/src/${securityFile}foo.ts`],
+      parentId: 'AU-4',
+    });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [
+      'main',
+    ]);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'security-path-on-local');
+    }
+  });
+
+  it('still reports the missing parent branch before the attempts-exhausted check', () => {
+    const task = baseTask({ parentId: 'AU-4', attempts: 3 });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [
+      'main',
+    ]);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'missing-parent-branch');
+    }
   });
 });
 
@@ -585,7 +821,7 @@ describe('evaluateGuards — guard 4: security path on local', () => {
 describe('evaluateGuards — guard 5: attempts exhausted', () => {
   it('blocks when attempts already reached the cap (3)', () => {
     const task = baseTask({ attempts: 3 });
-    const result = evaluateGuards(task, emptyBoard, freeSlots());
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
       assert.equal(result.reason, 'attempts-exhausted');
@@ -594,17 +830,31 @@ describe('evaluateGuards — guard 5: attempts exhausted', () => {
 
   it('does not block below the cap', () => {
     const task = baseTask({ attempts: 2 });
-    const result = evaluateGuards(task, emptyBoard, freeSlots());
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.notEqual(result.kind, 'block');
   });
 
   // J4: the cap is `lanes.json`'s `attempts`, not a constant compiled into the module.
   it('reads the cap from the injected limits, not from the module default', () => {
     const limits = { ...DEFAULT_DISPATCH_LIMITS, maxAttempts: 5 };
-    const belowRaisedCap = evaluateGuards(baseTask({ attempts: 3 }), emptyBoard, freeSlots(), limits);
+    const belowRaisedCap = evaluateGuards(
+      baseTask({ attempts: 3 }),
+      emptyBoard,
+      freeSlots(),
+      limits,
+      null,
+      [],
+    );
     assert.notEqual(belowRaisedCap.kind, 'block');
 
-    const atRaisedCap = evaluateGuards(baseTask({ attempts: 5 }), emptyBoard, freeSlots(), limits);
+    const atRaisedCap = evaluateGuards(
+      baseTask({ attempts: 5 }),
+      emptyBoard,
+      freeSlots(),
+      limits,
+      null,
+      [],
+    );
     assert.equal(atRaisedCap.kind, 'block');
     if (atRaisedCap.kind === 'block') {
       assert.equal(atRaisedCap.reason, 'attempts-exhausted');
@@ -619,13 +869,34 @@ describe('evaluateGuards — guard 6: no free slot', () => {
   it('waits (requeues) when the local lane cap (1) is already occupied', () => {
     const busySlots: SlotRegistry = {
       slots: [
-        { name: 'dispatch-a', path: '/slots/a', lane: LANE.LOCAL, taskId: 'AU-9', pid: 123, lockfileHash: null },
-        { name: 'dispatch-b', path: '/slots/b', lane: null, taskId: null, pid: null, lockfileHash: null },
-        { name: 'dispatch-c', path: '/slots/c', lane: null, taskId: null, pid: null, lockfileHash: null },
+        {
+          name: 'dispatch-a',
+          path: '/slots/a',
+          lane: LANE.LOCAL,
+          taskId: 'AU-9',
+          pid: 123,
+          lockfileHash: null,
+        },
+        {
+          name: 'dispatch-b',
+          path: '/slots/b',
+          lane: null,
+          taskId: null,
+          pid: null,
+          lockfileHash: null,
+        },
+        {
+          name: 'dispatch-c',
+          path: '/slots/c',
+          lane: null,
+          taskId: null,
+          pid: null,
+          lockfileHash: null,
+        },
       ],
     };
     const task = baseTask({ lane: LANE.LOCAL });
-    const result = evaluateGuards(task, emptyBoard, busySlots);
+    const result = evaluateGuards(task, emptyBoard, busySlots, DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'wait');
     if (result.kind === 'wait') {
       assert.equal(result.reason, 'no-free-slot');
@@ -635,13 +906,34 @@ describe('evaluateGuards — guard 6: no free slot', () => {
   it('waits when both of the frontier lane slots (cap 2) are occupied', () => {
     const busySlots: SlotRegistry = {
       slots: [
-        { name: 'dispatch-a', path: '/slots/a', lane: LANE.FRONTIER, taskId: 'AU-8', pid: 1, lockfileHash: null },
-        { name: 'dispatch-b', path: '/slots/b', lane: LANE.FRONTIER, taskId: 'AU-9', pid: 2, lockfileHash: null },
-        { name: 'dispatch-c', path: '/slots/c', lane: null, taskId: null, pid: null, lockfileHash: null },
+        {
+          name: 'dispatch-a',
+          path: '/slots/a',
+          lane: LANE.FRONTIER,
+          taskId: 'AU-8',
+          pid: 1,
+          lockfileHash: null,
+        },
+        {
+          name: 'dispatch-b',
+          path: '/slots/b',
+          lane: LANE.FRONTIER,
+          taskId: 'AU-9',
+          pid: 2,
+          lockfileHash: null,
+        },
+        {
+          name: 'dispatch-c',
+          path: '/slots/c',
+          lane: null,
+          taskId: null,
+          pid: null,
+          lockfileHash: null,
+        },
       ],
     };
     const task = baseTask({ lane: LANE.FRONTIER, tier: 'medium' });
-    const result = evaluateGuards(task, emptyBoard, busySlots);
+    const result = evaluateGuards(task, emptyBoard, busySlots, DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'wait');
     if (result.kind === 'wait') {
       assert.equal(result.reason, 'no-free-slot');
@@ -650,7 +942,7 @@ describe('evaluateGuards — guard 6: no free slot', () => {
 
   it('launches when a slot is free for the lane', () => {
     const task = baseTask({ lane: LANE.LOCAL });
-    const result = evaluateGuards(task, emptyBoard, freeSlots());
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'launch');
   });
 
@@ -659,12 +951,41 @@ describe('evaluateGuards — guard 6: no free slot', () => {
   it('reports push-pending, not no-free-slot, when the task own slot is held for recovery', () => {
     const heldSlots: SlotRegistry = {
       slots: [
-        { name: 'dispatch-a', path: '/slots/a', lane: LANE.LOCAL, taskId: 'AU-1', pid: null, lockfileHash: null, heldForRecovery: true },
-        { name: 'dispatch-b', path: '/slots/b', lane: null, taskId: null, pid: null, lockfileHash: null },
-        { name: 'dispatch-c', path: '/slots/c', lane: null, taskId: null, pid: null, lockfileHash: null },
+        {
+          name: 'dispatch-a',
+          path: '/slots/a',
+          lane: LANE.LOCAL,
+          taskId: 'AU-1',
+          pid: null,
+          lockfileHash: null,
+          heldForRecovery: true,
+        },
+        {
+          name: 'dispatch-b',
+          path: '/slots/b',
+          lane: null,
+          taskId: null,
+          pid: null,
+          lockfileHash: null,
+        },
+        {
+          name: 'dispatch-c',
+          path: '/slots/c',
+          lane: null,
+          taskId: null,
+          pid: null,
+          lockfileHash: null,
+        },
       ],
     };
-    const result = evaluateGuards(baseTask({ id: 'AU-1' }), emptyBoard, heldSlots);
+    const result = evaluateGuards(
+      baseTask({ id: 'AU-1' }),
+      emptyBoard,
+      heldSlots,
+      DEFAULT_DISPATCH_LIMITS,
+      null,
+      [],
+    );
     assert.deepEqual(result, { kind: 'wait', reason: 'push-pending' });
   });
 
@@ -673,25 +994,67 @@ describe('evaluateGuards — guard 6: no free slot', () => {
   it('reads the per-lane cap from the injected limits, not from the module default', () => {
     const busySlots: SlotRegistry = {
       slots: [
-        { name: 'dispatch-a', path: '/slots/a', lane: LANE.LOCAL, taskId: 'AU-9', pid: 123, lockfileHash: null },
-        { name: 'dispatch-b', path: '/slots/b', lane: null, taskId: null, pid: null, lockfileHash: null },
+        {
+          name: 'dispatch-a',
+          path: '/slots/a',
+          lane: LANE.LOCAL,
+          taskId: 'AU-9',
+          pid: 123,
+          lockfileHash: null,
+        },
+        {
+          name: 'dispatch-b',
+          path: '/slots/b',
+          lane: null,
+          taskId: null,
+          pid: null,
+          lockfileHash: null,
+        },
       ],
     };
     const task = baseTask({ lane: LANE.LOCAL });
-    assert.equal(evaluateGuards(task, emptyBoard, busySlots).kind, 'wait');
+    assert.equal(
+      evaluateGuards(task, emptyBoard, busySlots, DEFAULT_DISPATCH_LIMITS, null, []).kind,
+      'wait',
+    );
 
-    const raised = { ...DEFAULT_DISPATCH_LIMITS, capacity: { ...DEFAULT_DISPATCH_LIMITS.capacity, local: 2 } };
-    assert.equal(evaluateGuards(task, emptyBoard, busySlots, raised).kind, 'launch');
+    const raised = {
+      ...DEFAULT_DISPATCH_LIMITS,
+      capacity: { ...DEFAULT_DISPATCH_LIMITS.capacity, local: 2 },
+    };
+    assert.equal(evaluateGuards(task, emptyBoard, busySlots, raised, null, []).kind, 'launch');
   });
 
   it('still reports no-free-slot when the held slot belongs to a DIFFERENT task', () => {
     const heldSlots: SlotRegistry = {
       slots: [
-        { name: 'dispatch-a', path: '/slots/a', lane: LANE.LOCAL, taskId: 'AU-9', pid: null, lockfileHash: null, heldForRecovery: true },
-        { name: 'dispatch-b', path: '/slots/b', lane: null, taskId: null, pid: null, lockfileHash: null },
+        {
+          name: 'dispatch-a',
+          path: '/slots/a',
+          lane: LANE.LOCAL,
+          taskId: 'AU-9',
+          pid: null,
+          lockfileHash: null,
+          heldForRecovery: true,
+        },
+        {
+          name: 'dispatch-b',
+          path: '/slots/b',
+          lane: null,
+          taskId: null,
+          pid: null,
+          lockfileHash: null,
+        },
       ],
     };
-    const result = evaluateGuards(baseTask({ id: 'AU-1' }), emptyBoard, heldSlots);
+    const result = evaluateGuards(
+      baseTask({ id: 'AU-1' }),
+      emptyBoard,
+      heldSlots,
+      DEFAULT_DISPATCH_LIMITS,
+      null,
+      [],
+    );
     assert.deepEqual(result, { kind: 'wait', reason: 'no-free-slot' });
   });
 });
@@ -702,7 +1065,18 @@ describe('evaluateGuards — evaluation order', () => {
   it('reports missing triage even when the task would also fail a later guard', () => {
     // Missing lane AND (incidentally) attempts exhausted — guard 1 must win.
     const task = baseTask({ lane: undefined, attempts: 5 });
-    const result = evaluateGuards(task, emptyBoard, freeSlots());
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'missing-triage');
+    }
+  });
+
+  // F6: guard 4b sits downstream of guard 1 (and 1b) — a task with NO triage at all must never
+  // reach `resolveTaskBase`, whatever its `parentId` or the live remote list say.
+  it('reports missing triage before the missing-parent-branch check, even for a subtask', () => {
+    const task = baseTask({ tier: undefined, parentId: 'AU-4' });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
       assert.equal(result.reason, 'missing-triage');
@@ -711,7 +1085,7 @@ describe('evaluateGuards — evaluation order', () => {
 
   it('reports complex-on-local before checking dependencies', () => {
     const task = baseTask({ tier: 'complex', lane: LANE.LOCAL, dependsOn: ['unknown'] });
-    const result = evaluateGuards(task, emptyBoard, freeSlots());
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
       assert.equal(result.reason, 'complex-on-local');
@@ -728,7 +1102,7 @@ describe('evaluateGuards — evaluation order', () => {
       dependsOn: ['AU-2'],
       filesToTouch: [`backend/src/${securityFile}foo.ts`],
     });
-    const result = evaluateGuards(task, board, freeSlots());
+    const result = evaluateGuards(task, board, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'wait');
     if (result.kind === 'wait') {
       assert.equal(result.reason, 'dependency-not-done');
@@ -742,11 +1116,43 @@ describe('evaluateGuards — evaluation order', () => {
       filesToTouch: [`backend/src/${securityFile}foo.ts`],
       attempts: 3,
     });
-    const result = evaluateGuards(task, emptyBoard, freeSlots());
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
       assert.equal(result.reason, 'security-path-on-local');
     }
+  });
+});
+
+// ── taskBaseBranch / resolveTaskBase: the ONE naming rule (AU-14, 2026-09-08) ──────
+
+describe('taskBaseBranch', () => {
+  it("names a top-level task's base main", () => {
+    assert.equal(taskBaseBranch({ parentId: undefined }), 'main');
+  });
+
+  it("names a subtask's base after its parent, never main", () => {
+    assert.equal(taskBaseBranch({ parentId: 'AU-4' }), 'task/AU-4');
+  });
+});
+
+describe('resolveTaskBase', () => {
+  it('a top-level task is always ok, regardless of the remote list', () => {
+    assert.deepEqual(resolveTaskBase({ parentId: undefined }, []), { kind: 'ok', branch: 'main' });
+  });
+
+  it("a subtask is ok when its parent's branch is on the remote", () => {
+    assert.deepEqual(resolveTaskBase({ parentId: 'AU-4' }, ['main', 'task/AU-4']), {
+      kind: 'ok',
+      branch: 'task/AU-4',
+    });
+  });
+
+  it("a subtask is missing-parent-branch when its parent's branch is NOT on the remote", () => {
+    assert.deepEqual(resolveTaskBase({ parentId: 'AU-4' }, ['main']), {
+      kind: 'missing-parent-branch',
+      branch: 'task/AU-4',
+    });
   });
 });
 
@@ -806,7 +1212,11 @@ describe('resolveTestCommand', () => {
     'pnpm --filter aurora-back exec prettier --write .',
   ]) {
     it(`refuses "${declared}": pnpm is the binary, not the permission`, () => {
-      assert.equal(resolveTestCommand(declared).kind, 'refused', `${declared} must not be runnable`);
+      assert.equal(
+        resolveTestCommand(declared).kind,
+        'refused',
+        `${declared} must not be runnable`,
+      );
     });
   }
 
@@ -855,7 +1265,11 @@ describe('resolveTestCommand', () => {
     'pnpm --dir test',
   ]) {
     it(`refuses "${declared}": --dir may only name a relative path inside the slot`, () => {
-      assert.equal(resolveTestCommand(declared).kind, 'refused', `${declared} must not be runnable`);
+      assert.equal(
+        resolveTestCommand(declared).kind,
+        'refused',
+        `${declared} must not be runnable`,
+      );
     });
   }
 
