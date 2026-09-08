@@ -8,7 +8,7 @@ A cross-bounded-context relation declared in `cliter/**/*.aurora.yaml` is emitte
 - Cross-BC relation entries **keep living** in `crossBcRelations` at the merged assembly point, built with `defineRelationsPart(auroraDrizzleSchema, …)`. They stop being hand-written and become **upserted by the generator**, reusing the idempotent ts-morph mechanism that `packages/cli/src/generator/utils/relations-file.ts` already implements for the per-BC relations file (`upsertBcRelationsFile`): one property per relation entry, applying the same entry twice yields identical output, and a different entry for an existing key replaces that property in place without touching any other.
 - **Either endpoint triggers the upsert.** Generating module X upserts X's own entries and re-evaluates every declared cross-BC relation whose source or target is X, writing the ones whose counterpart now resolves. Generating B after A completes the A→B entry on its own, because the upsert is idempotent and per-entry.
 - **An unresolvable pair is skipped AND REPORTED**, never silently omitted. The entry is written only when the target's table actually resolves; a YAML declaration is not sufficient, since all 12 unreachable references have YAMLs in `cliter/` and no generated module under `backend/src/@app/`. A skip prints the relation and the missing target. Today those 12 are invisible until a request fails at runtime — silence is the defect being fixed, and it must not reappear in a new place.
-- `hub.app.accounts`, one of the two measured runtime failures, is closed. It needs **two** gaps closed, not one: `hub-app.graphql` does not expose an `accounts` field on `HubApp` at all, in addition to the missing relations entry.
+- `hub.app.accounts`, one of the two measured runtime failures, is closed. It needs **one** gap closed, not two, per a measurement taken during apply (task 6, tasks.md): the missing relations entry — the initial proposal claimed the GraphQL SDL also lacked an `accounts` field on `HubApp` and needed generator work, but rendering the SDL template directly (against both a synthetic cross-BC fixture and the real `cliter/hub/app.aurora.yaml`) shows it already emits the field correctly; neither `isAllowPath` nor `isAllowProperty` inspects bounded context. The committed `hub-app.graphql`'s missing `accounts` field is regeneration lag — a regen that skipped this diverged file, or a rejected `.origin` proposal — corrected by task 7's regeneration, not by a code change.
 - The long doc comment in `aurora-drizzle-schema.ts` that today explains the `defineRelations` constraint is rewritten to record that the block is generated and why an assembly point still exists. The measured explanation is updated, never deleted.
 
 ## Capabilities
@@ -53,13 +53,13 @@ None. This change alters generator mechanics and has no domain invariant to crys
 
 - `src/generator/domain/relations-builder.ts` — the `isSameBoundedContext` gate at line 146, and a cross-BC entry builder beside the existing same-BC ones.
 - `src/generator/utils/relations-file.ts` — the upsert mechanism extended to target the cross-BC block at the merged assembly point, under the same idempotency contract.
-- The GraphQL SDL emission for a cross-BC many-to-many navigation field (`hub.app.accounts`).
+- The GraphQL SDL emission for a cross-BC many-to-many navigation field (`hub.app.accounts`) needed NO code change — measured (tasks.md 6.1/6.2) and confirmed already correct; `test/codegen/backend/cross-bc-navigation-field.test.ts` locks the behaviour in as a regression guard.
 - `packages/cli/` is deliberately not a workspace member: tests run with **mocha** via `pnpm cli:test`. It is also in the dispatcher's `FORBIDDEN_PATHS`, so **this change is not dispatchable to a headless worker** — it needs an interactive session.
 
 **Backend**
 
 - `backend/src/@config/drizzle/aurora-drizzle-schema.ts` — the `crossBcRelations` block becomes generated; its header comment is rewritten. Its companion spec `aurora-drizzle-schema.spec.ts` pins the key-count invariant and will need to cover the generated shape.
-- `backend/src/@api/hub/app/hub-app.graphql` — the `accounts` field on `HubApp`.
+- `backend/src/@api/hub/app/hub-app.graphql` — the `accounts` field on `HubApp` lands here through the regeneration of `hub` (task 7.3/7.4), not a generator code change: the SDL template already emits it correctly, the committed file is only stale.
 - Regeneration reaches every BC that declares a cross-BC relation: `business-partner-portal`, `hub`, `o-auth`, `reporting`, `dashboard`, `iam`, `production-planning`, `biller`.
 
 **Documentation**
