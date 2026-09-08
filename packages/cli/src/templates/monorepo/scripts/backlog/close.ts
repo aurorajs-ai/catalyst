@@ -24,9 +24,10 @@
  *     the matching runners. This is why the WIP commit always precedes the slot release in the
  *     recorded call order, never the reverse (design.md decision (k)).
  */
-import { DEFAULT_DISPATCH_LIMITS, LANE, TASK_STATUS, type Lane, type Task } from './types.js';
-import { resolveTestCommand, SECURITY_PATH_PATTERNS } from './guards.js';
+import { resolveTestCommand, SECURITY_PATH_PATTERNS, taskBaseBranch } from './guards.js';
 import {
+  ACCEPTANCE_CRITERIA_HEADING,
+  DEFINITION_OF_DONE_HEADING,
   findOwnedDefinitionOfDone,
   findUncheckedAcceptanceCriteria,
   findUnownedUncheckedDefinitionOfDone,
@@ -36,9 +37,8 @@ import {
   parseTaskStatus,
   parseTaskTitle,
   parseTestCommand,
-  ACCEPTANCE_CRITERIA_HEADING,
-  DEFINITION_OF_DONE_HEADING,
 } from './task-view.js';
+import { DEFAULT_DISPATCH_LIMITS, LANE, TASK_STATUS, type Lane, type Task } from './types.js';
 
 // ── Mechanical scope check (design.md decision (i)) ────────────────────────────
 
@@ -112,7 +112,12 @@ export const FORBIDDEN_BASENAMES: readonly string[] = ['CLAUDE.md'];
  * local lane takes `tier:minor` product fixes only; nothing it legitimately does lives under any of
  * these.
  */
-export const LOCAL_FORBIDDEN_PATHS: readonly string[] = [...FORBIDDEN_PATHS, '.claude/', 'scripts/', '.git/'];
+export const LOCAL_FORBIDDEN_PATHS: readonly string[] = [
+  ...FORBIDDEN_PATHS,
+  '.claude/',
+  'scripts/',
+  '.git/',
+];
 
 export interface CheckScopeInput {
   lane: Lane;
@@ -161,7 +166,10 @@ function isDeclared(file: string, declaredFiles: readonly string[]): boolean {
     if (declared.endsWith('/')) {
       return file.startsWith(declared);
     }
-    return SIBLING_TEST_SUFFIX.test(file) && file.replace(SIBLING_TEST_SUFFIX, '') === declared.replace(/\.[cm]?[jt]sx?$/, '');
+    return (
+      SIBLING_TEST_SUFFIX.test(file) &&
+      file.replace(SIBLING_TEST_SUFFIX, '') === declared.replace(/\.[cm]?[jt]sx?$/, '')
+    );
   });
 }
 
@@ -196,9 +204,20 @@ export function checkScope(input: CheckScopeInput): ScopeCheckResult {
  * (design.md decision (e) — the parent integrates to `main` with one PR, so `main` never holds half
  * a decomposed change). This is the name `gh pr create --base` takes, which is why it is not the
  * remote-tracking form below.
+ *
+ * Delegates to `guards.ts`'s `taskBaseBranch` — the ONE place this naming convention lives, per
+ * AU-14 (2026-09-08). This function used to compute `task/<parentId>` on its own, and `slots.ts`'s
+ * branch resolution used to compute its OWN answer independently; AU-4.1 measured the two silently
+ * disagreeing on a subtask whose parent branch was not yet pushed (`slots.ts` fell back to
+ * `origin/main`, this function kept assuming `task/<parentId>` regardless), producing a
+ * `scope-check-failed` diffing against a ref dispatch never created. `guards.ts`'s pre-launch guard
+ * (`checkParentBranchOnRemote`) now refuses that dispatch before a slot is ever taken, so this
+ * function no longer needs to check the remote itself — by the time a close runs, the branch is
+ * guaranteed to exist — but it MUST keep consulting the same naming function `slots.ts` does, so the
+ * two can never diverge again.
  */
 export function resolveBaseBranch(task: Task): string {
-  return task.parentId ? `task/${task.parentId}` : 'main';
+  return taskBaseBranch(task);
 }
 
 /**
@@ -293,7 +312,9 @@ export function collectChangedFiles(input: CollectChangedFilesInput): string[] {
     .split('\n')
     .map((line) => line.trim())
     .filter(Boolean);
-  const dirty = parsePorcelainPaths(input.runGit(['status', '--porcelain', '-z', '--untracked-files=all']));
+  const dirty = parsePorcelainPaths(
+    input.runGit(['status', '--porcelain', '-z', '--untracked-files=all']),
+  );
   return [...new Set([...committed, ...dirty])];
 }
 
@@ -302,7 +323,11 @@ export function runScopeCheck(input: RunScopeCheckInput): MechanicalStepResult {
   try {
     changedFiles = collectChangedFiles({ base: input.base, runGit: input.runGit });
   } catch (error) {
-    return { ok: false, reason: 'scope-check-failed', question: `git no se pudo ejecutar: ${String(error)}` };
+    return {
+      ok: false,
+      reason: 'scope-check-failed',
+      question: `git no se pudo ejecutar: ${String(error)}`,
+    };
   }
 
   const result = checkScope({ lane: input.lane, changedFiles, declaredFiles: input.declaredFiles });
@@ -372,7 +397,10 @@ export function parseMirroredRoots(workflowYaml: string): string[] {
  * EXACT path — the packager copies that one file and no other, so matching it as a prefix would
  * regenerate the whole mirror over an unrelated `backend-tools/package.json.bak`.
  */
-export function touchesMirroredRoot(changedFiles: readonly string[], roots: readonly string[]): boolean {
+export function touchesMirroredRoot(
+  changedFiles: readonly string[],
+  roots: readonly string[],
+): boolean {
   const matches = (file: string, root: string): boolean => {
     if (!root.endsWith(SUBTREE_GLOB_SUFFIX)) {
       return file === root;
@@ -407,7 +435,11 @@ export interface MirrorRegenResult extends MechanicalStepResult {
 }
 
 /** A factory, not a shared constant: every caller gets its own `mirrorFiles` array to hold. */
-const mirrorRegenSkipped = (): MirrorRegenResult => ({ ok: true, regenerated: false, mirrorFiles: [] });
+const mirrorRegenSkipped = (): MirrorRegenResult => ({
+  ok: true,
+  regenerated: false,
+  mirrorFiles: [],
+});
 
 const mirrorRegenFailure = (question: string): MirrorRegenResult => ({
   ok: false,
@@ -460,7 +492,9 @@ export function runMirrorRegen(input: RunMirrorRegenInput): MirrorRegenResult {
   try {
     input.runPackager();
   } catch (error) {
-    return mirrorRegenFailure(`el packager falló al regenerar el espejo del scaffold: ${String(error)}`);
+    return mirrorRegenFailure(
+      `el packager falló al regenerar el espejo del scaffold: ${String(error)}`,
+    );
   }
 
   // Re-read AFTER the regen: the mirror files it just wrote are part of this attempt's diff from
@@ -654,7 +688,9 @@ const PRETTIER_WORKSPACES: readonly { prefix: string; packageName: string }[] = 
  * Excluded from both prettier buckets entirely; still counted for the scope check like any other
  * changed file.
  */
-const PRETTIER_TOOL_OWNED_PREFIXES: readonly string[] = ['backend/src/database/migrations/drizzle/'];
+const PRETTIER_TOOL_OWNED_PREFIXES: readonly string[] = [
+  'backend/src/database/migrations/drizzle/',
+];
 
 /**
  * The roots HR-BARRELS governs (`scripts/harness-rules/lint-barrels.ts`'s `collectGoverned`).
@@ -701,7 +737,10 @@ export function planMechanicalChecks(input: PlanMechanicalChecksInput): Mechanic
       skippedPrettierFiles.push(file);
       continue;
     }
-    const bucket = byWorkspace.get(workspace.prefix) ?? { packageName: workspace.packageName, files: [] };
+    const bucket = byWorkspace.get(workspace.prefix) ?? {
+      packageName: workspace.packageName,
+      files: [],
+    };
     // `pnpm --filter <pkg> exec` runs in the package directory, so the paths must be relative to it.
     bucket.files.push(file.slice(workspace.prefix.length));
     byWorkspace.set(workspace.prefix, bucket);
@@ -723,17 +762,31 @@ export function planMechanicalChecks(input: PlanMechanicalChecksInput): Mechanic
           // "No parser could be inferred") otherwise exits 2 and fails the whole triad over a file
           // prettier was never going to format anyway. `--` because a changed path beginning with a
           // dash is otherwise read as a flag.
-          args: ['--filter', packageName, 'exec', 'prettier', mode, '--ignore-unknown', '--', ...bucket.files],
+          args: [
+            '--filter',
+            packageName,
+            'exec',
+            'prettier',
+            mode,
+            '--ignore-unknown',
+            '--',
+            ...bucket.files,
+          ],
         });
       }
     }
   }
 
   const barrelsFiles = presentFiles.filter(
-    (file) => file.endsWith('.ts') && BARRELS_GOVERNED_PREFIXES.some((prefix) => file.startsWith(prefix)),
+    (file) =>
+      file.endsWith('.ts') && BARRELS_GOVERNED_PREFIXES.some((prefix) => file.startsWith(prefix)),
   );
   if (input.lintBarrels && barrelsFiles.length > 0) {
-    checks.push({ label: 'lint-barrels', command: 'pnpm', args: [LINT_BARRELS_SCRIPT, '--', ...barrelsFiles] });
+    checks.push({
+      label: 'lint-barrels',
+      command: 'pnpm',
+      args: [LINT_BARRELS_SCRIPT, '--', ...barrelsFiles],
+    });
   }
 
   const testCommand = resolveTestCommand(input.testCommand);
@@ -771,7 +824,11 @@ const NO_TEST_COMMAND_QUESTION =
  */
 export function evaluateAcceptanceGate(taskText: string): MechanicalStepResult {
   if (parseChecklistItems(taskText, ACCEPTANCE_CRITERIA_HEADING).length === 0) {
-    return { ok: false, reason: 'ac-check-failed', question: 'la tarea no declara criterios de aceptación' };
+    return {
+      ok: false,
+      reason: 'ac-check-failed',
+      question: 'la tarea no declara criterios de aceptación',
+    };
   }
 
   // The one dispatcher-owned item this gate still judges. The triad ticks it ONLY when a test
@@ -785,7 +842,9 @@ export function evaluateAcceptanceGate(taskText: string): MechanicalStepResult {
 
   const pending = [
     ...findUncheckedAcceptanceCriteria(taskText).map((item) => `AC #${item.index}: ${item.text}`),
-    ...findUnownedUncheckedDefinitionOfDone(taskText).map((item) => `DoD #${item.index}: ${item.text}`),
+    ...findUnownedUncheckedDefinitionOfDone(taskText).map(
+      (item) => `DoD #${item.index}: ${item.text}`,
+    ),
   ];
   if (pending.length === 0) {
     return { ok: true };
@@ -844,20 +903,31 @@ export function checkBoardIntegrity(input: CheckBoardIntegrityInput): Mechanical
 
   const drifted = (heading: string, snapshot: readonly string[]): string | null => {
     const current = parseChecklistItems(input.taskText, heading).map((item) => item.text);
-    return current.length === snapshot.length && current.every((text, index) => text === snapshot[index])
+    return current.length === snapshot.length &&
+      current.every((text, index) => text === snapshot[index])
       ? null
       : `${heading}: se esperaba [${snapshot.join(' | ')}] y el tablero dice [${current.join(' | ')}]`;
   };
 
-  const changed = (label: string, snapshot: string | null, current: string | null): string | null =>
-    snapshot === current ? null : `${label}: se esperaba "${snapshot ?? ''}" y el tablero dice "${current ?? ''}"`;
+  const changed = (
+    label: string,
+    snapshot: string | null,
+    current: string | null,
+  ): string | null =>
+    snapshot === current
+      ? null
+      : `${label}: se esperaba "${snapshot ?? ''}" y el tablero dice "${current ?? ''}"`;
 
   const differences = [
     drifted(ACCEPTANCE_CRITERIA_HEADING, input.task.acceptanceCriteria),
     drifted(DEFINITION_OF_DONE_HEADING, input.task.definitionOfDone),
     changed('Title', input.task.title ?? null, parseTaskTitle(input.taskText)),
     changed('Parent', input.task.parentId ?? null, parseParentId(input.taskText)),
-    changed('Files to touch', input.task.filesToTouch.join(', '), parseFilesToTouch(input.taskText).join(', ')),
+    changed(
+      'Files to touch',
+      input.task.filesToTouch.join(', '),
+      parseFilesToTouch(input.taskText).join(', '),
+    ),
     changed('Test command', input.task.testCommand, parseTestCommand(input.taskText)),
   ].filter((difference): difference is string => difference !== null);
 
@@ -1064,7 +1134,10 @@ export function planClose(input: PlanCloseInput): ClosePlan {
     return steps;
   }
 
-  const details = buildBlockDetails({ ...input, maxAttempts: input.maxAttempts ?? DEFAULT_DISPATCH_LIMITS.maxAttempts });
+  const details = buildBlockDetails({
+    ...input,
+    maxAttempts: input.maxAttempts ?? DEFAULT_DISPATCH_LIMITS.maxAttempts,
+  });
   if (!input.pushSucceeded) {
     return [{ kind: 'save-work' }, { kind: 'block-keep-slot', details }];
   }
@@ -1118,7 +1191,11 @@ function peekFailureContext(
   step: CloseStep | undefined,
 ): { reason: string; question?: string; compareUrl?: string } | null {
   if (step && (step.kind === 'block' || step.kind === 'block-keep-slot')) {
-    return { reason: step.details.reason, question: step.details.question, compareUrl: step.details.compareUrl };
+    return {
+      reason: step.details.reason,
+      question: step.details.question,
+      compareUrl: step.details.compareUrl,
+    };
   }
   return null;
 }
@@ -1131,7 +1208,11 @@ function peekFailureContext(
  * runs with freshly computed `BlockDetails`, so the recorded call order always has `saveWork`
  * before any release, never after.
  */
-export function executeClose(plan: ClosePlan, runners: CloseRunners, context: ExecuteCloseContext): string[] {
+export function executeClose(
+  plan: ClosePlan,
+  runners: CloseRunners,
+  context: ExecuteCloseContext,
+): string[] {
   const executed: string[] = [];
 
   /**
@@ -1148,7 +1229,11 @@ export function executeClose(plan: ClosePlan, runners: CloseRunners, context: Ex
     }
   };
 
-  const divert = (reason: string, question: string | undefined, compareUrl: string | undefined): void => {
+  const divert = (
+    reason: string,
+    question: string | undefined,
+    compareUrl: string | undefined,
+  ): void => {
     // A throwing `saveWork` is treated as a FAILED push: the slot is kept for the recovery retry
     // rather than released over work that may never have been committed.
     let pushSucceeded: boolean;
@@ -1266,7 +1351,11 @@ export function executeClose(plan: ClosePlan, runners: CloseRunners, context: Ex
         // one — peek it, then let `divert` recompute authoritative details from the REAL push
         // result (which may differ from what the caller assumed when it built this plan).
         const failureContext = peekFailureContext(plan[index + 1]);
-        divert(failureContext?.reason ?? 'session-failed', failureContext?.question, failureContext?.compareUrl);
+        divert(
+          failureContext?.reason ?? 'session-failed',
+          failureContext?.question,
+          failureContext?.compareUrl,
+        );
         return executed;
       }
       case 'block':
