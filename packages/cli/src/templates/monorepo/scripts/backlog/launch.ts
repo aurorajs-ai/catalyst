@@ -94,6 +94,20 @@ function asStringArray(value: unknown, path_: string): string[] {
   return value.map((item, index) => asString(item, `${path_}[${index}]`));
 }
 
+/**
+ * `orphanInProgressThresholdHours` accepts `0` on purpose (defect 12, 2026-09-08) — see that
+ * field's own JSDoc on `LanesConfig`. A NEGATIVE value has no sane reading as a duration: silently
+ * treating it as "even more aggressive than 0" is not a threshold an operator would configure on
+ * purpose, so it is rejected here, at load time, same as every other malformed field.
+ */
+function asNonNegativeNumber(value: unknown, path_: string): number {
+  const parsed = asNumber(value, path_);
+  if (parsed < 0) {
+    throw new Error(`lanes.json: expected a non-negative number at "${path_}"`);
+  }
+  return parsed;
+}
+
 export interface LocalLaneProfile {
   settings: string;
   /** This lane's concurrency cap — `dispatchLimitsFrom` turns it into guard 6's capacity. */
@@ -148,10 +162,18 @@ export interface LanesConfig {
   /**
    * AU-8 point 10's threshold, in hours: how long an `In Progress` task may carry no lock, no slot
    * and no attempt directory before the maintenance sweep's step 3c blocks it as an orphan.
-   * `dispatch.ts` converts this to ms and passes it as `MaintenanceContext.orphanInProgressThresholdMs`
-   * — see that field's own JSDoc for why the sweep step it gates is a no-op until this is wired.
-   * Defaults to 4h when `lanes.json` omits it, the same "declared value wins, absence gets a real
-   * bound" pattern `reviewerTimeoutMinutes` uses just above.
+   * `dispatch.ts` converts this to ms via `resolveOrphanInProgressThresholdMs` and passes it as
+   * `MaintenanceContext.orphanInProgressThresholdMs` — see that field's own JSDoc for why the
+   * sweep step it gates is a no-op until this is wired. Defaults to 4h when `lanes.json` omits it,
+   * the same "declared value wins, absence gets a real bound" pattern `reviewerTimeoutMinutes`
+   * uses just above.
+   *
+   * `0` is a legal, DELIBERATE value (defect 12, 2026-09-08): it is what an operator writes to turn
+   * the whole sweep off, and `resolveOrphanInProgressThresholdMs` is where that reads as "disabled"
+   * rather than as a 0 ms threshold — the most aggressive setting a config could produce, which a
+   * bare multiplication used to make it instead. `loadLaneConfig` rejects a NEGATIVE value outright:
+   * a duration cannot be negative, and silently treating one as "even more aggressive than 0" is not
+   * a threshold anyone would configure on purpose.
    */
   orphanInProgressThresholdHours: number;
   lanes: { local: LocalLaneProfile; frontier: FrontierLaneProfile };
@@ -182,7 +204,10 @@ export function loadLaneConfig(lanesJsonPath: string): LanesConfig {
     orphanInProgressThresholdHours:
       parsed.orphanInProgressThresholdHours === undefined
         ? DEFAULT_ORPHAN_IN_PROGRESS_THRESHOLD_HOURS
-        : asNumber(parsed.orphanInProgressThresholdHours, 'orphanInProgressThresholdHours'),
+        : asNonNegativeNumber(
+            parsed.orphanInProgressThresholdHours,
+            'orphanInProgressThresholdHours',
+          ),
     lanes: {
       local: {
         settings: asString(local.settings, 'lanes.local.settings'),
@@ -213,6 +238,22 @@ export function loadLaneConfig(lanesJsonPath: string): LanesConfig {
       },
     },
   };
+}
+
+/**
+ * Converts `LanesConfig.orphanInProgressThresholdHours` into what
+ * `MaintenanceContext.orphanInProgressThresholdMs` expects. Defect 12 (2026-09-08): `0` — already
+ * validated non-negative by `loadLaneConfig` — is the value an operator reaches for to turn the
+ * whole orphan sweep OFF, and `dispatch.ts` used to convert it with a bare multiplication, landing
+ * `0` ms as the threshold instead: the MOST aggressive setting a config could produce (`ageMs <= 0`
+ * is false for any real task age, so step 3c blocked every orphan candidate on its very first
+ * pass), not the least. `0` here maps to `undefined` — step 3c's own "disabled entirely" signal
+ * (see that field's JSDoc on `MaintenanceContext`). Any other value (already non-negative) converts
+ * to ms as-is; `undefined` is never a legal input to this function — the field itself always
+ * carries a real number once `loadLaneConfig` has run (default or declared).
+ */
+export function resolveOrphanInProgressThresholdMs(hours: number): number | undefined {
+  return hours === 0 ? undefined : hours * 3_600_000;
 }
 
 /**

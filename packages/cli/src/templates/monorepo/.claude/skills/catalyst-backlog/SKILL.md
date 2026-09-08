@@ -226,9 +226,13 @@ label with the user directly instead.
   close turns into `Blocked` with the full verdict as the comment (section 10 releases it exactly
   like any other `Blocked` task). A clean run finishes normally and the ALREADY-WIRED close opens
   `task/<parentId>` -> `main`. This runs exactly once: `scripts/backlog/parent.ts`'s derivation
-  never re-enqueues a Complex parent that has already been dispatched for its close attempt
-  (`task.attempts > 0`), so a live retry or a `Blocked` review is never clobbered back to `Queued`
-  by the next maintenance pass. A non-Complex parent, or one with no children, is unaffected.
+  never re-enqueues a Complex parent whose close attempt has already been ENQUEUED — a durable
+  marker `maintenance.ts`'s `recomputeParent` writes the INSTANT rule 4 first fires, not
+  `task.attempts > 0` (AU-8 defect 3, 2026-09-08 hardening: a guard block, an abort, or a
+  reconciler crash before the worker ever started used to leave `attempts` at `0` forever, so the
+  same "all Done, not merged" children re-derived `Queued` on every later pass) — so a live retry
+  or a `Blocked` review is never clobbered back to `Queued` by the next maintenance pass. A
+  non-Complex parent, or one with no children, is unaffected.
 - After an SDD design phase splits a Complex task into subtasks: **headless**, the parent moves to
   `Blocked` asking a person to review the split before queueing; **in an interactive session**,
   the parent returns straight to `To Do` — the human already approved the split in conversation.
