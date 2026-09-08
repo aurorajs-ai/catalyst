@@ -62,31 +62,38 @@ class Arr {
         return arr.filter((ele) => !arrValues.includes(ele));
     }
     /**
-     * Determines whether two arrays contain the same values, regardless of order.
+     * Determines whether two arrays contain the same values with the same multiplicities, regardless of order.
      *
-     * Both arrays must have the same length and every element in `arr1` must exist in `arr2`.
-     * Comparison uses strict equality via `Array.prototype.includes`.
+     * Both arrays must have the same length and each element's count in `arr1` must equal its count in `arr2`.
      *
      * @typeParam T - The type of elements in the arrays.
      * @param arr1 - The first array to compare.
      * @param arr2 - The second array to compare.
-     * @returns `true` if both arrays have the same length and contain the same values; otherwise, `false`.
+     * @returns `true` if both arrays hold the same values with the same counts; otherwise, `false`.
      *
      * @example
      * ```typescript
      * Arr.hasSameValues([1, 2, 3], [3, 1, 2]); // returns true
      * Arr.hasSameValues([1, 2], [1, 2, 3]);     // returns false
+     * Arr.hasSameValues([1, 1, 2], [1, 2, 2]);  // returns false
      * ```
      */
     static hasSameValues(arr1, arr2) {
-        if (arr1.length === arr2.length) {
-            return arr1.every((element) => {
-                if (arr2.includes(element))
-                    return true;
-                return false;
-            });
+        if (arr1.length !== arr2.length) {
+            return false;
         }
-        return false;
+        const counts = new Map();
+        for (const element of arr1) {
+            counts.set(element, (counts.get(element) ?? 0) + 1);
+        }
+        for (const element of arr2) {
+            const count = counts.get(element) ?? 0;
+            if (count <= 0) {
+                return false;
+            }
+            counts.set(element, count - 1);
+        }
+        return true;
     }
 }
 exports.Arr = Arr;
