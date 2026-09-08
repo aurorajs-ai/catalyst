@@ -613,6 +613,16 @@ const DESCRIPTION_HEADING = /^Description:[^\S\n]*\n-+[^\S\n]*$/m;
 const IMPLEMENTATION_NOTES_HEADING = /^(?:Implementation Notes|Notes):[^\S\n]*\n-+[^\S\n]*$/m;
 
 /**
+ * AU-8 defect 13: the Implementation Notes section is WORKER-authored prose — written mid-run
+ * through `worker-edit.ts`'s `--notes`/`--append-notes`, with no length limit of its own — spliced
+ * verbatim into a PUBLIC PR body. A long report also grows the `gh pr create --body` argv with no
+ * cap. `sanitizeCommentBody` already carries this exact discipline (a char cap, standalone-`---`
+ * stripping) for the `Blocked` comment; reused here rather than duplicated, with its own tail — the
+ * full text is not lost, it stays readable on the task itself, never in `review.md` or `run.log`.
+ */
+const NOTES_TRUNCATION_TAIL = '\n\n(truncado; ver las notas completas en el tablero)';
+
+/**
  * The prose under one `--plain` section heading, up to the NEXT heading (or the end of the text).
  * `null` when `headingPattern` is absent — a task that declares no description, or a worker that
  * never left any notes, is not an error here; the caller renders that as "nothing to show".
@@ -654,7 +664,12 @@ export interface ComposePrBodyInput {
  * per-criterion narrative the worker never wrote), and how many tries it took (attempt statistics).
  */
 export function composePrBody(input: ComposePrBodyInput): string {
-  const heading = buildPrTitle(input.taskId, input.title);
+  // `input.title` already IS the composed PR title (`buildPrTitle(task.id, task.title)`, applied by
+  // the caller — `buildPrCreateArgs` below, and `dispatch.ts` before that) — running it through
+  // `buildPrTitle` a second time here used to prefix the id twice (`# AU-8: AU-8: <title>`), because
+  // `buildPrTitle` has no way to tell "already composed" from "bare title" apart. Use it as-is; only
+  // fall back to the bare task id when there is no title to show at all.
+  const heading = input.title ?? input.taskId;
   const sections: string[] = [`# ${heading}`];
 
   const description = sectionProse(input.taskText, DESCRIPTION_HEADING);
@@ -662,7 +677,9 @@ export function composePrBody(input: ComposePrBodyInput): string {
 
   const notes = sectionProse(input.taskText, IMPLEMENTATION_NOTES_HEADING);
   if (notes) {
-    sections.push(`## Notas de implementación\n\n${notes}`);
+    sections.push(
+      `## Notas de implementación\n\n${sanitizeCommentBody(notes, NOTES_TRUNCATION_TAIL)}`,
+    );
   }
 
   const criteria = parseChecklistItems(input.taskText, ACCEPTANCE_CRITERIA_HEADING);
