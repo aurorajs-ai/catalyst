@@ -4,7 +4,7 @@ title: Dispatch backlog tasks to local and frontier Claude Code workers
 status: In Progress
 assignee: []
 created_date: '2026-09-05 23:37'
-updated_date: '2026-09-07 19:12'
+updated_date: '2026-09-07 23:51'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -73,4 +73,6 @@ Still unmeasured: mid-rule `*` wildcard in Bash rules; compound-line splitting; 
 ## 9.2 evidence (2026-09-07) — frontier, path:sdd, security path (AU-3)
 Dispatched from the callback; Opus; 20 turns, 16 min, cost estimate 4.96 USD (cap 5 was still loaded for this run). Worker delegated to two Sonnet subagents, TDD on the backend handler (167 iam tests green), ticked the four ACs with notes, PR #96 opened (8 files, +419). 9.7 measured from its denials: compound lines are split and evaluated per segment (`ls && node -e` denied); a deny rule beats the read-only auto-allow (`find | head` denied); the declared test command was denied when piped (`| grep | tail`) — prompts now tell the worker to run it bare. Mid-rule `*` still unmeasured.
 Gaps found: the worker skipped the SDD flow (no openspec change) and no /security-review ran despite editing iam/ — the addendum now makes the path label binding and names the security gate. `Files to touch` in the task declared a wrong frontend path (`modules/` instead of `domains/`); the worker used the real one. Personal claude.ai MCP connectors were visible to the worker — now denied on the frontier lane.
+
+9.5 gap measured (2026-09-08): with all five children Done and merged into task/AU-6, re-queueing the parent AU-6 does nothing — the pass recomputes every parent BEFORE picking a Queued task (maintenance step 5, rule 4: all children Done + own PR not merged -> In Progress), so the hand-written Queued is reverted and outcome=no-queued-task. Nobody opens the parent's PR to main: design (e) says the parent integrates to main but names no actor. Options for the next hardening PR: (A, recommended) the reconciler opens the parent's PR mechanically when every child is Done, the parent branch exists and no PR is open or merged for it — the parent needs no worker, its diff is the union of the children; (B) let a Queued parent survive derivation so a worker runs the change's remaining gates and the close opens the PR. For AU-6 the gates 8.1/8.2/8.3 of the change run from the session over a temporary worktree and the PR to main is opened by hand.
 <!-- SECTION:NOTES:END -->

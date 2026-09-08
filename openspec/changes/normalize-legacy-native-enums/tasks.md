@@ -88,5 +88,6 @@
       corregidos antes de 8.3.
       Evidencia: security-review en contexto fresco, 2026-09-08, sin hallazgos confirmados;
       validacion de enumOptions intacta en los field schemas de o-auth, iam y tools.
-- [ ] 8.3 `judgment-day` en contexto FRESCO (revisión doble a ciegas → corrección → re-juicio), por
+- [x] 8.3 `judgment-day` en contexto FRESCO (revisión doble a ciegas → corrección → re-juicio), por
       ser un cambio Complex. Verificación: veredicto sin hallazgos bloqueantes pendientes.
+      Evidencia: ronda 1 (2026-09-08) un CRITICAL confirmado por ambos jueces, el cuarto tipo sin DROP TYPE, y tres avisos documentales, corregidos; ronda 2 juez B limpio y juez A una sugerencia de idioma en un comentario SQL, aplicada. JUDGMENT: APPROVED.
