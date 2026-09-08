@@ -22,11 +22,18 @@ function buildError(originalError: Record<string, unknown>): GraphQLFormattedErr
 describe('extractGraphqlErrorTranslations', () => {
   it('translates a structured array entry via transloco, honoring params', () => {
     const translator = vi.fn((key: string) =>
-      key === 'iam.error.userRolesRequired' ? 'The user must have at least one role assigned.' : key,
+      key === 'iam.error.userRolesRequired'
+        ? 'The user must have at least one role assigned.'
+        : key,
     );
     const error = buildError({
       statusCode: 400,
-      message: [{ message: 'roleIds: expected at least 1 element(s), got 0', translation: 'iam.error.userRolesRequired' }],
+      message: [
+        {
+          message: 'roleIds: expected at least 1 element(s), got 0',
+          translation: 'iam.error.userRolesRequired',
+        },
+      ],
     });
 
     const [result] = extractGraphqlErrorTranslations([error], translator);
@@ -36,8 +43,8 @@ describe('extractGraphqlErrorTranslations', () => {
   });
 
   it('passes params through to the translator for a structured entry', () => {
-    const translator = vi.fn((_key: string, params?: Record<string, unknown>) =>
-      `translated (${JSON.stringify(params)})`,
+    const translator = vi.fn(
+      (_key: string, params?: Record<string, unknown>) => `translated (${JSON.stringify(params)})`,
     );
     const error = buildError({
       statusCode: 400,
@@ -62,7 +69,12 @@ describe('extractGraphqlErrorTranslations', () => {
     const translator = vi.fn((key: string) => key);
     const error = buildError({
       statusCode: 400,
-      message: [{ message: 'roleIds: expected at least 1 element(s), got 0', translation: 'iam.error.Missing' }],
+      message: [
+        {
+          message: 'roleIds: expected at least 1 element(s), got 0',
+          translation: 'iam.error.Missing',
+        },
+      ],
     });
 
     const [result] = extractGraphqlErrorTranslations([error], translator);
@@ -70,7 +82,7 @@ describe('extractGraphqlErrorTranslations', () => {
     expect(result.message).toBe('roleIds: expected at least 1 element(s), got 0');
   });
 
-  it('keeps a plain-string array entry unchanged (today\'s behavior, unaffected by the fix)', () => {
+  it("keeps a plain-string array entry unchanged (today's behavior, unaffected by the fix)", () => {
     const translator = vi.fn((key: string) => key);
     const error = buildError({
       statusCode: 400,
@@ -85,13 +97,18 @@ describe('extractGraphqlErrorTranslations', () => {
 
   it('joins a mix of a plain string and a structured entry, translating ONLY the structured one', () => {
     const translator = vi.fn((key: string) =>
-      key === 'iam.error.userRolesRequired' ? 'The user must have at least one role assigned.' : key,
+      key === 'iam.error.userRolesRequired'
+        ? 'The user must have at least one role assigned.'
+        : key,
     );
     const error = buildError({
       statusCode: 400,
       message: [
         'name: must not be empty',
-        { message: 'roleIds: expected at least 1 element(s), got 0', translation: 'iam.error.userRolesRequired' },
+        {
+          message: 'roleIds: expected at least 1 element(s), got 0',
+          translation: 'iam.error.userRolesRequired',
+        },
       ],
     });
 
@@ -127,5 +144,27 @@ describe('extractGraphqlErrorTranslations', () => {
 
     expect(translator).toHaveBeenCalledWith('some.top.level.key', undefined);
     expect(result.message).toBe('Top-level translated message');
+  });
+
+  /**
+   * AU-2: an engine-level GraphQL error (non-null bubbling, syntax/validation errors — anything
+   * graphql-js raises before it reaches the backend's exception filter) carries NO
+   * `extensions.originalError`. The filter used to drop it silently, which is how a measured
+   * `Cannot return null for non-nullable field IamAccount.dTenants.` failure produced zero
+   * toasts. It must fall back to a generic message instead of disappearing.
+   */
+  it('falls back to a generic message for a GraphQL error with no originalError extension, instead of dropping it', () => {
+    const translator = vi.fn((key: string) =>
+      key === 'SomethingWentWrong' ? 'Something went wrong.' : key,
+    );
+    const engineError: GraphQLFormattedError = {
+      message: 'Cannot return null for non-nullable field IamAccount.dTenants.',
+    };
+
+    const result = extractGraphqlErrorTranslations([engineError], translator);
+
+    expect(result).toHaveLength(1);
+    expect(translator).toHaveBeenCalledWith('SomethingWentWrong');
+    expect(result[0].message).toBe('Something went wrong.');
   });
 });

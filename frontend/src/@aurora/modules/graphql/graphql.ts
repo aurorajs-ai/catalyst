@@ -96,7 +96,8 @@ export const extractGraphqlErrorTranslations = (
 ): GraphQLTranslationError[] => {
   return graphqlErrors
     .filter((error) => {
-      if (!hasOriginalError(error.extensions)) return false;
+      // skipCodes only ever matches an `originalError`-bearing error (getOAuthErrorCode reads
+      // that path) — errors without one fall through untouched.
       if (skipCodes && skipCodes.length > 0) {
         const code = getOAuthErrorCode(error);
         if (code !== undefined && skipCodes.includes(code)) return false;
@@ -104,6 +105,13 @@ export const extractGraphqlErrorTranslations = (
       return true;
     })
     .map((error) => {
+      // AU-2: an engine-level error (graphql-js non-null bubbling, syntax/validation) never
+      // gets an `originalError` extension — that is only added by the backend's own exception
+      // formatting. Dropping it here is how a real failure used to reach zero toasts; fall back
+      // to the generic "SomethingWentWrong" key (global scope, already loaded eager) instead.
+      if (!hasOriginalError(error.extensions)) {
+        return { statusCode: 500, message: translator('SomethingWentWrong') };
+      }
       const { originalError } = error.extensions as { originalError: GraphQLOriginalError };
       return {
         statusCode: originalError.statusCode,
