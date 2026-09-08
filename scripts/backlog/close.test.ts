@@ -42,6 +42,7 @@ import {
   touchesMirroredRoot,
   type CloseRunners,
 } from './close.js';
+import { resolveBranch } from './slots.js';
 import { EXECUTION_PATH, LANE, TASK_STATUS, TIER, type Task } from './types.js';
 
 /** This checkout's root — `scripts/backlog/` is two levels down from it. */
@@ -823,6 +824,31 @@ describe('resolveBaseBranch / resolveBaseRef', () => {
   it("resolves a subtask to its parent's branch, never to main", () => {
     assert.equal(resolveBaseBranch(baseTask({ parentId: 'AU-10' })), 'task/AU-10');
     assert.equal(resolveBaseRef(baseTask({ parentId: 'AU-10' })), 'origin/task/AU-10');
+  });
+
+  // AU-14 regression (AU-4.1, 2026-09-08): the close used to assume `task/<parentId>` unconditionally
+  // while `slots.ts`'s `resolveBranch` silently fell back to `origin/main` when that branch was not
+  // yet on the remote — so dispatch branched a subtask off ONE ref and the close measured its diff
+  // and opened its PR against ANOTHER.
+  //
+  // What this test actually locks: for a subtask whose parent branch IS on the remote, `slots.ts`'s
+  // `resolveBranch` and `close.ts`'s `resolveBaseRef` produce the SAME string. That is a black-box
+  // equality check on the happy path — it catches a future regression where either function's OUTPUT
+  // changes, but it does NOT prove the two share one implementation: a reviewer (AU-14 fix round)
+  // replaced `resolveBaseBranch`'s body with an independent copy of the same `task.parentId ? … :
+  // …` expression, reimplementing rather than calling `taskBaseBranch`, and this test kept passing —
+  // the two answers still agreed, they just agreed by coincidence instead of by construction. The
+  // "one place" property is enforced by code review of `resolveBaseBranch`'s body (it calls
+  // `guards.ts`'s `taskBaseBranch`), not by this assertion; nothing here — deliberately, since this
+  // suite has no module-mocking convention — verifies that call actually happens.
+  it("never diverges from slots.ts's resolveBranch on a subtask whose parent branch exists", () => {
+    const task = baseTask({ parentId: 'AU-10' });
+    const dispatchBase = resolveBranch({
+      taskId: task.id,
+      parentId: task.parentId,
+      remoteBranches: ['main', 'task/AU-10'],
+    }).base;
+    assert.equal(dispatchBase, resolveBaseRef(task));
   });
 });
 

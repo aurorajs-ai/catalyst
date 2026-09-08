@@ -343,7 +343,6 @@ function makeRunOnceContext(
     onBlock: () => calls.push('onBlock'),
     remoteBranches: [],
     branchesCheckedOutElsewhere: [],
-    parentBranchOf: () => null,
     runGit: (args) => calls.push(`runGit(${args.join(' ')})`),
     provisionSlot: (slot) => {
       calls.push('provisionSlot');
@@ -618,6 +617,39 @@ describe('runOnce', () => {
       'drain',
       'stopHeartbeat',
     ]);
+  });
+
+  // F2 (AU-14 fix round, 2026-09-08): the pair below is what would have caught the F1 mutation —
+  // the reviewer deleted `ctx.remoteBranches` from the `evaluateGuards` call this module makes and
+  // the WHOLE suite stayed green at 963/963, because no `runOnce` fixture ever exercised guard 4b in
+  // either direction (every prior task here has no `parentId`). Deleting `ctx.remoteBranches` from
+  // that call now fails BOTH of these — the dispatch one because guard 4b sees no remote list to
+  // pass, the block one because `evaluateGuards` itself would no longer compile (F1 made the
+  // parameter required).
+  it('dispatches a subtask through guard 4b when its parent branch IS on the live remote list', async () => {
+    const calls: string[] = [];
+    const ctx = makeRunOnceContext(
+      { tasks: [baseTask({ parentId: 'AU-0' })], remoteBranches: ['main', 'task/AU-0'] },
+      calls,
+    );
+    const result = await runOnce(ctx);
+
+    assert.equal(result.outcome.kind, 'dispatched');
+  });
+
+  it('blocks a subtask on guard 4b when the live remote list carries no parent branch (remoteBranches: [])', async () => {
+    const calls: string[] = [];
+    const ctx = makeRunOnceContext(
+      { tasks: [baseTask({ parentId: 'AU-0' })], remoteBranches: [] },
+      calls,
+    );
+    const result = await runOnce(ctx);
+
+    assert.equal(result.outcome.kind, 'blocked');
+    if (result.outcome.kind === 'blocked') {
+      assert.equal(result.outcome.reason, 'missing-parent-branch');
+    }
+    assert.deepEqual(calls, ['onBlock']);
   });
 
   it('writes the lock with BACKLOG_DISPATCH_ACTIVE carried in the launch env (checked via the recorded launch, not the lock)', async () => {

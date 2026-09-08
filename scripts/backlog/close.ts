@@ -24,7 +24,7 @@
  *     the matching runners. This is why the WIP commit always precedes the slot release in the
  *     recorded call order, never the reverse (design.md decision (k)).
  */
-import { resolveTestCommand, SECURITY_PATH_PATTERNS } from './guards.js';
+import { resolveTestCommand, SECURITY_PATH_PATTERNS, taskBaseBranch } from './guards.js';
 import {
   ACCEPTANCE_CRITERIA_HEADING,
   DEFINITION_OF_DONE_HEADING,
@@ -204,9 +204,20 @@ export function checkScope(input: CheckScopeInput): ScopeCheckResult {
  * (design.md decision (e) — the parent integrates to `main` with one PR, so `main` never holds half
  * a decomposed change). This is the name `gh pr create --base` takes, which is why it is not the
  * remote-tracking form below.
+ *
+ * Delegates to `guards.ts`'s `taskBaseBranch` — the ONE place this naming convention lives, per
+ * AU-14 (2026-09-08). This function used to compute `task/<parentId>` on its own, and `slots.ts`'s
+ * branch resolution used to compute its OWN answer independently; AU-4.1 measured the two silently
+ * disagreeing on a subtask whose parent branch was not yet pushed (`slots.ts` fell back to
+ * `origin/main`, this function kept assuming `task/<parentId>` regardless), producing a
+ * `scope-check-failed` diffing against a ref dispatch never created. `guards.ts`'s pre-launch guard
+ * (`checkParentBranchOnRemote`) now refuses that dispatch before a slot is ever taken, so this
+ * function no longer needs to check the remote itself — by the time a close runs, the branch is
+ * guaranteed to exist — but it MUST keep consulting the same naming function `slots.ts` does, so the
+ * two can never diverge again.
  */
 export function resolveBaseBranch(task: Task): string {
-  return task.parentId ? `task/${task.parentId}` : 'main';
+  return taskBaseBranch(task);
 }
 
 /**

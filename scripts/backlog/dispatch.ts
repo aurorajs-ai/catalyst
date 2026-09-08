@@ -1702,6 +1702,15 @@ async function runPass(input: RunPassInput) {
 
   // Fetch before reading the remote branch list: a stale list makes a retry look like a first
   // dispatch, which branches fresh off `origin/main` and abandons the previous attempt's work.
+  //
+  // This list now decides more than a base ref (AU-14, 2026-09-08): `guards.ts`'s guard 4b reads it
+  // to refuse a subtask whose parent branch is missing, BEFORE anything else runs. A stale list can
+  // therefore produce a false BLOCK (a branch that IS on the remote reads as missing here) as much
+  // as it can a false PASS (a branch pruned on the remote is still present in a stale local
+  // remote-tracking copy — `--prune` above is what is supposed to prevent that, so its own failure
+  // is exactly the case where it cannot). Measured, not hypothetical: this machine's reconciler log
+  // carries `ssh: connect to host github.com port 22: Operation timed out` from a fetch that failed
+  // on 2026-09-08, the same day this guard shipped.
   try {
     execFileSync('git', ['fetch', 'origin', '--prune'], {
       cwd: repoRoot,
@@ -1709,7 +1718,8 @@ async function runPass(input: RunPassInput) {
     });
   } catch (error) {
     console.error(
-      'dispatch.ts: git fetch failed; the remote branch list may be stale:',
+      'dispatch.ts: git fetch failed; the remote branch list may be stale, which can now produce ' +
+        'a false Blocked (guard 4b) as well as a stale base ref:',
       describeExecFailure(error),
     );
   }
@@ -1724,7 +1734,16 @@ async function runPass(input: RunPassInput) {
       .split('\n')
       .map((line) => line.trim().replace(/^origin\//, ''))
       .filter(Boolean);
-  } catch {
+  } catch (error) {
+    // Silent before AU-14: an empty list used to mean "branch off origin/main", a fallback the
+    // pass just ran with. Now it means EVERY subtask on the board is refused by guard 4b with a
+    // cause that names a branch which may well already be on the remote — so a swallowed failure
+    // here left nobody able to tell a genuine missing branch from `git branch -r` itself failing.
+    console.error(
+      'dispatch.ts: git branch -r failed; treating the remote branch list as empty, which now ' +
+        'blocks EVERY subtask on the board (guard 4b) with a cause that may not be true:',
+      describeExecFailure(error),
+    );
     remoteBranches = [];
   }
 
@@ -1756,7 +1775,6 @@ async function runPass(input: RunPassInput) {
     },
     remoteBranches,
     branchesCheckedOutElsewhere,
-    parentBranchOf: (parentId) => `task/${parentId}`,
     provisionSlot: (slot) => {
       const install = lockfileHash !== null && needsInstall(slot, lockfileHash);
       provisionSlot({
