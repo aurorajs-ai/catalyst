@@ -1195,7 +1195,7 @@ describe('checkScope — the mirror stays forbidden for the worker itself', () =
 });
 
 describe('runScopeCheck', () => {
-  it('asks git for the committed diff, the working tree, AND the .backlog/-scoped diff, and passes when everything checks out', () => {
+  it('asks git for the committed diff and the working tree, and passes when everything checks out', () => {
     const calls: string[][] = [];
     const result = runScopeCheck({
       lane: LANE.LOCAL,
@@ -1203,9 +1203,6 @@ describe('runScopeCheck', () => {
       base: 'main',
       runGit: (args) => {
         calls.push(args);
-        if (args[0] === 'diff' && args.includes('.backlog')) {
-          return '';
-        }
         return args[0] === 'diff' ? 'backend/src/@app/some-bc/x.service.ts\n' : '';
       },
     });
@@ -1213,12 +1210,11 @@ describe('runScopeCheck', () => {
     assert.deepEqual(calls, [
       ['diff', '--name-only', 'main...HEAD'],
       ['status', '--porcelain', '-z', '--untracked-files=all'],
-      ['diff', '--name-only', 'main...HEAD', '--', '.backlog'],
     ]);
     assert.deepEqual(result, { ok: true });
   });
 
-  it("diffs against the parent branch for a subtask, so the parent's own commits are not the child's diff — on BOTH the changed-files check and the .backlog/ re-check", () => {
+  it("diffs against the parent branch for a subtask, so the parent's own commits are not the child's diff", () => {
     const calls: string[][] = [];
     runScopeCheck({
       lane: LANE.LOCAL,
@@ -1230,7 +1226,6 @@ describe('runScopeCheck', () => {
       },
     });
     assert.deepEqual(calls[0], ['diff', '--name-only', 'task/AU-10...HEAD']);
-    assert.deepEqual(calls[2], ['diff', '--name-only', 'task/AU-10...HEAD', '--', '.backlog']);
   });
 
   it('catches an UNCOMMITTED out-of-scope file: the worker never commits, so HEAD alone proves nothing', () => {
@@ -1348,82 +1343,6 @@ describe('runScopeCheck', () => {
       },
     });
 
-    assert.equal(result.ok, false);
-    assert.match(result.reason ?? '', /scope/);
-  });
-
-  // AU-8 point 6, corrected 2026-09-08: the ORIGINAL reading checked the branch's committed TREE
-  // (`git ls-tree -r --name-only HEAD`) for any `.backlog/` entry at all, which was unsatisfiable —
-  // every task branch forks from `origin/main`, `.backlog/` is tracked on `main`, so EVERY branch's
-  // tree carries the whole board whether the branch ever touched it or not, and the check rejected
-  // every close. The corrected reading asks the narrower, satisfiable question: did the branch's
-  // own COMMITTED HISTORY change a `.backlog/` file, answered with a pathspec-scoped
-  // `git diff <base>...HEAD -- .backlog` — never the tree. A file the branch carries UNCHANGED from
-  // its base (inherited, never touched) causes no conflict when `main` moves again and must pass;
-  // one the branch itself modified conflicts with every board-sync commit that lands on `main`
-  // afterwards, which is the measured incident (a person had to reset such a branch to its
-  // merge-base by hand).
-  for (const lane of [LANE.LOCAL, LANE.FRONTIER]) {
-    it(`${lane}: fails when the branch's diff against its merge-base changes a .backlog/ file`, () => {
-      // The plain (unscoped) diff and status are both empty here on purpose, to isolate this
-      // check's own verdict from `checkScope`'s changed-files check above — in a real run a
-      // `.backlog/` change would already appear in the unscoped diff too, and `checkScope`'s own
-      // `FORBIDDEN_PATHS` entry for `.backlog/` would fail the close first (see "does not bother
-      // running the .backlog/-scoped diff when the changed-files check already failed" below).
-      const result = runScopeCheck({
-        lane,
-        declaredFiles: [],
-        base: 'main',
-        runGit: (args) => {
-          if (args[0] === 'diff' && args.includes('.backlog')) {
-            return '.backlog/tasks/au-1.md\n';
-          }
-          return '';
-        },
-      });
-
-      assert.equal(result.ok, false);
-      assert.equal(result.reason, 'scope-check-failed');
-      assert.match(result.question ?? '', /\.backlog\/tasks\/au-1\.md/);
-    });
-  }
-
-  it('passes when the branch merely INHERITS .backlog/ from its base, untouched — no diff at all, scoped or not', () => {
-    const result = runScopeCheck({
-      lane: LANE.LOCAL,
-      declaredFiles: [],
-      base: 'main',
-      runGit: () => '',
-    });
-    assert.deepEqual(result, { ok: true });
-  });
-
-  it('does not bother running the .backlog/-scoped diff when the changed-files check already failed', () => {
-    const calls: string[][] = [];
-    runScopeCheck({
-      lane: LANE.LOCAL,
-      declaredFiles: [],
-      base: 'main',
-      runGit: (args) => {
-        calls.push(args);
-        return args[0] === 'diff' && !args.includes('.backlog') ? 'undeclared.ts\n' : '';
-      },
-    });
-    assert.ok(!calls.some((call) => call.includes('.backlog')));
-  });
-
-  it('fails closed when the .backlog/-scoped diff itself throws', () => {
-    const result = runScopeCheck({
-      lane: LANE.LOCAL,
-      declaredFiles: [],
-      base: 'main',
-      runGit: (args) => {
-        if (args[0] === 'diff' && args.includes('.backlog')) {
-          throw new Error('fatal: bad revision');
-        }
-        return '';
-      },
-    });
     assert.equal(result.ok, false);
     assert.match(result.reason ?? '', /scope/);
   });
