@@ -266,9 +266,7 @@ describe('DrizzleRepositoryBase', () => {
       const { repo, db } = createRepo({ table: orphan, queryKey: 'orphan' });
       Object.assign(db, { _: { relations: processedRelations } });
 
-      await expect(
-        repo.get({ relations: { launchedByAccount: true } }),
-      ).rejects.toMatchObject({
+      await expect(repo.get({ relations: { launchedByAccount: true } })).rejects.toMatchObject({
         message: expect.stringContaining('launchedByAccount'),
       });
       await expect(repo.get({ relations: { launchedByAccount: true } })).rejects.toBeInstanceOf(
