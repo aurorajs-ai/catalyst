@@ -26,7 +26,11 @@
  * `lanes.json`'s `orphanInProgressThresholdHours` (AU-8 point 10); (4) manual cancellation — save
  * work, THEN kill the worker, THEN release (never any other order, per design.md decision (k));
  * (5) recompute every parent's derived state via `parent.ts`, writing only on change and deleting
- * the branch of any parent this step itself closes — skipped whole when `boardComplete` is false;
+ * the branch of any parent this step itself closes — skipped whole when `boardComplete` is false.
+ * AU-8's last point: for a Complex parent whose children are all Done, this is also where the ONE
+ * automated close attempt gets enqueued (`parent.ts`'s rules 4/5) — the write this step already
+ * makes moves the parent straight to `Queued`, and the pass's own selection phase (later in this
+ * SAME `runOnce`) may dispatch it before the next pass ever runs;
  * (6) commit any pending `.backlog/**` changes with a Conventional Commit message and `--no-verify`
  * (design.md decision (l) — Backlog.md's own `auto_commit` stays `false`). `--no-verify` for the
  * same reason every other dispatcher-authored commit carries it: the hooks a commit would run are
@@ -228,7 +232,17 @@ const branchFor = (taskId: string): string => `task/${taskId}`;
  */
 export const MAX_RECOVERY_ATTEMPTS = 3;
 
-/** Builds the derivation tree `deriveParentStatus` expects, recursing into grandchildren. */
+/**
+ * Builds the derivation tree `deriveParentStatus` expects, recursing into grandchildren.
+ *
+ * AU-8: `tier` and `closeAttempted` are only meaningful for a node that IS a parent (non-empty
+ * `children`), so a leaf gets neither — `deriveParentStatus` never looks at them for a leaf either.
+ * `closeAttempted` is read from `task.attempts` (the filesystem-backed count of
+ * `.backlog/.dispatch/<taskId>/intento-N/` directories `guards.ts`'s attempt cap already uses, via
+ * `attempt.ts`'s `countAttempts`) rather than tracked as a new marker: it is already `true` the
+ * instant the first close-attempt worker is dispatched, and it survives a reconciler restart for
+ * the same reason the attempt cap does — the directories are real files, not in-memory state.
+ */
 function toDerivationNode(
   taskId: string,
   tasksById: Record<string, Task>,
@@ -243,6 +257,8 @@ function toDerivationNode(
     status: own.status,
     children: children.map((child) => toDerivationNode(child.id, tasksById, gh)),
     ownPrMerged: gh.isPrMerged(branchFor(taskId)),
+    tier: own.tier,
+    closeAttempted: own.attempts > 0,
   };
 }
 
@@ -270,7 +286,12 @@ export function recomputeParent(input: RecomputeParentInput): RecomputedParent |
   }
 
   const node = toDerivationNode(input.parentId, input.tasksById, input.gh);
-  const newStatus = deriveParentStatus(node.children ?? [], node.ownPrMerged ?? false);
+  const newStatus = deriveParentStatus(
+    node.children ?? [],
+    node.ownPrMerged ?? false,
+    node.tier,
+    node.closeAttempted ?? false,
+  );
   if (newStatus === null || newStatus === parentTask.status) {
     return null;
   }
