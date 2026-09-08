@@ -1458,6 +1458,82 @@ describe('realGh — prState', () => {
   });
 });
 
+// ── realGh — mergedState (AU-8 defect 1, F3 gap: this adapter had no tests at all) ──────────────
+//
+// `mergedState` is the load-bearing tri-state seam `maintenance.ts`'s step 3b — and now
+// `recomputeParent` (F1) — decide a DESTRUCTIVE revert / a bailed derivation from. Its whole
+// behaviour was unverified: rewriting it back to `gh pr view` today would have kept the suite
+// green, because nothing exercised it before this task.
+describe('realGh — mergedState (AU-8 defect 1)', () => {
+  it('asks gh pr list --head <branch> --state all, never gh pr view — the argv this seam depends on', () => {
+    const recorded: RunCall[] = [];
+    const state = realGh('/repo', (command, args, options) => {
+      recorded.push({ command, args, cwd: options.cwd });
+      return JSON.stringify([{ state: 'MERGED', mergedAt: '2026-09-06T10:00:00Z' }]);
+    }).mergedState?.('task/AU-1');
+
+    assert.equal(state, 'merged');
+    assert.deepEqual(recorded, [
+      {
+        command: 'gh',
+        args: [
+          'pr',
+          'list',
+          '--head',
+          'task/AU-1',
+          '--state',
+          'all',
+          '--json',
+          'state,mergedAt',
+          '--limit',
+          '1',
+        ],
+        cwd: '/repo',
+      },
+    ]);
+  });
+
+  it('reads an EMPTY array as a CONFIRMED not-merged — no PR was ever opened for this branch', () => {
+    const state = realGh('/repo', () => JSON.stringify([])).mergedState?.('task/AU-1');
+    assert.equal(state, 'not-merged');
+  });
+
+  it('reads an OPEN (unmerged) PR as not-merged, not unknown', () => {
+    const state = realGh('/repo', () =>
+      JSON.stringify([{ state: 'OPEN', mergedAt: null }]),
+    ).mergedState?.('task/AU-1');
+    assert.equal(state, 'not-merged');
+  });
+
+  it('reads a CLOSED-without-merging PR as not-merged too', () => {
+    const state = realGh('/repo', () =>
+      JSON.stringify([{ state: 'CLOSED', mergedAt: null }]),
+    ).mergedState?.('task/AU-1');
+    assert.equal(state, 'not-merged');
+  });
+
+  // Only a THROW — the call itself could not run to completion — becomes unknown. This is the
+  // entire point of asking `pr list` instead of `pr view`: `pr view` throws identically whether
+  // there is no PR, the binary is missing, the token expired, or the network is down.
+  it('only a THROW becomes unknown — gh missing, auth expired, network down', () => {
+    const state = realGh('/repo', () => {
+      throw new Error('gh: command not found');
+    }).mergedState?.('task/AU-1');
+    assert.equal(state, 'unknown');
+  });
+
+  it('runs with an env stripped of GITHUB_TOKEN, same as isPrMerged and prState', () => {
+    let capturedEnv: Record<string, string> | undefined;
+    realGh('/repo', (command, args, options) => {
+      capturedEnv = options.env;
+      return JSON.stringify([]);
+    }).mergedState?.('task/AU-1');
+
+    assert.ok(capturedEnv, 'mergedState must receive an explicit env, same as its siblings');
+    assert.equal(capturedEnv?.GITHUB_TOKEN, undefined);
+  });
+});
+
 // ── realMaintenanceFs — hasAttemptDir (AU-8 point 10's fourth orphan check) ────────────────────
 describe('realMaintenanceFs — hasAttemptDir', () => {
   it('reports true when .backlog/.dispatch/<taskId>/ exists in the main checkout', () => {
