@@ -86,7 +86,57 @@ export interface MaintenanceGh {
    * never reaches it (see `branchExists`'s own note below).
    */
   prState?(branch: string): string | null;
+  /**
+   * The tri-state answer step 3b's DESTRUCTIVE revert needs — and the reason it cannot reuse
+   * `isPrMerged`'s boolean, or `prState`'s `string | null`, for the decision itself (AU-8 defect 1,
+   * CRITICAL, 2026-09-08).
+   *
+   * `isPrMerged` collapses FOUR conditions into one `false`: the PR is open but not merged, no PR
+   * was ever opened, the `gh` binary is missing, and the token expired or the network failed. Step
+   * 3 (moving a task TOWARD `Done`) can read that `false` safely — failing closed there means doing
+   * nothing. Step 3b (reverting a hand-written `Done` back to `In Progress`) reads the SAME `false`
+   * as "GitHub confirms this is not merged". Measured failure scenario: the `gh` token expires — a
+   * recurring condition in this repo, which is why a `GITHUB_TOKEN= gh …` workaround exists. One
+   * reconciler pass runs; `branchExists` answers `true` for every task whose local `task/<id>` ref
+   * still exists; `isPrMerged` answers `false` for all of them, indistinguishably from an outage.
+   * Every `Done` task with a surviving local branch gets reverted to `In Progress` with a comment,
+   * and step 6 commits the lot to `main`.
+   *
+   * `prState` was considered for this seam and rejected: it returns `null` from the EXACT SAME
+   * catch block `isPrMerged` shares (see `realGh` in `dispatch.ts`), so a `null` cannot tell "no PR,
+   * confirmed" from "gh is down" any better than `isPrMerged` itself — reusing it would only rename
+   * the ambiguity, not close it. `mergedState` needs a genuinely different mechanism: `realGh` asks
+   * `gh pr list --head <branch> --state all`, not `gh pr view <branch>` — an EMPTY array is a real,
+   * successful answer ("no PR exists for this branch", which IS `not-merged`: a person who pushed a
+   * branch and wrote `Done` by hand with no PR at all is still legitimately reverted), while a
+   * THROWN error is the only thing that becomes `unknown`.
+   *
+   * `unknown` must never read as `not-merged`: step 3b skips a task entirely when it gets `unknown`,
+   * leaving a stale `Done` to be re-checked on the NEXT pass rather than reverting on a question
+   * `gh` could not actually answer.
+   *
+   * OPTIONAL for the same reason `prState` is: an unwired caller must default to `unknown` (never
+   * to a guessed `merged`/`not-merged`) — see step 3b's own use of it.
+   */
+  mergedState?(branch: string): PrMergeState;
 }
+
+/**
+ * The three answers step 3b's tri-state `mergedState` can give, and only three: `MERGED` and
+ * `NOT_MERGED` are both CONFIRMED answers `gh` actually returned — including "no PR was ever opened
+ * for this branch", which is `NOT_MERGED` too, since a hand-written `Done` with a pushed branch and
+ * no PR is still a legitimate revert target. `UNKNOWN` is reserved for when the `gh` CALL ITSELF
+ * failed to produce an answer — the binary is missing, the token expired, or the network is down —
+ * and must never be treated as `NOT_MERGED` (see `MaintenanceGh.mergedState`'s own JSDoc for the
+ * incident this distinction exists to prevent).
+ */
+export const PR_MERGE_STATE = {
+  MERGED: 'merged',
+  NOT_MERGED: 'not-merged',
+  UNKNOWN: 'unknown',
+} as const;
+
+export type PrMergeState = (typeof PR_MERGE_STATE)[keyof typeof PR_MERGE_STATE];
 
 export interface MaintenanceBacklog {
   setStatus(taskId: string, status: TaskStatus, comment?: string): void;
@@ -569,6 +619,13 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
   // `ctx.git.branchExists` is OPTIONAL until `dispatch.ts` wires a real implementation — treated as
   // "no branch found" when absent, which is the exact same "leave it alone" outcome an unwired
   // caller got before this step existed (see the method's own JSDoc on `MaintenanceGit`).
+  //
+  // DESTRUCTIVE, unlike step 3: this is the ONLY place `gh.isPrMerged`'s boolean is unsafe to use
+  // (AU-8 defect 1, CRITICAL, 2026-09-08). `mergedState` — the tri-state `merged`/`not-merged`/
+  // `unknown` — is what decides the revert; `unknown` (a `gh` outage: missing binary, expired
+  // token, network failure) SKIPS rather than reverts, because reading it as `not-merged` used to
+  // mass-revert every `Done` task with a surviving local branch on a single bad `gh` call. See
+  // `MaintenanceGh.mergedState`'s own JSDoc for the full incident.
   const revertedHandwrittenDone: string[] = [];
   for (const task of Object.values(tasksById)) {
     if (task.status !== TASK_STATUS.DONE || aliveLocksByTaskId.has(task.id)) {
@@ -578,7 +635,14 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
     if (!(ctx.git.branchExists?.(branch) ?? false)) {
       continue; // no branch, no PR: legitimately done by hand (or `branchExists` is not wired yet).
     }
-    if (gh.isPrMerged(branch)) {
+    const mergeState = ctx.gh.mergedState?.(branch) ?? PR_MERGE_STATE.UNKNOWN;
+    if (mergeState === PR_MERGE_STATE.UNKNOWN) {
+      // `gh` could not actually answer (outage, missing binary, expired token) — the worst case of
+      // skipping here is a stale `Done` re-checked on the NEXT pass, never a revert this pass cannot
+      // actually justify.
+      continue;
+    }
+    if (mergeState === PR_MERGE_STATE.MERGED) {
       continue; // the branch's PR IS merged — a person wrote Done ahead of step 3, correctly.
     }
     const comment = revertedHandwrittenDoneComment(branch, ctx.gh.prState?.(branch) ?? null);
@@ -587,6 +651,13 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
     tasksById[task.id] = { ...task, status: TASK_STATUS.IN_PROGRESS };
     revertedHandwrittenDone.push(task.id);
   }
+  // Read by step 3c immediately below (AU-8 defect 2, HIGH, 2026-09-08): a task this SAME pass just
+  // reverted here is not an orphan by any honest reading of "orphan", but its `updated_date` still
+  // holds whatever value it had BEFORE the revert (Backlog.md stamps that on the NEXT edit, not
+  // retroactively), so step 3c's age check would see it as stale and re-block it in the same pass —
+  // two contradictory comments and a task that ends the pass in the wrong column. See the `Set`'s
+  // one use below for the failure scenario this closes.
+  const revertedThisPass = new Set(revertedHandwrittenDone);
 
   // ── Step 3c: an orphan In Progress — no dispatch footprint at all — is blocked ──
   // AU-8 point 10, measured against AU-8 itself: a task set to `In Progress` BY HAND in an
@@ -607,6 +678,17 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
   if (orphanInProgressThresholdMs !== undefined) {
     for (const task of Object.values(tasksById)) {
       if (task.status !== TASK_STATUS.IN_PROGRESS || aliveLocksByTaskId.has(task.id)) {
+        continue;
+      }
+      if (revertedThisPass.has(task.id)) {
+        // AU-8 defect 2: measured failure scenario — a person pushes `task/AU-20`, opens a PR, and
+        // marks the task `Done` by hand at 09:00. A pass runs at 14:00. Step 3b reverts it to
+        // `In Progress` (correct — AC7). Without this guard, step 3c then sees no lock, no slot, no
+        // attempt directory and a 5-hour-old `updated_date` against a 4-hour threshold, and moves it
+        // to `Blocked` in the SAME pass — the task ends the pass in the wrong column with two
+        // contradictory comments. A task step 3b touched THIS pass gets one more pass to refresh
+        // `updated_date` on its own (a live worker's heartbeat, or a person resuming it) before the
+        // orphan check ever looks at it again.
         continue;
       }
       if (slots.some((slot) => slot.taskId === task.id)) {
