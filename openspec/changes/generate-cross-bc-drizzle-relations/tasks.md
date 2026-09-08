@@ -27,17 +27,17 @@
 
 ## 4. Resolution gate and skip reporting
 
-- [ ] 4.1 Write a FAILING test: a declared cross-BC relation whose target module has a YAML in `cliter/` but NO generated module in the backend produces no entry AND emits a report naming the relation and the unresolved target; verify it fails
-- [ ] 4.2 Implement the resolution check against the generated backend module (NOT against the presence of a YAML) plus the skip report; verify 4.1 passes
-- [ ] 4.3 Write a FAILING test that a run containing unresolvable targets still completes and still writes every resolvable entry; implement and verify it passes
-- [ ] 4.4 Verify the report reaches the operator: run the generator over a fixture with at least one unresolvable pair and confirm the skip line appears in the output naming both sides
+- [x] 4.1 Write a FAILING test: a declared cross-BC relation whose target module has a YAML in `cliter/` but NO generated module in the backend produces no entry AND emits a report naming the relation and the unresolved target; verify it fails
+- [x] 4.2 Implement the resolution check against the generated backend module (NOT against the presence of a YAML) plus the skip report; verify 4.1 passes
+- [x] 4.3 Write a FAILING test that a run containing unresolvable targets still completes and still writes every resolvable entry; implement and verify it passes
+- [x] 4.4 Verify the report reaches the operator: run the generator over a fixture with at least one unresolvable pair and confirm the skip line appears in the output naming both sides
 
 ## 5. Either endpoint completes the pair
 
-- [ ] 5.1 Write a FAILING test: generating module `A` (target `B` absent) writes nothing for `A`→`B`, and generating `B` afterwards writes the `A`→`B` entry while modifying no other property; verify it fails
-- [ ] 5.2 Implement the bidirectional trigger — generating a module re-evaluates every declared cross-BC relation whose source OR target is that module; verify 5.1 passes
-- [ ] 5.3 Write a FAILING test for the order-independence acceptance property: generating the pair A-then-B and B-then-A from the same starting file yields BYTE-IDENTICAL assembly files; verify it fails, then implement until it passes
-- [ ] 5.4 Verify the property holds for three or more bounded contexts interleaved, not just a single pair
+- [x] 5.1 Write a FAILING test: generating module `A` (target `B` absent) writes nothing for `A`→`B`, and generating `B` afterwards writes the `A`→`B` entry while modifying no other property; verify it fails
+- [x] 5.2 Implement the bidirectional trigger — generating a module re-evaluates every declared cross-BC relation whose source OR target is that module; verify 5.1 passes
+- [x] 5.3 Write a FAILING test for the order-independence acceptance property: generating the pair A-then-B and B-then-A from the same starting file yields BYTE-IDENTICAL assembly files; verify it fails, then implement until it passes
+- [x] 5.4 Verify the property holds for three or more bounded contexts interleaved, not just a single pair
 
 ## 6. Expose the cross-BC navigation field in the GraphQL schema
 

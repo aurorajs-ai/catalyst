@@ -1,0 +1,65 @@
+version: 0.0.1
+boundedContextName: probe-owner
+moduleName: widget
+moduleNames: widgets
+aggregateName: ProbeOwnerWidget
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    maxLength: 64
+    nullable: false
+  - name: gadgets
+    type: relationship
+    nullable: true
+    description: |
+      Cross-BC many-to-many navigation used to probe GraphQL SDL emission
+      (generate-cross-bc-drizzle-relations, tasks.md group 6). The pivot
+      itself is same-BC (probe-owner), only the TARGET aggregate lives in a
+      different bounded context (probe-target) — mirrors hub.app.accounts.
+    relationship:
+      type: many-to-many
+      singularName: gadget
+      aggregateName: ProbeTargetGadget
+      modulePath: probe-target/gadget
+      avoidConstraint: true
+      pivot:
+        boundedContextName: probe-owner
+        moduleName: widget-gadget
+        moduleNames: widgets-gadgets
+        aggregateName: ProbeOwnerWidgetGadget
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: widgetId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: ProbeOwnerWidget
+              modulePath: probe-owner/widget
+              field: widget
+              avoidConstraint: true
+          - name: gadgetId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: ProbeTargetGadget
+              modulePath: probe-target/gadget
+              field: gadget
+              avoidConstraint: true
+  - name: createdAt
+    type: timestamp
+    nullable: true
+  - name: updatedAt
+    type: timestamp
+    nullable: true
