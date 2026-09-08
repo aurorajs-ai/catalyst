@@ -3,10 +3,10 @@ id: AU-8
 title: >-
   Refuerzo del dispatcher, lote 1: watch, cuerpo de PR, cierre del padre, ramas
   y Done manual
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-08 10:31'
-updated_date: '2026-09-08 10:42'
+updated_date: '2026-09-08 14:33'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -18,7 +18,7 @@ references:
   - openspec/changes/archive/2026-09-08-add-backlog-task-dispatch
 priority: high
 type: enhancement
-ordinal: 13000
+ordinal: 3000
 ---
 
 ## Description
