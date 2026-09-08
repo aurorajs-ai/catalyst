@@ -1,10 +1,10 @@
 ---
 id: AU-12
 title: Las columnas derivadas de IamAccount no deben ser escribibles desde el payload
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-08 11:24'
-updated_date: '2026-09-08 11:25'
+updated_date: '2026-09-08 11:26'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -59,3 +59,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1) TDD: anadir tests en iam-update-account-by-id.handler.spec.ts que fallan hoy: payload con dTenants/dApplicationCodes/dPermissions sin el trigger de recalculo (sin tenantIds/clientId/roleIds) no debe persistir esas columnas. 2) Fix en el handler: excluir dTenants, dApplicationCodes, dPermissions del payload antes de construir enrichedPayload (nunca copiarlos via spread), solo asignarlos desde los valores computados. 3) Ejecutar el test command declarado. 4) /security-review en fresh context (AC4). 5) /code-review Medium con checklist de conformidad. 6) Marcar los 4 AC con evidencia.
+<!-- SECTION:PLAN:END -->
