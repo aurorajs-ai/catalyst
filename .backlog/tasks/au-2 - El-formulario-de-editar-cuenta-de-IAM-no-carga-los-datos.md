@@ -1,7 +1,7 @@
 ---
 id: AU-2
 title: El formulario de editar cuenta de IAM no carga los datos de la cuenta
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-09-07 00:30'
 updated_date: '2026-09-08 10:53'
@@ -55,3 +55,12 @@ Reproducido TRES veces el 2026-09-07: dos entrando desde el menu "..." de la fil
 <!-- SECTION:NOTES:BEGIN -->
 2026-09-07: encontrado mientras se verificaba el panel de control de facturacion en el navegador. Ajeno a ese cambio, que es solo frontend del bounded context biller. No se pulso Guardar en ningun momento: se salio del formulario con Cancelar.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-08 10:53
+---
+Bloqueado: sin triage completo (falta tier, lane o path).
+---
+<!-- COMMENTS:END -->
