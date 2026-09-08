@@ -362,8 +362,12 @@ export const MAX_RECOVERY_ATTEMPTS = 3;
  * `beginAttempt` creates LATE — after every guard, after `provisionSlot`, after `prepareSlot`,
  * after `buildLaunch` — see `MaintenanceFs.hasCloseAttemptBeenEnqueued`'s own JSDoc for the four
  * paths that left `attempts` at `0` forever under the old signal).
+ *
+ * Exported (defect 11, 2026-09-08): `dispatch.ts` builds the SAME tree, with the SAME `gh`/`fs`, to
+ * answer `prompt.ts`'s `isParentCloseAttempt` — see `parent.ts`'s `effectiveStatus` for why that
+ * question must go through this recursion rather than a child's literal board status.
  */
-function toDerivationNode(
+export function toDerivationNode(
   taskId: string,
   tasksById: Record<string, Task>,
   gh: Pick<MaintenanceGh, 'isPrMerged'>,
