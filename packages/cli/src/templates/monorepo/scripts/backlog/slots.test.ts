@@ -30,17 +30,23 @@ import {
   provisionSlot,
   readLock,
   refreshHeartbeat,
+  releaseHeldSlotEntries,
   releaseLock,
   releaseSlot,
   releaseSlotAndDetach,
-  releaseHeldSlotEntries,
   releaseSlotEntries,
   resolveBranch,
   slotPathForTask,
   updateSlots,
   writeLock,
 } from './slots.js';
-import { DEFAULT_DISPATCH_LIMITS, LANE, type DispatchLock, type SlotInfo, type SlotRegistry } from './types.js';
+import {
+  DEFAULT_DISPATCH_LIMITS,
+  LANE,
+  type DispatchLock,
+  type SlotInfo,
+  type SlotRegistry,
+} from './types.js';
 
 const freeSlot = (name: string): SlotInfo => ({
   name,
@@ -51,7 +57,11 @@ const freeSlot = (name: string): SlotInfo => ({
   lockfileHash: null,
 });
 
-const threeFreeSlots = (): SlotInfo[] => [freeSlot('dispatch-a'), freeSlot('dispatch-b'), freeSlot('dispatch-c')];
+const threeFreeSlots = (): SlotInfo[] => [
+  freeSlot('dispatch-a'),
+  freeSlot('dispatch-b'),
+  freeSlot('dispatch-c'),
+];
 
 // ── acquireSlot ────────────────────────────────────────────────────────────────
 
@@ -207,16 +217,25 @@ describe('isLockAlive', () => {
   const ttlMs = 5 * 60 * 1000; // 5 min
 
   it('is alive when the process check passes and the heartbeat is within TTL', () => {
-    assert.equal(isLockAlive(baseLock, now, ttlMs, () => true), true);
+    assert.equal(
+      isLockAlive(baseLock, now, ttlMs, () => true),
+      true,
+    );
   });
 
   it('is dead when process.kill(pid, 0) throws (dead PID)', () => {
-    assert.equal(isLockAlive(baseLock, now, ttlMs, () => false), false);
+    assert.equal(
+      isLockAlive(baseLock, now, ttlMs, () => false),
+      false,
+    );
   });
 
   it('is dead when the heartbeat is older than the TTL, even if the process is alive', () => {
     const staleNow = Date.parse('2026-09-06T10:20:00.000Z'); // 15 min after heartbeat
-    assert.equal(isLockAlive(baseLock, staleNow, ttlMs, () => true), false);
+    assert.equal(
+      isLockAlive(baseLock, staleNow, ttlMs, () => true),
+      false,
+    );
   });
 });
 
@@ -357,10 +376,17 @@ describe('lock file persistence', () => {
     writeLock(dispatchDir, heartbeatLock());
 
     const refused = whileHeartbeatHoldsTheLock(dispatchDir, () =>
-      writeLock(dispatchDir, { ...heartbeatLock(), workerPid: 999 }, { withLock: impatientLock(dispatchDir) }),
+      writeLock(
+        dispatchDir,
+        { ...heartbeatLock(), workerPid: 999 },
+        { withLock: impatientLock(dispatchDir) },
+      ),
     );
 
-    assert.ok(refused, 'a writer that participates in the mutex cannot overwrite the lock mid-beat');
+    assert.ok(
+      refused,
+      'a writer that participates in the mutex cannot overwrite the lock mid-beat',
+    );
     assert.equal(readLock(dispatchDir, 'AU-3')?.workerPid, undefined);
   });
 
@@ -417,16 +443,15 @@ describe('resolveBranch', () => {
   it('a retry checks out the existing remote task/<id> branch', () => {
     const result = resolveBranch({
       taskId: 'AU-12',
-      parentBranch: null,
       remoteBranches: ['main', 'task/AU-12'],
     });
     assert.deepEqual(result, { ref: 'task/AU-12', base: 'existing' });
   });
 
-  it('a first-time subtask branches from its parent\'s branch', () => {
+  it("a first-time subtask branches from its parent's branch", () => {
     const result = resolveBranch({
       taskId: 'AU-13',
-      parentBranch: 'task/AU-12',
+      parentId: 'AU-12',
       remoteBranches: ['main', 'task/AU-12'],
     });
     assert.deepEqual(result, { ref: 'task/AU-13', base: 'origin/task/AU-12' });
@@ -435,33 +460,41 @@ describe('resolveBranch', () => {
   it('a first-time non-subtask branches from origin/main, never from the slot local main', () => {
     const result = resolveBranch({
       taskId: 'AU-14',
-      parentBranch: null,
       remoteBranches: ['main'],
     });
     assert.deepEqual(result, { ref: 'task/AU-14', base: 'origin/main' });
   });
 
-  // G5: the parent's branch only exists on the remote once the parent itself has been dispatched.
-  // Branching from a ref that is not there fails the checkout and takes the whole pass down with it.
-  it('falls back to origin/main when the parent branch is not on the remote yet, saying why', () => {
-    const result = resolveBranch({
-      taskId: 'AU-13',
-      parentBranch: 'task/AU-12',
-      remoteBranches: ['main'],
-    });
-    assert.equal(result.ref, 'task/AU-13');
-    assert.equal(result.base, 'origin/main');
-    assert.match(result.note ?? '', /task\/AU-12/);
+  // G5 (superseded by AU-14, 2026-09-08): the parent's branch only exists on the remote once the
+  // parent itself has been dispatched, and branching from a ref that is not there fails the
+  // checkout — which used to take the whole pass down AFTER the slot was already marked busy. This
+  // function used to paper over that by falling back to `origin/main` silently. AU-4.1 measured the
+  // real cost of that fallback: `close.ts` never adopted the same fallback, so a subtask's dispatch
+  // and its close disagreed on its base branch, and the close failed `scope-check-failed` diffing
+  // against a ref that was never created. `guards.ts`'s pre-launch guard
+  // (`checkParentBranchOnRemote`) now refuses that dispatch before ANY slot is taken, so a missing
+  // parent branch reaching this function is a programming error — it throws instead of silently
+  // substituting a different branch (see `resolveTaskBase`'s doc comment in `guards.ts` for the
+  // shared rule this function now consults rather than reimplementing).
+  it('throws instead of silently falling back when the parent branch is not on the remote', () => {
+    assert.throws(
+      () =>
+        resolveBranch({
+          taskId: 'AU-13',
+          parentId: 'AU-12',
+          remoteBranches: ['main'],
+        }),
+      /AU-13.*parent branch.*origin\/task\/AU-12/s,
+    );
   });
 
-  it('leaves no note when the parent branch IS on the remote', () => {
+  it('branches off the parent branch with no throw when it IS on the remote', () => {
     const result = resolveBranch({
       taskId: 'AU-13',
-      parentBranch: 'task/AU-12',
+      parentId: 'AU-12',
       remoteBranches: ['main', 'task/AU-12'],
     });
     assert.equal(result.base, 'origin/task/AU-12');
-    assert.equal(result.note, undefined);
   });
 });
 
@@ -470,8 +503,22 @@ describe('resolveBranch', () => {
 describe('slotPathForTask', () => {
   const registry = {
     slots: [
-      { name: 'dispatch-a', path: '/slots/a', lane: LANE.LOCAL, taskId: 'AU-1', pid: 1, lockfileHash: null },
-      { name: 'dispatch-b', path: '/slots/b', lane: null, taskId: null, pid: null, lockfileHash: null },
+      {
+        name: 'dispatch-a',
+        path: '/slots/a',
+        lane: LANE.LOCAL,
+        taskId: 'AU-1',
+        pid: 1,
+        lockfileHash: null,
+      },
+      {
+        name: 'dispatch-b',
+        path: '/slots/b',
+        lane: null,
+        taskId: null,
+        pid: null,
+        lockfileHash: null,
+      },
     ],
   };
 
@@ -518,17 +565,35 @@ describe('updateSlots', () => {
   it('re-reads the registry inside the mutation, so a concurrent per-slot change survives', () => {
     const held = memoryStore({
       slots: [
-        { name: 'dispatch-a', path: '/slots/a', lane: null, taskId: null, pid: null, lockfileHash: null },
-        { name: 'dispatch-b', path: '/slots/b', lane: null, taskId: null, pid: null, lockfileHash: null },
+        {
+          name: 'dispatch-a',
+          path: '/slots/a',
+          lane: null,
+          taskId: null,
+          pid: null,
+          lockfileHash: null,
+        },
+        {
+          name: 'dispatch-b',
+          path: '/slots/b',
+          lane: null,
+          taskId: null,
+          pid: null,
+          lockfileHash: null,
+        },
       ],
     });
 
     // Two passes each hold a stale snapshot from before the other wrote. Both mutations must land.
     updateSlots(held.store, (current) => ({
-      slots: current.slots.map((slot) => (slot.name === 'dispatch-a' ? { ...slot, taskId: 'AU-1' } : slot)),
+      slots: current.slots.map((slot) =>
+        slot.name === 'dispatch-a' ? { ...slot, taskId: 'AU-1' } : slot,
+      ),
     }));
     updateSlots(held.store, (current) => ({
-      slots: current.slots.map((slot) => (slot.name === 'dispatch-b' ? { ...slot, heldForRecovery: true } : slot)),
+      slots: current.slots.map((slot) =>
+        slot.name === 'dispatch-b' ? { ...slot, heldForRecovery: true } : slot,
+      ),
     }));
 
     assert.equal(held.current.slots[0].taskId, 'AU-1');
@@ -600,7 +665,11 @@ describe('createRegistryLock', () => {
       contents = fs.readFileSync(lockPath, 'utf8');
     });
 
-    assert.match(contents, new RegExp(`^${process.pid}-\\w+$`), 'the nonce must name the owning pid');
+    assert.match(
+      contents,
+      new RegExp(`^${process.pid}-\\w+$`),
+      'the nonce must name the owning pid',
+    );
   });
 
   it('gives up rather than clobbering a lock that is still fresh', () => {
@@ -621,7 +690,6 @@ describe('prepareSlot', () => {
     const result = prepareSlot({
       slotPath: '/slots/dispatch-a',
       taskId: 'AU-12',
-      parentBranch: null,
       remoteBranches: ['main', 'task/AU-12'],
       branchesCheckedOutElsewhere: [],
       runGit: (args: string[], cwd: string) => {
@@ -642,12 +710,12 @@ describe('prepareSlot', () => {
     assert.ok(calls.every((call) => call.cwd === '/slots/dispatch-a'));
   });
 
-  it("creates a fresh branch off the REMOTE parent branch for a first-time subtask", () => {
+  it('creates a fresh branch off the REMOTE parent branch for a first-time subtask', () => {
     const calls: string[][] = [];
     const result = prepareSlot({
       slotPath: '/slots/dispatch-b',
       taskId: 'AU-13',
-      parentBranch: 'task/AU-12',
+      parentId: 'AU-12',
       remoteBranches: ['main', 'task/AU-12'],
       branchesCheckedOutElsewhere: [],
       runGit: (args: string[]) => {
@@ -669,7 +737,6 @@ describe('prepareSlot', () => {
     const result = prepareSlot({
       slotPath: '/slots/dispatch-c',
       taskId: 'AU-14',
-      parentBranch: null,
       remoteBranches: ['main'],
       branchesCheckedOutElsewhere: [],
       runGit: (args: string[]) => {
@@ -688,7 +755,6 @@ describe('prepareSlot', () => {
     prepareSlot({
       slotPath: '/slots/dispatch-c',
       taskId: 'AU-15',
-      parentBranch: null,
       remoteBranches: ['main'],
       branchesCheckedOutElsewhere: [],
       runGit: (args: string[]) => {
@@ -704,7 +770,6 @@ describe('prepareSlot', () => {
     const result = prepareSlot({
       slotPath: '/slots/dispatch-c',
       taskId: 'AU-14',
-      parentBranch: null,
       remoteBranches: ['main'],
       branchesCheckedOutElsewhere: ['task/AU-14'],
       runGit: (args: string[]) => {
@@ -714,6 +779,28 @@ describe('prepareSlot', () => {
 
     assert.deepEqual(result, { kind: 'branch-in-use', ref: 'task/AU-14' });
     assert.deepEqual(calls, [], 'nothing may run against a slot whose branch is taken');
+  });
+
+  // AU-14 (2026-09-08): reaching this with a missing parent branch is now a programming error —
+  // `guards.ts`'s pre-launch guard (`checkParentBranchOnRemote`) refuses the dispatch before a slot
+  // is ever taken. Throwing here, before any `git` call, means the slot is never reset/cleaned
+  // against a base that does not exist — `entry.ts`'s dispatch-abort path handles the throw the same
+  // way it handles any other slot-preparation failure.
+  it("throws — without running any git command — when the subtask's parent branch is missing", () => {
+    const calls: string[][] = [];
+    assert.throws(() =>
+      prepareSlot({
+        slotPath: '/slots/dispatch-c',
+        taskId: 'AU-13',
+        parentId: 'AU-12',
+        remoteBranches: ['main'],
+        branchesCheckedOutElsewhere: [],
+        runGit: (args: string[]) => {
+          calls.push(args);
+        },
+      }),
+    );
+    assert.deepEqual(calls, [], 'nothing may run against a slot whose base does not exist');
   });
 });
 
@@ -743,7 +830,11 @@ describe('provisionSlot', () => {
         args: ['worktree', 'add', '/repo/.claude/worktrees/dispatch-a', '--detach', 'origin/main'],
         cwd: '/repo',
       },
-      { command: 'bash', args: ['scripts/worktree-link.sh'], cwd: '/repo/.claude/worktrees/dispatch-a' },
+      {
+        command: 'bash',
+        args: ['scripts/worktree-link.sh'],
+        cwd: '/repo/.claude/worktrees/dispatch-a',
+      },
       { command: 'pnpm', args: ['install'], cwd: '/repo/.claude/worktrees/dispatch-a' },
     ]);
     assert.deepEqual(result, { created: true, installed: true });

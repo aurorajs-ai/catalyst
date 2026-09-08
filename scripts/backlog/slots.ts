@@ -17,14 +17,19 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_DISPATCH_LIMITS, type DispatchLock, type Lane, type SlotInfo, type SlotRegistry } from './types.js';
+import { resolveTaskBase } from './guards.js';
+import {
+  DEFAULT_DISPATCH_LIMITS,
+  type DispatchLock,
+  type Lane,
+  type SlotInfo,
+  type SlotRegistry,
+} from './types.js';
 
 // ── Slot acquisition / release (slots.json) ────────────────────────────────────
 
 export type AcquireSlotResult =
-  | { kind: 'acquired'; slot: SlotInfo }
-  | { kind: 'already-locked' }
-  | { kind: 'no-free-slot' };
+  { kind: 'acquired'; slot: SlotInfo } | { kind: 'already-locked' } | { kind: 'no-free-slot' };
 
 /**
  * Acquires a free slot for `taskId` on `lane`, respecting the lane's `maxParallel` cap and
@@ -44,7 +49,9 @@ export function acquireSlot(
     return { kind: 'already-locked' };
   }
 
-  const busyCount = registry.slots.filter((slot) => slot.lane === lane && slot.taskId !== null).length;
+  const busyCount = registry.slots.filter(
+    (slot) => slot.lane === lane && slot.taskId !== null,
+  ).length;
   if (busyCount >= capacity[lane]) {
     return { kind: 'no-free-slot' };
   }
@@ -52,7 +59,9 @@ export function acquireSlot(
   // A slot flagged `heldForRecovery` still names its task, so this is an INVARIANT guard rather
   // than a live case: `releaseSlot` preserves the flag deliberately, so any future path that
   // releases without clearing it would hand unpushed work to the next task's `reset --hard`.
-  const freeIndex = registry.slots.findIndex((slot) => slot.taskId === null && !slot.heldForRecovery);
+  const freeIndex = registry.slots.findIndex(
+    (slot) => slot.taskId === null && !slot.heldForRecovery,
+  );
   if (freeIndex === -1) {
     return { kind: 'no-free-slot' };
   }
@@ -72,7 +81,9 @@ export function acquireSlot(
  */
 export function releaseSlotEntries(entries: readonly SlotInfo[], taskId: string): SlotInfo[] {
   // `heldForRecovery` deliberately survives a release: only a successful push retry clears it.
-  return entries.map((slot) => (slot.taskId === taskId ? { ...slot, lane: null, taskId: null, pid: null } : slot));
+  return entries.map((slot) =>
+    slot.taskId === taskId ? { ...slot, lane: null, taskId: null, pid: null } : slot,
+  );
 }
 
 /**
@@ -88,7 +99,14 @@ export function releaseSlotEntries(entries: readonly SlotInfo[], taskId: string)
 export function releaseHeldSlotEntries(entries: readonly SlotInfo[], slotName: string): SlotInfo[] {
   return entries.map((slot) =>
     slot.name === slotName
-      ? { ...slot, lane: null, taskId: null, pid: null, heldForRecovery: false, recoveryAttempts: 0 }
+      ? {
+          ...slot,
+          lane: null,
+          taskId: null,
+          pid: null,
+          heldForRecovery: false,
+          recoveryAttempts: 0,
+        }
       : slot,
   );
 }
@@ -122,7 +140,10 @@ export interface SlotRegistryStore {
  *
  * `mutate` must touch only the fields its caller owns, for the same reason.
  */
-export function updateSlots(store: SlotRegistryStore, mutate: (current: SlotRegistry) => SlotRegistry): SlotRegistry {
+export function updateSlots(
+  store: SlotRegistryStore,
+  mutate: (current: SlotRegistry) => SlotRegistry,
+): SlotRegistry {
   return store.withLock(() => {
     const next = mutate(store.readSlots());
     store.writeSlots(next);
@@ -160,7 +181,10 @@ function defaultWaitSync(ms: number): void {
  * than `staleMs` — a pass killed mid-write must not deadlock every later one. Released in a
  * `finally`, so a throwing body never leaves the lock behind.
  */
-export function createRegistryLock(lockPath: string, options: RegistryLockOptions = {}): <T>(body: () => T) => T {
+export function createRegistryLock(
+  lockPath: string,
+  options: RegistryLockOptions = {},
+): <T>(body: () => T) => T {
   const staleMs = options.staleMs ?? REGISTRY_LOCK_STALE_MS;
   const retryMs = options.retryMs ?? REGISTRY_LOCK_RETRY_MS;
   const maxWaitMs = options.maxWaitMs ?? REGISTRY_LOCK_MAX_WAIT_MS;
@@ -193,7 +217,8 @@ export function createRegistryLock(lockPath: string, options: RegistryLockOption
         return null; // already gone: nothing of ours left to release.
       }
     });
-  const removeFile = options.removeFile ?? ((target: string): void => fs.rmSync(target, { force: true }));
+  const removeFile =
+    options.removeFile ?? ((target: string): void => fs.rmSync(target, { force: true }));
   const waitSync = options.waitSync ?? defaultWaitSync;
 
   return <T>(body: () => T): T => {
@@ -291,7 +316,11 @@ export interface DispatchLockOptions {
   withLock?: <T>(body: () => T) => T;
 }
 
-export function writeLock(dispatchDir: string, lock: DispatchLock, options: DispatchLockOptions = {}): void {
+export function writeLock(
+  dispatchDir: string,
+  lock: DispatchLock,
+  options: DispatchLockOptions = {},
+): void {
   const withLock = options.withLock ?? taskLockGuard(dispatchDir, lock.taskId);
   withLock(() => writeLockFile(dispatchDir, lock));
 }
@@ -311,7 +340,11 @@ export function readLock(dispatchDir: string, taskId: string): DispatchLock | nu
   return JSON.parse(fs.readFileSync(file, 'utf8')) as DispatchLock;
 }
 
-export function releaseLock(dispatchDir: string, taskId: string, options: DispatchLockOptions = {}): void {
+export function releaseLock(
+  dispatchDir: string,
+  taskId: string,
+  options: DispatchLockOptions = {},
+): void {
   const withLock = options.withLock ?? taskLockGuard(dispatchDir, taskId);
   withLock(() => {
     const file = lockFilePath(dispatchDir, taskId);
@@ -385,8 +418,10 @@ export function computeLockfileHash(lockfilePath: string): string {
 
 export interface ResolveBranchInput {
   taskId: string;
-  /** The parent task's branch ref, or `null`/`undefined` when this task has no parent. */
-  parentBranch?: string | null;
+  /** This task's PARENT id — NOT its branch name, `guards.ts`'s `resolveTaskBase` owns that naming
+   *  convention — or `undefined` when this task has no parent. Matches `Task.parentId`'s own type
+   *  (`types.ts`: `parentId?: string`, never `null`) so passing it through needs no conversion. */
+  parentId?: string;
   remoteBranches: string[];
 }
 
@@ -399,42 +434,48 @@ export interface ResolveBranchResult {
    * local `main` silently reintroduces days-old code.
    */
   base: 'existing' | string;
-  /** Set when the resolution had to deviate from the obvious base; the caller logs it. */
-  note?: string;
 }
 
 /**
  * Resolves the branch a slot should end up on: reuse the existing remote `task/<id>` branch on a
  * retry, otherwise branch fresh from the parent's branch (a first-time subtask) or from `main` (a
- * first-time non-subtask).
+ * first-time non-subtask) — `guards.ts`'s `resolveTaskBase` is the ONE place that names a task's
+ * base and says whether it exists on the remote; this function adds only the retry-reuse case on
+ * top of it.
  *
- * A subtask whose parent branch is not on the remote yet falls back to `origin/main`. The parent's
- * branch only exists once the parent itself has been dispatched, and `checkout -b <ref>
- * origin/task/<parent>` against a ref that is not there fails — taking down a pass that had already
- * taken the slot and marked the task `In Progress`.
+ * THROWS when `resolveTaskBase` reports the parent's branch missing from the remote (AU-14,
+ * 2026-09-08 — superseding the note below, kept for the history). It used to fall back to
+ * `origin/main` silently instead: the parent's branch only exists once the parent itself has been
+ * dispatched, and `checkout -b <ref> origin/task/<parent>` against a ref that is not there fails —
+ * taking down a pass that had already taken the slot and marked the task `In Progress`.
+ * `guards.ts`'s pre-launch guard (`checkParentBranchOnRemote`) now refuses that dispatch before ANY
+ * slot is taken, so reaching this function with a missing parent branch is a programming error, not
+ * a case to route around: AU-4.1 measured the fallback's real cost — `close.ts` never adopted the
+ * same fallback, so the two disagreed on this task's base, and the close failed diffing against a
+ * ref dispatch never created. Throwing here — caught by `entry.ts`'s dispatch-abort path, same as
+ * any other slot-preparation failure — is the honest answer; a silent substitution is not.
  */
 export function resolveBranch(input: ResolveBranchInput): ResolveBranchResult {
   const ref = `task/${input.taskId}`;
   if (input.remoteBranches.includes(ref)) {
     return { ref, base: 'existing' };
   }
-  if (input.parentBranch) {
-    if (input.remoteBranches.includes(input.parentBranch)) {
-      return { ref, base: `origin/${input.parentBranch}` };
-    }
-    return {
-      ref,
-      base: 'origin/main',
-      note: `origin/${input.parentBranch} is not on the remote yet; branching ${ref} off origin/main instead.`,
-    };
+  const resolution = resolveTaskBase({ parentId: input.parentId }, input.remoteBranches);
+  if (resolution.kind === 'missing-parent-branch') {
+    throw new Error(
+      `slots.ts: ${input.taskId}'s parent branch is missing from the remote (origin/${resolution.branch} not ` +
+        "found). guards.ts's pre-launch guard (checkParentBranchOnRemote) should have blocked this dispatch " +
+        'before a slot was ever taken; reaching this point is a programming error.',
+    );
   }
-  return { ref, base: 'origin/main' };
+  return { ref, base: `origin/${resolution.branch}` };
 }
 
 export interface PrepareSlotInput {
   slotPath: string;
   taskId: string;
-  parentBranch?: string | null;
+  /** Matches `Task.parentId`'s own type (`types.ts`: `parentId?: string`, never `null`). */
+  parentId?: string;
   remoteBranches: string[];
   /** Branch names other worktrees currently have checked out (`git worktree list --porcelain`). */
   branchesCheckedOutElsewhere: readonly string[];
@@ -462,16 +503,12 @@ export function prepareSlot(input: PrepareSlotInput): PrepareSlotResult {
 
   const resolved = resolveBranch({
     taskId: input.taskId,
-    parentBranch: input.parentBranch,
+    parentId: input.parentId,
     remoteBranches: input.remoteBranches,
   });
 
   if (input.branchesCheckedOutElsewhere.includes(resolved.ref)) {
     return { kind: 'branch-in-use', ref: resolved.ref };
-  }
-
-  if (resolved.note) {
-    console.warn(`slots.ts: ${resolved.note}`);
   }
 
   runGit(['reset', '--hard'], slotPath);
@@ -523,7 +560,11 @@ export function provisionSlot(input: ProvisionSlotInput): ProvisionSlotResult {
     // `worktree add` then refuses the path as already registered — so the very state this function
     // exists to recover from would block every later dispatch. Pruning first clears the record.
     input.run('git', ['worktree', 'prune'], input.repoRoot);
-    input.run('git', ['worktree', 'add', input.slotPath, '--detach', 'origin/main'], input.repoRoot);
+    input.run(
+      'git',
+      ['worktree', 'add', input.slotPath, '--detach', 'origin/main'],
+      input.repoRoot,
+    );
     input.run('bash', ['scripts/worktree-link.sh'], input.slotPath);
   }
   if (input.needsInstall) {
@@ -554,7 +595,9 @@ export interface ReleaseSlotAndDetachInput {
  */
 export function releaseSlotAndDetach(input: ReleaseSlotAndDetachInput): void {
   if (input.slotPath === null) {
-    console.error(`slots.ts: ${input.taskId} holds no slot to detach; clearing its registry entry only.`);
+    console.error(
+      `slots.ts: ${input.taskId} holds no slot to detach; clearing its registry entry only.`,
+    );
   } else {
     detachSlot(input.slotPath, input.runGit);
   }
