@@ -168,7 +168,18 @@ export class IamUpdateAccountByIdHandler {
     // #endregion
 
     // #region update account (with diff to skip unchanged fields)
-    const enrichedPayload: IamUpdateAccountByIdInput = { ...payload };
+    // dApplicationCodes / dPermissions / dTenants are derived OUTPUT columns: they must never come
+    // from the raw client payload (a client that sends one of them directly, without triggering its
+    // recompute, would have it persisted verbatim — a privilege-escalation path via dPermissions,
+    // and the cause of a production data-corruption incident on dTenants). They may only reach
+    // enrichedPayload through the computed*/resolved* variables below.
+    const {
+      dApplicationCodes: _dApplicationCodes,
+      dPermissions: _dPermissions,
+      dTenants: _dTenants,
+      ...safePayload
+    } = payload;
+    const enrichedPayload: IamUpdateAccountByIdInput = { ...safePayload };
     if (computedApplicationCodes !== undefined) {
       enrichedPayload.dApplicationCodes = computedApplicationCodes;
     }
