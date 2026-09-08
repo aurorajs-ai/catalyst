@@ -4,7 +4,7 @@ title: Dispatch backlog tasks to local and frontier Claude Code workers
 status: In Progress
 assignee: []
 created_date: '2026-09-05 23:37'
-updated_date: '2026-09-08 06:42'
+updated_date: '2026-09-08 07:03'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -29,13 +29,13 @@ El harness de Aurora Catalyst solo se ejecuta en sesiones interactivas. Queremos
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una tarea Minor con lane:local encolada se ejecuta en un slot aislado por el ejecutor local y termina en PR o en Blocked con motivo
+- [x] #1 Una tarea Minor con lane:local encolada se ejecuta en un slot aislado por el ejecutor local y termina en PR o en Blocked con motivo
 - [ ] #2 Una tarea SDD con lane:frontier encolada recorre explore, propose, apply, verify y judgment-day en modo automatico y termina en PR
-- [ ] #3 El estado de backlog se lee y escribe solo en el checkout principal; los slots nunca tocan su copia de .backlog
-- [ ] #4 El dispatcher rechaza con Blocked las tareas sin triage, Complex en local y seguridad en local; deja en Queued las que esperan dependencias o slot
-- [ ] #5 Al bloquear, el trabajo queda guardado en la rama task/<id> antes de liberar el slot
-- [ ] #6 El estado del padre se deriva del de sus hijas con la precedencia Blocked > In Progress > Done > To Do
-- [ ] #7 pnpm backlog:watch <id> muestra en directo el log renderizado del worker
+- [x] #3 El estado de backlog se lee y escribe solo en el checkout principal; los slots nunca tocan su copia de .backlog
+- [x] #4 El dispatcher rechaza con Blocked las tareas sin triage, Complex en local y seguridad en local; deja en Queued las que esperan dependencias o slot
+- [x] #5 Al bloquear, el trabajo queda guardado en la rama task/<id> antes de liberar el slot
+- [x] #6 El estado del padre se deriva del de sus hijas con la precedencia Blocked > In Progress > Done > To Do
+- [x] #7 pnpm backlog:watch <id> muestra en directo el log renderizado del worker
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -101,4 +101,6 @@ AU-6 parent closed by hand (2026-09-08) because the dispatcher cannot dispatch a
 
 ## Final summary (2026-09-08)
 Change openspec/changes/add-backlog-task-dispatch, documentation in scripts/backlog/README.md (permission model, close steps, lanes, measurements). Phase 0 (2026-09-04): the full harness weighs 62K tokens; a local Qwen3.8-27B executor with a curated prompt solved a Minor task with TDD in 168 s and 0 tool failures. PRs: dispatcher #92 (initial), hardening #94 #95 #97 #98 #99 #100 #101; dispatched work: AU-5 local -> #93; AU-3 frontier path:sdd -> #96; AU-6 Complex decomposition -> #102 #103 #104 #105 #106 into task/AU-6, parent #107 to main. Manual checklist: 9.1 AU-5; 9.2 AU-3 (security path, frontier) plus AU-6.5 (security-review ran headless) plus the guard-4 probe task; 9.3 AU-5 attempts 1-2 Blocked and retried on the same branch; 9.4 AU-6 split into AU-6.1..6.5 by the worker, parent Blocked for review; 9.5 parent derived In Progress while children mixed, Done after all children Done and PR #107 merged; 9.6 backlog:watch AU-5; 9.7 measured: compound lines split per segment, deny beats allow from any source and the read-only auto-allow, mid-rule * works only in glob form and is dead with :*. Open follow-ups for the next hardening PR: backlog:watch exits with the lock, PR body composed from the task, parent PR opened by the reconciler, the close must not push to a branch whose PR is merged, a task branch must never carry a .backlog file, a read-only catalog query command for headless discovery, guards.ts user-file relative path rules, core-back/dist staleness vs release, AU-2 (frontier direct candidate), AU-4 (not dispatchable: packages/cli).
+
+AC evidence (2026-09-08): #1 AU-5 local -> PR #93 (Blocked with reason on attempts 1-2); #3 board read/written only in the main checkout, the slots never touched .backlog (the one .backlog file that reached a branch came from a person's shell, not from a slot); #4 guards measured: no triage / tier-lane mismatch (AU-6 subtasks), security path on local (probe AU-8), waiting on dependency (AU-6.1 before the Depends-on fix) and slot capacity (unit-tested); #5 WIP saved on task/<id> before releasing the slot on every Blocked (AU-5, AU-6.1 attempt 1); #6 parent derivation observed Blocked -> In Progress -> Done on AU-6; #7 backlog:watch AU-5 tailed the rendered log (9.6). #2 PARTIAL: a headless frontier path:sdd task ran explore+propose and decomposed (AU-6); apply/verify/judgment-day were then run per subtask (path:direct) and by a person for the parent; a single SDD task carried headless through verify and judgment-day to a PR is still unobserved (AU-3 skipped the flow before the addendum fix). Candidate: AU-2 as path:sdd.
 <!-- SECTION:NOTES:END -->
