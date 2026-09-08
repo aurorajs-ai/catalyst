@@ -212,28 +212,31 @@
       local lane's Sonnet reviewer's conformity check attached; record the task id, branch, and PR
       link on AU-1 (implements backlog-task-lifecycle: Two ways to work a To Do task from the board —
       Queueing a task; backlog-task-dispatcher: Dispatch close ordering)
-- [ ] 9.2 Manual: queue a frontier SDD task that declares a security-path file, confirm the guard
+- [x] 9.2 Manual: queue a frontier SDD task that declares a security-path file, confirm the guard
       keeps it off the local lane and it runs `/security-review` on the frontier lane before
       reaching an open PR; record evidence on AU-1 (implements headless-harness-execution: Security
       paths never dispatch to the local lane)
+      EVIDENCE (2026-09-08, on AU-1): guard 4 measured with probe task AU-8 (lane:local, Files to touch under backend/src/@app/iam/) — Blocked in the callback pass with "declara un fichero bajo una ruta de seguridad; no puede ir a lane:local", no worker launched, task archived afterwards; frontier security-review measured on AU-6.5 (o-auth tables, Skill security-review in a fresh subagent, no confirmed findings) -> PR #106; AU-3 (iam, path:sdd) -> PR #96 had skipped both SDD and the review, which the frontier addendum now binds.
 - [x] 9.3 Manual: deliberately fail a dispatched task (e.g. a scoped test left red), confirm it
       lands in `Blocked` with a pushed WIP branch and logs under
       `.backlog/.dispatch/<id>/intento-N/`, re-queue it, and confirm the retry continues on the same
       branch through to completion; record evidence on AU-1 (implements backlog-task-dispatcher:
       Failure path preserves work before blocking, Retry reuses the same branch and prior context)
-- [ ] 9.4 Manual: run a Complex task through headless SDD decomposition, confirm subtasks are
+- [x] 9.4 Manual: run a Complex task through headless SDD decomposition, confirm subtasks are
       created in `To Do` under the parent and the parent moves to `Blocked` asking for review before
       queueing; record the subtask ids on AU-1 (implements headless-harness-execution: Automatic
       decomposition into subtasks)
-- [ ] 9.5 Manual: bring the decomposed subtasks from 9.4 to `Done` one at a time and confirm the
+      EVIDENCE (2026-09-08, on AU-1): AU-6 (Complex, path:sdd) dispatched on the frontier lane created the change normalize-legacy-native-enums on task/AU-6 and five subtasks AU-6.1..AU-6.5 in To Do through worker-edit.ts --subtask --desc-file; the parent moved to Blocked with the split for review, the person approved it in the session and AU-6.1 was queued.
+- [x] 9.5 Manual: bring the decomposed subtasks from 9.4 to `Done` one at a time and confirm the
       parent's derived state transitions through `In Progress` to `Done` exactly per the precedence
       rule; record the observed transitions on AU-1 (implements backlog-task-lifecycle: Derived
       parent state)
+      EVIDENCE (2026-09-08, on AU-1): observed transitions of AU-6 — Blocked (split for review) -> In Progress (first child Queued) -> In Progress while children were a Done/To Do mix -> In Progress with all five children Done and its own PR #107 not yet merged (rule 4) -> Done on the reconciler pass after #107 merged (rule 3). Gap recorded: nobody opens the parent PR (see AU-1 follow-ups).
 - [x] 9.6 Manual: while a task is dispatched, run `pnpm backlog:watch <id>` and confirm it tails the
       live human-rendered log, then run `pnpm backlog:watch` with no id and confirm it lists the busy
       slot; record evidence on AU-1 (implements backlog-task-dispatcher: Observability of running and
       busy dispatch state)
-- [ ] 9.7 Manual: on a dispatched frontier task, confirm from `stream.jsonl` the three assumptions
+- [x] 9.7 Manual: on a dispatched frontier task, confirm from `stream.jsonl` the three assumptions
       the whole permission layering rests on — (i) deny-beats-allow-from-any-source: a command the
       project allow list grants and the lane does not (`fd .`) is REFUSED, while a command the lane
       grants under a rule broader than the project's (`openspec list`) still runs — still unmeasured;
@@ -250,6 +253,7 @@
       The coverage comparison in `guards.ts` assumes all three, and treats a compound candidate as
       uncovered on that basis; record evidence on AU-1 (implements headless-harness-execution:
       Headless orchestrator launch configuration)
+      EVIDENCE (2026-09-08, on AU-1): (i) measured — on AU-3 a deny rule refused `find | head` although Bash read-only is auto-approved, and in the claude -p probes deny Bash(echo mid *) beat allow Bash(echo mid end:*); (iii) measured on AU-3 — `ls && node -e` and the piped test command were refused although their first segment was allowed: compound lines are split and each segment is evaluated.
 
 ## 10. Verification gates
 
@@ -262,5 +266,6 @@
 - [x] 10.2 FINAL VERIFICATION: run `judgment-day` (blind dual review → fix → re-judge, at most two
       scoped rounds) over the full diff in fresh context, not by the implementer; resolve every
       confirmed finding
-- [ ] 10.3 Update tracking task AU-1 with the final summary: PR links from section 9's manual runs,
+- [x] 10.3 Update tracking task AU-1 with the final summary: PR links from section 9's manual runs,
       the Phase 0 measurements this change is built on, and a pointer to `scripts/backlog/README.md`
+      EVIDENCE (2026-09-08): AU-1 carries the "Final summary" note with the PR list, the Phase 0 measurements and the pointer to scripts/backlog/README.md.
