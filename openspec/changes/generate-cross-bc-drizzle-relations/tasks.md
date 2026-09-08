@@ -5,25 +5,25 @@
 
 ## 1. Pin the current behaviour before changing it
 
-- [ ] 1.1 Read `packages/cli/src/generator/utils/relations-file.ts` end to end (136 lines) and `packages/cli/src/generator/domain/relations-builder.ts` around `isSameBoundedContext` (line 59) and its use (line 146); write a one-paragraph note in the change folder naming the three AST anchors `upsertBcRelationsFile` touches, verified by the note existing and citing the anchor names
-- [ ] 1.2 Add a characterisation test asserting that a property whose `relationship.modulePath` names another bounded context currently produces NO relation entry, and verify it PASSES against today's code (it documents the gate that is about to open)
-- [ ] 1.3 Add a characterisation test over the real `backend/src/@config/drizzle/aurora-drizzle-schema.ts` shape asserting the two structures the upsert must anchor — the `crossBcRelations` const built with `defineRelationsPart`, and the named union properties following the spreads in `auroraDrizzleRelations` — and verify it passes
+- [x] 1.1 Read `packages/cli/src/generator/utils/relations-file.ts` end to end (136 lines) and `packages/cli/src/generator/domain/relations-builder.ts` around `isSameBoundedContext` (line 59) and its use (line 146); write a one-paragraph note in the change folder naming the three AST anchors `upsertBcRelationsFile` touches, verified by the note existing and citing the anchor names
+- [x] 1.2 Add a characterisation test asserting that a property whose `relationship.modulePath` names another bounded context currently produces NO relation entry, and verify it PASSES against today's code (it documents the gate that is about to open)
+- [x] 1.3 Add a characterisation test over the real `backend/src/@config/drizzle/aurora-drizzle-schema.ts` shape asserting the two structures the upsert must anchor — the `crossBcRelations` const built with `defineRelationsPart`, and the named union properties following the spreads in `auroraDrizzleRelations` — and verify it passes
 
 ## 2. Emit a cross-bounded-context relation entry
 
-- [ ] 2.1 Write a FAILING test: a one-relation owner whose `relationship.modulePath` is `o-auth/application` produces an entry labelled from `relationship.field`, naming the target bounded context's table, with explicit `from`/`to`; verify it fails with no entry produced
-- [ ] 2.2 Open the gate at `relations-builder.ts:146` for the cross-BC case and add the cross-BC entry builder beside the existing same-BC ones; verify 2.1 passes
-- [ ] 2.3 Write a FAILING test for the cross-BC many-relation shape (one-to-many and many-to-many), asserting an explicit `from`/`to` pair rather than a bare accessor, and verify it fails
-- [ ] 2.4 Implement the cross-BC many-relation entry; verify 2.3 passes
-- [ ] 2.5 Verify no regression on same-bounded-context entries: the full `pnpm cli:test` suite is green and the pre-existing same-BC entry tests are byte-identical in expectation
+- [x] 2.1 Write a FAILING test: a one-relation owner whose `relationship.modulePath` is `o-auth/application` produces an entry labelled from `relationship.field`, naming the target bounded context's table, with explicit `from`/`to`; verify it fails with no entry produced
+- [x] 2.2 Open the gate at `relations-builder.ts:146` for the cross-BC case and add the cross-BC entry builder beside the existing same-BC ones; verify 2.1 passes
+- [x] 2.3 Write a FAILING test for the cross-BC many-relation shape (one-to-many and many-to-many), asserting an explicit `from`/`to` pair rather than a bare accessor, and verify it fails
+- [x] 2.4 Implement the cross-BC many-relation entry; verify 2.3 passes
+- [x] 2.5 Verify no regression on same-bounded-context entries: the full `pnpm cli:test` suite is green and the pre-existing same-BC entry tests are byte-identical in expectation
 
 ## 3. Upsert the entry at the merged assembly point
 
-- [ ] 3.1 Write a FAILING test: upserting one cross-BC entry into a fixture assembly file adds the property inside `crossBcRelations` AND the matching named union property in `auroraDrizzleRelations`; verify it fails
-- [ ] 3.2 Implement the assembly-point upsert by extending the existing ts-morph mechanism (same structural-anchor approach as `upsertBcRelationsFile`, not text markers); verify 3.1 passes
-- [ ] 3.3 Write a FAILING test for per-entry idempotency — applying the same entry twice yields identical file content, and a different entry for a registered key replaces that property in place while every other property is untouched; verify it fails, then verify it passes after 3.2 is complete
-- [ ] 3.4 Write a FAILING test that the union property preserves the table's OWN-BC relations (own set and cross set both present, neither replacing the other); implement and verify it passes
-- [ ] 3.5 Write a FAILING test that a reshaped or missing assembly file is a reported no-op rather than a clobber or a throw (mirroring the existing "non-canonical shape is skipped with a warning" safety valve); implement and verify it passes
+- [x] 3.1 Write a FAILING test: upserting one cross-BC entry into a fixture assembly file adds the property inside `crossBcRelations` AND the matching named union property in `auroraDrizzleRelations`; verify it fails
+- [x] 3.2 Implement the assembly-point upsert by extending the existing ts-morph mechanism (same structural-anchor approach as `upsertBcRelationsFile`, not text markers); verify 3.1 passes
+- [x] 3.3 Write a FAILING test for per-entry idempotency — applying the same entry twice yields identical file content, and a different entry for a registered key replaces that property in place while every other property is untouched; verify it fails, then verify it passes after 3.2 is complete
+- [x] 3.4 Write a FAILING test that the union property preserves the table's OWN-BC relations (own set and cross set both present, neither replacing the other); implement and verify it passes
+- [x] 3.5 Write a FAILING test that a reshaped or missing assembly file is a reported no-op rather than a clobber or a throw (mirroring the existing "non-canonical shape is skipped with a warning" safety valve); implement and verify it passes
 
 ## 4. Resolution gate and skip reporting
 
