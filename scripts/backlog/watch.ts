@@ -8,10 +8,13 @@
  * or a slot; a pure spectator over `.backlog/.dispatch/`.
  *
  * The pure helpers (`latestAttemptDirName`, `buildSlotsTable`, `formatSlotsTable`, `readNewBytes`,
- * `followTick`) are unit-tested in `watch.test.ts`. The polling follow loop (`followFile`) and
- * `main` wire real `fs` access around them and are verified manually per tasks.md 3.20 — copy a
- * recorded fixture into a temp `.backlog/.dispatch/<id>/intento-1/run.log` and watch new lines
- * stream as the file grows.
+ * `followTick`) are unit-tested in `watch.test.ts`. So is the poll-scheduling glue in `followFile`
+ * itself — the stop-on-lock-disappearance loop, its `onExit` callback, and the default "no
+ * `lockExists` option means never stop" behaviour — via an injectable `schedulePoll` (mirrors
+ * `attempt.ts`'s `HeartbeatScheduler`) that lets a test drive one tick by hand instead of waiting on
+ * a real interval. Only `main`'s argv parsing and console wiring are still verified manually per
+ * tasks.md 3.20 — copy a recorded fixture into a temp `.backlog/.dispatch/<id>/intento-1/run.log`
+ * and watch new lines stream as the file grows.
  *
  * AU-8 point 1: `followFile` used to be a bare `setInterval` with no exit condition at all — two
  * watchers were measured six hours orphaned after their task's dispatch had already finished,
@@ -23,6 +26,15 @@
  * is where a failure's explanation usually lives. `followTick` is the pure step that makes both
  * halves — "read what's new" and "stop after this read" — one atomic decision instead of two racy
  * ones.
+ *
+ * AU-8 defect 9 (2026-09-08 hardening): a missing `run.log` used to make a tick bail out via
+ * `catch { return; }` BEFORE `followTick` — and therefore `lockExists` — was ever consulted.
+ * `run.log` is written exactly once, by `sink.finish()` (`attempt.ts`), and two paths remove the
+ * lock without ever calling it: `abortDispatch` (`entry.ts`) and the maintenance dead-worker sweep.
+ * A watcher started on a task whose dispatch aborts before the worker ever streamed a line — a
+ * failed `pnpm install`, say — therefore polled forever, the exact six-hour orphan AC1 exists to
+ * kill. A missing file now reads as "no growth" instead of skipping the tick, so the lock is still
+ * checked and the watcher still stops.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -163,31 +175,42 @@ export function followTick(input: FollowTickInput): FollowTickResult {
 
 const DEFAULT_POLL_MS = 500;
 
+/** Arms a periodic tick and returns the function that stops it — mirrors `attempt.ts`'s `HeartbeatScheduler`, injected so a test drives one tick by hand instead of waiting on a real interval. */
+export type PollScheduler = (tick: () => void, intervalMs: number) => () => void;
+
+const defaultSchedulePoll: PollScheduler = (tick, intervalMs) => {
+  const timer = setInterval(tick, intervalMs);
+  return () => clearInterval(timer);
+};
+
 export interface FollowFileOptions {
   pollMs?: number;
   /**
    * Whether the task's lock is still there — checked once per tick, after the read, per
    * `followTick`'s ordering. Omitted (the default) means "no exit condition", which is what a
    * caller with nothing lock-shaped to watch (a plain log tail, a test) gets: `followFile` then
-   * behaves exactly as it did before this option existed, polling forever until the caller clears
-   * the returned timer itself.
+   * behaves exactly as it did before this option existed, polling forever until the caller stops it
+   * itself.
    */
   lockExists?: () => boolean;
   /** Called once, after the FINAL chunk (if any) has already reached `onChunk`, right before the poll stops. */
   onExit?: () => void;
+  /** Injected so tests drive the poll tick by hand; defaults to a real `setInterval`. */
+  schedulePoll?: PollScheduler;
 }
 
 /**
- * Polls `filePath`'s size and streams newly-appended bytes to `onChunk`. Returns the timer (mostly
- * for tests that need to clear it early); a real caller with `options.lockExists` set does not need
- * to hold onto it — the loop clears itself.
+ * Polls `filePath`'s size and streams newly-appended bytes to `onChunk`. Returns the function that
+ * stops the poll (mostly for tests and a caller that wants to stop early) — a real caller with
+ * `options.lockExists` set does not need to hold onto it, since the loop stops itself.
  */
 export function followFile(
   filePath: string,
   onChunk: (content: string) => void,
   options: FollowFileOptions = {},
-): NodeJS.Timeout {
+): () => void {
   const pollMs = options.pollMs ?? DEFAULT_POLL_MS;
+  const schedulePoll = options.schedulePoll ?? defaultSchedulePoll;
   let previousSize = 0;
   try {
     previousSize = fs.statSync(filePath).size;
@@ -195,12 +218,18 @@ export function followFile(
     previousSize = 0;
   }
 
-  const timer: NodeJS.Timeout = setInterval(() => {
+  const stopPolling = schedulePoll(() => {
     let currentSize: number;
     try {
       currentSize = fs.statSync(filePath).size;
     } catch {
-      return; // the file may not exist yet (attempt just started) — try again next tick.
+      // AU-8 defect 9: the file may not exist YET (attempt just started), or may never exist AT
+      // ALL — `abortDispatch` (entry.ts) and the maintenance dead-worker sweep both remove the
+      // task's lock without ever calling `sink.finish()` (attempt.ts), the only thing that writes
+      // `run.log`. Treat a missing file as "no growth" rather than skipping the tick, so
+      // `lockExists` below is still consulted this tick — otherwise a watcher whose target file
+      // never appears polls forever even after the lock (and the task) is long gone.
+      currentSize = previousSize;
     }
     const result = followTick({
       previousSize,
@@ -224,11 +253,11 @@ export function followFile(
     }
     previousSize = result.newSize;
     if (result.done) {
-      clearInterval(timer);
+      stopPolling();
       options.onExit?.();
     }
   }, pollMs);
-  return timer;
+  return stopPolling;
 }
 
 // ── main ────────────────────────────────────────────────────────────────────────
