@@ -164,6 +164,24 @@ export const PR_MERGE_STATE = {
 
 export type PrMergeState = (typeof PR_MERGE_STATE)[keyof typeof PR_MERGE_STATE];
 
+/**
+ * The three answers `MaintenanceGit.deleteRemoteBranch` can give — defect 7 (2026-09-08). A caller
+ * that only knows "did it throw" cannot tell an already-absent ref (GitHub's own "Automatically
+ * delete head branches", enabled 2026-09-08, routinely beats this call to it — the NORMAL case) from
+ * a REAL failure (bad auth, a protected-branch rule, a network timeout) — both used to be swallowed
+ * identically, and `MaintenanceResult.cleanedUpBranches` reported the task either way even though
+ * its own JSDoc promises "this pass deleted" the branch. Only `FAILED` must keep a task OUT of that
+ * field; `DELETED` and `ALREADY_GONE` both mean the remote ref is confirmed gone.
+ */
+export const REMOTE_BRANCH_DELETE_RESULT = {
+  DELETED: 'deleted',
+  ALREADY_GONE: 'already-gone',
+  FAILED: 'failed',
+} as const;
+
+export type RemoteBranchDeleteResult =
+  (typeof REMOTE_BRANCH_DELETE_RESULT)[keyof typeof REMOTE_BRANCH_DELETE_RESULT];
+
 export interface MaintenanceBacklog {
   setStatus(taskId: string, status: TaskStatus, comment?: string): void;
   /** Records a comment WITHOUT moving the task — for news a person needs but that decides nothing. */
@@ -213,12 +231,16 @@ export interface MaintenanceGit {
    */
   deleteLocalBranch?(branch: string): void;
   /**
-   * `git push origin --delete <branch>` — AU-8 point 5's remote half. Tolerant of an already-absent
-   * remote ref: GitHub's "Automatically delete head branches" (enabled 2026-09-08) is the first
-   * layer and routinely beats this call to it, so a missing remote branch is the NORMAL outcome,
-   * not a failure to report. Never throws. OPTIONAL for the same reason as `deleteLocalBranch`.
+   * `git push origin --delete <branch>` — AU-8 point 5's remote half. Returns the OUTCOME rather
+   * than swallowing it (defect 7, 2026-09-08): `already-gone` when the remote ref was already
+   * absent — GitHub's own "Automatically delete head branches" (enabled 2026-09-08) routinely
+   * beats this call to it, so that is the NORMAL case, not a failure — `deleted` when this call
+   * removed it, and `failed` for anything else (bad auth, a protected-branch rule, a network
+   * timeout): a REAL failure the caller must not silently count as cleanup. Never throws. OPTIONAL
+   * for the same reason as `deleteLocalBranch`; an unwired caller reports the same "cleaned up"
+   * outcome `cleanupBranchOnDone` gave before this outcome-returning contract existed.
    */
-  deleteRemoteBranch?(branch: string): void;
+  deleteRemoteBranch?(branch: string): RemoteBranchDeleteResult;
 }
 
 export interface MaintenanceContext {
@@ -283,7 +305,12 @@ export interface MaintenanceResult {
   heldForRecovery: string[];
   /** Tasks whose push retries hit `MAX_RECOVERY_ATTEMPTS` this pass: a person must rescue them. */
   exhaustedRecoveries: string[];
-  /** AU-8 point 5: tasks whose `task/<id>` branch this pass deleted (local, then remote) on reaching `Done`. */
+  /**
+   * AU-8 point 5: tasks whose `task/<id>` branch this pass deleted (local, then remote) on reaching
+   * `Done`. Defect 7 (2026-09-08): this now means what it says — a task lands here only when the
+   * REMOTE half is confirmed gone (`deleted` or `already-gone`), never on a `failed` outcome from
+   * `MaintenanceGit.deleteRemoteBranch`. See `cleanupBranchOnDone`'s own JSDoc.
+   */
   cleanedUpBranches: string[];
   /** AU-8 point 7: hand-written `Done` tasks this pass reverted to `In Progress` because GitHub does not report their PR merged. */
   revertedHandwrittenDone: string[];
@@ -471,16 +498,31 @@ function recoveryBranchAlreadyMergedComment(branch: string, slotPath: string): s
  * generic merged-PR check, and step 5's parent recomputation): never from a transition to
  * `Blocked`, which is the whole point — a blocked task's branch is the only copy of the work a
  * person will come back to.
+ *
+ * Returns whether the remote branch is CONFIRMED gone — `deleted` this pass, or already absent —
+ * so the caller can decide whether this task truly belongs in `cleanedUpBranches` (defect 7,
+ * 2026-09-08). A refused delete (bad auth, a protected-branch rule, a network timeout) used to be
+ * swallowed identically to the harmless "already gone" case and still counted as cleanup — leaving
+ * the remote ref alive with no log line and no way to tell from `MaintenanceResult` alone. An
+ * unwired `deleteRemoteBranch` (or a `deleteLocalBranch`-only collaborator) reports success here,
+ * matching this function's behavior before the outcome-returning contract existed.
  */
 function cleanupBranchOnDone(
   taskId: string,
   git: Pick<MaintenanceGit, 'deleteLocalBranch' | 'deleteRemoteBranch'>,
-): void {
+): boolean {
   const branch = branchFor(taskId);
   // Both methods are optional (see their own JSDoc): an unwired `git` collaborator still gets the
   // `Done` transition itself, just no branch cleanup, rather than a crash on a missing method.
   git.deleteLocalBranch?.(branch);
-  git.deleteRemoteBranch?.(branch);
+  const remoteResult = git.deleteRemoteBranch?.(branch);
+  if (remoteResult === REMOTE_BRANCH_DELETE_RESULT.FAILED) {
+    console.error(
+      `maintenance.ts: git push origin --delete task/${taskId} failed; the remote branch is still alive.`,
+    );
+    return false;
+  }
+  return true;
 }
 
 /**
@@ -743,8 +785,11 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
       movedToDone.push(task.id);
       transitions.push(`${task.id} -> ${TASK_STATUS.DONE}`);
       tasksById[task.id] = { ...task, status: TASK_STATUS.DONE };
-      cleanupBranchOnDone(task.id, ctx.git); // AU-8 point 5 — never reached on the Blocked path.
-      cleanedUpBranches.push(task.id);
+      // AU-8 point 5 — never reached on the Blocked path. Defect 7: only push it when the remote
+      // half is CONFIRMED gone, not merely attempted.
+      if (cleanupBranchOnDone(task.id, ctx.git)) {
+        cleanedUpBranches.push(task.id);
+      }
     }
   }
 
@@ -907,9 +952,11 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
       tasksById[parentId] = { ...tasksById[parentId], status: recomputed.to };
       if (recomputed.to === TASK_STATUS.DONE) {
         // AU-8 point 5 applies here too: a parent that reaches Done because every child did, and
-        // its own PR merged, gets the same branch cleanup a leaf task gets from step 3.
-        cleanupBranchOnDone(parentId, ctx.git);
-        cleanedUpBranches.push(parentId);
+        // its own PR merged, gets the same branch cleanup a leaf task gets from step 3. Defect 7:
+        // same "confirmed gone" condition as the leaf path above.
+        if (cleanupBranchOnDone(parentId, ctx.git)) {
+          cleanedUpBranches.push(parentId);
+        }
       }
     }
   }

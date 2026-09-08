@@ -17,8 +17,10 @@ import {
   buildBoardCommitMessage,
   MAX_RECOVERY_ATTEMPTS,
   recomputeParent,
+  REMOTE_BRANCH_DELETE_RESULT,
   runMaintenance,
   type MaintenanceContext,
+  type RemoteBranchDeleteResult,
 } from './maintenance.js';
 import { releaseSlot } from './slots.js';
 import {
@@ -110,6 +112,8 @@ function makeCollaborators(input: {
   saveWipAndPush?: (branch: string) => { pushSucceeded: boolean };
   commitBacklogChanges?: (message: string) => void;
   branchExists?: (branch: string) => boolean;
+  /** Defaults to `REMOTE_BRANCH_DELETE_RESULT.DELETED` — a defect-7 test overrides it. */
+  deleteRemoteBranchResult?: (branch: string) => RemoteBranchDeleteResult;
   hasAttemptDir?: (taskId: string) => boolean;
   orphanInProgressThresholdMs?: number;
   /** Task ids whose close-attempt marker (AU-8 defect 3) already exists before this pass runs. */
@@ -201,6 +205,7 @@ function makeCollaborators(input: {
       deleteRemoteBranch: (branch) => {
         deletedRemoteBranches.push(branch);
         calls.push(`deleteRemoteBranch(${branch})`);
+        return input.deleteRemoteBranchResult?.(branch) ?? REMOTE_BRANCH_DELETE_RESULT.DELETED;
       },
     },
     killProcess: (pid) => {
@@ -388,6 +393,48 @@ describe('runMaintenance — branch cleanup on Done', () => {
     assert.deepEqual(result.cleanedUpBranches, ['AU-3']);
     assert.deepEqual(collaborators.deletedLocalBranches(), ['task/AU-3']);
     assert.deepEqual(collaborators.deletedRemoteBranches(), ['task/AU-3']);
+  });
+
+  // Defect 7 (2026-09-08): a failed remote delete used to be swallowed identically to an
+  // already-absent ref, and the task was reported in `cleanedUpBranches` either way — a field whose
+  // own JSDoc promises "this pass deleted" the branch. A REAL failure (bad auth, a protected-branch
+  // rule, a network timeout) must be distinguishable and must keep the task OUT of that field.
+  it('does not report the branch as cleaned up when the remote delete genuinely fails', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'AU-3', status: TASK_STATUS.IN_PROGRESS })],
+      isPrMerged: (branch) => branch === 'task/AU-3',
+      deleteRemoteBranchResult: () => REMOTE_BRANCH_DELETE_RESULT.FAILED,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.movedToDone, ['AU-3'], 'the task still reaches Done on its own merit');
+    assert.deepEqual(
+      result.cleanedUpBranches,
+      [],
+      'a failed remote delete must not read as cleaned up',
+    );
+    // The local ref is still removed — only the REMOTE outcome gates the result.
+    assert.deepEqual(collaborators.deletedLocalBranches(), ['task/AU-3']);
+    assert.deepEqual(collaborators.deletedRemoteBranches(), ['task/AU-3']);
+  });
+
+  // The mirror case: an ALREADY-ABSENT remote ref (GitHub's own auto-delete beat this pass to it)
+  // is the legitimate, common outcome and must still count as cleaned up.
+  it('still reports the branch as cleaned up when the remote ref was already gone', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'AU-3', status: TASK_STATUS.IN_PROGRESS })],
+      isPrMerged: (branch) => branch === 'task/AU-3',
+      deleteRemoteBranchResult: () => REMOTE_BRANCH_DELETE_RESULT.ALREADY_GONE,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.cleanedUpBranches, ['AU-3']);
   });
 
   it('deletes the branch of a PARENT the recompute step itself closes', () => {
