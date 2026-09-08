@@ -1,9 +1,10 @@
 ---
 id: AU-4.2
-title: El generador deja de emitir la seleccion de una relacion cruzada
+title: El generador emite el lado que sirve una relacion cruzada
 status: To Do
 assignee: []
 created_date: '2026-09-08 12:57'
+updated_date: '2026-09-08 16:35'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -12,8 +13,7 @@ labels:
   - 'kind:bug'
 dependencies: []
 references:
-  - docs/PRD-RELACIONES-CRUZADAS.md
-  - packages/cli/src/generator/domain/relations-builder.ts
+  - openspec/changes/generate-cross-bc-drizzle-relations
 parent_task_id: AU-4
 priority: high
 type: bug
@@ -23,15 +23,26 @@ ordinal: 18000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-La regla que decide si una relacion es servible existe en UN solo sitio y no viaja. `relations-builder.ts:146` la aplica (`if (!isSameBoundedContext(schema, property)) return null;`) y hace bien: el esquema que recibe `defineRelations` solo contiene tablas del propio contexto. Los demas puntos de emision no la consultan, asi que el YAML, el field schema, el fragmento GraphQL y las columnas del listado siguen prometiendo una relacion que nadie puede resolver.
+Cambio OpenSpec: `openspec/changes/generate-cross-bc-drizzle-relations/`. Esta tarea es su entrada en el tablero. Via `/opsx:apply`, NO un `/opsx:propose` nuevo.
 
-Esta subtarea corta la emision en origen. El escalar de clave ajena se sigue emitiendo SIEMPRE: quitar la relacion no puede quitar el dato, o el listado pierde informacion que si existe.
+**La premisa original de esta subtarea quedo REFUTADA, y con ella su titulo anterior** ("El generador deja de emitir la seleccion de una relacion cruzada"). Decia que la regla de si una relacion es servible existe en un solo sitio y no viaja, y que habia que cortar la emision en origen. La medicion dice lo contrario:
 
-NO ES DESPACHABLE. `packages/cli/` esta en `FORBIDDEN_PATHS` (`scripts/backlog/close.ts:77`) en los dos carriles. Sesion interactiva, modo framework.
+- AU-4.1: la guarda de la capa de datos SIEMPRE valida. El "fallo silencioso" no existe.
+- Investigacion de campo: 16 de las 30 referencias SI se resuelven, y 9 las consume la UI de verdad — como columna, filtro u orden. Cortar la emision borraria columnas que funcionan, sin nada que las sustituya.
+- El patron de puertos entre contextos existe (19 ficheros, 13 tokens) pero TODOS sus metodos son de clave unica. No hay convencion de batching. Servir una columna de listado paginado por puerto seria inventar infraestructura, no reutilizarla, y los dos casos many-to-many no tienen forma.
+- Legacy (Sequelize): el generador emitia la relacion DENTRO del fichero del propio agregado, desde el MISMO shape de YAML que hoy (`relationship.modulePath`). Cero ficheros fusionados a mano.
 
-PUERTA DE ARTEFACTO ARQUITECTONICO. Llevar `isSameBoundedContext` a un sitio que las plantillas puedan consultar cambia el contrato de generacion. El campo de artefactos nuevos permitidos esta VACIO a proposito: la autorizacion la da una persona en la sesion, despues de ver el alcance, no esta tarea.
+El defecto real no es que el generador emita la relacion. Es que **emite todas las capas menos la que la sirve**, y esa la mantiene una persona a mano en `crossBcRelations`. Las 2 relaciones que revientan son omision humana, no una capacidad que falte.
 
-Test command: pnpm --dir packages/cli test
+Asi que el generador no deja de emitir: **emite tambien el lado que la sirve**, reutilizando el upsert idempotente por entrada que el CLI ya tiene (`packages/cli/src/generator/utils/relations-file.ts`, decision D12). El orden deja de importar: generar el destino mas tarde completa la pareja por si solo, y una pareja sin destino generado se SALTA y se REPORTA, en lugar de callar.
+
+PUERTA DE ARTEFACTO ARQUITECTONICO: cambia el contrato de generacion. El consentimiento se dio en sesion el 2026-09-08, despues de presentar razon, conflictos, impacto y documentacion. El diseño detallado y las alternativas descartadas viven en `design.md` del cambio.
+
+NO ES DESPACHABLE. `packages/cli/` esta en `FORBIDDEN_PATHS` en los dos carriles. Sesion interactiva, y **modo framework** — el modo solucion nunca toca el generador.
+
+Fuera de alcance, con dueño: borrar las 7 relaciones cruzadas que ningun consumidor lee (AU-4.3, que esta evidencia encoge de "18 modulos" a un trabajo mucho menor); el alcance de HR-BRIDGES-001 sobre el punto de ensamblaje (AU-19); la columna Tenant en blanco (AU-17).
+
+Test command: pnpm cli:test
 
 Files to touch:
 - packages/cli/src/generator/
@@ -41,11 +52,12 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Ninguna plantilla emite una seleccion de relacion cuando el modulePath de destino apunta a otro bounded context
-- [ ] #2 Ninguna plantilla emite una entrada type: 'relation' cuando el destino cruza de contexto
-- [ ] #3 El escalar de clave ajena se emite siempre, tambien cuando la relacion se omite
-- [ ] #4 La regla vive en un solo sitio que todos los puntos de emision consultan; no esta duplicada por plantilla
-- [ ] #5 Existe una prueba en packages/cli que falla si una plantilla vuelve a emitir una seleccion de relacion cruzada
+- [ ] #1 Una relacion cruzada declarada en el YAML produce su entrada en la capa que la resuelve, en lugar de descartarse
+- [ ] #2 La entrada se escribe en el punto de ensamblaje fusionado mediante el upsert idempotente ya existente; nunca dentro del fichero de relaciones de un bounded context
+- [ ] #3 Generar cualquiera de los dos extremos completa la pareja; generar en un orden o en el otro converge a ficheros identicos
+- [ ] #4 Una pareja cuyo destino no resuelve se salta Y se reporta nombrando la relacion y el destino que falta; el silencio no es un resultado aceptable
+- [ ] #5 Una relacion cruzada many-to-many expone su campo de navegacion en el SDL de GraphQL
+- [ ] #6 crossBcRelations deja de mantenerse a mano, y el comentario que explica la restriccion de defineRelations queda ACTUALIZADO, no borrado
 <!-- AC:END -->
 
 ## Definition of Done
