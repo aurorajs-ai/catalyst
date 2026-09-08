@@ -3,10 +3,10 @@ id: AU-8
 title: >-
   Refuerzo del dispatcher, lote 1: watch, cuerpo de PR, cierre del padre, ramas
   y Done manual
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-08 10:31'
-updated_date: '2026-09-08 15:59'
+updated_date: '2026-09-08 16:06'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -84,5 +84,18 @@ Devuelta a To Do el 2026-09-08 tras auditarla: el In Progress era una etiqueta m
 Comprobado, las cinco huellas vacias: sin rama task/AU-8 (ni local ni remota), sin carpeta .backlog/.dispatch/AU-8/, sin lock en .backlog/.dispatch/locks/, los tres slots libres en slots.json y los siete AC sin marcar. El unico apunte de AU-8.log era `outcome=skipped-by-guard`, que viene del guard anti-bucle de un callback de cambio de estado (entry.ts:363), no de un guard de tarea.
 
 Nada de lo anterior es trabajo perdido: la tarea nunca arranco. Al volver a To Do se reabre el alcance (seccion 11 del skill catalyst-backlog), y por eso el punto 10 se anade aqui en vez de en una tarea nueva: no hay contrato de intento que ensanchar.
+---
+
+author: orchestrator
+created: 2026-09-08 16:06
+---
+Arranca en sesion interactiva el 2026-09-08, en el worktree feat/backlog-dispatcher-hardening sobre origin/main al dia (ba3732abf..38643ed75 empujado).
+
+Descartado lane:local, comprobado en el codigo, tres barreras independientes:
+1. guards.ts:592 bloquea `lane === local && tier === MEDIUM` con tier-lane-mismatch; el carril local solo acepta tier:minor.
+2. lanes/local.settings.json deniega Edit/Write sobre scripts/** y .claude/**, dos de las tres rutas declaradas.
+3. close.ts:76 FORBIDDEN_PATHS incluye scripts/backlog/ y packages/cli/, asi que el cierre rechaza el diff en CUALQUIER carril: lane:frontier tampoco vale.
+
+El `security-path-on-local` que aparece en AU-8-probe-archived-2026-09-08.log era de la sonda de guard 4 que reutilizo este id, no de esta tarea.
 ---
 <!-- COMMENTS:END -->
