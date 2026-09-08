@@ -3,10 +3,10 @@ id: AU-8
 title: >-
   Refuerzo del dispatcher, lote 1: watch, cuerpo de PR, cierre del padre, ramas
   y Done manual
-status: In Progress
+status: To Do
 assignee: []
 created_date: '2026-09-08 10:31'
-updated_date: '2026-09-08 14:33'
+updated_date: '2026-09-08 15:59'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -70,3 +70,17 @@ Punto 8, medido al crear esta misma tarea (2026-09-08): Backlog.md REUTILIZA el 
 
 Punto 9, aprobado por la persona (2026-09-08): hook PreToolUse en .claude/hooks/ (mismo patron que inject-prompt-context) que intercepte 'backlog task edit <id>' y rechace la edicion cuando la tarea no este en To Do ni en Blocked y el comando lleve -d/--desc, --ac, --remove-ac, --dod, -l/--labels, --parent o --depends-on, con el mensaje: alcance congelado; crea una tarea nueva con --ref <id>. Notas, comentarios, --check-ac, --plan y -s siguen permitidos. Blocked queda exento porque liberar una tarea puede exigir corregir tier o descripcion. Capa 1 (regla en el skill catalyst-backlog) entra ya en una PR de docs.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: orchestrator
+created: 2026-09-08 15:59
+---
+Devuelta a To Do el 2026-09-08 tras auditarla: el In Progress era una etiqueta manual sin trabajo detras, puesta a las 14:33 en una sesion que termino sin escribir codigo.
+
+Comprobado, las cinco huellas vacias: sin rama task/AU-8 (ni local ni remota), sin carpeta .backlog/.dispatch/AU-8/, sin lock en .backlog/.dispatch/locks/, los tres slots libres en slots.json y los siete AC sin marcar. El unico apunte de AU-8.log era `outcome=skipped-by-guard`, que viene del guard anti-bucle de un callback de cambio de estado (entry.ts:363), no de un guard de tarea.
+
+Nada de lo anterior es trabajo perdido: la tarea nunca arranco. Al volver a To Do se reabre el alcance (seccion 11 del skill catalyst-backlog), y por eso el punto 10 se anade aqui en vez de en una tarea nueva: no hay contrato de intento que ensanchar.
+---
+<!-- COMMENTS:END -->
