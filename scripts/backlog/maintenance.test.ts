@@ -13,9 +13,22 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { buildBoardCommitMessage, MAX_RECOVERY_ATTEMPTS, recomputeParent, runMaintenance, type MaintenanceContext } from './maintenance.js';
+import {
+  buildBoardCommitMessage,
+  MAX_RECOVERY_ATTEMPTS,
+  recomputeParent,
+  runMaintenance,
+  type MaintenanceContext,
+} from './maintenance.js';
 import { releaseSlot } from './slots.js';
-import { LANE, TASK_STATUS, type DispatchLock, type SlotInfo, type SlotRegistry, type Task } from './types.js';
+import {
+  LANE,
+  TASK_STATUS,
+  type DispatchLock,
+  type SlotInfo,
+  type SlotRegistry,
+  type Task,
+} from './types.js';
 
 const NOW = Date.parse('2026-09-06T12:00:00.000Z');
 const TTL_MS = 5 * 60_000;
@@ -52,9 +65,17 @@ function makeTask(overrides: Partial<Task> & { id: string }): Task {
     attempts: 1,
     priority: 0,
     createdAt: 0,
+    // Fresh by default: a stale `updatedAt` (the historical default of `0`) would read as an
+    // orphan under the point-10 age check in EVERY pre-existing fixture that carries no lock or
+    // slot — every one of those tests would start blocking tasks it never meant to touch. A test
+    // for the orphan sweep itself overrides this to something older than the threshold.
+    updatedAt: NOW,
     ...overrides,
   };
 }
+
+/** The default point-10 threshold every test gets unless it overrides `orphanInProgressThresholdMs`. */
+const DEFAULT_ORPHAN_THRESHOLD_MS = 4 * 60 * 60_000;
 
 interface FakeCollaborators {
   ctx: MaintenanceContext;
@@ -66,6 +87,8 @@ interface FakeCollaborators {
   boardCommits: () => string[];
   detachedSlots: () => string[];
   notifications: () => Array<{ title: string; body: string }>;
+  deletedLocalBranches: () => string[];
+  deletedRemoteBranches: () => string[];
   /** Simulates another pass writing the registry between this pass's read and its write. */
   mutateRegistryConcurrently: (mutate: (slots: SlotInfo[]) => SlotInfo[]) => void;
 }
@@ -78,9 +101,13 @@ function makeCollaborators(input: {
   boardComplete?: boolean;
   isPidAlive?: (pid: number) => boolean;
   isPrMerged?: (branch: string) => boolean;
+  prState?: (branch: string) => string | null;
   hasPendingBacklogChanges?: boolean;
   saveWipAndPush?: (branch: string) => { pushSucceeded: boolean };
   commitBacklogChanges?: (message: string) => void;
+  branchExists?: (branch: string) => boolean;
+  hasAttemptDir?: (taskId: string) => boolean;
+  orphanInProgressThresholdMs?: number;
 }): FakeCollaborators {
   const calls: string[] = [];
   let slots: SlotInfo[] = input.slots;
@@ -90,10 +117,13 @@ function makeCollaborators(input: {
   const statusEdits: Array<{ id: string; status: string }> = [];
   const comments: Array<{ id: string; comment: string }> = [];
   const boardCommits: string[] = [];
+  const deletedLocalBranches: string[] = [];
+  const deletedRemoteBranches: string[] = [];
 
   const ctx: MaintenanceContext = {
     now: NOW,
     ttlMs: TTL_MS,
+    orphanInProgressThresholdMs: input.orphanInProgressThresholdMs ?? DEFAULT_ORPHAN_THRESHOLD_MS,
     isPidAlive: input.isPidAlive ?? (() => true),
     tasks: input.tasks,
     boardComplete: input.boardComplete ?? true,
@@ -112,14 +142,23 @@ function makeCollaborators(input: {
         removedLocks.push(taskId);
         calls.push(`removeLock(${taskId})`);
       },
+      hasAttemptDir: (taskId) => input.hasAttemptDir?.(taskId) ?? false,
     },
     gh: {
       isPrMerged: input.isPrMerged ?? (() => false),
+      prState: input.prState ?? (() => null),
     },
     backlog: {
-      setStatus: (id, status) => {
+      setStatus: (id, status, comment) => {
         statusEdits.push({ id, status });
         calls.push(`setStatus(${id},${status})`);
+        // The real `MaintenanceBacklog.setStatus` carries an optional comment (a `--comment` on the
+        // same `backlog task edit`), and several AU-8 tests assert its TEXT — recorded into the same
+        // `comments` list a bare `ctx.backlog.comment()` call fills, so a test can read either kind
+        // of comment through one accessor without caring which call produced it.
+        if (comment) {
+          comments.push({ id, comment });
+        }
       },
       comment: (id, comment) => {
         comments.push({ id, comment });
@@ -141,6 +180,15 @@ function makeCollaborators(input: {
         detachedSlots.push(slotPath);
         calls.push(`detachSlot(${slotPath})`);
       },
+      branchExists: (branch) => input.branchExists?.(branch) ?? false,
+      deleteLocalBranch: (branch) => {
+        deletedLocalBranches.push(branch);
+        calls.push(`deleteLocalBranch(${branch})`);
+      },
+      deleteRemoteBranch: (branch) => {
+        deletedRemoteBranches.push(branch);
+        calls.push(`deleteRemoteBranch(${branch})`);
+      },
     },
     killProcess: (pid) => {
       calls.push(`killProcess(${pid})`);
@@ -161,6 +209,8 @@ function makeCollaborators(input: {
     boardCommits: () => boardCommits,
     detachedSlots: () => detachedSlots,
     notifications: () => notifications,
+    deletedLocalBranches: () => deletedLocalBranches,
+    deletedRemoteBranches: () => deletedRemoteBranches,
     mutateRegistryConcurrently: (mutate) => {
       slots = mutate(slots);
     },
@@ -188,7 +238,9 @@ describe('runMaintenance — dead lock sweep', () => {
   it('releases a lock whose heartbeat exceeded the TTL, even with a live PID', () => {
     const collaborators = makeCollaborators({
       slots: [busySlot('dispatch-a', 'local', 'AU-1', 111)],
-      locks: [makeLock({ taskId: 'AU-1', heartbeatAt: new Date(NOW - TTL_MS - 1_000).toISOString() })],
+      locks: [
+        makeLock({ taskId: 'AU-1', heartbeatAt: new Date(NOW - TTL_MS - 1_000).toISOString() }),
+      ],
       tasks: [makeTask({ id: 'AU-1' })],
       isPidAlive: () => true,
     });
@@ -215,7 +267,10 @@ describe('runMaintenance — dead lock sweep', () => {
     const updateIndex = collaborators.calls.indexOf('updateSlots');
     assert.notEqual(detachIndex, -1, 'the swept slot must be detached');
     assert.notEqual(updateIndex, -1, 'the registry must be written');
-    assert.ok(detachIndex < updateIndex, 'detaching after the registry write leaves nothing to detach');
+    assert.ok(
+      detachIndex < updateIndex,
+      'detaching after the registry write leaves nothing to detach',
+    );
   });
 
   it('keeps a lock alive when the PID lives and the heartbeat is within the TTL', () => {
@@ -303,6 +358,252 @@ describe('runMaintenance — merged PR moves a task to Done', () => {
   });
 });
 
+// ── AU-8 point 5: branch cleanup once a task reaches Done ─────────────────────
+
+describe('runMaintenance — branch cleanup on Done', () => {
+  it('deletes the local and remote task/<id> branch once the merged-PR check moves the task to Done', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'AU-3', status: TASK_STATUS.IN_PROGRESS })],
+      isPrMerged: (branch) => branch === 'task/AU-3',
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.movedToDone, ['AU-3']);
+    assert.deepEqual(result.cleanedUpBranches, ['AU-3']);
+    assert.deepEqual(collaborators.deletedLocalBranches(), ['task/AU-3']);
+    assert.deepEqual(collaborators.deletedRemoteBranches(), ['task/AU-3']);
+  });
+
+  it('deletes the branch of a PARENT the recompute step itself closes', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [
+        makeTask({ id: 'AU-10', status: TASK_STATUS.IN_PROGRESS }),
+        makeTask({ id: 'AU-11', parentId: 'AU-10', status: TASK_STATUS.DONE }),
+      ],
+      isPrMerged: (branch) => branch === 'task/AU-10',
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    // Step 3's generic merged-PR check catches AU-10 directly (it is In Progress with its own
+    // merged PR) — the SAME path a leaf task takes. `recomputeParent` never runs a second
+    // transition on top of it (see the "never double-transitions" test above), so the branch
+    // cleanup fires exactly once, from step 3, not from the parent-recompute step.
+    assert.deepEqual(result.movedToDone, ['AU-10']);
+    assert.deepEqual(result.cleanedUpBranches, ['AU-10']);
+    assert.deepEqual(collaborators.deletedLocalBranches(), ['task/AU-10']);
+  });
+
+  // The task's own wording: "Nunca en Blocked" — a task the dead-worker sweep blocks is the one
+  // case the cleanup must never reach, because that branch is the only copy of the work a person
+  // will come back to.
+  it('never deletes a branch when a task moves to Blocked', () => {
+    const collaborators = makeCollaborators({
+      slots: [busySlot('dispatch-a', 'local', 'AU-1', 999)],
+      locks: [makeLock({ taskId: 'AU-1', pid: 999 })],
+      tasks: [makeTask({ id: 'AU-1' })],
+      isPidAlive: () => false,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.releasedLocks, ['AU-1']);
+    assert.deepEqual(collaborators.statusEdits(), [{ id: 'AU-1', status: TASK_STATUS.BLOCKED }]);
+    assert.deepEqual(result.cleanedUpBranches, []);
+    assert.deepEqual(collaborators.deletedLocalBranches(), []);
+    assert.deepEqual(collaborators.deletedRemoteBranches(), []);
+  });
+
+  it('leaves an In Progress task with an unmerged PR untouched — no branch deleted', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'AU-3', status: TASK_STATUS.IN_PROGRESS })],
+      isPrMerged: () => false,
+    });
+
+    runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(collaborators.deletedLocalBranches(), []);
+    assert.deepEqual(collaborators.deletedRemoteBranches(), []);
+  });
+});
+
+// ── AU-8 point 7: a hand-written Done never merged is reverted ────────────────
+
+describe('runMaintenance — hand-written Done reverted when its PR is not merged', () => {
+  it('reverts a Done task to In Progress when its branch exists but GitHub does not report the PR merged', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'AU-9', status: TASK_STATUS.DONE })],
+      branchExists: (branch) => branch === 'task/AU-9',
+      isPrMerged: () => false,
+      prState: () => 'OPEN',
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.revertedHandwrittenDone, ['AU-9']);
+    assert.deepEqual(collaborators.statusEdits(), [
+      { id: 'AU-9', status: TASK_STATUS.IN_PROGRESS },
+    ]);
+    const comment = collaborators.comments().find((entry) => entry.id === 'AU-9')?.comment ?? '';
+    assert.match(comment, /task\/AU-9/, 'the comment must name the branch');
+    assert.match(comment, /OPEN/, 'the comment must name the PR state GitHub reported');
+  });
+
+  it('leaves a Done task with no branch and no PR untouched — legitimately finished by hand', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'AU-9', status: TASK_STATUS.DONE })],
+      branchExists: () => false,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.revertedHandwrittenDone, []);
+    assert.deepEqual(collaborators.statusEdits(), []);
+  });
+
+  it('leaves a Done task alone when its branch exists and its PR IS merged', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'AU-9', status: TASK_STATUS.DONE })],
+      branchExists: (branch) => branch === 'task/AU-9',
+      isPrMerged: (branch) => branch === 'task/AU-9',
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.revertedHandwrittenDone, []);
+    assert.deepEqual(collaborators.statusEdits(), []);
+  });
+
+  it('does not revert a Done task this SAME pass just produced via the merged-PR check', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'AU-3', status: TASK_STATUS.IN_PROGRESS })],
+      isPrMerged: (branch) => branch === 'task/AU-3',
+      branchExists: (branch) => branch === 'task/AU-3',
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.movedToDone, ['AU-3']);
+    assert.deepEqual(result.revertedHandwrittenDone, []);
+    assert.deepEqual(collaborators.statusEdits(), [{ id: 'AU-3', status: TASK_STATUS.DONE }]);
+  });
+});
+
+// ── AU-8 point 10: an orphan In Progress is blocked ────────────────────────────
+
+describe('runMaintenance — orphan In Progress detection', () => {
+  const OLD_ENOUGH = NOW - DEFAULT_ORPHAN_THRESHOLD_MS - 60_000;
+
+  it('blocks an In Progress task with no lock, no slot, no attempt dir and a stale updated_date', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'AU-8', status: TASK_STATUS.IN_PROGRESS, updatedAt: OLD_ENOUGH })],
+      hasAttemptDir: () => false,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.orphanInProgressBlocked, ['AU-8']);
+    assert.deepEqual(collaborators.statusEdits(), [{ id: 'AU-8', status: TASK_STATUS.BLOCKED }]);
+    const comment = collaborators.comments().find((entry) => entry.id === 'AU-8')?.comment ?? '';
+    assert.match(comment, /lock/i);
+    assert.match(comment, /slot/i);
+    assert.match(comment, /intento/i);
+    assert.match(comment, /updated_date|actualizaci/i);
+  });
+
+  it('leaves it alone when updated_date is within the threshold — a live interactive session', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'AU-8', status: TASK_STATUS.IN_PROGRESS, updatedAt: NOW - 60_000 })],
+      hasAttemptDir: () => false,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.orphanInProgressBlocked, []);
+    assert.deepEqual(collaborators.statusEdits(), []);
+  });
+
+  it('leaves it alone when a live lock still holds it — the dead-worker sweep territory', () => {
+    const collaborators = makeCollaborators({
+      slots: [busySlot('dispatch-a', 'local', 'AU-8', 111)],
+      locks: [makeLock({ taskId: 'AU-8' })],
+      tasks: [makeTask({ id: 'AU-8', status: TASK_STATUS.IN_PROGRESS, updatedAt: OLD_ENOUGH })],
+      isPidAlive: () => true,
+      hasAttemptDir: () => false,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.orphanInProgressBlocked, []);
+  });
+
+  it('leaves it alone when a slot still claims the task even with no live lock (held for recovery)', () => {
+    const held: SlotInfo = {
+      ...busySlot('dispatch-a', 'local', 'AU-8', 999),
+      heldForRecovery: true,
+    };
+    const collaborators = makeCollaborators({
+      slots: [held],
+      locks: [],
+      tasks: [makeTask({ id: 'AU-8', status: TASK_STATUS.IN_PROGRESS, updatedAt: OLD_ENOUGH })],
+      hasAttemptDir: () => false,
+      // Step 0 retries a held-for-recovery slot's push FIRST and releases it on success — pinning
+      // the push as still-failing is what keeps the slot claiming AU-8 through to step 3c, which is
+      // the scenario this test means to exercise.
+      saveWipAndPush: () => ({ pushSucceeded: false }),
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.orphanInProgressBlocked, []);
+  });
+
+  it('leaves it alone when an attempt directory exists — it WAS dispatched at some point', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'AU-8', status: TASK_STATUS.IN_PROGRESS, updatedAt: OLD_ENOUGH })],
+      hasAttemptDir: (taskId) => taskId === 'AU-8',
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.orphanInProgressBlocked, []);
+  });
+
+  it('never touches a task in any status other than In Progress', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'AU-8', status: TASK_STATUS.TO_DO, updatedAt: OLD_ENOUGH })],
+      hasAttemptDir: () => false,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.orphanInProgressBlocked, []);
+  });
+});
+
 // ── Step 4: manual cancellation — save before kill before release ─────────────
 
 describe('runMaintenance — manual cancellation ordering', () => {
@@ -318,10 +619,17 @@ describe('runMaintenance — manual cancellation ordering', () => {
     const result = runMaintenance(collaborators.ctx);
 
     assert.deepEqual(result.cancelledWorkers, ['AU-4']);
-    const relevant = collaborators.calls.filter((call) =>
-      call.startsWith('saveWipAndPush') || call.startsWith('killProcess') || call.startsWith('removeLock'),
+    const relevant = collaborators.calls.filter(
+      (call) =>
+        call.startsWith('saveWipAndPush') ||
+        call.startsWith('killProcess') ||
+        call.startsWith('removeLock'),
     );
-    assert.deepEqual(relevant, ['saveWipAndPush(task/AU-4)', 'killProcess(444)', 'removeLock(AU-4)']);
+    assert.deepEqual(relevant, [
+      'saveWipAndPush(task/AU-4)',
+      'killProcess(444)',
+      'removeLock(AU-4)',
+    ]);
     assert.equal(collaborators.slotsAfter().slots[0].taskId, null);
   });
 
@@ -522,7 +830,6 @@ describe('runMaintenance — parent recomputation', () => {
 
     assert.deepEqual(result.recomputedParents, []);
   });
-
 });
 
 // ── Step 6: commit pending .backlog/** changes ─────────────────────────────────
@@ -541,7 +848,10 @@ describe('runMaintenance — board commit', () => {
 
     assert.equal(result.committedBoard, true);
     assert.equal(collaborators.boardCommits().length, 1);
-    assert.match(collaborators.boardCommits()[0], /^chore\(backlog\): sync board state \(.*AU-3.*\)$/);
+    assert.match(
+      collaborators.boardCommits()[0],
+      /^chore\(backlog\): sync board state \(.*AU-3.*\)$/,
+    );
   });
 
   it('does not commit when there is nothing pending under .backlog', () => {
@@ -576,7 +886,10 @@ describe('runMaintenance — board commit', () => {
 // ── recomputeParent, called directly by the close ─────────────────────────────
 
 describe('recomputeParent', () => {
-  const parentAndChild = (childStatus: Task['status'], parentStatus: Task['status'] = TASK_STATUS.IN_PROGRESS) => ({
+  const parentAndChild = (
+    childStatus: Task['status'],
+    parentStatus: Task['status'] = TASK_STATUS.IN_PROGRESS,
+  ) => ({
     'AU-10': makeTask({ id: 'AU-10', status: parentStatus }),
     'AU-11': makeTask({ id: 'AU-11', status: childStatus, parentId: 'AU-10' }),
   });
@@ -590,7 +903,11 @@ describe('recomputeParent', () => {
       backlog: { setStatus: (id, status) => edits.push([id, status]) },
     });
 
-    assert.deepEqual(result, { id: 'AU-10', from: TASK_STATUS.IN_PROGRESS, to: TASK_STATUS.BLOCKED });
+    assert.deepEqual(result, {
+      id: 'AU-10',
+      from: TASK_STATUS.IN_PROGRESS,
+      to: TASK_STATUS.BLOCKED,
+    });
     assert.deepEqual(edits, [['AU-10', TASK_STATUS.BLOCKED]]);
   });
 
@@ -607,7 +924,7 @@ describe('recomputeParent', () => {
     assert.deepEqual(edits, []);
   });
 
-  it("closes the parent only when its children are Done AND its own PR merged", () => {
+  it('closes the parent only when its children are Done AND its own PR merged', () => {
     const tasksById = parentAndChild(TASK_STATUS.DONE);
     const unmerged = recomputeParent({
       parentId: 'AU-10',
@@ -662,7 +979,10 @@ describe('runMaintenance — a dead worker never loses its work', () => {
 
     const saveIndex = collaborators.calls.indexOf('saveWipAndPush(task/AU-1)');
     const writeIndex = collaborators.calls.indexOf('updateSlots');
-    assert.ok(saveIndex > -1 && saveIndex < writeIndex, 'the WIP save must precede the slot write-back');
+    assert.ok(
+      saveIndex > -1 && saveIndex < writeIndex,
+      'the WIP save must precede the slot write-back',
+    );
     assert.deepEqual(result.releasedLocks, ['AU-1']);
     assert.equal(collaborators.slotsAfter().slots[0].taskId, null);
     assert.deepEqual(collaborators.statusEdits(), [{ id: 'AU-1', status: TASK_STATUS.BLOCKED }]);
@@ -685,7 +1005,10 @@ describe('runMaintenance — a dead worker never loses its work', () => {
 
     runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(collaborators.calls.slice(0, 2), ['killProcess(4242)', 'saveWipAndPush(task/AU-1)']);
+    assert.deepEqual(collaborators.calls.slice(0, 2), [
+      'killProcess(4242)',
+      'saveWipAndPush(task/AU-1)',
+    ]);
   });
 
   it('holds the slot instead of releasing it when the rescue push fails', () => {
@@ -709,7 +1032,10 @@ describe('runMaintenance — a dead worker never loses its work', () => {
 
 describe('runMaintenance — pending push retry', () => {
   it('retries a held slot, releases it on success, and says so on the task', () => {
-    const held: SlotInfo = { ...busySlot('dispatch-a', 'local', 'AU-1', 999), heldForRecovery: true };
+    const held: SlotInfo = {
+      ...busySlot('dispatch-a', 'local', 'AU-1', 999),
+      heldForRecovery: true,
+    };
     const collaborators = makeCollaborators({
       slots: [held],
       locks: [],
@@ -728,7 +1054,10 @@ describe('runMaintenance — pending push retry', () => {
   // G9: a person may already have released the task while the push was pending. Re-writing
   // `Blocked` then drags it back out of the queue it was deliberately put into.
   it('leaves a re-queued task in Queued, commenting the recovery instead of blocking it again', () => {
-    const held: SlotInfo = { ...busySlot('dispatch-a', 'local', 'AU-1', 999), heldForRecovery: true };
+    const held: SlotInfo = {
+      ...busySlot('dispatch-a', 'local', 'AU-1', 999),
+      heldForRecovery: true,
+    };
     const collaborators = makeCollaborators({
       slots: [held],
       locks: [],
@@ -738,7 +1067,11 @@ describe('runMaintenance — pending push retry', () => {
     const result = runMaintenance(collaborators.ctx);
 
     assert.deepEqual(result.recoveredPushes, ['AU-1']);
-    assert.deepEqual(collaborators.statusEdits(), [], 'a Queued task must not be moved by a push retry');
+    assert.deepEqual(
+      collaborators.statusEdits(),
+      [],
+      'a Queued task must not be moved by a push retry',
+    );
     assert.equal(collaborators.comments().length, 1);
     assert.equal(collaborators.comments()[0].id, 'AU-1');
     assert.match(collaborators.comments()[0].comment, /push recuperado/);
@@ -748,7 +1081,10 @@ describe('runMaintenance — pending push retry', () => {
   });
 
   it('keeps holding the slot when the retry fails again', () => {
-    const held: SlotInfo = { ...busySlot('dispatch-a', 'local', 'AU-1', 999), heldForRecovery: true };
+    const held: SlotInfo = {
+      ...busySlot('dispatch-a', 'local', 'AU-1', 999),
+      heldForRecovery: true,
+    };
     const collaborators = makeCollaborators({
       slots: [held],
       locks: [],
@@ -779,7 +1115,11 @@ describe('runMaintenance — a concurrent per-slot change made mid-pass', () => 
     collaborators.ctx.gh = {
       isPrMerged: () => {
         collaborators.mutateRegistryConcurrently((slots) =>
-          slots.map((slot) => (slot.name === 'dispatch-b' ? { ...slot, lane: LANE.LOCAL, taskId: 'AU-2', pid: 7 } : slot)),
+          slots.map((slot) =>
+            slot.name === 'dispatch-b'
+              ? { ...slot, lane: LANE.LOCAL, taskId: 'AU-2', pid: 7 }
+              : slot,
+          ),
         );
         return false;
       },
@@ -832,7 +1172,12 @@ describe('buildBoardCommitMessage', () => {
   });
 
   it('counts several transitions in the header and enumerates them in the body', () => {
-    const message = buildBoardCommitMessage(['AU-1 -> Done', 'AU-2 -> Blocked', 'AU-3 -> Done', 'AU-4 -> Done']);
+    const message = buildBoardCommitMessage([
+      'AU-1 -> Done',
+      'AU-2 -> Blocked',
+      'AU-3 -> Done',
+      'AU-4 -> Done',
+    ]);
     const [header, blank, ...body] = message.split('\n');
     assert.equal(header, 'chore(backlog): sync board state (4 transitions)');
     assert.equal(blank, '');
@@ -884,7 +1229,11 @@ describe('runMaintenance — gh polling', () => {
 
     runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(asked, [...new Set(asked)], `gh was polled twice for the same branch: ${asked.join(', ')}`);
+    assert.deepEqual(
+      asked,
+      [...new Set(asked)],
+      `gh was polled twice for the same branch: ${asked.join(', ')}`,
+    );
   });
 });
 
@@ -933,7 +1282,10 @@ describe('runMaintenance — every release detaches the slot', () => {
   });
 
   it('detaches the slot it releases after a recovered push', () => {
-    const held: SlotInfo = { ...busySlot('dispatch-a', 'local', 'AU-4', 999), heldForRecovery: true };
+    const held: SlotInfo = {
+      ...busySlot('dispatch-a', 'local', 'AU-4', 999),
+      heldForRecovery: true,
+    };
     const collaborators = makeCollaborators({
       slots: [held],
       locks: [],
@@ -1004,7 +1356,11 @@ describe('runMaintenance — the push recovery retry is bounded', () => {
     assert.match(collaborators.comments()[0]?.comment ?? '', /heldForRecovery/);
     assert.match(collaborators.comments()[0]?.comment ?? '', /recoveryAttempts/);
     assert.match(collaborators.comments()[0]?.comment ?? '', /slots\.json/);
-    assert.equal(collaborators.slotsAfter().slots[0].heldForRecovery, true, 'the work is still only here');
+    assert.equal(
+      collaborators.slotsAfter().slots[0].heldForRecovery,
+      true,
+      'the work is still only here',
+    );
     assert.equal(collaborators.slotsAfter().slots[0].taskId, 'AU-1');
   });
 
