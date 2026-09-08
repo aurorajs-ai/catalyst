@@ -11,7 +11,15 @@
  * directories; everything the reconciler then decides is derived here, so the format is verified
  * against verbatim captures in `task-view.test.ts` instead of at dispatch time.
  */
-import { BOARD_STATUSES, EXECUTION_PATH, LANE, TASK_STATUS, TIER, type Task, type TaskStatus } from './types.js';
+import {
+  BOARD_STATUSES,
+  EXECUTION_PATH,
+  LANE,
+  TASK_STATUS,
+  TIER,
+  type Task,
+  type TaskStatus,
+} from './types.js';
 
 // ── Regions: the two halves of the view a parser is allowed to read ───────────
 
@@ -55,7 +63,8 @@ function headerRegion(taskText: string): string {
  * checklists written below it stopped existing — an empty allowlist, and a task that fails guard 1
  * for declaring nothing it plainly declares.
  */
-const WORKER_WRITABLE_SECTION = /^(?:Implementation Plan|Implementation Notes|Notes|Comments):[^\S\n]*\n-+[^\S\n]*$/m;
+const WORKER_WRITABLE_SECTION =
+  /^(?:Implementation Plan|Implementation Notes|Notes|Comments):[^\S\n]*\n-+[^\S\n]*$/m;
 
 function declarationRegion(taskText: string): string {
   const boundary = WORKER_WRITABLE_SECTION.exec(taskText);
@@ -85,11 +94,20 @@ export function parseTaskStatus(taskText: string): TaskStatus {
 const PRIORITY_LINE = /^Priority:\s*(\w+)$/m;
 const LABELS_LINE = /^Labels:\s*(.+)$/m;
 const CREATED_LINE = /^Created:\s*(.+?)(\s*\(UTC\))?$/m;
+/**
+ * `Updated:` mirrors `Created:` exactly — same "space-separated, UTC-marked" rendering, same
+ * `(.+?)(\s*\(UTC\))?` shape — because it is the SAME timestamp mechanism the CLI already renders
+ * for creation, just re-stamped on every edit. Kept as its own regex (rather than reusing
+ * `CREATED_LINE` with a different label) so a future change to one heading's rendering does not
+ * silently reach the other.
+ */
+const UPDATED_LINE = /^Updated:\s*(.+?)(\s*\(UTC\))?$/m;
 
 /**
  * `Created: 2026-09-06 15:40 (UTC)` is UTC, but `Date.parse` reads the space-separated form as
  * LOCAL time — a silent hours-wide skew in the age tiebreaker. Rewritten to an ISO instant so the
- * `(UTC)` marker the CLI prints is actually honored.
+ * `(UTC)` marker the CLI prints is actually honored. Shared by `Created:` and `Updated:` — both
+ * render the same way, so both parse the same way.
  */
 function parseCreatedAt(raw: string, hadUtcMarker: boolean): number {
   const isoish = raw.trim().replace(' ', 'T');
@@ -143,7 +161,10 @@ export function parseTaskTitle(taskText: string): string | null {
  */
 const DEPENDENCY_SECTION = /^Dependency Graph:\s*\n-+\s*\n/m;
 const DEPENDS_ON_HEADING = /^Depends on \(\d+ direct, \d+ total\):/;
-const DEPENDENCY_BRANCH = new RegExp(String.raw`^[^\S\n]*[├└][^\S\n]*─[^\S\n]*(${TASK_ID.source})\b`, 'gm');
+const DEPENDENCY_BRANCH = new RegExp(
+  String.raw`^[^\S\n]*[├└][^\S\n]*─[^\S\n]*(${TASK_ID.source})\b`,
+  'gm',
+);
 
 function parseDependencies(fullText: string): string[] {
   const taskText = declarationRegion(fullText);
@@ -155,7 +176,8 @@ function parseDependencies(fullText: string): string[] {
   // — whichever the CLI rendered first. Nested (transitive) branches inside that same subsection
   // carry no blank line between them, so they stay in this one block; a second subsection always
   // starts its own block, past the blank line.
-  const block = taskText.slice(sectionMatch.index + sectionMatch[0].length).split(/\n\s*\n/)[0] ?? '';
+  const block =
+    taskText.slice(sectionMatch.index + sectionMatch[0].length).split(/\n\s*\n/)[0] ?? '';
   if (!DEPENDS_ON_HEADING.test(block)) {
     return [];
   }
@@ -190,7 +212,10 @@ export function parseFilesToTouch(fullText: string): string[] {
   }
 
   const files: string[] = [];
-  for (const line of taskText.slice(match.index + match[0].length).split('\n').slice(1)) {
+  for (const line of taskText
+    .slice(match.index + match[0].length)
+    .split('\n')
+    .slice(1)) {
     const itemMatch = LIST_ITEM.exec(line);
     if (!itemMatch) {
       break;
@@ -303,11 +328,16 @@ export function findOwnedDefinitionOfDone(taskText: string, pattern: RegExp): Ch
  * task TITLE routinely names another id ("Fix the AU-99 regression"), and a free `\bAU-\d+\b`
  * sweep over the whole listing turns every such mention into a phantom board entry.
  */
-const BOARD_ROW = new RegExp(String.raw`^[^\S\n]*(?:\[[^\]]*\][^\S\n]*)*(${TASK_ID.source})[^\S\n]+-[^\S\n]`, 'gm');
+const BOARD_ROW = new RegExp(
+  String.raw`^[^\S\n]*(?:\[[^\]]*\][^\S\n]*)*(${TASK_ID.source})[^\S\n]+-[^\S\n]`,
+  'gm',
+);
 
 /** Every task id the board actually lists, in listing order, without duplicates. */
 export function parseBoardTaskIds(listOutput: string): string[] {
-  return Array.from(new Set([...listOutput.matchAll(BOARD_ROW)].map((match) => match[1].toUpperCase())));
+  return Array.from(
+    new Set([...listOutput.matchAll(BOARD_ROW)].map((match) => match[1].toUpperCase())),
+  );
 }
 
 // ── parseTaskView ──────────────────────────────────────────────────────────────
@@ -338,12 +368,16 @@ export function parseTaskView(input: ParseTaskViewInput): Task {
    * unreachable. Reported as `undefined`, it reads as "sin triage" and guard 1 blocks it with a
    * comment naming the label — which is what a person needs to fix the typo.
    */
-  const triageValue = <T extends string>(prefix: string, allowed: Readonly<Record<string, T>>): T | undefined => {
+  const triageValue = <T extends string>(
+    prefix: string,
+    allowed: Readonly<Record<string, T>>,
+  ): T | undefined => {
     const value = labelValue(prefix);
     return Object.values(allowed).find((candidate) => candidate === value);
   };
 
   const createdMatch = CREATED_LINE.exec(header);
+  const updatedMatch = UPDATED_LINE.exec(header);
 
   return {
     id: input.id,
@@ -356,12 +390,17 @@ export function parseTaskView(input: ParseTaskViewInput): Task {
     bc: labelValue('bc:'),
     filesToTouch: parseFilesToTouch(output),
     testCommand: parseTestCommand(output),
-    acceptanceCriteria: parseChecklistItems(output, ACCEPTANCE_CRITERIA_HEADING).map((item) => item.text),
-    definitionOfDone: parseChecklistItems(output, DEFINITION_OF_DONE_HEADING).map((item) => item.text),
+    acceptanceCriteria: parseChecklistItems(output, ACCEPTANCE_CRITERIA_HEADING).map(
+      (item) => item.text,
+    ),
+    definitionOfDone: parseChecklistItems(output, DEFINITION_OF_DONE_HEADING).map(
+      (item) => item.text,
+    ),
     dependsOn: parseDependencies(output),
     attempts: input.attempts,
     parentId: parseParentId(output) ?? undefined,
     priority: PRIORITY_RANK[PRIORITY_LINE.exec(header)?.[1].toLowerCase() ?? ''] ?? 0,
     createdAt: createdMatch ? parseCreatedAt(createdMatch[1], Boolean(createdMatch[2])) : 0,
+    updatedAt: updatedMatch ? parseCreatedAt(updatedMatch[1], Boolean(updatedMatch[2])) : 0,
   };
 }
