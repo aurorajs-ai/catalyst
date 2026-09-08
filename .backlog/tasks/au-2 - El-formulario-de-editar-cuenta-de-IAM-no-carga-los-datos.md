@@ -4,7 +4,7 @@ title: El formulario de editar cuenta de IAM no carga los datos de la cuenta
 status: In Progress
 assignee: []
 created_date: '2026-09-07 00:30'
-updated_date: '2026-09-08 12:46'
+updated_date: '2026-09-08 13:09'
 labels:
   - 'tier:medium'
   - 'bc:iam'
@@ -40,7 +40,7 @@ Reproducido TRES veces el 2026-09-07: dos entrando desde el menu "..." de la fil
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Abrir `/iam/account/edit/:id` de una cuenta con datos muestra tipo, codigo, email, tenants, etiquetas y roles rellenos con los valores de la fila
-- [ ] #2 Existe un test que falla si el formulario deja de recibir los valores cargados
+- [x] #2 Existe un test que falla si el formulario deja de recibir los valores cargados
 - [x] #3 Se ha medido que pasa hoy al pulsar Guardar con el formulario vacio, y el resultado esta escrito en las notas
 - [x] #4 Se ha decidido y escrito si el arreglo va sobre el formulario actual o sobre el que trae `extend-iam-account-form-with-user-and-tooltips`
 <!-- AC:END -->
@@ -240,6 +240,72 @@ DECISION del humano: mover el arreglo al filtro. Revertir el throw; hacer que
 error sin `extensions.originalError`; quitar el `catchError` del resolver; y mover la guarda de la
 pantalla de cuenta del constructor a un `RedirectCommand` en el resolver. Cubre las 61 pantallas de
 detalle y tambien los listados, sin deuda en las plantillas del CLI.
+
+2026-09-08 — ARREGLO FINAL Y SEGUNDA REVISION. AC #2 cumplido.
+
+El arreglo quedo en 39 lineas, en dos sitios:
+
+1. `frontend/src/@aurora/modules/graphql/graphql.ts` — `extractGraphqlErrorTranslations` deja de
+   descartar los errores sin `extensions.originalError` y les da un mensaje generico
+   (`SomethingWentWrong`, clave ya existente y cargada eager). Esa era la causa raiz del silencio.
+2. `frontend/src/app/domains/admin/apps/iam/account/data-access/account.resolvers.ts` —
+   `accountDetailResolver` devuelve un `RedirectCommand` a `/iam/account` cuando el item vuelve
+   nulo, asi el componente no llega a instanciarse con un item ausente y no hay parpadeo.
+
+`query-find-by-id.ts` y `account-detail.component.ts` quedan SIN cambios: el primer intento se
+revirtio entero.
+
+Por que ese sitio y no el `ErrorLink`: `extractGraphqlErrorTranslations` es el unico punto por el
+que pasan TODOS los errores antes de volverse aviso — la rama `next` del `ErrorLink` (lecturas con
+`errorPolicy: 'all'`) y la rama `error:` (mutaciones, que usan `'none'`). Parchear el link habria
+duplicado la traduccion al lado de la que ya existe.
+
+Cobertura conseguida sin tocar mas ficheros: los otros tres fetchers (`query-find`, `query-get`,
+`query-paginate`) heredan el mismo `errorPolicy` global y pasan por el mismo `ErrorLink` de la misma
+instancia de ApolloClient, asi que el arreglo del filtro los cubre. Las mutaciones tambien.
+
+SEGUNDA REVISION ADVERSARIAL — verificado en el runtime instalado, no de memoria:
+- El `statusCode: 500` sintetico NO puede entrar en la recuperacion de sesion: `isAccessExpiry` se
+  calcula con su propio helper leyendo `error.errors` crudo (`apollo.factory.ts:127-148`), aparte de
+  esta funcion. Aguas abajo nadie consume `statusCode` salvo un `console.error`.
+- `skipCodes` sigue funcionando igual: `getOAuthErrorCode` devuelve `undefined` sin `originalError`,
+  asi que la guarda no se cumple y el error pasa. Los errores de OAuth suprimidos siguen suprimidos.
+- El sondeo de salud no se ve afectado: usa `HttpClient` plano contra REST, no Apollo.
+- `RedirectCommand` desde un observable dentro de un mapa de resolvers con nombre produce una
+  REDIRECCION real, no una navegacion cancelada (`_router-chunk.mjs:3355`, `resolveNode`). Sin bucle
+  posible: el destino resuelve `accountListResolver`, que nunca devuelve un `RedirectCommand`.
+
+QUE VE EL USUARIO AHORA, que era la condicion que tumbo el primer intento:
+- Clic en Editar con lectura fallida -> aviso "Algo salio mal" + vuelve a la lista.
+- Enlace directo con lectura fallida -> redireccion real a la lista, con aviso. NO pantalla en blanco.
+- Id inexistente -> el backend lanza NotFoundException, o sea 404 con `originalError`, asi que el
+  aviso es explicativo, no generico.
+
+AC #2 — CUMPLIDO. `account-detail.component.spec.ts:57-71` renderiza de verdad
+(`fixture.detectChanges()`) y consulta el componente hijo real via `By.directive`. Verificado por
+MUTACION dos veces, por el implementador y por el revisor: al quitar `[initial]="shell.initial()"`
+de la plantilla el test falla con `expected null to deeply equal { id: '1', username: 'jdoe' }`, y al
+reponerlo vuelve a verde. Antes ese binding se podia borrar con los tres tests en verde.
+
+Tests: 56 en verde en los 4 ficheros del ambito. `ng build` sin errores. Prettier pasa en los cuatro
+ficheros del diff; `graphql.spec.ts` lleva reformateo ajeno al cambio porque ya incumplia en HEAD y
+el diff lo toca.
+
+HALLAZGO DERIVADO -> AU-13: el presupuesto de fallos del sondeo de billing-run no cuenta una lectura
+nula, asi que un error persistente emite un aviso cada 3 s indefinidamente. Brecha PREEXISTENTE que
+este cambio ensancha: antes ya ocurria con los errores que traian `originalError`, y ahora tambien
+con los de nivel motor. Mecanismo verificado leyendo el codigo, no ejecutado contra un backend real.
+
+PUERTA DE SEGURIDAD — evaluada y NO disparada, con motivo: el diff no toca autenticacion,
+autorizacion, guards, secretos, endpoints nuevos, subidas de fichero ni manejo de tokens o sesion.
+El camino de recuperacion de sesion se verifico intacto (ver arriba). Ademas el cambio REDUCE la
+exposicion: el mensaje del error del motor se descarta y se sustituye por una clave i18n generica, en
+vez de mostrar el texto crudo del servidor.
+
+Dos avisos de la revision se descartaron por falsos, los dos por la misma causa: el revisor lee el
+`.backlog` del worktree, que es copia del punto de rama y no lleva estas notas, y no ve la base de
+datos. Afirmaba que los AC #1, #3 y #4 no constan y que la cuenta sigue sin poder editarse. Constan
+desde las notas anteriores, y el dato se reparo y se verifico en el navegador con captura.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
