@@ -149,6 +149,46 @@ describe('IamUpdateAccountByIdHandler', () => {
     expect(persisted.dPermissions).toEqual({ all: ['p_new'], [ROLE_NEW]: ['p_new'] });
   });
 
+  it('strips a client-supplied dTenants when tenantIds is not provided', async () => {
+    await handler.main(buildPayload({ dTenants: ['x', 'y'] }), buildCaller());
+
+    const persisted = updateByIdService.main.mock.calls[0][0];
+    expect(persisted.dTenants).not.toEqual(['x', 'y']);
+    expect(persisted).not.toHaveProperty('dTenants');
+  });
+
+  it('strips a client-supplied dApplicationCodes when clientId does not change', async () => {
+    await handler.main(buildPayload({ dApplicationCodes: ['APP_HACKED'] }), buildCaller());
+
+    expect(clientReader.findByIdWithApplications).not.toHaveBeenCalled();
+    const persisted = updateByIdService.main.mock.calls[0][0];
+    expect(persisted.dApplicationCodes).not.toEqual(['APP_HACKED']);
+    expect(persisted).not.toHaveProperty('dApplicationCodes');
+  });
+
+  it('strips a client-supplied dPermissions when roleIds is not provided', async () => {
+    await handler.main(
+      buildPayload({ dPermissions: { all: [IamPermissions.SUDO] } }),
+      buildCaller(),
+    );
+
+    expect(getRolesService.main).not.toHaveBeenCalled();
+    const persisted = updateByIdService.main.mock.calls[0][0];
+    expect(persisted.dPermissions).not.toEqual({ all: [IamPermissions.SUDO] });
+    expect(persisted).not.toHaveProperty('dPermissions');
+  });
+
+  it('strips a client-supplied dTenants containing a null entry when tenantIds is not provided (production incident)', async () => {
+    await handler.main(
+      buildPayload({ dTenants: ['tenant-a', null as unknown as string, 'tenant-b'] }),
+      buildCaller(),
+    );
+
+    const persisted = updateByIdService.main.mock.calls[0][0];
+    expect(persisted.dTenants).not.toEqual(['tenant-a', null, 'tenant-b']);
+    expect(persisted).not.toHaveProperty('dTenants');
+  });
+
   it('rejects when caller without SUDO updates roles to permissions they do not hold', async () => {
     getRolesService.main.mockResolvedValueOnce([
       { id: ROLE_NEW, permissions: [{ name: 'forbidden' }] },
