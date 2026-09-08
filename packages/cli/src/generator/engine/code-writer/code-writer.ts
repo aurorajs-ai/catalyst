@@ -450,7 +450,19 @@ export class CodeWriter {
     const sourceFile = this.project.addSourceFileAtPath(relationsPath);
     const originalText = sourceFile.getFullText();
     const entry = buildBcRelationsModuleEntry(schema);
-    upsertBcRelationsFile(sourceFile, bcCamel, entry);
+    // Cross-BC entries (design.md D1/D3, `generate-cross-bc-drizzle-relations`,
+    // tasks.md group 2) belong at the merged assembly point
+    // (`@config/drizzle/aurora-drizzle-schema.ts`), never here: THIS file's
+    // `defineRelations(<bcCamel>Schema, ...)` is scoped to the bounded
+    // context's OWN schema map and cannot address a foreign table — writing
+    // one in would produce an unresolvable `r.<foreignKey>` reference.
+    // `buildBcRelationsModuleEntry` now builds cross-BC entries too (group 2
+    // opened that gate), tagged `isCrossBc`, precisely so a LATER task
+    // (group 5's bidirectional trigger) can route them to the new cross-BC
+    // upsert (group 3). Until that routing lands, filtering them out here
+    // keeps this file's contract unchanged.
+    const sameBcRelations = entry.relations.filter((relation) => !relation.isCrossBc);
+    upsertBcRelationsFile(sourceFile, bcCamel, { ...entry, relations: sameBcRelations });
 
     // hasCustomFields (design.md D2, add-custom-fields change): the satellite
     // value table is not driven by aggregateProperties, so it needs a SECOND,

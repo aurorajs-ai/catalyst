@@ -5,12 +5,29 @@
  * per-relation `{ label, expression }` pairs the AST upsert wraps into the
  * RQB v2 `defineRelations` callback's returned object literal.
  *
- * Scope decision: RQB v2 resolves `r.<key>` against the SAME schema map
- * passed to `defineRelations`. A relation whose target lives in a DIFFERENT
- * bounded context has no key in THIS BC's schema map, so no relation entry
- * is emitted for it — only the physical FK column + `.references()` (already
- * emitted by the pgTable schema template) carries that link. Same-BC
- * relations get a full `r.one()`/`r.many()` entry.
+ * UPDATED (`generate-cross-bc-drizzle-relations`, tasks.md group 2 — this
+ * measurement superseded the one below): a property whose
+ * `relationship.modulePath` names another bounded context now ALSO gets a
+ * full entry, tagged `isCrossBc: true` on {@link BcRelationEntry}. The
+ * former "scope decision" — drop it at source, physical FK column only — was
+ * the very defect this change closes (proposal.md "Why": 16 of 30 declared
+ * cross-BC references only resolved because a human hand-wrote the missing
+ * entry elsewhere; 2 failed at runtime). Every cross-BC entry carries an
+ * EXPLICIT `from`/`to` (never a bare accessor, even where the same-BC path
+ * below tolerates one) — see design.md D1/D3 and the `isDrizzleManyRelation`
+ * branch's cross-BC guard — because it cannot rely on the target module's
+ * relations file declaring the reverse `r.one`, and the target may not even
+ * be generated yet (tasks.md group 4, resolution gate).
+ *
+ * A cross-BC entry does NOT belong in the per-BC `<bc>.relations.ts` file
+ * this module's function feeds: that file's `defineRelations(<bc>Schema,
+ * ...)` is scoped to the bounded context's OWN schema map and cannot address
+ * a foreign table (design.md Context — the reason a merged assembly point
+ * exists at all). `isCrossBc` is exactly the signal
+ * `code-writer.ts::declareBackSchemaInBcRelations` filters on to keep
+ * cross-BC entries out of that file until they are routed to the merged
+ * assembly point's own upsert (tasks.md group 3) by the generation trigger
+ * (tasks.md group 5, not yet wired at the time of this comment).
  *
  * NOTE: the exact RQB v2 method surface (`r.one.<table>({ from, to })`,
  * `r.many.<table>()`, `.through(...)` for many-to-many via a pivot) is a
@@ -143,11 +160,19 @@ function buildI18nTableRelationEntry(schema: ModuleDefinitionSchema): BcRelation
 }
 
 function buildRelationEntry(schema: ModuleDefinitionSchema, property: Property): BcRelationEntry | null {
-  if (!isSameBoundedContext(schema, property)) return null;
-
   const relationship = property.relationship!;
+  const crossBc = !isSameBoundedContext(schema, property);
+
   const targetModuleName = moduleNameFromModulePath(relationship.modulePath);
-  const targetKey = schemaMapKey(schema.boundedContextName, targetModuleName);
+  // The target's schema-map key is namespaced by the TARGET's own bounded
+  // context, taken from `relationship.modulePath` itself — not from the
+  // declaring module's BC. For a same-BC relation these are the same string
+  // by definition of `isSameBoundedContext`, so this is a behaviour-
+  // preserving fix as well as what makes the cross-BC case resolve to the
+  // right table symbol (e.g. `oAuthApplication`, not a nonexistent
+  // `hubApplication`).
+  const targetBoundedContextKebab = relationship.modulePath.split('/')[0];
+  const targetKey = schemaMapKey(targetBoundedContextKebab, targetModuleName);
   const ownKey = schemaMapKey(schema.boundedContextName, schema.moduleName);
 
   // The relation LABEL is the logical accessor name — the FK-owning column
@@ -176,11 +201,26 @@ function buildRelationEntry(schema: ModuleDefinitionSchema, property: Property):
           `  to: r.${targetKey}.${toCamelCase(relationship.key)},`,
           '})',
         ].join('\n'),
+        isCrossBc: crossBc,
         label,
       };
     }
 
-    return { expression: `r.many.${targetKey}()`, label };
+    // Cross-BC entries MUST be self-contained (design.md D1/D3,
+    // specs/backend-module-generator/spec.md "a cross-BC many-relation gets
+    // an entry": explicit from/to, never a bare accessor) — the fallback
+    // below relies on the TARGET module declaring the reverse `r.one`,
+    // which a cross-BC target is not guaranteed to do (it may not even be
+    // generated yet, tasks.md group 4). Without `relationship.key` there is
+    // no FK column to build that pair from, so fail loudly at generation
+    // time rather than emit an entry the spec forbids.
+    if (crossBc) {
+      throw new Error(
+        `Cross-bounded-context one-to-many relation '${schema.moduleName}.${property.name}' -> '${relationship.modulePath}' has no relationship.key: a cross-BC many-relation entry must carry an explicit from/to pair and cannot fall back to a bare accessor. Declare 'key' on the relationship in the YAML.`,
+      );
+    }
+
+    return { expression: `r.many.${targetKey}()`, isCrossBc: crossBc, label };
   }
 
   if (isDrizzleManyToManyRelation(property)) {
@@ -197,6 +237,7 @@ function buildRelationEntry(schema: ModuleDefinitionSchema, property: Property):
         `  to: r.${targetKey}.${toCamelCase(getReferenceKey(property))}.through(r.${pivotKey}.${targetFk}),`,
         '})',
       ].join('\n'),
+      isCrossBc: crossBc,
       label,
     };
   }
@@ -209,12 +250,13 @@ function buildRelationEntry(schema: ModuleDefinitionSchema, property: Property):
         `  to: r.${targetKey}.${toCamelCase(getReferenceKey(property))},`,
         '})',
       ].join('\n'),
+      isCrossBc: crossBc,
       label,
     };
   }
 
   if (isDrizzleOneRelationInverse(property)) {
-    return { expression: `r.one.${targetKey}()`, label };
+    return { expression: `r.one.${targetKey}()`, isCrossBc: crossBc, label };
   }
 
   return null;
