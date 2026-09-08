@@ -1,15 +1,17 @@
 ---
 id: AU-2
 title: El formulario de editar cuenta de IAM no carga los datos de la cuenta
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-09-07 00:30'
-updated_date: '2026-09-08 10:53'
+updated_date: '2026-09-08 10:56'
 labels:
   - 'tier:medium'
   - 'bc:iam'
   - 'kind:bug'
   - 'risk:data-loss'
+  - 'lane:frontier'
+  - 'path:direct'
 dependencies: []
 references:
   - openspec/changes/extend-iam-account-form-with-user-and-tooltips
@@ -62,5 +64,14 @@ Reproducido TRES veces el 2026-09-07: dos entrando desde el menu "..." de la fil
 created: 2026-09-08 10:53
 ---
 Bloqueado: sin triage completo (falta tier, lane o path).
+---
+
+created: 2026-09-08 10:56
+---
+Triage completado para desbloquear: `lane:frontier` (tier:medium no cabe en el carril local, que solo acepta tier:minor) y `path:direct` (arreglo de binding sobre un formulario que ya existe; no necesita SDD).
+
+Respuesta al AC #4, verificada en el codigo, no supuesta: el change `extend-iam-account-form-with-user-and-tooltips` YA esta en `main`. `account-form.component.ts` son 900 lineas con el bloque USUARIO y Signal Forms (`signalForm.user.name`, `signalForm.user.password`). No hay rama ni worktree abierto para ese change. Por lo tanto el fallo del 2026-09-07 se reprodujo SOBRE el formulario nuevo, no sobre el scaffold que iba a desaparecer. No hay nada que esperar: el arreglo va sobre el formulario actual.
+
+Dato relacionado: la tarea 12.4 del change ("Camino EDIT USER: abrir cuenta USER -> bloque usuario visible con datos prellenados") sigue sin marcar. Es exactamente el smoke test que habria cazado este bug.
 ---
 <!-- COMMENTS:END -->
