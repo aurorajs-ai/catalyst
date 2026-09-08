@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-08 10:31'
-updated_date: '2026-09-08 17:01'
+updated_date: '2026-09-08 22:04'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -47,22 +47,22 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 pnpm backlog:watch <id> termina solo al desaparecer el lock, con el ultimo trozo del log volcado
-- [ ] #2 La PR abierta por el cierre lleva titulo, resumen, notas de implementacion, AC con evidencia y estadisticas del intento
-- [ ] #3 Con todos los hijos Done, el reconciliador encola el intento de cierre del padre y su cierre abre la PR a main; un judgment-day con hallazgos deja el padre en Blocked
-- [ ] #4 El cierre bloquea en lugar de empujar a una rama cuya PR ya esta mergeada
-- [ ] #5 Al pasar a Done desaparecen la referencia local y la remota de task/<id>; en Blocked no se toca ninguna
-- [ ] #6 Un diff de tarea que incluya un fichero de .backlog/ falla el cierre con motivo
-- [ ] #7 Un Done escrito a mano sin PR mergeada vuelve a In Progress con comentario
-- [ ] #8 Un In Progress sin lock, sin slot, sin carpeta de intento y con updated_date mas viejo que el umbral pasa a Blocked con un comentario que nombra las cuatro comprobaciones y su resultado; con lock o slot vivo, o por debajo del umbral, no se toca
+- [x] #1 pnpm backlog:watch <id> termina solo al desaparecer el lock, con el ultimo trozo del log volcado
+- [x] #2 La PR abierta por el cierre lleva titulo, resumen, notas de implementacion, AC con evidencia y estadisticas del intento
+- [x] #3 Con todos los hijos Done, el reconciliador encola el intento de cierre del padre y su cierre abre la PR a main; un judgment-day con hallazgos deja el padre en Blocked
+- [x] #4 El cierre bloquea en lugar de empujar a una rama cuya PR ya esta mergeada
+- [x] #5 Al pasar a Done desaparecen la referencia local y la remota de task/<id>; en Blocked no se toca ninguna
+- [x] #6 Un diff de tarea que incluya un fichero de .backlog/ falla el cierre con motivo
+- [x] #7 Un Done escrito a mano sin PR mergeada vuelve a In Progress con comentario
+- [x] #8 Un In Progress sin lock, sin slot, sin carpeta de intento y con updated_date mas viejo que el umbral pasa a Blocked con un comentario que nombra las cuatro comprobaciones y su resultado; con lock o slot vivo, o por debajo del umbral, no se toca
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -79,6 +79,21 @@ Motivo, medido en la rama feat/backlog-dispatcher-hardening: implementado contra
 Un fichero heredado sin tocar nunca da conflicto: git solo entra en conflicto si los dos lados cambiaron el mismo fichero. Comprobado ademas que hoy ninguna rama viva (task/AU-12, task/AU-4.1) modifica .backlog/.
 
 El valor que aporta el punto 6 sobre el FORBIDDEN_PATHS que ya existe: mirar el diff de la rama ENTERA contra el merge-base, no solo los ficheros que cambio el worker en el intento, de modo que tambien caza un commit de tablero metido por el propio despachador en un intento anterior.
+
+Evidencia de los ocho AC, verificada por una segunda revision adversarial en contexto fresco el 2026-09-08 (rama feat/backlog-dispatcher-hardening). Las referencias son file:line de esa rama.
+
+AC1 - watch.ts:316-322 cablea lockExists y onExit en el main() real; el orden volcar-y-parar esta en watch.ts:161-164 (followTick) y watch.ts:236-243; el caso de run.log inexistente en watch.ts:213-223.
+AC2 - dispatch.ts:1129-1136 pasa taskText y maxAttempts a buildPrCreateArgs; close.ts:666-698 (composePrBody) emite H1, Resumen, Notas de implementacion, Criterios de aceptacion con su estado, y Estadisticas del intento.
+AC3 - encolado en maintenance.ts:481-490 (regla 4 + marcador), regla en parent.ts:159-162; brief fijo en prompt.ts:513-556, seleccionado en dispatch.ts:2052-2057; PR a main por close.ts:219-221 (taskBaseBranch responde main sin parentId); hallazgo de judgment-day a Blocked por entry.ts:699.
+AC4 - entry.ts:676-682 ejecuta checkBranchNotMerged antes de construir el plan; close.ts:1170-1183 devuelve un plan solo de block-keep-slot; extremo a extremo en entry.test.ts:768.
+AC5 - maintenance.ts:903-911 (paso 3) y maintenance.ts:1073-1082 (paso 5) llaman a cleanupBranchOnDone, que borra local y luego remota (maintenance.ts:617-618). Blocked no lo llama nunca: los dos unicos puntos de llamada son transiciones a Done.
+AC6 - .backlog/ es FORBIDDEN_PATHS[7] (close.ts:88), aplicado en frontera (close.ts:196) y en local via LOCAL_FORBIDDEN_PATHS (close.ts:190); alcanzado desde el diff real por runScopeCheck/collectChangedFiles (close.ts:309-341), que recorre base...HEAD mas el arbol sucio. Test close.test.ts:363-371, parametrizado por carril.
+AC7 - paso 3b en maintenance.ts:934-957, con los dos colaboradores cableados de verdad: realGit.branchExists (dispatch.ts:710-726) y realGh.mergedState (dispatch.ts:417), entregados a runMaintenance en dispatch.ts:1894-1896. Comentario en maintenance.ts:643-646.
+AC8 - paso 3c en maintenance.ts:980-1014; comentario que nombra las cuatro comprobaciones y su resultado en maintenance.ts:653-664; lock (983), slot (999), directorio de intento (1001) y umbral (1005) cortan cada uno por separado. Umbral cableado en dispatch.ts:1885-1887 desde lanes.json.
+
+Suites: pnpm test:backlog 1094/1094, pnpm test:packager 219/219, npx tsc --noEmit --strict scripts/backlog/*.ts limpio. El espejo del CLI es identico byte a byte al fuente.
+
+Advertencia sobre el punto 6: el codigo que se escribio para el era inalcanzable y se borro. collectChangedFiles ya recorria el MISMO rango contra la MISMA base, y .backlog/ ya estaba en FORBIDDEN_PATHS, asi que todo lo que habria fallado la comprobacion nueva ya habia fallado checkScope una sentencia antes. El AC6 se cumple, pero por codigo anterior a esta tarea.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -105,5 +120,23 @@ Descartado lane:local, comprobado en el codigo, tres barreras independientes:
 3. close.ts:76 FORBIDDEN_PATHS incluye scripts/backlog/ y packages/cli/, asi que el cierre rechaza el diff en CUALQUIER carril: lane:frontier tampoco vale.
 
 El `security-path-on-local` que aparece en AU-8-probe-archived-2026-09-08.log era de la sonda de guard 4 que reutilizo este id, no de esta tarea.
+---
+
+author: orchestrator
+created: 2026-09-08 22:04
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/115 — rama feat/backlog-dispatcher-hardening -> main, 34 commits.
+
+Definicion de hecho:
+1. Tests con el comando declarado: pnpm test:backlog 1094/1094 (linea base 968) y pnpm test:packager 219/219. Ademas npx tsc --noEmit --strict scripts/backlog/*.ts limpio.
+2. Prettier y lint de barrels sobre el diff: prettier pasa en los cuatro ficheros tocados. pnpm hr:lint-barrels falla con 294 hallazgos, PERO ninguno cae en scripts/backlog/ ni en packages/cli/: son todos preexistentes, en ficheros [generado] del frontend, que este diff no toca.
+3. Los ocho AC marcados con evidencia file:line en las notas.
+4. PR abierta a main.
+
+Dos revisiones adversariales en contexto fresco. La primera dio catorce hallazgos y declaro AUSENTE el AC7. La segunda verifico los arreglos, encontro un bloqueante superviviente (la derivacion del padre seguia leyendo el isPrMerged de dos estados, asi que un token de gh caducado revertia todos los padres Done del tablero en una pasada) y, resuelto, dio los ocho AC presentes.
+
+Cuatro hallazgos menores aplazados a proposito en AU-20, con su escenario documentado.
+
+Aviso para cuando se mergee: esta tarea se queda en In Progress hasta que alguien la pase a Done, y su rama no se llama task/AU-8, asi que el paso 3 del reconciliador no la va a mover. Cuando el punto 10 este en main, un In Progress sin lock, sin slot y sin carpeta de intento pasa a Blocked a las cuatro horas. Es el comportamiento correcto y es esta misma tarea la que lo pidio, pero conviene cerrarla a mano al mergear.
 ---
 <!-- COMMENTS:END -->
