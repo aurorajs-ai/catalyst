@@ -21,21 +21,22 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import { isDeadBashRule } from './guards.js';
 import {
   backlogRulesForTask,
   buildLaunch,
-  settingSourcesFlag,
   checkLocalModelLoaded,
   composeGrantedAllow,
   dispatchLimitsFrom,
   loadLaneConfig,
   loadSettingsAllowRules,
-  settingsSourcePaths,
-  settingsAllowRulesToDeny,
   resetInjectorCache,
-  resolveLane,
   RESOLVE_LANE_REFUSAL,
+  resolveLane,
   sanitizeInheritedEnv,
+  settingsAllowRulesToDeny,
+  settingSourcesFlag,
+  settingsSourcePaths,
   spawnWorker,
   testCommandRuleForTask,
   type FrontierLaneProfile,
@@ -44,15 +45,22 @@ import {
   type LocalLaneProfile,
   type SettingsSource,
 } from './launch.js';
-import { isDeadBashRule } from './guards.js';
-import { EXECUTION_PATH, LANE, TIER, type SettingsAllowRule, type SlotInfo, type Task } from './types.js';
+import {
+  EXECUTION_PATH,
+  LANE,
+  TIER,
+  type SettingsAllowRule,
+  type SlotInfo,
+  type Task,
+} from './types.js';
 
 /** Loaded allow rules as the PROJECT file contributes them — the source most tests are about. */
 const projectRules = (...rules: string[]): SettingsAllowRule[] =>
   rules.map((rule) => ({ rule, source: 'project' as const }));
 
 /** Loaded allow rules as the USER file contributes them — the only source the LOCAL lane loads. */
-const userRules = (...rules: string[]): SettingsAllowRule[] => rules.map((rule) => ({ rule, source: 'user' as const }));
+const userRules = (...rules: string[]): SettingsAllowRule[] =>
+  rules.map((rule) => ({ rule, source: 'user' as const }));
 
 const LANES_JSON_PATH = path.join(import.meta.dirname, 'lanes.json');
 
@@ -70,6 +78,7 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   attempts: 0,
   priority: 0,
   createdAt: 0,
+  updatedAt: 0,
   ...overrides,
 });
 
@@ -110,6 +119,11 @@ describe('loadLaneConfig', () => {
     // `cost=$2.40` — the estimate is real, the bill is not, and the cap only truncated the work).
     assert.equal(config.lanes.frontier.maxBudgetUsd, undefined);
     assert.equal(config.lanes.frontier.timeoutMinutes, 90);
+
+    // AU-8 point 5: the shipped file declares 4 — `dispatch.ts` converts this to ms and passes it as
+    // `MaintenanceContext.orphanInProgressThresholdMs`, which gates the sweep's orphan-`In Progress`
+    // check (point 10).
+    assert.equal(config.orphanInProgressThresholdHours, 4);
   });
 
   it('parses a minimal synthetic file with the same shape', () => {
@@ -150,12 +164,97 @@ describe('loadLaneConfig', () => {
     // G1: a hung reviewer holds a slot for as long as nobody bounds it. The synthetic file above
     // declares no `reviewerTimeoutMinutes`, so the default must be a real bound, not "none".
     assert.equal(config.lanes.local.reviewerTimeoutMinutes, 15);
+    // AU-8 point 5: the synthetic file above declares no `orphanInProgressThresholdHours` either —
+    // the default (4h) must apply the same way `reviewerTimeoutMinutes`'s does, never `undefined`.
+    assert.equal(config.orphanInProgressThresholdHours, 4);
+  });
+
+  // AU-8 point 5.
+  describe('orphanInProgressThresholdHours', () => {
+    it('carries a declared value through, so editing lanes.json actually changes the sweep threshold', () => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'backlog-lanes-'));
+      const file = path.join(dir, 'lanes.json');
+      fs.writeFileSync(
+        file,
+        JSON.stringify({
+          slotsRoot: '.claude/worktrees',
+          slots: ['dispatch-a'],
+          attempts: 3,
+          orphanInProgressThresholdHours: 8,
+          lanes: {
+            local: {
+              settings: 'scripts/backlog/lanes/local.settings.json',
+              maxParallel: 1,
+              effort: 'medium',
+              maxTurns: 40,
+              timeoutMinutes: 30,
+              healthCheckUrl: 'http://localhost:1234',
+              reviewerModel: 'sonnet',
+            },
+            frontier: {
+              settings: 'scripts/backlog/lanes/frontier.settings.json',
+              maxParallel: 2,
+              model: { direct: 'sonnet', sdd: 'opus' },
+              maxTurns: 120,
+              timeoutMinutes: 90,
+            },
+          },
+        }),
+      );
+
+      assert.equal(loadLaneConfig(file).orphanInProgressThresholdHours, 8);
+    });
+
+    it('throws on a non-numeric orphanInProgressThresholdHours', () => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'backlog-lanes-'));
+      const file = path.join(dir, 'lanes.json');
+      fs.writeFileSync(
+        file,
+        JSON.stringify({
+          slotsRoot: '.claude/worktrees',
+          slots: ['dispatch-a'],
+          attempts: 3,
+          orphanInProgressThresholdHours: 'four',
+          lanes: {
+            local: {
+              settings: 'scripts/backlog/lanes/local.settings.json',
+              maxParallel: 1,
+              effort: 'medium',
+              maxTurns: 40,
+              timeoutMinutes: 30,
+              healthCheckUrl: 'http://localhost:1234',
+              reviewerModel: 'sonnet',
+            },
+            frontier: {
+              settings: 'scripts/backlog/lanes/frontier.settings.json',
+              maxParallel: 2,
+              model: { direct: 'sonnet', sdd: 'opus' },
+              maxTurns: 120,
+              timeoutMinutes: 90,
+            },
+          },
+        }),
+      );
+
+      assert.throws(
+        () => loadLaneConfig(file),
+        /expected a number at "orphanInProgressThresholdHours"/,
+      );
+    });
   });
 
   it('throws a descriptive error on a malformed field type', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'backlog-lanes-'));
     const file = path.join(dir, 'lanes.json');
-    fs.writeFileSync(file, JSON.stringify({ slotsRoot: 123, slots: [], attempts: 3, lanes: { local: {}, frontier: { model: {} } } }));
+    fs.writeFileSync(
+      file,
+      JSON.stringify({
+        slotsRoot: 123,
+        slots: [],
+        attempts: 3,
+        lanes: { local: {}, frontier: { model: {} } },
+      }),
+    );
 
     assert.throws(() => loadLaneConfig(file), /expected a string at "slotsRoot"/);
   });
@@ -235,7 +334,10 @@ describe('loadLaneConfig', () => {
 describe('dispatchLimitsFrom', () => {
   it('derives the guard caps from the loaded config, not from a module constant', () => {
     const config = loadLaneConfig(LANES_JSON_PATH);
-    assert.deepEqual(dispatchLimitsFrom(config), { capacity: { local: 1, frontier: 2 }, maxAttempts: 3 });
+    assert.deepEqual(dispatchLimitsFrom(config), {
+      capacity: { local: 1, frontier: 2 },
+      maxAttempts: 3,
+    });
   });
 
   it('carries an edited config through, so editing lanes.json actually changes the caps', () => {
@@ -243,9 +345,15 @@ describe('dispatchLimitsFrom', () => {
     const edited = {
       ...config,
       attempts: 5,
-      lanes: { local: { ...config.lanes.local, maxParallel: 2 }, frontier: { ...config.lanes.frontier, maxParallel: 3 } },
+      lanes: {
+        local: { ...config.lanes.local, maxParallel: 2 },
+        frontier: { ...config.lanes.frontier, maxParallel: 3 },
+      },
     };
-    assert.deepEqual(dispatchLimitsFrom(edited), { capacity: { local: 2, frontier: 3 }, maxAttempts: 5 });
+    assert.deepEqual(dispatchLimitsFrom(edited), {
+      capacity: { local: 2, frontier: 3 },
+      maxAttempts: 5,
+    });
   });
 });
 
@@ -268,12 +376,16 @@ describe('resolveLane', () => {
   });
 
   it('resolves path:direct to sonnet on the frontier lane', () => {
-    const result = resolveLane(baseTask({ lane: LANE.FRONTIER, path: EXECUTION_PATH.DIRECT, tier: TIER.MEDIUM }));
+    const result = resolveLane(
+      baseTask({ lane: LANE.FRONTIER, path: EXECUTION_PATH.DIRECT, tier: TIER.MEDIUM }),
+    );
     assert.deepEqual(result, { kind: 'frontier', model: 'sonnet' });
   });
 
   it('resolves path:sdd to opus on the frontier lane', () => {
-    const result = resolveLane(baseTask({ lane: LANE.FRONTIER, path: EXECUTION_PATH.SDD, tier: TIER.COMPLEX }));
+    const result = resolveLane(
+      baseTask({ lane: LANE.FRONTIER, path: EXECUTION_PATH.SDD, tier: TIER.COMPLEX }),
+    );
     assert.deepEqual(result, { kind: 'frontier', model: 'opus' });
   });
 
@@ -468,7 +580,10 @@ describe('lanes/frontier.settings.json', () => {
         continue; // a file or MCP tool rule carries no command to judge.
       }
       for (const runner of WRITABLE_TREE_RUNNERS) {
-        assert.ok(!command.startsWith(runner), `${rule} grants ${runner}, which runs or rewrites the slot`);
+        assert.ok(
+          !command.startsWith(runner),
+          `${rule} grants ${runner}, which runs or rewrites the slot`,
+        );
       }
     }
   });
@@ -501,7 +616,14 @@ describe('lanes/frontier.settings.json', () => {
   // had the pair for `gh` and only one half of it for the push — the wider surface, guarded less.
   it('denies git push, gh, and the network tools outright, in both rule spellings', () => {
     const deny = settings.permissions?.deny ?? [];
-    for (const rule of ['Bash(git push:*)', 'Bash(git push*)', 'Bash(gh:*)', 'Bash(gh *)', 'WebFetch', 'WebSearch']) {
+    for (const rule of [
+      'Bash(git push:*)',
+      'Bash(git push*)',
+      'Bash(gh:*)',
+      'Bash(gh *)',
+      'WebFetch',
+      'WebSearch',
+    ]) {
       assert.ok(deny.includes(rule), `frontier deny list is missing ${rule}`);
     }
   });
@@ -556,7 +678,10 @@ describe('lanes/frontier.settings.json', () => {
     it('denies each personal connector server by its own mcp__<server>__* rule', () => {
       const deny = settings.permissions?.deny ?? [];
       for (const server of PERSONAL_CONNECTOR_SERVERS) {
-        assert.ok(deny.includes(`mcp__${server}__*`), `frontier deny list is missing mcp__${server}__*`);
+        assert.ok(
+          deny.includes(`mcp__${server}__*`),
+          `frontier deny list is missing mcp__${server}__*`,
+        );
       }
     });
 
@@ -668,8 +793,14 @@ describe('lanes/frontier.settings.json', () => {
   it('denies the file finders that can execute what they find, in both spellings', () => {
     const deny = settings.permissions?.deny ?? [];
     for (const finder of ['find', 'fd']) {
-      assert.ok(deny.includes(`Bash(${finder}:*)`), `frontier deny list is missing Bash(${finder}:*)`);
-      assert.ok(deny.includes(`Bash(${finder} *)`), `frontier deny list is missing Bash(${finder} *)`);
+      assert.ok(
+        deny.includes(`Bash(${finder}:*)`),
+        `frontier deny list is missing Bash(${finder}:*)`,
+      );
+      assert.ok(
+        deny.includes(`Bash(${finder} *)`),
+        `frontier deny list is missing Bash(${finder} *)`,
+      );
     }
   });
 
@@ -678,13 +809,18 @@ describe('lanes/frontier.settings.json', () => {
   // the wider lane must not be guarded LESS by omission.
   it('denies everything the local lane denies, minus a documented allowance set', () => {
     const localDeny = (
-      JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'lanes', 'local.settings.json'), 'utf8')) as {
+      JSON.parse(
+        fs.readFileSync(path.join(import.meta.dirname, 'lanes', 'local.settings.json'), 'utf8'),
+      ) as {
         permissions: { deny: string[] };
       }
     ).permissions.deny;
     const frontierDeny = settings.permissions?.deny ?? [];
     for (const rule of localDeny.filter((entry) => !FRONTIER_ONLY_ALLOWANCES.includes(entry))) {
-      assert.ok(frontierDeny.includes(rule), `frontier deny list is missing the local-lane rule ${rule}`);
+      assert.ok(
+        frontierDeny.includes(rule),
+        `frontier deny list is missing the local-lane rule ${rule}`,
+      );
     }
   });
 
@@ -692,7 +828,13 @@ describe('lanes/frontier.settings.json', () => {
   // quietly grow to include one of them.
   it('denies writes to the dispatcher own environment: git, husky, the tree and the manifests', () => {
     const deny = settings.permissions?.deny ?? [];
-    for (const target of ['.git/**', '.husky/**', 'node_modules/**', 'package.json', 'pnpm-lock.yaml']) {
+    for (const target of [
+      '.git/**',
+      '.husky/**',
+      'node_modules/**',
+      'package.json',
+      'pnpm-lock.yaml',
+    ]) {
       assert.ok(deny.includes(`Edit(${target})`), `missing Edit(${target})`);
       assert.ok(deny.includes(`Write(${target})`), `missing Write(${target})`);
     }
@@ -763,13 +905,18 @@ describe('loadSettingsAllowRules', () => {
   });
 
   it('skips a source that does not exist: the harness loads nothing from it either', () => {
-    const absent: SettingsSource = { source: 'user', path: path.join(os.tmpdir(), 'backlog-no-such-settings.json') };
+    const absent: SettingsSource = {
+      source: 'user',
+      path: path.join(os.tmpdir(), 'backlog-no-such-settings.json'),
+    };
     assert.deepEqual(rulesOf([absent, withAllow('Bash(fd:*)')]), ['Bash(fd:*)']);
   });
 
   it('is an empty list when a source declares no permissions at all', () => {
     assert.deepEqual(
-      loadSettingsAllowRules([{ source: 'project', path: writeSettings(JSON.stringify({ hooks: {} })) }]),
+      loadSettingsAllowRules([
+        { source: 'project', path: writeSettings(JSON.stringify({ hooks: {} })) },
+      ]),
       [],
     );
   });
@@ -847,7 +994,11 @@ describe('loadSettingsAllowRules feeding settingsAllowRulesToDeny', () => {
       write('project', 'project.json', ['Bash(git status:*)']),
     ];
 
-    const deny = settingsAllowRulesToDeny(loadSettingsAllowRules(sources), ['Read', 'Edit(./**)', 'Bash(git status:*)']);
+    const deny = settingsAllowRulesToDeny(loadSettingsAllowRules(sources), [
+      'Read',
+      'Edit(./**)',
+      'Bash(git status:*)',
+    ]);
 
     assert.deepEqual(deny, ['Bash(brew install *)']);
   });
@@ -867,7 +1018,10 @@ describe('loadSettingsAllowRules feeding settingsAllowRulesToDeny', () => {
       path.join(checkout, '.claude', 'settings.local.json'),
       JSON.stringify({ permissions: { allow: ['Bash(git *)', 'Bash(pnpm *)'] } }),
     );
-    fs.writeFileSync(path.join(home, '.claude', 'settings.json'), JSON.stringify({ permissions: { allow: [] } }));
+    fs.writeFileSync(
+      path.join(home, '.claude', 'settings.json'),
+      JSON.stringify({ permissions: { allow: [] } }),
+    );
 
     const loaded = loadSettingsAllowRules(settingsSourcePaths(LANE.FRONTIER, checkout, home));
 
@@ -875,19 +1029,29 @@ describe('loadSettingsAllowRules feeding settingsAllowRulesToDeny', () => {
     // And with it out, the broader-than-granted refusal those two wildcards would have triggered
     // against `Bash(git status:*)` / `Bash(pnpm --filter * test)` cannot fire.
     assert.doesNotThrow(() =>
-      settingsAllowRulesToDeny(loaded, ['Read', 'Edit(./**)', 'Bash(git status:*)', 'Bash(pnpm --filter * test)']),
+      settingsAllowRulesToDeny(loaded, [
+        'Read',
+        'Edit(./**)',
+        'Bash(git status:*)',
+        'Bash(pnpm --filter * test)',
+      ]),
     );
   });
 });
 
 describe('settingsAllowRulesToDeny', () => {
   it('denies a project rule the granted list does not carry, and leaves the granted one alone', () => {
-    const deny = settingsAllowRulesToDeny(projectRules('Bash(fd:*)', 'Bash(git status:*)'), ['Bash(git status:*)']);
+    const deny = settingsAllowRulesToDeny(projectRules('Bash(fd:*)', 'Bash(git status:*)'), [
+      'Bash(git status:*)',
+    ]);
     assert.deepEqual(deny, ['Bash(fd:*)']);
   });
 
   it('compares after whitespace normalisation, so a re-spaced rule is not denied back', () => {
-    assert.deepEqual(settingsAllowRulesToDeny(projectRules('Bash(git  status:*)'), ['Bash(git status:*)']), []);
+    assert.deepEqual(
+      settingsAllowRulesToDeny(projectRules('Bash(git  status:*)'), ['Bash(git status:*)']),
+      [],
+    );
   });
 
   // A deny is coarse: `Bash(openspec status:*)` would cancel the lane's own `Bash(openspec:*)`,
@@ -895,7 +1059,11 @@ describe('settingsAllowRulesToDeny', () => {
   // therefore skipped — it grants nothing the lane has not granted anyway.
   it('skips a project rule the granted list already covers more broadly', () => {
     const granted = ['Bash(openspec:*)', 'Bash(catalyst:*)'];
-    const project = projectRules('Bash(openspec status:*)', 'Bash(openspec validate:*)', 'Bash(catalyst origin list:*)');
+    const project = projectRules(
+      'Bash(openspec status:*)',
+      'Bash(openspec validate:*)',
+      'Bash(catalyst origin list:*)',
+    );
     assert.deepEqual(settingsAllowRulesToDeny(project, granted), []);
   });
 
@@ -903,24 +1071,24 @@ describe('settingsAllowRulesToDeny', () => {
   // `:*`, so it is not `isDeadBashRule`, and it still covers the project's per-package rule.
   it('reads the wildcard inside a granted rule when deciding coverage', () => {
     assert.deepEqual(
-      settingsAllowRulesToDeny(projectRules('Bash(pnpm --filter aurora-back test:*)'), ['Bash(pnpm --filter * test)']),
+      settingsAllowRulesToDeny(projectRules('Bash(pnpm --filter aurora-back test:*)'), [
+        'Bash(pnpm --filter * test)',
+      ]),
       [],
     );
   });
 
   it('denies a project rule that only looks similar to a granted one', () => {
-    const deny = settingsAllowRulesToDeny(
-      projectRules('Bash(pnpm exec prettier --check:*)'),
-      ['Bash(pnpm --filter * exec prettier --check)'],
-    );
+    const deny = settingsAllowRulesToDeny(projectRules('Bash(pnpm exec prettier --check:*)'), [
+      'Bash(pnpm --filter * exec prettier --check)',
+    ]);
     assert.deepEqual(deny, ['Bash(pnpm exec prettier --check:*)']);
   });
 
   it('denies a bare tool rule the granted list does not name', () => {
-    const deny = settingsAllowRulesToDeny(
-      projectRules('mcp__claude-in-chrome__tabs_context_mcp'),
-      ['mcp__plugin_engram_engram__mem_search'],
-    );
+    const deny = settingsAllowRulesToDeny(projectRules('mcp__claude-in-chrome__tabs_context_mcp'), [
+      'mcp__plugin_engram_engram__mem_search',
+    ]);
     assert.deepEqual(deny, ['mcp__claude-in-chrome__tabs_context_mcp']);
   });
 
@@ -932,13 +1100,18 @@ describe('settingsAllowRulesToDeny', () => {
   // without evaluating it; the verdict itself comes from the same `findPermissionConflict`.
   it('refuses to compose a deny that would revoke a rule the launch grants', () => {
     assert.throws(
-      () => settingsAllowRulesToDeny(projectRules('Bash(pnpm test:hooks:*)'), ['Bash(pnpm test:hooks scripts/x.test.ts:*)']),
+      () =>
+        settingsAllowRulesToDeny(projectRules('Bash(pnpm test:hooks:*)'), [
+          'Bash(pnpm test:hooks scripts/x.test.ts:*)',
+        ]),
       /Bash\(pnpm test:hooks:\*\)/,
     );
   });
 
   it('returns each rule once even when the project list repeats it', () => {
-    assert.deepEqual(settingsAllowRulesToDeny(projectRules('Bash(fd:*)', 'Bash(fd:*)'), []), ['Bash(fd:*)']);
+    assert.deepEqual(settingsAllowRulesToDeny(projectRules('Bash(fd:*)', 'Bash(fd:*)'), []), [
+      'Bash(fd:*)',
+    ]);
   });
 });
 
@@ -947,22 +1120,33 @@ describe('the shipped .claude/settings.json against the shipped frontier lane fi
   // source at all) is machine-local, so an assertion over it would test the machine, not the repo —
   // its subtraction is covered by the source-union tests above.
   const projectAllow = loadSettingsAllowRules([
-    { source: 'project', path: path.join(import.meta.dirname, '..', '..', '.claude', 'settings.json') },
+    {
+      source: 'project',
+      path: path.join(import.meta.dirname, '..', '..', '.claude', 'settings.json'),
+    },
   ]);
   const projectAllowRules = projectAllow.map((entry) => entry.rule);
   const frontier = JSON.parse(
     fs.readFileSync(path.join(import.meta.dirname, 'lanes', 'frontier.settings.json'), 'utf8'),
   ) as { permissions?: { allow?: string[]; deny?: string[] } };
   const frontierAllow = frontier.permissions?.allow ?? [];
-  const effectiveDeny = [...(frontier.permissions?.deny ?? []), ...settingsAllowRulesToDeny(projectAllow, frontierAllow)];
+  const effectiveDeny = [
+    ...(frontier.permissions?.deny ?? []),
+    ...settingsAllowRulesToDeny(projectAllow, frontierAllow),
+  ];
 
   // The exact rules the finding named: a finder that reaches `--exec`, a git verb that discards
   // work, and three runners that execute a file out of a tree this worker can write to.
   it('denies every project rule that runs, finds or discards — none of them reaches the worker', () => {
     const dangerous = projectAllowRules.filter((rule) =>
-      ['Bash(pnpm test:', 'Bash(fd', 'Bash(git restore', 'Bash(eslint', 'Bash(npm '].some((prefix) => rule.startsWith(prefix)),
+      ['Bash(pnpm test:', 'Bash(fd', 'Bash(git restore', 'Bash(eslint', 'Bash(npm '].some(
+        (prefix) => rule.startsWith(prefix),
+      ),
     );
-    assert.ok(dangerous.length > 0, 'the project allow list no longer carries the rules this test exists for');
+    assert.ok(
+      dangerous.length > 0,
+      'the project allow list no longer carries the rules this test exists for',
+    );
     for (const rule of dangerous) {
       assert.ok(effectiveDeny.includes(rule), `the frontier launch would inherit ${rule}`);
     }
@@ -1085,16 +1269,34 @@ describe('backlogRulesForTask', () => {
   it('points the granted wrapper at the main checkout, never at the slot', () => {
     const rules = backlogRulesForTask('AU-12', '/Users/carlos/Projects/aurora/aurora-catalyst');
     assert.ok(
-      rules.some((rule) => rule.includes('/Users/carlos/Projects/aurora/aurora-catalyst/scripts/backlog/worker-edit.ts')),
+      rules.some((rule) =>
+        rule.includes(
+          '/Users/carlos/Projects/aurora/aurora-catalyst/scripts/backlog/worker-edit.ts',
+        ),
+      ),
     );
   });
 
   it('grants no rule that would let the worker re-status itself or rewrite its own criteria', () => {
     const granted = backlogRulesForTask('AU-12', '/repo').join(' ');
-    for (const flag of ['--status', '-s ', '--ac', '--acceptance-criteria', '--title', '--desc', '--dod']) {
-      assert.ok(!granted.includes(flag), `${flag} must not be reachable through the per-task grant`);
+    for (const flag of [
+      '--status',
+      '-s ',
+      '--ac',
+      '--acceptance-criteria',
+      '--title',
+      '--desc',
+      '--dod',
+    ]) {
+      assert.ok(
+        !granted.includes(flag),
+        `${flag} must not be reachable through the per-task grant`,
+      );
     }
-    assert.ok(!granted.includes('backlog task edit'), 'the raw board write must not be granted at all');
+    assert.ok(
+      !granted.includes('backlog task edit'),
+      'the raw board write must not be granted at all',
+    );
   });
 });
 
@@ -1114,7 +1316,10 @@ describe('buildLaunch', () => {
   const localSettings = {
     model: 'qwen/qwen3.8-27b',
     env: { ANTHROPIC_BASE_URL: 'http://localhost:1234', ANTHROPIC_AUTH_TOKEN: 'lmstudio' },
-    permissions: { allow: ['Read', 'Grep', 'Glob', 'Edit(./**)', 'Write(./**)'], deny: ['WebFetch'] },
+    permissions: {
+      allow: ['Read', 'Grep', 'Glob', 'Edit(./**)', 'Write(./**)'],
+      deny: ['WebFetch'],
+    },
   };
 
   it('builds the exact local-lane command, in the design-mandated flag order', () => {
@@ -1336,7 +1541,10 @@ describe('buildLaunch', () => {
     // Asserted over the joined value, not a `split(' ')`: a rule carries spaces of its own
     // (`Bash(python3 -c *)`), which is exactly why the CLI splits outside parentheses.
     const deny = launch.args[launch.args.indexOf('--disallowedTools') + 1];
-    assert.ok(deny.includes('Bash(python3 -c *)'), 'the click-approval that wrote outside the slot is not denied');
+    assert.ok(
+      deny.includes('Bash(python3 -c *)'),
+      'the click-approval that wrote outside the slot is not denied',
+    );
     assert.ok(deny.includes('Bash(git *)'));
     // The lane's own static deny list survives alongside them.
     assert.ok(deny.includes('WebFetch'));
@@ -1565,7 +1773,10 @@ describe('buildLaunch', () => {
       mainCheckoutPath: '/repo',
       model: 'sonnet',
     });
-    assert.equal(launch.args[launch.args.indexOf('--append-system-prompt-file') + 1], FRONTIER_ADDENDUM_PATH);
+    assert.equal(
+      launch.args[launch.args.indexOf('--append-system-prompt-file') + 1],
+      FRONTIER_ADDENDUM_PATH,
+    );
   });
 
   // The frontier worker runs the full harness, whose memory protocol lives in an MCP server (engram),
@@ -1652,7 +1863,9 @@ describe('buildLaunch', () => {
       attempt: 1,
       prompt: 'trabajemos AU-1',
       laneProfile: frontierProfile,
-      settings: { permissions: { allow: ['Read', 'Edit(./**)', 'Bash(git status:*)'], deny: ['WebFetch'] } },
+      settings: {
+        permissions: { allow: ['Read', 'Edit(./**)', 'Bash(git status:*)'], deny: ['WebFetch'] },
+      },
       mainCheckoutPath: '/repo',
       model: 'sonnet',
     });
@@ -1855,7 +2068,10 @@ describe('buildLaunch', () => {
       prompt: 'trabajemos AU-1',
       laneProfile: frontierProfile,
       settings: {
-        permissions: { allow: ['Read', 'Edit(./**)', 'Bash(catalyst:*)', 'Bash(catalyst:*)'], deny: [] },
+        permissions: {
+          allow: ['Read', 'Edit(./**)', 'Bash(catalyst:*)', 'Bash(catalyst:*)'],
+          deny: [],
+        },
       },
       mainCheckoutPath: '/repo',
       model: 'sonnet',
@@ -1944,25 +2160,41 @@ describe('checkLocalModelLoaded', () => {
         { id: 'other/model', state: 'not-loaded' },
       ],
     });
-    const loaded = await checkLocalModelLoaded(fetchImpl, 'http://localhost:1234', 'qwen/qwen3.8-27b');
+    const loaded = await checkLocalModelLoaded(
+      fetchImpl,
+      'http://localhost:1234',
+      'qwen/qwen3.8-27b',
+    );
     assert.equal(loaded, true);
   });
 
   it('is false when the configured model is present but not loaded', async () => {
     const fetchImpl = jsonResponse({ data: [{ id: 'qwen/qwen3.8-27b', state: 'not-loaded' }] });
-    const loaded = await checkLocalModelLoaded(fetchImpl, 'http://localhost:1234', 'qwen/qwen3.8-27b');
+    const loaded = await checkLocalModelLoaded(
+      fetchImpl,
+      'http://localhost:1234',
+      'qwen/qwen3.8-27b',
+    );
     assert.equal(loaded, false);
   });
 
   it('is false when the configured model is absent from the response', async () => {
     const fetchImpl = jsonResponse({ data: [{ id: 'other/model', state: 'loaded' }] });
-    const loaded = await checkLocalModelLoaded(fetchImpl, 'http://localhost:1234', 'qwen/qwen3.8-27b');
+    const loaded = await checkLocalModelLoaded(
+      fetchImpl,
+      'http://localhost:1234',
+      'qwen/qwen3.8-27b',
+    );
     assert.equal(loaded, false);
   });
 
   it('is false when the HTTP response itself is not ok', async () => {
     const fetchImpl = jsonResponse({ data: [] }, false);
-    const loaded = await checkLocalModelLoaded(fetchImpl, 'http://localhost:1234', 'qwen/qwen3.8-27b');
+    const loaded = await checkLocalModelLoaded(
+      fetchImpl,
+      'http://localhost:1234',
+      'qwen/qwen3.8-27b',
+    );
     assert.equal(loaded, false);
   });
 
@@ -1973,7 +2205,11 @@ describe('checkLocalModelLoaded', () => {
 
     // A rejection here would abort the whole reconciler pass instead of blocking one task, taking
     // the maintenance sweep and every other queued task down with it.
-    const loaded = await checkLocalModelLoaded(fetchImpl, 'http://localhost:1234', 'qwen/qwen3.8-27b');
+    const loaded = await checkLocalModelLoaded(
+      fetchImpl,
+      'http://localhost:1234',
+      'qwen/qwen3.8-27b',
+    );
     assert.equal(loaded, false);
   });
 
@@ -1986,7 +2222,11 @@ describe('checkLocalModelLoaded', () => {
         },
       }) as unknown as Response) as unknown as typeof fetch;
 
-    const loaded = await checkLocalModelLoaded(fetchImpl, 'http://localhost:1234', 'qwen/qwen3.8-27b');
+    const loaded = await checkLocalModelLoaded(
+      fetchImpl,
+      'http://localhost:1234',
+      'qwen/qwen3.8-27b',
+    );
     assert.equal(loaded, false);
   });
 
@@ -2086,7 +2326,9 @@ describe('spawnWorker', () => {
 
   it('feeds each stdout line to onLine as it arrives, and resolves when the process exits', async () => {
     const lines: string[] = [];
-    await spawnWorker(nodeLaunch('console.log("first");console.log("second")'), (line) => lines.push(line));
+    await spawnWorker(nodeLaunch('console.log("first");console.log("second")'), (line) =>
+      lines.push(line),
+    );
     assert.deepEqual(lines, ['first', 'second']);
   });
 
@@ -2094,20 +2336,30 @@ describe('spawnWorker', () => {
     const lines: string[] = [];
     // The child builds the long line itself: Linux caps a single argv entry at 128 KB (E2BIG).
     const longLength = 200_000;
-    await spawnWorker(nodeLaunch(`console.log("x".repeat(${longLength}))`), (line) => lines.push(line));
+    await spawnWorker(nodeLaunch(`console.log("x".repeat(${longLength}))`), (line) =>
+      lines.push(line),
+    );
     assert.equal(lines.length, 1);
     assert.equal(lines[0].length, longLength);
   });
 
   it('resolves rather than throwing when the process exits non-zero (the close classifies the stream)', async () => {
     const lines: string[] = [];
-    await spawnWorker(nodeLaunch('console.log("partial");process.exit(3)'), (line) => lines.push(line));
+    await spawnWorker(nodeLaunch('console.log("partial");process.exit(3)'), (line) =>
+      lines.push(line),
+    );
     assert.deepEqual(lines, ['partial']);
   });
 
   it('resolves when the command does not exist at all, instead of leaving the pass hanging', async () => {
     await spawnWorker(
-      { command: 'definitely-not-a-real-binary-xyz', args: [], env: {}, cwd: process.cwd(), timeoutMs: 5_000 },
+      {
+        command: 'definitely-not-a-real-binary-xyz',
+        args: [],
+        env: {},
+        cwd: process.cwd(),
+        timeoutMs: 5_000,
+      },
       () => {},
     );
   });
@@ -2125,7 +2377,9 @@ describe('spawnWorker', () => {
 
   it('reports the child pid as soon as it exists, so the lock can record the WORKER, not the dispatcher', async () => {
     const pids: number[] = [];
-    await spawnWorker(nodeLaunch('console.log("hi")'), () => {}, { onSpawn: (pid) => pids.push(pid) });
+    await spawnWorker(nodeLaunch('console.log("hi")'), () => {}, {
+      onSpawn: (pid) => pids.push(pid),
+    });
     assert.equal(pids.length, 1);
     assert.ok(pids[0] > 0);
     assert.notEqual(pids[0], process.pid, 'the worker must be its own process, not the dispatcher');
@@ -2139,7 +2393,10 @@ describe('spawnWorker', () => {
       await spawnWorker(
         {
           command: process.execPath,
-          args: ['-e', 'console.log(`${process.env.ANTHROPIC_API_KEY} ${process.env.CLAUDE_CODE_SOMETHING}`)'],
+          args: [
+            '-e',
+            'console.log(`${process.env.ANTHROPIC_API_KEY} ${process.env.CLAUDE_CODE_SOMETHING}`)',
+          ],
           env: {},
           cwd: process.cwd(),
           timeoutMs: 10_000,
@@ -2202,8 +2459,14 @@ describe('spawnWorker', () => {
 // SEMICOLON after `mkdir`, so `&` backgrounds only the `nohup` command; with `&&` the whole list is
 // backgrounded and its subshell holds the caller's pipes for the whole run (measured 3s vs 0.01s).
 describe('trigger command shape — invariants shared by the plist and .backlog/config.yml', () => {
-  const plist = fs.readFileSync(path.join(import.meta.dirname, 'dev.aurora.backlog-dispatch.plist'), 'utf8');
-  const config = fs.readFileSync(path.join(import.meta.dirname, '..', '..', '.backlog', 'config.yml'), 'utf8');
+  const plist = fs.readFileSync(
+    path.join(import.meta.dirname, 'dev.aurora.backlog-dispatch.plist'),
+    'utf8',
+  );
+  const config = fs.readFileSync(
+    path.join(import.meta.dirname, '..', '..', '.backlog', 'config.yml'),
+    'utf8',
+  );
 
   // The plist's `-c` argument is the third <string> in ProgramArguments — extracted by matching the
   // one that contains `mkdir`, since the surrounding array also holds the bare `/bin/sh`/`-c`
@@ -2238,16 +2501,24 @@ describe('trigger command shape — invariants shared by the plist and .backlog/
       });
 
       it('follows the mkdir with a semicolon, not &&, so & backgrounds only the nohup command', () => {
-        assert.match(command, /mkdir -p \.backlog\/\.dispatch;/, 'a ; must separate mkdir from the nohup command');
+        assert.match(
+          command,
+          /mkdir -p \.backlog\/\.dispatch;/,
+          'a ; must separate mkdir from the nohup command',
+        );
         assert.ok(
-          !command.includes('mkdir -p .backlog/.dispatch &&') && !command.includes('mkdir -p .backlog/.dispatch &amp;&amp;'),
+          !command.includes('mkdir -p .backlog/.dispatch &&') &&
+            !command.includes('mkdir -p .backlog/.dispatch &amp;&amp;'),
           'mkdir must not be joined to nohup with &&: that backgrounds the whole compound list instead of just nohup',
         );
       });
 
       it('ends with 2>&1 < /dev/null & (XML-escaped in the plist), so every stdio is detached', () => {
         const tail = label === 'plist' ? '2&gt;&amp;1 &lt; /dev/null &amp;' : '2>&1 < /dev/null &';
-        assert.ok(command.trimEnd().endsWith(tail), `expected the command to end with ${tail}, got: ${command}`);
+        assert.ok(
+          command.trimEnd().endsWith(tail),
+          `expected the command to end with ${tail}, got: ${command}`,
+        );
       });
 
       it('contains nohup', () => {
@@ -2266,7 +2537,10 @@ describe('trigger command shape — invariants shared by the plist and .backlog/
   // readable.
   it('redirects the detached plist reconciler into its OWN log, separate from launchd own', () => {
     assert.match(plist, /&gt;&gt; \.backlog\/\.dispatch\/reconciler\.log 2&gt;&amp;1/);
-    assert.ok(!plistCommand.includes('launchd.log'), 'the reconciler must not write into launchd own log');
+    assert.ok(
+      !plistCommand.includes('launchd.log'),
+      'the reconciler must not write into launchd own log',
+    );
     assert.match(plist, /<key>StandardOutPath<\/key>\s*\n\s*<string>[^<]*launchd\.log<\/string>/);
   });
 });

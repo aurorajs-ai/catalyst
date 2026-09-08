@@ -13,23 +13,40 @@
  * and git) is injected through `MaintenanceContext` so this module is unit-testable without a real
  * filesystem, git repository, or process — see design.md's Component design (`maintenance` row).
  *
- * Order, fixed (design.md's Tramo 7 diagram, plus the manual-cancellation and board-commit steps
- * this task's brief adds): (0) retry the pushes a previous pass could not complete, freeing the
- * slots they held, bounded by `MAX_RECOVERY_ATTEMPTS` after which the slot is left to a person;
- * (1) sweep dead/expired locks — kill a hung worker first, SAVE its work, then
+ * Order, fixed (design.md's Tramo 7 diagram, plus the manual-cancellation, board-commit and AU-8
+ * steps this task's brief adds): (0) retry the pushes a previous pass could not complete, freeing
+ * the slots they held, bounded by `MAX_RECOVERY_ATTEMPTS` after which the slot is left to a
+ * person; (1) sweep dead/expired locks — kill a hung worker first, SAVE its work, then
  * release its slot (or hold the slot when the push failed) and block the task; (2) release orphan
  * slots (occupied but with no lock at all, and not held for recovery); (3) move a merged-PR task to
- * `Done`; (4) manual cancellation — save work, THEN kill the worker, THEN release (never any other
- * order, per design.md decision (k)); (5) recompute every parent's derived state via `parent.ts`,
- * writing only on change — skipped whole when `boardComplete` is false; (6) commit any pending `.backlog/**` changes with a Conventional Commit
- * message and `--no-verify` (design.md decision (l) — Backlog.md's own `auto_commit` stays
- * `false`). `--no-verify` for the same reason every other dispatcher-authored commit carries it:
- * the hooks a commit would run are files in a working tree a dispatched worker may have just
- * written, and running them here would execute that code as the dispatcher.
+ * `Done`, deleting its `task/<id>` branch (AU-8 point 5 — never on the `Blocked` path); (3b) revert
+ * a hand-written `Done` whose branch exists but whose PR GitHub does not report merged (AU-8 point
+ * 7 — the mirror of step 3, left alone when the task carries no branch at all); (3c) block an
+ * orphan `In Progress` — no lock, no slot, no attempt directory, and an `updated_date` older than
+ * `lanes.json`'s `orphanInProgressThresholdHours` (AU-8 point 10); (4) manual cancellation — save
+ * work, THEN kill the worker, THEN release (never any other order, per design.md decision (k));
+ * (5) recompute every parent's derived state via `parent.ts`, writing only on change and deleting
+ * the branch of any parent this step itself closes — skipped whole when `boardComplete` is false.
+ * AU-8's last point: for a Complex parent whose children are all Done, this is also where the ONE
+ * automated close attempt gets enqueued (`parent.ts`'s rules 4/5) — the write this step already
+ * makes moves the parent straight to `Queued`, and the pass's own selection phase (later in this
+ * SAME `runOnce`) may dispatch it before the next pass ever runs;
+ * (6) commit any pending `.backlog/**` changes with a Conventional Commit message and `--no-verify`
+ * (design.md decision (l) — Backlog.md's own `auto_commit` stays `false`). `--no-verify` for the
+ * same reason every other dispatcher-authored commit carries it: the hooks a commit would run are
+ * files in a working tree a dispatched worker may have just written, and running them here would
+ * execute that code as the dispatcher.
  */
 import { deriveParentStatus, type ParentDerivationNode } from './parent.js';
 import { isLockAlive, releaseSlotEntries } from './slots.js';
-import { TASK_STATUS, type DispatchLock, type SlotInfo, type SlotRegistry, type Task, type TaskStatus } from './types.js';
+import {
+  TASK_STATUS,
+  type DispatchLock,
+  type SlotInfo,
+  type SlotRegistry,
+  type Task,
+  type TaskStatus,
+} from './types.js';
 
 // ── Injected collaborators ─────────────────────────────────────────────────────
 
@@ -44,11 +61,31 @@ export interface MaintenanceFs {
   updateSlots(mutate: (current: SlotRegistry) => SlotRegistry): SlotRegistry;
   readLocks(): DispatchLock[];
   removeLock(taskId: string): void;
+  /**
+   * Whether `.backlog/.dispatch/<taskId>/` exists — one of the four AU-8 point 10 orphan checks.
+   * Its presence means the task WAS dispatched at some point, even if no lock or slot survives
+   * today, so it is never an orphan by this definition regardless of `updated_date`.
+   *
+   * OPTIONAL until `dispatch.ts`'s real `fs` collaborator wires it: `runMaintenance`'s step 3c
+   * (the orphan sweep itself) is entirely gated on `MaintenanceContext.orphanInProgressThresholdMs`
+   * being set, so a caller that supplies neither runs exactly as it did before AU-8 point 10.
+   */
+  hasAttemptDir?(taskId: string): boolean;
 }
 
 export interface MaintenanceGh {
   /** True only when the branch has an observed, merged pull request. */
   isPrMerged(branch: string): boolean;
+  /**
+   * The branch's most recent PR state as GitHub reports it (`OPEN`, `CLOSED`, `MERGED`), or `null`
+   * when the branch carries no PR at all. AU-8 point 7's revert comment names this so a person does
+   * not have to open GitHub before deciding whether to re-merge, reopen, or abandon the work.
+   *
+   * OPTIONAL until `dispatch.ts`'s real `gh` collaborator wires it — step 3b only ever calls it
+   * once `MaintenanceGit.branchExists` has already confirmed a branch exists, so an unwired `gh`
+   * never reaches it (see `branchExists`'s own note below).
+   */
+  prState?(branch: string): string | null;
 }
 
 export interface MaintenanceBacklog {
@@ -75,12 +112,57 @@ export interface MaintenanceGit {
    * dispatched per pass, the whole queue starves behind it. Never throws.
    */
   detachSlot(slotPath: string): void;
+  /**
+   * Whether `branch` exists at all, local or remote. AU-8 point 7's ONLY way to tell "a hand-written
+   * `Done` with legitimately no PR" apart from "a hand-written `Done` whose PR GitHub has not
+   * reported merged": a branch that was never pushed can never have a PR either, so `false` here is
+   * what lets that task through untouched.
+   *
+   * OPTIONAL until `dispatch.ts`'s real `git` collaborator wires it: step 3b treats a missing
+   * `branchExists` as "no branch found", which is the same "leave it alone" outcome an unwired
+   * caller got before AU-8 point 7 existed — never a revert nobody asked for.
+   */
+  branchExists?(branch: string): boolean;
+  /**
+   * `git branch -D <branch>` in the main checkout — AU-8 point 5, called only once a task reaches
+   * `Done` within this pass. By that point the slot that held it has already released and detached
+   * (this pass's own step 1/2, or the close that finished it earlier), so the local ref has no
+   * worktree holding it and this cannot collide with git's "branch checked out elsewhere" refusal.
+   * Tolerant of an absent local ref — the common case for a task never checked out in the main
+   * checkout at all — never throws.
+   *
+   * OPTIONAL until wired: `cleanupBranchOnDone` calls it through optional chaining, so an unwired
+   * caller still gets the `Done` transition itself (step 3/5's own job) with no branch cleanup —
+   * never a crash on a collaborator method that does not exist yet.
+   */
+  deleteLocalBranch?(branch: string): void;
+  /**
+   * `git push origin --delete <branch>` — AU-8 point 5's remote half. Tolerant of an already-absent
+   * remote ref: GitHub's "Automatically delete head branches" (enabled 2026-09-08) is the first
+   * layer and routinely beats this call to it, so a missing remote branch is the NORMAL outcome,
+   * not a failure to report. Never throws. OPTIONAL for the same reason as `deleteLocalBranch`.
+   */
+  deleteRemoteBranch?(branch: string): void;
 }
 
 export interface MaintenanceContext {
   now: number;
   /** Lock TTL in ms — a heartbeat older than this is treated as dead even with a live PID. */
   ttlMs: number;
+  /**
+   * AU-8 point 10's fourth orphan check, in ms — `lanes.json`'s `orphanInProgressThresholdHours`
+   * (default 4h) converted by the caller. It is the ONLY thing standing between this sweep and a
+   * live interactive session: a person working a task by hand leaves the exact same absence of
+   * lock, slot and attempt directory an abandoned task does, and survives only because working the
+   * task (writing notes, a plan, a comment) refreshes `updated_date`.
+   *
+   * `undefined` disables step 3c ENTIRELY rather than falling back to a hidden default: until
+   * `dispatch.ts` reads `lanes.json`'s new field and passes it here, no context in the codebase
+   * supplies one, and guessing a number would start blocking `In Progress` tasks in every OTHER
+   * caller's tests the moment this field shipped — a behaviour change nobody asked those callers
+   * to accept. A caller that wants the sweep MUST pass the real value explicitly.
+   */
+  orphanInProgressThresholdMs?: number;
   isPidAlive: (pid: number) => boolean;
   /** A snapshot of every task on the board, as read for this pass. */
   tasks: Task[];
@@ -125,6 +207,12 @@ export interface MaintenanceResult {
   heldForRecovery: string[];
   /** Tasks whose push retries hit `MAX_RECOVERY_ATTEMPTS` this pass: a person must rescue them. */
   exhaustedRecoveries: string[];
+  /** AU-8 point 5: tasks whose `task/<id>` branch this pass deleted (local, then remote) on reaching `Done`. */
+  cleanedUpBranches: string[];
+  /** AU-8 point 7: hand-written `Done` tasks this pass reverted to `In Progress` because GitHub does not report their PR merged. */
+  revertedHandwrittenDone: string[];
+  /** AU-8 point 10: orphan `In Progress` tasks this pass moved to `Blocked`. */
+  orphanInProgressBlocked: string[];
   /**
    * The registry AFTER every release this pass performed. The caller must use THIS for slot
    * acquisition: reading `slots.json` again before maintenance ran (or using the snapshot it was
@@ -144,8 +232,22 @@ const branchFor = (taskId: string): string => `task/${taskId}`;
  */
 export const MAX_RECOVERY_ATTEMPTS = 3;
 
-/** Builds the derivation tree `deriveParentStatus` expects, recursing into grandchildren. */
-function toDerivationNode(taskId: string, tasksById: Record<string, Task>, gh: MaintenanceGh): ParentDerivationNode {
+/**
+ * Builds the derivation tree `deriveParentStatus` expects, recursing into grandchildren.
+ *
+ * AU-8: `tier` and `closeAttempted` are only meaningful for a node that IS a parent (non-empty
+ * `children`), so a leaf gets neither — `deriveParentStatus` never looks at them for a leaf either.
+ * `closeAttempted` is read from `task.attempts` (the filesystem-backed count of
+ * `.backlog/.dispatch/<taskId>/intento-N/` directories `guards.ts`'s attempt cap already uses, via
+ * `attempt.ts`'s `countAttempts`) rather than tracked as a new marker: it is already `true` the
+ * instant the first close-attempt worker is dispatched, and it survives a reconciler restart for
+ * the same reason the attempt cap does — the directories are real files, not in-memory state.
+ */
+function toDerivationNode(
+  taskId: string,
+  tasksById: Record<string, Task>,
+  gh: Pick<MaintenanceGh, 'isPrMerged'>,
+): ParentDerivationNode {
   const children = Object.values(tasksById).filter((task) => task.parentId === taskId);
   const own = tasksById[taskId];
   if (children.length === 0) {
@@ -155,6 +257,8 @@ function toDerivationNode(taskId: string, tasksById: Record<string, Task>, gh: M
     status: own.status,
     children: children.map((child) => toDerivationNode(child.id, tasksById, gh)),
     ownPrMerged: gh.isPrMerged(branchFor(taskId)),
+    tier: own.tier,
+    closeAttempted: own.attempts > 0,
   };
 }
 
@@ -162,7 +266,8 @@ export interface RecomputeParentInput {
   parentId: string;
   /** The board snapshot, keyed by id — children are found by their `parentId`. */
   tasksById: Record<string, Task>;
-  gh: MaintenanceGh;
+  /** Only `isPrMerged` is used: the derivation never needs the branch's PR state text. */
+  gh: Pick<MaintenanceGh, 'isPrMerged'>;
   /** Only `setStatus` is used: a derivation either moves the parent or does nothing at all. */
   backlog: Pick<MaintenanceBacklog, 'setStatus'>;
 }
@@ -181,7 +286,12 @@ export function recomputeParent(input: RecomputeParentInput): RecomputedParent |
   }
 
   const node = toDerivationNode(input.parentId, input.tasksById, input.gh);
-  const newStatus = deriveParentStatus(node.children ?? [], node.ownPrMerged ?? false);
+  const newStatus = deriveParentStatus(
+    node.children ?? [],
+    node.ownPrMerged ?? false,
+    node.tier,
+    node.closeAttempted ?? false,
+  );
   if (newStatus === null || newStatus === parentTask.status) {
     return null;
   }
@@ -199,6 +309,49 @@ function deadWorkerComment(lock: DispatchLock, workSaved: boolean): string {
   return `el worker murió sin cerrar (pid ${pid}); rama ${lock.branch}; trabajo guardado: ${workSaved ? 'sí' : 'no'}`;
 }
 
+/**
+ * AU-8 point 5: deletes the `task/<id>` branch once a task reaches `Done` WITHIN THIS PASS — local
+ * first, then the remote copy if GitHub's own "Automatically delete head branches" has not already
+ * removed it. Called from exactly two places, both a task's own transition TO `Done` (step 3's
+ * generic merged-PR check, and step 5's parent recomputation): never from a transition to
+ * `Blocked`, which is the whole point — a blocked task's branch is the only copy of the work a
+ * person will come back to.
+ */
+function cleanupBranchOnDone(
+  taskId: string,
+  git: Pick<MaintenanceGit, 'deleteLocalBranch' | 'deleteRemoteBranch'>,
+): void {
+  const branch = branchFor(taskId);
+  // Both methods are optional (see their own JSDoc): an unwired `git` collaborator still gets the
+  // `Done` transition itself, just no branch cleanup, rather than a crash on a missing method.
+  git.deleteLocalBranch?.(branch);
+  git.deleteRemoteBranch?.(branch);
+}
+
+/**
+ * AU-8 point 7's revert comment: names the branch and the PR state GitHub reported, so a person can
+ * decide whether to re-merge, reopen, or abandon the work without opening GitHub first.
+ */
+function revertedHandwrittenDoneComment(branch: string, prState: string | null): string {
+  const state = prState ?? 'sin PR';
+  return `Done escrito a mano revertido a In Progress: la rama ${branch} existe pero GitHub no reporta su PR como mergeada (estado: ${state}).`;
+}
+
+/**
+ * AU-8 point 10's `Blocked` comment: names all four checks and their result, so the person releasing
+ * the task can act without investigating — the same reason `deadWorkerComment` above states what it
+ * found rather than just "dead worker".
+ */
+function orphanInProgressComment(taskId: string, ageMs: number, thresholdMs: number): string {
+  const ageHours = (ageMs / 3_600_000).toFixed(1);
+  const thresholdHours = (thresholdMs / 3_600_000).toFixed(1);
+  return (
+    `In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, ` +
+    `sin carpeta de intento .backlog/.dispatch/${taskId}/, y con updated_date de hace ${ageHours}h ` +
+    `(umbral ${thresholdHours}h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.`
+  );
+}
+
 /** Header + body for the board commit. One line per transition in the body, header stays short. */
 export function buildBoardCommitMessage(transitions: readonly string[]): string {
   if (transitions.length === 0) {
@@ -209,7 +362,11 @@ export function buildBoardCommitMessage(transitions: readonly string[]): string 
   }
   // commitlint caps the HEADER at 100 characters, and a pass that moved eight tasks would blow past
   // it with a comma list — so the header counts, and the body enumerates.
-  return [`chore(backlog): sync board state (${transitions.length} transitions)`, '', ...transitions].join('\n');
+  return [
+    `chore(backlog): sync board state (${transitions.length} transitions)`,
+    '',
+    ...transitions,
+  ].join('\n');
 }
 
 /**
@@ -242,23 +399,31 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
     applySlotChange((entries) => releaseSlotEntries(entries, taskId));
   };
   const holdForRecovery = (taskId: string): void => {
-    applySlotChange((entries) => entries.map((slot) => (slot.taskId === taskId ? { ...slot, heldForRecovery: true } : slot)));
+    applySlotChange((entries) =>
+      entries.map((slot) => (slot.taskId === taskId ? { ...slot, heldForRecovery: true } : slot)),
+    );
   };
   const clearRecoveryHold = (slotName: string): void => {
     applySlotChange((entries) =>
-      entries.map((slot) => (slot.name === slotName ? { ...slot, heldForRecovery: false, recoveryAttempts: 0 } : slot)),
+      entries.map((slot) =>
+        slot.name === slotName ? { ...slot, heldForRecovery: false, recoveryAttempts: 0 } : slot,
+      ),
     );
   };
   const countRecoveryAttempt = (slotName: string, attempts: number): void => {
     applySlotChange((entries) =>
-      entries.map((slot) => (slot.name === slotName ? { ...slot, recoveryAttempts: attempts } : slot)),
+      entries.map((slot) =>
+        slot.name === slotName ? { ...slot, recoveryAttempts: attempts } : slot,
+      ),
     );
   };
 
-  // `gh pr view` is a network round-trip per branch, and the same branch is asked about by step 3
-  // and again by every parent derivation below. One answer per branch per pass.
+  // `gh pr view` is a network round-trip per branch, and the same branch is asked about by step 3,
+  // step 3b (point 7's revert check) and every parent derivation below. One answer per branch per
+  // pass. Narrowed to `isPrMerged` only — `prState` is asked at most once per hand-written `Done`,
+  // so it is never worth caching and step 3b calls `ctx.gh.prState` directly.
   const prMergedCache = new Map<string, boolean>();
-  const gh: MaintenanceGh = {
+  const gh: Pick<MaintenanceGh, 'isPrMerged'> = {
     isPrMerged: (branch) => {
       const cached = prMergedCache.get(branch);
       if (cached !== undefined) {
@@ -270,7 +435,9 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
     },
   };
 
-  const tasksById: Record<string, Task> = Object.fromEntries(ctx.tasks.map((task) => [task.id, task]));
+  const tasksById: Record<string, Task> = Object.fromEntries(
+    ctx.tasks.map((task) => [task.id, task]),
+  );
   const transitions: string[] = [];
 
   // ── Step 0: retry the pushes a previous pass could not complete ──
@@ -375,6 +542,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
   // A partial board needs no guard here: this step iterates the tasks it READ, and each decision
   // rests on that task's own status plus its own PR — never on another task's absence.
   const movedToDone: string[] = [];
+  const cleanedUpBranches: string[] = [];
   for (const task of ctx.tasks) {
     if (aliveLocksByTaskId.has(task.id)) {
       continue;
@@ -384,6 +552,79 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
       movedToDone.push(task.id);
       transitions.push(`${task.id} -> ${TASK_STATUS.DONE}`);
       tasksById[task.id] = { ...task, status: TASK_STATUS.DONE };
+      cleanupBranchOnDone(task.id, ctx.git); // AU-8 point 5 — never reached on the Blocked path.
+      cleanedUpBranches.push(task.id);
+    }
+  }
+
+  // ── Step 3b: a hand-written Done GitHub does not report merged is reverted ──
+  // AU-8 point 7, the mirror of step 3 in the opposite direction: step 3 moves `In Progress` to
+  // `Done` on a merged PR; this catches a `Done` that arrived on the board ALREADY set — a person
+  // wrote it by hand — and whose branch exists but whose PR GitHub does not (yet, or ever) report
+  // merged. A task step 3 itself just moved to `Done` above skips here for free: `gh.isPrMerged`
+  // is what put it there, so it reads `true` again and this loop leaves it alone.
+  // A `Done` with NO branch at all is left untouched — that is a task finished by hand with nothing
+  // for GitHub to report on, the legitimate case this step must never disturb.
+  //
+  // `ctx.git.branchExists` is OPTIONAL until `dispatch.ts` wires a real implementation — treated as
+  // "no branch found" when absent, which is the exact same "leave it alone" outcome an unwired
+  // caller got before this step existed (see the method's own JSDoc on `MaintenanceGit`).
+  const revertedHandwrittenDone: string[] = [];
+  for (const task of Object.values(tasksById)) {
+    if (task.status !== TASK_STATUS.DONE || aliveLocksByTaskId.has(task.id)) {
+      continue;
+    }
+    const branch = branchFor(task.id);
+    if (!(ctx.git.branchExists?.(branch) ?? false)) {
+      continue; // no branch, no PR: legitimately done by hand (or `branchExists` is not wired yet).
+    }
+    if (gh.isPrMerged(branch)) {
+      continue; // the branch's PR IS merged — a person wrote Done ahead of step 3, correctly.
+    }
+    const comment = revertedHandwrittenDoneComment(branch, ctx.gh.prState?.(branch) ?? null);
+    ctx.backlog.setStatus(task.id, TASK_STATUS.IN_PROGRESS, comment);
+    transitions.push(`${task.id} -> ${TASK_STATUS.IN_PROGRESS}`);
+    tasksById[task.id] = { ...task, status: TASK_STATUS.IN_PROGRESS };
+    revertedHandwrittenDone.push(task.id);
+  }
+
+  // ── Step 3c: an orphan In Progress — no dispatch footprint at all — is blocked ──
+  // AU-8 point 10, measured against AU-8 itself: a task set to `In Progress` BY HAND in an
+  // interactive session that then ended leaves no lock, no slot, and no attempt directory behind —
+  // today's sweep (step 1) iterates LOCKS, so a task like that is invisible to it. The age check
+  // against `updated_date` is the ONLY defence against killing a LIVE interactive session, which
+  // leaves the exact same absence of lock/slot/attempt-dir; it survives this sweep by refreshing
+  // `updated_date` whenever it writes notes, a plan or a comment. All FOUR conditions must hold —
+  // a live lock or a slot still claiming the task (even one held for recovery, whose lock step 1
+  // already removed) is the dead-worker sweep's territory above, not this one's.
+  //
+  // The WHOLE step is gated on `orphanInProgressThresholdMs` being set, rather than falling back to
+  // a hidden default: until `dispatch.ts` reads `lanes.json`'s new field and passes it through, this
+  // sweep must behave EXACTLY as it did before AU-8 point 10 existed for every caller that has not
+  // wired it — see that field's own JSDoc on `MaintenanceContext`.
+  const orphanInProgressBlocked: string[] = [];
+  const orphanInProgressThresholdMs = ctx.orphanInProgressThresholdMs;
+  if (orphanInProgressThresholdMs !== undefined) {
+    for (const task of Object.values(tasksById)) {
+      if (task.status !== TASK_STATUS.IN_PROGRESS || aliveLocksByTaskId.has(task.id)) {
+        continue;
+      }
+      if (slots.some((slot) => slot.taskId === task.id)) {
+        continue;
+      }
+      if (ctx.fs.hasAttemptDir?.(task.id) ?? false) {
+        continue;
+      }
+      const ageMs = ctx.now - task.updatedAt;
+      if (ageMs <= orphanInProgressThresholdMs) {
+        continue; // could be a live interactive session refreshing updated_date as it works.
+      }
+
+      const comment = orphanInProgressComment(task.id, ageMs, orphanInProgressThresholdMs);
+      ctx.backlog.setStatus(task.id, TASK_STATUS.BLOCKED, comment);
+      transitions.push(`${task.id} -> ${TASK_STATUS.BLOCKED}`);
+      tasksById[task.id] = { ...task, status: TASK_STATUS.BLOCKED };
+      orphanInProgressBlocked.push(task.id);
     }
   }
 
@@ -420,10 +661,14 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
   // answer, it is a wrong one (two children read `Done`, the third dropped and still running →
   // the parent moves to `Done`). The next pass, with a readable board, derives it correctly.
   const parentIds = ctx.boardComplete
-    ? Array.from(new Set(ctx.tasks.filter((task) => task.parentId).map((task) => task.parentId as string))).sort()
+    ? Array.from(
+        new Set(ctx.tasks.filter((task) => task.parentId).map((task) => task.parentId as string)),
+      ).sort()
     : [];
   if (!ctx.boardComplete) {
-    console.warn('maintenance.ts: the board came back incomplete; skipping parent derivation and absence-based cancellation.');
+    console.warn(
+      'maintenance.ts: the board came back incomplete; skipping parent derivation and absence-based cancellation.',
+    );
   }
   for (const parentId of parentIds) {
     const recomputed = recomputeParent({ parentId, tasksById, gh, backlog: ctx.backlog });
@@ -431,6 +676,12 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
       recomputedParents.push(recomputed);
       transitions.push(`${parentId} -> ${recomputed.to}`);
       tasksById[parentId] = { ...tasksById[parentId], status: recomputed.to };
+      if (recomputed.to === TASK_STATUS.DONE) {
+        // AU-8 point 5 applies here too: a parent that reaches Done because every child did, and
+        // its own PR merged, gets the same branch cleanup a leaf task gets from step 3.
+        cleanupBranchOnDone(parentId, ctx.git);
+        cleanedUpBranches.push(parentId);
+      }
     }
   }
 
@@ -463,6 +714,9 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
     recoveredPushes,
     heldForRecovery,
     exhaustedRecoveries,
+    cleanedUpBranches,
+    revertedHandwrittenDone,
+    orphanInProgressBlocked,
     slots: finalRegistry,
   };
 }

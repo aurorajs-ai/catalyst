@@ -24,8 +24,10 @@ import {
   buildPrTitle,
   buildWipCommitMessage,
   checkBoardIntegrity,
+  checkBranchNotMerged,
   checkScope,
   collectAttemptDiff,
+  composePrBody,
   evaluateAcceptanceGate,
   executeClose,
   findOpenPrUrl,
@@ -202,6 +204,115 @@ describe('planClose — failure path', () => {
     const block = plan.find((step) => step.kind === 'block');
     assert.ok(block && block.kind === 'block');
     assert.equal(block.details.terminal, false);
+  });
+});
+
+// ── checkBranchNotMerged (AU-8 point 4) ─────────────────────────────────────────
+
+// Measured incident: two late commits of AU-6.3 were pushed to a branch whose PR was already
+// merged, so they never reached the parent and were silently lost. `checkBranchNotMerged` is the
+// gate a caller runs BEFORE any push: it reuses the SAME `isPrMerged(branch): boolean` seam
+// `maintenance.ts` already asks GitHub with (`realGh`'s collaborator), rather than adding a second
+// way to ask the same question.
+describe('checkBranchNotMerged', () => {
+  it('returns null (proceed as normal) when the branch has no merged PR', () => {
+    const asked: string[] = [];
+    const plan = checkBranchNotMerged({
+      branch: 'task/AU-12',
+      isPrMerged: (branch) => {
+        asked.push(branch);
+        return false;
+      },
+      logPath: '.backlog/.dispatch/AU-12/intento-1/run.log',
+      attempt: 1,
+    });
+    assert.equal(plan, null);
+    assert.deepEqual(asked, ['task/AU-12']);
+  });
+
+  it('returns a block-keep-slot-only plan when the branch already has a merged PR — no save-work, no release', () => {
+    const plan = checkBranchNotMerged({
+      branch: 'task/AU-12',
+      isPrMerged: () => true,
+      logPath: '.backlog/.dispatch/AU-12/intento-2/run.log',
+      attempt: 2,
+    });
+    assert.ok(plan);
+    assert.deepEqual(
+      plan.map((step) => step.kind),
+      ['block-keep-slot'],
+    );
+    const step = plan[0];
+    assert.ok(step.kind === 'block-keep-slot');
+    assert.equal(step.details.reason, 'branch-already-merged');
+    assert.match(step.details.question ?? '', /task\/AU-12/);
+    assert.equal(step.details.branch, 'task/AU-12');
+    assert.equal(step.details.logPath, '.backlog/.dispatch/AU-12/intento-2/run.log');
+    // The attempt that DISCOVERED the merge is 2; a retry (were one ever queued from here) would
+    // be attempt 3 — same `attempt + 1` convention `buildBlockDetails` uses everywhere else.
+    assert.equal(step.details.attempt, 3);
+  });
+
+  it('marks the block terminal once the discovering attempt already reached the cap', () => {
+    const plan = checkBranchNotMerged({
+      branch: 'task/AU-1',
+      isPrMerged: () => true,
+      logPath: '.backlog/.dispatch/AU-1/intento-3/run.log',
+      attempt: 3,
+      maxAttempts: 3,
+    });
+    assert.ok(plan);
+    const step = plan[0];
+    assert.ok(step.kind === 'block-keep-slot');
+    assert.equal(step.details.terminal, true);
+  });
+});
+
+describe('executeClose — a plan that starts directly at block-keep-slot (branch already merged)', () => {
+  it('calls ONLY blockKeepSlot — never saveWork (that would push), never releaseSlot', () => {
+    const { calls, runners } = recordingRunners();
+    const plan = checkBranchNotMerged({
+      branch: 'task/AU-12',
+      isPrMerged: () => true,
+      logPath: '.backlog/.dispatch/AU-12/intento-1/run.log',
+      attempt: 1,
+    });
+    assert.ok(plan);
+
+    const executed = executeClose(plan, runners, {
+      lane: LANE.LOCAL,
+      attempt: 1,
+      branch: 'task/AU-12',
+      logPath: '.backlog/.dispatch/AU-12/intento-1/run.log',
+    });
+
+    assert.deepEqual(executed, ['blockKeepSlot']);
+    assert.deepEqual(calls, ['blockKeepSlot']);
+  });
+
+  // `block` (as opposed to `block-keep-slot`) is not produced by `checkBranchNotMerged` today — it
+  // always keeps the slot, since nothing was ever pushed to release safely against — but the
+  // executor's handling of a plan that starts directly at `block` is exercised here anyway: it used
+  // to be dead code (`planClose` always put `save-work` ahead of it), and a plan reaching it
+  // directly now must still call the runner instead of silently doing nothing.
+  it('a plan starting directly at block (no save-work ahead of it) still calls the block runner', () => {
+    const { calls, runners } = recordingRunners();
+    const details = {
+      reason: 'example',
+      branch: 'task/AU-12',
+      logPath: '.backlog/.dispatch/AU-12/intento-1/run.log',
+      whatToDo: 'n/a',
+      attempt: 2,
+      terminal: false,
+    };
+    const executed = executeClose([{ kind: 'block', details }], runners, {
+      lane: LANE.LOCAL,
+      attempt: 1,
+      branch: 'task/AU-12',
+      logPath: '.backlog/.dispatch/AU-12/intento-1/run.log',
+    });
+    assert.deepEqual(executed, ['block']);
+    assert.deepEqual(calls, ['block']);
   });
 });
 
@@ -623,6 +734,7 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   attempts: 0,
   priority: 0,
   createdAt: 0,
+  updatedAt: 0,
   ...overrides,
 });
 
@@ -1083,7 +1195,7 @@ describe('checkScope — the mirror stays forbidden for the worker itself', () =
 });
 
 describe('runScopeCheck', () => {
-  it('asks git for BOTH the committed diff and the working tree, and passes when all of it was declared', () => {
+  it('asks git for the committed diff, the working tree, AND the .backlog/-scoped diff, and passes when everything checks out', () => {
     const calls: string[][] = [];
     const result = runScopeCheck({
       lane: LANE.LOCAL,
@@ -1091,6 +1203,9 @@ describe('runScopeCheck', () => {
       base: 'main',
       runGit: (args) => {
         calls.push(args);
+        if (args[0] === 'diff' && args.includes('.backlog')) {
+          return '';
+        }
         return args[0] === 'diff' ? 'backend/src/@app/some-bc/x.service.ts\n' : '';
       },
     });
@@ -1098,11 +1213,12 @@ describe('runScopeCheck', () => {
     assert.deepEqual(calls, [
       ['diff', '--name-only', 'main...HEAD'],
       ['status', '--porcelain', '-z', '--untracked-files=all'],
+      ['diff', '--name-only', 'main...HEAD', '--', '.backlog'],
     ]);
     assert.deepEqual(result, { ok: true });
   });
 
-  it("diffs against the parent branch for a subtask, so the parent's own commits are not the child's diff", () => {
+  it("diffs against the parent branch for a subtask, so the parent's own commits are not the child's diff — on BOTH the changed-files check and the .backlog/ re-check", () => {
     const calls: string[][] = [];
     runScopeCheck({
       lane: LANE.LOCAL,
@@ -1114,6 +1230,7 @@ describe('runScopeCheck', () => {
       },
     });
     assert.deepEqual(calls[0], ['diff', '--name-only', 'task/AU-10...HEAD']);
+    assert.deepEqual(calls[2], ['diff', '--name-only', 'task/AU-10...HEAD', '--', '.backlog']);
   });
 
   it('catches an UNCOMMITTED out-of-scope file: the worker never commits, so HEAD alone proves nothing', () => {
@@ -1234,6 +1351,82 @@ describe('runScopeCheck', () => {
     assert.equal(result.ok, false);
     assert.match(result.reason ?? '', /scope/);
   });
+
+  // AU-8 point 6, corrected 2026-09-08: the ORIGINAL reading checked the branch's committed TREE
+  // (`git ls-tree -r --name-only HEAD`) for any `.backlog/` entry at all, which was unsatisfiable —
+  // every task branch forks from `origin/main`, `.backlog/` is tracked on `main`, so EVERY branch's
+  // tree carries the whole board whether the branch ever touched it or not, and the check rejected
+  // every close. The corrected reading asks the narrower, satisfiable question: did the branch's
+  // own COMMITTED HISTORY change a `.backlog/` file, answered with a pathspec-scoped
+  // `git diff <base>...HEAD -- .backlog` — never the tree. A file the branch carries UNCHANGED from
+  // its base (inherited, never touched) causes no conflict when `main` moves again and must pass;
+  // one the branch itself modified conflicts with every board-sync commit that lands on `main`
+  // afterwards, which is the measured incident (a person had to reset such a branch to its
+  // merge-base by hand).
+  for (const lane of [LANE.LOCAL, LANE.FRONTIER]) {
+    it(`${lane}: fails when the branch's diff against its merge-base changes a .backlog/ file`, () => {
+      // The plain (unscoped) diff and status are both empty here on purpose, to isolate this
+      // check's own verdict from `checkScope`'s changed-files check above — in a real run a
+      // `.backlog/` change would already appear in the unscoped diff too, and `checkScope`'s own
+      // `FORBIDDEN_PATHS` entry for `.backlog/` would fail the close first (see "does not bother
+      // running the .backlog/-scoped diff when the changed-files check already failed" below).
+      const result = runScopeCheck({
+        lane,
+        declaredFiles: [],
+        base: 'main',
+        runGit: (args) => {
+          if (args[0] === 'diff' && args.includes('.backlog')) {
+            return '.backlog/tasks/au-1.md\n';
+          }
+          return '';
+        },
+      });
+
+      assert.equal(result.ok, false);
+      assert.equal(result.reason, 'scope-check-failed');
+      assert.match(result.question ?? '', /\.backlog\/tasks\/au-1\.md/);
+    });
+  }
+
+  it('passes when the branch merely INHERITS .backlog/ from its base, untouched — no diff at all, scoped or not', () => {
+    const result = runScopeCheck({
+      lane: LANE.LOCAL,
+      declaredFiles: [],
+      base: 'main',
+      runGit: () => '',
+    });
+    assert.deepEqual(result, { ok: true });
+  });
+
+  it('does not bother running the .backlog/-scoped diff when the changed-files check already failed', () => {
+    const calls: string[][] = [];
+    runScopeCheck({
+      lane: LANE.LOCAL,
+      declaredFiles: [],
+      base: 'main',
+      runGit: (args) => {
+        calls.push(args);
+        return args[0] === 'diff' && !args.includes('.backlog') ? 'undeclared.ts\n' : '';
+      },
+    });
+    assert.ok(!calls.some((call) => call.includes('.backlog')));
+  });
+
+  it('fails closed when the .backlog/-scoped diff itself throws', () => {
+    const result = runScopeCheck({
+      lane: LANE.LOCAL,
+      declaredFiles: [],
+      base: 'main',
+      runGit: (args) => {
+        if (args[0] === 'diff' && args.includes('.backlog')) {
+          throw new Error('fatal: bad revision');
+        }
+        return '';
+      },
+    });
+    assert.equal(result.ok, false);
+    assert.match(result.reason ?? '', /scope/);
+  });
 });
 
 describe('buildPrCreateArgs', () => {
@@ -1264,6 +1457,125 @@ describe('buildPrCreateArgs', () => {
     });
     const baseIndex = args.indexOf('--base');
     assert.equal(args[baseIndex + 1], 'task/AU-10');
+  });
+
+  // AU-8 point 2: with a `taskText` to compose from, the body is `composePrBody`'s rich body, not
+  // the old one-liner.
+  it('composes the rich body from taskText when one is given, instead of the bare one-liner', () => {
+    const taskText = [
+      'Task AU-12 - Fix session expiry redirect',
+      '==================================================',
+      '',
+      'Status: In Progress',
+      '',
+      'Description:',
+      '--------------------------------------------------',
+      'Users are bounced to /login with no message when the session token expires.',
+      '',
+      'Acceptance Criteria:',
+      '--------------------------------------------------',
+      '- [x] #1 Expired-token requests redirect to /login with a visible message',
+      '',
+    ].join('\n');
+    const args = buildPrCreateArgs({
+      task: baseTask(),
+      branch: 'task/AU-12',
+      attempt: 1,
+      title: 'AU-12: Fix session expiry redirect',
+      taskText,
+    });
+    const body = args[args.indexOf('--body') + 1];
+    assert.notEqual(body, 'Dispatched attempt 1 for AU-12.');
+    assert.match(body, /Users are bounced to \/login/);
+    assert.match(body, /Expired-token requests redirect to \/login/);
+  });
+});
+
+// ── composePrBody (AU-8 point 2) ────────────────────────────────────────────────
+
+describe('composePrBody', () => {
+  const view = (overrides: { description?: string; notes?: string; ac?: string[] } = {}): string =>
+    [
+      'Task AU-12 - Fix session expiry redirect',
+      '==================================================',
+      '',
+      'Status: In Progress',
+      '',
+      'Description:',
+      '--------------------------------------------------',
+      overrides.description ?? 'Users are bounced to /login with no message on expiry.',
+      '',
+      'Acceptance Criteria:',
+      '--------------------------------------------------',
+      ...(overrides.ac ?? ['- [x] #1 AC one', '- [ ] #2 AC two']),
+      '',
+      ...(overrides.notes
+        ? [
+            'Implementation Notes:',
+            '--------------------------------------------------',
+            overrides.notes,
+            '',
+          ]
+        : []),
+    ].join('\n');
+
+  it('carries the title, the description, the AC with their checked state, and the attempt count', () => {
+    const body = composePrBody({
+      title: 'AU-12: Fix session expiry redirect',
+      taskId: 'AU-12',
+      taskText: view(),
+      attempt: 1,
+    });
+    assert.match(body, /AU-12: Fix session expiry redirect/);
+    assert.match(body, /Users are bounced to \/login with no message on expiry\./);
+    assert.match(body, /\[x\].*AC one/);
+    assert.match(body, /\[ \].*AC two/);
+    assert.match(body, /1/); // the attempt statistics section names the attempt number
+  });
+
+  it('includes implementation notes when the worker left any', () => {
+    const body = composePrBody({
+      title: 'AU-12',
+      taskId: 'AU-12',
+      taskText: view({ notes: 'Switched the guard to compare against the refreshed token.' }),
+      attempt: 2,
+    });
+    assert.match(body, /Switched the guard to compare against the refreshed token\./);
+  });
+
+  it('omits the implementation-notes section entirely when the worker left none', () => {
+    const body = composePrBody({ title: 'AU-12', taskId: 'AU-12', taskText: view(), attempt: 1 });
+    assert.doesNotMatch(body, /Notas de implementaci[oó]n/i);
+  });
+
+  it('carries attempt statistics, including the cap when one is given', () => {
+    const body = composePrBody({
+      title: 'AU-12',
+      taskId: 'AU-12',
+      taskText: view(),
+      attempt: 2,
+      maxAttempts: 3,
+    });
+    assert.match(body, /2/);
+    assert.match(body, /3/);
+  });
+
+  it('degrades gracefully when the task declares no description and no AC at all', () => {
+    const bareText = [
+      'Task AU-12 - Bare task',
+      '==================================================',
+      '',
+      'Status: In Progress',
+      '',
+    ].join('\n');
+    const body = composePrBody({ title: 'AU-12', taskId: 'AU-12', taskText: bareText, attempt: 1 });
+    assert.equal(typeof body, 'string');
+    assert.ok(body.length > 0);
+  });
+
+  it('falls back to the bare task id when no title is given', () => {
+    const body = composePrBody({ title: null, taskId: 'AU-12', taskText: view(), attempt: 1 });
+    assert.match(body, /AU-12/);
   });
 });
 
