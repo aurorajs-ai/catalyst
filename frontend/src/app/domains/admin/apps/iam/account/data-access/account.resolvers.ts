@@ -6,7 +6,7 @@
  * Overrides codegen scaffold — see excludedFiles en cliter/iam/account.aurora.yaml.
  */
 import { inject } from '@angular/core';
-import { type ResolveFn } from '@angular/router';
+import { RedirectCommand, Router, type ResolveFn } from '@angular/router';
 import {
   buildSortOrder,
   DEFAULT_PAGE_SIZE,
@@ -99,6 +99,7 @@ export const accountDetailResolver: ResolveFn<AccountResolverData | null> = (rou
   const id = route.paramMap.get('id');
   if (!id) return null;
   const { queryObject, objectKey } = ACCOUNT_DETAIL_CONFIG;
+  const router = inject(Router);
   const item$ = queryFindById(queryObject, objectKey, id, {
     constraint: {
       relations: { user: true, tenants: true, roles: true, client: true },
@@ -111,5 +112,12 @@ export const accountDetailResolver: ResolveFn<AccountResolverData | null> = (rou
     tagOptions: optionList$<IamTag>(TAG_LIST_CONFIG),
     clientOptions: optionList$<OAuthClient>(CLIENT_LIST_CONFIG),
     langOptions: langOptions$(),
-  });
+  }).pipe(
+    // AU-2: `item` legitimately comes back null both for "does not exist" and for a read that
+    // failed (toasted upstream by the ErrorLink — see graphql.ts). Either way, redirect before
+    // AccountDetailComponent ever instantiates instead of rendering it with a missing item.
+    map((resolved) =>
+      resolved.item ? resolved : new RedirectCommand(router.createUrlTree(['/iam/account'])),
+    ),
+  );
 };
