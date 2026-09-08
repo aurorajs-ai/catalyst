@@ -7,11 +7,22 @@
  * with no id lists busy slots from `slots.json`). Reads only — never writes board state, a lock,
  * or a slot; a pure spectator over `.backlog/.dispatch/`.
  *
- * The pure helpers (`latestAttemptDirName`, `buildSlotsTable`, `formatSlotsTable`, `readNewBytes`)
- * are unit-tested in `watch.test.ts`. The polling follow loop (`followFile`) and `main` wire real
- * `fs` access around them and are verified manually per tasks.md 3.20 — copy a recorded fixture
- * into a temp `.backlog/.dispatch/<id>/intento-1/run.log` and watch new lines stream as the file
- * grows.
+ * The pure helpers (`latestAttemptDirName`, `buildSlotsTable`, `formatSlotsTable`, `readNewBytes`,
+ * `followTick`) are unit-tested in `watch.test.ts`. The polling follow loop (`followFile`) and
+ * `main` wire real `fs` access around them and are verified manually per tasks.md 3.20 — copy a
+ * recorded fixture into a temp `.backlog/.dispatch/<id>/intento-1/run.log` and watch new lines
+ * stream as the file grows.
+ *
+ * AU-8 point 1: `followFile` used to be a bare `setInterval` with no exit condition at all — two
+ * watchers were measured six hours orphaned after their task's dispatch had already finished,
+ * because nothing ever told the poller to stop. It now stops on its own once the task's lock file
+ * (`locks/<TASK_ID>.json`) disappears — the close removes it as its very last step (`releaseLock`,
+ * `entry.ts`), so "the lock is gone" means "there is nothing left to tail" — but it flushes
+ * whatever `run.log` holds at THAT tick before stopping: a watcher that noticed the lock was gone
+ * and exited without reading the file's final growth would lose exactly the tail of the log, which
+ * is where a failure's explanation usually lives. `followTick` is the pure step that makes both
+ * halves — "read what's new" and "stop after this read" — one atomic decision instead of two racy
+ * ones.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,6 +30,7 @@ import { fileURLToPath } from 'node:url';
 import { findRepoRoot } from '../_catalog-runtime/repo-root.js';
 import { ATTEMPT_DIR_PATTERN } from './attempt.js';
 import { resolveContext } from './entry.js';
+import { lockFilePath } from './slots.js';
 import type { DispatchLock, SlotInfo, SlotRegistry } from './types.js';
 
 const DISPATCH_SUBDIR = '.backlog/.dispatch';
@@ -102,10 +114,68 @@ export function readNewBytes(input: ReadNewBytesInput): ReadNewBytesResult {
   return { content: input.readRange(input.previousSize), newSize: input.currentSize };
 }
 
+export interface FollowTickInput {
+  previousSize: number;
+  currentSize: number;
+  /** Whether the task's dispatch lock file is STILL there at the moment of this tick. */
+  lockExists: boolean;
+  readRange: (start: number) => string;
+}
+
+export interface FollowTickResult {
+  content: string;
+  newSize: number;
+  /**
+   * True once this tick has both read whatever growth there was AND found the lock gone — the
+   * caller stops polling AFTER this tick, never instead of it. `attempt.ts`'s `finish()` renders
+   * the whole `run.log` and `entry.ts`'s close removes the lock only at the very end, once the
+   * slot is released or held (`stopHeartbeat`) — so by the time the lock disappears, the file
+   * already holds everything there is to hold, and this same tick's `readNewBytes` step is what
+   * catches it.
+   */
+  done: boolean;
+}
+
+/**
+ * The pure step behind the stop-on-lock-disappearance follow: reads whatever grew (via
+ * `readNewBytes`) and reports whether this was the LAST read the caller should make. Folding both
+ * decisions into one tick — rather than checking the lock separately, before or after the read — is
+ * what guarantees the tail of the log is never lost: a caller that checked the lock FIRST and
+ * skipped reading once it was gone would exit having thrown away exactly the growth this tick was
+ * meant to flush.
+ */
+export function followTick(input: FollowTickInput): FollowTickResult {
+  const { content, newSize } = readNewBytes(input);
+  return { content, newSize, done: !input.lockExists };
+}
+
 const DEFAULT_POLL_MS = 500;
 
-/** Polls `filePath`'s size and streams newly-appended bytes to `onChunk`. Returns a stoppable timer. */
-export function followFile(filePath: string, onChunk: (content: string) => void, pollMs: number = DEFAULT_POLL_MS): NodeJS.Timeout {
+export interface FollowFileOptions {
+  pollMs?: number;
+  /**
+   * Whether the task's lock is still there — checked once per tick, after the read, per
+   * `followTick`'s ordering. Omitted (the default) means "no exit condition", which is what a
+   * caller with nothing lock-shaped to watch (a plain log tail, a test) gets: `followFile` then
+   * behaves exactly as it did before this option existed, polling forever until the caller clears
+   * the returned timer itself.
+   */
+  lockExists?: () => boolean;
+  /** Called once, after the FINAL chunk (if any) has already reached `onChunk`, right before the poll stops. */
+  onExit?: () => void;
+}
+
+/**
+ * Polls `filePath`'s size and streams newly-appended bytes to `onChunk`. Returns the timer (mostly
+ * for tests that need to clear it early); a real caller with `options.lockExists` set does not need
+ * to hold onto it — the loop clears itself.
+ */
+export function followFile(
+  filePath: string,
+  onChunk: (content: string) => void,
+  options: FollowFileOptions = {},
+): NodeJS.Timeout {
+  const pollMs = options.pollMs ?? DEFAULT_POLL_MS;
   let previousSize = 0;
   try {
     previousSize = fs.statSync(filePath).size;
@@ -113,16 +183,19 @@ export function followFile(filePath: string, onChunk: (content: string) => void,
     previousSize = 0;
   }
 
-  return setInterval(() => {
+  const timer: NodeJS.Timeout = setInterval(() => {
     let currentSize: number;
     try {
       currentSize = fs.statSync(filePath).size;
     } catch {
       return; // the file may not exist yet (attempt just started) — try again next tick.
     }
-    const result = readNewBytes({
+    const result = followTick({
       previousSize,
       currentSize,
+      // No `lockExists` at all means "never stop" — this is what keeps a caller with nothing
+      // lock-shaped to watch working exactly as before this option existed.
+      lockExists: options.lockExists ? options.lockExists() : true,
       readRange: (start) => {
         const fd = fs.openSync(filePath, 'r');
         try {
@@ -138,7 +211,12 @@ export function followFile(filePath: string, onChunk: (content: string) => void,
       onChunk(result.content);
     }
     previousSize = result.newSize;
+    if (result.done) {
+      clearInterval(timer);
+      options.onExit?.();
+    }
   }, pollMs);
+  return timer;
 }
 
 // ── main ────────────────────────────────────────────────────────────────────────
@@ -192,7 +270,16 @@ function main(): void {
   if (fs.existsSync(runLog)) {
     process.stdout.write(fs.readFileSync(runLog, 'utf8'));
   }
-  followFile(runLog, (chunk) => process.stdout.write(chunk));
+
+  // AU-8 point 1: stop on our own once the task's lock is gone, instead of polling forever — two
+  // watchers were measured six hours orphaned after their task had already finished.
+  const lockPath = lockFilePath(dispatchDir, taskId);
+  followFile(runLog, (chunk) => process.stdout.write(chunk), {
+    lockExists: () => fs.existsSync(lockPath),
+    onExit: () => {
+      console.log(`\nbacklog:watch: ${taskId}'s lock is gone; the attempt finished.`);
+    },
+  });
 }
 
 // Guarda de entry-point (mismo patrón que dispatch.ts / release-cli.ts).
