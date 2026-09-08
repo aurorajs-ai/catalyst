@@ -82,9 +82,11 @@ import {
 import {
   PR_MERGE_STATE,
   recomputeParent,
+  REMOTE_BRANCH_DELETE_RESULT,
   type MaintenanceContext,
   type MaintenanceGit,
   type PrMergeState,
+  type RemoteBranchDeleteResult,
 } from './maintenance.js';
 import { notify, type OsascriptRunner } from './notify.js';
 import {
@@ -474,6 +476,15 @@ export function describeExecFailure(error: unknown): string {
  */
 const BOARD_BUSY_PATTERN = /being modified by another process/i;
 
+/**
+ * Git's own wording for "the remote ref this push tried to delete does not exist" (verified against
+ * the real CLI's stderr — the existing `realGit — deleteRemoteBranch` test fixture below). Matched
+ * against the failure's `.message` — real `execFileSync` failures fold stderr into that string via
+ * `describeExecFailure`'s wrapping `run`, and an injected test `run` throws the raw string directly,
+ * so one pattern covers both.
+ */
+const REMOTE_REF_ALREADY_GONE_PATTERN = /remote ref does not exist/i;
+
 export interface BoardWriteRetryOptions {
   /** Total tries, including the first one. Real callers pass 6. */
   attempts: number;
@@ -719,13 +730,23 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
         // fail the `Done` transition it runs alongside.
       }
     },
-    deleteRemoteBranch: (branch: string): void => {
+    deleteRemoteBranch: (branch: string): RemoteBranchDeleteResult => {
       try {
         run('git', ['push', 'origin', '--delete', branch], mainCheckoutPath);
-      } catch {
-        // Tolerant by design: GitHub's own "Automatically delete head branches" (enabled
-        // 2026-09-08) routinely beats this call to it, so an already-absent remote ref is the
-        // NORMAL outcome, not a failure to report.
+        return REMOTE_BRANCH_DELETE_RESULT.DELETED;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (REMOTE_REF_ALREADY_GONE_PATTERN.test(message)) {
+          // GitHub's own "Automatically delete head branches" (enabled 2026-09-08) routinely beats
+          // this call to it — the NORMAL outcome, not a failure to report.
+          return REMOTE_BRANCH_DELETE_RESULT.ALREADY_GONE;
+        }
+        // A REAL failure (bad auth, a protected-branch rule, a network timeout) — defect 7,
+        // 2026-09-08: this used to be swallowed identically to the "already gone" case above, so
+        // the remote ref stayed alive with no log line and no honest signal in the result. See
+        // `maintenance.ts`'s `cleanupBranchOnDone` for what this outcome now does with it.
+        console.error(`dispatch.ts: git push origin --delete ${branch} failed:`, message);
+        return REMOTE_BRANCH_DELETE_RESULT.FAILED;
       }
     },
   };

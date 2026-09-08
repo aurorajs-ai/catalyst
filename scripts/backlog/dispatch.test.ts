@@ -36,6 +36,7 @@ import {
   withBoardWriteRetry,
 } from './dispatch.js';
 import { type SingleFlightResult } from './entry.js';
+import { REMOTE_BRANCH_DELETE_RESULT } from './maintenance.js';
 import {
   EXECUTION_PATH,
   LANE,
@@ -1299,27 +1300,55 @@ describe('realGit — deleteLocalBranch', () => {
 });
 
 describe('realGit — deleteRemoteBranch', () => {
-  it('runs git push origin --delete in the main checkout', () => {
+  it('runs git push origin --delete in the main checkout and reports it deleted', () => {
     const recorded: RunCall[] = [];
-    realGit(MAIN_CHECKOUT, {
+    const result = realGit(MAIN_CHECKOUT, {
       run: (command, args, cwd) => recorded.push({ command, args, cwd }),
     }).deleteRemoteBranch?.('task/AU-12');
 
     assert.deepEqual(recorded, [
       { command: 'git', args: ['push', 'origin', '--delete', 'task/AU-12'], cwd: MAIN_CHECKOUT },
     ]);
+    assert.equal(result, REMOTE_BRANCH_DELETE_RESULT.DELETED);
   });
 
   // GitHub's "Automatically delete head branches" (enabled 2026-09-08) routinely beats this call
   // to it — a missing remote ref is the NORMAL outcome here, never a failure to report.
-  it('never throws when the remote ref is already gone', () => {
-    assert.doesNotThrow(() =>
-      realGit(MAIN_CHECKOUT, {
+  it('never throws, and reports "already-gone", when the remote ref is already gone', () => {
+    let result: unknown;
+    assert.doesNotThrow(() => {
+      result = realGit(MAIN_CHECKOUT, {
         run: () => {
           throw new Error("error: unable to delete 'task/AU-12': remote ref does not exist");
         },
-      }).deleteRemoteBranch?.('task/AU-12'),
-    );
+      }).deleteRemoteBranch?.('task/AU-12');
+    });
+    assert.equal(result, REMOTE_BRANCH_DELETE_RESULT.ALREADY_GONE);
+  });
+
+  // Defect 7 (2026-09-08): a REAL failure (bad auth, a protected-branch rule, a network timeout)
+  // must be distinguishable from the "already gone" case above — swallowing both identically left
+  // the remote ref alive with no log line and no honest signal for `MaintenanceResult`.
+  it('never throws, but reports "failed" and logs it, on a genuine push failure', () => {
+    const errors: unknown[] = [];
+    const originalConsoleError = console.error;
+    console.error = (...args: unknown[]) => {
+      errors.push(args);
+    };
+    let result: unknown;
+    try {
+      assert.doesNotThrow(() => {
+        result = realGit(MAIN_CHECKOUT, {
+          run: () => {
+            throw new Error('error: failed to push some refs (permission denied)');
+          },
+        }).deleteRemoteBranch?.('task/AU-12');
+      });
+    } finally {
+      console.error = originalConsoleError;
+    }
+    assert.equal(result, REMOTE_BRANCH_DELETE_RESULT.FAILED);
+    assert.equal(errors.length, 1);
   });
 });
 
