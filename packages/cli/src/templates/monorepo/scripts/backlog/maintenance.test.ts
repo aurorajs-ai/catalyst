@@ -604,6 +604,7 @@ describe('runMaintenance — branch cleanup on Done', () => {
         makeTask({ id: 'AU-31', parentId: 'AU-30', status: TASK_STATUS.DONE }),
       ],
       isPrMerged: (branch) => branch === 'task/AU-30',
+      mergedState: (branch) => (branch === 'task/AU-30' ? 'merged' : 'not-merged'),
       branchHasUnmergedCommits: (branch) => branch === 'task/AU-30',
     });
 
@@ -1009,6 +1010,7 @@ describe('runMaintenance — parent recomputation', () => {
         makeTask({ id: 'AU-12', parentId: 'AU-10', status: TASK_STATUS.DONE }),
       ],
       isPrMerged: () => false,
+      mergedState: () => 'not-merged',
     });
 
     const result = runMaintenance(collaborators.ctx);
@@ -1181,14 +1183,14 @@ describe('recomputeParent', () => {
     const unmerged = recomputeParent({
       parentId: 'AU-10',
       tasksById,
-      gh: { isPrMerged: () => false },
+      gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
       backlog: { setStatus: () => {} },
       fs: fakeCloseAttemptFs(),
     });
     const merged = recomputeParent({
       parentId: 'AU-10',
       tasksById,
-      gh: { isPrMerged: () => true },
+      gh: { isPrMerged: () => true, mergedState: () => 'merged' },
       backlog: { setStatus: () => {} },
       fs: fakeCloseAttemptFs(),
     });
@@ -1197,11 +1199,45 @@ describe('recomputeParent', () => {
     assert.deepEqual(merged, { id: 'AU-10', from: TASK_STATUS.IN_PROGRESS, to: TASK_STATUS.DONE });
   });
 
+  // F1 [BLOCKER] (2026-09-08): `isPrMerged` collapses "confirmed not merged" and "gh outage" into
+  // the SAME `false` — see `MaintenanceGh.mergedState`'s own JSDoc for the identical trap step 3b
+  // was built to avoid. Before this fix, an all-Done parent whose own merge state is genuinely
+  // UNKNOWN (a `gh` outage) read that `false` as "confirmed not merged", derived `In Progress` (or,
+  // for a Complex parent, `Queued` — burning the one-shot close-attempt marker), and wrote it
+  // because the derived status differs from the board's actual `Done`.
+  it('derives nothing when a gh outage hides whether the all-Done parent is really merged (F1)', () => {
+    const edits: Array<[string, string]> = [];
+    const result = recomputeParent({
+      parentId: 'AU-10',
+      tasksById: parentAndChild(TASK_STATUS.DONE, TASK_STATUS.DONE),
+      gh: { isPrMerged: () => false, mergedState: () => 'unknown' },
+      backlog: { setStatus: (id, status) => edits.push([id, status]) },
+      fs: fakeCloseAttemptFs(),
+    });
+
+    assert.equal(result, null, 'a gh outage must never be read as a confirmed not-merged answer');
+    assert.deepEqual(edits, [], 'the board Done status must survive an unanswerable gh outage');
+  });
+
+  it('an unwired mergedState (caller predates AU-8) is treated the same as an outage — derives nothing', () => {
+    const edits: Array<[string, string]> = [];
+    const result = recomputeParent({
+      parentId: 'AU-10',
+      tasksById: parentAndChild(TASK_STATUS.DONE, TASK_STATUS.DONE),
+      gh: { isPrMerged: () => false },
+      backlog: { setStatus: (id, status) => edits.push([id, status]) },
+      fs: fakeCloseAttemptFs(),
+    });
+
+    assert.equal(result, null);
+    assert.deepEqual(edits, []);
+  });
+
   it('is a no-op for a task with no children — a leaf has nothing to derive from', () => {
     const result = recomputeParent({
       parentId: 'AU-10',
       tasksById: { 'AU-10': makeTask({ id: 'AU-10', status: TASK_STATUS.IN_PROGRESS }) },
-      gh: { isPrMerged: () => true },
+      gh: { isPrMerged: () => true, mergedState: () => 'merged' },
       backlog: { setStatus: () => {} },
       fs: fakeCloseAttemptFs(),
     });
@@ -1237,7 +1273,7 @@ describe('recomputeParent', () => {
       const result = recomputeParent({
         parentId: 'AU-10',
         tasksById: complexParentAndChild(TASK_STATUS.IN_PROGRESS),
-        gh: { isPrMerged: () => false },
+        gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
         backlog: { setStatus: (id, status) => edits.push([id, status]) },
         fs,
       });
@@ -1260,7 +1296,7 @@ describe('recomputeParent', () => {
       const result = recomputeParent({
         parentId: 'AU-10',
         tasksById: complexParentAndChild(TASK_STATUS.IN_PROGRESS),
-        gh: { isPrMerged: () => false },
+        gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
         backlog: { setStatus: (id, status) => edits.push([id, status]) },
         fs: fakeCloseAttemptFs(['AU-10']),
       });
@@ -1274,7 +1310,7 @@ describe('recomputeParent', () => {
       const result = recomputeParent({
         parentId: 'AU-10',
         tasksById: complexParentAndChild(TASK_STATUS.BLOCKED),
-        gh: { isPrMerged: () => false },
+        gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
         backlog: { setStatus: (id, status) => edits.push([id, status]) },
         fs: fakeCloseAttemptFs(['AU-10']),
       });
@@ -1287,7 +1323,7 @@ describe('recomputeParent', () => {
       const result = recomputeParent({
         parentId: 'AU-10',
         tasksById: complexParentAndChild(TASK_STATUS.IN_PROGRESS),
-        gh: { isPrMerged: () => true },
+        gh: { isPrMerged: () => true, mergedState: () => 'merged' },
         backlog: { setStatus: () => {} },
         fs: fakeCloseAttemptFs(['AU-10']),
       });
@@ -1311,7 +1347,7 @@ describe('recomputeParent', () => {
       const firstPass = recomputeParent({
         parentId: 'AU-10',
         tasksById: { 'AU-10': parent(TASK_STATUS.IN_PROGRESS), 'AU-11': child },
-        gh: { isPrMerged: () => false },
+        gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
         backlog: { setStatus: () => {} },
         fs,
       });
@@ -1326,7 +1362,7 @@ describe('recomputeParent', () => {
       const secondPass = recomputeParent({
         parentId: 'AU-10',
         tasksById: { 'AU-10': parent(TASK_STATUS.BLOCKED), 'AU-11': child },
-        gh: { isPrMerged: () => false },
+        gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
         backlog: { setStatus: () => {} },
         fs,
       });
@@ -1334,6 +1370,56 @@ describe('recomputeParent', () => {
         secondPass,
         null,
         'the durable enqueue marker set on the first pass must survive a dispatch that never created an attempt directory',
+      );
+    });
+
+    // F1 [BLOCKER] (2026-09-08): the worse half of the same gh-outage bug — for a Complex parent
+    // this path is rule 4 (`Queued`), which also burns the one-shot `markCloseAttemptEnqueued`
+    // marker. A `gh` outage must never be able to consume that marker: it must derive nothing at
+    // all, exactly like the non-Complex case above.
+    it('does not enqueue a close attempt, and does not burn the one-shot marker, on a gh outage (F1)', () => {
+      const edits: Array<[string, string]> = [];
+      const fs = fakeCloseAttemptFs();
+      const result = recomputeParent({
+        parentId: 'AU-10',
+        tasksById: complexParentAndChild(TASK_STATUS.IN_PROGRESS),
+        gh: { isPrMerged: () => false, mergedState: () => 'unknown' },
+        backlog: { setStatus: (id, status) => edits.push([id, status]) },
+        fs,
+      });
+
+      assert.equal(result, null, 'an unanswerable gh outage must not enqueue a close attempt');
+      assert.deepEqual(edits, []);
+      assert.equal(
+        fs.hasCloseAttemptBeenEnqueued('AU-10'),
+        false,
+        'the irreversible one-shot marker must survive an outage untouched — a merged parent must still get its automated close later',
+      );
+    });
+
+    // F2 [MEDIUM] (2026-09-08): the marker must be written the instant rule 4's derivation fires,
+    // not only when that derivation also CHANGES the board. A person can set a Complex parent to
+    // `Queued` by hand (the release flow, section 10) while children are still running; once the
+    // last one finishes, rule 4 derives `Queued` again — same as the board already reads — and the
+    // early "nothing changed" return must not skip the marker, or a later `Blocked` close-attempt
+    // report gets silently re-queued on the NEXT pass (the marker would still read `false`).
+    it('marks the close attempt enqueued even when the board already reads Queued (F2)', () => {
+      const edits: Array<[string, string]> = [];
+      const fs = fakeCloseAttemptFs();
+      const result = recomputeParent({
+        parentId: 'AU-10',
+        tasksById: complexParentAndChild(TASK_STATUS.QUEUED),
+        gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
+        backlog: { setStatus: (id, status) => edits.push([id, status]) },
+        fs,
+      });
+
+      assert.equal(result, null, 'no board write: the derived status already matches Queued');
+      assert.deepEqual(edits, []);
+      assert.equal(
+        fs.hasCloseAttemptBeenEnqueued('AU-10'),
+        true,
+        'rule 4 fired even though the status did not change, so the marker must still be recorded — otherwise a later Blocked close-attempt report gets clobbered back to Queued on the next pass',
       );
     });
   });
