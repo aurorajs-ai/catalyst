@@ -1364,7 +1364,7 @@ describe('realGit — branchHasUnmergedCommits', () => {
     assert.deepEqual(
       recorded.map((call) => call.args),
       [
-        ['rev-parse', '--verify', '--quiet', 'refs/remotes/origin/task/AU-20'],
+        ['rev-parse', '--verify', 'refs/remotes/origin/task/AU-20'],
         ['merge-base', '--is-ancestor', 'origin/task/AU-20', 'origin/main'],
       ],
     );
@@ -1385,14 +1385,50 @@ describe('realGit — branchHasUnmergedCommits', () => {
     assert.equal(result, true);
   });
 
+  // Measured (2026-09-08): `git rev-parse --verify <ref>` (no `--quiet`) fails a genuinely absent
+  // ref with EXACTLY this wording — a fixed git message, not a guess — so it is the one signal safe
+  // to read as "confirmed absent, nothing to lose".
   it('reports false when the remote-tracking ref does not exist at all — nothing left to lose', () => {
     const result = realGit(MAIN_CHECKOUT, {
       run: () => {
-        throw new Error("fatal: bad revision 'refs/remotes/origin/task/AU-20'");
+        throw new Error(
+          'Command failed: git rev-parse --verify refs/remotes/origin/task/AU-20\nfatal: Needed a single revision\n',
+        );
       },
     }).branchHasUnmergedCommits?.('task/AU-20', 'origin/main');
 
     assert.equal(result, false);
+  });
+
+  // S2 [LOW] (2026-09-08): the previous version read ANY `rev-parse` failure the same way as a
+  // confirmed-absent ref — a missing `git` binary, a broken checkout, a corrupted repo all
+  // silently AUTHORISED the delete on a question they never actually answered. Only the fixed
+  // "Needed a single revision" wording above may say "nothing to lose"; everything else must fail
+  // in the SAME safe direction as the merge-base check below (refuse).
+  it('refuses (fails safe) when rev-parse fails for a reason OTHER than a confirmed-absent ref (S2)', () => {
+    const result = realGit(MAIN_CHECKOUT, {
+      run: () => {
+        throw new Error('spawnSync git ENOENT');
+      },
+    }).branchHasUnmergedCommits?.('task/AU-20', 'origin/main');
+
+    assert.equal(
+      result,
+      true,
+      'a git-binary-missing failure must never be read as "nothing to lose"',
+    );
+  });
+
+  it('also refuses when rev-parse fails on a broken checkout, not merely a missing git binary (S2)', () => {
+    const result = realGit(MAIN_CHECKOUT, {
+      run: () => {
+        throw new Error(
+          'Command failed: git rev-parse --verify refs/remotes/origin/task/AU-20\nfatal: not a git repository (or any of the parent directories): .git\n',
+        );
+      },
+    }).branchHasUnmergedCommits?.('task/AU-20', 'origin/main');
+
+    assert.equal(result, true);
   });
 
   it('refuses (fails safe) when the comparison itself cannot be run — a bad or missing base ref', () => {
