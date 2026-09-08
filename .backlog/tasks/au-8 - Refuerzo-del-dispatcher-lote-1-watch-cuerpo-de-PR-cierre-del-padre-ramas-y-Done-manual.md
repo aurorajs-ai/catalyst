@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-08 10:31'
-updated_date: '2026-09-08 10:33'
+updated_date: '2026-09-08 10:42'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -67,4 +67,6 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Punto 8, medido al crear esta misma tarea (2026-09-08): Backlog.md REUTILIZA el id de una tarea archivada (la sonda de guard 4 fue AU-8, se archivo, y esta tarea recibio AU-8). El dispatcher indexa por id: .backlog/.dispatch/<id>/intento-N alimenta countAttempts (guard 5) y <id>.log acumula el log del callback, asi que una tarea nueva heredaria los intentos y el log de la archivada; con tres intentos previos quedaria bloqueada sin haber corrido. Aqui no ocurrio porque la sonda nunca llego a tener carpeta de intento, y su log se renombro a mano. Arreglo propuesto: al lanzar, si existe .backlog/.dispatch/<id>/ y su primer intento es anterior a la fecha de creacion de la tarea (campo Created de task view), archivar esa carpeta como <id>.archived-<timestamp>/ antes de contar intentos; lo mismo con <id>.log.
+
+Punto 9, aprobado por la persona (2026-09-08): hook PreToolUse en .claude/hooks/ (mismo patron que inject-prompt-context) que intercepte 'backlog task edit <id>' y rechace la edicion cuando la tarea no este en To Do ni en Blocked y el comando lleve -d/--desc, --ac, --remove-ac, --dod, -l/--labels, --parent o --depends-on, con el mensaje: alcance congelado; crea una tarea nueva con --ref <id>. Notas, comentarios, --check-ac, --plan y -s siguen permitidos. Blocked queda exento porque liberar una tarea puede exigir corregir tier o descripcion. Capa 1 (regla en el skill catalyst-backlog) entra ya en una PR de docs.
 <!-- SECTION:NOTES:END -->
