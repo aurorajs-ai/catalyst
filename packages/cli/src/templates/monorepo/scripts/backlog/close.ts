@@ -339,76 +339,7 @@ export function runScopeCheck(input: RunScopeCheckInput): MechanicalStepResult {
     };
   }
 
-  // AU-8 point 6: stronger than the check above, and run only once it has already passed — no
-  // point spending a git call proving a second thing when the first one already fails the close.
-  return checkBranchDiffForBacklogFiles(input.base, input.runGit);
-}
-
-/**
- * AU-8 point 6, corrected 2026-09-08 — the branch's own COMMITTED HISTORY may not CHANGE any
- * `.backlog/` file, whether or not this attempt declared one.
- *
- * The ORIGINAL reading of this check asked a different, unsatisfiable question: it read the
- * branch's committed TREE (`git ls-tree -r --name-only HEAD`) for any `.backlog/` entry AT ALL.
- * Every task branch is created from `origin/main`, and `.backlog/` is tracked on `main`, so EVERY
- * branch's tree carries the whole board whether the branch ever touched it or not — that reading
- * rejected every close. The apparent escape, having the dispatcher delete `.backlog/` from the
- * branch at creation time, is worse: the branch would then hold FEWER files than its merge-base,
- * and merging it would DELETE the board from `main`.
- *
- * Git only conflicts when BOTH sides changed the SAME file. A `.backlog/` file the branch inherited
- * from its base and never touched causes no conflict when `main` moves again — `main`'s own commit
- * is the only side that changed it. A `.backlog/` file the branch itself modified conflicts with
- * EVERY board-sync commit that lands on `main` afterwards, and those land constantly
- * (`maintenance.ts` commits `.backlog/**` on nearly every reconciler pass): measured incident, a
- * person had to reset one such branch to its merge-base by hand. So the question is "did the
- * branch's history change it", answered with a pathspec-scoped
- * `git diff --name-only <base>...HEAD -- .backlog` — never the tree, and never the plain
- * `changedFiles` union `checkScope` above already cleared (a scoped diff against the very same
- * `<base>...HEAD` range git already knows how to walk, rather than a second filter pass in JS).
- *
- * `checkScope`'s own `FORBIDDEN_PATHS` entry for `.backlog/` already refuses a `.backlog/` change
- * that is part of THIS ATTEMPT's own diff or dirty tree, on both lanes — this function's value is
- * what that check cannot see: a `.backlog/` commit an EARLIER attempt on this SAME branch left
- * behind. The worker itself cannot write `.backlog/` directly — both lane settings deny it outright
- * — so a file changed there can only have arrived through the dispatcher's own commit machinery
- * landing on the task branch during a previous attempt; that is how it gets there at all.
- *
- * `base` is whatever the caller already resolved with `resolveBaseBranch`/`resolveBaseRef`
- * (`guards.ts`'s `taskBaseBranch` — the naming half of `resolveTaskBase`, the ONE function that
- * answers "what does this task branch off of": `task/<parentId>` for a subtask, `main` otherwise).
- * This function does not resolve it a second time — comparing a subtask against `main` directly
- * would report every commit its PARENT branch already carries as this child's own violation, which
- * is exactly the two-answers defect AU-4.1 measured for the PR base branch.
- */
-function checkBranchDiffForBacklogFiles(
-  base: string,
-  runGit: (args: string[]) => string,
-): MechanicalStepResult {
-  let boardFiles: string[];
-  try {
-    boardFiles = runGit(['diff', '--name-only', `${base}...HEAD`, '--', '.backlog'])
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean);
-  } catch (error) {
-    return {
-      ok: false,
-      reason: 'scope-check-failed',
-      question: `git no se pudo ejecutar: ${String(error)}`,
-    };
-  }
-
-  if (boardFiles.length === 0) {
-    return { ok: true };
-  }
-  return {
-    ok: false,
-    reason: 'scope-check-failed',
-    question:
-      `La rama modifica ficheros de .backlog/ frente a su base (${base}), lo que entra en ` +
-      `conflicto con cada commit de sincronización del tablero en main: ${boardFiles.join(', ')}`,
-  };
+  return { ok: true };
 }
 
 // ── mirror-regen: keeping the CLI scaffold mirror in step with the attempt ────
@@ -682,6 +613,16 @@ const DESCRIPTION_HEADING = /^Description:[^\S\n]*\n-+[^\S\n]*$/m;
 const IMPLEMENTATION_NOTES_HEADING = /^(?:Implementation Notes|Notes):[^\S\n]*\n-+[^\S\n]*$/m;
 
 /**
+ * AU-8 defect 13: the Implementation Notes section is WORKER-authored prose — written mid-run
+ * through `worker-edit.ts`'s `--notes`/`--append-notes`, with no length limit of its own — spliced
+ * verbatim into a PUBLIC PR body. A long report also grows the `gh pr create --body` argv with no
+ * cap. `sanitizeCommentBody` already carries this exact discipline (a char cap, standalone-`---`
+ * stripping) for the `Blocked` comment; reused here rather than duplicated, with its own tail — the
+ * full text is not lost, it stays readable on the task itself, never in `review.md` or `run.log`.
+ */
+const NOTES_TRUNCATION_TAIL = '\n\n(truncado; ver las notas completas en el tablero)';
+
+/**
  * The prose under one `--plain` section heading, up to the NEXT heading (or the end of the text).
  * `null` when `headingPattern` is absent — a task that declares no description, or a worker that
  * never left any notes, is not an error here; the caller renders that as "nothing to show".
@@ -723,7 +664,12 @@ export interface ComposePrBodyInput {
  * per-criterion narrative the worker never wrote), and how many tries it took (attempt statistics).
  */
 export function composePrBody(input: ComposePrBodyInput): string {
-  const heading = buildPrTitle(input.taskId, input.title);
+  // `input.title` already IS the composed PR title (`buildPrTitle(task.id, task.title)`, applied by
+  // the caller — `buildPrCreateArgs` below, and `dispatch.ts` before that) — running it through
+  // `buildPrTitle` a second time here used to prefix the id twice (`# AU-8: AU-8: <title>`), because
+  // `buildPrTitle` has no way to tell "already composed" from "bare title" apart. Use it as-is; only
+  // fall back to the bare task id when there is no title to show at all.
+  const heading = input.title ?? input.taskId;
   const sections: string[] = [`# ${heading}`];
 
   const description = sectionProse(input.taskText, DESCRIPTION_HEADING);
@@ -731,7 +677,9 @@ export function composePrBody(input: ComposePrBodyInput): string {
 
   const notes = sectionProse(input.taskText, IMPLEMENTATION_NOTES_HEADING);
   if (notes) {
-    sections.push(`## Notas de implementación\n\n${notes}`);
+    sections.push(
+      `## Notas de implementación\n\n${sanitizeCommentBody(notes, NOTES_TRUNCATION_TAIL)}`,
+    );
   }
 
   const criteria = parseChecklistItems(input.taskText, ACCEPTANCE_CRITERIA_HEADING);

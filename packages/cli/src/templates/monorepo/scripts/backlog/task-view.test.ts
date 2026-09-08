@@ -414,8 +414,24 @@ describe('parseTaskView — priority, age and attempts', () => {
     assert.equal(task.updatedAt, Date.parse('2026-09-06T14:57:00Z'));
   });
 
-  it('reports updatedAt as 0 when the view carries no Updated: line', () => {
-    assert.equal(parseTaskView({ id: 'AU-1', output: QUEUED_VIEW, attempts: 0 }).updatedAt, 0);
+  // AU-8 defect 4 [MEDIUM-HIGH]: measured against the real CLI — `backlog task view AU-9 --plain`
+  // emits NO `Updated:` line at all when a task has never been edited since creation (its
+  // frontmatter carries `created_date` only). `updatedAt: 0` used to be the fallback, and `0` reads
+  // as INFINITELY old to the orphan sweep's `now - updatedAt` age check (`maintenance.ts`'s step
+  // 3c) — a fresh, correctly-triaged task created directly in an active status (a shape the backlog
+  // skill documents) would be blocked as an orphan on its very first pass.
+  it('falls back to createdAt when the view carries no Updated: line — never 0, which reads as infinitely old', () => {
+    const task = parseTaskView({ id: 'AU-1', output: QUEUED_VIEW, attempts: 0 });
+    assert.equal(
+      task.updatedAt,
+      task.createdAt,
+      'a task never edited since creation has no timestamp more recent than its own creation',
+    );
+    assert.notEqual(
+      task.updatedAt,
+      0,
+      'QUEUED_VIEW carries a real Created: line — 0 is never right',
+    );
   });
 });
 

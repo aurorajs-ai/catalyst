@@ -33,6 +33,7 @@ import {
   resetInjectorCache,
   RESOLVE_LANE_REFUSAL,
   resolveLane,
+  resolveOrphanInProgressThresholdMs,
   sanitizeInheritedEnv,
   settingsAllowRulesToDeny,
   settingSourcesFlag,
@@ -240,6 +241,67 @@ describe('loadLaneConfig', () => {
         () => loadLaneConfig(file),
         /expected a number at "orphanInProgressThresholdHours"/,
       );
+    });
+
+    // Defect 12 (2026-09-08): `0` is the value an operator reaches for to turn the sweep off, not
+    // an invalid one — `loadLaneConfig` must accept it (the "off" translation itself happens in
+    // `resolveOrphanInProgressThresholdMs`, tested separately below).
+    const writeLanesJsonWithOrphanThreshold = (orphanInProgressThresholdHours: number): string => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'backlog-lanes-'));
+      const file = path.join(dir, 'lanes.json');
+      fs.writeFileSync(
+        file,
+        JSON.stringify({
+          slotsRoot: '.claude/worktrees',
+          slots: ['dispatch-a'],
+          attempts: 3,
+          orphanInProgressThresholdHours,
+          lanes: {
+            local: {
+              settings: 'scripts/backlog/lanes/local.settings.json',
+              maxParallel: 1,
+              effort: 'medium',
+              maxTurns: 40,
+              timeoutMinutes: 30,
+              healthCheckUrl: 'http://localhost:1234',
+              reviewerModel: 'sonnet',
+            },
+            frontier: {
+              settings: 'scripts/backlog/lanes/frontier.settings.json',
+              maxParallel: 2,
+              model: { direct: 'sonnet', sdd: 'opus' },
+              maxTurns: 120,
+              timeoutMinutes: 90,
+            },
+          },
+        }),
+      );
+      return file;
+    };
+
+    it('accepts 0 as a legal value — the operator turning the sweep off', () => {
+      assert.equal(
+        loadLaneConfig(writeLanesJsonWithOrphanThreshold(0)).orphanInProgressThresholdHours,
+        0,
+      );
+    });
+
+    it('rejects a negative value — a duration cannot be negative', () => {
+      assert.throws(
+        () => loadLaneConfig(writeLanesJsonWithOrphanThreshold(-1)),
+        /expected a non-negative number at "orphanInProgressThresholdHours"/,
+      );
+    });
+  });
+
+  describe('resolveOrphanInProgressThresholdMs', () => {
+    it('converts 0 hours to undefined — step 3c\'s own "disabled" signal, not the most aggressive threshold', () => {
+      assert.equal(resolveOrphanInProgressThresholdMs(0), undefined);
+    });
+
+    it('converts a positive value to milliseconds as-is', () => {
+      assert.equal(resolveOrphanInProgressThresholdMs(4), 4 * 3_600_000);
+      assert.equal(resolveOrphanInProgressThresholdMs(8), 8 * 3_600_000);
     });
   });
 

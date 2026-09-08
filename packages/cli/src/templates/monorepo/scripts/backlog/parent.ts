@@ -32,13 +32,23 @@
  * see the SAME "all Done, not merged" children on every single pass and re-derive `Queued` even
  * while a close attempt is already running (clobbering `In Progress`) or already failed a gate
  * (clobbering a human-facing `Blocked`) — burning a frontier slot, or worse, silently discarding a
- * `Blocked` review nobody asked to be cleared. `closeAttempted` is `true` the instant that FIRST
- * attempt is dispatched (maintenance.ts wires it from `task.attempts > 0`, i.e. whether
- * `.backlog/.dispatch/<parentId>/` holds at least one `intento-N` directory — the same
- * filesystem-backed count `guards.ts`'s attempt-cap guard already uses, so it needs no new marker
- * and survives a reconciler restart exactly as that cap already does) and stays `true` forever
- * after, so rule 5 answers `null` — "not my decision any more" — for every pass from then on. A
- * retry after a `Blocked` release (section 10 of the skill) is a person moving the task back to
+ * `Blocked` review nobody asked to be cleared. `closeAttempted` is `true` the instant rule 4 first
+ * ENQUEUES the parent (`maintenance.ts`'s `recomputeParent` writes a durable marker —
+ * `fs.markCloseAttemptEnqueued` — the same instant it writes `Queued`) and stays `true` forever
+ * after, so rule 5 answers `null` — "not my decision any more" — for every pass from then on.
+ *
+ * That marker is durable from ENQUEUE time on purpose, not from the moment a worker actually
+ * starts (AU-8 defect 3, HIGH, 2026-09-08 — measured against AU-8 itself): `task.attempts > 0` (a
+ * count of `intento-N` directories) used to be this signal, and `beginAttempt` creates that
+ * directory LATE — after every guard, after `provisionSlot`, after `prepareSlot`, after
+ * `buildLaunch` — so a guard block (no declared `Test command:`), an abort before the worker
+ * starts, a reconciler crash between taking the slot and `beginAttempt`, or the narrow window
+ * between releasing the single-flight lock and `beginAttempt` all left `attempts` at `0` forever.
+ * The SAME "all Done, not merged" children then re-derived `Queued` on every later pass — a new
+ * `Blocked` comment every few minutes, forever, even though rule 4 HAD already fired once. The
+ * enqueue-time marker is set before any of those four can run, closing all of them at once.
+ *
+ * A retry after a `Blocked` release (section 10 of the skill) is a person moving the task back to
  * `Queued` by hand, which this function was never asked about and therefore never fights.
  */
 import { TASK_STATUS, TIER, type TaskStatus, type Tier } from './types.js';
@@ -69,7 +79,20 @@ export interface ParentDerivationNode {
   closeAttempted?: boolean;
 }
 
-function effectiveStatus(node: ParentDerivationNode): TaskStatus {
+/**
+ * A node's REAL status for the purpose of deriving one of its ancestors: for a leaf (no children)
+ * this is just its own literal `status`, but for a node that is ITSELF a parent, its literal
+ * `status` field is exactly what THIS function keeps correct elsewhere — so it is recomputed here,
+ * recursively, rather than trusted at face value.
+ *
+ * Exported (defect 11, 2026-09-08): `prompt.ts`'s `isParentCloseAttempt` used to answer "is this
+ * child done" by reading its LITERAL board `.status` instead of calling this — two independent
+ * answers to the same question, the same shape AU-4.1 measured for a task's base branch
+ * (`guards.ts`'s `resolveTaskBase`, now the ONE place that question is answered). A caller that
+ * needs to know whether dispatching a Complex parent right now IS its automated close attempt must
+ * use THIS function for every child, not the board's possibly-not-yet-written-back literal status.
+ */
+export function effectiveStatus(node: ParentDerivationNode): TaskStatus {
   if (node.children && node.children.length > 0) {
     const derived = deriveParentStatus(
       node.children,

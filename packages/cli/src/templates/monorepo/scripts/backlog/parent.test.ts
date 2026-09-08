@@ -9,7 +9,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { deriveParentStatus, type ParentDerivationNode } from './parent.js';
+import { deriveParentStatus, effectiveStatus, type ParentDerivationNode } from './parent.js';
 import { TASK_STATUS, TIER } from './types.js';
 
 const leaf = (status: ParentDerivationNode['status']): ParentDerivationNode => ({ status });
@@ -111,7 +111,7 @@ describe('deriveParentStatus — Complex parent close attempt (AU-8)', () => {
     assert.equal(deriveParentStatus([], false, TIER.COMPLEX, false), null);
   });
 
-  it('propagates a Complex grandchild-parent\'s own enqueue up through recursion', () => {
+  it("propagates a Complex grandchild-parent's own enqueue up through recursion", () => {
     // The grandchild is ITSELF a Complex parent whose children just finished and has never been
     // attempted — it derives to `Queued`. `effectiveStatus` reads that as this node's status, and
     // `Queued` is already one of the "anyActive" statuses the outer precedence rule (rule 2) treats
@@ -130,7 +130,7 @@ describe('deriveParentStatus — Complex parent close attempt (AU-8)', () => {
 });
 
 describe('deriveParentStatus — recursive grandchild derivation', () => {
-  it('uses a child-with-children\'s own derived status, not its stale literal status', () => {
+  it("uses a child-with-children's own derived status, not its stale literal status", () => {
     // The grandchild-parent's literal `status` field is deliberately wrong (Done) to prove the
     // derivation ignores it and recomputes from its own children instead.
     const grandchildParent: ParentDerivationNode = {
@@ -164,10 +164,43 @@ describe('deriveParentStatus — recursive grandchild derivation', () => {
   });
 });
 
+// Defect 11 (2026-09-08): `effectiveStatus` is now exported so a caller outside this module —
+// `dispatch.ts`'s `buildPrompt`, answering `prompt.ts`'s `isParentCloseAttempt` — can ask the SAME
+// question `deriveParentStatus` already asks internally for each child, instead of computing a
+// second, independent answer from a child's possibly-stale literal board status.
+describe('effectiveStatus — the exported single answer to "what is this node really"', () => {
+  it("returns a leaf's literal status as-is", () => {
+    assert.equal(effectiveStatus(leaf(TASK_STATUS.IN_PROGRESS)), TASK_STATUS.IN_PROGRESS);
+  });
+
+  it('recomputes a parent-shaped node from its own children, ignoring its stale literal status', () => {
+    const node: ParentDerivationNode = {
+      status: TASK_STATUS.IN_PROGRESS, // stale — not yet written back this pass
+      ownPrMerged: true,
+      children: [leaf(TASK_STATUS.DONE), leaf(TASK_STATUS.DONE)],
+    };
+    assert.equal(effectiveStatus(node), TASK_STATUS.DONE);
+  });
+
+  it('falls back to the literal status when there is nothing fresh to derive (rule 5, already attempted)', () => {
+    const node: ParentDerivationNode = {
+      status: TASK_STATUS.BLOCKED,
+      ownPrMerged: false,
+      tier: TIER.COMPLEX,
+      closeAttempted: true,
+      children: [leaf(TASK_STATUS.DONE)],
+    };
+    assert.equal(effectiveStatus(node), TASK_STATUS.BLOCKED);
+  });
+});
+
 // G13: a child whose status could not be parsed is an unknown, not a To Do.
 describe('deriveParentStatus — a child whose status is Unknown', () => {
   it('derives nothing at all, so the caller leaves the parent where it is', () => {
-    assert.equal(deriveParentStatus([leaf(TASK_STATUS.DONE), leaf(TASK_STATUS.UNKNOWN)], true), null);
+    assert.equal(
+      deriveParentStatus([leaf(TASK_STATUS.DONE), leaf(TASK_STATUS.UNKNOWN)], true),
+      null,
+    );
   });
 
   it('never reads an Unknown child as To Do (which would move an all-Done parent off Done)', () => {
