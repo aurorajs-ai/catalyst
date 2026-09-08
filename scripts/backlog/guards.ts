@@ -21,7 +21,6 @@
  */
 import {
   DEFAULT_DISPATCH_LIMITS,
-  LANE,
   TASK_STATUS,
   TIER,
   type Board,
@@ -74,7 +73,9 @@ function declaresSecurityPath(filesToTouch: readonly string[]): boolean {
  * declared test command is spawned directly, never through `sh`.
  */
 function tokenize(commandLine: string): string[] {
-  return [...commandLine.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((match) => match[1] ?? match[2] ?? match[3]);
+  return [...commandLine.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map(
+    (match) => match[1] ?? match[2] ?? match[3],
+  );
 }
 
 /**
@@ -111,7 +112,11 @@ const PACKAGE_NAME = /^[@\w][\w@./-]*$/;
 const RELATIVE_DIR = /^[\w.][\w./-]*$/;
 
 function isSlotRelativeDir(value: string | undefined): value is string {
-  return Boolean(value) && RELATIVE_DIR.test(value as string) && !(value as string).split('/').includes('..');
+  return (
+    Boolean(value) &&
+    RELATIVE_DIR.test(value as string) &&
+    !(value as string).split('/').includes('..')
+  );
 }
 
 /** Anything a shell would interpret. The command is spawned directly, so these can only be an attack or a typo. */
@@ -381,8 +386,7 @@ export function denyWouldRevoke(rule: string, grant: string): boolean {
  * None of the three is a choice to make unattended, so the task is blocked with the rules named.
  */
 export type PermissionConflict =
-  | { kind: 'broader'; rule: string; granted: string }
-  | { kind: 'file-tool'; rule: string };
+  { kind: 'broader'; rule: string; granted: string } | { kind: 'file-tool'; rule: string };
 
 /**
  * Would a deny for this file-tool rule reach inside the slot? A bare rule and an unscoped glob take
@@ -409,7 +413,11 @@ export function findPermissionConflict(
     const parsed = parseRule(rule);
     // Checked BEFORE coverage on purpose: coverage is what gets this wrong. Only a BARE lane grant
     // reaches outside the slot, so only a bare grant can cover a home-relative rule.
-    if (entry.source === 'user' && PATH_TOOLS.includes(parsed.tool) && ruleBase(parsed).length === 0) {
+    if (
+      entry.source === 'user' &&
+      PATH_TOOLS.includes(parsed.tool) &&
+      ruleBase(parsed).length === 0
+    ) {
       if (!grantsToolUnscoped(parsed.tool)) {
         return { kind: 'file-tool', rule };
       }
@@ -479,8 +487,7 @@ const wait = (reason: GuardWaitReason): GuardResult => ({ kind: 'wait', reason }
 
 // ── Guards ──────────────────────────────────────────────────────────────────────
 
-const MISSING_TRIAGE_COMMENT =
-  'Bloqueado: sin triage completo (falta tier, lane o path).';
+const MISSING_TRIAGE_COMMENT = 'Bloqueado: sin triage completo (falta tier, lane o path).';
 
 /**
  * `tier:complex` already has its own dedicated check (guard 2, `checkComplexOnLocal`) with its own
@@ -545,7 +552,10 @@ function checkTriage(task: Task): GuardResult | null {
   // verdict, paid before anything is spawned.
   const resolved = resolveTestCommand(task.testCommand);
   if (resolved.kind === 'refused') {
-    return block(GUARD_BLOCK_REASON.REFUSED_TEST_COMMAND, refusedTestCommandComment(task.testCommand, resolved.reason));
+    return block(
+      GUARD_BLOCK_REASON.REFUSED_TEST_COMMAND,
+      refusedTestCommandComment(task.testCommand, resolved.reason),
+    );
   }
   return null;
 }
@@ -590,7 +600,10 @@ function permissionConflictComment(conflict: PermissionConflict): string {
  * names its source (`--setting-sources user`) and composes the same deny list, so the same overlap
  * with no safe answer is reachable on it.
  */
-function checkPermissionComposition(task: Task, permissions: PermissionComposition | null): GuardResult | null {
+function checkPermissionComposition(
+  task: Task,
+  permissions: PermissionComposition | null,
+): GuardResult | null {
   if (permissions === null) {
     return null;
   }
@@ -662,7 +675,11 @@ function checkAttemptsExhausted(task: Task, limits: DispatchLimits): GuardResult
  * leave the task `Queued`, but only `push-pending` says why re-queueing changes nothing until the
  * maintenance pass's push retry succeeds.
  */
-function checkFreeSlot(task: Task, slots: SlotRegistry, limits: DispatchLimits): GuardResult | null {
+function checkFreeSlot(
+  task: Task,
+  slots: SlotRegistry,
+  limits: DispatchLimits,
+): GuardResult | null {
   const lane = task.lane;
   if (!lane) {
     // Unreachable in practice: guard 1 already blocks a missing lane. Guarded here only so this

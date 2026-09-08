@@ -30,17 +30,23 @@ import {
   provisionSlot,
   readLock,
   refreshHeartbeat,
+  releaseHeldSlotEntries,
   releaseLock,
   releaseSlot,
   releaseSlotAndDetach,
-  releaseHeldSlotEntries,
   releaseSlotEntries,
   resolveBranch,
   slotPathForTask,
   updateSlots,
   writeLock,
 } from './slots.js';
-import { DEFAULT_DISPATCH_LIMITS, LANE, type DispatchLock, type SlotInfo, type SlotRegistry } from './types.js';
+import {
+  DEFAULT_DISPATCH_LIMITS,
+  LANE,
+  type DispatchLock,
+  type SlotInfo,
+  type SlotRegistry,
+} from './types.js';
 
 const freeSlot = (name: string): SlotInfo => ({
   name,
@@ -51,7 +57,11 @@ const freeSlot = (name: string): SlotInfo => ({
   lockfileHash: null,
 });
 
-const threeFreeSlots = (): SlotInfo[] => [freeSlot('dispatch-a'), freeSlot('dispatch-b'), freeSlot('dispatch-c')];
+const threeFreeSlots = (): SlotInfo[] => [
+  freeSlot('dispatch-a'),
+  freeSlot('dispatch-b'),
+  freeSlot('dispatch-c'),
+];
 
 // ── acquireSlot ────────────────────────────────────────────────────────────────
 
@@ -207,16 +217,25 @@ describe('isLockAlive', () => {
   const ttlMs = 5 * 60 * 1000; // 5 min
 
   it('is alive when the process check passes and the heartbeat is within TTL', () => {
-    assert.equal(isLockAlive(baseLock, now, ttlMs, () => true), true);
+    assert.equal(
+      isLockAlive(baseLock, now, ttlMs, () => true),
+      true,
+    );
   });
 
   it('is dead when process.kill(pid, 0) throws (dead PID)', () => {
-    assert.equal(isLockAlive(baseLock, now, ttlMs, () => false), false);
+    assert.equal(
+      isLockAlive(baseLock, now, ttlMs, () => false),
+      false,
+    );
   });
 
   it('is dead when the heartbeat is older than the TTL, even if the process is alive', () => {
     const staleNow = Date.parse('2026-09-06T10:20:00.000Z'); // 15 min after heartbeat
-    assert.equal(isLockAlive(baseLock, staleNow, ttlMs, () => true), false);
+    assert.equal(
+      isLockAlive(baseLock, staleNow, ttlMs, () => true),
+      false,
+    );
   });
 });
 
@@ -357,10 +376,17 @@ describe('lock file persistence', () => {
     writeLock(dispatchDir, heartbeatLock());
 
     const refused = whileHeartbeatHoldsTheLock(dispatchDir, () =>
-      writeLock(dispatchDir, { ...heartbeatLock(), workerPid: 999 }, { withLock: impatientLock(dispatchDir) }),
+      writeLock(
+        dispatchDir,
+        { ...heartbeatLock(), workerPid: 999 },
+        { withLock: impatientLock(dispatchDir) },
+      ),
     );
 
-    assert.ok(refused, 'a writer that participates in the mutex cannot overwrite the lock mid-beat');
+    assert.ok(
+      refused,
+      'a writer that participates in the mutex cannot overwrite the lock mid-beat',
+    );
     assert.equal(readLock(dispatchDir, 'AU-3')?.workerPid, undefined);
   });
 
@@ -423,7 +449,7 @@ describe('resolveBranch', () => {
     assert.deepEqual(result, { ref: 'task/AU-12', base: 'existing' });
   });
 
-  it('a first-time subtask branches from its parent\'s branch', () => {
+  it("a first-time subtask branches from its parent's branch", () => {
     const result = resolveBranch({
       taskId: 'AU-13',
       parentBranch: 'task/AU-12',
@@ -470,8 +496,22 @@ describe('resolveBranch', () => {
 describe('slotPathForTask', () => {
   const registry = {
     slots: [
-      { name: 'dispatch-a', path: '/slots/a', lane: LANE.LOCAL, taskId: 'AU-1', pid: 1, lockfileHash: null },
-      { name: 'dispatch-b', path: '/slots/b', lane: null, taskId: null, pid: null, lockfileHash: null },
+      {
+        name: 'dispatch-a',
+        path: '/slots/a',
+        lane: LANE.LOCAL,
+        taskId: 'AU-1',
+        pid: 1,
+        lockfileHash: null,
+      },
+      {
+        name: 'dispatch-b',
+        path: '/slots/b',
+        lane: null,
+        taskId: null,
+        pid: null,
+        lockfileHash: null,
+      },
     ],
   };
 
@@ -518,17 +558,35 @@ describe('updateSlots', () => {
   it('re-reads the registry inside the mutation, so a concurrent per-slot change survives', () => {
     const held = memoryStore({
       slots: [
-        { name: 'dispatch-a', path: '/slots/a', lane: null, taskId: null, pid: null, lockfileHash: null },
-        { name: 'dispatch-b', path: '/slots/b', lane: null, taskId: null, pid: null, lockfileHash: null },
+        {
+          name: 'dispatch-a',
+          path: '/slots/a',
+          lane: null,
+          taskId: null,
+          pid: null,
+          lockfileHash: null,
+        },
+        {
+          name: 'dispatch-b',
+          path: '/slots/b',
+          lane: null,
+          taskId: null,
+          pid: null,
+          lockfileHash: null,
+        },
       ],
     });
 
     // Two passes each hold a stale snapshot from before the other wrote. Both mutations must land.
     updateSlots(held.store, (current) => ({
-      slots: current.slots.map((slot) => (slot.name === 'dispatch-a' ? { ...slot, taskId: 'AU-1' } : slot)),
+      slots: current.slots.map((slot) =>
+        slot.name === 'dispatch-a' ? { ...slot, taskId: 'AU-1' } : slot,
+      ),
     }));
     updateSlots(held.store, (current) => ({
-      slots: current.slots.map((slot) => (slot.name === 'dispatch-b' ? { ...slot, heldForRecovery: true } : slot)),
+      slots: current.slots.map((slot) =>
+        slot.name === 'dispatch-b' ? { ...slot, heldForRecovery: true } : slot,
+      ),
     }));
 
     assert.equal(held.current.slots[0].taskId, 'AU-1');
@@ -600,7 +658,11 @@ describe('createRegistryLock', () => {
       contents = fs.readFileSync(lockPath, 'utf8');
     });
 
-    assert.match(contents, new RegExp(`^${process.pid}-\\w+$`), 'the nonce must name the owning pid');
+    assert.match(
+      contents,
+      new RegExp(`^${process.pid}-\\w+$`),
+      'the nonce must name the owning pid',
+    );
   });
 
   it('gives up rather than clobbering a lock that is still fresh', () => {
@@ -642,7 +704,7 @@ describe('prepareSlot', () => {
     assert.ok(calls.every((call) => call.cwd === '/slots/dispatch-a'));
   });
 
-  it("creates a fresh branch off the REMOTE parent branch for a first-time subtask", () => {
+  it('creates a fresh branch off the REMOTE parent branch for a first-time subtask', () => {
     const calls: string[][] = [];
     const result = prepareSlot({
       slotPath: '/slots/dispatch-b',
@@ -743,7 +805,11 @@ describe('provisionSlot', () => {
         args: ['worktree', 'add', '/repo/.claude/worktrees/dispatch-a', '--detach', 'origin/main'],
         cwd: '/repo',
       },
-      { command: 'bash', args: ['scripts/worktree-link.sh'], cwd: '/repo/.claude/worktrees/dispatch-a' },
+      {
+        command: 'bash',
+        args: ['scripts/worktree-link.sh'],
+        cwd: '/repo/.claude/worktrees/dispatch-a',
+      },
       { command: 'pnpm', args: ['install'], cwd: '/repo/.claude/worktrees/dispatch-a' },
     ]);
     assert.deepEqual(result, { created: true, installed: true });

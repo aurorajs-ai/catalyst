@@ -32,7 +32,6 @@ import {
   LANE,
   TASK_STATUS,
   TIER,
-  type DispatchLock,
   type SettingsAllowRule,
   type SlotRegistry,
   type Task,
@@ -43,7 +42,8 @@ import {
 /** Loaded allow rules as the PROJECT settings file contributes them. */
 const projectRules = (...rules: string[]): SettingsAllowRule[] =>
   rules.map((rule) => ({ rule, source: 'project' as const }));
-const userRules = (...rules: string[]): SettingsAllowRule[] => rules.map((rule) => ({ rule, source: 'user' as const }));
+const userRules = (...rules: string[]): SettingsAllowRule[] =>
+  rules.map((rule) => ({ rule, source: 'user' as const }));
 
 describe('resolveContext', () => {
   it('resolves the main checkout path via the injected findRepoRoot, from the given cwd', () => {
@@ -77,7 +77,11 @@ describe('resolveContext', () => {
 
 // ── acquireSingleFlight / releaseSingleFlight ─────────────────────────────────
 
-function makeSingleFlightFs(initialPid: number | null): { fs: SingleFlightFs; written: number[]; removed: number } {
+function makeSingleFlightFs(initialPid: number | null): {
+  fs: SingleFlightFs;
+  written: number[];
+  removed: number;
+} {
   let stored = initialPid;
   const written: number[] = [];
   let removed = 0;
@@ -148,16 +152,23 @@ describe('shouldDispatchFromCallback', () => {
   });
 
   it('refuses when the new status is not Queued', () => {
-    assert.equal(shouldDispatchFromCallback({ NEW_STATUS: 'Blocked', OLD_STATUS: 'In Progress' }), false);
+    assert.equal(
+      shouldDispatchFromCallback({ NEW_STATUS: 'Blocked', OLD_STATUS: 'In Progress' }),
+      false,
+    );
   });
 
   it('refuses when the old status was already Queued', () => {
     assert.equal(shouldDispatchFromCallback({ NEW_STATUS: 'Queued', OLD_STATUS: 'Queued' }), false);
   });
 
-  it('refuses a worker\'s own write, even Queued<-not-Queued, when BACKLOG_DISPATCH_ACTIVE is set', () => {
+  it("refuses a worker's own write, even Queued<-not-Queued, when BACKLOG_DISPATCH_ACTIVE is set", () => {
     assert.equal(
-      shouldDispatchFromCallback({ NEW_STATUS: 'Queued', OLD_STATUS: 'To Do', BACKLOG_DISPATCH_ACTIVE: '1' }),
+      shouldDispatchFromCallback({
+        NEW_STATUS: 'Queued',
+        OLD_STATUS: 'To Do',
+        BACKLOG_DISPATCH_ACTIVE: '1',
+      }),
       false,
     );
   });
@@ -186,7 +197,11 @@ describe('shouldDispatchFromCallback', () => {
 describe('isDispatcherOwnedCallback', () => {
   it('is true for the callback a dispatcher-owned write fires — TASK_ID, a status, and the sentinel', () => {
     assert.equal(
-      isDispatcherOwnedCallback({ TASK_ID: 'AU-5', NEW_STATUS: 'In Progress', BACKLOG_DISPATCH_ACTIVE: '1' }),
+      isDispatcherOwnedCallback({
+        TASK_ID: 'AU-5',
+        NEW_STATUS: 'In Progress',
+        BACKLOG_DISPATCH_ACTIVE: '1',
+      }),
       true,
     );
   });
@@ -243,7 +258,14 @@ describe('selectNextTask', () => {
 function freeSlots(): SlotRegistry {
   return {
     slots: [
-      { name: 'dispatch-a', path: '/slots/dispatch-a', lane: null, taskId: null, pid: null, lockfileHash: null },
+      {
+        name: 'dispatch-a',
+        path: '/slots/dispatch-a',
+        lane: null,
+        taskId: null,
+        pid: null,
+        lockfileHash: null,
+      },
     ],
   };
 }
@@ -361,7 +383,8 @@ function makeRunOnceContext(
     },
     buildPrompt: () => 'assembled prompt',
     workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
-    writeFrontierAddendum: (task, attempt) => `/dispatch/${task.id}/intento-${attempt}/frontier-addendum.md`,
+    writeFrontierAddendum: (task, attempt) =>
+      `/dispatch/${task.id}/intento-${attempt}/frontier-addendum.md`,
     laneConfig: {
       slotsRoot: '.claude/worktrees',
       slots: ['dispatch-a'],
@@ -390,7 +413,10 @@ function makeRunOnceContext(
     // A read AND a write rule on both lanes: `buildLaunch`'s `assertLaneGrantsFileAccess` refuses
     // to launch a worker that cannot open or change a file, which would turn every dispatch
     // assertion below into a `blocked` result about the fixture rather than about `runOnce`.
-    loadLocalSettings: () => ({ model: 'qwen/qwen3.8-27b', permissions: { allow: ['Read', 'Edit(./**)'] } }),
+    loadLocalSettings: () => ({
+      model: 'qwen/qwen3.8-27b',
+      permissions: { allow: ['Read', 'Edit(./**)'] },
+    }),
     loadFrontierSettings: () => ({ permissions: { allow: ['Read', 'Edit(./**)'] } }),
     // The settings sources a frontier worker would load on top of the lane list; empty here, so the
     // launch composes no extra deny (the subtraction itself is tested in `launch.test.ts`).
@@ -488,12 +514,24 @@ describe('runOnce', () => {
   it('leaves the task Queued (waiting) when no slot is free, without touching the launch pipeline', async () => {
     const calls: string[] = [];
     const busy: SlotRegistry = {
-      slots: [{ name: 'dispatch-a', path: '/slots/dispatch-a', lane: LANE.LOCAL, taskId: 'AU-9', pid: 1, lockfileHash: null }],
+      slots: [
+        {
+          name: 'dispatch-a',
+          path: '/slots/dispatch-a',
+          lane: LANE.LOCAL,
+          taskId: 'AU-9',
+          pid: 1,
+          lockfileHash: null,
+        },
+      ],
     };
     // AU-9 must be ON the board and In Progress: a lock for a task the board does not list is a
     // cancellation (the person deleted it), and the sweep would free the slot this test needs busy.
     const ctx = makeRunOnceContext(
-      { tasks: [baseTask(), baseTask({ id: 'AU-9', status: TASK_STATUS.IN_PROGRESS })], slots: busy },
+      {
+        tasks: [baseTask(), baseTask({ id: 'AU-9', status: TASK_STATUS.IN_PROGRESS })],
+        slots: busy,
+      },
       calls,
     );
     const result = await runOnce(ctx);
@@ -539,7 +577,11 @@ describe('runOnce', () => {
 
     assert.equal(written.length, 2);
     assert.equal(written[1].workerPid, 9001);
-    assert.equal(written[1].heartbeatAt, refreshed, 'the refreshed heartbeat must survive the workerPid write');
+    assert.equal(
+      written[1].heartbeatAt,
+      refreshed,
+      'the refreshed heartbeat must survive the workerPid write',
+    );
   });
 
   it('wires the full happy path in order: model check -> slot -> lock -> in-progress -> single-flight release -> attempt -> spawn -> close', async () => {
@@ -612,13 +654,20 @@ describe('runOnce', () => {
     const result = await runOnce(ctx);
 
     assert.equal(result.outcome.kind, 'dispatched');
-    assert.deepEqual(calls.slice(calls.indexOf('spawnWorker')), ['spawnWorker', 'finishAttempt', 'saveWork', 'block', 'releaseSlot', 'stopHeartbeat']);
+    assert.deepEqual(calls.slice(calls.indexOf('spawnWorker')), [
+      'spawnWorker',
+      'finishAttempt',
+      'saveWork',
+      'block',
+      'releaseSlot',
+      'stopHeartbeat',
+    ]);
   });
 
   // AU-6: the Blocked comment used to carry only the reason, the branch and the log path for a
   // needs-guidance outcome — never the worker's own report. `block`'s `details.question` is where
   // `entry.ts` must now attach it.
-  it('attaches the worker\'s final report to the Blocked details on a needs-guidance outcome', async () => {
+  it("attaches the worker's final report to the Blocked details on a needs-guidance outcome", async () => {
     const calls: string[] = [];
     let blockedQuestion: string | undefined;
     const ctx = makeRunOnceContext(
@@ -629,7 +678,10 @@ describe('runOnce', () => {
           onLine(
             JSON.stringify({
               type: 'assistant',
-              message: { role: 'assistant', content: [{ type: 'text', text: 'status: needs-guidance' }] },
+              message: {
+                role: 'assistant',
+                content: [{ type: 'text', text: 'status: needs-guidance' }],
+              },
             }),
           );
           onLine(
@@ -691,7 +743,14 @@ describe('runOnce — the close re-checks lock ownership before it runs', () => 
     const result = await runOnce(ctx);
 
     assert.deepEqual(result.outcome, { kind: 'dispatched', taskId: 'AU-1', closeExecuted: [] });
-    for (const step of ['scopeCheck', 'openPr', 'releaseSlot', 'block', 'blockKeepSlot', 'saveWork']) {
+    for (const step of [
+      'scopeCheck',
+      'openPr',
+      'releaseSlot',
+      'block',
+      'blockKeepSlot',
+      'saveWork',
+    ]) {
       assert.ok(!calls.includes(step), `${step} must not run once the lock is no longer ours`);
     }
   });
@@ -750,10 +809,17 @@ describe('runOnce — releasing the single-flight lock before the worker runs', 
 describe('runOnce — local-lane model readiness gate', () => {
   it('blocks the task without consuming a slot or spawning anything when the model is not loaded', async () => {
     const calls: string[] = [];
-    const ctx = makeRunOnceContext({ tasks: [baseTask()], isLocalModelLoaded: async () => false }, calls);
+    const ctx = makeRunOnceContext(
+      { tasks: [baseTask()], isLocalModelLoaded: async () => false },
+      calls,
+    );
     const result = await runOnce(ctx);
 
-    assert.deepEqual(result.outcome, { kind: 'blocked', reason: 'local-model-not-loaded', taskId: 'AU-1' });
+    assert.deepEqual(result.outcome, {
+      kind: 'blocked',
+      reason: 'local-model-not-loaded',
+      taskId: 'AU-1',
+    });
     assert.deepEqual(calls, ['onLocalModelMissing']);
   });
 
@@ -788,7 +854,11 @@ describe('runOnce — local-lane model readiness gate', () => {
     const ctx = makeRunOnceContext(
       {
         tasks: [
-          baseTask({ lane: LANE.FRONTIER, tier: TIER.MEDIUM, testCommand: 'pnpm test:hooks scripts/x.test.ts' }),
+          baseTask({
+            lane: LANE.FRONTIER,
+            tier: TIER.MEDIUM,
+            testCommand: 'pnpm test:hooks scripts/x.test.ts',
+          }),
         ],
         loadSettingsAllowRules: () => projectRules('Bash(pnpm test:hooks:*)'),
       },
@@ -796,7 +866,11 @@ describe('runOnce — local-lane model readiness gate', () => {
     );
     const result = await runOnce(ctx);
 
-    assert.deepEqual(result.outcome, { kind: 'blocked', reason: 'permission-conflict', taskId: 'AU-1' });
+    assert.deepEqual(result.outcome, {
+      kind: 'blocked',
+      reason: 'permission-conflict',
+      taskId: 'AU-1',
+    });
     assert.ok(calls.includes('onBlock'));
     for (const taken of ['updateSlots', 'writeLock', 'beginAttempt', 'spawnWorker']) {
       assert.ok(!calls.includes(taken), `guard 1b must decide before ${taken}`);
@@ -817,7 +891,11 @@ describe('runOnce — local-lane model readiness gate', () => {
     );
     const result = await runOnce(ctx);
 
-    assert.deepEqual(result.outcome, { kind: 'blocked', reason: 'permission-conflict', taskId: 'AU-1' });
+    assert.deepEqual(result.outcome, {
+      kind: 'blocked',
+      reason: 'permission-conflict',
+      taskId: 'AU-1',
+    });
     assert.ok(calls.includes('onBlock'));
     for (const taken of ['updateSlots', 'writeLock', 'beginAttempt', 'spawnWorker']) {
       assert.ok(!calls.includes(taken), `guard 1b must decide before ${taken}`);
@@ -845,7 +923,9 @@ describe('runOnce — local-lane model readiness gate', () => {
 
     assert.equal(result.outcome.kind, 'dispatched');
     assert.equal(capturedArgs[capturedArgs.indexOf('--setting-sources') + 1], 'user');
-    assert.ok(capturedArgs[capturedArgs.indexOf('--disallowedTools') + 1].includes('Bash(python3 -c *)'));
+    assert.ok(
+      capturedArgs[capturedArgs.indexOf('--disallowedTools') + 1].includes('Bash(python3 -c *)'),
+    );
   });
 
   it('launches a frontier task whose test command sits inside a rule the lane already grants', async () => {
@@ -853,12 +933,17 @@ describe('runOnce — local-lane model readiness gate', () => {
     const ctx = makeRunOnceContext(
       {
         tasks: [
-          baseTask({ lane: LANE.FRONTIER, tier: TIER.MEDIUM, testCommand: 'pnpm --filter aurora-back test' }),
+          baseTask({
+            lane: LANE.FRONTIER,
+            tier: TIER.MEDIUM,
+            testCommand: 'pnpm --filter aurora-back test',
+          }),
         ],
         loadFrontierSettings: () => ({
           permissions: { allow: ['Read', 'Edit(./**)', 'Bash(pnpm --filter * test)'] },
         }),
-        loadSettingsAllowRules: () => projectRules('Bash(pnpm test:hooks:*)', 'Bash(pnpm --filter aurora-back test:*)'),
+        loadSettingsAllowRules: () =>
+          projectRules('Bash(pnpm test:hooks:*)', 'Bash(pnpm --filter aurora-back test:*)'),
       },
       calls,
     );
@@ -932,7 +1017,14 @@ describe('runOnce — the attempt sink is the only line collector', () => {
     const result = await runOnce(ctx);
 
     assert.equal(result.outcome.kind, 'dispatched');
-    assert.deepEqual(calls.slice(calls.indexOf('spawnWorker')), ['spawnWorker', 'finishAttempt', 'saveWork', 'block', 'releaseSlot', 'stopHeartbeat']);
+    assert.deepEqual(calls.slice(calls.indexOf('spawnWorker')), [
+      'spawnWorker',
+      'finishAttempt',
+      'saveWork',
+      'block',
+      'releaseSlot',
+      'stopHeartbeat',
+    ]);
   });
 
   it('passes the sink onLine callback itself to spawnWorker', async () => {
@@ -992,15 +1084,35 @@ describe('runOnce — persisting the acquired slot', () => {
     const written: SlotRegistry[] = [];
     const twoSlots: SlotRegistry = {
       slots: [
-        { name: 'dispatch-a', path: '/slots/dispatch-a', lane: LANE.FRONTIER, taskId: 'AU-9', pid: 99, lockfileHash: 'h' },
-        { name: 'dispatch-b', path: '/slots/dispatch-b', lane: null, taskId: null, pid: null, lockfileHash: null },
+        {
+          name: 'dispatch-a',
+          path: '/slots/dispatch-a',
+          lane: LANE.FRONTIER,
+          taskId: 'AU-9',
+          pid: 99,
+          lockfileHash: 'h',
+        },
+        {
+          name: 'dispatch-b',
+          path: '/slots/dispatch-b',
+          lane: null,
+          taskId: null,
+          pid: null,
+          lockfileHash: null,
+        },
       ],
     };
     // AU-9 is listed and In Progress: a lock for a task the board does not carry reads as a
     // cancellation, and the sweep would free the slot this test needs held by the other pass.
     const ctx = recordingUpdates(
       makeRunOnceContext(
-        { tasks: [baseTask(), baseTask({ id: 'AU-9', lane: LANE.FRONTIER, status: TASK_STATUS.IN_PROGRESS })], slots: twoSlots },
+        {
+          tasks: [
+            baseTask(),
+            baseTask({ id: 'AU-9', lane: LANE.FRONTIER, status: TASK_STATUS.IN_PROGRESS }),
+          ],
+          slots: twoSlots,
+        },
         [],
       ),
       written,
@@ -1019,27 +1131,60 @@ describe('runOnce — the registry maintenance returns', () => {
     // Occupied by a task whose lock is gone: the maintenance orphan sweep frees it. Reading the
     // pre-maintenance snapshot instead would report `no-free-slot` for a slot that is already free.
     const orphaned: SlotRegistry = {
-      slots: [{ name: 'dispatch-a', path: '/slots/dispatch-a', lane: LANE.LOCAL, taskId: 'AU-9', pid: 1, lockfileHash: null }],
+      slots: [
+        {
+          name: 'dispatch-a',
+          path: '/slots/dispatch-a',
+          lane: LANE.LOCAL,
+          taskId: 'AU-9',
+          pid: 1,
+          lockfileHash: null,
+        },
+      ],
     };
     const written: SlotRegistry[] = [];
-    const ctx = recordingUpdates(makeRunOnceContext({ tasks: [baseTask()], slots: orphaned }, []), written);
+    const ctx = recordingUpdates(
+      makeRunOnceContext({ tasks: [baseTask()], slots: orphaned }, []),
+      written,
+    );
     ctx.maintenance.fs.readLocks = () => []; // no lock at all -> the slot is an orphan.
 
     const result = await runOnce(ctx);
 
     assert.equal(result.outcome.kind, 'dispatched');
-    assert.equal(written[0].slots[0].taskId, 'AU-1', 'the freed slot must be handed to the new task');
+    assert.equal(
+      written[0].slots[0].taskId,
+      'AU-1',
+      'the freed slot must be handed to the new task',
+    );
   });
 
   it('never resurrects a released slot: the write-back is built on the post-sweep registry', async () => {
     const twoSlots: SlotRegistry = {
       slots: [
-        { name: 'dispatch-a', path: '/slots/dispatch-a', lane: LANE.LOCAL, taskId: 'AU-9', pid: 1, lockfileHash: null },
-        { name: 'dispatch-b', path: '/slots/dispatch-b', lane: null, taskId: null, pid: null, lockfileHash: null },
+        {
+          name: 'dispatch-a',
+          path: '/slots/dispatch-a',
+          lane: LANE.LOCAL,
+          taskId: 'AU-9',
+          pid: 1,
+          lockfileHash: null,
+        },
+        {
+          name: 'dispatch-b',
+          path: '/slots/dispatch-b',
+          lane: null,
+          taskId: null,
+          pid: null,
+          lockfileHash: null,
+        },
       ],
     };
     const written: SlotRegistry[] = [];
-    const ctx = recordingUpdates(makeRunOnceContext({ tasks: [baseTask()], slots: twoSlots }, []), written);
+    const ctx = recordingUpdates(
+      makeRunOnceContext({ tasks: [baseTask()], slots: twoSlots }, []),
+      written,
+    );
     ctx.maintenance.fs.readLocks = () => [];
 
     await runOnce(ctx);
@@ -1058,7 +1203,10 @@ describe('runOnce — the task branch is checked out in another slot', () => {
     const calls: string[] = [];
     const written: SlotRegistry[] = [];
     const ctx = recordingUpdates(
-      makeRunOnceContext({ tasks: [baseTask()], branchesCheckedOutElsewhere: ['task/AU-1'] }, calls),
+      makeRunOnceContext(
+        { tasks: [baseTask()], branchesCheckedOutElsewhere: ['task/AU-1'] },
+        calls,
+      ),
       written,
     );
 
@@ -1073,7 +1221,10 @@ describe('runOnce — the task branch is checked out in another slot', () => {
   // `branch-in-use` too — the very condition this path exists to recover from, now permanent.
   it('detaches the slot it hands back, so the branch is free for whoever holds it', async () => {
     const calls: string[] = [];
-    const ctx = makeRunOnceContext({ tasks: [baseTask()], branchesCheckedOutElsewhere: ['task/AU-1'] }, calls);
+    const ctx = makeRunOnceContext(
+      { tasks: [baseTask()], branchesCheckedOutElsewhere: ['task/AU-1'] },
+      calls,
+    );
 
     await runOnce(ctx);
 
@@ -1084,7 +1235,13 @@ describe('runOnce — the task branch is checked out in another slot', () => {
 // ── G5: a step between taking the slot and spawning the worker throws ─────────
 
 describe('runOnce — the acquisition-to-spawn span aborts cleanly', () => {
-  for (const failing of ['provisionSlot', 'runGit', 'beginAttempt', 'buildPrompt', 'spawnWorker'] as const) {
+  for (const failing of [
+    'provisionSlot',
+    'runGit',
+    'beginAttempt',
+    'buildPrompt',
+    'spawnWorker',
+  ] as const) {
     it(`releases the slot, removes the lock and blocks the task when ${failing} throws`, async () => {
       const calls: string[] = [];
       const written: SlotRegistry[] = [];
@@ -1108,7 +1265,11 @@ describe('runOnce — the acquisition-to-spawn span aborts cleanly', () => {
 
       const result = await runOnce(ctx);
 
-      assert.deepEqual(result.outcome, { kind: 'blocked', reason: 'dispatch-failed', taskId: 'AU-1' });
+      assert.deepEqual(result.outcome, {
+        kind: 'blocked',
+        reason: 'dispatch-failed',
+        taskId: 'AU-1',
+      });
       assert.ok(calls.includes('removeLock'), 'the dispatch lock must not outlive the failed span');
       assert.ok(calls.includes('onDispatchFailure'), 'the task must say why it stopped');
       assert.equal(written.at(-1)?.slots[0].taskId, null, 'the slot must go back to the pool');
@@ -1148,7 +1309,10 @@ describe('runOnce — the acquisition-to-spawn span aborts cleanly', () => {
 
     await runOnce(ctx);
 
-    assert.ok(calls.includes('stopHeartbeat'), 'an aborted span must not leave a timer beating forever');
+    assert.ok(
+      calls.includes('stopHeartbeat'),
+      'an aborted span must not leave a timer beating forever',
+    );
   });
 });
 
@@ -1192,7 +1356,11 @@ describe('runOnce — the board is re-read after maintenance', () => {
 
     const result = await runOnce(ctx);
 
-    assert.deepEqual(result.outcome, { kind: 'waiting', reason: 'dependency-not-done', taskId: 'AU-3' });
+    assert.deepEqual(result.outcome, {
+      kind: 'waiting',
+      reason: 'dependency-not-done',
+      taskId: 'AU-3',
+    });
   });
 });
 
@@ -1217,7 +1385,10 @@ describe('formatOutcome', () => {
   });
 
   it('names the task for a dispatched outcome', () => {
-    assert.equal(formatOutcome({ kind: 'dispatched', taskId: 'AU-1', closeExecuted: [] }), 'dispatched (AU-1)');
+    assert.equal(
+      formatOutcome({ kind: 'dispatched', taskId: 'AU-1', closeExecuted: [] }),
+      'dispatched (AU-1)',
+    );
   });
 
   it('reports the bare kind for the two outcomes that carry no task at all', () => {

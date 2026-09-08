@@ -17,14 +17,18 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_DISPATCH_LIMITS, type DispatchLock, type Lane, type SlotInfo, type SlotRegistry } from './types.js';
+import {
+  DEFAULT_DISPATCH_LIMITS,
+  type DispatchLock,
+  type Lane,
+  type SlotInfo,
+  type SlotRegistry,
+} from './types.js';
 
 // ── Slot acquisition / release (slots.json) ────────────────────────────────────
 
 export type AcquireSlotResult =
-  | { kind: 'acquired'; slot: SlotInfo }
-  | { kind: 'already-locked' }
-  | { kind: 'no-free-slot' };
+  { kind: 'acquired'; slot: SlotInfo } | { kind: 'already-locked' } | { kind: 'no-free-slot' };
 
 /**
  * Acquires a free slot for `taskId` on `lane`, respecting the lane's `maxParallel` cap and
@@ -44,7 +48,9 @@ export function acquireSlot(
     return { kind: 'already-locked' };
   }
 
-  const busyCount = registry.slots.filter((slot) => slot.lane === lane && slot.taskId !== null).length;
+  const busyCount = registry.slots.filter(
+    (slot) => slot.lane === lane && slot.taskId !== null,
+  ).length;
   if (busyCount >= capacity[lane]) {
     return { kind: 'no-free-slot' };
   }
@@ -52,7 +58,9 @@ export function acquireSlot(
   // A slot flagged `heldForRecovery` still names its task, so this is an INVARIANT guard rather
   // than a live case: `releaseSlot` preserves the flag deliberately, so any future path that
   // releases without clearing it would hand unpushed work to the next task's `reset --hard`.
-  const freeIndex = registry.slots.findIndex((slot) => slot.taskId === null && !slot.heldForRecovery);
+  const freeIndex = registry.slots.findIndex(
+    (slot) => slot.taskId === null && !slot.heldForRecovery,
+  );
   if (freeIndex === -1) {
     return { kind: 'no-free-slot' };
   }
@@ -72,7 +80,9 @@ export function acquireSlot(
  */
 export function releaseSlotEntries(entries: readonly SlotInfo[], taskId: string): SlotInfo[] {
   // `heldForRecovery` deliberately survives a release: only a successful push retry clears it.
-  return entries.map((slot) => (slot.taskId === taskId ? { ...slot, lane: null, taskId: null, pid: null } : slot));
+  return entries.map((slot) =>
+    slot.taskId === taskId ? { ...slot, lane: null, taskId: null, pid: null } : slot,
+  );
 }
 
 /**
@@ -88,7 +98,14 @@ export function releaseSlotEntries(entries: readonly SlotInfo[], taskId: string)
 export function releaseHeldSlotEntries(entries: readonly SlotInfo[], slotName: string): SlotInfo[] {
   return entries.map((slot) =>
     slot.name === slotName
-      ? { ...slot, lane: null, taskId: null, pid: null, heldForRecovery: false, recoveryAttempts: 0 }
+      ? {
+          ...slot,
+          lane: null,
+          taskId: null,
+          pid: null,
+          heldForRecovery: false,
+          recoveryAttempts: 0,
+        }
       : slot,
   );
 }
@@ -122,7 +139,10 @@ export interface SlotRegistryStore {
  *
  * `mutate` must touch only the fields its caller owns, for the same reason.
  */
-export function updateSlots(store: SlotRegistryStore, mutate: (current: SlotRegistry) => SlotRegistry): SlotRegistry {
+export function updateSlots(
+  store: SlotRegistryStore,
+  mutate: (current: SlotRegistry) => SlotRegistry,
+): SlotRegistry {
   return store.withLock(() => {
     const next = mutate(store.readSlots());
     store.writeSlots(next);
@@ -160,7 +180,10 @@ function defaultWaitSync(ms: number): void {
  * than `staleMs` — a pass killed mid-write must not deadlock every later one. Released in a
  * `finally`, so a throwing body never leaves the lock behind.
  */
-export function createRegistryLock(lockPath: string, options: RegistryLockOptions = {}): <T>(body: () => T) => T {
+export function createRegistryLock(
+  lockPath: string,
+  options: RegistryLockOptions = {},
+): <T>(body: () => T) => T {
   const staleMs = options.staleMs ?? REGISTRY_LOCK_STALE_MS;
   const retryMs = options.retryMs ?? REGISTRY_LOCK_RETRY_MS;
   const maxWaitMs = options.maxWaitMs ?? REGISTRY_LOCK_MAX_WAIT_MS;
@@ -193,7 +216,8 @@ export function createRegistryLock(lockPath: string, options: RegistryLockOption
         return null; // already gone: nothing of ours left to release.
       }
     });
-  const removeFile = options.removeFile ?? ((target: string): void => fs.rmSync(target, { force: true }));
+  const removeFile =
+    options.removeFile ?? ((target: string): void => fs.rmSync(target, { force: true }));
   const waitSync = options.waitSync ?? defaultWaitSync;
 
   return <T>(body: () => T): T => {
@@ -291,7 +315,11 @@ export interface DispatchLockOptions {
   withLock?: <T>(body: () => T) => T;
 }
 
-export function writeLock(dispatchDir: string, lock: DispatchLock, options: DispatchLockOptions = {}): void {
+export function writeLock(
+  dispatchDir: string,
+  lock: DispatchLock,
+  options: DispatchLockOptions = {},
+): void {
   const withLock = options.withLock ?? taskLockGuard(dispatchDir, lock.taskId);
   withLock(() => writeLockFile(dispatchDir, lock));
 }
@@ -311,7 +339,11 @@ export function readLock(dispatchDir: string, taskId: string): DispatchLock | nu
   return JSON.parse(fs.readFileSync(file, 'utf8')) as DispatchLock;
 }
 
-export function releaseLock(dispatchDir: string, taskId: string, options: DispatchLockOptions = {}): void {
+export function releaseLock(
+  dispatchDir: string,
+  taskId: string,
+  options: DispatchLockOptions = {},
+): void {
   const withLock = options.withLock ?? taskLockGuard(dispatchDir, taskId);
   withLock(() => {
     const file = lockFilePath(dispatchDir, taskId);
@@ -523,7 +555,11 @@ export function provisionSlot(input: ProvisionSlotInput): ProvisionSlotResult {
     // `worktree add` then refuses the path as already registered — so the very state this function
     // exists to recover from would block every later dispatch. Pruning first clears the record.
     input.run('git', ['worktree', 'prune'], input.repoRoot);
-    input.run('git', ['worktree', 'add', input.slotPath, '--detach', 'origin/main'], input.repoRoot);
+    input.run(
+      'git',
+      ['worktree', 'add', input.slotPath, '--detach', 'origin/main'],
+      input.repoRoot,
+    );
     input.run('bash', ['scripts/worktree-link.sh'], input.slotPath);
   }
   if (input.needsInstall) {
@@ -554,7 +590,9 @@ export interface ReleaseSlotAndDetachInput {
  */
 export function releaseSlotAndDetach(input: ReleaseSlotAndDetachInput): void {
   if (input.slotPath === null) {
-    console.error(`slots.ts: ${input.taskId} holds no slot to detach; clearing its registry entry only.`);
+    console.error(
+      `slots.ts: ${input.taskId} holds no slot to detach; clearing its registry entry only.`,
+    );
   } else {
     detachSlot(input.slotPath, input.runGit);
   }
