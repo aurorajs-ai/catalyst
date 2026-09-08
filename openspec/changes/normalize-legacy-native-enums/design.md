@@ -2,7 +2,7 @@
 
 Ver `proposal.md` — Why para la motivación. Lo que el diseño necesita del estado actual:
 
-- Los `*.schema.ts` de las diez columnas ya declaran `varchar` **sin longitud**, desde la baseline
+- Los `*.schema.ts` de las nueve columnas ya declaran `varchar` **sin longitud**, desde la baseline
   `20260705093120_baseline`. El modelo es correcto; lo que diverge es la base de datos heredada.
 - `drizzle-kit generate` diffea los `*.schema.ts` contra el último `snapshot.json`, **nunca** contra
   la base de datos. Por eso esta conversión no produce ningún diff: el modelo no cambia.
@@ -39,7 +39,7 @@ Nueve columnas están verificadas contra el código. La décima no: la descripci
 
 **Goals:**
 
-- Que el tipo real de las diez columnas sea `varchar`, y que los tipos ENUM huérfanos desaparezcan.
+- Que el tipo real de las nueve columnas sea `varchar`, y que los diez tipos ENUM huérfanos desaparezcan.
 - Que cada migración sea idempotente y aplicable sobre CUALQUIER base de datos del proyecto: la de
   desarrollo heredada, una construida solo desde el historial, o una ya convertida.
 - Que la ejecución quede partida por bounded context, revisable y reversible pieza a pieza.

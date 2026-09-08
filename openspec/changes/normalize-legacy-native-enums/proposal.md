@@ -15,8 +15,11 @@ y ninguna puerta automática lo detecta antes de producción.
 
 ## What Changes
 
-- Se convierten a `varchar` las diez columnas que hoy son ENUM nativo en la base de datos, para que
-  el tipo real coincida con el que Drizzle ya declara.
+- Se convierten a `varchar` las nueve columnas que hoy son ENUM nativo en la base de datos, para que
+  el tipo real coincida con el que Drizzle ya declara. Se eliminan los diez tipos ENUM nativos: nueve
+  quedan huérfanos tras convertir su columna, y el décimo
+  (`enum_sap_integration_sap_connection_type`) ya es huérfano hoy — ninguna columna lo usa — y solo
+  se elimina.
 - Se elimina cada tipo ENUM huérfano con `DROP TYPE`, sin `CASCADE`: si alguna dependencia
   sobrevive, la sentencia falla y el problema se ve, en vez de arrastrar una dependencia oculta.
 - Se añade **una migración drizzle por bounded context** (`o-auth`, `iam`, `northwind`,
