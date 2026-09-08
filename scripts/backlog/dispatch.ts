@@ -800,6 +800,15 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
       // outcome — genuinely not an ancestor, or an unreachable/unresolvable ref — throws through
       // `run`'s wrapper, and both collapse to the SAME fail-safe refusal, since deletion is
       // destructive and only a CONFIRMED-clean answer authorises it.
+      //
+      // S1 (2026-09-08): this check has an UNDECLARED dependency on the GitHub merge strategy. It
+      // is correct as shipped because this repo merges PRs with merge commits, so the branch tip
+      // stays a real ancestor of `baseRef` once merged. A squash or a rebase merge REWRITES the
+      // commits onto the base under a new SHA, so the original branch tip is no longer reachable
+      // from it — `--is-ancestor` would then answer "false" for EVERY genuinely-merged branch, and
+      // this refuses every delete, leaving `branchCleanupRefused` (and its PR comment) fire on
+      // every single `Done` task. Flipping the repo's merge strategy is what would break this, not
+      // a code change here — the next reader who considers that flip must re-derive this check.
       try {
         run('git', ['merge-base', '--is-ancestor', `origin/${branch}`, baseRef], mainCheckoutPath);
         return false;
