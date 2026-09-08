@@ -4,7 +4,7 @@ title: Dispatch backlog tasks to local and frontier Claude Code workers
 status: In Progress
 assignee: []
 created_date: '2026-09-05 23:37'
-updated_date: '2026-09-08 09:47'
+updated_date: '2026-09-08 10:26'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -125,4 +125,8 @@ Recorded, not yet approved for a concrete PR:
 Next dispatched runs:
 11. AU-2 (IAM account edit form) as a frontier path:sdd single task: the missing evidence for AC #2 of this task (propose -> apply -> verify -> judgment-day headless to a PR).
 12. AU-4 is not dispatchable (it changes packages/cli, FORBIDDEN_PATHS on both lanes): work it in an interactive session in framework mode.
+
+Decision (2026-09-08, the person): follow-up 3 of the consolidated list becomes option B — when every child of a Complex parent is Done, the reconciler queues the parent ONCE for a closing attempt on the frontier lane (path:sdd -> Opus) with a fixed brief: run the change's 8.x gates (spec conformity, security-review when the surface is touched, judgment-day) over the accumulated diff of the parent branch, tick tasks.md with evidence, no new implementation; the close then opens the PR task/<parent> -> main. Parent derivation must admit that state (all children Done, parent Queued/In Progress for its closing attempt, own PR not merged). A judgment-day that needs fixes ends in Blocked with the findings (headless invariant). Option A (reconciler opens the PR without gates) rejected: the harness makes judgment-day mandatory for Complex.
+
+Follow-up 13, approved by the person (2026-09-08), for the next hardening PR: maintenance step 3 must also REVERT a hand-written Done whose PR GitHub does not report as merged — set the task back to In Progress with a comment naming the branch and the PR state; a Done with no branch/PR at all (a task never dispatched) is left alone. Prevents a false Done from propagating to the parent derivation, the option-B closing attempt and the branch deletion. Rule for people: by hand only Blocked and To Do (and Queued to start); Done is written by the reconciler when the PR is merged.
 <!-- SECTION:NOTES:END -->
