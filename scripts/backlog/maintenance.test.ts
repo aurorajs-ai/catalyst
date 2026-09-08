@@ -24,6 +24,7 @@ import { releaseSlot } from './slots.js';
 import {
   LANE,
   TASK_STATUS,
+  TIER,
   type DispatchLock,
   type SlotInfo,
   type SlotRegistry,
@@ -961,6 +962,64 @@ describe('recomputeParent', () => {
       backlog: { setStatus: () => {} },
     });
     assert.equal(result, null);
+  });
+
+  // ── AU-8, last point: the Complex parent's one automated close attempt ──────
+  describe('a Complex parent, all children Done', () => {
+    const complexParentAndChild = (attempts: number, parentStatus: Task['status']) => ({
+      'AU-10': makeTask({ id: 'AU-10', status: parentStatus, tier: TIER.COMPLEX, attempts }),
+      'AU-11': makeTask({ id: 'AU-11', status: TASK_STATUS.DONE, parentId: 'AU-10' }),
+    });
+
+    it('enqueues it for a close attempt the first time — never dispatched before (0 attempts)', () => {
+      const edits: Array<[string, string]> = [];
+      const result = recomputeParent({
+        parentId: 'AU-10',
+        tasksById: complexParentAndChild(0, TASK_STATUS.IN_PROGRESS),
+        gh: { isPrMerged: () => false },
+        backlog: { setStatus: (id, status) => edits.push([id, status]) },
+      });
+
+      assert.deepEqual(result, { id: 'AU-10', from: TASK_STATUS.IN_PROGRESS, to: TASK_STATUS.QUEUED });
+      assert.deepEqual(edits, [['AU-10', TASK_STATUS.QUEUED]]);
+    });
+
+    it('does NOT re-enqueue a close attempt that is already running (attempts > 0)', () => {
+      const edits: Array<[string, string]> = [];
+      const result = recomputeParent({
+        parentId: 'AU-10',
+        tasksById: complexParentAndChild(1, TASK_STATUS.IN_PROGRESS),
+        gh: { isPrMerged: () => false },
+        backlog: { setStatus: (id, status) => edits.push([id, status]) },
+      });
+
+      assert.equal(result, null, 'a live close attempt must not be clobbered back to Queued');
+      assert.deepEqual(edits, []);
+    });
+
+    it('does NOT clear a Blocked close attempt back to Queued (that is section 10, a human decision)', () => {
+      const edits: Array<[string, string]> = [];
+      const result = recomputeParent({
+        parentId: 'AU-10',
+        tasksById: complexParentAndChild(1, TASK_STATUS.BLOCKED),
+        gh: { isPrMerged: () => false },
+        backlog: { setStatus: (id, status) => edits.push([id, status]) },
+      });
+
+      assert.equal(result, null, 'a Blocked close attempt report must survive an untouched pass');
+      assert.deepEqual(edits, []);
+    });
+
+    it('still reaches Done once the close attempt PR merges, however many attempts it took', () => {
+      const result = recomputeParent({
+        parentId: 'AU-10',
+        tasksById: complexParentAndChild(2, TASK_STATUS.IN_PROGRESS),
+        gh: { isPrMerged: () => true },
+        backlog: { setStatus: () => {} },
+      });
+
+      assert.deepEqual(result, { id: 'AU-10', from: TASK_STATUS.IN_PROGRESS, to: TASK_STATUS.DONE });
+    });
   });
 });
 
