@@ -1,0 +1,72 @@
+/**
+ * AU-2: `queryFindById` legitimately returns `null` both for "record does not exist" and for a
+ * read that failed silently before this fix (see `graphql.spec.ts` — the fix lives at the toast
+ * layer, not here). Either way, `accountDetailResolver` must not let `AccountDetailComponent`
+ * ever instantiate with a missing item — that is what rendered an empty "new account" form under
+ * an "Edit" heading. Returning a `RedirectCommand` from the resolver stops the navigation before
+ * the component is created (verified against the router internals: `resolveNode` in
+ * `@angular/router` throws a redirecting navigation error for ANY named resolver value that is
+ * `instanceof RedirectCommand`, even inside a `resolve: { item: ... }` map).
+ */
+import '@angular/compiler';
+import { TestBed } from '@angular/core/testing';
+import type { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { RedirectCommand, Router, UrlTree } from '@angular/router';
+import { LangService } from '@aurora';
+import { Apollo } from 'apollo-angular';
+import { firstValueFrom, isObservable, of } from 'rxjs';
+import { accountDetailResolver } from './account.resolvers';
+
+function routeWithId(id: string | null): ActivatedRouteSnapshot {
+  return { paramMap: { get: () => id } } as unknown as ActivatedRouteSnapshot;
+}
+
+describe('accountDetailResolver', () => {
+  const query = vi.fn();
+  const createUrlTree = vi.fn();
+
+  beforeEach(() => {
+    query.mockReset();
+    // Every optionList$ / queryFindById call shares this mock; an empty `data` object makes
+    // queryPaginate fall back to `{ rows: [] }` and queryFindById fall back to `null` for every
+    // key, which is exactly the "no item" case under test.
+    query.mockReturnValue(of({ data: {} }));
+    createUrlTree.mockReset();
+    createUrlTree.mockReturnValue({} as UrlTree);
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: Apollo, useValue: { query } },
+        { provide: Router, useValue: { createUrlTree } },
+        { provide: LangService, useValue: { load: () => Promise.resolve(), panel: () => [] } },
+      ],
+    });
+  });
+
+  async function runResolver(id: string | null) {
+    const result = TestBed.runInInjectionContext(() =>
+      accountDetailResolver(routeWithId(id), {} as RouterStateSnapshot),
+    );
+    return isObservable(result) ? await firstValueFrom(result) : result;
+  }
+
+  it('redirects to the account list instead of resolving when the item comes back null', async () => {
+    const result = await runResolver('missing-id');
+
+    expect(result).toBeInstanceOf(RedirectCommand);
+    expect(createUrlTree).toHaveBeenCalledWith(['/iam/account']);
+  });
+
+  it('resolves the account data normally when the item is found', async () => {
+    query.mockImplementation((options: { variables?: { id?: string } }) =>
+      options.variables?.id
+        ? of({ data: { object: { id: '1', username: 'jdoe' } } })
+        : of({ data: {} }),
+    );
+
+    const result = await runResolver('1');
+
+    expect(result).not.toBeInstanceOf(RedirectCommand);
+    expect(result).toMatchObject({ item: { id: '1', username: 'jdoe' } });
+  });
+});
