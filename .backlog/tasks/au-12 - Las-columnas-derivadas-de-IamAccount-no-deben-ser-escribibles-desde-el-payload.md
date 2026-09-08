@@ -1,10 +1,10 @@
 ---
 id: AU-12
 title: Las columnas derivadas de IamAccount no deben ser escribibles desde el payload
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-08 11:24'
-updated_date: '2026-09-08 11:32'
+updated_date: '2026-09-08 12:50'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -71,3 +71,12 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 AC1 (evidencia): iam-update-account-by-id.handler.ts:176-192 — dApplicationCodes/dPermissions/dTenants se desestructuran fuera de payload y se descartan; enrichedPayload se construye desde safePayload y solo recibe esas columnas via computedApplicationCodes/computedPermissions/resolvedTenantIds (calculadas en servidor). AC2 (evidencia): handler.spec.ts:152-179, 3 tests, cada uno falla si se revierte el fix (verificado por /code-review en fresh context: revertir a {...payload} hace fallar not.toEqual y not.toHaveProperty). AC3 (evidencia): handler.spec.ts:152-158 cubre exactamente el caso medido (dTenants sin tenantIds); bonus test :181-190 reproduce el incidente de produccion (dTenants con entrada null). AC4 (evidencia): /security-review en fresh context, sin hallazgos — camino de escritura cerrado para las 3 columnas derivadas, sin ruta residual via payload.user, DTO REST, ni field-schema; no se detecto vulnerabilidad nueva. Test command declarado ejecutado por el sub-agente: pnpm --filter aurora-back test -- iam-update-account-by-id.handler.spec.ts -> 16 passed, 16 total. /code-review (fresh context) tambien sin defectos; nit no bloqueante: nombre de un test podria ser mas preciso (no afecta la cobertura).
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-08 12:50
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

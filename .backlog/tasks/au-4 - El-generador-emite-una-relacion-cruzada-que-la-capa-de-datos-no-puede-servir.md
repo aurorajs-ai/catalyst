@@ -1,10 +1,10 @@
 ---
 id: AU-4
 title: El generador emite una relacion cruzada que la capa de datos no puede servir
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-07 00:50'
-updated_date: '2026-09-07 11:55'
+updated_date: '2026-09-08 12:50'
 labels:
   - 'tier:complex'
   - 'bc:framework'
@@ -16,7 +16,7 @@ references:
   - backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md
 priority: high
 type: bug
-ordinal: 4000
+ordinal: 1000
 ---
 
 ## Description
