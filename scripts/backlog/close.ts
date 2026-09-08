@@ -331,14 +331,67 @@ export function runScopeCheck(input: RunScopeCheckInput): MechanicalStepResult {
   }
 
   const result = checkScope({ lane: input.lane, changedFiles, declaredFiles: input.declaredFiles });
-  if (result.ok) {
+  if (!result.ok) {
+    return {
+      ok: false,
+      reason: 'scope-check-failed',
+      question: `Ficheros fuera del alcance declarado: ${result.violatingFiles.join(', ')}`,
+    };
+  }
+
+  // AU-8 point 6: stronger than the check above, and run only once it has already passed — no
+  // point spending a git call proving a second thing when the first one already fails the close.
+  return checkBranchTreeForBacklogFiles(input.runGit);
+}
+
+/**
+ * AU-8 point 6 — the branch's TREE may not carry any `.backlog/` entry at all, not even one
+ * identical to `main`'s own. `checkScope` above only ever sees `changedFiles` (the diff plus the
+ * dirty working tree), so a `.backlog/` file the branch inherited UNTOUCHED from the commit it
+ * forked from — never in the diff, never dirty — sails through it invisibly. Every board-sync
+ * commit on `main` touches `.backlog/`, so a branch holding ANY version of those files (main's own
+ * included) sits in permanent merge conflict with it the moment `main` moves again: measured
+ * incident, a person had to reset one to its merge-base by hand because of exactly this. So the
+ * question here is not "did this attempt change it" but "is it there at all", answered against
+ * `git ls-tree -r --name-only HEAD` — the committed tree, never the diff — which is why this reads
+ * as a violation even on an attempt whose declared files (and whole diff) have nothing to do with
+ * `.backlog/`.
+ */
+function checkBranchTreeForBacklogFiles(runGit: (args: string[]) => string): MechanicalStepResult {
+  let tree: string[];
+  try {
+    tree = runGit(['ls-tree', '-r', '--name-only', 'HEAD'])
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+  } catch (error) {
+    return {
+      ok: false,
+      reason: 'scope-check-failed',
+      question: `git no se pudo ejecutar: ${String(error)}`,
+    };
+  }
+
+  const boardFiles = findBacklogFilesInTree(tree);
+  if (boardFiles.length === 0) {
     return { ok: true };
   }
   return {
     ok: false,
     reason: 'scope-check-failed',
-    question: `Ficheros fuera del alcance declarado: ${result.violatingFiles.join(', ')}`,
+    question:
+      'La rama lleva ficheros de .backlog/ en su árbol, aunque no formen parte del diff de este intento ' +
+      `(probablemente heredados de main sin tocar): ${boardFiles.join(', ')}`,
   };
+}
+
+/**
+ * Every `git ls-tree -r --name-only` entry that is `.backlog` itself or lives under it — a path
+ * SEGMENT match, not a substring one, so `scripts/backlog/close.ts` (the dispatcher's own module)
+ * and a hypothetical `not.backlog/x` are never confused with the board directory.
+ */
+export function findBacklogFilesInTree(treeEntries: readonly string[]): string[] {
+  return treeEntries.filter((entry) => entry === '.backlog' || entry.startsWith('.backlog/'));
 }
 
 // ── mirror-regen: keeping the CLI scaffold mirror in step with the attempt ────
@@ -552,6 +605,15 @@ export interface BuildPrCreateArgsInput {
   branch: string;
   attempt: number;
   title: string;
+  /**
+   * `backlog task view <id> --plain`, re-read right before the PR is opened. When given, the body
+   * is `composePrBody`'s rich composition (AU-8 point 2); omitted keeps the legacy one-line body —
+   * a caller with no board text to hand (or one not yet updated to pass it) gets exactly the same
+   * behaviour this function had before `composePrBody` existed.
+   */
+  taskText?: string;
+  /** `lanes.json`'s `attempts` cap, shown alongside the attempt number in the composed body. */
+  maxAttempts?: number;
 }
 
 export interface FindOpenPrInput {
@@ -588,8 +650,99 @@ export function findOpenPrUrl(input: FindOpenPrInput): string | null {
   return parsed.state === 'OPEN' && parsed.url ? parsed.url : null;
 }
 
+// ── PR body composition (AU-8 point 2) ─────────────────────────────────────────
+
+/**
+ * A `--plain` section heading followed by its dashed underline — the SAME shape
+ * `task-view.ts`'s own (unexported) `SECTION_HEADING` matches. Duplicated here rather than
+ * exported from there: `task-view.ts` owns the fields the dispatcher DECIDES on (status, AC/DoD,
+ * the two conventions), while the description and the implementation-notes PROSE below are read
+ * only for the PR body a human reads — a narrower, presentation-only concern that belongs beside
+ * `buildPrCreateArgs`, not inside the board parser.
+ */
+const ANY_SECTION_HEADING = /^[^\S\n]*\S[^\n]*:[^\S\n]*\n-+[^\S\n]*$/m;
+const DESCRIPTION_HEADING = /^Description:[^\S\n]*\n-+[^\S\n]*$/m;
+const IMPLEMENTATION_NOTES_HEADING = /^(?:Implementation Notes|Notes):[^\S\n]*\n-+[^\S\n]*$/m;
+
+/**
+ * The prose under one `--plain` section heading, up to the NEXT heading (or the end of the text).
+ * `null` when `headingPattern` is absent — a task that declares no description, or a worker that
+ * never left any notes, is not an error here; the caller renders that as "nothing to show".
+ */
+function sectionProse(taskText: string, headingPattern: RegExp): string | null {
+  const heading = headingPattern.exec(taskText);
+  if (!heading) {
+    return null;
+  }
+  const rest = taskText.slice(heading.index + heading[0].length);
+  const nextHeading = ANY_SECTION_HEADING.exec(rest);
+  const body = (nextHeading ? rest.slice(0, nextHeading.index) : rest).trim();
+  return body.length > 0 ? body : null;
+}
+
+export interface ComposePrBodyInput {
+  /** The composed PR title (see `buildPrTitle`), or `null` to fall back to the bare task id. */
+  title: string | null;
+  taskId: string;
+  /** `backlog task view <id> --plain`, re-read right before the PR is opened. */
+  taskText: string;
+  /** The attempt this PR was opened from. */
+  attempt: number;
+  /** `lanes.json`'s `attempts` cap; shown alongside the attempt number when given. */
+  maxAttempts?: number;
+}
+
+/**
+ * Composes the close's PR body FROM the task, mechanically — no summarization beyond "read the
+ * sections `task-view.ts` and this module already parse, render them under their own heading".
+ * `close.test.ts` asserts this composed STRING directly; it never calls `gh`, so nothing here needs
+ * a network or a real repo to verify.
+ *
+ * Before this existed, the body was the single line `Dispatched attempt N for <id>.` — a PR a
+ * reviewer had to open the task board to understand at all. Every section here answers a question
+ * that line left to a second lookup: what the task is FOR (description), what the worker actually
+ * DID (implementation notes, when it left any), what it PROVED (the AC list, each with its checked
+ * state — the only "evidence" this format carries structurally; nothing here fabricates a
+ * per-criterion narrative the worker never wrote), and how many tries it took (attempt statistics).
+ */
+export function composePrBody(input: ComposePrBodyInput): string {
+  const heading = buildPrTitle(input.taskId, input.title);
+  const sections: string[] = [`# ${heading}`];
+
+  const description = sectionProse(input.taskText, DESCRIPTION_HEADING);
+  sections.push(`## Resumen\n\n${description ?? '(la tarea no declara descripción)'}`);
+
+  const notes = sectionProse(input.taskText, IMPLEMENTATION_NOTES_HEADING);
+  if (notes) {
+    sections.push(`## Notas de implementación\n\n${notes}`);
+  }
+
+  const criteria = parseChecklistItems(input.taskText, ACCEPTANCE_CRITERIA_HEADING);
+  const acBody =
+    criteria.length > 0
+      ? criteria.map((item) => `- [${item.checked ? 'x' : ' '}] ${item.text}`).join('\n')
+      : '(sin criterios de aceptación declarados)';
+  sections.push(`## Criterios de aceptación\n\n${acBody}`);
+
+  const attemptLine = input.maxAttempts
+    ? `Intento ${input.attempt} de ${input.maxAttempts}.`
+    : `Intento ${input.attempt}.`;
+  sections.push(`## Estadísticas del intento\n\n${attemptLine}`);
+
+  return sections.join('\n\n');
+}
+
 /** The exact `gh` argv for the close's PR, with `--base` resolved by `resolveBaseBranch`. */
 export function buildPrCreateArgs(input: BuildPrCreateArgsInput): string[] {
+  const body = input.taskText
+    ? composePrBody({
+        title: input.title,
+        taskId: input.task.id,
+        taskText: input.taskText,
+        attempt: input.attempt,
+        maxAttempts: input.maxAttempts,
+      })
+    : `Dispatched attempt ${input.attempt} for ${input.task.id}.`;
   return [
     'pr',
     'create',
@@ -600,7 +753,7 @@ export function buildPrCreateArgs(input: BuildPrCreateArgsInput): string[] {
     '--title',
     input.title,
     '--body',
-    `Dispatched attempt ${input.attempt} for ${input.task.id}.`,
+    body,
   ];
 }
 
@@ -1006,6 +1159,64 @@ function buildBlockDetails(input: BuildBlockDetailsInput): BlockDetails {
   };
 }
 
+// ── The branch-already-merged guard (AU-8 point 4) ─────────────────────────────
+
+const BRANCH_ALREADY_MERGED_REASON = 'branch-already-merged';
+
+const branchAlreadyMergedQuestion = (branch: string): string =>
+  `La PR de ${branch} ya consta como mergeada. El cierre no empuja más commits a esa rama: nunca ` +
+  'llegarían al padre y se perderían en silencio (medido en AU-6.3, dos commits tardíos). Revisa a ' +
+  'mano si el trabajo de este intento sigue haciendo falta — puede que ya esté cubierto por la PR ' +
+  'mergeada, o que haga falta una tarea nueva a partir de ahí.';
+
+export interface CheckBranchNotMergedInput {
+  /** The branch a push is about to target. */
+  branch: string;
+  /**
+   * The SAME `isPrMerged(branch): boolean` seam `maintenance.ts`'s `Gh` collaborator already asks
+   * (`dispatch.ts`'s `realGh`) — reused rather than duplicated, per AU-8 point 4's own wording.
+   */
+  isPrMerged: (branch: string) => boolean;
+  logPath: string;
+  /** The attempt that is ABOUT to push (and that discovers the branch already merged, if it has). */
+  attempt: number;
+  /** `lanes.json`'s `attempts`; defaults to the shipped cap when the caller has no config. */
+  maxAttempts?: number;
+}
+
+/**
+ * AU-8 point 4: the close never pushes to a branch whose PR already shows as merged — measured
+ * incident, two late commits of AU-6.3 were pushed to a branch whose PR was already merged and
+ * never reached the parent, lost silently. A caller runs this BEFORE any push (both the WIP
+ * auto-save and the green path's own commit-and-push are pushes) and gets back either:
+ *
+ *   - `null` — the branch is not merged; proceed with `planClose` exactly as before this guard
+ *     existed;
+ *   - a ready `ClosePlan` — `[{ kind: 'block-keep-slot', details }]`, ONLY. No `save-work` at all:
+ *     pushing a WIP commit here is precisely the mistake this guards against, so the save-before-
+ *     release ordering (design.md decision (k)) does not apply — there is nothing safe to save by
+ *     pushing. No `release-slot` either: the unpublished work stays the only copy, held in the slot
+ *     for a person to inspect and rescue by hand, the same as a push that exhausted every retry.
+ *
+ * The returned plan runs through the ordinary `executeClose` like any other — `block-keep-slot`
+ * reached directly (with no `save-work` ahead of it) calls `runners.blockKeepSlot` exactly as the
+ * `divert`-produced one does.
+ */
+export function checkBranchNotMerged(input: CheckBranchNotMergedInput): ClosePlan | null {
+  if (!input.isPrMerged(input.branch)) {
+    return null;
+  }
+  const details = buildBlockDetails({
+    reason: BRANCH_ALREADY_MERGED_REASON,
+    question: branchAlreadyMergedQuestion(input.branch),
+    branch: input.branch,
+    logPath: input.logPath,
+    attempt: input.attempt,
+    maxAttempts: input.maxAttempts ?? DEFAULT_DISPATCH_LIMITS.maxAttempts,
+  });
+  return [{ kind: 'block-keep-slot', details }];
+}
+
 /** `backlog task edit --comment` refuses a body carrying a standalone `---` line outright. */
 const STANDALONE_RULE_LINE = /^[^\S\n]*-{3,}[^\S\n]*$/gm;
 const MAX_COMMENT_CHARS = 4000;
@@ -1359,9 +1570,17 @@ export function executeClose(
         return executed;
       }
       case 'block':
+        // `planClose` never produces this reached directly — `divert` always precedes it with
+        // `save-work` and handles it itself. `checkBranchNotMerged` (AU-8 point 4) is the one
+        // producer that DOES start a plan directly at a block step (`block-keep-slot`, never this
+        // one, since it never pushes); this case exists so the executor stays correct for either
+        // shape rather than silently doing nothing for a plan it does not recognise.
+        runners.block(step.details);
+        executed.push('block');
+        break;
       case 'block-keep-slot':
-        // Only reached if `save-work` were absent from the plan ahead of it, which `planClose`
-        // never produces — `divert` always handles these two kinds itself. Nothing to do.
+        runners.blockKeepSlot(step.details);
+        executed.push('blockKeepSlot');
         break;
     }
   }
