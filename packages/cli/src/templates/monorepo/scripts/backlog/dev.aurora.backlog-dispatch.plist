@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Template: before installing, replace the three absolute paths below with your own machine's
+	<!-- Template: before installing, replace the absolute paths below with your own machine's
 	     values — the `npx` inside ProgramArguments (`which npx`), WorkingDirectory (your main
 	     checkout), and the StandardOutPath/StandardErrorPath log file under it. -->
 	<key>Label</key>
@@ -46,6 +46,23 @@
 
 	<key>RunAtLoad</key>
 	<true/>
+
+	<!-- The launcher exits in milliseconds and leaves the reconciler behind in the same process group.
+	     By default launchd KILLS the abandoned process group when the job's main process exits — the
+	     detached reconciler died before it had even opened its log (measured 2026-09-08: runs = 1,
+	     exit 0, no reconciler.log). This key tells launchd to leave the group alone. -->
+	<key>AbandonProcessGroup</key>
+	<true/>
+
+	<!-- launchd hands the job a bare PATH (/usr/bin:/bin:/usr/sbin:/sbin). `npx` starts with
+	     `#!/usr/bin/env node`, and the pass shells out to `node`, `pnpm`, `backlog`, `claude` and
+	     `gh`, so every one of their directories must be listed here. Replace the nvm version and the
+	     Homebrew prefix with your own machine's values (`command -v node gh claude`). -->
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/Users/carlos/.nvm/versions/node/v24.16.0/bin:/Users/carlos/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+	</dict>
 
 	<!-- The launcher's own output only — the reconciler's goes to `reconciler.log` through the
 	     redirection above. Kept so a failure of `mkdir` or `nohup` itself still lands somewhere a
