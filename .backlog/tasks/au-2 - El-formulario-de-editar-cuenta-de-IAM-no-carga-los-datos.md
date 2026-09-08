@@ -1,10 +1,10 @@
 ---
 id: AU-2
 title: El formulario de editar cuenta de IAM no carga los datos de la cuenta
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-07 00:30'
-updated_date: '2026-09-08 13:09'
+updated_date: '2026-09-08 14:34'
 labels:
   - 'tier:medium'
   - 'bc:iam'
@@ -325,3 +325,60 @@ Respuesta al AC #4, verificada en el codigo, no supuesta: el change `extend-iam-
 Dato relacionado: la tarea 12.4 del change ("Camino EDIT USER: abrir cuenta USER -> bloque usuario visible con datos prellenados") sigue sin marcar. Es exactamente el smoke test que habria cazado este bug.
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+PR #112 mergeada a `main` el 2026-09-08 (merge commit 61b5e750). Rama `fix/iam-account-form-binding`,
+dos commits.
+
+CAUSA RAIZ. `iam_account.d_tenants` de la cuenta ADMIN tenia 12 elementos NULL de 15. El schema
+declara `dTenants: [ID!]!`, asi que un solo elemento nulo propaga la violacion de no-nulidad hacia
+arriba y anula el objeto entero: HTTP 200 con `data.object = null` y el detalle en `errors`, con
+`path: ["object","dTenants",0]`. La lista funcionaba con la misma fila porque `iamPaginateAccounts`
+devuelve `rows: [JSON]!`, un escalar opaco que GraphQL no valida por dentro.
+
+El error llegaba al cliente y se perdia en `extractGraphqlErrorTranslations`, que descartaba todo
+error sin `extensions.originalError`. Ese campo solo lo anade el formateo de excepciones del
+backend: un error del motor de GraphQL nunca lo lleva. Resultado: cero avisos, y el formulario caia
+a sus valores por defecto, indistinguible de un alta vacia.
+
+QUE SE ENTREGO.
+- Dato reparado: `d_tenants` recalculado desde `iam_tenant_account` (15 filas sanas, ningun tenant
+  borrado logicamente). Formulario verificado en el navegador con captura.
+- `graphql.ts`: el filtro deja de descartar; esos errores caen a la clave generica
+  `SomethingWentWrong`. Es el unico punto por el que pasan todos los errores antes de volverse
+  aviso, asi que cubre los cuatro fetchers de lectura y tambien las mutaciones.
+- `account.resolvers.ts`: `RedirectCommand` a la lista cuando el item vuelve nulo, antes de que el
+  componente se instancie.
+- Tres specs, uno de ellos validado POR MUTACION por dos agentes distintos.
+
+QUE VE EL USUARIO AHORA. Clic en Editar con lectura fallida: aviso y vuelta a la lista. Enlace
+directo: redireccion real con aviso, no pantalla en blanco. Id inexistente: 404 del backend, asi que
+el aviso es explicativo.
+
+UNA VIA DESCARTADA POR MEDICION. El primer intento hacia lanzar al fetcher compartido
+`queryFindById`. Se revirtio entero tras medir con el Router real: dejaba la promesa rechazada y la
+URL sin cambiar en los 60 resolvers generados que no capturan, y el outlet raiz VACIO por enlace
+directo. 61 resolvers usan ese fetcher y 60 llevan cabecera `@aurora-catalyst-generated`, asi que
+protegerlos habria exigido tocar la plantilla del CLI.
+
+PUERTAS. Dos revisiones adversariales en contexto fresco. Puerta de seguridad evaluada y NO
+disparada, con motivo escrito en las notas. CI en verde: `check` (CLI template drift) y `test`.
+
+INCIDENCIA DE CIERRE. El primer push tumbo la puerta del espejo del packager — cuarta vez en este
+repo (#83, #86, #91, #112). Se arreglo con `node scripts/packager/publish.mjs`, sin editar nada a
+mano. Efecto colateral que conviene conocer: mientras el espejo falla, el job `test` ni siquiera
+corre, porque se dispara por rutas bajo `packages/cli/`.
+
+DERIVADAS, fuera de alcance por la regla de congelacion.
+- AU-12 (prioridad alta, risk:security): las columnas derivadas de `IamAccount` son escribibles
+  desde el payload de actualizacion y REST no valida nada. Es lo que permitio que entraran los NULL.
+  El mismo hueco alcanza a `dPermissions`, que es el campo que lee el guard de autorizacion.
+- AU-13: el presupuesto de fallos del sondeo de billing-run no cuenta una lectura nula, asi que un
+  error persistente emite un aviso cada 3 s. Brecha preexistente que este cambio ensancha.
+
+PENDIENTE SIN TAREA, para quien retome el change: la tarea 12.4 de
+`extend-iam-account-form-with-user-and-tooltips` ("Camino EDIT USER: bloque usuario visible con
+datos prellenados") sigue sin marcar. Es el smoke test que habria cazado este bug.
+<!-- SECTION:FINAL_SUMMARY:END -->
