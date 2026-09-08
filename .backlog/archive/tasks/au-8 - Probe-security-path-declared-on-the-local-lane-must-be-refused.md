@@ -1,10 +1,10 @@
 ---
 id: AU-8
 title: 'Probe: security path declared on the local lane must be refused'
-status: Queued
+status: To Do
 assignee: []
 created_date: '2026-09-08 06:42'
-updated_date: '2026-09-08 06:42'
+updated_date: '2026-09-08 06:43'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -39,3 +39,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-08 06:42
+---
+Bloqueado: la tarea declara un fichero bajo una ruta de seguridad; no puede ir a lane:local.
+---
+<!-- COMMENTS:END -->
