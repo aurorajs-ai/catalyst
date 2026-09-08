@@ -228,7 +228,7 @@ function loadAllTasks(mainCheckoutPath: string): BoardLoad {
  * points at. These two axes coincide in real production (the reconciler always runs from the main
  * checkout with no `BACKLOG_CWD` override) and only diverge for an isolated test run.
  */
-function realMaintenanceFs(mainCheckoutPath: string, repoRoot: string) {
+export function realMaintenanceFs(mainCheckoutPath: string, repoRoot: string) {
   const dispatchDir = path.join(mainCheckoutPath, DISPATCH_SUBDIR);
   const slotsPath = path.join(dispatchDir, 'slots.json');
   const locksDir = path.join(dispatchDir, 'locks');
@@ -278,6 +278,13 @@ function realMaintenanceFs(mainCheckoutPath: string, repoRoot: string) {
         );
     },
     removeLock: (taskId: string): void => releaseLock(dispatchDir, taskId),
+    /**
+     * AU-8 point 10's fourth orphan check: whether `.backlog/.dispatch/<taskId>/` exists at all —
+     * the same directory `createAttemptDir` opens BEFORE a worker starts. A task the dispatcher has
+     * ever touched keeps this directory forever (it is gitignored, not cleaned up), so its presence
+     * means "this task WAS dispatched", independent of whether any lock or slot survives today.
+     */
+    hasAttemptDir: (taskId: string): boolean => fs.existsSync(path.join(dispatchDir, taskId)),
   };
 }
 
@@ -351,6 +358,24 @@ export function realGh(repoRoot: string, run: GhRunner = defaultGhRunner) {
         return parsed.state === 'MERGED' && Boolean(parsed.mergedAt);
       } catch {
         return false; // no PR yet, gh unavailable, or not authenticated — fail closed.
+      }
+    },
+    /**
+     * AU-8 point 3: the branch's most recent PR state (`OPEN`, `CLOSED`, `MERGED`), or `null` when
+     * `gh` reports no PR at all (or is unavailable/unauthenticated — the same fail-closed reading
+     * `isPrMerged` gives). Feeds `maintenance.ts`'s step 3b revert comment, so a person can tell a
+     * merged PR the sweep has not yet caught up to apart from one GitHub genuinely never merged.
+     */
+    prState: (branch: string): string | null => {
+      try {
+        const output = run('gh', ['pr', 'view', branch, '--json', 'state'], {
+          cwd: repoRoot,
+          env: ghEnv(),
+        });
+        const parsed = JSON.parse(output) as { state?: string };
+        return parsed.state ?? null;
+      } catch {
+        return null;
       }
     },
   };
@@ -606,6 +631,41 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
     },
     detachSlot: (slotPath: string): void =>
       detachSlot(slotPath, (args, at) => run('git', args, at)),
+    branchExists: (branch: string): boolean => {
+      // The local ref first — cheap, no network. `--quiet` suppresses the "not a valid ref" noise
+      // `run`'s error wrapper would otherwise carry, and a throw here means only "no such local
+      // ref", never a reason to stop looking: the remote is checked next.
+      try {
+        run('git', ['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`], mainCheckoutPath);
+        return true;
+      } catch {
+        // fall through to the remote check below.
+      }
+      try {
+        run('git', ['ls-remote', '--exit-code', '--heads', 'origin', branch], mainCheckoutPath);
+        return true;
+      } catch {
+        return false; // absent on both — the legitimate "never pushed" case AU-8 point 7 relies on.
+      }
+    },
+    deleteLocalBranch: (branch: string): void => {
+      try {
+        run('git', ['branch', '-D', branch], mainCheckoutPath);
+      } catch {
+        // Tolerant by design (see this method's JSDoc on `MaintenanceGit`): the common case is a
+        // task never checked out in the main checkout at all, and this cleanup step must never
+        // fail the `Done` transition it runs alongside.
+      }
+    },
+    deleteRemoteBranch: (branch: string): void => {
+      try {
+        run('git', ['push', 'origin', '--delete', branch], mainCheckoutPath);
+      } catch {
+        // Tolerant by design: GitHub's own "Automatically delete head branches" (enabled
+        // 2026-09-08) routinely beats this call to it, so an already-absent remote ref is the
+        // NORMAL outcome, not a failure to report.
+      }
+    },
   };
 }
 
@@ -639,6 +699,13 @@ export interface BuildCloseRunnersInput {
    * `reloadTasks` used to drop the flag, so the close derived from a partial board unaware.
    */
   boardComplete: boolean;
+  /**
+   * `lanes.json`'s `attempts` cap (AU-8 point 6) — threaded into `openPr`'s composed PR body
+   * alongside the attempt number, so a reviewer reading the PR sees "intento 2 de 3" rather than a
+   * bare count with no ceiling to judge it against. Optional so a caller with no lane config in
+   * hand (every existing test fixture) still gets `buildPrCreateArgs`'s own fallback.
+   */
+  maxAttempts?: number;
   /** Injected by tests; defaults to the real `slots.json` lookup. `null` = no slot holds the task. */
   slotPathFor?: (taskId: string) => string | null;
   /** Injected by tests; defaults to a real `execFileSync` returning stdout. */
@@ -936,10 +1003,22 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         }
 
         const title = buildPrTitle(task.id, parseTaskTitle(readTask()));
-        const output = runIn('gh', buildPrCreateArgs({ task, branch, attempt, title }), {
-          cwd,
-          env: ghEnv(),
-        });
+        // AU-8 point 6: the board text re-read right here (never the launch-time snapshot, which a
+        // worker's own notes/plan have moved past) becomes the PR's composed body via
+        // `buildPrCreateArgs`'s `taskText` — omitting it falls back to the legacy one-line body,
+        // which is exactly the gap this call site is closing.
+        const output = runIn(
+          'gh',
+          buildPrCreateArgs({
+            task,
+            branch,
+            attempt,
+            title,
+            taskText: readTask(),
+            maxAttempts: input.maxAttempts,
+          }),
+          { cwd, env: ghEnv() },
+        );
         notify(`${task.id}: PR abierta`, output.trim(), osascript);
         tickOwnedDod(mainCheckoutPath, task.id, readTask(), DOD_PR_OPENED);
         return { ok: true, compareUrl: output.trim() };
@@ -1679,6 +1758,10 @@ async function runPass(input: RunPassInput) {
   const maintenance: MaintenanceContext = {
     now: Date.now(),
     ttlMs: LOCK_TTL_MS,
+    // AU-8 point 5/10: `lanes.json`'s `orphanInProgressThresholdHours` converted to ms — the sweep's
+    // step 3c (an orphan `In Progress` task) is gated on this being SET, so without this line the
+    // step never runs at all (see `MaintenanceContext.orphanInProgressThresholdMs`'s own JSDoc).
+    orphanInProgressThresholdMs: laneConfig.orphanInProgressThresholdHours * 3_600_000,
     isPidAlive: isProcessAlive,
     tasks: board.tasks,
     // A partial read must not let the sweep infer a deletion (see `MaintenanceContext`).
@@ -1887,6 +1970,7 @@ async function runPass(input: RunPassInput) {
         requestDrain: input.requestDrain,
         tasksById,
         boardComplete,
+        maxAttempts: laneConfig.attempts,
       }),
   };
 
