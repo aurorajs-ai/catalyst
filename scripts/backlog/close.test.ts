@@ -1445,11 +1445,18 @@ describe('composePrBody', () => {
       taskText: view(),
       attempt: 1,
     });
-    assert.match(body, /AU-12: Fix session expiry redirect/);
+    // Anchored to the exact H1 line: `title` here is already the COMPOSED PR title (as every real
+    // caller passes it — see `buildPrCreateArgs`), so a loose substring match
+    // (`/AU-12: Fix session expiry redirect/`) would also pass on the doubled defect-6 heading
+    // `# AU-12: AU-12: Fix session expiry redirect`, since that string still contains the substring.
+    assert.match(body, /^# AU-12: Fix session expiry redirect$/m);
     assert.match(body, /Users are bounced to \/login with no message on expiry\./);
     assert.match(body, /\[x\].*AC one/);
     assert.match(body, /\[ \].*AC two/);
-    assert.match(body, /1/); // the attempt statistics section names the attempt number
+    // Anchored to the attempt-statistics section itself, always the body's last section — a bare
+    // `/1/` match is tautological here: "AU-12" itself contains a "1", so it passed even with the
+    // whole "## Estadísticas del intento" section deleted.
+    assert.ok(body.endsWith('## Estadísticas del intento\n\nIntento 1.'));
   });
 
   it('includes implementation notes when the worker left any', () => {
@@ -1467,6 +1474,36 @@ describe('composePrBody', () => {
     assert.doesNotMatch(body, /Notas de implementaci[oó]n/i);
   });
 
+  // AU-8 defect 13: Implementation Notes is WORKER-authored prose, written mid-run with no length
+  // limit of its own, spliced into a PUBLIC PR body. Reuses `sanitizeCommentBody` — the same
+  // discipline the module already applies to the `Blocked` comment — rather than a second cap.
+  it('caps very long implementation notes instead of splicing worker-authored prose unbounded (defect 13)', () => {
+    const longNotes = 'x'.repeat(5000);
+    const body = composePrBody({
+      title: 'AU-12',
+      taskId: 'AU-12',
+      taskText: view({ notes: longNotes }),
+      attempt: 1,
+    });
+    assert.ok(
+      !body.includes(longNotes),
+      'the raw 5000-char notes must not reach the PR body whole',
+    );
+    assert.match(body, /\(truncado; ver las notas completas en el tablero\)/);
+  });
+
+  it('strips a standalone --- line inside implementation notes, same as every other comment body', () => {
+    const body = composePrBody({
+      title: 'AU-12',
+      taskId: 'AU-12',
+      taskText: view({ notes: 'Switched the guard.\n---\nAlso removed the stale env flag.' }),
+      attempt: 1,
+    });
+    assert.doesNotMatch(body, /^-{3,}$/m);
+    assert.match(body, /Switched the guard\./);
+    assert.match(body, /Also removed the stale env flag\./);
+  });
+
   it('carries attempt statistics, including the cap when one is given', () => {
     const body = composePrBody({
       title: 'AU-12',
@@ -1475,8 +1512,10 @@ describe('composePrBody', () => {
       attempt: 2,
       maxAttempts: 3,
     });
-    assert.match(body, /2/);
-    assert.match(body, /3/);
+    // Anchored to the section itself: the loose `/2/` this replaced was tautological — "AU-12"
+    // itself contains a "2", so it passed even with the whole attempt-statistics section deleted.
+    // `/3/` alone was the only load-bearing half, since no other "3" appears anywhere in the body.
+    assert.ok(body.endsWith('## Estadísticas del intento\n\nIntento 2 de 3.'));
   });
 
   it('degrades gracefully when the task declares no description and no AC at all', () => {
