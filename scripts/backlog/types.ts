@@ -129,8 +129,10 @@ export interface Task {
    * ONLY signal that tells an orphan (a task set to `In Progress` by hand, then abandoned) apart
    * from a live interactive session: both leave no lock, no slot and no attempt directory behind,
    * but a live session refreshes this field every time it writes notes or a plan, while an
-   * abandoned one does not. `0` when the view carried no `Updated:` line, same fallback semantics
-   * as `createdAt` above.
+   * abandoned one does not. Falls back to `createdAt` when the view carried no `Updated:` line
+   * (AU-8 defect 4) — a task never edited since creation has no timestamp more recent than its own
+   * creation to report, and `0` there would read as INFINITELY old to the orphan age check above,
+   * blocking a fresh, correctly-triaged task on its very first pass.
    */
   updatedAt: number;
 }
