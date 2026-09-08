@@ -4,7 +4,7 @@ title: Las columnas derivadas de IamAccount no deben ser escribibles desde el pa
 status: In Progress
 assignee: []
 created_date: '2026-09-08 11:24'
-updated_date: '2026-09-08 11:26'
+updated_date: '2026-09-08 11:32'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -46,18 +46,18 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una actualizacion de cuenta que envia dTenants, dApplicationCodes o dPermissions en el payload NO cambia esas columnas
-- [ ] #2 Existe un test que falla si el handler vuelve a aceptar una columna derivada del payload
-- [ ] #3 Existe un test que cubre el caso concreto medido: payload con dTenants y sin tenantIds
-- [ ] #4 El diff ha pasado /security-review y sus hallazgos confirmados estan arreglados
+- [x] #1 Una actualizacion de cuenta que envia dTenants, dApplicationCodes o dPermissions en el payload NO cambia esas columnas
+- [x] #2 Existe un test que falla si el handler vuelve a aceptar una columna derivada del payload
+- [x] #3 Existe un test que cubre el caso concreto medido: payload con dTenants y sin tenantIds
+- [x] #4 El diff ha pasado /security-review y sus hallazgos confirmados estan arreglados
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -65,3 +65,9 @@ Files to touch:
 <!-- SECTION:PLAN:BEGIN -->
 1) TDD: anadir tests en iam-update-account-by-id.handler.spec.ts que fallan hoy: payload con dTenants/dApplicationCodes/dPermissions sin el trigger de recalculo (sin tenantIds/clientId/roleIds) no debe persistir esas columnas. 2) Fix en el handler: excluir dTenants, dApplicationCodes, dPermissions del payload antes de construir enrichedPayload (nunca copiarlos via spread), solo asignarlos desde los valores computados. 3) Ejecutar el test command declarado. 4) /security-review en fresh context (AC4). 5) /code-review Medium con checklist de conformidad. 6) Marcar los 4 AC con evidencia.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+AC1 (evidencia): iam-update-account-by-id.handler.ts:176-192 — dApplicationCodes/dPermissions/dTenants se desestructuran fuera de payload y se descartan; enrichedPayload se construye desde safePayload y solo recibe esas columnas via computedApplicationCodes/computedPermissions/resolvedTenantIds (calculadas en servidor). AC2 (evidencia): handler.spec.ts:152-179, 3 tests, cada uno falla si se revierte el fix (verificado por /code-review en fresh context: revertir a {...payload} hace fallar not.toEqual y not.toHaveProperty). AC3 (evidencia): handler.spec.ts:152-158 cubre exactamente el caso medido (dTenants sin tenantIds); bonus test :181-190 reproduce el incidente de produccion (dTenants con entrada null). AC4 (evidencia): /security-review en fresh context, sin hallazgos — camino de escritura cerrado para las 3 columnas derivadas, sin ruta residual via payload.user, DTO REST, ni field-schema; no se detecto vulnerabilidad nueva. Test command declarado ejecutado por el sub-agente: pnpm --filter aurora-back test -- iam-update-account-by-id.handler.spec.ts -> 16 passed, 16 total. /code-review (fresh context) tambien sin defectos; nit no bloqueante: nombre de un test podria ser mas preciso (no afecta la cobertura).
+<!-- SECTION:NOTES:END -->
