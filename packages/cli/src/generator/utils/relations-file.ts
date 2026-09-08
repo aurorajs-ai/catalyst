@@ -225,16 +225,59 @@ function getAuroraDrizzleRelationsObjectLiteral(sourceFile: SourceFile): ObjectL
 }
 
 /**
+ * Upserts a named property at a POSITION-INDEPENDENT location: alphabetical
+ * order among the object's existing NAMED properties (spread elements are
+ * never a match target, so they stay wherever they already are — always
+ * before every named property in this file's shape). Replaces in place when
+ * `key` is already registered, exactly like `ObjectDriver.upsertProperty`.
+ *
+ * Order-independence is an ACCEPTANCE PROPERTY for the cross-BC assembly
+ * point specifically (design.md D4, tasks.md 5.3/5.4): "generate A then B"
+ * and "generate B then A" MUST converge to a byte-identical file. A plain
+ * append (`ObjectDriver.upsertProperty`'s default, correct for every OTHER
+ * caller in this file) places a NEW property wherever generation happened to
+ * reach it first — which is exactly what generation ORDER must not affect
+ * here. Deterministic sort order is what makes two different orderings
+ * converge to the same text.
+ */
+function upsertPropertySorted(
+  obj: ObjectLiteralExpression,
+  key: string,
+  initializerText: string,
+): void {
+  const existing = obj.getProperty(key) as PropertyAssignment | undefined;
+  if (existing) {
+    existing.setInitializer(initializerText);
+    return;
+  }
+
+  const properties = obj.getProperties();
+  const insertIndex = properties.findIndex((prop) => {
+    const name = prop.asKind(SyntaxKind.PropertyAssignment)?.getName();
+    return name !== undefined && name > key;
+  });
+
+  if (insertIndex === -1) {
+    obj.addPropertyAssignment({ initializer: initializerText, name: key });
+  } else {
+    obj.insertPropertyAssignment(insertIndex, { initializer: initializerText, name: key });
+  }
+}
+
+/**
  * Gets a NESTED object-literal property of `obj` by `key`, creating it as an
- * empty object literal (`{}`) when absent. Returns `undefined` — never
- * clobbers — when the property already exists but is not a plain object
- * literal (a reshaped, hand-edited value the helper cannot safely anchor).
+ * empty object literal (`{}`) when absent, at the SAME alphabetical,
+ * order-independent position {@link upsertPropertySorted} uses. Returns
+ * `undefined` — never clobbers — when the property already exists but is
+ * not a plain object literal (a reshaped, hand-edited value the helper
+ * cannot safely anchor).
  */
 function getOrCreateNestedObjectProperty(obj: ObjectLiteralExpression, key: string): ObjectLiteralExpression | undefined {
   const existing = obj.getProperty(key) as PropertyAssignment | undefined;
   if (existing) return existing.getInitializerIfKind(SyntaxKind.ObjectLiteralExpression);
 
-  const added = obj.addPropertyAssignment({ initializer: '{}', name: key }) as PropertyAssignment;
+  upsertPropertySorted(obj, key, '{}');
+  const added = obj.getProperty(key) as PropertyAssignment;
   return added.getInitializerIfKind(SyntaxKind.ObjectLiteralExpression);
 }
 
@@ -266,12 +309,15 @@ function buildCrossBcOverridePropertyText(ownerBoundedContextCamelCase: string, 
  * (design.md D1/D2, tasks.md group 3): the property inside `crossBcRelations`
  * (nested — owner module key, then relation label) AND the named union
  * override property in `auroraDrizzleRelations` that extends the owner
- * module's per-BC relations with the cross-BC set. Reuses
- * `ObjectDriver.upsertProperty`, the SAME idempotent replace-or-append
- * primitive `upsertBcRelationsFile` above uses — applying the same entry
- * twice yields identical output; a different entry for a registered
+ * module's per-BC relations with the cross-BC set. Idempotent by construction
+ * (`upsertPropertySorted`, same replace-in-place semantics as
+ * `ObjectDriver.upsertProperty`, PLUS an order-independent insertion position
+ * for a NEW property — design.md D4, tasks.md 5.3/5.4: applying the same
+ * entry twice yields identical output; a different entry for a registered
  * `ownerKey`/label pair replaces that property in place, touching no sibling
- * property.
+ * property; and TWO entries upserted in either order converge to the SAME
+ * file, because a never-before-seen key always lands in the same
+ * alphabetical slot regardless of which one was upserted first.
  *
  * Never clobbers, never throws: when either anchor cannot be safely located
  * as a plain object literal, nothing is mutated and the returned `warning`
@@ -306,8 +352,8 @@ export function upsertCrossBcRelationEntry(
     };
   }
 
-  ObjectDriver.upsertProperty(ownerCrossBcObj, entry.relation.label, entry.relation.expression);
-  ObjectDriver.upsertProperty(
+  upsertPropertySorted(ownerCrossBcObj, entry.relation.label, entry.relation.expression);
+  upsertPropertySorted(
     auroraDrizzleRelationsObj,
     entry.ownerKey,
     buildCrossBcOverridePropertyText(entry.ownerBoundedContextCamelCase, entry.ownerKey),

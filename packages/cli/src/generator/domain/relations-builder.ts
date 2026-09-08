@@ -262,6 +262,78 @@ function buildRelationEntry(schema: ModuleDefinitionSchema, property: Property):
   return null;
 }
 
+/**
+ * One declared cross-BC relation, paired with the OWNER and TARGET identity
+ * a resolution/upsert step (tasks.md groups 4-5) needs — never re-derives
+ * `relationship.modulePath` parsing itself.
+ */
+export interface CrossBcRelationCandidate {
+  /** Camel-cased owner bounded-context name, e.g. `hub` — feeds `<bc>Relations` in the union override. */
+  ownerBoundedContextCamelCase: string;
+  /** Kebab-case owner bounded-context name, e.g. `hub` — for matching against the module being generated. */
+  ownerBoundedContextKebab: string;
+  /** Schema-map key of the owner module, e.g. `hubApp`. */
+  ownerKey: string;
+  /** Kebab-case owner module name, e.g. `app`. */
+  ownerModuleKebab: string;
+  /** The relation itself — `isCrossBc` is always `true` here. */
+  relation: BcRelationEntry;
+  /** Kebab-case target bounded-context name, parsed from `relationship.modulePath`. */
+  targetBoundedContextKebab: string;
+  /** Kebab-case target module name, parsed from `relationship.modulePath`. */
+  targetModuleKebab: string;
+}
+
+/**
+ * Builds every cross-BC relation candidate declared on `schema` (design.md
+ * D3, tasks.md group 4/5) — the slice of `buildBcRelationsModuleEntry`'s
+ * output tagged `isCrossBc`, each paired with its target's parsed
+ * bounded-context/module identity so a resolution step can check
+ * `isModuleGenerated` without re-parsing `relationship.modulePath`.
+ *
+ * Scoped to ONE schema, same as `buildBcRelationsModuleEntry` — a caller
+ * walking every declared YAML (the project-wide scan, tasks.md 5.2) calls
+ * this once per schema, INCLUDING once per many-to-many pivot's own
+ * pseudo-schema (`buildPivotSchema(pivot)`), since a pivot's own FK columns
+ * are independently cross-BC-eligible (e.g. `hubAppAccount.account` ->
+ * `iam/account`).
+ */
+export function buildCrossBcRelationCandidates(
+  schema: ModuleDefinitionSchema,
+): CrossBcRelationCandidate[] {
+  const ownerBoundedContextCamelCase = toCamelCase(schema.boundedContextName);
+  const ownerBoundedContextKebab = toKebabCase(schema.boundedContextName);
+  const ownerKey = schemaMapKey(schema.boundedContextName, schema.moduleName);
+  const ownerModuleKebab = toKebabCase(schema.moduleName);
+
+  const candidates: CrossBcRelationCandidate[] = [];
+
+  for (const property of getPropertiesWithRelationship(schema.aggregateProperties)) {
+    if (isSameBoundedContext(schema, property)) continue;
+
+    const relation = buildRelationEntry(schema, property);
+    if (!relation) continue;
+
+    const [targetBoundedContextKebab] = property.relationship!.modulePath.split('/');
+    // `modulePath` segments are already kebab-case by YAML convention (e.g.
+    // `o-auth/application`) — `moduleNameFromModulePath` just joins the
+    // remaining segments, no further normalization needed.
+    const targetModuleKebab = moduleNameFromModulePath(property.relationship!.modulePath);
+
+    candidates.push({
+      ownerBoundedContextCamelCase,
+      ownerBoundedContextKebab,
+      ownerKey,
+      ownerModuleKebab,
+      relation,
+      targetBoundedContextKebab,
+      targetModuleKebab,
+    });
+  }
+
+  return candidates;
+}
+
 /** Builds the per-module entry to upsert into the per-BC relations assembly file. */
 export function buildBcRelationsModuleEntry(schema: ModuleDefinitionSchema): BcRelationsModuleEntry {
   const bcKebab = toKebabCase(schema.boundedContextName);
