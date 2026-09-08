@@ -259,6 +259,12 @@ export interface MaintenanceContext {
    * supplies one, and guessing a number would start blocking `In Progress` tasks in every OTHER
    * caller's tests the moment this field shipped — a behaviour change nobody asked those callers
    * to accept. A caller that wants the sweep MUST pass the real value explicitly.
+   *
+   * `0` is never a legal VALUE of this field (defect 12, 2026-09-08): `launch.ts`'s
+   * `resolveOrphanInProgressThresholdMs` is where a configured `0` hours (an operator's explicit
+   * "turn the sweep off") turns into `undefined` before it ever reaches this context — a bare `0`
+   * here would instead make step 3c the MOST aggressive setting possible (`ageMs <= 0` is false for
+   * any real task age), the opposite of what `0` is supposed to mean.
    */
   orphanInProgressThresholdMs?: number;
   isPidAlive: (pid: number) => boolean;

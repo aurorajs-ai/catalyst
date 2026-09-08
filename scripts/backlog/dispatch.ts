@@ -74,6 +74,7 @@ import {
   loadLaneConfig,
   loadSettingsAllowRules,
   resetInjectorCache,
+  resolveOrphanInProgressThresholdMs,
   settingsSourcePaths,
   spawnWorker,
   type FrontierLaneSettings,
@@ -1845,7 +1846,12 @@ async function runPass(input: RunPassInput) {
     // AU-8 point 5/10: `lanes.json`'s `orphanInProgressThresholdHours` converted to ms — the sweep's
     // step 3c (an orphan `In Progress` task) is gated on this being SET, so without this line the
     // step never runs at all (see `MaintenanceContext.orphanInProgressThresholdMs`'s own JSDoc).
-    orphanInProgressThresholdMs: laneConfig.orphanInProgressThresholdHours * 3_600_000,
+    // Defect 12 (2026-09-08): the conversion goes through `resolveOrphanInProgressThresholdMs`
+    // rather than a bare multiplication, so a configured `0` disables the sweep instead of becoming
+    // the most aggressive possible threshold.
+    orphanInProgressThresholdMs: resolveOrphanInProgressThresholdMs(
+      laneConfig.orphanInProgressThresholdHours,
+    ),
     isPidAlive: isProcessAlive,
     tasks: board.tasks,
     // A partial read must not let the sweep infer a deletion (see `MaintenanceContext`).
