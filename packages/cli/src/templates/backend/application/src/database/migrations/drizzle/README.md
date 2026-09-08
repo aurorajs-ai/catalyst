@@ -188,3 +188,12 @@ Para estrenar una BD desde cero: regenerar el baseline desde la BD real
 (indexName + autoIncrement efectivos) y el default del CLI (nombre de índice
 cualificado por tabla; identity para autoIncrement), y regenerar. Briefing
 registrado para framework mode.
+
+## Regla: ningún tipo ENUM nativo nuevo
+
+Ninguna `migration.sql` nueva debe contener
+`CREATE TYPE ... AS ENUM` ni `ALTER TYPE ... ADD VALUE`. El conjunto de valores
+admitidos de un campo vive en el `enumOptions` de su `*.aurora.yaml` y en el
+`*.field-schema.ts` que de él se genera. El `ALTER TYPE ... ADD VALUE` de
+`20260830220002_add-impersonation-credential` es el último caso admitido: se
+escribió antes de esta regla y ya está aplicado.
