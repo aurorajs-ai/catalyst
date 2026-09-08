@@ -103,6 +103,7 @@ function makeCollaborators(input: {
   isPidAlive?: (pid: number) => boolean;
   isPrMerged?: (branch: string) => boolean;
   prState?: (branch: string) => string | null;
+  mergedState?: (branch: string) => 'merged' | 'not-merged' | 'unknown';
   hasPendingBacklogChanges?: boolean;
   saveWipAndPush?: (branch: string) => { pushSucceeded: boolean };
   commitBacklogChanges?: (message: string) => void;
@@ -148,6 +149,7 @@ function makeCollaborators(input: {
     gh: {
       isPrMerged: input.isPrMerged ?? (() => false),
       prState: input.prState ?? (() => null),
+      mergedState: input.mergedState,
     },
     backlog: {
       setStatus: (id, status, comment) => {
@@ -444,7 +446,7 @@ describe('runMaintenance — hand-written Done reverted when its PR is not merge
       locks: [],
       tasks: [makeTask({ id: 'AU-9', status: TASK_STATUS.DONE })],
       branchExists: (branch) => branch === 'task/AU-9',
-      isPrMerged: () => false,
+      mergedState: () => 'not-merged',
       prState: () => 'OPEN',
     });
 
@@ -479,7 +481,7 @@ describe('runMaintenance — hand-written Done reverted when its PR is not merge
       locks: [],
       tasks: [makeTask({ id: 'AU-9', status: TASK_STATUS.DONE })],
       branchExists: (branch) => branch === 'task/AU-9',
-      isPrMerged: (branch) => branch === 'task/AU-9',
+      mergedState: (branch) => (branch === 'task/AU-9' ? 'merged' : 'unknown'),
     });
 
     const result = runMaintenance(collaborators.ctx);
@@ -502,6 +504,62 @@ describe('runMaintenance — hand-written Done reverted when its PR is not merge
     assert.deepEqual(result.movedToDone, ['AU-3']);
     assert.deepEqual(result.revertedHandwrittenDone, []);
     assert.deepEqual(collaborators.statusEdits(), [{ id: 'AU-3', status: TASK_STATUS.DONE }]);
+  });
+
+  // AU-8 defect 1 [CRITICAL]: a `gh` outage (missing binary, expired token, network failure) used
+  // to answer `isPrMerged` with the SAME `false` a genuinely-unmerged PR gets. Step 3b read that
+  // `false` as "GitHub confirms this is not merged" and reverted EVERY `Done` task whose local
+  // `task/<id>` ref still existed — a whole reconciler pass mass-reverting the `Done` column,
+  // including tasks that merged perfectly correctly. `mergedState` must answer `unknown` for an
+  // outage, never `not-merged`, and step 3b must SKIP (never revert) on `unknown`.
+  it('does not revert any hand-written Done when gh is unavailable — unknown is not "not merged"', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [
+        makeTask({ id: 'AU-9', status: TASK_STATUS.DONE }),
+        makeTask({ id: 'AU-20', status: TASK_STATUS.DONE }),
+      ],
+      // Every task's local `task/<id>` ref still exists — the exact fan-out that turned a single
+      // `gh` outage into a mass-revert.
+      branchExists: () => true,
+      mergedState: () => 'unknown',
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.revertedHandwrittenDone, []);
+    assert.deepEqual(collaborators.statusEdits(), []);
+  });
+});
+
+// ── AU-8 defect 2 [HIGH]: step 3b's revert must not cascade into step 3c the SAME pass ────────
+
+describe('runMaintenance — a step 3b revert is never re-blocked as an orphan in the same pass', () => {
+  it('does not orphan-block a task step 3b just reverted, even though updated_date is stale', () => {
+    const FIVE_HOURS_MS = 5 * 3_600_000; // > the 4h default orphan threshold (DEFAULT_ORPHAN_THRESHOLD_MS)
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      // Measured scenario: a person pushes task/AU-20, opens a PR, and marks the task Done by hand
+      // at 09:00. This pass runs at 14:00 — updated_date is still stamped at 09:00, five hours old.
+      tasks: [makeTask({ id: 'AU-20', status: TASK_STATUS.DONE, updatedAt: NOW - FIVE_HOURS_MS })],
+      branchExists: (branch) => branch === 'task/AU-20',
+      mergedState: () => 'not-merged', // the PR is still open — step 3b correctly reverts it (AC7).
+      hasAttemptDir: () => false,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.revertedHandwrittenDone, ['AU-20']);
+    assert.deepEqual(
+      result.orphanInProgressBlocked,
+      [],
+      'a task step 3b just reverted to In Progress must not be re-blocked as an orphan in the SAME pass',
+    );
+    assert.deepEqual(collaborators.statusEdits(), [
+      { id: 'AU-20', status: TASK_STATUS.IN_PROGRESS },
+    ]);
   });
 });
 

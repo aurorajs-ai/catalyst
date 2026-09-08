@@ -73,7 +73,13 @@ import {
   type FrontierLaneSettings,
   type LocalLaneSettings,
 } from './launch.js';
-import { recomputeParent, type MaintenanceContext, type MaintenanceGit } from './maintenance.js';
+import {
+  PR_MERGE_STATE,
+  recomputeParent,
+  type MaintenanceContext,
+  type MaintenanceGit,
+  type PrMergeState,
+} from './maintenance.js';
 import { notify, type OsascriptRunner } from './notify.js';
 import {
   assembleExecutorPrompt,
@@ -378,6 +384,48 @@ export function realGh(repoRoot: string, run: GhRunner = defaultGhRunner) {
         return parsed.state ?? null;
       } catch {
         return null;
+      }
+    },
+    /**
+     * AU-8 defect 1's tri-state answer — see `MaintenanceGh.mergedState`'s own JSDoc for why this
+     * cannot reuse `isPrMerged`'s boolean or `prState`'s `string | null` for the decision.
+     *
+     * Deliberately asks `gh pr list --head <branch> --state all`, NOT `gh pr view <branch>`: `pr
+     * view` throws identically whether there is no PR for the branch, the `gh` binary is missing,
+     * the token expired, or the network is down — the exact ambiguity `isPrMerged` inherits. `pr
+     * list` instead SUCCEEDS with an empty array when a branch genuinely has no PR — a real,
+     * confirmed answer (`not-merged`) — and only THROWS when the call itself could not run to
+     * completion, which is the only thing that becomes `unknown`.
+     */
+    mergedState: (branch: string): PrMergeState => {
+      try {
+        const output = run(
+          'gh',
+          [
+            'pr',
+            'list',
+            '--head',
+            branch,
+            '--state',
+            'all',
+            '--json',
+            'state,mergedAt',
+            '--limit',
+            '1',
+          ],
+          { cwd: repoRoot, env: ghEnv() },
+        );
+        const pulls = JSON.parse(output) as Array<{ state?: string; mergedAt?: string | null }>;
+        if (pulls.length === 0) {
+          return PR_MERGE_STATE.NOT_MERGED; // confirmed: no PR was ever opened for this branch.
+        }
+        const [pr] = pulls;
+        return pr.state === 'MERGED' && Boolean(pr.mergedAt)
+          ? PR_MERGE_STATE.MERGED
+          : PR_MERGE_STATE.NOT_MERGED;
+      } catch {
+        // gh binary missing, auth expired, network down — an unanswerable question, never "not merged".
+        return PR_MERGE_STATE.UNKNOWN;
       }
     },
   };
