@@ -1517,7 +1517,12 @@ describe('composePrBody', () => {
       ...(overrides.ac ?? ['- [x] #1 AC one', '- [ ] #2 AC two']),
       '',
       ...(overrides.notes
-        ? ['Implementation Notes:', '--------------------------------------------------', overrides.notes, '']
+        ? [
+            'Implementation Notes:',
+            '--------------------------------------------------',
+            overrides.notes,
+            '',
+          ]
         : []),
     ].join('\n');
 
@@ -1563,7 +1568,13 @@ describe('composePrBody', () => {
   });
 
   it('degrades gracefully when the task declares no description and no AC at all', () => {
-    const bareText = ['Task AU-12 - Bare task', '==================================================', '', 'Status: In Progress', ''].join('\n');
+    const bareText = [
+      'Task AU-12 - Bare task',
+      '==================================================',
+      '',
+      'Status: In Progress',
+      '',
+    ].join('\n');
     const body = composePrBody({ title: 'AU-12', taskId: 'AU-12', taskText: bareText, attempt: 1 });
     assert.equal(typeof body, 'string');
     assert.ok(body.length > 0);

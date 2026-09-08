@@ -11,8 +11,14 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { buildSlotsTable, followTick, formatSlotsTable, latestAttemptDirName, readNewBytes } from './watch.js';
 import { LANE, type DispatchLock, type SlotInfo } from './types.js';
+import {
+  buildSlotsTable,
+  followTick,
+  formatSlotsTable,
+  latestAttemptDirName,
+  readNewBytes,
+} from './watch.js';
 
 // ── latestAttemptDirName ────────────────────────────────────────────────────────
 
@@ -26,7 +32,10 @@ describe('latestAttemptDirName', () => {
   });
 
   it('ignores non-matching entries mixed in with real attempt directories', () => {
-    assert.equal(latestAttemptDirName(['intento-1', 'locks', 'slots.json', 'intento-10']), 'intento-10');
+    assert.equal(
+      latestAttemptDirName(['intento-1', 'locks', 'slots.json', 'intento-10']),
+      'intento-10',
+    );
   });
 
   it('handles a single attempt directory', () => {
@@ -37,7 +46,15 @@ describe('latestAttemptDirName', () => {
 // ── buildSlotsTable / formatSlotsTable ──────────────────────────────────────────
 
 function slot(overrides: Partial<SlotInfo> = {}): SlotInfo {
-  return { name: 'dispatch-a', path: '/slots/dispatch-a', lane: null, taskId: null, pid: null, lockfileHash: null, ...overrides };
+  return {
+    name: 'dispatch-a',
+    path: '/slots/dispatch-a',
+    lane: null,
+    taskId: null,
+    pid: null,
+    lockfileHash: null,
+    ...overrides,
+  };
 }
 
 function lock(overrides: Partial<DispatchLock> & { taskId: string }): DispatchLock {
@@ -56,11 +73,20 @@ function lock(overrides: Partial<DispatchLock> & { taskId: string }): DispatchLo
 describe('buildSlotsTable', () => {
   it('lists only occupied slots, matching each to its lock for the started timestamp', () => {
     const rows = buildSlotsTable(
-      [slot({ name: 'dispatch-a', lane: LANE.LOCAL, taskId: 'AU-1', pid: 111 }), slot({ name: 'dispatch-b' })],
+      [
+        slot({ name: 'dispatch-a', lane: LANE.LOCAL, taskId: 'AU-1', pid: 111 }),
+        slot({ name: 'dispatch-b' }),
+      ],
       [lock({ taskId: 'AU-1', startedAt: '2026-09-06T12:00:00.000Z' })],
     );
     assert.deepEqual(rows, [
-      { slot: 'dispatch-a', task: 'AU-1', lane: 'local', pid: '111', started: '2026-09-06T12:00:00.000Z' },
+      {
+        slot: 'dispatch-a',
+        task: 'AU-1',
+        lane: 'local',
+        pid: '111',
+        started: '2026-09-06T12:00:00.000Z',
+      },
     ]);
   });
 
@@ -70,7 +96,9 @@ describe('buildSlotsTable', () => {
 
   it('tolerates a busy slot with no matching lock (started blank rather than throwing)', () => {
     const rows = buildSlotsTable([slot({ lane: LANE.FRONTIER, taskId: 'AU-9', pid: 222 })], []);
-    assert.deepEqual(rows, [{ slot: 'dispatch-a', task: 'AU-9', lane: 'frontier', pid: '222', started: '' }]);
+    assert.deepEqual(rows, [
+      { slot: 'dispatch-a', task: 'AU-9', lane: 'frontier', pid: '222', started: '' },
+    ]);
   });
 });
 
@@ -81,7 +109,13 @@ describe('formatSlotsTable', () => {
 
   it('renders an aligned header + row table for busy slots', () => {
     const output = formatSlotsTable([
-      { slot: 'dispatch-a', task: 'AU-1', lane: 'local', pid: '111', started: '2026-09-06T12:00:00.000Z' },
+      {
+        slot: 'dispatch-a',
+        task: 'AU-1',
+        lane: 'local',
+        pid: '111',
+        started: '2026-09-06T12:00:00.000Z',
+      },
     ]);
     const lines = output.split('\n');
     assert.equal(lines.length, 2);
@@ -104,7 +138,11 @@ describe('formatSlotsTable', () => {
 
 describe('readNewBytes', () => {
   it('returns empty content and the same size when nothing grew', () => {
-    const result = readNewBytes({ previousSize: 100, currentSize: 100, readRange: () => 'should not be called' });
+    const result = readNewBytes({
+      previousSize: 100,
+      currentSize: 100,
+      readRange: () => 'should not be called',
+    });
     assert.deepEqual(result, { content: '', newSize: 100 });
   });
 
@@ -123,7 +161,11 @@ describe('readNewBytes', () => {
   });
 
   it('treats a shrunk file (truncated/rotated) as nothing new, never a negative range', () => {
-    const result = readNewBytes({ previousSize: 200, currentSize: 10, readRange: () => 'unexpected' });
+    const result = readNewBytes({
+      previousSize: 200,
+      currentSize: 10,
+      readRange: () => 'unexpected',
+    });
     assert.deepEqual(result, { content: '', newSize: 200 });
   });
 });

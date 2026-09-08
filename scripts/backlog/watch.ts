@@ -61,7 +61,10 @@ export interface SlotTableRow {
 }
 
 /** Every occupied slot, matched to its lock (if still present) for the `started` timestamp. */
-export function buildSlotsTable(slots: readonly SlotInfo[], locks: readonly DispatchLock[]): SlotTableRow[] {
+export function buildSlotsTable(
+  slots: readonly SlotInfo[],
+  locks: readonly DispatchLock[],
+): SlotTableRow[] {
   return slots
     .filter((slot): slot is SlotInfo & { taskId: string } => slot.taskId !== null)
     .map((slot) => {
@@ -84,8 +87,17 @@ export function formatSlotsTable(rows: readonly SlotTableRow[]): string {
     return 'No busy slots.';
   }
   const grid = [TABLE_HEADERS, ...rows.map((row) => TABLE_HEADERS.map((header) => row[header]))];
-  const widths = TABLE_HEADERS.map((_, columnIndex) => Math.max(...grid.map((line) => line[columnIndex].length)));
-  return grid.map((line) => line.map((cell, columnIndex) => cell.padEnd(widths[columnIndex])).join('  ').trimEnd()).join('\n');
+  const widths = TABLE_HEADERS.map((_, columnIndex) =>
+    Math.max(...grid.map((line) => line[columnIndex].length)),
+  );
+  return grid
+    .map((line) =>
+      line
+        .map((cell, columnIndex) => cell.padEnd(widths[columnIndex]))
+        .join('  ')
+        .trimEnd(),
+    )
+    .join('\n');
 }
 
 // ── tail -f-like follow ─────────────────────────────────────────────────────────
@@ -241,7 +253,11 @@ function readAllLocks(dispatchDir: string): DispatchLock[] {
 }
 
 function main(): void {
-  const { mainCheckoutPath } = resolveContext({ cwd: process.cwd(), env: { BACKLOG_CWD: process.env.BACKLOG_CWD }, findRepoRoot });
+  const { mainCheckoutPath } = resolveContext({
+    cwd: process.cwd(),
+    env: { BACKLOG_CWD: process.env.BACKLOG_CWD },
+    findRepoRoot,
+  });
   const dispatchDir = path.join(mainCheckoutPath, DISPATCH_SUBDIR);
   const taskId = process.argv[2];
 
