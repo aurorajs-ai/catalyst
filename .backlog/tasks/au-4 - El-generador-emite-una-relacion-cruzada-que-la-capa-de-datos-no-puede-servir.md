@@ -1,10 +1,10 @@
 ---
 id: AU-4
 title: El generador emite una relacion cruzada que la capa de datos no puede servir
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-07 00:50'
-updated_date: '2026-09-08 12:59'
+updated_date: '2026-09-08 13:00'
 labels:
   - 'tier:complex'
   - 'bc:framework'
