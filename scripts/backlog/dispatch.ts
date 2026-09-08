@@ -30,7 +30,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isSkillTriggerIndex, loadJsonIndex } from '../_catalog-runtime/index.js';
 import { findRepoRoot } from '../_catalog-runtime/repo-root.js';
-import { countAttempts, createAttemptDir, createAttemptSink } from './attempt.js';
+import {
+  countAttempts,
+  createAttemptDir,
+  createAttemptSink,
+  hasCloseAttemptBeenEnqueued,
+  markCloseAttemptEnqueued,
+} from './attempt.js';
 import {
   buildAttemptCommitMessage,
   buildPrCreateArgs,
@@ -293,6 +299,12 @@ export function realMaintenanceFs(mainCheckoutPath: string, repoRoot: string) {
      * means "this task WAS dispatched", independent of whether any lock or slot survives today.
      */
     hasAttemptDir: (taskId: string): boolean => fs.existsSync(path.join(dispatchDir, taskId)),
+    // AU-8 defect 3: the durable enqueue-time marker, filesystem-backed like everything else under
+    // `.backlog/.dispatch/` — see `attempt.ts`'s own JSDoc on both functions.
+    hasCloseAttemptBeenEnqueued: (taskId: string): boolean =>
+      hasCloseAttemptBeenEnqueued(dispatchDir, taskId),
+    markCloseAttemptEnqueued: (taskId: string): void =>
+      markCloseAttemptEnqueued(dispatchDir, taskId),
   };
 }
 
@@ -1107,6 +1119,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         },
         gh: realGh(repoRoot),
         backlog: realBacklog(mainCheckoutPath),
+        fs: realMaintenanceFs(mainCheckoutPath, repoRoot),
       });
       if (recomputed) {
         console.log(

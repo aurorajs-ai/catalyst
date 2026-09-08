@@ -71,6 +71,32 @@ export interface MaintenanceFs {
    * being set, so a caller that supplies neither runs exactly as it did before AU-8 point 10.
    */
   hasAttemptDir?(taskId: string): boolean;
+  /**
+   * Whether this parent's ONE automated close attempt (AU-8 rules 4/5 in `parent.ts`) has ever been
+   * ENQUEUED — durable from the moment rule 4 first derives `Queued` for it, not from the moment a
+   * worker actually starts (AU-8 defect 3, HIGH, 2026-09-08).
+   *
+   * `own.attempts > 0` (a count of `.backlog/.dispatch/<taskId>/intento-N/` directories) used to be
+   * this signal, and it is not a once-only one: `beginAttempt` creates that directory LATE — after
+   * every guard, after `provisionSlot`, after `prepareSlot`, after `buildLaunch` — so `attempts`
+   * stays `0` forever on any of four reachable paths: (1) a guard blocks the dispatch before a
+   * worker ever starts (e.g. no declared `Test command:` — common for a Complex parent from an
+   * interactive decomposition, since nobody meant to dispatch it directly); (2) `entry.ts`'s
+   * `abortDispatch` fires before `beginAttempt` (a failed `pnpm install`, a `prepareSlot`/
+   * `buildLaunch` throw); (3) the reconciler crashes after `writeLock` but before `beginAttempt` —
+   * the next pass's dead-lock sweep writes `Blocked`, and step 5 in that SAME pass re-derives
+   * `Queued` over it, since `deriveParentStatus` never consults the parent's own current status for
+   * rule 4; (4) the narrow window between `entry.ts` releasing the single-flight lock and
+   * `beginAttempt` running. In every one of those, the SAME "all children Done, PR unmerged" state
+   * re-derives `Queued` on every later pass — a new `Blocked` comment every few minutes, forever.
+   *
+   * `markCloseAttemptEnqueued` is called exactly once, by `recomputeParent`, the INSTANT rule 4
+   * first fires — before any guard, any slot, any lock, any attempt directory exists — which is why
+   * it closes all four paths above: the marker is already durable by the time any of them can run.
+   */
+  hasCloseAttemptBeenEnqueued(taskId: string): boolean;
+  /** Marks it. See `hasCloseAttemptBeenEnqueued`'s own JSDoc. */
+  markCloseAttemptEnqueued(taskId: string): void;
 }
 
 export interface MaintenanceGh {
@@ -287,16 +313,17 @@ export const MAX_RECOVERY_ATTEMPTS = 3;
  *
  * AU-8: `tier` and `closeAttempted` are only meaningful for a node that IS a parent (non-empty
  * `children`), so a leaf gets neither — `deriveParentStatus` never looks at them for a leaf either.
- * `closeAttempted` is read from `task.attempts` (the filesystem-backed count of
- * `.backlog/.dispatch/<taskId>/intento-N/` directories `guards.ts`'s attempt cap already uses, via
- * `attempt.ts`'s `countAttempts`) rather than tracked as a new marker: it is already `true` the
- * instant the first close-attempt worker is dispatched, and it survives a reconciler restart for
- * the same reason the attempt cap does — the directories are real files, not in-memory state.
+ * `closeAttempted` is read from `fs.hasCloseAttemptBeenEnqueued` — the durable ENQUEUE-time marker
+ * (AU-8 defect 3, 2026-09-08), not from `task.attempts > 0` (a count of `intento-N` directories
+ * `beginAttempt` creates LATE — after every guard, after `provisionSlot`, after `prepareSlot`,
+ * after `buildLaunch` — see `MaintenanceFs.hasCloseAttemptBeenEnqueued`'s own JSDoc for the four
+ * paths that left `attempts` at `0` forever under the old signal).
  */
 function toDerivationNode(
   taskId: string,
   tasksById: Record<string, Task>,
   gh: Pick<MaintenanceGh, 'isPrMerged'>,
+  fs: Pick<MaintenanceFs, 'hasCloseAttemptBeenEnqueued'>,
 ): ParentDerivationNode {
   const children = Object.values(tasksById).filter((task) => task.parentId === taskId);
   const own = tasksById[taskId];
@@ -305,10 +332,10 @@ function toDerivationNode(
   }
   return {
     status: own.status,
-    children: children.map((child) => toDerivationNode(child.id, tasksById, gh)),
+    children: children.map((child) => toDerivationNode(child.id, tasksById, gh, fs)),
     ownPrMerged: gh.isPrMerged(branchFor(taskId)),
     tier: own.tier,
-    closeAttempted: own.attempts > 0,
+    closeAttempted: fs.hasCloseAttemptBeenEnqueued(taskId),
   };
 }
 
@@ -320,6 +347,14 @@ export interface RecomputeParentInput {
   gh: Pick<MaintenanceGh, 'isPrMerged'>;
   /** Only `setStatus` is used: a derivation either moves the parent or does nothing at all. */
   backlog: Pick<MaintenanceBacklog, 'setStatus'>;
+  /**
+   * The durable "has rule 4 already fired for this parent, ever" signal (AU-8 defect 3) — see
+   * `MaintenanceFs.hasCloseAttemptBeenEnqueued`'s own JSDoc. Required, not optional: unlike
+   * `prState`/`branchExists`/`mergedState` elsewhere in this module, there is no safe "unwired"
+   * default here — defaulting to `false` would silently resurrect the bug this signal exists to
+   * close (every caller re-deriving `Queued` forever for a parent that already ran once).
+   */
+  fs: Pick<MaintenanceFs, 'hasCloseAttemptBeenEnqueued' | 'markCloseAttemptEnqueued'>;
 }
 
 /**
@@ -335,7 +370,7 @@ export function recomputeParent(input: RecomputeParentInput): RecomputedParent |
     return null; // a declared --parent id absent from this board snapshot: nothing to recompute.
   }
 
-  const node = toDerivationNode(input.parentId, input.tasksById, input.gh);
+  const node = toDerivationNode(input.parentId, input.tasksById, input.gh, input.fs);
   const newStatus = deriveParentStatus(
     node.children ?? [],
     node.ownPrMerged ?? false,
@@ -347,6 +382,12 @@ export function recomputeParent(input: RecomputeParentInput): RecomputedParent |
   }
 
   input.backlog.setStatus(input.parentId, newStatus);
+  if (newStatus === TASK_STATUS.QUEUED) {
+    // Rule 4 (parent.ts) just fired for THIS parent, right now: mark it enqueued durably, before
+    // any guard, slot, lock or attempt directory exists — see `MaintenanceFs
+    // .hasCloseAttemptBeenEnqueued`'s own JSDoc for the four paths this closes.
+    input.fs.markCloseAttemptEnqueued(input.parentId);
+  }
   return { id: input.parentId, from: parentTask.status, to: newStatus };
 }
 
@@ -753,7 +794,13 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
     );
   }
   for (const parentId of parentIds) {
-    const recomputed = recomputeParent({ parentId, tasksById, gh, backlog: ctx.backlog });
+    const recomputed = recomputeParent({
+      parentId,
+      tasksById,
+      gh,
+      backlog: ctx.backlog,
+      fs: ctx.fs,
+    });
     if (recomputed) {
       recomputedParents.push(recomputed);
       transitions.push(`${parentId} -> ${recomputed.to}`);
