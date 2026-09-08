@@ -647,6 +647,36 @@ describe('isParentCloseAttempt', () => {
     const child = baseTask({ id: 'AU-11', parentId: 'AU-10', status: TASK_STATUS.DONE });
     assert.equal(isParentCloseAttempt(parent, board([parent, child])), false);
   });
+
+  // Defect 11 (2026-09-08): for a three-level tree, a child that is ITSELF a parent can be
+  // EFFECTIVELY done (parent.ts's effectiveStatus, recomputed fresh from ITS OWN children) one
+  // maintenance pass before its own literal board status is written back — parentIds sorts
+  // lexicographically, so a great-parent like 'AU-10' is recomputed before a middle parent like
+  // 'AU-10.1'. The default (no override) still reads the literal field, for a caller with nothing
+  // better; a caller that CAN answer "effectively done" must be able to override it.
+  it("defaults to a child's literal status, but a caller can override it with an effective check", () => {
+    const parent = baseTask({ id: 'AU-10', tier: TIER.COMPLEX });
+    // A middle parent whose own children are all Done and whose own PR merged is EFFECTIVELY Done,
+    // even though its literal board status still reads In Progress this same pass.
+    const middle = baseTask({
+      id: 'AU-10.1',
+      parentId: 'AU-10',
+      tier: TIER.COMPLEX,
+      status: TASK_STATUS.IN_PROGRESS,
+    });
+    const boardState = board([parent, middle]);
+
+    assert.equal(
+      isParentCloseAttempt(parent, boardState),
+      false,
+      'the default literal check must not fabricate a Done it cannot see on the board',
+    );
+    assert.equal(
+      isParentCloseAttempt(parent, boardState, (child) => child.id === 'AU-10.1'),
+      true,
+      'an injected effective-status check must decide instead of the literal field',
+    );
+  });
 });
 
 describe('buildParentCloseAttemptPrompt', () => {

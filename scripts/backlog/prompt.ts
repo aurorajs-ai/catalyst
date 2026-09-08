@@ -439,15 +439,36 @@ export function buildFrontierPrompt(taskId: string, retry?: RetryContext): strin
 
 /**
  * Whether dispatching `task` right now IS a Complex parent's automated close attempt: it has at
- * least one child on the board, its own tier is `complex`, and every child currently reads `Done`.
+ * least one child on the board, its own tier is `complex`, and every child is EFFECTIVELY `Done`.
  *
  * Recomputed at LAUNCH time from the board rather than carried as a flag from the maintenance pass
  * that enqueued it (`parent.ts`'s rule 4): the condition is pure, cheap, and — critically —
  * idempotent to ask again. A RETRY of a close attempt that failed a gate (the `Blocked` release
  * flow, `catalyst-backlog/SKILL.md` section 10, re-queues the SAME task) reaches this exact same
  * `true`, with no separate "why was this dispatched" marker to keep in sync with the board.
+ *
+ * `isChildDone` decides "effectively" (defect 11, 2026-09-08): a child that is ITSELF a parent has
+ * its own literal board `.status` kept correct by `maintenance.ts`'s `recomputeParent` — but for a
+ * three-level tree, a single maintenance pass can enqueue a great-parent (via `parent.ts`'s
+ * `effectiveStatus`, which recomputes a parent-shaped child's status FRESH rather than trusting its
+ * literal field) in the SAME pass a middle parent's own `Done` write has not landed yet
+ * (`parentIds` sorts lexicographically, so `'AU-10'` is recomputed before `'AU-10.1'`). Reading the
+ * literal status alone — this function's ORIGINAL behavior — answered `false` in that window, and a
+ * dispatch that should have received the close-attempt brief got the ordinary decomposition one
+ * instead. The default below preserves that literal check for a caller with nothing better (every
+ * existing test, and every LEAF child, where literal and effective always agree); a caller that CAN
+ * answer "effectively done" — `dispatch.ts` wires `parent.ts`'s `effectiveStatus` over
+ * `maintenance.ts`'s `toDerivationNode`, the SAME derivation `recomputeParent` itself uses — must
+ * pass it explicitly. This is the "two answers to one question" shape AU-4.1 measured for a task's
+ * base branch (`guards.ts`'s `resolveTaskBase`, now the ONE place that question is answered):
+ * collapsed here the same way, by making the caller with the fuller answer supply it instead of a
+ * second, independent computation drifting out of sync with the first.
  */
-export function isParentCloseAttempt(task: Task, board: Board): boolean {
+export function isParentCloseAttempt(
+  task: Task,
+  board: Board,
+  isChildDone: (child: Task) => boolean = (child) => child.status === TASK_STATUS.DONE,
+): boolean {
   if (task.tier !== TIER.COMPLEX) {
     return false;
   }
@@ -457,7 +478,7 @@ export function isParentCloseAttempt(task: Task, board: Board): boolean {
   if (children.length === 0) {
     return false;
   }
-  return children.every((child) => child.status === TASK_STATUS.DONE);
+  return children.every(isChildDone);
 }
 
 /**

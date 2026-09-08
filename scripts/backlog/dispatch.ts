@@ -84,12 +84,14 @@ import {
   PR_MERGE_STATE,
   recomputeParent,
   REMOTE_BRANCH_DELETE_RESULT,
+  toDerivationNode,
   type MaintenanceContext,
   type MaintenanceGit,
   type PrMergeState,
   type RemoteBranchDeleteResult,
 } from './maintenance.js';
 import { notify, type OsascriptRunner } from './notify.js';
+import { effectiveStatus } from './parent.js';
 import {
   assembleExecutorPrompt,
   buildFrontierAddendum,
@@ -2010,7 +2012,16 @@ async function runPass(input: RunPassInput) {
       // since `runOnce` calls `buildPrompt` only after its own post-maintenance reload. See
       // `prompt.ts`'s `isParentCloseAttempt` for why this is re-derived here rather than threaded
       // through as a flag from the maintenance pass that enqueued it.
-      return isParentCloseAttempt(task, { tasksById })
+      //
+      // Defect 11 (2026-09-08): "is this child Done" for a child that is ITSELF a parent must use
+      // the SAME derivation `recomputeParent` used to decide `task` was ready to dispatch —
+      // `parent.ts`'s `effectiveStatus` over `maintenance.ts`'s `toDerivationNode`, with the SAME
+      // `gh`/`fs` this pass's own maintenance context already wires — never that child's literal
+      // board status, which a single pass can leave one write behind for a three-level tree.
+      const isChildDone = (child: Task): boolean =>
+        effectiveStatus(toDerivationNode(child.id, tasksById, maintenance.gh, maintenance.fs)) ===
+        TASK_STATUS.DONE;
+      return isParentCloseAttempt(task, { tasksById }, isChildDone)
         ? buildParentCloseAttemptPrompt(task.id, retry)
         : // frontier, ordinary work: the same deterministic entry an interactive session uses, plus
           // the prior attempt's failure on a retry — the orchestrator reads the task itself, but
