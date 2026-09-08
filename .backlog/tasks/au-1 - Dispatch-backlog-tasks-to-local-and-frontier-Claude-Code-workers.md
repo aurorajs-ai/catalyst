@@ -4,7 +4,7 @@ title: Dispatch backlog tasks to local and frontier Claude Code workers
 status: In Progress
 assignee: []
 created_date: '2026-09-05 23:37'
-updated_date: '2026-09-08 07:03'
+updated_date: '2026-09-08 09:47'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -103,4 +103,26 @@ AU-6 parent closed by hand (2026-09-08) because the dispatcher cannot dispatch a
 Change openspec/changes/add-backlog-task-dispatch, documentation in scripts/backlog/README.md (permission model, close steps, lanes, measurements). Phase 0 (2026-09-04): the full harness weighs 62K tokens; a local Qwen3.8-27B executor with a curated prompt solved a Minor task with TDD in 168 s and 0 tool failures. PRs: dispatcher #92 (initial), hardening #94 #95 #97 #98 #99 #100 #101; dispatched work: AU-5 local -> #93; AU-3 frontier path:sdd -> #96; AU-6 Complex decomposition -> #102 #103 #104 #105 #106 into task/AU-6, parent #107 to main. Manual checklist: 9.1 AU-5; 9.2 AU-3 (security path, frontier) plus AU-6.5 (security-review ran headless) plus the guard-4 probe task; 9.3 AU-5 attempts 1-2 Blocked and retried on the same branch; 9.4 AU-6 split into AU-6.1..6.5 by the worker, parent Blocked for review; 9.5 parent derived In Progress while children mixed, Done after all children Done and PR #107 merged; 9.6 backlog:watch AU-5; 9.7 measured: compound lines split per segment, deny beats allow from any source and the read-only auto-allow, mid-rule * works only in glob form and is dead with :*. Open follow-ups for the next hardening PR: backlog:watch exits with the lock, PR body composed from the task, parent PR opened by the reconciler, the close must not push to a branch whose PR is merged, a task branch must never carry a .backlog file, a read-only catalog query command for headless discovery, guards.ts user-file relative path rules, core-back/dist staleness vs release, AU-2 (frontier direct candidate), AU-4 (not dispatchable: packages/cli).
 
 AC evidence (2026-09-08): #1 AU-5 local -> PR #93 (Blocked with reason on attempts 1-2); #3 board read/written only in the main checkout, the slots never touched .backlog (the one .backlog file that reached a branch came from a person's shell, not from a slot); #4 guards measured: no triage / tier-lane mismatch (AU-6 subtasks), security path on local (probe AU-8), waiting on dependency (AU-6.1 before the Depends-on fix) and slot capacity (unit-tested); #5 WIP saved on task/<id> before releasing the slot on every Blocked (AU-5, AU-6.1 attempt 1); #6 parent derivation observed Blocked -> In Progress -> Done on AU-6; #7 backlog:watch AU-5 tailed the rendered log (9.6). #2 PARTIAL: a headless frontier path:sdd task ran explore+propose and decomposed (AU-6); apply/verify/judgment-day were then run per subtask (path:direct) and by a person for the parent; a single SDD task carried headless through verify and judgment-day to a PR is still unobserved (AU-3 skipped the flow before the addendum fix). Candidate: AU-2 as path:sdd.
+
+Follow-up approved by the person (2026-09-08): GitHub 'Automatically delete head branches' is now ON for the repository (remote task branches vanish on merge). Layer 2 for the next hardening PR: in maintenance step 3 (merged PR -> Done) the reconciler deletes the LOCAL ref task/<id> with git branch -D (the slot is released and detached by then, so nothing has it checked out) and, if the remote branch still exists, git push origin --delete. Only on the transition to Done, never on Blocked (that branch holds the saved work for the retry). Test: a task moved to Done has neither ref afterwards; a task whose slot is still occupied is untouched.
+
+## Follow-ups, consolidated (2026-09-08) — the single list to read before the next hardening change
+
+Approved by the person for the next hardening PR (Medium, direct path, TDD + code-review):
+1. backlog:watch <id> exits on its own when the lock of the task disappears, after flushing the last chunk of run.log (watch.ts followFile is an endless setInterval today).
+2. The close composes the PR body from the task: title, description summary, implementation notes, AC with evidence, attempt stats (today: 'Dispatched attempt N for <id>').
+3. The reconciler opens the parent PR (task/<parent> -> main) when every child is Done, the parent branch exists and no PR is open or merged for it; a parent is never dispatched (derivation reverts a hand-written Queued). Touches the lifecycle design: if it grows, judgment-day instead of code-review.
+4. The close never pushes to a branch whose PR is already merged (late commits are silently dropped from the parent branch); on that case it Blocks with the reason.
+5. On the transition to Done the reconciler deletes the local ref task/<id> (git branch -D; slot already released and detached) and the remote if it still exists; never on Blocked. GitHub 'Automatically delete head branches' is ON since 2026-09-08 as layer 1.
+6. A task branch must never carry any version of a .backlog/ file (not even the one from main): the scope check or the close should refuse it; a person had to reset one to the merge-base by hand.
+
+Recorded, not yet approved for a concrete PR:
+7. guards.ts: a USER-file relative path rule (Edit(Documents/**)) reads as covered by Edit(./**) and is neither denied nor blocked; ancestor globs (../**, ~/**) fall through to a deny that would revoke the slot Edit(./**). Fix: resolve against the slot path; user path rules covered only by a bare grant. Plus the PATH_TOOLS vs FILE_TOOLS asymmetry and the conflict-comment wording; tests for the user-file bare Edit case.
+8. A read-only catalog query command in backend/scripts/db/ so a headless worker can do D5-style discovery (AU-6.3 and AU-6.5 could not query the development database).
+9. Board commit message names only the status transition; notes-only writes land as 'housekeeping'. Decide whether to list the touched task ids.
+10. packages/core-back/dist is tracked and rebuilt only at release; the packager rewrites it on every regen. Verify the release process tolerates a stale dist between releases.
+
+Next dispatched runs:
+11. AU-2 (IAM account edit form) as a frontier path:sdd single task: the missing evidence for AC #2 of this task (propose -> apply -> verify -> judgment-day headless to a PR).
+12. AU-4 is not dispatchable (it changes packages/cli, FORBIDDEN_PATHS on both lanes): work it in an interactive session in framework mode.
 <!-- SECTION:NOTES:END -->
