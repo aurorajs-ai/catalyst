@@ -3,9 +3,10 @@ id: AU-4.1
 title: >-
   Medir que decide entre el fallo ruidoso y el silencioso de una relacion
   cruzada
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-08 12:57'
+updated_date: '2026-09-08 13:00'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -17,7 +18,7 @@ references:
 parent_task_id: AU-4
 priority: high
 type: spike
-ordinal: 17000
+ordinal: 1000
 ---
 
 ## Description
