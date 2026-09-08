@@ -110,9 +110,12 @@ function makeCollaborators(input: {
   branchExists?: (branch: string) => boolean;
   hasAttemptDir?: (taskId: string) => boolean;
   orphanInProgressThresholdMs?: number;
+  /** Task ids whose close-attempt marker (AU-8 defect 3) already exists before this pass runs. */
+  closeAttemptAlreadyEnqueued?: string[];
 }): FakeCollaborators {
   const calls: string[] = [];
   let slots: SlotInfo[] = input.slots;
+  const closeAttemptEnqueued = new Set<string>(input.closeAttemptAlreadyEnqueued ?? []);
   const removedLocks: string[] = [];
   const detachedSlots: string[] = [];
   const notifications: Array<{ title: string; body: string }> = [];
@@ -145,6 +148,11 @@ function makeCollaborators(input: {
         calls.push(`removeLock(${taskId})`);
       },
       hasAttemptDir: (taskId) => input.hasAttemptDir?.(taskId) ?? false,
+      hasCloseAttemptBeenEnqueued: (taskId) => closeAttemptEnqueued.has(taskId),
+      markCloseAttemptEnqueued: (taskId) => {
+        closeAttemptEnqueued.add(taskId);
+        calls.push(`markCloseAttemptEnqueued(${taskId})`);
+      },
     },
     gh: {
       isPrMerged: input.isPrMerged ?? (() => false),
@@ -945,6 +953,15 @@ describe('runMaintenance — board commit', () => {
 // ── recomputeParent, called directly by the close ─────────────────────────────
 
 describe('recomputeParent', () => {
+  /** A bare `hasCloseAttemptBeenEnqueued`/`markCloseAttemptEnqueued` pair, Set-backed. */
+  function fakeCloseAttemptFs(alreadyEnqueued: string[] = []) {
+    const enqueued = new Set(alreadyEnqueued);
+    return {
+      hasCloseAttemptBeenEnqueued: (taskId: string) => enqueued.has(taskId),
+      markCloseAttemptEnqueued: (taskId: string) => enqueued.add(taskId),
+    };
+  }
+
   const parentAndChild = (
     childStatus: Task['status'],
     parentStatus: Task['status'] = TASK_STATUS.IN_PROGRESS,
@@ -960,6 +977,7 @@ describe('recomputeParent', () => {
       tasksById: parentAndChild(TASK_STATUS.BLOCKED),
       gh: { isPrMerged: () => false },
       backlog: { setStatus: (id, status) => edits.push([id, status]) },
+      fs: fakeCloseAttemptFs(),
     });
 
     assert.deepEqual(result, {
@@ -977,6 +995,7 @@ describe('recomputeParent', () => {
       tasksById: parentAndChild(TASK_STATUS.IN_PROGRESS),
       gh: { isPrMerged: () => false },
       backlog: { setStatus: (id, status) => edits.push([id, status]) },
+      fs: fakeCloseAttemptFs(),
     });
 
     assert.equal(result, null);
@@ -990,12 +1009,14 @@ describe('recomputeParent', () => {
       tasksById,
       gh: { isPrMerged: () => false },
       backlog: { setStatus: () => {} },
+      fs: fakeCloseAttemptFs(),
     });
     const merged = recomputeParent({
       parentId: 'AU-10',
       tasksById,
       gh: { isPrMerged: () => true },
       backlog: { setStatus: () => {} },
+      fs: fakeCloseAttemptFs(),
     });
 
     assert.equal(unmerged, null, 'children Done but the parent PR unmerged stays In Progress');
@@ -1008,6 +1029,7 @@ describe('recomputeParent', () => {
       tasksById: { 'AU-10': makeTask({ id: 'AU-10', status: TASK_STATUS.IN_PROGRESS }) },
       gh: { isPrMerged: () => true },
       backlog: { setStatus: () => {} },
+      fs: fakeCloseAttemptFs(),
     });
     assert.equal(result, null);
   });
@@ -1018,37 +1040,55 @@ describe('recomputeParent', () => {
       tasksById: parentAndChild(TASK_STATUS.BLOCKED),
       gh: { isPrMerged: () => false },
       backlog: { setStatus: () => {} },
+      fs: fakeCloseAttemptFs(),
     });
     assert.equal(result, null);
   });
 
   // ── AU-8, last point: the Complex parent's one automated close attempt ──────
+  // AU-8 defect 3, HIGH, 2026-09-08: rewritten from `attempts > 0` to the durable enqueue-time
+  // marker (`hasCloseAttemptBeenEnqueued`/`markCloseAttemptEnqueued`) — see `MaintenanceFs
+  // .hasCloseAttemptBeenEnqueued`'s own JSDoc for why `attempts` (an `intento-N` directory count
+  // `beginAttempt` creates LATE) could stay `0` forever while the SAME "all Done, unmerged" state
+  // kept re-deriving `Queued` on every later pass.
   describe('a Complex parent, all children Done', () => {
-    const complexParentAndChild = (attempts: number, parentStatus: Task['status']) => ({
-      'AU-10': makeTask({ id: 'AU-10', status: parentStatus, tier: TIER.COMPLEX, attempts }),
+    const complexParentAndChild = (parentStatus: Task['status']) => ({
+      'AU-10': makeTask({ id: 'AU-10', status: parentStatus, tier: TIER.COMPLEX }),
       'AU-11': makeTask({ id: 'AU-11', status: TASK_STATUS.DONE, parentId: 'AU-10' }),
     });
 
-    it('enqueues it for a close attempt the first time — never dispatched before (0 attempts)', () => {
+    it('enqueues it for a close attempt the first time, and MARKS it enqueued durably', () => {
       const edits: Array<[string, string]> = [];
+      const fs = fakeCloseAttemptFs();
       const result = recomputeParent({
         parentId: 'AU-10',
-        tasksById: complexParentAndChild(0, TASK_STATUS.IN_PROGRESS),
+        tasksById: complexParentAndChild(TASK_STATUS.IN_PROGRESS),
         gh: { isPrMerged: () => false },
         backlog: { setStatus: (id, status) => edits.push([id, status]) },
+        fs,
       });
 
-      assert.deepEqual(result, { id: 'AU-10', from: TASK_STATUS.IN_PROGRESS, to: TASK_STATUS.QUEUED });
+      assert.deepEqual(result, {
+        id: 'AU-10',
+        from: TASK_STATUS.IN_PROGRESS,
+        to: TASK_STATUS.QUEUED,
+      });
       assert.deepEqual(edits, [['AU-10', TASK_STATUS.QUEUED]]);
+      assert.equal(
+        fs.hasCloseAttemptBeenEnqueued('AU-10'),
+        true,
+        'rule 4 firing must mark the parent enqueued the instant it fires, not wait for a worker to start',
+      );
     });
 
-    it('does NOT re-enqueue a close attempt that is already running (attempts > 0)', () => {
+    it('does NOT re-enqueue a close attempt already marked enqueued (a live retry running)', () => {
       const edits: Array<[string, string]> = [];
       const result = recomputeParent({
         parentId: 'AU-10',
-        tasksById: complexParentAndChild(1, TASK_STATUS.IN_PROGRESS),
+        tasksById: complexParentAndChild(TASK_STATUS.IN_PROGRESS),
         gh: { isPrMerged: () => false },
         backlog: { setStatus: (id, status) => edits.push([id, status]) },
+        fs: fakeCloseAttemptFs(['AU-10']),
       });
 
       assert.equal(result, null, 'a live close attempt must not be clobbered back to Queued');
@@ -1059,24 +1099,68 @@ describe('recomputeParent', () => {
       const edits: Array<[string, string]> = [];
       const result = recomputeParent({
         parentId: 'AU-10',
-        tasksById: complexParentAndChild(1, TASK_STATUS.BLOCKED),
+        tasksById: complexParentAndChild(TASK_STATUS.BLOCKED),
         gh: { isPrMerged: () => false },
         backlog: { setStatus: (id, status) => edits.push([id, status]) },
+        fs: fakeCloseAttemptFs(['AU-10']),
       });
 
       assert.equal(result, null, 'a Blocked close attempt report must survive an untouched pass');
       assert.deepEqual(edits, []);
     });
 
-    it('still reaches Done once the close attempt PR merges, however many attempts it took', () => {
+    it('still reaches Done once the close attempt PR merges', () => {
       const result = recomputeParent({
         parentId: 'AU-10',
-        tasksById: complexParentAndChild(2, TASK_STATUS.IN_PROGRESS),
+        tasksById: complexParentAndChild(TASK_STATUS.IN_PROGRESS),
         gh: { isPrMerged: () => true },
         backlog: { setStatus: () => {} },
+        fs: fakeCloseAttemptFs(['AU-10']),
       });
 
-      assert.deepEqual(result, { id: 'AU-10', from: TASK_STATUS.IN_PROGRESS, to: TASK_STATUS.DONE });
+      assert.deepEqual(result, {
+        id: 'AU-10',
+        from: TASK_STATUS.IN_PROGRESS,
+        to: TASK_STATUS.DONE,
+      });
+    });
+
+    // The reproducing test for AU-8 defect 3 itself: a guard blocks the dispatch BEFORE any worker
+    // starts (e.g. no declared `Test command:`), so `attempts` NEVER moves off `0` — exactly the
+    // condition that used to fool `own.attempts > 0` into re-deriving `Queued` forever.
+    it('does not re-derive Queued on the next pass when a guard blocked the dispatch before any attempt directory existed', () => {
+      const fs = fakeCloseAttemptFs();
+      const child = makeTask({ id: 'AU-11', status: TASK_STATUS.DONE, parentId: 'AU-10' });
+      const parent = (status: Task['status']) =>
+        makeTask({ id: 'AU-10', status, tier: TIER.COMPLEX, attempts: 0 });
+
+      const firstPass = recomputeParent({
+        parentId: 'AU-10',
+        tasksById: { 'AU-10': parent(TASK_STATUS.IN_PROGRESS), 'AU-11': child },
+        gh: { isPrMerged: () => false },
+        backlog: { setStatus: () => {} },
+        fs,
+      });
+      assert.deepEqual(firstPass, {
+        id: 'AU-10',
+        from: TASK_STATUS.IN_PROGRESS,
+        to: TASK_STATUS.QUEUED,
+      });
+
+      // Guard 1 blocks it (no declared "Test command:") before `beginAttempt` ever runs — `attempts`
+      // stays 0, exactly as it does in the real dispatch pipeline for this path.
+      const secondPass = recomputeParent({
+        parentId: 'AU-10',
+        tasksById: { 'AU-10': parent(TASK_STATUS.BLOCKED), 'AU-11': child },
+        gh: { isPrMerged: () => false },
+        backlog: { setStatus: () => {} },
+        fs,
+      });
+      assert.equal(
+        secondPass,
+        null,
+        'the durable enqueue marker set on the first pass must survive a dispatch that never created an attempt directory',
+      );
     });
   });
 });

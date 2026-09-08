@@ -301,6 +301,11 @@ function noopMaintenanceContext(tasks: Task[], slots: SlotRegistry): Maintenance
             branch: `task/${slot.taskId}`,
           })),
       removeLock: () => {},
+      // AU-8 defect 3: no fixture in this suite exercises a Complex parent's close-attempt
+      // derivation (that lives in `maintenance.test.ts`), so a constant `false`/no-op pair is the
+      // whole contract this double owes `MaintenanceFs`.
+      hasCloseAttemptBeenEnqueued: () => false,
+      markCloseAttemptEnqueued: () => {},
     },
     gh: { isPrMerged: () => false },
     backlog: { setStatus: () => {}, comment: () => {} },
