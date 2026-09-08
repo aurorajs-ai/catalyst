@@ -1231,6 +1231,50 @@ describe('runMaintenance — a dead worker never loses its work', () => {
     assert.equal(slot.heldForRecovery, true);
     assert.deepEqual(result.releasedOrphanSlots, [], 'the orphan sweep must not release it either');
   });
+
+  // Defect 8 (2026-09-08): the dead-worker rescue is the SECOND pusher AU-8 point 4's gate never
+  // reached — it could push a dead worker's WIP onto a branch whose PR already merged, and AU-8
+  // point 5 now deletes that branch on `Done`, destroying the commit instead of merely stranding it.
+  it('never pushes a dead worker WIP onto a branch that already reads confirmed merged', () => {
+    const collaborators = makeCollaborators({
+      slots: [busySlot('dispatch-a', 'local', 'AU-1', 999)],
+      locks: [makeLock({ taskId: 'AU-1', pid: 999, workerPid: 4242, branch: 'task/AU-1' })],
+      tasks: [makeTask({ id: 'AU-1' })],
+      isPidAlive: () => false,
+      mergedState: (branch) => (branch === 'task/AU-1' ? 'merged' : 'unknown'),
+      saveWipAndPush: () => assert.fail('a confirmed-merged branch must never be pushed to'),
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.pushRefusedMergedBranches, ['AU-1']);
+    // Still held for recovery — the WIP is unpushed and the slot is the only copy — but the
+    // comment must say WHY, distinctly from the generic dead-worker one (no push was even tried).
+    assert.deepEqual(result.heldForRecovery, ['AU-1']);
+    const comment = collaborators.comments().find((entry) => entry.id === 'AU-1')?.comment ?? '';
+    assert.match(comment, /ya consta como mergeada/);
+    assert.match(comment, /task\/AU-1/);
+    assert.doesNotMatch(
+      comment,
+      /trabajo guardado/,
+      'must not reuse the generic push-attempt wording',
+    );
+  });
+
+  it('still saves a dead worker WIP when mergedState is unknown — refusing risks the only copy', () => {
+    const collaborators = makeCollaborators({
+      slots: [busySlot('dispatch-a', 'local', 'AU-1', 999)],
+      locks: [makeLock({ taskId: 'AU-1', pid: 999, workerPid: 4242, branch: 'task/AU-1' })],
+      tasks: [makeTask({ id: 'AU-1' })],
+      isPidAlive: () => false,
+      mergedState: () => 'unknown',
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.pushRefusedMergedBranches, []);
+    assert.ok(collaborators.calls.includes('saveWipAndPush(task/AU-1)'));
+  });
 });
 
 describe('runMaintenance — pending push retry', () => {
@@ -1593,5 +1637,50 @@ describe('runMaintenance — the push recovery retry is bounded', () => {
 
     assert.deepEqual(result.recoveredPushes, ['AU-1']);
     assert.equal(collaborators.slotsAfter().slots[0].recoveryAttempts, 0);
+  });
+
+  // Defect 8 (2026-09-08): AU-8 point 4 stops the CLOSE from pushing to an already-merged branch
+  // (`checkBranchNotMerged`), but the recovery retry never consulted it — it could still push a
+  // held WIP commit onto a branch whose PR already merged, and AU-8 point 5 now deletes that
+  // branch once the task reaches `Done`, destroying the commit rather than merely stranding it.
+  it('never retries the push once the branch reads confirmed merged, and stops future retries', () => {
+    const collaborators = makeCollaborators({
+      slots: [heldSlot(undefined)],
+      locks: [],
+      tasks: [makeTask({ id: 'AU-1', status: TASK_STATUS.BLOCKED })],
+      mergedState: (branch) => (branch === 'task/AU-1' ? 'merged' : 'unknown'),
+      saveWipAndPush: () => assert.fail('a confirmed-merged branch must never be pushed to'),
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.pushRefusedMergedBranches, ['AU-1']);
+    assert.deepEqual(result.recoveredPushes, []);
+    // Marked exhausted immediately, the same cap the notify-once-and-stop path uses below — a
+    // merge does not un-merge on the next pass, so retrying it again would only repeat the refusal.
+    assert.equal(collaborators.slotsAfter().slots[0].recoveryAttempts, MAX_RECOVERY_ATTEMPTS);
+    assert.equal(collaborators.slotsAfter().slots[0].heldForRecovery, true);
+    assert.equal(collaborators.notifications().length, 1);
+    assert.match(collaborators.comments()[0]?.comment ?? '', /ya consta como mergeada/);
+    assert.match(collaborators.comments()[0]?.comment ?? '', /task\/AU-1/);
+  });
+
+  // `unknown` (a `gh` outage) must not be read as "safe to push" EITHER — but for a rescue path,
+  // the safe DECISION under genuine uncertainty is still to push: refusing risks losing the only
+  // unpushed copy of the work, while pushing under uncertainty only risks a few commits landing on
+  // a branch that might already be merged (recoverable — they still exist on the remote).
+  it('still retries the push when mergedState is unknown — refusing risks the only unpushed copy', () => {
+    const collaborators = makeCollaborators({
+      slots: [heldSlot(undefined)],
+      locks: [],
+      tasks: [makeTask({ id: 'AU-1', status: TASK_STATUS.BLOCKED })],
+      mergedState: () => 'unknown',
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.pushRefusedMergedBranches, []);
+    assert.deepEqual(result.recoveredPushes, ['AU-1']);
+    assert.ok(collaborators.calls.includes('saveWipAndPush(task/AU-1)'));
   });
 });
