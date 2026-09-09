@@ -1,9 +1,10 @@
 ---
 id: T-24
 title: Decidir si el carril frontier pasa --strict-mcp-config
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-09 10:48'
+updated_date: '2026-09-09 12:04'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
