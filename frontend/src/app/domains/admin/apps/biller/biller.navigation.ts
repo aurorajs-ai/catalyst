@@ -1,6 +1,11 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/biller
+ * #region AI customizations
+ * The master-data screens (customer, tariff, device, service) hang from a `Master`
+ * grouping node instead of the flat generated list, mirroring production-planning.
+ * The node routes nowhere: `url` only feeds the sidebar's active-branch matching.
+ * #endregion
  */
 import type { NavItem } from '../../layout/sidebar/types';
 
@@ -13,39 +18,11 @@ export const billerNavigation: NavItem[] = [
     permission: 'biller.access',
     items: [
       {
-        title: 'Customers',
-        translation: 'navigation.Customers',
-        url: '/biller/customer',
-        icon: 'lucideUsers',
-        permission: 'biller.customer.access',
-      },
-      {
-        title: 'Tariffs',
-        translation: 'navigation.Tariffs',
-        url: '/biller/tariff',
-        icon: 'lucideBadgeEuro',
-        permission: 'biller.tariff.access',
-      },
-      {
-        title: 'Devices',
-        translation: 'navigation.Devices',
-        url: '/biller/device',
-        icon: 'lucideNfc',
-        permission: 'biller.device.access',
-      },
-      {
         title: 'Transits',
         translation: 'navigation.Transits',
         url: '/biller/transit',
         icon: 'lucideRoute',
         permission: 'biller.transit.access',
-      },
-      {
-        title: 'Services',
-        translation: 'navigation.Services',
-        url: '/biller/service',
-        icon: 'lucideSquareParking',
-        permission: 'biller.service.access',
       },
       {
         title: 'Charges',
@@ -102,6 +79,43 @@ export const billerNavigation: NavItem[] = [
         url: '/biller/remittance',
         icon: 'lucideBanknote',
         permission: 'biller.remittance.access',
+      },
+      {
+        title: 'Master',
+        translation: 'navigation.Master',
+        url: '/biller/master',
+        icon: 'lucideSettings',
+        permission: 'biller.master.access',
+        items: [
+          {
+            title: 'Customers',
+            translation: 'navigation.Customers',
+            url: '/biller/customer',
+            icon: 'lucideUsers',
+            permission: 'biller.customer.access',
+          },
+          {
+            title: 'Tariffs',
+            translation: 'navigation.Tariffs',
+            url: '/biller/tariff',
+            icon: 'lucideBadgeEuro',
+            permission: 'biller.tariff.access',
+          },
+          {
+            title: 'Devices',
+            translation: 'navigation.Devices',
+            url: '/biller/device',
+            icon: 'lucideNfc',
+            permission: 'biller.device.access',
+          },
+          {
+            title: 'Services',
+            translation: 'navigation.Services',
+            url: '/biller/service',
+            icon: 'lucideSquareParking',
+            permission: 'biller.service.access',
+          },
+        ],
       },
     ],
   },
