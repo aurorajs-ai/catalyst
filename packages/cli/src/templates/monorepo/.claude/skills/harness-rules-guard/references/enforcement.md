@@ -3,7 +3,8 @@
 How Harness Rules are put in front of the agent and the developer. Unlike
 Business Rules (framed as post-implementation **memory**), HR are **constraints**
 activated at the moment they matter. For the rule-file format, see `format.md`.
-For the catalog conventions and rationale, see `docs/harness-rules/README.md`.
+For the orientation map (what the catalog is, file table, commands), see
+`docs/harness-rules/README.md`.
 
 ---
 

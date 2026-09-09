@@ -43,7 +43,7 @@ export const billerBillingRunFields: TypedDocumentNode<BillerBillingRunFieldsFra
       state
       # Only the scalar. The launchedByAccount navigation points at iam/account, another bounded
       # context, and the Drizzle layer cannot express a relation that crosses one, so asking for it
-      # fails every query that uses this fragment. See docs/PRD-RELACIONES-CRUZADAS.md.
+      # fails every query that uses this fragment. See .backlog/docs/PRD-RELACIONES-CRUZADAS.md.
       launchedByAccountId
       customersTotal
       customersOk

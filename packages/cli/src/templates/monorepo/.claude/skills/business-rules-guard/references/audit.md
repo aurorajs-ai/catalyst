@@ -67,6 +67,20 @@ decidir cuánto del catálogo cabe en el contexto del análisis semántico.
 
 ---
 
+## Límites operativos del catálogo
+
+El audit emite warnings escalonados según el tamaño del catálogo:
+
+| Reglas activas | Comportamiento                                              |
+| -------------- | ------------------------------------------------------------ |
+| < 150          | Operación cómoda. Sin warnings.                             |
+| 150 – 250      | Log informativo. Tamaño aún manejable.                      |
+| 250 – 500      | Warning. Sugerir filtrado por BC en propose.                |
+| 500 – 1000     | Soft error. Filtrado por BC obligatorio.                    |
+| > 1000         | Replantear arquitectura (RAG / sub-catálogos / embeddings). |
+
+---
+
 ## Sección B — DRIFT
 
 ### Paths inexistentes en `Implementa`

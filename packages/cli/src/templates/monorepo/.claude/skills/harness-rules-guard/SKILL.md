@@ -173,14 +173,15 @@ HR are NOT enforced uniformly. Know which level a rule sits at — full detail i
 Read the reference file that applies:
 
 - **Exact rule-file format** (frontmatter, `detect`, metadata table, decision
-  matrix, anchor patterns) → `references/format.md`.
+  matrix, anchor patterns, scope semantics, language mix, state/severity, and
+  how to create/derogate/modify a rule) → `references/format.md`.
 - **The three activation layers + advisory-vs-content-blocked split** →
   `references/enforcement.md`.
 
-For high-level system context (rationale, dual location, scope semantics, ID
-policy, format-vs-BR differences), read `docs/harness-rules/README.md`. It is the
-canonical catalog convention doc — this skill references it, it does not
-duplicate it.
+For a first-time orientation map (what the catalog is, a file table, the
+command table, and pointers to the rest), read `docs/harness-rules/README.md`.
+It carries no format content and no procedure content — those live in
+`references/format.md`.
 
 ## Anti-patterns (do not do)
 
@@ -196,7 +197,7 @@ duplicate it.
 4. **Reusing derogated identifiers.** Compromises historical traceability of
    citations in code and PRs.
 5. **"Harmonizing" the language mix** to a single language. It is deliberate and
-   documented in `docs/harness-rules/README.md` and `CLAUDE.md`.
+   documented in `references/format.md` and `CLAUDE.md`.
 6. **Hand-editing `cliter/harness-rules-index.json` or
    `docs/harness-rules/INDEX.md`.** They are generated; run `pnpm hr:generate`.
 7. **Declaring `aggregates` on a procedural HR** just out of BR habit. It is
