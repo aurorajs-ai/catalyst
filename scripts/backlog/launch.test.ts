@@ -682,10 +682,12 @@ describe('lanes/frontier.settings.json', () => {
     }
   });
 
-  // L7: belt and braces behind `worker-edit.ts`. The wrapper is the only granted board command, but
-  // the frontier lane runs the FULL harness — the project allowlist and, without
-  // `--strict-mcp-config`, the backlog MCP server. A raw board write reachable by either route
-  // re-statuses the task or rewrites the criteria the close judges it against.
+  // L7: belt and braces behind `worker-edit.ts`. The wrapper is the only granted board command, and
+  // T-24 added `--strict-mcp-config` to the frontier launch, which keeps the backlog MCP server from
+  // loading at all — but these rules stay as defence in depth, the same reasoning as the personal
+  // connector deny list below: the protection should not depend on a single flag. A raw board write
+  // reachable by either route re-statuses the task or rewrites the criteria the close judges it
+  // against.
   it('denies the raw board write on both surfaces: the CLI and the backlog MCP tools', () => {
     const deny = settings.permissions?.deny ?? [];
     for (const rule of [
@@ -1723,6 +1725,8 @@ describe('buildLaunch', () => {
       // project hooks and the user file's MCP setup and stops there.
       '--setting-sources',
       'user,project',
+      // T-24: measured 2026-09-09 — see the comment beside this flag's construction in `launch.ts`.
+      '--strict-mcp-config',
       '--append-system-prompt-file',
       FRONTIER_ADDENDUM_PATH,
       '--permission-mode',
@@ -1774,6 +1778,7 @@ describe('buildLaunch', () => {
       'trabajemos T-1',
       '--setting-sources',
       'user,project',
+      '--strict-mcp-config',
       '--append-system-prompt-file',
       FRONTIER_ADDENDUM_PATH,
       '--permission-mode',
@@ -1817,10 +1822,12 @@ describe('buildLaunch', () => {
     );
   });
 
-  // Unlike the local lane, the frontier launch does not pass `--strict-mcp-config` — no claim here
-  // about why; see the comment beside this flag's construction in `launch.ts` for the current
-  // open question on whether it should.
-  it('does not pass --strict-mcp-config on the frontier lane', () => {
+  // T-24: measured 2026-09-09 — without the flag, the frontier worker's init event listed 101
+  // tools (68 `mcp__*`, from four of the six declared servers — two others failed/pending and
+  // contributed none), none of which `frontier.settings.json`'s 26 allow rules grant; with it, 30
+  // tools, 0 `mcp__*`, no declared servers at all. See the comment beside this flag's construction
+  // in `launch.ts` for the full measurement.
+  it('passes --strict-mcp-config on the frontier lane too', () => {
     const launch = buildLaunch({
       task: baseTask({ lane: LANE.FRONTIER, path: EXECUTION_PATH.DIRECT }),
       lane: 'frontier',
@@ -1834,7 +1841,7 @@ describe('buildLaunch', () => {
       mainCheckoutPath: '/repo',
       model: 'sonnet',
     });
-    assert.ok(!launch.args.includes('--strict-mcp-config'));
+    assert.ok(launch.args.includes('--strict-mcp-config'));
   });
 
   it('always emits --allowedTools and --disallowedTools, even with no deny list at all', () => {
