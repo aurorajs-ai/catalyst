@@ -6,11 +6,13 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-07 23:41'
+updated_date: '2026-09-09 09:22'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
   - 'path:sdd'
   - 'bc:harness'
+milestone: m-0
 dependencies: []
 priority: medium
 type: docs
