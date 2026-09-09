@@ -1,10 +1,10 @@
 ---
 id: AU-4.2
 title: El generador emite el lado que sirve una relacion cruzada
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-08 12:57'
-updated_date: '2026-09-09 08:04'
+updated_date: '2026-09-09 08:55'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -52,20 +52,20 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una relacion cruzada declarada en el YAML produce su entrada en la capa que la resuelve, en lugar de descartarse
-- [ ] #2 La entrada se escribe en el punto de ensamblaje fusionado mediante el upsert idempotente ya existente; nunca dentro del fichero de relaciones de un bounded context
-- [ ] #3 Generar cualquiera de los dos extremos completa la pareja; generar en un orden o en el otro converge a ficheros identicos
-- [ ] #4 Una pareja cuyo destino no resuelve se salta Y se reporta nombrando la relacion y el destino que falta; el silencio no es un resultado aceptable
-- [ ] #5 Una relacion cruzada many-to-many expone su campo de navegacion en el SDL de GraphQL
-- [ ] #6 crossBcRelations deja de mantenerse a mano, y el comentario que explica la restriccion de defineRelations queda ACTUALIZADO, no borrado
+- [x] #1 Una relacion cruzada declarada en el YAML produce su entrada en la capa que la resuelve, en lugar de descartarse
+- [x] #2 La entrada se escribe en el punto de ensamblaje fusionado mediante el upsert idempotente ya existente; nunca dentro del fichero de relaciones de un bounded context
+- [x] #3 Generar cualquiera de los dos extremos completa la pareja; generar en un orden o en el otro converge a ficheros identicos
+- [x] #4 Una pareja cuyo destino no resuelve se salta Y se reporta nombrando la relacion y el destino que falta; el silencio no es un resultado aceptable
+- [x] #5 Una relacion cruzada many-to-many expone su campo de navegacion en el SDL de GraphQL
+- [x] #6 crossBcRelations deja de mantenerse a mano, y el comentario que explica la restriccion de defineRelations queda ACTUALIZADO, no borrado
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Comments
