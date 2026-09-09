@@ -13,6 +13,9 @@
         "uniqueUsername": "Username {username} already in use",
         "uniqueCode": "Code {code} already in use",
         "insufficientPermissions": "Insufficient permissions to assign these roles",
-        "userBlockRequired": "User block is required for accounts of type USER"
+        "userBlockRequired": "User block is required for accounts of type USER",
+        "typeImmutable": "The account type cannot be changed once created (current: {type})",
+        "typeImmutableBulk": "The account type cannot be changed once created (affected account: {id}, current: {type})",
+        "typeImmutableBulkUnidentified": "The account type cannot be changed once created for at least one of the matched accounts"
     }
 }

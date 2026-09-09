@@ -6,7 +6,7 @@
  * Migration: Reactive Forms → Angular Signal Forms (@angular/forms/signals).
  * D1 path: native validateAsync + rxResource for email/username async uniqueness.
  * D2: nested `user` kept always-present in the model; nulled only at submit.
- * D3: edit-mode type lock via readonly().
+ * D3: edit-mode type lock via disabled().
  * D4: custom validate() callbacks for passwordRule + matchOther.
  * D5: au-multiple-search-select for tenantIds/roleIds/tags/scopes.
  */
@@ -14,12 +14,12 @@ import { Component, computed, effect, inject, input, linkedSignal, output } from
 import { rxResource } from '@angular/core/rxjs-interop';
 import {
   debounce,
+  disabled,
   email,
   form,
   FormField,
   maxLength,
   minLength,
-  readonly,
   required,
   submit,
   validate,
@@ -523,7 +523,7 @@ export class AccountFormComponent {
 
   // inputs
   readonly initial = input<IamAccount | null>(null);
-  // `input` with a default (NOT `input.required`): the schema's `readonly(type)`
+  // `input` with a default (NOT `input.required`): the schema's `disabled(type)`
   // reads mode() during eager form construction, before inputs bind — a required
   // input would throw NG0950 there. Defaulting to 'new' keeps that early read safe;
   // the real value ('new'|'edit') is always provided by the host before render.
@@ -595,15 +595,19 @@ export class AccountFormComponent {
   // ─── Schema (D3, D4, D1 native validateAsync) ───────────────────────────
 
   readonly signalForm = form(this.model, (path) => {
-    // type: required + D3 edit-mode lock via SF `readonly()`. It locks the
-    // control THROUGH the [formField] binding (a manual template [disabled] is
-    // overridden by the field directive, so it must be the schema). `readonly()`
-    // is structural logic SF evaluates EAGERLY at form construction, before
-    // inputs bind — which is why `mode` is a defaulted `input` ('new'), NOT
-    // `input.required`: an early read of a required input throws NG0950 and
-    // blanks the form. The value stays in the model and is submitted regardless.
+    // type: required + D3 edit-mode lock via SF `disabled()`, NOT `readonly()`.
+    // `hlm-select` is a non-native control: Signal Forms reaches it through
+    // `host.setInputOnDirectives(...)`, which only lands a flag on the host
+    // element if some directive there actually declares an input with that
+    // exact name. `HlmSelect` forwards `disabled` from `BrnSelect` but never
+    // declares `readonly` — so `readonly()` is silently dropped and the native
+    // `<button>` stays enabled. `disabled()` is structural logic SF evaluates
+    // EAGERLY at form construction, before inputs bind — which is why `mode` is
+    // a defaulted `input` ('new'), NOT `input.required`: an early read of a
+    // required input throws NG0950 and blanks the form. Neither flag strips the
+    // value from the model, so it stays present and is submitted regardless.
     required(path.type);
-    readonly(path.type, { when: () => this.mode() === 'edit' });
+    disabled(path.type, { when: () => this.mode() === 'edit' });
 
     // code
     maxLength(path.code, 64);
