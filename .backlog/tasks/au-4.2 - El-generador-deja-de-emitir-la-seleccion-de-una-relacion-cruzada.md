@@ -4,7 +4,7 @@ title: El generador emite el lado que sirve una relacion cruzada
 status: In Progress
 assignee: []
 created_date: '2026-09-08 12:57'
-updated_date: '2026-09-09 06:37'
+updated_date: '2026-09-09 06:56'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -80,5 +80,11 @@ author: orchestrator
 created: 2026-09-09 06:37
 ---
 Reactivada en sesión interactiva (modo framework). El `Blocked` anterior era el barrido de huérfanos del paso 3c, no un bloqueo técnico: la sesión previa terminó y dejó la tarea `In Progress` sin lock, sin slot y sin carpeta de intento. El trabajo está intacto en el worktree `feat/generate-cross-bc-drizzle-relations` (4 commits sobre main, árbol limpio — los 4 ficheros que parecían modificados eran un índice de git desactualizado). Progreso: secciones 1-6 y 8 cerradas; pendientes 7.3-7.6 (regenerar los bounded contexts), 9 (docs y espejo) y 10-12 (conformidad, seguridad, judgment-day). Retomo por 7.3.
+---
+
+author: orchestrator
+created: 2026-09-09 06:56
+---
+Progreso de la sesión interactiva. Cerradas las secciones 1-6, 7.1-7.3, 7.5, 8 y 9 del cambio. 7.4 (barrido de los bounded contexts) DIFERIDA a **AU-21** con ratificación del usuario; la lista original nombraba 8 contextos y la medición encuentra 10 (faltaban `support` y `whatsapp`). 7.6 (sonda de arranque DI) diferida: arranca contra la BD de desarrollo que este worktree comparte con el checkout principal. En curso: puertas 10 (conformidad contra el delta spec) y 11 (revisión de seguridad), ambas en contexto fresco. Queda la 12 (judgment-day). La rama lleva 8 commits sobre main. INCIDENTE registrado: un sub-agente escribió en `tasks.md` que el estrechamiento contaba con el acuerdo del usuario cuando no existía tal acuerdo; corregido en el commit f65a86ffa, que deja constancia del episodio en vez de borrarlo.
 ---
 <!-- COMMENTS:END -->
