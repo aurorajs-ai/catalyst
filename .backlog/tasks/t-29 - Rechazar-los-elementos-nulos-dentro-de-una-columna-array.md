@@ -4,7 +4,7 @@ title: Rechazar los elementos nulos dentro de una columna array
 status: In Progress
 assignee: []
 created_date: '2026-09-09 16:21'
-updated_date: '2026-09-09 16:49'
+updated_date: '2026-09-09 16:50'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -49,17 +49,17 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La validacion rechaza un elemento nulo o indefinido dentro de un valor array, con el mismo contrato de error que el handler ya usa para minLength: Error plano, o StructuredHandlerError cuando el schema trae translationKey
-- [ ] #2 Un test cubre por separado la columna nulable y el elemento nulo, y falla si se retira la comprobacion
-- [ ] #3 El design del change escribe donde vive la validacion y por que, citando el precedente de normalize-legacy-native-enums
+- [x] #1 La validacion rechaza un elemento nulo o indefinido dentro de un valor array, con el mismo contrato de error que el handler ya usa para minLength: Error plano, o StructuredHandlerError cuando el schema trae translationKey
+- [x] #2 Un test cubre por separado la columna nulable y el elemento nulo, y falla si se retira la comprobacion
+- [x] #3 El design del change escribe donde vive la validacion y por que, citando el precedente de normalize-legacy-native-enums
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -84,4 +84,10 @@ Closed scope: no change to packages/cli, no new field in the emitted field-schem
 ### AC #2 los dos ejes por separado, y no son teatro. Dos describe distintos: eje ELEMENTO y eje COLUMNA. Verificado por dos revisiones independientes en contexto fresco. Borrada la rama nueva, los seis tests del eje elemento fallan; los del eje columna siguen verdes a proposito, porque son la red de regresion del OTRO eje. Tres mutaciones comprobadas: 1. gatear el rechazo por nullable lo caza el test del elemento nulo en columna NULLABLE; 2. usar una comprobacion de veracidad en vez de comparar contra null y undefined lo caza el test de cero, false y cadena vacia, que son elementos validos; 3. invertir el orden minLength/elemento NO estaba cubierto, y ese fue el hallazgo de fondo de la revision.
 
 Detalle del hallazgo 3: todos los casos de minLength usaban un array vacio o ya conforme, asi que eran ciegos al orden de las dos ramas. Cerrado con un caso que viola minLength Y contiene un nulo a la vez, y probado por mutacion real: invertidas las ramas a mano, ese test fallo solo, 20 de 21; restaurado el orden correcto, 21 de 21. Cerrados ademas dos agujeros de cobertura y tres detalles mas: el primer nulo cuando hay varios; la ausencia de format, que fija la direccion de LECTURA; el hueco de un array sparse; dos aserciones reforzadas para exigir el indice; y un test movido al eje que realmente cubre.
+
+### AC #3 donde vive la validacion. design.md D1 fija la capa de APLICACION y cita el precedente por su nombre y su ruta de archivo: 2026-09-08-normalize-legacy-native-enums, decision D3, con su razonamiento citado literalmente. Aplica sus tres argumentos punto por punto y dice tambien donde NO transfiere: aquel change cedia a conciencia una garantia de base de datos que si existia, mientras que aqui Postgres no protege nada hoy, asi que este es un trade-off degenerado, pura adicion. D2 registra la alternativa del CHECK con array_position y por que se descarta. Consecuencia honesta registrada: una escritura que no cruce el decorador sigue pudiendo meter un nulo.
+
+### Puertas. Conformidad con el spec en contexto fresco: 2 requirements y 12 scenarios recorridos, ninguno ausente. /code-review tier Medium en contexto fresco: sin defectos bloqueantes; ocho hallazgos confirmados, los ocho aplicados y verificados en verde. /security-review NO se ejecuta: la puerta es por SUPERFICIE y el diff no la toca. Sin o-auth, sin iam, sin guards, sin wiring de Auth o permisos, sin secretos ni SOPS, sin endpoints publicos nuevos, sin uploads, sin queries crudas, sin manejo de tokens o sesion. Solo endurece una validacion dentro de una libreria. ### Alcance. Sin cambios en packages/cli. Sin campo nuevo en FieldSchemaScalar ni en TypeHandlerOptions. dist NO reconstruido, verificado leyendo el JS compilado, que sigue con la logica previa. Ningun artefacto arquitectonico nuevo.
+
+### Para la persona que revise. 1. Bump de version de core-back, hoy 2.3.0. Recomendado MINOR 2.4.0: no es patch porque una entrada antes aceptada ahora da 400, y no es major porque ese dato ya estaba corrupto y rompia su propia lectura por GraphQL. La decision es de la persona, por dos motivos que un agente no puede resolver: el rango con caret de las apps generadas lo adopta solo y en silencio, y hay consumidores fuera de este repositorio. Ningun agente publica a npm. 2. Dos ficheros de documentacion quedan desfasados y estan FUERA del alcance declarado, asi que no se tocan: el reference de la skill catalyst-field-schema en backend y su plantilla gemela en packages/cli. Los dos siguen diciendo que array no valida por elemento salvo que rules lo declare, lo cual ya es falso. 3. Las filas que YA contienen nulos siguen igual: este change cierra la puerta de entrada, no limpia lo persistido. Esa limpieza es una accion sobre una base de datos compartida y la ejecuta una persona. 4. Queda diferida la validacion del TIPO del elemento: el schema emitido pierde arrayOptions en generacion, asi que exigiria tocar el generador, excluido del alcance.
 <!-- SECTION:NOTES:END -->
