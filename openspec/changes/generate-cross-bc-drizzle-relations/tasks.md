@@ -120,11 +120,88 @@
 
 ## 10. Spec conformity (FRESH context, read-only verifier, NOT the implementer)
 
-- [ ] 10.1 Walk EVERY requirement and scenario in `specs/backend-module-generator/spec.md` and classify each as implemented, partial, or missing, citing evidence as `file:line` plus the covering test; checked boxes above are self-reported and do NOT count as evidence. Verifier gets Read/Grep/Glob plus Bash for scoped tests only — it never edits code. Any partial or missing requirement returns to implementation BEFORE task 11 runs
+- [x] 10.1 Walk EVERY requirement and scenario in `specs/backend-module-generator/spec.md` and classify each as implemented, partial, or missing, citing evidence as `file:line` plus the covering test; checked boxes above are self-reported and do NOT count as evidence. Verifier gets Read/Grep/Glob plus Bash for scoped tests only — it never edits code. Any partial or missing requirement returns to implementation BEFORE task 11 runs
+
+> **Verdict of the INDEPENDENT gate: one requirement was PARTIAL, and the defect was real.**
+>
+> Two conformity passes ran, and they disagreed — which is exactly why this task says FRESH context,
+> NOT the implementer. The implementer ran its own pass and reported "nothing missing, nothing
+> partial"; it fixed three genuine defects in `6b98270c0` (a doc comment claiming the cross-BC path
+> reuses `ObjectDriver.upsertProperty` when it uses `upsertPropertySorted`; the one-to-one INVERSE
+> branch still emitting a bare accessor against requirement 1's blanket MUST; a stale count in the
+> pin's comment) and then passed itself. The independent verifier found a fourth defect the
+> implementer's pass had missed, and it was the serious one.
+>
+> **Requirement 4 was PARTIAL — the resolution gate was one-sided.** It asked whether the TARGET
+> module was generated and never asked the same of the OWNER. Reproduced against the real
+> repository, not reasoned: `iam/account` has sixteen reverse candidates, three of them owned by a
+> bounded context with no generated module at all (`support/comment`, `support/issue`,
+> `whatsapp/message` — `backend/src/@app/` holds neither `support/` nor `whatsapp/`). Driving the
+> real `resolveAndUpsertCrossBcRelations` with one of them returned `written=1, skipped=0` and wrote
+> `supportComment: { ...supportRelations.supportComment }` into the assembly file: `supportRelations`
+> is an undefined identifier and `supportComment` is not a key of `auroraDrizzleSchema`. The next
+> `catalyst generate back module --name=iam/account` — precisely what AU-21's sweep runs — would
+> have produced a backend that neither compiles nor boots. The same silent-breakage class this
+> change exists to remove, relocated to the owner side.
+>
+> **Fixed, TDD, in the commit that carries this note.** A failing test first
+> (`code-writer-cross-bc-relations.test.ts`, "an unresolvable OWNER produces NO entry AND reports the
+> skip"): red with `written=1`, green after the owner gate. The fix also turned two pre-existing
+> tests red, and that is the finding behind the finding: their fixtures marked only the TARGET as
+> generated, which is the omission that let the missing gate pass unnoticed. Both now mark BOTH
+> endpoints, with the reason written beside them.
+>
+> **`pnpm cli:test` also had to be repaired.** It was exiting non-zero: mocha was clean but the
+> `posttest` lint gate reported `prefer-destructuring` on a line the implementer's own fix
+> introduced. 2603 passing, 0 failing, 0 lint errors, exit 0.
+>
+> Everything else the independent gate walked — all five ADDED requirements and the MODIFIED one,
+> thirteen scenarios plus three — is implemented, and it judged each covering test by mutation
+> ("would this fail if I broke the logic?") rather than by presence. Two open remarks it recorded
+> without blocking: `hub-app.graphql`'s hand-added `accounts` docstring differs from what the
+> generator emits, so it will surface as an `.origin` hunk on every future regen; and the 7.4
+> deferral costs this change no conformity — but AU-21 could not have been run safely before the
+> owner gate existed.
 
 ## 11. Security review (FRESH context, NOT the implementer)
 
-- [ ] 11.1 Run `/security-review` over the change's diff. It MUST reach an explicit verdict on the declared surface: systematising cross-BC emission systematises cross-BC filtering, ordering and searching through `relationsFilterToSQL()` against the merged registry, and `hub.app.application` targets the aggregate holding the one-shot OAuth secret. Confirm the masked-property query guard still rejects a masked property referenced through the relational path (BR-IAM-USER-002, BR-OAUTH-ACCESSTOKEN-002), and record whether exposing a related bounded context's NON-masked columns for filtering and ordering is intended. Confirmed findings are fixed before task 12
+- [x] 11.1 Run `/security-review` over the change's diff. It MUST reach an explicit verdict on the declared surface: systematising cross-BC emission systematises cross-BC filtering, ordering and searching through `relationsFilterToSQL()` against the merged registry, and `hub.app.application` targets the aggregate holding the one-shot OAuth secret. Confirm the masked-property query guard still rejects a masked property referenced through the relational path (BR-IAM-USER-002, BR-OAUTH-ACCESSTOKEN-002), and record whether exposing a related bounded context's NON-masked columns for filtering and ordering is intended. Confirmed findings are fixed before task 12
+
+> **Verdict on the three declared-surface questions, each verified in code rather than in rule text:**
+>
+> 1. **Cross-BC filtering/ordering is bounded, but not narrowly.** Three gates: the relation must be
+>    declared in BOTH the `FieldSchema` and the merged registry (an invented one is rejected with
+>    `Unknown relation`), the masked-property guard, and the PARENT aggregate's read permission.
+>    Nothing bounds WHICH non-masked column of the target is referenceable — `resolveColumn`
+>    (`drizzle.criteria.ts:541-556`) bracket-indexes the joined table with no allowlist, and
+>    `sortable`/`filterable` are frontend metadata that do not gate the backend. Verified
+>    independently.
+> 2. **The masked-property guard fully covers the relational path, and a cross-BC entry cannot open a
+>    hole in it.** The decisive fact: the guard resolves relations from the `FieldSchema` registry,
+>    NOT from the Drizzle one, so it is structurally indifferent to whether an entry lives in
+>    `crossBcRelations` or in a per-BC file. BR-IAM-USER-002 case 3 and BR-OAUTH-ACCESSTOKEN-002 hold
+>    as written. Both new relations already had their `FieldSchema` counterpart before this change.
+> 3. **Neither `hubApp.accounts` nor the new SDL field makes the one-shot secret reachable.** All four
+>    HUB reads still call the unchanged `hubSanitizeEagerLoads`; there is no `@ResolveField('accounts')`,
+>    so with `relations` stripped the field is never populated; and `accounts` targets `IamAccount`,
+>    not `OAuthApplication`.
+>
+> **One MEDIUM finding, DEFERRED with reason — see AU-20.** A cross-BC to-one relation lets
+> `aggregation.groupBy: ['<rel>.<column>']` put a joined column into the SELECT list, keyed by the
+> literal dot-path, which `@Format` then leaves untouched because the key matches no `FieldSchema`
+> entry. Its CLASS is inherited: it already applies to the ~14 pre-existing cross-BC to-one entries.
+> This change adds one new instance (`biller.billingRun.get` → `IamAccount`) and, by automating
+> emission, removes the manual friction that used to bound how many instances exist. The fix belongs
+> in `packages/core-back`'s criteria layer — gating `resolveColumn` on the target's own field schema —
+> not in this generator, and patching the new entry alone would leave the other fourteen. Mitigated
+> here by documenting the consequence in `docs/PRD-RELACIONES-CRUZADAS.md` §5: declaring a cross-BC
+> relationship is now a QUERY-SURFACE decision, not only a hydration one.
+>
+> Nothing found in `packages/cli/`: path traversal is closed by `toKebabCase` re-sanitising both
+> segments, and no YAML value can inject code into a generated file (every interpolated string passes
+> through a case converter that strips non-alphanumerics). Also recorded: BR-HUB-APP-003 names three
+> defence layers where four are load-bearing — the masked-property guard is the one that closes the
+> `aggregation` path, and the rule does not mention it.
 
 ## 12. Final verification (FRESH context, NOT the implementer)
 

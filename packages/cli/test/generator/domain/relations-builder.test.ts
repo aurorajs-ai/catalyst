@@ -291,7 +291,7 @@ describe('buildBcRelationsModuleEntry', () => {
         ],
       };
 
-      const relations = buildBcRelationsModuleEntry(sameBcInverseSchema).relations;
+      const { relations } = buildBcRelationsModuleEntry(sameBcInverseSchema);
       const widget = relations.find((relation) => relation.label === 'widget');
 
       expect(widget).to.exist;

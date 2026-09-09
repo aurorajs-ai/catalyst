@@ -147,7 +147,40 @@ describe('CodeWriter.resolveAndUpsertCrossBcRelations', () => {
     expect(written).to.equal(AGGREGATION_SKELETON);
   });
 
-  it('a resolvable target produces the entry AND no skip (tasks.md 4.2)', async () => {
+  it('an unresolvable OWNER produces NO entry AND reports the skip — a pair needs BOTH sides generated', async () => {
+    // Measured against the real repository by the spec conformity gate: `iam/account` has 16
+    // reverse candidates, and three of them are owned by a bounded context with no generated
+    // module at all (`support/comment`, `support/issue`, `whatsapp/message`). Gating only the
+    // TARGET wrote `supportComment: { ...supportRelations.supportComment }` into the assembly
+    // file — `supportRelations` is an undefined identifier and `supportComment` is not a key of
+    // `auroraDrizzleSchema` — so the backend stopped compiling and stopped booting. The owner
+    // half of the pair needs exactly the evidence the target half already needed.
+    markModuleGenerated(sandbox, 'o-auth', 'application');
+    const writer = makeCodeWriter(sandbox);
+
+    const summary = await writer.resolveAndUpsertCrossBcRelations([HUB_APP_TO_OAUTH_APPLICATION]);
+
+    expect(summary.written).to.equal(0);
+    expect(summary.skipped).to.have.lengthOf(1);
+    expect(summary.skipped[0].ownerBoundedContextKebab).to.equal('hub');
+    expect(summary.skipped[0].ownerModuleKebab).to.equal('app');
+
+    const written = fs.readFileSync(
+      path.join(sandbox.srcDir, '@config', 'drizzle', 'aurora-drizzle-schema.ts'),
+      'utf8',
+    );
+    expect(written).to.equal(AGGREGATION_SKELETON);
+
+    const skipLine = sandbox.logs.find((line) => line.includes('CROSS-BC RELATION'));
+    expect(skipLine, 'a skip line must name the owner that did not resolve').to.exist;
+    expect(skipLine).to.contain('hub/app');
+    expect(skipLine).to.contain('owner module not generated yet');
+  });
+
+  it('a resolvable pair produces the entry AND no skip (tasks.md 4.2)', async () => {
+    // BOTH endpoints, not just the target: the fixture used to mark only `o-auth/application`,
+    // which is what let the missing owner gate pass unnoticed.
+    markModuleGenerated(sandbox, 'hub', 'app');
     markModuleGenerated(sandbox, 'o-auth', 'application');
     const writer = makeCodeWriter(sandbox);
 
@@ -164,6 +197,7 @@ describe('CodeWriter.resolveAndUpsertCrossBcRelations', () => {
   });
 
   it('a run containing BOTH a resolvable and an unresolvable candidate completes and writes only the resolvable one (tasks.md 4.3)', async () => {
+    markModuleGenerated(sandbox, 'hub', 'app');
     markModuleGenerated(sandbox, 'o-auth', 'application');
     const writer = makeCodeWriter(sandbox);
 

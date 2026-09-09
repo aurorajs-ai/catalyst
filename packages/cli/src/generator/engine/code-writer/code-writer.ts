@@ -1717,10 +1717,14 @@ export class CodeWriter {
    * this method only decides, per candidate, whether the TARGET resolves and
    * upserts or reports accordingly.
    *
-   * Resolution is decided against the target's GENERATED backend module
+   * Resolution is decided against BOTH endpoints' GENERATED backend modules
    * (`isModuleGenerated`) — a YAML under `cliter/` is NOT evidence (12 of the
    * 30 declared cross-BC references measured in AU-4.1 have one with no
-   * generated module). An unresolved candidate is never silently dropped: it
+   * generated module). Gating only the target was a measured defect: a
+   * reverse candidate whose OWNER is ungenerated produced an entry naming an
+   * undefined `<owner>Relations` identifier and a table key absent from
+   * `auroraDrizzleSchema`, leaving an assembly file that neither compiles nor
+   * boots. An unresolved candidate is never silently dropped: it
    * is REPORTED (`[CROSS-BC RELATION SKIPPED]`, naming both sides of the
    * pair) — silence in a new place would reproduce the exact defect this
    * change removes. A run with unresolvable candidates still completes and
@@ -1755,6 +1759,18 @@ export class CodeWriter {
     const srcDirAbsolute = join(process.cwd(), this.srcDirectory);
 
     for (const candidate of candidates) {
+      // BOTH sides need a generated module, and for the SAME reason. The entry names the owner's
+      // per-BC relations map (`...<owner>Relations.<ownerKey>`) and the owner's table key on
+      // `auroraDrizzleSchema`; neither exists until the owner's bounded context is generated. A
+      // reverse candidate reaches this loop from any target's generation, so an owner that was
+      // never generated is a normal state, not an anomaly: `iam/account` alone has three such
+      // candidates today (`support/comment`, `support/issue`, `whatsapp/message`).
+      if (!isModuleGenerated(srcDirAbsolute, candidate.ownerBoundedContextKebab, candidate.ownerModuleKebab)) {
+        skipped.push(candidate);
+        this.logCrossBcSkip(candidate, 'owner module not generated yet');
+        continue;
+      }
+
       if (!isModuleGenerated(srcDirAbsolute, candidate.targetBoundedContextKebab, candidate.targetModuleKebab)) {
         skipped.push(candidate);
         this.logCrossBcSkip(candidate, 'target module not generated yet');

@@ -5,7 +5,7 @@
 > 2026-09-09 para describir el mecanismo que hay, no el que faltaba. Tarea de backlog: **AU-4**.
 >
 > Todo dato numérico está **medido** contra el repositorio, no estimado. Donde algo no se ha
-> comprobado, se dice — el apartado 8 es esa lista.
+> comprobado, se dice — el apartado 9 es esa lista.
 
 ## 1. Qué resuelve este documento
 
@@ -64,7 +64,38 @@ GraphQL. Cuatro propiedades que lo hacen fiable:
 4. **Generar en un orden o en otro converge a ficheros idénticos.** Es criterio de aceptación, con su
    prueba.
 
-## 5. Alcance real, medido
+## 5. Declarar una relación cruzada es una decisión de SUPERFICIE DE CONSULTA
+
+Esto es lo que hay que entender antes de añadir una relación cruzada nueva, y no estaba escrito en
+ninguna parte.
+
+Registrar la relación no solo permite **cargar** el objeto relacionado. Permite **referenciar sus
+columnas** desde `where`, `order` y `aggregation`, y ahí no hay lista de columnas permitidas:
+`resolveColumn` indexa la tabla unida por el resto de la ruta con punto, sea cual sea la columna.
+No se limita a las columnas que expone el tipo de GraphQL, ni a las marcadas `filterable` o
+`sortable` — esos son metadatos del frontend y no gobiernan el backend.
+
+Lo que sí acota:
+
+| Barrera | Qué impide |
+| --- | --- |
+| La relación tiene que estar declarada en el `FieldSchema` **y** en el registro fusionado | Un cliente no puede inventarse una relación: se rechaza con `Unknown relation` |
+| El guardián de propiedades enmascaradas | Rechaza con 403 una propiedad `secret` o `password`, **también** por la vía relacional |
+| El permiso de lectura del agregado **padre** | Es el único permiso que se comprueba |
+
+Lo que **no** acota: nada limita qué columna no enmascarada del contexto destino se puede
+referenciar. Quien tenga el permiso de lectura del padre puede referenciar cualquier columna del
+destino que no sea `secret` ni `password`.
+
+Antes esto lo contenía un accidente: cada entrada la escribía una persona, así que había pocas. Con
+el generador emitiéndolas, **declarar un `relationship` con un `modulePath` de otro contexto amplía
+la superficie de consulta a través de una frontera**, en silencio. Tenlo presente al escribir el
+YAML, no al depurar.
+
+Hay una tarea abierta para acotarlo en el propio framework (`packages/core-back`), porque el sitio
+donde se arregla no es este generador.
+
+## 6. Alcance real, medido
 
 Barriendo todos los `*.aurora.yaml`, contando también las propiedades del pivote de una relación
 *many-to-many* (que se generan como módulo propio):
@@ -97,7 +128,7 @@ toda relación propia sobrevive por referencia, y el número de claves fusionada
 propias más cruzadas. Un regenerado que perdiera una entrada, o que añadiera una de más, pone la
 prueba en rojo.
 
-## 6. El modo silencioso no existe
+## 7. El modo silencioso no existe
 
 El documento original describía dos modos de fallo — uno ruidoso, que rechazaba la consulta entera
 con `Unknown relation`, y uno silencioso, que devolvía filas con la columna en blanco — y decía que
@@ -114,7 +145,7 @@ Consecuencia: la columna Tenant en blanco de `/business-partner-portal/supplier-
 el ejemplo del modo silencioso, tiene **otra causa**. Esa relación está declarada y resuelve. Queda
 como tarea propia (**AU-17**), sin medir todavía.
 
-## 7. Lo que se descartó, y por qué
+## 8. Lo que se descartó, y por qué
 
 El documento original ponía tres opciones sobre la mesa. Ninguna se aplicó tal cual, y conviene que
 quede escrito por qué, para que nadie las reabra sin el dato que las cerró.
@@ -140,7 +171,7 @@ ensamblaje, y los `<bc>.relations.ts` siguen conteniendo únicamente tablas de s
 relación se sirve, la pregunta ya no es si el YAML debe rechazarla, sino si hay casos en que deba
 hacerlo.
 
-## 8. Lo que este documento NO ha comprobado
+## 9. Lo que este documento NO ha comprobado
 
 Dicho para que nadie lo dé por hecho:
 
@@ -158,7 +189,7 @@ Dicho para que nadie lo dé por hecho:
   formado— lo afirma la prueba del apartado 5, que comprueba `targetTable` y `sourceTable` de las 18
   entradas al cargar el módulo.
 
-## 9. Seguimientos abiertos
+## 10. Seguimientos abiertos
 
 | Tarea | Qué queda |
 | --- | --- |
@@ -166,5 +197,7 @@ Dicho para que nadie lo dé por hecho:
 | **AU-4.4** | Decidir si el validador del esquema debe rechazar algún `modulePath` cruzado |
 | **AU-17** | La causa real de la columna Tenant en blanco de `supplier-document` |
 | **AU-19** | `HR-BRIDGES-001` no alcanza el punto de ensamblaje: sus rutas no lo cubren |
+| **AU-20** | Acotar en `packages/core-back` qué columna del destino se puede referenciar (apartado 5) |
+| — | `BR-HUB-APP-003` enumera tres capas de defensa; la revisión de seguridad midió que son **cuatro**: falta el guardián de propiedades enmascaradas, que es el que cierra la vía de `aggregation` |
 | — | La deriva acumulada de plantillas en los módulos ya generados, ajena a este cambio |
 | — | `billing-run.cross-context.spec.ts` vigila que el módulo no pida ninguna relación cruzada. Sigue pasando, pero defiende un apaño que este cambio dejó sin motivo: esa relación ahora resuelve, y la columna Cuenta se podría restituir |
