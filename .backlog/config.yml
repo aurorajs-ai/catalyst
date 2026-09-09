@@ -34,5 +34,5 @@ filesystem_only: false
 bypass_git_hooks: false
 check_active_branches: false
 active_branch_days: 30
-task_prefix: "au"
+task_prefix: "t"
 onStatusChange: 'mkdir -p .backlog/.dispatch; nohup npx --loglevel=error tsx scripts/backlog/dispatch.ts >> ".backlog/.dispatch/$TASK_ID.log" 2>&1 < /dev/null &'
