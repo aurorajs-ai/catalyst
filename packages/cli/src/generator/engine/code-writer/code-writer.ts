@@ -41,6 +41,7 @@ import { isModuleGenerated } from '../../domain/module-resolution.js';
 import {
   getEnumProperties,
   getForeignRelationshipProperties,
+  getFormDetailFieldsProperties,
   getWithoutTimestampsProperties,
   isOperationExcluded,
   uuid,
@@ -1320,6 +1321,33 @@ export class CodeWriter {
       const pascalName = toPascalCase(property.name);
       if (moduleTranslations[pascalName] === undefined) {
         moduleTranslations[pascalName] = pascalName;
+      }
+    }
+
+    // Group section titles (`widget.group`, form-body.eta) key off the SAME
+    // `t('<bc>.<mod>.<PascalCase(...)>')` shape as a field label above — a group
+    // named after an existing property would silently clobber that field's
+    // label, so a colliding group is skipped and warned instead of seeded.
+    const groupNames = new Set(
+      getFormDetailFieldsProperties(properties)
+        .map((property) => property.widget?.group)
+        .filter((group): group is string => group !== undefined),
+    );
+
+    for (const group of groupNames) {
+      const pascalGroup = toPascalCase(group);
+      const collidesWithFieldLabel = visibleProperties.some(
+        (property) => toPascalCase(property.name) === pascalGroup,
+      );
+      if (collidesWithFieldLabel) {
+        console.warn(
+          `[widget.group] module '${this.moduleName}': group '${group}' would seed i18n key '${pascalGroup}', which collides with an existing field-label key. Skipping group-title seeding — rename the group or the field.`,
+        );
+        continue;
+      }
+
+      if (moduleTranslations[pascalGroup] === undefined) {
+        moduleTranslations[pascalGroup] = pascalGroup;
       }
     }
 
