@@ -2,7 +2,7 @@
 name: catalyst-backlog
 description: >
   Creates and manages Backlog.md tasks for Aurora Catalyst's headless dispatch workflow: the
-  label taxonomy (`tier:`/`lane:`/`path:`/`bc:`), the mandatory milestone and its three gates, the
+  label taxonomy (`tier:`/`lane:`/`path:`/`bc:`), the milestone and its three gates, the
   field mapping from a triage decision to `backlog` CLI flags, the PRD planning loop, subtask
   rules, and how to release a `Blocked`
   task. Trigger: creating a task for a Medium/Complex request, queueing or releasing a task,
@@ -69,7 +69,7 @@ defines fills that gap.
 | feature / bug / chore / docs / spike / enhancement | `type` | `--type` | |
 | Urgency | `priority` | `--priority High\|Medium\|Low` | |
 | `tier:`/`lane:`/`path:`/`bc:` | `labels` | `-l tier:...,lane:...,path:...,bc:...` | Comma-separated or repeatable `-l` |
-| The effort this task belongs to — MANDATORY on every task | `milestone` | `-m <milestone-id>` | Pass the ID `backlog milestone list` prints (`m-3`), never a retyped title — the field does not validate. See section 2 |
+| The effort this task belongs to — the norm, settled by the gates in section 2.2 | `milestone` | `-m <milestone-id>` | Pass the ID `backlog milestone list` prints (`m-3`), never a retyped title — the field does not validate. See section 2 |
 | Design docs, API specs, manuals | `documentation` | `--doc <path-or-url>` (repeatable) | |
 | GitHub issues/PRs/tickets/URLs | `references` | `--ref <path-or-url>` (repeatable) | |
 | What will be true when done | `acceptanceCriteria` | `--ac <text>` (repeatable) | One atomic, testable item per criterion |
@@ -167,9 +167,10 @@ downgrade) — never label a Complex task `lane:local` to "make it fit."
 
 ### 2.2 Milestone
 
-**Every task carries a milestone, no exceptions** — the same invariant as the four labels above. It
-is what makes the board filterable: without it, two dozen tasks are one undifferentiated list and
-nobody can tell which effort a task serves.
+**A milestone is the norm on a task — proposed every time, never forced.** It is what makes the
+board filterable: without it, two dozen tasks are one undifferentiated list and nobody can tell
+which effort a task serves. Unlike the four labels above, it is not an invariant: a task that
+genuinely belongs to no effort ships with the field EMPTY, and that is an honest record.
 
 `milestone` and `bc:` answer different questions, which is why both exist:
 
@@ -191,21 +192,39 @@ many values as rows filters nothing.
 | --- | --- | --- |
 | 1 | The task is a subtask (`-p <parent>`) | Inherit the parent's milestone. Mechanical, never asked |
 | 2 | The user named the milestone, OR the session already works inside one (a piece of that PRD, that effort's change directory or worktree) | Assign it, and CITE the evidence in one line |
-| 3 | Anything else | ASK the user |
+| 3 | Anything else | PROPOSE to the user — and accept "none" as a valid answer |
 
 The default is gate 3. Gate 2 does not mean "the orchestrator knows" — a model always believes it
 knows, and that belief cannot be audited. Gate 2 requires a QUOTABLE fact: a sentence the user
 wrote, a change directory, a branch name. No quotable fact, no gate 2.
 
-**How to ask (gate 3).** ONE question. Run `backlog milestone list`, then offer the active
-milestones, `Miscellaneous`, and a NAMED proposal for a new one ("create `Desktop application`?" —
-never the empty "shall we create one?"). Then STOP and wait: a question means stop (root
-`CLAUDE.md`, Core rules).
+**How to propose (gate 3).** ONE question. Run `backlog milestone list`, then offer three kinds of
+answer: the active milestones, a NAMED proposal for a new one ("create `Desktop application`?" —
+never the empty "shall we create one?"), and **no milestone at all**. Then STOP and wait: a question
+means stop (root `CLAUDE.md`, Core rules).
 
-**`Miscellaneous` is the standing home for a task that belongs to no larger effort.** It is an
-option the USER picks at gate 3, never one the orchestrator selects on its own. Auto-assigning it
-would collapse gate 3 — every uncertain task would land there, and the board would be back to one
-undifferentiated list with a longer name.
+**Only the developer decides "no milestone".** The orchestrator proposes; it never ships a task with
+an empty milestone on its own judgement. "This belongs to no effort" is a claim about where the
+project is going, and the person holding that direction is the one who can make it.
+
+**There is no catch-all milestone, and none is to be created.** A `Miscellaneous` bucket existed on
+this board for one afternoon and was removed on 2026-09-09: a catch-all collapses gate 3, because
+every uncertain task lands in it and the filter is back to one undifferentiated list under a longer
+name. It also lies — it reports as "sorted" a task nobody sorted. An empty field says the same thing
+truthfully, and leaves the task visible as an orphan.
+
+**Finding the orphans.** A task with no milestone stays visible — the board grouped by milestone
+puts it in its own group (`backlog board -m`; the binary labels it "No milestone" / "Unassigned
+tasks"). That visibility is half the reason there is no catch-all bucket: an empty field surfaces as
+an orphan, while a `Miscellaneous` row would report it as sorted.
+
+`backlog task list` cannot express the same filter — measured 2026-09-09, `-m ""` is ignored and
+lists the whole board, and `-m none` looks for a milestone actually named "none". For a script, read
+the front matter:
+
+```bash
+for f in .backlog/tasks/*.md; do grep -q '^milestone:' "$f" || grep -m1 '^id:' "$f"; done
+```
 
 **Always assign by ID, never by a typed title.** The front matter stores the milestone's ID
 (`milestone: m-1`), the way `dependencies` stores `AU-11` rather than a task's title. Passing the
@@ -236,7 +255,8 @@ The order is therefore fixed:
 2. Assign the task with that ID (`-m m-3`).
 3. `milestone add` has no `--id` flag — the ID is generated, exactly like a task's. The readable
    title lives in the milestone filename, in `milestone list`, in the filter, and in `backlog board
-   -m` (which groups by milestone in the TUI only; `board export -m` ignores the flag).
+   -m`, which groups the board by milestone in the TUI (`board export -m` ignores the flag and
+   exports the status board instead).
 
 **Do not try to make the ID readable.** Measured 2026-09-09: editing a milestone file's `id:` to a
 slug and renaming the file to match makes the CLI stop seeing the milestone entirely — it vanished
@@ -246,8 +266,8 @@ it back to the ID.
 
 **Headless** (`BACKLOG_DISPATCH_ACTIVE=1`): gates 1 and 2 cover the normal case. Reaching gate 3
 with no person to ask ends the run with `status: needs-guidance` carrying the question, exactly like
-every other gate that needs a human. Never invent a milestone, and never fall back to
-`Miscellaneous` to dodge the question — a default chosen to avoid asking is still a guess.
+every other gate that needs a human. Never invent a milestone, and never ship the task with an empty
+one to move on — "no milestone" is the developer's answer, not a default the orchestrator may take.
 
 ## 3. The task rule
 
@@ -275,8 +295,7 @@ A request larger than one change becomes a PRD, not a single task:
    Triage, feature/bug, direct/SDD, lane, files, AC, DoD, allowed new artifacts.
 3. Create every piece as a `To Do` task linked to that milestone by ID (`-m m-4`) — **including
    Minor pieces**, not just Medium/Complex ones. A PRD is the clearest case of gate 2 in section
-   2.2, not an exception to it: the milestone is mandatory on every task either way, and the PRD
-   only makes the answer obvious.
+   2.2, not an exception to it: the PRD is simply the case where the answer is already obvious.
 4. Wire cross-piece ordering with `--depends-on` before either task is queued.
 5. The human reviews the full decomposition before any piece is queued.
 
@@ -488,10 +507,15 @@ backlog task create "IPC bridge" -p AU-10 -m m-4 \
   -l tier:medium,lane:frontier,path:direct,bc:desktop \
   --ac "Renderer can invoke a main-process handler and receive its result"
 
-# Gate 3 of section 2.2: no milestone is obvious. List them, ASK, then assign the id the
-# user picks. Reading is fuzzy, writing is not — `-m misc` would store the string "misc".
+# Gate 3 of section 2.2: no milestone is obvious. List them, PROPOSE, then assign the id the
+# user picks — or leave `-m` off entirely if they answer "none".
+# Reading is fuzzy, writing is not: `-m misc` would store the string "misc" as a phantom.
 backlog milestone list
 backlog task list -m "Cross-context" --plain   # the FILTER accepts a fragment
+
+# Tasks with no milestone: visible as their own group in `backlog board -m` (TUI).
+# `task list` has no equivalent filter, so for a script read the front matter:
+for f in .backlog/tasks/*.md; do grep -q '^milestone:' "$f" || grep -m1 '^id:' "$f"; done
 
 # Release a Blocked task: read the comment, answer it, then re-queue on the same branch
 backlog task view AU-42 --plain
