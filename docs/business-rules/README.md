@@ -33,9 +33,9 @@
   severidad, plantilla canónica) →
   [`.claude/skills/business-rules-guard/references/format.md`](../../.claude/skills/business-rules-guard/references/format.md).
 - **Cómo crear, derogar o modificar una regla** →
-  [`references/workflow.md`](../../.claude/skills/business-rules-guard/references/workflow.md).
+  [`.claude/skills/business-rules-guard/references/workflow.md`](../../.claude/skills/business-rules-guard/references/workflow.md).
 - **Cómo interpretar un audit** →
-  [`references/audit.md`](../../.claude/skills/business-rules-guard/references/audit.md).
+  [`.claude/skills/business-rules-guard/references/audit.md`](../../.claude/skills/business-rules-guard/references/audit.md).
 - **Anti-patrones y las tres rutas de entrada** →
   [`.claude/skills/business-rules-guard/SKILL.md`](../../.claude/skills/business-rules-guard/SKILL.md).
 - **Cómo funciona el sistema por dentro** (scripts, hooks, CI) → [`ARCHITECTURE.md`](./ARCHITECTURE.md).

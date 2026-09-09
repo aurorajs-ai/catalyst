@@ -28,8 +28,11 @@
       in `format.md`.
 - [x] 1.4 Move `docs/business-rules/README.md:906-919` (`## Límites operativos del catálogo`, the
       catalog-size warning ladder) into `.claude/skills/business-rules-guard/references/audit.md`,
-      after `## Sección A — SALUD` (:43). Its reader is whoever reads an audit report. Verify the
-      five-row table (`< 150` … `> 1000`) is present in `audit.md`.
+      after `## Sección A — SALUD` (:43). Its reader is whoever reads an audit report. `audit.md`
+      already documents the same ladder under `### Buckets y acciones`, so fold in any action
+      wording the existing table lacks instead of adding a second copy, and verify every boundary
+      against `scripts/business-rules/audit.ts` — it compares with `>=`, so the top bucket is
+      `≥ 1000`, not `> 1000`.
 - [x] 1.5 Walk `docs/business-rules/README.md` section by section (headings at :67, :85, :124, :199,
       :265, :314, :384, :577, :602, :619, :643, :722, :801, :862, :881) and, for EACH one, record in
       the PR description which target file already covers it — `format.md`, `workflow.md`,
