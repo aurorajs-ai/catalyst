@@ -2,11 +2,12 @@
 name: catalyst-backlog
 description: >
   Creates and manages Backlog.md tasks for Aurora Catalyst's headless dispatch workflow: the
-  label taxonomy (`tier:`/`lane:`/`path:`/`bc:`), the field mapping from a triage decision to
-  `backlog` CLI flags, the PRD planning loop, subtask rules, and how to release a `Blocked`
+  label taxonomy (`tier:`/`lane:`/`path:`/`bc:`), the mandatory milestone and its three gates, the
+  field mapping from a triage decision to `backlog` CLI flags, the PRD planning loop, subtask
+  rules, and how to release a `Blocked`
   task. Trigger: creating a task for a Medium/Complex request, queueing or releasing a task,
   planning a PRD, or ANY mention of backlog, Queued, Blocked, dispatcher, encolar, PRD, subtarea,
-  `tier:` or `lane:` — even if the user only says "encola esto" or "por qué está bloqueada AU-12".
+  milestone, `tier:` or `lane:` — even if the user only says "encola esto" or "por qué está bloqueada AU-12".
   The bare words "task"/"tarea" are deliberately NOT triggers: they appear in almost every prompt in
   this repo, so a trigger on them fires always and therefore says nothing.
   Does NOT cover the dispatched worker's own system prompts (see
@@ -31,6 +32,7 @@ metadata:
     - encolar
     - subtarea
     - PRD
+    - milestone
     - 'tier:'
     - 'lane:'
 ---
@@ -67,7 +69,7 @@ defines fills that gap.
 | feature / bug / chore / docs / spike / enhancement | `type` | `--type` | |
 | Urgency | `priority` | `--priority High\|Medium\|Low` | |
 | `tier:`/`lane:`/`path:`/`bc:` | `labels` | `-l tier:...,lane:...,path:...,bc:...` | Comma-separated or repeatable `-l` |
-| PRD piece | `milestone` | `-m <milestone>` | |
+| The effort this task belongs to — MANDATORY on every task | `milestone` | `-m <milestone-id>` | Pass the ID `backlog milestone list` prints (`m-3`), never a retyped title — the field does not validate. See section 2 |
 | Design docs, API specs, manuals | `documentation` | `--doc <path-or-url>` (repeatable) | |
 | GitHub issues/PRs/tickets/URLs | `references` | `--ref <path-or-url>` (repeatable) | |
 | What will be true when done | `acceptanceCriteria` | `--ac <text>` (repeatable) | One atomic, testable item per criterion |
@@ -147,7 +149,9 @@ rewritten `test` script is code the dispatcher executes moments later. Do the de
 an interactive session, where a person reads the install and its diff; queue the work that USES it
 afterwards.
 
-## 2. Label taxonomy
+## 2. Task taxonomy
+
+### 2.1 Labels
 
 Every task carries all four labels, no exceptions:
 
@@ -160,6 +164,90 @@ Every task carries all four labels, no exceptions:
 
 A **Complex task queued on `lane:local` is a dispatcher guard failure** (`Blocked`, not a silent
 downgrade) — never label a Complex task `lane:local` to "make it fit."
+
+### 2.2 Milestone
+
+**Every task carries a milestone, no exceptions** — the same invariant as the four labels above. It
+is what makes the board filterable: without it, two dozen tasks are one undifferentiated list and
+nobody can tell which effort a task serves.
+
+`milestone` and `bc:` answer different questions, which is why both exist:
+
+- `bc:` says WHERE the code lives.
+- `milestone` says WHICH effort the task belongs to.
+
+They diverge often. AU-19 carries `bc:harness`, because the file it edits lives there, yet it
+belongs to the cross-context relations effort. Filtering by `bc:` buries it among ten dispatcher
+tasks. The milestone is the axis `bc:` cannot provide.
+
+**Granularity.** A milestone groups a CAPABILITY, not a change. It lives for weeks and holds
+several tasks. Test before creating one: if it would hold one or two tasks, it is not a milestone —
+it is the task. One milestone per task is the same disorder under a new name, and a filter with as
+many values as rows filters nothing.
+
+**Which milestone — three gates, in order. The first that matches decides:**
+
+| Gate | Condition | Action |
+| --- | --- | --- |
+| 1 | The task is a subtask (`-p <parent>`) | Inherit the parent's milestone. Mechanical, never asked |
+| 2 | The user named the milestone, OR the session already works inside one (a piece of that PRD, that effort's change directory or worktree) | Assign it, and CITE the evidence in one line |
+| 3 | Anything else | ASK the user |
+
+The default is gate 3. Gate 2 does not mean "the orchestrator knows" — a model always believes it
+knows, and that belief cannot be audited. Gate 2 requires a QUOTABLE fact: a sentence the user
+wrote, a change directory, a branch name. No quotable fact, no gate 2.
+
+**How to ask (gate 3).** ONE question. Run `backlog milestone list`, then offer the active
+milestones, `Miscellaneous`, and a NAMED proposal for a new one ("create `Desktop application`?" —
+never the empty "shall we create one?"). Then STOP and wait: a question means stop (root
+`CLAUDE.md`, Core rules).
+
+**`Miscellaneous` is the standing home for a task that belongs to no larger effort.** It is an
+option the USER picks at gate 3, never one the orchestrator selects on its own. Auto-assigning it
+would collapse gate 3 — every uncertain task would land there, and the board would be back to one
+undifferentiated list with a longer name.
+
+**Always assign by ID, never by a typed title.** The front matter stores the milestone's ID
+(`milestone: m-1`), the way `dependencies` stores `AU-11` rather than a task's title. Passing the
+EXACT title works too — the CLI resolves it and stores the ID — but the resolution is exact-match
+only, and a miss is silent.
+
+Measured 2026-09-09 on this repo, assigning to a board whose milestones are `m-0`..`m-3`:
+
+| `task edit -m <value>` | Front matter afterwards |
+| --- | --- |
+| `m-3` | `m-3` — resolved |
+| `Miscellaneous` (exact title) | `m-3` — resolved |
+| `Miscelaneous` (one letter short) | `Miscelaneous` — PHANTOM |
+| `misc` (partial) | `misc` — PHANTOM |
+| `xyzzy` | `xyzzy` — PHANTOM |
+
+No error, no warning, exit code 0. A phantom is a value that exists on the task and nowhere else,
+so it groups nothing and `milestone list` never counts it.
+
+Do not confuse this with the FILTER: `backlog task list -m "Cross-context"` IS fuzzy
+("closest match, case-insensitive") and finds the milestone from a fragment. Reading is forgiving;
+writing is not. The asymmetry is the trap.
+
+The order is therefore fixed:
+
+1. For a NEW milestone, run `backlog milestone add "<Title>" -d "<one line>"` FIRST, and read the
+   ID it prints.
+2. Assign the task with that ID (`-m m-3`).
+3. `milestone add` has no `--id` flag — the ID is generated, exactly like a task's. The readable
+   title lives in the milestone filename, in `milestone list`, in the filter, and in `backlog board
+   -m` (which groups by milestone in the TUI only; `board export -m` ignores the flag).
+
+**Do not try to make the ID readable.** Measured 2026-09-09: editing a milestone file's `id:` to a
+slug and renaming the file to match makes the CLI stop seeing the milestone entirely — it vanished
+from `milestone list`. `m-N` is the identity format the tool requires, not a cosmetic default.
+Hand-writing a title into a task's front matter fails the same way: the next `task edit` normalizes
+it back to the ID.
+
+**Headless** (`BACKLOG_DISPATCH_ACTIVE=1`): gates 1 and 2 cover the normal case. Reaching gate 3
+with no person to ask ends the run with `status: needs-guidance` carrying the question, exactly like
+every other gate that needs a human. Never invent a milestone, and never fall back to
+`Miscellaneous` to dodge the question — a default chosen to avoid asking is still a guess.
 
 ## 3. The task rule
 
@@ -185,8 +273,10 @@ A request larger than one change becomes a PRD, not a single task:
    the user.
 2. Decompose the PRD into pieces. For EACH piece, dry-run the head: Intent Gate, Task-Weight
    Triage, feature/bug, direct/SDD, lane, files, AC, DoD, allowed new artifacts.
-3. Create every piece as a `To Do` task linked to the milestone (`-m <milestone>`) — **including
-   Minor pieces**, not just Medium/Complex ones.
+3. Create every piece as a `To Do` task linked to that milestone by ID (`-m m-4`) — **including
+   Minor pieces**, not just Medium/Complex ones. A PRD is the clearest case of gate 2 in section
+   2.2, not an exception to it: the milestone is mandatory on every task either way, and the PRD
+   only makes the answer obvious.
 4. Wire cross-piece ordering with `--depends-on` before either task is queued.
 5. The human reviews the full decomposition before any piece is queued.
 
@@ -197,7 +287,11 @@ label with the user directly instead.
 
 ## 6. Subtask rules
 
-- Create with `-p`/`--parent <taskId>` — never pass a milestone id here.
+- Create with `-p`/`--parent <taskId>` — never pass a milestone ID to `-p`; the two flags are
+  different fields.
+- **A subtask inherits its parent's milestone** (section 2.2, gate 1). Read the parent's
+  `milestone:` and pass the same ID to `-m`. This is mechanical: never ask which milestone a
+  subtask belongs to, and never let a subtask sit in a different one from its parent.
 - A subtask's branch is created from its **parent's branch**, not from `main`.
 - Its PR targets the **parent's branch**, not `main` — the parent's own PR is what reaches `main`.
 - **The parent's branch must be ON THE REMOTE before a subtask is queued.** `origin/task/<parentId>`
@@ -376,9 +470,11 @@ BACKLOG_CWD=/Users/carlos/Projects/aurora/aurora-catalyst backlog task view AU-4
 backlog doc create "Desktop application" -t specification
 backlog doc update doc-1 --content "$(cat prd-desktop-app.md)"
 backlog milestone add "Desktop application" -d "Electron shell, IPC bridge, UI adaptation, packaging"
+# -> prints: Created milestone "Desktop application" (m-4).  Use THAT id below, not the title:
+# an inexact title is stored verbatim as a phantom milestone, silently (section 2.2).
 # Both convention lines are guard-1 blockers: "Test command:" on EITHER lane, and
 # "Files to touch:" additionally on lane:local.
-backlog task create "Electron shell setup" -m "Desktop application" \
+backlog task create "Electron shell setup" -m m-4 \
   -l tier:minor,lane:local,path:direct,bc:desktop \
   --desc $'Bootstrap the Electron main process so the renderer can be loaded.\n\nTest command: pnpm --filter aurora-desktop test\n\nFiles to touch:\n- desktop/src/main.ts\n- desktop/src/window.factory.ts' \
   --ac "App window opens and loads the renderer"
@@ -387,9 +483,15 @@ backlog task create "Electron shell setup" -m "Desktop application" \
 backlog task edit AU-12 --depends-on AU-11
 
 # Create a subtask under a decomposed Complex task
-backlog task create "IPC bridge" -p AU-10 -m "Desktop application" \
+# A subtask inherits the parent's milestone — same id, no question asked
+backlog task create "IPC bridge" -p AU-10 -m m-4 \
   -l tier:medium,lane:frontier,path:direct,bc:desktop \
   --ac "Renderer can invoke a main-process handler and receive its result"
+
+# Gate 3 of section 2.2: no milestone is obvious. List them, ASK, then assign the id the
+# user picks. Reading is fuzzy, writing is not — `-m misc` would store the string "misc".
+backlog milestone list
+backlog task list -m "Cross-context" --plain   # the FILTER accepts a fragment
 
 # Release a Blocked task: read the comment, answer it, then re-queue on the same branch
 backlog task view AU-42 --plain
