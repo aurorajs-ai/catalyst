@@ -4,7 +4,7 @@ title: Decirle al worker frontier que no dispone del MCP de Backlog
 status: In Progress
 assignee: []
 created_date: '2026-09-09 12:24'
-updated_date: '2026-09-09 13:08'
+updated_date: '2026-09-09 14:37'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -39,9 +39,9 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El anexo del carril frontier anula explicitamente el bloque de Backlog MCP del CLAUDE.md
-- [ ] #2 El bloque generado de CLAUDE.md queda intacto: sigue siendo cierto para sesiones interactivas
-- [ ] #3 El espejo del CLI esta regenerado con el packager
+- [x] #1 El anexo del carril frontier anula explicitamente el bloque de Backlog MCP del CLAUDE.md
+- [x] #2 El bloque generado de CLAUDE.md queda intacto: sigue siendo cierto para sesiones interactivas
+- [x] #3 El espejo del CLI esta regenerado con el packager
 <!-- AC:END -->
 
 ## Definition of Done
@@ -51,3 +51,19 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Ejecutada en sesion interactiva sobre el checkout principal, no despachada: la tarea declara `packages/cli/src/templates/monorepo/**` y `packages/cli/` es la primera entrada de FORBIDDEN_PATHS (`scripts/backlog/close.ts:77`), aplicable a los DOS carriles. `checkScope` (`close.ts:196`) mide el diff real, asi que un worker despachado habria cerrado con `scope-check-failed` al regenerar el espejo.
+
+AC #1 — `.claude/skills/catalyst-backlog/frontier-worker-addendum.md:64-74`, nueva seccion "No MCP server loads for you", colocada antes de "Reporting on the board" para que "the wrapper below" siga resolviendo. Nombra los dos manejadores del bloque de CLAUDE.md (`backlog://workflow/overview` y `backlog.get_backlog_instructions()`), explica que el mecanismo es `--strict-mcp-config` (`scripts/backlog/launch.ts:822`, carril frontier; `:737` en el local), y distingue ausencia de permiso denegado para que el worker no lo escale como `needs-guidance`.
+
+Guard anadido en la suite existente: `scripts/backlog/prompt.test.ts`, `it('cancels the CLAUDE.md Backlog MCP block, naming both handlers it must not attempt')`, dentro del describe 'the shipped frontier addendum template' que ya cubre los demas invariantes del anexo. Verificado NO tautologico: al borrar la seccion del anexo el fichero cierra 1 fail / 73 pass; con la seccion, 0 fail.
+
+AC #2 — CLAUDE.md intacto. El diff son 4 ficheros y ninguno es un CLAUDE.md (`git diff --stat`). El bloque generado sigue siendo cierto para la sesion interactiva, donde el servidor MCP si carga; el anexo solo lo anula para el carril frontier, igual que `worker-system-prompt.md:6` ya lo hacia para el local.
+
+AC #3 — espejo regenerado con `node scripts/packager/monorepo.mjs` (entrada con guard de invocacion directa; publica solo la plantilla de monorepo, que es la unica que contiene `.claude/**` y `scripts/**`, y evita los 2m15s de `publish.mjs` completo). Verificado con el mismo comando que usa la puerta del CI: `git status --porcelain -- packages/cli/src/templates/backend packages/cli/src/templates/frontend packages/cli/src/templates/monorepo` devuelve exactamente los dos contrapuntos de mis ediciones y nada mas.
+
+Puertas: `pnpm test:backlog` 1094/1094 pass, 0 fail. `pnpm test:packager` 219/219. `pnpm cli:test` 2605 passing, 0 failing, exit 0. Prettier no aplica: ninguno de los 4 ficheros cae bajo un prefijo de PRETTIER_WORKSPACES (`close.ts:793` = core-back, core-front, backend, frontend). Ningun barrel tocado.
+<!-- SECTION:NOTES:END -->
