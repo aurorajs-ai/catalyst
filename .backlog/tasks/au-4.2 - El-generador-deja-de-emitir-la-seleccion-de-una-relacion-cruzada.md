@@ -1,10 +1,10 @@
 ---
 id: AU-4.2
 title: El generador emite el lado que sirve una relacion cruzada
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-08 12:57'
-updated_date: '2026-09-08 21:38'
+updated_date: '2026-09-09 05:54'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -67,3 +67,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-09 05:54
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/AU-4.2/, y con updated_date de hace 8.3h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+<!-- COMMENTS:END -->
