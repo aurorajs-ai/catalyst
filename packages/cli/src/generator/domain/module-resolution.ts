@@ -4,7 +4,7 @@
  * tasks.md group 4).
  *
  * A YAML declaration under `cliter/` is NOT evidence a relation's target
- * exists: 12 of the 30 declared cross-BC references measured in AU-4.1 have
+ * exists: 12 of the 30 declared cross-BC references measured in T-4.1 have
  * a YAML with no generated module at all. The only evidence that matters is
  * whether the target's backend module has actually been generated — its
  * `@app/<bc>/<module>/index.ts` barrel, the SAME barrel

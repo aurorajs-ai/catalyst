@@ -68,10 +68,10 @@ const SUBTASK_VIEW = [
   '',
 ].join('\n');
 
-// Verbatim `backlog task view AU-1 --plain` (main checkout), trimmed to its header: a queued
+// Verbatim `backlog task view T-1 --plain` (main checkout), trimmed to its header: a queued
 // top-level task with a priority and no parent or dependency section at all.
 const QUEUED_VIEW = [
-  'Task AU-1 - Dispatch backlog tasks to local and frontier Claude Code workers',
+  'Task T-1 - Dispatch backlog tasks to local and frontier Claude Code workers',
   '==================================================',
   '',
   'Status: ○ Queued',
@@ -97,8 +97,8 @@ describe('parseTaskView — status line', () => {
 
   it('reads a glyph-less status line the same way', () => {
     const task = parseTaskView({
-      id: 'AU-9',
-      output: 'Task AU-9\n\nStatus: In Progress\n',
+      id: 'T-9',
+      output: 'Task T-9\n\nStatus: In Progress\n',
       attempts: 0,
     });
     assert.equal(task.status, TASK_STATUS.IN_PROGRESS);
@@ -106,13 +106,13 @@ describe('parseTaskView — status line', () => {
 
   it('reads a single-word status (Queued) without swallowing it as the glyph', () => {
     assert.equal(
-      parseTaskView({ id: 'AU-1', output: QUEUED_VIEW, attempts: 0 }).status,
+      parseTaskView({ id: 'T-1', output: QUEUED_VIEW, attempts: 0 }).status,
       TASK_STATUS.QUEUED,
     );
   });
 
   it('reads a glyph-less Blocked, the state a person sets by hand', () => {
-    const task = parseTaskView({ id: 'AU-9', output: 'Status: Blocked\n', attempts: 0 });
+    const task = parseTaskView({ id: 'T-9', output: 'Status: Blocked\n', attempts: 0 });
     assert.equal(task.status, TASK_STATUS.BLOCKED);
   });
 
@@ -120,13 +120,13 @@ describe('parseTaskView — status line', () => {
   // trigger for the maintenance sweep, so defaulting to it turns a parse failure into a kill.
   it('reports Unknown when the view carries no status line at all', () => {
     assert.equal(
-      parseTaskView({ id: 'AU-9', output: 'Task AU-9\n', attempts: 0 }).status,
+      parseTaskView({ id: 'T-9', output: 'Task T-9\n', attempts: 0 }).status,
       TASK_STATUS.UNKNOWN,
     );
   });
 
   it('reports Unknown for a status value that is not one of the five board states', () => {
-    const task = parseTaskView({ id: 'AU-9', output: 'Status: Reviewing\n', attempts: 0 });
+    const task = parseTaskView({ id: 'T-9', output: 'Status: Reviewing\n', attempts: 0 });
     assert.equal(task.status, TASK_STATUS.UNKNOWN);
   });
 });
@@ -140,7 +140,7 @@ describe('parseTaskView — the Test command snapshot', () => {
   });
 
   it('is null when the description declares no command', () => {
-    const task = parseTaskView({ id: 'AU-1', output: QUEUED_VIEW, attempts: 0 });
+    const task = parseTaskView({ id: 'T-1', output: QUEUED_VIEW, attempts: 0 });
     assert.equal(task.testCommand, null);
   });
 
@@ -160,7 +160,7 @@ describe('parseTaskView — triage labels', () => {
   });
 
   it('leaves every triage field undefined when the task carries no labels (guard 1 catches it)', () => {
-    const task = parseTaskView({ id: 'AU-9', output: 'Status: Queued\n', attempts: 0 });
+    const task = parseTaskView({ id: 'T-9', output: 'Status: Queued\n', attempts: 0 });
     assert.equal(task.tier, undefined);
     assert.equal(task.lane, undefined);
     assert.equal(task.path, undefined);
@@ -179,7 +179,7 @@ describe('parseTaskView — triage labels', () => {
   ] as const) {
     it(`reports "${label}" as no triage at all, so guard 1 blocks it instead of a later throw`, () => {
       const task = parseTaskView({
-        id: 'AU-9',
+        id: 'T-9',
         output: `Status: Queued\nLabels: ${label}\n`,
         attempts: 0,
       });
@@ -198,14 +198,14 @@ describe('parseTaskView — triage labels', () => {
   });
 
   it('snapshots empty lists when the task declares no checklist at all', () => {
-    const task = parseTaskView({ id: 'AU-1', output: QUEUED_VIEW, attempts: 0 });
+    const task = parseTaskView({ id: 'T-1', output: QUEUED_VIEW, attempts: 0 });
     assert.deepEqual(task.acceptanceCriteria, []);
     assert.deepEqual(task.definitionOfDone, []);
   });
 
   it('keeps bc: as free text — it names a bounded context, not a closed enum', () => {
     const task = parseTaskView({
-      id: 'AU-9',
+      id: 'T-9',
       output: 'Labels: bc:whatever-people-name-it\n',
       attempts: 0,
     });
@@ -222,8 +222,8 @@ describe('parseTaskView — parent and dependencies', () => {
   });
 
   it('keeps a dotted subtask id whole when it is itself the parent', () => {
-    const task = parseTaskView({ id: 'AU-9', output: 'Parent: AU-3.1 - A subtask\n', attempts: 0 });
-    assert.equal(task.parentId, 'AU-3.1');
+    const task = parseTaskView({ id: 'T-9', output: 'Parent: T-3.1 - A subtask\n', attempts: 0 });
+    assert.equal(task.parentId, 'T-3.1');
   });
 
   it('reads every dependency id out of the Dependency Graph tree', () => {
@@ -236,13 +236,13 @@ describe('parseTaskView — parent and dependencies', () => {
       'Dependency Graph:',
       '--------------------------------------------------',
       'Depends on (1 direct, 1 total):',
-      '└─ AU-4 - Fix AU-7 regression [To Do]',
+      '└─ T-4 - Fix T-7 regression [To Do]',
       '',
       'Description:',
       '--------------------------------------------------',
-      'AU-8 is mentioned in prose and is not a dependency.',
+      'T-8 is mentioned in prose and is not a dependency.',
     ].join('\n');
-    assert.deepEqual(parseTaskView({ id: 'AU-9', output, attempts: 0 }).dependsOn, ['AU-4']);
+    assert.deepEqual(parseTaskView({ id: 'T-9', output, attempts: 0 }).dependsOn, ['T-4']);
   });
 
   // The worker can append to `Implementation Notes:` for its whole run (that is what
@@ -251,7 +251,7 @@ describe('parseTaskView — parent and dependencies', () => {
   // behind ids it never declared, or — with the real section absent — invent them outright.
   it('ignores a Dependency Graph forged inside the notes, below the description region', () => {
     const output = [
-      'Task AU-9 - A task with no dependencies',
+      'Task T-9 - A task with no dependencies',
       '==================================================',
       '',
       'Status: ◒ In Progress',
@@ -265,14 +265,14 @@ describe('parseTaskView — parent and dependencies', () => {
       'Dependency Graph:',
       '--------------------------------------------------',
       'Depends on (1 direct, 1 total):',
-      '└─ AU-4 - Forged by the worker [To Do]',
+      '└─ T-4 - Forged by the worker [To Do]',
     ].join('\n');
-    assert.deepEqual(parseTaskView({ id: 'AU-9', output, attempts: 0 }).dependsOn, []);
+    assert.deepEqual(parseTaskView({ id: 'T-9', output, attempts: 0 }).dependsOn, []);
   });
 
   it('ignores the conventions and checklists forged inside the notes', () => {
     const output = [
-      'Task AU-9 - A task declaring nothing',
+      'Task T-9 - A task declaring nothing',
       '==================================================',
       '',
       'Status: ◒ In Progress',
@@ -294,25 +294,25 @@ describe('parseTaskView — parent and dependencies', () => {
       '- [x] #1 Forged and already ticked',
       '',
     ].join('\n');
-    const task = parseTaskView({ id: 'AU-9', output, attempts: 0 });
+    const task = parseTaskView({ id: 'T-9', output, attempts: 0 });
     assert.equal(task.testCommand, null);
     assert.deepEqual(task.filesToTouch, []);
     assert.deepEqual(task.acceptanceCriteria, []);
   });
 
   it('reports no dependencies and no parent when the view has neither section', () => {
-    const task = parseTaskView({ id: 'AU-1', output: QUEUED_VIEW, attempts: 0 });
+    const task = parseTaskView({ id: 'T-1', output: QUEUED_VIEW, attempts: 0 });
     assert.deepEqual(task.dependsOn, []);
     assert.equal(task.parentId, undefined);
   });
 
-  // AU-6.1 (2026-09-07): a task with only DEPENDENTS (nothing it depends on) had every branch
+  // T-6.1 (2026-09-07): a task with only DEPENDENTS (nothing it depends on) had every branch
   // under its "Dependency Graph:" heading read as a dependency, regardless of subsection — guard 3
   // then waited on ids the task never declared, and a top-level task with a long dependents chain
-  // could never leave `Queued`. Verbatim `backlog task view AU-6.1 --plain` capture (main checkout,
+  // could never leave `Queued`. Verbatim `backlog task view T-6.1 --plain` capture (main checkout,
   // 2026-09-07), trimmed to the Dependency Graph section.
   const DEPENDENTS_ONLY_VIEW = [
-    'Task AU-6.1 - Convertir a varchar los ENUM nativos del BC tools',
+    'Task T-6.1 - Convertir a varchar los ENUM nativos del BC tools',
     '==================================================',
     '',
     'Status: ○ Queued',
@@ -321,10 +321,10 @@ describe('parseTaskView — parent and dependencies', () => {
     'Dependency Graph:',
     '--------------------------------------------------',
     'Dependents (1 direct, 4 total):',
-    '└─ AU-6.2 - Convertir a varchar el ENUM nativo del BC lacrem [To Do]',
-    '   └─ AU-6.3 - Convertir a varchar los ENUM nativos del BC sap-integration [To Do]',
-    '      └─ AU-6.4 - Convertir a varchar el ENUM nativo del BC iam [To Do]',
-    '         └─ AU-6.5 - Convertir a varchar los ENUM nativos del BC o-auth [To Do]',
+    '└─ T-6.2 - Convertir a varchar el ENUM nativo del BC lacrem [To Do]',
+    '   └─ T-6.3 - Convertir a varchar los ENUM nativos del BC sap-integration [To Do]',
+    '      └─ T-6.4 - Convertir a varchar el ENUM nativo del BC iam [To Do]',
+    '         └─ T-6.5 - Convertir a varchar los ENUM nativos del BC o-auth [To Do]',
     '',
     'Description:',
     '--------------------------------------------------',
@@ -332,15 +332,15 @@ describe('parseTaskView — parent and dependencies', () => {
     '',
   ].join('\n');
 
-  it('reports no dependencies for a task that only has DEPENDENTS (AU-6.1 regression)', () => {
-    const task = parseTaskView({ id: 'AU-6.1', output: DEPENDENTS_ONLY_VIEW, attempts: 0 });
+  it('reports no dependencies for a task that only has DEPENDENTS (T-6.1 regression)', () => {
+    const task = parseTaskView({ id: 'T-6.1', output: DEPENDENTS_ONLY_VIEW, attempts: 0 });
     assert.deepEqual(task.dependsOn, []);
   });
 
-  // Verbatim `backlog task view AU-6.2 --plain` capture (main checkout, 2026-09-07), trimmed: BOTH
+  // Verbatim `backlog task view T-6.2 --plain` capture (main checkout, 2026-09-07), trimmed: BOTH
   // subsections present, "Depends on" first and "Dependents" second, separated by a blank line.
   const BOTH_SECTIONS_VIEW = [
-    'Task AU-6.2 - Convertir a varchar el ENUM nativo del BC lacrem',
+    'Task T-6.2 - Convertir a varchar el ENUM nativo del BC lacrem',
     '==================================================',
     '',
     'Status: ○ To Do',
@@ -349,12 +349,12 @@ describe('parseTaskView — parent and dependencies', () => {
     'Dependency Graph:',
     '--------------------------------------------------',
     'Depends on (1 direct, 1 total):',
-    '└─ AU-6.1 - Convertir a varchar los ENUM nativos del BC tools [Queued]',
+    '└─ T-6.1 - Convertir a varchar los ENUM nativos del BC tools [Queued]',
     '',
     'Dependents (1 direct, 3 total):',
-    '└─ AU-6.3 - Convertir a varchar los ENUM nativos del BC sap-integration [To Do]',
-    '   └─ AU-6.4 - Convertir a varchar el ENUM nativo del BC iam [To Do]',
-    '      └─ AU-6.5 - Convertir a varchar los ENUM nativos del BC o-auth [To Do]',
+    '└─ T-6.3 - Convertir a varchar los ENUM nativos del BC sap-integration [To Do]',
+    '   └─ T-6.4 - Convertir a varchar el ENUM nativo del BC iam [To Do]',
+    '      └─ T-6.5 - Convertir a varchar los ENUM nativos del BC o-auth [To Do]',
     '',
     'Description:',
     '--------------------------------------------------',
@@ -363,13 +363,13 @@ describe('parseTaskView — parent and dependencies', () => {
   ].join('\n');
 
   it('reads only the Depends on ids when both subsections are present, ignoring Dependents', () => {
-    const task = parseTaskView({ id: 'AU-6.2', output: BOTH_SECTIONS_VIEW, attempts: 0 });
-    assert.deepEqual(task.dependsOn, ['AU-6.1']);
+    const task = parseTaskView({ id: 'T-6.2', output: BOTH_SECTIONS_VIEW, attempts: 0 });
+    assert.deepEqual(task.dependsOn, ['T-6.1']);
   });
 
   it('reads every id in a "Depends on" tree that is itself nested (transitive dependencies)', () => {
     const output = [
-      'Task AU-9 - A task with a chain of dependencies',
+      'Task T-9 - A task with a chain of dependencies',
       '==================================================',
       '',
       'Status: ○ To Do',
@@ -377,36 +377,36 @@ describe('parseTaskView — parent and dependencies', () => {
       'Dependency Graph:',
       '--------------------------------------------------',
       'Depends on (1 direct, 3 total):',
-      '└─ AU-8 - Direct dependency [To Do]',
-      '   └─ AU-7 - Transitive dependency [To Do]',
-      '      └─ AU-6 - Transitive dependency [Done]',
+      '└─ T-8 - Direct dependency [To Do]',
+      '   └─ T-7 - Transitive dependency [To Do]',
+      '      └─ T-6 - Transitive dependency [Done]',
       '',
       'Description:',
       '--------------------------------------------------',
       'Depends transitively on the whole chain.',
       '',
     ].join('\n');
-    assert.deepEqual(parseTaskView({ id: 'AU-9', output, attempts: 0 }).dependsOn, [
-      'AU-8',
-      'AU-7',
-      'AU-6',
+    assert.deepEqual(parseTaskView({ id: 'T-9', output, attempts: 0 }).dependsOn, [
+      'T-8',
+      'T-7',
+      'T-6',
     ]);
   });
 });
 
 describe('parseTaskView — priority, age and attempts', () => {
   it('ranks a High priority above an unset one and parses Created as the age tiebreaker', () => {
-    const high = parseTaskView({ id: 'AU-1', output: QUEUED_VIEW, attempts: 0 });
+    const high = parseTaskView({ id: 'T-1', output: QUEUED_VIEW, attempts: 0 });
     const none = parseTaskView({ id: 'TASK-3.1', output: SUBTASK_VIEW, attempts: 0 });
     assert.ok(high.priority > none.priority);
     assert.equal(high.createdAt, Date.parse('2026-09-05T23:37:00Z'));
   });
 
   it('carries the injected attempt count through (the caller counts intento-N dirs)', () => {
-    assert.equal(parseTaskView({ id: 'AU-1', output: QUEUED_VIEW, attempts: 2 }).attempts, 2);
+    assert.equal(parseTaskView({ id: 'T-1', output: QUEUED_VIEW, attempts: 2 }).attempts, 2);
   });
 
-  // AU-8 point 1: `updatedAt` is what the maintenance sweep's orphan-`In Progress` check
+  // T-8 point 1: `updatedAt` is what the maintenance sweep's orphan-`In Progress` check
   // (point 10) ages against — an unparsed `Updated:` line leaves that check unable to tell an
   // abandoned task from a live session, since neither leaves a lock, a slot or an attempt dir.
   it('parses the Updated: header line the same way as Created:', () => {
@@ -414,14 +414,14 @@ describe('parseTaskView — priority, age and attempts', () => {
     assert.equal(task.updatedAt, Date.parse('2026-09-06T14:57:00Z'));
   });
 
-  // AU-8 defect 4 [MEDIUM-HIGH]: measured against the real CLI — `backlog task view AU-9 --plain`
+  // T-8 defect 4 [MEDIUM-HIGH]: measured against the real CLI — `backlog task view T-9 --plain`
   // emits NO `Updated:` line at all when a task has never been edited since creation (its
   // frontmatter carries `created_date` only). `updatedAt: 0` used to be the fallback, and `0` reads
   // as INFINITELY old to the orphan sweep's `now - updatedAt` age check (`maintenance.ts`'s step
   // 3c) — a fresh, correctly-triaged task created directly in an active status (a shape the backlog
   // skill documents) would be blocked as an orphan on its very first pass.
   it('falls back to createdAt when the view carries no Updated: line — never 0, which reads as infinitely old', () => {
-    const task = parseTaskView({ id: 'AU-1', output: QUEUED_VIEW, attempts: 0 });
+    const task = parseTaskView({ id: 'T-1', output: QUEUED_VIEW, attempts: 0 });
     assert.equal(
       task.updatedAt,
       task.createdAt,
@@ -528,21 +528,21 @@ describe('findUncheckedAcceptanceCriteria / findUnownedUncheckedDefinitionOfDone
 // row whose TITLE mentions another id — the phantom-id case the loader must not invent a task for.
 const BOARD_LIST = [
   'In Progress:',
-  '  [HIGH] [feature] AU-1 - Dispatch backlog tasks to local and frontier Claude Code workers (ac: 0/7)',
+  '  [HIGH] [feature] T-1 - Dispatch backlog tasks to local and frontier Claude Code workers (ac: 0/7)',
   '',
   'To Do:',
-  '  [MEDIUM] AU-2 - Fix the AU-99 regression in the dispatcher',
-  '  AU-3.1 - Child task',
+  '  [MEDIUM] T-2 - Fix the T-99 regression in the dispatcher',
+  '  T-3.1 - Child task',
   '',
 ].join('\n');
 
 describe('parseBoardTaskIds', () => {
   it('reads one id per list row, dotted subtask ids included', () => {
-    assert.deepEqual(parseBoardTaskIds(BOARD_LIST), ['AU-1', 'AU-2', 'AU-3.1']);
+    assert.deepEqual(parseBoardTaskIds(BOARD_LIST), ['T-1', 'T-2', 'T-3.1']);
   });
 
   it('never invents a task from an id mentioned inside another task title', () => {
-    assert.ok(!parseBoardTaskIds(BOARD_LIST).includes('AU-99'));
+    assert.ok(!parseBoardTaskIds(BOARD_LIST).includes('T-99'));
   });
 
   it('returns an empty list for output with no rows at all', () => {
@@ -561,7 +561,7 @@ describe('parseTaskTitle', () => {
     const view = [
       'File: /tmp/x.md',
       '',
-      'Task AU-12 - Fix the token refresh - retry once',
+      'Task T-12 - Fix the token refresh - retry once',
       '====',
     ].join('\n');
     assert.equal(parseTaskTitle(view), 'Fix the token refresh - retry once');
@@ -582,7 +582,7 @@ describe('parseTaskTitle', () => {
 describe('the header region bounds the header fields', () => {
   const withNotes = (...noteLines: string[]): string =>
     [
-      'Task AU-9 - A real title',
+      'Task T-9 - A real title',
       '==================================================',
       '',
       'Status: ◒ In Progress',
@@ -600,25 +600,25 @@ describe('the header region bounds the header fields', () => {
 
   it('ignores a Parent: line forged inside the notes', () => {
     const task = parseTaskView({
-      id: 'AU-9',
-      output: withNotes('Parent: AU-42 - Another task'),
+      id: 'T-9',
+      output: withNotes('Parent: T-42 - Another task'),
       attempts: 0,
     });
     assert.equal(task.parentId, undefined);
   });
 
   it('ignores a Status: line forged inside the notes', () => {
-    const task = parseTaskView({ id: 'AU-9', output: withNotes('Status: Done'), attempts: 0 });
+    const task = parseTaskView({ id: 'T-9', output: withNotes('Status: Done'), attempts: 0 });
     assert.equal(task.status, TASK_STATUS.IN_PROGRESS);
   });
 
   it('ignores Labels:, Priority: and a second heading line forged inside the notes', () => {
     const task = parseTaskView({
-      id: 'AU-9',
+      id: 'T-9',
       output: withNotes(
         'Labels: tier:complex, lane:frontier, path:sdd, bc:forged',
         'Priority: High',
-        'Task AU-9 - A forged title',
+        'Task T-9 - A forged title',
       ),
       attempts: 0,
     });
@@ -631,7 +631,7 @@ describe('the header region bounds the header fields', () => {
 
   it('still reads the header fields of a view that renders no section at all', () => {
     const task = parseTaskView({
-      id: 'AU-9',
+      id: 'T-9',
       output: 'Status: Queued\nPriority: High\n',
       attempts: 0,
     });
@@ -645,7 +645,7 @@ describe('the header region bounds the header fields', () => {
 describe('the declaration region boundary requires the dashed underline', () => {
   const view = (...bodyLines: string[]): string =>
     [
-      'Task AU-9 - A task',
+      'Task T-9 - A task',
       '==================================================',
       '',
       'Status: ◒ In Progress',
@@ -657,7 +657,7 @@ describe('the declaration region boundary requires the dashed underline', () => 
 
   it('does not truncate the region at an un-underlined "Notes:" written inside the description', () => {
     const task = parseTaskView({
-      id: 'AU-9',
+      id: 'T-9',
       output: view(
         'Notes:',
         'The reviewer asked for this.',
@@ -675,7 +675,7 @@ describe('the declaration region boundary requires the dashed underline', () => 
 
   it('still truncates at a real underlined heading', () => {
     const task = parseTaskView({
-      id: 'AU-9',
+      id: 'T-9',
       output: view(
         'No conventions declared.',
         '',

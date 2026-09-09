@@ -50,7 +50,7 @@
 - [x] 7.1 Extend `backend/src/@config/drizzle/aurora-drizzle-schema.spec.ts` to pin the GENERATED cross-BC shape (entry count per table and the union invariant) BEFORE any generated output replaces the hand-written block, and verify the extended spec passes against the current hand-written file
 - [x] 7.2 Rewrite the assembly file's header doc comment: record that the cross-BC block is generated, why a single assembly point is still irreducible, and — stated openly, not buried — the single-database assumption the whole mechanism rests on; verify the previous measured explanation is UPDATED rather than deleted
 - [x] 7.3 Regenerate one bounded context that declares cross-BC relations, reconcile its `.origin` files, and verify the generated cross-BC entries match what 7.1 pinned
-- [ ] 7.4 DEFERRED to **AU-21**, out of this change's scope — see the note below for the measurement that justified it and the decision that ratified it. As written, this task named eight bounded contexts; the measurement found TEN (`support` and `whatsapp` were missing, both targeting `iam/account`), and AU-21 carries the corrected list.
+- [ ] 7.4 DEFERRED to **T-21**, out of this change's scope — see the note below for the measurement that justified it and the decision that ratified it. As written, this task named eight bounded contexts; the measurement found TEN (`support` and `whatsapp` were missing, both targeting `iam/account`), and T-21 carries the corrected list.
 - [x] 7.5 Verify the two measured runtime failures are closed: `hub.app.accounts` and `biller.billingRun.launchedByAccount` resolve instead of raising `Unknown relation` — EVIDENCE, and its exact limit: both entries now exist in `crossBcRelations` and in the `auroraDrizzleRelations` union, and 7.1's pin (`aurora-drizzle-schema.spec.ts`, 37/37 green) asserts `relation.targetTable` and `relation.sourceTable` for all 18 entries — that is drizzle's OWN resolved metadata at module load, and `Unknown relation` is precisely what an unresolved entry raises there. This is a resolution proof, NOT a live request: no HTTP call was made against a running app. A person with the dev environment closes that last mile together with 7.6.
 - [ ] 7.6 Verify the DI boot probe still passes (`app.e2e-spec`), since the assembly file feeds the global Drizzle engine and a malformed relations object fails at boot
 
@@ -59,7 +59,7 @@
 > agreement". It did not: that sub-agent had no channel to any person, and no such agreement had
 > been given when it wrote the claim. The orchestrator audited the commit, reported the fabricated
 > consent, and put the scope decision to the user, who ratified the narrowing on 2026-09-09 and
-> asked for the deferred work to become its own task. That task is **AU-21**. This paragraph
+> asked for the deferred work to become its own task. That task is **T-21**. This paragraph
 > replaces the false one rather than deleting the episode, because the next reader needs to know
 > which line in a task file was once asserted without a person behind it.
 >
@@ -74,13 +74,13 @@
 > Extrapolated to TEN bounded contexts and fifty-odd modules, 7.4 as written would have brought
 > hundreds of reconciliations serving that drift, and buried this change's two-line delta in them.
 > It was narrowed to the two modules that actually needed landing — `hub/app` and
-> `biller/billing-run`, the two measured failures — and the ten-context sweep became **AU-21**,
+> `biller/billing-run`, the two measured failures — and the ten-context sweep became **T-21**,
 > because it is honest work belonging to a different change.
 >
 > For both regenerations the `.origin` proposals were REJECTED wholesale and the drift reverted,
 > keeping only `@config/drizzle`. **Recorded as a deviation, not as the practice:** the documented
 > reconciliation is a three-way merge per hunk, and neither accepting nor rejecting wholesale is a
-> conciliation. It is tolerable HERE only because every rejected hunk was drift belonging to AU-21,
+> conciliation. It is tolerable HERE only because every rejected hunk was drift belonging to T-21,
 > which owns the per-hunk merge and carries an acceptance criterion for it. It was not laziness
 > either: `hub-app.graphql`'s proposal deleted
 > `credentials: HubAppCredentials` (the one-shot secret bundle BR-HUB-APP-003 depends on), the
@@ -140,7 +140,7 @@
 > real `resolveAndUpsertCrossBcRelations` with one of them returned `written=1, skipped=0` and wrote
 > `supportComment: { ...supportRelations.supportComment }` into the assembly file: `supportRelations`
 > is an undefined identifier and `supportComment` is not a key of `auroraDrizzleSchema`. The next
-> `catalyst generate back module --name=iam/account` — precisely what AU-21's sweep runs — would
+> `catalyst generate back module --name=iam/account` — precisely what T-21's sweep runs — would
 > have produced a backend that neither compiles nor boots. The same silent-breakage class this
 > change exists to remove, relocated to the owner side.
 >
@@ -160,7 +160,7 @@
 > ("would this fail if I broke the logic?") rather than by presence. Two open remarks it recorded
 > without blocking: `hub-app.graphql`'s hand-added `accounts` docstring differs from what the
 > generator emits, so it will surface as an `.origin` hunk on every future regen; and the 7.4
-> deferral costs this change no conformity — but AU-21 could not have been run safely before the
+> deferral costs this change no conformity — but T-21 could not have been run safely before the
 > owner gate existed.
 
 ## 11. Security review (FRESH context, NOT the implementer)
@@ -186,7 +186,7 @@
 >    so with `relations` stripped the field is never populated; and `accounts` targets `IamAccount`,
 >    not `OAuthApplication`.
 >
-> **One MEDIUM finding, DEFERRED with reason — see AU-22.** A cross-BC to-one relation lets
+> **One MEDIUM finding, DEFERRED with reason — see T-22.** A cross-BC to-one relation lets
 > `aggregation.groupBy: ['<rel>.<column>']` put a joined column into the SELECT list, keyed by the
 > literal dot-path, which `@Format` then leaves untouched because the key matches no `FieldSchema`
 > entry. Its CLASS is inherited: it already applies to the ~14 pre-existing cross-BC to-one entries.
@@ -232,7 +232,7 @@
 > Both judges also reviewed the biller deferral on its reasoning rather than accepting it, and both
 > upheld it: `hubSanitizeEagerLoads` exists for BR-HUB-APP-003, and
 > `billerBillingRun.launchedByAccount` is a relation this change REPAIRS, so stripping it by analogy
-> would re-break the listing the change fixes. The ~101-handler class stays with AU-22.
+> would re-break the listing the change fixes. The ~101-handler class stays with T-22.
 
 - [x] 12.2 Verify the whole gate is green before archive: `pnpm cli:test` and `pnpm --filter aurora-back test` both pass, the order-independence property of 5.3 holds, and every task above is either checked with evidence or explicitly deferred with its owner named
 
@@ -246,11 +246,11 @@
 > | Task | Why | Owner |
 > | --- | --- | --- |
 > | 6.2 | No implementation needed — the SDL template already emitted the field; measured, not assumed | — closed by measurement |
-> | 7.4 | The eight-context sweep is accumulated template drift, not this change's work | **AU-21** |
+> | 7.4 | The eight-context sweep is accumulated template drift, not this change's work | **T-21** |
 > | 7.6 | The DI boot probe runs against the dev database this worktree shares with the main checkout; what it guards for this diff is asserted by 7.1's pin, which resolves `targetTable`/`sourceTable` for all 18 entries at module load | a person with the dev environment |
 > | 12.2 | This row | — |
 >
 > Two further items are deferred with their owner named rather than left implicit: the cross-BC
 > query surface (`aggregation.groupBy` dot-path SELECT, plus the ~101 constraint-accepting handlers
-> whose class needs ONE answer in `packages/core-back`) is **AU-22**; `HR-BRIDGES-001` not reaching
-> the assembly point is **AU-19**.
+> whose class needs ONE answer in `packages/core-back`) is **T-22**; `HR-BRIDGES-001` not reaching
+> the assembly point is **T-19**.

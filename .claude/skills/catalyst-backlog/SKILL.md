@@ -7,7 +7,7 @@ description: >
   rules, and how to release a `Blocked`
   task. Trigger: creating a task for a Medium/Complex request, queueing or releasing a task,
   planning a PRD, or ANY mention of backlog, Queued, Blocked, dispatcher, encolar, PRD, subtarea,
-  milestone, `tier:` or `lane:` — even if the user only says "encola esto" or "por qué está bloqueada AU-12".
+  milestone, `tier:` or `lane:` — even if the user only says "encola esto" or "por qué está bloqueada T-12".
   The bare words "task"/"tarea" are deliberately NOT triggers: they appear in almost every prompt in
   this repo, so a trigger on them fires always and therefore says nothing.
   Does NOT cover the dispatched worker's own system prompts (see
@@ -41,7 +41,7 @@ metadata:
 
 - Creating a task for a Medium or Complex request (Task-Weight Triage's mandatory rule — every
   Medium/Complex request gets one, Minor only if the user defers it).
-- Queueing a `To Do` task (`Queued`) or naming one in a session ("trabajemos AU-12").
+- Queueing a `To Do` task (`Queued`) or naming one in a session ("trabajemos T-12").
 - Planning a PRD: a request larger than one change, decomposed into pieces.
 - Creating subtasks under a decomposed Complex task.
 - Releasing a `Blocked` task after answering its question.
@@ -177,7 +177,7 @@ genuinely belongs to no effort ships with the field EMPTY, and that is an honest
 - `bc:` says WHERE the code lives.
 - `milestone` says WHICH effort the task belongs to.
 
-They diverge often. AU-19 carries `bc:harness`, because the file it edits lives there, yet it
+They diverge often. T-19 carries `bc:harness`, because the file it edits lives there, yet it
 belongs to the cross-context relations effort. Filtering by `bc:` buries it among ten dispatcher
 tasks. The milestone is the axis `bc:` cannot provide.
 
@@ -227,7 +227,7 @@ for f in .backlog/tasks/*.md; do grep -q '^milestone:' "$f" || grep -m1 '^id:' "
 ```
 
 **Always assign by ID, never by a typed title.** The front matter stores the milestone's ID
-(`milestone: m-1`), the way `dependencies` stores `AU-11` rather than a task's title. Passing the
+(`milestone: m-1`), the way `dependencies` stores `T-11` rather than a task's title. Passing the
 EXACT title works too — the CLI resolves it and stores the ID — but the resolution is exact-match
 only, and a miss is silent.
 
@@ -316,7 +316,7 @@ label with the user directly instead.
 - **The parent's branch must be ON THE REMOTE before a subtask is queued.** `origin/task/<parentId>`
   is both the ref the subtask branches from and the ref its close diffs and opens its PR against, so
   a dispatch guard (`missing-parent-branch`) refuses the subtask and moves it to `Blocked` when that
-  branch is absent. The refusal lands BEFORE a slot is taken, which is the point: AU-4.1 measured the
+  branch is absent. The refusal lands BEFORE a slot is taken, which is the point: T-4.1 measured the
   old behaviour, where the branch was missing, the attempt ran to completion on `origin/main` anyway,
   and the close then failed `scope-check-failed` against a ref dispatch never created — one whole
   frontier run spent on work nobody could merge. Create and push the branch first:
@@ -329,7 +329,7 @@ label with the user directly instead.
   mix, means `In Progress`; all children `Done` plus the parent's own PR merged means `Done`; all
   `To Do` means `To Do`).
 - **A `tier:complex` parent whose children are all `Done` and whose own PR has NOT merged yet gets
-  enqueued for exactly ONE automated close attempt** (AU-8, 2026-09-08, decision "Option B"),
+  enqueued for exactly ONE automated close attempt** (T-8, 2026-09-08, decision "Option B"),
   instead of parking at `In Progress` forever: the maintenance pass moves it to `Queued` on the
   frontier lane, and the dispatch hands it a FIXED brief (`scripts/backlog/prompt.ts`'s
   `buildParentCloseAttemptPrompt`, never the task's own task-derived description) — run the
@@ -341,7 +341,7 @@ label with the user directly instead.
   `task/<parentId>` -> `main`. This runs exactly once: `scripts/backlog/parent.ts`'s derivation
   never re-enqueues a Complex parent whose close attempt has already been ENQUEUED — a durable
   marker `maintenance.ts`'s `recomputeParent` writes the INSTANT rule 4 first fires, not
-  `task.attempts > 0` (AU-8 defect 3, 2026-09-08 hardening: a guard block, an abort, or a
+  `task.attempts > 0` (T-8 defect 3, 2026-09-08 hardening: a guard block, an abort, or a
   reconciler crash before the worker ever started used to leave `attempts` at `0` forever, so the
   same "all Done, not merged" children re-derived `Queued` on every later pass) — so a live retry
   or a `Blocked` review is never clobbered back to `Queued` by the next maintenance pass. A
@@ -356,15 +356,15 @@ board write is the same wrapper it uses to report progress, `scripts/backlog/wor
 second mode:
 
 ```bash
-npx --loglevel=error tsx scripts/backlog/worker-edit.ts AU-10 --subtask \
+npx --loglevel=error tsx scripts/backlog/worker-edit.ts T-10 --subtask \
   --title "IPC bridge" \
   --desc-file .claude/worktrees/dispatch-b/subtask-desc.txt \
   --labels tier:medium,lane:frontier,path:direct,bc:desktop \
   --ac "Renderer can invoke a main-process handler and receive its result" \
-  --priority Medium --type feature --depends-on AU-9
+  --priority Medium --type feature --depends-on T-9
 ```
 
-**Never quote a multi-line `--desc` with `$'…\n…'` (ANSI-C quoting).** AU-6 measured four `--subtask`
+**Never quote a multi-line `--desc` with `$'…\n…'` (ANSI-C quoting).** T-6 measured four `--subtask`
 invocations out of five DENIED by the Bash permission matcher for exactly that shape — `$'` reads to
 it as a `$` expansion, not a quoted literal, so the command is refused before it ever reaches this
 wrapper. Write the description to a file with the Write tool, inside the worker's own slot, and pass
@@ -376,7 +376,7 @@ the argv for the same reason it refuses `-s`/`--status`: the parent is what `BAC
 already names, not something the argv gets to reassert. `--title` and `--labels` are mandatory, plus
 exactly one of `--desc`/`--desc-file`; `--labels` must carry exactly one `tier:`/`lane:`/`path:`/`bc:`
 with legal values (`tier:complex` still forces `lane:frontier`, and **`lane:local` forces
-`tier:minor`** — AU-6 measured this the other way open: only the complex case was refused, so a
+`tier:minor`** — T-6 measured this the other way open: only the complex case was refused, so a
 `tier:medium` subtask reached `lane:local`, guard 1 let it through, and `resolveLane` only threw
 later, after a slot was already taken), and the description must carry a `Test command:` line the
 same allowlist (`resolveTestCommand`) accepts — plus a `Files to touch:` line when the subtask is
@@ -408,9 +408,9 @@ it never creates the artifact itself.
 One criterion decides whether a prompt naming a task enters its session: **does it express
 intent to work the task now**, or does it only ask about it?
 
-- "trabajemos AU-12", "continúa AU-12", "haz AU-12" → intent to work it → the task moves to
+- "trabajemos T-12", "continúa T-12", "haz T-12" → intent to work it → the task moves to
   `In Progress` directly (never through `Queued`).
-- "¿por qué está bloqueada AU-12?", "¿qué hace AU-12?" → a question → the task's state is
+- "¿por qué está bloqueada T-12?", "¿qué hace T-12?" → a question → the task's state is
   unchanged, no session gate fires.
 
 Before starting a session on a named task, check its current state: `Done` or `Blocked` warns and
@@ -446,7 +446,7 @@ failure with a fresh context and no new information.
 A task's scope is a contract the moment it enters `Queued`: the dispatcher snapshots description,
 AC and DoD at launch and the close fails the attempt if the board says something else (`board-check`),
 and a worker can only tick AC, write notes and plan, and create subtasks. The same discipline binds
-the orchestrator and the person in a session — AU-1 accumulated thirteen follow-ups as notes before
+the orchestrator and the person in a session — T-1 accumulated thirteen follow-ups as notes before
 they became tasks, which is exactly the drift this rule prevents.
 
 | State | Frozen (never edit) | Still open |
@@ -462,7 +462,7 @@ happened there, but never widen its AC or its `Files to touch` to absorb the new
 attempt's evidence stops matching its contract, the local lane's scope check has nothing stable to
 judge, and a `Done` stops meaning "this contract was met".
 
-A hook that refuses the frozen edits mechanically is planned (see AU-8); until it lands, this section
+A hook that refuses the frozen edits mechanically is planned (see T-8); until it lands, this section
 is the guard.
 
 ## Commands
@@ -478,11 +478,11 @@ backlog task create "Fix session expiry redirect" \
   --ref "https://github.com/aurora/aurora-catalyst/issues/123"
 
 # Queue it for the dispatcher
-backlog task edit AU-42 -s Queued
+backlog task edit T-42 -s Queued
 
 # From a worktree slot, the CLI must read/write the MAIN checkout's board state (design.md
 # decision (l): backlog state lives only there) — point it there with BACKLOG_CWD
-BACKLOG_CWD=/Users/carlos/Projects/aurora/aurora-catalyst backlog task view AU-42 --plain
+BACKLOG_CWD=/Users/carlos/Projects/aurora/aurora-catalyst backlog task view T-42 --plain
 
 # Create a PRD document (opens the editor for content; use `doc update --content` to set it
 # non-interactively) and a milestone, then a decomposed piece (including a Minor one)
@@ -499,11 +499,11 @@ backlog task create "Electron shell setup" -m m-4 \
   --ac "App window opens and loads the renderer"
 
 # Record a dependency between two decomposed pieces
-backlog task edit AU-12 --depends-on AU-11
+backlog task edit T-12 --depends-on T-11
 
 # Create a subtask under a decomposed Complex task
 # A subtask inherits the parent's milestone — same id, no question asked
-backlog task create "IPC bridge" -p AU-10 -m m-4 \
+backlog task create "IPC bridge" -p T-10 -m m-4 \
   -l tier:medium,lane:frontier,path:direct,bc:desktop \
   --ac "Renderer can invoke a main-process handler and receive its result"
 
@@ -518,6 +518,6 @@ backlog task list -m "Cross-context" --plain   # the FILTER accepts a fragment
 for f in .backlog/tasks/*.md; do grep -q '^milestone:' "$f" || grep -m1 '^id:' "$f"; done
 
 # Release a Blocked task: read the comment, answer it, then re-queue on the same branch
-backlog task view AU-42 --plain
-backlog task edit AU-42 --comment "Corrected tier to Medium per the worker's proposal." -s Queued
+backlog task view T-42 --plain
+backlog task edit T-42 --comment "Corrected tier to Medium per the worker's proposal." -s Queued
 ```

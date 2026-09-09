@@ -17,11 +17,11 @@ import { notify } from './notify.js';
 describe('notify', () => {
   it('runs osascript with a display-notification script on darwin', () => {
     const calls: string[][] = [];
-    notify('AU-12 blocked: scope-check-failed', 'revisa el log', (args) => calls.push(args), 'darwin');
+    notify('T-12 blocked: scope-check-failed', 'revisa el log', (args) => calls.push(args), 'darwin');
 
     assert.equal(calls.length, 1);
     assert.equal(calls[0][0], '-e');
-    assert.match(calls[0][1], /^display notification "revisa el log" with title "AU-12 blocked: scope-check-failed"$/);
+    assert.match(calls[0][1], /^display notification "revisa el log" with title "T-12 blocked: scope-check-failed"$/);
   });
 
   it('is a no-op on any non-darwin platform', () => {
@@ -32,14 +32,14 @@ describe('notify', () => {
 
   it('escapes double quotes and backslashes in title/message so the AppleScript string stays valid', () => {
     const calls: string[][] = [];
-    notify('AU-1 dijo "hola"', 'ruta C:\\temp', (args) => calls.push(args), 'darwin');
+    notify('T-1 dijo "hola"', 'ruta C:\\temp', (args) => calls.push(args), 'darwin');
 
-    assert.equal(calls[0][1], 'display notification "ruta C:\\\\temp" with title "AU-1 dijo \\"hola\\""');
+    assert.equal(calls[0][1], 'display notification "ruta C:\\\\temp" with title "T-1 dijo \\"hola\\""');
   });
 
   it('collapses a newline in the message so the script stays one valid string literal', () => {
     const calls: string[][] = [];
-    notify('AU-1 blocked', 'primera línea\nsegunda línea', (args) => calls.push(args), 'darwin');
+    notify('T-1 blocked', 'primera línea\nsegunda línea', (args) => calls.push(args), 'darwin');
 
     assert.ok(!calls[0][1].includes('\n'), 'a raw newline ends the AppleScript literal mid-script');
     assert.match(calls[0][1], /primera línea\\nsegunda línea/);
@@ -47,7 +47,7 @@ describe('notify', () => {
 
   it('collapses a carriage return too — AppleScript treats it as a line ending as well', () => {
     const calls: string[][] = [];
-    notify('AU-1\rblocked', 'x\r\ny', (args) => calls.push(args), 'darwin');
+    notify('T-1\rblocked', 'x\r\ny', (args) => calls.push(args), 'darwin');
 
     assert.ok(!/[\n\r]/.test(calls[0][1]));
   });

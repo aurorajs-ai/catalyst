@@ -55,7 +55,7 @@
  * written justification for that verdict was partly wrong and is now right.
  * The residual — a NON-masked joined column reaching a SELECT list via
  * `groupBy`, keyed by its literal dot-path so `@Format` skips it — is the
- * MEDIUM finding deferred to AU-22, a `packages/core-back` criteria concern.
+ * MEDIUM finding deferred to T-22, a `packages/core-back` criteria concern.
  *
  * Verified below against the REAL `hubSanitizeEagerLoads`, the REAL
  * `DrizzleCriteria` and the REAL `hubAppTable`/`oAuthApplicationTable` (all

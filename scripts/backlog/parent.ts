@@ -11,16 +11,16 @@
  *   2. any child Queued/In Progress, or a mix of Done/To Do -> In Progress
  *   3. all children Done AND the parent's own PR merged     -> Done
  *   4. all children Done, PR NOT merged, parent tier:complex,
- *      never yet attempted (AU-8)                           -> Queued (one automated close attempt)
+ *      never yet attempted (T-8)                           -> Queued (one automated close attempt)
  *   5. all children Done, PR NOT merged, parent tier:complex,
- *      already attempted at least once (AU-8)                -> null (defer to whoever owns it now)
- *   6. all children Done, PR NOT merged, any other tier      -> In Progress (pre-AU-8 behavior)
+ *      already attempted at least once (T-8)                -> null (defer to whoever owns it now)
+ *   6. all children Done, PR NOT merged, any other tier      -> In Progress (pre-T-8 behavior)
  *   7. all children To Do                                    -> To Do
  *
  * "Reopening a Done parent" needs no special case: adding a new To Do child to an all-Done+merged
  * parent turns it into a Done/To-Do MIX, which rule 2 already resolves to In Progress.
  *
- * Rules 4/5 (AU-8, 2026-09-08, decision "Option B" — "intento de cierre del padre"): a Complex
+ * Rules 4/5 (T-8, 2026-09-08, decision "Option B" — "intento de cierre del padre"): a Complex
  * task's own work is the decomposition plus, once every subtask has merged into `task/<parentId>`,
  * a FINAL close — running the change's verification gates over that accumulated diff and opening
  * the PR to `main` (see `prompt.ts`'s `buildParentCloseAttemptPrompt`, `dispatch.ts`'s wiring, and
@@ -38,7 +38,7 @@
  * after, so rule 5 answers `null` — "not my decision any more" — for every pass from then on.
  *
  * That marker is durable from ENQUEUE time on purpose, not from the moment a worker actually
- * starts (AU-8 defect 3, HIGH, 2026-09-08 — measured against AU-8 itself): `task.attempts > 0` (a
+ * starts (T-8 defect 3, HIGH, 2026-09-08 — measured against T-8 itself): `task.attempts > 0` (a
  * count of `intento-N` directories) used to be this signal, and `beginAttempt` creates that
  * directory LATE — after every guard, after `provisionSlot`, after `prepareSlot`, after
  * `buildLaunch` — so a guard block (no declared `Test command:`), an abort before the worker
@@ -66,7 +66,7 @@ export interface ParentDerivationNode {
   ownPrMerged?: boolean;
   /**
    * This node's OWN tier — only consulted when `children` is non-empty. `undefined` (the default
-   * for a caller that predates AU-8) behaves exactly like any non-`complex` tier: rule 6, never
+   * for a caller that predates T-8) behaves exactly like any non-`complex` tier: rule 6, never
    * rule 4/5. See `deriveParentStatus`'s own doc comment.
    */
   tier?: Tier;
@@ -87,7 +87,7 @@ export interface ParentDerivationNode {
  *
  * Exported (defect 11, 2026-09-08): `prompt.ts`'s `isParentCloseAttempt` used to answer "is this
  * child done" by reading its LITERAL board `.status` instead of calling this — two independent
- * answers to the same question, the same shape AU-4.1 measured for a task's base branch
+ * answers to the same question, the same shape T-4.1 measured for a task's base branch
  * (`guards.ts`'s `resolveTaskBase`, now the ONE place that question is answered). A caller that
  * needs to know whether dispatching a Complex parent right now IS its automated close attempt must
  * use THIS function for every child, not the board's possibly-not-yet-written-back literal status.
@@ -118,7 +118,7 @@ export function effectiveStatus(node: ParentDerivationNode): TaskStatus {
  * attempt, a human reviewing its `Blocked` report, or a re-queued retry).
  *
  * `tier` and `closeAttempted` are optional and default to "not Complex" / "never attempted" — a
- * caller that predates AU-8, or one deriving a non-Complex parent, gets EXACTLY the pre-AU-8
+ * caller that predates T-8, or one deriving a non-Complex parent, gets EXACTLY the pre-T-8
  * behavior (rule 6: park at `In Progress` until a human closes it by hand).
  */
 export function deriveParentStatus(
@@ -157,7 +157,7 @@ export function deriveParentStatus(
       return TASK_STATUS.DONE;
     }
     if (tier !== TIER.COMPLEX) {
-      return TASK_STATUS.IN_PROGRESS; // rule 6 — unaffected by AU-8, unchanged from before it.
+      return TASK_STATUS.IN_PROGRESS; // rule 6 — unaffected by T-8, unchanged from before it.
     }
     // tier:complex, PR not merged: rule 4 the first time, rule 5 every time after.
     return closeAttempted ? null : TASK_STATUS.QUEUED;

@@ -113,7 +113,7 @@ export const accountDetailResolver: ResolveFn<AccountResolverData | null> = (rou
     clientOptions: optionList$<OAuthClient>(CLIENT_LIST_CONFIG),
     langOptions: langOptions$(),
   }).pipe(
-    // AU-2: `item` legitimately comes back null both for "does not exist" and for a read that
+    // T-2: `item` legitimately comes back null both for "does not exist" and for a read that
     // failed (toasted upstream by the ErrorLink — see graphql.ts). Either way, redirect before
     // AccountDetailComponent ever instantiates instead of rendering it with a missing item.
     map((resolved) =>

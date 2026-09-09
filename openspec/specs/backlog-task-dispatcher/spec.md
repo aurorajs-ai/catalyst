@@ -107,7 +107,7 @@ worker under dispatch could have written.
 
 - **WHEN** the maintenance pass finds uncommitted changes under `.backlog/**` in the main checkout
 - **THEN** it commits them with a Conventional Commit message (for example
-  `chore(backlog): sync board state (AU-12 -> In Progress)`) before selecting the next task to
+  `chore(backlog): sync board state (T-12 -> In Progress)`) before selecting the next task to
   dispatch
 
 ### Requirement: Anti-loop guard on status transitions
@@ -402,7 +402,7 @@ task becomes `Blocked` and when a dispatch opens a PR.
 
 #### Scenario: Watching a specific task tails its log
 
-- **WHEN** a person runs `pnpm backlog:watch AU-12` while AU-12 is being dispatched
+- **WHEN** a person runs `pnpm backlog:watch T-12` while T-12 is being dispatched
 - **THEN** the command streams that attempt's human-rendered log
 
 #### Scenario: Blocked triggers a notification

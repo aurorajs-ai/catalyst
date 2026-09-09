@@ -147,7 +147,7 @@ describe('extractGraphqlErrorTranslations', () => {
   });
 
   /**
-   * AU-2: an engine-level GraphQL error (non-null bubbling, syntax/validation errors — anything
+   * T-2: an engine-level GraphQL error (non-null bubbling, syntax/validation errors — anything
    * graphql-js raises before it reaches the backend's exception filter) carries NO
    * `extensions.originalError`. The filter used to drop it silently, which is how a measured
    * `Cannot return null for non-nullable field IamAccount.dTenants.` failure produced zero

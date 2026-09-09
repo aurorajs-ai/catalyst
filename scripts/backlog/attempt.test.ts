@@ -35,64 +35,64 @@ function tempDispatchRoot(): string {
 describe('attemptDirPath', () => {
   it('lays the attempt out as <dispatchRoot>/<taskId>/intento-<N>', () => {
     assert.equal(
-      attemptDirPath('/repo/.backlog/.dispatch', 'AU-12', 2),
-      '/repo/.backlog/.dispatch/AU-12/intento-2',
+      attemptDirPath('/repo/.backlog/.dispatch', 'T-12', 2),
+      '/repo/.backlog/.dispatch/T-12/intento-2',
     );
   });
 });
 
 describe('countAttempts', () => {
   it('is zero for a task that has never been dispatched', () => {
-    assert.equal(countAttempts(tempDispatchRoot(), 'AU-12'), 0);
+    assert.equal(countAttempts(tempDispatchRoot(), 'T-12'), 0);
   });
 
   it('counts the intento-N directories that exist, which is what the attempt cap reads', () => {
     const root = tempDispatchRoot();
-    createAttemptDir(root, 'AU-12', 1);
-    createAttemptDir(root, 'AU-12', 2);
-    assert.equal(countAttempts(root, 'AU-12'), 2);
+    createAttemptDir(root, 'T-12', 1);
+    createAttemptDir(root, 'T-12', 2);
+    assert.equal(countAttempts(root, 'T-12'), 2);
   });
 
   it('ignores entries that are not intento-N (a stray file must not inflate the attempt count)', () => {
     const root = tempDispatchRoot();
-    createAttemptDir(root, 'AU-12', 1);
-    fs.writeFileSync(path.join(root, 'AU-12', 'notes.txt'), 'x');
-    assert.equal(countAttempts(root, 'AU-12'), 1);
+    createAttemptDir(root, 'T-12', 1);
+    fs.writeFileSync(path.join(root, 'T-12', 'notes.txt'), 'x');
+    assert.equal(countAttempts(root, 'T-12'), 1);
   });
 });
 
-// F3 gap (2026-09-08): the durable enqueue-time marker AU-8 defect 3 depends on had no tests at
+// F3 gap (2026-09-08): the durable enqueue-time marker T-8 defect 3 depends on had no tests at
 // all — `maintenance.test.ts` exercises `recomputeParent` against an in-memory FAKE of these two
 // functions (`fakeCloseAttemptFs`), so nothing here ever ran the REAL filesystem implementation.
 describe('hasCloseAttemptBeenEnqueued / markCloseAttemptEnqueued', () => {
   it('is false until markCloseAttemptEnqueued is ever called for this task', () => {
     const root = tempDispatchRoot();
-    assert.equal(hasCloseAttemptBeenEnqueued(root, 'AU-10'), false);
+    assert.equal(hasCloseAttemptBeenEnqueued(root, 'T-10'), false);
   });
 
   it('becomes true, durably, the instant it is marked', () => {
     const root = tempDispatchRoot();
-    markCloseAttemptEnqueued(root, 'AU-10');
-    assert.equal(hasCloseAttemptBeenEnqueued(root, 'AU-10'), true);
+    markCloseAttemptEnqueued(root, 'T-10');
+    assert.equal(hasCloseAttemptBeenEnqueued(root, 'T-10'), true);
   });
 
   it('creates the task directory on its own — no prior attempt dir required, since a guard can block a dispatch before beginAttempt ever runs', () => {
     const root = tempDispatchRoot();
-    assert.doesNotThrow(() => markCloseAttemptEnqueued(root, 'AU-10'));
-    assert.equal(hasCloseAttemptBeenEnqueued(root, 'AU-10'), true);
+    assert.doesNotThrow(() => markCloseAttemptEnqueued(root, 'T-10'));
+    assert.equal(hasCloseAttemptBeenEnqueued(root, 'T-10'), true);
   });
 
   it('is idempotent — a re-entered pass can mark it again without throwing', () => {
     const root = tempDispatchRoot();
-    markCloseAttemptEnqueued(root, 'AU-10');
-    assert.doesNotThrow(() => markCloseAttemptEnqueued(root, 'AU-10'));
-    assert.equal(hasCloseAttemptBeenEnqueued(root, 'AU-10'), true);
+    markCloseAttemptEnqueued(root, 'T-10');
+    assert.doesNotThrow(() => markCloseAttemptEnqueued(root, 'T-10'));
+    assert.equal(hasCloseAttemptBeenEnqueued(root, 'T-10'), true);
   });
 
   it('is scoped per task — marking one task never marks another', () => {
     const root = tempDispatchRoot();
-    markCloseAttemptEnqueued(root, 'AU-10');
-    assert.equal(hasCloseAttemptBeenEnqueued(root, 'AU-11'), false);
+    markCloseAttemptEnqueued(root, 'T-10');
+    assert.equal(hasCloseAttemptBeenEnqueued(root, 'T-11'), false);
   });
 
   // The stated invariant this marker's naming depends on (attempt.ts's own JSDoc): the marker must
@@ -100,15 +100,15 @@ describe('hasCloseAttemptBeenEnqueued / markCloseAttemptEnqueued', () => {
   // phantom attempt no worker ever ran.
   it('never matches ATTEMPT_DIR_PATTERN, so countAttempts never counts it as an attempt', () => {
     const root = tempDispatchRoot();
-    markCloseAttemptEnqueued(root, 'AU-10');
+    markCloseAttemptEnqueued(root, 'T-10');
 
-    assert.equal(countAttempts(root, 'AU-10'), 0, 'the marker alone must not read as one attempt');
+    assert.equal(countAttempts(root, 'T-10'), 0, 'the marker alone must not read as one attempt');
 
-    createAttemptDir(root, 'AU-10', 1);
-    assert.equal(countAttempts(root, 'AU-10'), 1, 'only the real intento-N directory counts');
+    createAttemptDir(root, 'T-10', 1);
+    assert.equal(countAttempts(root, 'T-10'), 1, 'only the real intento-N directory counts');
 
     const markerEntry = fs
-      .readdirSync(path.join(root, 'AU-10'))
+      .readdirSync(path.join(root, 'T-10'))
       .find((name) => name !== 'intento-1');
     assert.ok(markerEntry, 'the marker file must actually exist alongside the real attempt');
     assert.equal(ATTEMPT_DIR_PATTERN.test(markerEntry as string), false);
@@ -118,15 +118,15 @@ describe('hasCloseAttemptBeenEnqueued / markCloseAttemptEnqueued', () => {
 describe('createAttemptDir', () => {
   it('creates the directory eagerly, so backlog:watch can tail it before the worker emits anything', () => {
     const root = tempDispatchRoot();
-    const dir = createAttemptDir(root, 'AU-12', 1);
+    const dir = createAttemptDir(root, 'T-12', 1);
     assert.ok(fs.existsSync(dir));
-    assert.equal(dir, attemptDirPath(root, 'AU-12', 1));
+    assert.equal(dir, attemptDirPath(root, 'T-12', 1));
   });
 
   it('is idempotent, so a re-entered pass never fails on an existing attempt directory', () => {
     const root = tempDispatchRoot();
-    createAttemptDir(root, 'AU-12', 1);
-    assert.doesNotThrow(() => createAttemptDir(root, 'AU-12', 1));
+    createAttemptDir(root, 'T-12', 1);
+    assert.doesNotThrow(() => createAttemptDir(root, 'T-12', 1));
   });
 });
 
@@ -273,7 +273,7 @@ describe('createAttemptSink — writes and heartbeat', () => {
 describe('createAttemptSink — real filesystem wiring', () => {
   it('writes stream.jsonl line by line and run.log on finish, under the attempt directory', () => {
     const root = tempDispatchRoot();
-    const dir = createAttemptDir(root, 'AU-12', 1);
+    const dir = createAttemptDir(root, 'T-12', 1);
     const sink = createAttemptSink({
       appendStreamLine: (line) => fs.appendFileSync(path.join(dir, 'stream.jsonl'), `${line}\n`),
       writeRunLog: (lines) => fs.writeFileSync(path.join(dir, 'run.log'), `${lines.join('\n')}\n`),

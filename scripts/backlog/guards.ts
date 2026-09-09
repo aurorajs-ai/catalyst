@@ -177,7 +177,7 @@ export function resolveTestCommand(declared: string | null): TestCommandResoluti
   return { kind: 'ok', command, args };
 }
 
-// ── Subtask base branch: the ONE place a task's base is named (AU-14, 2026-09-08) ──
+// ── Subtask base branch: the ONE place a task's base is named (T-14, 2026-09-08) ──
 //
 // A subtask branches from, and its close diffs and opens its PR against, its PARENT's branch —
 // never `main` directly (design.md decision (e): the parent integrates to `main` with ONE PR, so
@@ -191,12 +191,12 @@ export function resolveTestCommand(declared: string | null): TestCommandResoluti
 // `resolveTaskBase` instead, because it is the one place that actually runs `git checkout` against
 // the answer and must fail loudly — not silently — if that invariant is ever violated.
 //
-// AU-4.1 (2026-09-08) measured what happens without a single shared answer: `slots.ts` fell back to
+// T-4.1 (2026-09-08) measured what happens without a single shared answer: `slots.ts` fell back to
 // `origin/main` on its own when a subtask's parent branch was not yet on the remote (its own doc
 // comment recorded why — a `checkout` against a missing ref used to take the whole pass down AFTER
 // the slot was already taken), while `close.ts` kept assuming `task/<parentId>` regardless. The
 // worker finished correctly, on `origin/main`, and the close then failed `scope-check-failed`
-// diffing against `origin/task/AU-4` — a ref dispatch never created. One frontier run lost to two
+// diffing against `origin/task/T-4` — a ref dispatch never created. One frontier run lost to two
 // functions quietly disagreeing. `checkParentBranchOnRemote` removes the REASON `slots.ts`'s
 // fallback existed for — a missing parent branch is now refused before a slot is ever taken — so
 // the fallback is gone rather than kept as a second, divergent answer.
@@ -256,7 +256,7 @@ export function normalizeRule(rule: string): string {
 
 /**
  * Whether `rule` combines a mid-rule `*` with a trailing `:*` suffix — the ONE shape measured
- * (AU-7, 2026-09-07, Claude Code 2.1.263, `claude -p` probes with `--setting-sources user` and 0
+ * (T-7, 2026-09-07, Claude Code 2.1.263, `claude -p` probes with `--setting-sources user` and 0
  * allow rules, `--permission-mode dontAsk`) to match NOTHING at all: `Bash(mkdir * end:*)` does not
  * match `mkdir mid end`, while the exact same base spelled either as a bare glob
  * (`Bash(mkdir * end)`) or with a trailing ` *` (`Bash(mkdir * end *)`) does. A rule shaped like
@@ -333,7 +333,7 @@ function prefixPattern(base: string): RegExp {
  * (`Read`) covers every scoping of that tool and is covered by none of them.
  *
  * The granted rule must not itself be `isDeadBashRule` — a mid-rule `*` combined with a trailing
- * `:*` matches nothing in the real harness (measured AU-7), so treating it as coverage here would
+ * `:*` matches nothing in the real harness (measured T-7), so treating it as coverage here would
  * approve a launch on a grant that is actually empty. `launch.ts` refuses to build one before this
  * function is ever asked to compare it.
  *
@@ -584,7 +584,7 @@ function checkTriage(task: Task): GuardResult | null {
   if (!task.tier || !task.lane || !task.path) {
     return block(GUARD_BLOCK_REASON.MISSING_TRIAGE, MISSING_TRIAGE_COMMENT);
   }
-  // AU-6 measured this hole open: `worker-edit.ts --subtask`'s own label validator only ever
+  // T-6 measured this hole open: `worker-edit.ts --subtask`'s own label validator only ever
   // refused tier:complex on lane:local, so a tier:medium subtask reached the board, guard 1 let it
   // through, and `resolveLane` only threw LATER — after a slot was already taken
   // (`dispatch-failed`). tier:complex is excluded here on purpose: it already has its own guard
@@ -646,7 +646,7 @@ function permissionConflictComment(conflict: PermissionConflict): string {
  * slot, so it is decided here, where a block costs nothing.
  *
  * It was frontier-only while the local lane was believed to load no settings source at all. That
- * reading was measured wrong (AU-5, 2026-09-07): `--bare` skips hooks, LSP, plugin sync,
+ * reading was measured wrong (T-5, 2026-09-07): `--bare` skips hooks, LSP, plugin sync,
  * auto-memory, keychain reads and `CLAUDE.md` discovery — not settings files. The local lane now
  * names its source (`--setting-sources user`) and composes the same deny list, so the same overlap
  * with no safe answer is reachable on it.
@@ -720,7 +720,7 @@ function missingParentBranchComment(branch: string): string {
 /**
  * Guard 4b: a subtask's parent branch must exist on the remote before dispatch ever takes a slot.
  * `resolveTaskBase` is the single answer both this guard and `slots.ts`'s `resolveBranch` consult —
- * see that function's doc comment for the AU-4.1 measurement this guard exists to prevent from
+ * see that function's doc comment for the T-4.1 measurement this guard exists to prevent from
  * recurring: a whole frontier worker run wasted on work that finished correctly and only failed
  * because the close measured it against a branch dispatch never actually used.
  *
@@ -813,7 +813,7 @@ function checkFreeSlot(
  * fall through to the next one, or a terminal `GuardResult` that short-circuits the rest. Reaching
  * the end with every guard falling through means the task is clear to launch.
  *
- * `remoteBranches` has NO default (AU-14 fix round, 2026-09-08). It used to default to `[]`, on the
+ * `remoteBranches` has NO default (T-14 fix round, 2026-09-08). It used to default to `[]`, on the
  * reasoning that an empty list "costs nothing" for a task with no parent — true, but irrelevant: a
  * caller that DROPS the argument entirely for a task that DOES have a parent gets the same `[]`,
  * silently, and guard 4b then blocks that subtask with a message telling a person to push a branch
@@ -826,7 +826,7 @@ function checkFreeSlot(
  * measured unsafe, but because TypeScript refuses a required parameter after an optional one
  * (TS1016) — `remoteBranches` becoming required forces every parameter after it, and the two before
  * it, into the same shape. `tsx` strips types without checking them (the same gap `resolveTaskBase`
- * hit in `slots.ts`, see F3 in the AU-14 fix round), so this would otherwise be exactly as invisible
+ * hit in `slots.ts`, see F3 in the T-14 fix round), so this would otherwise be exactly as invisible
  * as the bug being fixed. Every call site already passes real values for both — `DEFAULT_DISPATCH_LIMITS`
  * and `null` are still the right values to reach for, they are simply no longer implicit.
  */

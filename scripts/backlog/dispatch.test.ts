@@ -56,7 +56,7 @@ import {
 const MAIN_CHECKOUT = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-main-'));
 
 const task = (overrides: Partial<Task> = {}): Task => ({
-  id: 'AU-1',
+  id: 'T-1',
   status: TASK_STATUS.IN_PROGRESS,
   title: 'A task',
   tier: TIER.MINOR,
@@ -82,7 +82,7 @@ const task = (overrides: Partial<Task> = {}): Task => ({
  */
 const boardView = (status = 'In Progress'): string =>
   [
-    'Task AU-1 - A task',
+    'Task T-1 - A task',
     '',
     `Status: ${status}`,
     '',
@@ -103,7 +103,7 @@ function runnersWithoutSlot(recorded: RunCall[]) {
     repoRoot: MAIN_CHECKOUT,
     task: task(),
     attempt: 1,
-    branch: 'task/AU-1',
+    branch: 'task/T-1',
     reviewerModel: 'sonnet',
     reviewerTimeoutMs: 15 * 60_000,
     requestDrain: () => {},
@@ -146,13 +146,13 @@ describe('findSlotPathForTask', () => {
           name: 'dispatch-a',
           path: '/slots/a',
           lane: LANE.LOCAL,
-          taskId: 'AU-1',
+          taskId: 'T-1',
           pid: 1,
           lockfileHash: null,
         },
       ],
     });
-    assert.equal(findSlotPathForTask(root, 'AU-1'), '/slots/a');
+    assert.equal(findSlotPathForTask(root, 'T-1'), '/slots/a');
   });
 
   it('returns null — never the main checkout — when the registry holds no slot for the task', () => {
@@ -168,16 +168,16 @@ describe('findSlotPathForTask', () => {
         },
       ],
     });
-    assert.equal(findSlotPathForTask(root, 'AU-1'), null);
+    assert.equal(findSlotPathForTask(root, 'T-1'), null);
   });
 
   it('returns null — never the main checkout — when slots.json does not exist yet', () => {
-    assert.equal(findSlotPathForTask(checkoutWithRegistry(null), 'AU-1'), null);
+    assert.equal(findSlotPathForTask(checkoutWithRegistry(null), 'T-1'), null);
   });
 });
 
 /**
- * Measured defect (AU-5, 2026-09-07): the reviewer step failed with `El revisor no se pudo
+ * Measured defect (T-5, 2026-09-07): the reviewer step failed with `El revisor no se pudo
  * ejecutar: Error: Command failed: claude -p …` and nothing else, so `review.md` said only that a
  * subprocess died. The reason was in the child's stderr, which nobody rendered — the same defect
  * `describeExecFailure` was written for, applied to the one runner that spawns `claude`.
@@ -185,7 +185,7 @@ describe('findSlotPathForTask', () => {
 describe('buildCloseRunners — the reviewer failure carries the child stderr', () => {
   it('renders the reviewer subprocess stderr into the step question and into review.md', () => {
     const slot = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
-    const attemptDir = path.join(MAIN_CHECKOUT, '.backlog', '.dispatch', 'AU-1', 'intento-1');
+    const attemptDir = path.join(MAIN_CHECKOUT, '.backlog', '.dispatch', 'T-1', 'intento-1');
     fs.mkdirSync(attemptDir, { recursive: true });
 
     const runners = buildCloseRunners({
@@ -193,7 +193,7 @@ describe('buildCloseRunners — the reviewer failure carries the child stderr', 
       repoRoot: MAIN_CHECKOUT,
       task: task(),
       attempt: 1,
-      branch: 'task/AU-1',
+      branch: 'task/T-1',
       reviewerModel: 'sonnet',
       reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
@@ -241,7 +241,7 @@ describe('buildCloseRunners — R3: git/gh stderr reaches the step question', ()
       repoRoot: MAIN_CHECKOUT,
       task: task(),
       attempt: 1,
-      branch: 'task/AU-1',
+      branch: 'task/T-1',
       reviewerModel: 'sonnet',
       reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
@@ -271,7 +271,7 @@ describe('buildCloseRunners — R3: git/gh stderr reaches the step question', ()
       repoRoot: MAIN_CHECKOUT,
       task: task(),
       attempt: 1,
-      branch: 'task/AU-1',
+      branch: 'task/T-1',
       reviewerModel: 'sonnet',
       reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
@@ -304,7 +304,7 @@ describe('buildCloseRunners — R3: git/gh stderr reaches the step question', ()
       repoRoot: MAIN_CHECKOUT,
       task: task(),
       attempt: 1,
-      branch: 'task/AU-1',
+      branch: 'task/T-1',
       reviewerModel: 'sonnet',
       reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
@@ -314,7 +314,7 @@ describe('buildCloseRunners — R3: git/gh stderr reaches the step question', ()
       run: (command, args) => {
         if (command === 'git' && args[0] === 'push') {
           throw Object.assign(new Error('Command failed: git push'), {
-            stderr: '! [rejected] task/AU-1 -> task/AU-1 (non-fast-forward)',
+            stderr: '! [rejected] task/T-1 -> task/T-1 (non-fast-forward)',
           });
         }
         return '';
@@ -333,7 +333,7 @@ describe('buildCloseRunners — R3: git/gh stderr reaches the step question', ()
 });
 
 /**
- * The `mirror-regen` wiring. Measured defect (PR #96, dispatched task AU-3): a worker edited
+ * The `mirror-regen` wiring. Measured defect (PR #96, dispatched task T-3): a worker edited
  * `backend/src/@app/iam/**` and `frontend/.../iam/**`, both packager-mirrored roots, and the PR
  * failed CI's `Check mirror <-> source drift`. The worker could not fix it — `packages/cli/` is
  * forbidden to it — and no close step regenerated the mirror, so the task could never pass CI.
@@ -365,7 +365,7 @@ describe('buildCloseRunners — mirrorRegen', () => {
       repoRoot: MAIN_CHECKOUT,
       task: task(),
       attempt: 1,
-      branch: 'task/AU-1',
+      branch: 'task/T-1',
       reviewerModel: 'sonnet',
       reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
@@ -502,7 +502,7 @@ describe('buildCloseRunners — no slot holds the task', () => {
       repoRoot: MAIN_CHECKOUT,
       task: task(),
       attempt: 1,
-      branch: 'task/AU-1',
+      branch: 'task/T-1',
       reviewerModel: 'sonnet',
       reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
@@ -518,7 +518,7 @@ describe('buildCloseRunners — no slot holds the task', () => {
     });
 
     assert.deepEqual(runners.boardCheck(), { ok: true });
-    assert.deepEqual(views, ['AU-1']);
+    assert.deepEqual(views, ['T-1']);
   });
 
   // J5(c): the integrity gate is what stands between a self-promoted task and its PR.
@@ -528,7 +528,7 @@ describe('buildCloseRunners — no slot holds the task', () => {
       repoRoot: MAIN_CHECKOUT,
       task: task(),
       attempt: 1,
-      branch: 'task/AU-1',
+      branch: 'task/T-1',
       reviewerModel: 'sonnet',
       reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
@@ -556,7 +556,7 @@ describe('buildCloseRunners — saving work', () => {
       repoRoot: MAIN_CHECKOUT,
       task: task(),
       attempt: 1,
-      branch: 'task/AU-1',
+      branch: 'task/T-1',
       reviewerModel: 'sonnet',
       reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
@@ -648,7 +648,7 @@ describe('buildCloseRunners — a slot holds the task', () => {
       repoRoot: MAIN_CHECKOUT,
       task: task(),
       attempt: 1,
-      branch: 'task/AU-1',
+      branch: 'task/T-1',
       reviewerModel: 'sonnet',
       reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
@@ -678,9 +678,9 @@ describe('buildCloseRunners — recomputeParent and a partially read board', () 
     return buildCloseRunners({
       mainCheckoutPath: MAIN_CHECKOUT,
       repoRoot: MAIN_CHECKOUT,
-      task: task({ parentId: 'AU-0' }),
+      task: task({ parentId: 'T-0' }),
       attempt: 1,
-      branch: 'task/AU-1',
+      branch: 'task/T-1',
       reviewerModel: 'sonnet',
       reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
@@ -709,7 +709,7 @@ describe('buildCloseRunners — recomputeParent and a partially read board', () 
     runnersWithBoardComplete(true, views).recomputeParent();
     assert.deepEqual(
       views,
-      ['AU-1'],
+      ['T-1'],
       'the child status must be re-read before deriving the parent',
     );
   });
@@ -726,7 +726,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
       repoRoot: MAIN_CHECKOUT,
       task: task(),
       attempt: 2,
-      branch: 'task/AU-1',
+      branch: 'task/T-1',
       reviewerModel: 'sonnet',
       reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
@@ -747,7 +747,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
   it('reuses the open PR instead of failing on a duplicate create', () => {
     const recorded: RunCall[] = [];
     const result = openPrWith(recorded, (args) => {
-      assert.deepEqual(args, ['pr', 'view', 'task/AU-1', '--json', 'url,state']);
+      assert.deepEqual(args, ['pr', 'view', 'task/T-1', '--json', 'url,state']);
       return JSON.stringify({ url: 'https://github.com/o/r/pull/7', state: 'OPEN' });
     });
 
@@ -762,7 +762,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
     const recorded: RunCall[] = [];
     const result = openPrWith(recorded, (args) => {
       if (args[1] === 'view') {
-        throw new Error('no pull requests found for branch "task/AU-1"');
+        throw new Error('no pull requests found for branch "task/T-1"');
       }
       return 'https://github.com/o/r/pull/8\n';
     });
@@ -772,7 +772,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
     assert.ok(created, 'with no PR to reuse, the close must create one');
   });
 
-  // Measured defect (AU-5, 2026-09-07, real e2e): the close's own `gh pr view`/`gh pr create` ran
+  // Measured defect (T-5, 2026-09-07, real e2e): the close's own `gh pr view`/`gh pr create` ran
   // with the dispatcher's inherited env, so a stale `GITHUB_TOKEN` in the developer shell took
   // precedence over `gh`'s keyring login and the close failed at `open-pr` with `HTTP 401: Bad
   // credentials`. Every `gh` call this step makes (the reuse check AND the create) must run with
@@ -785,7 +785,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
       repoRoot: MAIN_CHECKOUT,
       task: task(),
       attempt: 2,
-      branch: 'task/AU-1',
+      branch: 'task/T-1',
       reviewerModel: 'sonnet',
       reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
@@ -796,7 +796,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
         if (command === 'gh') {
           ghEnvs.push(options.env);
           if (args[1] === 'view') {
-            throw new Error('no pull requests found for branch "task/AU-1"');
+            throw new Error('no pull requests found for branch "task/T-1"');
           }
           return 'https://github.com/o/r/pull/8\n';
         }
@@ -815,7 +815,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
     }
   });
 
-  // AU-8 point 6: `buildPrCreateArgs` already composes a rich body from `taskText`/`maxAttempts`
+  // T-8 point 6: `buildPrCreateArgs` already composes a rich body from `taskText`/`maxAttempts`
   // when a caller passes them (tested on its own in `close.test.ts`), but the real `openPr` call
   // site never did — every real PR still opened with the legacy one-line
   // `Dispatched attempt N for <id>.` body regardless of what the task declared. The board text this
@@ -829,7 +829,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
       repoRoot: MAIN_CHECKOUT,
       task: task(),
       attempt: 2,
-      branch: 'task/AU-1',
+      branch: 'task/T-1',
       reviewerModel: 'sonnet',
       reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
@@ -840,14 +840,14 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
       run: (command, args, options) => {
         recorded.push({ command, args, cwd: options.cwd });
         if (command === 'gh' && args[1] === 'view') {
-          throw new Error('no pull requests found for branch "task/AU-1"');
+          throw new Error('no pull requests found for branch "task/T-1"');
         }
         return command === 'gh' ? 'https://github.com/o/r/pull/9\n' : '';
       },
       runCapturing: () => ({ status: 0, output: '' }),
       viewTask: () =>
         [
-          'Task AU-1 - A task',
+          'Task T-1 - A task',
           '',
           'Status: In Progress',
           '',
@@ -876,7 +876,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
 // ── N3: the board load reports whether what it returned is the WHOLE board ────────────────────
 
 describe('loadBoard', () => {
-  const listOutput = 'AU-1 - Queued - first\nAU-2 - Queued - second\n';
+  const listOutput = 'T-1 - Queued - first\nT-2 - Queued - second\n';
   const view = (id: string): string => `## ${id} — a task\nStatus: Queued\nCreated: 2026-09-06\n`;
 
   it('reports a complete board when the list and every view succeeded', () => {
@@ -885,7 +885,7 @@ describe('loadBoard', () => {
     assert.equal(result.complete, true);
     assert.deepEqual(
       result.tasks.map((task) => task.id),
-      ['AU-1', 'AU-2'],
+      ['T-1', 'T-2'],
     );
   });
 
@@ -907,7 +907,7 @@ describe('loadBoard', () => {
     const result = loadBoard({
       list: () => listOutput,
       view: (id) => {
-        if (id === 'AU-2') {
+        if (id === 'T-2') {
           throw new Error('backlog task view exited 1');
         }
         return view(id);
@@ -918,7 +918,7 @@ describe('loadBoard', () => {
     assert.equal(result.complete, false);
     assert.deepEqual(
       result.tasks.map((task) => task.id),
-      ['AU-1'],
+      ['T-1'],
     );
   });
 });
@@ -962,21 +962,21 @@ describe('releaseSlotByName — the guard over a live slot', () => {
     name: 'dispatch-a',
     path: '/slots/a',
     lane: LANE.LOCAL,
-    taskId: 'AU-1',
+    taskId: 'T-1',
     pid: 4242,
     lockfileHash: null,
     ...overrides,
   });
 
   const lockFor = (pid: number): DispatchLock => ({
-    taskId: 'AU-1',
+    taskId: 'T-1',
     slot: 'dispatch-a',
     pid,
     startedAt: '2026-09-06T09:00:00.000Z',
     heartbeatAt: '2026-09-06T09:00:00.000Z',
     lane: LANE.LOCAL,
     attempt: 1,
-    branch: 'task/AU-1',
+    branch: 'task/T-1',
   });
 
   function depsWith(
@@ -1019,7 +1019,7 @@ describe('releaseSlotByName — the guard over a live slot', () => {
     const outcome = releaseSlotByName('dispatch-a', false, deps);
 
     assert.equal(outcome.kind, 'refused');
-    assert.match(outcome.reason ?? '', /AU-1/, 'the refusal must name what the slot is holding');
+    assert.match(outcome.reason ?? '', /T-1/, 'the refusal must name what the slot is holding');
     assert.deepEqual(actions, [], 'a refusal must not detach, unlock or rewrite the registry');
   });
 
@@ -1027,21 +1027,21 @@ describe('releaseSlotByName — the guard over a live slot', () => {
     const { actions, deps } = depsWith(heldSlot({ heldForRecovery: true }), lockFor(4242), true);
 
     assert.equal(releaseSlotByName('dispatch-a', false, deps).kind, 'released');
-    assert.deepEqual(actions, ['detach /slots/a', 'removeLock AU-1', 'updateSlots']);
+    assert.deepEqual(actions, ['detach /slots/a', 'removeLock T-1', 'updateSlots']);
   });
 
   it('releases a slot whose lock names a dead pid — nothing is running in there', () => {
     const { actions, deps } = depsWith(heldSlot(), lockFor(4242), false);
 
     assert.equal(releaseSlotByName('dispatch-a', false, deps).kind, 'released');
-    assert.deepEqual(actions, ['detach /slots/a', 'removeLock AU-1', 'updateSlots']);
+    assert.deepEqual(actions, ['detach /slots/a', 'removeLock T-1', 'updateSlots']);
   });
 
   it('releases a slot with no lock at all — an orphan binding, not a live worker', () => {
     const { actions, deps } = depsWith(heldSlot(), null, true);
 
     assert.equal(releaseSlotByName('dispatch-a', false, deps).kind, 'released');
-    assert.deepEqual(actions, ['detach /slots/a', 'removeLock AU-1', 'updateSlots']);
+    assert.deepEqual(actions, ['detach /slots/a', 'removeLock T-1', 'updateSlots']);
   });
 
   it('releases a slot whose heartbeat expired even with a live pid', () => {
@@ -1049,14 +1049,14 @@ describe('releaseSlotByName — the guard over a live slot', () => {
     deps.now = Date.parse('2026-09-06T09:30:00.000Z');
 
     assert.equal(releaseSlotByName('dispatch-a', false, deps).kind, 'released');
-    assert.deepEqual(actions, ['detach /slots/a', 'removeLock AU-1', 'updateSlots']);
+    assert.deepEqual(actions, ['detach /slots/a', 'removeLock T-1', 'updateSlots']);
   });
 
   it('--force overrides the guard — the person looked and decided', () => {
     const { actions, deps } = depsWith(heldSlot(), lockFor(4242), true);
 
     assert.equal(releaseSlotByName('dispatch-a', true, deps).kind, 'released');
-    assert.deepEqual(actions, ['detach /slots/a', 'removeLock AU-1', 'updateSlots']);
+    assert.deepEqual(actions, ['detach /slots/a', 'removeLock T-1', 'updateSlots']);
   });
 
   // R6 (round 10): the rescue read `slots.json`, decided, and detached the worktree with nothing
@@ -1088,7 +1088,7 @@ describe('releaseSlotByName — the guard over a live slot', () => {
     );
 
     assert.equal(releaseSlotByName('dispatch-a', true, deps).kind, 'released');
-    assert.deepEqual(actions, ['detach /slots/a', 'removeLock AU-1', 'updateSlots']);
+    assert.deepEqual(actions, ['detach /slots/a', 'removeLock T-1', 'updateSlots']);
     // And the running pass keeps its lock: `--force` releases the SLOT, not the single-flight lock
     // this call never took. Removing it would let a third pass start alongside the live one.
     assert.deepEqual(singleFlight, ['acquire'], 'a lock it never took must not be released');
@@ -1122,13 +1122,13 @@ describe('realGh — isPrMerged', () => {
     const merged = realGh('/repo', (command, args, options) => {
       recorded.push({ command, args, cwd: options.cwd });
       return JSON.stringify({ state: 'MERGED', mergedAt: '2026-09-06T10:00:00Z' });
-    }).isPrMerged('task/AU-1');
+    }).isPrMerged('task/T-1');
 
     assert.equal(merged, true);
     assert.deepEqual(recorded, [
       {
         command: 'gh',
-        args: ['pr', 'view', 'task/AU-1', '--json', 'state,mergedAt'],
+        args: ['pr', 'view', 'task/T-1', '--json', 'state,mergedAt'],
         cwd: '/repo',
       },
     ]);
@@ -1137,12 +1137,12 @@ describe('realGh — isPrMerged', () => {
   it('fails closed when gh throws — no PR, no auth, no gh binary', () => {
     const merged = realGh('/repo', () => {
       throw new Error('gh: command not found');
-    }).isPrMerged('task/AU-1');
+    }).isPrMerged('task/T-1');
 
     assert.equal(merged, false);
   });
 
-  // Measured defect (AU-5, 2026-09-07, real e2e, close attempt 2): `gh pr view task/AU-5` returned
+  // Measured defect (T-5, 2026-09-07, real e2e, close attempt 2): `gh pr view task/T-5` returned
   // `HTTP 401: Bad credentials`. `gh` prefers an env `GITHUB_TOKEN` over its own keyring login, and
   // the dispatcher process inherits a STALE one from the developer shell it was launched from
   // (`GITHUB_TOKEN= gh auth status` on the same machine showed a valid keyring login all along).
@@ -1153,14 +1153,14 @@ describe('realGh — isPrMerged', () => {
     realGh('/repo', (command, args, options) => {
       capturedEnv = options.env;
       return JSON.stringify({ state: 'MERGED', mergedAt: '2026-09-06T10:00:00Z' });
-    }).isPrMerged('task/AU-1');
+    }).isPrMerged('task/T-1');
 
     assert.ok(capturedEnv, 'the real collaborator must receive an explicit env');
     assert.equal(capturedEnv?.GITHUB_TOKEN, undefined);
   });
 });
 
-// ── ghEnv (AU-5 fix) ────────────────────────────────────────────────────────────
+// ── ghEnv (T-5 fix) ────────────────────────────────────────────────────────────
 
 describe('ghEnv', () => {
   it('drops GITHUB_TOKEN, keeping the rest of the environment', () => {
@@ -1224,20 +1224,20 @@ describe('realGit — the board commit', () => {
   });
 });
 
-// ── realGit — branchExists (AU-8 point 7's ONLY way to tell "no PR because no branch" apart from
+// ── realGit — branchExists (T-8 point 7's ONLY way to tell "no PR because no branch" apart from
 // "no PR because GitHub has not reported the merge yet") ───────────────────────────────────────
 describe('realGit — branchExists', () => {
   it('reports a branch as existing when the LOCAL ref resolves, asking git nothing else', () => {
     const recorded: RunCall[] = [];
     const exists = realGit(MAIN_CHECKOUT, {
       run: (command, args, cwd) => recorded.push({ command, args, cwd }),
-    }).branchExists?.('task/AU-1');
+    }).branchExists?.('task/T-1');
 
     assert.equal(exists, true);
     assert.deepEqual(recorded, [
       {
         command: 'git',
-        args: ['rev-parse', '--verify', '--quiet', 'refs/heads/task/AU-1'],
+        args: ['rev-parse', '--verify', '--quiet', 'refs/heads/task/T-1'],
         cwd: MAIN_CHECKOUT,
       },
     ]);
@@ -1252,14 +1252,14 @@ describe('realGit — branchExists', () => {
           throw new Error('fatal: Needed a single revision');
         }
       },
-    }).branchExists?.('task/AU-1');
+    }).branchExists?.('task/T-1');
 
     assert.equal(exists, true);
     assert.deepEqual(
       recorded.map((call) => call.args),
       [
-        ['rev-parse', '--verify', '--quiet', 'refs/heads/task/AU-1'],
-        ['ls-remote', '--exit-code', '--heads', 'origin', 'task/AU-1'],
+        ['rev-parse', '--verify', '--quiet', 'refs/heads/task/T-1'],
+        ['ls-remote', '--exit-code', '--heads', 'origin', 'task/T-1'],
       ],
     );
   });
@@ -1269,22 +1269,22 @@ describe('realGit — branchExists', () => {
       run: () => {
         throw new Error('not found');
       },
-    }).branchExists?.('task/AU-1');
+    }).branchExists?.('task/T-1');
 
     assert.equal(exists, false);
   });
 });
 
-// ── realGit — deleteLocalBranch / deleteRemoteBranch (AU-8 point 5) ───────────────────────────
+// ── realGit — deleteLocalBranch / deleteRemoteBranch (T-8 point 5) ───────────────────────────
 describe('realGit — deleteLocalBranch', () => {
   it('runs git branch -D in the main checkout', () => {
     const recorded: RunCall[] = [];
     realGit(MAIN_CHECKOUT, {
       run: (command, args, cwd) => recorded.push({ command, args, cwd }),
-    }).deleteLocalBranch?.('task/AU-12');
+    }).deleteLocalBranch?.('task/T-12');
 
     assert.deepEqual(recorded, [
-      { command: 'git', args: ['branch', '-D', 'task/AU-12'], cwd: MAIN_CHECKOUT },
+      { command: 'git', args: ['branch', '-D', 'task/T-12'], cwd: MAIN_CHECKOUT },
     ]);
   });
 
@@ -1292,9 +1292,9 @@ describe('realGit — deleteLocalBranch', () => {
     assert.doesNotThrow(() =>
       realGit(MAIN_CHECKOUT, {
         run: () => {
-          throw new Error("error: branch 'task/AU-12' not found.");
+          throw new Error("error: branch 'task/T-12' not found.");
         },
-      }).deleteLocalBranch?.('task/AU-12'),
+      }).deleteLocalBranch?.('task/T-12'),
     );
   });
 });
@@ -1304,10 +1304,10 @@ describe('realGit — deleteRemoteBranch', () => {
     const recorded: RunCall[] = [];
     const result = realGit(MAIN_CHECKOUT, {
       run: (command, args, cwd) => recorded.push({ command, args, cwd }),
-    }).deleteRemoteBranch?.('task/AU-12');
+    }).deleteRemoteBranch?.('task/T-12');
 
     assert.deepEqual(recorded, [
-      { command: 'git', args: ['push', 'origin', '--delete', 'task/AU-12'], cwd: MAIN_CHECKOUT },
+      { command: 'git', args: ['push', 'origin', '--delete', 'task/T-12'], cwd: MAIN_CHECKOUT },
     ]);
     assert.equal(result, REMOTE_BRANCH_DELETE_RESULT.DELETED);
   });
@@ -1319,9 +1319,9 @@ describe('realGit — deleteRemoteBranch', () => {
     assert.doesNotThrow(() => {
       result = realGit(MAIN_CHECKOUT, {
         run: () => {
-          throw new Error("error: unable to delete 'task/AU-12': remote ref does not exist");
+          throw new Error("error: unable to delete 'task/T-12': remote ref does not exist");
         },
-      }).deleteRemoteBranch?.('task/AU-12');
+      }).deleteRemoteBranch?.('task/T-12');
     });
     assert.equal(result, REMOTE_BRANCH_DELETE_RESULT.ALREADY_GONE);
   });
@@ -1342,7 +1342,7 @@ describe('realGit — deleteRemoteBranch', () => {
           run: () => {
             throw new Error('error: failed to push some refs (permission denied)');
           },
-        }).deleteRemoteBranch?.('task/AU-12');
+        }).deleteRemoteBranch?.('task/T-12');
       });
     } finally {
       console.error = originalConsoleError;
@@ -1352,25 +1352,25 @@ describe('realGit — deleteRemoteBranch', () => {
   });
 });
 
-// ── realGit — branchHasUnmergedCommits (the AU-8 point 5 safety check) ───────────────────────
+// ── realGit — branchHasUnmergedCommits (the T-8 point 5 safety check) ───────────────────────
 describe('realGit — branchHasUnmergedCommits', () => {
   it('reports false (safe to delete) when the branch is an ancestor of its base', () => {
     const recorded: RunCall[] = [];
     const result = realGit(MAIN_CHECKOUT, {
       run: (command, args, cwd) => recorded.push({ command, args, cwd }),
-    }).branchHasUnmergedCommits?.('task/AU-20', 'origin/main');
+    }).branchHasUnmergedCommits?.('task/T-20', 'origin/main');
 
     assert.equal(result, false);
     assert.deepEqual(
       recorded.map((call) => call.args),
       [
-        ['rev-parse', '--verify', 'refs/remotes/origin/task/AU-20'],
-        ['merge-base', '--is-ancestor', 'origin/task/AU-20', 'origin/main'],
+        ['rev-parse', '--verify', 'refs/remotes/origin/task/T-20'],
+        ['merge-base', '--is-ancestor', 'origin/task/T-20', 'origin/main'],
       ],
     );
   });
 
-  // The measured AU-6.3 shape: a `gh`-outage rescue push lands a WIP commit on a branch AFTER its
+  // The measured T-6.3 shape: a `gh`-outage rescue push lands a WIP commit on a branch AFTER its
   // PR already merged. The branch is no longer an ancestor of its base, and `merge-base
   // --is-ancestor` exits non-zero — refuse, never delete.
   it('reports true (refuse) when the branch carries a commit not reachable from its base', () => {
@@ -1380,7 +1380,7 @@ describe('realGit — branchHasUnmergedCommits', () => {
           throw new Error('fatal: exit status 1'); // not an ancestor
         }
       },
-    }).branchHasUnmergedCommits?.('task/AU-20', 'origin/main');
+    }).branchHasUnmergedCommits?.('task/T-20', 'origin/main');
 
     assert.equal(result, true);
   });
@@ -1392,10 +1392,10 @@ describe('realGit — branchHasUnmergedCommits', () => {
     const result = realGit(MAIN_CHECKOUT, {
       run: () => {
         throw new Error(
-          'Command failed: git rev-parse --verify refs/remotes/origin/task/AU-20\nfatal: Needed a single revision\n',
+          'Command failed: git rev-parse --verify refs/remotes/origin/task/T-20\nfatal: Needed a single revision\n',
         );
       },
-    }).branchHasUnmergedCommits?.('task/AU-20', 'origin/main');
+    }).branchHasUnmergedCommits?.('task/T-20', 'origin/main');
 
     assert.equal(result, false);
   });
@@ -1410,7 +1410,7 @@ describe('realGit — branchHasUnmergedCommits', () => {
       run: () => {
         throw new Error('spawnSync git ENOENT');
       },
-    }).branchHasUnmergedCommits?.('task/AU-20', 'origin/main');
+    }).branchHasUnmergedCommits?.('task/T-20', 'origin/main');
 
     assert.equal(
       result,
@@ -1423,10 +1423,10 @@ describe('realGit — branchHasUnmergedCommits', () => {
     const result = realGit(MAIN_CHECKOUT, {
       run: () => {
         throw new Error(
-          'Command failed: git rev-parse --verify refs/remotes/origin/task/AU-20\nfatal: not a git repository (or any of the parent directories): .git\n',
+          'Command failed: git rev-parse --verify refs/remotes/origin/task/T-20\nfatal: not a git repository (or any of the parent directories): .git\n',
         );
       },
-    }).branchHasUnmergedCommits?.('task/AU-20', 'origin/main');
+    }).branchHasUnmergedCommits?.('task/T-20', 'origin/main');
 
     assert.equal(result, true);
   });
@@ -1437,9 +1437,9 @@ describe('realGit — branchHasUnmergedCommits', () => {
         if (args[0] === 'rev-parse') {
           return; // the branch's remote-tracking ref exists.
         }
-        throw new Error("fatal: ambiguous argument 'origin/task/AU-10': unknown revision");
+        throw new Error("fatal: ambiguous argument 'origin/task/T-10': unknown revision");
       },
-    }).branchHasUnmergedCommits?.('task/AU-20', 'origin/task/AU-10');
+    }).branchHasUnmergedCommits?.('task/T-20', 'origin/task/T-10');
 
     assert.equal(result, true);
   });
@@ -1448,36 +1448,36 @@ describe('realGit — branchHasUnmergedCommits', () => {
     const recorded: RunCall[] = [];
     realGit(MAIN_CHECKOUT, {
       run: (command, args, cwd) => recorded.push({ command, args, cwd }),
-    }).branchHasUnmergedCommits?.('task/AU-20', 'origin/task/AU-10');
+    }).branchHasUnmergedCommits?.('task/T-20', 'origin/task/T-10');
 
     assert.deepEqual(recorded[1].args, [
       'merge-base',
       '--is-ancestor',
-      'origin/task/AU-20',
-      'origin/task/AU-10',
+      'origin/task/T-20',
+      'origin/task/T-10',
     ]);
   });
 });
 
-// ── realGh — prState (AU-8 point 3) ─────────────────────────────────────────────
+// ── realGh — prState (T-8 point 3) ─────────────────────────────────────────────
 describe('realGh — prState', () => {
   it("returns the branch's PR state exactly as GitHub reports it", () => {
     const recorded: RunCall[] = [];
     const state = realGh('/repo', (command, args, options) => {
       recorded.push({ command, args, cwd: options.cwd });
       return JSON.stringify({ state: 'CLOSED' });
-    }).prState?.('task/AU-1');
+    }).prState?.('task/T-1');
 
     assert.equal(state, 'CLOSED');
     assert.deepEqual(recorded, [
-      { command: 'gh', args: ['pr', 'view', 'task/AU-1', '--json', 'state'], cwd: '/repo' },
+      { command: 'gh', args: ['pr', 'view', 'task/T-1', '--json', 'state'], cwd: '/repo' },
     ]);
   });
 
   it('returns null when gh throws — no PR on the branch, no auth, no gh binary', () => {
     const state = realGh('/repo', () => {
-      throw new Error('no pull requests found for branch "task/AU-1"');
-    }).prState?.('task/AU-1');
+      throw new Error('no pull requests found for branch "task/T-1"');
+    }).prState?.('task/T-1');
 
     assert.equal(state, null);
   });
@@ -1487,26 +1487,26 @@ describe('realGh — prState', () => {
     realGh('/repo', (command, args, options) => {
       capturedEnv = options.env;
       return JSON.stringify({ state: 'OPEN' });
-    }).prState?.('task/AU-1');
+    }).prState?.('task/T-1');
 
     assert.ok(capturedEnv, 'prState must receive an explicit env, same as isPrMerged');
     assert.equal(capturedEnv?.GITHUB_TOKEN, undefined);
   });
 });
 
-// ── realGh — mergedState (AU-8 defect 1, F3 gap: this adapter had no tests at all) ──────────────
+// ── realGh — mergedState (T-8 defect 1, F3 gap: this adapter had no tests at all) ──────────────
 //
 // `mergedState` is the load-bearing tri-state seam `maintenance.ts`'s step 3b — and now
 // `recomputeParent` (F1) — decide a DESTRUCTIVE revert / a bailed derivation from. Its whole
 // behaviour was unverified: rewriting it back to `gh pr view` today would have kept the suite
 // green, because nothing exercised it before this task.
-describe('realGh — mergedState (AU-8 defect 1)', () => {
+describe('realGh — mergedState (T-8 defect 1)', () => {
   it('asks gh pr list --head <branch> --state all, never gh pr view — the argv this seam depends on', () => {
     const recorded: RunCall[] = [];
     const state = realGh('/repo', (command, args, options) => {
       recorded.push({ command, args, cwd: options.cwd });
       return JSON.stringify([{ state: 'MERGED', mergedAt: '2026-09-06T10:00:00Z' }]);
-    }).mergedState?.('task/AU-1');
+    }).mergedState?.('task/T-1');
 
     assert.equal(state, 'merged');
     assert.deepEqual(recorded, [
@@ -1516,7 +1516,7 @@ describe('realGh — mergedState (AU-8 defect 1)', () => {
           'pr',
           'list',
           '--head',
-          'task/AU-1',
+          'task/T-1',
           '--state',
           'all',
           '--json',
@@ -1530,21 +1530,21 @@ describe('realGh — mergedState (AU-8 defect 1)', () => {
   });
 
   it('reads an EMPTY array as a CONFIRMED not-merged — no PR was ever opened for this branch', () => {
-    const state = realGh('/repo', () => JSON.stringify([])).mergedState?.('task/AU-1');
+    const state = realGh('/repo', () => JSON.stringify([])).mergedState?.('task/T-1');
     assert.equal(state, 'not-merged');
   });
 
   it('reads an OPEN (unmerged) PR as not-merged, not unknown', () => {
     const state = realGh('/repo', () =>
       JSON.stringify([{ state: 'OPEN', mergedAt: null }]),
-    ).mergedState?.('task/AU-1');
+    ).mergedState?.('task/T-1');
     assert.equal(state, 'not-merged');
   });
 
   it('reads a CLOSED-without-merging PR as not-merged too', () => {
     const state = realGh('/repo', () =>
       JSON.stringify([{ state: 'CLOSED', mergedAt: null }]),
-    ).mergedState?.('task/AU-1');
+    ).mergedState?.('task/T-1');
     assert.equal(state, 'not-merged');
   });
 
@@ -1554,7 +1554,7 @@ describe('realGh — mergedState (AU-8 defect 1)', () => {
   it('only a THROW becomes unknown — gh missing, auth expired, network down', () => {
     const state = realGh('/repo', () => {
       throw new Error('gh: command not found');
-    }).mergedState?.('task/AU-1');
+    }).mergedState?.('task/T-1');
     assert.equal(state, 'unknown');
   });
 
@@ -1563,33 +1563,33 @@ describe('realGh — mergedState (AU-8 defect 1)', () => {
     realGh('/repo', (command, args, options) => {
       capturedEnv = options.env;
       return JSON.stringify([]);
-    }).mergedState?.('task/AU-1');
+    }).mergedState?.('task/T-1');
 
     assert.ok(capturedEnv, 'mergedState must receive an explicit env, same as its siblings');
     assert.equal(capturedEnv?.GITHUB_TOKEN, undefined);
   });
 });
 
-// ── realMaintenanceFs — hasAttemptDir (AU-8 point 10's fourth orphan check) ────────────────────
+// ── realMaintenanceFs — hasAttemptDir (T-8 point 10's fourth orphan check) ────────────────────
 describe('realMaintenanceFs — hasAttemptDir', () => {
   it('reports true when .backlog/.dispatch/<taskId>/ exists in the main checkout', () => {
     const checkout = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-main-'));
-    fs.mkdirSync(path.join(checkout, '.backlog', '.dispatch', 'AU-9', 'intento-1'), {
+    fs.mkdirSync(path.join(checkout, '.backlog', '.dispatch', 'T-9', 'intento-1'), {
       recursive: true,
     });
 
     const hasAttemptDir = realMaintenanceFs(checkout, checkout).hasAttemptDir;
-    assert.equal(hasAttemptDir?.('AU-9'), true);
+    assert.equal(hasAttemptDir?.('T-9'), true);
   });
 
   it('reports false when the task was never dispatched at all', () => {
     const checkout = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-main-'));
     const hasAttemptDir = realMaintenanceFs(checkout, checkout).hasAttemptDir;
-    assert.equal(hasAttemptDir?.('AU-9'), false);
+    assert.equal(hasAttemptDir?.('T-9'), false);
   });
 });
 
-// Measured defect (AU-5, 2026-09-07): the dispatcher's own `backlog task edit -s ...` calls carried
+// Measured defect (T-5, 2026-09-07): the dispatcher's own `backlog task edit -s ...` calls carried
 // no env override at all, so the `onStatusChange` callback THEY fired never saw
 // `BACKLOG_DISPATCH_ACTIVE` — only a worker's writes (via `worker-edit.ts`) did. A dispatcher-owned
 // write must carry the same sentinel, so the nested pass its own callback spawns can recognize
@@ -1600,10 +1600,10 @@ describe('realBacklog — the dispatcher-owned write sentinel', () => {
     const recorded: Array<{ args: string[]; env: NodeJS.ProcessEnv | undefined }> = [];
     realBacklog(MAIN_CHECKOUT, {
       run: (args, options) => recorded.push({ args, env: options.env }),
-    }).setStatus('AU-5', TASK_STATUS.IN_PROGRESS);
+    }).setStatus('T-5', TASK_STATUS.IN_PROGRESS);
 
     assert.equal(recorded.length, 1);
-    assert.deepEqual(recorded[0].args, ['task', 'edit', 'AU-5', '-s', 'In Progress']);
+    assert.deepEqual(recorded[0].args, ['task', 'edit', 'T-5', '-s', 'In Progress']);
     assert.equal(recorded[0].env?.BACKLOG_DISPATCH_ACTIVE, '1');
   });
 
@@ -1611,10 +1611,10 @@ describe('realBacklog — the dispatcher-owned write sentinel', () => {
     const recorded: Array<{ args: string[]; env: NodeJS.ProcessEnv | undefined }> = [];
     realBacklog(MAIN_CHECKOUT, {
       run: (args, options) => recorded.push({ args, env: options.env }),
-    }).comment('AU-5', 'hola');
+    }).comment('T-5', 'hola');
 
     assert.equal(recorded.length, 1);
-    assert.deepEqual(recorded[0].args, ['task', 'edit', 'AU-5', '--comment', 'hola']);
+    assert.deepEqual(recorded[0].args, ['task', 'edit', 'T-5', '--comment', 'hola']);
     assert.equal(recorded[0].env?.BACKLOG_DISPATCH_ACTIVE, '1');
   });
 
@@ -1622,12 +1622,12 @@ describe('realBacklog — the dispatcher-owned write sentinel', () => {
     const recorded: Array<{ args: string[]; env: NodeJS.ProcessEnv | undefined }> = [];
     realBacklog(MAIN_CHECKOUT, {
       run: (args, options) => recorded.push({ args, env: options.env }),
-    }).setStatus('AU-5', TASK_STATUS.BLOCKED, 'no se pudo empujar la rama');
+    }).setStatus('T-5', TASK_STATUS.BLOCKED, 'no se pudo empujar la rama');
 
     assert.deepEqual(recorded[0].args, [
       'task',
       'edit',
-      'AU-5',
+      'T-5',
       '-s',
       'Blocked',
       '--comment',
@@ -1637,16 +1637,16 @@ describe('realBacklog — the dispatcher-owned write sentinel', () => {
   });
 });
 
-// Measured defect (AU-5, 2026-09-07, real e2e): Backlog.md holds a per-task lock while
+// Measured defect (T-5, 2026-09-07, real e2e): Backlog.md holds a per-task lock while
 // `onStatusChange` runs AND while it waits for the callback's stdio to close — the dispatcher's own
-// `-s In Progress` edit collided with it and failed with `AU-5 is being modified by another
+// `-s In Progress` edit collided with it and failed with `T-5 is being modified by another
 // process; retry if appropriate.` The callback line is now fixed to detach its stdio (so the hold is
 // brief), but a person or a second reconciler can still hold that lock for a moment at any time —
 // hence a bounded retry with linear backoff on the busy symptom specifically, never on anything else.
 describe('withBoardWriteRetry', () => {
   const busyError = (): Error =>
     new Error(
-      'dispatch.ts: backlog task edit AU-5 -s In Progress failed: Command failed — stderr: Error: AU-5 is being ' +
+      'dispatch.ts: backlog task edit T-5 -s In Progress failed: Command failed — stderr: Error: T-5 is being ' +
         'modified by another process; retry if appropriate.',
     );
 
@@ -1654,7 +1654,7 @@ describe('withBoardWriteRetry', () => {
     let calls = 0;
     const sleeps: number[] = [];
     const result = withBoardWriteRetry(
-      'backlog task edit AU-5 -s In Progress',
+      'backlog task edit T-5 -s In Progress',
       () => {
         calls += 1;
         if (calls < 3) {
@@ -1678,7 +1678,7 @@ describe('withBoardWriteRetry', () => {
     assert.throws(
       () =>
         withBoardWriteRetry(
-          'backlog task edit AU-5 -s In Progress',
+          'backlog task edit T-5 -s In Progress',
           () => {
             calls += 1;
             throw original;
@@ -1696,13 +1696,13 @@ describe('withBoardWriteRetry', () => {
     let calls = 0;
     const sleeps: number[] = [];
     const notBusy = new Error(
-      'dispatch.ts: backlog task edit AU-5 -s In Progress failed: Command failed — stderr: boom',
+      'dispatch.ts: backlog task edit T-5 -s In Progress failed: Command failed — stderr: boom',
     );
 
     assert.throws(
       () =>
         withBoardWriteRetry(
-          'backlog task edit AU-5 -s In Progress',
+          'backlog task edit T-5 -s In Progress',
           () => {
             calls += 1;
             throw notBusy;
@@ -1721,7 +1721,7 @@ describe('withBoardWriteRetry', () => {
 
     assert.throws(() =>
       withBoardWriteRetry(
-        'backlog task edit AU-5 -s In Progress',
+        'backlog task edit T-5 -s In Progress',
         () => {
           throw busyError();
         },
@@ -1739,7 +1739,7 @@ describe('withBoardWriteRetry', () => {
   it('runs at least once even when attempts is 0 or negative', () => {
     let calls = 0;
     const result = withBoardWriteRetry(
-      'backlog task edit AU-5 -s In Progress',
+      'backlog task edit T-5 -s In Progress',
       () => {
         calls += 1;
         return 'ok';
@@ -1756,7 +1756,7 @@ describe('withBoardWriteRetry', () => {
     assert.throws(
       () =>
         withBoardWriteRetry(
-          'backlog task edit AU-5 -s In Progress',
+          'backlog task edit T-5 -s In Progress',
           () => {
             throw original;
           },
@@ -1776,13 +1776,13 @@ describe('realBacklog — retries a busy board write', () => {
         calls += 1;
         if (calls < 2) {
           throw new Error(
-            'dispatch.ts: backlog task edit AU-5 -s In Progress failed: Command failed — stderr: Error: AU-5 is ' +
+            'dispatch.ts: backlog task edit T-5 -s In Progress failed: Command failed — stderr: Error: T-5 is ' +
               'being modified by another process; retry if appropriate.',
           );
         }
       },
       retry: { attempts: 6, baseDelayMs: 250, sleep: (ms) => sleeps.push(ms) },
-    }).setStatus('AU-5', TASK_STATUS.IN_PROGRESS);
+    }).setStatus('T-5', TASK_STATUS.IN_PROGRESS);
 
     assert.equal(calls, 2);
     assert.deepEqual(sleeps, [250]);
@@ -1795,11 +1795,11 @@ describe('realBacklog — retries a busy board write', () => {
         run: () => {
           calls += 1;
           throw new Error(
-            'dispatch.ts: backlog task edit AU-5 -s In Progress failed: Command failed — stderr: boom',
+            'dispatch.ts: backlog task edit T-5 -s In Progress failed: Command failed — stderr: boom',
           );
         },
         retry: { attempts: 6, baseDelayMs: 250, sleep: () => {} },
-      }).setStatus('AU-5', TASK_STATUS.IN_PROGRESS),
+      }).setStatus('T-5', TASK_STATUS.IN_PROGRESS),
     );
     assert.equal(calls, 1);
   });
@@ -1810,7 +1810,7 @@ describe('realBacklog — retries a busy board write', () => {
 // symptom, not a different one.
 describe('tickOwnedDod — retries a busy --check-dod write', () => {
   const dodTaskText = [
-    'Task AU-5 - A task',
+    'Task T-5 - A task',
     '',
     'Status: In Progress',
     '',
@@ -1825,12 +1825,12 @@ describe('tickOwnedDod — retries a busy --check-dod write', () => {
     let calls = 0;
     const sleeps: number[] = [];
     assert.doesNotThrow(() =>
-      tickOwnedDod(MAIN_CHECKOUT, 'AU-5', dodTaskText, pattern, {
+      tickOwnedDod(MAIN_CHECKOUT, 'T-5', dodTaskText, pattern, {
         run: () => {
           calls += 1;
           if (calls < 2) {
             throw new Error(
-              'dispatch.ts: backlog task edit AU-5 --check-dod 1 failed: Command failed — stderr: Error: AU-5 is ' +
+              'dispatch.ts: backlog task edit T-5 --check-dod 1 failed: Command failed — stderr: Error: T-5 is ' +
                 'being modified by another process; retry if appropriate.',
             );
           }
@@ -1846,11 +1846,11 @@ describe('tickOwnedDod — retries a busy --check-dod write', () => {
   it('gives up after 6 attempts and swallows the failure — best-effort, never blocks the close', () => {
     let calls = 0;
     assert.doesNotThrow(() =>
-      tickOwnedDod(MAIN_CHECKOUT, 'AU-5', dodTaskText, pattern, {
+      tickOwnedDod(MAIN_CHECKOUT, 'T-5', dodTaskText, pattern, {
         run: () => {
           calls += 1;
           throw new Error(
-            'dispatch.ts: backlog task edit AU-5 --check-dod 1 failed: Command failed — stderr: Error: AU-5 is ' +
+            'dispatch.ts: backlog task edit T-5 --check-dod 1 failed: Command failed — stderr: Error: T-5 is ' +
               'being modified by another process; retry if appropriate.',
           );
         },
@@ -1862,21 +1862,21 @@ describe('tickOwnedDod — retries a busy --check-dod write', () => {
   });
 });
 
-// Measured defect (AU-5, 2026-09-07): the `-s In Progress` edit failed with exit 1 and
+// Measured defect (T-5, 2026-09-07): the `-s In Progress` edit failed with exit 1 and
 // `stderr: null` — the call ran with stderr silenced (`stdio: 'ignore'`), so the real cause (a
 // second reconciler pass touching the same task) never reached the `Blocked` comment or the log.
 describe('describeExecFailure', () => {
   it('appends the captured stderr, trimmed, to the bare exec message', () => {
     const error = Object.assign(
-      new Error('Command failed: backlog task edit AU-5 -s In Progress'),
+      new Error('Command failed: backlog task edit T-5 -s In Progress'),
       {
-        stderr: Buffer.from('Error: AU-5 is already In Progress\n'),
+        stderr: Buffer.from('Error: T-5 is already In Progress\n'),
       },
     );
 
     assert.equal(
       describeExecFailure(error),
-      'Command failed: backlog task edit AU-5 -s In Progress — stderr: Error: AU-5 is already In Progress',
+      'Command failed: backlog task edit T-5 -s In Progress — stderr: Error: T-5 is already In Progress',
     );
   });
 
@@ -1925,7 +1925,7 @@ describe('buildHookRunners — the hook subprocess environment', () => {
       },
     );
 
-    runners.runInjectPromptContext('AU-1 o-auth');
+    runners.runInjectPromptContext('T-1 o-auth');
 
     assert.equal(seen.length, 1);
     // The slot has its own `.backlog/` copy and no board; the task block would come back empty (or,

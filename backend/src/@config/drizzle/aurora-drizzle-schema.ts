@@ -127,7 +127,7 @@ export const auroraDrizzleSchema = {
  * `CROSS_BC_INVENTORY`, which pins the count and shape measured at the time
  * of this change (14 tables, 18 entries — 13/16 hand-written, plus the two
  * entries task 7.3's regeneration added: `hubApp.accounts` and
- * `billerBillingRun.launchedByAccount`, the two runtime failures AU-4.1
+ * `billerBillingRun.launchedByAccount`, the two runtime failures T-4.1
  * measured) and is expected to grow as new cross-BC relations are declared
  * and generated.
  */

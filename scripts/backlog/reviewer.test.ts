@@ -106,7 +106,7 @@ describe('reviewerEnv', () => {
     assert.deepEqual(env, { PATH: '/usr/bin' });
   });
 
-  // Measured defect (AU-5, 2026-09-07): the reviewer failed to start at all. This machine's
+  // Measured defect (T-5, 2026-09-07): the reviewer failed to start at all. This machine's
   // account credential is the claude.ai login (a keychain read, which is why the reviewer does not
   // pass `--bare`), and the dispatcher's own shell carried a STALE `ANTHROPIC_API_KEY`. Keeping it
   // made it win: a probe with the reviewer's flags returned `terminal_reason: api_error`, 0 tokens,
@@ -155,7 +155,7 @@ describe('reviewerEnv', () => {
 
 describe('buildReviewerPrompt', () => {
   const prompt = buildReviewerPrompt({
-    taskId: 'AU-12',
+    taskId: 'T-12',
     diff: 'diff --git a/x.ts b/x.ts\n+const a = 1;',
     acceptanceCriteria: ['Expired tokens redirect to /login', 'A refreshed token never redirects'],
   });
@@ -182,7 +182,7 @@ describe('buildReviewerPrompt', () => {
   // directly — and the reviewer has no way to tell an instruction of ours from one of its subject's.
   it('fences the diff between randomized sentinels and names it untrusted data', () => {
     const fenced = buildReviewerPrompt({
-      taskId: 'AU-12',
+      taskId: 'T-12',
       diff: 'diff --git a/x.ts b/x.ts',
       acceptanceCriteria: [],
       nonce: 'abc123',
@@ -194,7 +194,7 @@ describe('buildReviewerPrompt', () => {
   });
 
   it('randomizes the sentinel per review, so a diff cannot close the fence it is inside', () => {
-    const input = { taskId: 'AU-12', diff: 'd', acceptanceCriteria: [] };
+    const input = { taskId: 'T-12', diff: 'd', acceptanceCriteria: [] };
     const first = buildReviewerPrompt(input).match(/BEGIN UNTRUSTED DIFF (\w+)/)?.[1];
     const second = buildReviewerPrompt(input).match(/BEGIN UNTRUSTED DIFF (\w+)/)?.[1];
 
@@ -207,7 +207,7 @@ describe('buildReviewerPrompt', () => {
   });
 
   it('says so explicitly when the task declared no acceptance criteria', () => {
-    const withoutAc = buildReviewerPrompt({ taskId: 'AU-12', diff: 'd', acceptanceCriteria: [] });
+    const withoutAc = buildReviewerPrompt({ taskId: 'T-12', diff: 'd', acceptanceCriteria: [] });
     assert.match(withoutAc, /\(none declared\)/);
   });
 });
@@ -267,7 +267,7 @@ describe('parseReviewerVerdict', () => {
 
 describe('runReviewer', () => {
   const input = {
-    taskId: 'AU-12',
+    taskId: 'T-12',
     model: 'sonnet',
     diff: 'diff --git a/x.ts b/x.ts',
     acceptanceCriteria: ['Something is true'],
