@@ -1,10 +1,10 @@
 ---
 id: T-11
 title: Verificar el flujo SDD headless de una sola pieza hasta PR
-status: Blocked
+status: To Do
 assignee: []
 created_date: '2026-09-08 10:52'
-updated_date: '2026-09-09 14:33'
+updated_date: '2026-09-09 16:32'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -85,5 +85,10 @@ I saved the plan and the full findings in the T-11 notes. I did not check any ac
 Rama: task/T-11
 Log: .backlog/.dispatch/T-11/intento-1/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-09 16:32
+---
+Respondida la needs-guidance. El worker pedia que una persona eligiera o creara la tarea candidata. Ninguna de las 9 tareas path:sdd del tablero encaja: todas son tier:complex y una Complex se descompone en subtareas, que es exactamente lo que dejo el AC #2 de T-1 sin medir en T-6. Descartadas ademas T-19 (cambiar una Harness Rule es un artefacto arquitectonico: sin persona el worker acaba en needs-guidance, no en PR) y T-17 (su hipotesis 1 exige una consulta de solo lectura a la base de datos, capacidad que es T-9 y esta bloqueada). Creada y encolada el 2026-09-09 la tarea T-29, Rechazar los elementos nulos dentro de una columna array: tier:medium, lane:frontier, path:sdd, bc:framework, una sola pieza, rutas fuera de FORBIDDEN_PATHS y test command verificado ejecutando 8 tests en 2.02 s. Su run es la evidencia que piden el AC #1 de esta tarea y el AC #2 de T-1: stream.jsonl del intento y la PR resultante. Se mueve a To Do y no a Queued porque el bloqueo no era del trabajo sino del alcance del worker: no puede crear tareas de primer nivel ni leer .backlog/.dispatch desde su worktree, asi que un reintento headless reproduciria el mismo fallo. La cierra una persona cuando T-29 termine.
 ---
 <!-- COMMENTS:END -->
