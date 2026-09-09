@@ -1,8 +1,8 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
   "totalFiles": 34,
-  "totalRules": 109,
-  "activeRules": 97,
+  "totalRules": 110,
+  "activeRules": 98,
   "derogatedRules": 12,
   "proposedRules": 0,
   "byId": {
@@ -3614,7 +3614,10 @@
         "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
         "backend/src/@app/o-auth/flows/application/create-token/services/**",
         "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
-        "cliter/iam/account.aurora.yaml"
+        "cliter/iam/account.aurora.yaml",
+        "backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts",
+        "backend/src/@app/iam/account/application/update/iam-update-accounts.handler.ts",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts"
       ],
       "keywords": [
         "dPermissions",
@@ -3632,11 +3635,70 @@
         "IAccountLoader",
         "IamAccountLoaderAdapter",
         "orphan key",
-        "clave huérfana"
+        "clave huérfana",
+        "tipo de cuenta inmutable",
+        "immutable account type",
+        "USER vs SERVICE",
+        "cuenta de servicio",
+        "service account",
+        "fila de usuario huérfana",
+        "orphan user row"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-06-11"
+      "last_updated": "2026-09-09"
+    },
+    "BR-IAM-ACCOUNT-002": {
+      "id": "BR-IAM-ACCOUNT-002",
+      "title": "El tipo de una cuenta no cambia después de crearla",
+      "filePath": "cliter/iam/business-rules/account.md",
+      "bounded_contexts": [
+        "iam",
+        "o-auth"
+      ],
+      "aggregates": [
+        "iam/account",
+        "o-auth/application"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
+        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
+        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
+        "cliter/iam/account.aurora.yaml",
+        "backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts",
+        "backend/src/@app/iam/account/application/update/iam-update-accounts.handler.ts",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts"
+      ],
+      "keywords": [
+        "dPermissions",
+        "permisos denormalizados",
+        "denormalized permissions",
+        "emisión de token",
+        "token issuance",
+        "recompute",
+        "recálculo de permisos",
+        "permission refresh",
+        "write-only-if-changed",
+        "fail-soft",
+        "snapshot",
+        "iamCreatePermissionsFromRoles",
+        "IAccountLoader",
+        "IamAccountLoaderAdapter",
+        "orphan key",
+        "clave huérfana",
+        "tipo de cuenta inmutable",
+        "immutable account type",
+        "USER vs SERVICE",
+        "cuenta de servicio",
+        "service account",
+        "fila de usuario huérfana",
+        "orphan user row"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-09"
     },
     "BR-IAM-ROLE-001": {
       "id": "BR-IAM-ROLE-001",
@@ -5512,6 +5574,7 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
       "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-USER-001",
@@ -5536,6 +5599,7 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
       "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002",
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-APPLICATION-001",
@@ -5757,7 +5821,8 @@
       "BR-HUB-APP-ACCOUNT-001",
       "BR-HUB-APP-ACCOUNT-002",
       "BR-HUB-APP-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-001"
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
     ],
     "o-auth/application": [
       "BR-HUB-APP-001",
@@ -5778,6 +5843,7 @@
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
       "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002",
       "BR-OAUTH-APPLICATION-001"
     ],
     "o-auth/client": [
@@ -8072,7 +8138,8 @@
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
       "BR-HUB-APP-017",
-      "BR-IAM-ACCOUNT-001"
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
     ],
     "migración idempotente": [
       "BR-HUB-APP-001",
@@ -8151,49 +8218,92 @@
       "BR-HUB-APP-017"
     ],
     "permisos denormalizados": [
-      "BR-IAM-ACCOUNT-001"
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
     ],
     "denormalized permissions": [
-      "BR-IAM-ACCOUNT-001"
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
     ],
     "emisión de token": [
-      "BR-IAM-ACCOUNT-001"
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
     ],
     "token issuance": [
-      "BR-IAM-ACCOUNT-001"
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
     ],
     "recompute": [
-      "BR-IAM-ACCOUNT-001"
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
     ],
     "recálculo de permisos": [
-      "BR-IAM-ACCOUNT-001"
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
     ],
     "permission refresh": [
-      "BR-IAM-ACCOUNT-001"
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
     ],
     "write-only-if-changed": [
-      "BR-IAM-ACCOUNT-001"
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
     ],
     "fail-soft": [
-      "BR-IAM-ACCOUNT-001"
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
     ],
     "snapshot": [
-      "BR-IAM-ACCOUNT-001"
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
     ],
     "iamcreatepermissionsfromroles": [
-      "BR-IAM-ACCOUNT-001"
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
     ],
     "iaccountloader": [
-      "BR-IAM-ACCOUNT-001"
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
     ],
     "iamaccountloaderadapter": [
-      "BR-IAM-ACCOUNT-001"
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
     ],
     "orphan key": [
-      "BR-IAM-ACCOUNT-001"
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
     ],
     "clave huérfana": [
-      "BR-IAM-ACCOUNT-001"
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
+    ],
+    "tipo de cuenta inmutable": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
+    ],
+    "immutable account type": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
+    ],
+    "user vs service": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
+    ],
+    "cuenta de servicio": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
+    ],
+    "service account": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
+    ],
+    "fila de usuario huérfana": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
+    ],
+    "orphan user row": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002"
     ],
     "defaultredirection": [
       "BR-IAM-ROLE-001",
@@ -10377,25 +10487,29 @@
     {
       "pattern": "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
       "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
+        "BR-IAM-ACCOUNT-001",
+        "BR-IAM-ACCOUNT-002"
       ]
     },
     {
       "pattern": "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
       "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
+        "BR-IAM-ACCOUNT-001",
+        "BR-IAM-ACCOUNT-002"
       ]
     },
     {
       "pattern": "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
       "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
+        "BR-IAM-ACCOUNT-001",
+        "BR-IAM-ACCOUNT-002"
       ]
     },
     {
       "pattern": "backend/src/@app/o-auth/flows/application/create-token/services/**",
       "ruleIds": [
         "BR-IAM-ACCOUNT-001",
+        "BR-IAM-ACCOUNT-002",
         "BR-OAUTH-AUTHCODE-001",
         "BR-OAUTH-AUTHCODE-002",
         "BR-OAUTH-AUTHCODE-003",
@@ -10406,13 +10520,36 @@
     {
       "pattern": "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
       "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
+        "BR-IAM-ACCOUNT-001",
+        "BR-IAM-ACCOUNT-002"
       ]
     },
     {
       "pattern": "cliter/iam/account.aurora.yaml",
       "ruleIds": [
-        "BR-IAM-ACCOUNT-001"
+        "BR-IAM-ACCOUNT-001",
+        "BR-IAM-ACCOUNT-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001",
+        "BR-IAM-ACCOUNT-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/account/application/update/iam-update-accounts.handler.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001",
+        "BR-IAM-ACCOUNT-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001",
+        "BR-IAM-ACCOUNT-002"
       ]
     },
     {
