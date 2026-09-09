@@ -104,6 +104,19 @@ export interface Task {
    */
   testCommand: string | null;
   /**
+   * The `Branch:` line as it read on THIS task's own description, or `undefined`/`null` when it
+   * declares none — a person writes this on a PARENT task right after creating its worktree branch
+   * (`superpowers:using-git-worktrees`, per the root `CLAUDE.md`'s Worktree Gate), since that branch
+   * is almost never `task/<id>` (see `catalyst-backlog/SKILL.md`'s `Branch:` convention). It is the
+   * FIRST link of `guards.ts`'s base-branch resolution chain: `taskBaseBranch`/`resolveTaskBase`
+   * read a SUBTASK's parent's `declaredBranch` — never a task's own, which is meaningless for
+   * anything but a parent — falling back to the `task/<parentId>` convention when it is absent.
+   * Optional (unlike `testCommand`) so a caller with no board lookup in hand (most existing test
+   * fixtures, and every leaf task that is not itself someone's parent) needs no change to keep
+   * reading as "no declaration", which resolves exactly as it always has.
+   */
+  declaredBranch?: string | null;
+  /**
    * The acceptance-criteria and Definition-of-Done TEXTS as they read at LAUNCH, in board order and
    * without their checked state. The close re-reads the board for the checked state — the worker
    * ticks items while it works — but compares the texts against these: the worker holds a
@@ -140,6 +153,19 @@ export interface Task {
 /** The subset of board state the dispatcher needs to resolve dependencies. */
 export interface Board {
   tasksById: Readonly<Record<string, Task>>;
+  /**
+   * Whether `tasksById` is the WHOLE board — the same distinction `BoardLoad.complete` carries from
+   * the read that produced it (`dispatch.ts`'s `loadBoard` drops a task whose `backlog task view`
+   * threw and reports the read incomplete rather than silently proceeding as if it did not exist).
+   * Guard 4b (`guards.ts`'s `checkParentBranchOnRemote`) reads it: a subtask whose parent id is
+   * absent from an INCOMPLETE board waits for a pass with a working read, instead of being blocked
+   * on a base branch this pass could not actually determine.
+   *
+   * Optional, defaulting to "complete" (`true`) — every caller that predates this field (most
+   * existing test fixtures, and every real board load that succeeded outright) keeps every guard's
+   * prior behaviour unchanged.
+   */
+  complete?: boolean;
 }
 
 // ── Slot registry (`slots.json`) ───────────────────────────────────────────────
