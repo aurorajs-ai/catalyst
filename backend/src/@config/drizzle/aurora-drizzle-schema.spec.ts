@@ -15,7 +15,17 @@
 // is expected to reproduce this exact same declared content from the same
 // YAML inputs, not a different one. If a regen ever changes what these pin,
 // that is a signal to look, not to update the pin to match.
-import { billerSchema } from '@app/biller/biller.relations';
+//
+// TWO deliberate exceptions, both added after looking: regenerating `hub/app`
+// and `biller/billing-run` (task 7.3) added `hubApp.accounts` and
+// `billerBillingRun.launchedByAccount`, taking the inventory from 16 entries
+// across 13 tables to 18 across 14. Neither is drift — they are the two
+// runtime failures AU-4.1 measured, the silent-column one and the noisy
+// `Unknown relation` one. Both were declared in `cliter/**` with no entry
+// here, no human ever hand-wrote them, and the generator does. The pin was
+// updated because the CORRECT content changed, and the union invariant is what
+// caught each of them — exactly as intended.
+import { billerRelations, billerSchema } from '@app/biller/biller.relations';
 import {
   businessPartnerPortalRelations,
   businessPartnerPortalSchema,
@@ -51,7 +61,14 @@ const CROSS_BC_INVENTORY: {
   ownRelations: { relations: Record<string, unknown> };
   tableKey: keyof typeof auroraDrizzleRelations;
 }[] = [
-  { crossBc: [{ label: 'application', targetKey: 'oAuthApplication' }], ownRelations: hubRelations.hubApp, tableKey: 'hubApp' },
+  {
+    crossBc: [
+      { label: 'accounts', targetKey: 'iamAccount' },
+      { label: 'application', targetKey: 'oAuthApplication' },
+    ],
+    ownRelations: hubRelations.hubApp,
+    tableKey: 'hubApp',
+  },
   { crossBc: [{ label: 'account', targetKey: 'iamAccount' }], ownRelations: hubRelations.hubAppAccount, tableKey: 'hubAppAccount' },
   { crossBc: [{ label: 'client', targetKey: 'oAuthClient' }], ownRelations: iamRelations.iamAccount, tableKey: 'iamAccount' },
   {
@@ -108,6 +125,14 @@ const CROSS_BC_INVENTORY: {
     crossBc: [{ label: 'accounts', targetKey: 'iamAccount' }],
     ownRelations: productionPlanningRelations.productionPlanningProductionOrderPosition,
     tableKey: 'productionPlanningProductionOrderPosition',
+  },
+  // The second entry the generator adds and no human ever wrote — AU-4.1's
+  // other measured `Unknown relation` failure, the "noisy" one that rejected
+  // the whole `/biller/billing-run` query and returned zero rows.
+  {
+    crossBc: [{ label: 'launchedByAccount', targetKey: 'iamAccount' }],
+    ownRelations: billerRelations.billerBillingRun,
+    tableKey: 'billerBillingRun',
   },
 ];
 
@@ -184,10 +209,15 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     },
   );
 
-  it('pins the TOTAL cross-BC entry count at 16 across 13 tables (proposal.md AU-4.1: "16 resolve because someone remembered")', () => {
-    expect(CROSS_BC_INVENTORY).toHaveLength(13);
+  // 16 was AU-4.1's measured figure — the entries that resolved because a
+  // human had remembered to hand-write them. The 17th, `hubApp.accounts`, is
+  // the one nobody wrote and the generator now does; it closes a measured
+  // `Unknown relation` failure. The count is pinned so a FURTHER change has to
+  // be deliberate, not so it can never move.
+  it('pins the TOTAL cross-BC entry count at 18 across 14 tables (AU-4.1 measured 16 hand-written, plus the two the generator adds)', () => {
+    expect(CROSS_BC_INVENTORY).toHaveLength(14);
     const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);
-    expect(totalEntries).toBe(16);
+    expect(totalEntries).toBe(18);
   });
 
   // The union invariant (design.md D2, spec.md "a module's own-BC entries
