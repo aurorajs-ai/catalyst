@@ -256,6 +256,21 @@ function buildRelationEntry(schema: ModuleDefinitionSchema, property: Property):
   }
 
   if (isDrizzleOneRelationInverse(property)) {
+    // Same reasoning as the cross-BC one-to-many branch above, and the same
+    // answer: the inverse side of a one-to-one owns no FK column (that is what
+    // `!relationship.field` MEANS), so there is nothing to build an explicit
+    // from/to pair out of, and a bare accessor resolves only if the TARGET
+    // declares the reverse `r.one` — which a target in another bounded
+    // context is not guaranteed to do, and may not even exist yet. Emitting
+    // one would violate the spec's "always explicit from/to" MUST silently,
+    // so fail loudly instead. No YAML in `cliter/` reaches this today: every
+    // declared cross-BC one-to-one and many-to-one carries `field`.
+    if (crossBc) {
+      throw new Error(
+        `Cross-bounded-context one-to-one inverse relation '${schema.moduleName}.${property.name}' -> '${relationship.modulePath}' owns no foreign key: a cross-BC entry must carry an explicit from/to pair and cannot fall back to a bare accessor. Declare the relation from the side that owns the foreign key instead.`,
+      );
+    }
+
     return { expression: `r.one.${targetKey}()`, isCrossBc: crossBc, label };
   }
 

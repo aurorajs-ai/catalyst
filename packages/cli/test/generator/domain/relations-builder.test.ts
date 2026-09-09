@@ -240,6 +240,64 @@ describe('buildBcRelationsModuleEntry', () => {
 
       expect(() => buildBcRelationsModuleEntry(noKeySchema)).to.throw(/relationship\.key/);
     });
+
+    // The other branch that could emit a bare accessor. Found by the spec
+    // conformity gate, which read requirement 1's blanket "MUST carry an
+    // explicit from/to" against every emitting branch rather than only the
+    // ones the tasks named. No YAML in `cliter/` declares this shape today —
+    // every cross-BC one-to-one and many-to-one carries `field` — so this
+    // guards a latent case, not a live one.
+    it('a cross-BC one-to-one INVERSE relation throws too: owning no FK, it cannot carry an explicit from/to either', () => {
+      const inverseSchema: ModuleDefinitionSchema = {
+        ...CROSS_BC_SCHEMA,
+        aggregateProperties: [
+          CROSS_BC_SCHEMA.aggregateProperties[0],
+          {
+            name: 'widget',
+            nullable: true,
+            relationship: {
+              aggregateName: 'BillerWidget',
+              avoidConstraint: true,
+              // No `field` — that is what makes it the INVERSE side.
+              field: '',
+              modulePath: 'biller/widget',
+              type: 'one-to-one',
+            },
+            type: 'relationship',
+          },
+        ],
+      };
+
+      expect(() => buildBcRelationsModuleEntry(inverseSchema)).to.throw(/owns no foreign key/);
+    });
+
+    it('the SAME one-to-one inverse shape inside its OWN bounded context still emits a bare accessor, unchanged', () => {
+      const sameBcInverseSchema: ModuleDefinitionSchema = {
+        ...CROSS_BC_SCHEMA,
+        aggregateProperties: [
+          CROSS_BC_SCHEMA.aggregateProperties[0],
+          {
+            name: 'widget',
+            nullable: true,
+            relationship: {
+              aggregateName: 'HubWidget',
+              avoidConstraint: true,
+              field: '',
+              modulePath: `${CROSS_BC_SCHEMA.boundedContextName}/widget`,
+              type: 'one-to-one',
+            },
+            type: 'relationship',
+          },
+        ],
+      };
+
+      const relations = buildBcRelationsModuleEntry(sameBcInverseSchema).relations;
+      const widget = relations.find((relation) => relation.label === 'widget');
+
+      expect(widget).to.exist;
+      expect(widget!.expression).to.equal('r.one.hubWidget()');
+      expect(widget!.isCrossBc).to.equal(false);
+    });
   });
 
   const entry = buildBcRelationsModuleEntry(SHOWCASE_SCHEMA);

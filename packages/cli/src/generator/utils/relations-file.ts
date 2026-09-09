@@ -22,8 +22,12 @@
  * emptied; this mirrors the pre-AST marker mechanism's behavior.
  *
  * EXTENSION (`generate-cross-bc-drizzle-relations`, tasks.md group 3):
- * `upsertCrossBcRelationEntry` below reuses the SAME `ObjectDriver.upsertProperty`
- * primitive over TWO NEW structural anchors at the MERGED assembly point
+ * `upsertCrossBcRelationEntry` below applies the same replace-or-insert
+ * CONTRACT — but through `upsertPropertySorted`, NOT
+ * `ObjectDriver.upsertProperty`: the cross-BC path needs an
+ * order-independent insertion position (see that function's own comment),
+ * which the shared primitive's plain append cannot give. It works over TWO
+ * NEW structural anchors at the MERGED assembly point
  * (`@config/drizzle/aurora-drizzle-schema.ts`, a different file from the
  * per-BC one above) — the `crossBcRelations` const built with
  * `defineRelationsPart(auroraDrizzleSchema, (r) => ({ ... }))`, and the named
