@@ -210,10 +210,11 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   );
 
   // 16 was AU-4.1's measured figure — the entries that resolved because a
-  // human had remembered to hand-write them. The 17th, `hubApp.accounts`, is
-  // the one nobody wrote and the generator now does; it closes a measured
-  // `Unknown relation` failure. The count is pinned so a FURTHER change has to
-  // be deliberate, not so it can never move.
+  // human had remembered to hand-write them. The other two, `hubApp.accounts`
+  // and `billerBillingRun.launchedByAccount`, are the ones nobody wrote and
+  // the generator now does; each closes a measured `Unknown relation`
+  // failure. The count is pinned so a FURTHER change has to be deliberate,
+  // not so it can never move.
   it('pins the TOTAL cross-BC entry count at 18 across 14 tables (AU-4.1 measured 16 hand-written, plus the two the generator adds)', () => {
     expect(CROSS_BC_INVENTORY).toHaveLength(14);
     const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);
