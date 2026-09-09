@@ -14,6 +14,7 @@ import {
   lucidePlayCircle,
   lucideReceipt,
   lucideRoute,
+  lucideSettings,
   lucideSquareParking,
   lucideUsers,
 } from '@ng-icons/lucide';
@@ -30,6 +31,7 @@ export const billerIcons = {
   lucidePlayCircle,
   lucideReceipt,
   lucideRoute,
+  lucideSettings,
   lucideSquareParking,
   lucideUsers,
 };
