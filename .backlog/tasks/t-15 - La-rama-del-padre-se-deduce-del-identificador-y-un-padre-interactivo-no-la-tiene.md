@@ -3,10 +3,10 @@ id: T-15
 title: >-
   La rama del padre se deduce del identificador, y un padre interactivo no la
   tiene
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-08 15:33'
-updated_date: '2026-09-09 09:22'
+updated_date: '2026-09-09 14:39'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -18,7 +18,7 @@ references:
   - T-14
 priority: high
 type: bug
-ordinal: 23000
+ordinal: 1000
 ---
 
 ## Description
