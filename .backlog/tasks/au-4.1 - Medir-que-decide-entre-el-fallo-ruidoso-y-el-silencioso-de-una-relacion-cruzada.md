@@ -6,12 +6,13 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-09-08 12:57'
-updated_date: '2026-09-08 14:35'
+updated_date: '2026-09-09 09:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
   - 'path:direct'
   - 'bc:framework'
+milestone: m-1
 dependencies: []
 references:
   - docs/PRD-RELACIONES-CRUZADAS.md

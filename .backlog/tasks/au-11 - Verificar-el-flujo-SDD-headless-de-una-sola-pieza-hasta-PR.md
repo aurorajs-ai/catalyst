@@ -4,11 +4,13 @@ title: Verificar el flujo SDD headless de una sola pieza hasta PR
 status: To Do
 assignee: []
 created_date: '2026-09-08 10:52'
+updated_date: '2026-09-09 09:22'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
   - 'path:direct'
   - 'bc:harness'
+milestone: m-0
 dependencies: []
 references:
   - AU-1

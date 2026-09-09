@@ -4,12 +4,13 @@ title: Decidir si el validador de esquema rechaza un modulePath que cruce de con
 status: To Do
 assignee: []
 created_date: '2026-09-08 12:58'
-updated_date: '2026-09-08 12:58'
+updated_date: '2026-09-09 09:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
   - 'path:direct'
   - 'bc:framework'
+milestone: m-1
 dependencies:
   - AU-4.2
 references:

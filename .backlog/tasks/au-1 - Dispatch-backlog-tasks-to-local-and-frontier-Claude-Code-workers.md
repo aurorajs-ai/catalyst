@@ -4,12 +4,13 @@ title: Dispatch backlog tasks to local and frontier Claude Code workers
 status: Blocked
 assignee: []
 created_date: '2026-09-05 23:37'
-updated_date: '2026-09-09 05:54'
+updated_date: '2026-09-09 09:22'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
   - 'path:sdd'
   - 'bc:harness'
+milestone: m-0
 dependencies: []
 references:
   - openspec/changes/add-backlog-task-dispatch

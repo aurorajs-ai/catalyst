@@ -4,7 +4,7 @@ title: El formulario de editar cuenta de IAM no carga los datos de la cuenta
 status: Done
 assignee: []
 created_date: '2026-09-07 00:30'
-updated_date: '2026-09-08 14:34'
+updated_date: '2026-09-09 09:22'
 labels:
   - 'tier:medium'
   - 'bc:iam'
@@ -12,6 +12,7 @@ labels:
   - 'risk:data-loss'
   - 'lane:frontier'
   - 'path:direct'
+milestone: m-2
 dependencies: []
 references:
   - openspec/changes/extend-iam-account-form-with-user-and-tooltips
