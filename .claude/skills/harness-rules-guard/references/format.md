@@ -71,8 +71,10 @@ detect:
 - `message` es el texto exacto que el content-guard emite cuando bloquea — debe
   citar el id y explicar la alternativa correcta.
 - Se propaga al índice como `byId[id].detect` vía `pnpm hr:generate`.
-- **Hoy la única regla con `detect` es `HR-ACL-001`** (`as unknown as`). Las
-  otras cinco lo omiten y son advisory.
+- **Qué reglas son content-blocked se lee del índice** (`byId[<id>].detect` en
+  `cliter/harness-rules-index.json`), nunca de una lista escrita en prosa: hoy lo
+  declaran `HR-ACL-001` (`as unknown as`) y `HR-DOCS-001` (plantilla de regla en
+  los README de orientación de `docs/`). Toda regla sin `detect` es advisory.
 - Añadir una regla mecánica nueva = añadir `detect` a su `.md` (catalog-driven);
   el content-guard NO hardcodea reglas.
 
@@ -216,7 +218,7 @@ Cada regla sigue este orden:
 | `scope`                 | No existe.                         | Obligatorio (`project \| bc-bound \| multi-bc`).    |
 | `bounded_contexts`      | ≥1 obligatorio.                    | `minItems: 0` (vacío para `project`).               |
 | `aggregates`            | Obligatorio.                       | **Opcional.**                                       |
-| `detect`                | No existe.                         | **Opcional** (content-blocked rules; hoy HR-ACL-001). |
+| `detect`                | No existe.                         | **Opcional**; declararlo hace la regla content-blocked (quiénes lo declaran, en el índice). |
 | `### Implementa`        | Obligatorio.                       | **Opcional.**                                       |
 | `### Tests`             | Opcional.                          | Opcional (igual).                                   |
 | `### Anchor patterns`   | No existe.                         | **Añadido** (globs/heurísticas para el guard).      |
@@ -250,6 +252,24 @@ propose: solo un VIOLATE de una regla `blocking` detiene `/opsx:propose`.
 
 ---
 
+## Origen — procedencia del enunciado
+
+La tercera fila de la tabla de metadata NO es decorativa: `Origen` **debe citar
+una fuente verificada** de la que sale el enunciado. Una HR se escribe cuando la
+convención **ya existe y está validada en el código**; las reglas no se inventan
+por adelantado.
+
+| Fuente admisible                             | Ejemplo                                                            |
+| -------------------------------------------- | ------------------------------------------------------------------ |
+| Memo de auto-memoria (`feedback_*.md`)       | `feedback_shadow_module_antipattern.md` (para `HR-MODULES-001`)    |
+| Spec OpenSpec existente                      | `openspec/specs/cross-bc-ports/spec.md` (para `HR-BRIDGES-001`)    |
+| Decisión arquitectónica ya registrada        | change `atomic-update-payload-diff`, design D2/D7 (para `HR-PERSISTENCE-001`) |
+
+Si no puedes citar ninguna, la convención aún no está validada y no hay regla
+que escribir todavía.
+
+---
+
 ## Cómo crear, derogar y modificar reglas
 
 A diferencia de BR, **HR no tiene `promote` ni `document`**: no se cristalizan por cambio archivado
@@ -279,7 +299,8 @@ Editar a mano el `.md` del topic correspondiente:
    `### Anchor patterns`. `### Implementa` y `### Tests` son opcionales.
 4. **Si la regla es mecánicamente detectable por contenido**, añade el bloque `detect: { pattern,
    message }` al frontmatter para hacerla _content-blocked_ (un content-guard `PreToolUse` bloquea
-   writes que casen el patrón; hoy la única es `HR-ACL-001`). Si no, omítelo: la regla es _advisory_ y
+   writes que casen el patrón; qué reglas lo declaran hoy se consulta en el índice,
+   `byId[<id>].detect`). Si no, omítelo: la regla es _advisory_ y
    su enforcement es el criterio del agente + la skill + la inyección en prompt/propose.
 5. `pnpm hr:generate && pnpm hr:validate` (o lo hace la pre-commit hook al commitear).
 
