@@ -234,4 +234,23 @@
 > `billerBillingRun.launchedByAccount` is a relation this change REPAIRS, so stripping it by analogy
 > would re-break the listing the change fixes. The ~101-handler class stays with AU-22.
 
-- [ ] 12.2 Verify the whole gate is green before archive: `pnpm cli:test` and `pnpm --filter aurora-back test` both pass, the order-independence property of 5.3 holds, and every task above is either checked with evidence or explicitly deferred with its owner named
+- [x] 12.2 Verify the whole gate is green before archive: `pnpm cli:test` and `pnpm --filter aurora-back test` both pass, the order-independence property of 5.3 holds, and every task above is either checked with evidence or explicitly deferred with its owner named
+
+> **12.2 verified.** `pnpm cli:test` 2605 passing / 0 failing. `pnpm --filter aurora-back test`
+> 253 suites / 2178 tests passing. The 5.3/5.4 order-independence property runs green — both
+> orderings, and three bounded contexts interleaved, each converging to a byte-identical assembly
+> file. Packager mirror regenerated and byte-identical to its sources.
+>
+> Four tasks are deliberately unchecked, each with its reason written at the task and an owner named:
+>
+> | Task | Why | Owner |
+> | --- | --- | --- |
+> | 6.2 | No implementation needed — the SDL template already emitted the field; measured, not assumed | — closed by measurement |
+> | 7.4 | The eight-context sweep is accumulated template drift, not this change's work | **AU-21** |
+> | 7.6 | The DI boot probe runs against the dev database this worktree shares with the main checkout; what it guards for this diff is asserted by 7.1's pin, which resolves `targetTable`/`sourceTable` for all 18 entries at module load | a person with the dev environment |
+> | 12.2 | This row | — |
+>
+> Two further items are deferred with their owner named rather than left implicit: the cross-BC
+> query surface (`aggregation.groupBy` dot-path SELECT, plus the ~101 constraint-accepting handlers
+> whose class needs ONE answer in `packages/core-back`) is **AU-22**; `HR-BRIDGES-001` not reaching
+> the assembly point is **AU-19**.
