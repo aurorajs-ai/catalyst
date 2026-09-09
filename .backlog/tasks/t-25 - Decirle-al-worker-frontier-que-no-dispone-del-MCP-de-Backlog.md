@@ -1,10 +1,10 @@
 ---
 id: T-25
 title: Decirle al worker frontier que no dispone del MCP de Backlog
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-09 12:24'
-updated_date: '2026-09-09 14:37'
+updated_date: '2026-09-09 14:43'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -46,10 +46,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -66,4 +66,6 @@ AC #2 — CLAUDE.md intacto. El diff son 4 ficheros y ninguno es un CLAUDE.md (`
 AC #3 — espejo regenerado con `node scripts/packager/monorepo.mjs` (entrada con guard de invocacion directa; publica solo la plantilla de monorepo, que es la unica que contiene `.claude/**` y `scripts/**`, y evita los 2m15s de `publish.mjs` completo). Verificado con el mismo comando que usa la puerta del CI: `git status --porcelain -- packages/cli/src/templates/backend packages/cli/src/templates/frontend packages/cli/src/templates/monorepo` devuelve exactamente los dos contrapuntos de mis ediciones y nada mas.
 
 Puertas: `pnpm test:backlog` 1094/1094 pass, 0 fail. `pnpm test:packager` 219/219. `pnpm cli:test` 2605 passing, 0 failing, exit 0. Prettier no aplica: ninguno de los 4 ficheros cae bajo un prefijo de PRETTIER_WORKSPACES (`close.ts:793` = core-back, core-front, backend, frontend). Ningun barrel tocado.
+
+Cierre: rama `chore/frontier-addendum-no-mcp`, commit `76f7f230b` (4 ficheros, 56 inserciones, ninguno es un CLAUDE.md), PR https://github.com/avvale/aurora-catalyst/pull/121 a `main`. Drift del espejo reverificado en limpio inmediatamente antes del push.
 <!-- SECTION:NOTES:END -->
