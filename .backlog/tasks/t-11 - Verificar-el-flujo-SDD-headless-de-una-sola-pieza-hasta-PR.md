@@ -1,10 +1,10 @@
 ---
 id: T-11
 title: Verificar el flujo SDD headless de una sola pieza hasta PR
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-08 10:52'
-updated_date: '2026-09-09 09:22'
+updated_date: '2026-09-09 14:31'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -16,7 +16,7 @@ references:
   - T-1
 priority: medium
 type: chore
-ordinal: 16000
+ordinal: 2000
 ---
 
 ## Description

@@ -1,7 +1,7 @@
 ---
 id: T-9
 title: 'Consulta SQL de solo lectura para workers headless (pnpm db:query)'
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-08 10:31'
 updated_date: '2026-09-09 14:30'
