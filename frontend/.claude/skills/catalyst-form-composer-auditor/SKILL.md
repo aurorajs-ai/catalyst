@@ -574,7 +574,6 @@ Before saying "done" / "listo":
 3. If in COMPOSE mode: did the executor return a complete component? Did you verify the partial
    contract, imports order, and grid-cols class?
 4. Did you run Prettier (or ask the user to) on any file written? (Per project CLAUDE.md.)
-5. Did you save a session summary to engram if a non-trivial decision was made?
 
 If any answer is "no" → go back and complete it.
 
