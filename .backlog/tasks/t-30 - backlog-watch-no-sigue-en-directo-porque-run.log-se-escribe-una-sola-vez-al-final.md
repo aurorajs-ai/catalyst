@@ -3,10 +3,10 @@ id: T-30
 title: >-
   backlog:watch no sigue en directo porque run.log se escribe una sola vez al
   final
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-09-09 16:43'
-updated_date: '2026-09-09 16:46'
+updated_date: '2026-09-09 16:47'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -69,3 +69,30 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+needs-guidance: verified close.ts:76-91 (this worktree) — scripts/backlog/ is in FORBIDDEN_PATHS on BOTH lanes. This task's own description says NO despachable for exactly that reason (both Files to touch entries live under scripts/backlog/ and its CLI mirror). The dispatcher started a headless run anyway. Any diff I produce here will be refused at close. Hypothesis: this task should not have been queued for dispatch; it needs an interactive session per its own instructions, or the dispatcher's queue-admission check needs a path:direct + FORBIDDEN_PATHS guard. No code changed.
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-09 16:47
+---
+needs-guidance
+status: needs-guidance
+
+T-30 tells the dispatcher not to run it. It says: "NO despachable: scripts/backlog/ esta en FORBIDDEN_PATHS para los workers de ambos carriles." I checked this claim. `close.ts:76-91`, in this worktree, lists `scripts/backlog/` in `FORBIDDEN_PATHS` for both lanes. The task's two "Files to touch" entries are `scripts/backlog/` and its CLI mirror, `packages/cli/src/templates/monorepo/scripts/backlog/` — `packages/cli/` is also in that list.
+
+So any change I make here will fail at close, by design. The dispatcher started a headless run for a task that its own description marks as not dispatchable, for a reason the code confirms.
+
+My hypothesis: a person must either release this task for an interactive session, as the task text asks, or fix a gap in the dispatcher's queue-admission check so a `path:direct` task naming `FORBIDDEN_PATHS` targets is never queued in the first place.
+
+I made no code change. I appended this finding to the task's notes and stop here, per the rule that a gate needing a person ends the run.
+Rama: task/T-30
+Log: .backlog/.dispatch/T-30/intento-1/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->

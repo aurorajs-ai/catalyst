@@ -4,7 +4,7 @@ title: Rechazar los elementos nulos dentro de una columna array
 status: In Progress
 assignee: []
 created_date: '2026-09-09 16:21'
-updated_date: '2026-09-09 16:22'
+updated_date: '2026-09-09 16:49'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -73,3 +73,15 @@ path:sdd, execution mode Automatic (headless).
 5. No security surface: no change to guards, secrets, endpoints, queries or crypto. The security gate does not run.
 Closed scope: no change to packages/cli, no new field in the emitted field-schema, no rebuild of dist, no new artifacts.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Resultado. Via SDD, modo Automatico. Change creado en openspec/changes/reject-null-elements-in-array-columns con proposal, delta spec sobre la capability existente schema-pipeline, design y tasks. openspec validate --strict lo da por valido. Test declarado: 21/21 en verde. Suite de integracion asociada, sanitize-record: 41/41 en verde.
+
+### AC #1 contrato de error. ArrayTypeHandler.validate recorre los elementos con findIndex y compara en estricto contra null y undefined. El contrato de error espeja la rama minLength existente: StructuredHandlerError cuando rules.translationKey es un string no vacio, Error plano cuando no lo es. Los dos productores comparten ahora un helper privado del modulo, throwFieldError, con tipo de retorno never, extraido a raiz de la revision. El caso estructurado y el plano estan cubiertos por tests separados, y ambos se sostienen sobre expect.assertions, no sobre un fail ausente.
+
+### AC #2 los dos ejes por separado, y no son teatro. Dos describe distintos: eje ELEMENTO y eje COLUMNA. Verificado por dos revisiones independientes en contexto fresco. Borrada la rama nueva, los seis tests del eje elemento fallan; los del eje columna siguen verdes a proposito, porque son la red de regresion del OTRO eje. Tres mutaciones comprobadas: 1. gatear el rechazo por nullable lo caza el test del elemento nulo en columna NULLABLE; 2. usar una comprobacion de veracidad en vez de comparar contra null y undefined lo caza el test de cero, false y cadena vacia, que son elementos validos; 3. invertir el orden minLength/elemento NO estaba cubierto, y ese fue el hallazgo de fondo de la revision.
+
+Detalle del hallazgo 3: todos los casos de minLength usaban un array vacio o ya conforme, asi que eran ciegos al orden de las dos ramas. Cerrado con un caso que viola minLength Y contiene un nulo a la vez, y probado por mutacion real: invertidas las ramas a mano, ese test fallo solo, 20 de 21; restaurado el orden correcto, 21 de 21. Cerrados ademas dos agujeros de cobertura y tres detalles mas: el primer nulo cuando hay varios; la ausencia de format, que fija la direccion de LECTURA; el hueco de un array sparse; dos aserciones reforzadas para exigir el indice; y un test movido al eje que realmente cubre.
+<!-- SECTION:NOTES:END -->
