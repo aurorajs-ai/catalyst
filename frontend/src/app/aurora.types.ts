@@ -2465,6 +2465,13 @@ export type DashboardUpdateLayoutsInput = {
 
 export type HubApp = {
   __typename?: 'HubApp';
+  /**
+   * Per-user launchpad preferences: the IamAccount records that have starred or placed this app,
+   * reached through the HubAppAccount pivot. Cross-bounded-context — IamAccount lives in `iam` — so it
+   * resolves through the generated `hubApp.accounts` entry in `@config/drizzle/aurora-drizzle-schema.ts`.
+   * Nullable list, per the navigation-field convention.
+   */
+  accounts?: Maybe<Array<Maybe<IamAccount>>>;
   application?: Maybe<OAuthApplication>;
   /** Foreign-key reference to the OAuthApplication provisioned for this satellite app. One-to-one (avoidConstraint: no physical FK, keeping hub and o-auth decoupled at the DB level). Set during registration by the HUB create-app handler and never updated afterwards. The referenced OAuthApplication holds code = client_id and secret = client_secret used by the satellite's .env. */
   applicationId: Scalars['ID']['output'];
