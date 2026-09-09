@@ -205,7 +205,7 @@ export interface MaintenanceGit {
   /**
    * Leaves the slot at `slotPath` on a detached HEAD. Every release the sweep performs calls it:
    * git refuses a branch checked out in two worktrees, so a slot released while still on
-   * `task/AU-nn` makes every later dispatch of that task hit `branch-in-use` — and with one task
+   * `task/T-nn` makes every later dispatch of that task hit `branch-in-use` — and with one task
    * dispatched per pass, the whole queue starves behind it. Never throws.
    */
   detachSlot(slotPath: string): void;

@@ -576,7 +576,7 @@ const NO_PR_FOUND = /no pull requests? found/i;
 /**
  * The URL of the PR already OPEN on this branch, or `null` when there is none to reuse.
  *
- * A retry pushes to the same `task/AU-nn` branch, so `pr create` on the second attempt fails with
+ * A retry pushes to the same `task/T-nn` branch, so `pr create` on the second attempt fails with
  * "a pull request for branch … already exists" — failing a close whose code is already on the
  * remote, with a perfectly good PR open. Asking first turns that into a reuse.
  *
@@ -727,7 +727,7 @@ export function buildPrCreateArgs(input: BuildPrCreateArgsInput): string[] {
 /**
  * The message the failure path's WIP commit uses. It stays a Conventional Commit even though the
  * dispatcher's own commits run with `--no-verify` (a slot's hooks are files the worker could have
- * just written): this is what lands on `task/AU-nn` for a person to read, and `close.test.ts` runs
+ * just written): this is what lands on `task/T-nn` for a person to read, and `close.test.ts` runs
  * it through the repo's real commitlint so the machine's history reads like everyone else's.
  *
  * The scope is the task id lowercased — the same casing `buildAttemptCommitMessage` uses, so both

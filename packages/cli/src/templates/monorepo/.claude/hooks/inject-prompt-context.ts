@@ -446,7 +446,7 @@ export function buildTaskBlock(
   const prefix = readTaskPrefix(boardRoot);
   if (!prefix) return null;
 
-  // The dotted suffix of a subtask id (`T-3.1`) is part of the id: matching `\bAU-\d+\b` alone
+  // The dotted suffix of a subtask id (`T-3.1`) is part of the id: matching `\bT-\d+\b` alone
   // would attach the PARENT's task to a prompt that named the child.
   const match = promptLower.match(new RegExp(`\\b${prefix}-\\d+(?:\\.\\d+)*\\b`, 'i'));
   if (!match) return null;
