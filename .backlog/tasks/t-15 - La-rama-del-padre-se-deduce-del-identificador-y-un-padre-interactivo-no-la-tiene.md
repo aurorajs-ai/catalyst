@@ -3,10 +3,10 @@ id: T-15
 title: >-
   La rama del padre se deduce del identificador, y un padre interactivo no la
   tiene
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-09-08 15:33'
-updated_date: '2026-09-09 14:39'
+updated_date: '2026-09-09 14:40'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -60,3 +60,28 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+BLOCKED before any code change. Verified: 'scripts/backlog/' is line 87 of FORBIDDEN_PATHS in close.ts, applied to both lanes (frontier via checkScope's else-branch, local via LOCAL_FORBIDDEN_PATHS spreading FORBIDDEN_PATHS). Both files this task names (scripts/backlog/guards.ts, scripts/backlog/guards.test.ts) fall under that path. Any diff here fails the close's scope check regardless of correctness -- this is not a permission gap, it is the harness refusing to let a dispatched worker edit the machinery that judges it. The task description states this explicitly: 'NO ES DESPACHABLE... Sesion interactiva.' It also leaves the actual fix undecided across three tradeoffs (store the parent's real branch on the board; search the remote for a branch containing the parent id and fail loud on 0 or 2+ matches; or mandate that a decomposable parent always owns branch task/<id>, created by the interactive session at decomposition time), and says option 3 needs explicit human consent since it turns an implicit convention into an obligation. No design decision exists for me to implement even if the path were open. status: needs-guidance -- this task must be worked in an interactive session by a person who can both edit scripts/backlog/ and choose among the three tradeoffs; a headless worker can do neither. Recommend the board move this to Blocked for human pickup rather than requeue.
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-09 14:40
+---
+needs-guidance
+I checked `close.ts`. `scripts/backlog/` is in `FORBIDDEN_PATHS`, line 87, for both lanes. Both files T-15 names, `guards.ts` and `guards.test.ts`, sit under that path. Any edit here fails the close, no matter how correct the code is.
+
+The task text also states it directly: it is not dispatchable, and it needs an interactive session. It also leaves the fix undecided — three options, no chosen path, and one option needs explicit human consent.
+
+I made no code change. I wrote these facts to the task notes.
+
+status: needs-guidance — a person must work T-15 in an interactive session, because only that session can edit `scripts/backlog/` and choose among the three options.
+Rama: task/T-15
+Log: .backlog/.dispatch/T-15/intento-1/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->

@@ -1,10 +1,10 @@
 ---
 id: T-9
 title: 'Consulta SQL de solo lectura para workers headless (pnpm db:query)'
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-08 10:31'
-updated_date: '2026-09-09 14:34'
+updated_date: '2026-09-09 14:45'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -57,3 +57,16 @@ Files to touch:
 <!-- SECTION:PLAN:BEGIN -->
 1) backend/scripts/db/query.ts: nuevo script standalone (patron de migrate.ts: loadEnvFile propio + pg.Pool), con funciones puras exportadas validateReadOnlyQuery/formatAsTable/formatAsJson para TDD sin BD real; ejecuta BEGIN TRANSACTION READ ONLY / COMMIT / ROLLBACK con pool.connect(). 2) backend/scripts/db/query.spec.ts primero (rojo), con tests de validacion (SELECT/WITH ok, INSERT/UPDATE rechazado, punto y coma intermedio rechazado, un ; final tolerado), formato tabla/JSON, y pg mockeado para BEGIN/COMMIT/ROLLBACK. 3) backend/package.json: script db:query + jest.roots ampliado a scripts/ para que el test command descubra el spec. 4) package.json raiz: proxy db:query igual que db:generate/db:check (no listado en Files to touch pero necesario para que pnpm db:query funcione, mismo patron declarativo ya existente). 5) scripts/backlog/lanes/frontier.settings.json: par glob Bash(pnpm --filter * db:query) / Bash(pnpm --filter * db:query *) junto a db:check. 6) catalyst-schema-migrations/SKILL.md: fila db:query en la tabla de Scripts, ejemplo en Commands, y subseccion de descubrimiento citando la consulta D5 real (catalogo pg_type/pg_attribute) de openspec/changes/archive/2026-09-08-normalize-legacy-native-enums/design.md, el caso real que motiva la tarea (T-6.3). Gate de seguridad: /security-review obligatorio (superficie de raw queries). Gate de calidad: /code-review con checklist de conformidad (medium + direct).
 <!-- SECTION:PLAN:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-09 14:45
+---
+scope-check-failed
+Ficheros fuera del alcance declarado: scripts/backlog/lanes/frontier.settings.json
+Rama: task/T-9
+Log: .backlog/.dispatch/T-9/intento-1/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->
