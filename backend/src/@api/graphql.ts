@@ -4120,6 +4120,7 @@ export interface HubApp {
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
     credentials?: Nullable<HubAppCredentials>;
+    accounts?: Nullable<Nullable<IamAccount>[]>;
 }
 
 export interface HubAppCredentials {

@@ -427,6 +427,51 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       expect(caught).to.be.instanceOf(Error);
       expect((caught as Error).message).to.match(/defineRelations/);
     });
+
+    it('does NOT upsert a cross-BC relation into the per-BC file (design.md D1/D3: defineRelations(iamSchema, ...) cannot address a foreign table) — `buildBcRelationsModuleEntry` now builds cross-BC entries too (tasks.md group 2), so this file must filter them out until group 5 wires their routing to the merged assembly point', async () => {
+      const writer = makeCodeWriter(sandbox.srcDir, 'app', 'apps');
+      const schema: ModuleDefinitionSchema = {
+        aggregateName: 'IamApp',
+        aggregateProperties: [
+          { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+          {
+            name: 'applicationId',
+            nullable: false,
+            relationship: {
+              aggregateName: 'OAuthApplication',
+              avoidConstraint: true,
+              field: 'application',
+              modulePath: 'o-auth/application',
+              type: 'one-to-one',
+            },
+            type: 'id',
+          },
+        ],
+        boundedContextName: 'iam',
+        hasAuditing: false,
+        hasOAuth: false,
+        hasTenant: false,
+        moduleName: 'app',
+        moduleNames: 'apps',
+      };
+
+      await writer.declareBackSchemaInBcRelations(schema);
+
+      const relationsPath = path.join(
+        sandbox.srcDir,
+        '@app',
+        'iam',
+        'iam.relations.ts',
+      );
+      const written = fs.readFileSync(relationsPath, 'utf8');
+
+      // the module's own entry is still written...
+      expect(written).to.contain('iamApp: iamAppTable');
+      // ...but its cross-BC relation is NOT — it would reference
+      // `r.oAuthApplication`, which does not exist in `iamSchema`.
+      expect(written).to.not.contain('oAuthApplication');
+      expect(written).to.match(/iamApp:\s*\{\}/);
+    });
   });
 
   describe('generateBackAppBoundedContextReferences — Drizzle repository naming', () => {

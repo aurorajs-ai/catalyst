@@ -37,6 +37,7 @@ import { HubApp } from '@api/graphql';
 import { HubDeleteAppByIdService } from '@app/hub/app/application/delete/hub-delete-app-by-id.service';
 import { HubFindAppByIdService } from '@app/hub/app/application/find/hub-find-app-by-id.service';
 import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
+import { hubSanitizeEagerLoads } from '@app/hub/app/shared/functions/hub-sanitize-eager-loads.function';
 import {
   DRIZZLE_CONNECTION,
   EmitEvent,
@@ -86,8 +87,23 @@ export class HubDeleteAppByIdHandler {
   @EmitEvent('hub.app.deleted')
   @Format(HubAppFieldSchema)
   async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<HubApp> {
+    // SECURITY DIVERGENCE — do NOT remove on regeneration. `constraint` is sanitised the same way
+    // the four hub/app READ paths sanitise it (BR-HUB-APP-003). The omission was harmless only
+    // while `application` was the sole cross-BC relation, whose `secret` is `type: 'password'`
+    // and therefore leaked a bcrypt hash. `HubApp.accounts` targets `IamAccount`, which declares
+    // NO masked-type scalar: an eager load returns the whole row, `dPermissions` included, to a
+    // caller holding only `hub.app.delete`. Found by the security review of change
+    // generate-cross-bc-drizzle-relations.
+    //
+    // Bound ONCE and used on EVERY service call — the shape
+    // `hub-update-app-by-id.handler.ts` already uses. Sanitising at the first call site only is
+    // what this handler used to do, and it is why the raw `constraint` still reached
+    // `deleteByIdService.main` below while this very comment claimed otherwise (Judgment Day
+    // round 2). A new service call added here MUST take `safeConstraint`, never `constraint`.
+    const safeConstraint = hubSanitizeEagerLoads(constraint);
+
     // ── Step 1: resolve the app BEFORE the transaction (NotFound = no TX opened) ──
-    const app = await this.findByIdService.main(id, constraint, handlerMeta);
+    const app = await this.findByIdService.main(id, safeConstraint, handlerMeta);
 
     if (!app) {
       throw new NotFoundException(`HubApp with id: ${id}, not found`);
@@ -116,7 +132,7 @@ export class HubDeleteAppByIdHandler {
       await this.provisioner.deprovision(app.applicationId, txMeta.repositoryOptions ?? {});
 
       // 2. Delete the HubApp (joins the same transaction)
-      await this.deleteByIdService.main(id, constraint, txMeta);
+      await this.deleteByIdService.main(id, safeConstraint, txMeta);
 
       // ───────────────────────────────────────────────────────────────────────
       // MANUALLY MAINTAINED: IAM deprovision (H2.5, design D4)

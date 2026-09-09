@@ -142,6 +142,58 @@ describe('HubDeleteAppByIdHandler', () => {
     handler = moduleRef.get(HubDeleteAppByIdHandler);
   });
 
+  // ─── (sec) eager-load stripping on the WRITE path (security review F1) ─────
+  // Same divergence the four hub/app READ paths already close. It stopped being harmless when
+  // `HubApp.accounts` became resolvable: `IamAccount` declares no masked-type scalar, so an
+  // eager load hands the whole row — `dPermissions` included — to a caller with `hub.app.delete`.
+  //
+  // EVERY service call, not just the first. Judgment Day round 2 measured the gap these
+  // assertions used to leave: the handler sanitised the step-1 read and then forwarded the RAW
+  // `constraint` to `deleteByIdService.main`, and a suite that only read
+  // `mockFindByIdService.main.mock.calls` stayed green through it. Any NEW service call that
+  // takes the constraint must be added to this collector, or it is unguarded.
+
+  function constraintsPassedToEveryService(): unknown[] {
+    return [
+      ...mockFindByIdService.main.mock.calls.map((call: unknown[]) => call[1]),
+      ...mockDeleteByIdService.main.mock.calls.map((call: unknown[]) => call[1]),
+    ];
+  }
+
+  it('(sec-1) strips DSL `relations` from constraint on every service call', async () => {
+    await handler.main(APP_ID, { relations: { accounts: true } } as never, buildHandlerMeta());
+
+    const constraints = constraintsPassedToEveryService();
+    expect(constraints).toHaveLength(2);
+    for (const constraint of constraints) {
+      expect(constraint).not.toHaveProperty('relations');
+    }
+  });
+
+  it('(sec-2) strips legacy `include` from constraint on every service call', async () => {
+    await handler.main(APP_ID, { include: ['accounts'] } as never, buildHandlerMeta());
+
+    const constraints = constraintsPassedToEveryService();
+    expect(constraints).toHaveLength(2);
+    for (const constraint of constraints) {
+      expect(constraint).not.toHaveProperty('include');
+    }
+  });
+
+  it('(sec-3) preserves `where` after stripping the eager-load keys, on every service call', async () => {
+    await handler.main(
+      APP_ID,
+      { relations: { accounts: true }, where: { isActive: true } } as never,
+      buildHandlerMeta(),
+    );
+
+    const constraints = constraintsPassedToEveryService();
+    expect(constraints).toHaveLength(2);
+    for (const constraint of constraints) {
+      expect(constraint).toEqual({ where: { isActive: true } });
+    }
+  });
+
   // ─── (a) success path ──────────────────────────────────────────────────────
 
   it('(a) reads the app, calls deprovision then deleteByIdService inside ONE transaction', async () => {

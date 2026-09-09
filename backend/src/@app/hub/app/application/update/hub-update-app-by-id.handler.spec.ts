@@ -33,6 +33,74 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
     handler = moduleRef.get(HubUpdateAppByIdHandler);
   });
 
+  // ── Eager-load stripping on the WRITE path (security review F1) ──────────────────────────────
+  // The four HUB READ paths already strip `relations`/`include` via hubSanitizeEagerLoads.
+  // hubUpdateAppById passed `constraint` straight through, and that stopped being harmless the
+  // moment `HubApp.accounts` became a resolvable relation: `application` only ever leaked a
+  // bcrypt hash, but `IamAccount` declares NO masked-type scalar, so an eager load returns the
+  // whole row — `email`, `username` and `dPermissions`, the flattened permission tree — to a
+  // caller holding nothing but `hub.app.update`.
+  //
+  // EVERY service call, not just the find. Judgment Day round 2: these assertions used to read
+  // only `findByIdService.main.mock.calls` while `updateByIdService.main` receives the same
+  // constraint — deleting `safeConstraint` from the update call left them green. A new service
+  // call that takes the constraint must be added to this collector, or it is unguarded.
+  function constraintsPassedToEveryService(): unknown[] {
+    return [
+      ...findByIdService.main.mock.calls.map((call: unknown[]) => call[1]),
+      ...updateByIdService.main.mock.calls.map((call: unknown[]) => call[1]),
+    ];
+  }
+
+  it('(sec-1) strips DSL `relations` from constraint on every service call', async () => {
+    findByIdService.main.mockResolvedValue({ id: APP_ID, code: 'c', name: 'n' });
+
+    await handler.main(
+      { id: APP_ID, name: 'Updated' },
+      { relations: { accounts: { relations: { user: true } } } } as never,
+      { timezone: 'UTC' },
+    );
+
+    // two find calls (pre-read + post-write re-read) plus the update call
+    const constraints = constraintsPassedToEveryService();
+    expect(constraints).toHaveLength(3);
+    for (const constraint of constraints) {
+      expect(constraint).not.toHaveProperty('relations');
+    }
+  });
+
+  it('(sec-2) strips legacy `include` from constraint on every service call', async () => {
+    findByIdService.main.mockResolvedValue({ id: APP_ID, code: 'c', name: 'n' });
+
+    await handler.main(
+      { id: APP_ID, name: 'Updated' },
+      { include: ['accounts'] } as never,
+      { timezone: 'UTC' },
+    );
+
+    const constraints = constraintsPassedToEveryService();
+    expect(constraints).toHaveLength(3);
+    for (const constraint of constraints) {
+      expect(constraint).not.toHaveProperty('include');
+    }
+  });
+
+  it('(pres-1) preserves `where` after stripping the eager-load keys, on every service call', async () => {
+    findByIdService.main.mockResolvedValue({ id: APP_ID, code: 'c', name: 'n' });
+
+    await handler.main(
+      { id: APP_ID, name: 'Updated' },
+      { relations: { accounts: true }, where: { isActive: true } } as never,
+      { timezone: 'UTC' },
+    );
+
+    const constraints = constraintsPassedToEveryService();
+    expect(constraints).toHaveLength(3);
+    for (const constraint of constraints) {
+      expect(constraint).toEqual({ where: { isActive: true } });
+    }
+  });
+
   // One it() per immutable field so a single-strip regression pinpoints which field broke.
   it('strips code from the payload before calling the update service', async () => {
     const persistedApp = {

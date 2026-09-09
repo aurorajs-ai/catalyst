@@ -10,6 +10,13 @@
 #   - hubToggleFavoriteApp / hubSaveMyLaunchpadLayoutApp mutations (correct input types)
 #   - Removed hubReorderAppsApp mutation (superseded by hubSaveMyLaunchpadLayoutApp)
 #   - HubCreateAppInput redirectUri field and accountIds removed (CLI adds accountIds)
+#
+# NOT manually maintained, despite being added by hand here: the `accounts` field on HubApp. The
+# generator emits it — measured, `generate-cross-bc-drizzle-relations` group 6 — and it was missing
+# from this file only because a regen without `--force` skips a file whose hash has diverged, which
+# is every file carrying the list above. It was added by hand rather than by accepting the regen's
+# `.origin`, because that proposal also DELETED every item listed above. On a future regen, take
+# `accounts` from the proposal and keep the rest of this file.
 
 type HubApp {
   """
@@ -74,6 +81,13 @@ type HubApp {
   other queries and mutations. The secret is never stored or retrievable — copy before closing the dialog.
   """
   credentials: HubAppCredentials
+  """
+  Per-user launchpad preferences: the IamAccount records that have starred or placed this app,
+  reached through the HubAppAccount pivot. Cross-bounded-context — IamAccount lives in `iam` — so it
+  resolves through the generated `hubApp.accounts` entry in `@config/drizzle/aurora-drizzle-schema.ts`.
+  Nullable list, per the navigation-field convention.
+  """
+  accounts: [IamAccount]
 }
 
 """
