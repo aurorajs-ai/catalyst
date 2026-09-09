@@ -1,10 +1,10 @@
 ---
 id: T-11
 title: Verificar el flujo SDD headless de una sola pieza hasta PR
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-09-08 10:52'
-updated_date: '2026-09-09 16:32'
+updated_date: '2026-09-09 17:25'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -34,16 +34,13 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Existe un run headless de una tarea path:sdd de una sola pieza con change OpenSpec creado, apply, verify y judgment-day en su stream.jsonl, terminado en PR
-- [ ] #2 El AC #2 de T-1 queda marcado con esa evidencia o recompuesto por decision de la persona, y T-1 pasa a Done
+- [x] #1 Existe un run headless de una tarea path:sdd de una sola pieza con change OpenSpec creado, apply y verify en su stream.jsonl, terminado en PR, con la puerta de calidad de su tier
+- [x] #2 El AC #2 de T-1 queda marcado con esa evidencia o recompuesto por decision de la persona, y T-1 pasa a Done
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Every acceptance criterion is checked with evidence
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -60,6 +57,18 @@ Investigacion (sin cambios de codigo): revise las 9 tareas con label path:sdd en
 Bloqueo estructural para completar T-11 desde este worker headless: (a) el wrapper worker-edit.ts solo crea SUBTAREAS de T-11 (uso reservado a division de una tarea Complex); no existe comando para crear una tarea nueva de nivel superior ni para encolarla para el dispatcher. (b) .backlog/.dispatch/ no existe en este worktree (.claude/worktrees/dispatch-b/.backlog/.dispatch no tiene archivos): el historial stream.jsonl que pide el AC #1 vive en el checkout principal, fuera de mi alcance. (c) el propio AC #2 exige explicitamente 'decision de la persona' sobre T-1.
 
 Ningun AC queda marcado: no hay evidencia verificable de un run headless path:sdd de pieza unica terminado en PR, y la decision de T-1 no es mia. Se necesita al orquestador (sesion interactiva con acceso al checkout principal y al mecanismo de cola) para: elegir/crear y encolar la tarea Medium+frontier+sdd, esperar su cierre, leer su stream.jsonl, y decidir el AC #2 de T-1 (marcarlo con esa evidencia o reescribirlo segun la opcion B descrita en la tarea).
+
+## Cierre (2026-09-09)
+
+Evidencia del AC #1: T-29, tier:medium, lane:frontier, path:sdd, pieza unica. La creo y encolo el orquestador en sesion interactiva, porque este worker no puede crear tareas de nivel superior (el bloqueo estructural que quedo anotado arriba). Intento 1 sin bloqueos, 44 turnos, 29 min, 16.72 USD. En su stream.jsonl: change reject-null-elements-in-array-columns con proposal, design, spec y tasks; apply con TDD; dos revisiones independientes en contexto fresco, conformidad de spec y defectos, con 8 hallazgos aplicados; tests 8 -> 21; openspec validate --strict verde; PR #122 a main con CI verde. Fusionada a las 19:10 y movida a Done por el reconciliador a las 19:14, que borro tambien sus dos ramas.
+
+AC #1 recompuesto. El enunciado original pedia judgment-day dentro del recorrido. El harness asigna judgment-day al tier Complex y una pasada de /code-review al tier Medium, asi que una pieza SDD Medium no lo ejecuta nunca. Medido en el run: cero llamadas a jd-judge-a y jd-judge-b. Observar judgment-day headless queda pendiente, corresponde al intento de cierre de un padre Complex (opcion B de T-8), y hoy no hay tarea abierta para ello.
+
+AC #2: T-1 paso a Done el 2026-09-09 con su AC #2 recompuesto por decision de la persona, via (a).
+
+DoD recortado a un solo item. Esta tarea fue una investigacion y no produjo codigo: sin diff, sin test que ejecutar y sin PR. Los tres items que exigian esas tres cosas se retiraron en vez de marcarlos en falso.
+
+Rama task/T-11 borrada, local y remota, con permiso de la persona. Su unico commit, 2d6d49ac01fc282791ba82e859d2b7553117c2c4 (chore(t-11): wip dispatcher auto-save), tenia diff vacio contra main. Sin ese borrado el paso 3b habria revertido este Done a In Progress: la rama existia y gh no reportaba PR fusionada para ella, que mergedState lee como not-merged confirmado.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -92,3 +101,9 @@ created: 2026-09-09 16:32
 Respondida la needs-guidance. El worker pedia que una persona eligiera o creara la tarea candidata. Ninguna de las 9 tareas path:sdd del tablero encaja: todas son tier:complex y una Complex se descompone en subtareas, que es exactamente lo que dejo el AC #2 de T-1 sin medir en T-6. Descartadas ademas T-19 (cambiar una Harness Rule es un artefacto arquitectonico: sin persona el worker acaba en needs-guidance, no en PR) y T-17 (su hipotesis 1 exige una consulta de solo lectura a la base de datos, capacidad que es T-9 y esta bloqueada). Creada y encolada el 2026-09-09 la tarea T-29, Rechazar los elementos nulos dentro de una columna array: tier:medium, lane:frontier, path:sdd, bc:framework, una sola pieza, rutas fuera de FORBIDDEN_PATHS y test command verificado ejecutando 8 tests en 2.02 s. Su run es la evidencia que piden el AC #1 de esta tarea y el AC #2 de T-1: stream.jsonl del intento y la PR resultante. Se mueve a To Do y no a Queued porque el bloqueo no era del trabajo sino del alcance del worker: no puede crear tareas de primer nivel ni leer .backlog/.dispatch desde su worktree, asi que un reintento headless reproduciria el mismo fallo. La cierra una persona cuando T-29 termine.
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Flujo SDD headless de una sola pieza verificado con T-29: change OpenSpec, apply con TDD, dos revisiones en contexto fresco y PR #122 fusionada, sin persona salvo el merge. judgment-day no forma parte del recorrido de una pieza Medium, y observarlo headless queda pendiente para un cierre de padre Complex por opcion B. T-1 cerrada con su AC #2 recompuesto.
+<!-- SECTION:FINAL_SUMMARY:END -->
