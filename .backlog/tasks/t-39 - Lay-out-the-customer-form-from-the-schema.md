@@ -1,10 +1,10 @@
 ---
 id: T-39
 title: Lay out the customer form from the schema
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-09 21:55'
-updated_date: '2026-09-09 21:58'
+updated_date: '2026-09-09 22:15'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -66,3 +66,9 @@ created: 2026-09-09 21:58
 Worked in worktree feat/biller-customer-form-layout. Branch: feat/biller-customer-form-layout
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Layout declared in cliter/biller/customer.aurora.yaml via widget.group/detailSort/span on 15 properties; group titles added to biller es.json/en.json; frontend module regenerated. Five titled sections, every group's spans summing to an exact multiple of 12 so applyAutoExpand leaves them untouched. Regen exit 0, no .origin files, BC aggregator files untouched. pnpm --filter aurora-front build exit 0. Adversarial review in fresh context: 0 CRITICAL; two layout suggestions adopted (postalCode 2->3 with address 6->5; subscription group renamed to registration). PR https://github.com/avvale/aurora-catalyst/pull/124
+<!-- SECTION:FINAL_SUMMARY:END -->
