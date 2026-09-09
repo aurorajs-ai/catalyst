@@ -87,6 +87,52 @@ function asOptionalPositiveNumber(value: unknown, path_: string): number | undef
   return parsed;
 }
 
+/**
+ * A GitHub user login: 1-39 characters, alphanumerics and single interior hyphens, never leading or
+ * trailing. This is GitHub's own rule, not a guess.
+ */
+const GITHUB_LOGIN = /^[A-Za-z\d](?:[A-Za-z\d]|-(?=[A-Za-z\d])){0,38}$/;
+
+/** A team slug, the second half of the `org/team` form `gh --add-reviewer` also accepts. */
+const GITHUB_TEAM_SLUG = /^[A-Za-z\d][A-Za-z\d._-]{0,99}$/;
+
+/**
+ * `harnessReviewer` is the one top-level field that is OPTIONAL, same reasoning as `maxBudgetUsd`
+ * (design.md decision 8, T-31): the dispatcher opens every pull request as the same account, so
+ * `gh pr create --reviewer <self>` — and the equivalent `pr edit` — fails when the reviewer named IS
+ * the author. Absent → `undefined` (no reviewer call attempted, recorded once instead).
+ *
+ * Present → validated for its SHAPE, not merely for being a string. The value becomes an argv TOKEN
+ * in `gh pr edit <branch> --add-reviewer <value>` (`close.ts`'s `buildPrReviewerArgs`). No shell is
+ * involved, so this is not injection — but `gh` parses a token starting with `-` as a FLAG, so a
+ * handle like `--add-label` or `-R owner/other` would silently become a second option on the
+ * dispatcher's own command line. `resolveTestCommand` validates the other operator-supplied string
+ * this process spawns for exactly the same reason, with the same anchored, non-dash first character
+ * (`guards.ts`'s `PACKAGE_NAME`); this is that discipline applied here.
+ *
+ * Two accepted shapes, both of them things `--add-reviewer` really takes: a user login, and an
+ * `org/team-slug`.
+ */
+function asOptionalGitHubHandle(value: unknown, path_: string): string | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  const handle = asString(value, path_);
+  const [login, teamSlug, ...rest] = handle.split('/');
+  const isUserLogin = rest.length === 0 && teamSlug === undefined && GITHUB_LOGIN.test(login);
+  const isTeamHandle =
+    rest.length === 0 &&
+    teamSlug !== undefined &&
+    GITHUB_LOGIN.test(login) &&
+    GITHUB_TEAM_SLUG.test(teamSlug);
+  if (!isUserLogin && !isTeamHandle) {
+    throw new Error(
+      `lanes.json: expected a GitHub handle ("octocat" or "org/team-slug") at "${path_}", got ${JSON.stringify(handle)}`,
+    );
+  }
+  return handle;
+}
+
 function asStringArray(value: unknown, path_: string): string[] {
   if (!Array.isArray(value)) {
     throw new Error(`lanes.json: expected an array at "${path_}"`);
@@ -176,6 +222,13 @@ export interface LanesConfig {
    * a threshold anyone would configure on purpose.
    */
   orphanInProgressThresholdHours: number;
+  /**
+   * The human-review mark's optional reviewer handle (T-31, design.md decision 8) — see
+   * `asOptionalGitHubHandle`'s own doc comment for why it ships unset, and for the shape it must
+   * take. `dispatch.ts` threads it into
+   * `buildCloseRunners`, whose `openPr` runner reads it.
+   */
+  harnessReviewer?: string;
   lanes: { local: LocalLaneProfile; frontier: FrontierLaneProfile };
 }
 
@@ -208,6 +261,7 @@ export function loadLaneConfig(lanesJsonPath: string): LanesConfig {
             parsed.orphanInProgressThresholdHours,
             'orphanInProgressThresholdHours',
           ),
+    harnessReviewer: asOptionalGitHubHandle(parsed.harnessReviewer, 'harnessReviewer'),
     lanes: {
       local: {
         settings: asString(local.settings, 'lanes.local.settings'),
@@ -640,6 +694,33 @@ function assertNoDeadBashRules(lane: Lane, rules: readonly string[]): void {
   }
 }
 
+/**
+ * The worker's own system prompt must be an ABSOLUTE path (T-31 round 4). `cwd` below is the SLOT, so
+ * a relative `--append-system-prompt-file` is read FROM the slot: the attempt supplies the brief that
+ * binds it, through a channel `--bare` does not close, because the flag is explicit on the command
+ * line.
+ *
+ * Asserted HERE, where the argv is built, rather than in either producer — the two lanes reach this
+ * value differently (the local lane resolves a static skill file against the repository root with
+ * `dispatch.ts`'s `resolveWorkerSystemPromptPath`; the frontier lane renders the addendum per attempt
+ * and hands back the path it wrote), and the property that matters belongs to the flag, not to one of
+ * the two ways of computing it. Round 3 resolved the local one and asserted nothing at the point of
+ * use, which left the whole suite green when the call site went back to the relative constant.
+ *
+ * A throw aborts the launch: the abort path releases the slot and blocks the task, which is the right
+ * outcome for a worker whose brief cannot be trusted — the same discipline as the dead-Bash-rule and
+ * file-access assertions below.
+ */
+function assertAbsoluteWorkerSystemPrompt(lane: Lane, promptPath: string): void {
+  if (!path.isAbsolute(promptPath)) {
+    throw new Error(
+      `launch.ts: the ${lane} lane's --append-system-prompt-file must be an ABSOLUTE path; got ` +
+        `"${promptPath}". The worker runs with cwd = the slot, so a relative path would read its own ` +
+        'system prompt out of the tree it is writing.',
+    );
+  }
+}
+
 interface BuildLaunchCommonInput {
   task: Task;
   slot: SlotInfo;
@@ -687,9 +768,9 @@ export interface BuildFrontierLaunchInput extends BuildLaunchCommonInput {
    * is computed.
    *
    * Read from the dispatcher's own checkout, never from the slot — the worker cannot be the source
-   * of the list that bounds it. `.claude/settings.json` is in the close's `FORBIDDEN_PATHS` and the
-   * lane denies writing it, but "the file it edited decides what it may do" is not a property to
-   * rest on two other mechanisms holding.
+   * of the list that bounds it. `.claude/settings.json` is in `guards.ts`'s hard list
+   * (`SLOT_EXECUTED_PATHS`, `close.ts` reads it) and the lane denies writing it, but "the file it
+   * edited decides what it may do" is not a property to rest on two other mechanisms holding.
    */
   settingsAllow: readonly SettingsAllowRule[];
   /** Resolved by `resolveLane` — sonnet for `path:direct`, opus for `path:sdd`. */
@@ -706,6 +787,7 @@ export type BuildLaunchInput = BuildLocalLaunchInput | BuildFrontierLaunchInput;
  * lane's `timeoutMinutes`. Pure — no filesystem or process access.
  */
 export function buildLaunch(input: BuildLaunchInput): Launch {
+  assertAbsoluteWorkerSystemPrompt(input.lane, input.workerSystemPromptPath);
   const baseEnv: Record<string, string> = {
     BACKLOG_DISPATCH_ACTIVE: '1',
     BACKLOG_CWD: input.mainCheckoutPath,
