@@ -321,6 +321,86 @@ describe('loadLaneConfig', () => {
     assert.throws(() => loadLaneConfig(file), /expected a string at "slotsRoot"/);
   });
 
+  // T-31, design.md decision 8: an optional top-level handle for the human-review mark's reviewer
+  // half. Ships UNSET — `gh pr create --reviewer <self>` fails when the reviewer is the pull
+  // request's own author, and the dispatcher opens every PR as the same account.
+  describe('harnessReviewer', () => {
+    const minimalLanesJson = (extra: Record<string, unknown>): string => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'backlog-lanes-'));
+      const file = path.join(dir, 'lanes.json');
+      fs.writeFileSync(
+        file,
+        JSON.stringify({
+          slotsRoot: '.claude/worktrees',
+          slots: ['dispatch-a'],
+          attempts: 3,
+          ...extra,
+          lanes: {
+            local: {
+              settings: 'scripts/backlog/lanes/local.settings.json',
+              maxParallel: 1,
+              effort: 'medium',
+              maxTurns: 40,
+              timeoutMinutes: 30,
+              healthCheckUrl: 'http://localhost:1234',
+              reviewerModel: 'sonnet',
+            },
+            frontier: {
+              settings: 'scripts/backlog/lanes/frontier.settings.json',
+              maxParallel: 2,
+              model: { direct: 'sonnet', sdd: 'opus' },
+              maxTurns: 120,
+              timeoutMinutes: 90,
+            },
+          },
+        }),
+      );
+      return file;
+    };
+
+    it('yields undefined when lanes.json declares none — ships unset', () => {
+      assert.equal(loadLaneConfig(minimalLanesJson({})).harnessReviewer, undefined);
+    });
+
+    it('carries a declared handle through', () => {
+      assert.equal(
+        loadLaneConfig(minimalLanesJson({ harnessReviewer: 'octocat' })).harnessReviewer,
+        'octocat',
+      );
+    });
+
+    it('accepts an org/team slug, which is what gh --add-reviewer takes for a team', () => {
+      assert.equal(
+        loadLaneConfig(minimalLanesJson({ harnessReviewer: 'avvale/harness-reviewers' }))
+          .harnessReviewer,
+        'avvale/harness-reviewers',
+      );
+    });
+
+    // T-31 review: this value becomes an argv TOKEN in `gh pr edit … --add-reviewer <value>`. No
+    // shell is involved, so it is not injection — but `gh` parses a leading `-` as a FLAG, so a
+    // handle like `--add-label` would silently become a second option on the dispatcher's own
+    // command line. Validated at load time for its SHAPE, the way `resolveTestCommand` validates
+    // the other operator-supplied string this process spawns.
+    for (const rejected of [
+      '--add-label',
+      '-octocat',
+      'octocat-',
+      'octo cat',
+      'octocat;rm -rf /',
+      'octo/cat/team',
+      '',
+      'a'.repeat(40),
+    ]) {
+      it(`refuses ${JSON.stringify(rejected)} — not a GitHub handle`, () => {
+        assert.throws(
+          () => loadLaneConfig(minimalLanesJson({ harnessReviewer: rejected })),
+          /harnessReviewer/,
+        );
+      });
+    }
+  });
+
   // T-3: a claude.ai subscription login is not billed per token, so `--max-budget-usd` compares a
   // cost ESTIMATE against a cap and cuts legitimate work — `maxBudgetUsd` is therefore the one lane
   // field that may be absent.
@@ -765,17 +845,27 @@ describe('lanes/frontier.settings.json', () => {
   // M1: the parity check used to compare only the push/`gh` rules, so the frontier lane could (and
   // did) omit every path rule the local lane carries and still pass. It compares the FULL lists
   // now, minus one explicit allowance set — a frontier task may legitimately edit a skill or the
-  // tooling, which is the whole reason it runs on the wider lane. `FORBIDDEN_PATHS` still refuses
-  // `scripts/backlog/` and `.claude/settings.json` against the real diff either way.
+  // tooling, which is the whole reason it runs on the wider lane. `SLOT_EXECUTED_PATHS` still refuses
+  // `.claude/settings.json` against the real diff either way; `scripts/backlog/` is SOFT now (T-31)
+  // — admitted, marking the pull request for human review rather than refused.
   // N1 narrowed what the allowance MEANS: these are the local rules the frontier lane replaces with
   // narrower ones, never rules it simply drops. A skill under `.claude/skills/` and a tool under
   // `scripts/` stay editable; the executable corners do not — see `FRONTIER_NARROWED_DENIALS`.
   //
   // P1 (round 9) re-examined the `scripts/**` half and kept it: a frontier task may legitimately
-  // edit the tooling, and it is SAFE to write there now because no granted command executes
-  // `scripts/**` — the allow list holds no `node`, `tsx`, `npx`, `pnpm test:` or bare `pnpm run`
-  // rule (see `WRITABLE_TREE_RUNNERS`), and `FORBIDDEN_PATHS` still refuses `scripts/backlog/`
-  // against the real diff. The pair is a permission to EDIT a script, never to run one.
+  // edit the tooling, and nothing the WORKER is granted executes `scripts/**` — the allow list holds
+  // no `node`, `tsx`, `npx`, `pnpm test:` or bare `pnpm run` rule (see `WRITABLE_TREE_RUNNERS`). The
+  // pair is a permission to EDIT a script, never to run one.
+  //
+  // That bounds the WORKER's own session and nothing more. The CLOSE does run code from the slot's
+  // `scripts/**`: its triad spawns the task's declared `Test command:` with `cwd` = the slot, and
+  // `ALLOWED_TEST_SCRIPT` admits `test:backlog`, which the root manifest maps to a runner over
+  // `scripts/backlog/**` — the slot's copies. And a failed attempt's tree is pushed to `task/<id>`
+  // and restored by the retry, so the write outlives the attempt. So a soft-list write to
+  // `scripts/backlog/` is NOT inert; what keeps this allowance proportionate is that the write is
+  // admitted-and-MARKED (`HUMAN_REVIEW_PATHS`, the `harness-review` PR mark, and the soft-list files
+  // named in the `Blocked` comment on the failure path), never admitted silently. Both mechanisms are
+  // measured in design.md decision 1.
   const FRONTIER_ONLY_ALLOWANCES: readonly string[] = [
     'Edit(.claude/**)',
     'Write(.claude/**)',
@@ -799,7 +889,7 @@ describe('lanes/frontier.settings.json', () => {
   //
   // R1 (round 10) added `.claude/settings.json` itself. The lane's own narrowed denials covered the
   // overlay next to it but not the file it overlays, so the only barrier in front of the permission
-  // file this launch READS to compose its deny list was the close's `FORBIDDEN_PATHS` — which
+  // file this launch READS to compose its deny list was the close's `SLOT_EXECUTED_PATHS` — which
   // reviews the diff after the attempt, not before the next tool call.
   const FRONTIER_NARROWED_DENIALS: readonly string[] = [
     'Edit(.claude/settings.json)',
@@ -1267,7 +1357,7 @@ describe('composeGrantedAllow', () => {
       task,
       lane: 'frontier',
       settingsAllow: [],
-      workerSystemPromptPath: '.backlog/.dispatch/T-1/intento-1/frontier-addendum.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.backlog/.dispatch/T-1/intento-1/frontier-addendum.md',
       slot: { ...slot, lane: LANE.FRONTIER },
       attempt: 1,
       prompt: 'trabajemos T-1',
@@ -1362,6 +1452,51 @@ describe('buildLaunch', () => {
     },
   };
 
+  // T-31 round 4: the flag's value was resolved absolutely by ONE of its two producers and asserted
+  // nowhere at the point of use — replacing `resolveWorkerSystemPromptPath(repoRoot)` with the bare
+  // relative constant at its only real call site left the whole suite green, and fifteen doubles in
+  // this file passed the relative literal, so the argv layer was exercised exclusively with the value
+  // the fix exists to eliminate. `cwd` is the SLOT, so a relative path makes the attempt the author of
+  // its own worker brief — a channel `--bare` does not close, because the flag is explicit.
+  it('refuses a RELATIVE worker system prompt on the local lane: cwd is the slot', () => {
+    assert.throws(
+      () =>
+        buildLaunch({
+          task: baseTask(),
+          lane: 'local',
+          settingsAllow: [],
+          slot,
+          attempt: 1,
+          prompt: 'assembled prompt text',
+          laneProfile: localProfile,
+          settings: localSettings,
+          mainCheckoutPath: '/Users/carlos/Projects/aurora/aurora-catalyst',
+          workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+        }),
+      /absolute/i,
+    );
+  });
+
+  it('emits an ABSOLUTE --append-system-prompt-file, never a slot-relative one', () => {
+    const launch = buildLaunch({
+      task: baseTask(),
+      lane: 'local',
+      settingsAllow: [],
+      slot,
+      attempt: 1,
+      prompt: 'assembled prompt text',
+      laneProfile: localProfile,
+      settings: localSettings,
+      mainCheckoutPath: '/Users/carlos/Projects/aurora/aurora-catalyst',
+      workerSystemPromptPath:
+        '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
+    });
+
+    const value = launch.args[launch.args.indexOf('--append-system-prompt-file') + 1];
+    assert.ok(path.isAbsolute(value), `the flag's value must be absolute; got ${value}`);
+    assert.ok(!value.startsWith(slot.path), 'and must not resolve inside the slot');
+  });
+
   it('builds the exact local-lane command, in the design-mandated flag order', () => {
     const launch = buildLaunch({
       task: baseTask(),
@@ -1373,7 +1508,7 @@ describe('buildLaunch', () => {
       laneProfile: localProfile,
       settings: localSettings,
       mainCheckoutPath: '/Users/carlos/Projects/aurora/aurora-catalyst',
-      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
     });
 
     assert.equal(launch.command, 'claude');
@@ -1386,7 +1521,7 @@ describe('buildLaunch', () => {
       'user',
       '--disable-slash-commands',
       '--append-system-prompt-file',
-      '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
       '--permission-mode',
       'dontAsk',
       '--allowedTools',
@@ -1432,7 +1567,7 @@ describe('buildLaunch', () => {
         },
       },
       mainCheckoutPath: '/repo',
-      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
     });
 
     const allowedIndex = launch.args.indexOf('--allowedTools');
@@ -1457,7 +1592,7 @@ describe('buildLaunch', () => {
       laneProfile: localProfile,
       settings: { ...localSettings, permissions: { allow: ['Read', 'Edit(./**)'] } },
       mainCheckoutPath: '/repo',
-      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
     });
 
     assert.ok(launch.args.includes('--disallowedTools'));
@@ -1479,7 +1614,7 @@ describe('buildLaunch', () => {
           laneProfile: localProfile,
           settings: { ...localSettings, permissions: { allow: [] } },
           mainCheckoutPath: '/repo',
-          workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+          workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
         }),
       /allow/i,
     );
@@ -1503,7 +1638,7 @@ describe('buildLaunch', () => {
             permissions: { allow: ['Read', 'Edit(./**)', 'Bash(pnpm --filter * test:*)'] },
           },
           mainCheckoutPath: '/repo',
-          workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+          workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
         }),
       /Bash\(pnpm --filter \* test:\*\)/,
     );
@@ -1525,7 +1660,7 @@ describe('buildLaunch', () => {
             permissions: { allow: ['Read', 'Edit(./**)'], deny: ['Bash(mkdir * end:*)'] },
           },
           mainCheckoutPath: '/repo',
-          workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+          workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
         }),
       /Bash\(mkdir \* end:\*\)/,
     );
@@ -1550,7 +1685,7 @@ describe('buildLaunch', () => {
       laneProfile: localProfile,
       settings: localSettings,
       mainCheckoutPath: '/repo',
-      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
     });
 
     const sourcesIndex = launch.args.indexOf('--setting-sources');
@@ -1575,7 +1710,7 @@ describe('buildLaunch', () => {
       laneProfile: localProfile,
       settings: localSettings,
       mainCheckoutPath: '/repo',
-      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
     });
 
     // Asserted over the joined value, not a `split(' ')`: a rule carries spaces of its own
@@ -1608,7 +1743,7 @@ describe('buildLaunch', () => {
           laneProfile: localProfile,
           settings: localSettings,
           mainCheckoutPath: '/repo',
-          workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+          workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
         }),
       /pnpm test:hooks/,
     );
@@ -1627,7 +1762,7 @@ describe('buildLaunch', () => {
       laneProfile: localProfile,
       settings: localSettings,
       mainCheckoutPath: '/repo',
-      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
     });
 
     const allow = launch.args[launch.args.indexOf('--allowedTools') + 1];
@@ -1645,7 +1780,7 @@ describe('buildLaunch', () => {
       laneProfile: localProfile,
       settings: localSettings,
       mainCheckoutPath: '/repo',
-      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
     });
 
     assert.ok(!launch.args[launch.args.indexOf('--allowedTools') + 1].includes('Bash(pnpm'));
@@ -1672,7 +1807,7 @@ describe('buildLaunch', () => {
       laneProfile: localProfile,
       settings: localSettings,
       mainCheckoutPath: '/repo',
-      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
     });
 
     assert.ok(!launch.args[launch.args.indexOf('--allowedTools') + 1].includes('dlx'));
@@ -1700,7 +1835,30 @@ describe('buildLaunch', () => {
   };
   // Per-attempt, not a static skill file: the addendum names this task's id and its wrapper command,
   // so it is RENDERED into the attempt directory and that copy is what the launch appends.
-  const FRONTIER_ADDENDUM_PATH = '.backlog/.dispatch/T-1/intento-1/frontier-addendum.md';
+  const FRONTIER_ADDENDUM_PATH = '/Users/carlos/Projects/aurora/aurora-catalyst/.backlog/.dispatch/T-1/intento-1/frontier-addendum.md';
+
+  // The frontier lane reaches the same value from the other producer (`writeFrontierAddendum` renders
+  // the file and hands back the path it wrote), so the invariant lives where the argv is built rather
+  // than in either producer.
+  it('refuses a RELATIVE worker system prompt on the frontier lane too', () => {
+    assert.throws(
+      () =>
+        buildLaunch({
+          task: baseTask({ lane: LANE.FRONTIER, path: EXECUTION_PATH.DIRECT }),
+          lane: 'frontier',
+          settingsAllow: NO_LOADED_SETTINGS,
+          workerSystemPromptPath: '.backlog/.dispatch/T-1/intento-1/frontier-addendum.md',
+          slot: { ...slot, lane: LANE.FRONTIER },
+          attempt: 1,
+          prompt: 'trabajemos T-1',
+          laneProfile: frontierProfile,
+          settings: frontierSettings,
+          mainCheckoutPath: '/Users/carlos/Projects/aurora/aurora-catalyst',
+          model: 'sonnet',
+        }),
+      /absolute/i,
+    );
+  });
 
   it('builds the exact frontier-lane command, in the design-mandated flag order', () => {
     const launch = buildLaunch({
@@ -1978,7 +2136,7 @@ describe('buildLaunch', () => {
       laneProfile: localProfile,
       settings: localSettings,
       mainCheckoutPath: '/repo',
-      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
     });
 
     assert.ok(launch.args.includes('--bare'));
@@ -2097,7 +2255,7 @@ describe('buildLaunch', () => {
           laneProfile: localProfile,
           settings: { ...localSettings, permissions: { allow: ['Read', 'Grep', 'Glob'] } },
           mainCheckoutPath: '/repo',
-          workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+          workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
         }),
       /allow/i,
     );

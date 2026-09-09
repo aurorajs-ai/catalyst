@@ -1,25 +1,35 @@
 /**
- * guards.ts — the eight dispatch guards over a selected `Queued` task (the original six, plus
- * guard 1b and guard 4b, added after the fact — see their own doc comments).
+ * guards.ts — the nine dispatch guards over a selected `Queued` task (the original six, plus
+ * guards 1b, 1c and 4b, added after the fact — see their own doc comments).
  *
- * Implements `specs/backlog-task-dispatcher/spec.md` — "Six dispatch guards over the selected
- * task", "Lane capacity caps" — and `specs/headless-harness-execution/spec.md` — "Security paths
+ * Implements `specs/backlog-task-dispatcher/spec.md` — "Dispatch guards over the selected task",
+ * "Lane capacity caps" — and `specs/headless-harness-execution/spec.md` — "Security paths
  * never dispatch to the local lane" (the pre-launch half; the close-time re-check against the
- * real diff is `close.ts`, task 3.12, out of this module's scope). The spec's own section title
- * still says "six": it has not been updated for guards 1b/4b yet, tracked apart from this file.
+ * real diff is `close.ts`, task 3.12, out of this module's scope).
  *
  * Pure function, no filesystem or process access: `evaluateGuards` takes the already-loaded task,
  * board (for dependency lookups) and slot registry, and returns one of three outcomes —
  * `launch`, `wait` (leave `Queued`, re-evaluate next pass), or `block` (move to `Blocked` with a
- * cause and a user-facing Spanish comment, since the board is in Spanish). The eight guards run in
+ * cause and a user-facing Spanish comment, since the board is in Spanish). The nine guards run in
  * a FIXED order and the first one that fires wins — later guards are never evaluated once an
  * earlier one has decided the outcome (see the "evaluation order" tests in `guards.test.ts`).
  *
  * It also owns `resolveTestCommand`, the single allowlist for a task's declared `Test command:`
  * line: guard 1 refuses a line it rejects, `launch.ts` turns the argv it returns into the worker's
- * one Bash grant, and `close.ts` runs it as the triad's last check. It lives HERE and not in
- * `close.ts` so that dependency stays one-way — the close already reads this module for
- * `SECURITY_PATH_PATTERNS`, and pre-launch validation is upstream of the close by definition.
+ * one Bash grant, and `close.ts` runs it as the triad's last check; and the split path criteria
+ * (T-31), which live HERE and not in `close.ts` so that dependency stays one-way — the close already
+ * reads this module for `SECURITY_PATH_PATTERNS`, and pre-launch validation is upstream of the close
+ * by definition. The four lists have DIFFERENT readers, and which reads which is load-bearing:
+ *
+ *   - `SLOT_EXECUTED_PATHS` + `SLOT_EXECUTED_BASENAMES` (hard) — read by BOTH guard 1c (against the
+ *     task's DECLARED files, before a slot is spent) and `close.ts`'s `checkScope` (against the real
+ *     diff, on both lanes);
+ *   - `HUMAN_REVIEW_PATHS` (soft) — read by `checkScope` ONLY. Guard 1c deliberately does not
+ *     consult it: a declared soft path is admissible work that marks its pull request, so blocking
+ *     it in the queue would refuse exactly what the split exists to allow;
+ *   - `LOCAL_FORBIDDEN_PATHS` (the hard list plus the local lane's extras) — read by `checkScope`'s
+ *     local branch ONLY. Guard 1c does not extend to the extras either (design.md Non-Goals), so a
+ *     `lane:local` task declaring `scripts/foo.ts` is still discovered at close.
  */
 import {
   TASK_STATUS,
@@ -58,6 +68,219 @@ function declaresSecurityPath(filesToTouch: readonly string[]): boolean {
   return SECURITY_PATH_PATTERNS.some((pattern) => {
     const lowerPattern = pattern.toLowerCase();
     return lowerFiles.some((file) => file.includes(lowerPattern));
+  });
+}
+
+// ── The split path criteria (T-31, 2026-09-09) ────────────────────────────────
+//
+// One list became two, by one mechanical question: does this file EXECUTE inside the slot during
+// the attempt or during the close? `close.ts`'s `checkScope` (the close-time re-check against the
+// real diff) and `checkDeclaredSlotExecutedPath` below (the pre-launch check against DECLARED
+// files, guard 1c) both read these lists — moved here, out of `close.ts`, for the same reason
+// `SECURITY_PATH_PATTERNS` already lives here: a criterion checked BOTH before launch and at close
+// belongs with the other guard-1 checks, and `close.ts` already imports this module, so keeping the
+// lists there would close an import cycle the moment a guard needed them too.
+//
+// Board measurement, recounted 2026-09-09 (T-31 round 3, superseding round 1's figures — the board
+// has grown since, this change's own follow-ups included): of the 36 tasks on the board, 34 carry a
+// `Files to touch:` line, and 19 of those declare at least one path these lists reach. 43 hits in
+// all, and they concentrate in the two SOFT entries — `scripts/backlog/` (30) and `packages/cli/`
+// (10) — neither of which is read as instructions or sits on the path the dispatcher runs from,
+// which is what makes them soft (see `HUMAN_REVIEW_PATHS` below, and read its caveats: soft does NOT
+// mean inert). The hard list barely registered: `package.json` 1, `.backlog/` 1, `CLAUDE.md` 1 (by
+// basename), and the other NINE path entries never fired at all. That is why keeping `CLAUDE.md`
+// hard blocks no real work.
+
+/**
+ * HARD — refused on both lanes, whether or not the task declared it, because something RUNS it
+ * inside the slot during the attempt or the close:
+ *
+ *   - `.claude/settings.json` / `.claude/settings.local.json` / `.claude/hooks/` / `.claude/scripts/`
+ *     — the project's `PostToolUse` hook runs `$CLAUDE_PROJECT_DIR/.claude/hooks/format-with-prettier.ts`,
+ *     and `CLAUDE_PROJECT_DIR` IS THE SLOT: a hook a worker writes there runs as the worker on its
+ *     very next edit, past every permission rule. The local overlay (`settings.local.json`) is read
+ *     LAST by the harness, so a rule written there outranks the one it overlays.
+ *   - `.husky/` — runs on the close's own `git commit`.
+ *   - `package.json`, `pnpm-lock.yaml`, `node_modules/` — the close runs Prettier, the barrels lint
+ *     and the task's own declared test command with `pnpm`, INSIDE the slot: a rewritten `test`
+ *     script or a tampered lockfile is code the dispatcher executes moments later.
+ *   - `.backlog/` — not executed by an interpreter, but read as the close's own verdict input in the
+ *     same run: it holds the acceptance criteria and Definition of Done the attempt is judged
+ *     against, so a worker that edits it rewrites the criteria that judge it — the same failure mode
+ *     as the six paths above, just without a language runtime in between.
+ *   - `scripts/harness-rules/` — the close's mechanical triad runs `pnpm hr:lint-barrels` with
+ *     `cwd` = the slot, and the root `package.json` maps that script to
+ *     `tsx scripts/harness-rules/lint-barrels.ts` — the SLOT's copy. `package.json` being hard
+ *     protects the script NAME; it does nothing for the file the name points at. It fires whenever
+ *     the attempt changed a `.ts` file under the roots HR-BARRELS governs, which is most frontier
+ *     product work.
+ *   - `scripts/packager/` — the close's `mirrorRegen` step runs `node scripts/packager/publish.mjs`
+ *     with `cwd` = the slot (`dispatch.ts`'s `mirrorRegen` runner). That script does not run a fixed
+ *     set of files: it GLOBS `monorepo.mjs`, `backend/*.mjs` and `frontend/*.mjs` inside its OWN
+ *     directory — `PACKAGER_DIR`, derived from `import.meta.url`, so the SLOT's copy — and spawns
+ *     every match with `process.execPath` and the dispatcher's INHERITED environment. A worker that
+ *     drops one `.mjs` file into `scripts/packager/backend/` has the close execute it minutes later
+ *     with the dispatcher's own credentials. Nothing in the code says this: the glob is in
+ *     `publish.mjs`, three files away from the list, which is why it is written down here.
+ *
+ * The entries were derived BACKWARD as well as forward — see design.md decision 1's enumeration of
+ * everything the dispatch and the close execute or read from inside the slot, and the one
+ * documented gap it left (`.github/workflows/cli-template-drift-check.yml`).
+ */
+export const SLOT_EXECUTED_PATHS: readonly string[] = [
+  '.claude/settings.json',
+  // Not a superstring of the entry above — `.claude/settings.local.json` does not CONTAIN
+  // `.claude/settings.json` — and it is the file Claude Code reads last, so it needs its own entry.
+  '.claude/settings.local.json',
+  '.claude/hooks/',
+  '.claude/scripts/',
+  '.husky/',
+  'package.json',
+  'pnpm-lock.yaml',
+  'node_modules/',
+  '.backlog/',
+  // Disjoint from the soft `scripts/backlog/` entry, and both must stay so: these two directories
+  // are the parts of `scripts/` the close actually spawns.
+  'scripts/packager/',
+  'scripts/harness-rules/',
+];
+
+/**
+ * HARD too, matched by BASENAME rather than as a substring — `CLAUDE.md` is the instruction file
+ * every later reader treats as law. It lives at the root of the repo and of every scope, so there
+ * is no directory prefix to match, and a substring pattern would swallow an unrelated file whose
+ * name merely contains it (`claude.mdx`).
+ *
+ * Refused at close on BOTH lanes and blocked in the queue by guard 1c, for two measured reasons:
+ *
+ *   - the LOCAL close runs an AI reviewer over the attempt's own diff with `cwd` = the slot
+ *     (`dispatch.ts`'s `reviewer` runner), and `buildReviewerCommand` (`reviewer.ts`) does
+ *     NOT pass `--bare` — the one flag that turns instruction-file auto-discovery off, and one the
+ *     reviewer cannot take because it would strip the account credential it authenticates with. An
+ *     instruction file the local executor writes is read as INSTRUCTIONS by the judge of that same
+ *     attempt: the executor authoring its own examiner's brief.
+ *   - on EITHER lane, an instruction file written by attempt N is read by attempt N+1's executor.
+ *     A FAILED close opens no pull request at all (`planClose`'s failure plan has no `open-pr`
+ *     step, so no PULL-REQUEST mark is applied), yet `dispatch.ts`'s `saveWipAndPush` still commits
+ *     the whole slot tree to `task/<id>` and the retry's `prepareSlot` runs
+ *     `checkout -B task/<id> origin/task/<id>` (`slots.ts`), restoring it. Marking a file
+ *     nobody is shown, in a channel that only exists on the green path, is not a control — so this
+ *     one is refused rather than marked (T-31 round 2; it was 1 of the 43 measured hits, so the
+ *     refusal blocks no real work).
+ */
+export const SLOT_EXECUTED_BASENAMES: readonly string[] = ['CLAUDE.md'];
+
+/**
+ * SOFT — admitted; the close marks the pull request for human review instead of failing it
+ * (`close.ts`'s `checkScope`, `humanReviewFiles`).
+ *
+ * What "soft" means here, stated as it was MEASURED (T-31 round 2 — the first pass of this split
+ * certified these entries as "inert during the attempt", and that certification was false in two
+ * independent ways):
+ *
+ *   - a soft-list file CAN be executed inside the slot during the CLOSE. Admitting the diff at
+ *     `scope-check` is what unlocks the rest of the success plan, and the triad's last step spawns
+ *     the task's own declared `Test command:` with `cwd` = the slot, inheriting the dispatcher's
+ *     environment. `ALLOWED_TEST_SCRIPT` admits `test:backlog`, which the root manifest maps to a
+ *     runner over `scripts/backlog/**` — the SLOT's copies. This is not a privilege the soft list
+ *     grants: EVERY dispatched task's test command already runs worker-written code in the slot
+ *     the same way (the hole design.md's Risks records and does not close). It is the reason the
+ *     classification cannot rest on "nothing runs it".
+ *   - a soft-list edit SURVIVES a failed attempt. The failure plan pushes the whole slot tree to
+ *     `task/<id>` (`dispatch.ts`'s `saveWipAndPush`), and the retry's `prepareSlot` runs
+ *     `checkout -B task/<id> origin/task/<id>` (`slots.ts`), which restores it. "The slot
+ *     is hard-reset, so nothing survives the attempt" holds only for a branch with no such push
+ *     behind it.
+ *
+ * What justifies the classification is narrower, and does hold: neither entry is read as
+ * INSTRUCTIONS by any process (that is why the instruction file is HARD, above), and neither is on
+ * the path the dispatcher itself runs from — it runs as `tsx scripts/backlog/dispatch.ts` from the
+ * MAIN checkout (`package.json:38`), `workerEditCommand` resolves the board wrapper with
+ * `path.join(mainCheckoutPath, …)` (`worker-edit.ts`), the board lives only in the main
+ * checkout (`BOARD_CWD_ENV`, `worker-edit.ts`), and the generator is never invoked by the
+ * close at all. So the reachable outcome of editing either one is a test run that behaves
+ * differently, which costs the attempt — and is exactly what a person reads the marked pull
+ * request for.
+ *
+ *   - `scripts/backlog/` — measured wrong as hard (T-31): the old justification said an attempt
+ *     that edits it "edits its own examiner", and the examiner is in the main checkout.
+ *   - `packages/cli/` — the generator is never invoked by the close; its MIRROR output
+ *     (`packages/cli/src/templates/`) is the separate, still-refused case — see `close.ts`'s
+ *     `MIRROR_OUTPUT_PREFIX` and its own doc comment.
+ *
+ * The marked pull request is not the only record, because on a FAILED close there is no pull
+ * request at all (that plan has no `open-pr` step): the `Blocked` comment names these files
+ * instead — see `close.ts`'s `BlockDetails.humanReviewFiles`.
+ */
+export const HUMAN_REVIEW_PATHS: readonly string[] = ['scripts/backlog/', 'packages/cli/'];
+
+/**
+ * Forbidden for the LOCAL lane, on top of `SLOT_EXECUTED_PATHS`: everything that RUNS during the
+ * close or governs what the worker may do. The lane settings deny writes to these paths already,
+ * but a permission rule is one mechanism and this is the second: a rule that silently fails to match
+ * would otherwise let a `tier:minor` executor write `.husky/pre-commit` and have the dispatcher's
+ * own `git commit` execute it moments later.
+ *
+ * Matched as substrings (like `SLOT_EXECUTED_PATHS`), so `scripts/` also catches
+ * `scripts/backlog/dispatch.ts` — this is why `scripts/backlog/` stays refused on the local lane
+ * even though it is soft everywhere else (design.md decision 6) — and `backend/src/scripts/`.
+ * Deliberately wide: the local lane takes `tier:minor` product fixes only; nothing it legitimately
+ * does lives under any of these. Unchanged by the split (design.md decision 6): the extras are
+ * byte-for-byte what they were before it.
+ */
+export const LOCAL_FORBIDDEN_PATHS: readonly string[] = [
+  ...SLOT_EXECUTED_PATHS,
+  '.claude/',
+  'scripts/',
+  '.git/',
+];
+
+/** The shared substring matcher `close.ts`'s `checkScope` and the guard below both read. */
+export function matchesAnyPathPattern(file: string, patterns: readonly string[]): boolean {
+  const lowerFile = file.toLowerCase();
+  return patterns.some((pattern) => lowerFile.includes(pattern.toLowerCase()));
+}
+
+/** The shared basename matcher — `close.ts`'s `checkScope` and guard 1c both read `SLOT_EXECUTED_BASENAMES` through it. */
+export function matchesBasename(file: string, basenames: readonly string[]): boolean {
+  const basename = file.slice(file.lastIndexOf('/') + 1).toLowerCase();
+  return basenames.some((name) => name.toLowerCase() === basename);
+}
+
+/**
+ * Whether a DECLARED entry reaches any of `patterns`. Two directions, because a declaration is not
+ * a path on disk — it is what a person wrote under `Files to touch:`, and `close.ts`'s `isDeclared`
+ * already reads a trailing `/` as "the whole subtree under it is mine":
+ *
+ *   - the declaration is (or is under) a pattern — the substring direction `matchesAnyPathPattern`
+ *     covers, e.g. `.claude/hooks/x.ts` under `.claude/hooks/`;
+ *   - the declaration is a DIRECTORY that CONTAINS a pattern — `- .claude/` reaches
+ *     `.claude/settings.json`, and `- scripts/` reaches `scripts/packager/`. A plain substring match
+ *     misses this entirely (`.claude/` does not contain `.claude/settings.json`), which let a legal
+ *     directory declaration sail past guard 1c and be discovered at close instead.
+ *
+ * The second direction matches on a SEGMENT boundary, not on a raw prefix: the declaration is
+ * normalised with one trailing `/` and the pattern must start with THAT. So `package` does not
+ * reach `package.json` (it names the directory `package/`, which holds no hard entry) while
+ * `- .claude` does reach `.claude/settings.json`. Requiring the person to have TYPED the trailing
+ * slash was the earlier shape and it was too narrow: `- .claude` and `- scripts` are how a
+ * `Files to touch:` list is actually written, and both sailed past guard 1c — the exact wasted
+ * worker this guard exists to prevent (T-31 round 2).
+ *
+ * `close.ts`'s `isDeclared` keeps requiring the literal trailing slash, deliberately: it decides
+ * whether a real changed file was AUTHORISED, so widening what a declaration covers there widens
+ * the local lane's allowlist. Here the same widening only makes a refusal fire earlier. The two
+ * need not agree because they read the declaration for opposite purposes.
+ */
+export function declarationReachesPathPattern(
+  declared: string,
+  patterns: readonly string[],
+): boolean {
+  const lowerDeclared = declared.toLowerCase();
+  const asDirectoryPrefix = lowerDeclared.endsWith('/') ? lowerDeclared : `${lowerDeclared}/`;
+  return patterns.some((pattern) => {
+    const lowerPattern = pattern.toLowerCase();
+    return lowerDeclared.includes(lowerPattern) || lowerPattern.startsWith(asDirectoryPrefix);
   });
 }
 
@@ -576,6 +799,7 @@ export const GUARD_BLOCK_REASON = {
   UNKNOWN_DEPENDENCY: 'unknown-dependency',
   SECURITY_PATH_ON_LOCAL: 'security-path-on-local',
   ATTEMPTS_EXHAUSTED: 'attempts-exhausted',
+  SLOT_EXECUTED_PATH: 'slot-executed-path',
 } as const;
 
 export type GuardBlockReason = (typeof GUARD_BLOCK_REASON)[keyof typeof GUARD_BLOCK_REASON];
@@ -682,6 +906,51 @@ function checkTriage(task: Task): GuardResult | null {
     );
   }
   return null;
+}
+
+function slotExecutedPathComment(file: string): string {
+  return (
+    `Bloqueado: la tarea declara "${file}", que alcanza ficheros que se ejecutan dentro del slot ` +
+    'durante el intento o el cierre (design.md — split-dispatcher-forbidden-paths, decisión 1: la ' +
+    'lista no está en función de su severidad sino de si algo los ejecuta). Ese cambio necesita una ' +
+    'sesión interactiva — quita la entrada de "Files to touch:" y haz esa parte del trabajo a mano.'
+  );
+}
+
+/**
+ * Guard 1c: on BOTH lanes, a task may not DECLARE a file on the hard list (`SLOT_EXECUTED_PATHS`) —
+ * that file can never be admitted, so no later guard could make it actionable (no free slot to wait
+ * for, no parent branch to push). Modeled on `checkSecurityPathOnLocal`: reads `task.filesToTouch`,
+ * matches case-insensitively, blocks with its own reason and a comment naming the offending file.
+ *
+ * Covers `SLOT_EXECUTED_BASENAMES` too, by basename at any depth — `checkScope` refuses the
+ * instruction file on both lanes, so declaring it can never be dispatched either. The basename
+ * half has no directory-containment direction: `- frontend/` does not resolve to
+ * `frontend/CLAUDE.md` without reading the filesystem, and this module is pure. Such a declaration
+ * is still refused at close, where the real diff names the file.
+ *
+ * It does NOT block on a SOFT-list declaration (`HUMAN_REVIEW_PATHS`) —
+ * that is admissible work whose pull request gets marked for human review instead
+ * (`close.ts`'s `checkScope`). And it inspects DECLARATIONS only, so a task that declares nothing
+ * passes it — the close's own scope verification over the REAL diff remains the enforcing check on
+ * both lanes; this guard exists to save a worker the four measured attempts already paid for
+ * discovering the same refusal at close.
+ *
+ * PLACED immediately after guard 1 (`checkTriage`) and before everything else (design.md decision
+ * 4): after guard 1, so a `lane:local` task with no `Files to touch:` at all reports THAT missing
+ * line, not a vacuous pass of this check; before everything else, because a task declaring a
+ * hard-list file can never be dispatched at all, and every later guard's verdict would be either
+ * unactionable or misleading for it.
+ */
+function checkDeclaredSlotExecutedPath(task: Task): GuardResult | null {
+  const offending = task.filesToTouch.find(
+    (file) =>
+      declarationReachesPathPattern(file, SLOT_EXECUTED_PATHS) ||
+      matchesBasename(file, SLOT_EXECUTED_BASENAMES),
+  );
+  return offending
+    ? block(GUARD_BLOCK_REASON.SLOT_EXECUTED_PATH, slotExecutedPathComment(offending))
+    : null;
 }
 
 /**
@@ -912,7 +1181,7 @@ function checkFreeSlot(
 // ── Entry point ───────────────────────────────────────────────────────────────
 
 /**
- * Evaluates the eight dispatch guards — the original six, plus 1b and 4b, added after the fact
+ * Evaluates the nine dispatch guards — the original six, plus 1b, 1c and 4b, added after the fact
  * (see their own doc comments) — in the fixed order the spec defines. Each guard returns `null` to
  * fall through to the next one, or a terminal `GuardResult` that short-circuits the rest. Reaching
  * the end with every guard falling through means the task is clear to launch.
@@ -944,6 +1213,10 @@ export function evaluateGuards(
 ): GuardResult {
   return (
     checkTriage(task) ??
+    // Guard 1c runs directly after guard 1 and before everything else (design.md decision 4): a
+    // task declaring a hard-list file can never be dispatched at all, so no later guard's verdict —
+    // a free-slot wait, a parent-branch push — would be anything but misleading for it.
+    checkDeclaredSlotExecutedPath(task) ??
     // After the triage checks on purpose: the granted list the caller composed includes the rule for
     // the task's declared test command, so a line the allowlist refuses must be reported as that
     // refusal rather than as whatever the (absent) rule fails to conflict with.
