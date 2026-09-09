@@ -33,7 +33,10 @@ import { type BillerCustomer } from '@src/src/app/aurora.types';
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
-        <hlm-field class="col-span-12 md:col-span-6">
+        <h4 class="col-span-full text-sm font-semibold">
+          {{ t('biller.customer.Identification') }}
+        </h4>
+        <hlm-field class="col-span-12 md:col-span-2">
           <label hlmFieldLabel>
             {{ t('biller.customer.Code') }}
             <span
@@ -55,7 +58,7 @@ import { type BillerCustomer } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('biller.customer.Name') }}
             <span
@@ -77,7 +80,7 @@ import { type BillerCustomer } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('biller.customer.Surname') }}
             <span
@@ -99,7 +102,7 @@ import { type BillerCustomer } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-2">
           <label hlmFieldLabel>
             {{ t('biller.customer.TaxId') }}
           </label>
@@ -114,7 +117,9 @@ import { type BillerCustomer } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
+        <hlm-field-separator class="col-span-full" />
+        <h4 class="col-span-full text-sm font-semibold">{{ t('biller.customer.Contact') }}</h4>
+        <hlm-field class="col-span-12 md:col-span-5">
           <label hlmFieldLabel>
             {{ t('biller.customer.Address') }}
           </label>
@@ -129,7 +134,7 @@ import { type BillerCustomer } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-3">
           <label hlmFieldLabel>
             {{ t('biller.customer.PostalCode') }}
           </label>
@@ -144,7 +149,7 @@ import { type BillerCustomer } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('biller.customer.City') }}
           </label>
@@ -159,7 +164,7 @@ import { type BillerCustomer } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('biller.customer.Country') }}
           </label>
@@ -174,7 +179,24 @@ import { type BillerCustomer } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-8">
+          <label hlmFieldLabel>
+            {{ t('biller.customer.Email') }}
+          </label>
+          <input
+            id="email"
+            [formField]="signalForm.email"
+            hlmInput
+          />
+          @for (error of signalForm.email().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field-separator class="col-span-full" />
+        <h4 class="col-span-full text-sm font-semibold">{{ t('biller.customer.Billing') }}</h4>
+        <hlm-field class="col-span-12 md:col-span-8">
           <label hlmFieldLabel>
             {{ t('biller.customer.Iban') }}
           </label>
@@ -204,7 +226,9 @@ import { type BillerCustomer } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field-separator class="col-span-full" />
+        <h4 class="col-span-full text-sm font-semibold">{{ t('biller.customer.Registration') }}</h4>
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('biller.customer.Status') }}
             <span
@@ -244,7 +268,7 @@ import { type BillerCustomer } from '@src/src/app/aurora.types';
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('biller.customer.RegisteredAt') }}
           </label>
@@ -259,7 +283,7 @@ import { type BillerCustomer } from '@src/src/app/aurora.types';
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('biller.customer.DeregisteredAt') }}
           </label>
@@ -274,21 +298,8 @@ import { type BillerCustomer } from '@src/src/app/aurora.types';
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-12">
-          <label hlmFieldLabel>
-            {{ t('biller.customer.Email') }}
-          </label>
-          <input
-            id="email"
-            [formField]="signalForm.email"
-            hlmInput
-          />
-          @for (error of signalForm.email().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
+        <hlm-field-separator class="col-span-full" />
+        <h4 class="col-span-full text-sm font-semibold">{{ t('biller.customer.Simulation') }}</h4>
         <hlm-field class="col-span-12 pt-9 md:col-span-12">
           <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
                reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
