@@ -53,7 +53,7 @@ Apply to the whole project, stack-agnostic.
 
 | Skill              | Trigger                                                                                                                                                                                                                                                        | Path                                          |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `catalyst-backlog` | Creating a task for a Medium/Complex request, queueing or releasing a task, planning a PRD, or ANY mention of backlog, Queued, Blocked, dispatcher, encolar, PRD, subtarea, `tier:` or `lane:` | `.claude/skills/catalyst-backlog/SKILL.md`    |
+| `catalyst-backlog` | Creating a task for a Medium/Complex request, queueing or releasing a task, planning a PRD, or ANY mention of backlog, Queued, Blocked, dispatcher, encolar, PRD, subtarea, milestone, `tier:` or `lane:` | `.claude/skills/catalyst-backlog/SKILL.md`    |
 
 ### Meta
 
