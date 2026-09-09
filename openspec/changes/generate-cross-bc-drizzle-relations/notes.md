@@ -39,7 +39,7 @@ sortable, filterable, searchable column on those same reads. Both cannot be true
 `relations`" means "no cross-BC column is ever usable" — settle which one is wrong, or whether
 neither is, by measurement, not by reading either side again.
 
-**Method:** `backend/src/@app/hub/app/shared/functions/hub-sanitize-eager-loads-vs-relation-order.measurement.spec.ts`
+**Method:** `backend/src/@app/hub/app/shared/functions/hub-sanitize-eager-loads-vs-relation-order.spec.ts`
 (new file, added for this measurement) exercises the REAL `hubSanitizeEagerLoads()` and the REAL
 `DrizzleCriteria` (`@aurorajs.dev/core-back`) — the exact composition `HubPaginateAppsHandler.main()`
 runs in production — with a `QueryStatement` that requests BOTH an eager-load of `application`
