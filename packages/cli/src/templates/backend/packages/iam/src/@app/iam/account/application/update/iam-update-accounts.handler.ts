@@ -3,11 +3,29 @@
  * @source cliter/iam/account.aurora.yaml
  */
 import { IamAccount, IamUpdateAccountsInput } from '@api/graphql';
-import { IamGetAccountsService, IamUpdateAccountsService } from '@app/iam/account';
+import {
+  IamCountAccountService,
+  IamGetAccountsService,
+  IamUpdateAccountsService,
+} from '@app/iam/account';
 import { IamAccountFieldSchema } from '@app/iam/account/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+
+// `mergeQueryConstraintStatement` deep-merges `constraint` OVER `queryStatement` (last source
+// wins on scalar keys), and this endpoint's resolver/controller take `constraint` straight from
+// the caller — it is NOT purely server-side scope here. A read used to DESCRIBE an offender must
+// therefore not carry the caller's `constraint.limit`/`offset`/`order`/`aggregation` into its own
+// bounded window. `@aurorajs.dev/core-back` only uses lodash's `omit` for this internally
+// (`drizzle-base.repository.ts`) and does not re-export it, and lodash is not a direct dependency
+// of this app — plain destructuring avoids adding one. `where` is deliberately NOT stripped: it
+// is the caller's legitimate scope and the write honours it, so the description read must too.
+function stripWindowingKeys(statement?: QueryStatement): QueryStatement | undefined {
+  if (!statement) return statement;
+  const { limit, offset, order, aggregation, ...rest } = statement;
+  return rest;
+}
 
 @Injectable()
 export class IamUpdateAccountsHandler {
@@ -15,6 +33,7 @@ export class IamUpdateAccountsHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly updateService: IamUpdateAccountsService,
     private readonly getService: IamGetAccountsService,
+    private readonly countService: IamCountAccountService,
   ) {}
 
   @EmitEvent('iam.account.updated')
@@ -25,6 +44,71 @@ export class IamUpdateAccountsHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamAccount[]> {
+    // #region type immutability (product decision: no conversion path — delete + recreate instead)
+    // A bulk update has no single "existing" record to diff against: one SQL statement
+    // is applied to every account the filter matches, so a mismatch on ANY matched row
+    // must abort the whole batch — there is no way to persist "everyone except that row".
+    //
+    // TWO CHANNELS CAN CARRY PAGINATION INTO A GUARD READ, NOT ONE. `get` forwards
+    // `limit`/`offset` to the SQL (`toRqbFindConfig`), but `update` compiles ONLY `where`
+    // (`compileWhereSql`) — an `UPDATE ... WHERE` has no window to forward. So (1) `queryStatement`
+    // — this handler's own statement — must never be forwarded unmodified into a guard read, and
+    // (2) `constraint`, even though the two-parameter convention treats it as "server-side scope,
+    // forwarded unchanged", is CLIENT-SUPPLIED on this endpoint's resolver/controller and gets
+    // merged OVER `queryStatement` by `mergeQueryConstraintStatement` (`merge({}, query,
+    // constraint)` — the last source wins on scalar keys). A caller who cannot smuggle pagination
+    // through `query` can still send `constraint: { offset: 999999 }`, or the more direct
+    // `constraint: { limit: 0 }`, which overrides ANY literal bound this handler sets. Neither
+    // channel can be neutralised by picking a cleverer literal or a bigger `limit` — a bound is
+    // still a bound the caller's own input can override.
+    //
+    // THE FIX SEPARATES THE VERDICT FROM THE MESSAGE. DECIDE with an operation pagination cannot
+    // attach to at all: `IamCountAccountService` → `executeCount` → `connection.$count(this.table,
+    // this.compileWhereSql(translation))` compiles WHERE ONLY — there is no `limit`/`offset`
+    // parameter for either channel to poison, by construction, not by remembering to strip one.
+    // Only once the count proves an offender exists do we run a SECOND, separately bounded read
+    // (`limit: 1`) purely to DESCRIBE it for the error message — that read strips the caller's
+    // `constraint.limit`/`offset`/`order`/`aggregation` (never its `where`, which is legitimate
+    // scope the write honours and the description must too). If a poisoned `constraint` still
+    // blinds this second read, the message loses the offending id — the gate has already fired.
+    if (payload.type !== undefined) {
+      const mismatchWhere = queryStatement?.where
+        ? { and: [queryStatement.where, { type: { ne: payload.type } }] }
+        : { type: { ne: payload.type } };
+
+      const offenderCount = await this.countService.main(
+        { where: mismatchWhere },
+        constraint,
+        handlerMeta,
+      );
+
+      if (offenderCount > 0) {
+        const [mismatched] = await this.getService.main(
+          { where: mismatchWhere, limit: 1 },
+          stripWindowingKeys(constraint),
+          handlerMeta,
+        );
+
+        if (mismatched) {
+          throw new ConflictException({
+            message: `The account type cannot be changed once created (affected account: ${mismatched.id}, current: ${mismatched.type})`,
+            translation: 'iam.error.typeImmutableBulk',
+            placeholders: { id: mismatched.id, type: mismatched.type },
+          });
+        }
+
+        // The count already proved an offender exists — this is NOT "no offender", it is "the
+        // describe read could not name one" (e.g. a poisoned `constraint` blinded it too). Do
+        // not interpolate an unknown id; use the placeholder-less key instead.
+        throw new ConflictException({
+          message:
+            'The account type cannot be changed once created for at least one of the matched accounts',
+          translation: 'iam.error.typeImmutableBulkUnidentified',
+        });
+      }
+    }
+    // #endregion
+
     await this.updateService.main(payload, queryStatement, constraint, handlerMeta);
 
     return await this.getService.main(queryStatement, constraint, handlerMeta);
