@@ -79,15 +79,15 @@ describe('buildSlotsTable', () => {
   it('lists only occupied slots, matching each to its lock for the started timestamp', () => {
     const rows = buildSlotsTable(
       [
-        slot({ name: 'dispatch-a', lane: LANE.LOCAL, taskId: 'AU-1', pid: 111 }),
+        slot({ name: 'dispatch-a', lane: LANE.LOCAL, taskId: 'T-1', pid: 111 }),
         slot({ name: 'dispatch-b' }),
       ],
-      [lock({ taskId: 'AU-1', startedAt: '2026-09-06T12:00:00.000Z' })],
+      [lock({ taskId: 'T-1', startedAt: '2026-09-06T12:00:00.000Z' })],
     );
     assert.deepEqual(rows, [
       {
         slot: 'dispatch-a',
-        task: 'AU-1',
+        task: 'T-1',
         lane: 'local',
         pid: '111',
         started: '2026-09-06T12:00:00.000Z',
@@ -100,9 +100,9 @@ describe('buildSlotsTable', () => {
   });
 
   it('tolerates a busy slot with no matching lock (started blank rather than throwing)', () => {
-    const rows = buildSlotsTable([slot({ lane: LANE.FRONTIER, taskId: 'AU-9', pid: 222 })], []);
+    const rows = buildSlotsTable([slot({ lane: LANE.FRONTIER, taskId: 'T-9', pid: 222 })], []);
     assert.deepEqual(rows, [
-      { slot: 'dispatch-a', task: 'AU-9', lane: 'frontier', pid: '222', started: '' },
+      { slot: 'dispatch-a', task: 'T-9', lane: 'frontier', pid: '222', started: '' },
     ]);
   });
 });
@@ -116,7 +116,7 @@ describe('formatSlotsTable', () => {
     const output = formatSlotsTable([
       {
         slot: 'dispatch-a',
-        task: 'AU-1',
+        task: 'T-1',
         lane: 'local',
         pid: '111',
         started: '2026-09-06T12:00:00.000Z',
@@ -125,17 +125,17 @@ describe('formatSlotsTable', () => {
     const lines = output.split('\n');
     assert.equal(lines.length, 2);
     assert.match(lines[0], /^slot\s+task\s+lane\s+pid\s+started$/);
-    assert.match(lines[1], /^dispatch-a\s+AU-1\s+local\s+111\s+2026-09-06T12:00:00\.000Z$/);
+    assert.match(lines[1], /^dispatch-a\s+T-1\s+local\s+111\s+2026-09-06T12:00:00\.000Z$/);
   });
 
   it('aligns columns across multiple rows of differing width', () => {
     const output = formatSlotsTable([
-      { slot: 'dispatch-a', task: 'AU-1', lane: 'local', pid: '111', started: 't1' },
-      { slot: 'dispatch-b', task: 'AU-100', lane: 'frontier', pid: '2', started: 't2' },
+      { slot: 'dispatch-a', task: 'T-1', lane: 'local', pid: '111', started: 't1' },
+      { slot: 'dispatch-b', task: 'T-100', lane: 'frontier', pid: '2', started: 't2' },
     ]);
     const lines = output.split('\n');
-    // The "task" column must be padded to fit "AU-100" (6 chars) even on the AU-1 row.
-    assert.ok(lines[1].startsWith('dispatch-a  AU-1   '));
+    // The "task" column must be padded to fit "T-100" (6 chars) even on the T-1 row.
+    assert.ok(lines[1].startsWith('dispatch-a  T-1   '));
   });
 });
 
@@ -175,7 +175,7 @@ describe('readNewBytes', () => {
   });
 });
 
-// ── followTick (AU-8 point 1: stop-on-lock-disappearance, with a final flush) ───
+// ── followTick (T-8 point 1: stop-on-lock-disappearance, with a final flush) ───
 
 describe('followTick', () => {
   it('keeps following (done: false) while the lock is still there, even with nothing new to read', () => {
@@ -240,7 +240,7 @@ describe('followTick', () => {
   });
 });
 
-// ── followFile (AU-8 defects 9 and 10: the poll-scheduling glue itself) ────────
+// ── followFile (T-8 defects 9 and 10: the poll-scheduling glue itself) ────────
 
 /**
  * A `PollScheduler` a test can drive by hand: `schedule` captures the tick callback instead of

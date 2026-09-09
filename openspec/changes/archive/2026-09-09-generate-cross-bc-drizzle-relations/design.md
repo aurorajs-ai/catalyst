@@ -112,4 +112,4 @@ Two additional gates apply and are materialized as tasks by the project's OpenSp
 ## Open Questions
 
 - Whether the two remaining runtime failures are fully closed by the generator alone, or whether `hub.app.accounts` also needs the pivot's reverse entry to satisfy the relational query builder's requirement that a bare many-relation's target declare the reverse `one`. The emitted entries carry explicit `from`/`to` precisely to avoid that coupling, so the expected answer is "the generator alone is enough" — confirmable during apply without changing the specs or the task breakdown.
-- Whether the 7 declared cross-BC relations with no UI consumer should be reported by the same skip mechanism as unresolvable ones, as a distinct "resolvable but unused" signal. Deferrable: it changes no requirement here, and their deletion belongs to AU-4.3.
+- Whether the 7 declared cross-BC relations with no UI consumer should be reported by the same skip mechanism as unresolvable ones, as a distinct "resolvable but unused" signal. Deferrable: it changes no requirement here, and their deletion belongs to T-4.3.

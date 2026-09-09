@@ -12,7 +12,7 @@
  * fragment, which every query on this aggregate spreads. A regeneration restores both, and without
  * this file nothing fails — the symptom is silent and total.
  *
- * The real fix belongs to the generator. See `docs/PRD-RELACIONES-CRUZADAS.md` (backlog AU-4).
+ * The real fix belongs to the generator. See `docs/PRD-RELACIONES-CRUZADAS.md` (backlog T-4).
  */
 import '@angular/compiler';
 import { getRelationsNode } from '@aurora';

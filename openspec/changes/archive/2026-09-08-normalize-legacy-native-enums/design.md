@@ -80,7 +80,7 @@ en lugar de aprovechar un diff de modelo real (D2).
 
 ### D2 — Carpeta creada con `db:generate --custom`, nunca con el snapshot copiado a mano
 
-Version anterior de esta decision (descartada tras el intento 1 de AU-6.1): copiar a mano el
+Version anterior de esta decision (descartada tras el intento 1 de T-6.1): copiar a mano el
 `snapshot.json` de la carpeta previa. Se descarta porque el fichero pesa cientos de KB y una copia
 via Read/Write de un agente sale truncada — el intento 1 dejo un `snapshot.json` de 167 bytes en vez
 de los ~430 KB reales, y la causa no se detecto hasta revisar la carpeta a mano.
@@ -112,7 +112,7 @@ tolera una carpeta sin snapshot en la cadena, y la pregunta ya no es un Open Que
 diseño: como el paso 1 de este mismo D2 genera `snapshot.json` siempre, vía `db:generate --custom`,
 la respuesta no cambia el procedimiento en ningún caso.
 
-Registro del intento de comprobarlo (subtarea `tools`, AU-6.1, 2026-09-08): quitar el
+Registro del intento de comprobarlo (subtarea `tools`, T-6.1, 2026-09-08): quitar el
 `snapshot.json` recién generado, ejecutar `pnpm --filter aurora-back db:check`, y restaurarlo
 después. El worker headless de esta subtarea no tuvo ninguna herramienta permitida para mover o
 borrar un fichero fuera de los comandos declarados en la tarea — ni `mv`/`rm` (denegados por el modo
@@ -288,7 +288,7 @@ huérfano. Medido el 2026-09-08 con la consulta de catálogo de D5 sobre la base
 `backend/.env`): `pg_type` lista diez tipos `typtype = 'e'` en `public`, y ningún `pg_attribute` vivo
 apunta a ese cuarto tipo — la columna o la tabla que lo usaba desapareció en una iteración anterior
 del BC. Por el segundo desenlace de D4 basta su `DROP TYPE IF EXISTS` sin `CASCADE`, añadido a la
-migración de esta subtarea. El worker headless de AU-6.3 no pudo ejecutar la consulta: no hay `psql`
+migración de esta subtarea. El worker headless de T-6.3 no pudo ejecutar la consulta: no hay `psql`
 en el entorno y `backend/scripts/db/` no expone ningún comando de SQL de solo lectura.
 
 Cerrada (ya no es una pregunta abierta del diseño): si `drizzle-kit` tolera una carpeta de migración

@@ -67,7 +67,7 @@ function makeTask(overrides: Partial<Task> & { id: string }): Task {
     dependsOn: [],
     attempts: 1,
     priority: 0,
-    // Both fresh by default (AU-8 defect 4, 2026-09-08): `task-view.ts`'s real parser now falls
+    // Both fresh by default (T-8 defect 4, 2026-09-08): `task-view.ts`'s real parser now falls
     // back `updatedAt` to `createdAt` when a task carries no `Updated:` line, so a fixture with a
     // sane, non-zero `createdAt` needs no separate compensation for the point-10 orphan check any
     // more — a mismatched `createdAt: 0` / `updatedAt: NOW` pair here would just re-hide the same
@@ -124,7 +124,7 @@ function makeCollaborators(input: {
   branchHasUnmergedCommits?: (branch: string, baseRef: string) => boolean;
   hasAttemptDir?: (taskId: string) => boolean;
   orphanInProgressThresholdMs?: number;
-  /** Task ids whose close-attempt marker (AU-8 defect 3) already exists before this pass runs. */
+  /** Task ids whose close-attempt marker (T-8 defect 3) already exists before this pass runs. */
   closeAttemptAlreadyEnqueued?: string[];
 }): FakeCollaborators {
   const calls: string[] = [];
@@ -179,7 +179,7 @@ function makeCollaborators(input: {
         statusEdits.push({ id, status });
         calls.push(`setStatus(${id},${status})`);
         // The real `MaintenanceBacklog.setStatus` carries an optional comment (a `--comment` on the
-        // same `backlog task edit`), and several AU-8 tests assert its TEXT — recorded into the same
+        // same `backlog task edit`), and several T-8 tests assert its TEXT — recorded into the same
         // `comments` list a bare `ctx.backlog.comment()` call fills, so a test can read either kind
         // of comment through one accessor without caring which call produced it.
         if (comment) {
@@ -255,32 +255,32 @@ function makeCollaborators(input: {
 describe('runMaintenance — dead lock sweep', () => {
   it('releases a lock whose PID is dead, and releases its slot', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-1', 999)],
-      locks: [makeLock({ taskId: 'AU-1', pid: 999 })],
-      tasks: [makeTask({ id: 'AU-1' })],
+      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+      locks: [makeLock({ taskId: 'T-1', pid: 999 })],
+      tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => false,
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.releasedLocks, ['AU-1']);
-    assert.deepEqual(collaborators.lockRemovals(), ['AU-1']);
+    assert.deepEqual(result.releasedLocks, ['T-1']);
+    assert.deepEqual(collaborators.lockRemovals(), ['T-1']);
     assert.equal(collaborators.slotsAfter().slots[0].taskId, null);
   });
 
   it('releases a lock whose heartbeat exceeded the TTL, even with a live PID', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-1', 111)],
+      slots: [busySlot('dispatch-a', 'local', 'T-1', 111)],
       locks: [
-        makeLock({ taskId: 'AU-1', heartbeatAt: new Date(NOW - TTL_MS - 1_000).toISOString() }),
+        makeLock({ taskId: 'T-1', heartbeatAt: new Date(NOW - TTL_MS - 1_000).toISOString() }),
       ],
-      tasks: [makeTask({ id: 'AU-1' })],
+      tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => true,
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.releasedLocks, ['AU-1']);
+    assert.deepEqual(result.releasedLocks, ['T-1']);
   });
 
   // J15: the release is a TRANSFORM replayed against the registry at the end of the pass, so by
@@ -288,9 +288,9 @@ describe('runMaintenance — dead lock sweep', () => {
   // snapshot that still names the slot — asserting only that both happened would pass either way.
   it('detaches the worktree BEFORE the slot entry stops naming it', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-1', 999)],
-      locks: [makeLock({ taskId: 'AU-1', pid: 999 })],
-      tasks: [makeTask({ id: 'AU-1' })],
+      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+      locks: [makeLock({ taskId: 'T-1', pid: 999 })],
+      tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => false,
     });
 
@@ -308,16 +308,16 @@ describe('runMaintenance — dead lock sweep', () => {
 
   it('keeps a lock alive when the PID lives and the heartbeat is within the TTL', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-1', 111)],
-      locks: [makeLock({ taskId: 'AU-1' })],
-      tasks: [makeTask({ id: 'AU-1' })],
+      slots: [busySlot('dispatch-a', 'local', 'T-1', 111)],
+      locks: [makeLock({ taskId: 'T-1' })],
+      tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => true,
     });
 
     const result = runMaintenance(collaborators.ctx);
 
     assert.deepEqual(result.releasedLocks, []);
-    assert.equal(collaborators.slotsAfter().slots[0].taskId, 'AU-1');
+    assert.equal(collaborators.slotsAfter().slots[0].taskId, 'T-1');
   });
 });
 
@@ -326,14 +326,14 @@ describe('runMaintenance — dead lock sweep', () => {
 describe('runMaintenance — orphan slot release', () => {
   it('releases a slot that is occupied but has no lock at all', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-b', 'frontier', 'AU-2', 222)],
+      slots: [busySlot('dispatch-b', 'frontier', 'T-2', 222)],
       locks: [],
-      tasks: [makeTask({ id: 'AU-2' })],
+      tasks: [makeTask({ id: 'T-2' })],
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.releasedOrphanSlots, ['AU-2']);
+    assert.deepEqual(result.releasedOrphanSlots, ['T-2']);
     assert.equal(collaborators.slotsAfter().slots[0].taskId, null);
   });
 });
@@ -345,14 +345,14 @@ describe('runMaintenance — merged PR moves a task to Done', () => {
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'AU-3', status: TASK_STATUS.IN_PROGRESS })],
-      isPrMerged: (branch) => branch === 'task/AU-3',
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS })],
+      isPrMerged: (branch) => branch === 'task/T-3',
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.movedToDone, ['AU-3']);
-    assert.deepEqual(collaborators.statusEdits(), [{ id: 'AU-3', status: TASK_STATUS.DONE }]);
+    assert.deepEqual(result.movedToDone, ['T-3']);
+    assert.deepEqual(collaborators.statusEdits(), [{ id: 'T-3', status: TASK_STATUS.DONE }]);
   });
 
   // K9: a retry runs on the SAME branch, and the previous attempt's PR may already be merged. This
@@ -361,11 +361,11 @@ describe('runMaintenance — merged PR moves a task to Done', () => {
   // running against a closed task. An alive lock means a live attempt: this step is not its judge.
   it('leaves a task with a LIVE worker alone, even when a previous attempt PR is merged', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-3', 111)],
-      locks: [makeLock({ taskId: 'AU-3' })],
-      tasks: [makeTask({ id: 'AU-3', status: TASK_STATUS.IN_PROGRESS })],
+      slots: [busySlot('dispatch-a', 'local', 'T-3', 111)],
+      locks: [makeLock({ taskId: 'T-3' })],
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS })],
       isPidAlive: () => true,
-      isPrMerged: (branch) => branch === 'task/AU-3',
+      isPrMerged: (branch) => branch === 'task/T-3',
     });
 
     const result = runMaintenance(collaborators.ctx);
@@ -381,7 +381,7 @@ describe('runMaintenance — merged PR moves a task to Done', () => {
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'AU-3', status: TASK_STATUS.IN_PROGRESS })],
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS })],
       isPrMerged: () => false,
     });
 
@@ -391,23 +391,23 @@ describe('runMaintenance — merged PR moves a task to Done', () => {
   });
 });
 
-// ── AU-8 point 5: branch cleanup once a task reaches Done ─────────────────────
+// ── T-8 point 5: branch cleanup once a task reaches Done ─────────────────────
 
 describe('runMaintenance — branch cleanup on Done', () => {
   it('deletes the local and remote task/<id> branch once the merged-PR check moves the task to Done', () => {
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'AU-3', status: TASK_STATUS.IN_PROGRESS })],
-      isPrMerged: (branch) => branch === 'task/AU-3',
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS })],
+      isPrMerged: (branch) => branch === 'task/T-3',
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.movedToDone, ['AU-3']);
-    assert.deepEqual(result.cleanedUpBranches, ['AU-3']);
-    assert.deepEqual(collaborators.deletedLocalBranches(), ['task/AU-3']);
-    assert.deepEqual(collaborators.deletedRemoteBranches(), ['task/AU-3']);
+    assert.deepEqual(result.movedToDone, ['T-3']);
+    assert.deepEqual(result.cleanedUpBranches, ['T-3']);
+    assert.deepEqual(collaborators.deletedLocalBranches(), ['task/T-3']);
+    assert.deepEqual(collaborators.deletedRemoteBranches(), ['task/T-3']);
   });
 
   // Defect 7 (2026-09-08): a failed remote delete used to be swallowed identically to an
@@ -418,22 +418,22 @@ describe('runMaintenance — branch cleanup on Done', () => {
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'AU-3', status: TASK_STATUS.IN_PROGRESS })],
-      isPrMerged: (branch) => branch === 'task/AU-3',
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS })],
+      isPrMerged: (branch) => branch === 'task/T-3',
       deleteRemoteBranchResult: () => REMOTE_BRANCH_DELETE_RESULT.FAILED,
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.movedToDone, ['AU-3'], 'the task still reaches Done on its own merit');
+    assert.deepEqual(result.movedToDone, ['T-3'], 'the task still reaches Done on its own merit');
     assert.deepEqual(
       result.cleanedUpBranches,
       [],
       'a failed remote delete must not read as cleaned up',
     );
     // The local ref is still removed — only the REMOTE outcome gates the result.
-    assert.deepEqual(collaborators.deletedLocalBranches(), ['task/AU-3']);
-    assert.deepEqual(collaborators.deletedRemoteBranches(), ['task/AU-3']);
+    assert.deepEqual(collaborators.deletedLocalBranches(), ['task/T-3']);
+    assert.deepEqual(collaborators.deletedRemoteBranches(), ['task/T-3']);
   });
 
   // The mirror case: an ALREADY-ABSENT remote ref (GitHub's own auto-delete beat this pass to it)
@@ -442,14 +442,14 @@ describe('runMaintenance — branch cleanup on Done', () => {
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'AU-3', status: TASK_STATUS.IN_PROGRESS })],
-      isPrMerged: (branch) => branch === 'task/AU-3',
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS })],
+      isPrMerged: (branch) => branch === 'task/T-3',
       deleteRemoteBranchResult: () => REMOTE_BRANCH_DELETE_RESULT.ALREADY_GONE,
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.cleanedUpBranches, ['AU-3']);
+    assert.deepEqual(result.cleanedUpBranches, ['T-3']);
   });
 
   it('deletes the branch of a PARENT the recompute step itself closes', () => {
@@ -457,21 +457,21 @@ describe('runMaintenance — branch cleanup on Done', () => {
       slots: [],
       locks: [],
       tasks: [
-        makeTask({ id: 'AU-10', status: TASK_STATUS.IN_PROGRESS }),
-        makeTask({ id: 'AU-11', parentId: 'AU-10', status: TASK_STATUS.DONE }),
+        makeTask({ id: 'T-10', status: TASK_STATUS.IN_PROGRESS }),
+        makeTask({ id: 'T-11', parentId: 'T-10', status: TASK_STATUS.DONE }),
       ],
-      isPrMerged: (branch) => branch === 'task/AU-10',
+      isPrMerged: (branch) => branch === 'task/T-10',
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    // Step 3's generic merged-PR check catches AU-10 directly (it is In Progress with its own
+    // Step 3's generic merged-PR check catches T-10 directly (it is In Progress with its own
     // merged PR) — the SAME path a leaf task takes. `recomputeParent` never runs a second
     // transition on top of it (see the "never double-transitions" test above), so the branch
     // cleanup fires exactly once, from step 3, not from the parent-recompute step.
-    assert.deepEqual(result.movedToDone, ['AU-10']);
-    assert.deepEqual(result.cleanedUpBranches, ['AU-10']);
-    assert.deepEqual(collaborators.deletedLocalBranches(), ['task/AU-10']);
+    assert.deepEqual(result.movedToDone, ['T-10']);
+    assert.deepEqual(result.cleanedUpBranches, ['T-10']);
+    assert.deepEqual(collaborators.deletedLocalBranches(), ['task/T-10']);
   });
 
   // The task's own wording: "Nunca en Blocked" — a task the dead-worker sweep blocks is the one
@@ -479,16 +479,16 @@ describe('runMaintenance — branch cleanup on Done', () => {
   // will come back to.
   it('never deletes a branch when a task moves to Blocked', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-1', 999)],
-      locks: [makeLock({ taskId: 'AU-1', pid: 999 })],
-      tasks: [makeTask({ id: 'AU-1' })],
+      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+      locks: [makeLock({ taskId: 'T-1', pid: 999 })],
+      tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => false,
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.releasedLocks, ['AU-1']);
-    assert.deepEqual(collaborators.statusEdits(), [{ id: 'AU-1', status: TASK_STATUS.BLOCKED }]);
+    assert.deepEqual(result.releasedLocks, ['T-1']);
+    assert.deepEqual(collaborators.statusEdits(), [{ id: 'T-1', status: TASK_STATUS.BLOCKED }]);
     assert.deepEqual(result.cleanedUpBranches, []);
     assert.deepEqual(collaborators.deletedLocalBranches(), []);
     assert.deepEqual(collaborators.deletedRemoteBranches(), []);
@@ -498,7 +498,7 @@ describe('runMaintenance — branch cleanup on Done', () => {
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'AU-3', status: TASK_STATUS.IN_PROGRESS })],
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS })],
       isPrMerged: () => false,
     });
 
@@ -508,28 +508,28 @@ describe('runMaintenance — branch cleanup on Done', () => {
     assert.deepEqual(collaborators.deletedRemoteBranches(), []);
   });
 
-  // The remaining AU-8 point 5 data-loss path (2026-09-08), the exact AU-6.3 shape: a `gh` outage
-  // makes the dead-worker rescue (step 1) push WIP commits onto task/AU-20, whose PR was in fact
+  // The remaining T-8 point 5 data-loss path (2026-09-08), the exact T-6.3 shape: a `gh` outage
+  // makes the dead-worker rescue (step 1) push WIP commits onto task/T-20, whose PR was in fact
   // already merged (defect 8's deliberate `unknown` → still-push behaviour, which must stay). `gh`
   // then recovers, step 3 reads `merged`, and — before this fix — deleted both refs unconditionally,
   // destroying those commits outright rather than merely stranding them. Before this fix,
   // `branchHasUnmergedCommits` did not exist at all and `cleanupBranchOnDone` always deleted once
-  // the PR read merged, so this assertion FAILS against that code: `cleanedUpBranches` held `AU-20`
+  // the PR read merged, so this assertion FAILS against that code: `cleanedUpBranches` held `T-20`
   // and both branches were deleted.
   it('refuses to delete a Done task branch that carries commits not reachable from its base', () => {
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'AU-20', status: TASK_STATUS.IN_PROGRESS })],
-      isPrMerged: (branch) => branch === 'task/AU-20',
+      tasks: [makeTask({ id: 'T-20', status: TASK_STATUS.IN_PROGRESS })],
+      isPrMerged: (branch) => branch === 'task/T-20',
       // Simulates the rescue push having landed a WIP commit after the merge: git confirms the
       // branch is NOT fully contained in its base.
-      branchHasUnmergedCommits: (branch) => branch === 'task/AU-20',
+      branchHasUnmergedCommits: (branch) => branch === 'task/T-20',
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.movedToDone, ['AU-20'], 'the task still reaches Done on its own merit');
+    assert.deepEqual(result.movedToDone, ['T-20'], 'the task still reaches Done on its own merit');
     assert.deepEqual(
       result.cleanedUpBranches,
       [],
@@ -537,7 +537,7 @@ describe('runMaintenance — branch cleanup on Done', () => {
     );
     assert.deepEqual(
       result.branchCleanupRefused,
-      ['AU-20'],
+      ['T-20'],
       'the refusal must be reported, distinct from cleanedUpBranches and from a delete failure',
     );
     assert.deepEqual(
@@ -546,14 +546,14 @@ describe('runMaintenance — branch cleanup on Done', () => {
       'neither ref may be touched once the branch fails the safety check',
     );
     assert.deepEqual(collaborators.deletedRemoteBranches(), []);
-    // Two comments land on AU-20: the setStatus one from moving it to Done, and this refusal's
+    // Two comments land on T-20: the setStatus one from moving it to Done, and this refusal's
     // own — matched by its content, not just the id, since `.find` on id alone would silently pick
     // whichever comment happens to come first.
     const comment =
       collaborators
         .comments()
-        .find((entry) => entry.id === 'AU-20' && /NO borrada/.test(entry.comment))?.comment ?? '';
-    assert.match(comment, /task\/AU-20/, 'the comment must name the branch');
+        .find((entry) => entry.id === 'T-20' && /NO borrada/.test(entry.comment))?.comment ?? '';
+    assert.match(comment, /task\/T-20/, 'the comment must name the branch');
     assert.match(comment, /origin\/main/, 'the comment must name the base it was compared against');
   });
 
@@ -561,17 +561,17 @@ describe('runMaintenance — branch cleanup on Done', () => {
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'AU-20', status: TASK_STATUS.IN_PROGRESS })],
-      isPrMerged: (branch) => branch === 'task/AU-20',
+      tasks: [makeTask({ id: 'T-20', status: TASK_STATUS.IN_PROGRESS })],
+      isPrMerged: (branch) => branch === 'task/T-20',
       branchHasUnmergedCommits: () => false,
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.cleanedUpBranches, ['AU-20']);
+    assert.deepEqual(result.cleanedUpBranches, ['T-20']);
     assert.deepEqual(result.branchCleanupRefused, []);
-    assert.deepEqual(collaborators.deletedLocalBranches(), ['task/AU-20']);
-    assert.deepEqual(collaborators.deletedRemoteBranches(), ['task/AU-20']);
+    assert.deepEqual(collaborators.deletedLocalBranches(), ['task/T-20']);
+    assert.deepEqual(collaborators.deletedRemoteBranches(), ['task/T-20']);
   });
 
   // A subtask's base is its PARENT's branch, never `main` — comparing against `main` would report
@@ -582,15 +582,15 @@ describe('runMaintenance — branch cleanup on Done', () => {
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'AU-21', parentId: 'AU-10', status: TASK_STATUS.IN_PROGRESS })],
-      isPrMerged: (branch) => branch === 'task/AU-21',
+      tasks: [makeTask({ id: 'T-21', parentId: 'T-10', status: TASK_STATUS.IN_PROGRESS })],
+      isPrMerged: (branch) => branch === 'task/T-21',
       branchHasUnmergedCommits: () => false,
     });
 
     runMaintenance(collaborators.ctx);
 
     assert.deepEqual(collaborators.branchCleanupChecks(), [
-      { branch: 'task/AU-21', baseRef: 'origin/task/AU-10' },
+      { branch: 'task/T-21', baseRef: 'origin/task/T-10' },
     ]);
   });
 
@@ -600,47 +600,47 @@ describe('runMaintenance — branch cleanup on Done', () => {
       slots: [],
       locks: [],
       tasks: [
-        makeTask({ id: 'AU-30', status: TASK_STATUS.TO_DO }),
-        makeTask({ id: 'AU-31', parentId: 'AU-30', status: TASK_STATUS.DONE }),
+        makeTask({ id: 'T-30', status: TASK_STATUS.TO_DO }),
+        makeTask({ id: 'T-31', parentId: 'T-30', status: TASK_STATUS.DONE }),
       ],
-      isPrMerged: (branch) => branch === 'task/AU-30',
-      mergedState: (branch) => (branch === 'task/AU-30' ? 'merged' : 'not-merged'),
-      branchHasUnmergedCommits: (branch) => branch === 'task/AU-30',
+      isPrMerged: (branch) => branch === 'task/T-30',
+      mergedState: (branch) => (branch === 'task/T-30' ? 'merged' : 'not-merged'),
+      branchHasUnmergedCommits: (branch) => branch === 'task/T-30',
     });
 
     const result = runMaintenance(collaborators.ctx);
 
     assert.deepEqual(result.recomputedParents, [
-      { id: 'AU-30', from: TASK_STATUS.TO_DO, to: TASK_STATUS.DONE },
+      { id: 'T-30', from: TASK_STATUS.TO_DO, to: TASK_STATUS.DONE },
     ]);
     assert.deepEqual(result.cleanedUpBranches, []);
-    assert.deepEqual(result.branchCleanupRefused, ['AU-30']);
+    assert.deepEqual(result.branchCleanupRefused, ['T-30']);
     assert.deepEqual(collaborators.deletedLocalBranches(), []);
     assert.deepEqual(collaborators.deletedRemoteBranches(), []);
   });
 });
 
-// ── AU-8 point 7: a hand-written Done never merged is reverted ────────────────
+// ── T-8 point 7: a hand-written Done never merged is reverted ────────────────
 
 describe('runMaintenance — hand-written Done reverted when its PR is not merged', () => {
   it('reverts a Done task to In Progress when its branch exists but GitHub does not report the PR merged', () => {
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'AU-9', status: TASK_STATUS.DONE })],
-      branchExists: (branch) => branch === 'task/AU-9',
+      tasks: [makeTask({ id: 'T-9', status: TASK_STATUS.DONE })],
+      branchExists: (branch) => branch === 'task/T-9',
       mergedState: () => 'not-merged',
       prState: () => 'OPEN',
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.revertedHandwrittenDone, ['AU-9']);
+    assert.deepEqual(result.revertedHandwrittenDone, ['T-9']);
     assert.deepEqual(collaborators.statusEdits(), [
-      { id: 'AU-9', status: TASK_STATUS.IN_PROGRESS },
+      { id: 'T-9', status: TASK_STATUS.IN_PROGRESS },
     ]);
-    const comment = collaborators.comments().find((entry) => entry.id === 'AU-9')?.comment ?? '';
-    assert.match(comment, /task\/AU-9/, 'the comment must name the branch');
+    const comment = collaborators.comments().find((entry) => entry.id === 'T-9')?.comment ?? '';
+    assert.match(comment, /task\/T-9/, 'the comment must name the branch');
     assert.match(comment, /OPEN/, 'the comment must name the PR state GitHub reported');
   });
 
@@ -648,7 +648,7 @@ describe('runMaintenance — hand-written Done reverted when its PR is not merge
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'AU-9', status: TASK_STATUS.DONE })],
+      tasks: [makeTask({ id: 'T-9', status: TASK_STATUS.DONE })],
       branchExists: () => false,
     });
 
@@ -662,9 +662,9 @@ describe('runMaintenance — hand-written Done reverted when its PR is not merge
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'AU-9', status: TASK_STATUS.DONE })],
-      branchExists: (branch) => branch === 'task/AU-9',
-      mergedState: (branch) => (branch === 'task/AU-9' ? 'merged' : 'unknown'),
+      tasks: [makeTask({ id: 'T-9', status: TASK_STATUS.DONE })],
+      branchExists: (branch) => branch === 'task/T-9',
+      mergedState: (branch) => (branch === 'task/T-9' ? 'merged' : 'unknown'),
     });
 
     const result = runMaintenance(collaborators.ctx);
@@ -677,19 +677,19 @@ describe('runMaintenance — hand-written Done reverted when its PR is not merge
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'AU-3', status: TASK_STATUS.IN_PROGRESS })],
-      isPrMerged: (branch) => branch === 'task/AU-3',
-      branchExists: (branch) => branch === 'task/AU-3',
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS })],
+      isPrMerged: (branch) => branch === 'task/T-3',
+      branchExists: (branch) => branch === 'task/T-3',
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.movedToDone, ['AU-3']);
+    assert.deepEqual(result.movedToDone, ['T-3']);
     assert.deepEqual(result.revertedHandwrittenDone, []);
-    assert.deepEqual(collaborators.statusEdits(), [{ id: 'AU-3', status: TASK_STATUS.DONE }]);
+    assert.deepEqual(collaborators.statusEdits(), [{ id: 'T-3', status: TASK_STATUS.DONE }]);
   });
 
-  // AU-8 defect 1 [CRITICAL]: a `gh` outage (missing binary, expired token, network failure) used
+  // T-8 defect 1 [CRITICAL]: a `gh` outage (missing binary, expired token, network failure) used
   // to answer `isPrMerged` with the SAME `false` a genuinely-unmerged PR gets. Step 3b read that
   // `false` as "GitHub confirms this is not merged" and reverted EVERY `Done` task whose local
   // `task/<id>` ref still existed — a whole reconciler pass mass-reverting the `Done` column,
@@ -700,8 +700,8 @@ describe('runMaintenance — hand-written Done reverted when its PR is not merge
       slots: [],
       locks: [],
       tasks: [
-        makeTask({ id: 'AU-9', status: TASK_STATUS.DONE }),
-        makeTask({ id: 'AU-20', status: TASK_STATUS.DONE }),
+        makeTask({ id: 'T-9', status: TASK_STATUS.DONE }),
+        makeTask({ id: 'T-20', status: TASK_STATUS.DONE }),
       ],
       // Every task's local `task/<id>` ref still exists — the exact fan-out that turned a single
       // `gh` outage into a mass-revert.
@@ -716,7 +716,7 @@ describe('runMaintenance — hand-written Done reverted when its PR is not merge
   });
 });
 
-// ── AU-8 defect 2 [HIGH]: step 3b's revert must not cascade into step 3c the SAME pass ────────
+// ── T-8 defect 2 [HIGH]: step 3b's revert must not cascade into step 3c the SAME pass ────────
 
 describe('runMaintenance — a step 3b revert is never re-blocked as an orphan in the same pass', () => {
   it('does not orphan-block a task step 3b just reverted, even though updated_date is stale', () => {
@@ -724,29 +724,29 @@ describe('runMaintenance — a step 3b revert is never re-blocked as an orphan i
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      // Measured scenario: a person pushes task/AU-20, opens a PR, and marks the task Done by hand
+      // Measured scenario: a person pushes task/T-20, opens a PR, and marks the task Done by hand
       // at 09:00. This pass runs at 14:00 — updated_date is still stamped at 09:00, five hours old.
-      tasks: [makeTask({ id: 'AU-20', status: TASK_STATUS.DONE, updatedAt: NOW - FIVE_HOURS_MS })],
-      branchExists: (branch) => branch === 'task/AU-20',
+      tasks: [makeTask({ id: 'T-20', status: TASK_STATUS.DONE, updatedAt: NOW - FIVE_HOURS_MS })],
+      branchExists: (branch) => branch === 'task/T-20',
       mergedState: () => 'not-merged', // the PR is still open — step 3b correctly reverts it (AC7).
       hasAttemptDir: () => false,
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.revertedHandwrittenDone, ['AU-20']);
+    assert.deepEqual(result.revertedHandwrittenDone, ['T-20']);
     assert.deepEqual(
       result.orphanInProgressBlocked,
       [],
       'a task step 3b just reverted to In Progress must not be re-blocked as an orphan in the SAME pass',
     );
     assert.deepEqual(collaborators.statusEdits(), [
-      { id: 'AU-20', status: TASK_STATUS.IN_PROGRESS },
+      { id: 'T-20', status: TASK_STATUS.IN_PROGRESS },
     ]);
   });
 });
 
-// ── AU-8 point 10: an orphan In Progress is blocked ────────────────────────────
+// ── T-8 point 10: an orphan In Progress is blocked ────────────────────────────
 
 describe('runMaintenance — orphan In Progress detection', () => {
   const OLD_ENOUGH = NOW - DEFAULT_ORPHAN_THRESHOLD_MS - 60_000;
@@ -755,15 +755,15 @@ describe('runMaintenance — orphan In Progress detection', () => {
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'AU-8', status: TASK_STATUS.IN_PROGRESS, updatedAt: OLD_ENOUGH })],
+      tasks: [makeTask({ id: 'T-8', status: TASK_STATUS.IN_PROGRESS, updatedAt: OLD_ENOUGH })],
       hasAttemptDir: () => false,
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.orphanInProgressBlocked, ['AU-8']);
-    assert.deepEqual(collaborators.statusEdits(), [{ id: 'AU-8', status: TASK_STATUS.BLOCKED }]);
-    const comment = collaborators.comments().find((entry) => entry.id === 'AU-8')?.comment ?? '';
+    assert.deepEqual(result.orphanInProgressBlocked, ['T-8']);
+    assert.deepEqual(collaborators.statusEdits(), [{ id: 'T-8', status: TASK_STATUS.BLOCKED }]);
+    const comment = collaborators.comments().find((entry) => entry.id === 'T-8')?.comment ?? '';
     assert.match(comment, /lock/i);
     assert.match(comment, /slot/i);
     assert.match(comment, /intento/i);
@@ -774,7 +774,7 @@ describe('runMaintenance — orphan In Progress detection', () => {
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'AU-8', status: TASK_STATUS.IN_PROGRESS, updatedAt: NOW - 60_000 })],
+      tasks: [makeTask({ id: 'T-8', status: TASK_STATUS.IN_PROGRESS, updatedAt: NOW - 60_000 })],
       hasAttemptDir: () => false,
     });
 
@@ -786,9 +786,9 @@ describe('runMaintenance — orphan In Progress detection', () => {
 
   it('leaves it alone when a live lock still holds it — the dead-worker sweep territory', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-8', 111)],
-      locks: [makeLock({ taskId: 'AU-8' })],
-      tasks: [makeTask({ id: 'AU-8', status: TASK_STATUS.IN_PROGRESS, updatedAt: OLD_ENOUGH })],
+      slots: [busySlot('dispatch-a', 'local', 'T-8', 111)],
+      locks: [makeLock({ taskId: 'T-8' })],
+      tasks: [makeTask({ id: 'T-8', status: TASK_STATUS.IN_PROGRESS, updatedAt: OLD_ENOUGH })],
       isPidAlive: () => true,
       hasAttemptDir: () => false,
     });
@@ -800,16 +800,16 @@ describe('runMaintenance — orphan In Progress detection', () => {
 
   it('leaves it alone when a slot still claims the task even with no live lock (held for recovery)', () => {
     const held: SlotInfo = {
-      ...busySlot('dispatch-a', 'local', 'AU-8', 999),
+      ...busySlot('dispatch-a', 'local', 'T-8', 999),
       heldForRecovery: true,
     };
     const collaborators = makeCollaborators({
       slots: [held],
       locks: [],
-      tasks: [makeTask({ id: 'AU-8', status: TASK_STATUS.IN_PROGRESS, updatedAt: OLD_ENOUGH })],
+      tasks: [makeTask({ id: 'T-8', status: TASK_STATUS.IN_PROGRESS, updatedAt: OLD_ENOUGH })],
       hasAttemptDir: () => false,
       // Step 0 retries a held-for-recovery slot's push FIRST and releases it on success — pinning
-      // the push as still-failing is what keeps the slot claiming AU-8 through to step 3c, which is
+      // the push as still-failing is what keeps the slot claiming T-8 through to step 3c, which is
       // the scenario this test means to exercise.
       saveWipAndPush: () => ({ pushSucceeded: false }),
     });
@@ -823,8 +823,8 @@ describe('runMaintenance — orphan In Progress detection', () => {
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'AU-8', status: TASK_STATUS.IN_PROGRESS, updatedAt: OLD_ENOUGH })],
-      hasAttemptDir: (taskId) => taskId === 'AU-8',
+      tasks: [makeTask({ id: 'T-8', status: TASK_STATUS.IN_PROGRESS, updatedAt: OLD_ENOUGH })],
+      hasAttemptDir: (taskId) => taskId === 'T-8',
     });
 
     const result = runMaintenance(collaborators.ctx);
@@ -836,7 +836,7 @@ describe('runMaintenance — orphan In Progress detection', () => {
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'AU-8', status: TASK_STATUS.TO_DO, updatedAt: OLD_ENOUGH })],
+      tasks: [makeTask({ id: 'T-8', status: TASK_STATUS.TO_DO, updatedAt: OLD_ENOUGH })],
       hasAttemptDir: () => false,
     });
 
@@ -851,16 +851,16 @@ describe('runMaintenance — orphan In Progress detection', () => {
 describe('runMaintenance — manual cancellation ordering', () => {
   it('saves work, THEN kills the worker, THEN releases the lock/slot — never any other order', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-4', 444)],
-      locks: [makeLock({ taskId: 'AU-4', pid: 444 })],
+      slots: [busySlot('dispatch-a', 'local', 'T-4', 444)],
+      locks: [makeLock({ taskId: 'T-4', pid: 444 })],
       // The person moved it back to Blocked by hand; the lock is still alive.
-      tasks: [makeTask({ id: 'AU-4', status: TASK_STATUS.BLOCKED })],
+      tasks: [makeTask({ id: 'T-4', status: TASK_STATUS.BLOCKED })],
       isPidAlive: () => true,
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.cancelledWorkers, ['AU-4']);
+    assert.deepEqual(result.cancelledWorkers, ['T-4']);
     const relevant = collaborators.calls.filter(
       (call) =>
         call.startsWith('saveWipAndPush') ||
@@ -868,18 +868,18 @@ describe('runMaintenance — manual cancellation ordering', () => {
         call.startsWith('removeLock'),
     );
     assert.deepEqual(relevant, [
-      'saveWipAndPush(task/AU-4)',
+      'saveWipAndPush(task/T-4)',
       'killProcess(444)',
-      'removeLock(AU-4)',
+      'removeLock(T-4)',
     ]);
     assert.equal(collaborators.slotsAfter().slots[0].taskId, null);
   });
 
   it('does not kill or release when the WIP push fails — retried on the next pass', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-4', 444)],
-      locks: [makeLock({ taskId: 'AU-4', pid: 444 })],
-      tasks: [makeTask({ id: 'AU-4', status: TASK_STATUS.TO_DO })],
+      slots: [busySlot('dispatch-a', 'local', 'T-4', 444)],
+      locks: [makeLock({ taskId: 'T-4', pid: 444 })],
+      tasks: [makeTask({ id: 'T-4', status: TASK_STATUS.TO_DO })],
       isPidAlive: () => true,
       saveWipAndPush: () => ({ pushSucceeded: false }),
     });
@@ -889,14 +889,14 @@ describe('runMaintenance — manual cancellation ordering', () => {
     assert.deepEqual(result.cancelledWorkers, []);
     assert.ok(!collaborators.calls.some((call) => call.startsWith('killProcess')));
     assert.ok(!collaborators.calls.some((call) => call.startsWith('removeLock')));
-    assert.equal(collaborators.slotsAfter().slots[0].taskId, 'AU-4');
+    assert.equal(collaborators.slotsAfter().slots[0].taskId, 'T-4');
   });
 
   it('does not touch a lock whose task is still legitimately In Progress', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-4', 444)],
-      locks: [makeLock({ taskId: 'AU-4', pid: 444 })],
-      tasks: [makeTask({ id: 'AU-4', status: TASK_STATUS.IN_PROGRESS })],
+      slots: [busySlot('dispatch-a', 'local', 'T-4', 444)],
+      locks: [makeLock({ taskId: 'T-4', pid: 444 })],
+      tasks: [makeTask({ id: 'T-4', status: TASK_STATUS.IN_PROGRESS })],
       isPidAlive: () => true,
     });
 
@@ -911,9 +911,9 @@ describe('runMaintenance — manual cancellation ordering', () => {
   for (const status of [TASK_STATUS.DONE, TASK_STATUS.QUEUED, TASK_STATUS.UNKNOWN] as const) {
     it(`never cancels on ${status}: only an explicit Blocked or To Do is a cancellation`, () => {
       const collaborators = makeCollaborators({
-        slots: [busySlot('dispatch-a', 'local', 'AU-4', 444)],
-        locks: [makeLock({ taskId: 'AU-4', pid: 444 })],
-        tasks: [makeTask({ id: 'AU-4', status })],
+        slots: [busySlot('dispatch-a', 'local', 'T-4', 444)],
+        locks: [makeLock({ taskId: 'T-4', pid: 444 })],
+        tasks: [makeTask({ id: 'T-4', status })],
         isPidAlive: () => true,
       });
 
@@ -926,15 +926,15 @@ describe('runMaintenance — manual cancellation ordering', () => {
 
   it('still cancels a lock whose task no longer exists on the board at all', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-4', 444)],
-      locks: [makeLock({ taskId: 'AU-4', pid: 444 })],
+      slots: [busySlot('dispatch-a', 'local', 'T-4', 444)],
+      locks: [makeLock({ taskId: 'T-4', pid: 444 })],
       tasks: [],
       isPidAlive: () => true,
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.cancelledWorkers, ['AU-4']);
+    assert.deepEqual(result.cancelledWorkers, ['T-4']);
   });
 
   // N3: "the task is not on the board" means "a person deleted it" ONLY when the board was read in
@@ -943,8 +943,8 @@ describe('runMaintenance — manual cancellation ordering', () => {
   // sweep must not have.
   it('never reads an absent task as a cancellation when the board came back incomplete', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-4', 444)],
-      locks: [makeLock({ taskId: 'AU-4', pid: 444 })],
+      slots: [busySlot('dispatch-a', 'local', 'T-4', 444)],
+      locks: [makeLock({ taskId: 'T-4', pid: 444 })],
       tasks: [],
       boardComplete: false,
       isPidAlive: () => true,
@@ -954,23 +954,23 @@ describe('runMaintenance — manual cancellation ordering', () => {
 
     assert.deepEqual(result.cancelledWorkers, []);
     assert.ok(!collaborators.calls.some((call) => call.startsWith('killProcess')));
-    assert.equal(collaborators.slotsAfter().slots[0].taskId, 'AU-4');
+    assert.equal(collaborators.slotsAfter().slots[0].taskId, 'T-4');
   });
 
   // The status-based half still runs: a task this pass DID read as `Blocked` is an explicit human
   // act, and a partial board says nothing about it.
   it('still cancels on an explicit Blocked that WAS read, even on an incomplete board', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-4', 444)],
-      locks: [makeLock({ taskId: 'AU-4', pid: 444 })],
-      tasks: [makeTask({ id: 'AU-4', status: TASK_STATUS.BLOCKED })],
+      slots: [busySlot('dispatch-a', 'local', 'T-4', 444)],
+      locks: [makeLock({ taskId: 'T-4', pid: 444 })],
+      tasks: [makeTask({ id: 'T-4', status: TASK_STATUS.BLOCKED })],
       boardComplete: false,
       isPidAlive: () => true,
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.cancelledWorkers, ['AU-4']);
+    assert.deepEqual(result.cancelledWorkers, ['T-4']);
   });
 });
 
@@ -986,9 +986,9 @@ describe('runMaintenance — parent recomputation', () => {
       slots: [],
       locks: [],
       tasks: [
-        makeTask({ id: 'AU-10', status: TASK_STATUS.TO_DO }),
-        makeTask({ id: 'AU-11', parentId: 'AU-10', status: TASK_STATUS.DONE }),
-        makeTask({ id: 'AU-12', parentId: 'AU-10', status: TASK_STATUS.DONE }),
+        makeTask({ id: 'T-10', status: TASK_STATUS.TO_DO }),
+        makeTask({ id: 'T-11', parentId: 'T-10', status: TASK_STATUS.DONE }),
+        makeTask({ id: 'T-12', parentId: 'T-10', status: TASK_STATUS.DONE }),
       ],
       boardComplete: false,
       isPrMerged: () => false,
@@ -1005,9 +1005,9 @@ describe('runMaintenance — parent recomputation', () => {
       slots: [],
       locks: [],
       tasks: [
-        makeTask({ id: 'AU-10', status: TASK_STATUS.TO_DO }),
-        makeTask({ id: 'AU-11', parentId: 'AU-10', status: TASK_STATUS.DONE }),
-        makeTask({ id: 'AU-12', parentId: 'AU-10', status: TASK_STATUS.DONE }),
+        makeTask({ id: 'T-10', status: TASK_STATUS.TO_DO }),
+        makeTask({ id: 'T-11', parentId: 'T-10', status: TASK_STATUS.DONE }),
+        makeTask({ id: 'T-12', parentId: 'T-10', status: TASK_STATUS.DONE }),
       ],
       isPrMerged: () => false,
       mergedState: () => 'not-merged',
@@ -1016,7 +1016,7 @@ describe('runMaintenance — parent recomputation', () => {
     const result = runMaintenance(collaborators.ctx);
 
     assert.deepEqual(result.recomputedParents, [
-      { id: 'AU-10', from: TASK_STATUS.TO_DO, to: TASK_STATUS.IN_PROGRESS },
+      { id: 'T-10', from: TASK_STATUS.TO_DO, to: TASK_STATUS.IN_PROGRESS },
     ]);
   });
 
@@ -1028,15 +1028,15 @@ describe('runMaintenance — parent recomputation', () => {
       slots: [],
       locks: [],
       tasks: [
-        makeTask({ id: 'AU-10', status: TASK_STATUS.IN_PROGRESS }),
-        makeTask({ id: 'AU-11', parentId: 'AU-10', status: TASK_STATUS.DONE }),
+        makeTask({ id: 'T-10', status: TASK_STATUS.IN_PROGRESS }),
+        makeTask({ id: 'T-11', parentId: 'T-10', status: TASK_STATUS.DONE }),
       ],
-      isPrMerged: (branch) => branch === 'task/AU-10',
+      isPrMerged: (branch) => branch === 'task/T-10',
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.movedToDone, ['AU-10']);
+    assert.deepEqual(result.movedToDone, ['T-10']);
     assert.deepEqual(result.recomputedParents, []);
   });
 
@@ -1045,17 +1045,17 @@ describe('runMaintenance — parent recomputation', () => {
       slots: [],
       locks: [],
       tasks: [
-        makeTask({ id: 'AU-10', status: TASK_STATUS.IN_PROGRESS }),
-        makeTask({ id: 'AU-11', parentId: 'AU-10', status: TASK_STATUS.IN_PROGRESS }),
-        makeTask({ id: 'AU-12', parentId: 'AU-11', status: TASK_STATUS.BLOCKED }),
+        makeTask({ id: 'T-10', status: TASK_STATUS.IN_PROGRESS }),
+        makeTask({ id: 'T-11', parentId: 'T-10', status: TASK_STATUS.IN_PROGRESS }),
+        makeTask({ id: 'T-12', parentId: 'T-11', status: TASK_STATUS.BLOCKED }),
       ],
     });
 
     const result = runMaintenance(collaborators.ctx);
 
     assert.deepEqual(result.recomputedParents, [
-      { id: 'AU-10', from: TASK_STATUS.IN_PROGRESS, to: TASK_STATUS.BLOCKED },
-      { id: 'AU-11', from: TASK_STATUS.IN_PROGRESS, to: TASK_STATUS.BLOCKED },
+      { id: 'T-10', from: TASK_STATUS.IN_PROGRESS, to: TASK_STATUS.BLOCKED },
+      { id: 'T-11', from: TASK_STATUS.IN_PROGRESS, to: TASK_STATUS.BLOCKED },
     ]);
   });
 
@@ -1064,8 +1064,8 @@ describe('runMaintenance — parent recomputation', () => {
       slots: [],
       locks: [],
       tasks: [
-        makeTask({ id: 'AU-10', status: TASK_STATUS.TO_DO }),
-        makeTask({ id: 'AU-11', parentId: 'AU-10', status: TASK_STATUS.TO_DO }),
+        makeTask({ id: 'T-10', status: TASK_STATUS.TO_DO }),
+        makeTask({ id: 'T-11', parentId: 'T-10', status: TASK_STATUS.TO_DO }),
       ],
     });
 
@@ -1082,8 +1082,8 @@ describe('runMaintenance — board commit', () => {
     const collaborators = makeCollaborators({
       slots: [],
       locks: [],
-      tasks: [makeTask({ id: 'AU-3', status: TASK_STATUS.IN_PROGRESS })],
-      isPrMerged: (branch) => branch === 'task/AU-3',
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS })],
+      isPrMerged: (branch) => branch === 'task/T-3',
       hasPendingBacklogChanges: true,
     });
 
@@ -1093,7 +1093,7 @@ describe('runMaintenance — board commit', () => {
     assert.equal(collaborators.boardCommits().length, 1);
     assert.match(
       collaborators.boardCommits()[0],
-      /^chore\(backlog\): sync board state \(.*AU-3.*\)$/,
+      /^chore\(backlog\): sync board state \(.*T-3.*\)$/,
     );
   });
 
@@ -1142,14 +1142,14 @@ describe('recomputeParent', () => {
     childStatus: Task['status'],
     parentStatus: Task['status'] = TASK_STATUS.IN_PROGRESS,
   ) => ({
-    'AU-10': makeTask({ id: 'AU-10', status: parentStatus }),
-    'AU-11': makeTask({ id: 'AU-11', status: childStatus, parentId: 'AU-10' }),
+    'T-10': makeTask({ id: 'T-10', status: parentStatus }),
+    'T-11': makeTask({ id: 'T-11', status: childStatus, parentId: 'T-10' }),
   });
 
   it('writes the derived status when it differs from what the board says', () => {
     const edits: Array<[string, string]> = [];
     const result = recomputeParent({
-      parentId: 'AU-10',
+      parentId: 'T-10',
       tasksById: parentAndChild(TASK_STATUS.BLOCKED),
       gh: { isPrMerged: () => false },
       backlog: { setStatus: (id, status) => edits.push([id, status]) },
@@ -1157,17 +1157,17 @@ describe('recomputeParent', () => {
     });
 
     assert.deepEqual(result, {
-      id: 'AU-10',
+      id: 'T-10',
       from: TASK_STATUS.IN_PROGRESS,
       to: TASK_STATUS.BLOCKED,
     });
-    assert.deepEqual(edits, [['AU-10', TASK_STATUS.BLOCKED]]);
+    assert.deepEqual(edits, [['T-10', TASK_STATUS.BLOCKED]]);
   });
 
   it('writes nothing when the derived status already matches (no churn on the board)', () => {
     const edits: Array<[string, string]> = [];
     const result = recomputeParent({
-      parentId: 'AU-10',
+      parentId: 'T-10',
       tasksById: parentAndChild(TASK_STATUS.IN_PROGRESS),
       gh: { isPrMerged: () => false },
       backlog: { setStatus: (id, status) => edits.push([id, status]) },
@@ -1181,14 +1181,14 @@ describe('recomputeParent', () => {
   it('closes the parent only when its children are Done AND its own PR merged', () => {
     const tasksById = parentAndChild(TASK_STATUS.DONE);
     const unmerged = recomputeParent({
-      parentId: 'AU-10',
+      parentId: 'T-10',
       tasksById,
       gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
       backlog: { setStatus: () => {} },
       fs: fakeCloseAttemptFs(),
     });
     const merged = recomputeParent({
-      parentId: 'AU-10',
+      parentId: 'T-10',
       tasksById,
       gh: { isPrMerged: () => true, mergedState: () => 'merged' },
       backlog: { setStatus: () => {} },
@@ -1196,7 +1196,7 @@ describe('recomputeParent', () => {
     });
 
     assert.equal(unmerged, null, 'children Done but the parent PR unmerged stays In Progress');
-    assert.deepEqual(merged, { id: 'AU-10', from: TASK_STATUS.IN_PROGRESS, to: TASK_STATUS.DONE });
+    assert.deepEqual(merged, { id: 'T-10', from: TASK_STATUS.IN_PROGRESS, to: TASK_STATUS.DONE });
   });
 
   // F1 [BLOCKER] (2026-09-08): `isPrMerged` collapses "confirmed not merged" and "gh outage" into
@@ -1208,7 +1208,7 @@ describe('recomputeParent', () => {
   it('derives nothing when a gh outage hides whether the all-Done parent is really merged (F1)', () => {
     const edits: Array<[string, string]> = [];
     const result = recomputeParent({
-      parentId: 'AU-10',
+      parentId: 'T-10',
       tasksById: parentAndChild(TASK_STATUS.DONE, TASK_STATUS.DONE),
       gh: { isPrMerged: () => false, mergedState: () => 'unknown' },
       backlog: { setStatus: (id, status) => edits.push([id, status]) },
@@ -1219,10 +1219,10 @@ describe('recomputeParent', () => {
     assert.deepEqual(edits, [], 'the board Done status must survive an unanswerable gh outage');
   });
 
-  it('an unwired mergedState (caller predates AU-8) is treated the same as an outage — derives nothing', () => {
+  it('an unwired mergedState (caller predates T-8) is treated the same as an outage — derives nothing', () => {
     const edits: Array<[string, string]> = [];
     const result = recomputeParent({
-      parentId: 'AU-10',
+      parentId: 'T-10',
       tasksById: parentAndChild(TASK_STATUS.DONE, TASK_STATUS.DONE),
       gh: { isPrMerged: () => false },
       backlog: { setStatus: (id, status) => edits.push([id, status]) },
@@ -1235,8 +1235,8 @@ describe('recomputeParent', () => {
 
   it('is a no-op for a task with no children — a leaf has nothing to derive from', () => {
     const result = recomputeParent({
-      parentId: 'AU-10',
-      tasksById: { 'AU-10': makeTask({ id: 'AU-10', status: TASK_STATUS.IN_PROGRESS }) },
+      parentId: 'T-10',
+      tasksById: { 'T-10': makeTask({ id: 'T-10', status: TASK_STATUS.IN_PROGRESS }) },
       gh: { isPrMerged: () => true, mergedState: () => 'merged' },
       backlog: { setStatus: () => {} },
       fs: fakeCloseAttemptFs(),
@@ -1246,7 +1246,7 @@ describe('recomputeParent', () => {
 
   it('is a no-op for a parent id absent from the board snapshot', () => {
     const result = recomputeParent({
-      parentId: 'AU-99',
+      parentId: 'T-99',
       tasksById: parentAndChild(TASK_STATUS.BLOCKED),
       gh: { isPrMerged: () => false },
       backlog: { setStatus: () => {} },
@@ -1255,23 +1255,23 @@ describe('recomputeParent', () => {
     assert.equal(result, null);
   });
 
-  // ── AU-8, last point: the Complex parent's one automated close attempt ──────
-  // AU-8 defect 3, HIGH, 2026-09-08: rewritten from `attempts > 0` to the durable enqueue-time
+  // ── T-8, last point: the Complex parent's one automated close attempt ──────
+  // T-8 defect 3, HIGH, 2026-09-08: rewritten from `attempts > 0` to the durable enqueue-time
   // marker (`hasCloseAttemptBeenEnqueued`/`markCloseAttemptEnqueued`) — see `MaintenanceFs
   // .hasCloseAttemptBeenEnqueued`'s own JSDoc for why `attempts` (an `intento-N` directory count
   // `beginAttempt` creates LATE) could stay `0` forever while the SAME "all Done, unmerged" state
   // kept re-deriving `Queued` on every later pass.
   describe('a Complex parent, all children Done', () => {
     const complexParentAndChild = (parentStatus: Task['status']) => ({
-      'AU-10': makeTask({ id: 'AU-10', status: parentStatus, tier: TIER.COMPLEX }),
-      'AU-11': makeTask({ id: 'AU-11', status: TASK_STATUS.DONE, parentId: 'AU-10' }),
+      'T-10': makeTask({ id: 'T-10', status: parentStatus, tier: TIER.COMPLEX }),
+      'T-11': makeTask({ id: 'T-11', status: TASK_STATUS.DONE, parentId: 'T-10' }),
     });
 
     it('enqueues it for a close attempt the first time, and MARKS it enqueued durably', () => {
       const edits: Array<[string, string]> = [];
       const fs = fakeCloseAttemptFs();
       const result = recomputeParent({
-        parentId: 'AU-10',
+        parentId: 'T-10',
         tasksById: complexParentAndChild(TASK_STATUS.IN_PROGRESS),
         gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
         backlog: { setStatus: (id, status) => edits.push([id, status]) },
@@ -1279,13 +1279,13 @@ describe('recomputeParent', () => {
       });
 
       assert.deepEqual(result, {
-        id: 'AU-10',
+        id: 'T-10',
         from: TASK_STATUS.IN_PROGRESS,
         to: TASK_STATUS.QUEUED,
       });
-      assert.deepEqual(edits, [['AU-10', TASK_STATUS.QUEUED]]);
+      assert.deepEqual(edits, [['T-10', TASK_STATUS.QUEUED]]);
       assert.equal(
-        fs.hasCloseAttemptBeenEnqueued('AU-10'),
+        fs.hasCloseAttemptBeenEnqueued('T-10'),
         true,
         'rule 4 firing must mark the parent enqueued the instant it fires, not wait for a worker to start',
       );
@@ -1294,11 +1294,11 @@ describe('recomputeParent', () => {
     it('does NOT re-enqueue a close attempt already marked enqueued (a live retry running)', () => {
       const edits: Array<[string, string]> = [];
       const result = recomputeParent({
-        parentId: 'AU-10',
+        parentId: 'T-10',
         tasksById: complexParentAndChild(TASK_STATUS.IN_PROGRESS),
         gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
         backlog: { setStatus: (id, status) => edits.push([id, status]) },
-        fs: fakeCloseAttemptFs(['AU-10']),
+        fs: fakeCloseAttemptFs(['T-10']),
       });
 
       assert.equal(result, null, 'a live close attempt must not be clobbered back to Queued');
@@ -1308,11 +1308,11 @@ describe('recomputeParent', () => {
     it('does NOT clear a Blocked close attempt back to Queued (that is section 10, a human decision)', () => {
       const edits: Array<[string, string]> = [];
       const result = recomputeParent({
-        parentId: 'AU-10',
+        parentId: 'T-10',
         tasksById: complexParentAndChild(TASK_STATUS.BLOCKED),
         gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
         backlog: { setStatus: (id, status) => edits.push([id, status]) },
-        fs: fakeCloseAttemptFs(['AU-10']),
+        fs: fakeCloseAttemptFs(['T-10']),
       });
 
       assert.equal(result, null, 'a Blocked close attempt report must survive an untouched pass');
@@ -1321,38 +1321,38 @@ describe('recomputeParent', () => {
 
     it('still reaches Done once the close attempt PR merges', () => {
       const result = recomputeParent({
-        parentId: 'AU-10',
+        parentId: 'T-10',
         tasksById: complexParentAndChild(TASK_STATUS.IN_PROGRESS),
         gh: { isPrMerged: () => true, mergedState: () => 'merged' },
         backlog: { setStatus: () => {} },
-        fs: fakeCloseAttemptFs(['AU-10']),
+        fs: fakeCloseAttemptFs(['T-10']),
       });
 
       assert.deepEqual(result, {
-        id: 'AU-10',
+        id: 'T-10',
         from: TASK_STATUS.IN_PROGRESS,
         to: TASK_STATUS.DONE,
       });
     });
 
-    // The reproducing test for AU-8 defect 3 itself: a guard blocks the dispatch BEFORE any worker
+    // The reproducing test for T-8 defect 3 itself: a guard blocks the dispatch BEFORE any worker
     // starts (e.g. no declared `Test command:`), so `attempts` NEVER moves off `0` — exactly the
     // condition that used to fool `own.attempts > 0` into re-deriving `Queued` forever.
     it('does not re-derive Queued on the next pass when a guard blocked the dispatch before any attempt directory existed', () => {
       const fs = fakeCloseAttemptFs();
-      const child = makeTask({ id: 'AU-11', status: TASK_STATUS.DONE, parentId: 'AU-10' });
+      const child = makeTask({ id: 'T-11', status: TASK_STATUS.DONE, parentId: 'T-10' });
       const parent = (status: Task['status']) =>
-        makeTask({ id: 'AU-10', status, tier: TIER.COMPLEX, attempts: 0 });
+        makeTask({ id: 'T-10', status, tier: TIER.COMPLEX, attempts: 0 });
 
       const firstPass = recomputeParent({
-        parentId: 'AU-10',
-        tasksById: { 'AU-10': parent(TASK_STATUS.IN_PROGRESS), 'AU-11': child },
+        parentId: 'T-10',
+        tasksById: { 'T-10': parent(TASK_STATUS.IN_PROGRESS), 'T-11': child },
         gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
         backlog: { setStatus: () => {} },
         fs,
       });
       assert.deepEqual(firstPass, {
-        id: 'AU-10',
+        id: 'T-10',
         from: TASK_STATUS.IN_PROGRESS,
         to: TASK_STATUS.QUEUED,
       });
@@ -1360,8 +1360,8 @@ describe('recomputeParent', () => {
       // Guard 1 blocks it (no declared "Test command:") before `beginAttempt` ever runs — `attempts`
       // stays 0, exactly as it does in the real dispatch pipeline for this path.
       const secondPass = recomputeParent({
-        parentId: 'AU-10',
-        tasksById: { 'AU-10': parent(TASK_STATUS.BLOCKED), 'AU-11': child },
+        parentId: 'T-10',
+        tasksById: { 'T-10': parent(TASK_STATUS.BLOCKED), 'T-11': child },
         gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
         backlog: { setStatus: () => {} },
         fs,
@@ -1381,7 +1381,7 @@ describe('recomputeParent', () => {
       const edits: Array<[string, string]> = [];
       const fs = fakeCloseAttemptFs();
       const result = recomputeParent({
-        parentId: 'AU-10',
+        parentId: 'T-10',
         tasksById: complexParentAndChild(TASK_STATUS.IN_PROGRESS),
         gh: { isPrMerged: () => false, mergedState: () => 'unknown' },
         backlog: { setStatus: (id, status) => edits.push([id, status]) },
@@ -1391,7 +1391,7 @@ describe('recomputeParent', () => {
       assert.equal(result, null, 'an unanswerable gh outage must not enqueue a close attempt');
       assert.deepEqual(edits, []);
       assert.equal(
-        fs.hasCloseAttemptBeenEnqueued('AU-10'),
+        fs.hasCloseAttemptBeenEnqueued('T-10'),
         false,
         'the irreversible one-shot marker must survive an outage untouched — a merged parent must still get its automated close later',
       );
@@ -1407,7 +1407,7 @@ describe('recomputeParent', () => {
       const edits: Array<[string, string]> = [];
       const fs = fakeCloseAttemptFs();
       const result = recomputeParent({
-        parentId: 'AU-10',
+        parentId: 'T-10',
         tasksById: complexParentAndChild(TASK_STATUS.QUEUED),
         gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
         backlog: { setStatus: (id, status) => edits.push([id, status]) },
@@ -1417,7 +1417,7 @@ describe('recomputeParent', () => {
       assert.equal(result, null, 'no board write: the derived status already matches Queued');
       assert.deepEqual(edits, []);
       assert.equal(
-        fs.hasCloseAttemptBeenEnqueued('AU-10'),
+        fs.hasCloseAttemptBeenEnqueued('T-10'),
         true,
         'rule 4 fired even though the status did not change, so the marker must still be recorded — otherwise a later Blocked close-attempt report gets clobbered back to Queued on the next pass',
       );
@@ -1430,37 +1430,37 @@ describe('recomputeParent', () => {
 describe('runMaintenance — a dead worker never loses its work', () => {
   it('saves the branch BEFORE releasing the slot, then blocks the task saying the work survived', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-1', 999)],
-      locks: [makeLock({ taskId: 'AU-1', pid: 999, workerPid: 4242 })],
-      tasks: [makeTask({ id: 'AU-1' })],
+      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+      locks: [makeLock({ taskId: 'T-1', pid: 999, workerPid: 4242 })],
+      tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => false,
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    const saveIndex = collaborators.calls.indexOf('saveWipAndPush(task/AU-1)');
+    const saveIndex = collaborators.calls.indexOf('saveWipAndPush(task/T-1)');
     const writeIndex = collaborators.calls.indexOf('updateSlots');
     assert.ok(
       saveIndex > -1 && saveIndex < writeIndex,
       'the WIP save must precede the slot write-back',
     );
-    assert.deepEqual(result.releasedLocks, ['AU-1']);
+    assert.deepEqual(result.releasedLocks, ['T-1']);
     assert.equal(collaborators.slotsAfter().slots[0].taskId, null);
-    assert.deepEqual(collaborators.statusEdits(), [{ id: 'AU-1', status: TASK_STATUS.BLOCKED }]);
+    assert.deepEqual(collaborators.statusEdits(), [{ id: 'T-1', status: TASK_STATUS.BLOCKED }]);
   });
 
   it('kills a HUNG worker (expired heartbeat, live pid) before treating its lock as dead', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-1', 111)],
+      slots: [busySlot('dispatch-a', 'local', 'T-1', 111)],
       locks: [
         makeLock({
-          taskId: 'AU-1',
+          taskId: 'T-1',
           pid: 111,
           workerPid: 4242,
           heartbeatAt: new Date(NOW - TTL_MS - 1_000).toISOString(),
         }),
       ],
-      tasks: [makeTask({ id: 'AU-1' })],
+      tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => true,
     });
 
@@ -1468,50 +1468,50 @@ describe('runMaintenance — a dead worker never loses its work', () => {
 
     assert.deepEqual(collaborators.calls.slice(0, 2), [
       'killProcess(4242)',
-      'saveWipAndPush(task/AU-1)',
+      'saveWipAndPush(task/T-1)',
     ]);
   });
 
   it('holds the slot instead of releasing it when the rescue push fails', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-1', 999)],
-      locks: [makeLock({ taskId: 'AU-1', pid: 999 })],
-      tasks: [makeTask({ id: 'AU-1' })],
+      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+      locks: [makeLock({ taskId: 'T-1', pid: 999 })],
+      tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => false,
       saveWipAndPush: () => ({ pushSucceeded: false }),
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.heldForRecovery, ['AU-1']);
+    assert.deepEqual(result.heldForRecovery, ['T-1']);
     const slot = collaborators.slotsAfter().slots[0];
-    assert.equal(slot.taskId, 'AU-1', 'the slot still holds the only copy of the work');
+    assert.equal(slot.taskId, 'T-1', 'the slot still holds the only copy of the work');
     assert.equal(slot.heldForRecovery, true);
     assert.deepEqual(result.releasedOrphanSlots, [], 'the orphan sweep must not release it either');
   });
 
-  // Defect 8 (2026-09-08): the dead-worker rescue is the SECOND pusher AU-8 point 4's gate never
-  // reached — it could push a dead worker's WIP onto a branch whose PR already merged, and AU-8
+  // Defect 8 (2026-09-08): the dead-worker rescue is the SECOND pusher T-8 point 4's gate never
+  // reached — it could push a dead worker's WIP onto a branch whose PR already merged, and T-8
   // point 5 now deletes that branch on `Done`, destroying the commit instead of merely stranding it.
   it('never pushes a dead worker WIP onto a branch that already reads confirmed merged', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-1', 999)],
-      locks: [makeLock({ taskId: 'AU-1', pid: 999, workerPid: 4242, branch: 'task/AU-1' })],
-      tasks: [makeTask({ id: 'AU-1' })],
+      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+      locks: [makeLock({ taskId: 'T-1', pid: 999, workerPid: 4242, branch: 'task/T-1' })],
+      tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => false,
-      mergedState: (branch) => (branch === 'task/AU-1' ? 'merged' : 'unknown'),
+      mergedState: (branch) => (branch === 'task/T-1' ? 'merged' : 'unknown'),
       saveWipAndPush: () => assert.fail('a confirmed-merged branch must never be pushed to'),
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.pushRefusedMergedBranches, ['AU-1']);
+    assert.deepEqual(result.pushRefusedMergedBranches, ['T-1']);
     // Still held for recovery — the WIP is unpushed and the slot is the only copy — but the
     // comment must say WHY, distinctly from the generic dead-worker one (no push was even tried).
-    assert.deepEqual(result.heldForRecovery, ['AU-1']);
-    const comment = collaborators.comments().find((entry) => entry.id === 'AU-1')?.comment ?? '';
+    assert.deepEqual(result.heldForRecovery, ['T-1']);
+    const comment = collaborators.comments().find((entry) => entry.id === 'T-1')?.comment ?? '';
     assert.match(comment, /ya consta como mergeada/);
-    assert.match(comment, /task\/AU-1/);
+    assert.match(comment, /task\/T-1/);
     assert.doesNotMatch(
       comment,
       /trabajo guardado/,
@@ -1521,9 +1521,9 @@ describe('runMaintenance — a dead worker never loses its work', () => {
 
   it('still saves a dead worker WIP when mergedState is unknown — refusing risks the only copy', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-1', 999)],
-      locks: [makeLock({ taskId: 'AU-1', pid: 999, workerPid: 4242, branch: 'task/AU-1' })],
-      tasks: [makeTask({ id: 'AU-1' })],
+      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+      locks: [makeLock({ taskId: 'T-1', pid: 999, workerPid: 4242, branch: 'task/T-1' })],
+      tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => false,
       mergedState: () => 'unknown',
     });
@@ -1531,54 +1531,54 @@ describe('runMaintenance — a dead worker never loses its work', () => {
     const result = runMaintenance(collaborators.ctx);
 
     assert.deepEqual(result.pushRefusedMergedBranches, []);
-    assert.ok(collaborators.calls.includes('saveWipAndPush(task/AU-1)'));
+    assert.ok(collaborators.calls.includes('saveWipAndPush(task/T-1)'));
   });
 });
 
 describe('runMaintenance — pending push retry', () => {
   it('retries a held slot, releases it on success, and says so on the task', () => {
     const held: SlotInfo = {
-      ...busySlot('dispatch-a', 'local', 'AU-1', 999),
+      ...busySlot('dispatch-a', 'local', 'T-1', 999),
       heldForRecovery: true,
     };
     const collaborators = makeCollaborators({
       slots: [held],
       locks: [],
-      tasks: [makeTask({ id: 'AU-1', status: TASK_STATUS.BLOCKED })],
+      tasks: [makeTask({ id: 'T-1', status: TASK_STATUS.BLOCKED })],
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.recoveredPushes, ['AU-1']);
+    assert.deepEqual(result.recoveredPushes, ['T-1']);
     const slot = collaborators.slotsAfter().slots[0];
     assert.equal(slot.taskId, null);
     assert.equal(slot.heldForRecovery, false);
-    assert.deepEqual(collaborators.statusEdits(), [{ id: 'AU-1', status: TASK_STATUS.BLOCKED }]);
+    assert.deepEqual(collaborators.statusEdits(), [{ id: 'T-1', status: TASK_STATUS.BLOCKED }]);
   });
 
   // G9: a person may already have released the task while the push was pending. Re-writing
   // `Blocked` then drags it back out of the queue it was deliberately put into.
   it('leaves a re-queued task in Queued, commenting the recovery instead of blocking it again', () => {
     const held: SlotInfo = {
-      ...busySlot('dispatch-a', 'local', 'AU-1', 999),
+      ...busySlot('dispatch-a', 'local', 'T-1', 999),
       heldForRecovery: true,
     };
     const collaborators = makeCollaborators({
       slots: [held],
       locks: [],
-      tasks: [makeTask({ id: 'AU-1', status: TASK_STATUS.QUEUED })],
+      tasks: [makeTask({ id: 'T-1', status: TASK_STATUS.QUEUED })],
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.recoveredPushes, ['AU-1']);
+    assert.deepEqual(result.recoveredPushes, ['T-1']);
     assert.deepEqual(
       collaborators.statusEdits(),
       [],
       'a Queued task must not be moved by a push retry',
     );
     assert.equal(collaborators.comments().length, 1);
-    assert.equal(collaborators.comments()[0].id, 'AU-1');
+    assert.equal(collaborators.comments()[0].id, 'T-1');
     assert.match(collaborators.comments()[0].comment, /push recuperado/);
     const slot = collaborators.slotsAfter().slots[0];
     assert.equal(slot.taskId, null);
@@ -1587,13 +1587,13 @@ describe('runMaintenance — pending push retry', () => {
 
   it('keeps holding the slot when the retry fails again', () => {
     const held: SlotInfo = {
-      ...busySlot('dispatch-a', 'local', 'AU-1', 999),
+      ...busySlot('dispatch-a', 'local', 'T-1', 999),
       heldForRecovery: true,
     };
     const collaborators = makeCollaborators({
       slots: [held],
       locks: [],
-      tasks: [makeTask({ id: 'AU-1', status: TASK_STATUS.BLOCKED })],
+      tasks: [makeTask({ id: 'T-1', status: TASK_STATUS.BLOCKED })],
       saveWipAndPush: () => ({ pushSucceeded: false }),
     });
 
@@ -1610,9 +1610,9 @@ describe('runMaintenance — pending push retry', () => {
 describe('runMaintenance — a concurrent per-slot change made mid-pass', () => {
   it('keeps a slot another pass acquired while this sweep was running', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-1', 999), freeSlot('dispatch-b')],
-      locks: [makeLock({ taskId: 'AU-1', pid: 999 })],
-      tasks: [makeTask({ id: 'AU-1' })],
+      slots: [busySlot('dispatch-a', 'local', 'T-1', 999), freeSlot('dispatch-b')],
+      locks: [makeLock({ taskId: 'T-1', pid: 999 })],
+      tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => false,
     });
 
@@ -1622,7 +1622,7 @@ describe('runMaintenance — a concurrent per-slot change made mid-pass', () => 
         collaborators.mutateRegistryConcurrently((slots) =>
           slots.map((slot) =>
             slot.name === 'dispatch-b'
-              ? { ...slot, lane: LANE.LOCAL, taskId: 'AU-2', pid: 7 }
+              ? { ...slot, lane: LANE.LOCAL, taskId: 'T-2', pid: 7 }
               : slot,
           ),
         );
@@ -1634,16 +1634,16 @@ describe('runMaintenance — a concurrent per-slot change made mid-pass', () => 
 
     const after = collaborators.slotsAfter().slots;
     assert.equal(after[0].taskId, null, 'this pass own release still lands');
-    assert.equal(after[1].taskId, 'AU-2', 'the other pass acquisition must survive this write');
+    assert.equal(after[1].taskId, 'T-2', 'the other pass acquisition must survive this write');
   });
 });
 
 describe('runMaintenance — the post-maintenance registry is returned', () => {
   it('hands back the registry AFTER its releases, so the same pass can use the freed slot', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-1', 999)],
+      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
       locks: [],
-      tasks: [makeTask({ id: 'AU-1' })],
+      tasks: [makeTask({ id: 'T-1' })],
     });
 
     const result = runMaintenance(collaborators.ctx);
@@ -1655,9 +1655,9 @@ describe('runMaintenance — the post-maintenance registry is returned', () => {
 describe('runMaintenance — manual cancellation kills the WORKER', () => {
   it('kills the worker pid, not the reconciler pid that owns the lock', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-4', 444)],
-      locks: [makeLock({ taskId: 'AU-4', pid: 444, workerPid: 5150 })],
-      tasks: [makeTask({ id: 'AU-4', status: TASK_STATUS.BLOCKED })],
+      slots: [busySlot('dispatch-a', 'local', 'T-4', 444)],
+      locks: [makeLock({ taskId: 'T-4', pid: 444, workerPid: 5150 })],
+      tasks: [makeTask({ id: 'T-4', status: TASK_STATUS.BLOCKED })],
       isPidAlive: () => true,
     });
 
@@ -1671,22 +1671,22 @@ describe('runMaintenance — manual cancellation kills the WORKER', () => {
 describe('buildBoardCommitMessage', () => {
   it('names the single transition inline', () => {
     assert.equal(
-      buildBoardCommitMessage(['AU-12 -> Done']),
-      'chore(backlog): sync board state (AU-12 -> Done)',
+      buildBoardCommitMessage(['T-12 -> Done']),
+      'chore(backlog): sync board state (T-12 -> Done)',
     );
   });
 
   it('counts several transitions in the header and enumerates them in the body', () => {
     const message = buildBoardCommitMessage([
-      'AU-1 -> Done',
-      'AU-2 -> Blocked',
-      'AU-3 -> Done',
-      'AU-4 -> Done',
+      'T-1 -> Done',
+      'T-2 -> Blocked',
+      'T-3 -> Done',
+      'T-4 -> Done',
     ]);
     const [header, blank, ...body] = message.split('\n');
     assert.equal(header, 'chore(backlog): sync board state (4 transitions)');
     assert.equal(blank, '');
-    assert.deepEqual(body, ['AU-1 -> Done', 'AU-2 -> Blocked', 'AU-3 -> Done', 'AU-4 -> Done']);
+    assert.deepEqual(body, ['T-1 -> Done', 'T-2 -> Blocked', 'T-3 -> Done', 'T-4 -> Done']);
     assert.ok(header.length <= 100);
     assert.ok(body.every((line) => line.length < 100));
   });
@@ -1699,9 +1699,9 @@ describe('buildBoardCommitMessage', () => {
 describe('runMaintenance — a failing board commit', () => {
   it('does not abort the pass: the sweep it already did still stands', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-1', 999)],
+      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
       locks: [],
-      tasks: [makeTask({ id: 'AU-1' })],
+      tasks: [makeTask({ id: 'T-1' })],
       hasPendingBacklogChanges: true,
       commitBacklogChanges: () => {
         throw new Error('commit-msg hook rejected the message');
@@ -1711,7 +1711,7 @@ describe('runMaintenance — a failing board commit', () => {
     const result = runMaintenance(collaborators.ctx);
 
     assert.equal(result.committedBoard, false);
-    assert.deepEqual(result.releasedOrphanSlots, ['AU-1']);
+    assert.deepEqual(result.releasedOrphanSlots, ['T-1']);
   });
 });
 
@@ -1722,9 +1722,9 @@ describe('runMaintenance — gh polling', () => {
       slots: [],
       locks: [],
       tasks: [
-        makeTask({ id: 'AU-10', status: TASK_STATUS.IN_PROGRESS }),
-        makeTask({ id: 'AU-10.1', status: TASK_STATUS.IN_PROGRESS, parentId: 'AU-10' }),
-        makeTask({ id: 'AU-10.2', status: TASK_STATUS.IN_PROGRESS, parentId: 'AU-10' }),
+        makeTask({ id: 'T-10', status: TASK_STATUS.IN_PROGRESS }),
+        makeTask({ id: 'T-10.1', status: TASK_STATUS.IN_PROGRESS, parentId: 'T-10' }),
+        makeTask({ id: 'T-10.2', status: TASK_STATUS.IN_PROGRESS, parentId: 'T-10' }),
       ],
       isPrMerged: (branch) => {
         asked.push(branch);
@@ -1749,9 +1749,9 @@ describe('runMaintenance — every release detaches the slot', () => {
 
   it('detaches the slot it releases after sweeping a dead lock', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-a', 'local', 'AU-1', 999)],
-      locks: [makeLock({ taskId: 'AU-1', pid: 999 })],
-      tasks: [makeTask({ id: 'AU-1' })],
+      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+      locks: [makeLock({ taskId: 'T-1', pid: 999 })],
+      tasks: [makeTask({ id: 'T-1' })],
       isPidAlive: () => false,
     });
 
@@ -1762,66 +1762,66 @@ describe('runMaintenance — every release detaches the slot', () => {
 
   it('detaches the slot it releases as an orphan', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-b', 'local', 'AU-2', 999)],
+      slots: [busySlot('dispatch-b', 'local', 'T-2', 999)],
       locks: [],
-      tasks: [makeTask({ id: 'AU-2' })],
+      tasks: [makeTask({ id: 'T-2' })],
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.releasedOrphanSlots, ['AU-2']);
+    assert.deepEqual(result.releasedOrphanSlots, ['T-2']);
     assert.deepEqual(collaborators.detachedSlots(), [detachOf('dispatch-b')]);
   });
 
   it('detaches the slot it releases on a manual cancellation', () => {
     const collaborators = makeCollaborators({
-      slots: [busySlot('dispatch-c', 'local', 'AU-3', 111)],
-      locks: [makeLock({ taskId: 'AU-3', slot: 'dispatch-c' })],
-      tasks: [makeTask({ id: 'AU-3', status: TASK_STATUS.BLOCKED })],
+      slots: [busySlot('dispatch-c', 'local', 'T-3', 111)],
+      locks: [makeLock({ taskId: 'T-3', slot: 'dispatch-c' })],
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.BLOCKED })],
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.cancelledWorkers, ['AU-3']);
+    assert.deepEqual(result.cancelledWorkers, ['T-3']);
     assert.deepEqual(collaborators.detachedSlots(), [detachOf('dispatch-c')]);
   });
 
   it('detaches the slot it releases after a recovered push', () => {
     const held: SlotInfo = {
-      ...busySlot('dispatch-a', 'local', 'AU-4', 999),
+      ...busySlot('dispatch-a', 'local', 'T-4', 999),
       heldForRecovery: true,
     };
     const collaborators = makeCollaborators({
       slots: [held],
       locks: [],
-      tasks: [makeTask({ id: 'AU-4', status: TASK_STATUS.BLOCKED })],
+      tasks: [makeTask({ id: 'T-4', status: TASK_STATUS.BLOCKED })],
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.recoveredPushes, ['AU-4']);
+    assert.deepEqual(result.recoveredPushes, ['T-4']);
     assert.deepEqual(collaborators.detachedSlots(), [detachOf('dispatch-a')]);
   });
 
   // H4: the sweep used to carry its own copy of the release transform. Comparing against the real
   // one is what keeps "released" from meaning two different things on two paths.
   it('releases exactly what slots.ts releaseSlot releases, field for field', () => {
-    const busy = busySlot('dispatch-a', 'local', 'AU-5', 999);
+    const busy = busySlot('dispatch-a', 'local', 'T-5', 999);
     const collaborators = makeCollaborators({
       slots: [busy],
       locks: [],
-      tasks: [makeTask({ id: 'AU-5' })],
+      tasks: [makeTask({ id: 'T-5' })],
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.slots, releaseSlot('AU-5', { slots: [busy] }));
+    assert.deepEqual(result.slots, releaseSlot('T-5', { slots: [busy] }));
   });
 });
 
 describe('runMaintenance — the push recovery retry is bounded', () => {
   const heldSlot = (attempts: number | undefined): SlotInfo => ({
-    ...busySlot('dispatch-a', 'local', 'AU-1', 999),
+    ...busySlot('dispatch-a', 'local', 'T-1', 999),
     heldForRecovery: true,
     ...(attempts === undefined ? {} : { recoveryAttempts: attempts }),
   });
@@ -1830,7 +1830,7 @@ describe('runMaintenance — the push recovery retry is bounded', () => {
     const collaborators = makeCollaborators({
       slots: [heldSlot(undefined)],
       locks: [],
-      tasks: [makeTask({ id: 'AU-1', status: TASK_STATUS.BLOCKED })],
+      tasks: [makeTask({ id: 'T-1', status: TASK_STATUS.BLOCKED })],
       saveWipAndPush: () => ({ pushSucceeded: false }),
     });
 
@@ -1844,16 +1844,16 @@ describe('runMaintenance — the push recovery retry is bounded', () => {
     const collaborators = makeCollaborators({
       slots: [heldSlot(MAX_RECOVERY_ATTEMPTS - 1)],
       locks: [],
-      tasks: [makeTask({ id: 'AU-1', status: TASK_STATUS.BLOCKED })],
+      tasks: [makeTask({ id: 'T-1', status: TASK_STATUS.BLOCKED })],
       saveWipAndPush: () => ({ pushSucceeded: false }),
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.exhaustedRecoveries, ['AU-1']);
+    assert.deepEqual(result.exhaustedRecoveries, ['T-1']);
     assert.equal(collaborators.notifications().length, 1);
     assert.match(collaborators.comments()[0]?.comment ?? '', /recuperaci\u00f3n del push agotada/);
-    assert.match(collaborators.comments()[0]?.comment ?? '', /task\/AU-1/);
+    assert.match(collaborators.comments()[0]?.comment ?? '', /task\/T-1/);
     assert.match(collaborators.comments()[0]?.comment ?? '', /\/slots\/dispatch-a/);
     // N5: "rescue it by hand" named no hand to use. The slot stays out of the pool until somebody
     // clears the hold, so the comment must name the command that does it and the file behind it.
@@ -1866,14 +1866,14 @@ describe('runMaintenance — the push recovery retry is bounded', () => {
       true,
       'the work is still only here',
     );
-    assert.equal(collaborators.slotsAfter().slots[0].taskId, 'AU-1');
+    assert.equal(collaborators.slotsAfter().slots[0].taskId, 'T-1');
   });
 
   it('stops retrying once the cap is reached — no further push, no repeated comment', () => {
     const collaborators = makeCollaborators({
       slots: [heldSlot(MAX_RECOVERY_ATTEMPTS)],
       locks: [],
-      tasks: [makeTask({ id: 'AU-1', status: TASK_STATUS.BLOCKED })],
+      tasks: [makeTask({ id: 'T-1', status: TASK_STATUS.BLOCKED })],
       saveWipAndPush: () => assert.fail('an exhausted recovery must not push again'),
     });
 
@@ -1888,31 +1888,31 @@ describe('runMaintenance — the push recovery retry is bounded', () => {
     const collaborators = makeCollaborators({
       slots: [heldSlot(2)],
       locks: [],
-      tasks: [makeTask({ id: 'AU-1', status: TASK_STATUS.BLOCKED })],
+      tasks: [makeTask({ id: 'T-1', status: TASK_STATUS.BLOCKED })],
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.recoveredPushes, ['AU-1']);
+    assert.deepEqual(result.recoveredPushes, ['T-1']);
     assert.equal(collaborators.slotsAfter().slots[0].recoveryAttempts, 0);
   });
 
-  // Defect 8 (2026-09-08): AU-8 point 4 stops the CLOSE from pushing to an already-merged branch
+  // Defect 8 (2026-09-08): T-8 point 4 stops the CLOSE from pushing to an already-merged branch
   // (`checkBranchNotMerged`), but the recovery retry never consulted it — it could still push a
-  // held WIP commit onto a branch whose PR already merged, and AU-8 point 5 now deletes that
+  // held WIP commit onto a branch whose PR already merged, and T-8 point 5 now deletes that
   // branch once the task reaches `Done`, destroying the commit rather than merely stranding it.
   it('never retries the push once the branch reads confirmed merged, and stops future retries', () => {
     const collaborators = makeCollaborators({
       slots: [heldSlot(undefined)],
       locks: [],
-      tasks: [makeTask({ id: 'AU-1', status: TASK_STATUS.BLOCKED })],
-      mergedState: (branch) => (branch === 'task/AU-1' ? 'merged' : 'unknown'),
+      tasks: [makeTask({ id: 'T-1', status: TASK_STATUS.BLOCKED })],
+      mergedState: (branch) => (branch === 'task/T-1' ? 'merged' : 'unknown'),
       saveWipAndPush: () => assert.fail('a confirmed-merged branch must never be pushed to'),
     });
 
     const result = runMaintenance(collaborators.ctx);
 
-    assert.deepEqual(result.pushRefusedMergedBranches, ['AU-1']);
+    assert.deepEqual(result.pushRefusedMergedBranches, ['T-1']);
     assert.deepEqual(result.recoveredPushes, []);
     // Marked exhausted immediately, the same cap the notify-once-and-stop path uses below — a
     // merge does not un-merge on the next pass, so retrying it again would only repeat the refusal.
@@ -1920,7 +1920,7 @@ describe('runMaintenance — the push recovery retry is bounded', () => {
     assert.equal(collaborators.slotsAfter().slots[0].heldForRecovery, true);
     assert.equal(collaborators.notifications().length, 1);
     assert.match(collaborators.comments()[0]?.comment ?? '', /ya consta como mergeada/);
-    assert.match(collaborators.comments()[0]?.comment ?? '', /task\/AU-1/);
+    assert.match(collaborators.comments()[0]?.comment ?? '', /task\/T-1/);
   });
 
   // `unknown` (a `gh` outage) must not be read as "safe to push" EITHER — but for a rescue path,
@@ -1931,14 +1931,14 @@ describe('runMaintenance — the push recovery retry is bounded', () => {
     const collaborators = makeCollaborators({
       slots: [heldSlot(undefined)],
       locks: [],
-      tasks: [makeTask({ id: 'AU-1', status: TASK_STATUS.BLOCKED })],
+      tasks: [makeTask({ id: 'T-1', status: TASK_STATUS.BLOCKED })],
       mergedState: () => 'unknown',
     });
 
     const result = runMaintenance(collaborators.ctx);
 
     assert.deepEqual(result.pushRefusedMergedBranches, []);
-    assert.deepEqual(result.recoveredPushes, ['AU-1']);
-    assert.ok(collaborators.calls.includes('saveWipAndPush(task/AU-1)'));
+    assert.deepEqual(result.recoveredPushes, ['T-1']);
+    assert.ok(collaborators.calls.includes('saveWipAndPush(task/T-1)'));
   });
 });

@@ -13,23 +13,23 @@
  * and git) is injected through `MaintenanceContext` so this module is unit-testable without a real
  * filesystem, git repository, or process — see design.md's Component design (`maintenance` row).
  *
- * Order, fixed (design.md's Tramo 7 diagram, plus the manual-cancellation, board-commit and AU-8
+ * Order, fixed (design.md's Tramo 7 diagram, plus the manual-cancellation, board-commit and T-8
  * steps this task's brief adds): (0) retry the pushes a previous pass could not complete, freeing
  * the slots they held, bounded by `MAX_RECOVERY_ATTEMPTS` after which the slot is left to a
  * person; (1) sweep dead/expired locks — kill a hung worker first, SAVE its work, then
  * release its slot (or hold the slot when the push failed) and block the task; (2) release orphan
  * slots (occupied but with no lock at all, and not held for recovery); (3) move a merged-PR task to
  * `Done`, deleting its `task/<id>` branch ONLY once it is confirmed to carry no commit beyond its
- * base (AU-8 point 5 — never on the `Blocked` path; a branch that fails that check is left alone
+ * base (T-8 point 5 — never on the `Blocked` path; a branch that fails that check is left alone
  * for a person to rescue, see `MaintenanceGit.branchHasUnmergedCommits`); (3b) revert
- * a hand-written `Done` whose branch exists but whose PR GitHub does not report merged (AU-8 point
+ * a hand-written `Done` whose branch exists but whose PR GitHub does not report merged (T-8 point
  * 7 — the mirror of step 3, left alone when the task carries no branch at all); (3c) block an
  * orphan `In Progress` — no lock, no slot, no attempt directory, and an `updated_date` older than
- * `lanes.json`'s `orphanInProgressThresholdHours` (AU-8 point 10); (4) manual cancellation — save
+ * `lanes.json`'s `orphanInProgressThresholdHours` (T-8 point 10); (4) manual cancellation — save
  * work, THEN kill the worker, THEN release (never any other order, per design.md decision (k));
  * (5) recompute every parent's derived state via `parent.ts`, writing only on change and deleting
  * the branch of any parent this step itself closes — skipped whole when `boardComplete` is false.
- * AU-8's last point: for a Complex parent whose children are all Done, this is also where the ONE
+ * T-8's last point: for a Complex parent whose children are all Done, this is also where the ONE
  * automated close attempt gets enqueued (`parent.ts`'s rules 4/5) — the write this step already
  * makes moves the parent straight to `Queued`, and the pass's own selection phase (later in this
  * SAME `runOnce`) may dispatch it before the next pass ever runs;
@@ -65,19 +65,19 @@ export interface MaintenanceFs {
   readLocks(): DispatchLock[];
   removeLock(taskId: string): void;
   /**
-   * Whether `.backlog/.dispatch/<taskId>/` exists — one of the four AU-8 point 10 orphan checks.
+   * Whether `.backlog/.dispatch/<taskId>/` exists — one of the four T-8 point 10 orphan checks.
    * Its presence means the task WAS dispatched at some point, even if no lock or slot survives
    * today, so it is never an orphan by this definition regardless of `updated_date`.
    *
    * OPTIONAL until `dispatch.ts`'s real `fs` collaborator wires it: `runMaintenance`'s step 3c
    * (the orphan sweep itself) is entirely gated on `MaintenanceContext.orphanInProgressThresholdMs`
-   * being set, so a caller that supplies neither runs exactly as it did before AU-8 point 10.
+   * being set, so a caller that supplies neither runs exactly as it did before T-8 point 10.
    */
   hasAttemptDir?(taskId: string): boolean;
   /**
-   * Whether this parent's ONE automated close attempt (AU-8 rules 4/5 in `parent.ts`) has ever been
+   * Whether this parent's ONE automated close attempt (T-8 rules 4/5 in `parent.ts`) has ever been
    * ENQUEUED — durable from the moment rule 4 first derives `Queued` for it, not from the moment a
-   * worker actually starts (AU-8 defect 3, HIGH, 2026-09-08).
+   * worker actually starts (T-8 defect 3, HIGH, 2026-09-08).
    *
    * `own.attempts > 0` (a count of `.backlog/.dispatch/<taskId>/intento-N/` directories) used to be
    * this signal, and it is not a once-only one: `beginAttempt` creates that directory LATE — after
@@ -107,7 +107,7 @@ export interface MaintenanceGh {
   isPrMerged(branch: string): boolean;
   /**
    * The branch's most recent PR state as GitHub reports it (`OPEN`, `CLOSED`, `MERGED`), or `null`
-   * when the branch carries no PR at all. AU-8 point 7's revert comment names this so a person does
+   * when the branch carries no PR at all. T-8 point 7's revert comment names this so a person does
    * not have to open GitHub before deciding whether to re-merge, reopen, or abandon the work.
    *
    * OPTIONAL until `dispatch.ts`'s real `gh` collaborator wires it — step 3b only ever calls it
@@ -117,7 +117,7 @@ export interface MaintenanceGh {
   prState?(branch: string): string | null;
   /**
    * The tri-state answer step 3b's DESTRUCTIVE revert needs — and the reason it cannot reuse
-   * `isPrMerged`'s boolean, or `prState`'s `string | null`, for the decision itself (AU-8 defect 1,
+   * `isPrMerged`'s boolean, or `prState`'s `string | null`, for the decision itself (T-8 defect 1,
    * CRITICAL, 2026-09-08).
    *
    * `isPrMerged` collapses FOUR conditions into one `false`: the PR is open but not merged, no PR
@@ -210,18 +210,18 @@ export interface MaintenanceGit {
    */
   detachSlot(slotPath: string): void;
   /**
-   * Whether `branch` exists at all, local or remote. AU-8 point 7's ONLY way to tell "a hand-written
+   * Whether `branch` exists at all, local or remote. T-8 point 7's ONLY way to tell "a hand-written
    * `Done` with legitimately no PR" apart from "a hand-written `Done` whose PR GitHub has not
    * reported merged": a branch that was never pushed can never have a PR either, so `false` here is
    * what lets that task through untouched.
    *
    * OPTIONAL until `dispatch.ts`'s real `git` collaborator wires it: step 3b treats a missing
    * `branchExists` as "no branch found", which is the same "leave it alone" outcome an unwired
-   * caller got before AU-8 point 7 existed — never a revert nobody asked for.
+   * caller got before T-8 point 7 existed — never a revert nobody asked for.
    */
   branchExists?(branch: string): boolean;
   /**
-   * `git branch -D <branch>` in the main checkout — AU-8 point 5, called only once a task reaches
+   * `git branch -D <branch>` in the main checkout — T-8 point 5, called only once a task reaches
    * `Done` within this pass. By that point the slot that held it has already released and detached
    * (this pass's own step 1/2, or the close that finished it earlier), so the local ref has no
    * worktree holding it and this cannot collide with git's "branch checked out elsewhere" refusal.
@@ -234,7 +234,7 @@ export interface MaintenanceGit {
    */
   deleteLocalBranch?(branch: string): void;
   /**
-   * `git push origin --delete <branch>` — AU-8 point 5's remote half. Returns the OUTCOME rather
+   * `git push origin --delete <branch>` — T-8 point 5's remote half. Returns the OUTCOME rather
    * than swallowing it (defect 7, 2026-09-08): `already-gone` when the remote ref was already
    * absent — GitHub's own "Automatically delete head branches" (enabled 2026-09-08) routinely
    * beats this call to it, so that is the NORMAL case, not a failure — `deleted` when this call
@@ -245,14 +245,14 @@ export interface MaintenanceGit {
    */
   deleteRemoteBranch?(branch: string): RemoteBranchDeleteResult;
   /**
-   * The safety check `cleanupBranchOnDone` runs before EITHER delete — the remaining AU-8 point 5
-   * data-loss path (2026-09-08). Two AU-8 fixes already on this branch interact to open it: the
+   * The safety check `cleanupBranchOnDone` runs before EITHER delete — the remaining T-8 point 5
+   * data-loss path (2026-09-08). Two T-8 fixes already on this branch interact to open it: the
    * recovery retry (step 0) and the dead-worker rescue (step 1) deliberately still push on a `gh`
    * outage — `unknown` reads as "not confirmed merged" (see `isBranchConfirmedMerged`'s own JSDoc),
    * because refusing to push on mere uncertainty risks losing the only copy of the work. When `gh`
    * recovers and later reports the SAME branch's PR as `merged`, this pass used to delete both refs
    * unconditionally — turning a rescue push that landed AFTER the merge into commits destroyed
-   * outright rather than merely stranded (the AU-6.3 incident AU-8 point 5 already cites, made
+   * outright rather than merely stranded (the T-6.3 incident T-8 point 5 already cites, made
    * worse instead of better by the branch-deletion it introduced).
    *
    * `baseRef` is `origin/<base>` from `guards.ts`'s `taskBaseBranch` — the SAME naming a subtask's
@@ -280,7 +280,7 @@ export interface MaintenanceContext {
   /** Lock TTL in ms — a heartbeat older than this is treated as dead even with a live PID. */
   ttlMs: number;
   /**
-   * AU-8 point 10's fourth orphan check, in ms — `lanes.json`'s `orphanInProgressThresholdHours`
+   * T-8 point 10's fourth orphan check, in ms — `lanes.json`'s `orphanInProgressThresholdHours`
    * (default 4h) converted by the caller. It is the ONLY thing standing between this sweep and a
    * live interactive session: a person working a task by hand leaves the exact same absence of
    * lock, slot and attempt directory an abandoned task does, and survives only because working the
@@ -344,7 +344,7 @@ export interface MaintenanceResult {
   /** Tasks whose push retries hit `MAX_RECOVERY_ATTEMPTS` this pass: a person must rescue them. */
   exhaustedRecoveries: string[];
   /**
-   * AU-8 point 5: tasks whose `task/<id>` branch this pass deleted (local, then remote) on reaching
+   * T-8 point 5: tasks whose `task/<id>` branch this pass deleted (local, then remote) on reaching
    * `Done`. Defect 7 (2026-09-08): this now means what it says — a task lands here only when the
    * REMOTE half is confirmed gone (`deleted` or `already-gone`), never on a `failed` outcome from
    * `MaintenanceGit.deleteRemoteBranch`. See `cleanupBranchOnDone`'s own JSDoc.
@@ -360,18 +360,18 @@ export interface MaintenanceResult {
    * person can rescue the commits by hand.
    */
   branchCleanupRefused: string[];
-  /** AU-8 point 7: hand-written `Done` tasks this pass reverted to `In Progress` because GitHub does not report their PR merged. */
+  /** T-8 point 7: hand-written `Done` tasks this pass reverted to `In Progress` because GitHub does not report their PR merged. */
   revertedHandwrittenDone: string[];
-  /** AU-8 point 10: orphan `In Progress` tasks this pass moved to `Blocked`. */
+  /** T-8 point 10: orphan `In Progress` tasks this pass moved to `Blocked`. */
   orphanInProgressBlocked: string[];
   /**
    * Defect 8 (2026-09-08): task ids whose recovery retry (step 0) or dead-worker rescue (step 1)
    * this pass refused to push AT ALL because the branch's PR already reads `merged` — the SAME
-   * push gate `close.ts`'s `checkBranchNotMerged` (AU-8 point 4) already applies before the
+   * push gate `close.ts`'s `checkBranchNotMerged` (T-8 point 4) already applies before the
    * close's own pushes, extended here to maintenance's two pushers. Pushing anyway would have
    * landed commits nobody would ever look at (the branch's own PR already merged without them),
-   * and AU-8 point 5 now deletes that branch once the task reaches `Done` — so a commit landed
-   * there is not merely stranded, it is destroyed (the AU-6.3 incident this task cites). See
+   * and T-8 point 5 now deletes that branch once the task reaches `Done` — so a commit landed
+   * there is not merely stranded, it is destroyed (the T-6.3 incident this task cites). See
    * `isBranchConfirmedMerged`'s own JSDoc for why `unknown` never lands a task here.
    */
   pushRefusedMergedBranches: string[];
@@ -397,10 +397,10 @@ export const MAX_RECOVERY_ATTEMPTS = 3;
 /**
  * Builds the derivation tree `deriveParentStatus` expects, recursing into grandchildren.
  *
- * AU-8: `tier` and `closeAttempted` are only meaningful for a node that IS a parent (non-empty
+ * T-8: `tier` and `closeAttempted` are only meaningful for a node that IS a parent (non-empty
  * `children`), so a leaf gets neither — `deriveParentStatus` never looks at them for a leaf either.
  * `closeAttempted` is read from `fs.hasCloseAttemptBeenEnqueued` — the durable ENQUEUE-time marker
- * (AU-8 defect 3, 2026-09-08), not from `task.attempts > 0` (a count of `intento-N` directories
+ * (T-8 defect 3, 2026-09-08), not from `task.attempts > 0` (a count of `intento-N` directories
  * `beginAttempt` creates LATE — after every guard, after `provisionSlot`, after `prepareSlot`,
  * after `buildLaunch` — see `MaintenanceFs.hasCloseAttemptBeenEnqueued`'s own JSDoc for the four
  * paths that left `attempts` at `0` forever under the old signal).
@@ -449,7 +449,7 @@ export interface RecomputeParentInput {
   /** Only `setStatus` is used: a derivation either moves the parent or does nothing at all. */
   backlog: Pick<MaintenanceBacklog, 'setStatus'>;
   /**
-   * The durable "has rule 4 already fired for this parent, ever" signal (AU-8 defect 3) — see
+   * The durable "has rule 4 already fired for this parent, ever" signal (T-8 defect 3) — see
    * `MaintenanceFs.hasCloseAttemptBeenEnqueued`'s own JSDoc. Required, not optional: unlike
    * `prState`/`branchExists`/`mergedState` elsewhere in this module, there is no safe "unwired"
    * default here — defaulting to `false` would silently resurrect the bug this signal exists to
@@ -537,14 +537,14 @@ function deadWorkerComment(lock: DispatchLock, workSaved: boolean): string {
 }
 
 /**
- * Defect 8 (2026-09-08): the SAME push gate `close.ts`'s `checkBranchNotMerged` (AU-8 point 4)
+ * Defect 8 (2026-09-08): the SAME push gate `close.ts`'s `checkBranchNotMerged` (T-8 point 4)
  * already applies before the close's own pushes, extended to maintenance's two other pushers — the
  * recovery retry (step 0) and the dead-worker rescue (step 1). Neither consulted it before, so
- * either could still land commits on a branch whose PR already merged; AU-8 point 5 now deletes
+ * either could still land commits on a branch whose PR already merged; T-8 point 5 now deletes
  * that branch once the task reaches `Done`, turning a stranded commit into a destroyed one (the
- * AU-6.3 incident this task cites).
+ * T-6.3 incident this task cites).
  *
- * Reuses the SAME tri-state `mergedState` step 3b relies on (AU-8 defect 1) rather than
+ * Reuses the SAME tri-state `mergedState` step 3b relies on (T-8 defect 1) rather than
  * `isPrMerged`'s boolean, specifically so `unknown` (a `gh` outage — missing binary, expired
  * token, network down) gets a DELIBERATE answer instead of collapsing into the same `false` a
  * confirmed "not merged" gets. The answer for `unknown` is still "not confirmed merged" — i.e.
@@ -563,7 +563,7 @@ function isBranchConfirmedMerged(gh: Pick<MaintenanceGh, 'mergedState'>, branch:
 /**
  * Defect 8's `Blocked` comment for the dead-worker rescue (step 1): unlike `deadWorkerComment`,
  * the push was never attempted — pushing would have landed commits on a branch whose PR already
- * merged, silently lost the moment AU-8 point 5 deletes that branch. Names the branch and the slot
+ * merged, silently lost the moment T-8 point 5 deletes that branch. Names the branch and the slot
  * so a person can decide by hand whether the unpushed work still matters.
  */
 function deadWorkerBranchAlreadyMergedComment(lock: DispatchLock): string {
@@ -571,7 +571,7 @@ function deadWorkerBranchAlreadyMergedComment(lock: DispatchLock): string {
   return (
     `el worker murió sin cerrar (pid ${pid}); la PR de ${lock.branch} ya consta como mergeada, así ` +
     'que el trabajo pendiente en el slot NO se empujó (habría llegado después de la mergeada y se ' +
-    'habría perdido en silencio al borrarse la rama — AU-6.3). Revísalo a mano en el slot antes de liberarlo.'
+    'habría perdido en silencio al borrarse la rama — T-6.3). Revísalo a mano en el slot antes de liberarlo.'
   );
 }
 
@@ -585,7 +585,7 @@ function recoveryBranchAlreadyMergedComment(branch: string, slotPath: string): s
   return (
     `recuperación del push detenida: la PR de ${branch} ya consta como mergeada, así que el WIP ` +
     `pendiente en ${slotPath} no se empujó (habría llegado después de la mergeada y se habría ` +
-    'perdido en silencio al borrarse la rama — AU-6.3). Revísalo a mano.'
+    'perdido en silencio al borrarse la rama — T-6.3). Revísalo a mano.'
   );
 }
 
@@ -615,7 +615,7 @@ export type BranchCleanupOutcome =
   (typeof BRANCH_CLEANUP_OUTCOME)[keyof typeof BRANCH_CLEANUP_OUTCOME];
 
 /**
- * AU-8 point 5: deletes the `task/<id>` branch once a task reaches `Done` WITHIN THIS PASS — local
+ * T-8 point 5: deletes the `task/<id>` branch once a task reaches `Done` WITHIN THIS PASS — local
  * first, then the remote copy if GitHub's own "Automatically delete head branches" has not already
  * removed it. Called from exactly two places, both a task's own transition TO `Done` (step 3's
  * generic merged-PR check, and step 5's parent recomputation): never from a transition to
@@ -678,12 +678,12 @@ function cleanupBranchOnDone(
 function branchCleanupRefusedComment(branch: string, baseRef: string): string {
   return (
     `rama ${branch} NO borrada: conserva commits que no están en ${baseRef} (posible push de ` +
-    'rescate sobre una PR ya mergeada — AU-6.3). Revísala a mano antes de borrarla.'
+    'rescate sobre una PR ya mergeada — T-6.3). Revísala a mano antes de borrarla.'
   );
 }
 
 /**
- * AU-8 point 7's revert comment: names the branch and the PR state GitHub reported, so a person can
+ * T-8 point 7's revert comment: names the branch and the PR state GitHub reported, so a person can
  * decide whether to re-merge, reopen, or abandon the work without opening GitHub first.
  */
 function revertedHandwrittenDoneComment(branch: string, prState: string | null): string {
@@ -692,7 +692,7 @@ function revertedHandwrittenDoneComment(branch: string, prState: string | null):
 }
 
 /**
- * AU-8 point 10's `Blocked` comment: names all four checks and their result, so the person releasing
+ * T-8 point 10's `Blocked` comment: names all four checks and their result, so the person releasing
  * the task can act without investigating — the same reason `deadWorkerComment` above states what it
  * found rather than just "dead worker".
  */
@@ -886,7 +886,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
     }
 
     // Defect 8: never push a dead worker's WIP onto a branch whose PR already merged — those
-    // commits would land after the merge and be lost the moment AU-8 point 5 deletes the branch.
+    // commits would land after the merge and be lost the moment T-8 point 5 deletes the branch.
     // The slot still holds the ONLY copy of the unpushed work, so it is held for recovery exactly
     // like a failed push, just without ever attempting one — see `isBranchConfirmedMerged` for why
     // `unknown` does not take this branch.
@@ -956,7 +956,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
       movedToDone.push(task.id);
       transitions.push(`${task.id} -> ${TASK_STATUS.DONE}`);
       tasksById[task.id] = { ...task, status: TASK_STATUS.DONE };
-      // AU-8 point 5 — never reached on the Blocked path. Defect 7: only push it when the remote
+      // T-8 point 5 — never reached on the Blocked path. Defect 7: only push it when the remote
       // half is CONFIRMED gone, not merely attempted. `taskBaseBranch` is the subtask's OWN base —
       // its parent's branch, never `main` — the same naming `close.ts`'s PR diff already uses.
       const baseRef = `origin/${taskBaseBranch(task)}`;
@@ -971,7 +971,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
   }
 
   // ── Step 3b: a hand-written Done GitHub does not report merged is reverted ──
-  // AU-8 point 7, the mirror of step 3 in the opposite direction: step 3 moves `In Progress` to
+  // T-8 point 7, the mirror of step 3 in the opposite direction: step 3 moves `In Progress` to
   // `Done` on a merged PR; this catches a `Done` that arrived on the board ALREADY set — a person
   // wrote it by hand — and whose branch exists but whose PR GitHub does not (yet, or ever) report
   // merged. A task step 3 itself just moved to `Done` above skips here for free: `gh.isPrMerged`
@@ -984,7 +984,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
   // caller got before this step existed (see the method's own JSDoc on `MaintenanceGit`).
   //
   // DESTRUCTIVE, unlike step 3: this is the ONLY place `gh.isPrMerged`'s boolean is unsafe to use
-  // (AU-8 defect 1, CRITICAL, 2026-09-08). `mergedState` — the tri-state `merged`/`not-merged`/
+  // (T-8 defect 1, CRITICAL, 2026-09-08). `mergedState` — the tri-state `merged`/`not-merged`/
   // `unknown` — is what decides the revert; `unknown` (a `gh` outage: missing binary, expired
   // token, network failure) SKIPS rather than reverts, because reading it as `not-merged` used to
   // mass-revert every `Done` task with a surviving local branch on a single bad `gh` call. See
@@ -1014,7 +1014,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
     tasksById[task.id] = { ...task, status: TASK_STATUS.IN_PROGRESS };
     revertedHandwrittenDone.push(task.id);
   }
-  // Read by step 3c immediately below (AU-8 defect 2, HIGH, 2026-09-08): a task this SAME pass just
+  // Read by step 3c immediately below (T-8 defect 2, HIGH, 2026-09-08): a task this SAME pass just
   // reverted here is not an orphan by any honest reading of "orphan", but its `updated_date` still
   // holds whatever value it had BEFORE the revert (Backlog.md stamps that on the NEXT edit, not
   // retroactively), so step 3c's age check would see it as stale and re-block it in the same pass —
@@ -1023,7 +1023,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
   const revertedThisPass = new Set(revertedHandwrittenDone);
 
   // ── Step 3c: an orphan In Progress — no dispatch footprint at all — is blocked ──
-  // AU-8 point 10, measured against AU-8 itself: a task set to `In Progress` BY HAND in an
+  // T-8 point 10, measured against T-8 itself: a task set to `In Progress` BY HAND in an
   // interactive session that then ended leaves no lock, no slot, and no attempt directory behind —
   // today's sweep (step 1) iterates LOCKS, so a task like that is invisible to it. The age check
   // against `updated_date` is the ONLY defence against killing a LIVE interactive session, which
@@ -1034,7 +1034,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
   //
   // The WHOLE step is gated on `orphanInProgressThresholdMs` being set, rather than falling back to
   // a hidden default: until `dispatch.ts` reads `lanes.json`'s new field and passes it through, this
-  // sweep must behave EXACTLY as it did before AU-8 point 10 existed for every caller that has not
+  // sweep must behave EXACTLY as it did before T-8 point 10 existed for every caller that has not
   // wired it — see that field's own JSDoc on `MaintenanceContext`.
   const orphanInProgressBlocked: string[] = [];
   const orphanInProgressThresholdMs = ctx.orphanInProgressThresholdMs;
@@ -1044,7 +1044,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
         continue;
       }
       if (revertedThisPass.has(task.id)) {
-        // AU-8 defect 2: measured failure scenario — a person pushes `task/AU-20`, opens a PR, and
+        // T-8 defect 2: measured failure scenario — a person pushes `task/T-20`, opens a PR, and
         // marks the task `Done` by hand at 09:00. A pass runs at 14:00. Step 3b reverts it to
         // `In Progress` (correct — AC7). Without this guard, step 3c then sees no lock, no slot, no
         // attempt directory and a 5-hour-old `updated_date` against a 4-hour threshold, and moves it
@@ -1128,7 +1128,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
       transitions.push(`${parentId} -> ${recomputed.to}`);
       tasksById[parentId] = { ...tasksById[parentId], status: recomputed.to };
       if (recomputed.to === TASK_STATUS.DONE) {
-        // AU-8 point 5 applies here too: a parent that reaches Done because every child did, and
+        // T-8 point 5 applies here too: a parent that reaches Done because every child did, and
         // its own PR merged, gets the same branch cleanup a leaf task gets from step 3. Defect 7:
         // same "confirmed gone" condition as the leaf path above. The base is THIS parent's own
         // `parentId` (its grandparent's branch, or `main`) — a parent can itself be a subtask.

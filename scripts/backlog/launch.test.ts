@@ -66,7 +66,7 @@ const userRules = (...rules: string[]): SettingsAllowRule[] =>
 const LANES_JSON_PATH = path.join(import.meta.dirname, 'lanes.json');
 
 const baseTask = (overrides: Partial<Task> = {}): Task => ({
-  id: 'AU-1',
+  id: 'T-1',
   status: 'Queued',
   tier: TIER.MINOR,
   lane: LANE.LOCAL,
@@ -87,7 +87,7 @@ const slot: SlotInfo = {
   name: 'dispatch-a',
   path: '/slots/dispatch-a',
   lane: LANE.LOCAL,
-  taskId: 'AU-1',
+  taskId: 'T-1',
   pid: 111,
   lockfileHash: 'abc',
 };
@@ -116,12 +116,12 @@ describe('loadLaneConfig', () => {
     assert.deepEqual(config.lanes.frontier.model, { direct: 'sonnet', sdd: 'opus' });
     assert.equal(config.lanes.frontier.maxTurns, 120);
     // This machine authenticates with a claude.ai subscription: nothing is billed per token, so the
-    // shipped lanes.json declares no maxBudgetUsd (AU-3 measured a free local-lane run printing
+    // shipped lanes.json declares no maxBudgetUsd (T-3 measured a free local-lane run printing
     // `cost=$2.40` — the estimate is real, the bill is not, and the cap only truncated the work).
     assert.equal(config.lanes.frontier.maxBudgetUsd, undefined);
     assert.equal(config.lanes.frontier.timeoutMinutes, 90);
 
-    // AU-8 point 5: the shipped file declares 4 — `dispatch.ts` converts this to ms and passes it as
+    // T-8 point 5: the shipped file declares 4 — `dispatch.ts` converts this to ms and passes it as
     // `MaintenanceContext.orphanInProgressThresholdMs`, which gates the sweep's orphan-`In Progress`
     // check (point 10).
     assert.equal(config.orphanInProgressThresholdHours, 4);
@@ -165,12 +165,12 @@ describe('loadLaneConfig', () => {
     // G1: a hung reviewer holds a slot for as long as nobody bounds it. The synthetic file above
     // declares no `reviewerTimeoutMinutes`, so the default must be a real bound, not "none".
     assert.equal(config.lanes.local.reviewerTimeoutMinutes, 15);
-    // AU-8 point 5: the synthetic file above declares no `orphanInProgressThresholdHours` either —
+    // T-8 point 5: the synthetic file above declares no `orphanInProgressThresholdHours` either —
     // the default (4h) must apply the same way `reviewerTimeoutMinutes`'s does, never `undefined`.
     assert.equal(config.orphanInProgressThresholdHours, 4);
   });
 
-  // AU-8 point 5.
+  // T-8 point 5.
   describe('orphanInProgressThresholdHours', () => {
     it('carries a declared value through, so editing lanes.json actually changes the sweep threshold', () => {
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'backlog-lanes-'));
@@ -321,7 +321,7 @@ describe('loadLaneConfig', () => {
     assert.throws(() => loadLaneConfig(file), /expected a string at "slotsRoot"/);
   });
 
-  // AU-3: a claude.ai subscription login is not billed per token, so `--max-budget-usd` compares a
+  // T-3: a claude.ai subscription login is not billed per token, so `--max-budget-usd` compares a
   // cost ESTIMATE against a cap and cuts legitimate work — `maxBudgetUsd` is therefore the one lane
   // field that may be absent.
   describe('maxBudgetUsd — optional (a subscription login is not billed per token)', () => {
@@ -523,7 +523,7 @@ describe('lanes/local.settings.json — the executor permission surface', () => 
   });
 });
 
-// AU-7: measured 2026-09-07 (Claude Code 2.1.263) — a Bash rule combining a mid-rule `*` with a
+// T-7: measured 2026-09-07 (Claude Code 2.1.263) — a Bash rule combining a mid-rule `*` with a
 // trailing `:*` matches NOTHING, ever. Both shipped lane files are asserted against that shape so
 // a future edit cannot reintroduce the five now-fixed frontier rules' mistake, silently, in either
 // file: the rule would read as a grant in review and block/deny nothing at runtime.
@@ -580,7 +580,7 @@ describe('lanes/frontier.settings.json', () => {
     'Bash(git symbolic-ref:*)',
     'Bash(openspec:*)',
     'Bash(catalyst:*)',
-    // AU-7: each command is TWO rules, an exact form and a with-arguments form, never one rule with
+    // T-7: each command is TWO rules, an exact form and a with-arguments form, never one rule with
     // a trailing `:*`. Measured (2026-09-07, Claude Code 2.1.263): a Bash rule combining a mid-rule
     // `*` with a trailing `:*` matches NOTHING — `Bash(pnpm --filter * test:*)` never matched
     // `pnpm --filter aurora-back test`, and neither did its four siblings. `Bash(cmd * sub)` matches
@@ -591,7 +591,7 @@ describe('lanes/frontier.settings.json', () => {
     'Bash(pnpm --filter * exec prettier --check *)',
     'Bash(pnpm --filter * exec tsc --noEmit)',
     'Bash(pnpm --filter * exec tsc --noEmit *)',
-    // AU-6: the split subtasks of a Postgres-enum-to-varchar change need to regenerate and verify
+    // T-6: the split subtasks of a Postgres-enum-to-varchar change need to regenerate and verify
     // a Drizzle migration — both offline (a diff against the last snapshot), never against a real
     // database, so granting them adds no reach the "no database" boundary above did not already
     // assume.
@@ -715,14 +715,14 @@ describe('lanes/frontier.settings.json', () => {
     assert.ok(deny.includes('Write(.backlog/**)'));
   });
 
-  // AU-3: measured — the frontier worker's init event listed 152 tools, including eleven personal
+  // T-3: measured — the frontier worker's init event listed 152 tools, including eleven personal
   // claude.ai connectors (Gmail, Notion, Linear, Asana, Atlassian, Box, Canva, Figma, HubSpot,
   // Intercom, monday.com) loaded through the account login rather than through any settings file —
   // the same way `.mcp.json` "is not a settings source and loads regardless" (see this README's
   // Lane profiles section). A headless worker must not reach a person's mail or project tools, and
   // a deny rule is what holds "regardless of source" (same section), so each connector's whole MCP
   // server is denied by name.
-  describe('the personal claude.ai connector deny list (AU-3)', () => {
+  describe('the personal claude.ai connector deny list (T-3)', () => {
     const PERSONAL_CONNECTOR_SERVERS = [
       'claude_ai_Asana',
       'claude_ai_Atlassian',
@@ -1129,7 +1129,7 @@ describe('settingsAllowRulesToDeny', () => {
     assert.deepEqual(settingsAllowRulesToDeny(project, granted), []);
   });
 
-  // AU-7: the granted rule is the exact-form half of the shipped pair — its base has no trailing
+  // T-7: the granted rule is the exact-form half of the shipped pair — its base has no trailing
   // `:*`, so it is not `isDeadBashRule`, and it still covers the project's per-package rule.
   it('reads the wildcard inside a granted rule when deciding coverage', () => {
     assert.deepEqual(
@@ -1270,11 +1270,11 @@ describe('composeGrantedAllow', () => {
   const laneAllow = ['Read', 'Edit(./**)', 'Bash(openspec:*)'];
 
   it('is the lane list plus the per-task wrapper and test grants, deduped', () => {
-    const task = baseTask({ id: 'AU-7', testCommand: 'pnpm --filter aurora-back test' });
+    const task = baseTask({ id: 'T-7', testCommand: 'pnpm --filter aurora-back test' });
 
     assert.deepEqual(composeGrantedAllow(task, laneAllow, '/repo'), [
       ...laneAllow,
-      ...backlogRulesForTask('AU-7', '/repo'),
+      ...backlogRulesForTask('T-7', '/repo'),
       ...testCommandRuleForTask('pnpm --filter aurora-back test'),
     ]);
   });
@@ -1289,10 +1289,10 @@ describe('composeGrantedAllow', () => {
       task,
       lane: 'frontier',
       settingsAllow: [],
-      workerSystemPromptPath: '.backlog/.dispatch/AU-1/intento-1/frontier-addendum.md',
+      workerSystemPromptPath: '.backlog/.dispatch/T-1/intento-1/frontier-addendum.md',
       slot: { ...slot, lane: LANE.FRONTIER },
       attempt: 1,
-      prompt: 'trabajemos AU-1',
+      prompt: 'trabajemos T-1',
       laneProfile: {
         settings: 'scripts/backlog/lanes/frontier.settings.json',
         maxParallel: 2,
@@ -1315,13 +1315,13 @@ describe('composeGrantedAllow', () => {
 
 describe('backlogRulesForTask', () => {
   // K1: a permission rule matches a PREFIX and cannot narrow what follows it, so
-  // `Bash(backlog task edit AU-12 --notes:*)` admitted `--notes x --status Done` — the per-flag
+  // `Bash(backlog task edit T-12 --notes:*)` admitted `--notes x --status Done` — the per-flag
   // grant was only as narrow as it looked. Neither the raw write nor the raw READ is granted any
-  // more: `Bash(backlog task view AU-12:*)` is a prefix too, so a command line starting with those
+  // more: `Bash(backlog task view T-12:*)` is a prefix too, so a command line starting with those
   // words matched whatever followed. ONE command, whose whole argv the wrapper validates.
   it('grants exactly one command — the wrapper, which reads with --view too', () => {
-    assert.deepEqual(backlogRulesForTask('AU-12', '/repo'), [
-      'Bash(npx --loglevel=error tsx /repo/scripts/backlog/worker-edit.ts AU-12:*)',
+    assert.deepEqual(backlogRulesForTask('T-12', '/repo'), [
+      'Bash(npx --loglevel=error tsx /repo/scripts/backlog/worker-edit.ts T-12:*)',
     ]);
   });
 
@@ -1329,7 +1329,7 @@ describe('backlogRulesForTask', () => {
   // worker could write to if a deny rule ever failed to match, and a barrier the thing under test
   // can edit is not a barrier.
   it('points the granted wrapper at the main checkout, never at the slot', () => {
-    const rules = backlogRulesForTask('AU-12', '/Users/carlos/Projects/aurora/aurora-catalyst');
+    const rules = backlogRulesForTask('T-12', '/Users/carlos/Projects/aurora/aurora-catalyst');
     assert.ok(
       rules.some((rule) =>
         rule.includes(
@@ -1340,7 +1340,7 @@ describe('backlogRulesForTask', () => {
   });
 
   it('grants no rule that would let the worker re-status itself or rewrite its own criteria', () => {
-    const granted = backlogRulesForTask('AU-12', '/repo').join(' ');
+    const granted = backlogRulesForTask('T-12', '/repo').join(' ');
     for (const flag of [
       '--status',
       '-s ',
@@ -1412,7 +1412,7 @@ describe('buildLaunch', () => {
       '--permission-mode',
       'dontAsk',
       '--allowedTools',
-      'Read Grep Glob Edit(./**) Write(./**) Bash(npx --loglevel=error tsx /Users/carlos/Projects/aurora/aurora-catalyst/scripts/backlog/worker-edit.ts AU-1:*)',
+      'Read Grep Glob Edit(./**) Write(./**) Bash(npx --loglevel=error tsx /Users/carlos/Projects/aurora/aurora-catalyst/scripts/backlog/worker-edit.ts T-1:*)',
       '--disallowedTools',
       'WebFetch',
       '--effort',
@@ -1430,7 +1430,7 @@ describe('buildLaunch', () => {
     assert.deepEqual(launch.env, {
       BACKLOG_DISPATCH_ACTIVE: '1',
       BACKLOG_CWD: '/Users/carlos/Projects/aurora/aurora-catalyst',
-      BACKLOG_TASK_ID: 'AU-1',
+      BACKLOG_TASK_ID: 'T-1',
       CLAUDE_PROJECT_DIR: slot.path,
       ANTHROPIC_BASE_URL: 'http://localhost:1234',
       ANTHROPIC_AUTH_TOKEN: 'lmstudio',
@@ -1460,7 +1460,7 @@ describe('buildLaunch', () => {
     const allowedIndex = launch.args.indexOf('--allowedTools');
     assert.deepEqual(launch.args.slice(allowedIndex, allowedIndex + 4), [
       '--allowedTools',
-      'Read Edit Bash(npx --loglevel=error tsx /repo/scripts/backlog/worker-edit.ts AU-1:*)',
+      'Read Edit Bash(npx --loglevel=error tsx /repo/scripts/backlog/worker-edit.ts T-1:*)',
       '--disallowedTools',
       'Bash(git push*) Bash(gh *) WebFetch WebSearch',
     ]);
@@ -1507,7 +1507,7 @@ describe('buildLaunch', () => {
     );
   });
 
-  // AU-7: a dead Bash rule is a silent hole, not a narrow grant — refusing the launch and naming
+  // T-7: a dead Bash rule is a silent hole, not a narrow grant — refusing the launch and naming
   // the rule is the only safe reaction, on BOTH lanes and on either list (allow or deny).
   it('refuses to launch a local worker whose settings carry a dead Bash rule, naming it', () => {
     assert.throws(
@@ -1553,7 +1553,7 @@ describe('buildLaunch', () => {
     );
   });
 
-  // Measured defect (AU-5, 2026-09-07): `--bare` does NOT skip settings loading. `claude --help`
+  // Measured defect (T-5, 2026-09-07): `--bare` does NOT skip settings loading. `claude --help`
   // lists what it does skip — hooks, LSP, plugin sync, attribution, auto-memory, background
   // prefetches, keychain reads, `CLAUDE.md` auto-discovery — and settings files are not on that
   // list. With no `--setting-sources` at all the launch got the DEFAULT (user + project + local
@@ -1722,7 +1722,7 @@ describe('buildLaunch', () => {
   };
   // Per-attempt, not a static skill file: the addendum names this task's id and its wrapper command,
   // so it is RENDERED into the attempt directory and that copy is what the launch appends.
-  const FRONTIER_ADDENDUM_PATH = '.backlog/.dispatch/AU-1/intento-1/frontier-addendum.md';
+  const FRONTIER_ADDENDUM_PATH = '.backlog/.dispatch/T-1/intento-1/frontier-addendum.md';
 
   it('builds the exact frontier-lane command, in the design-mandated flag order', () => {
     const launch = buildLaunch({
@@ -1732,7 +1732,7 @@ describe('buildLaunch', () => {
       workerSystemPromptPath: FRONTIER_ADDENDUM_PATH,
       slot: { ...slot, lane: LANE.FRONTIER },
       attempt: 1,
-      prompt: 'trabajemos AU-1',
+      prompt: 'trabajemos T-1',
       laneProfile: frontierProfile,
       settings: frontierSettings,
       mainCheckoutPath: '/Users/carlos/Projects/aurora/aurora-catalyst',
@@ -1742,7 +1742,7 @@ describe('buildLaunch', () => {
     assert.equal(launch.command, 'claude');
     assert.deepEqual(launch.args, [
       '-p',
-      'trabajemos AU-1',
+      'trabajemos T-1',
       // The click-approval overlay is NOT a source: `--setting-sources user,project` loads the
       // project hooks and the user file's MCP setup and stops there.
       '--setting-sources',
@@ -1752,7 +1752,7 @@ describe('buildLaunch', () => {
       '--permission-mode',
       'dontAsk',
       '--allowedTools',
-      'Read Grep Glob Edit(./**) Write(./**) Agent Skill TodoWrite Bash(npx --loglevel=error tsx /Users/carlos/Projects/aurora/aurora-catalyst/scripts/backlog/worker-edit.ts AU-1:*)',
+      'Read Grep Glob Edit(./**) Write(./**) Agent Skill TodoWrite Bash(npx --loglevel=error tsx /Users/carlos/Projects/aurora/aurora-catalyst/scripts/backlog/worker-edit.ts T-1:*)',
       '--disallowedTools',
       'Bash(git push:*) Bash(gh:*) WebFetch WebSearch',
       '--max-turns',
@@ -1769,12 +1769,12 @@ describe('buildLaunch', () => {
     assert.deepEqual(launch.env, {
       BACKLOG_DISPATCH_ACTIVE: '1',
       BACKLOG_CWD: '/Users/carlos/Projects/aurora/aurora-catalyst',
-      BACKLOG_TASK_ID: 'AU-1',
+      BACKLOG_TASK_ID: 'T-1',
       CLAUDE_PROJECT_DIR: slot.path,
     });
   });
 
-  // AU-3: a claude.ai subscription login is not billed per token, so a profile with no
+  // T-3: a claude.ai subscription login is not billed per token, so a profile with no
   // `maxBudgetUsd` (this machine's shipped lanes.json, since the fix) must not emit a flag Claude
   // Code cannot parse (`--max-budget-usd undefined`) — it must emit no flag at all.
   it('omits --max-budget-usd entirely when the profile carries no value', () => {
@@ -1785,7 +1785,7 @@ describe('buildLaunch', () => {
       workerSystemPromptPath: FRONTIER_ADDENDUM_PATH,
       slot: { ...slot, lane: LANE.FRONTIER },
       attempt: 1,
-      prompt: 'trabajemos AU-1',
+      prompt: 'trabajemos T-1',
       laneProfile: { ...frontierProfile, maxBudgetUsd: undefined },
       settings: frontierSettings,
       mainCheckoutPath: '/Users/carlos/Projects/aurora/aurora-catalyst',
@@ -1795,7 +1795,7 @@ describe('buildLaunch', () => {
     assert.ok(!launch.args.includes('--max-budget-usd'));
     assert.deepEqual(launch.args, [
       '-p',
-      'trabajemos AU-1',
+      'trabajemos T-1',
       '--setting-sources',
       'user,project',
       '--append-system-prompt-file',
@@ -1803,7 +1803,7 @@ describe('buildLaunch', () => {
       '--permission-mode',
       'dontAsk',
       '--allowedTools',
-      'Read Grep Glob Edit(./**) Write(./**) Agent Skill TodoWrite Bash(npx --loglevel=error tsx /Users/carlos/Projects/aurora/aurora-catalyst/scripts/backlog/worker-edit.ts AU-1:*)',
+      'Read Grep Glob Edit(./**) Write(./**) Agent Skill TodoWrite Bash(npx --loglevel=error tsx /Users/carlos/Projects/aurora/aurora-catalyst/scripts/backlog/worker-edit.ts T-1:*)',
       '--disallowedTools',
       'Bash(git push:*) Bash(gh:*) WebFetch WebSearch',
       '--max-turns',
@@ -1829,7 +1829,7 @@ describe('buildLaunch', () => {
       workerSystemPromptPath: FRONTIER_ADDENDUM_PATH,
       slot: { ...slot, lane: LANE.FRONTIER },
       attempt: 1,
-      prompt: 'trabajemos AU-1',
+      prompt: 'trabajemos T-1',
       laneProfile: frontierProfile,
       settings: frontierSettings,
       mainCheckoutPath: '/repo',
@@ -1851,7 +1851,7 @@ describe('buildLaunch', () => {
       workerSystemPromptPath: FRONTIER_ADDENDUM_PATH,
       slot: { ...slot, lane: LANE.FRONTIER },
       attempt: 1,
-      prompt: 'trabajemos AU-1',
+      prompt: 'trabajemos T-1',
       laneProfile: frontierProfile,
       settings: frontierSettings,
       mainCheckoutPath: '/repo',
@@ -1868,7 +1868,7 @@ describe('buildLaunch', () => {
       workerSystemPromptPath: FRONTIER_ADDENDUM_PATH,
       slot: { ...slot, lane: LANE.FRONTIER },
       attempt: 1,
-      prompt: 'trabajemos AU-1',
+      prompt: 'trabajemos T-1',
       laneProfile: frontierProfile,
       settings: { permissions: { allow: ['Read', 'Edit(./**)'] } },
       mainCheckoutPath: '/repo',
@@ -1894,7 +1894,7 @@ describe('buildLaunch', () => {
       workerSystemPromptPath: FRONTIER_ADDENDUM_PATH,
       slot: { ...slot, lane: LANE.FRONTIER },
       attempt: 1,
-      prompt: 'trabajemos AU-1',
+      prompt: 'trabajemos T-1',
       laneProfile: frontierProfile,
       settings: frontierSettings,
       mainCheckoutPath: '/repo',
@@ -1905,7 +1905,7 @@ describe('buildLaunch', () => {
       launch.args[launch.args.indexOf('--allowedTools') + 1],
       [
         ...(frontierSettings.permissions?.allow ?? []),
-        'Bash(npx --loglevel=error tsx /repo/scripts/backlog/worker-edit.ts AU-1:*)',
+        'Bash(npx --loglevel=error tsx /repo/scripts/backlog/worker-edit.ts T-1:*)',
         'Bash(pnpm --filter backend test src/x.spec.ts:*)',
       ].join(' '),
     );
@@ -1923,7 +1923,7 @@ describe('buildLaunch', () => {
       workerSystemPromptPath: FRONTIER_ADDENDUM_PATH,
       slot: { ...slot, lane: LANE.FRONTIER },
       attempt: 1,
-      prompt: 'trabajemos AU-1',
+      prompt: 'trabajemos T-1',
       laneProfile: frontierProfile,
       settings: {
         permissions: { allow: ['Read', 'Edit(./**)', 'Bash(git status:*)'], deny: ['WebFetch'] },
@@ -1946,7 +1946,7 @@ describe('buildLaunch', () => {
       workerSystemPromptPath: FRONTIER_ADDENDUM_PATH,
       slot: { ...slot, lane: LANE.FRONTIER },
       attempt: 1,
-      prompt: 'trabajemos AU-1',
+      prompt: 'trabajemos T-1',
       laneProfile: frontierProfile,
       settings: { permissions: { allow: ['Read', 'Edit(./**)'], deny: ['Bash(fd:*)'] } },
       mainCheckoutPath: '/repo',
@@ -1970,7 +1970,7 @@ describe('buildLaunch', () => {
       workerSystemPromptPath: FRONTIER_ADDENDUM_PATH,
       slot: { ...slot, lane: LANE.FRONTIER },
       attempt: 1,
-      prompt: 'trabajemos AU-1',
+      prompt: 'trabajemos T-1',
       laneProfile: frontierProfile,
       settings: { permissions: { allow: ['Read', 'Edit(./**)'], deny: [] } },
       mainCheckoutPath: '/repo',
@@ -1990,7 +1990,7 @@ describe('buildLaunch', () => {
       settingsAllow: [],
       slot,
       attempt: 1,
-      prompt: 'AU-1',
+      prompt: 'T-1',
       laneProfile: localProfile,
       settings: localSettings,
       mainCheckoutPath: '/repo',
@@ -2011,7 +2011,7 @@ describe('buildLaunch', () => {
       workerSystemPromptPath: FRONTIER_ADDENDUM_PATH,
       slot: { ...slot, lane: LANE.FRONTIER },
       attempt: 1,
-      prompt: 'trabajemos AU-1',
+      prompt: 'trabajemos T-1',
       laneProfile: frontierProfile,
       settings: frontierSettings,
       mainCheckoutPath: '/repo',
@@ -2020,7 +2020,7 @@ describe('buildLaunch', () => {
 
     const allowed = launch.args[launch.args.indexOf('--allowedTools') + 1];
     assert.equal(allowed.match(/npx/g)?.length, 1);
-    assert.ok(allowed.includes('worker-edit.ts AU-1:*)'));
+    assert.ok(allowed.includes('worker-edit.ts T-1:*)'));
   });
 
   it('refuses to launch a frontier worker whose lane allow list came out empty', () => {
@@ -2043,7 +2043,7 @@ describe('buildLaunch', () => {
     );
   });
 
-  // AU-7: same refusal on the frontier lane — a dead Bash rule in its OWN settings file (never a
+  // T-7: same refusal on the frontier lane — a dead Bash rule in its OWN settings file (never a
   // project/user rule loaded through --setting-sources, out of scope for this check) is a silent
   // hole, named rather than trusted.
   it('refuses to launch a frontier worker whose settings carry a dead Bash rule, naming it', () => {
@@ -2127,7 +2127,7 @@ describe('buildLaunch', () => {
       workerSystemPromptPath: FRONTIER_ADDENDUM_PATH,
       slot: { ...slot, lane: LANE.FRONTIER },
       attempt: 1,
-      prompt: 'trabajemos AU-1',
+      prompt: 'trabajemos T-1',
       laneProfile: frontierProfile,
       settings: {
         permissions: {
@@ -2153,7 +2153,7 @@ describe('buildLaunch', () => {
       workerSystemPromptPath: FRONTIER_ADDENDUM_PATH,
       slot: { ...slot, lane: LANE.FRONTIER },
       attempt: 1,
-      prompt: 'trabajemos AU-1',
+      prompt: 'trabajemos T-1',
       laneProfile: frontierProfile,
       settings: frontierSettings,
       mainCheckoutPath: '/repo',
@@ -2171,7 +2171,7 @@ describe('buildLaunch', () => {
       workerSystemPromptPath: FRONTIER_ADDENDUM_PATH,
       slot: { ...slot, lane: LANE.FRONTIER },
       attempt: 1,
-      prompt: 'trabajemos AU-1',
+      prompt: 'trabajemos T-1',
       laneProfile: frontierProfile,
       settings: {
         env: { ANTHROPIC_DEFAULT_OPUS_MODEL: 'sonnet' },
@@ -2195,7 +2195,7 @@ describe('buildLaunch', () => {
       workerSystemPromptPath: FRONTIER_ADDENDUM_PATH,
       slot: { ...slot, lane: LANE.FRONTIER },
       attempt: 1,
-      prompt: 'trabajemos AU-1',
+      prompt: 'trabajemos T-1',
       laneProfile: frontierProfile,
       settings: frontierSettings,
       mainCheckoutPath: '/repo',
@@ -2312,7 +2312,7 @@ describe('resetInjectorCache', () => {
     const cacheDir = path.join(slotDir, '.claude', '.cache');
     fs.mkdirSync(cacheDir, { recursive: true });
     const cacheFile = path.join(cacheDir, 'br-injected.json');
-    fs.writeFileSync(cacheFile, '{"AU-1":["BR-1"]}');
+    fs.writeFileSync(cacheFile, '{"T-1":["BR-1"]}');
 
     resetInjectorCache(slotDir);
 

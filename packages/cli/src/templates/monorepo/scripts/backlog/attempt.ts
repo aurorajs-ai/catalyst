@@ -52,7 +52,7 @@ export function createAttemptDir(dispatchRoot: string, taskId: string, attempt: 
   return dir;
 }
 
-// ── Close-attempt "enqueued once" marker (AU-8 defect 3, HIGH, 2026-09-08) ─────────────────────
+// ── Close-attempt "enqueued once" marker (T-8 defect 3, HIGH, 2026-09-08) ─────────────────────
 
 /**
  * The marker file whose mere presence answers "has this Complex parent's ONE automated close
@@ -82,7 +82,7 @@ export function hasCloseAttemptBeenEnqueued(dispatchRoot: string, taskId: string
 /**
  * Marks it — called exactly once, the instant `parent.ts`'s rule 4 first derives `Queued` for a
  * Complex parent (`maintenance.ts`'s `recomputeParent`), never from `beginAttempt`: waiting for a
- * worker to actually start is the original AU-8 defect 3 bug. Idempotent, so a caller never needs
+ * worker to actually start is the original T-8 defect 3 bug. Idempotent, so a caller never needs
  * to guard a repeat call — `mkdirSync`'s `recursive: true` and an empty-content overwrite both
  * tolerate it.
  */

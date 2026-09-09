@@ -77,7 +77,7 @@ You are a COORDINATOR, not an executor. Maintain one thin conversation thread, d
 
 ### Task Gate (ZEROTH gate)
 
-Does the prompt name an existing task in order to work it? The `inject-prompt-context.ts` hook attaches the task when the prompt matches the backlog prefix and the task exists; you judge the intent. Working it ("trabajemos AU-12", "continúa AU-12") → skip classification, the task already carries the triage: set it `In Progress` and go to the Worktree Gate. Asking about it → answer, change no state. No task named → continue to the Intent Gate. Headless (`BACKLOG_DISPATCH_ACTIVE=1`): the dispatcher already set `In Progress`; a worker never writes task status.
+Does the prompt name an existing task in order to work it? The `inject-prompt-context.ts` hook attaches the task when the prompt matches the backlog prefix and the task exists; you judge the intent. Working it ("trabajemos T-12", "continúa T-12") → skip classification, the task already carries the triage: set it `In Progress` and go to the Worktree Gate. Asking about it → answer, change no state. No task named → continue to the Intent Gate. Headless (`BACKLOG_DISPATCH_ACTIVE=1`): the dispatcher already set `In Progress`; a worker never writes task status.
 
 ### Intent Gate (FIRST gate)
 
@@ -113,7 +113,7 @@ For **Medium** and **Complex** tasks — on ANY execution path (superpowers, Ope
 - **Working on `packages/cli`:** the root `pnpm install` above does NOT install its dependencies — it is deliberately excluded from workspace membership (D8). Run `pnpm --dir packages/cli install` (or `cd packages/cli && pnpm install`) once per worktree, then `pnpm cli:test`/`pnpm cli:build` from the root, or plain `pnpm test`/`pnpm build` from inside `packages/cli`.
 - On completion: finish with a PR to `main` (follow `superpowers:finishing-a-development-branch`); the verification/security gates below run BEFORE that PR as usual.
 - **Minor** tasks (localized change, 1–2 files) do NOT trigger this proposal — never offer a worktree for them.
-- **Headless execution:** a task dispatched by `scripts/backlog/dispatch.ts` already runs in a reserved worktree slot on its own `task/AU-nn` branch. The gate is satisfied by the slot — do not offer it, do not create anything, go straight to the work.
+- **Headless execution:** a task dispatched by `scripts/backlog/dispatch.ts` already runs in a reserved worktree slot on its own `task/T-nn` branch. The gate is satisfied by the slot — do not offer it, do not create anything, go straight to the work.
 
 ### Architectural Artifact Gate (FOURTH gate — no artifact is created on AI initiative)
 

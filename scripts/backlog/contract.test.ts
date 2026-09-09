@@ -12,7 +12,7 @@
  * `needs-guidance`/`crash`/`budget` -> a failure plan starting at `save-work` (a session-level
  * failure with no mechanical step attempted, exactly as `close.test.ts`'s
  * "starts the plan directly at save-work" case already covers for a hand-built input).
- * `stream-needs-guidance-prose.jsonl` is a second `needs-guidance` fixture (AU-6): its terminal
+ * `stream-needs-guidance-prose.jsonl` is a second `needs-guidance` fixture (T-6): its terminal
  * `result` field is a full prose report, not the terse placeholder the first fixture carries —
  * `extractResultText`/`needsGuidanceQuestion`'s wiring below asserts against BOTH.
  */
@@ -115,8 +115,8 @@ describe('classified outcome -> the plan entry.ts would actually build', () => {
               outcome: 'failure',
               lane: LANE.LOCAL,
               reason: outcome,
-              branch: 'task/AU-1',
-              logPath: '.backlog/.dispatch/AU-1/intento-1/run.log',
+              branch: 'task/T-1',
+              logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
               attempt: 1,
               pushSucceeded: true,
             });
@@ -126,7 +126,7 @@ describe('classified outcome -> the plan entry.ts would actually build', () => {
   }
 });
 
-// ── AU-6: the needs-guidance Blocked comment carries the worker's own report ──────────────
+// ── T-6: the needs-guidance Blocked comment carries the worker's own report ──────────────
 
 describe('needs-guidance -> the question entry.ts would actually attach to the Blocked comment', () => {
   const buildFailurePlan = (file: string) => {
@@ -137,8 +137,8 @@ describe('needs-guidance -> the question entry.ts would actually attach to the B
       lane: LANE.LOCAL,
       reason: outcome,
       question: outcome === STREAM_OUTCOME.NEEDS_GUIDANCE ? needsGuidanceQuestion(extractResultText(lines)) : undefined,
-      branch: 'task/AU-6',
-      logPath: '.backlog/.dispatch/AU-6/intento-1/run.log',
+      branch: 'task/T-6',
+      logPath: '.backlog/.dispatch/T-6/intento-1/run.log',
       attempt: 1,
       pushSucceeded: true,
     });

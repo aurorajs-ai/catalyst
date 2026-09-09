@@ -56,7 +56,7 @@ bounded context or `packages/cli/` template.
 (2) Minor is done immediately, without a task — a task only if the user defers it. (3) Medium and
 Complex always create a task in `To Do`, written by the orchestrator with the `catalyst-backlog` skill.
 (4) A `To Do` task is worked one of two ways, chosen by a person on the board: moved to `Queued` (a
-worker does it whole) or named in a session ("trabajemos AU-12"). (5) Both tiers admit both ways; a
+worker does it whole) or named in a session ("trabajemos T-12"). (5) Both tiers admit both ways; a
 Complex in the queue is always `lane:frontier`, and `Queued` means *do it whole* — proposal, design and
 code reviewed together in one PR. (6) If the SDD needs subtasks they are born in `To Do` and the parent
 follows its children.
@@ -276,7 +276,7 @@ save after — the next acquisition's `git reset --hard` destroys the evidence b
 **(l) Backlog state lives only in the main checkout.** Reached via `BACKLOG_CWD`; `.backlog/` tracked,
 `auto_commit: false` and the reconciler's maintenance pass commits any pending `.backlog/**` changes
 in the main checkout itself, with a Conventional Commit message (e.g.
-`chore(backlog): sync board state (AU-12 -> In Progress)`) — board moves still land where they belong,
+`chore(backlog): sync board state (T-12 -> In Progress)`) — board moves still land where they belong,
 in Conventional Commit shape, with the message held by `buildBoardCommitMessage`'s own tests. Every
 dispatcher-owned commit runs `--no-verify`: a slot's `.husky/` hooks are files in the working tree
 the WORKER writes in, so committing its work through them would execute code the model under
@@ -284,8 +284,8 @@ dispatch authored, and the board commit runs unattended in the main checkout whe
 would reach into a person's work in progress. `check_active_branches: false` (cross-branch
 resolution would read stale copies out of three slots). Slots never touch their own `.backlog/`, which
 is excluded from work PRs and from the scope check; `.backlog/.dispatch/` is gitignored. *Rejected:*
-Backlog.md's own `auto_commit: true` — its auto-generated commit messages ("Create task AU-2", "Update
-task AU-2") are not Conventional Commits and are rejected by the repo's `commit-msg` hook
+Backlog.md's own `auto_commit: true` — its auto-generated commit messages ("Create task T-2", "Update
+task T-2") are not Conventional Commits and are rejected by the repo's `commit-msg` hook
 (commitlint); with `bypass_git_hooks: false` this does not merely fail loudly, it silently loses the
 write (the task file never lands on disk — measured 2026-09-06). `bypass_git_hooks: true` was also rejected: it would let every
 Backlog-authored commit skip the repo's Conventional Commits rule wholesale, whereas the reconciler
@@ -443,7 +443,7 @@ The list is `Read`, `Grep`, `Glob`, `Edit(./**)`, `Write(./**)`, `Agent`, `Skill
 `Bash(pnpm --filter * test)` + `Bash(pnpm --filter * test *)`,
 `Bash(pnpm --filter * exec prettier --check)` + `Bash(pnpm --filter * exec prettier --check *)` and
 `Bash(pnpm --filter * exec tsc --noEmit)` + `Bash(pnpm --filter * exec tsc --noEmit *)` — each command
-shipped as an exact-form/with-arguments PAIR rather than one colon-terminated rule: measured (AU-7,
+shipped as an exact-form/with-arguments PAIR rather than one colon-terminated rule: measured (T-7,
 2026-09-07, Claude Code 2.1.263) a Bash rule combining a mid-rule `*` with a trailing `:*` matches
 NOTHING, so the single-rule form this section originally described was dead on arrival. The file tools are there because under `dontAsk` a tool
 with no allow rule is denied, and a lane holding only `Bash` rules is not a restricted worker but a
@@ -573,7 +573,7 @@ unchecked criterion blocks the attempt, `needs-guidance` as the end of a run tha
 no `git`/`gh`/install. Without it the frontier worker knew nothing about the wrapper, reached for
 `backlog task edit`, was denied, and failed the AC gate every time.
 
-The local lane's user prompt is assembled from six blocks, in order: (1) the task text (`backlog task view AU-nn --plain`), followed immediately by (2) the WORKING DIRECTORY block — the slot path, "every path in this task is relative to it", and the main checkout named as a tree the worker must never touch (the AU-5 executor read the board file's path out of the task text and aimed its first `Edit` at the main checkout); (3) the hook
+The local lane's user prompt is assembled from six blocks, in order: (1) the task text (`backlog task view AU-nn --plain`), followed immediately by (2) the WORKING DIRECTORY block — the slot path, "every path in this task is relative to it", and the main checkout named as a tree the worker must never touch (the T-5 executor read the board file's path out of the task text and aimed its first `Edit` at the main checkout); (3) the hook
 output — `inject-prompt-context.ts` over the task text and `business-rules-injector.ts` over each
 declared file, both fed synthetic stdin; (4) the exact `SKILL.md` paths matched for this task; (5) the
 delegation contract verbatim (`skill_resolution` and `status` reporting fields plus the escalation
@@ -608,7 +608,7 @@ read by `launch.ts` and translated into the flags above.
 
 The LOCAL lane passes `--setting-sources user` — the narrowest value the flag accepts (an empty one is
 not in the grammar). It used to pass none at all, on the reading that `--bare` already kept settings
-out; measured wrong (AU-5, 2026-09-07): `claude --help` lists what `--bare` skips — hooks, LSP, plugin
+out; measured wrong (T-5, 2026-09-07): `claude --help` lists what `--bare` skips — hooks, LSP, plugin
 sync, attribution, auto-memory, background prefetches, keychain reads, `CLAUDE.md` auto-discovery —
 and settings files are not among them. What the flag's absence actually got was the DEFAULT set, so
 the project file's 43 allow rules AND `.claude/settings.local.json`'s 61 click-approvals loaded into
@@ -641,11 +641,11 @@ The launchd user agent (`~/Library/LaunchAgents/dev.aurora.backlog-dispatch.plis
 `scripts/backlog/`) runs the same entry point on `StartInterval` with `WorkingDirectory` set to the main
 checkout — the recovery path for every missed event.
 
-**Observability.** `pnpm backlog:watch AU-12` tails `run.log` of the running attempt; with no argument it
+**Observability.** `pnpm backlog:watch T-12` tails `run.log` of the running attempt; with no argument it
 lists busy slots from `slots.json`. The worker writes plan, notes and AC evidence through the `backlog`
 CLI, so `backlog browser` shows progress; `meta.json` records the session id for `claude --resume`. macOS
 notifications fire on `Blocked` and on PR opened:
-`osascript -e 'display notification "AU-12 blocked: <cause>" with title "Aurora dispatch"'`.
+`osascript -e 'display notification "T-12 blocked: <cause>" with title "Aurora dispatch"'`.
 
 ## Skill `catalyst-backlog` — outline
 
@@ -683,7 +683,7 @@ question**; and the report format (what changed per file, test command and resul
 - **New Task Gate, before the Intent Gate:** "### Task Gate (ZEROTH gate) — Does the prompt name an
   existing task in order to work it? The `inject-prompt-context.ts` hook attaches the task when the
   prompt matches the backlog prefix and the task exists; you judge the intent. Working it ('trabajemos
-  AU-12', 'continúa AU-12') → skip classification, the task already carries the triage: set it
+  T-12', 'continúa T-12') → skip classification, the task already carries the triage: set it
   `In Progress` and go to the Worktree Gate. Asking about it → answer, change no state. No task named →
   continue to the Intent Gate."
 - **Architectural Artifact Gate, closing clause:** "**Headless invariant.** With
@@ -763,7 +763,7 @@ raw logs and JSON results not committed, only the conclusions below)**:
   varied (1 turn vs. 3 turns for the identical near-zero budget and prompt) — likely a race between
   cost accounting and turn/tool-result processing. Decision: `--max-budget-usd` is a coarse,
   approximate safety net layered on top of `--max-turns`, never the sole or precise stop mechanism.
-  Superseded in part (AU-3, 2026-09-07): the cap compares this ESTIMATE against a dollar figure, and
+  Superseded in part (T-3, 2026-09-07): the cap compares this ESTIMATE against a dollar figure, and
   on a claude.ai subscription login nothing is billed per token — a free local-lane run measured
   `cost=$2.40` for work nobody was charged for. `lanes.json`'s `maxBudgetUsd` is therefore OPTIONAL
   on the frontier lane: present only when the machine authenticates with an API key; `maxTurns` and
@@ -787,7 +787,7 @@ raw logs and JSON results not committed, only the conclusions below)**:
 
 - **`auto_commit: true` vs. the repo's `commit-msg` hook (Phase 2, measured 2026-09-06):**
   CONFIRMED broken. Backlog.md's own auto-commit writes non-Conventional-Commit messages ("Create
-  task AU-2", "Update task AU-2"); this repo's husky `commit-msg` hook (commitlint,
+  task T-2", "Update task T-2"); this repo's husky `commit-msg` hook (commitlint,
   `@commitlint/config-conventional`) rejects them, and — with `bypass_git_hooks: false` — the
   rejected commit is not a loud failure: the task file itself is never persisted (`backlog task
   create`/`task edit` silently loses the write; reproduced twice). Setting `bypass_git_hooks: true`
