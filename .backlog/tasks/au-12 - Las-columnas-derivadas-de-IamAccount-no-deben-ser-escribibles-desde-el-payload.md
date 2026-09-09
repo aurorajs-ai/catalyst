@@ -4,7 +4,7 @@ title: Las columnas derivadas de IamAccount no deben ser escribibles desde el pa
 status: Done
 assignee: []
 created_date: '2026-09-08 11:24'
-updated_date: '2026-09-08 12:50'
+updated_date: '2026-09-09 09:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -13,6 +13,7 @@ labels:
   - 'kind:bug'
   - 'risk:data-loss'
   - 'risk:security'
+milestone: m-2
 dependencies: []
 references:
   - AU-2

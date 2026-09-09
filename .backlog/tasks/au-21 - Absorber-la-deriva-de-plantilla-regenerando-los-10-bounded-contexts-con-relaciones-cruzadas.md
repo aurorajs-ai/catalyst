@@ -6,11 +6,13 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-09 06:50'
+updated_date: '2026-09-09 09:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
   - 'path:direct'
   - 'bc:framework'
+milestone: m-1
 dependencies: []
 references:
   - openspec/changes/generate-cross-bc-drizzle-relations

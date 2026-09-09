@@ -4,13 +4,14 @@ title: Sanear los 18 modulos que ya llevan emitida una relacion cruzada
 status: To Do
 assignee: []
 created_date: '2026-09-08 12:58'
-updated_date: '2026-09-08 12:58'
+updated_date: '2026-09-09 09:22'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
   - 'path:direct'
   - 'bc:framework'
   - 'kind:bug'
+milestone: m-1
 dependencies:
   - AU-4.1
   - AU-4.2

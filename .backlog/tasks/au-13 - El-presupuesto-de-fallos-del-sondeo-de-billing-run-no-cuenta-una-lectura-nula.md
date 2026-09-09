@@ -4,12 +4,14 @@ title: El presupuesto de fallos del sondeo de billing-run no cuenta una lectura 
 status: To Do
 assignee: []
 created_date: '2026-09-08 13:08'
+updated_date: '2026-09-09 09:22'
 labels:
   - 'tier:minor'
   - 'lane:local'
   - 'path:direct'
   - 'bc:biller'
   - 'kind:bug'
+milestone: m-3
 dependencies: []
 references:
   - AU-2

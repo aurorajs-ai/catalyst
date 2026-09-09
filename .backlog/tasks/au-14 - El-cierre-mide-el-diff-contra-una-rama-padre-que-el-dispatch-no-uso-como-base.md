@@ -4,12 +4,13 @@ title: El cierre mide el diff contra una rama padre que el dispatch no uso como 
 status: Done
 assignee: []
 created_date: '2026-09-08 14:37'
-updated_date: '2026-09-08 15:32'
+updated_date: '2026-09-09 09:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
   - 'path:direct'
   - 'bc:harness'
+milestone: m-0
 dependencies: []
 references:
   - AU-4.1
