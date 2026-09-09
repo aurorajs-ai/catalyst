@@ -1,10 +1,10 @@
 ---
 id: AU-4
 title: El generador emite una relacion cruzada que la capa de datos no puede servir
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-07 00:50'
-updated_date: '2026-09-08 14:36'
+updated_date: '2026-09-09 05:54'
 labels:
   - 'tier:complex'
   - 'bc:framework'
@@ -90,5 +90,10 @@ Triage completado en sesion interactiva (2026-09-08): faltaban lane: y path:. Se
 created: 2026-09-08 12:59
 ---
 Desbloqueada: el triage esta completo (tier, lane, path, bc) y la tarea esta descompuesta. Va a 'To Do', no a 'Queued', porque no es despachable: el trabajo lo hace una persona en sesion interactiva, en modo framework. Primer paso: AU-4.1.
+---
+
+created: 2026-09-09 05:54
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/AU-4/, y con updated_date de hace 15.3h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
 ---
 <!-- COMMENTS:END -->

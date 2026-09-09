@@ -1,10 +1,10 @@
 ---
 id: AU-1
 title: Dispatch backlog tasks to local and frontier Claude Code workers
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-05 23:37'
-updated_date: '2026-09-08 10:26'
+updated_date: '2026-09-09 05:54'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -130,3 +130,12 @@ Decision (2026-09-08, the person): follow-up 3 of the consolidated list becomes 
 
 Follow-up 13, approved by the person (2026-09-08), for the next hardening PR: maintenance step 3 must also REVERT a hand-written Done whose PR GitHub does not report as merged — set the task back to In Progress with a comment naming the branch and the PR state; a Done with no branch/PR at all (a task never dispatched) is left alone. Prevents a false Done from propagating to the parent derivation, the option-B closing attempt and the branch deletion. Rule for people: by hand only Blocked and To Do (and Queued to start); Done is written by the reconciler when the PR is merged.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-09 05:54
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/AU-1/, y con updated_date de hace 19.5h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+<!-- COMMENTS:END -->
