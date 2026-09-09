@@ -141,8 +141,7 @@ por el gotcha de ts-jest/decoradores). El scheduler queda como un adaptador fino
   copiar. La columna `payload` y la creación desde el listado están deshabilitadas a mano.
 - **Drift de codegen (frontend)**: el generador deja rutas `new`/`edit` colgando hacia un
   `*-detail.component` inexistente y asume un campo `name` en la lista; ambos se corrigieron a mano
-  en los generados (un `catalyst generate front --force` los re-rompe). Detalle en la nota de engram
-  `codegen/frontend-log-module-drift`.
+  en los generados (un `catalyst generate front --force` los re-rompe).
 - **Pruebas sin producción**: mock offline en `Projects/mockoon/lacrem-mock.json` (SAP token +
   vista + push Lacrem); modo recomendado = SAP real (GET, inofensivo) + push al mock. Disparo único
   con `pnpm --filter aurora-back lacrem:sync:once` y `LACREM_SCHEDULER_ENABLED=false`.

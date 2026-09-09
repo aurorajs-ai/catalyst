@@ -599,14 +599,6 @@ describe('lanes/frontier.settings.json', () => {
     'Bash(pnpm --filter * db:generate *)',
     'Bash(pnpm --filter * db:check)',
     'Bash(pnpm --filter * db:check *)',
-    // Q1: named here rather than inherited. The launch now denies every project allow rule the lane
-    // does not grant, and the engram read/write tools were reaching this worker ONLY through the
-    // project list — a blanket deny would have taken the memory protocol out with the rest.
-    'mcp__plugin_engram_engram__mem_search',
-    'mcp__plugin_engram_engram__mem_context',
-    'mcp__plugin_engram_engram__mem_save',
-    'mcp__plugin_engram_engram__mem_session_summary',
-    'mcp__plugin_engram_engram__mem_get_observation',
   ];
 
   it('ships exactly the explicit allow list, in order — no inheritance, nothing implicit', () => {
@@ -764,7 +756,7 @@ describe('lanes/frontier.settings.json', () => {
     it('a connector rule does not accidentally deny an unrelated server sharing its prefix', () => {
       const deny = settings.permissions?.deny ?? [];
       const gmailRule = deny.find((rule) => rule.startsWith('mcp__claude_ai_Gmail'))!;
-      assert.ok(!matchesMcpDenyRule(gmailRule, 'mcp__plugin_engram_engram__mem_search'));
+      assert.ok(!matchesMcpDenyRule(gmailRule, 'mcp__backlog__task_view'));
     });
   });
 
@@ -1149,7 +1141,7 @@ describe('settingsAllowRulesToDeny', () => {
 
   it('denies a bare tool rule the granted list does not name', () => {
     const deny = settingsAllowRulesToDeny(projectRules('mcp__claude-in-chrome__tabs_context_mcp'), [
-      'mcp__plugin_engram_engram__mem_search',
+      'mcp__backlog__task_view',
     ]);
     assert.deepEqual(deny, ['mcp__claude-in-chrome__tabs_context_mcp']);
   });
@@ -1214,12 +1206,12 @@ describe('the shipped .claude/settings.json against the shipped frontier lane fi
     }
   });
 
-  // The whole subtraction over the two shipped files, as a list rather than as a property: these 13
+  // The whole subtraction over the two shipped files, as a list rather than as a property: these 12
   // rules are the ONLY ones the lane already grants (five read-only git verbs it names identically,
   // the four `openspec` and two `catalyst origin` rules its own `Bash(openspec:*)`/`Bash(catalyst:*)`
-  // cover, `pnpm --filter aurora-back test` under `Bash(pnpm --filter * test)`, and the engram
-  // search tool). Every other project rule is denied. Add a rule to either file and this list is
-  // what tells you which side it landed on.
+  // cover, and `pnpm --filter aurora-back test` under `Bash(pnpm --filter * test)`). Every other
+  // project rule is denied. Add a rule to either file and this list is what tells you which side it
+  // landed on.
   it('leaves granted exactly the project rules the lane covers, and denies the other 30', () => {
     const composed = settingsAllowRulesToDeny(projectAllow, frontierAllow);
     assert.deepEqual(
@@ -1237,27 +1229,11 @@ describe('the shipped .claude/settings.json against the shipped frontier lane fi
         'Bash(catalyst origin list:*)',
         'Bash(catalyst origin diff:*)',
         'Bash(pnpm --filter aurora-back test:*)',
-        'mcp__plugin_engram_engram__mem_search',
       ],
     );
     assert.equal(composed.length, 30);
     for (const rule of composed) {
       assert.ok(!frontierAllow.includes(rule), `${rule} is both granted and denied`);
-    }
-  });
-
-  // The memory protocol lives in an MCP server, and the blanket deny above would have taken it out:
-  // the lane grants the engram read/write tools explicitly so they are never in the subtraction.
-  it('keeps the memory-protocol MCP tools granted rather than denied', () => {
-    for (const tool of [
-      'mcp__plugin_engram_engram__mem_search',
-      'mcp__plugin_engram_engram__mem_context',
-      'mcp__plugin_engram_engram__mem_save',
-      'mcp__plugin_engram_engram__mem_session_summary',
-      'mcp__plugin_engram_engram__mem_get_observation',
-    ]) {
-      assert.ok(frontierAllow.includes(tool), `the frontier allow list is missing ${tool}`);
-      assert.ok(!effectiveDeny.includes(tool), `${tool} ends up denied`);
     }
   });
 });
@@ -1841,9 +1817,10 @@ describe('buildLaunch', () => {
     );
   });
 
-  // The frontier worker runs the full harness, whose memory protocol lives in an MCP server (engram),
-  // so MCP stays loaded here; the backlog MCP's write tools are covered by the lane's deny list.
-  it('leaves MCP loaded on the frontier worker (engram needs it); the deny list covers backlog writes', () => {
+  // Unlike the local lane, the frontier launch does not pass `--strict-mcp-config` — no claim here
+  // about why; see the comment beside this flag's construction in `launch.ts` for the current
+  // open question on whether it should.
+  it('does not pass --strict-mcp-config on the frontier lane', () => {
     const launch = buildLaunch({
       task: baseTask({ lane: LANE.FRONTIER, path: EXECUTION_PATH.DIRECT }),
       lane: 'frontier',

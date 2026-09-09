@@ -17,8 +17,8 @@ metadata:
     - sub-agente
     - subagent
     - skill_resolution
-    - fallback-engram
     - fallback-registry
+    - fallback-footer
     - needs-guidance
     - escalation protocol
     - model assignment
@@ -40,13 +40,12 @@ detect when the pipeline broke.
 
 ## 1. Skill discovery (resolve once per session)
 
-Aurora Catalyst has THREE discovery layers, in priority order:
+Aurora Catalyst has TWO discovery layers, in priority order:
 
 | Layer | Source                                                                    | When to use                                                |
 | ----- | ------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| 1     | **Engram** (`mem_search` topic `skill-registry/aurora-catalyst`)         | Persistent cache across sessions/compactions. Try first.   |
-| 2     | **`.claude/skills/REGISTRY.md`**                                          | Canonical source of truth. Use when engram misses or is stale. |
-| 3     | **Footer index in each `CLAUDE.md`** (`catalyst-ai:skills-index` markers) | Dense scope-local shortcut when you already know the scope. |
+| 1     | **`.claude/skills/REGISTRY.md`**                                          | Canonical source of truth. Read first.                      |
+| 2     | **Footer index in each `CLAUDE.md`** (`catalyst-ai:skills-index` markers) | Dense scope-local shortcut when you already know the scope. |
 
 Skills physically reside at:
 
@@ -56,13 +55,9 @@ Skills physically reside at:
 
 Resolution protocol:
 
-1. **Engram first**: `mem_search(query: "skill-registry", project: "aurora-catalyst")` →
-   `mem_get_observation(id)` for the full registry.
-2. **Filesystem fallback**: read `.claude/skills/REGISTRY.md`, then save it back to engram
-   (`type: reference`, `topic_key: skill-registry/aurora-catalyst`, `capture_prompt: false`)
-   so future sessions hit the cache.
-3. **Cache for the session**: `{ skill name, trigger, scope, exact path }`.
-4. If the REGISTRY drifts vs. real `SKILL.md` files, STOP and invoke
+1. **Read `.claude/skills/REGISTRY.md`** for the full catalog.
+2. **Cache for the session**: `{ skill name, trigger, scope, exact path }`.
+3. If the REGISTRY drifts vs. real `SKILL.md` files, STOP and invoke
    `catalyst-update-skill-registry` before continuing.
 
 ## 2. Pre-flight before every Agent call
@@ -88,12 +83,11 @@ Read these files BEFORE starting the task:
 ## Required final-report fields
 Your final response MUST end with these two lines:
 
-skill_resolution: <paths-injected | fallback-engram | fallback-registry | fallback-footer | none>
+skill_resolution: <paths-injected | fallback-registry | fallback-footer | none>
 status: <completed | needs-guidance>
 
 skill_resolution values:
 - paths-injected    → you read every injected path
-- fallback-engram   → no paths injected; you recovered the index from engram
 - fallback-registry → no paths injected; you read .claude/skills/REGISTRY.md yourself
 - fallback-footer   → no paths injected; you used the footer index of the relevant CLAUDE.md
 - none              → you produced output without consulting any skill
@@ -128,7 +122,6 @@ If you finished with no open doubts: status: completed
 | Returned          | Action                                                                                                                          |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `paths-injected`  | ✅ Accept. Continue normally.                                                                                                    |
-| `fallback-engram` | ⚠ Cache was missing in your prompt. Re-cache engram index; inject paths next time.                                              |
 | `fallback-registry` / `fallback-footer` | ⚠ You dropped the skill cache (often post-compaction). Re-read REGISTRY now; inject paths in ALL subsequent delegations. |
 | `none`            | ❌ Output is suspect. Re-launch with skills injected and adversarially review the suspect output before keeping any of it.       |
 | field missing     | ❌ Protocol violation: you didn't inject the block. Fix the prompt template and re-launch.                                       |
@@ -180,7 +173,8 @@ If you received a task WITHOUT a `## Skills to load before work` heading, before
 1. Read `.claude/skills/REGISTRY.md` to discover the catalog.
 2. Match skills by your task's file extensions and action verbs.
 3. Read every applicable `SKILL.md` end-to-end (not just the frontmatter).
-4. Return `skill_resolution: <fallback status>` and `status:` as the last lines of your
-   response so the orchestrator can detect cache loss.
+4. Return `skill_resolution: fallback-registry` (or `fallback-footer` if you used the
+   CLAUDE.md footer index instead) and `status:` as the last lines of your response so the
+   orchestrator can detect cache loss.
 
 You received concrete role work: do not orchestrate or spawn further agents.

@@ -7,7 +7,7 @@
  * `shipmentToDelete()?.name`, pero LacremShipment NO tiene campo `name` (rompía el build), y
  * además `delete` está excluido en backend (log write-once). El generador asume que todo
  * agregado tiene `name`. ⚠️ Un `catalyst generate front --force` RE-ROMPE esto.
- * Detalle: engram `codegen/frontend-log-module-drift`.
+ * Detalle: `cliter/lacrem/CONTEXT.md` (bullet "Drift de codegen (frontend)").
  *
  * MANUALLY MAINTAINED — creación deshabilitada (log write-once). Acción "Ver" en lugar de
  * "Editar". Diálogo de detalle read-only: sin botón Guardar, sin submit.

@@ -27,12 +27,7 @@
       "Bash(pnpm --filter * db:generate)",
       "Bash(pnpm --filter * db:generate *)",
       "Bash(pnpm --filter * db:check)",
-      "Bash(pnpm --filter * db:check *)",
-      "mcp__plugin_engram_engram__mem_search",
-      "mcp__plugin_engram_engram__mem_context",
-      "mcp__plugin_engram_engram__mem_save",
-      "mcp__plugin_engram_engram__mem_session_summary",
-      "mcp__plugin_engram_engram__mem_get_observation"
+      "Bash(pnpm --filter * db:check *)"
     ],
     "deny": [
       "Bash(git push:*)",
