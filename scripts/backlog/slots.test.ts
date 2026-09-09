@@ -748,7 +748,7 @@ describe('prepareSlot', () => {
     assert.deepEqual(calls[3], ['checkout', '-B', 'task/T-14', 'origin/main']);
   });
 
-  // H1: a slot released without detaching leaves `task/AU-nn` behind as a LOCAL branch. `-b` fails
+  // H1: a slot released without detaching leaves `task/T-nn` behind as a LOCAL branch. `-b` fails
   // outright on a name that already exists, so a retry died on leftover state of its own making.
   it('forces the branch onto the base with -B, so a leftover local branch cannot fail the checkout', () => {
     const calls: string[][] = [];
@@ -874,7 +874,7 @@ describe('provisionSlot', () => {
 });
 
 // H1: EVERY release detaches. Only the close's own runner used to, so an abort, a branch-in-use
-// handback or a sweep left `task/AU-nn` checked out in the slot — and git refuses that same branch
+// handback or a sweep left `task/T-nn` checked out in the slot — and git refuses that same branch
 // in any other worktree, so the task's next dispatch hit `branch-in-use` forever.
 describe('releaseSlotAndDetach', () => {
   it('detaches the worktree BEFORE clearing the registry entry', () => {

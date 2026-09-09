@@ -494,7 +494,7 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
 
   /**
    * The pass's own hand-back, through the SAME release procedure the close uses: detach, then clear
-   * the entry. Releasing without detaching left the slot sitting on `task/AU-nn`, and git refuses
+   * the entry. Releasing without detaching left the slot sitting on `task/T-nn`, and git refuses
    * that branch in any other worktree — so every later dispatch of the task refused with
    * `branch-in-use`, and with one task selected per pass the whole queue starved behind it.
    */
