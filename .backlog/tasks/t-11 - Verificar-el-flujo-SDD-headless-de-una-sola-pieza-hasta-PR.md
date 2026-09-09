@@ -1,10 +1,10 @@
 ---
 id: T-11
 title: Verificar el flujo SDD headless de una sola pieza hasta PR
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-09-08 10:52'
-updated_date: '2026-09-09 14:31'
+updated_date: '2026-09-09 14:33'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -45,3 +45,45 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1) Buscar en .backlog/tasks una tarea existente tier:medium,lane:frontier,path:sdd,de pieza unica,con run headless completo (stream.jsonl con propose/apply/verify/judgment-day/PR). 2) Si no existe, verificar si este worker puede crearla y encolarla desde el worktree. 3) Registrar evidencia o bloqueo en notas y reportar needs-guidance si el paso 2 no es alcanzable sin el orquestador humano.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Investigacion (sin cambios de codigo): revise las 9 tareas con label path:sdd en .backlog/tasks/. Ninguna cumple el perfil pedido (tier:medium + lane:frontier + path:sdd + pieza unica + fuera de scripts/backlog, packages/cli, package.json + run headless completo). T-7 y T-27: tier:complex, To Do, sin ejecutar. T-4 y T-22: tier:complex, In Progress/To Do; T-4 ya se descompuso (T-4.2 es su hija). T-4.2: tier:complex, subtarea, Done. T-8 y T-14: tier:medium pero path:direct, no path:sdd. Ninguna sirve como evidencia del AC #1.
+
+Bloqueo estructural para completar T-11 desde este worker headless: (a) el wrapper worker-edit.ts solo crea SUBTAREAS de T-11 (uso reservado a division de una tarea Complex); no existe comando para crear una tarea nueva de nivel superior ni para encolarla para el dispatcher. (b) .backlog/.dispatch/ no existe en este worktree (.claude/worktrees/dispatch-b/.backlog/.dispatch no tiene archivos): el historial stream.jsonl que pide el AC #1 vive en el checkout principal, fuera de mi alcance. (c) el propio AC #2 exige explicitamente 'decision de la persona' sobre T-1.
+
+Ningun AC queda marcado: no hay evidencia verificable de un run headless path:sdd de pieza unica terminado en PR, y la decision de T-1 no es mia. Se necesita al orquestador (sesion interactiva con acceso al checkout principal y al mecanismo de cola) para: elegir/crear y encolar la tarea Medium+frontier+sdd, esperar su cierre, leer su stream.jsonl, y decidir el AC #2 de T-1 (marcarlo con esa evidencia o reescribirlo segun la opcion B descrita en la tarea).
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-09 14:33
+---
+needs-guidance
+I finished the investigation for T-11. Here is the result.
+
+**status: needs-guidance**
+
+I checked all 9 tasks with the `path:sdd` label. None match the profile the task needs: `tier:medium` + `lane:frontier` + `path:sdd` + single piece + a completed headless run. T-7 and T-27 are `tier:complex` and not started. T-4 is `tier:complex` and already split into T-4.2. T-8 and T-14 are `tier:medium` but `path:direct`, not `path:sdd`.
+
+I found two blockers this worker cannot solve alone:
+
+1. My only board tool creates subtasks under T-11. It cannot create or queue a new top-level task for the dispatcher.
+2. The `.backlog/.dispatch/` folder, which holds the `stream.jsonl` evidence the task needs, does not exist in this worktree. It lives in the main checkout, outside my reach.
+
+Also, AC #2 states in plain words that a person must decide the outcome for T-1. I cannot make that call.
+
+I saved the plan and the full findings in the T-11 notes. I did not check any acceptance criterion, since no criterion has verifiable evidence yet. The orchestrator, in an interactive session with access to the main checkout and the queue, needs to pick or create the candidate task, queue it, wait for its run, and then decide the T-1 outcome.
+Rama: task/T-11
+Log: .backlog/.dispatch/T-11/intento-1/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->
