@@ -102,7 +102,8 @@ Client request
   Returns the formatted result to the client
 ```
 
-**Concrete example** - Getting a Tag with `createdAt = "2026-04-05T12:00:00.000Z"` and timezone `"America/Mexico_City"`:
+**Concrete example** - Getting a Tag with `createdAt = "2026-04-05T12:00:00.000Z"` and timezone
+`"America/Mexico_City"`:
 
 1. `TimestampTypeHandler.format("2026-04-05T12:00:00.000Z", { timezone: "America/Mexico_City" })`
 2. Returns `"4/5/2026, 7:00:00 AM"` (UTC-5)
@@ -121,13 +122,14 @@ When an operation both receives and returns data, use `@ApplySchema`:
 
 ### FieldSchema
 
-Defines the fields of an entity and their rules. One is created **per module** in the domain directory:
+Defines the fields of an entity and their rules. One is created **per module** in the domain
+directory:
 
 ```typescript
 // backend/src/@app/iam/tag/domain/iam-tag.field-schema.ts
 export const IamTagFieldSchema: FieldSchema[] = [
-  { name: 'id',        type: 'id',        nullable: false },
-  { name: 'name',      type: 'varchar',   maxLength: 64, nullable: false, rules: { minLength: 1 } },
+  { name: 'id', type: 'id', nullable: false },
+  { name: 'name', type: 'varchar', maxLength: 64, nullable: false, rules: { minLength: 1 } },
   { name: 'createdAt', type: 'timestamp', nullable: true },
   { name: 'updatedAt', type: 'timestamp', nullable: true },
   { name: 'deletedAt', type: 'timestamp', nullable: true },
@@ -136,15 +138,15 @@ export const IamTagFieldSchema: FieldSchema[] = [
 
 Each field can have:
 
-| Property      | Type                | Description                                    |
-| ------------- | ------------------- | ---------------------------------------------- |
-| `name`        | `string`            | Field name in the payload                      |
-| `type`        | `string`            | Aurora type (key in the `typeHandlers` map)     |
-| `nullable`    | `boolean`           | Whether it accepts null/undefined              |
-| `maxLength`   | `number`            | Maximum length (varchar, char, text)           |
-| `enumOptions` | `string[]`          | Valid values for enum type                     |
-| `decimals`    | `[number, number]`  | [precision, scale] for decimal type            |
-| `rules`       | `Record<string, ?>` | Additional rules (minLength, etc.)             |
+| Property      | Type                | Description                                              |
+| ------------- | ------------------- | -------------------------------------------------------- |
+| `name`        | `string`            | Field name in the payload                                |
+| `type`        | `string`            | Aurora type (key in the `typeHandlers` map)              |
+| `nullable`    | `boolean`           | Whether it accepts null/undefined                        |
+| `maxLength`   | `number`            | Maximum length (varchar, char, text)                     |
+| `enumOptions` | `string[]`          | Valid values for enum type                               |
+| `decimals`    | `[number, number]`  | [precision, scale] for decimal type                      |
+| `rules`       | `Record<string, ?>` | Additional rules (minLength, etc.)                       |
 | `readonly`    | `boolean`           | Client cannot write it — see "The `readonly` flag" below |
 
 ### TypeHandler
@@ -153,9 +155,9 @@ Interface that each type handler implements:
 
 ```typescript
 interface TypeHandler {
-  validate?(value: unknown, options?: TypeHandlerOptions): void;   // throws if invalid
+  validate?(value: unknown, options?: TypeHandlerOptions): void; // throws if invalid
   sanitize?(value: unknown, options?: TypeHandlerOptions): unknown; // transforms on input
-  format?(value: unknown, options?: TypeHandlerOptions): unknown;   // transforms on output
+  format?(value: unknown, options?: TypeHandlerOptions): unknown; // transforms on output
 }
 ```
 
@@ -164,11 +166,11 @@ it simply doesn't implement `sanitize`.
 
 ### Decorators
 
-| Decorator        | When it runs        | Typical use                          |
-| ---------------- | ------------------- | ------------------------------------ |
-| `@Sanitize`      | BEFORE the method   | Write-only operations                |
-| `@Format`        | AFTER the method    | Read-only operations                 |
-| `@ApplySchema`   | BEFORE and AFTER    | Read + write operations              |
+| Decorator      | When it runs      | Typical use             |
+| -------------- | ----------------- | ----------------------- |
+| `@Sanitize`    | BEFORE the method | Write-only operations   |
+| `@Format`      | AFTER the method  | Read-only operations    |
+| `@ApplySchema` | BEFORE and AFTER  | Read + write operations |
 
 ### HandlerMeta
 
@@ -186,31 +188,31 @@ The decorators automatically read `timezone` from the last argument and pass it 
 
 ## Available handlers
 
-| Type        | validate             | sanitize              | format              |
-| ----------- | -------------------- | --------------------- | ------------------- |
-| `id`        | UUID v1–v5           | lowercase + trim      | -                   |
-| `varchar`   | string + maxLength   | trim                  | -                   |
-| `text`      | string               | trim                  | -                   |
-| `char`      | string + maxLength   | trim                  | -                   |
-| `password`  | string + minLength   | bcrypt hash           | returns `undefined` |
-| `secret`    | string + maxLength   | - (verbatim, no transform) | returns `undefined` |
-| `int`       | integer              | -                     | -                   |
-| `smallint`  | integer + range      | -                     | -                   |
-| `bigint`    | number/string        | -                     | -                   |
-| `decimal`   | precision + scale    | -                     | -                   |
-| `float`     | number               | -                     | -                   |
-| `boolean`   | boolean              | -                     | -                   |
-| `date`      | valid date           | -                     | -                   |
-| `timestamp` | valid date           | normalize to UTC ISO  | apply timezone      |
-| `enum`      | value in options     | -                     | -                   |
-| `json`      | -                    | -                     | -                   |
-| `jsonb`     | -                    | -                     | -                   |
-| `array`     | is array             | -                     | -                   |
-| `blob` / `blob.tiny` / `blob.medium` / `blob.long` | string or Buffer (deliberate pass-through) | - | - |
-| `relation`  | — (control-flow)     | — (control-flow)      | — (control-flow)    |
+| Type                                               | validate                                   | sanitize                   | format              |
+| -------------------------------------------------- | ------------------------------------------ | -------------------------- | ------------------- |
+| `id`                                               | UUID v1–v5                                 | lowercase + trim           | -                   |
+| `varchar`                                          | string + maxLength                         | trim                       | -                   |
+| `text`                                             | string                                     | trim                       | -                   |
+| `char`                                             | string + maxLength                         | trim                       | -                   |
+| `password`                                         | string + minLength                         | bcrypt hash                | returns `undefined` |
+| `secret`                                           | string + maxLength                         | - (verbatim, no transform) | returns `undefined` |
+| `int`                                              | integer                                    | -                          | -                   |
+| `smallint`                                         | integer + range                            | -                          | -                   |
+| `bigint`                                           | number/string                              | -                          | -                   |
+| `decimal`                                          | precision + scale                          | -                          | -                   |
+| `float`                                            | number                                     | -                          | -                   |
+| `boolean`                                          | boolean                                    | -                          | -                   |
+| `date`                                             | valid date                                 | -                          | -                   |
+| `timestamp`                                        | valid date                                 | normalize to UTC ISO       | apply timezone      |
+| `enum`                                             | value in options                           | -                          | -                   |
+| `json`                                             | -                                          | -                          | -                   |
+| `jsonb`                                            | -                                          | -                          | -                   |
+| `array`                                            | is array + no null/undefined element       | -                          | -                   |
+| `blob` / `blob.tiny` / `blob.medium` / `blob.long` | string or Buffer (deliberate pass-through) | -                          | -                   |
+| `relation`                                         | — (control-flow)                           | — (control-flow)           | — (control-flow)    |
 
-> `relation` is not looked up in the `typeHandlers` registry — it is a control-flow trigger
-> that causes the pipeline to recurse over a nested schema. See "Nested schemas via relation entries"
+> `relation` is not looked up in the `typeHandlers` registry — it is a control-flow trigger that
+> causes the pipeline to recurse over a nested schema. See "Nested schemas via relation entries"
 > below.
 
 > `blob`, `blob.tiny`, `blob.medium`, and `blob.long` all share ONE handler instance
@@ -222,9 +224,10 @@ The decorators automatically read `timezone` from the last argument and pass it 
 > `manyToMany` and `relationship` (both valid `type` values in aurora-2.0.json's YAML enum) never
 > appear as a `FieldSchema` entry's literal `type` — `aurora-catalyst-cli` always resolves them at
 > generation time into a `{ type: 'relation', cardinality, target }` entry instead (see
-> `property-mappers.ts::makeScalarEntry` under `packages/cli/src/`). They are therefore intentionally ABSENT
-> from `typeHandlers`, not a gap: `isFieldSchemaRelation` intercepts `type: 'relation'` before the
-> registry is ever consulted, for both of their originating YAML type names.
+> `property-mappers.ts::makeScalarEntry` under `packages/cli/src/`). They are therefore
+> intentionally ABSENT from `typeHandlers`, not a gap: `isFieldSchemaRelation` intercepts
+> `type: 'relation'` before the registry is ever consulted, for both of their originating YAML type
+> names.
 
 ### Unregistered `type` is a fail-fast SERVER error, not a silent skip
 
@@ -241,27 +244,52 @@ the client can fix it by resending different data):
   `sanitizeRecord` no longer accumulates this into `errorSink` — that channel stays reserved for
   per-record client validation failures (`BadRequestException`), a different failure class entirely.
 - The guard is **NOT gated by whether the payload/record actually contains the field.** Before this
-  change, a field the caller never sent would skip the handler lookup entirely (`if (!(field.name in
-  result)) continue;` runs first) — so a type drift on a rarely-populated field could go unnoticed
-  indefinitely. `assertSchemaCoverage` (`shared/assert-schema-coverage.function.ts`) walks the FULL
-  schema declaration up front — including every relation's target schema, recursively — independent
-  of any actual record, and is memoized by schema array reference (`WeakSet`) so the full walk runs
-  once per distinct `FieldSchema`, not once per request.
+  change, a field the caller never sent would skip the handler lookup entirely
+  (`if (!(field.name in result)) continue;` runs first) — so a type drift on a rarely-populated
+  field could go unnoticed indefinitely. `assertSchemaCoverage`
+  (`shared/assert-schema-coverage.function.ts`) walks the FULL schema declaration up front —
+  including every relation's target schema, recursively — independent of any actual record, and is
+  memoized by schema array reference (`WeakSet`) so the full walk runs once per distinct
+  `FieldSchema`, not once per request.
 - `formatRecordInPlace` threads a `pathPrefix` exactly like `sanitizeRecord` already does, so a
   nested unregistered type is named by its full dot-path (`user.rememberToken`, `roles[1].name`),
   not just its bare local field name. Whether a `handler.format()` call for a REGISTERED type
   receives the array-indexed dot-path as `options.fieldName` is a record-level fact and is covered
-  there; the schema-coverage guard's own error path names fields structurally (no array index,
-  since it walks the schema declaration, not a runtime array).
+  there; the schema-coverage guard's own error path names fields structurally (no array index, since
+  it walks the schema declaration, not a runtime array).
 
 This is distinct from the case where the handler **exists** but simply doesn't define a `format`
-method (e.g. `varchar`, `int`, …) — that remains a **legitimate skip**, not an error: a write-only or
-validate-only handler is a valid shape, not registry drift. Only a **fully absent** handler triggers
-the fail-fast.
+method (e.g. `varchar`, `int`, …) — that remains a **legitimate skip**, not an error: a write-only
+or validate-only handler is a valid shape, not registry drift. Only a **fully absent** handler
+triggers the fail-fast.
 
 `relation` entries never reach this guard: both functions (and `assertSchemaCoverage` itself)
-special-case `isFieldSchemaRelation(field)` and recurse (or skip) **before** the
-`typeHandlers[...]` lookup.
+special-case `isFieldSchemaRelation(field)` and recurse (or skip) **before** the `typeHandlers[...]`
+lookup.
+
+### `array`: an element `null`/`undefined` is rejected, unconditionally
+
+`ArrayTypeHandler.validate` rejects an array containing at least one `null` or `undefined` element,
+naming the offending element's index in the message (`dTenants[1]: ...`). Four points worth being
+explicit about:
+
+- **`nullable` describes the COLUMN, never the element.** `TypeHandlerOptions.nullable` answers "can
+  this property be absent?" — a `{ type: 'array', nullable: true }` entry still accepts
+  `null`/`undefined` as the VALUE of the property (the passthrough that runs before anything else),
+  and still rejects an array that contains a `null` element. There is no declarative way today to
+  ask for the opposite.
+- **Presence, not type.** The emitted `FieldSchema` does not carry the element's declared type —
+  `arrayOptions.type` from the YAML is consumed at generation time and does not survive into the
+  `*.field-schema.ts` entry — so this handler can only check that every element has a value, not
+  that the value is (say) a valid UUID. Validating the element's type would require a new field on
+  `FieldSchemaScalar` emitted by the generator, which is out of scope here.
+- **The error contract mirrors `rules.minLength`.** A
+  `StructuredHandlerError { message, translation }` when `rules.translationKey` is a non-empty
+  string, a plain `Error` with the same `message` otherwise — no new error channel;
+  `sanitizeRecord`'s `errorSink` already knows how to handle both shapes.
+- **The READ direction is untouched.** `ArrayTypeHandler` defines no `format`, and this change adds
+  none — a row already persisted with a `null` element keeps reading exactly as it does today until
+  someone cleans that row separately.
 
 ## Usage in handlers
 
@@ -326,12 +354,12 @@ async main(otherArg, payload, meta?: HandlerMeta) { }
 
 `FieldSchema` is a discriminated union of two variants:
 
-- `FieldSchemaScalar` — a field processed by a handler in the `typeHandlers` registry
-  (`id`, `varchar`, `password`, `timestamp`, etc.). The shape is identical to the legacy
-  `FieldSchema` interface.
-- `FieldSchemaRelation` — a field that triggers recursion over a nested schema. It is
-  NOT resolved against the handler registry; no `validate` / `sanitize` / `format` is
-  called for the entry itself.
+- `FieldSchemaScalar` — a field processed by a handler in the `typeHandlers` registry (`id`,
+  `varchar`, `password`, `timestamp`, etc.). The shape is identical to the legacy `FieldSchema`
+  interface.
+- `FieldSchemaRelation` — a field that triggers recursion over a nested schema. It is NOT resolved
+  against the handler registry; no `validate` / `sanitize` / `format` is called for the entry
+  itself.
 
 ```typescript
 interface FieldSchemaRelation {
@@ -346,23 +374,23 @@ interface FieldSchemaRelation {
 
 ```typescript
 export const IamAccountFieldSchema: FieldSchema[] = [
-  { name: 'id',        type: 'id',        nullable: false },
-  { name: 'email',     type: 'varchar',   maxLength: 128 },
-  { name: 'user',      type: 'relation',  cardinality: 'one',  target: () => IamUserFieldSchema },
-  { name: 'roles',     type: 'relation',  cardinality: 'many', target: () => IamRoleFieldSchema },
+  { name: 'id', type: 'id', nullable: false },
+  { name: 'email', type: 'varchar', maxLength: 128 },
+  { name: 'user', type: 'relation', cardinality: 'one', target: () => IamUserFieldSchema },
+  { name: 'roles', type: 'relation', cardinality: 'many', target: () => IamRoleFieldSchema },
 ];
 ```
 
 ### Why `target` is a thunk
 
-Bidirectional relations are common: `IamAccount` references `IamUser`, and `IamUser`
-references `IamAccount`. Declaring `target` as a function defers resolution until
-runtime, so both modules can declare the relation without an import cycle.
+Bidirectional relations are common: `IamAccount` references `IamUser`, and `IamUser` references
+`IamAccount`. Declaring `target` as a function defers resolution until runtime, so both modules can
+declare the relation without an import cycle.
 
 ### How recursion works
 
-`sanitizeRecord` and `formatRecord` iterate the schema top-down. For every
-`relation` entry whose key exists in the payload (and is not `null` / `undefined`):
+`sanitizeRecord` and `formatRecord` iterate the schema top-down. For every `relation` entry whose
+key exists in the payload (and is not `null` / `undefined`):
 
 - `cardinality: 'one'` → recurse once on the nested object, replacing it in place.
 - `cardinality: 'many'` → recurse per element of the array, replacing each in place.
@@ -371,38 +399,35 @@ runtime, so both modules can declare the relation without an import cycle.
 
 ### Error paths
 
-Validation errors from nested sanitize carry a dot-path so clients can map errors
-to nested form fields:
+Validation errors from nested sanitize carry a dot-path so clients can map errors to nested form
+fields:
 
 - Simple nesting: `user.password: password must be at least 8 characters`
 - Array element: `roles[2].name: min length is 1, got 0`
 
-All errors across the entire recursive tree accumulate into the same sink and are
-thrown as a single `BadRequestException` at the root call.
+All errors across the entire recursive tree accumulate into the same sink and are thrown as a single
+`BadRequestException` at the root call.
 
 ### Decorator surface (unchanged)
 
-`@Format`, `@Sanitize`, and `@ApplySchema` keep their original signatures — the
-recursion is transparent to handler code. A handler that already uses
-`@ApplySchema(IamAccountFieldSchema)` starts applying recursion automatically the
-moment `IamAccountFieldSchema` gains `relation` entries (typically emitted by
-catalyst-cli from the YAML).
+`@Format`, `@Sanitize`, and `@ApplySchema` keep their original signatures — the recursion is
+transparent to handler code. A handler that already uses `@ApplySchema(IamAccountFieldSchema)`
+starts applying recursion automatically the moment `IamAccountFieldSchema` gains `relation` entries
+(typically emitted by catalyst-cli from the YAML).
 
 ### Out of scope
 
 - **Pivot columns in many-to-many.** When Sequelize exposes a pivot inline
-  (`result.roles[i].IamRoleAccount.assignedAt`), the recursion processes the
-  aggregate target (`IamRole`) only. Validating the pivot, if ever needed, lives
-  outside this pipeline.
-- **Cycle guards.** The one-shot `JSON.parse(JSON.stringify(record))` at the root
-  of `formatRecord` breaks circular references before the loop begins.
-  `sanitizeRecord` receives HTTP-deserialized payloads, which cannot contain
-  cycles by construction.
+  (`result.roles[i].IamRoleAccount.assignedAt`), the recursion processes the aggregate target
+  (`IamRole`) only. Validating the pivot, if ever needed, lives outside this pipeline.
+- **Cycle guards.** The one-shot `JSON.parse(JSON.stringify(record))` at the root of `formatRecord`
+  breaks circular references before the loop begins. `sanitizeRecord` receives HTTP-deserialized
+  payloads, which cannot contain cycles by construction.
 
 ## The `readonly` flag: a client cannot write it, but it is always readable
 
-`FieldSchemaScalar` has an optional `readonly?: boolean` (non-editable-field-codegen). It declares
-a property the client neither instantiates nor modifies — its value comes from a column default, a
+`FieldSchemaScalar` has an optional `readonly?: boolean` (non-editable-field-codegen). It declares a
+property the client neither instantiates nor modifies — its value comes from a column default, a
 database trigger/procedure, or an internal backend flow (a lifecycle `status`, a trigger-generated
 `code`).
 
@@ -451,10 +476,10 @@ silently dropping it on REST would leave REST permissive while GraphQL stays str
   write operation returns) exactly like the same entry without the flag. `readonly` does NOT mask
   the value — masking is what `type: 'secret'` and `type: 'password'` already do; `readonly` is
   orthogonal to it.
-- **A write the backend performs through a generated SERVICE is untouched.** `sanitizeRecord` is only
-  reachable through the `@Sanitize` decorator (and `@ApplySchema`, which composes it) and its own
-  recursion. `@ApplySchema` / `@Sanitize` decorate **handlers**, never services — the backend's own
-  lifecycle cascades call the generated service directly (e.g. a `provision` handler calling
+- **A write the backend performs through a generated SERVICE is untouched.** `sanitizeRecord` is
+  only reachable through the `@Sanitize` decorator (and `@ApplySchema`, which composes it) and its
+  own recursion. `@ApplySchema` / `@Sanitize` decorate **handlers**, never services — the backend's
+  own lifecycle cascades call the generated service directly (e.g. a `provision` handler calling
   `updateByIdService.main({ id, status: targetStatus }, …)`), which bypasses `sanitizeRecord`
   entirely and keeps writing the field in a single write.
 
@@ -465,6 +490,6 @@ where an outside payload enters — not the aggregate.
 
 ## How catalyst-cli generates these
 
-`catalyst generate` emits `relation` entries automatically from YAML association
-declarations — you do not need to hand-author them. See the `catalyst-cli`
-`emit-relation-field-schema-entries` change for the emission contract.
+`catalyst generate` emits `relation` entries automatically from YAML association declarations — you
+do not need to hand-author them. See the `catalyst-cli` `emit-relation-field-schema-entries` change
+for the emission contract.
