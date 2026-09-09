@@ -4,7 +4,7 @@ title: El Tipo de cuenta se puede cambiar en modo edicion pese al bloqueo declar
 status: In Progress
 assignee: []
 created_date: '2026-09-08 15:36'
-updated_date: '2026-09-09 12:26'
+updated_date: '2026-09-09 12:54'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -342,5 +342,32 @@ TRES PENDIENTES REGISTRADOS Y NO HECHOS A PROPOSITO, cada uno merece tarea propi
 3. La seccion 12 del smoke test manual del change `extend-iam-account-form-with-user-and-tooltips`
    sigue con sus siete items sin marcar, aunque el codigo ya esta en main. De ese hueco salieron
    T-2 y T-18. Probablemente queden mas.
+---
+
+author: orchestrator
+created: 2026-09-09 12:54
+---
+Espejo del packager regenerado y CI en verde. Commit b1c82d6eb, `chore(cli): regenerate the packager mirror for the iam account type guard` (8 ficheros, 563/61 lineas).
+
+La PR #119 fallo la puerta `check` (drift espejo <-> fuente) en el primer push. Causa: el
+orquestador no ejecuto `node scripts/packager/publish.mjs` antes de empujar, pese a existir memoria
+explicita del proyecto que lo exige como paso fijo de pre-push. Es la SEXTA vez que esa puerta
+tumba una PR en este repo, y la segunda por no consultar la lista (no por orden ni por contenido).
+
+El caso era especialmente claro: el cambio tocaba CUATRO globs espejados a la vez (`backend/`,
+`frontend/`, `cliter/business-rules-index.json`, `docs/business-rules/INDEX.md`). No habia lectura
+razonable del diff bajo la cual el espejo siguiera sincronizado.
+
+Orden correcto, ya aplicado: reglas -> `br:generate`/`br:validate` -> espejo -> `pnpm test:packager`
+-> push. `test:packager` paso con 219 tests, EXIT=0. Se verifico ademas que el espejo lleva de
+verdad las dos guardas (`countService.main` en el handler masivo, `disabled(path.type` en el
+formulario).
+
+Estado del CI en el ultimo push: `check` pass, `test` pass (los dos jobs), `validate` pass.
+
+NOTA: no proponer un hook de pre-push. Se evaluo y se descarto con datos el 2026-09-08 (el packager
+tarda 2m15s, no hay comprobacion barata porque el espejo es una SALIDA DE BUILD y no una copia, y en
+el carril headless un pre-push ejecutaria codigo escrito por el modelo con privilegios del
+dispatcher). La memoria del proyecto lo marca como decidido.
 ---
 <!-- COMMENTS:END -->
