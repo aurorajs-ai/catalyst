@@ -9,13 +9,23 @@
  *   - `applicationId` is the 1:1 link to OAuthApplication — immutable after registration.
  *     Implements BR-HUB-APP-006 (unique owner) and BR-HUB-APP-009 (no re-linking).
  *
- * @rule BR-HUB-APP-006 BR-HUB-APP-009 BR-HUB-APP-012
+ * SECURITY DIVERGENCE — do NOT remove this block on regeneration.
+ * `constraint` passes through hubSanitizeEagerLoads() before it reaches any service, the same
+ * way the four hub/app READ paths do it. BR-HUB-APP-003 scopes that strip to the reads, and the
+ * omission here was harmless only while `application` was the sole cross-BC relation: its
+ * `secret` is `type: 'password'`, so an eager load leaked a bcrypt hash. `HubApp.accounts`
+ * (cross-BC to IamAccount) removed that accident — `IamAccount` declares NO masked-type scalar,
+ * so an eager load returns the whole row, `dPermissions` included, to a caller holding nothing
+ * but `hub.app.update`. Found by the security review of change generate-cross-bc-drizzle-relations.
+ *
+ * @rule BR-HUB-APP-003 BR-HUB-APP-006 BR-HUB-APP-009 BR-HUB-APP-012
  * (New rule — immutability of code/applicationId in HubApp update — will be promoted to
  * the catalog after /opsx:archive of change add-hub-app-edit.)
  */
 import { HubApp, HubUpdateAppByIdInput } from '@api/graphql';
 import { HubFindAppByIdService, HubUpdateAppByIdService } from '@app/hub/app';
 import { HubAppFieldSchema } from '@app/hub/app/domain';
+import { hubSanitizeEagerLoads } from '@app/hub/app/shared';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -35,7 +45,8 @@ export class HubUpdateAppByIdHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<HubApp> {
-    const app = await this.findByIdService.main(payload.id, constraint, handlerMeta);
+    const safeConstraint = hubSanitizeEagerLoads(constraint);
+    const app = await this.findByIdService.main(payload.id, safeConstraint, handlerMeta);
 
     if (!app) {
       throw new NotFoundException(`HubApp with id: ${payload.id}, not found`);
@@ -58,10 +69,10 @@ export class HubUpdateAppByIdHandler {
         ...dataToUpdate,
         id: payload.id,
       },
-      constraint,
+      safeConstraint,
       handlerMeta,
     );
 
-    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+    return await this.findByIdService.main(payload.id, safeConstraint, handlerMeta);
   }
 }
