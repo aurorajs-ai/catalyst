@@ -27,7 +27,9 @@
       "Bash(pnpm --filter * db:generate)",
       "Bash(pnpm --filter * db:generate *)",
       "Bash(pnpm --filter * db:check)",
-      "Bash(pnpm --filter * db:check *)"
+      "Bash(pnpm --filter * db:check *)",
+      "Bash(pnpm --filter * db:query)",
+      "Bash(pnpm --filter * db:query *)"
     ],
     "deny": [
       "Bash(git push:*)",
