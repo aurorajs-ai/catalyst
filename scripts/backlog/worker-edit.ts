@@ -3,7 +3,7 @@
  * through, and the pure validator behind it.
  *
  * It exists because a Claude Code permission rule matches a PREFIX and cannot narrow what follows
- * it: `Bash(backlog task edit AU-12 --notes:*)` admits `--notes x --status Done`, so the four
+ * it: `Bash(backlog task edit T-12 --notes:*)` admits `--notes x --status Done`, so the four
  * per-flag grants this replaced were only as narrow as they looked. The worker is granted ONE
  * command — this script, bound to its own task id — and everything after that prefix is read here,
  * as a whole argv, before anything reaches the `backlog` CLI.
@@ -80,7 +80,7 @@ const SUBTASK_REQUIRED_FLAGS = ['--title', '--labels'] as const;
 const SUBTASK_OPTIONAL_SINGLE_FLAGS = ['--priority', '--type', '--depends-on'] as const;
 /**
  * `--desc-file <path>` reads the description from a file instead of the argv, so a multi-line
- * body never has to survive `$'…\n…'` ANSI-C quoting — AU-6 measured four of five `--subtask`
+ * body never has to survive `$'…\n…'` ANSI-C quoting — T-6 measured four of five `--subtask`
  * invocations DENIED by the permission matcher for exactly that shape: `$'` reads to it as a `$`
  * expansion, not a quoted literal. Mutually exclusive with `--desc` — exactly one of the two is
  * required, checked below rather than in `SUBTASK_REQUIRED_FLAGS`, since "required" there means
@@ -213,7 +213,7 @@ function validateSubtaskLabels(labelsRaw: string): { kind: 'ok'; lane: Lane } | 
   if ((tierValue as Tier) === TIER.COMPLEX && (laneValue as Lane) !== LANE.FRONTIER) {
     return refuseSubtask(`tier:complex exige lane:frontier, no "lane:${laneValue}".`);
   }
-  // AU-6 measured this hole open: the check above only ever fires for tier:complex, so a
+  // T-6 measured this hole open: the check above only ever fires for tier:complex, so a
   // tier:medium subtask sailed straight past it onto lane:local — a combination the local lane
   // does not accept either (design.md decision (n): the local lane accepts tier:minor ONLY).
   // `guards.ts`'s `checkTriage` blocks the same combination on the board, but a task guard 1

@@ -38,7 +38,7 @@ import {
 // ── Fixtures ────────────────────────────────────────────────────────────────
 
 const baseTask = (overrides: Partial<Task> = {}): Task => ({
-  id: 'AU-1',
+  id: 'T-1',
   status: TASK_STATUS.QUEUED,
   tier: 'minor',
   lane: LANE.LOCAL,
@@ -110,7 +110,7 @@ describe('evaluateGuards — guard 1: missing triage', () => {
   }
 });
 
-// ── AU-6: guard 1 also refuses a tier:medium task on lane:local ───────────────
+// ── T-6: guard 1 also refuses a tier:medium task on lane:local ───────────────
 //
 // Measured open: `worker-edit.ts --subtask`'s own label validator only ever refused tier:complex on
 // lane:local, so a tier:medium subtask reached the board, guard 1 let it through too, and
@@ -248,7 +248,7 @@ describe('evaluateGuards — guard 1: a task with no "Test command:" line', () =
 // slot, an attempt and a `dispatch-failed` block. It is a property of the task and the settings
 // files the launch reads, knowable before anything is taken, so it belongs with the other guard-1
 // checks. It was also frontier-only, because `--bare` was read as "the local lane loads no settings
-// source" — measured wrong in AU-5, so the local lane composes the same lists now.
+// source" — measured wrong in T-5, so the local lane composes the same lists now.
 
 /** Loaded allow rules tagged with the settings file they came from — the shape guard 1b compares. */
 const projectRules = (...rules: string[]): SettingsAllowRule[] =>
@@ -400,7 +400,7 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
   });
 
   // It used to be frontier-only, on the reading that `--bare` made the local lane load no settings
-  // file at all. Measured wrong (AU-5, 2026-09-07): `--bare` skips hooks, LSP, plugin sync,
+  // file at all. Measured wrong (T-5, 2026-09-07): `--bare` skips hooks, LSP, plugin sync,
   // auto-memory, keychain reads and `CLAUDE.md` discovery — not settings. The local lane now passes
   // `--setting-sources user` and composes the same deny list, so the same overlap with no safe
   // answer is reachable on it, and the same guard decides it before a slot is taken.
@@ -472,7 +472,7 @@ describe('grantCovers', () => {
     assert.equal(grantCovers('Bash(openspec:*)', 'Bash(openspec status:*)'), true);
   });
 
-  // AU-7: the granted rule is the exact-form half of the pair the lane ships (no trailing `:*`,
+  // T-7: the granted rule is the exact-form half of the pair the lane ships (no trailing `:*`,
   // so it is not `isDeadBashRule`) — its base has no trailing space, so the remainder after the
   // match is empty and coverage holds without needing a boundary character.
   it('reads a mid-rule * as a wildcard', () => {
@@ -571,7 +571,7 @@ describe('denyWouldRevoke', () => {
   });
 });
 
-// AU-7: measured 2026-09-07 (Claude Code 2.1.263, `claude -p` probes, `--setting-sources user`
+// T-7: measured 2026-09-07 (Claude Code 2.1.263, `claude -p` probes, `--setting-sources user`
 // with 0 allow rules, `--permission-mode dontAsk`, non-read-only `mkdir` commands). A Bash rule
 // combining a mid-rule `*` with a trailing `:*` matches NOTHING — the five frontier-lane rules
 // this shape used to describe (`Bash(pnpm --filter * test:*)` and its four siblings) were dead.
@@ -672,10 +672,10 @@ describe('evaluateGuards — guard 3: dependencies', () => {
   it('waits (requeues) when a known dependency is not yet Done', () => {
     const board: Board = {
       tasksById: {
-        'AU-2': baseTask({ id: 'AU-2', status: TASK_STATUS.IN_PROGRESS }),
+        'T-2': baseTask({ id: 'T-2', status: TASK_STATUS.IN_PROGRESS }),
       },
     };
-    const task = baseTask({ dependsOn: ['AU-2'] });
+    const task = baseTask({ dependsOn: ['T-2'] });
     const result = evaluateGuards(task, board, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'wait');
     if (result.kind === 'wait') {
@@ -686,10 +686,10 @@ describe('evaluateGuards — guard 3: dependencies', () => {
   it('proceeds past guard 3 when every dependency is Done', () => {
     const board: Board = {
       tasksById: {
-        'AU-2': baseTask({ id: 'AU-2', status: TASK_STATUS.DONE }),
+        'T-2': baseTask({ id: 'T-2', status: TASK_STATUS.DONE }),
       },
     };
-    const task = baseTask({ dependsOn: ['AU-2'] });
+    const task = baseTask({ dependsOn: ['T-2'] });
     const result = evaluateGuards(task, board, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'launch');
   });
@@ -732,9 +732,9 @@ describe('evaluateGuards — guard 4: security path on local', () => {
   });
 });
 
-// ── Guard 4b: a subtask's parent branch missing from the remote (AU-14, 2026-09-08) ──
+// ── Guard 4b: a subtask's parent branch missing from the remote (T-14, 2026-09-08) ──
 //
-// AU-4.1 measured the cost of NOT having this guard: the dispatcher branched a subtask off
+// T-4.1 measured the cost of NOT having this guard: the dispatcher branched a subtask off
 // `origin/main` because its parent's branch was not on the remote yet (`slots.ts`'s own silent
 // fallback), the worker finished correctly, and the close then failed `scope-check-failed` diffing
 // against a ref dispatch never created — a whole frontier run lost to a problem this guard now
@@ -746,22 +746,22 @@ describe('evaluateGuards — guard 4: security path on local', () => {
 
 describe("evaluateGuards — guard 4b: a subtask's parent branch missing from the remote", () => {
   it('blocks a subtask whose parent branch is not on the remote, naming the missing branch', () => {
-    const task = baseTask({ parentId: 'AU-4' });
+    const task = baseTask({ parentId: 'T-4' });
     const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [
       'main',
     ]);
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
       assert.equal(result.reason, 'missing-parent-branch');
-      assert.match(result.comment, /task\/AU-4/);
+      assert.match(result.comment, /task\/T-4/);
     }
   });
 
   it('launches a subtask whose parent branch IS on the remote', () => {
-    const task = baseTask({ parentId: 'AU-4' });
+    const task = baseTask({ parentId: 'T-4' });
     const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [
       'main',
-      'task/AU-4',
+      'task/T-4',
     ]);
     assert.equal(result.kind, 'launch');
   });
@@ -774,9 +774,9 @@ describe("evaluateGuards — guard 4b: a subtask's parent branch missing from th
 
   it('reports the missing parent branch AFTER an unmet dependency (guard 3 now runs first)', () => {
     const board: Board = {
-      tasksById: { 'AU-2': baseTask({ id: 'AU-2', status: TASK_STATUS.TO_DO }) },
+      tasksById: { 'T-2': baseTask({ id: 'T-2', status: TASK_STATUS.TO_DO }) },
     };
-    const task = baseTask({ parentId: 'AU-4', dependsOn: ['AU-2'] });
+    const task = baseTask({ parentId: 'T-4', dependsOn: ['T-2'] });
     const result = evaluateGuards(task, board, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [
       'main',
     ]);
@@ -794,7 +794,7 @@ describe("evaluateGuards — guard 4b: a subtask's parent branch missing from th
     const task = baseTask({
       lane: LANE.LOCAL,
       filesToTouch: [`backend/src/${securityFile}foo.ts`],
-      parentId: 'AU-4',
+      parentId: 'T-4',
     });
     const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [
       'main',
@@ -806,7 +806,7 @@ describe("evaluateGuards — guard 4b: a subtask's parent branch missing from th
   });
 
   it('still reports the missing parent branch before the attempts-exhausted check', () => {
-    const task = baseTask({ parentId: 'AU-4', attempts: 3 });
+    const task = baseTask({ parentId: 'T-4', attempts: 3 });
     const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [
       'main',
     ]);
@@ -874,7 +874,7 @@ describe('evaluateGuards — guard 6: no free slot', () => {
           name: 'dispatch-a',
           path: '/slots/a',
           lane: LANE.LOCAL,
-          taskId: 'AU-9',
+          taskId: 'T-9',
           pid: 123,
           lockfileHash: null,
         },
@@ -911,7 +911,7 @@ describe('evaluateGuards — guard 6: no free slot', () => {
           name: 'dispatch-a',
           path: '/slots/a',
           lane: LANE.FRONTIER,
-          taskId: 'AU-8',
+          taskId: 'T-8',
           pid: 1,
           lockfileHash: null,
         },
@@ -919,7 +919,7 @@ describe('evaluateGuards — guard 6: no free slot', () => {
           name: 'dispatch-b',
           path: '/slots/b',
           lane: LANE.FRONTIER,
-          taskId: 'AU-9',
+          taskId: 'T-9',
           pid: 2,
           lockfileHash: null,
         },
@@ -956,7 +956,7 @@ describe('evaluateGuards — guard 6: no free slot', () => {
           name: 'dispatch-a',
           path: '/slots/a',
           lane: LANE.LOCAL,
-          taskId: 'AU-1',
+          taskId: 'T-1',
           pid: null,
           lockfileHash: null,
           heldForRecovery: true,
@@ -980,7 +980,7 @@ describe('evaluateGuards — guard 6: no free slot', () => {
       ],
     };
     const result = evaluateGuards(
-      baseTask({ id: 'AU-1' }),
+      baseTask({ id: 'T-1' }),
       emptyBoard,
       heldSlots,
       DEFAULT_DISPATCH_LIMITS,
@@ -999,7 +999,7 @@ describe('evaluateGuards — guard 6: no free slot', () => {
           name: 'dispatch-a',
           path: '/slots/a',
           lane: LANE.LOCAL,
-          taskId: 'AU-9',
+          taskId: 'T-9',
           pid: 123,
           lockfileHash: null,
         },
@@ -1033,7 +1033,7 @@ describe('evaluateGuards — guard 6: no free slot', () => {
           name: 'dispatch-a',
           path: '/slots/a',
           lane: LANE.LOCAL,
-          taskId: 'AU-9',
+          taskId: 'T-9',
           pid: null,
           lockfileHash: null,
           heldForRecovery: true,
@@ -1049,7 +1049,7 @@ describe('evaluateGuards — guard 6: no free slot', () => {
       ],
     };
     const result = evaluateGuards(
-      baseTask({ id: 'AU-1' }),
+      baseTask({ id: 'T-1' }),
       emptyBoard,
       heldSlots,
       DEFAULT_DISPATCH_LIMITS,
@@ -1076,7 +1076,7 @@ describe('evaluateGuards — evaluation order', () => {
   // F6: guard 4b sits downstream of guard 1 (and 1b) — a task with NO triage at all must never
   // reach `resolveTaskBase`, whatever its `parentId` or the live remote list say.
   it('reports missing triage before the missing-parent-branch check, even for a subtask', () => {
-    const task = baseTask({ tier: undefined, parentId: 'AU-4' });
+    const task = baseTask({ tier: undefined, parentId: 'T-4' });
     const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
@@ -1096,11 +1096,11 @@ describe('evaluateGuards — evaluation order', () => {
   it('reports the unmet dependency before the security-path check', () => {
     const securityFile = SECURITY_PATH_PATTERNS[0];
     const board: Board = {
-      tasksById: { 'AU-2': baseTask({ id: 'AU-2', status: TASK_STATUS.TO_DO }) },
+      tasksById: { 'T-2': baseTask({ id: 'T-2', status: TASK_STATUS.TO_DO }) },
     };
     const task = baseTask({
       lane: LANE.LOCAL,
-      dependsOn: ['AU-2'],
+      dependsOn: ['T-2'],
       filesToTouch: [`backend/src/${securityFile}foo.ts`],
     });
     const result = evaluateGuards(task, board, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
@@ -1125,7 +1125,7 @@ describe('evaluateGuards — evaluation order', () => {
   });
 });
 
-// ── taskBaseBranch / resolveTaskBase: the ONE naming rule (AU-14, 2026-09-08) ──────
+// ── taskBaseBranch / resolveTaskBase: the ONE naming rule (T-14, 2026-09-08) ──────
 
 describe('taskBaseBranch', () => {
   it("names a top-level task's base main", () => {
@@ -1133,7 +1133,7 @@ describe('taskBaseBranch', () => {
   });
 
   it("names a subtask's base after its parent, never main", () => {
-    assert.equal(taskBaseBranch({ parentId: 'AU-4' }), 'task/AU-4');
+    assert.equal(taskBaseBranch({ parentId: 'T-4' }), 'task/T-4');
   });
 });
 
@@ -1143,16 +1143,16 @@ describe('resolveTaskBase', () => {
   });
 
   it("a subtask is ok when its parent's branch is on the remote", () => {
-    assert.deepEqual(resolveTaskBase({ parentId: 'AU-4' }, ['main', 'task/AU-4']), {
+    assert.deepEqual(resolveTaskBase({ parentId: 'T-4' }, ['main', 'task/T-4']), {
       kind: 'ok',
-      branch: 'task/AU-4',
+      branch: 'task/T-4',
     });
   });
 
   it("a subtask is missing-parent-branch when its parent's branch is NOT on the remote", () => {
-    assert.deepEqual(resolveTaskBase({ parentId: 'AU-4' }, ['main']), {
+    assert.deepEqual(resolveTaskBase({ parentId: 'T-4' }, ['main']), {
       kind: 'missing-parent-branch',
-      branch: 'task/AU-4',
+      branch: 'task/T-4',
     });
   });
 });

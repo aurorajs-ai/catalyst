@@ -15,26 +15,26 @@
       el `DROP TYPE IF EXISTS` de `enum_tools_key_value_type` y `enum_tools_procedure_type`.
       Verificación: cada bloque cualifica por `nspname = 'public'`, guarda por `t.typtype = 'e'` y
       ningún `DROP TYPE` lleva `CASCADE`.
-      Evidencia: AU-6.1, PR #102, carpeta 20260907223122_normalize-tools-native-enums.
+      Evidencia: T-6.1, PR #102, carpeta 20260907223122_normalize-tools-native-enums.
 - [x] 2.2 Generar la carpeta con `pnpm --filter aurora-back db:generate --name normalize-tools-native-enums
       --custom`: la propia herramienta escribe el `snapshot.json` ya encadenado (`id` nuevo, `prevIds`
       apuntando al snapshot anterior) y un `migration.sql` vacío; el snapshot nunca se copia a mano
       (design.md D2). Verificación: `pnpm db:check` termina con exit 0.
-      Evidencia: AU-6.1, PR #102, carpeta 20260907223122_normalize-tools-native-enums.
+      Evidencia: T-6.1, PR #102, carpeta 20260907223122_normalize-tools-native-enums.
 - [x] 2.3 Responder la open question de design.md sobre si `drizzle-kit` tolera una carpeta sin
       `snapshot.json`: quitar el snapshot, ejecutar `pnpm db:check`, restaurarlo, y anotar el
       resultado en design.md. Verificación: design.md ya no lista esa pregunta como abierta.
       Evidencia: design.md cierra la pregunta como no bloqueante; el dato empirico queda sin medir
       (mv/rm denegados al worker).
 - [x] 2.4 Ejecutar `pnpm --filter aurora-back test drizzle`. Verificación: la suite pasa en verde.
-      Evidencia: AU-6.1, PR #102, carpeta 20260907223122_normalize-tools-native-enums.
+      Evidencia: T-6.1, PR #102, carpeta 20260907223122_normalize-tools-native-enums.
 
 ## 3. `northwind`
 
 - [x] 3.1 Crear la migración de `northwind_shipment.status` y el `DROP TYPE` de
       `enum_northwind_shipment_status`, con su `snapshot.json` encadenado al de `tools`. Verificación:
       `pnpm db:check` exit 0 y `pnpm --filter aurora-back test drizzle` en verde.
-      Evidencia: AU-6.2, PR #103, carpeta 20260907224811_normalize-northwind-native-enums.
+      Evidencia: T-6.2, PR #103, carpeta 20260907224811_normalize-northwind-native-enums.
 
 ## 4. `sap-integration`
 
@@ -43,7 +43,7 @@
       `sap_integration_sap_sync_error.stage`, más el cuarto tipo que resuelva la tarea 1.1, y los
       `DROP TYPE` correspondientes. Verificación: `pnpm db:check` exit 0 y
       `pnpm --filter aurora-back test drizzle` en verde.
-      Evidencia: AU-6.3, PR #104, carpeta 20260907225915_normalize-sap-integration-native-enums; el
+      Evidencia: T-6.3, PR #104, carpeta 20260907225915_normalize-sap-integration-native-enums; el
       DROP TYPE del cuarto tipo anadido a mano tras la consulta de D5.
 
 ## 5. `iam`
@@ -51,14 +51,14 @@
 - [x] 5.1 Crear la migración de `iam_account.type` y el `DROP TYPE` de `enum_iam_account_type`, con
       su `snapshot.json` encadenado. Verificación: `pnpm db:check` exit 0 y
       `pnpm --filter aurora-back test drizzle` en verde.
-      Evidencia: AU-6.4, PR #105, carpeta 20260907231830_normalize-iam-native-enums.
+      Evidencia: T-6.4, PR #105, carpeta 20260907231830_normalize-iam-native-enums.
 
 ## 6. `o-auth` — última de la cadena, la de mayor coste de lock
 
 - [x] 6.1 Crear la migración de `o_auth_credential.grant_type` y `o_auth_client.grant_type`, más el
       `DROP TYPE` de `enum_o_auth_credential_grant_type` y `enum_o_auth_client_grant_type`.
       Verificación: `pnpm db:check` exit 0 y `pnpm --filter aurora-back test drizzle` en verde.
-      Evidencia: AU-6.5, PR #106, carpeta 20260907232903_normalize-o-auth-native-enums.
+      Evidencia: T-6.5, PR #106, carpeta 20260907232903_normalize-o-auth-native-enums.
 - [x] 6.2 Medir el número de filas de `o_auth_credential` en la base de datos de desarrollo y anotar
       la estimación de duración del lock en la descripción del PR. Verificación: el PR indica el
       tamaño de la tabla y la ventana recomendada para aplicar la migración.

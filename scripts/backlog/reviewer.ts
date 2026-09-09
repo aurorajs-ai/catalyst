@@ -118,7 +118,7 @@ export function buildReviewerCommand(input: BuildReviewerCommandInput): { comman
  *     `ANTHROPIC_AUTH_TOKEN`, the model aliases) is what points a process at LM Studio, and a
  *     reviewer that inherited it would be the model that wrote the code approving it;
  *   - `ANTHROPIC_API_KEY` used to be kept, on the theory that it is the ACCOUNT credential a
- *     machine may be authenticated with. Measured wrong (AU-5, 2026-09-07): this machine's account
+ *     machine may be authenticated with. Measured wrong (T-5, 2026-09-07): this machine's account
  *     credential is the claude.ai login the reviewer reads from the keychain (which is why it does
  *     not pass `--bare`), the dispatcher's shell carried a STALE `ANTHROPIC_API_KEY`, and keeping it
  *     made it WIN — a probe with the reviewer's own flags returned `terminal_reason: api_error`,

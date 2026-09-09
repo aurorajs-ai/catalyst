@@ -92,7 +92,7 @@ independent mechanisms in `DrizzleCriteria` (`packages/core-back/src/infrastruct
   masked property — `OAuthApplication.secret` is `type: password`; and
   `cliter/hub/app.aurora.yaml` excludes `count`/`max`/`min`/`sum`, so hub/app emits no aggregation
   endpoint at all. The residual — a NON-masked joined column reaching a SELECT list keyed by its
-  literal dot-path, which `@Format` then skips — is the MEDIUM finding already deferred to AU-22.
+  literal dot-path, which `@Format` then skips — is the MEDIUM finding already deferred to T-22.
 
 Both statements in the "Why" investigation were correct; they describe two different things that
 happen to touch the same related table without conflicting. No follow-up task is needed — this is

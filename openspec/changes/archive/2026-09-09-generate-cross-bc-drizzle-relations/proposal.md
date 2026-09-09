@@ -1,6 +1,6 @@
 ## Why
 
-A cross-bounded-context relation declared in `cliter/**/*.aurora.yaml` is emitted by the generator in the GraphQL type and the field schema, but NOT in the layer that resolves it. That layer is a hand-written block, `crossBcRelations` in `backend/src/@config/drizzle/aurora-drizzle-schema.ts`, so every cross-BC relation works only if a human remembered to go and add it there. Measured on the 30 declared references (task AU-4.1): 16 resolve because someone remembered, 2 fail at runtime with `Unknown relation`, and 12 point at a module or BC that is not generated at all. **The failure mode is human omission, not a missing capability** — and it is silent until a request fails in production.
+A cross-bounded-context relation declared in `cliter/**/*.aurora.yaml` is emitted by the generator in the GraphQL type and the field schema, but NOT in the layer that resolves it. That layer is a hand-written block, `crossBcRelations` in `backend/src/@config/drizzle/aurora-drizzle-schema.ts`, so every cross-BC relation works only if a human remembered to go and add it there. Measured on the 30 declared references (task T-4.1): 16 resolve because someone remembered, 2 fail at runtime with `Unknown relation`, and 12 point at a module or BC that is not generated at all. **The failure mode is human omission, not a missing capability** — and it is silent until a request fails in production.
 
 ## What Changes
 
@@ -72,7 +72,7 @@ The merged registry authorises more than display: `tenant.name` and `application
 
 **Out of scope**
 
-- Deleting the 7 declared cross-BC relations that no UI consumer reads — owner: task **AU-4.3**, which this change's evidence shrinks from "18 modules" to a much smaller job.
+- Deleting the 7 declared cross-BC relations that no UI consumer reads — owner: task **T-4.3**, which this change's evidence shrinks from "18 modules" to a much smaller job.
 - The 12 references whose module or BC is not generated yet — nothing to fix until they are; this change makes them visible by reporting the skip.
 - Extending harness-rule coverage to the assembly point — needs its own change, per the gap recorded above.
 

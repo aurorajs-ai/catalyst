@@ -37,7 +37,7 @@ const SECTION_HEADING = /^[^\S\n]*\S[^\n]*:[^\S\n]*\n-+[^\S\n]*$/m;
  *
  * Reading them from the whole view made every one of them forgeable from the notes, which the
  * worker appends to for its entire run. `Parent:` is the live case — the header of a top-level task
- * has no such line, so a `Parent: AU-42` written into the notes was the FIRST match and became the
+ * has no such line, so a `Parent: T-42` written into the notes was the FIRST match and became the
  * task's parent, rerouting the PR's base branch to a branch the task never declared.
  */
 function headerRegion(taskText: string): string {
@@ -115,7 +115,7 @@ function parseCreatedAt(raw: string, hadUtcMarker: boolean): number {
   return Date.parse(hadUtcMarker ? `${withSeconds}Z` : withSeconds) || 0;
 }
 
-/** Task ids can carry a dotted subtask suffix (`AU-3.1`), which must survive the match whole. */
+/** Task ids can carry a dotted subtask suffix (`T-3.1`), which must survive the match whole. */
 const TASK_ID = /[A-Za-z]+-\d+(?:\.\d+)*/;
 const PARENT_LINE = new RegExp(String.raw`^Parent:\s*(${TASK_ID.source})`, 'm');
 
@@ -132,7 +132,7 @@ export function parseParentId(taskText: string): string | null {
 const PRIORITY_RANK: Record<string, number> = { high: 3, medium: 2, low: 1 };
 
 /**
- * The CLI's heading line — `Task AU-12 - Refresh an expired session token`. Greedy after the first
+ * The CLI's heading line — `Task T-12 - Refresh an expired session token`. Greedy after the first
  * ` - ` so a title containing its own dash survives whole; `null` when the heading is absent, which
  * the caller turns into a bare-id PR title rather than into a guess.
  */
@@ -148,14 +148,14 @@ export function parseTaskTitle(taskText: string): string | null {
  * Dependencies are NOT a `Dependencies: <ids>` line — `--plain` renders them as a tree under a
  * "Dependency Graph:" heading, one `├─`/`└─ <id> - <title> [<status>]` branch per dependency.
  * Only the id at the head of a branch counts: a depended-on task's TITLE routinely mentions other
- * task ids ("Fix AU-7 regression"), and treating those as dependencies would deadlock the task
+ * task ids ("Fix T-7 regression"), and treating those as dependencies would deadlock the task
  * behind an id it never declared.
  *
  * The graph carries up to TWO subsections — "Depends on (…):" (what this task waits on) and
  * "Dependents (…):" (what waits on THIS task) — in that order, separated by a blank line, either
  * one optional on its own. Only the first one counts as a dependency: a task with no "Depends on"
  * heading depends on nothing, however long its "Dependents" chain is. Reading every branch under
- * the whole "Dependency Graph:" heading regardless of subsection (AU-6.1, 2026-09-07) made a
+ * the whole "Dependency Graph:" heading regardless of subsection (T-6.1, 2026-09-07) made a
  * dependents-only task wait forever on ids it never declared — the tree it renders is who is
  * blocked ON it, not what blocks it.
  */
@@ -325,7 +325,7 @@ export function findOwnedDefinitionOfDone(taskText: string, pattern: RegExp): Ch
 /**
  * One row of `backlog task list --plain`: optional indent, any number of bracketed tags
  * (`[HIGH] [feature] `), then the id, then ` - <title>`. Anchored to the row start on purpose — a
- * task TITLE routinely names another id ("Fix the AU-99 regression"), and a free `\bAU-\d+\b`
+ * task TITLE routinely names another id ("Fix the T-99 regression"), and a free `\bAU-\d+\b`
  * sweep over the whole listing turns every such mention into a phantom board entry.
  */
 const BOARD_ROW = new RegExp(
@@ -402,8 +402,8 @@ export function parseTaskView(input: ParseTaskViewInput): Task {
     parentId: parseParentId(output) ?? undefined,
     priority: PRIORITY_RANK[PRIORITY_LINE.exec(header)?.[1].toLowerCase() ?? ''] ?? 0,
     createdAt,
-    // AU-8 defect 4: a task never edited since creation carries NO `Updated:` line at all —
-    // measured against the real CLI, `backlog task view AU-9 --plain` renders none when only
+    // T-8 defect 4: a task never edited since creation carries NO `Updated:` line at all —
+    // measured against the real CLI, `backlog task view T-9 --plain` renders none when only
     // `created_date` is set. Falling back to `0` there reads as INFINITELY old to the maintenance
     // sweep's `now - updatedAt` age check (`maintenance.ts`'s step 3c orphan detection), blocking a
     // fresh, correctly-triaged task on its very first pass. `createdAt` is the honest fallback: a

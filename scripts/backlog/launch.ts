@@ -160,7 +160,7 @@ export interface LanesConfig {
   /** The dispatch attempt ceiling — `dispatchLimitsFrom` turns it into guard 5's cap. */
   attempts: number;
   /**
-   * AU-8 point 10's threshold, in hours: how long an `In Progress` task may carry no lock, no slot
+   * T-8 point 10's threshold, in hours: how long an `In Progress` task may carry no lock, no slot
    * and no attempt directory before the maintenance sweep's step 3c blocks it as an orphan.
    * `dispatch.ts` converts this to ms via `resolveOrphanInProgressThresholdMs` and passes it as
    * `MaintenanceContext.orphanInProgressThresholdMs` — see that field's own JSDoc for why the
@@ -185,7 +185,7 @@ const DEFAULT_REVIEWER_TIMEOUT_MINUTES = 15;
 /**
  * The bound applied when `lanes.json` declares no `orphanInProgressThresholdHours` — a task set
  * `In Progress` by hand and then abandoned would otherwise sit there forever with nothing to catch
- * it (AU-8 point 10's whole reason to exist).
+ * it (T-8 point 10's whole reason to exist).
  */
 const DEFAULT_ORPHAN_IN_PROGRESS_THRESHOLD_HOURS = 4;
 
@@ -396,11 +396,11 @@ function requoteIfSpaced(arg: string): string {
 // ── The allow list a worker also loads from its settings sources ──────────────
 //
 // BOTH lanes name their settings sources explicitly, and the local lane's `--bare` is not a
-// substitute for doing so. Measured (AU-5, 2026-09-07): `claude --help` lists what `--bare` skips —
+// substitute for doing so. Measured (T-5, 2026-09-07): `claude --help` lists what `--bare` skips —
 // hooks, LSP, plugin sync, attribution, auto-memory, background prefetches, keychain reads,
 // `CLAUDE.md` auto-discovery — and settings files are NOT on that list. Launching a `--bare` worker
 // with no `--setting-sources` therefore got the DEFAULT set (user + project + the local overlay),
-// and the AU-5 executor duly ran `python3 -c` — writing a file in the MAIN checkout, outside its
+// and the T-5 executor duly ran `python3 -c` — writing a file in the MAIN checkout, outside its
 // slot — plus `npx prettier` and `pnpm exec prettier`, through rules its lane grants nowhere.
 //
 // What neither lane may inherit is `.claude/settings.local.json`, the file a person's
@@ -618,7 +618,7 @@ function assertLaneGrantsFileAccess(lane: Lane, laneRules: readonly string[]): v
 
 /**
  * Refuses to build a launch whose lane settings carry a dead Bash rule — a mid-rule `*` combined
- * with a trailing `:*` (`isDeadBashRule`, guards.ts). Measured (AU-7, 2026-09-07): that shape
+ * with a trailing `:*` (`isDeadBashRule`, guards.ts). Measured (T-7, 2026-09-07): that shape
  * matches nothing at all, so a rule spelled that way is not a narrow grant a reviewer approved, it
  * is a silent hole — the lane file reads as if it grants a scoped command and actually grants
  * nothing, with no visible symptom until the declared command is refused at runtime for a reason
@@ -665,7 +665,7 @@ export interface BuildLocalLaunchInput extends BuildLaunchCommonInput {
    * source `--setting-sources user` loads on this lane (`loadSettingsAllowRules` over
    * `settingsSourcePaths(LANE.LOCAL, …)`).
    *
-   * Required, not optional, for the reason the AU-5 run measured: `--allowedTools` ADDS to whatever
+   * Required, not optional, for the reason the T-5 run measured: `--allowedTools` ADDS to whatever
    * a loaded source grants, so a launch that forgets this list silently reopens every rule that
    * file holds — with no deny to cancel it.
    */

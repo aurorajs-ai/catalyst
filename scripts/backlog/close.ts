@@ -206,8 +206,8 @@ export function checkScope(input: CheckScopeInput): ScopeCheckResult {
  * remote-tracking form below.
  *
  * Delegates to `guards.ts`'s `taskBaseBranch` — the ONE place this naming convention lives, per
- * AU-14 (2026-09-08). This function used to compute `task/<parentId>` on its own, and `slots.ts`'s
- * branch resolution used to compute its OWN answer independently; AU-4.1 measured the two silently
+ * T-14 (2026-09-08). This function used to compute `task/<parentId>` on its own, and `slots.ts`'s
+ * branch resolution used to compute its OWN answer independently; T-4.1 measured the two silently
  * disagreeing on a subtask whose parent branch was not yet pushed (`slots.ts` fell back to
  * `origin/main`, this function kept assuming `task/<parentId>` regardless), producing a
  * `scope-check-failed` diffing against a ref dispatch never created. `guards.ts`'s pre-launch guard
@@ -349,7 +349,7 @@ export function runScopeCheck(input: RunScopeCheckInput): MechanicalStepResult {
  * monorepo root into these three directories, and `.github/workflows/cli-template-drift-check.yml`
  * fails a PR whose committed mirror no longer matches its sources.
  *
- * Measured defect (PR #96, dispatched task AU-3): the attempt edited `backend/src/@app/iam/**` and
+ * Measured defect (PR #96, dispatched task T-3): the attempt edited `backend/src/@app/iam/**` and
  * `frontend/src/app/domains/admin/apps/iam/**`, both mirrored roots, and the PR failed that gate.
  * The worker could not fix it — `packages/cli/` is in `FORBIDDEN_PATHS`, correctly: the generator is
  * not a dispatched worker's business — and no close step regenerated the mirror either, so ANY
@@ -555,7 +555,7 @@ export interface BuildPrCreateArgsInput {
   title: string;
   /**
    * `backlog task view <id> --plain`, re-read right before the PR is opened. When given, the body
-   * is `composePrBody`'s rich composition (AU-8 point 2); omitted keeps the legacy one-line body —
+   * is `composePrBody`'s rich composition (T-8 point 2); omitted keeps the legacy one-line body —
    * a caller with no board text to hand (or one not yet updated to pass it) gets exactly the same
    * behaviour this function had before `composePrBody` existed.
    */
@@ -598,7 +598,7 @@ export function findOpenPrUrl(input: FindOpenPrInput): string | null {
   return parsed.state === 'OPEN' && parsed.url ? parsed.url : null;
 }
 
-// ── PR body composition (AU-8 point 2) ─────────────────────────────────────────
+// ── PR body composition (T-8 point 2) ─────────────────────────────────────────
 
 /**
  * A `--plain` section heading followed by its dashed underline — the SAME shape
@@ -613,7 +613,7 @@ const DESCRIPTION_HEADING = /^Description:[^\S\n]*\n-+[^\S\n]*$/m;
 const IMPLEMENTATION_NOTES_HEADING = /^(?:Implementation Notes|Notes):[^\S\n]*\n-+[^\S\n]*$/m;
 
 /**
- * AU-8 defect 13: the Implementation Notes section is WORKER-authored prose — written mid-run
+ * T-8 defect 13: the Implementation Notes section is WORKER-authored prose — written mid-run
  * through `worker-edit.ts`'s `--notes`/`--append-notes`, with no length limit of its own — spliced
  * verbatim into a PUBLIC PR body. A long report also grows the `gh pr create --body` argv with no
  * cap. `sanitizeCommentBody` already carries this exact discipline (a char cap, standalone-`---`
@@ -666,7 +666,7 @@ export interface ComposePrBodyInput {
 export function composePrBody(input: ComposePrBodyInput): string {
   // `input.title` already IS the composed PR title (`buildPrTitle(task.id, task.title)`, applied by
   // the caller — `buildPrCreateArgs` below, and `dispatch.ts` before that) — running it through
-  // `buildPrTitle` a second time here used to prefix the id twice (`# AU-8: AU-8: <title>`), because
+  // `buildPrTitle` a second time here used to prefix the id twice (`# T-8: T-8: <title>`), because
   // `buildPrTitle` has no way to tell "already composed" from "bare title" apart. Use it as-is; only
   // fall back to the bare task id when there is no title to show at all.
   const heading = input.title ?? input.taskId;
@@ -799,7 +799,7 @@ const PRETTIER_WORKSPACES: readonly { prefix: string; packageName: string }[] = 
 
 /**
  * Files under a prettier workspace that must never reach `--write`: drizzle-kit's own OUTPUT
- * (`migration.sql` and `snapshot.json`), not hand-written code. Measured (AU-6.1, first real
+ * (`migration.sql` and `snapshot.json`), not hand-written code. Measured (T-6.1, first real
  * frontier dispatch): the repo's shipped `snapshot.json` files are NOT prettier-formatted
  * (`prettier --check` warns on every one, 432 KB each), so a `--write` would rewrite a tool-owned
  * artifact into a huge noise-only diff — and `migration.sql` has no inferrable parser at all.
@@ -1124,13 +1124,13 @@ function buildBlockDetails(input: BuildBlockDetailsInput): BlockDetails {
   };
 }
 
-// ── The branch-already-merged guard (AU-8 point 4) ─────────────────────────────
+// ── The branch-already-merged guard (T-8 point 4) ─────────────────────────────
 
 const BRANCH_ALREADY_MERGED_REASON = 'branch-already-merged';
 
 const branchAlreadyMergedQuestion = (branch: string): string =>
   `La PR de ${branch} ya consta como mergeada. El cierre no empuja más commits a esa rama: nunca ` +
-  'llegarían al padre y se perderían en silencio (medido en AU-6.3, dos commits tardíos). Revisa a ' +
+  'llegarían al padre y se perderían en silencio (medido en T-6.3, dos commits tardíos). Revisa a ' +
   'mano si el trabajo de este intento sigue haciendo falta — puede que ya esté cubierto por la PR ' +
   'mergeada, o que haga falta una tarea nueva a partir de ahí.';
 
@@ -1139,7 +1139,7 @@ export interface CheckBranchNotMergedInput {
   branch: string;
   /**
    * The SAME `isPrMerged(branch): boolean` seam `maintenance.ts`'s `Gh` collaborator already asks
-   * (`dispatch.ts`'s `realGh`) — reused rather than duplicated, per AU-8 point 4's own wording.
+   * (`dispatch.ts`'s `realGh`) — reused rather than duplicated, per T-8 point 4's own wording.
    */
   isPrMerged: (branch: string) => boolean;
   logPath: string;
@@ -1150,8 +1150,8 @@ export interface CheckBranchNotMergedInput {
 }
 
 /**
- * AU-8 point 4: the close never pushes to a branch whose PR already shows as merged — measured
- * incident, two late commits of AU-6.3 were pushed to a branch whose PR was already merged and
+ * T-8 point 4: the close never pushes to a branch whose PR already shows as merged — measured
+ * incident, two late commits of T-6.3 were pushed to a branch whose PR was already merged and
  * never reached the parent, lost silently. A caller runs this BEFORE any push (both the WIP
  * auto-save and the green path's own commit-and-push are pushes) and gets back either:
  *
@@ -1212,7 +1212,7 @@ const RUN_LOG_TRUNCATION_TAIL = '\n\n(truncado; ver run.log)';
  * The `Blocked` comment's `question` for a `needs-guidance` outcome: the worker's own final report
  * (`render.ts`'s `extractResultText` — the terminal `result` event's `result` field), sanitized the
  * same way every other question is, but capped with a tail pointing at `run.log` rather than
- * `review.md` — `run.log` is where the FULL report (AU-6's split summary and its three design
+ * `review.md` — `run.log` is where the FULL report (T-6's split summary and its three design
  * decisions) survives once this truncates it, not a reviewer verdict.
  *
  * There is, as of this writing, no parser that extracts a structured `questions:` block (the
@@ -1536,7 +1536,7 @@ export function executeClose(
       }
       case 'block':
         // `planClose` never produces this reached directly — `divert` always precedes it with
-        // `save-work` and handles it itself. `checkBranchNotMerged` (AU-8 point 4) is the one
+        // `save-work` and handles it itself. `checkBranchNotMerged` (T-8 point 4) is the one
         // producer that DOES start a plan directly at a block step (`block-keep-slot`, never this
         // one, since it never pushes); this case exists so the executor stays correct for either
         // shape rather than silently doing nothing for a plan it does not recognise.

@@ -125,8 +125,8 @@ describe('planClose — failure path', () => {
       outcome: 'failure',
       lane: LANE.LOCAL,
       reason: 'scope-check-failed',
-      branch: 'task/AU-1',
-      logPath: '.backlog/.dispatch/AU-1/intento-1/run.log',
+      branch: 'task/T-1',
+      logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
       attempt: 1,
       pushSucceeded: true,
     });
@@ -141,8 +141,8 @@ describe('planClose — failure path', () => {
       outcome: 'failure',
       lane: LANE.LOCAL,
       reason: 'scope-check-failed',
-      branch: 'task/AU-1',
-      logPath: '.backlog/.dispatch/AU-1/intento-1/run.log',
+      branch: 'task/T-1',
+      logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
       attempt: 1,
       pushSucceeded: false,
     });
@@ -159,9 +159,9 @@ describe('planClose — failure path', () => {
       lane: LANE.LOCAL,
       reason: 'scope-check-failed',
       question: '¿el fichero X estaba fuera de alcance a propósito?',
-      branch: 'task/AU-1',
-      compareUrl: 'https://github.com/org/repo/compare/main...task/AU-1',
-      logPath: '.backlog/.dispatch/AU-1/intento-1/run.log',
+      branch: 'task/T-1',
+      compareUrl: 'https://github.com/org/repo/compare/main...task/T-1',
+      logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
       attempt: 1,
       pushSucceeded: true,
     });
@@ -169,9 +169,9 @@ describe('planClose — failure path', () => {
     assert.ok(block && block.kind === 'block');
     assert.equal(block.details.reason, 'scope-check-failed');
     assert.equal(block.details.question, '¿el fichero X estaba fuera de alcance a propósito?');
-    assert.equal(block.details.branch, 'task/AU-1');
-    assert.equal(block.details.compareUrl, 'https://github.com/org/repo/compare/main...task/AU-1');
-    assert.equal(block.details.logPath, '.backlog/.dispatch/AU-1/intento-1/run.log');
+    assert.equal(block.details.branch, 'task/T-1');
+    assert.equal(block.details.compareUrl, 'https://github.com/org/repo/compare/main...task/T-1');
+    assert.equal(block.details.logPath, '.backlog/.dispatch/T-1/intento-1/run.log');
     assert.equal(block.details.attempt, 2);
     assert.equal(block.details.terminal, false);
   });
@@ -181,8 +181,8 @@ describe('planClose — failure path', () => {
       outcome: 'failure',
       lane: LANE.LOCAL,
       reason: 'scoped-test-failed',
-      branch: 'task/AU-1',
-      logPath: '.backlog/.dispatch/AU-1/intento-3/run.log',
+      branch: 'task/T-1',
+      logPath: '.backlog/.dispatch/T-1/intento-3/run.log',
       attempt: 3,
       pushSucceeded: true,
     });
@@ -196,8 +196,8 @@ describe('planClose — failure path', () => {
       outcome: 'failure',
       lane: LANE.LOCAL,
       reason: 'scoped-test-failed',
-      branch: 'task/AU-1',
-      logPath: '.backlog/.dispatch/AU-1/intento-2/run.log',
+      branch: 'task/T-1',
+      logPath: '.backlog/.dispatch/T-1/intento-2/run.log',
       attempt: 2,
       pushSucceeded: true,
     });
@@ -207,9 +207,9 @@ describe('planClose — failure path', () => {
   });
 });
 
-// ── checkBranchNotMerged (AU-8 point 4) ─────────────────────────────────────────
+// ── checkBranchNotMerged (T-8 point 4) ─────────────────────────────────────────
 
-// Measured incident: two late commits of AU-6.3 were pushed to a branch whose PR was already
+// Measured incident: two late commits of T-6.3 were pushed to a branch whose PR was already
 // merged, so they never reached the parent and were silently lost. `checkBranchNotMerged` is the
 // gate a caller runs BEFORE any push: it reuses the SAME `isPrMerged(branch): boolean` seam
 // `maintenance.ts` already asks GitHub with (`realGh`'s collaborator), rather than adding a second
@@ -218,23 +218,23 @@ describe('checkBranchNotMerged', () => {
   it('returns null (proceed as normal) when the branch has no merged PR', () => {
     const asked: string[] = [];
     const plan = checkBranchNotMerged({
-      branch: 'task/AU-12',
+      branch: 'task/T-12',
       isPrMerged: (branch) => {
         asked.push(branch);
         return false;
       },
-      logPath: '.backlog/.dispatch/AU-12/intento-1/run.log',
+      logPath: '.backlog/.dispatch/T-12/intento-1/run.log',
       attempt: 1,
     });
     assert.equal(plan, null);
-    assert.deepEqual(asked, ['task/AU-12']);
+    assert.deepEqual(asked, ['task/T-12']);
   });
 
   it('returns a block-keep-slot-only plan when the branch already has a merged PR — no save-work, no release', () => {
     const plan = checkBranchNotMerged({
-      branch: 'task/AU-12',
+      branch: 'task/T-12',
       isPrMerged: () => true,
-      logPath: '.backlog/.dispatch/AU-12/intento-2/run.log',
+      logPath: '.backlog/.dispatch/T-12/intento-2/run.log',
       attempt: 2,
     });
     assert.ok(plan);
@@ -245,9 +245,9 @@ describe('checkBranchNotMerged', () => {
     const step = plan[0];
     assert.ok(step.kind === 'block-keep-slot');
     assert.equal(step.details.reason, 'branch-already-merged');
-    assert.match(step.details.question ?? '', /task\/AU-12/);
-    assert.equal(step.details.branch, 'task/AU-12');
-    assert.equal(step.details.logPath, '.backlog/.dispatch/AU-12/intento-2/run.log');
+    assert.match(step.details.question ?? '', /task\/T-12/);
+    assert.equal(step.details.branch, 'task/T-12');
+    assert.equal(step.details.logPath, '.backlog/.dispatch/T-12/intento-2/run.log');
     // The attempt that DISCOVERED the merge is 2; a retry (were one ever queued from here) would
     // be attempt 3 — same `attempt + 1` convention `buildBlockDetails` uses everywhere else.
     assert.equal(step.details.attempt, 3);
@@ -255,9 +255,9 @@ describe('checkBranchNotMerged', () => {
 
   it('marks the block terminal once the discovering attempt already reached the cap', () => {
     const plan = checkBranchNotMerged({
-      branch: 'task/AU-1',
+      branch: 'task/T-1',
       isPrMerged: () => true,
-      logPath: '.backlog/.dispatch/AU-1/intento-3/run.log',
+      logPath: '.backlog/.dispatch/T-1/intento-3/run.log',
       attempt: 3,
       maxAttempts: 3,
     });
@@ -272,9 +272,9 @@ describe('executeClose — a plan that starts directly at block-keep-slot (branc
   it('calls ONLY blockKeepSlot — never saveWork (that would push), never releaseSlot', () => {
     const { calls, runners } = recordingRunners();
     const plan = checkBranchNotMerged({
-      branch: 'task/AU-12',
+      branch: 'task/T-12',
       isPrMerged: () => true,
-      logPath: '.backlog/.dispatch/AU-12/intento-1/run.log',
+      logPath: '.backlog/.dispatch/T-12/intento-1/run.log',
       attempt: 1,
     });
     assert.ok(plan);
@@ -282,8 +282,8 @@ describe('executeClose — a plan that starts directly at block-keep-slot (branc
     const executed = executeClose(plan, runners, {
       lane: LANE.LOCAL,
       attempt: 1,
-      branch: 'task/AU-12',
-      logPath: '.backlog/.dispatch/AU-12/intento-1/run.log',
+      branch: 'task/T-12',
+      logPath: '.backlog/.dispatch/T-12/intento-1/run.log',
     });
 
     assert.deepEqual(executed, ['blockKeepSlot']);
@@ -299,8 +299,8 @@ describe('executeClose — a plan that starts directly at block-keep-slot (branc
     const { calls, runners } = recordingRunners();
     const details = {
       reason: 'example',
-      branch: 'task/AU-12',
-      logPath: '.backlog/.dispatch/AU-12/intento-1/run.log',
+      branch: 'task/T-12',
+      logPath: '.backlog/.dispatch/T-12/intento-1/run.log',
       whatToDo: 'n/a',
       attempt: 2,
       terminal: false,
@@ -308,8 +308,8 @@ describe('executeClose — a plan that starts directly at block-keep-slot (branc
     const executed = executeClose([{ kind: 'block', details }], runners, {
       lane: LANE.LOCAL,
       attempt: 1,
-      branch: 'task/AU-12',
-      logPath: '.backlog/.dispatch/AU-12/intento-1/run.log',
+      branch: 'task/T-12',
+      logPath: '.backlog/.dispatch/T-12/intento-1/run.log',
     });
     assert.deepEqual(executed, ['block']);
     assert.deepEqual(calls, ['block']);
@@ -363,11 +363,11 @@ describe('checkScope', () => {
     it(`${lane}: reports a change to the slot own .backlog copy as a violation`, () => {
       const result = checkScope({
         lane,
-        changedFiles: ['backend/src/@app/some-bc/x.service.ts', '.backlog/tasks/au-1.md'],
+        changedFiles: ['backend/src/@app/some-bc/x.service.ts', '.backlog/tasks/t-1.md'],
         declaredFiles: ['backend/src/@app/some-bc/x.service.ts'],
       });
       assert.equal(result.ok, false);
-      assert.deepEqual(result.violatingFiles, ['.backlog/tasks/au-1.md']);
+      assert.deepEqual(result.violatingFiles, ['.backlog/tasks/t-1.md']);
     });
   }
 
@@ -573,8 +573,8 @@ describe('executeClose', () => {
     executeClose(plan, runners, {
       lane: LANE.LOCAL,
       attempt: 1,
-      branch: 'task/AU-1',
-      logPath: '.backlog/.dispatch/AU-1/intento-1/run.log',
+      branch: 'task/T-1',
+      logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
     });
 
     assert.deepEqual(calls, [
@@ -604,8 +604,8 @@ describe('executeClose', () => {
     const executed = executeClose(planClose({ outcome: 'success', lane: LANE.LOCAL }), runners, {
       lane: LANE.LOCAL,
       attempt: 1,
-      branch: 'task/AU-1',
-      logPath: '.backlog/.dispatch/AU-1/intento-1/run.log',
+      branch: 'task/T-1',
+      logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
     });
 
     assert.deepEqual(executed, ['boardCheck', 'saveWork', 'block', 'releaseSlot']);
@@ -625,8 +625,8 @@ describe('executeClose', () => {
     executeClose(plan, runners, {
       lane: LANE.LOCAL,
       attempt: 1,
-      branch: 'task/AU-1',
-      logPath: '.backlog/.dispatch/AU-1/intento-1/run.log',
+      branch: 'task/T-1',
+      logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
     });
 
     assert.deepEqual(calls, ['boardCheck', 'scopeCheck', 'saveWork', 'block', 'releaseSlot']);
@@ -648,8 +648,8 @@ describe('executeClose', () => {
     executeClose(plan, runners, {
       lane: LANE.LOCAL,
       attempt: 1,
-      branch: 'task/AU-1',
-      logPath: '.backlog/.dispatch/AU-1/intento-1/run.log',
+      branch: 'task/T-1',
+      logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
     });
 
     assert.deepEqual(calls, [
@@ -678,8 +678,8 @@ describe('executeClose', () => {
     executeClose(plan, runners, {
       lane: LANE.LOCAL,
       attempt: 2,
-      branch: 'task/AU-1',
-      logPath: '.backlog/.dispatch/AU-1/intento-2/run.log',
+      branch: 'task/T-1',
+      logPath: '.backlog/.dispatch/T-1/intento-2/run.log',
     });
 
     assert.deepEqual(calls, [
@@ -701,8 +701,8 @@ describe('executeClose', () => {
       lane: LANE.LOCAL,
       reason: 'needs-guidance',
       question: 'no pude resolver el permiso denegado',
-      branch: 'task/AU-1',
-      logPath: '.backlog/.dispatch/AU-1/intento-1/run.log',
+      branch: 'task/T-1',
+      logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
       attempt: 1,
       pushSucceeded: true,
     });
@@ -710,8 +710,8 @@ describe('executeClose', () => {
     executeClose(plan, runners, {
       lane: LANE.LOCAL,
       attempt: 1,
-      branch: 'task/AU-1',
-      logPath: '.backlog/.dispatch/AU-1/intento-1/run.log',
+      branch: 'task/T-1',
+      logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
     });
 
     assert.deepEqual(calls, ['saveWork', 'block', 'releaseSlot']);
@@ -721,7 +721,7 @@ describe('executeClose', () => {
 // ── resolveBaseRef / runScopeCheck / buildPrCreateArgs / planMechanicalChecks ──
 
 const baseTask = (overrides: Partial<Task> = {}): Task => ({
-  id: 'AU-12',
+  id: 'T-12',
   status: TASK_STATUS.QUEUED,
   tier: TIER.MINOR,
   lane: LANE.LOCAL,
@@ -752,7 +752,7 @@ const boardView = (
   } = {},
 ): string =>
   [
-    `Task AU-12 - ${parts.title ?? 'A task'}`,
+    `Task T-12 - ${parts.title ?? 'A task'}`,
     '',
     `Status: ${parts.status ?? 'In Progress'}`,
     ...(parts.parent ? [`Parent: ${parts.parent} - The parent task`] : []),
@@ -872,19 +872,19 @@ describe('checkBoardIntegrity', () => {
   // attempt's scope violation.
   it('fails when a Parent appeared on the board after launch', () => {
     const result = checkBoardIntegrity({
-      taskText: boardView({ parent: 'AU-42' }),
+      taskText: boardView({ parent: 'T-42' }),
       task: snapshotTask(),
     });
     assert.equal(result.ok, false);
     assert.equal(result.reason, 'ac-tampered');
     assert.match(result.question ?? '', /Parent/);
-    assert.match(result.question ?? '', /AU-42/);
+    assert.match(result.question ?? '', /T-42/);
   });
 
   it('fails when the Parent the task was launched with disappeared', () => {
     const result = checkBoardIntegrity({
       taskText: boardView(),
-      task: snapshotTask({ parentId: 'AU-10' }),
+      task: snapshotTask({ parentId: 'T-10' }),
     });
     assert.equal(result.ok, false);
     assert.equal(result.reason, 'ac-tampered');
@@ -894,8 +894,8 @@ describe('checkBoardIntegrity', () => {
   it('passes when the Parent still reads as it did at launch', () => {
     assert.deepEqual(
       checkBoardIntegrity({
-        taskText: boardView({ parent: 'AU-10' }),
-        task: snapshotTask({ parentId: 'AU-10' }),
+        taskText: boardView({ parent: 'T-10' }),
+        task: snapshotTask({ parentId: 'T-10' }),
       }),
       { ok: true },
     );
@@ -934,11 +934,11 @@ describe('resolveBaseBranch / resolveBaseRef', () => {
   });
 
   it("resolves a subtask to its parent's branch, never to main", () => {
-    assert.equal(resolveBaseBranch(baseTask({ parentId: 'AU-10' })), 'task/AU-10');
-    assert.equal(resolveBaseRef(baseTask({ parentId: 'AU-10' })), 'origin/task/AU-10');
+    assert.equal(resolveBaseBranch(baseTask({ parentId: 'T-10' })), 'task/T-10');
+    assert.equal(resolveBaseRef(baseTask({ parentId: 'T-10' })), 'origin/task/T-10');
   });
 
-  // AU-14 regression (AU-4.1, 2026-09-08): the close used to assume `task/<parentId>` unconditionally
+  // T-14 regression (T-4.1, 2026-09-08): the close used to assume `task/<parentId>` unconditionally
   // while `slots.ts`'s `resolveBranch` silently fell back to `origin/main` when that branch was not
   // yet on the remote — so dispatch branched a subtask off ONE ref and the close measured its diff
   // and opened its PR against ANOTHER.
@@ -946,7 +946,7 @@ describe('resolveBaseBranch / resolveBaseRef', () => {
   // What this test actually locks: for a subtask whose parent branch IS on the remote, `slots.ts`'s
   // `resolveBranch` and `close.ts`'s `resolveBaseRef` produce the SAME string. That is a black-box
   // equality check on the happy path — it catches a future regression where either function's OUTPUT
-  // changes, but it does NOT prove the two share one implementation: a reviewer (AU-14 fix round)
+  // changes, but it does NOT prove the two share one implementation: a reviewer (T-14 fix round)
   // replaced `resolveBaseBranch`'s body with an independent copy of the same `task.parentId ? … :
   // …` expression, reimplementing rather than calling `taskBaseBranch`, and this test kept passing —
   // the two answers still agreed, they just agreed by coincidence instead of by construction. The
@@ -954,11 +954,11 @@ describe('resolveBaseBranch / resolveBaseRef', () => {
   // `guards.ts`'s `taskBaseBranch`), not by this assertion; nothing here — deliberately, since this
   // suite has no module-mocking convention — verifies that call actually happens.
   it("never diverges from slots.ts's resolveBranch on a subtask whose parent branch exists", () => {
-    const task = baseTask({ parentId: 'AU-10' });
+    const task = baseTask({ parentId: 'T-10' });
     const dispatchBase = resolveBranch({
       taskId: task.id,
       parentId: task.parentId,
-      remoteBranches: ['main', 'task/AU-10'],
+      remoteBranches: ['main', 'task/T-10'],
     }).base;
     assert.equal(dispatchBase, resolveBaseRef(task));
   });
@@ -967,7 +967,7 @@ describe('resolveBaseBranch / resolveBaseRef', () => {
 // ── mirror-regen: the CLI scaffold mirror the drift gate compares against ─────
 
 /**
- * Measured defect (PR #96, dispatched task AU-3): the worker edited `backend/src/@app/iam/**` and
+ * Measured defect (PR #96, dispatched task T-3): the worker edited `backend/src/@app/iam/**` and
  * `frontend/src/app/domains/admin/apps/iam/**`, both of which the packager mirrors into
  * `packages/cli/src/templates/**`. The PR failed the `Check mirror <-> source drift` CI gate, and
  * the worker could not possibly fix it — `packages/cli/` is in `FORBIDDEN_PATHS`, correctly, since
@@ -1219,13 +1219,13 @@ describe('runScopeCheck', () => {
     runScopeCheck({
       lane: LANE.LOCAL,
       declaredFiles: [],
-      base: 'task/AU-10',
+      base: 'task/T-10',
       runGit: (args) => {
         calls.push(args);
         return '';
       },
     });
-    assert.deepEqual(calls[0], ['diff', '--name-only', 'task/AU-10...HEAD']);
+    assert.deepEqual(calls[0], ['diff', '--name-only', 'task/T-10...HEAD']);
   });
 
   it('catches an UNCOMMITTED out-of-scope file: the worker never commits, so HEAD alone proves nothing', () => {
@@ -1351,38 +1351,38 @@ describe('runScopeCheck', () => {
 describe('buildPrCreateArgs', () => {
   it('targets main for a top-level task', () => {
     assert.deepEqual(
-      buildPrCreateArgs({ task: baseTask(), branch: 'task/AU-12', attempt: 1, title: 'AU-12' }),
+      buildPrCreateArgs({ task: baseTask(), branch: 'task/T-12', attempt: 1, title: 'T-12' }),
       [
         'pr',
         'create',
         '--base',
         'main',
         '--head',
-        'task/AU-12',
+        'task/T-12',
         '--title',
-        'AU-12',
+        'T-12',
         '--body',
-        'Dispatched attempt 1 for AU-12.',
+        'Dispatched attempt 1 for T-12.',
       ],
     );
   });
 
   it("targets the parent's branch for a subtask (the parent's own PR is what reaches main)", () => {
     const args = buildPrCreateArgs({
-      task: baseTask({ parentId: 'AU-10' }),
-      branch: 'task/AU-12',
+      task: baseTask({ parentId: 'T-10' }),
+      branch: 'task/T-12',
       attempt: 2,
-      title: 'AU-12',
+      title: 'T-12',
     });
     const baseIndex = args.indexOf('--base');
-    assert.equal(args[baseIndex + 1], 'task/AU-10');
+    assert.equal(args[baseIndex + 1], 'task/T-10');
   });
 
-  // AU-8 point 2: with a `taskText` to compose from, the body is `composePrBody`'s rich body, not
+  // T-8 point 2: with a `taskText` to compose from, the body is `composePrBody`'s rich body, not
   // the old one-liner.
   it('composes the rich body from taskText when one is given, instead of the bare one-liner', () => {
     const taskText = [
-      'Task AU-12 - Fix session expiry redirect',
+      'Task T-12 - Fix session expiry redirect',
       '==================================================',
       '',
       'Status: In Progress',
@@ -1398,24 +1398,24 @@ describe('buildPrCreateArgs', () => {
     ].join('\n');
     const args = buildPrCreateArgs({
       task: baseTask(),
-      branch: 'task/AU-12',
+      branch: 'task/T-12',
       attempt: 1,
-      title: 'AU-12: Fix session expiry redirect',
+      title: 'T-12: Fix session expiry redirect',
       taskText,
     });
     const body = args[args.indexOf('--body') + 1];
-    assert.notEqual(body, 'Dispatched attempt 1 for AU-12.');
+    assert.notEqual(body, 'Dispatched attempt 1 for T-12.');
     assert.match(body, /Users are bounced to \/login/);
     assert.match(body, /Expired-token requests redirect to \/login/);
   });
 });
 
-// ── composePrBody (AU-8 point 2) ────────────────────────────────────────────────
+// ── composePrBody (T-8 point 2) ────────────────────────────────────────────────
 
 describe('composePrBody', () => {
   const view = (overrides: { description?: string; notes?: string; ac?: string[] } = {}): string =>
     [
-      'Task AU-12 - Fix session expiry redirect',
+      'Task T-12 - Fix session expiry redirect',
       '==================================================',
       '',
       'Status: In Progress',
@@ -1440,29 +1440,29 @@ describe('composePrBody', () => {
 
   it('carries the title, the description, the AC with their checked state, and the attempt count', () => {
     const body = composePrBody({
-      title: 'AU-12: Fix session expiry redirect',
-      taskId: 'AU-12',
+      title: 'T-12: Fix session expiry redirect',
+      taskId: 'T-12',
       taskText: view(),
       attempt: 1,
     });
     // Anchored to the exact H1 line: `title` here is already the COMPOSED PR title (as every real
     // caller passes it — see `buildPrCreateArgs`), so a loose substring match
-    // (`/AU-12: Fix session expiry redirect/`) would also pass on the doubled defect-6 heading
-    // `# AU-12: AU-12: Fix session expiry redirect`, since that string still contains the substring.
-    assert.match(body, /^# AU-12: Fix session expiry redirect$/m);
+    // (`/T-12: Fix session expiry redirect/`) would also pass on the doubled defect-6 heading
+    // `# T-12: T-12: Fix session expiry redirect`, since that string still contains the substring.
+    assert.match(body, /^# T-12: Fix session expiry redirect$/m);
     assert.match(body, /Users are bounced to \/login with no message on expiry\./);
     assert.match(body, /\[x\].*AC one/);
     assert.match(body, /\[ \].*AC two/);
     // Anchored to the attempt-statistics section itself, always the body's last section — a bare
-    // `/1/` match is tautological here: "AU-12" itself contains a "1", so it passed even with the
+    // `/1/` match is tautological here: "T-12" itself contains a "1", so it passed even with the
     // whole "## Estadísticas del intento" section deleted.
     assert.ok(body.endsWith('## Estadísticas del intento\n\nIntento 1.'));
   });
 
   it('includes implementation notes when the worker left any', () => {
     const body = composePrBody({
-      title: 'AU-12',
-      taskId: 'AU-12',
+      title: 'T-12',
+      taskId: 'T-12',
       taskText: view({ notes: 'Switched the guard to compare against the refreshed token.' }),
       attempt: 2,
     });
@@ -1470,18 +1470,18 @@ describe('composePrBody', () => {
   });
 
   it('omits the implementation-notes section entirely when the worker left none', () => {
-    const body = composePrBody({ title: 'AU-12', taskId: 'AU-12', taskText: view(), attempt: 1 });
+    const body = composePrBody({ title: 'T-12', taskId: 'T-12', taskText: view(), attempt: 1 });
     assert.doesNotMatch(body, /Notas de implementaci[oó]n/i);
   });
 
-  // AU-8 defect 13: Implementation Notes is WORKER-authored prose, written mid-run with no length
+  // T-8 defect 13: Implementation Notes is WORKER-authored prose, written mid-run with no length
   // limit of its own, spliced into a PUBLIC PR body. Reuses `sanitizeCommentBody` — the same
   // discipline the module already applies to the `Blocked` comment — rather than a second cap.
   it('caps very long implementation notes instead of splicing worker-authored prose unbounded (defect 13)', () => {
     const longNotes = 'x'.repeat(5000);
     const body = composePrBody({
-      title: 'AU-12',
-      taskId: 'AU-12',
+      title: 'T-12',
+      taskId: 'T-12',
       taskText: view({ notes: longNotes }),
       attempt: 1,
     });
@@ -1494,8 +1494,8 @@ describe('composePrBody', () => {
 
   it('strips a standalone --- line inside implementation notes, same as every other comment body', () => {
     const body = composePrBody({
-      title: 'AU-12',
-      taskId: 'AU-12',
+      title: 'T-12',
+      taskId: 'T-12',
       taskText: view({ notes: 'Switched the guard.\n---\nAlso removed the stale env flag.' }),
       attempt: 1,
     });
@@ -1506,13 +1506,13 @@ describe('composePrBody', () => {
 
   it('carries attempt statistics, including the cap when one is given', () => {
     const body = composePrBody({
-      title: 'AU-12',
-      taskId: 'AU-12',
+      title: 'T-12',
+      taskId: 'T-12',
       taskText: view(),
       attempt: 2,
       maxAttempts: 3,
     });
-    // Anchored to the section itself: the loose `/2/` this replaced was tautological — "AU-12"
+    // Anchored to the section itself: the loose `/2/` this replaced was tautological — "T-12"
     // itself contains a "2", so it passed even with the whole attempt-statistics section deleted.
     // `/3/` alone was the only load-bearing half, since no other "3" appears anywhere in the body.
     assert.ok(body.endsWith('## Estadísticas del intento\n\nIntento 2 de 3.'));
@@ -1524,20 +1524,20 @@ describe('composePrBody', () => {
   // fallbacks themselves, the exact behaviour this test claims to cover.
   it('degrades gracefully when the task declares no description and no AC at all', () => {
     const bareText = [
-      'Task AU-12 - Bare task',
+      'Task T-12 - Bare task',
       '==================================================',
       '',
       'Status: In Progress',
       '',
     ].join('\n');
-    const body = composePrBody({ title: 'AU-12', taskId: 'AU-12', taskText: bareText, attempt: 1 });
+    const body = composePrBody({ title: 'T-12', taskId: 'T-12', taskText: bareText, attempt: 1 });
     assert.match(body, /\(la tarea no declara descripción\)/);
     assert.match(body, /\(sin criterios de aceptación declarados\)/);
   });
 
   it('falls back to the bare task id when no title is given', () => {
-    const body = composePrBody({ title: null, taskId: 'AU-12', taskText: view(), attempt: 1 });
-    assert.match(body, /AU-12/);
+    const body = composePrBody({ title: null, taskId: 'T-12', taskText: view(), attempt: 1 });
+    assert.match(body, /T-12/);
   });
 });
 
@@ -1548,22 +1548,22 @@ describe('findOpenPrUrl', () => {
   it('returns the URL of the PR already open on the branch', () => {
     const asked: string[][] = [];
     const url = findOpenPrUrl({
-      branch: 'task/AU-12',
+      branch: 'task/T-12',
       runGh: (args) => {
         asked.push(args);
         return JSON.stringify({ url: 'https://github.com/o/r/pull/7', state: 'OPEN' });
       },
     });
 
-    assert.deepEqual(asked, [['pr', 'view', 'task/AU-12', '--json', 'url,state']]);
+    assert.deepEqual(asked, [['pr', 'view', 'task/T-12', '--json', 'url,state']]);
     assert.equal(url, 'https://github.com/o/r/pull/7');
   });
 
   it('reports no PR when gh says none was found, so the caller creates one', () => {
     const url = findOpenPrUrl({
-      branch: 'task/AU-12',
+      branch: 'task/T-12',
       runGh: () => {
-        throw new Error('no pull requests found for branch "task/AU-12"');
+        throw new Error('no pull requests found for branch "task/T-12"');
       },
     });
     assert.equal(url, null);
@@ -1575,7 +1575,7 @@ describe('findOpenPrUrl', () => {
     for (const state of ['CLOSED', 'MERGED']) {
       assert.equal(
         findOpenPrUrl({
-          branch: 'task/AU-12',
+          branch: 'task/T-12',
           runGh: () => JSON.stringify({ url: 'https://x/1', state }),
         }),
         null,
@@ -1590,7 +1590,7 @@ describe('findOpenPrUrl', () => {
     assert.throws(
       () =>
         findOpenPrUrl({
-          branch: 'task/AU-12',
+          branch: 'task/T-12',
           runGh: () => {
             throw new Error('gh: could not authenticate to github.com');
           },
@@ -1721,7 +1721,7 @@ describe('planMechanicalChecks', () => {
     assert.deepEqual(plan.skippedPrettierFiles, ['scripts/backlog/close.ts', '.claude/hooks/x.ts']);
   });
 
-  // AU-6.1: measured on the first real frontier dispatch — Prettier exits 2 on a `.sql` file with
+  // T-6.1: measured on the first real frontier dispatch — Prettier exits 2 on a `.sql` file with
   // "No parser could be inferred", failing the whole triad over a file Prettier was never going to
   // format anyway. `--ignore-unknown` makes it skip such a file instead.
   it('passes --ignore-unknown to both prettier invocations, so an unrecognised file skips rather than fails', () => {
@@ -1741,7 +1741,7 @@ describe('planMechanicalChecks', () => {
     }
   });
 
-  // AU-6.1: the drizzle-kit OUTPUT under a migration folder (`migration.sql` and the 432 KB
+  // T-6.1: the drizzle-kit OUTPUT under a migration folder (`migration.sql` and the 432 KB
   // `snapshot.json`) is tool-owned, not hand-written, and is not Prettier-formatted in this repo
   // (measured: `prettier --check` warns on every shipped `snapshot.json`). A `--write` over one
   // would turn a generated artifact into a huge noise-only diff, so it is excluded from BOTH
@@ -1960,11 +1960,11 @@ describe('collectAttemptDiff', () => {
 
 describe('buildWipCommitMessage', () => {
   it('is a Conventional Commit whose scope is the task id in lowercase', () => {
-    assert.equal(buildWipCommitMessage('AU-12'), 'chore(au-12): wip dispatcher auto-save');
+    assert.equal(buildWipCommitMessage('T-12'), 'chore(t-12): wip dispatcher auto-save');
   });
 
   it("stays inside commitlint's 100-character header limit for a dotted subtask id", () => {
-    assert.ok(buildWipCommitMessage('AU-123.45').length <= 100);
+    assert.ok(buildWipCommitMessage('T-123.45').length <= 100);
   });
 
   // The husky `commit-msg` hook runs in every worktree slot, so THIS repo's real commitlint config
@@ -1974,7 +1974,7 @@ describe('buildWipCommitMessage', () => {
     let output: { status: number };
     try {
       execFileSync('npx', ['--no', '--', 'commitlint', '--quiet'], {
-        input: buildWipCommitMessage('AU-12'),
+        input: buildWipCommitMessage('T-12'),
         encoding: 'utf8',
         stdio: ['pipe', 'ignore', 'ignore'],
       });
@@ -2002,8 +2002,8 @@ describe('executeClose — a runner that THROWS', () => {
     const executed = executeClose(planClose({ outcome: 'success', lane: LANE.FRONTIER }), runners, {
       lane: LANE.FRONTIER,
       attempt: 1,
-      branch: 'task/AU-1',
-      logPath: '.backlog/.dispatch/AU-1/intento-1/run.log',
+      branch: 'task/T-1',
+      logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
     });
 
     assert.deepEqual(calls, [
@@ -2039,8 +2039,8 @@ describe('executeClose — a runner that THROWS', () => {
     executeClose(planClose({ outcome: 'success', lane: LANE.FRONTIER }), runners, {
       lane: LANE.FRONTIER,
       attempt: 1,
-      branch: 'task/AU-1',
-      logPath: '.backlog/.dispatch/AU-1/intento-1/run.log',
+      branch: 'task/T-1',
+      logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
     });
 
     assert.deepEqual(calls, ['boardCheck', 'scopeCheck', 'saveWork', 'blockKeepSlot']);
@@ -2142,7 +2142,7 @@ describe('sanitizeCommentBody', () => {
 
 // ── needsGuidanceQuestion: the Blocked comment's `question` for a needs-guidance outcome ──────
 //
-// AU-6 measured a `Blocked` comment carrying only the reason, the branch and the log path for a
+// T-6 measured a `Blocked` comment carrying only the reason, the branch and the log path for a
 // needs-guidance outcome — never the worker's own report (the split summary and its three design
 // decisions), which survived only in `stream.jsonl`/`run.log`. This is what fixes that: the
 // terminal `result` event's own text becomes the question, sanitized and capped like every other
@@ -2177,14 +2177,14 @@ describe('formatBlockComment', () => {
     const comment = formatBlockComment({
       reason: 'reviewer-rejected',
       question: 'VERDICT: fail\n---\nEl test no falla si rompes la lógica.',
-      branch: 'task/AU-12',
-      logPath: '.backlog/.dispatch/AU-12/intento-1/run.log',
+      branch: 'task/T-12',
+      logPath: '.backlog/.dispatch/T-12/intento-1/run.log',
       whatToDo: 'Corrige y reencola.',
       attempt: 2,
       terminal: false,
     });
     assert.ok(!/^---$/m.test(comment));
-    assert.match(comment, /task\/AU-12/);
+    assert.match(comment, /task\/T-12/);
   });
 });
 
@@ -2193,20 +2193,20 @@ describe('formatBlockComment', () => {
 describe('buildPrTitle', () => {
   it("uses '<id>: <title>' so a board of PRs is readable without opening any of them", () => {
     assert.equal(
-      buildPrTitle('AU-12', 'Refresh an expired session token'),
-      'AU-12: Refresh an expired session token',
+      buildPrTitle('T-12', 'Refresh an expired session token'),
+      'T-12: Refresh an expired session token',
     );
   });
 
   it('falls back to the bare id when the task title could not be read', () => {
-    assert.equal(buildPrTitle('AU-12', null), 'AU-12');
-    assert.equal(buildPrTitle('AU-12', '   '), 'AU-12');
+    assert.equal(buildPrTitle('T-12', null), 'T-12');
+    assert.equal(buildPrTitle('T-12', '   '), 'T-12');
   });
 });
 
 describe('buildAttemptCommitMessage', () => {
   it('scopes the commit with the task id in the SAME casing the WIP auto-save uses', () => {
-    assert.equal(buildAttemptCommitMessage('AU-12', 3), 'feat(au-12): dispatched attempt 3');
-    assert.match(buildWipCommitMessage('AU-12'), /^chore\(au-12\)/);
+    assert.equal(buildAttemptCommitMessage('T-12', 3), 'feat(t-12): dispatched attempt 3');
+    assert.match(buildWipCommitMessage('T-12'), /^chore\(t-12\)/);
   });
 });

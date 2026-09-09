@@ -3,7 +3,7 @@
  * id) lists busy dispatch slots.
  *
  * Implements `specs/backlog-task-dispatcher/spec.md` — "Observability of running and busy dispatch
- * state" (`pnpm backlog:watch AU-12` streams that attempt's rendered log; `pnpm backlog:watch`
+ * state" (`pnpm backlog:watch T-12` streams that attempt's rendered log; `pnpm backlog:watch`
  * with no id lists busy slots from `slots.json`). Reads only — never writes board state, a lock,
  * or a slot; a pure spectator over `.backlog/.dispatch/`.
  *
@@ -16,7 +16,7 @@
  * tasks.md 3.20 — copy a recorded fixture into a temp `.backlog/.dispatch/<id>/intento-1/run.log`
  * and watch new lines stream as the file grows.
  *
- * AU-8 point 1: `followFile` used to be a bare `setInterval` with no exit condition at all — two
+ * T-8 point 1: `followFile` used to be a bare `setInterval` with no exit condition at all — two
  * watchers were measured six hours orphaned after their task's dispatch had already finished,
  * because nothing ever told the poller to stop. It now stops on its own once the task's lock file
  * (`locks/<TASK_ID>.json`) disappears — the close removes it as its very last step (`releaseLock`,
@@ -27,7 +27,7 @@
  * halves — "read what's new" and "stop after this read" — one atomic decision instead of two racy
  * ones.
  *
- * AU-8 defect 9 (2026-09-08 hardening): a missing `run.log` used to make a tick bail out via
+ * T-8 defect 9 (2026-09-08 hardening): a missing `run.log` used to make a tick bail out via
  * `catch { return; }` BEFORE `followTick` — and therefore `lockExists` — was ever consulted.
  * `run.log` is written exactly once, by `sink.finish()` (`attempt.ts`), and two paths remove the
  * lock without ever calling it: `abortDispatch` (`entry.ts`) and the maintenance dead-worker sweep.
@@ -223,7 +223,7 @@ export function followFile(
     try {
       currentSize = fs.statSync(filePath).size;
     } catch {
-      // AU-8 defect 9: the file may not exist YET (attempt just started), or may never exist AT
+      // T-8 defect 9: the file may not exist YET (attempt just started), or may never exist AT
       // ALL — `abortDispatch` (entry.ts) and the maintenance dead-worker sweep both remove the
       // task's lock without ever calling `sink.finish()` (attempt.ts), the only thing that writes
       // `run.log`. Treat a missing file as "no growth" rather than skipping the tick, so
@@ -316,7 +316,7 @@ function main(): void {
     process.stdout.write(fs.readFileSync(runLog, 'utf8'));
   }
 
-  // AU-8 point 1: stop on our own once the task's lock is gone, instead of polling forever — two
+  // T-8 point 1: stop on our own once the task's lock is gone, instead of polling forever — two
   // watchers were measured six hours orphaned after their task had already finished.
   const lockPath = lockFilePath(dispatchDir, taskId);
   followFile(runLog, (chunk) => process.stdout.write(chunk), {

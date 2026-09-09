@@ -297,7 +297,7 @@ export interface RunOnceContext {
    * launch turns every rule the lane does not grant into a deny — see `settingsAllowRulesToDeny` —
    * and guard 1b refuses the launch outright when one of them is broader than a rule it grants.
    * Injected because it reads files. Lane-keyed rather than fixed: `--bare` does NOT stop settings
-   * loading (measured, AU-5), so the local lane loads a source too, just a narrower one.
+   * loading (measured, T-5), so the local lane loads a source too, just a narrower one.
    */
   loadSettingsAllowRules: (lane: Lane) => SettingsAllowRule[];
   /**
@@ -333,7 +333,7 @@ export type RunOnceOutcome =
 /**
  * The `dispatch.ts: pass N complete — outcome=…` log line used to print only the outcome KIND
  * (`waiting`, `blocked`), which is useless on its own: every guard that waits or blocks a task
- * collapses into the same word, so a task stuck `Queued` behind an undeclared dependency (AU-6.1,
+ * collapses into the same word, so a task stuck `Queued` behind an undeclared dependency (T-6.1,
  * 2026-09-07) looked identical in the log to one waiting on a free slot. Pure and exported so
  * `dispatch.ts` can log it without re-deriving the task id or reason itself, and so the format is
  * unit-tested here rather than eyeballed in a launchd log file.
@@ -404,7 +404,7 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
   // the slot, the lock and the attempt directory already existed.
   //
   // BOTH lanes load a source, so both compose it. The local lane's `--bare` was read as "no
-  // settings load here" until the AU-5 run measured otherwise — see `launch.ts`'s settings-source
+  // settings load here" until the T-5 run measured otherwise — see `launch.ts`'s settings-source
   // section. `null` only when the task carries no lane, which guard 1 blocks below anyway.
   const laneLaunch =
     selected.lane === LANE.FRONTIER
@@ -666,8 +666,8 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
     const logPath = ctx.logPathFor(selected.id, attempt);
     const closeRunners = ctx.buildCloseRunners(selected, attempt, span.branch);
 
-    // AU-8 point 4/7: never push to a branch whose PR GitHub already reports merged — measured
-    // incident (AU-6.3), two late commits pushed to an already-merged branch never reached the
+    // T-8 point 4/7: never push to a branch whose PR GitHub already reports merged — measured
+    // incident (T-6.3), two late commits pushed to an already-merged branch never reached the
     // parent and were lost silently. This runs BEFORE either push a close plan can make: the
     // success path's `open-pr` step (its own commit-and-push) and the failure path's `save-work`
     // WIP commit both push, so the check must gate the plan itself, not one branch of it. Reuses
@@ -689,7 +689,7 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
             outcome: 'failure',
             lane,
             reason: streamOutcome,
-            // AU-6 measured a `Blocked` comment with no trace of the worker's own report — only
+            // T-6 measured a `Blocked` comment with no trace of the worker's own report — only
             // the outcome, the branch and the log path. `needs-guidance` is the one outcome where
             // that report IS the actionable content (a person reads it to answer the question), so
             // it alone gets the terminal `result` event's text; a crash/budget/turns failure has no

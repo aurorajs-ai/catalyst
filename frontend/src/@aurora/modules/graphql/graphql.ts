@@ -105,7 +105,7 @@ export const extractGraphqlErrorTranslations = (
       return true;
     })
     .map((error) => {
-      // AU-2: an engine-level error (graphql-js non-null bubbling, syntax/validation) never
+      // T-2: an engine-level error (graphql-js non-null bubbling, syntax/validation) never
       // gets an `originalError` extension — that is only added by the backend's own exception
       // formatting. Dropping it here is how a real failure used to reach zero toasts; fall back
       // to the generic "SomethingWentWrong" key (global scope, already loaded eager) instead.

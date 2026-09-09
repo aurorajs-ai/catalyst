@@ -2,7 +2,7 @@
 
 ## Tracking
 
-- Backlog task: **AU-1**
+- Backlog task: **T-1**
 - Diagram (source of the seven tramos): `(PDF local)`
 - Design pages:
   - https://claude.ai/code/artifact/4658c42a-e8d4-469a-8679-fe893434b4f4 — the model and the seven tramos
@@ -34,7 +34,7 @@ cheap local lane a measured option rather than a bet.
   an explicit *allowed new artifacts* field (empty by default).
 - A **board handoff with two ways to work a task**: a person moves it to `Queued` ("do it whole" — a
   worker takes proposal, design and code, reviewed together in one PR) or names it in a session
-  ("trabajemos AU-12"), which sets `In Progress` and follows today's flow.
+  ("trabajemos T-12"), which sets `In Progress` and follows today's flow.
 - A **dispatcher/reconciler** (`scripts/backlog/dispatch.ts`) driven by three triggers (`onStatusChange`,
   a launchd timer, PR merged via `gh` polling): a maintenance pass (dead locks, orphan slots, merged PRs
   to `Done`, parent recomputation), then six guards over the first `Queued` task (missing triage,
@@ -58,7 +58,7 @@ cheap local lane a measured option rather than a bet.
   mix means In Progress; all Done plus the parent's own merged PR means Done; all To Do means To Do.
   Recomputed on every child transition, on subtask creation (`onStatusChange` does not fire on create) and
   on every reconciler pass.
-- **Observability**: `pnpm backlog:watch AU-12` tails the human-rendered log of the running attempt,
+- **Observability**: `pnpm backlog:watch T-12` tails the human-rendered log of the running attempt,
   `pnpm backlog:watch` lists busy slots, the worker writes plan and notes through the `backlog` CLI, the
   Claude session id is recorded for `--resume`, and macOS notifications fire on Blocked and on PR opened.
 

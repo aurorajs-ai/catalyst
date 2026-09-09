@@ -224,7 +224,7 @@ let taskFixtureRoot: string;
 
 before(() => {
   taskFixtureRoot = mkdtempSync(join(tmpdir(), 'task-block-'));
-  writeBacklogConfigFixture(taskFixtureRoot, 'au');
+  writeBacklogConfigFixture(taskFixtureRoot, 't');
 });
 
 after(() => {
@@ -240,34 +240,34 @@ describe('buildTaskBlock — matching (task 7.1)', () => {
   });
 
   it('matches the configured prefix case-insensitively', () => {
-    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos au-12 por favor', (id) => {
-      assert.equal(id, 'AU-12');
+    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos t-12 por favor', (id) => {
+      assert.equal(id, 'T-12');
       return 'Title: Fix the thing\nStatus: To Do';
     });
     assert.ok(block);
   });
 
-  it('keeps a dotted subtask suffix whole (AU-3.1 is not AU-3)', () => {
-    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos au-3.1', (id) => {
-      assert.equal(id, 'AU-3.1');
+  it('keeps a dotted subtask suffix whole (T-3.1 is not T-3)', () => {
+    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos t-3.1', (id) => {
+      assert.equal(id, 'T-3.1');
       return 'Title: Child task\nStatus: To Do';
     });
     assert.ok(block);
   });
 
   it('is word-bounded — a prefix glued to a preceding letter is not a match', () => {
-    const block = buildTaskBlock(taskFixtureRoot, 'algo-eau-12 no es una tarea', () => {
+    const block = buildTaskBlock(taskFixtureRoot, 'algo-et-12 no es una tarea', () => {
       throw new Error('viewTask must not be called on a non-word-boundary match');
     });
     assert.equal(block, null);
   });
 
-  it('reads task_prefix from config — a different prefix matches its own ids, not au-', () => {
+  it('reads task_prefix from config — a different prefix matches its own ids, not t-', () => {
     const customRoot = mkdtempSync(join(tmpdir(), 'task-block-custom-'));
     try {
       writeBacklogConfigFixture(customRoot, 'ac');
-      const noMatch = buildTaskBlock(customRoot, 'trabajemos au-12', () => {
-        throw new Error('AU- must not match the "ac" prefix');
+      const noMatch = buildTaskBlock(customRoot, 'trabajemos t-12', () => {
+        throw new Error('T- must not match the "ac" prefix');
       });
       assert.equal(noMatch, null);
 
@@ -284,14 +284,14 @@ describe('buildTaskBlock — matching (task 7.1)', () => {
 
 describe('buildTaskBlock — fail-open contract (task 7.1)', () => {
   it('returns null when the task view runner reports the task absent', () => {
-    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos au-999', () => {
-      throw new Error('backlog task view: task AU-999 not found');
+    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos t-999', () => {
+      throw new Error('backlog task view: task T-999 not found');
     });
     assert.equal(block, null);
   });
 
   it('returns null on CLI failure or timeout (viewTask throws)', () => {
-    const block = buildTaskBlock(taskFixtureRoot, 'continua au-1', () => {
+    const block = buildTaskBlock(taskFixtureRoot, 'continua t-1', () => {
       throw new Error('ETIMEDOUT');
     });
     assert.equal(block, null);
@@ -300,7 +300,7 @@ describe('buildTaskBlock — fail-open contract (task 7.1)', () => {
   it('returns null when the config cannot be read (no task_prefix to match against)', () => {
     const noConfigRoot = mkdtempSync(join(tmpdir(), 'task-block-no-config-'));
     try {
-      const block = buildTaskBlock(noConfigRoot, 'trabajemos au-1', () => {
+      const block = buildTaskBlock(noConfigRoot, 'trabajemos t-1', () => {
         throw new Error('viewTask must not be called without a resolvable prefix');
       });
       assert.equal(block, null);
@@ -339,14 +339,14 @@ describe('buildTaskBlock — the footer depends on who is reading it', () => {
   const view = (): string => 'Title: Fix the thing\nStatus: In Progress';
 
   it('interactive: points at the Task Gate for the intent judgment', () => {
-    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos au-12', view, false);
+    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos t-12', view, false);
     assert.ok(block);
     assert.match(block, /Task Gate/);
     assert.ok(!/despachada/i.test(block));
   });
 
   it('dispatched: states the fact and forbids the status write instead', () => {
-    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos au-12', view, true);
+    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos t-12', view, true);
     assert.ok(block);
     assert.match(block, /Ejecución despachada/);
     assert.match(block, /no cambies su estado/);
@@ -356,17 +356,17 @@ describe('buildTaskBlock — the footer depends on who is reading it', () => {
 
 describe('buildTaskBlock — content and truncation (task 7.1)', () => {
   it('emits the task id and its text under a dedicated heading', () => {
-    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos au-12', () =>
+    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos t-12', () =>
       'Title: Fix the thing\nStatus: To Do\nDescription: details here',
     );
     assert.ok(block);
-    assert.match(block, /AU-12/);
+    assert.match(block, /T-12/);
     assert.match(block, /Fix the thing/);
   });
 
   it('truncates the task text at MAX_TASK_BLOCK_CHARS', () => {
     const longText = 'x'.repeat(10_000);
-    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos au-12', () => longText);
+    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos t-12', () => longText);
     assert.ok(block);
     // The block carries heading/footer text besides the task body, so assert
     // it is meaningfully shorter than the untruncated 10,000-char body rather
@@ -412,7 +412,7 @@ describe('Full hook subprocess — fail-open stderr contract + block order', () 
     const binDir = join(tempRoot, 'fakebin');
     try {
       writeFileSync(join(tempRoot, 'package.json'), JSON.stringify({ name: 'aurora-catalyst' }), 'utf-8');
-      writeBacklogConfigFixture(tempRoot, 'au');
+      writeBacklogConfigFixture(tempRoot, 't');
       writeSkillIndexFixture(tempRoot, [
         { name: 'catalyst-langs', path: '.claude/skills/catalyst-langs/SKILL.md', triggers: ['idiomas'] },
       ]);
@@ -422,7 +422,7 @@ describe('Full hook subprocess — fail-open stderr contract + block order', () 
         fakeBacklogPath,
         [
           '#!/bin/sh',
-          'if [ "$1" = "task" ] && [ "$2" = "view" ] && [ "$3" = "AU-1" ] && [ "$4" = "--plain" ]; then',
+          'if [ "$1" = "task" ] && [ "$2" = "view" ] && [ "$3" = "T-1" ] && [ "$4" = "--plain" ]; then',
           '  echo "Title: Test task"',
           '  echo "Status: To Do"',
           '  exit 0',
@@ -434,14 +434,14 @@ describe('Full hook subprocess — fail-open stderr contract + block order', () 
       );
 
       const result = spawnSync('npx', ['tsx', HOOK_PATH], {
-        input: JSON.stringify({ prompt: 'trabajemos au-1, y necesito ayuda con idiomas', cwd: tempRoot }),
+        input: JSON.stringify({ prompt: 'trabajemos t-1, y necesito ayuda con idiomas', cwd: tempRoot }),
         cwd: tempRoot,
         encoding: 'utf-8',
         env: { ...process.env, PATH: `${binDir}:${process.env.PATH}` },
       });
 
       assert.equal(result.status, 0);
-      const taskIdx = result.stdout.indexOf('AU-1');
+      const taskIdx = result.stdout.indexOf('T-1');
       const skillsIdx = result.stdout.indexOf('Skills relevantes para este prompt');
       assert.ok(taskIdx !== -1, `expected the task block, got: ${result.stdout}`);
       assert.ok(skillsIdx !== -1, `expected the skills block, got: ${result.stdout}`);

@@ -1,7 +1,7 @@
 project_name: "aurora-catalyst"
 default_status: "To Do"
 # Order is load-bearing: Backlog.md reads the LAST entry as the terminal status, and refuses
-# `task complete` on a task that is not in it ("Task AU-n is not <last>. Set status to ...").
+# `task complete` on a task that is not in it ("Task T-n is not <last>. Set status to ...").
 # `Done` therefore stays last. The board renders the columns in this same order.
 statuses: ["To Do", "Queued", "In Progress", "Blocked", "Done"]
 # Suggestion list only — Backlog.md does not validate task labels against this list
@@ -34,5 +34,5 @@ filesystem_only: false
 bypass_git_hooks: false
 check_active_branches: false
 active_branch_days: 30
-task_prefix: "au"
+task_prefix: "t"
 onStatusChange: 'mkdir -p .backlog/.dispatch; nohup npx --loglevel=error tsx scripts/backlog/dispatch.ts >> ".backlog/.dispatch/$TASK_ID.log" 2>&1 < /dev/null &'

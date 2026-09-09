@@ -55,7 +55,7 @@ describe('deriveParentStatus — precedence table', () => {
   });
 });
 
-// ── AU-8, last point (2026-09-08, decision "Option B") ─────────────────────────
+// ── T-8, last point (2026-09-08, decision "Option B") ─────────────────────────
 //
 // When every child of a COMPLEX parent is Done and the parent's own PR has not merged yet, the
 // pre-existing rule ("all Done but own PR NOT merged -> In Progress") left the parent stranded:
@@ -70,7 +70,7 @@ describe('deriveParentStatus — precedence table', () => {
 // `Queued` on top of whatever the close-attempt lifecycle (a live retry, a human's `Blocked` review)
 // already put the parent in — see the "already attempted" tests below for why `null`, not a
 // concrete status, is the only safe answer there.
-describe('deriveParentStatus — Complex parent close attempt (AU-8)', () => {
+describe('deriveParentStatus — Complex parent close attempt (T-8)', () => {
   it('enqueues a Complex parent for its one close attempt the first time all children are Done', () => {
     const children = [leaf(TASK_STATUS.DONE), leaf(TASK_STATUS.DONE)];
     assert.equal(deriveParentStatus(children, false, TIER.COMPLEX, false), TASK_STATUS.QUEUED);
@@ -102,7 +102,7 @@ describe('deriveParentStatus — Complex parent close attempt (AU-8)', () => {
     assert.equal(deriveParentStatus(children, false, TIER.MINOR, false), TASK_STATUS.IN_PROGRESS);
   });
 
-  it('a parent with no tier supplied at all keeps the pre-AU-8 behavior (never enqueues)', () => {
+  it('a parent with no tier supplied at all keeps the pre-T-8 behavior (never enqueues)', () => {
     const children = [leaf(TASK_STATUS.DONE), leaf(TASK_STATUS.DONE)];
     assert.equal(deriveParentStatus(children, false), TASK_STATUS.IN_PROGRESS);
   });
