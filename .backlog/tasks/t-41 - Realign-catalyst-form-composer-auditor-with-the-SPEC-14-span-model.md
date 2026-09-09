@@ -1,10 +1,10 @@
 ---
 id: T-41
 title: Realign catalyst-form-composer-auditor with the SPEC-14 span model
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-09 22:33'
-updated_date: '2026-09-09 23:07'
+updated_date: '2026-09-09 23:14'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -60,3 +60,22 @@ Files to touch:
 <!-- SECTION:PLAN:BEGIN -->
 1) Verified via reads (property-width.ts, form-body.eta, view-frame.eta, dialog-frame.eta) the real SPEC-14 model: uniform 12-col grid (grid-cols-1 md:grid-cols-12), resolveFieldSpan/getDefaultSpan/applyAutoExpand per-container, widget.group/widget.tab rendering. Also found cardMaxWidth (field-count based view-mode card width) is REAL and separate from the removed span-tier system -- must preserve it under a corrected heading, not delete it. 2) Rewrite SKILL.md: replace Grid tiers + Col-span proportions sections, Judge 1 items 2-3, Judge 3 item 3, verdict pre-analysis line, COMPOSE protocol steps 4-5, stale example text. 3) Rewrite references/catalyst-detail-form-rules.md sections 1 (Detail Modes table), 6-7 (grid+span model), 14 (example templates), 15-16 (closing refs). 4) Run node scripts/packager/frontend/application.mjs to regen the mirror, diff to confirm sync. 5) Run pnpm cli:test (declared test command). 6) Invoke catalyst-update-skill-registry per route-skill-md.md rule. 7) Fresh-context /code-review pass (Medium tier gate).
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+BLOCKED (needs-guidance), not completed. Investigation done (see plan): confirmed the real SPEC-14 model via property-width.ts (getDefaultSpan/resolveFieldSpan/applyAutoExpand), form-body.eta (uniform FORM_GRID_CLASS='grid grid-cols-1 md:grid-cols-12 gap-x-4 gap-y-5', per-container auto-expand keyed by widget.group), and view-frame.eta's cardMaxWidth (REAL, separate field-count-based view-mode card width rule that must be preserved, not deleted). Full corrected content for both SKILL.md and references/catalyst-detail-form-rules.md is designed and ready to apply (documented in this attempt's transcript) -- no code change was possible to actually write it. BLOCKER: the Edit and Write tools are denied for any path containing a '.claude/' segment (tested frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md -- denied twice, both Edit and Write; then confirmed Edit WORKS on a dot-free path, frontend/src/main.ts, with a reverted no-op test edit). Bash redirection to write files is also unavailable (only git read-only + the worker-edit.ts wrapper + the declared test command are granted). This contradicts scripts/backlog/README.md's own documented assumption ('the lane settings grant Write(./**) with no CLAUDE.md deny' / 'a frontier attempt can rewrite its own skills') -- guards.ts's SLOT_EXECUTED_PATHS and frontier.settings.json's deny list both deliberately do NOT forbid .claude/skills/, so this looks like an unintended gap between the documented design and the actual Claude Code permission-engine matching of Edit(./**)/Write(./**) against paths with an interior dot-segment, not a deliberate restriction. RECOMMENDATION: verify whether any past frontier attempt has ever successfully edited a file under any .claude/skills/ path; if none has, this is a previously-unknown systemic gap blocking ALL skill-editing tasks on the frontier lane, not specific to T-41 -- worth an explicit allow-rule test (e.g. an literal '.claude/**' or '**/.claude/**' entry) or routing skill-edit tasks to an interactive session.
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-09 23:14
+---
+needs-guidance
+I sent an Explore agent to map the stale skill content against the real SPEC-14 implementation. I will wait for its report before I write the plan.
+Rama: task/T-41
+Log: .backlog/.dispatch/T-41/intento-1/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->
