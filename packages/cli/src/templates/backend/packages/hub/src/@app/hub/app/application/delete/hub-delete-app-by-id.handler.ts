@@ -37,6 +37,7 @@ import { HubApp } from '@api/graphql';
 import { HubDeleteAppByIdService } from '@app/hub/app/application/delete/hub-delete-app-by-id.service';
 import { HubFindAppByIdService } from '@app/hub/app/application/find/hub-find-app-by-id.service';
 import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
+import { hubSanitizeEagerLoads } from '@app/hub/app/shared/functions/hub-sanitize-eager-loads.function';
 import {
   DRIZZLE_CONNECTION,
   EmitEvent,
@@ -87,7 +88,14 @@ export class HubDeleteAppByIdHandler {
   @Format(HubAppFieldSchema)
   async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<HubApp> {
     // ── Step 1: resolve the app BEFORE the transaction (NotFound = no TX opened) ──
-    const app = await this.findByIdService.main(id, constraint, handlerMeta);
+    // SECURITY DIVERGENCE — do NOT remove on regeneration. `constraint` is sanitised the same way
+    // the four hub/app READ paths sanitise it (BR-HUB-APP-003). The omission was harmless only
+    // while `application` was the sole cross-BC relation, whose `secret` is `type: 'password'`
+    // and therefore leaked a bcrypt hash. `HubApp.accounts` targets `IamAccount`, which declares
+    // NO masked-type scalar: an eager load returns the whole row, `dPermissions` included, to a
+    // caller holding only `hub.app.delete`. Found by the security review of change
+    // generate-cross-bc-drizzle-relations.
+    const app = await this.findByIdService.main(id, hubSanitizeEagerLoads(constraint), handlerMeta);
 
     if (!app) {
       throw new NotFoundException(`HubApp with id: ${id}, not found`);
