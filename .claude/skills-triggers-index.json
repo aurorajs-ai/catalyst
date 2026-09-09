@@ -41,8 +41,8 @@
         "sub-agente",
         "subagent",
         "skill_resolution",
-        "fallback-engram",
         "fallback-registry",
+        "fallback-footer",
         "needs-guidance",
         "escalation protocol",
         "model assignment"

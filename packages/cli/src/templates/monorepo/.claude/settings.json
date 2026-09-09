@@ -146,18 +146,11 @@
   },
   "enabledPlugins": {
     "context7@claude-plugins-official": true,
-    "engram@engram": true,
     "superpowers@claude-plugins-official": true,
     "code-review@claude-plugins-official": true,
     "ste100@codely": true
   },
   "extraKnownMarketplaces": {
-    "engram": {
-      "source": {
-        "source": "github",
-        "repo": "Gentleman-Programming/engram"
-      }
-    },
     "codely": {
       "source": {
         "source": "github",
@@ -207,7 +200,6 @@
       "Bash(pnpm test:catalyst-regen:*)",
       "Bash(pnpm cli:test:*)",
       "Bash(pnpm --filter aurora-back test:*)",
-      "mcp__plugin_engram_engram__mem_search",
       "mcp__claude-in-chrome__read_console_messages",
       "mcp__claude-in-chrome__tabs_context_mcp"
     ]

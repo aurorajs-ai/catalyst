@@ -226,7 +226,7 @@ ALWAYS read the CLAUDE.md of the target project directory before modifying its c
 Sub-agents start with a fresh context: zero awareness of project skills, and no channel to interrupt you mid-task. Both gaps are closed by contract. Before the FIRST Agent call of each session — and again after a compaction, or whenever a report returns `fallback-*`, `none`, or a missing field — read
 [`.claude/skills/catalyst-delegation/SKILL.md`](.claude/skills/catalyst-delegation/SKILL.md). It defines:
 
-- the skill discovery protocol (engram → `.claude/skills/REGISTRY.md` → CLAUDE.md footer index),
+- the skill discovery protocol (`.claude/skills/REGISTRY.md` → CLAUDE.md footer index),
 - the two injectable blocks EVERY code-touching delegation must carry — `skill_resolution` (skill-path feedback) and the escalation protocol (`status: completed | needs-guidance`) — plus the orchestrator reaction tables for both,
 - the model-assignment table for Agent calls.
 
@@ -275,23 +275,6 @@ On the FIRST opsx invocation of a session (command or equivalent natural-languag
 
 In a headless run the execution mode is **Automatic**; the mode question is not asked.
 <!-- /catalyst-ai:sdd -->
-
-## Engram Memory — project conventions
-
-The Engram plugin injects the base protocol every session (proactive saving, search, session
-close). These conventions apply ON TOP of that protocol:
-
-- **Saving is not replying**: the complete user-facing answer is always the last message of the
-  turn, with no tool calls after it; a `mem_save` never replaces it nor collapses it into a
-  "saved" acknowledgement. If a memory call fails or runs late, deliver the full answer anyway.
-- **`mem_save` format**: `title` = verb + what (short, searchable); `content` = What / Why /
-  Where / Learned. Use a stable `topic_key` for evolving topics: same topic → upsert with the
-  same key; different topics NEVER overwrite each other; unsure → `mem_suggest_topic_key`.
-- **After a compaction**: FIRST `mem_session_summary` with the compacted content, then
-  `mem_context`, and only then continue. Without that first step, everything before the
-  compaction is lost from memory.
-- A memory marked `needs_review` is stale context, not a fact: verify it against the current
-  code before relying on it.
 
 ## Technology Stack
 

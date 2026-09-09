@@ -411,11 +411,14 @@ function requoteIfSpaced(arg: string): string {
 // loaded, therefore nothing to subtract, and no dilemma between revoking a reviewed lane grant and
 // refusing the launch.
 //
-// The frontier lane loads two sources because it runs the FULL harness and needs what they carry
-// (the project's hooks; the user file's MCP setup, where the memory protocol's engram server lives —
-// `.mcp.json` is not a settings source and loads anyway). The local executor needs none of that, so
-// it loads the narrowest value the flag accepts: `user` (an empty one is not in the grammar, and it
-// is the same value the close's reviewer passes).
+// The frontier lane loads two sources because it runs the FULL harness and needs the project's
+// hooks. The user file also loads; measured on this machine its `enabledPlugins` merely
+// duplicates what the project file already turns on for every plugin `check-required-setup.ts`
+// requires, so that alone would not justify loading it. What it uniquely contributes here is its
+// own `hooks`, its `mcpServers` entry, its `model` override, and the enablement of plugins the
+// project file does not require (`.mcp.json` is not a settings source and loads anyway). The local
+// executor needs none of that, so it loads the narrowest value the flag accepts: `user` (an empty
+// one is not in the grammar, and it is the same value the close's reviewer passes).
 //
 // Whatever DOES load still brings its `permissions.allow` with it, and `--allowedTools` ADDS to
 // what that grants rather than replacing it. So writing a lane's allowance out explicitly bounds
@@ -801,11 +804,14 @@ export function buildLaunch(input: BuildLaunchInput): Launch {
     // `.claude/settings.local.json` too — a person's click-approvals, which on this machine grant
     // `Bash(git *)` and `Bash(pnpm *)`, and which a worktree reads from the MAIN checkout since
     // Claude Code 2.1.211. A headless worker must never inherit that file; `user,project` keeps what
-    // it does need (the project hooks, the user file's MCP setup) and stops there.
+    // it does need (the project hooks; the user file's own hooks/mcpServers/model — see the
+    // section comment above) and stops there.
     '--setting-sources',
     settingSourcesFlag(LANE.FRONTIER),
-    // MCP stays loaded on this lane: the worker runs the FULL harness and its memory protocol lives in
-    // an MCP server (engram). The backlog MCP's write tools are neutralised by the lane's deny list.
+    // No rule in `frontier.settings.json` grants any `mcp__*` tool, so every MCP server the loaded
+    // settings sources start is inert under `--permission-mode dontAsk` (an unlisted tool is
+    // denied). Whether to also pass `--strict-mcp-config` here, as the local lane does, is an open
+    // question — left unchanged and tracked as a separate follow-up task rather than decided here.
     '--append-system-prompt-file',
     input.workerSystemPromptPath,
     '--permission-mode',
