@@ -25,6 +25,7 @@ export const navigationData = () => ({
     ...businessPartnerPortalNavigation,
     ...northwindNavigation,
     ...productionPlanningNavigation,
+    ...billerNavigation,
   ] satisfies NavItem[],
   // "Platform": cross-functional modules for platform administration.
   navMain: [
@@ -36,7 +37,6 @@ export const navigationData = () => ({
     ...oAuthNavigation,
     ...toolsNavigation,
     ...commonNavigation,
-    ...billerNavigation,
   ] satisfies NavItem[],
   navSecondary: [
     {
