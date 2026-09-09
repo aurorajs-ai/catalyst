@@ -325,7 +325,7 @@ export function findOwnedDefinitionOfDone(taskText: string, pattern: RegExp): Ch
 /**
  * One row of `backlog task list --plain`: optional indent, any number of bracketed tags
  * (`[HIGH] [feature] `), then the id, then ` - <title>`. Anchored to the row start on purpose — a
- * task TITLE routinely names another id ("Fix the T-99 regression"), and a free `\bAU-\d+\b`
+ * task TITLE routinely names another id ("Fix the T-99 regression"), and a free `\bT-\d+\b`
  * sweep over the whole listing turns every such mention into a phantom board entry.
  */
 const BOARD_ROW = new RegExp(
