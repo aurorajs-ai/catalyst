@@ -1289,7 +1289,7 @@ describe('runOnce — the task branch is checked out in another slot', () => {
     assert.equal(written.at(-1)?.slots[0].taskId, null, 'the slot must go back to the pool');
   });
 
-  // H1: a slot handed back while still on `task/AU-nn` makes the NEXT dispatch of that task hit
+  // H1: a slot handed back while still on `task/T-nn` makes the NEXT dispatch of that task hit
   // `branch-in-use` too — the very condition this path exists to recover from, now permanent.
   it('detaches the slot it hands back, so the branch is free for whoever holds it', async () => {
     const calls: string[] = [];

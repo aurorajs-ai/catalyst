@@ -588,7 +588,7 @@ export interface ReleaseSlotAndDetachInput {
  * handback, the maintenance sweeps.
  *
  * Detaching is not an optimisation of the close: git refuses to check a branch out in two
- * worktrees, so a slot released while still sitting on `task/AU-nn` makes EVERY later dispatch of
+ * worktrees, so a slot released while still sitting on `task/T-nn` makes EVERY later dispatch of
  * that task hit `branch-in-use` — and since a pass dispatches one task at a time, the whole queue
  * starves behind it. Detach failures are swallowed (`detachSlot`), and the registry entry is
  * cleared regardless: a slot left marked busy is the worse half of the same failure.
@@ -605,7 +605,7 @@ export function releaseSlotAndDetach(input: ReleaseSlotAndDetachInput): void {
 }
 
 /**
- * Leaves a released slot on a detached HEAD. Without it the slot keeps `task/AU-nn` checked out
+ * Leaves a released slot on a detached HEAD. Without it the slot keeps `task/T-nn` checked out
  * forever, and git refuses to check that same branch out in any OTHER worktree — so a retry that
  * lands on a different slot fails on a branch nobody is using. Never throws: a slot that cannot be
  * detached is a logging matter, not a reason to abort a close that already saved its work.

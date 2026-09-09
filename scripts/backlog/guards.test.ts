@@ -695,7 +695,7 @@ describe('evaluateGuards — guard 3: dependencies', () => {
   });
 
   it('blocks (does not requeue) an unresolvable dependency id', () => {
-    const task = baseTask({ dependsOn: ['AU-does-not-exist'] });
+    const task = baseTask({ dependsOn: ['T-does-not-exist'] });
     const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
