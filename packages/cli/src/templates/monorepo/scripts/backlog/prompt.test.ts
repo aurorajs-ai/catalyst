@@ -909,4 +909,20 @@ describe('the shipped frontier addendum template', () => {
     assert.match(flat, /opsx:apply <name>/);
     assert.match(flat, /never a second `?\/opsx:propose/i);
   });
+
+  // T-25: `CLAUDE.md`'s generated Backlog block orders EVERY reader to reach the board through the
+  // Backlog.md MCP server — `backlog://workflow/overview`, `backlog.get_backlog_instructions()` —
+  // and the frontier worker reads `CLAUDE.md` (no `--bare` on this lane). Since T-24 it launches
+  // with `--strict-mcp-config`, so neither handler exists in its session: the block sends it after
+  // a tool that cannot answer, and the cost is turns burnt on it, or a `needs-guidance` that is
+  // none. The local lane cancels the block in its own system prompt ("no MCP server loads for
+  // you"); this addendum is the only place the frontier lane can. The generated block itself stays
+  // untouched — it is true for the interactive sessions that DO load the server.
+  it('cancels the CLAUDE.md Backlog MCP block, naming both handlers it must not attempt', () => {
+    const flat = rendered.replace(/\s+/g, ' ');
+    assert.match(flat, /--strict-mcp-config/);
+    assert.match(flat, /backlog:\/\/workflow\/overview/);
+    assert.match(flat, /backlog\.get_backlog_instructions\(\)/);
+    assert.match(flat, /does not apply to you/i);
+  });
 });
