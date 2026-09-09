@@ -67,62 +67,62 @@ const threeFreeSlots = (): SlotInfo[] => [
 
 describe('acquireSlot', () => {
   it('acquires a free slot for the requested lane', () => {
-    const result = acquireSlot(LANE.LOCAL, 'AU-1', { slots: threeFreeSlots() });
+    const result = acquireSlot(LANE.LOCAL, 'T-1', { slots: threeFreeSlots() });
     assert.equal(result.kind, 'acquired');
     if (result.kind === 'acquired') {
-      assert.equal(result.slot.taskId, 'AU-1');
+      assert.equal(result.slot.taskId, 'T-1');
       assert.equal(result.slot.lane, LANE.LOCAL);
     }
   });
 
   it('refuses a double-acquire for a task that already holds a slot', () => {
     const slots = threeFreeSlots();
-    slots[0] = { ...slots[0], lane: LANE.LOCAL, taskId: 'AU-1', pid: 111 };
-    const result = acquireSlot(LANE.LOCAL, 'AU-1', { slots });
+    slots[0] = { ...slots[0], lane: LANE.LOCAL, taskId: 'T-1', pid: 111 };
+    const result = acquireSlot(LANE.LOCAL, 'T-1', { slots });
     assert.equal(result.kind, 'already-locked');
   });
 
   it('caps the local lane at 1 concurrent slot', () => {
     const slots = threeFreeSlots();
-    slots[0] = { ...slots[0], lane: LANE.LOCAL, taskId: 'AU-9', pid: 111 };
-    const result = acquireSlot(LANE.LOCAL, 'AU-2', { slots });
+    slots[0] = { ...slots[0], lane: LANE.LOCAL, taskId: 'T-9', pid: 111 };
+    const result = acquireSlot(LANE.LOCAL, 'T-2', { slots });
     assert.equal(result.kind, 'no-free-slot');
   });
 
   it('caps the frontier lane at 2 concurrent slots', () => {
     const slots = threeFreeSlots();
-    slots[0] = { ...slots[0], lane: LANE.FRONTIER, taskId: 'AU-8', pid: 1 };
-    slots[1] = { ...slots[1], lane: LANE.FRONTIER, taskId: 'AU-9', pid: 2 };
-    const result = acquireSlot(LANE.FRONTIER, 'AU-10', { slots });
+    slots[0] = { ...slots[0], lane: LANE.FRONTIER, taskId: 'T-8', pid: 1 };
+    slots[1] = { ...slots[1], lane: LANE.FRONTIER, taskId: 'T-9', pid: 2 };
+    const result = acquireSlot(LANE.FRONTIER, 'T-10', { slots });
     assert.equal(result.kind, 'no-free-slot');
   });
 
   it('allows a second frontier task while the local lane is untouched', () => {
     const slots = threeFreeSlots();
-    slots[0] = { ...slots[0], lane: LANE.FRONTIER, taskId: 'AU-8', pid: 1 };
-    const result = acquireSlot(LANE.FRONTIER, 'AU-9', { slots });
+    slots[0] = { ...slots[0], lane: LANE.FRONTIER, taskId: 'T-8', pid: 1 };
+    const result = acquireSlot(LANE.FRONTIER, 'T-9', { slots });
     assert.equal(result.kind, 'acquired');
   });
 
   // J4: the cap is `lanes.json`'s `maxParallel`, threaded in — not a module constant.
   it('reads the per-lane cap from the injected capacity', () => {
     const slots = threeFreeSlots();
-    slots[0] = { ...slots[0], lane: LANE.LOCAL, taskId: 'AU-9', pid: 111 };
+    slots[0] = { ...slots[0], lane: LANE.LOCAL, taskId: 'T-9', pid: 111 };
     const raised = { ...DEFAULT_DISPATCH_LIMITS.capacity, local: 2 };
-    assert.equal(acquireSlot(LANE.LOCAL, 'AU-2', { slots }, raised).kind, 'acquired');
+    assert.equal(acquireSlot(LANE.LOCAL, 'T-2', { slots }, raised).kind, 'acquired');
   });
 });
 
 describe('acquireSlot — a slot held for push recovery', () => {
   it('is never handed to a new task: it still holds the only copy of unpushed work', () => {
     const slots = threeFreeSlots().map((slot) => ({ ...slot, heldForRecovery: true }));
-    assert.deepEqual(acquireSlot(LANE.LOCAL, 'AU-9', { slots }), { kind: 'no-free-slot' });
+    assert.deepEqual(acquireSlot(LANE.LOCAL, 'T-9', { slots }), { kind: 'no-free-slot' });
   });
 
   it('still picks a free slot alongside one held for recovery', () => {
     const slots = threeFreeSlots();
     slots[0] = { ...slots[0], heldForRecovery: true };
-    const result = acquireSlot(LANE.LOCAL, 'AU-9', { slots });
+    const result = acquireSlot(LANE.LOCAL, 'T-9', { slots });
     assert.equal(result.kind, 'acquired');
     assert.equal(result.kind === 'acquired' ? result.slot.name : null, 'dispatch-b');
   });
@@ -133,8 +133,8 @@ describe('acquireSlot — a slot held for push recovery', () => {
 describe('releaseSlot', () => {
   it('frees the slot holding the task, preserving its lockfileHash', () => {
     const slots = threeFreeSlots();
-    slots[0] = { ...slots[0], lane: LANE.LOCAL, taskId: 'AU-1', pid: 111, lockfileHash: 'abc123' };
-    const result = releaseSlot('AU-1', { slots });
+    slots[0] = { ...slots[0], lane: LANE.LOCAL, taskId: 'T-1', pid: 111, lockfileHash: 'abc123' };
+    const result = releaseSlot('T-1', { slots });
     const released = result.slots.find((slot) => slot.name === 'dispatch-a');
     assert.ok(released);
     assert.equal(released?.taskId, null);
@@ -145,7 +145,7 @@ describe('releaseSlot', () => {
 
   it('is a no-op when no slot holds the given task', () => {
     const slots = threeFreeSlots();
-    const result = releaseSlot('AU-999', { slots });
+    const result = releaseSlot('T-999', { slots });
     assert.deepEqual(result.slots, slots);
   });
 
@@ -153,8 +153,8 @@ describe('releaseSlot', () => {
   // definition — a divergence there means "released" means two different things on two paths.
   it('exposes the entry-level transform maintenance releases through, byte for byte', () => {
     const slots = threeFreeSlots();
-    slots[0] = { ...slots[0], lane: LANE.LOCAL, taskId: 'AU-1', pid: 111, lockfileHash: 'abc123' };
-    assert.deepEqual(releaseSlotEntries(slots, 'AU-1'), releaseSlot('AU-1', { slots }).slots);
+    slots[0] = { ...slots[0], lane: LANE.LOCAL, taskId: 'T-1', pid: 111, lockfileHash: 'abc123' };
+    assert.deepEqual(releaseSlotEntries(slots, 'T-1'), releaseSlot('T-1', { slots }).slots);
   });
 });
 
@@ -166,7 +166,7 @@ describe('releaseHeldSlotEntries', () => {
       name: 'dispatch-a',
       path: '/slots/dispatch-a',
       lane: LANE.LOCAL,
-      taskId: 'AU-1',
+      taskId: 'T-1',
       pid: 111,
       lockfileHash: 'abc123',
       heldForRecovery: true,
@@ -204,14 +204,14 @@ describe('releaseHeldSlotEntries', () => {
 
 describe('isLockAlive', () => {
   const baseLock: DispatchLock = {
-    taskId: 'AU-1',
+    taskId: 'T-1',
     slot: 'dispatch-a',
     pid: 4242,
     startedAt: '2026-09-06T10:00:00.000Z',
     heartbeatAt: '2026-09-06T10:05:00.000Z',
     lane: LANE.LOCAL,
     attempt: 1,
-    branch: 'task/AU-1',
+    branch: 'task/T-1',
   };
   const now = Date.parse('2026-09-06T10:06:00.000Z'); // 1 min after heartbeat
   const ttlMs = 5 * 60 * 1000; // 5 min
@@ -245,47 +245,47 @@ describe('lock file persistence', () => {
   it('round-trips a lock through write/read/release', () => {
     const dispatchDir = fs.mkdtempSync(path.join(os.tmpdir(), 'backlog-dispatch-'));
     const lock: DispatchLock = {
-      taskId: 'AU-7',
+      taskId: 'T-7',
       slot: 'dispatch-b',
       pid: 555,
       startedAt: '2026-09-06T09:00:00.000Z',
       heartbeatAt: '2026-09-06T09:00:00.000Z',
       lane: LANE.FRONTIER,
       attempt: 1,
-      branch: 'task/AU-7',
+      branch: 'task/T-7',
     };
 
-    assert.equal(readLock(dispatchDir, 'AU-7'), null);
+    assert.equal(readLock(dispatchDir, 'T-7'), null);
 
     writeLock(dispatchDir, lock);
-    assert.ok(fs.existsSync(lockFilePath(dispatchDir, 'AU-7')));
-    assert.deepEqual(readLock(dispatchDir, 'AU-7'), lock);
+    assert.ok(fs.existsSync(lockFilePath(dispatchDir, 'T-7')));
+    assert.deepEqual(readLock(dispatchDir, 'T-7'), lock);
 
-    releaseLock(dispatchDir, 'AU-7');
-    assert.equal(readLock(dispatchDir, 'AU-7'), null);
+    releaseLock(dispatchDir, 'T-7');
+    assert.equal(readLock(dispatchDir, 'T-7'), null);
   });
 
   // The lock's `pid` is the RECONCILER's own (`entry.ts` writes `currentPid`), and only that process
   // beats this heartbeat — so the fixture uses this process's pid, which is what the owner check
   // added in N7 compares against.
   const heartbeatLock = (pid = process.pid): DispatchLock => ({
-    taskId: 'AU-3',
+    taskId: 'T-3',
     slot: 'dispatch-a',
     pid,
     startedAt: '2026-09-06T09:00:00.000Z',
     heartbeatAt: '2026-09-06T09:00:00.000Z',
     lane: LANE.LOCAL,
     attempt: 1,
-    branch: 'task/AU-3',
+    branch: 'task/T-3',
   });
 
   it('refreshHeartbeat updates only heartbeatAt, in place on disk', () => {
     const dispatchDir = fs.mkdtempSync(path.join(os.tmpdir(), 'backlog-dispatch-'));
     writeLock(dispatchDir, heartbeatLock());
 
-    refreshHeartbeat(dispatchDir, 'AU-3', '2026-09-06T09:10:00.000Z');
+    refreshHeartbeat(dispatchDir, 'T-3', '2026-09-06T09:10:00.000Z');
 
-    const reread = readLock(dispatchDir, 'AU-3');
+    const reread = readLock(dispatchDir, 'T-3');
     assert.equal(reread?.heartbeatAt, '2026-09-06T09:10:00.000Z');
     assert.equal(reread?.startedAt, '2026-09-06T09:00:00.000Z');
     assert.equal(reread?.pid, process.pid);
@@ -299,15 +299,15 @@ describe('lock file persistence', () => {
     const dispatchDir = fs.mkdtempSync(path.join(os.tmpdir(), 'backlog-dispatch-'));
     writeLock(dispatchDir, heartbeatLock());
 
-    refreshHeartbeat(dispatchDir, 'AU-3', '2026-09-06T09:10:00.000Z', {
+    refreshHeartbeat(dispatchDir, 'T-3', '2026-09-06T09:10:00.000Z', {
       // Stands in for the sweep: the lock is gone by the time the critical section runs.
       withLock: (body) => {
-        releaseLock(dispatchDir, 'AU-3');
+        releaseLock(dispatchDir, 'T-3');
         return body();
       },
     });
 
-    assert.equal(readLock(dispatchDir, 'AU-3'), null);
+    assert.equal(readLock(dispatchDir, 'T-3'), null);
   });
 
   // It runs on an UNREF'd `setInterval` inside the reconciler (`attempt.ts`), so a throw here is an
@@ -318,13 +318,13 @@ describe('lock file persistence', () => {
     writeLock(dispatchDir, heartbeatLock());
 
     assert.doesNotThrow(() =>
-      refreshHeartbeat(dispatchDir, 'AU-3', '2026-09-06T09:10:00.000Z', {
+      refreshHeartbeat(dispatchDir, 'T-3', '2026-09-06T09:10:00.000Z', {
         withLock: () => {
           throw new Error('could not acquire the lock within 5000ms');
         },
       }),
     );
-    assert.equal(readLock(dispatchDir, 'AU-3')?.heartbeatAt, '2026-09-06T09:00:00.000Z');
+    assert.equal(readLock(dispatchDir, 'T-3')?.heartbeatAt, '2026-09-06T09:00:00.000Z');
   });
 
   // P4 (round 9): the mutex was ONE-SIDED. N7 moved the heartbeat's read inside the critical
@@ -339,10 +339,10 @@ describe('lock file persistence', () => {
   // the real lock rather than through a hook in production code: the heartbeat holds the lock, the
   // intruder asks the same lock for the same path with a 50 ms patience, and is turned away.
   function whileHeartbeatHoldsTheLock(dispatchDir: string, intruder: () => void): unknown {
-    const lockPath = `${lockFilePath(dispatchDir, 'AU-3')}.lock`;
+    const lockPath = `${lockFilePath(dispatchDir, 'T-3')}.lock`;
     const held = createRegistryLock(lockPath, { maxWaitMs: 50, retryMs: 5 });
     let refused: unknown = null;
-    refreshHeartbeat(dispatchDir, 'AU-3', '2026-09-06T09:10:00.000Z', {
+    refreshHeartbeat(dispatchDir, 'T-3', '2026-09-06T09:10:00.000Z', {
       withLock: (body) =>
         held(() => {
           try {
@@ -357,18 +357,18 @@ describe('lock file persistence', () => {
   }
 
   const impatientLock = (dispatchDir: string): (<T>(body: () => T) => T) =>
-    createRegistryLock(`${lockFilePath(dispatchDir, 'AU-3')}.lock`, { maxWaitMs: 50, retryMs: 5 });
+    createRegistryLock(`${lockFilePath(dispatchDir, 'T-3')}.lock`, { maxWaitMs: 50, retryMs: 5 });
 
   it('releaseLock takes the per-task lock, so it cannot interleave with a live heartbeat', () => {
     const dispatchDir = fs.mkdtempSync(path.join(os.tmpdir(), 'backlog-dispatch-'));
     writeLock(dispatchDir, heartbeatLock());
 
     const refused = whileHeartbeatHoldsTheLock(dispatchDir, () =>
-      releaseLock(dispatchDir, 'AU-3', { withLock: impatientLock(dispatchDir) }),
+      releaseLock(dispatchDir, 'T-3', { withLock: impatientLock(dispatchDir) }),
     );
 
     assert.ok(refused, 'a remover that participates in the mutex cannot delete the lock mid-beat');
-    assert.equal(readLock(dispatchDir, 'AU-3')?.heartbeatAt, '2026-09-06T09:10:00.000Z');
+    assert.equal(readLock(dispatchDir, 'T-3')?.heartbeatAt, '2026-09-06T09:10:00.000Z');
   });
 
   it('writeLock takes the per-task lock too — the launch write is the other participant', () => {
@@ -387,16 +387,16 @@ describe('lock file persistence', () => {
       refused,
       'a writer that participates in the mutex cannot overwrite the lock mid-beat',
     );
-    assert.equal(readLock(dispatchDir, 'AU-3')?.workerPid, undefined);
+    assert.equal(readLock(dispatchDir, 'T-3')?.workerPid, undefined);
   });
 
   it('leaves a lock alone once it names another process — a successor owns the slot now', () => {
     const dispatchDir = fs.mkdtempSync(path.join(os.tmpdir(), 'backlog-dispatch-'));
     writeLock(dispatchDir, heartbeatLock(process.pid + 1));
 
-    refreshHeartbeat(dispatchDir, 'AU-3', '2026-09-06T09:10:00.000Z');
+    refreshHeartbeat(dispatchDir, 'T-3', '2026-09-06T09:10:00.000Z');
 
-    assert.equal(readLock(dispatchDir, 'AU-3')?.heartbeatAt, '2026-09-06T09:00:00.000Z');
+    assert.equal(readLock(dispatchDir, 'T-3')?.heartbeatAt, '2026-09-06T09:00:00.000Z');
   });
 });
 
@@ -442,33 +442,33 @@ describe('needsInstall / computeLockfileHash', () => {
 describe('resolveBranch', () => {
   it('a retry checks out the existing remote task/<id> branch', () => {
     const result = resolveBranch({
-      taskId: 'AU-12',
-      remoteBranches: ['main', 'task/AU-12'],
+      taskId: 'T-12',
+      remoteBranches: ['main', 'task/T-12'],
     });
-    assert.deepEqual(result, { ref: 'task/AU-12', base: 'existing' });
+    assert.deepEqual(result, { ref: 'task/T-12', base: 'existing' });
   });
 
   it("a first-time subtask branches from its parent's branch", () => {
     const result = resolveBranch({
-      taskId: 'AU-13',
-      parentId: 'AU-12',
-      remoteBranches: ['main', 'task/AU-12'],
+      taskId: 'T-13',
+      parentId: 'T-12',
+      remoteBranches: ['main', 'task/T-12'],
     });
-    assert.deepEqual(result, { ref: 'task/AU-13', base: 'origin/task/AU-12' });
+    assert.deepEqual(result, { ref: 'task/T-13', base: 'origin/task/T-12' });
   });
 
   it('a first-time non-subtask branches from origin/main, never from the slot local main', () => {
     const result = resolveBranch({
-      taskId: 'AU-14',
+      taskId: 'T-14',
       remoteBranches: ['main'],
     });
-    assert.deepEqual(result, { ref: 'task/AU-14', base: 'origin/main' });
+    assert.deepEqual(result, { ref: 'task/T-14', base: 'origin/main' });
   });
 
-  // G5 (superseded by AU-14, 2026-09-08): the parent's branch only exists on the remote once the
+  // G5 (superseded by T-14, 2026-09-08): the parent's branch only exists on the remote once the
   // parent itself has been dispatched, and branching from a ref that is not there fails the
   // checkout — which used to take the whole pass down AFTER the slot was already marked busy. This
-  // function used to paper over that by falling back to `origin/main` silently. AU-4.1 measured the
+  // function used to paper over that by falling back to `origin/main` silently. T-4.1 measured the
   // real cost of that fallback: `close.ts` never adopted the same fallback, so a subtask's dispatch
   // and its close disagreed on its base branch, and the close failed `scope-check-failed` diffing
   // against a ref that was never created. `guards.ts`'s pre-launch guard
@@ -480,21 +480,21 @@ describe('resolveBranch', () => {
     assert.throws(
       () =>
         resolveBranch({
-          taskId: 'AU-13',
-          parentId: 'AU-12',
+          taskId: 'T-13',
+          parentId: 'T-12',
           remoteBranches: ['main'],
         }),
-      /AU-13.*parent branch.*origin\/task\/AU-12/s,
+      /T-13.*parent branch.*origin\/task\/T-12/s,
     );
   });
 
   it('branches off the parent branch with no throw when it IS on the remote', () => {
     const result = resolveBranch({
-      taskId: 'AU-13',
-      parentId: 'AU-12',
-      remoteBranches: ['main', 'task/AU-12'],
+      taskId: 'T-13',
+      parentId: 'T-12',
+      remoteBranches: ['main', 'task/T-12'],
     });
-    assert.equal(result.base, 'origin/task/AU-12');
+    assert.equal(result.base, 'origin/task/T-12');
   });
 });
 
@@ -507,7 +507,7 @@ describe('slotPathForTask', () => {
         name: 'dispatch-a',
         path: '/slots/a',
         lane: LANE.LOCAL,
-        taskId: 'AU-1',
+        taskId: 'T-1',
         pid: 1,
         lockfileHash: null,
       },
@@ -523,14 +523,14 @@ describe('slotPathForTask', () => {
   };
 
   it('returns the path of the slot currently holding the task', () => {
-    assert.equal(slotPathForTask(registry, 'AU-1'), '/slots/a');
+    assert.equal(slotPathForTask(registry, 'T-1'), '/slots/a');
   });
 
   // Falling back to the main checkout made every close runner operate on the developer's own
   // working tree: a WIP `git add -A`, a scope diff and a `gh pr create` against real work in
   // progress. "No slot" has to be an answer the caller must handle, not a silent default.
   it('returns null when no slot holds the task, never a fallback directory', () => {
-    assert.equal(slotPathForTask(registry, 'AU-99'), null);
+    assert.equal(slotPathForTask(registry, 'T-99'), null);
   });
 });
 
@@ -587,7 +587,7 @@ describe('updateSlots', () => {
     // Two passes each hold a stale snapshot from before the other wrote. Both mutations must land.
     updateSlots(held.store, (current) => ({
       slots: current.slots.map((slot) =>
-        slot.name === 'dispatch-a' ? { ...slot, taskId: 'AU-1' } : slot,
+        slot.name === 'dispatch-a' ? { ...slot, taskId: 'T-1' } : slot,
       ),
     }));
     updateSlots(held.store, (current) => ({
@@ -596,7 +596,7 @@ describe('updateSlots', () => {
       ),
     }));
 
-    assert.equal(held.current.slots[0].taskId, 'AU-1');
+    assert.equal(held.current.slots[0].taskId, 'T-1');
     assert.equal(held.current.slots[1].heldForRecovery, true);
   });
 
@@ -689,22 +689,22 @@ describe('prepareSlot', () => {
     const calls: Array<{ args: string[]; cwd: string }> = [];
     const result = prepareSlot({
       slotPath: '/slots/dispatch-a',
-      taskId: 'AU-12',
-      remoteBranches: ['main', 'task/AU-12'],
+      taskId: 'T-12',
+      remoteBranches: ['main', 'task/T-12'],
       branchesCheckedOutElsewhere: [],
       runGit: (args: string[], cwd: string) => {
         calls.push({ args, cwd });
       },
     });
 
-    assert.deepEqual(result, { kind: 'prepared', ref: 'task/AU-12', base: 'existing' });
+    assert.deepEqual(result, { kind: 'prepared', ref: 'task/T-12', base: 'existing' });
     assert.deepEqual(
       calls.map((call) => call.args),
       [
         ['reset', '--hard'],
         ['clean', '-fd'],
         ['fetch', 'origin', '--prune'],
-        ['checkout', '-B', 'task/AU-12', 'origin/task/AU-12'],
+        ['checkout', '-B', 'task/T-12', 'origin/task/T-12'],
       ],
     );
     assert.ok(calls.every((call) => call.cwd === '/slots/dispatch-a'));
@@ -714,21 +714,21 @@ describe('prepareSlot', () => {
     const calls: string[][] = [];
     const result = prepareSlot({
       slotPath: '/slots/dispatch-b',
-      taskId: 'AU-13',
-      parentId: 'AU-12',
-      remoteBranches: ['main', 'task/AU-12'],
+      taskId: 'T-13',
+      parentId: 'T-12',
+      remoteBranches: ['main', 'task/T-12'],
       branchesCheckedOutElsewhere: [],
       runGit: (args: string[]) => {
         calls.push(args);
       },
     });
 
-    assert.deepEqual(result, { kind: 'prepared', ref: 'task/AU-13', base: 'origin/task/AU-12' });
+    assert.deepEqual(result, { kind: 'prepared', ref: 'task/T-13', base: 'origin/task/T-12' });
     assert.deepEqual(calls, [
       ['reset', '--hard'],
       ['clean', '-fd'],
       ['fetch', 'origin', '--prune'],
-      ['checkout', '-B', 'task/AU-13', 'origin/task/AU-12'],
+      ['checkout', '-B', 'task/T-13', 'origin/task/T-12'],
     ]);
   });
 
@@ -736,7 +736,7 @@ describe('prepareSlot', () => {
     const calls: string[][] = [];
     const result = prepareSlot({
       slotPath: '/slots/dispatch-c',
-      taskId: 'AU-14',
+      taskId: 'T-14',
       remoteBranches: ['main'],
       branchesCheckedOutElsewhere: [],
       runGit: (args: string[]) => {
@@ -744,8 +744,8 @@ describe('prepareSlot', () => {
       },
     });
 
-    assert.deepEqual(result, { kind: 'prepared', ref: 'task/AU-14', base: 'origin/main' });
-    assert.deepEqual(calls[3], ['checkout', '-B', 'task/AU-14', 'origin/main']);
+    assert.deepEqual(result, { kind: 'prepared', ref: 'task/T-14', base: 'origin/main' });
+    assert.deepEqual(calls[3], ['checkout', '-B', 'task/T-14', 'origin/main']);
   });
 
   // H1: a slot released without detaching leaves `task/AU-nn` behind as a LOCAL branch. `-b` fails
@@ -754,7 +754,7 @@ describe('prepareSlot', () => {
     const calls: string[][] = [];
     prepareSlot({
       slotPath: '/slots/dispatch-c',
-      taskId: 'AU-15',
+      taskId: 'T-15',
       remoteBranches: ['main'],
       branchesCheckedOutElsewhere: [],
       runGit: (args: string[]) => {
@@ -769,19 +769,19 @@ describe('prepareSlot', () => {
     const calls: string[][] = [];
     const result = prepareSlot({
       slotPath: '/slots/dispatch-c',
-      taskId: 'AU-14',
+      taskId: 'T-14',
       remoteBranches: ['main'],
-      branchesCheckedOutElsewhere: ['task/AU-14'],
+      branchesCheckedOutElsewhere: ['task/T-14'],
       runGit: (args: string[]) => {
         calls.push(args);
       },
     });
 
-    assert.deepEqual(result, { kind: 'branch-in-use', ref: 'task/AU-14' });
+    assert.deepEqual(result, { kind: 'branch-in-use', ref: 'task/T-14' });
     assert.deepEqual(calls, [], 'nothing may run against a slot whose branch is taken');
   });
 
-  // AU-14 (2026-09-08): reaching this with a missing parent branch is now a programming error —
+  // T-14 (2026-09-08): reaching this with a missing parent branch is now a programming error —
   // `guards.ts`'s pre-launch guard (`checkParentBranchOnRemote`) refuses the dispatch before a slot
   // is ever taken. Throwing here, before any `git` call, means the slot is never reset/cleaned
   // against a base that does not exist — `entry.ts`'s dispatch-abort path handles the throw the same
@@ -791,8 +791,8 @@ describe('prepareSlot', () => {
     assert.throws(() =>
       prepareSlot({
         slotPath: '/slots/dispatch-c',
-        taskId: 'AU-13',
-        parentId: 'AU-12',
+        taskId: 'T-13',
+        parentId: 'T-12',
         remoteBranches: ['main'],
         branchesCheckedOutElsewhere: [],
         runGit: (args: string[]) => {
@@ -880,7 +880,7 @@ describe('releaseSlotAndDetach', () => {
   it('detaches the worktree BEFORE clearing the registry entry', () => {
     const order: string[] = [];
     releaseSlotAndDetach({
-      taskId: 'AU-1',
+      taskId: 'T-1',
       slotPath: '/slots/dispatch-a',
       runGit: (args, cwd) => order.push(`${args.join(' ')} @ ${cwd}`),
       updateSlots: (mutate) => {
@@ -895,10 +895,10 @@ describe('releaseSlotAndDetach', () => {
   it('clears the registry entry even with no slot to detach — a stranded entry is the worse half', () => {
     let released: SlotRegistry = { slots: [] };
     const slots = threeFreeSlots();
-    slots[0] = { ...slots[0], lane: LANE.LOCAL, taskId: 'AU-1', pid: 111 };
+    slots[0] = { ...slots[0], lane: LANE.LOCAL, taskId: 'T-1', pid: 111 };
 
     releaseSlotAndDetach({
-      taskId: 'AU-1',
+      taskId: 'T-1',
       slotPath: null,
       runGit: () => assert.fail('there is no slot to run anything in'),
       updateSlots: (mutate) => {
@@ -913,7 +913,7 @@ describe('releaseSlotAndDetach', () => {
   it('still clears the registry entry when the detach itself fails', () => {
     let released = false;
     releaseSlotAndDetach({
-      taskId: 'AU-1',
+      taskId: 'T-1',
       slotPath: '/slots/dispatch-a',
       runGit: () => {
         throw new Error('not a repository');

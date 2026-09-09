@@ -443,14 +443,14 @@ export interface ResolveBranchResult {
  * base and says whether it exists on the remote; this function adds only the retry-reuse case on
  * top of it.
  *
- * THROWS when `resolveTaskBase` reports the parent's branch missing from the remote (AU-14,
+ * THROWS when `resolveTaskBase` reports the parent's branch missing from the remote (T-14,
  * 2026-09-08 — superseding the note below, kept for the history). It used to fall back to
  * `origin/main` silently instead: the parent's branch only exists once the parent itself has been
  * dispatched, and `checkout -b <ref> origin/task/<parent>` against a ref that is not there fails —
  * taking down a pass that had already taken the slot and marked the task `In Progress`.
  * `guards.ts`'s pre-launch guard (`checkParentBranchOnRemote`) now refuses that dispatch before ANY
  * slot is taken, so reaching this function with a missing parent branch is a programming error, not
- * a case to route around: AU-4.1 measured the fallback's real cost — `close.ts` never adopted the
+ * a case to route around: T-4.1 measured the fallback's real cost — `close.ts` never adopted the
  * same fallback, so the two disagreed on this task's base, and the close failed diffing against a
  * ref dispatch never created. Throwing here — caught by `entry.ts`'s dispatch-abort path, same as
  * any other slot-preparation failure — is the honest answer; a silent substitution is not.

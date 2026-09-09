@@ -1,5 +1,5 @@
 /**
- * AU-2: `queryFindById` legitimately returns `null` both for "record does not exist" and for a
+ * T-2: `queryFindById` legitimately returns `null` both for "record does not exist" and for a
  * read that failed silently before this fix (see `graphql.spec.ts` — the fix lives at the toast
  * layer, not here). Either way, `accountDetailResolver` must not let `AccountDetailComponent`
  * ever instantiate with a missing item — that is what rendered an empty "new account" form under

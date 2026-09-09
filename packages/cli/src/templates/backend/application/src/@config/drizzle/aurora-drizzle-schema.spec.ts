@@ -20,7 +20,7 @@
 // and `biller/billing-run` (task 7.3) added `hubApp.accounts` and
 // `billerBillingRun.launchedByAccount`, taking the inventory from 16 entries
 // across 13 tables to 18 across 14. Neither is drift — they are the two
-// runtime failures AU-4.1 measured, the silent-column one and the noisy
+// runtime failures T-4.1 measured, the silent-column one and the noisy
 // `Unknown relation` one. Both were declared in `cliter/**` with no entry
 // here, no human ever hand-wrote them, and the generator does. The pin was
 // updated because the CORRECT content changed, and the union invariant is what
@@ -55,7 +55,7 @@ import { auroraDrizzleRelations, auroraDrizzleSchema } from './aurora-drizzle-sc
  *
  * It started at 13 tables / 16 entries — the hand-written block before that
  * regeneration, matching the "16 resolve because someone remembered" figure
- * `proposal.md` measured in AU-4.1. Both measurements are kept: the delta
+ * `proposal.md` measured in T-4.1. Both measurements are kept: the delta
  * between them IS the defect this change closes.
  *
  * `ownRelations` is the per-BC relations object (e.g. `hubRelations.hubApp`)
@@ -132,7 +132,7 @@ const CROSS_BC_INVENTORY: {
     ownRelations: productionPlanningRelations.productionPlanningProductionOrderPosition,
     tableKey: 'productionPlanningProductionOrderPosition',
   },
-  // The second entry the generator adds and no human ever wrote — AU-4.1's
+  // The second entry the generator adds and no human ever wrote — T-4.1's
   // other measured `Unknown relation` failure, the "noisy" one that rejected
   // the whole `/biller/billing-run` query and returned zero rows.
   {
@@ -215,13 +215,13 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     },
   );
 
-  // 16 was AU-4.1's measured figure — the entries that resolved because a
+  // 16 was T-4.1's measured figure — the entries that resolved because a
   // human had remembered to hand-write them. The other two, `hubApp.accounts`
   // and `billerBillingRun.launchedByAccount`, are the ones nobody wrote and
   // the generator now does; each closes a measured `Unknown relation`
   // failure. The count is pinned so a FURTHER change has to be deliberate,
   // not so it can never move.
-  it('pins the TOTAL cross-BC entry count at 18 across 14 tables (AU-4.1 measured 16 hand-written, plus the two the generator adds)', () => {
+  it('pins the TOTAL cross-BC entry count at 18 across 14 tables (T-4.1 measured 16 hand-written, plus the two the generator adds)', () => {
     expect(CROSS_BC_INVENTORY).toHaveLength(14);
     const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);
     expect(totalEntries).toBe(18);

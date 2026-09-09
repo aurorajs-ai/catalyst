@@ -274,7 +274,7 @@ export function classifyStreamOutcome(lines: readonly string[]): StreamOutcome {
 /**
  * The terminal `result` event's OWN `result` field — the worker's final account of what it did, as
  * opposed to `run.log`'s rendered lines (which `entry.ts`/`close.ts` never keep past the attempt).
- * AU-6 measured that a `needs-guidance` close carried NO trace of this text at all: the `Blocked`
+ * T-6 measured that a `needs-guidance` close carried NO trace of this text at all: the `Blocked`
  * comment it builds had only the reason, the branch and the log path, so the worker's split summary
  * and its three design decisions survived only in `stream.jsonl`, unreadable from the board.
  *

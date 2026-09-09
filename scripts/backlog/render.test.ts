@@ -201,7 +201,7 @@ describe('classifyStreamOutcome — unrecognized terminal failures', () => {
 
 // ── extractResultText: the terminal `result` event's OWN report ───────────────
 //
-// AU-6 measured a `Blocked` comment with no trace of the worker's report at all — only the reason,
+// T-6 measured a `Blocked` comment with no trace of the worker's report at all — only the reason,
 // the branch and the log path. This is the read `close.ts`'s `needsGuidanceQuestion` builds on.
 
 describe('extractResultText', () => {

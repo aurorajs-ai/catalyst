@@ -2,7 +2,7 @@
 
 > **Estado**: implementado por el cambio OpenSpec `generate-cross-bc-drizzle-relations`. Escrito el
 > 2026-09-07 al destapar el defecto verificando a mano el panel de facturación; reescrito el
-> 2026-09-09 para describir el mecanismo que hay, no el que faltaba. Tarea de backlog: **AU-4**.
+> 2026-09-09 para describir el mecanismo que hay, no el que faltaba. Tarea de backlog: **T-4**.
 >
 > Todo dato numérico está **medido** contra el repositorio, no estimado. Donde algo no se ha
 > comprobado, se dice — el apartado 9 es esa lista.
@@ -92,7 +92,7 @@ el generador emitiéndolas, **declarar un `relationship` con un `modulePath` de 
 la superficie de consulta a través de una frontera**, en silencio. Tenlo presente al escribir el
 YAML, no al depurar.
 
-Acotarlo es la tarea **AU-22**, en el propio framework (`packages/core-back`): el sitio donde se
+Acotarlo es la tarea **T-22**, en el propio framework (`packages/core-back`): el sitio donde se
 arregla no es este generador.
 
 ## 6. Alcance real, medido
@@ -134,7 +134,7 @@ El documento original describía dos modos de fallo — uno ruidoso, que rechaza
 con `Unknown relation`, y uno silencioso, que devolvía filas con la columna en blanco — y decía que
 faltaba saber qué decidía cuál tocaba.
 
-**La subtarea AU-4.1 lo midió y refutó el modo silencioso.** `defineRelations` da a una tabla sin
+**La subtarea T-4.1 lo midió y refutó el modo silencioso.** `defineRelations` da a una tabla sin
 relaciones propias una entrada `relations: {}`, y un objeto vacío es verdadero en JavaScript. Así
 que la guarda `if (!tableRelations) return` nunca toma la salida temprana para una tabla real del
 esquema fusionado: `assertKnownRelations` **siempre** valida y siempre lanza ante una relación no
@@ -143,7 +143,7 @@ nunca producción.
 
 Consecuencia: la columna Tenant en blanco de `/business-partner-portal/supplier-document`, que era
 el ejemplo del modo silencioso, tiene **otra causa**. Esa relación está declarada y resuelve. Queda
-como tarea propia (**AU-17**), sin medir todavía.
+como tarea propia (**T-17**), sin medir todavía.
 
 ## 8. Lo que se descartó, y por qué
 
@@ -167,7 +167,7 @@ confundirlo con lo que se hizo. Esa opción rompía el aislamiento entre context
 implementado **no**: las entradas cruzadas están segregadas en un bloque propio del punto de
 ensamblaje, y los `<bc>.relations.ts` siguen conteniendo únicamente tablas de su contexto.
 
-**Prohibirlo en el YAML** queda vivo como pregunta abierta (**AU-4.4**), no descartado: ahora que la
+**Prohibirlo en el YAML** queda vivo como pregunta abierta (**T-4.4**), no descartado: ahora que la
 relación se sirve, la pregunta ya no es si el YAML debe rechazarla, sino si hay casos en que deba
 hacerlo.
 
@@ -193,11 +193,11 @@ Dicho para que nadie lo dé por hecho:
 
 | Tarea | Qué queda |
 | --- | --- |
-| **AU-4.3** | Los siete casos declarados que ningún consumidor lee: borrarlos o servirlos |
-| **AU-4.4** | Decidir si el validador del esquema debe rechazar algún `modulePath` cruzado |
-| **AU-17** | La causa real de la columna Tenant en blanco de `supplier-document` |
-| **AU-19** | `HR-BRIDGES-001` no alcanza el punto de ensamblaje: sus rutas no lo cubren |
-| **AU-22** | Acotar en `packages/core-back` qué columna del destino se puede referenciar (apartado 5). La superficie queda ACEPTADA y documentada aquí; acotarla es trabajo de esa tarea |
+| **T-4.3** | Los siete casos declarados que ningún consumidor lee: borrarlos o servirlos |
+| **T-4.4** | Decidir si el validador del esquema debe rechazar algún `modulePath` cruzado |
+| **T-17** | La causa real de la columna Tenant en blanco de `supplier-document` |
+| **T-19** | `HR-BRIDGES-001` no alcanza el punto de ensamblaje: sus rutas no lo cubren |
+| **T-22** | Acotar en `packages/core-back` qué columna del destino se puede referenciar (apartado 5). La superficie queda ACEPTADA y documentada aquí; acotarla es trabajo de esa tarea |
 | — | `BR-HUB-APP-003` enumera tres capas de defensa; la revisión de seguridad midió que son **cuatro**: falta el guardián de propiedades enmascaradas, que es el que cierra la vía de `aggregation` |
 | — | La deriva acumulada de plantillas en los módulos ya generados, ajena a este cambio |
 | — | `billing-run.cross-context.spec.ts` vigila que el módulo no pida ninguna relación cruzada. Sigue pasando, pero defiende un apaño que este cambio dejó sin motivo: esa relación ahora resuelve, y la columna Cuenta se podría restituir |

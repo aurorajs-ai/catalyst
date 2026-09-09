@@ -114,7 +114,7 @@ const TAG_SCHEMA: ModuleDefinitionSchema = {
 /**
  * Real measured shape (`cliter/hub/app.aurora.yaml`): `hub.app.applicationId`
  * is a one-to-one OWNER relation to `o-auth/application` — one of the 30
- * declared cross-BC references AU-4.1 measured (proposal.md, "Why"), and the
+ * declared cross-BC references T-4.1 measured (proposal.md, "Why"), and the
  * exact scenario `specs/backend-module-generator/spec.md` names ("a cross-BC
  * one-relation owner gets an entry").
  */

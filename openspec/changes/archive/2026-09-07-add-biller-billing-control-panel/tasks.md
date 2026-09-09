@@ -631,8 +631,8 @@ Decision 13 records, measured on this repository — not assumed from the backen
       `pnpm br:generate` → 109 rules (97 active, 12 derogated, **0 proposed**) over 34 files;
       `pnpm br:validate` → 0 errors, 0 warnings.
 - [x] 10.5 Land the three backlog tasks this work produced. **Done in this same branch rather than
-      handed over**: `.backlog/` is tracked in `main`, so no manual move is needed. AU-2 (the IAM
-      account form) and AU-3 (seeded permissions assigned to no role) go as written. **AU-4 was
+      handed over**: `.backlog/` is tracked in `main`, so no manual move is needed. T-2 (the IAM
+      account form) and T-3 (seeded permissions assigned to no role) go as written. **T-4 was
       REWRITTEN, because it carried the diagnosis this change later disproved.** It claimed the
       launch mutation fails and no run is created; both are false. Its title, description,
       acceptance criteria and notes now describe the generator defect that is actually there, point

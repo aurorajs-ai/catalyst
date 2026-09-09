@@ -1,5 +1,5 @@
 /**
- * AU-2 acceptance criterion #2: the loaded account must reach the rendered form, not just the
+ * T-2 acceptance criterion #2: the loaded account must reach the rendered form, not just the
  * shell's internal signal. `AccountFormComponent`'s own template is stubbed out (shallow render)
  * so this stays a unit test of the `[initial]="shell.initial()"` binding rather than a re-test of
  * `account-form.component.spec.ts` — it still goes through a REAL `detectChanges()` on
@@ -53,7 +53,7 @@ function setup(routeData: { mode: 'new' | 'edit'; item?: AccountResolverData | n
   return { formComponent: formDebugEl.componentInstance as AccountFormComponent };
 }
 
-describe('AccountDetailComponent — resolved item reaches the child form (AU-2)', () => {
+describe('AccountDetailComponent — resolved item reaches the child form (T-2)', () => {
   it("passes the loaded account all the way to `au-account-form`'s `initial` input", () => {
     const { formComponent } = setup({
       mode: 'edit',

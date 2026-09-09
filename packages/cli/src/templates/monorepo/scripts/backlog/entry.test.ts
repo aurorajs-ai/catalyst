@@ -184,7 +184,7 @@ describe('shouldDispatchFromCallback', () => {
 
 // ── isDispatcherOwnedCallback ────────────────────────────────────────────────
 //
-// Measured defect (AU-5, 2026-09-07): `shouldDispatchFromCallback` only ever suppresses task
+// Measured defect (T-5, 2026-09-07): `shouldDispatchFromCallback` only ever suppresses task
 // SELECTION — `runOnce` still runs maintenance unconditionally underneath it (spec: "Maintenance
 // pass precedes task selection"). A dispatcher-owned write (`setInProgress`, `onBlock`, ...) used
 // to fire `onStatusChange` with no sentinel at all, so the nested pass it spawned ran its OWN
@@ -198,7 +198,7 @@ describe('isDispatcherOwnedCallback', () => {
   it('is true for the callback a dispatcher-owned write fires — TASK_ID, a status, and the sentinel', () => {
     assert.equal(
       isDispatcherOwnedCallback({
-        TASK_ID: 'AU-5',
+        TASK_ID: 'T-5',
         NEW_STATUS: 'In Progress',
         BACKLOG_DISPATCH_ACTIVE: '1',
       }),
@@ -207,7 +207,7 @@ describe('isDispatcherOwnedCallback', () => {
   });
 
   it('is false for a genuine human callback with no sentinel, even with TASK_ID and NEW_STATUS present', () => {
-    assert.equal(isDispatcherOwnedCallback({ TASK_ID: 'AU-5', NEW_STATUS: 'Queued' }), false);
+    assert.equal(isDispatcherOwnedCallback({ TASK_ID: 'T-5', NEW_STATUS: 'Queued' }), false);
   });
 
   it('is false for the launchd timer / gh-poll trigger — no TASK_ID at all, sentinel or not', () => {
@@ -218,7 +218,7 @@ describe('isDispatcherOwnedCallback', () => {
 // ── selectNextTask ───────────────────────────────────────────────────────────
 
 const baseTask = (overrides: Partial<Task> = {}): Task => ({
-  id: 'AU-1',
+  id: 'T-1',
   status: TASK_STATUS.QUEUED,
   tier: TIER.MINOR,
   lane: LANE.LOCAL,
@@ -242,15 +242,15 @@ describe('selectNextTask', () => {
   });
 
   it('picks the higher-priority task regardless of queue order', () => {
-    const low = baseTask({ id: 'AU-1', priority: 1, createdAt: 0 });
-    const high = baseTask({ id: 'AU-2', priority: 5, createdAt: 10 });
-    assert.equal(selectNextTask([low, high])?.id, 'AU-2');
+    const low = baseTask({ id: 'T-1', priority: 1, createdAt: 0 });
+    const high = baseTask({ id: 'T-2', priority: 5, createdAt: 10 });
+    assert.equal(selectNextTask([low, high])?.id, 'T-2');
   });
 
   it('breaks a priority tie by age (earlier createdAt wins)', () => {
-    const older = baseTask({ id: 'AU-1', priority: 3, createdAt: 5 });
-    const newer = baseTask({ id: 'AU-2', priority: 3, createdAt: 50 });
-    assert.equal(selectNextTask([newer, older])?.id, 'AU-1');
+    const older = baseTask({ id: 'T-1', priority: 3, createdAt: 5 });
+    const newer = baseTask({ id: 'T-2', priority: 3, createdAt: 50 });
+    assert.equal(selectNextTask([newer, older])?.id, 'T-1');
   });
 });
 
@@ -301,7 +301,7 @@ function noopMaintenanceContext(tasks: Task[], slots: SlotRegistry): Maintenance
             branch: `task/${slot.taskId}`,
           })),
       removeLock: () => {},
-      // AU-8 defect 3: no fixture in this suite exercises a Complex parent's close-attempt
+      // T-8 defect 3: no fixture in this suite exercises a Complex parent's close-attempt
       // derivation (that lives in `maintenance.test.ts`), so a constant `false`/no-op pair is the
       // whole contract this double owes `MaintenanceFs`.
       hasCloseAttemptBeenEnqueued: () => false,
@@ -432,7 +432,7 @@ function makeRunOnceContext(
       hooks?.onSpawn?.(9001);
       onLine('{"type":"result","subtype":"success","is_error":false}');
     },
-    logPathFor: () => '.backlog/.dispatch/AU-1/intento-1/run.log',
+    logPathFor: () => '.backlog/.dispatch/T-1/intento-1/run.log',
     buildCloseRunners: () => ({
       boardCheck: () => {
         calls.push('boardCheck');
@@ -525,24 +525,24 @@ describe('runOnce', () => {
           name: 'dispatch-a',
           path: '/slots/dispatch-a',
           lane: LANE.LOCAL,
-          taskId: 'AU-9',
+          taskId: 'T-9',
           pid: 1,
           lockfileHash: null,
         },
       ],
     };
-    // AU-9 must be ON the board and In Progress: a lock for a task the board does not list is a
+    // T-9 must be ON the board and In Progress: a lock for a task the board does not list is a
     // cancellation (the person deleted it), and the sweep would free the slot this test needs busy.
     const ctx = makeRunOnceContext(
       {
-        tasks: [baseTask(), baseTask({ id: 'AU-9', status: TASK_STATUS.IN_PROGRESS })],
+        tasks: [baseTask(), baseTask({ id: 'T-9', status: TASK_STATUS.IN_PROGRESS })],
         slots: busy,
       },
       calls,
     );
     const result = await runOnce(ctx);
 
-    assert.deepEqual(result.outcome, { kind: 'waiting', reason: 'no-free-slot', taskId: 'AU-1' });
+    assert.deepEqual(result.outcome, { kind: 'waiting', reason: 'no-free-slot', taskId: 'T-1' });
     assert.deepEqual(calls, []);
   });
 
@@ -603,7 +603,7 @@ describe('runOnce', () => {
       'runGit(reset --hard)',
       'runGit(clean -fd)',
       'runGit(fetch origin --prune)',
-      'runGit(checkout -B task/AU-1 origin/main)',
+      'runGit(checkout -B task/T-1 origin/main)',
       'writeLock',
       'setInProgress',
       'releaseSingleFlight',
@@ -626,7 +626,7 @@ describe('runOnce', () => {
     ]);
   });
 
-  // F2 (AU-14 fix round, 2026-09-08): the pair below is what would have caught the F1 mutation —
+  // F2 (T-14 fix round, 2026-09-08): the pair below is what would have caught the F1 mutation —
   // the reviewer deleted `ctx.remoteBranches` from the `evaluateGuards` call this module makes and
   // the WHOLE suite stayed green at 963/963, because no `runOnce` fixture ever exercised guard 4b in
   // either direction (every prior task here has no `parentId`). Deleting `ctx.remoteBranches` from
@@ -636,7 +636,7 @@ describe('runOnce', () => {
   it('dispatches a subtask through guard 4b when its parent branch IS on the live remote list', async () => {
     const calls: string[] = [];
     const ctx = makeRunOnceContext(
-      { tasks: [baseTask({ parentId: 'AU-0' })], remoteBranches: ['main', 'task/AU-0'] },
+      { tasks: [baseTask({ parentId: 'T-0' })], remoteBranches: ['main', 'task/T-0'] },
       calls,
     );
     const result = await runOnce(ctx);
@@ -647,7 +647,7 @@ describe('runOnce', () => {
   it('blocks a subtask on guard 4b when the live remote list carries no parent branch (remoteBranches: [])', async () => {
     const calls: string[] = [];
     const ctx = makeRunOnceContext(
-      { tasks: [baseTask({ parentId: 'AU-0' })], remoteBranches: [] },
+      { tasks: [baseTask({ parentId: 'T-0' })], remoteBranches: [] },
       calls,
     );
     const result = await runOnce(ctx);
@@ -703,7 +703,7 @@ describe('runOnce', () => {
     ]);
   });
 
-  // AU-6: the Blocked comment used to carry only the reason, the branch and the log path for a
+  // T-6: the Blocked comment used to carry only the reason, the branch and the log path for a
   // needs-guidance outcome — never the worker's own report. `block`'s `details.question` is where
   // `entry.ts` must now attach it.
   it("attaches the worker's final report to the Blocked details on a needs-guidance outcome", async () => {
@@ -759,9 +759,9 @@ describe('runOnce', () => {
     assert.equal(blockedQuestion, 'No pude confirmar el alcance exacto.\n\nstatus: needs-guidance');
   });
 
-  // AU-8 point 7: `close.ts`'s `checkBranchNotMerged` existed and was tested on its own, but nothing
+  // T-8 point 7: `close.ts`'s `checkBranchNotMerged` existed and was tested on its own, but nothing
   // called it — a green attempt still ran straight into `open-pr`'s own commit-and-push even when
-  // the branch's PR was already merged (AU-6.3's measured incident: two late commits pushed to an
+  // the branch's PR was already merged (T-6.3's measured incident: two late commits pushed to an
   // already-merged branch, lost silently because they never reached the parent). `runOnce` must ask
   // BEFORE either push a close plan can make: the success path's `open-pr` step, and the failure
   // path's `save-work` WIP commit.
@@ -814,7 +814,7 @@ describe('runOnce — the close re-checks lock ownership before it runs', () => 
     const ctx = makeRunOnceContext({ tasks: [baseTask()], readLock: () => null }, calls);
     const result = await runOnce(ctx);
 
-    assert.deepEqual(result.outcome, { kind: 'dispatched', taskId: 'AU-1', closeExecuted: [] });
+    assert.deepEqual(result.outcome, { kind: 'dispatched', taskId: 'T-1', closeExecuted: [] });
     for (const step of [
       'scopeCheck',
       'openPr',
@@ -834,21 +834,21 @@ describe('runOnce — the close re-checks lock ownership before it runs', () => 
         tasks: [baseTask()],
         currentPid: 4242,
         readLock: () => ({
-          taskId: 'AU-1',
+          taskId: 'T-1',
           slot: 'dispatch-a',
           pid: 9999,
           startedAt: '2026-09-06T00:00:00.000Z',
           heartbeatAt: '2026-09-06T00:00:00.000Z',
           lane: LANE.LOCAL,
           attempt: 1,
-          branch: 'task/AU-1',
+          branch: 'task/T-1',
         }),
       },
       calls,
     );
     const result = await runOnce(ctx);
 
-    assert.deepEqual(result.outcome, { kind: 'dispatched', taskId: 'AU-1', closeExecuted: [] });
+    assert.deepEqual(result.outcome, { kind: 'dispatched', taskId: 'T-1', closeExecuted: [] });
     assert.ok(!calls.includes('scopeCheck'));
     assert.ok(!calls.includes('releaseSlot'));
   });
@@ -890,7 +890,7 @@ describe('runOnce — local-lane model readiness gate', () => {
     assert.deepEqual(result.outcome, {
       kind: 'blocked',
       reason: 'local-model-not-loaded',
-      taskId: 'AU-1',
+      taskId: 'T-1',
     });
     assert.deepEqual(calls, ['onLocalModelMissing']);
   });
@@ -941,7 +941,7 @@ describe('runOnce — local-lane model readiness gate', () => {
     assert.deepEqual(result.outcome, {
       kind: 'blocked',
       reason: 'permission-conflict',
-      taskId: 'AU-1',
+      taskId: 'T-1',
     });
     assert.ok(calls.includes('onBlock'));
     for (const taken of ['updateSlots', 'writeLock', 'beginAttempt', 'spawnWorker']) {
@@ -950,7 +950,7 @@ describe('runOnce — local-lane model readiness gate', () => {
   });
 
   // The same guard on the LOCAL lane, which now loads a settings source too (`--setting-sources
-  // user`). Measured AU-5 defect: with no `--setting-sources` the launch got the DEFAULT set, so
+  // user`). Measured T-5 defect: with no `--setting-sources` the launch got the DEFAULT set, so
   // the user file, the project file AND the click-approval overlay all reached a `--bare` worker.
   it('blocks a local task whose test command a loaded USER rule swallows, taking no slot', async () => {
     const calls: string[] = [];
@@ -966,7 +966,7 @@ describe('runOnce — local-lane model readiness gate', () => {
     assert.deepEqual(result.outcome, {
       kind: 'blocked',
       reason: 'permission-conflict',
-      taskId: 'AU-1',
+      taskId: 'T-1',
     });
     assert.ok(calls.includes('onBlock'));
     for (const taken of ['updateSlots', 'writeLock', 'beginAttempt', 'spawnWorker']) {
@@ -1050,7 +1050,7 @@ describe('runOnce — local-lane model readiness gate', () => {
     assert.ok(calls.includes('writeFrontierAddendum'));
     assert.equal(
       capturedArgs[capturedArgs.indexOf('--append-system-prompt-file') + 1],
-      '/dispatch/AU-1/intento-1/frontier-addendum.md',
+      '/dispatch/T-1/intento-1/frontier-addendum.md',
     );
   });
 
@@ -1145,7 +1145,7 @@ describe('runOnce — persisting the acquired slot', () => {
         name: 'dispatch-a',
         path: '/slots/dispatch-a',
         lane: LANE.LOCAL,
-        taskId: 'AU-1',
+        taskId: 'T-1',
         pid: 4242,
         lockfileHash: null,
       },
@@ -1160,7 +1160,7 @@ describe('runOnce — persisting the acquired slot', () => {
           name: 'dispatch-a',
           path: '/slots/dispatch-a',
           lane: LANE.FRONTIER,
-          taskId: 'AU-9',
+          taskId: 'T-9',
           pid: 99,
           lockfileHash: 'h',
         },
@@ -1174,14 +1174,14 @@ describe('runOnce — persisting the acquired slot', () => {
         },
       ],
     };
-    // AU-9 is listed and In Progress: a lock for a task the board does not carry reads as a
+    // T-9 is listed and In Progress: a lock for a task the board does not carry reads as a
     // cancellation, and the sweep would free the slot this test needs held by the other pass.
     const ctx = recordingUpdates(
       makeRunOnceContext(
         {
           tasks: [
             baseTask(),
-            baseTask({ id: 'AU-9', lane: LANE.FRONTIER, status: TASK_STATUS.IN_PROGRESS }),
+            baseTask({ id: 'T-9', lane: LANE.FRONTIER, status: TASK_STATUS.IN_PROGRESS }),
           ],
           slots: twoSlots,
         },
@@ -1192,7 +1192,7 @@ describe('runOnce — persisting the acquired slot', () => {
     await runOnce(ctx);
 
     assert.deepEqual(written[0].slots[0], twoSlots.slots[0]);
-    assert.equal(written[0].slots[1].taskId, 'AU-1');
+    assert.equal(written[0].slots[1].taskId, 'T-1');
   });
 });
 
@@ -1208,7 +1208,7 @@ describe('runOnce — the registry maintenance returns', () => {
           name: 'dispatch-a',
           path: '/slots/dispatch-a',
           lane: LANE.LOCAL,
-          taskId: 'AU-9',
+          taskId: 'T-9',
           pid: 1,
           lockfileHash: null,
         },
@@ -1226,7 +1226,7 @@ describe('runOnce — the registry maintenance returns', () => {
     assert.equal(result.outcome.kind, 'dispatched');
     assert.equal(
       written[0].slots[0].taskId,
-      'AU-1',
+      'T-1',
       'the freed slot must be handed to the new task',
     );
   });
@@ -1238,7 +1238,7 @@ describe('runOnce — the registry maintenance returns', () => {
           name: 'dispatch-a',
           path: '/slots/dispatch-a',
           lane: LANE.LOCAL,
-          taskId: 'AU-9',
+          taskId: 'T-9',
           pid: 1,
           lockfileHash: null,
         },
@@ -1262,7 +1262,7 @@ describe('runOnce — the registry maintenance returns', () => {
     await runOnce(ctx);
 
     const dispatchA = written[0].slots.find((slot) => slot.name === 'dispatch-a');
-    assert.equal(dispatchA?.taskId, 'AU-1', 'the released slot is the one the new task took');
+    assert.equal(dispatchA?.taskId, 'T-1', 'the released slot is the one the new task took');
     const dispatchB = written[0].slots.find((slot) => slot.name === 'dispatch-b');
     assert.equal(dispatchB?.taskId, null);
   });
@@ -1276,7 +1276,7 @@ describe('runOnce — the task branch is checked out in another slot', () => {
     const written: SlotRegistry[] = [];
     const ctx = recordingUpdates(
       makeRunOnceContext(
-        { tasks: [baseTask()], branchesCheckedOutElsewhere: ['task/AU-1'] },
+        { tasks: [baseTask()], branchesCheckedOutElsewhere: ['task/T-1'] },
         calls,
       ),
       written,
@@ -1284,7 +1284,7 @@ describe('runOnce — the task branch is checked out in another slot', () => {
 
     const result = await runOnce(ctx);
 
-    assert.deepEqual(result.outcome, { kind: 'waiting', reason: 'branch-in-use', taskId: 'AU-1' });
+    assert.deepEqual(result.outcome, { kind: 'waiting', reason: 'branch-in-use', taskId: 'T-1' });
     assert.ok(!calls.includes('spawnWorker'));
     assert.equal(written.at(-1)?.slots[0].taskId, null, 'the slot must go back to the pool');
   });
@@ -1294,7 +1294,7 @@ describe('runOnce — the task branch is checked out in another slot', () => {
   it('detaches the slot it hands back, so the branch is free for whoever holds it', async () => {
     const calls: string[] = [];
     const ctx = makeRunOnceContext(
-      { tasks: [baseTask()], branchesCheckedOutElsewhere: ['task/AU-1'] },
+      { tasks: [baseTask()], branchesCheckedOutElsewhere: ['task/T-1'] },
       calls,
     );
 
@@ -1340,7 +1340,7 @@ describe('runOnce — the acquisition-to-spawn span aborts cleanly', () => {
       assert.deepEqual(result.outcome, {
         kind: 'blocked',
         reason: 'dispatch-failed',
-        taskId: 'AU-1',
+        taskId: 'T-1',
       });
       assert.ok(calls.includes('removeLock'), 'the dispatch lock must not outlive the failed span');
       assert.ok(calls.includes('onDispatchFailure'), 'the task must say why it stopped');
@@ -1393,16 +1393,16 @@ describe('runOnce — the acquisition-to-spawn span aborts cleanly', () => {
 describe('runOnce — the board is re-read after maintenance', () => {
   it('dispatches a task whose dependency this very pass moved to Done', async () => {
     const calls: string[] = [];
-    const dependency = baseTask({ id: 'AU-2', status: TASK_STATUS.IN_PROGRESS });
-    const dependent = baseTask({ id: 'AU-3', dependsOn: ['AU-2'] });
+    const dependency = baseTask({ id: 'T-2', status: TASK_STATUS.IN_PROGRESS });
+    const dependent = baseTask({ id: 'T-3', dependsOn: ['T-2'] });
 
-    // The board as maintenance receives it: AU-2 is still In Progress. Its PR is merged, so the
+    // The board as maintenance receives it: T-2 is still In Progress. Its PR is merged, so the
     // sweep moves it to Done — and only a re-read shows that to guard 3.
     let swept = false;
     const ctx = makeRunOnceContext({ tasks: [dependency, dependent] }, calls);
     ctx.maintenance.gh = {
       isPrMerged: (branch) => {
-        if (branch === 'task/AU-2') {
+        if (branch === 'task/T-2') {
           swept = true;
           return true;
         }
@@ -1417,13 +1417,13 @@ describe('runOnce — the board is re-read after maintenance', () => {
     const result = await runOnce(ctx);
 
     assert.equal(result.outcome.kind, 'dispatched');
-    assert.deepEqual(result.maintenance.movedToDone, ['AU-2']);
+    assert.deepEqual(result.maintenance.movedToDone, ['T-2']);
   });
 
   it('still waits when the dependency is unfinished after the sweep', async () => {
     const calls: string[] = [];
-    const dependency = baseTask({ id: 'AU-2', status: TASK_STATUS.IN_PROGRESS });
-    const dependent = baseTask({ id: 'AU-3', dependsOn: ['AU-2'] });
+    const dependency = baseTask({ id: 'T-2', status: TASK_STATUS.IN_PROGRESS });
+    const dependent = baseTask({ id: 'T-3', dependsOn: ['T-2'] });
     const ctx = makeRunOnceContext({ tasks: [dependency, dependent] }, calls);
 
     const result = await runOnce(ctx);
@@ -1431,12 +1431,12 @@ describe('runOnce — the board is re-read after maintenance', () => {
     assert.deepEqual(result.outcome, {
       kind: 'waiting',
       reason: 'dependency-not-done',
-      taskId: 'AU-3',
+      taskId: 'T-3',
     });
   });
 });
 
-// ── AU-6.1: the "pass complete" log line must name WHICH task and WHY ─────────
+// ── T-6.1: the "pass complete" log line must name WHICH task and WHY ─────────
 //
 // Before this, `dispatch.ts` logged only the outcome KIND — every wait and every block collapsed
 // into the same bare word (`outcome=waiting`), so a task stuck behind an undeclared dependency
@@ -1444,22 +1444,22 @@ describe('runOnce — the board is re-read after maintenance', () => {
 describe('formatOutcome', () => {
   it('names the task and the reason for a waiting outcome', () => {
     assert.equal(
-      formatOutcome({ kind: 'waiting', reason: 'dependency-not-done', taskId: 'AU-6.1' }),
-      'waiting (AU-6.1: dependency-not-done)',
+      formatOutcome({ kind: 'waiting', reason: 'dependency-not-done', taskId: 'T-6.1' }),
+      'waiting (T-6.1: dependency-not-done)',
     );
   });
 
   it('names the task and the reason for a blocked outcome', () => {
     assert.equal(
-      formatOutcome({ kind: 'blocked', reason: 'security-path-on-local', taskId: 'AU-2' }),
-      'blocked (AU-2: security-path-on-local)',
+      formatOutcome({ kind: 'blocked', reason: 'security-path-on-local', taskId: 'T-2' }),
+      'blocked (T-2: security-path-on-local)',
     );
   });
 
   it('names the task for a dispatched outcome', () => {
     assert.equal(
-      formatOutcome({ kind: 'dispatched', taskId: 'AU-1', closeExecuted: [] }),
-      'dispatched (AU-1)',
+      formatOutcome({ kind: 'dispatched', taskId: 'T-1', closeExecuted: [] }),
+      'dispatched (T-1)',
     );
   });
 

@@ -274,7 +274,7 @@ export interface AssembleExecutorPromptInput {
 /**
  * Which of the two checkouts the worker is in, named rather than left to inference.
  *
- * Measured defect (AU-5, 2026-09-07): the executor's FIRST `Edit` targeted the MAIN checkout's copy
+ * Measured defect (T-5, 2026-09-07): the executor's FIRST `Edit` targeted the MAIN checkout's copy
  * of the file it had to change, not its slot's. It had read the repository root off the `File:` line
  * of the task block — which names the board file, and the board lives in the main checkout — and
  * nothing in the prompt said otherwise. `Edit(./**)` denied it (the cwd is the slot), so the attempt
@@ -368,7 +368,7 @@ function renderEnvelopeBlock(envelope: OperatingEnvelope, retry: RetryContext | 
     '### Scoped test command',
     envelope.testCommand,
     '',
-    // AU-3: measured — a worker piped this command through `grep`/`tail` to trim ts-jest noise and
+    // T-3: measured — a worker piped this command through `grep`/`tail` to trim ts-jest noise and
     // was DENIED. `Bash(<test command>:*)` grants only the declared command; Claude Code evaluates
     // each segment of a compound line separately, so the piped/appended segments carry no
     // permission of their own — and filtering the output buys nothing anyway, because the close
@@ -424,7 +424,7 @@ export function buildFrontierPrompt(taskId: string, retry?: RetryContext): strin
   return retry ? [entry, '', '---', '', renderRetryBlock(retry)].join('\n') : entry;
 }
 
-// ── AU-8, last point: the parent's one automated close attempt ─────────────────
+// ── T-8, last point: the parent's one automated close attempt ─────────────────
 //
 // `parent.ts`'s `deriveParentStatus` (rules 4/5) enqueues a Complex parent for exactly ONE close
 // attempt once every child reads `Done` — see that module's doc comment for the "exactly once"
@@ -452,14 +452,14 @@ export function buildFrontierPrompt(taskId: string, retry?: RetryContext): strin
  * three-level tree, a single maintenance pass can enqueue a great-parent (via `parent.ts`'s
  * `effectiveStatus`, which recomputes a parent-shaped child's status FRESH rather than trusting its
  * literal field) in the SAME pass a middle parent's own `Done` write has not landed yet
- * (`parentIds` sorts lexicographically, so `'AU-10'` is recomputed before `'AU-10.1'`). Reading the
+ * (`parentIds` sorts lexicographically, so `'T-10'` is recomputed before `'T-10.1'`). Reading the
  * literal status alone — this function's ORIGINAL behavior — answered `false` in that window, and a
  * dispatch that should have received the close-attempt brief got the ordinary decomposition one
  * instead. The default below preserves that literal check for a caller with nothing better (every
  * existing test, and every LEAF child, where literal and effective always agree); a caller that CAN
  * answer "effectively done" — `dispatch.ts` wires `parent.ts`'s `effectiveStatus` over
  * `maintenance.ts`'s `toDerivationNode`, the SAME derivation `recomputeParent` itself uses — must
- * pass it explicitly. This is the "two answers to one question" shape AU-4.1 measured for a task's
+ * pass it explicitly. This is the "two answers to one question" shape T-4.1 measured for a task's
  * base branch (`guards.ts`'s `resolveTaskBase`, now the ONE place that question is answered):
  * collapsed here the same way, by making the caller with the fuller answer supply it instead of a
  * second, independent computation drifting out of sync with the first.
@@ -501,14 +501,14 @@ export function isParentCloseAttempt(
  * fix" IS new implementation and this brief forbids it outright. `needs-guidance` is what turns a
  * finding into a `Blocked` a person can act on: the close reads the worker's own report text as the
  * `Blocked` comment (`entry.ts`'s `needsGuidanceQuestion(extractResultText(...))`, already wired —
- * AU-8 point 7 needed no new code, only this prompt telling the orchestrator to use it), so the
+ * T-8 point 7 needed no new code, only this prompt telling the orchestrator to use it), so the
  * verdict IS the actionable comment, not a summary of one.
  *
  * On a clean run the close-attempt's own acceptance criteria get ticked and the attempt finishes
  * normally, which the ALREADY-WIRED close then reads as success: `close.ts`'s `resolveBaseBranch`
  * delegates to `guards.ts`'s `taskBaseBranch`, which answers `main` for any task with no
  * `parentId` — the top-level parent itself — so the PR this close opens is `task/<taskId>` ->
- * `main` with no special-casing needed here (AU-8 point 5).
+ * `main` with no special-casing needed here (T-8 point 5).
  */
 export function buildParentCloseAttemptPrompt(taskId: string, retry?: RetryContext): string {
   const branch = `task/${taskId}`;

@@ -81,7 +81,7 @@ a prompt, which sets it to `In Progress` and follows the interactive harness flo
 #### Scenario: Naming a task in a prompt never queues it
 
 - **WHEN** a person opens a session naming an existing `To Do` task (for example "trabajemos
-  AU-12")
+  T-12")
 - **THEN** the orchestrator sets the task to `In Progress` directly; the task's state never passes
   through `Queued`
 
@@ -128,7 +128,7 @@ rather than against `main`.
 
 #### Scenario: A subtask is created against its parent
 
-- **WHEN** the orchestrator creates a subtask with `--parent AU-12`
+- **WHEN** the orchestrator creates a subtask with `--parent T-12`
 - **THEN** the subtask starts in `To Do`, its branch is created from the parent task's branch, and
   its eventual PR targets the parent's branch
 

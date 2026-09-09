@@ -1722,7 +1722,7 @@ export class CodeWriter {
    *
    * Resolution is decided against BOTH endpoints' GENERATED backend modules
    * (`isModuleGenerated`) — a YAML under `cliter/` is NOT evidence (12 of the
-   * 30 declared cross-BC references measured in AU-4.1 have one with no
+   * 30 declared cross-BC references measured in T-4.1 have one with no
    * generated module). Gating only the target was a measured defect: a
    * reverse candidate whose OWNER is ungenerated produced an entry naming an
    * undefined `<owner>Relations` identifier and a table key absent from

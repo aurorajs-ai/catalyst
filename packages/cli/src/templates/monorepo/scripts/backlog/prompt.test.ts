@@ -34,7 +34,7 @@ import {
 import { LANE, TASK_STATUS, TIER, type Board, type Task } from './types.js';
 
 const baseTask = (overrides: Partial<Task> = {}): Task => ({
-  id: 'AU-42',
+  id: 'T-42',
   status: TASK_STATUS.QUEUED,
   tier: 'minor',
   lane: LANE.LOCAL,
@@ -65,7 +65,7 @@ describe('buildHookPromptText', () => {
   // local worker read its task twice, in two formats, one of them describing an interactive Task
   // Gate it has no business walking.
   it('omits the task id, so the hook task block never fires inside the executor prompt', () => {
-    assert.ok(!buildHookPromptText(baseTask(), ['a.ts']).includes('AU-42'));
+    assert.ok(!buildHookPromptText(baseTask(), ['a.ts']).includes('T-42'));
   });
 
   it('drops a missing bc without leaving a stray space', () => {
@@ -248,11 +248,11 @@ describe('extractDelegationContract', () => {
 // ── envelope extraction from `backlog task view --plain` text ─────────────────
 
 describe('parseAcceptanceCriteria / parseDefinitionOfDone', () => {
-  // Verbatim `backlog task view AU-2 --plain` output (captured 2026-09-06), the real shape these
+  // Verbatim `backlog task view T-2 --plain` output (captured 2026-09-06), the real shape these
   // parsers must handle — checklist items numbered `#N`, a dashed underline under each heading,
   // and a blank line ending each section.
   const realTaskView = [
-    'Task AU-2 - Scratch inspection task',
+    'Task T-2 - Scratch inspection task',
     '==================================================',
     '',
     'Status: ○ To Do',
@@ -290,7 +290,7 @@ describe('parseAcceptanceCriteria / parseDefinitionOfDone', () => {
   });
 
   it('returns an empty array when a section heading is absent', () => {
-    assert.deepEqual(parseAcceptanceCriteria('Task AU-1\n\nNo sections here.\n'), []);
+    assert.deepEqual(parseAcceptanceCriteria('Task T-1\n\nNo sections here.\n'), []);
   });
 });
 
@@ -313,7 +313,7 @@ describe('parseLastComment', () => {
   });
 
   it('returns null when there is no Comments section', () => {
-    assert.equal(parseLastComment('Task AU-1\n\nNo comments here.\n'), null);
+    assert.equal(parseLastComment('Task T-1\n\nNo comments here.\n'), null);
   });
 
   it('keeps a multi-paragraph comment whole, stopping only at the next comment heading', () => {
@@ -381,7 +381,7 @@ describe('parseLastComment', () => {
 
 describe('assembleExecutorPrompt', () => {
   const baseInput = {
-    task: 'Task AU-42: fix session expiry redirect\nFile: /main/checkout/.backlog/tasks/au-42 - fix.md',
+    task: 'Task T-42: fix session expiry redirect\nFile: /main/checkout/.backlog/tasks/t-42 - fix.md',
     slotPath: '/main/checkout/.claude/worktrees/dispatch-a',
     mainCheckoutPath: '/main/checkout',
     hookOutputs: {
@@ -394,8 +394,8 @@ describe('assembleExecutorPrompt', () => {
       allowedFiles: ['a.ts'],
       forbiddenPaths: ['o-auth/', 'iam/'],
       testCommand: 'pnpm --filter backend test -- a.spec.ts',
-      taskId: 'AU-42',
-      editCommand: 'npx --loglevel=error tsx /repo/scripts/backlog/worker-edit.ts AU-42',
+      taskId: 'T-42',
+      editCommand: 'npx --loglevel=error tsx /repo/scripts/backlog/worker-edit.ts T-42',
       acceptanceCriteria: [
         { index: 1, text: 'Expired-token requests redirect to /login' },
         { index: 2, text: 'The redirect preserves the original path' },
@@ -404,7 +404,7 @@ describe('assembleExecutorPrompt', () => {
     },
   };
 
-  // Measured defect (AU-5, 2026-09-07): the executor's FIRST `Edit` targeted the MAIN checkout's
+  // Measured defect (T-5, 2026-09-07): the executor's FIRST `Edit` targeted the MAIN checkout's
   // copy of the file, not its slot's — it had inferred the repository root from the `File:` line of
   // the task block, which names the board file in the main checkout. `Edit(./**)` denied it (the cwd
   // is the slot), so the attempt spent turns on a denial for a path nothing had told it about:
@@ -475,7 +475,7 @@ describe('assembleExecutorPrompt', () => {
       const prompt = assembleExecutorPrompt(baseInput);
       assert.ok(prompt.includes(`${baseInput.envelope.editCommand} --check-ac <N>`));
       assert.ok(
-        !prompt.includes('backlog task edit AU-42'),
+        !prompt.includes('backlog task edit T-42'),
         'the ungranted raw CLI write must not be advertised',
       );
     });
@@ -486,7 +486,7 @@ describe('assembleExecutorPrompt', () => {
       const prompt = assembleExecutorPrompt(baseInput);
       assert.ok(prompt.includes(`${baseInput.envelope.editCommand} --view`));
       assert.ok(
-        !prompt.includes('backlog task view AU-42'),
+        !prompt.includes('backlog task view T-42'),
         'the ungranted raw CLI read must not be advertised',
       );
     });
@@ -550,12 +550,12 @@ describe('assembleExecutorPrompt', () => {
     assert.ok(prompt.includes('(none)'));
   });
 
-  // AU-3: measured — a worker piped the declared test command through `grep`/`tail` to trim
+  // T-3: measured — a worker piped the declared test command through `grep`/`tail` to trim
   // ts-jest noise and was DENIED: `Bash(<test command>:*)` grants only the declared command, and
   // Claude Code evaluates each segment of a compound line separately, so the piped segments carry
   // no permission of their own. Filtering the output bought nothing anyway — the close runs the
   // SAME bare command again afterwards. Nothing in the envelope said any of this.
-  describe('the bare-test-command instruction (AU-3)', () => {
+  describe('the bare-test-command instruction (T-3)', () => {
     it('tells the worker to run the declared test command with no pipes, &&, redirections or cd', () => {
       const prompt = assembleExecutorPrompt(baseInput);
       assert.match(prompt, /EXACTLY as written/);
@@ -578,27 +578,27 @@ describe('assembleExecutorPrompt', () => {
 
 describe('buildFrontierPrompt', () => {
   it('is the bare deterministic entry on the first attempt', () => {
-    assert.equal(buildFrontierPrompt('AU-12'), 'trabajemos AU-12');
+    assert.equal(buildFrontierPrompt('T-12'), 'trabajemos T-12');
   });
 
   it('appends the prior Blocked comment and reviewer findings on a retry', () => {
-    const prompt = buildFrontierPrompt('AU-12', {
+    const prompt = buildFrontierPrompt('T-12', {
       blockedComment: 'scope-check-failed: tocó packages/cli/',
       reviewerFindings: 'VERDICT: fail — el test no falla si rompes la lógica',
     });
 
-    assert.ok(prompt.startsWith('trabajemos AU-12'));
+    assert.ok(prompt.startsWith('trabajemos T-12'));
     assert.ok(prompt.includes('scope-check-failed: tocó packages/cli/'));
     assert.ok(prompt.includes('el test no falla si rompes la lógica'));
   });
 
   it('reuses the same retry block the local lane renders, not a second copy of it', () => {
     const retry = { blockedComment: 'motivo previo' };
-    assert.ok(buildFrontierPrompt('AU-12', retry).includes(renderRetryBlock(retry)));
+    assert.ok(buildFrontierPrompt('T-12', retry).includes(renderRetryBlock(retry)));
   });
 });
 
-// ── AU-8, last point: the parent's one automated close attempt ────────────────
+// ── T-8, last point: the parent's one automated close attempt ────────────────
 //
 // A Complex parent's own work is the decomposition plus, once every subtask has merged into
 // `task/<parentId>`, a FINAL close — see `parent.ts`'s rules 4/5 for the "exactly once" derivation
@@ -615,52 +615,52 @@ const board = (tasks: Task[]): Board => ({
 
 describe('isParentCloseAttempt', () => {
   it('is true for a Complex parent whose children are all Done', () => {
-    const parent = baseTask({ id: 'AU-10', tier: TIER.COMPLEX });
-    const child = baseTask({ id: 'AU-11', parentId: 'AU-10', status: TASK_STATUS.DONE });
+    const parent = baseTask({ id: 'T-10', tier: TIER.COMPLEX });
+    const child = baseTask({ id: 'T-11', parentId: 'T-10', status: TASK_STATUS.DONE });
     assert.equal(isParentCloseAttempt(parent, board([parent, child])), true);
   });
 
   it('is false while any child is still short of Done', () => {
-    const parent = baseTask({ id: 'AU-10', tier: TIER.COMPLEX });
-    const done = baseTask({ id: 'AU-11', parentId: 'AU-10', status: TASK_STATUS.DONE });
+    const parent = baseTask({ id: 'T-10', tier: TIER.COMPLEX });
+    const done = baseTask({ id: 'T-11', parentId: 'T-10', status: TASK_STATUS.DONE });
     const inProgress = baseTask({
-      id: 'AU-12',
-      parentId: 'AU-10',
+      id: 'T-12',
+      parentId: 'T-10',
       status: TASK_STATUS.IN_PROGRESS,
     });
     assert.equal(isParentCloseAttempt(parent, board([parent, done, inProgress])), false);
   });
 
   it('is false for a task with no children — it is not a parent at all', () => {
-    const task = baseTask({ id: 'AU-10', tier: TIER.COMPLEX });
+    const task = baseTask({ id: 'T-10', tier: TIER.COMPLEX });
     assert.equal(isParentCloseAttempt(task, board([task])), false);
   });
 
   it('is false for a non-Complex parent, even with every child Done', () => {
-    const parent = baseTask({ id: 'AU-10', tier: TIER.MEDIUM });
-    const child = baseTask({ id: 'AU-11', parentId: 'AU-10', status: TASK_STATUS.DONE });
+    const parent = baseTask({ id: 'T-10', tier: TIER.MEDIUM });
+    const child = baseTask({ id: 'T-11', parentId: 'T-10', status: TASK_STATUS.DONE });
     assert.equal(isParentCloseAttempt(parent, board([parent, child])), false);
   });
 
   it('is false for a parent carrying no tier at all (an untriaged board entry)', () => {
-    const parent = baseTask({ id: 'AU-10', tier: undefined });
-    const child = baseTask({ id: 'AU-11', parentId: 'AU-10', status: TASK_STATUS.DONE });
+    const parent = baseTask({ id: 'T-10', tier: undefined });
+    const child = baseTask({ id: 'T-11', parentId: 'T-10', status: TASK_STATUS.DONE });
     assert.equal(isParentCloseAttempt(parent, board([parent, child])), false);
   });
 
   // Defect 11 (2026-09-08): for a three-level tree, a child that is ITSELF a parent can be
   // EFFECTIVELY done (parent.ts's effectiveStatus, recomputed fresh from ITS OWN children) one
   // maintenance pass before its own literal board status is written back — parentIds sorts
-  // lexicographically, so a great-parent like 'AU-10' is recomputed before a middle parent like
-  // 'AU-10.1'. The default (no override) still reads the literal field, for a caller with nothing
+  // lexicographically, so a great-parent like 'T-10' is recomputed before a middle parent like
+  // 'T-10.1'. The default (no override) still reads the literal field, for a caller with nothing
   // better; a caller that CAN answer "effectively done" must be able to override it.
   it("defaults to a child's literal status, but a caller can override it with an effective check", () => {
-    const parent = baseTask({ id: 'AU-10', tier: TIER.COMPLEX });
+    const parent = baseTask({ id: 'T-10', tier: TIER.COMPLEX });
     // A middle parent whose own children are all Done and whose own PR merged is EFFECTIVELY Done,
     // even though its literal board status still reads In Progress this same pass.
     const middle = baseTask({
-      id: 'AU-10.1',
-      parentId: 'AU-10',
+      id: 'T-10.1',
+      parentId: 'T-10',
       tier: TIER.COMPLEX,
       status: TASK_STATUS.IN_PROGRESS,
     });
@@ -672,7 +672,7 @@ describe('isParentCloseAttempt', () => {
       'the default literal check must not fabricate a Done it cannot see on the board',
     );
     assert.equal(
-      isParentCloseAttempt(parent, boardState, (child) => child.id === 'AU-10.1'),
+      isParentCloseAttempt(parent, boardState, (child) => child.id === 'T-10.1'),
       true,
       'an injected effective-status check must decide instead of the literal field',
     );
@@ -681,44 +681,44 @@ describe('isParentCloseAttempt', () => {
 
 describe('buildParentCloseAttemptPrompt', () => {
   it('is deterministic — the SAME fixed brief regardless of the task id', () => {
-    const promptA = buildParentCloseAttemptPrompt('AU-10');
-    const promptB = buildParentCloseAttemptPrompt('AU-99').replaceAll('AU-99', 'AU-10');
+    const promptA = buildParentCloseAttemptPrompt('T-10');
+    const promptB = buildParentCloseAttemptPrompt('T-99').replaceAll('T-99', 'T-10');
     assert.equal(promptA, promptB);
   });
 
   it('opens with the deterministic entry the harness Task Gate recognises', () => {
-    assert.ok(buildParentCloseAttemptPrompt('AU-10').startsWith('trabajemos AU-10'));
+    assert.ok(buildParentCloseAttemptPrompt('T-10').startsWith('trabajemos T-10'));
   });
 
   it('states plainly this is NOT the task-derived brief — the description below is not the job', () => {
-    const prompt = buildParentCloseAttemptPrompt('AU-10');
+    const prompt = buildParentCloseAttemptPrompt('T-10');
     assert.match(prompt, /brief fijo/i);
     assert.match(prompt, /no.*(implementación nueva|new implementation)/i);
   });
 
   it('names the accumulated diff on the parent branch as what gets reviewed', () => {
-    assert.match(buildParentCloseAttemptPrompt('AU-10'), /task\/AU-10/);
+    assert.match(buildParentCloseAttemptPrompt('T-10'), /task\/T-10/);
   });
 
   it('instructs ticking tasks.md with evidence, never writing new implementation', () => {
-    const prompt = buildParentCloseAttemptPrompt('AU-10');
+    const prompt = buildParentCloseAttemptPrompt('T-10');
     assert.match(prompt, /tasks\.md/);
     assert.match(prompt, /evidencia|evidence/i);
   });
 
   it('routes any confirmed finding to needs-guidance instead of a self-fix (no new implementation allowed)', () => {
-    const prompt = buildParentCloseAttemptPrompt('AU-10');
+    const prompt = buildParentCloseAttemptPrompt('T-10');
     assert.match(prompt, /needs-guidance/);
   });
 
   it('appends the retry block on a retry, exactly like the standard frontier prompt', () => {
     const retry = { blockedComment: 'scope-check-failed: tocó packages/cli/' };
-    const prompt = buildParentCloseAttemptPrompt('AU-10', retry);
+    const prompt = buildParentCloseAttemptPrompt('T-10', retry);
     assert.ok(prompt.includes(renderRetryBlock(retry)));
   });
 
   it('has no retry block on a first attempt', () => {
-    assert.ok(!buildParentCloseAttemptPrompt('AU-10').includes('Retry — this attempt continues'));
+    assert.ok(!buildParentCloseAttemptPrompt('T-10').includes('Retry — this attempt continues'));
   });
 });
 
@@ -743,14 +743,14 @@ describe('buildFrontierAddendum', () => {
   const rendered = (): string =>
     buildFrontierAddendum({
       template,
-      taskId: 'AU-42',
+      taskId: 'T-42',
       mainCheckoutPath: '/Users/carlos/repo',
       slotPath: '/Users/carlos/repo/.claude/worktrees/dispatch-b',
     });
 
   it('renders the wrapper command bound to this attempt task id', () => {
     assert.ok(
-      rendered().includes('/Users/carlos/repo/scripts/backlog/worker-edit.ts AU-42 --check-ac <N>'),
+      rendered().includes('/Users/carlos/repo/scripts/backlog/worker-edit.ts T-42 --check-ac <N>'),
     );
   });
 
@@ -759,7 +759,7 @@ describe('buildFrontierAddendum', () => {
   });
 
   it('names the task id wherever the template asked for it', () => {
-    assert.match(rendered(), /AU-42 to `In Progress`/);
+    assert.match(rendered(), /T-42 to `In Progress`/);
   });
 
   // Same measured defect as the local envelope's working-directory block: the worker had no way to
@@ -780,7 +780,7 @@ describe('buildFrontierAddendum', () => {
       () =>
         buildFrontierAddendum({
           template: 'see {{BRANCH_NAME}}',
-          taskId: 'AU-42',
+          taskId: 'T-42',
           mainCheckoutPath: '/repo',
           slotPath: '/repo/.claude/worktrees/dispatch-b',
         }),
@@ -806,7 +806,7 @@ describe('the shipped frontier addendum template', () => {
       ),
       'utf8',
     ),
-    taskId: 'AU-7',
+    taskId: 'T-7',
     mainCheckoutPath: '/main/checkout',
     slotPath: '/main/checkout/.claude/worktrees/dispatch-b',
   });
@@ -818,7 +818,7 @@ describe('the shipped frontier addendum template', () => {
   it('carries the wrapper command bound to this task, and its four flags', () => {
     for (const flag of ['--check-ac', '--append-notes', '--plan', '--view']) {
       assert.ok(
-        rendered.includes(`/main/checkout/scripts/backlog/worker-edit.ts AU-7 ${flag}`),
+        rendered.includes(`/main/checkout/scripts/backlog/worker-edit.ts T-7 ${flag}`),
         `missing ${flag}`,
       );
     }
@@ -829,7 +829,7 @@ describe('the shipped frontier addendum template', () => {
   // `--title`/`--desc` are deliberately EXCLUDED from this list: `--subtask` legitimately accepts
   // them (see the next `it`), so they are no longer a flag the wrapper refuses outright — only a
   // flag it refuses when it rewrites the worker's OWN task, which the addendum's `--subtask`
-  // example never does (its `-p`/target is the new subtask, not AU-7 itself).
+  // example never does (its `-p`/target is the new subtask, not T-7 itself).
   it('never names a flag the wrapper refuses', () => {
     for (const refused of ['--status', '--acceptance-criteria', '--dod']) {
       assert.ok(!rendered.includes(refused), `the addendum must not advertise ${refused}`);
@@ -841,7 +841,7 @@ describe('the shipped frontier addendum template', () => {
   // past guard 1 — passing `--parent` instead of relying on the wrapper's own binding.
   it('documents --subtask and forbids --parent', () => {
     assert.ok(
-      rendered.includes(`/main/checkout/scripts/backlog/worker-edit.ts AU-7 --subtask`),
+      rendered.includes(`/main/checkout/scripts/backlog/worker-edit.ts T-7 --subtask`),
       'missing --subtask example',
     );
     assert.match(rendered, /Never pass `--parent`/);
@@ -860,7 +860,7 @@ describe('the shipped frontier addendum template', () => {
     assert.match(flat, /do not treat its directory as your repository root/i);
   });
 
-  // AU-3: same measured defect as the local envelope (see prompt.test.ts's "bare-test-command"
+  // T-3: same measured defect as the local envelope (see prompt.test.ts's "bare-test-command"
   // block above) — a frontier orchestrator has no envelope block naming its test command at all,
   // so the instruction has to live in the addendum's static prose instead.
   it('tells the worker to run its test command with no pipes, &&, redirections or cd', () => {
@@ -868,7 +868,7 @@ describe('the shipped frontier addendum template', () => {
     assert.match(rendered, /no pipes, no `&&`, no redirections, no `cd`/);
   });
 
-  // AU-3: measured — the frontier worker read the skills describing `path:sdd` and then
+  // T-3: measured — the frontier worker read the skills describing `path:sdd` and then
   // implemented directly, skipping the SDD flow entirely: no `openspec/changes/<name>` was ever
   // created. `CLAUDE.md`'s Medium-tier rule ("RECOMMEND SDD and let the user choose") does not
   // resolve headless — there is no user to ask — so the addendum has to say the label decides.
@@ -880,7 +880,7 @@ describe('the shipped frontier addendum template', () => {
     assert.match(flat, /needs-guidance/);
   });
 
-  // AU-3: the same run edited `backend/src/@app/iam/**` (a security surface) with no
+  // T-3: the same run edited `backend/src/@app/iam/**` (a security surface) with no
   // `/security-review` pass — the root `CLAUDE.md`'s security gate has no person to trigger it
   // headless either.
   it('requires a /security-review pass before finishing when the diff touches the security surface', () => {
@@ -889,7 +889,7 @@ describe('the shipped frontier addendum template', () => {
     assert.match(rendered, /iam\//);
   });
 
-  // AU-6: measured four `--subtask` invocations out of five DENIED by the Bash permission matcher
+  // T-6: measured four `--subtask` invocations out of five DENIED by the Bash permission matcher
   // for `--desc $'…\n…'` — `$'` reads to it as a `$` expansion, not a quoted literal. The addendum
   // may still WARN about that quoting in prose (hence no blanket "no $'" assertion) — what it must
   // never do again is MODEL it as the copy-paste example.
@@ -901,7 +901,7 @@ describe('the shipped frontier addendum template', () => {
     assert.match(rendered, /--desc-file/);
   });
 
-  // AU-6: the split subtasks of a Complex task's SDD design phase implement an EXISTING OpenSpec
+  // T-6: the split subtasks of a Complex task's SDD design phase implement an EXISTING OpenSpec
   // change — a subtask labelled path:sdd must run /opsx:apply on it, never re-propose it.
   it('says path:sdd on an existing OpenSpec change means /opsx:apply, never a second /opsx:propose', () => {
     const flat = rendered.replace(/\s+/g, ' ');

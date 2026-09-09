@@ -298,13 +298,13 @@ export function realMaintenanceFs(mainCheckoutPath: string, repoRoot: string) {
     },
     removeLock: (taskId: string): void => releaseLock(dispatchDir, taskId),
     /**
-     * AU-8 point 10's fourth orphan check: whether `.backlog/.dispatch/<taskId>/` exists at all —
+     * T-8 point 10's fourth orphan check: whether `.backlog/.dispatch/<taskId>/` exists at all —
      * the same directory `createAttemptDir` opens BEFORE a worker starts. A task the dispatcher has
      * ever touched keeps this directory forever (it is gitignored, not cleaned up), so its presence
      * means "this task WAS dispatched", independent of whether any lock or slot survives today.
      */
     hasAttemptDir: (taskId: string): boolean => fs.existsSync(path.join(dispatchDir, taskId)),
-    // AU-8 defect 3: the durable enqueue-time marker, filesystem-backed like everything else under
+    // T-8 defect 3: the durable enqueue-time marker, filesystem-backed like everything else under
     // `.backlog/.dispatch/` — see `attempt.ts`'s own JSDoc on both functions.
     hasCloseAttemptBeenEnqueued: (taskId: string): boolean =>
       hasCloseAttemptBeenEnqueued(dispatchDir, taskId),
@@ -342,8 +342,8 @@ const GH_ENV_DENY = new Set([
 /**
  * The parent environment minus the four keys `gh` prefers over its own keyring login.
  *
- * Measured defect (AU-5, 2026-09-07, real e2e, close attempt 2): the dispatcher's own `gh pr view
- * task/AU-5` failed with `HTTP 401: Bad credentials`. The reconciler process inherits the developer
+ * Measured defect (T-5, 2026-09-07, real e2e, close attempt 2): the dispatcher's own `gh pr view
+ * task/T-5` failed with `HTTP 401: Bad credentials`. The reconciler process inherits the developer
  * shell's `GITHUB_TOKEN`, which is stale on this machine, and `gh` prefers an env token over its
  * keyring login even when that login is valid (`GITHUB_TOKEN= gh auth status` on the same machine
  * showed "Logged in to github.com account … (keyring)" throughout). Workers already run with every
@@ -386,7 +386,7 @@ export function realGh(repoRoot: string, run: GhRunner = defaultGhRunner) {
       }
     },
     /**
-     * AU-8 point 3: the branch's most recent PR state (`OPEN`, `CLOSED`, `MERGED`), or `null` when
+     * T-8 point 3: the branch's most recent PR state (`OPEN`, `CLOSED`, `MERGED`), or `null` when
      * `gh` reports no PR at all (or is unavailable/unauthenticated — the same fail-closed reading
      * `isPrMerged` gives). Feeds `maintenance.ts`'s step 3b revert comment, so a person can tell a
      * merged PR the sweep has not yet caught up to apart from one GitHub genuinely never merged.
@@ -404,7 +404,7 @@ export function realGh(repoRoot: string, run: GhRunner = defaultGhRunner) {
       }
     },
     /**
-     * AU-8 defect 1's tri-state answer — see `MaintenanceGh.mergedState`'s own JSDoc for why this
+     * T-8 defect 1's tri-state answer — see `MaintenanceGh.mergedState`'s own JSDoc for why this
      * cannot reuse `isPrMerged`'s boolean or `prState`'s `string | null` for the decision.
      *
      * Deliberately asks `gh pr list --head <branch> --state all`, NOT `gh pr view <branch>`: `pr
@@ -452,7 +452,7 @@ export function realGh(repoRoot: string, run: GhRunner = defaultGhRunner) {
  * Renders a failed `execFileSync` into a message that carries the child's actual stderr, not just
  * the generic "Command failed: <cmd>" `error.message` gives on its own.
  *
- * Measured defect (AU-5, 2026-09-07): every dispatcher-owned `backlog`/`git` write ran with stderr
+ * Measured defect (T-5, 2026-09-07): every dispatcher-owned `backlog`/`git` write ran with stderr
  * explicitly silenced (`stdio: 'ignore'`, or `['ignore', 'pipe', 'ignore']`), so a failed
  * `-s In Progress` edit surfaced as exit 1 with `stderr: null` — the one piece of text that would
  * have named the real cause (a second reconciler pass already touching the same task) was thrown
@@ -473,7 +473,7 @@ export function describeExecFailure(error: unknown): string {
 
 /**
  * Backlog.md's own wording for "another process holds this task's lock right now" (verified
- * against the real CLI's stderr, AU-5's measured e2e run). Matched case-insensitively against the
+ * against the real CLI's stderr, T-5's measured e2e run). Matched case-insensitively against the
  * FULL failure message — `describeExecFailure` folds stderr into it — never against a raw
  * `error.message` alone, which for a silenced `execFileSync` carries only "Command failed: …".
  */
@@ -523,9 +523,9 @@ function defaultBlockingSleep(ms: number): void {
  * Retries a dispatcher-owned `backlog` WRITE when Backlog.md's per-task lock is held by someone
  * else at that exact instant — a person editing the same task, or a second reconciler pass.
  *
- * Measured defect (AU-5, 2026-09-07, real e2e): the dispatcher's own `task edit AU-5 -s In Progress`
+ * Measured defect (T-5, 2026-09-07, real e2e): the dispatcher's own `task edit T-5 -s In Progress`
  * collided with the lock `onStatusChange` holds for the length of its callback and failed outright
- * with `AU-5 is being modified by another process; retry if appropriate.` The callback line is now
+ * with `T-5 is being modified by another process; retry if appropriate.` The callback line is now
  * fixed to detach its stdio so the hold is brief, but the dispatcher must still tolerate the
  * instant a person or a second reconciler holds it — hence this bounded, linear-backoff retry.
  *
@@ -594,12 +594,12 @@ const defaultBacklogRun: NonNullable<RealBacklogDeps['run']> = (args, options) =
  * writes (it already tracks that via the per-task lock and the single-flight lock), but because the
  * `onStatusChange` callback THIS EDIT FIRES inherits whatever env the `backlog` CLI child ran with.
  * Without the sentinel, that nested invocation had no way to tell a dispatcher-owned write apart
- * from a genuine human one — see `entry.ts`'s `isDispatcherOwnedCallback`, and the measured AU-5
+ * from a genuine human one — see `entry.ts`'s `isDispatcherOwnedCallback`, and the measured T-5
  * defect in `dispatch.test.ts`'s "the dispatcher-owned write sentinel" suite.
  *
  * Every write also goes through `withBoardWriteRetry`: Backlog.md holds the SAME per-task lock a
  * person or a second reconciler pass can be holding at this exact instant — see that function's own
- * header for the measured AU-5 defect this closes.
+ * header for the measured T-5 defect this closes.
  */
 export function realBacklog(mainCheckoutPath: string, deps: RealBacklogDeps = {}) {
   const run = deps.run ?? defaultBacklogRun;
@@ -734,7 +734,7 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
         run('git', ['ls-remote', '--exit-code', '--heads', 'origin', branch], mainCheckoutPath);
         return true;
       } catch {
-        return false; // absent on both — the legitimate "never pushed" case AU-8 point 7 relies on.
+        return false; // absent on both — the legitimate "never pushed" case T-8 point 7 relies on.
       }
     },
     deleteLocalBranch: (branch: string): void => {
@@ -850,7 +850,7 @@ export interface BuildCloseRunnersInput {
    */
   boardComplete: boolean;
   /**
-   * `lanes.json`'s `attempts` cap (AU-8 point 6) — threaded into `openPr`'s composed PR body
+   * `lanes.json`'s `attempts` cap (T-8 point 6) — threaded into `openPr`'s composed PR body
    * alongside the attempt number, so a reviewer reading the PR sees "intento 2 de 3" rather than a
    * bare count with no ceiling to judge it against. Optional so a caller with no lane config in
    * hand (every existing test fixture) still gets `buildPrCreateArgs`'s own fallback.
@@ -1082,7 +1082,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         // still owns the slot.
         //
         // The failure is rendered with the child's stderr: `execFileSync`'s own `error.message` is
-        // "Command failed: claude -p …", and the AU-5 run's `review.md` said exactly that and
+        // "Command failed: claude -p …", and the T-5 run's `review.md` said exactly that and
         // nothing more — the auth error that explained it was in the stderr nobody printed.
         run: (command, args) => {
           try {
@@ -1139,7 +1139,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         // the push above already updated it. Creating a second one is impossible (`gh` refuses) —
         // asking first is what turns that refusal into the reuse it should always have been.
         // `env: ghEnv()` on every gh call below: see `ghEnv`'s own header for the measured 401 this
-        // closes (AU-5, 2026-09-07) — without it, a stale `GITHUB_TOKEN` in the dispatcher's shell
+        // closes (T-5, 2026-09-07) — without it, a stale `GITHUB_TOKEN` in the dispatcher's shell
         // outranks `gh`'s own keyring login.
         const existing = findOpenPrUrl({
           branch,
@@ -1153,7 +1153,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         }
 
         const title = buildPrTitle(task.id, parseTaskTitle(readTask()));
-        // AU-8 point 6: the board text re-read right here (never the launch-time snapshot, which a
+        // T-8 point 6: the board text re-read right here (never the launch-time snapshot, which a
         // worker's own notes/plan have moved past) becomes the PR's composed body via
         // `buildPrCreateArgs`'s `taskText` — omitting it falls back to the legacy one-line body,
         // which is exactly the gap this call site is closing.
@@ -1332,7 +1332,7 @@ export interface TickOwnedDodDeps {
  * reason to fail a close that already proved the thing.
  *
  * Goes through `withBoardWriteRetry` like every other dispatcher-owned write: a `--check-dod` tick
- * can race the SAME per-task lock a status edit or a person's own edit just took (measured AU-5
+ * can race the SAME per-task lock a status edit or a person's own edit just took (measured T-5
  * defect, see that function's header). A failure that survives every retry still only logs — this
  * tick was always best-effort, and that does not change because the failure now took longer to
  * surface.
@@ -1364,7 +1364,7 @@ export function tickOwnedDod(
   for (const item of findOwnedDefinitionOfDone(taskText, pattern)) {
     try {
       // A `task edit`, so it runs with the same dispatcher-owned-write sentinel `realBacklog` uses —
-      // see `isDispatcherOwnedCallback` (entry.ts) and the measured AU-5 defect this closes.
+      // see `isDispatcherOwnedCallback` (entry.ts) and the measured T-5 defect this closes.
       withBoardWriteRetry(
         `backlog task edit ${taskId} --check-dod ${item.index}`,
         () => run(taskId, item.index),
@@ -1527,7 +1527,7 @@ function buildLocalExecutorPrompt(
   return assembleExecutorPrompt({
     task: taskText,
     // Named in the prompt because the worker cannot infer it: the task text carries the BOARD
-    // file's path, which lives in the main checkout — and the AU-5 executor read that as its
+    // file's path, which lives in the main checkout — and the T-5 executor read that as its
     // repository root and aimed its first `Edit` there.
     slotPath: slotDir,
     mainCheckoutPath,
@@ -1800,7 +1800,7 @@ async function main(): Promise<void> {
   // Backlog.md sets. `shouldDispatchFromCallback` only ever suppressed task SELECTION — maintenance
   // ran unconditionally underneath it — so this nested invocation used to run its own maintenance
   // sweep (a `.backlog` git commit among other things) concurrently with the pass that made the
-  // write and was still mid-dispatch in the SAME checkout. That race is the measured AU-5 defect:
+  // write and was still mid-dispatch in the SAME checkout. That race is the measured T-5 defect:
   // two passes committing `.backlog` in the same checkout failed with git exit 128, and the
   // dispatcher-owned edits that followed then failed too, with no visible cause. This exits before
   // any of that runs — a genuine human callback (no sentinel) and the launchd timer / `gh`-poll
@@ -1909,7 +1909,7 @@ async function runPass(input: RunPassInput) {
   const maintenance: MaintenanceContext = {
     now: Date.now(),
     ttlMs: LOCK_TTL_MS,
-    // AU-8 point 5/10: `lanes.json`'s `orphanInProgressThresholdHours` converted to ms — the sweep's
+    // T-8 point 5/10: `lanes.json`'s `orphanInProgressThresholdHours` converted to ms — the sweep's
     // step 3c (an orphan `In Progress` task) is gated on this being SET, so without this line the
     // step never runs at all (see `MaintenanceContext.orphanInProgressThresholdMs`'s own JSDoc).
     // Defect 12 (2026-09-08): the conversion goes through `resolveOrphanInProgressThresholdMs`
@@ -1942,7 +1942,7 @@ async function runPass(input: RunPassInput) {
   // Fetch before reading the remote branch list: a stale list makes a retry look like a first
   // dispatch, which branches fresh off `origin/main` and abandons the previous attempt's work.
   //
-  // This list now decides more than a base ref (AU-14, 2026-09-08): `guards.ts`'s guard 4b reads it
+  // This list now decides more than a base ref (T-14, 2026-09-08): `guards.ts`'s guard 4b reads it
   // to refuse a subtask whose parent branch is missing, BEFORE anything else runs. A stale list can
   // therefore produce a false BLOCK (a branch that IS on the remote reads as missing here) as much
   // as it can a false PASS (a branch pruned on the remote is still present in a stale local
@@ -1974,7 +1974,7 @@ async function runPass(input: RunPassInput) {
       .map((line) => line.trim().replace(/^origin\//, ''))
       .filter(Boolean);
   } catch (error) {
-    // Silent before AU-14: an empty list used to mean "branch off origin/main", a fallback the
+    // Silent before T-14: an empty list used to mean "branch off origin/main", a fallback the
     // pass just ran with. Now it means EVERY subtask on the board is refused by guard 4b with a
     // cause that names a branch which may well already be on the remote — so a swallowed failure
     // here left nobody able to tell a genuine missing branch from `git branch -r` itself failing.
@@ -2070,7 +2070,7 @@ async function runPass(input: RunPassInput) {
         return buildLocalExecutorPrompt(mainCheckoutPath, repoRoot, task, attempt);
       }
       const retry = readRetryContext(mainCheckoutPath, task.id, attempt);
-      // AU-8, last point: a Complex parent whose children are all Done gets the FIXED close-attempt
+      // T-8, last point: a Complex parent whose children are all Done gets the FIXED close-attempt
       // brief instead of the task-derived entry below — read against `tasksById` as it stands at
       // THIS call (kept current by `reloadTasks` above, never the snapshot `runPass` started with),
       // since `runOnce` calls `buildPrompt` only after its own post-maintenance reload. See
