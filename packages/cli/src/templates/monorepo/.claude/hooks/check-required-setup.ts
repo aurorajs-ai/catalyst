@@ -18,7 +18,6 @@
  * check reads the merge, not the tracked file, and reports the override.
  *
  * Required plugins (see also `.claude/settings.json` enabledPlugins):
- *   - engram@engram                       → persistent memory (custom marketplace)
  *   - superpowers@claude-plugins-official → base skills + TDD discipline
  *   - code-review@claude-plugins-official → Quality Gate verification (/code-review)
  *   - ste100@codely                       → the ASD-STE100 output style (custom marketplace)
@@ -58,7 +57,6 @@ export interface RequiredPlugin {
 }
 
 export const REQUIRED: RequiredPlugin[] = [
-  { id: 'engram@engram', why: 'memoria persistente', marketplace: 'Gentleman-Programming/engram' },
   { id: 'superpowers@claude-plugins-official', why: 'skills base + TDD' },
   { id: 'code-review@claude-plugins-official', why: 'verificación Quality Gate' },
   {

@@ -4,7 +4,7 @@
  * Strategy: gridster cannot be mounted in JSDOM (NG0103 injection errors with the
  * zoneless provider), so the testable contract is extracted into pure helper
  * functions and tested here. The component itself is verified by code-review +
- * smoke test (per the Jest + Angular ESM limitation documented in engram).
+ * smoke test.
  *
  * Covers:
  *   - 6.1 Renders persisted items at their geometry

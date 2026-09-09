@@ -367,9 +367,6 @@ Bash(pnpm --filter * exec prettier --check)  Bash(pnpm --filter * exec prettier 
 Bash(pnpm --filter * exec tsc --noEmit)  Bash(pnpm --filter * exec tsc --noEmit *)
 Bash(pnpm --filter * db:generate)  Bash(pnpm --filter * db:generate *)
 Bash(pnpm --filter * db:check)  Bash(pnpm --filter * db:check *)
-mcp__plugin_engram_engram__mem_search  mcp__plugin_engram_engram__mem_context
-mcp__plugin_engram_engram__mem_save  mcp__plugin_engram_engram__mem_session_summary
-mcp__plugin_engram_engram__mem_get_observation
 ```
 
 The file tools are path-scoped to the slot like the local lane's, plus the two tools an orchestrator
@@ -385,11 +382,6 @@ stages, commits, moves a branch or discards a file), run the SDD flow (`openspec
 `node`, `tsx`, `npx`, bare `pnpm run` or `pnpm test:` rule — which is the property that makes the
 `Edit`/`Write` allowance over `scripts/**` safe (see the deny section below). `launch.test.ts` holds
 that as an assertion over the shipped file, not as a comment.
-
-The five `mcp__plugin_engram_engram__*` tools are the memory protocol (`CLAUDE.md`'s Engram section):
-search, context, save, session summary and the full-observation read. They are named HERE because the
-launch now denies every project allow rule the lane does not grant, and these reached the worker only
-through the project list — a blanket deny would have taken the memory protocol out with the rest.
 
 It used to be the project's own list, subtracted from: `launch.ts` read `.claude/settings.json`'s 43
 `permissions.allow` rules at launch and dropped the dangerous ones by command prefix. The reasoning
@@ -413,9 +405,12 @@ an attempt on a worker that discovers mid-run it cannot write. "Non-empty" was t
 question — 43 `Bash` rules satisfy it.
 
 **But the launch is not the only source of `allow`.** The frontier lane passes
-`--setting-sources user,project`: this worker runs the FULL harness and needs what those two files
-carry — the project's hooks, and the user file's MCP setup, where the memory protocol's engram server
-lives (`.mcp.json` is not a settings source and loads regardless). The local lane passes
+`--setting-sources user,project`: this worker runs the FULL harness and needs the project's hooks.
+The user file also loads; measured on this machine its `enabledPlugins` merely duplicates what the
+project file already turns on for every plugin `check-required-setup.ts` requires, so that alone
+would not justify loading it. What it uniquely contributes here is its own `hooks`, its
+`mcpServers` entry, its `model` override, and the enablement of plugins the project file does not
+require (`.mcp.json` is not a settings source and loads regardless). The local lane passes
 `--setting-sources user`, because `--bare` does not stop settings loading (see the local-lane section
 above) and one source is the least the flag can name. **The click-approval overlay is NOT among them,
 on either lane.** `.claude/settings.local.json` is where a person's ad-hoc "yes, allow that" answers
@@ -428,7 +423,7 @@ grant and blocking the task.
 
 Whatever DOES load still brings its `permissions.allow`, and `--allowedTools` ADDS to what that grants
 rather than replacing it. Writing a lane's list out therefore bounds only what the LAUNCH grants; on
-the frontier lane the project file's 43 approved rules load with the hooks, and on the local lane the
+the frontier lane the project file's 42 approved rules load with the hooks, and on the local lane the
 user file loads alone (it contributes none on this machine — an empty `permissions.allow`). The
 layering, in order, on EITHER lane:
 
@@ -520,7 +515,7 @@ own (`Edit`, `Edit(**)`, `Edit(./**)`) blocks the task unless the lane grants th
 one grant that does reach outside the slot. Without the tag it read as covered by `Edit(./**)`, an
 artefact of the `./` normalization, and the worker got `$HOME` silently.
 
-What that denies out, measured against the shipped project file — 43 rules loaded, 30 denied, 13
+What that denies out, measured against the shipped project file — 42 rules loaded, 30 denied, 12
 already covered by the lane: `Bash(fd:*)`, `Bash(find:*)`,
 `Bash(grep:*)`, the staging/committing/discarding git verbs, `Bash(gh auth:*)`/`Bash(gh pr:*)`,
 `Bash(npm run format:*)`, `Bash(npm test:*)`, the three `npx` rules, `Bash(eslint:*)`, the
@@ -534,7 +529,7 @@ the project list tomorrow is denied on the next launch with nobody editing `laun
 
 ### Test commands that conflict with the project allow list
 
-**Over the two loaded sources as they stand, no launch refuses on the LANE list**: nothing in the 43
+**Over the two loaded sources as they stand, no launch refuses on the LANE list**: nothing in the 42
 rules is broader than a lane rule. What remains is per-task, and it is one shape — a declared
 `Test command:` that is a NARROWER form of one of the project file's script rules. Five rules in that
 file can swallow a task's own test grant, so a task whose test command is `pnpm test:hooks`,
@@ -575,7 +570,7 @@ still confirm the other two from `stream.jsonl` on a dispatched frontier task:
    mid-rule `*` as a wildcard, and that stays correct for the shape the frontier lane ships instead
    of the retired rule: `Bash(pnpm --filter * test)` (exact form, no trailing glob) and
    `Bash(pnpm --filter * test *)` (with one or more arguments) — see "The task's own test command is
-   granted per launch" above. The "13 rules already covered" result below rests on the EXACT-FORM
+   granted per launch" above. The "12 rules already covered" result below rests on the EXACT-FORM
    half of that pair.
 3. **Commands are split before matching.** A compound line (`git status && fd .`) is refused rather
    than admitted by its allowed prefix. The comparison assumes this and refuses coverage for a
@@ -658,11 +653,12 @@ the allowance the wider lane exists for.
 
 The frontier lane additionally denies the raw board write on BOTH surfaces it could reach —
 `Bash(backlog task edit:*)` / `Bash(backlog task edit *)` and the
-`mcp__backlog__task_{edit,create,complete,archive}` tools. MCP stays loaded here on purpose: this is
-the lane that runs the FULL harness, whose memory protocol lives in an MCP server (engram), so the
-deny rules rather than `--strict-mcp-config` are what stand between the worker and a raw board
-write. A write reachable by either route re-statuses the task or rewrites the criteria the close
-judges it against.
+`mcp__backlog__task_{edit,create,complete,archive}` tools. No rule in `frontier.settings.json`
+grants any `mcp__*` tool today, so those MCP tools are already denied under `--permission-mode
+dontAsk` by omission — the loaded MCP servers are inert. Whether to also pass `--strict-mcp-config`
+on this lane, as the local lane does, is an open question, left unchanged and tracked as a separate
+follow-up task. A write reachable by either route re-statuses the task or rewrites the criteria the
+close judges it against.
 
 **The frontier lane also denies eleven personal claude.ai connector servers.** Measured (T-3,
 2026-09-07): the frontier worker's init event listed 152 tools, including
@@ -853,7 +849,7 @@ gate with "The committed CLI scaffold mirror is out of date").
 
 The reviewer step (local lane) is spawned isolated from the harness — `--strict-mcp-config` keeps
 every MCP server out, `--disable-slash-commands` removes the command surface, `--setting-sources
-user` keeps the project's 43 allow rules out — plus an explicit deny list covering `Edit`, `Write`,
+user` keeps the project's 42 allow rules out — plus an explicit deny list covering `Edit`, `Write`,
 `NotebookEdit`, the push and PR commands, `WebFetch` and `WebSearch`: it judges, it never writes.
 
 It is the one dispatched process that does NOT get `--bare`, and that is a correctness fix rather
