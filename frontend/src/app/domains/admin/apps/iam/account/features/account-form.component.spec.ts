@@ -123,7 +123,10 @@ async function submitWithFields(
  * Signal Forms account form regression suite.
  *
  * Mirrors `o-auth/scope/features/scope-form.component.spec.ts` for TestBed setup.
- * Template is NOT rendered (no detectChanges) — only the model/schema is exercised.
+ * Most tests exercise only the model/schema (no `detectChanges`). The "Edit-mode type
+ * lock" suite is the exception: it renders the template, because the lock's correctness
+ * depends on whether the DOM control forwarding actually reaches the rendered `<button>`
+ * — a schema-only assertion cannot see that.
  *
  * Note: `fakeAsync`/`tick` are NOT available in this Vitest + zoneless environment.
  * Async validator tests rely on synchronous Observable execution from the mock.
@@ -172,27 +175,55 @@ describe('AccountFormComponent (Signal Forms)', () => {
   // ─── Edit-mode type lock (D3) ────────────────────────────────────────────
 
   describe('Edit-mode type lock', () => {
-    it('type field is readonly in edit mode', () => {
-      fixture.componentRef.setInput('mode', 'edit');
-      fixture.componentRef.setInput('initial', {
-        id: 'acc-1',
-        type: IamAccountTypeEnum.USER,
-        username: 'jdoe',
-        email: 'j@example.com',
-        tenants: [{ id: 'tenant-1' }],
-      } as unknown as IamAccount);
+    /**
+     * Renders the template with the given mode (and, for edit, a minimal `initial`) and
+     * flushes the zoneless scheduler so the rendered `<button id="type">` reflects the
+     * schema's lock. This is the ONLY way to catch the real bug: `hlm-select` is a custom
+     * (non-native) control, so Signal Forms routes schema flags through
+     * `host.setInputOnDirectives(...)` — a flag only reaches the DOM if some directive on
+     * the host element actually declares an input with that exact name. A schema-only
+     * assertion (`signalForm.type().disabled()`) would stay green even if the forwarding
+     * were broken, because it never touches the DOM.
+     */
+    async function renderInMode(mode: 'new' | 'edit'): Promise<void> {
+      fixture.componentRef.setInput('mode', mode);
+      if (mode === 'edit') {
+        fixture.componentRef.setInput('initial', {
+          id: 'acc-1',
+          type: IamAccountTypeEnum.USER,
+          username: 'jdoe',
+          email: 'j@example.com',
+          tenants: [{ id: 'tenant-1' }],
+        } as unknown as IamAccount);
+      }
+      fixture.detectChanges();
+      await fixture.whenStable();
+    }
 
-      expect(component.signalForm.type().readonly()).toBe(true);
+    it('disables the rendered type <button> in edit mode', async () => {
+      await renderInMode('edit');
+      const nativeElement = fixture.nativeElement as HTMLElement;
+      const typeButton: HTMLButtonElement | null = nativeElement.querySelector('#type');
+      expect(typeButton).not.toBeNull();
+      expect(typeButton?.disabled).toBe(true);
     });
 
-    it('builds the form without NG0950 when `mode` is not yet bound (eager readonly safety)', () => {
-      // `readonly()` is EAGER structural logic: its `when` predicate reads
+    it('leaves the rendered type <button> enabled in new mode', async () => {
+      await renderInMode('new');
+      const nativeElement = fixture.nativeElement as HTMLElement;
+      const typeButton: HTMLButtonElement | null = nativeElement.querySelector('#type');
+      expect(typeButton).not.toBeNull();
+      expect(typeButton?.disabled).toBe(false);
+    });
+
+    it('builds the form without NG0950 when `mode` is not yet bound (eager lock safety)', () => {
+      // The edit-mode lock is EAGER structural logic: its `when` predicate reads
       // `mode()` while the form is constructed, before inputs bind. Regression
       // guard — if `mode` were reverted to `input.required`, reading the field
       // here throws NG0950 and the form renders blank in the browser.
       const fresh = TestBed.createComponent(AccountFormComponent);
-      expect(() => fresh.componentInstance.signalForm.type().readonly()).not.toThrow();
-      expect(fresh.componentInstance.signalForm.type().readonly()).toBe(false);
+      expect(() => fresh.componentInstance.signalForm.type().disabled()).not.toThrow();
+      expect(fresh.componentInstance.signalForm.type().disabled()).toBe(false);
     });
 
     it('edit-mode submit still carries the original type in the emitted payload', async () => {

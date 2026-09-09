@@ -5,7 +5,7 @@ bounded_contexts:
 aggregates:
   - iam/account
   - o-auth/application
-last_updated: 2026-06-11
+last_updated: 2026-09-09
 keywords:
   - dPermissions
   - permisos denormalizados
@@ -23,6 +23,13 @@ keywords:
   - IamAccountLoaderAdapter
   - orphan key
   - clave huérfana
+  - tipo de cuenta inmutable
+  - immutable account type
+  - USER vs SERVICE
+  - cuenta de servicio
+  - service account
+  - fila de usuario huérfana
+  - orphan user row
 paths:
   - backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts
   - backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts
@@ -30,6 +37,9 @@ paths:
   - backend/src/@app/o-auth/flows/application/create-token/services/**
   - backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts
   - cliter/iam/account.aurora.yaml
+  - backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts
+  - backend/src/@app/iam/account/application/update/iam-update-accounts.handler.ts
+  - frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts
 ---
 
 # Reglas de IamAccount
@@ -141,3 +151,72 @@ grant_type=password|authorization_code|refresh_token
 - **BR-OAUTH-AUTHCODE-004** — verificación PKCE S256; misma razón que BR-OAUTH-AUTHCODE-003.
 - **BR-OAUTH-AUTHCODE-005** — validación en `/authorize`; el recompute vive en el canje (token endpoint), no en el authorize endpoint.
 - **BR-HUB-APP-004** — los permisos que esta regla mantiene frescos incluyen `hub.launchpad.access`; los usuarios del launchpad siempre reciben el snapshot actualizado en su próximo login o renovación.
+
+---
+
+## BR-IAM-ACCOUNT-002 — El tipo de una cuenta no cambia después de crearla
+
+| Campo     | Valor                                                                        |
+| --------- | ---------------------------------------------------------------------------- |
+| Estado    | `active`                                                                     |
+| Severidad | `blocking`                                                                   |
+| Origen    | retro-documentada (destapada por el bug T-18, 2026-09-09)                    |
+| Trigger en | iam/account — actualización, tanto por id como masiva                       |
+| Efecto en | iam/account — campo `type`; iam/user — la fila asociada a la cuenta          |
+
+### Enunciado
+
+El campo `type` de un `IamAccount` (`USER` | `SERVICE`) se elige **una sola vez, en la creación**, y
+a partir de ahí es inmutable. Ninguna actualización puede cambiarlo: ni la mutación por id, ni la
+mutación masiva, ni el formulario. **No existe camino de conversión, y no debe construirse.** Si una
+cuenta se creó con el tipo equivocado, el remedio es borrarla y crear otra.
+
+La razón es que el tipo no es una etiqueta, sino la naturaleza de la cuenta. Una cuenta `USER`
+tiene una fila `iam_user` asociada con sus credenciales; una `SERVICE` no. Cambiar `type` **no crea
+ni destruye esa fila**. Peor: el handler por id lee `existing.type` (el valor ANTIGUO) para decidir
+si actualiza al usuario, así que en la misma petición todavía escribía en una fila que acababa de
+quedar sin sentido. El resultado era una cuenta `SERVICE` arrastrando una fila de usuario viva: una
+incoherencia de dominio silenciosa, sin error y sin rastro.
+
+El bloqueo vive en el **backend**, no en la pantalla. Deshabilitar el selector es comodidad para el
+usuario; la mutación GraphQL sigue siendo alcanzable por cualquier cliente. Los dos niveles existen,
+pero solo el del handler es la regla.
+
+### Casos exhaustivos
+
+| #  | Escenario                                                    | Camino           | Comportamiento                                          | Resultado                                        |
+| -- | ------------------------------------------------------------ | ---------------- | ------------------------------------------------------- | ------------------------------------------------ |
+| 1  | Alta de cuenta; se elige `type`                              | create           | Sin restricción — es el único momento en que se decide  | Cuenta creada con su tipo definitivo             |
+| 2  | Edición; el payload NO trae `type`                           | update-by-id     | La guarda no se activa (`payload.type === undefined`)   | Actualización normal                             |
+| 3  | Edición; el payload trae el MISMO `type`                     | update-by-id     | La guarda compara y coinciden                           | Actualización normal — inmutable ≠ no enviable   |
+| 4  | Edición; el payload trae un `type` DISTINTO                  | update-by-id     | `ConflictException` antes de cualquier escritura        | 409; nada persistido; fila `iam_user` intacta    |
+| 5  | Pantalla de edición del formulario de cuenta                 | UI               | El selector Tipo se renderiza `disabled`                | El caso 4 no se puede provocar desde la pantalla |
+| 6  | Actualización masiva; el payload NO trae `type`              | update-accounts  | La guarda no se activa                                  | Actualización normal                             |
+| 7  | Masiva; `type` coincide en TODAS las filas del filtro        | update-accounts  | La guarda lee las filas y no halla discrepancia         | Actualización normal                             |
+| 8  | Masiva; `type` difiere en ALGUNA fila del filtro             | update-accounts  | `ConflictException` antes de escribir                   | Lote entero abortado — no hay "todas menos esa"  |
+| 9  | El usuario detecta que el tipo es erróneo                    | —                | No hay conversión ni la habrá                           | Borrar la cuenta y crear otra                    |
+
+### Implementa
+
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:69` — región `#region type immutability`: compara `payload.type` con `existing.type` y lanza `ConflictException` con `translation: 'iam.error.typeImmutable'`. Se coloca después del `NotFoundException` y ANTES de la validación de unicidad, de `Obj.diffAtomic` y de `updateByIdService.main`, de modo que un rechazo no deja escritura parcial.
+- `backend/src/@app/iam/account/application/update/iam-update-accounts.handler.ts:70-100` — misma región en el camino masivo, partida en dos pasos porque hay DOS canales por los que el llamante puede inyectar paginación, no uno. DECIDE: `IamCountAccountService` (`$count`) sobre `{ where: <where del llamante AND type: { ne: payload.type } } }` — `$count` compila solo el `where`, así que no existe parámetro `limit`/`offset` que ningún canal pueda envenenar. Esto importa porque `constraint` no es puro alcance de servidor en este endpoint: el resolver/controller lo toma del llamante, y `mergeQueryConstraintStatement` lo fusiona SOBRE `queryStatement` (`merge({}, query, constraint)`, gana la última fuente) — así que `constraint: { offset: 999999 }`, o peor, `constraint: { limit: 0 }` (que pisa cualquier límite propio de la guarda), ciega igual de bien que paginar por `query`. DESCRIBE: solo si el conteo prueba que hay infractor, una segunda lectura acotada (`getService.main` con `limit: 1`) intenta nombrarlo para el mensaje — a esa lectura se le retira `limit`/`offset`/`order`/`aggregation` del `constraint` (nunca su `where`, que es alcance legítimo del llamante y la escritura lo respeta, así que la descripción también debe hacerlo). Si un `constraint` envenenado ciega igualmente esta segunda lectura, el mensaje omite el id en vez de inventarlo (clave `error.typeImmutableBulkUnidentified`, sin marcador) — el veredicto ya se decidió en el paso DECIDE y no depende de esta lectura.
+- `backend/src/i18n/es/iam.json` y `backend/src/i18n/en/iam.json` — clave `error.typeImmutable`, con el marcador `{type}`.
+- `frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts:610` — `disabled(path.type, { when: () => this.mode() === 'edit' })`. GOTCHA registrado: aquí NO sirve `readonly()`. `hlm-select` es un control no nativo, y Signal Forms solo entrega una bandera si alguna directiva del anfitrión declara una entrada con ese nombre exacto; `HlmSelect` reenvía `disabled` desde `BrnSelect`, pero `readonly` no existe como entrada en ninguno de los dos, así que se descarta en silencio y el `<button>` queda habilitado.
+
+### Tests
+
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'IamUpdateAccountByIdHandler > rejects an update that changes the account type'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'IamUpdateAccountByIdHandler > allows an update that repeats the existing account type'`
+- `backend/src/@app/iam/account/application/update/iam-update-accounts.handler.spec.ts:'IamUpdateAccountsHandler > rejects a bulk update that would change the type of a matched account'`
+- `backend/src/@app/iam/account/application/update/iam-update-accounts.handler.spec.ts:'IamUpdateAccountsHandler > allows a bulk update that repeats the same type on every matched account'`
+- `frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.spec.ts:'AccountFormComponent (Signal Forms) > Edit-mode type lock > disables the rendered type <button> in edit mode'`
+- `frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.spec.ts:'AccountFormComponent (Signal Forms) > Edit-mode type lock > leaves the rendered type <button> enabled in new mode'`
+
+Los seis se verificaron por mutación el 2026-09-09: al neutralizar cada guarda caen exactamente los
+tests de rechazo y ninguno más. Los tests de "mismo tipo permitido" siguen verdes sin la guarda, que
+es justo lo que deben hacer.
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-001** — recálculo de `dPermissions` en cada emisión de token. Independiente: opera
+  sobre roles y permisos, nunca sobre `type`. Ambas comparten agregado y ninguna condiciona a la otra.

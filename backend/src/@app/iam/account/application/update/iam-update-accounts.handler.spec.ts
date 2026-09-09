@@ -1,0 +1,216 @@
+import { IamAccount, IamAccountTypeEnum, IamUpdateAccountsInput } from '@api/graphql';
+import {
+  IamCountAccountService,
+  IamGetAccountsService,
+  IamUpdateAccountsService,
+} from '@app/iam/account';
+import { QueryStatement } from '@aurorajs.dev/core-back';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Test, TestingModule } from '@nestjs/testing';
+import { IamUpdateAccountsHandler } from './iam-update-accounts.handler';
+
+const buildPayload = (overrides: Partial<IamUpdateAccountsInput> = {}): IamUpdateAccountsInput => ({
+  ...overrides,
+});
+
+const buildAccount = (overrides: Partial<IamAccount> = {}): IamAccount =>
+  ({
+    id: 'a1111111-a111-4111-8111-111111111111',
+    type: IamAccountTypeEnum.USER,
+    ...overrides,
+  }) as unknown as IamAccount;
+
+describe('IamUpdateAccountsHandler', () => {
+  let handler: IamUpdateAccountsHandler;
+  let updateService: { main: jest.Mock };
+  let getService: { main: jest.Mock };
+  let countService: { main: jest.Mock };
+  let eventEmitter: { emit: jest.Mock };
+
+  beforeEach(async () => {
+    updateService = { main: jest.fn().mockResolvedValue(undefined) };
+    getService = { main: jest.fn().mockResolvedValue([]) };
+    countService = { main: jest.fn().mockResolvedValue(0) };
+    eventEmitter = { emit: jest.fn() };
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        IamUpdateAccountsHandler,
+        { provide: EventEmitter2, useValue: eventEmitter },
+        { provide: IamUpdateAccountsService, useValue: updateService },
+        { provide: IamGetAccountsService, useValue: getService },
+        { provide: IamCountAccountService, useValue: countService },
+      ],
+    }).compile();
+
+    handler = module.get<IamUpdateAccountsHandler>(IamUpdateAccountsHandler);
+  });
+
+  it('rejects a bulk update that would change the type of a matched account', async () => {
+    countService.main.mockResolvedValueOnce(1); // decide: an offender exists
+    getService.main.mockResolvedValueOnce([
+      buildAccount({ id: 'x', type: IamAccountTypeEnum.USER }),
+    ]); // describe: names it
+
+    await expect(
+      handler.main(buildPayload({ type: IamAccountTypeEnum.SERVICE }), {
+        where: { id: { in: ['x'] } },
+      }),
+    ).rejects.toMatchObject({
+      response: { translation: 'iam.error.typeImmutableBulk' },
+    });
+
+    expect(updateService.main).not.toHaveBeenCalled();
+  });
+
+  it('allows a bulk update that repeats the same type on every matched account (count === 0)', async () => {
+    countService.main.mockResolvedValueOnce(0); // decide: no offender
+
+    await handler.main(buildPayload({ type: IamAccountTypeEnum.SERVICE }), {
+      where: { id: { in: ['x', 'y'] } },
+    });
+
+    expect(updateService.main).toHaveBeenCalledTimes(1);
+  });
+
+  // DECIDE step — structural regression guard. `$count` compiles WHERE only
+  // (`executeCount` → `connection.$count(this.table, this.compileWhereSql(translation))`), so a
+  // statement built with no `limit`/`offset` at all is the property that makes pagination inert
+  // here, from EITHER channel — not a literal this handler has to remember to pick correctly.
+  it('the decide step queries the count service with a statement composing the caller where AND the type-mismatch predicate, with no limit/offset', async () => {
+    const callerWhere: QueryStatement['where'] = { isActive: { eq: true } };
+    countService.main.mockResolvedValueOnce(0);
+
+    await handler.main(buildPayload({ type: IamAccountTypeEnum.SERVICE }), {
+      where: callerWhere,
+      limit: 10,
+      offset: 999999,
+    });
+
+    expect(countService.main).toHaveBeenCalledWith(
+      { where: { and: [callerWhere, { type: { ne: IamAccountTypeEnum.SERVICE } }] } },
+      undefined,
+      undefined,
+    );
+  });
+
+  it('when the count comes back zero, no describe read happens and the update proceeds', async () => {
+    countService.main.mockResolvedValueOnce(0);
+    getService.main.mockResolvedValueOnce([]); // this is the FINAL read, not a describe probe
+
+    await handler.main(buildPayload({ type: IamAccountTypeEnum.SERVICE }), {
+      where: { id: { in: ['x', 'y'] } },
+    });
+
+    expect(getService.main).toHaveBeenCalledTimes(1);
+    expect(updateService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('the describe read is bounded to limit:1 and drops the caller query offset, even when the caller supplied both', async () => {
+    countService.main.mockResolvedValueOnce(1);
+    getService.main.mockResolvedValueOnce([
+      buildAccount({ id: 'x', type: IamAccountTypeEnum.USER }),
+    ]);
+
+    // The describe read throws (an offender was found) — that is expected here; only the
+    // arguments recorded on the mock are under test.
+    await handler
+      .main(buildPayload({ type: IamAccountTypeEnum.SERVICE }), {
+        where: { isActive: { eq: true } },
+        limit: 10,
+        offset: 999999,
+      })
+      .catch(() => undefined);
+
+    const [describeStatement] = getService.main.mock.calls[0];
+    expect(describeStatement.limit).toBe(1);
+    expect(describeStatement).not.toHaveProperty('offset');
+    expect(describeStatement).not.toHaveProperty('order');
+  });
+
+  // The exploit from the security review (query channel), expressed as a test: a paginated
+  // describe read is blinded by a large `offset` in `query`, but the decide step (count) never
+  // carries one, so the batch is still rejected.
+  it('rejects the exploit: a differing type plus query offset:999999 must still be rejected', async () => {
+    countService.main.mockResolvedValueOnce(1);
+    getService.main.mockResolvedValueOnce([
+      buildAccount({ id: 'x', type: IamAccountTypeEnum.USER }),
+    ]);
+
+    await expect(
+      handler.main(buildPayload({ type: IamAccountTypeEnum.SERVICE }), {
+        where: { isActive: { eq: true } },
+        offset: 999999,
+      }),
+    ).rejects.toMatchObject({ response: { translation: 'iam.error.typeImmutableBulk' } });
+
+    expect(updateService.main).not.toHaveBeenCalled();
+  });
+
+  // The SECOND exploit channel: `constraint` is client-supplied on this endpoint and merges OVER
+  // `queryStatement` (`mergeQueryConstraintStatement`'s `merge({}, query, constraint)` — last
+  // source wins on scalar keys). A guard that reads via `getService.main` and forwards
+  // `constraint` unmodified is blinded by `constraint: { offset: 999999 }` exactly like the query
+  // channel. `$count` never applies `limit`/`offset` from either channel, so the decide step is
+  // immune; only the describe read must strip the windowing keys from `constraint` before using
+  // it (never its `where`, honoured as legitimate scope). Modeled here: a read that still carries
+  // an `offset` from either `query` or `constraint` sees an empty page (a stand-in for the real
+  // merge-then-window SQL behaviour), while `$count` always sees the true count regardless.
+  it('rejects the exploit: pagination injected via constraint (offset:999999) with a differing type is still rejected', async () => {
+    countService.main.mockResolvedValueOnce(1); // $count ignores limit/offset from either channel
+    getService.main.mockImplementationOnce(
+      async (probeQueryStatement?: QueryStatement, probeConstraint?: QueryStatement) =>
+        probeQueryStatement?.offset !== undefined || probeConstraint?.offset !== undefined
+          ? [] // a read that forwarded the constraint's offset would see an empty page here
+          : [buildAccount({ id: 'x', type: IamAccountTypeEnum.USER })],
+    );
+
+    await expect(
+      handler.main(
+        buildPayload({ type: IamAccountTypeEnum.SERVICE }),
+        { where: { isActive: { eq: true } } },
+        { offset: 999999 },
+      ),
+    ).rejects.toMatchObject({ response: { translation: 'iam.error.typeImmutableBulk' } });
+
+    expect(updateService.main).not.toHaveBeenCalled();
+  });
+
+  // The nastier variant: `constraint: { limit: 0 }` overrides ANY literal bound the handler sets
+  // on its own probe statement (last-source-wins merge), so no choice of `limit` on our side can
+  // save a probe-based guard. Only a count, which never applies `limit` at all, is immune.
+  it('rejects the exploit: constraint limit:0 with a differing type is still rejected', async () => {
+    countService.main.mockResolvedValueOnce(1);
+    getService.main.mockImplementationOnce(
+      async (probeQueryStatement?: QueryStatement, probeConstraint?: QueryStatement) =>
+        probeQueryStatement?.limit === 0 || probeConstraint?.limit === 0
+          ? []
+          : [buildAccount({ id: 'x', type: IamAccountTypeEnum.USER })],
+    );
+
+    await expect(
+      handler.main(
+        buildPayload({ type: IamAccountTypeEnum.SERVICE }),
+        { where: { isActive: { eq: true } } },
+        { limit: 0 },
+      ),
+    ).rejects.toMatchObject({ response: { translation: 'iam.error.typeImmutableBulk' } });
+
+    expect(updateService.main).not.toHaveBeenCalled();
+  });
+
+  it('does not run the decide or describe steps when the payload does not touch type', async () => {
+    getService.main.mockResolvedValueOnce([]); // this is the FINAL read, not a decide/describe step
+
+    await handler.main(buildPayload({}), { where: { isActive: { eq: true } } });
+
+    expect(countService.main).not.toHaveBeenCalled();
+    expect(getService.main).toHaveBeenCalledTimes(1);
+    expect(getService.main).toHaveBeenCalledWith(
+      { where: { isActive: { eq: true } } },
+      undefined,
+      undefined,
+    );
+    expect(updateService.main).toHaveBeenCalledTimes(1);
+  });
+});

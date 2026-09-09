@@ -65,6 +65,16 @@ export class IamUpdateAccountByIdHandler {
     }
     // #endregion
 
+    // #region type immutability (product decision: no conversion path — delete + recreate instead)
+    if (payload.type !== undefined && payload.type !== existing.type) {
+      throw new ConflictException({
+        message: `The account type cannot be changed once created (current: ${existing.type})`,
+        translation: 'iam.error.typeImmutable',
+        placeholders: { type: existing.type },
+      });
+    }
+    // #endregion
+
     // #region uniqueness validation (excluding self)
     const orClauses: WhereClause[] = [];
     if (payload.username && payload.username !== existing.username) {

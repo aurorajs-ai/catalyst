@@ -282,4 +282,23 @@ describe('IamUpdateAccountByIdHandler', () => {
 
     expect(eventEmitter.emit).toHaveBeenCalledWith('iam.account.updated', expect.any(Object));
   });
+
+  it('rejects an update that changes the account type', async () => {
+    await expect(
+      handler.main(buildPayload({ type: IamAccountTypeEnum.SERVICE }), buildCaller()),
+    ).rejects.toMatchObject({
+      response: { translation: 'iam.error.typeImmutable' },
+    });
+
+    expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('allows an update that repeats the existing account type', async () => {
+    await handler.main(
+      buildPayload({ type: IamAccountTypeEnum.USER, email: 'new@example.com' }),
+      buildCaller(),
+    );
+
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
 });
