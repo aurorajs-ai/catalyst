@@ -197,7 +197,7 @@ Dicho para que nadie lo dé por hecho:
 | **AU-4.4** | Decidir si el validador del esquema debe rechazar algún `modulePath` cruzado |
 | **AU-17** | La causa real de la columna Tenant en blanco de `supplier-document` |
 | **AU-19** | `HR-BRIDGES-001` no alcanza el punto de ensamblaje: sus rutas no lo cubren |
-| **AU-20** | Acotar en `packages/core-back` qué columna del destino se puede referenciar (apartado 5) |
+| *(sin tarea todavía)* | Acotar en `packages/core-back` qué columna del destino se puede referenciar (apartado 5). Pendiente de una decisión: se acota, o se acepta y se documenta como intencionado |
 | — | `BR-HUB-APP-003` enumera tres capas de defensa; la revisión de seguridad midió que son **cuatro**: falta el guardián de propiedades enmascaradas, que es el que cierra la vía de `aggregation` |
 | — | La deriva acumulada de plantillas en los módulos ya generados, ajena a este cambio |
 | — | `billing-run.cross-context.spec.ts` vigila que el módulo no pida ninguna relación cruzada. Sigue pasando, pero defiende un apaño que este cambio dejó sin motivo: esa relación ahora resuelve, y la columna Cuenta se podría restituir |
