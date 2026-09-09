@@ -808,10 +808,18 @@ export function buildLaunch(input: BuildLaunchInput): Launch {
     // section comment above) and stops there.
     '--setting-sources',
     settingSourcesFlag(LANE.FRONTIER),
-    // No rule in `frontier.settings.json` grants any `mcp__*` tool, so every MCP server the loaded
-    // settings sources start is inert under `--permission-mode dontAsk` (an unlisted tool is
-    // denied). Whether to also pass `--strict-mcp-config` here, as the local lane does, is an open
-    // question — left unchanged and tracked as a separate follow-up task rather than decided here.
+    // Measured 2026-09-09 (`claude -p "ok" --output-format stream-json --verbose --max-turns 1
+    // --model haiku`, reading the `system`/`init` event): without this flag, the frontier worker's
+    // init event listed 101 tools, 68 of them `mcp__*`. `mcp_servers` declared six entries
+    // (chrome-devtools, context7, backlog, spartan-ng-mcp, angular-cli, thesvg), but only four
+    // actually supplied a tool — chrome-devtools 29, backlog 20, spartan-ng-mcp 14, angular-cli 5,
+    // summing to the 68 — while context7 was `status: "failed"` and thesvg `status: "pending"`,
+    // neither contributing one. With the flag: 30 tools, 0 of them `mcp__*`, no declared servers at
+    // all. `frontier.settings.json`'s 26 allow rules grant none of those 68 tools, so they were
+    // loaded only to be denied by omission under `--permission-mode dontAsk` — the flag removes
+    // that dead weight at the source instead of leaving the allowlist as the only barrier, the same
+    // reasoning the local lane and `reviewer.ts` already apply.
+    '--strict-mcp-config',
     '--append-system-prompt-file',
     input.workerSystemPromptPath,
     '--permission-mode',

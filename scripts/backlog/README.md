@@ -653,27 +653,47 @@ the allowance the wider lane exists for.
 
 The frontier lane additionally denies the raw board write on BOTH surfaces it could reach —
 `Bash(backlog task edit:*)` / `Bash(backlog task edit *)` and the
-`mcp__backlog__task_{edit,create,complete,archive}` tools. No rule in `frontier.settings.json`
-grants any `mcp__*` tool today, so those MCP tools are already denied under `--permission-mode
-dontAsk` by omission — the loaded MCP servers are inert. Whether to also pass `--strict-mcp-config`
-on this lane, as the local lane does, is an open question, left unchanged and tracked as a separate
-follow-up task. A write reachable by either route re-statuses the task or rewrites the criteria the
-close judges it against.
+`mcp__backlog__task_{edit,create,complete,archive}` tools. The launch also passes
+`--strict-mcp-config` (T-24), the same flag the local lane and `reviewer.ts` already pass. Measured
+2026-09-09 (`claude -p "ok" --output-format stream-json --verbose --max-turns 1 --model haiku`,
+reading the `system`/`init` event): without the flag, the frontier worker's init event listed 101
+tools, 68 of them `mcp__*`. `mcp_servers` declared six entries (chrome-devtools, context7, backlog,
+spartan-ng-mcp, angular-cli, thesvg), but only four actually supplied a tool — chrome-devtools 29,
+backlog 20, spartan-ng-mcp 14, angular-cli 5, summing to the 68 — while context7 was `status:
+"failed"` and thesvg `status: "pending"`, neither contributing one. With the flag: 30 tools, 0 of
+them `mcp__*`, no declared servers at all. No rule in `frontier.settings.json` grants any `mcp__*`
+tool, so those 68 tools were loaded only to be denied by omission under `--permission-mode dontAsk`
+— the flag removes that dead weight at the source. The `mcp__backlog__task_*` deny rules above stay
+regardless: with the MCP servers no longer loaded at all, they are defence in depth rather than the
+active barrier, so the protection does not depend on a single flag. A write reachable by either
+route re-statuses the task or rewrites the criteria the close judges it against.
 
-**The frontier lane also denies eleven personal claude.ai connector servers.** Measured (T-3,
-2026-09-07): the frontier worker's init event listed 152 tools, including
+**The frontier lane also denies eleven personal claude.ai connector servers.** At the time (T-3,
+2026-09-07), the frontier worker's init event had listed 152 tools, including
 `mcp__claude_ai_Gmail__*`, `mcp__claude_ai_Notion__*`, `mcp__claude_ai_Linear__*`,
 `mcp__claude_ai_Asana__*`, `mcp__claude_ai_Atlassian__*`, `mcp__claude_ai_Box__*`,
 `mcp__claude_ai_Canva__*`, `mcp__claude_ai_Figma__*`, `mcp__claude_ai_HubSpot__*`,
 `mcp__claude_ai_Intercom__*` and `mcp__claude_ai_monday_com__*` — loaded through the account login
 rather than through any settings file this launch reads, the same way `.mcp.json` "is not a settings
-source and loads regardless" (see Lane profiles above). A headless worker must never reach a
-person's mail or project-management tools, so each connector's whole server is denied by name using
-the shape Claude Code documents for an MCP server-level spec (`mcp__<server>`, `mcp__<server>__*` or
-`mcp__*` remove every tool from the named server, or from all servers) — there is no glob that spans
-multiple distinct server names, which is why the eleven are spelled out rather than matched by a
-shared `claude_ai_` prefix. A deny rule holds regardless of source (see above), so it denies the
-connectors whichever mechanism loaded them.
+source and loads regardless" (see Lane profiles above). That is a historical record of that one
+measurement, not a description of what loads today — a headless worker must never reach a person's
+mail or project-management tools regardless of what any given flag happens to load, so each
+connector's whole server is denied by name using the shape Claude Code documents for an MCP
+server-level spec (`mcp__<server>`, `mcp__<server>__*` or `mcp__*` remove every tool from the named
+server, or from all servers) — there is no glob that spans multiple distinct server names, which is
+why the eleven are spelled out rather than matched by a shared `claude_ai_` prefix. A deny rule
+holds regardless of source (see above), so it denies the connectors whichever mechanism loaded
+them.
+
+These eleven deny rules stay even now that the launch also passes `--strict-mcp-config` (T-24):
+they are deliberate defence in depth, so the protection does not depend on a single flag. Whether
+`--strict-mcp-config` would ALSO have kept these specific connectors from loading is UNVERIFIED —
+the T-24 probe measured above ran in a shell where an auth source (`ANTHROPIC_API_KEY` or another)
+had already disabled claude.ai connectors, taking precedence over the claude.ai login T-3 used, so
+T-24's probe could not observe these eleven loading or not loading either way; T-3 above is the
+only probe that ever observed them load. Do not read the T-24 measurement above (six declared
+servers, four of which supplied tools, none of them a personal connector) as evidence on this
+question; it ran in a different shell than T-3's.
 
 **The frontier worker gets a system prompt of its own.** It runs the harness, so it reads `CLAUDE.md`
 — which describes an INTERACTIVE session and says nothing about `worker-edit.ts`. Launched without
