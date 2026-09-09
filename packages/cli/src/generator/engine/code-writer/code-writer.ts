@@ -1714,7 +1714,9 @@ export class CodeWriter {
    * `code-writer.ts::declareBackSchemaInBcRelations` filters OUT of the
    * per-BC relations file (`isCrossBc`, group 2/3). The caller decides WHICH
    * candidates are relevant to the module currently being generated (tasks.md
-   * group 5's bidirectional trigger, `discoverDeclaredCrossBcRelations`);
+   * group 5's bidirectional trigger, `selectRelevantCrossBcCandidates` — which
+   * is the filter; `discoverDeclaredCrossBcRelations` is the unfiltered
+   * project-wide scan it wraps);
    * this method only decides, per candidate, whether BOTH endpoints resolve —
    * owner gate first, then target — and upserts or reports accordingly.
    *

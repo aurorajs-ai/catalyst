@@ -167,3 +167,32 @@ BEFORE writing the relations entry — an aborted regen therefore leaves the gat
 for a module whose relations file is incomplete. Consistent with the pre-existing measurement
 "a regen aborted midway leaves silent gaps; a clean `git status` is NOT evidence". Recorded here
 because the resolution gate now DEPENDS on that signal, which it did not before.
+
+### 5. A self-referencing many-to-many loses its only direction signal
+
+`findPivotForeignKeys` splits the pivot's two FK columns by matching each side's `modulePath`.
+When the two sides differ that is exact, and it is what fixes the `singularName` defect. When they
+are the SAME — a self-referencing many-to-many — both predicates match the same set and the split
+degenerates to declaration order: own takes the first match, target the second. A pivot declaring
+`childId` before `parentId` inverts the relation, and because both sides emit
+`r.<key>.id.through(...)`, nothing downstream can notice.
+
+`relationship.singularName` would be the only per-relation disambiguator for that shape, and it is
+a presentation name — the very reason it was rejected as a source of truth about a column. So there
+is no correct answer available at this point, and inventing one would be a second heuristic.
+
+Latent, not live: all 12 many-to-many declarations in `cliter/**` target a different module. Found
+independently by both judges of this change's dual review. The limit is now stated in
+`findPivotForeignKeys`'s own doc comment rather than implied, so the first person to declare a
+self-referencing many-to-many reads it before it bites them.
+
+### 6. The security collectors enumerate their mocks by hand
+
+`constraintsPassedToEveryService()` in `hub-update-app-by-id.handler.spec.ts` and
+`hub-delete-app-by-id.handler.spec.ts` lists the constraint-taking mocks explicitly, so its length
+pin counts calls to THOSE mocks rather than every service call the handler makes. Both are complete
+for the handlers as they stand, and each would fail today if either call forwarded the raw
+`constraint` — that is the gap they were written for. But a NEW constraint-taking service call added
+later would sit outside the collector and go unguarded, which is the same exposure shifted to a
+future edit. Both judges raised it. The comment above each collector says so; enforcing it by
+construction would need a convention this repo does not have.

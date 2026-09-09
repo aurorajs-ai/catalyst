@@ -205,5 +205,33 @@
 
 ## 12. Final verification (FRESH context, NOT the implementer)
 
-- [ ] 12.1 Run `judgment-day` (blind dual review → fix confirmed findings → re-judge) over the full diff. The review MUST judge TEST QUALITY, not presence: for each new test ask "would this FAIL if I broke the logic it covers?", and treat a test that passes regardless or only asserts a mock as a finding to fix
+- [x] 12.1 Run `judgment-day` (blind dual review → fix confirmed findings → re-judge) over the full diff. The review MUST judge TEST QUALITY, not presence: for each new test ask "would this FAIL if I broke the logic it covers?", and treat a test that passes regardless or only asserts a mock as a finding to fix
+> **JUDGMENT: APPROVED.** Round 1: two blind judges, identical scope. Round 2: scoped re-judgment
+> over the frozen ledger plus the fix delta. Both judges independently report all 9 ledger items
+> CLOSED, each with `file:line`, and both re-derived the many-to-many FK by hand across all 12
+> `cliter/**` pivots to confirm only `reporting/report.favorites` changes output — and that it
+> changes to the correct value.
+>
+> The round-1 CRITICAL was real and severe: the pivot FK was rebuilt from `relationship.singularName`
+> (`favoriteId` where the pivot declares `accountId`), and since the upsert replaces in place, the
+> next regeneration of `reporting/report` — or of `iam/account`, through the bidirectional trigger —
+> would have overwritten a correct entry with a column that does not exist. That is the exact failure
+> class this change exists to remove. Only one judge found it; it was fixed anyway because the
+> orchestrator verified it directly against the YAML and the assembly file, and a fourth reviewer
+> (a parallel session) reproduced it independently. Two-judge agreement is a floor for acting, not a
+> ceiling for verifying.
+>
+> Round 2 raised no severe finding. Three `info` rows, all confirmed by both judges: the
+> self-referencing many-to-many losing its direction signal (latent — no such pivot exists;
+> now stated in the function's own doc comment and recorded as known limitation 5), the security
+> collectors enumerating their mocks by hand (known limitation 6), and a doc comment naming
+> `discoverDeclaredCrossBcRelations` where `selectRelevantCrossBcCandidates` is the filter. The
+> first and third were comment-only corrections and were applied; the second is recorded, because
+> enforcing it by construction needs a convention this repo does not have.
+>
+> Both judges also reviewed the biller deferral on its reasoning rather than accepting it, and both
+> upheld it: `hubSanitizeEagerLoads` exists for BR-HUB-APP-003, and
+> `billerBillingRun.launchedByAccount` is a relation this change REPAIRS, so stripping it by analogy
+> would re-break the listing the change fixes. The ~101-handler class stays with AU-22.
+
 - [ ] 12.2 Verify the whole gate is green before archive: `pnpm cli:test` and `pnpm --filter aurora-back test` both pass, the order-independence property of 5.3 holds, and every task above is either checked with evidence or explicitly deferred with its owner named
