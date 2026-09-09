@@ -1,9 +1,10 @@
 ---
 id: T-25
 title: Decirle al worker frontier que no dispone del MCP de Backlog
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-09 12:24'
+updated_date: '2026-09-09 13:08'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -13,7 +14,7 @@ milestone: m-0
 dependencies: []
 priority: low
 type: chore
-ordinal: 33000
+ordinal: 500
 ---
 
 ## Description
