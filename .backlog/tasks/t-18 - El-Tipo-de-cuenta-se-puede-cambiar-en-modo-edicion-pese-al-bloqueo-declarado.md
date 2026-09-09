@@ -4,7 +4,7 @@ title: El Tipo de cuenta se puede cambiar en modo edicion pese al bloqueo declar
 status: In Progress
 assignee: []
 created_date: '2026-09-08 15:36'
-updated_date: '2026-09-09 11:35'
+updated_date: '2026-09-09 11:50'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -101,14 +101,14 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 En modo edicion el selector Tipo no se puede cambiar, ni por raton ni por teclado
-- [ ] #2 Existe un test de frontend que falla si el bloqueo de Tipo en modo edicion deja de aplicarse
-- [ ] #3 El handler iam-update-account-by-id rechaza un cambio de type con un error de conflicto, y existe un test que falla si esa guarda desaparece
-- [ ] #4 El handler masivo iam-update-accounts queda igual de protegido, o esta escrito por que no aplica
-- [ ] #5 El error nuevo tiene clave de traduccion en backend/src/i18n/es/iam.json y en backend/src/i18n/en/iam.json
+- [x] #1 En modo edicion el selector Tipo no se puede cambiar, ni por raton ni por teclado
+- [x] #2 Existe un test de frontend que falla si el bloqueo de Tipo en modo edicion deja de aplicarse
+- [x] #3 El handler iam-update-account-by-id rechaza un cambio de type con un error de conflicto, y existe un test que falla si esa guarda desaparece
+- [x] #4 El handler masivo iam-update-accounts queda igual de protegido, o esta escrito por que no aplica
+- [x] #5 El error nuevo tiene clave de traduccion en backend/src/i18n/es/iam.json y en backend/src/i18n/en/iam.json
 - [ ] #6 Se ha medido y escrito que le pasa a la fila iam_user al guardar una cuenta USER convertida a SERVICE
 - [x] #7 Se ha comprobado si tenantIds, tags y roleIds sufren el mismo fallo de binding, y el resultado esta escrito
-- [ ] #8 La regla 'el tipo de una cuenta no cambia despues de crearla' esta escrita en cliter/iam/business-rules/account.md con su identificador BR
+- [x] #8 La regla 'el tipo de una cuenta no cambia despues de crearla' esta escrita en cliter/iam/business-rules/account.md con su identificador BR
 <!-- AC:END -->
 
 ## Definition of Done
@@ -157,6 +157,63 @@ el test existente afirma solo `component.signalForm.type().readonly()`, es decir
 sin renderizar la plantilla (la cabecera del fichero lo dice en la linea ~126). Ese test PASA HOY
 con el bug vivo. No es cobertura, es un test tautologico. Se repara dentro de esta misma tarea,
 porque cae de lleno en el criterio #2.
+
+## Evidencias de criterios (2026-09-09)
+
+Todo lo de abajo lo verifico el ORQUESTADOR por su cuenta, no solo los agentes.
+
+### Backend (criterios #3, #4, #5)
+- Guarda por id: `iam-update-account-by-id.handler.ts:69`, region `#region type immutability`.
+  Se coloca tras el `NotFoundException` y ANTES de la validacion de unicidad, de `Obj.diffAtomic` y
+  de `updateByIdService.main`. Un rechazo no deja escritura parcial.
+- Guarda masiva: `iam-update-accounts.handler.ts:32`. El camino masivo era PEOR que el de por id:
+  no leia nada antes de escribir, asi que no habia ni un `existing` contra el que comparar. Ahora lee
+  las filas del filtro con el `getService` YA INYECTADO (no cambia el grafo de DI) y aborta el lote
+  entero si alguna discrepa.
+- i18n: clave `error.typeImmutable` en `backend/src/i18n/es/iam.json` y `en/iam.json`, con la misma
+  forma que `uniqueEmail`.
+
+### Frontend (criterios #1, #2)
+- `account-form.component.ts:610` — `disabled(path.type, ...)` en lugar de `readonly(path.type, ...)`.
+- Comentario de las lineas 598-604 reescrito: el anterior afirmaba algo FALSO y fue lo que
+  descarrilo el diagnostico original.
+
+### Verificacion por MUTACION (lo decisivo)
+No basta con que los tests pasen. Se rompio cada guarda a proposito y se midio que caen:
+
+| Mutacion | Resultado |
+| --- | --- |
+| Base sin tocar | backend 42/42 verde, EXIT=0 |
+| Backend: ambas guardas a `if (false)` | EXIT=1, caen 2 tests, EXACTAMENTE los de rechazo; 44 siguen verdes |
+| Backend restaurado | 46/46 verde, EXIT=0 |
+| Frontend: `when` del bloqueo a `false` | EXIT=1, cae 1 test: `disables the rendered type <button> in edit mode`; 44 verdes |
+| Frontend restaurado | 45/45 verde, EXIT=0 |
+
+Los tests de "mismo tipo permitido" siguen verdes SIN la guarda, que es justo lo que deben hacer:
+no dependen de ella por accidente.
+
+### Puertas de calidad
+- `pnpm hr:lint-barrels` sale 2 con 294 violaciones EN TODO EL REPO. Ninguna esta ubicada en
+  nuestros ficheros (comprobado por grep de ubicacion). Deriva previa, ajena a este cambio.
+- Prettier: los `.ts` de backend y frontend pasan. Los `.json` de i18n fallan, PERO estan fuera del
+  alcance que el proyecto aplica: el script `format` del backend es
+  `prettier --write "src/**/*.ts" "test/**/*.ts"` — los JSON nunca han pasado por Prettier, y por eso
+  llevan 4 espacios y sin salto final desde siempre. Reformatearlos serian 18 lineas de ruido por una
+  norma que el repo no tiene. Se dejan como estan, deliberadamente.
+- Ruido de `packages/core-back/dist` (regenerado por `pnpm install`) revertido, fuera del diff.
+
+### Catalogo de reglas (criterio #8)
+- `BR-IAM-ACCOUNT-002` escrita en `cliter/iam/business-rules/account.md`, estado `active`,
+  severidad `blocking`, 9 casos exhaustivos.
+- `pnpm br:generate` EXIT=0 (110 reglas en 34 ficheros); `pnpm br:validate` EXIT=0, 0 errores,
+  0 warnings.
+
+### Criterio #6 — PENDIENTE, y con el enunciado corregido
+Medir la conversion provocandola ya no es posible: la guarda la impide, y forzarla a mano seria
+fabricar el dano que acabamos de prohibir. La pregunta util es la inversa y es de SOLO LECTURA:
+hay ya cuentas SERVICE arrastrando una fila `iam_user` viva? Se preparo la sonda en el scratchpad,
+pero el sandbox bloqueo su ejecucion (lee `.env` y abre conexion a la base de datos). Queda a
+decision del usuario.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
