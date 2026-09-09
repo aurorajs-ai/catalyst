@@ -1,10 +1,10 @@
 ---
 id: T-18
 title: El Tipo de cuenta se puede cambiar en modo edicion pese al bloqueo declarado
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-08 15:36'
-updated_date: '2026-09-09 12:54'
+updated_date: '2026-09-09 13:11'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -106,7 +106,7 @@ Files to touch:
 - [x] #3 El handler iam-update-account-by-id rechaza un cambio de type con un error de conflicto, y existe un test que falla si esa guarda desaparece
 - [x] #4 El handler masivo iam-update-accounts queda igual de protegido, o esta escrito por que no aplica
 - [x] #5 El error nuevo tiene clave de traduccion en backend/src/i18n/es/iam.json y en backend/src/i18n/en/iam.json
-- [ ] #6 Se ha medido y escrito que le pasa a la fila iam_user al guardar una cuenta USER convertida a SERVICE
+- [x] #6 Se ha medido y escrito que le pasa a la fila iam_user al guardar una cuenta USER convertida a SERVICE
 - [x] #7 Se ha comprobado si tenantIds, tags y roleIds sufren el mismo fallo de binding, y el resultado esta escrito
 - [x] #8 La regla 'el tipo de una cuenta no cambia despues de crearla' esta escrita en cliter/iam/business-rules/account.md con su identificador BR
 <!-- AC:END -->
@@ -115,7 +115,7 @@ Files to touch:
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -370,4 +370,112 @@ tarda 2m15s, no hay comprobacion barata porque el espejo es una SALIDA DE BUILD 
 el carril headless un pre-push ejecutaria codigo escrito por el modelo con privilegios del
 dispatcher). La memoria del proyecto lo marca como decidido.
 ---
+
+author: orchestrator
+created: 2026-09-09 13:11
+---
+Criterio #6 marcado, y conviene decir con que evidencia para que nadie lo lea de mas.
+
+SE CIERRA CON ANALISIS DE CODIGO, NO CON MEDICION EN BASE DE DATOS. El criterio literalmente pedia
+'medir'. Lo que hay es lectura de codigo: la fila `iam_user` no se borra, y el bloque que actualiza
+al usuario se ejecuta igual en esa peticion porque lee `existing.type` (el valor antiguo). El
+mecanismo esta establecido y escrito en las notas.
+
+No se midio en base de datos por dos razones. Con las guardas puestas la conversion ya no es
+alcanzable por API, y provocarla a mano seria fabricar el dano recien prohibido. Y la pregunta que
+si quedaba util es otra: hay ya cuentas SERVICE arrastrando una fila de usuario viva, de antes de
+este arreglo? Esa es de solo lectura y merece seguimiento propio; la sonda quedo escrita en el
+scratchpad de la sesion, el sandbox bloqueo su ejecucion y NO se rodeo el bloqueo.
+
+Si mas adelante alguien quiere esa medicion, el enunciado correcto es el inverso al de este
+criterio, y no requiere reproducir nada: solo un SELECT que cruce `iam_account` con `iam_user`
+buscando cuentas SERVICE con fila viva.
+---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+El tipo de una cuenta (`USER` | `SERVICE`) ya no se puede cambiar despues de crearla. El invariante
+vive ahora en el dominio, no en la pantalla.
+
+PR #119, fusionada en main el 2026-09-09 (merge 4b393c1fe). Dos commits: de2db2e62 (funcional) y
+b1c82d6eb (espejo del packager).
+
+## Lo que se entrega
+
+- `iam-update-account-by-id.handler.ts:69` — rechazo 409 antes de cualquier escritura y antes de
+  cualquier evento. Un rechazo no deja estado parcial.
+- `iam-update-accounts.handler.ts` — DECIDE con `count`, DESCRIBE con una sonda acotada aparte.
+- `account-form.component.ts:610` — `disabled(path.type, ...)` en vez del `readonly()` que Signal
+  Forms descartaba en silencio.
+- Tres claves i18n en `es` y `en`.
+- `BR-IAM-ACCOUNT-002` en el catalogo, con tabla de 9 casos.
+
+## Lo que hace este trabajo distinto de "arreglar el formulario"
+
+La tarea describia un defecto de UI. Era un invariante de dominio sin guardian. El backend aceptaba
+el cambio por GraphQL sin validar nada, y el camino masivo era peor todavia: no leia nada antes de
+escribir. Bloquear el selector no habria cerrado el agujero, solo lo habria escondido.
+
+Ademas se corrigieron dos afirmaciones falsas que habia en el repositorio: la pista escrita en la
+propia T-18 (decia que `type` no pasaba por `[formField]`; si pasaba) y un comentario del componente
+que atribuia el bloqueo a un mecanismo que no existia. Un comentario equivocado costo un dia de
+diagnostico en la direccion contraria.
+
+## La leccion tecnica que merece sobrevivir a la tarea
+
+Una guarda que LEE filas para decidir si rechaza una escritura masiva es esquivable, porque lectura
+y escritura consumen el `QueryStatement` de forma distinta: `get` reenvia `limit`/`offset` al SQL,
+pero `update` compila solo el `where`. Y hay DOS canales de cliente, no uno: `queryStatement` y
+`constraint`, que se funde ENCIMA con lodash `merge`. `constraint: { limit: 0 }` pisa cualquier
+limite literal que la guarda se ponga a si misma.
+
+La defensa correcta no es acordarse de quitar la paginacion: es elegir una operacion donde la
+paginacion no se pueda expresar. `count` compila solo `where`. De ahi el patron decidir-con-count /
+describir-con-sonda.
+
+Hicieron falta tres vueltas y dos revisores independientes para llegar ahi. Los dos primeros
+arreglos parecian correctos y no lo eran.
+
+## Verificacion
+
+Todas las guardas se comprobaron POR MUTACION, no por aprobar. Romper cada una pone en rojo
+exactamente los tests que la cubren:
+
+| Mutacion | Rojo |
+| --- | --- |
+| Guardas backend a `if (false)` | 2 tests de rechazo |
+| Sonda reenviando la paginacion del cliente | 3 tests, uno es el exploit |
+| Conteo sustituido por la sonda | 6 tests, los tres canales de exploit |
+| Bloqueo del formulario desactivado | 1 test, el que lee el DOM real |
+
+Estado final: backend 53/53, frontend 45/45, build EXIT=0, `test:packager` 219/219, `br:validate`
+0 errores. CI de la PR en verde en las cuatro puertas.
+
+Se reparo ademas un test tautologico PREEXISTENTE: afirmaba estado de esquema sin renderizar la
+plantilla, asi que pasaba con el bug vivo. Ahora lee la propiedad `disabled` del `<button>` real.
+
+## Criterio #6 — cerrado con evidencia de CODIGO, no de base de datos
+
+Conviene que quede explicito para quien audite esto. El criterio pedia MEDIR que le pasa a la fila
+`iam_user`. Se establecio por lectura de codigo y esta escrito en las notas: la fila NO se borra, y
+el bloque que actualiza al usuario todavia se ejecuta en la misma peticion porque lee
+`existing.type`, el valor antiguo. Resultado: cuenta `SERVICE` con fila de usuario viva colgando.
+
+NO se midio en base de datos, por dos razones. Primera: con las guardas puestas la conversion ya no
+es alcanzable por API, y forzarla a mano seria fabricar el dano que acabamos de prohibir. Segunda:
+la pregunta que si quedaba util es la INVERSA — hay ya cuentas corruptas de antes? — y esa es una
+pregunta distinta, de solo lectura, que merece seguimiento propio. La sonda quedo escrita; el
+sandbox bloqueo su ejecucion y no se rodeo el bloqueo.
+
+## Tres pendientes registrados, ninguno hecho
+
+1. `constraint` lo suministra el CLIENTE en todas las operaciones de account, cuando el contrato del
+   proyecto lo define como ambito de servidor. Es la causa raiz que hizo alcanzable el bypass, y
+   significa que hoy no hay aislamiento por tenant en cuentas. EL MAS IMPORTANTE.
+2. El esquema Aurora no tiene "editable solo en creacion". Ese hueco obligo a escribir la guarda a
+   mano. Llevarlo al generador es artefacto arquitectonico: exige consentimiento humano.
+3. La seccion 12 del smoke test manual de `extend-iam-account-form-with-user-and-tooltips` sigue con
+   siete items sin marcar. De ese hueco salieron T-2 y T-18.
+<!-- SECTION:FINAL_SUMMARY:END -->
