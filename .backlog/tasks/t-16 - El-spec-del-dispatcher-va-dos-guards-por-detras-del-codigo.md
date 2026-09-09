@@ -1,5 +1,5 @@
 ---
-id: AU-16
+id: T-16
 title: El spec del dispatcher va dos guards por detras del codigo
 status: To Do
 assignee: []
@@ -13,7 +13,7 @@ labels:
 milestone: m-0
 dependencies: []
 references:
-  - AU-14
+  - T-14
 priority: medium
 type: docs
 ordinal: 24000
@@ -24,12 +24,12 @@ ordinal: 24000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 `openspec/specs/backlog-task-dispatcher/spec.md` describe la cadena de guards del dispatcher y va DOS por detras del codigo.
 
-- Linea ~150: "Requirement: Six dispatch guards over the selected task", y enumera seis. La cadena real tiene ocho: el guard 1b (composicion de permisos) entro sin delta de spec, y el guard 4b (`missing-parent-branch`, AU-14) tampoco lo trae.
-- Lineas ~198-213, "Slot acquisition and branch resolution": describe la resolucion de rama sin mencionar que desde AU-14 LANZA cuando la rama del padre falta en el remoto, en lugar de caer a `origin/main`.
+- Linea ~150: "Requirement: Six dispatch guards over the selected task", y enumera seis. La cadena real tiene ocho: el guard 1b (composicion de permisos) entro sin delta de spec, y el guard 4b (`missing-parent-branch`, T-14) tampoco lo trae.
+- Lineas ~198-213, "Slot acquisition and branch resolution": describe la resolucion de rama sin mencionar que desde T-14 LANZA cuando la rama del padre falta en el remoto, en lugar de caer a `origin/main`.
 
 Un spec que va por detras del codigo no es documentacion incompleta: es documentacion que MIENTE al siguiente lector, y el siguiente lector aqui es un agente que la trata como contrato.
 
-Hallado por la revision adversaria de AU-14 (defecto D7). El guard 1b sento el precedente de entrar sin delta, asi que esto es deuda acumulada, no un olvido de AU-14.
+Hallado por la revision adversaria de T-14 (defecto D7). El guard 1b sento el precedente de entrar sin delta, asi que esto es deuda acumulada, no un olvido de T-14.
 
 Ojo con la via: sincronizar un spec principal es trabajo del flujo opsx (`/opsx:sync`), no una edicion a mano del fichero. Decidir eso es parte de la tarea.
 

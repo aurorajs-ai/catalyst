@@ -1,5 +1,5 @@
 ---
-id: AU-5
+id: T-5
 title: 'Fix Arr.hasSameValues to compare element multiplicities, not just membership'
 status: Done
 assignee: []
@@ -72,7 +72,7 @@ Retry (attempt 3, continuing blocked open-pr): re-ran scoped test command pnpm -
 created: 2026-09-07 16:58
 ---
 reviewer-failed
-El revisor no se pudo ejecutar: Error: Command failed: claude -p You are reviewing the finished diff of dispatched task AU-5. You are the last gate
+El revisor no se pudo ejecutar: Error: Command failed: claude -p You are reviewing the finished diff of dispatched task T-5. You are the last gate
 before its pull request opens, and you cannot change the code — only judge it.
 
 ## Judge three things
@@ -170,12 +170,12 @@ Reviewer failed because the dispatcher shell carried a stale ANTHROPIC_API_KEY; 
 created: 2026-09-07 17:48
 ---
 open-pr-failed
-Error: Command failed: gh pr view task/AU-5 --json url,state
+Error: Command failed: gh pr view task/T-5 --json url,state
 HTTP 401: Bad credentials (https://api.github.com/graphql)
 Try authenticating with:  gh auth login
 
-Rama: task/AU-5
-Log: .backlog/.dispatch/AU-5/intento-2/run.log
+Rama: task/T-5
+Log: .backlog/.dispatch/T-5/intento-2/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 ---
 

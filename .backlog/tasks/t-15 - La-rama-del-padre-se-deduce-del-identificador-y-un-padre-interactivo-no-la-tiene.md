@@ -1,5 +1,5 @@
 ---
-id: AU-15
+id: T-15
 title: >-
   La rama del padre se deduce del identificador, y un padre interactivo no la
   tiene
@@ -15,7 +15,7 @@ labels:
 milestone: m-0
 dependencies: []
 references:
-  - AU-14
+  - T-14
 priority: high
 type: bug
 ordinal: 23000
@@ -26,9 +26,9 @@ ordinal: 23000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 `taskBaseBranch` (`scripts/backlog/guards.ts`) DEDUCE el nombre de la rama del padre a partir de su identificador: `task/<parentId>`. Nadie lee cual es la rama real del padre.
 
-Un padre trabajado en una sesion interactiva no vive en `task/AU-n`. Vive en una rama con nombre de conventional commit — `feat/...`, `fix/...`, `refactor/...` — porque asi lo manda la Worktree Gate del CLAUDE.md raiz. Por tanto `task/AU-n` no existira nunca, y desde AU-14 sus subtareas quedan bloqueadas de forma permanente por el guard 4b, pidiendo que una persona cree y empuje una rama que nadie va a crear.
+Un padre trabajado en una sesion interactiva no vive en `task/AU-n`. Vive en una rama con nombre de conventional commit — `feat/...`, `fix/...`, `refactor/...` — porque asi lo manda la Worktree Gate del CLAUDE.md raiz. Por tanto `task/AU-n` no existira nunca, y desde T-14 sus subtareas quedan bloqueadas de forma permanente por el guard 4b, pidiendo que una persona cree y empuje una rama que nadie va a crear.
 
-Hallado por la revision adversaria de AU-14 (defecto D10). Es PREVIO a AU-14: `resolveBaseBranch` ya deducia el mismo nombre. AU-14 solo adelanta el sintoma, de una ejecucion de worker gastada a un bloqueo inmediato, que es una mejora pero no la causa.
+Hallado por la revision adversaria de T-14 (defecto D10). Es PREVIO a T-14: `resolveBaseBranch` ya deducia el mismo nombre. T-14 solo adelanta el sintoma, de una ejecucion de worker gastada a un bloqueo inmediato, que es una mejora pero no la causa.
 
 La salida no esta decidida y por eso esta tarea no trae plan. Al menos tres caminos, todos con coste:
 1. Registrar la rama real del padre en el tablero, en un campo propio, y leerla en lugar de deducirla.

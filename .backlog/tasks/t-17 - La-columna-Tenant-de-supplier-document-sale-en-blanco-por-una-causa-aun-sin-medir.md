@@ -1,5 +1,5 @@
 ---
-id: AU-17
+id: T-17
 title: >-
   La columna Tenant de supplier-document sale en blanco por una causa aun sin
   medir
@@ -14,7 +14,7 @@ labels:
   - 'bc:business-partner-portal'
 dependencies: []
 references:
-  - AU-4.1
+  - T-4.1
 priority: medium
 type: bug
 ordinal: 25000
@@ -23,16 +23,16 @@ ordinal: 25000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-AU-4 registro `/business-partner-portal/supplier-document` como el ejemplo del "fallo silencioso": el servidor responde `total: 1` sin ningun error, y la columna Tenant sale en blanco.
+T-4 registro `/business-partner-portal/supplier-document` como el ejemplo del "fallo silencioso": el servidor responde `total: 1` sin ningun error, y la columna Tenant sale en blanco.
 
-AU-4.1 midio que esa explicacion es falsa. `businessPartnerPortalSupplierDocument.tenant` SI esta declarado en `crossBcRelations` (`backend/src/@config/drizzle/aurora-drizzle-schema.ts:196-201`) y `aurora-drizzle-schema.spec.ts:150` lo afirma. La guarda `assertKnownRelations` valida siempre y no puede callar para una tabla real del schema fusionado. Por tanto la relacion se resuelve, y la columna en blanco tiene OTRA causa.
+T-4.1 midio que esa explicacion es falsa. `businessPartnerPortalSupplierDocument.tenant` SI esta declarado en `crossBcRelations` (`backend/src/@config/drizzle/aurora-drizzle-schema.ts:196-201`) y `aurora-drizzle-schema.spec.ts:150` lo afirma. La guarda `assertKnownRelations` valida siempre y no puede callar para una tabla real del schema fusionado. Por tanto la relacion se resuelve, y la columna en blanco tiene OTRA causa.
 
 Hipotesis pendientes de medir, en orden de coste:
 1. `tenantId` nulo en esa fila concreta. Se descarta o se confirma con una consulta de solo lectura.
 2. Build del backend anterior al arreglo de `crossBcRelations`, es decir, el codigo servido no incluye la fusion.
 3. La relacion resuelve, pero el fragmento GraphQL o la columna del listado leen una ruta distinta del campo.
 
-Esta tarea NO cambia la guarda de la capa de datos. Su entregable es la causa, medida, y el arreglo que se derive de ella. Mientras no se sepa, AU-4.3 no puede clasificar este modulo.
+Esta tarea NO cambia la guarda de la capa de datos. Su entregable es la causa, medida, y el arreglo que se derive de ella. Mientras no se sepa, T-4.3 no puede clasificar este modulo.
 
 Test command: pnpm --filter aurora-back test
 

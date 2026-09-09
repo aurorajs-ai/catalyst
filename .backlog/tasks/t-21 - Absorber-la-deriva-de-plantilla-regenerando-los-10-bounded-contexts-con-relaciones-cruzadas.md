@@ -1,5 +1,5 @@
 ---
-id: AU-21
+id: T-21
 title: >-
   Absorber la deriva de plantilla regenerando los 10 bounded contexts con
   relaciones cruzadas
@@ -24,7 +24,7 @@ ordinal: 29000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Trabajo diferido desde AU-4.2 (cambio OpenSpec `generate-cross-bc-drizzle-relations`), con el consentimiento del usuario en sesion el 2026-09-09.
+Trabajo diferido desde T-4.2 (cambio OpenSpec `generate-cross-bc-drizzle-relations`), con el consentimiento del usuario en sesion el 2026-09-09.
 
 **Por que se separo.** La tarea 7.4 de aquel cambio pedia regenerar los 8 bounded contexts que declaran relaciones cruzadas. El piloto lo desmintio como trabajo de ESE cambio. Se regenero `dashboard` con `--force` y el resultado fue:
 
@@ -51,7 +51,7 @@ Es decir: la deriva es real y merece un barrido, pero es una deuda propia. Enter
 
 `support` y `whatsapp` faltaban en la lista original. Ambos apuntan a `iam/account`.
 
-**Ya aterrizado, fuera del alcance de esta tarea:** las entradas de `hub/app` y `biller/billing-run`, los dos fallos medidos en AU-4.1. Esta tarea no las vuelve a tocar.
+**Ya aterrizado, fuera del alcance de esta tarea:** las entradas de `hub/app` y `biller/billing-run`, los dos fallos medidos en T-4.1. Esta tarea no las vuelve a tocar.
 
 **El peligro central.** Aceptar una propuesta `.origin` en bloque destruye personalizaciones legitimas. Medido en el piloto: la propuesta de `backend/src/@api/hub/app/graphql/hub-app.graphql` borraba `credentials: HubAppCredentials` — el paquete de secreto de un solo uso del que depende BR-HUB-APP-003 —, borraba los tipos `HubToggleFavoriteResult`, `HubSaveMyLaunchpadLayoutInput` y `HubAppPreference`, y sustituia tres firmas de `additionalApis` afinadas a mano por andamios genericos. Aceptarla habria roto dos reglas de negocio `blocking`.
 

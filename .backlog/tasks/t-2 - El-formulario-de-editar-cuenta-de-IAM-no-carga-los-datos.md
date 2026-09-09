@@ -1,5 +1,5 @@
 ---
-id: AU-2
+id: T-2
 title: El formulario de editar cuenta de IAM no carga los datos de la cuenta
 status: Done
 assignee: []
@@ -178,10 +178,10 @@ IMPORTANTE — esto repara el DATO, no el CODIGO. La cadena de silencio del fron
 cualquier futura corrupcion vuelve a producir el mismo formulario vacio sin aviso. El AC #2 (test de
 regresion) y el endurecimiento del frontend son el trabajo que queda en esta tarea.
 
-HALLAZGO DERIVADO, movido a su propia tarea por la regla de congelacion de alcance: AU-12, "Las
+HALLAZGO DERIVADO, movido a su propia tarea por la regla de congelacion de alcance: T-12, "Las
 columnas derivadas de IamAccount no deben ser escribibles desde el payload". Prioridad alta, con
 risk:security, porque el mismo hueco deja fijar dPermissions, que es el campo que lee el guard de
-autorizacion. AU-12 referencia a AU-2.
+autorizacion. T-12 referencia a T-2.
 
 2026-09-08 — REVISION Y MEDICION: la primera vía del arreglo se descarta, con datos.
 
@@ -292,7 +292,7 @@ Tests: 56 en verde en los 4 ficheros del ambito. `ng build` sin errores. Prettie
 ficheros del diff; `graphql.spec.ts` lleva reformateo ajeno al cambio porque ya incumplia en HEAD y
 el diff lo toca.
 
-HALLAZGO DERIVADO -> AU-13: el presupuesto de fallos del sondeo de billing-run no cuenta una lectura
+HALLAZGO DERIVADO -> T-13: el presupuesto de fallos del sondeo de billing-run no cuenta una lectura
 nula, asi que un error persistente emite un aviso cada 3 s indefinidamente. Brecha PREEXISTENTE que
 este cambio ensancha: antes ya ocurria con los errores que traian `originalError`, y ahora tambien
 con los de nivel motor. Mecanismo verificado leyendo el codigo, no ejecutado contra un backend real.
@@ -373,10 +373,10 @@ mano. Efecto colateral que conviene conocer: mientras el espejo falla, el job `t
 corre, porque se dispara por rutas bajo `packages/cli/`.
 
 DERIVADAS, fuera de alcance por la regla de congelacion.
-- AU-12 (prioridad alta, risk:security): las columnas derivadas de `IamAccount` son escribibles
+- T-12 (prioridad alta, risk:security): las columnas derivadas de `IamAccount` son escribibles
   desde el payload de actualizacion y REST no valida nada. Es lo que permitio que entraran los NULL.
   El mismo hueco alcanza a `dPermissions`, que es el campo que lee el guard de autorizacion.
-- AU-13: el presupuesto de fallos del sondeo de billing-run no cuenta una lectura nula, asi que un
+- T-13: el presupuesto de fallos del sondeo de billing-run no cuenta una lectura nula, asi que un
   error persistente emite un aviso cada 3 s. Brecha preexistente que este cambio ensancha.
 
 PENDIENTE SIN TAREA, para quien retome el change: la tarea 12.4 de

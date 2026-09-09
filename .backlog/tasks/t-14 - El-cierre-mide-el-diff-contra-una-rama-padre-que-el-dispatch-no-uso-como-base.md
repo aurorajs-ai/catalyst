@@ -1,5 +1,5 @@
 ---
-id: AU-14
+id: T-14
 title: El cierre mide el diff contra una rama padre que el dispatch no uso como base
 status: Done
 assignee: []
@@ -13,7 +13,7 @@ labels:
 milestone: m-0
 dependencies: []
 references:
-  - AU-4.1
+  - T-4.1
 priority: high
 type: bug
 ordinal: 22000
@@ -27,9 +27,9 @@ El dispatch y el cierre no coinciden en cual es la base de una subtarea, y la di
 - `resolveBranch` (`scripts/backlog/slots.ts:416`) cae a `origin/main` cuando `origin/task/<padre>` no esta en el remoto, y escribe un aviso.
 - `resolveBaseRef` (`scripts/backlog/close.ts:211`) devuelve `origin/task/<padre>` sin alternativa. `resolveBaseBranch` hace lo mismo para el `--base` del PR.
 
-Medido en AU-4.1: el worker termino bien (17/17 en su comando declarado, revision en fresco superada), y el cierre lo bloqueo con `scope-check-failed` porque `git diff --name-only origin/task/AU-4...HEAD` fallo contra una rama que no existia. Coste: una ejecucion completa de worker de la frontera perdida, y trabajo terminado parado a la espera de una persona.
+Medido en T-4.1: el worker termino bien (17/17 en su comando declarado, revision en fresco superada), y el cierre lo bloqueo con `scope-check-failed` porque `git diff --name-only origin/task/T-4...HEAD` fallo contra una rama que no existia. Coste: una ejecucion completa de worker de la frontera perdida, y trabajo terminado parado a la espera de una persona.
 
-No es un caso aislado. AU-4 tiene cuatro subtareas y `path:sdd`: su rama puede no existir nunca. AU-4.2, AU-4.3 y AU-4.4 chocarian igual, y cualquier subtarea futura tambien.
+No es un caso aislado. T-4 tiene cuatro subtareas y `path:sdd`: su rama puede no existir nunca. T-4.2, T-4.3 y T-4.4 chocarian igual, y cualquier subtarea futura tambien.
 
 Diseno propuesto: la regla de la base vive en UN solo sitio, y el guard previo al lanzamiento bloquea la subtarea cuyo padre no tiene rama publicada, ANTES de tomar un slot. Fallar pronto y ruidoso, en lugar de dos `fallback` silenciosos que se contradicen. El aviso debe nombrar la rama que falta y como crearla.
 
@@ -83,7 +83,7 @@ Calidad de los tests juzgada, no supuesta: el revisor rompio la logica de cada u
 
 DoD 2: prettier --check limpio sobre los nueve ficheros .ts tocados. El linter de barrels NO aplica: scripts/backlog/ no esta entre BARRELS_GOVERNED_PREFIXES (solo backend/src/@api|@app|@bridges|@aurora y frontend/src/app/domains/admin/apps).
 
-Fuera del alcance declarado, a proposito: el commit incluye .claude/skills/catalyst-backlog/SKILL.md (secciones 6 y 10) y scripts/backlog/README.md. El primero documenta la precondicion que crea este arreglo — la rama del padre tiene que estar en el remoto antes de encolar una subtarea — sin la cual AU-4.2, AU-4.3 y AU-4.4 chocarian con un bloqueo que nadie ha escrito. El segundo es el mapa de modulos que este cambio altera. Ninguno de los dos estaba en Files to touch, y la descripcion estaba ya congelada por estar la tarea In Progress, asi que quedan registrados aqui en lugar de ampliar el contrato. No regenere REGISTRY.md: solo cambio el cuerpo de la skill, no su nombre, disparador ni ruta.
+Fuera del alcance declarado, a proposito: el commit incluye .claude/skills/catalyst-backlog/SKILL.md (secciones 6 y 10) y scripts/backlog/README.md. El primero documenta la precondicion que crea este arreglo — la rama del padre tiene que estar en el remoto antes de encolar una subtarea — sin la cual T-4.2, T-4.3 y T-4.4 chocarian con un bloqueo que nadie ha escrito. El segundo es el mapa de modulos que este cambio altera. Ninguno de los dos estaba en Files to touch, y la descripcion estaba ya congelada por estar la tarea In Progress, asi que quedan registrados aqui en lugar de ampliar el contrato. No regenere REGISTRY.md: solo cambio el cuerpo de la skill, no su nombre, disparador ni ruta.
 
 Puerta de seguridad NO ejecutada, con motivo: el diff toca guards.ts, pero no la superficie que define el CLAUDE.md (autenticacion, secretos, endpoints, subidas, consultas crudas, cripto). Lo que cambia alrededor de checkSecurityPathOnLocal solo endurece — el guard nuevo ya no la enmascara (defecto D5 del revisor, arreglado moviendo 4b detras de ella), y permissions pasa de tener valor por omision a obligatorio, lo que elimina el camino por el que un call site omitido saltaba esa comprobacion.
 <!-- SECTION:NOTES:END -->

@@ -1,5 +1,5 @@
 ---
-id: AU-22
+id: T-22
 title: Acotar que columna del contexto destino puede referenciar una relacion cruzada
 status: To Do
 assignee: []
