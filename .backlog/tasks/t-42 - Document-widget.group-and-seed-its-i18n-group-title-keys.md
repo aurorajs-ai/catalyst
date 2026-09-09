@@ -1,7 +1,7 @@
 ---
 id: T-42
 title: Document widget.group and seed its i18n group-title keys
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-09 22:34'
 updated_date: '2026-09-09 23:24'
@@ -65,3 +65,34 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 Bloqueo de entorno, no resuelto: (1) Edit y Write sobre .claude/skills/catalyst-schema/SKILL.md son denegados por el motor de permisos ('don't ask mode'), pese a estar en 'Files to touch' de la tarea — probado por el sub-agente y por mí directamente, mismo resultado. Tengo la sección redactada y lista (widget.group/span/detailSort, regla de múltiplo de 12, colisión de claves i18n). (2) packages/cli no tiene node_modules en este worktree (paso de instalación propio, documentado en CLAUDE.md, aparte del install raíz); Bash para 'pnpm --dir packages/cli install' también es denegado, y el addendum del worker prohíbe ejecutar instalaciones. No puedo correr 'pnpm cli:test' con evidencia real. Hecho y verificable en el código: code-writer.ts (generateFrontTranslations) siembra clave i18n por cada widget.group distinto vía getFormDetailFieldsProperties, con guarda de colisión (salta + console.warn si el grupo coincide con una etiqueta de campo existente) — código en packages/cli/src/generator/engine/code-writer/code-writer.ts líneas ~1327-1352. Tests TDD añadidos en packages/cli/test/generator/engine/code-writer/code-writer-translations.test.ts (describe 'group title key seeding', 4 casos) pero SIN ejecutar — no hay evidencia de que pasen.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-09 23:24
+---
+needs-guidance
+He topado con dos bloqueos de entorno que no puedo resolver por mí mismo. Detengo el trabajo aquí y reporto para que una persona decida.
+
+**Hecho (código escrito, no verificado con tests):**
+- `code-writer.ts` (`generateFrontTranslations`) siembra una clave i18n por cada `widget.group` distinto, con guarda de colisión: si el grupo coincide con la etiqueta de un campo existente, salta la siembra y emite `console.warn`, sin sobrescribir nunca la etiqueta del campo.
+- Tests TDD añadidos en `code-writer-translations.test.ts` (4 casos: siembra, idempotencia, colisión + warning, sin grupo).
+
+**Bloqueado:**
+1. `Edit` y `Write` sobre `.claude/skills/catalyst-schema/SKILL.md` están denegados por el motor de permisos, aunque ese archivo está en el `Files to touch` de la tarea. Probé ambas herramientas, mismo resultado. Tengo la sección redactada y lista para pegar.
+2. `packages/cli` no tiene `node_modules` en este worktree (instalación propia, aparte de la raíz). `Bash` para instalarla está denegado, y además el addendum del worker prohíbe ejecutar instalaciones. No puedo correr `pnpm cli:test` con evidencia real.
+
+status: needs-guidance
+
+questions:
+- question: ¿Puedes aplicar tú la sección redactada en `.claude/skills/catalyst-schema/SKILL.md` (documentando `widget.group`/`span`/`detailSort`), o ampliar el permiso de `Edit`/`Write` sobre ese archivo para este worktree?
+  context: Tres intentos (Edit por el sub-agente, Edit y Write por mí) fueron denegados con "Claude Code is running in don't ask mode", pese a que el archivo está en `Files to touch` de T-42.
+  hypothesis: Hay una restricción deliberada sobre `.claude/skills/**` en sesiones despachadas, para que ningún worker reescriba sus propios artefactos de gobernanza sin una persona de por medio.
+- question: ¿Puedes ejecutar `pnpm --dir packages/cli install` en este worktree (o ampliar mi lista de Bash permitido para incluirlo), para poder correr `pnpm cli:test` con evidencia real antes de cerrar la tarea?
+  context: `packages/cli/node_modules` no existe en este slot; es un paso de instalación aparte del `pnpm install` de la raíz, documentado en `packages/cli/CLAUDE.md`.
+  hypothesis: El aprovisionamiento estándar del dispatcher solo corre el install de la raíz; las tareas que tocan `packages/cli` necesitan este paso extra, que hoy nadie ejecuta automáticamente.
+Rama: task/T-42
+Log: .backlog/.dispatch/T-42/intento-1/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->
