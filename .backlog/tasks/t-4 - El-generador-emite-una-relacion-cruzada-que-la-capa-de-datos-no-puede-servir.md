@@ -1,5 +1,5 @@
 ---
-id: AU-4
+id: T-4
 title: El generador emite una relacion cruzada que la capa de datos no puede servir
 status: In Progress
 assignee: []
@@ -38,7 +38,7 @@ Un agregado puede declarar en su YAML una relacion hacia otro bounded context, y
 
 La sospecha esta en `assertKnownRelations` (`packages/core-back/.../drizzle-base.repository.ts`), que empieza con `if (!tableRelations) return;`: si el registro de relaciones no resuelve la tabla del agregado, la comprobacion se salta y la relacion desconocida se ignora. Sin confirmarlo, cualquier estimacion de cuantos de los 30 casos revientan es una conjetura.
 
-**Tarea paraguas.** El trabajo real vive en las subtareas AU-4.1 a AU-4.4. Esta tarea guarda el diagnostico y sus criterios de aceptacion son la suma de los de sus hijas.
+**Tarea paraguas.** El trabajo real vive en las subtareas T-4.1 a T-4.4. Esta tarea guarda el diagnostico y sus criterios de aceptacion son la suma de los de sus hijas.
 
 **NO ES DESPACHABLE.** `packages/cli/` esta en `FORBIDDEN_PATHS` (`scripts/backlog/close.ts:77`) en LOS DOS carriles, asi que el dispatcher rechaza cualquier intento sobre el generador. Se trabaja en sesion interactiva y en modo framework. La etiqueta `lane:frontier` esta puesta porque `tier:complex` la exige por taxonomia, no porque se vaya a encolar.
 
@@ -85,16 +85,16 @@ Bloqueado: sin triage completo (falta tier, lane o path).
 
 created: 2026-09-08 12:57
 ---
-Triage completado en sesion interactiva (2026-09-08): faltaban lane: y path:. Se anaden lane:frontier (obligatorio con tier:complex) y path:sdd (toca el contrato de generacion). Se anade la linea Test command:, que guard 1 exige en los dos carriles. Hecho verificado que cambia el plan: packages/cli/ esta en FORBIDDEN_PATHS (scripts/backlog/close.ts:77) en los dos carriles, asi que ni esta tarea ni AU-4.2/AU-4.4 son despachables; se trabajan en sesion interactiva y en modo framework. La tarea queda descompuesta en AU-4.1 (medicion), AU-4.2 (arreglo del generador), AU-4.3 (los 18 modulos) y AU-4.4 (validador de esquema). Campo 'allowed new artifacts' deliberadamente VACIO: llevar isSameBoundedContext a un sitio compartido y anadir una regla al validador cambian el contrato de generacion, y esa autorizacion la da una persona en la sesion, no esta tarea.
+Triage completado en sesion interactiva (2026-09-08): faltaban lane: y path:. Se anaden lane:frontier (obligatorio con tier:complex) y path:sdd (toca el contrato de generacion). Se anade la linea Test command:, que guard 1 exige en los dos carriles. Hecho verificado que cambia el plan: packages/cli/ esta en FORBIDDEN_PATHS (scripts/backlog/close.ts:77) en los dos carriles, asi que ni esta tarea ni T-4.2/T-4.4 son despachables; se trabajan en sesion interactiva y en modo framework. La tarea queda descompuesta en T-4.1 (medicion), T-4.2 (arreglo del generador), T-4.3 (los 18 modulos) y T-4.4 (validador de esquema). Campo 'allowed new artifacts' deliberadamente VACIO: llevar isSameBoundedContext a un sitio compartido y anadir una regla al validador cambian el contrato de generacion, y esa autorizacion la da una persona en la sesion, no esta tarea.
 ---
 
 created: 2026-09-08 12:59
 ---
-Desbloqueada: el triage esta completo (tier, lane, path, bc) y la tarea esta descompuesta. Va a 'To Do', no a 'Queued', porque no es despachable: el trabajo lo hace una persona en sesion interactiva, en modo framework. Primer paso: AU-4.1.
+Desbloqueada: el triage esta completo (tier, lane, path, bc) y la tarea esta descompuesta. Va a 'To Do', no a 'Queued', porque no es despachable: el trabajo lo hace una persona en sesion interactiva, en modo framework. Primer paso: T-4.1.
 ---
 
 created: 2026-09-09 05:54
 ---
-In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/AU-4/, y con updated_date de hace 15.3h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-4/, y con updated_date de hace 15.3h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
 ---
 <!-- COMMENTS:END -->

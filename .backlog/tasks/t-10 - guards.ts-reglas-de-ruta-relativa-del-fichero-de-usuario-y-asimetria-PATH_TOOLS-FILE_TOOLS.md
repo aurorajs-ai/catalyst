@@ -1,5 +1,5 @@
 ---
-id: AU-10
+id: T-10
 title: >-
   guards.ts: reglas de ruta relativa del fichero de usuario y asimetria
   PATH_TOOLS/FILE_TOOLS
@@ -15,7 +15,7 @@ labels:
 milestone: m-0
 dependencies: []
 references:
-  - AU-1
+  - T-1
 priority: low
 type: bug
 ordinal: 15000
@@ -30,7 +30,7 @@ Restos del judgment-day del dispatcher (2026-09-07, ESCALATED tras 12 rondas) en
 2. Asimetria PATH_TOOLS frente a FILE_TOOLS entre la comprobacion de la fuente de usuario y la escalada; redaccion del comentario de conflicto (permissionConflictComment) para la rama de la fuente de usuario.
 3. Tests: afirmar la clase de conflicto en el caso Edit desnudo del fichero de usuario; cubrir Read y Write en los bucles de FILE_TOOLS.
 
-NO despachable: scripts/backlog/ esta en FORBIDDEN_PATHS. Sesion interactiva, TDD, code-review. Referencia: notas de AU-1, seccion Judgment Day.
+NO despachable: scripts/backlog/ esta en FORBIDDEN_PATHS. Sesion interactiva, TDD, code-review. Referencia: notas de T-1, seccion Judgment Day.
 
 Test command: pnpm test:backlog
 

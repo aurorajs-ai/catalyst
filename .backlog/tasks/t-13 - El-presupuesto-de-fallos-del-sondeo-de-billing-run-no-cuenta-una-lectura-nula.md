@@ -1,5 +1,5 @@
 ---
-id: AU-13
+id: T-13
 title: El presupuesto de fallos del sondeo de billing-run no cuenta una lectura nula
 status: To Do
 assignee: []
@@ -13,7 +13,7 @@ labels:
   - 'kind:bug'
 dependencies: []
 references:
-  - AU-2
+  - T-2
 priority: medium
 type: bug
 ordinal: 21000
@@ -30,9 +30,9 @@ Con `errorPolicy: 'all'` (global, en `apollo.factory.ts`) una respuesta con erro
 
 Los comentarios de `use-billing-run-polling.ts:14-21` declaran que el presupuesto existe justo para evitar esta tormenta. Cubre el caso "API caida"; no cubre el 200 con `data: null`.
 
-BRECHA PREEXISTENTE, ensanchada por AU-2. Antes de AU-2 ya ocurria con cualquier error que trajera `extensions.originalError` (una excepcion del backend). AU-2 dejo de descartar tambien los errores de nivel motor de GraphQL en `extractGraphqlErrorTranslations`, asi que ahora esa clase de error tambien entra en la tormenta. AU-2 no la creo: la amplio.
+BRECHA PREEXISTENTE, ensanchada por T-2. Antes de T-2 ya ocurria con cualquier error que trajera `extensions.originalError` (una excepcion del backend). T-2 dejo de descartar tambien los errores de nivel motor de GraphQL en `extractGraphqlErrorTranslations`, asi que ahora esa clase de error tambien entra en la tormenta. T-2 no la creo: la amplio.
 
-Detectado por la revision adversarial del diff de AU-2. Mecanismo verificado leyendo el codigo; NO ejecutado contra un backend real.
+Detectado por la revision adversarial del diff de T-2. Mecanismo verificado leyendo el codigo; NO ejecutado contra un backend real.
 
 Arreglo propuesto, a validar por quien lo tome: que `done(false)` se llame tambien cuando `value` sea `null`, para que una lectura vacia consuma presupuesto igual que un fallo de red.
 

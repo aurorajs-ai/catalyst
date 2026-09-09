@@ -1,5 +1,5 @@
 ---
-id: AU-7
+id: T-7
 title: >-
   Decidir dónde vive la documentación de formato de reglas: references de skill
   o docs/

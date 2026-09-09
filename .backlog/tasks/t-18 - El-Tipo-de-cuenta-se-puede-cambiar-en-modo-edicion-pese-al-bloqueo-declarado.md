@@ -1,5 +1,5 @@
 ---
-id: AU-18
+id: T-18
 title: El Tipo de cuenta se puede cambiar en modo edicion pese al bloqueo declarado
 status: To Do
 assignee: []
@@ -15,7 +15,7 @@ labels:
 milestone: m-2
 dependencies: []
 references:
-  - AU-2
+  - T-2
   - openspec/changes/extend-iam-account-form-with-user-and-tooltips
 priority: medium
 type: bug
@@ -58,7 +58,7 @@ una cuenta de usar y tirar antes de decidir el arreglo.
 CONTEXTO. Este defecto lo cubre el item 12.4 del smoke test manual del change
 (`openspec/changes/extend-iam-account-form-with-user-and-tooltips/tasks.md`, seccion 12). Los siete
 items de esa seccion siguen sin marcar, aunque el codigo del change ya esta en `main`. Encontrado
-mientras se cerraba AU-2, que salio del mismo hueco de verificacion.
+mientras se cerraba T-2, que salio del mismo hueco de verificacion.
 
 Test command: pnpm --filter aurora-front test
 

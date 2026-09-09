@@ -1,5 +1,5 @@
 ---
-id: AU-12
+id: T-12
 title: Las columnas derivadas de IamAccount no deben ser escribibles desde el payload
 status: Done
 assignee: []
@@ -16,7 +16,7 @@ labels:
 milestone: m-2
 dependencies: []
 references:
-  - AU-2
+  - T-2
 priority: high
 type: bug
 ordinal: 1000
@@ -27,7 +27,7 @@ ordinal: 1000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Las columnas derivadas de `IamAccount` (`dTenants`, `dApplicationCodes`, `dPermissions`) son escribibles desde el payload de actualizacion. El handler solo las recalcula cuando el cliente envia ademas `tenantIds`; si no lo envia, el spread `{ ...payload }` conserva lo que mando el cliente y `Obj.diffAtomic` lo persiste verbatim.
 
-Medido en AU-2 el 2026-09-08: la cuenta ADMIN tenia 12 elementos `NULL` dentro de `d_tenants`, lo que anulaba entera la respuesta de `iamFindAccountById` por propagacion de no-nulidad (`dTenants: [ID!]!`) y dejaba el formulario de edicion vacio. El seed la crea limpia (`dTenants: []`), asi que la corrupcion vino de una actualizacion posterior.
+Medido en T-2 el 2026-09-08: la cuenta ADMIN tenia 12 elementos `NULL` dentro de `d_tenants`, lo que anulaba entera la respuesta de `iamFindAccountById` por propagacion de no-nulidad (`dTenants: [ID!]!`) y dejaba el formulario de edicion vacio. El seed la crea limpia (`dTenants: []`), asi que la corrupcion vino de una actualizacion posterior.
 
 Las dos capas de validacion existentes miran el CONTENEDOR, nunca el ELEMENTO:
 - `ArrayTypeHandler` (packages/core-back) solo comprueba `Array.isArray(value)` y `rules.minLength`. No itera los elementos.

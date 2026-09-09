@@ -1,5 +1,5 @@
 ---
-id: AU-19
+id: T-19
 title: >-
   El punto de ensamblaje de relaciones cruzadas esta fuera del alcance de
   HR-BRIDGES-001
@@ -15,7 +15,7 @@ labels:
 milestone: m-1
 dependencies: []
 references:
-  - AU-4
+  - T-4
 priority: medium
 type: chore
 ordinal: 27000
@@ -28,7 +28,7 @@ HR-BRIDGES-001 (`cliter/harness-rules/bridges.md`, `active`, `blocking`) exige q
 
 `backend/src/@config/drizzle/aurora-drizzle-schema.ts` no cae en NINGUNO de los dos. Ahí vive `crossBcRelations`, que es literalmente el punto donde una relacion cruza de contexto en la capa de persistencia. **No esta exento: la regla simplemente no le llega.** Sin gobierno por accidente, no por decision.
 
-Hallado por la investigacion de campo de la exploracion de AU-4 (2026-09-08). Es PREVIO al cambio `generate-cross-bc-drizzle-relations`, y ese cambio no lo puede arreglar: las reglas de artefacto de OpenSpec prohiben que una propuesta ordinaria modifique una Harness Rule o programe trabajo de HR para despues del archivado. Una HR se cambia solo por su propio cambio deliberado, derogandola y creando un identificador nuevo.
+Hallado por la investigacion de campo de la exploracion de T-4 (2026-09-08). Es PREVIO al cambio `generate-cross-bc-drizzle-relations`, y ese cambio no lo puede arreglar: las reglas de artefacto de OpenSpec prohiben que una propuesta ordinaria modifique una Harness Rule o programe trabajo de HR para despues del archivado. Una HR se cambia solo por su propio cambio deliberado, derogandola y creando un identificador nuevo.
 
 Por eso esto es una tarea aparte, y por eso NO depende del cambio: la laguna existe con el bloque escrito a mano y seguira existiendo con el generado. Lo que cambia es que, tras `generate-cross-bc-drizzle-relations`, el punto de ensamblaje pasa a ser propiedad del generador, asi que conviene decidir si la regla debe alcanzarlo antes o despues.
 

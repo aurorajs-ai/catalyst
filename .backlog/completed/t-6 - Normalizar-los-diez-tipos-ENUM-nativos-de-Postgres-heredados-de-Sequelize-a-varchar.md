@@ -1,5 +1,5 @@
 ---
-id: AU-6
+id: T-6
 title: >-
   Normalizar los diez tipos ENUM nativos de Postgres heredados de Sequelize a
   varchar
@@ -67,13 +67,13 @@ EVIDENCIA POR CRITERIO
 
 AC1 - Change OpenSpec completo. openspec/changes/normalize-legacy-native-enums/ con proposal.md, design.md, specs/schema-migration-workflow/spec.md (delta con 3 requisitos ADDED y 7 escenarios) y tasks.md. 'openspec status' reporta 4/4 artefactos; 'openspec validate normalize-legacy-native-enums --strict' devuelve 'is valid'. El inventario de las diez columnas esta en design.md, seccion Context: nueve verificadas contra el codigo (tabla, columna, tipo ENUM y default del modelo) y la decima marcada como pendiente de descubrir. La estrategia de conversion es design.md D4: guarda DO por pg_type.typtype = 'e' (el tipo REAL de la columna, no su nombre) cualificada por nspname = 'public', DROP DEFAULT, ALTER COLUMN TYPE varchar USING col::text, reposicion del unico default que declara el modelo, y DROP TYPE IF EXISTS sin CASCADE.
 
-AC2 - Cinco subtareas, una por bounded context, encadenadas: AU-6.1 tools (frontier, establece el patron), AU-6.2 northwind (local, depende de 6.1), AU-6.3 sap-integration (frontier, depende de 6.2, incluye el descubrimiento del cuarto tipo), AU-6.4 iam (local, depende de 6.3), AU-6.5 o-auth (frontier, depende de 6.4, cierra el README y pasa security-review). Cada una lleva sus ficheros, su comando de test 'pnpm --filter aurora-back test drizzle' y entre 4 y 6 criterios de aceptacion. El encadenamiento NO es cosmetico: la cadena de snapshot.json (id / prevIds) impide ejecutarlas en paralelo, y el orden tools -> northwind -> sap-integration -> iam -> o-auth va de menor a mayor coste de lock (design.md D6).
+AC2 - Cinco subtareas, una por bounded context, encadenadas: T-6.1 tools (frontier, establece el patron), T-6.2 northwind (local, depende de 6.1), T-6.3 sap-integration (frontier, depende de 6.2, incluye el descubrimiento del cuarto tipo), T-6.4 iam (local, depende de 6.3), T-6.5 o-auth (frontier, depende de 6.4, cierra el README y pasa security-review). Cada una lleva sus ficheros, su comando de test 'pnpm --filter aurora-back test drizzle' y entre 4 y 6 criterios de aceptacion. El encadenamiento NO es cosmetico: la cadena de snapshot.json (id / prevIds) impide ejecutarlas en paralelo, y el orden tools -> northwind -> sap-integration -> iam -> o-auth va de menor a mayor coste de lock (design.md D6).
 
 AC3 - Esta tarea no anade ninguna migration.sql: el diff son los cuatro artefactos OpenSpec mas la seccion nueva del README. Por tanto ninguna migracion nueva depende de un tipo ENUM nativo. El requisito queda ademas codificado en el delta spec ('Ninguna migracion nueva depende de un tipo ENUM nativo') y como criterio en las cinco subtareas. Sobre el drift: no se ha tocado ningun *.schema.ts ni ningun *.aurora.yaml, asi que el modelo que db:check compara contra el snapshot es identico al de main. Verificacion ejecutada: 'pnpm --filter aurora-back test drizzle' -> 4 suites, 43 tests, todo en verde (aurora-drizzle-schema, drizzle-migrations.module, dashboard-drizzle-layout.schema). LIMITE HONESTO: 'pnpm db:check' no se ha podido ejecutar, la sandbox del despacho deniega ese comando; queda como criterio de aceptacion en las cinco subtareas, que si anaden migraciones.
 
-AC4 - backend/src/database/migrations/drizzle/README.md gana la seccion 'Tipos ENUM nativos heredados de Sequelize': tabla de las diez columnas, mecanismo de reconciliacion (una migracion por BC con guarda por tipo real y snapshot encadenado), consulta de catalogo para saber si una BD ya esta convertida (cero filas = reconciliada), y la regla hacia adelante de que ninguna migration.sql nueva puede crear un tipo ENUM ni anadirle un valor. LIMITE HONESTO: el README documenta el procedimiento y la regla, no puede afirmar todavia que la divergencia haya desaparecido, porque las conversiones las escriben las subtareas. La RETIRADA de esa seccion es la tarea 7.1 del change y un criterio de aceptacion de AU-6.5.
+AC4 - backend/src/database/migrations/drizzle/README.md gana la seccion 'Tipos ENUM nativos heredados de Sequelize': tabla de las diez columnas, mecanismo de reconciliacion (una migracion por BC con guarda por tipo real y snapshot encadenado), consulta de catalogo para saber si una BD ya esta convertida (cero filas = reconciliada), y la regla hacia adelante de que ninguna migration.sql nueva puede crear un tipo ENUM ni anadirle un valor. LIMITE HONESTO: el README documenta el procedimiento y la regla, no puede afirmar todavia que la divergencia haya desaparecido, porque las conversiones las escriben las subtareas. La RETIRADA de esa seccion es la tarea 7.1 del change y un criterio de aceptacion de T-6.5.
 
-PUERTA DE SEGURIDAD - No dispara sobre este diff. Los ficheros tocados son documentacion y artefactos de planificacion: ningun guard, ningun @Auth, ningun endpoint, ningun secreto, ninguna query. La conversion SI alcanzara la superficie de seguridad (o_auth_credential.grant_type, o_auth_client.grant_type, iam_account.type), y por eso security-review esta como tarea 8.2 del change y como criterio de aceptacion de AU-6.5.
+PUERTA DE SEGURIDAD - No dispara sobre este diff. Los ficheros tocados son documentacion y artefactos de planificacion: ningun guard, ningun @Auth, ningun endpoint, ningun secreto, ninguna query. La conversion SI alcanzara la superficie de seguridad (o_auth_credential.grant_type, o_auth_client.grant_type, iam_account.type), y por eso security-review esta como tarea 8.2 del change y como criterio de aceptacion de T-6.5.
 
 PUERTA DE CALIDAD - Sin TDD ni judgment-day en esta fase: no se ha escrito una sola linea de logica. El diff son artefactos de planificacion y un documento. SPEC CONFORMITY, security-review y judgment-day estan secuenciados en tasks.md como tareas 8.1, 8.2 y 8.3, sobre el diff acumulado de las subtareas.
 <!-- SECTION:NOTES:END -->
@@ -84,19 +84,19 @@ PUERTA DE CALIDAD - Sin TDD ni judgment-day en esta fase: no se ha escrito una s
 created: 2026-09-07 20:37
 ---
 needs-guidance
-Rama: task/AU-6
-Log: .backlog/.dispatch/AU-6/intento-1/run.log
+Rama: task/T-6
+Log: .backlog/.dispatch/T-6/intento-1/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 ---
 
 created: 2026-09-07 20:45
 ---
-Split reviewed and approved by the person (2026-09-07): five subtasks by bounded context, chained by snapshot prevIds. AU-6.2 and AU-6.4 relabelled lane:frontier (the local lane accepts Minor only). Subtasks will be queued in order; the parent is re-queued at the end to open its PR to main.
+Split reviewed and approved by the person (2026-09-07): five subtasks by bounded context, chained by snapshot prevIds. T-6.2 and T-6.4 relabelled lane:frontier (the local lane accepts Minor only). Subtasks will be queued in order; the parent is re-queued at the end to open its PR to main.
 ---
 
 created: 2026-09-07 23:47
 ---
-Las cinco subtareas AU-6.1..AU-6.5 estan en Done y sus PRs mergeadas en task/AU-6: las diez columnas ya tienen su migracion en la rama. Trabajo que queda en este intento, y SOLO este: (1) verifica la cadena completa en la rama con pnpm --filter aurora-back db:check y con el comando de test declarado; (2) marca en openspec/changes/normalize-legacy-native-enums/tasks.md las tareas ya cumplidas por las subtareas, con evidencia (carpeta y PR), y deja sin marcar lo que no este hecho; (3) escribe en las notas de la tarea el resumen final de la cadena (cinco carpetas, orden, prevIds, el cuarto tipo huerfano de sap-integration). NO crees ninguna migracion nueva, NO toques aurora.yaml ni schema.ts ni ficheros generados, NO archives el change (lo hace una persona con /opsx:archive tras el merge a main). El cierre abrira la PR de task/AU-6 a main. Ejecuta cada comando solo y completo, sin tuberias ni && ni asignaciones delante.
+Las cinco subtareas T-6.1..T-6.5 estan en Done y sus PRs mergeadas en task/T-6: las diez columnas ya tienen su migracion en la rama. Trabajo que queda en este intento, y SOLO este: (1) verifica la cadena completa en la rama con pnpm --filter aurora-back db:check y con el comando de test declarado; (2) marca en openspec/changes/normalize-legacy-native-enums/tasks.md las tareas ya cumplidas por las subtareas, con evidencia (carpeta y PR), y deja sin marcar lo que no este hecho; (3) escribe en las notas de la tarea el resumen final de la cadena (cinco carpetas, orden, prevIds, el cuarto tipo huerfano de sap-integration). NO crees ninguna migracion nueva, NO toques aurora.yaml ni schema.ts ni ficheros generados, NO archives el change (lo hace una persona con /opsx:archive tras el merge a main). El cierre abrira la PR de task/T-6 a main. Ejecuta cada comando solo y completo, sin tuberias ni && ni asignaciones delante.
 ---
 
 created: 2026-09-08 06:41
