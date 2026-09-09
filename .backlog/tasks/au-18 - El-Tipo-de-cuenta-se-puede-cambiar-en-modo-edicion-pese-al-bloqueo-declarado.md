@@ -4,6 +4,7 @@ title: El Tipo de cuenta se puede cambiar en modo edicion pese al bloqueo declar
 status: To Do
 assignee: []
 created_date: '2026-09-08 15:36'
+updated_date: '2026-09-09 09:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -11,6 +12,7 @@ labels:
   - 'bc:iam'
   - 'kind:bug'
   - 'risk:data-loss'
+milestone: m-2
 dependencies: []
 references:
   - AU-2

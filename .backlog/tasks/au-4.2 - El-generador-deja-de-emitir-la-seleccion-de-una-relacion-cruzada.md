@@ -4,13 +4,14 @@ title: El generador emite el lado que sirve una relacion cruzada
 status: Done
 assignee: []
 created_date: '2026-09-08 12:57'
-updated_date: '2026-09-09 08:55'
+updated_date: '2026-09-09 09:22'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
   - 'path:sdd'
   - 'bc:framework'
   - 'kind:bug'
+milestone: m-1
 dependencies: []
 references:
   - openspec/changes/generate-cross-bc-drizzle-relations

@@ -4,13 +4,14 @@ title: Los permisos sembrados no se asignan a ningun rol y nada lo delata
 status: Done
 assignee: []
 created_date: '2026-09-07 00:30'
-updated_date: '2026-09-07 22:30'
+updated_date: '2026-09-09 09:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
   - 'path:sdd'
   - 'bc:iam'
   - 'kind:gap'
+milestone: m-2
 dependencies: []
 references:
   - openspec/specs/account-loader-permission-refresh
