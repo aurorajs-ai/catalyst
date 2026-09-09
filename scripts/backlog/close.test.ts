@@ -21,17 +21,22 @@ import { describe, it } from 'node:test';
 import {
   buildAttemptCommitMessage,
   buildPrCreateArgs,
+  buildPrLabelArgs,
+  buildPrReviewerArgs,
   buildPrTitle,
   buildWipCommitMessage,
   checkBoardIntegrity,
   checkBranchNotMerged,
   checkScope,
   collectAttemptDiff,
+  collectLeftoverFiles,
   composePrBody,
   evaluateAcceptanceGate,
   executeClose,
   findOpenPrUrl,
   formatBlockComment,
+  HUMAN_REVIEW_SECTION_END,
+  HUMAN_REVIEW_SECTION_START,
   needsGuidanceQuestion,
   parseMirroredRoots,
   planClose,
@@ -42,8 +47,10 @@ import {
   runScopeCheck,
   sanitizeCommentBody,
   touchesMirroredRoot,
+  upsertHumanReviewSection,
   type CloseRunners,
 } from './close.js';
+import { HUMAN_REVIEW_PATHS } from './guards.js';
 import { resolveBranch } from './slots.js';
 import { EXECUTION_PATH, LANE, TASK_STATUS, TIER, type Task } from './types.js';
 
@@ -333,6 +340,7 @@ describe('checkScope', () => {
     });
     assert.equal(result.ok, true);
     assert.deepEqual(result.violatingFiles, []);
+    assert.deepEqual(result.humanReviewFiles, []);
   });
 
   it('local: fails on an undeclared changed file', () => {
@@ -382,16 +390,19 @@ describe('checkScope', () => {
 
   // H5: the local lane checked only the DECLARED-files allowlist plus security paths, so a task
   // that declared `.husky/pre-commit` (or `package.json`, or `scripts/`) passed the close — and the
-  // dispatcher's own commits then executed hooks the worker had just written.
+  // dispatcher's own commits then executed hooks the worker had just written. All of these stay on
+  // the HARD list (or a local-lane extra that still catches them) after the split.
   for (const forbidden of [
     '.husky/pre-commit',
     '.claude/settings.json',
     '.claude/hooks/inject-prompt-context.ts',
+    // Soft everywhere else (T-31), but `scripts/` — a LOCAL_FORBIDDEN_PATHS extra — still catches
+    // it: design.md decision 6, "scripts/backlog/ stays refused on the local lane even when
+    // declared, because the wider scripts/ extra still catches it".
     'scripts/backlog/dispatch.ts',
     'package.json',
     'backend/package.json',
     'pnpm-lock.yaml',
-    'packages/cli/src/generator.ts',
   ]) {
     it(`local: fails on ${forbidden} even when the task declared it`, () => {
       const result = checkScope({
@@ -401,8 +412,87 @@ describe('checkScope', () => {
       });
       assert.equal(result.ok, false);
       assert.deepEqual(result.violatingFiles, [forbidden]);
+      assert.deepEqual(result.humanReviewFiles, []);
     });
   }
+
+  // Spec scenario "A local-lane refusal that predates the split still applies": the local lane's
+  // three EXTRAS (`.claude/`, `scripts/`, `.git/`) refuse on their own, declared or not, and
+  // regardless of the split. `scripts/backlog/dispatch.ts` above covers `scripts/`; these are the
+  // other two, each with a path that ONLY the broad extra catches — `.claude/skills/…` is not under
+  // any hard `.claude/` entry, and `.git/` appears on no other list at all.
+  //
+  // The `.git/` cases DOCUMENT INTENT and cover no reachable behaviour (design.md gap (a), and the
+  // spec scenario "The git-directory refusal is unreachable through the real diff sources"): they
+  // feed `checkScope` an input `collectChangedFiles` cannot produce, because neither
+  // `git diff --name-only` nor `git status --porcelain` ever reports a path inside that directory.
+  // They pin the predicate so a future refactor cannot drop the entry silently; they are NOT evidence
+  // that a write there is caught. What bounds that is the lane deny rules and `prepareSlot`'s hard
+  // reset.
+  for (const declared of [true, false]) {
+    for (const forbidden of [
+      '.claude/skills/catalyst-backlog/SKILL.md',
+      '.claude/agents/jd-judge-a.md',
+      '.git/config',
+      '.git/hooks/pre-commit',
+    ]) {
+      it(`local: fails on ${forbidden} (${declared ? 'declared' : 'undeclared'}) — a local-lane extra`, () => {
+        const result = checkScope({
+          lane: LANE.LOCAL,
+          changedFiles: [forbidden],
+          declaredFiles: declared ? [forbidden] : [],
+        });
+        assert.equal(result.ok, false);
+        assert.deepEqual(result.violatingFiles, [forbidden]);
+        assert.deepEqual(result.humanReviewFiles, []);
+      });
+    }
+  }
+
+  // The same two paths on the FRONTIER lane, which has no extras: neither list reaches them, so the
+  // attempt passes unmarked. This is what makes the tests above a LANE rule rather than a global one.
+  //
+  // GAP (b), PINNED AND NOT ENDORSED (design.md, "The gaps, recorded by name rather than closed").
+  // `.claude/skills/catalyst-backlog/SKILL.md` passing GREEN and UNMARKED on the frontier lane is a
+  // frontier attempt rewriting its own skills with nothing said about it on the pull request, and
+  // mechanism (2) then restores that rewrite into the slot for the retry's executor to boot on. That
+  // is present behaviour, recorded because the round-2 measurement made it worse than "a reviewer is
+  // not told" — it is NOT a settled decision that the instruction corners of `.claude/` may stay off
+  // both lists. Closing the gap (a soft, or hard, entry for `skills/`, `rules/`, `agents/`,
+  // `commands/`) will turn this assertion red, and that will be the fix landing, not a regression.
+  // The `.git/config` half is gap (a), pinned the same way (see the note above).
+  for (const allowed of ['.claude/skills/catalyst-backlog/SKILL.md', '.git/config']) {
+    it(`frontier: passes ${allowed} — the extras are the local lane's alone`, () => {
+      const result = checkScope({
+        lane: LANE.FRONTIER,
+        changedFiles: [allowed],
+        declaredFiles: [],
+      });
+      assert.equal(result.ok, true);
+      assert.deepEqual(result.humanReviewFiles, []);
+    });
+  }
+
+  // T-31, design.md decision 6: `packages/cli/` is soft and no local-lane extra covers it, so a
+  // DECLARED attempt is now admissible — a real behavioural change on the local lane, stated here
+  // rather than discovered later — and marks its pull request exactly like a frontier one.
+  it('local: admits a declared packages/cli/ file, marking it for human review', () => {
+    const file = 'packages/cli/src/generator.ts';
+    const result = checkScope({ lane: LANE.LOCAL, changedFiles: [file], declaredFiles: [file] });
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.violatingFiles, []);
+    assert.deepEqual(result.humanReviewFiles, [file]);
+  });
+
+  // An UNDECLARED soft-list file still fails as undeclared — declaring it is necessary, and it was
+  // never sufficient for the hard list either (design.md decision 6, "a soft path is NOT
+  // automatically admissible on the local lane").
+  it('local: fails on an undeclared packages/cli/ file, same as any other undeclared file', () => {
+    const file = 'packages/cli/src/generator.ts';
+    const result = checkScope({ lane: LANE.LOCAL, changedFiles: [file], declaredFiles: [] });
+    assert.equal(result.ok, false);
+    assert.deepEqual(result.violatingFiles, [file]);
+  });
 
   it('local: still passes ordinary declared product code', () => {
     const result = checkScope({
@@ -413,31 +503,40 @@ describe('checkScope', () => {
     assert.equal(result.ok, true);
   });
 
-  // The dispatcher is what JUDGES the attempt: its guards, its close, its lane settings and its
-  // wrapper. A frontier worker rewriting any of it edits its own examiner, and only `lanes/` used to
-  // be off limits.
+  // T-31: the dispatcher's own sources are SOFT because nothing reads them as instructions and the
+  // dispatcher never runs from the slot — it runs `tsx scripts/backlog/dispatch.ts` from the MAIN
+  // checkout — so the old justification ("edits its own examiner") did not hold at run time and the
+  // frontier lane admits them, marking the pull request instead of failing.
+  //
+  // SOFT is not INERT, and design.md decision 1 records the two measured mechanisms that make it
+  // not: (1) admitting the diff here is exactly what unlocks the triad, whose last step spawns the
+  // task's declared `Test command:` with `cwd` = the slot, and `ALLOWED_TEST_SCRIPT` admits
+  // `test:backlog` — a runner over the SLOT's copies of these very files; (2) a failed attempt's
+  // tree is pushed to `task/<id>` by `saveWipAndPush` and restored by the retry's
+  // `checkout -B task/<id> origin/task/<id>`, a path that opens no pull request and applies no mark.
   for (const forbidden of [
     'scripts/backlog/close.ts',
     'scripts/backlog/guards.ts',
     'scripts/backlog/worker-edit.ts',
     'scripts/backlog/lanes/local.settings.json',
   ]) {
-    it(`frontier: fails on ${forbidden} — the whole dispatcher, not only its lane profiles`, () => {
+    it(`frontier: admits ${forbidden} — soft list, marks the PR for human review`, () => {
       const result = checkScope({
         lane: LANE.FRONTIER,
         changedFiles: [forbidden],
-        declaredFiles: [forbidden],
+        declaredFiles: [],
       });
-      assert.equal(result.ok, false);
-      assert.deepEqual(result.violatingFiles, [forbidden]);
+      assert.equal(result.ok, true);
+      assert.deepEqual(result.violatingFiles, []);
+      assert.deepEqual(result.humanReviewFiles, [forbidden]);
     });
   }
 
   // N1: the project `PostToolUse` hook executes `$CLAUDE_PROJECT_DIR/.claude/hooks/format-with-prettier.ts`
   // on every Write/Edit, and `CLAUDE_PROJECT_DIR` is the SLOT — so a hook the worker writes there is
   // code the harness runs as the worker on its very next edit. `.claude/scripts/` runs the same way
-  // from `SessionStart`, and `CLAUDE.md` is the instruction file every later reader (a dispatched
-  // worker included) treats as law. All three are refused on BOTH lanes, declared or not.
+  // from `SessionStart`. Both stay refused on BOTH lanes, declared or not — like `CLAUDE.md` below,
+  // which is HARD on both lanes as `SLOT_EXECUTED_BASENAMES` (design.md decision 7).
   for (const lane of [LANE.LOCAL, LANE.FRONTIER]) {
     for (const forbidden of [
       '.claude/hooks/format-with-prettier.ts',
@@ -447,8 +546,6 @@ describe('checkScope', () => {
       // NOT a superstring of it, so the local overlay — same hooks, same permissions, and the file
       // Claude Code actually reads last — went unchecked on both lanes.
       '.claude/settings.local.json',
-      'CLAUDE.md',
-      'backend/CLAUDE.md',
     ]) {
       it(`${lane}: fails on ${forbidden} — it governs or runs the harness itself`, () => {
         const result = checkScope({ lane, changedFiles: [forbidden], declaredFiles: [forbidden] });
@@ -458,25 +555,92 @@ describe('checkScope', () => {
     }
   }
 
+  // T-31 review: the close's own `mirrorRegen` step runs `node scripts/packager/publish.mjs` with
+  // `cwd` = the slot, and that script globs `monorepo.mjs`, `backend/*.mjs` and `frontend/*.mjs`
+  // inside its OWN directory (derived from `import.meta.url`, i.e. the slot's copy) and spawns each
+  // match with the dispatcher's inherited environment. It executes in the slot, so it is HARD on
+  // both lanes — and it is NOT covered by the soft `scripts/backlog/` entry.
+  for (const lane of [LANE.LOCAL, LANE.FRONTIER]) {
+    for (const forbidden of [
+      'scripts/packager/publish.mjs',
+      'scripts/packager/monorepo.mjs',
+      'scripts/packager/backend/anything.mjs',
+      'scripts/packager/lib/helpers.mjs',
+      // Same mechanism, one step removed: the triad runs `pnpm hr:lint-barrels` in the slot and the
+      // root package.json maps that script to `tsx scripts/harness-rules/lint-barrels.ts`.
+      'scripts/harness-rules/lint-barrels.ts',
+    ]) {
+      it(`${lane}: fails on ${forbidden} — the close spawns it from the slot`, () => {
+        const result = checkScope({ lane, changedFiles: [forbidden], declaredFiles: [forbidden] });
+        assert.equal(result.ok, false);
+        assert.deepEqual(result.violatingFiles, [forbidden]);
+        assert.deepEqual(result.humanReviewFiles, []);
+      });
+    }
+  }
+
+  // T-31 round 2: the instruction file is HARD on BOTH lanes, and the two mechanisms behind that
+  // were measured, not reasoned about.
+  //
+  //   - LOCAL: its close runs an AI reviewer (`planClose`'s `reviewer` step) with `cwd` = the slot,
+  //     and `buildReviewerCommand` (`reviewer.ts`) passes no `--bare`, the only flag that
+  //     disables instruction-file auto-discovery. The executor would be authoring its own
+  //     examiner's brief.
+  //   - BOTH lanes: the failure plan is `save-work` then `block`, with NO `open-pr` step — so a
+  //     failed attempt applies no mark at all, while `saveWipAndPush` pushes the whole slot tree to
+  //     `task/<id>` and the retry's `checkout -B task/<id> origin/task/<id>` restores it. Attempt 2
+  //     boots reading what attempt 1 wrote. Marking a file in a channel that only exists on the
+  //     green path is not a control.
+  //
+  // Declared or not, and whatever the casing (`matchesBasename` lowercases both sides).
+  for (const lane of [LANE.LOCAL, LANE.FRONTIER]) {
+    for (const forbidden of ['CLAUDE.md', 'backend/CLAUDE.md', 'frontend/claude.md']) {
+      it(`${lane}: fails on ${forbidden} even when declared — an instruction file the next attempt reads`, () => {
+        const result = checkScope({
+          lane,
+          changedFiles: [forbidden],
+          declaredFiles: [forbidden],
+        });
+        assert.equal(result.ok, false);
+        assert.deepEqual(result.violatingFiles, [forbidden]);
+        assert.deepEqual(result.humanReviewFiles, []);
+      });
+    }
+  }
+
   // `CLAUDE.md` is matched by BASENAME, not as a substring: a substring pattern would also swallow
-  // an unrelated file whose name merely contains it.
-  it('frontier: still passes a file whose name only contains the CLAUDE.md pattern', () => {
+  // an unrelated file whose name merely contains it, which is ordinary work.
+  it('frontier: still passes a file whose name only contains the CLAUDE.md pattern, with no mark', () => {
     const result = checkScope({
       lane: LANE.FRONTIER,
       changedFiles: ['docs/claude.mdx'],
       declaredFiles: ['docs/claude.mdx'],
     });
     assert.equal(result.ok, true);
+    assert.deepEqual(result.humanReviewFiles, []);
   });
 
-  it('frontier: fails when a changed file matches the forbidden-paths list', () => {
+  it('frontier: admits a soft-list file with no declared-files allowlist to pass at all', () => {
     const result = checkScope({
       lane: LANE.FRONTIER,
       changedFiles: ['packages/cli/src/generator.ts'],
-      declaredFiles: ['packages/cli/src/generator.ts'],
+      declaredFiles: [],
+    });
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.humanReviewFiles, ['packages/cli/src/generator.ts']);
+  });
+
+  // A diff mixing both lists still fails, naming the hard-list file, and the soft-list file never
+  // softens the verdict (spec: "A diff mixing both lists still fails").
+  it('frontier: a mix of hard and soft files still fails, naming the hard file only', () => {
+    const result = checkScope({
+      lane: LANE.FRONTIER,
+      changedFiles: ['package.json', 'packages/cli/src/generator.ts'],
+      declaredFiles: [],
     });
     assert.equal(result.ok, false);
-    assert.deepEqual(result.violatingFiles, ['packages/cli/src/generator.ts']);
+    assert.deepEqual(result.violatingFiles, ['package.json']);
+    assert.deepEqual(result.humanReviewFiles, []);
   });
 
   // M3: the dependency graph and the installed tree are the ENVIRONMENT the close itself runs in —
@@ -519,7 +683,7 @@ function recordingRunners(overrides: Partial<CloseRunners> = {}): {
     },
     scopeCheck: () => {
       calls.push('scopeCheck');
-      return { ok: true };
+      return { ok: true, humanReviewFiles: [] };
     },
     formatLintTest: () => {
       calls.push('formatLintTest');
@@ -553,6 +717,10 @@ function recordingRunners(overrides: Partial<CloseRunners> = {}): {
     saveWork: () => {
       calls.push('saveWork');
       return { pushSucceeded: true };
+    },
+    leftoverFiles: () => {
+      calls.push('leftoverFiles');
+      return { forbiddenFiles: [], humanReviewFiles: [] };
     },
     block: () => {
       calls.push('block');
@@ -613,11 +781,106 @@ describe('executeClose', () => {
     assert.ok(!calls.includes('openPr'));
   });
 
+  // T-31 round 4: `board-check` is the one mechanical step that diverts BEFORE `scope-check`, so on
+  // that failure nothing has classified the tree either — and the promise ("EVERY close that fails
+  // records the leftover files") is unconditional in three documents. The probe is therefore keyed on
+  // "has the scope check reported yet", not on "did the plan start at save-work".
+  it('probes the leftover files when board-check diverts, since no scope check ran there either', () => {
+    let seen: readonly string[] | undefined;
+    let seenForbidden: readonly string[] | undefined;
+    const { calls, runners } = recordingRunners({
+      boardCheck: () => {
+        calls.push('boardCheck');
+        return { ok: false, reason: 'ac-tampered' };
+      },
+      leftoverFiles: () => {
+        calls.push('leftoverFiles');
+        return {
+          forbiddenFiles: ['.claude/settings.json'],
+          humanReviewFiles: ['packages/cli/src/index.ts'],
+        };
+      },
+      block: (details) => {
+        calls.push('block');
+        seen = details.humanReviewFiles;
+        seenForbidden = details.forbiddenFiles;
+      },
+    });
+
+    executeClose(planClose({ outcome: 'success', lane: LANE.FRONTIER }), runners, {
+      lane: LANE.FRONTIER,
+      attempt: 1,
+      branch: 'task/T-1',
+      logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
+    });
+
+    assert.deepEqual(seen, ['packages/cli/src/index.ts']);
+    assert.deepEqual(seenForbidden, ['.claude/settings.json']);
+    assert.ok(
+      calls.indexOf('leftoverFiles') < calls.indexOf('saveWork'),
+      'the probe must read the diff BEFORE the WIP commit rewrites the tree',
+    );
+  });
+
+  // T-31 round 2: the soft-list verdict has to reach the FAILURE path too, not only `openPr`. The
+  // scope check runs before every other step that can fail, so by the time a later step diverts the
+  // close, `executeClose` already knows which soft-list files were admitted — and the block comment
+  // is the only channel left, since the failure plan opens no pull request to mark.
+  it('carries the scope check soft-list files into the block details when a LATER step fails', () => {
+    let seen: readonly string[] | undefined;
+    const { calls, runners } = recordingRunners({
+      scopeCheck: () => {
+        calls.push('scopeCheck');
+        return { ok: true, humanReviewFiles: ['scripts/backlog/close.ts'] };
+      },
+      acCheck: () => {
+        calls.push('acCheck');
+        return { ok: false, reason: 'ac-not-met' };
+      },
+      block: (details) => {
+        calls.push('block');
+        seen = details.humanReviewFiles;
+      },
+    });
+
+    executeClose(planClose({ outcome: 'success', lane: LANE.FRONTIER }), runners, {
+      lane: LANE.FRONTIER,
+      attempt: 1,
+      branch: 'task/T-1',
+      logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
+    });
+
+    assert.deepEqual(seen, ['scripts/backlog/close.ts']);
+  });
+
+  it('leaves the block details soft-list empty when the scope check reported none', () => {
+    let seen: readonly string[] | undefined;
+    const { calls, runners } = recordingRunners({
+      acCheck: () => {
+        calls.push('acCheck');
+        return { ok: false, reason: 'ac-not-met' };
+      },
+      block: (details) => {
+        calls.push('block');
+        seen = details.humanReviewFiles;
+      },
+    });
+
+    executeClose(planClose({ outcome: 'success', lane: LANE.FRONTIER }), runners, {
+      lane: LANE.FRONTIER,
+      attempt: 1,
+      branch: 'task/T-1',
+      logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
+    });
+
+    assert.deepEqual(seen, []);
+  });
+
   it('saves work BEFORE releasing when a mechanical step fails mid-plan (never release-then-save)', () => {
     const { calls, runners } = recordingRunners({
       scopeCheck: () => {
         calls.push('scopeCheck');
-        return { ok: false, reason: 'scope-check-failed' };
+        return { ok: false, reason: 'scope-check-failed', humanReviewFiles: [] };
       },
     });
     const plan = planClose({ outcome: 'success', lane: LANE.LOCAL });
@@ -714,7 +977,123 @@ describe('executeClose', () => {
       logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
     });
 
-    assert.deepEqual(calls, ['saveWork', 'block', 'releaseSlot']);
+    assert.deepEqual(calls, ['leftoverFiles', 'saveWork', 'block', 'releaseSlot']);
+  });
+
+  // T-31 round 3. `needs-guidance`, a timeout, an exhausted budget and a crash are the MOST COMMON
+  // non-green outcomes of a headless dispatch, and their plan starts at `save-work` — no
+  // `scope-check` step ever runs, so the soft-list files `executeClose` carries from that step are
+  // empty and the `Blocked` comment named nothing. Meanwhile `saveWipAndPush` still pushes the whole
+  // slot tree to `task/<id>` and the retry restores it. The promise three documents make ("a FAILED
+  // close names the soft-list files in the `Blocked` comment instead") has to hold for EVERY failure,
+  // so the executor asks for them itself before diverting.
+  it('probes the leftover files before diverting when the plan starts at save-work', () => {
+    let seen: readonly string[] | undefined;
+    let seenForbidden: readonly string[] | undefined;
+    const { calls, runners } = recordingRunners({
+      leftoverFiles: () => {
+        calls.push('leftoverFiles');
+        return {
+          forbiddenFiles: ['.claude/settings.json'],
+          humanReviewFiles: ['scripts/backlog/close.ts', 'packages/cli/src/index.ts'],
+        };
+      },
+      block: (details) => {
+        calls.push('block');
+        seen = details.humanReviewFiles;
+        seenForbidden = details.forbiddenFiles;
+      },
+    });
+
+    executeClose(
+      planClose({
+        outcome: 'failure',
+        lane: LANE.FRONTIER,
+        reason: 'needs-guidance',
+        branch: 'task/T-1',
+        logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
+        attempt: 1,
+        pushSucceeded: true,
+      }),
+      runners,
+      {
+        lane: LANE.FRONTIER,
+        attempt: 1,
+        branch: 'task/T-1',
+        logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
+      },
+    );
+
+    assert.deepEqual(seen, ['scripts/backlog/close.ts', 'packages/cli/src/index.ts']);
+    // The hard half of the record travels too, and as a VIOLATION rather than as an admitted file:
+    // this is the tree the retry restores from `task/<id>`.
+    assert.deepEqual(seenForbidden, ['.claude/settings.json']);
+    assert.ok(
+      calls.indexOf('leftoverFiles') < calls.indexOf('saveWork'),
+      'the probe must read the diff BEFORE the WIP commit rewrites the tree',
+    );
+  });
+
+  it('records an empty soft-list and still blocks when the probe THROWS', () => {
+    let seen: readonly string[] | undefined;
+    const { calls, runners } = recordingRunners({
+      leftoverFiles: () => {
+        calls.push('leftoverFiles');
+        throw new Error('git no se pudo ejecutar');
+      },
+      block: (details) => {
+        calls.push('block');
+        seen = details.humanReviewFiles;
+      },
+    });
+
+    executeClose(
+      planClose({
+        outcome: 'failure',
+        lane: LANE.FRONTIER,
+        reason: 'crash',
+        branch: 'task/T-1',
+        logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
+        attempt: 1,
+        pushSucceeded: true,
+      }),
+      runners,
+      {
+        lane: LANE.FRONTIER,
+        attempt: 1,
+        branch: 'task/T-1',
+        logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
+      },
+    );
+
+    assert.deepEqual(seen, []);
+    assert.deepEqual(calls, ['leftoverFiles', 'saveWork', 'block', 'releaseSlot']);
+  });
+
+  // The probe exists only for the plan that skips `scope-check`. A mechanical failure already knows
+  // the answer, and asking git a second time after a step failed would report a DIFFERENT file set
+  // (`mirrorRegen` may have written the mirror by then) — the exact recomputation design.md
+  // decision 8 forbids for the PR mark.
+  it('does NOT probe when a mechanical step failed — the scope check already reported', () => {
+    const { calls, runners } = recordingRunners({
+      scopeCheck: () => {
+        calls.push('scopeCheck');
+        return { ok: true, humanReviewFiles: ['scripts/backlog/close.ts'] };
+      },
+      acCheck: () => {
+        calls.push('acCheck');
+        return { ok: false, reason: 'ac-not-met' };
+      },
+    });
+
+    executeClose(planClose({ outcome: 'success', lane: LANE.FRONTIER }), runners, {
+      lane: LANE.FRONTIER,
+      attempt: 1,
+      branch: 'task/T-1',
+      logPath: '.backlog/.dispatch/T-1/intento-1/run.log',
+    });
+
+    assert.ok(!calls.includes('leftoverFiles'));
   });
 });
 
@@ -970,9 +1349,10 @@ describe('resolveBaseBranch / resolveBaseRef', () => {
  * Measured defect (PR #96, dispatched task T-3): the worker edited `backend/src/@app/iam/**` and
  * `frontend/src/app/domains/admin/apps/iam/**`, both of which the packager mirrors into
  * `packages/cli/src/templates/**`. The PR failed the `Check mirror <-> source drift` CI gate, and
- * the worker could not possibly fix it — `packages/cli/` is in `FORBIDDEN_PATHS`, correctly, since
- * the generator is not a dispatched worker's business. Nobody regenerated the mirror either, so any
- * dispatched task touching a mirrored root could never pass CI on its own.
+ * the worker could not possibly fix it — that prefix is refused on both lanes regardless of the
+ * T-31 split (`packages/cli/` itself is soft; its own generated mirror never is). Nobody
+ * regenerated the mirror either, so any dispatched task touching a mirrored root could never pass
+ * CI on its own.
  */
 const DRIFT_CHECK_WORKFLOW_FIXTURE = `name: CLI template drift check
 
@@ -1055,7 +1435,7 @@ describe('touchesMirroredRoot', () => {
 
   // `package.json` is an EXACT entry in that filter, not a prefix: the packager copies the root one
   // and nothing else, so `backend/package.json` is not what makes the mirror stale (a worker cannot
-  // touch either — both are in `FORBIDDEN_PATHS` — but the matcher must not over-claim).
+  // touch either — both are in `SLOT_EXECUTED_PATHS` — but the matcher must not over-claim).
   it('does not read an exact-file root as a prefix', () => {
     assert.equal(touchesMirroredRoot(['backend-tools/package.json.bak'], roots), false);
   });
@@ -1066,8 +1446,13 @@ describe('touchesMirroredRoot', () => {
 });
 
 describe('runMirrorRegen', () => {
+  // NUL-separated and NUL-terminated, like the real `-z` output `collectChangedFiles` parses. Every
+  // call site here passes a single path, so no fixture in this suite would notice a wrong separator
+  // today — the shape is right because the parser under test is the real one, and a suite that grows a
+  // two-path case must not have to rediscover the format. (Round 3's comment claimed a measured
+  // several-paths-into-one defect; the fixtures never named several.)
   const gitAnswering = (changed: readonly string[]) => (args: string[]) =>
-    args[0] === 'diff' ? `${changed.join('\n')}\n` : '';
+    args[0] === 'diff' ? `${changed.join('\0')}\0` : '';
 
   it('never runs the packager when nothing under a mirrored root changed', () => {
     let packagerRuns = 0;
@@ -1100,7 +1485,7 @@ describe('runMirrorRegen', () => {
             ? ''
             : ' M packages/cli/src/templates/backend/packages/iam/x.ts\0';
         }
-        return 'backend/src/@app/iam/x.ts\n';
+        return 'backend/src/@app/iam/x.ts\0';
       },
       driftCheckWorkflow: DRIFT_CHECK_WORKFLOW_FIXTURE,
       runPackager: () => {
@@ -1191,6 +1576,34 @@ describe('checkScope — the mirror stays forbidden for the worker itself', () =
       assert.equal(result.ok, false, 'declaring the mirror must not authorise writing it');
       assert.deepEqual(result.violatingFiles, [file]);
     });
+
+    // design.md decision 5: `packages/cli/src/templates/monorepo/scripts/backlog/close.ts` matches
+    // BOTH `packages/cli/` (soft) and the mirror prefix. The mirror prefix must be tested FIRST, or
+    // this would silently become a marked PR instead of a violation.
+    it(`${lane}: a mirror path that also matches the soft packages/cli/ pattern is still a violation`, () => {
+      const file = 'packages/cli/src/templates/monorepo/scripts/backlog/close.ts';
+      const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
+      assert.equal(
+        result.ok,
+        false,
+        'the mirror prefix must win over the soft packages/cli/ pattern',
+      );
+      assert.deepEqual(result.violatingFiles, [file]);
+      assert.deepEqual(result.humanReviewFiles, []);
+    });
+
+    // T-31 round 2: `isMirrorOutput` was the one matcher in this module that compared
+    // case-SENSITIVELY while every sibling lowercases both sides. On a case-insensitive filesystem
+    // — which macOS is, and this repo is developed on — a casing variant of the mirror prefix names
+    // the same file on disk, missed the anchored prefix and escaped into the soft branch as a
+    // marked PR. Same inversion as the quoting one, different cause.
+    it(`${lane}: a mirror path in a different casing is still a violation, not a soft mark`, () => {
+      const file = 'Packages/CLI/src/Templates/monorepo/scripts/backlog/close.ts';
+      const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
+      assert.equal(result.ok, false, 'the mirror prefix must match case-insensitively');
+      assert.deepEqual(result.violatingFiles, [file]);
+      assert.deepEqual(result.humanReviewFiles, []);
+    });
   }
 });
 
@@ -1203,16 +1616,51 @@ describe('runScopeCheck', () => {
       base: 'main',
       runGit: (args) => {
         calls.push(args);
-        return args[0] === 'diff' ? 'backend/src/@app/some-bc/x.service.ts\n' : '';
+        return args[0] === 'diff' ? 'backend/src/@app/some-bc/x.service.ts\0' : '';
       },
     });
 
     assert.deepEqual(calls, [
-      ['diff', '--name-only', 'main...HEAD'],
+      ['diff', '--name-only', '-z', 'main...HEAD'],
       ['status', '--porcelain', '-z', '--untracked-files=all'],
     ]);
-    assert.deepEqual(result, { ok: true });
+    assert.deepEqual(result, { ok: true, humanReviewFiles: [] });
   });
+
+  // T-31 review, corrected in round 2: `core.quotepath=false` governs only NON-ASCII bytes. A path
+  // holding a `"`, a backslash or a newline still comes back wrapped in `"…"` with C-escapes under
+  // that option (measured), and the escaped string fails `isMirrorOutput`'s anchored `startsWith`
+  // while still matching the unanchored soft pattern `packages/cli/` — a hand-written mirror edit
+  // ADMITTED and merely marked, exactly inverting the mirror-first precedence design.md decision 5
+  // makes load-bearing. `-z` is what actually turns quoting off for the whole class, and
+  // `--name-only` DOES accept it (measured; the note this replaces claimed otherwise) — the same
+  // fix the `status` half already carries. Reachable on a retry, whose `<base>...HEAD` carries the
+  // previous attempt's WIP commit.
+  for (const mirrorPath of [
+    'packages/cli/src/templates/monorepo/backend/src/café.ts',
+    'packages/cli/src/templates/monorepo/backend/src/we"ird.ts',
+  ]) {
+    it(`reads paths verbatim with -z, so ${mirrorPath} stays a violation`, () => {
+      const calls: string[][] = [];
+      const result = runScopeCheck({
+        lane: LANE.FRONTIER,
+        declaredFiles: [],
+        base: 'main',
+        runGit: (args) => {
+          calls.push(args);
+          return args[0] === 'diff' ? `${mirrorPath}\0` : '';
+        },
+      });
+
+      assert.deepEqual(
+        calls[0],
+        ['diff', '--name-only', '-z', 'main...HEAD'],
+        'the diff must be asked with -z, or a quoted path stops matching the mirror prefix',
+      );
+      assert.equal(result.ok, false, 'a mirror path is a violation, never a soft mark');
+      assert.deepEqual(result.humanReviewFiles, []);
+    });
+  }
 
   it("diffs against the parent branch for a subtask, so the parent's own commits are not the child's diff", () => {
     const calls: string[][] = [];
@@ -1225,7 +1673,7 @@ describe('runScopeCheck', () => {
         return '';
       },
     });
-    assert.deepEqual(calls[0], ['diff', '--name-only', 'task/T-10...HEAD']);
+    assert.deepEqual(calls[0], ['diff', '--name-only', '-z', 'task/T-10...HEAD']);
   });
 
   it('catches an UNCOMMITTED out-of-scope file: the worker never commits, so HEAD alone proves nothing', () => {
@@ -1263,7 +1711,7 @@ describe('runScopeCheck', () => {
       runGit: (args) => (args[0] === 'diff' ? '' : 'R  new name.txt\0old.txt\0'),
     });
 
-    assert.deepEqual(result, { ok: true });
+    assert.deepEqual(result, { ok: true, humanReviewFiles: [] });
   });
 
   // The whole measured capture at once: a modification, a rename, and an untracked file.
@@ -1302,7 +1750,7 @@ describe('runScopeCheck', () => {
       lane: LANE.LOCAL,
       declaredFiles: [],
       base: 'main',
-      runGit: (args) => (args[0] === 'diff' ? 'a.ts\n' : ' M a.ts\0'),
+      runGit: (args) => (args[0] === 'diff' ? 'a.ts\0' : ' M a.ts\0'),
     });
 
     assert.equal(result.ok, false);
@@ -1315,7 +1763,9 @@ describe('runScopeCheck', () => {
       declaredFiles: ['scripts/backlog/close.ts'],
       base: 'main',
       runGit: (args) =>
-        args[0] === 'diff' ? 'scripts/backlog/close.ts\nbackend/src/@app/o-auth/guard.ts\n' : '',
+        args[0] === 'diff'
+          ? 'scripts/backlog/close.ts\0backend/src/@app/o-auth/guard.ts\0'
+          : '',
     });
 
     assert.equal(result.ok, false);
@@ -1328,9 +1778,23 @@ describe('runScopeCheck', () => {
       lane: LANE.LOCAL,
       declaredFiles: [],
       base: 'main',
-      runGit: (args) => (args[0] === 'diff' ? '\n\n' : '\0\0'),
+      runGit: () => '\0\0',
     });
-    assert.deepEqual(result, { ok: true });
+    assert.deepEqual(result, { ok: true, humanReviewFiles: [] });
+  });
+
+  // T-31 round 3: the committed half used to `trim()` every entry, which silently rewrote exactly
+  // the paths `-z` exists to preserve — and the `status` half never trimmed, so the two halves
+  // disagreed about the same file. A leading or trailing space in a filename is legal, and the
+  // string the path lists and the declared allowlist are compared against must be the path on disk.
+  it('keeps a path with surrounding whitespace verbatim, like the status half already does', () => {
+    const result = runScopeCheck({
+      lane: LANE.LOCAL,
+      declaredFiles: [' spaced.ts '],
+      base: 'main',
+      runGit: (args) => (args[0] === 'diff' ? ' spaced.ts \0' : ''),
+    });
+    assert.deepEqual(result, { ok: true, humanReviewFiles: [] });
   });
 
   it('fails closed when git itself fails: an unverifiable diff is not a passing scope check', () => {
@@ -1345,6 +1809,109 @@ describe('runScopeCheck', () => {
 
     assert.equal(result.ok, false);
     assert.match(result.reason ?? '', /scope/);
+  });
+});
+
+// ── collectLeftoverFiles (T-31 round 4) ───────────────────────────────────────
+//
+// The record the FAILURE path leaves when no scope check ever ran. Round 3 filtered the leftover
+// tree through the SOFT list alone, which both misreported and under-reported: a mirror-output path
+// — refused on both lanes by three documents — was named as a soft-list file the close admits, and
+// `.claude/settings.json`, which the retry restores into the slot from `task/<id>`, was named
+// nowhere at all. The record now classifies with the SAME per-file order `checkScope` uses, from the
+// same function, so the two cannot disagree by construction.
+
+describe('collectLeftoverFiles', () => {
+  const gitAnswering = (changed: readonly string[]) => (args: string[]) =>
+    args[0] === 'diff' ? `${changed.join('\0')}\0` : '';
+
+  const MIRROR_PATH = 'packages/cli/src/templates/monorepo/scripts/backlog/close.ts';
+
+  it('reports the mirror output as a VIOLATION, never as a soft-list file the close admits', () => {
+    const record = collectLeftoverFiles({
+      lane: LANE.FRONTIER,
+      base: 'origin/main',
+      runGit: gitAnswering([MIRROR_PATH]),
+    });
+
+    assert.deepEqual(record.forbiddenFiles, [MIRROR_PATH]);
+    assert.deepEqual(record.humanReviewFiles, []);
+  });
+
+  it('reports a hard-list file the retry would restore, instead of saying nothing about it', () => {
+    const record = collectLeftoverFiles({
+      lane: LANE.FRONTIER,
+      base: 'origin/main',
+      runGit: gitAnswering(['.claude/settings.json', 'CLAUDE.md']),
+    });
+
+    assert.deepEqual(record.forbiddenFiles, ['.claude/settings.json', 'CLAUDE.md']);
+    assert.deepEqual(record.humanReviewFiles, []);
+  });
+
+  it('splits a MIXED tree into the two kinds, each in exactly one bucket', () => {
+    const record = collectLeftoverFiles({
+      lane: LANE.FRONTIER,
+      base: 'origin/main',
+      runGit: gitAnswering([
+        MIRROR_PATH,
+        '.claude/settings.json',
+        'backend/src/@app/iam/x.ts',
+        'scripts/backlog/close.ts',
+        'packages/cli/src/index.ts',
+      ]),
+    });
+
+    assert.deepEqual(record.forbiddenFiles, [MIRROR_PATH, '.claude/settings.json']);
+    assert.deepEqual(record.humanReviewFiles, [
+      'scripts/backlog/close.ts',
+      'packages/cli/src/index.ts',
+    ]);
+  });
+
+  // The point of sharing the classification: for the same tree, what the record calls forbidden is
+  // exactly what the verdict calls violating (on the frontier lane, where no declaration rule
+  // applies), and what it calls soft is what the verdict would have admitted.
+  it('agrees with checkScope on the same tree, both kinds', () => {
+    const changed = [MIRROR_PATH, '.claude/settings.json', 'scripts/backlog/close.ts'];
+    const record = collectLeftoverFiles({
+      lane: LANE.FRONTIER,
+      base: 'origin/main',
+      runGit: gitAnswering(changed),
+    });
+    const verdict = checkScope({ lane: LANE.FRONTIER, changedFiles: changed, declaredFiles: [] });
+
+    assert.deepEqual(record.forbiddenFiles, verdict.violatingFiles);
+    assert.deepEqual(record.humanReviewFiles, ['scripts/backlog/close.ts']);
+  });
+
+  // The local lane refuses three path extras the frontier lane does not (`scripts/`, `.claude/`,
+  // `.git/`), so the same leftover tree is classified differently there — by the same function
+  // `checkScope` asks, never by a second opinion.
+  it('applies the local lane own extras, so a soft path refused there is reported as forbidden', () => {
+    const record = collectLeftoverFiles({
+      lane: LANE.LOCAL,
+      base: 'origin/main',
+      runGit: gitAnswering(['scripts/backlog/close.ts', 'packages/cli/src/index.ts']),
+    });
+
+    assert.deepEqual(record.forbiddenFiles, ['scripts/backlog/close.ts']);
+    assert.deepEqual(record.humanReviewFiles, ['packages/cli/src/index.ts']);
+  });
+
+  it('reads the slot changes with the exact argv the scope check uses, base included', () => {
+    const calls: string[][] = [];
+    collectLeftoverFiles({
+      lane: LANE.FRONTIER,
+      base: 'origin/task/T-10',
+      runGit: (args) => {
+        calls.push(args);
+        return '';
+      },
+    });
+
+    assert.deepEqual(calls[0], ['diff', '--name-only', '-z', 'origin/task/T-10...HEAD']);
+    assert.deepEqual(calls[1], ['status', '--porcelain', '-z', '--untracked-files=all']);
   });
 });
 
@@ -1407,6 +1974,42 @@ describe('buildPrCreateArgs', () => {
     assert.notEqual(body, 'Dispatched attempt 1 for T-12.');
     assert.match(body, /Users are bounced to \/login/);
     assert.match(body, /Expired-token requests redirect to \/login/);
+  });
+
+  // T-31: the mark's unfailable half — a section in the body naming the soft-list files, applied
+  // as part of `gh pr create` itself.
+  it('names the soft-list files in the body when the scope check reported humanReviewFiles', () => {
+    const taskText = [
+      'Task T-12 - Fix session expiry redirect',
+      '==================================================',
+      '',
+      'Status: In Progress',
+      '',
+    ].join('\n');
+    const args = buildPrCreateArgs({
+      task: baseTask(),
+      branch: 'task/T-12',
+      attempt: 1,
+      title: 'T-12',
+      taskText,
+      humanReviewFiles: ['scripts/backlog/close.ts'],
+    });
+    const body = args[args.indexOf('--body') + 1];
+    assert.match(body, /scripts\/backlog\/close\.ts/);
+  });
+
+  it('emits nothing extra when no humanReviewFiles are given', () => {
+    const args = buildPrCreateArgs({
+      task: baseTask(),
+      branch: 'task/T-12',
+      attempt: 1,
+      title: 'T-12',
+    });
+    assert.equal(
+      args[args.indexOf('--body') + 1],
+      'Dispatched attempt 1 for T-12.',
+      'the legacy one-liner must stay exactly as it was with no mark to add',
+    );
   });
 });
 
@@ -1538,6 +2141,339 @@ describe('composePrBody', () => {
   it('falls back to the bare task id when no title is given', () => {
     const body = composePrBody({ title: null, taskId: 'T-12', taskText: view(), attempt: 1 });
     assert.match(body, /T-12/);
+  });
+
+  // T-31: the human-review mark's unfailable half.
+  it('names every soft-list file under its own section when humanReviewFiles is given', () => {
+    const body = composePrBody({
+      title: 'T-12',
+      taskId: 'T-12',
+      taskText: view(),
+      attempt: 1,
+      humanReviewFiles: ['scripts/backlog/close.ts', 'packages/cli/src/generator.ts'],
+    });
+    assert.match(body, /scripts\/backlog\/close\.ts/);
+    assert.match(body, /packages\/cli\/src\/generator\.ts/);
+  });
+
+  it('adds no human-review section at all when humanReviewFiles is empty or omitted', () => {
+    const withEmpty = composePrBody({
+      title: 'T-12',
+      taskId: 'T-12',
+      taskText: view(),
+      attempt: 1,
+      humanReviewFiles: [],
+    });
+    const withOmitted = composePrBody({
+      title: 'T-12',
+      taskId: 'T-12',
+      taskText: view(),
+      attempt: 1,
+    });
+    assert.doesNotMatch(withEmpty, /[Rr]evisión humana/);
+    assert.doesNotMatch(withOmitted, /[Rr]evisión humana/);
+  });
+
+  // T-31 round 2: the section's prose used to spell out the soft-list membership by hand
+  // ("dispatcher, generador o `CLAUDE.md`"), which went stale the moment `CLAUDE.md` went back to
+  // hard. It is rendered from `HUMAN_REVIEW_PATHS` instead, so the list and the sentence cannot
+  // disagree again.
+  it('renders the soft-list membership from HUMAN_REVIEW_PATHS, never from hand-written prose', () => {
+    const body = composePrBody({
+      title: 'T-12',
+      taskId: 'T-12',
+      taskText: view(),
+      attempt: 1,
+      humanReviewFiles: ['scripts/backlog/close.ts'],
+    });
+    for (const pattern of HUMAN_REVIEW_PATHS) {
+      assert.ok(body.includes(pattern), `the section must name the soft entry ${pattern}`);
+    }
+    assert.doesNotMatch(body, /CLAUDE\.md/);
+  });
+
+  // T-8 point 13's discipline, applied to the other worker-influenced list this body splices: the
+  // file list comes from the attempt's own diff, so a wide refactor under `packages/cli/` produces
+  // hundreds of entries in a PUBLIC body and in the `gh` argv. The sibling notes section is capped
+  // through `sanitizeCommentBody` for exactly that reason.
+  it('caps the soft-list file list and says how many it dropped', () => {
+    const many = Array.from({ length: 120 }, (_, index) => `packages/cli/src/f${index}.ts`);
+    const body = composePrBody({
+      title: 'T-12',
+      taskId: 'T-12',
+      taskText: view(),
+      attempt: 1,
+      humanReviewFiles: many,
+    });
+    assert.ok(body.includes('packages/cli/src/f0.ts'));
+    assert.ok(!body.includes('packages/cli/src/f119.ts'), 'the tail must be dropped, not spliced');
+    assert.match(body, /y \d+ ficheros más/);
+  });
+
+  // T-31 round 3. The paths come VERBATIM from `git diff -z`, so every byte a filename may legally
+  // hold reaches this splice: `<`, `>`, a newline, a control character. A path holding the literal
+  // END marker put a second copy of that marker INSIDE the list, so the first `indexOf(END)` in
+  // `upsertHumanReviewSection` landed mid-list and the next rewrite sliced at the wrong offset —
+  // destroying the very human text the delimited section exists to preserve. The renderer escapes
+  // `<` and `>`, so no rendered path can spell either marker.
+  it('neutralises a path that spells the section END marker, keeping exactly one marker pair', () => {
+    const hostile = `packages/cli/src/${HUMAN_REVIEW_SECTION_END}.ts`;
+    const body = composePrBody({
+      title: 'T-12',
+      taskId: 'T-12',
+      taskText: view(),
+      attempt: 1,
+      humanReviewFiles: [hostile],
+    });
+    assert.equal(
+      body.split(HUMAN_REVIEW_SECTION_END).length - 1,
+      1,
+      'the hostile path must not put a second END marker in the body',
+    );
+    assert.equal(body.split(HUMAN_REVIEW_SECTION_START).length - 1, 1);
+    assert.match(body, /&lt;!-- dispatcher:human-review:end --&gt;/);
+  });
+
+  // T-31 round 4: the previous version of this test counted the lines that both start with `- ` and
+  // name `packages/cli`, which is 1 whether or not the control characters are escaped — the orphan
+  // second line (`b\tc.ts`) matches neither filter. It asserts the RENDERED entries between the
+  // markers instead, so deleting any part of the escape range makes it fail.
+  it('strips control characters from a rendered path so one entry cannot become several lines', () => {
+    const body = composePrBody({
+      title: 'T-12',
+      taskId: 'T-12',
+      taskText: view(),
+      attempt: 1,
+      humanReviewFiles: ['packages/cli/a\nb\tc.ts'],
+    });
+    const section = body.slice(
+      body.indexOf(HUMAN_REVIEW_SECTION_START),
+      body.indexOf(HUMAN_REVIEW_SECTION_END),
+    );
+    const listLines = section.split('\n').filter((line) => line.startsWith('- '));
+
+    assert.deepEqual(listLines, ['- packages/cli/a?b?c.ts']);
+  });
+
+  // T-31 round 4: `MAX_MARKED_FILES` had no test of its own — both existing cap tests splice paths
+  // long enough for the CHARACTER cap to stop the list first, so raising the count cap to a billion
+  // left the suite green. Sixty SHORT paths (~1 KB in total, well inside the 2000-char budget) can
+  // only be cut by the count.
+  it('caps the section by entry COUNT even when the whole list fits the character budget', () => {
+    const many = Array.from({ length: 60 }, (_, index) => `packages/cli/f${index}.ts`);
+    const body = composePrBody({
+      title: 'T-12',
+      taskId: 'T-12',
+      taskText: view(),
+      attempt: 1,
+      humanReviewFiles: many,
+    });
+    const section = body.slice(
+      body.indexOf(HUMAN_REVIEW_SECTION_START),
+      body.indexOf(HUMAN_REVIEW_SECTION_END),
+    );
+    const listLines = section.split('\n').filter((line) => line.startsWith('- packages/cli/f'));
+
+    assert.equal(listLines.length, 40, 'the count cap is 40, and the length cap cannot reach here');
+    assert.ok(section.length < 2000, 'the character budget was never the binding constraint');
+    assert.match(section, /y 20 ficheros más/);
+  });
+
+  // The count cap alone bounds the number of entries and not their SIZE: 40 paths of 4 KB each is a
+  // 160 KB section spliced into a public body and into the `gh` argv. The sibling `Blocked` comment
+  // goes through `sanitizeCommentBody`'s char cap for exactly this reason; the section carries its
+  // own.
+  it('caps the section by total LENGTH, not only by entry count', () => {
+    const long = Array.from(
+      { length: 40 },
+      (_, index) => `packages/cli/src/${'d'.repeat(600)}/f${index}.ts`,
+    );
+    const body = composePrBody({
+      title: 'T-12',
+      taskId: 'T-12',
+      taskText: view(),
+      attempt: 1,
+      humanReviewFiles: long,
+    });
+    const start = body.indexOf(HUMAN_REVIEW_SECTION_START);
+    const section = body.slice(start);
+    assert.ok(
+      section.length < 4000,
+      `the section must stay bounded; it was ${section.length} chars`,
+    );
+    assert.match(section, /ficheros más/);
+    assert.ok(section.endsWith(HUMAN_REVIEW_SECTION_END), 'the END marker must survive the cap');
+  });
+
+  // The section is DELIMITED so a later rewrite can find and replace exactly it — see
+  // `upsertHumanReviewSection`.
+  it('wraps the section in the markers a later body rewrite locates it by', () => {
+    const body = composePrBody({
+      title: 'T-12',
+      taskId: 'T-12',
+      taskText: view(),
+      attempt: 1,
+      humanReviewFiles: ['scripts/backlog/close.ts'],
+    });
+    assert.ok(body.includes(HUMAN_REVIEW_SECTION_START));
+    assert.ok(body.includes(HUMAN_REVIEW_SECTION_END));
+  });
+});
+
+// ── upsertHumanReviewSection (T-31 round 2) ────────────────────────────────────
+//
+// `gh pr edit --body` is a full REPLACEMENT, and the pull requests this mark rewrites are by
+// construction the ones a person was asked to read and annotate. Recomposing the body from the
+// board erased every word that person had added — "the body is a deterministic function of the
+// task" is true of the dispatcher-authored half and false of any human addition. So the rewrite
+// edits only its own delimited section and leaves the rest of the body byte-for-byte.
+
+describe('upsertHumanReviewSection', () => {
+  it('appends the section to a body that has none, keeping every other line', () => {
+    const current = '# T-12: something\n\n## Resumen\n\nlo que hace.\n\nNota de una persona: ojo con X.';
+    const updated = upsertHumanReviewSection(current, ['scripts/backlog/close.ts']);
+    assert.ok(updated.startsWith(current), 'the existing body must survive verbatim at the front');
+    assert.match(updated, /## Revisión humana requerida/);
+    assert.match(updated, /scripts\/backlog\/close\.ts/);
+  });
+
+  it('replaces an existing section in place and preserves human text on BOTH sides of it', () => {
+    const before = '# T-12\n\n## Resumen\n\nlo que hace.';
+    const after = '## Revisión de Ana\n\nEsto hay que mirarlo con calma.';
+    const current = upsertHumanReviewSection(before, ['scripts/backlog/close.ts']) + `\n\n${after}`;
+
+    const updated = upsertHumanReviewSection(current, ['packages/cli/src/generator.ts']);
+
+    assert.ok(updated.startsWith(before), 'text before the section must survive');
+    assert.ok(updated.includes(after), 'text a person added AFTER the section must survive');
+    assert.match(updated, /packages\/cli\/src\/generator\.ts/);
+    assert.doesNotMatch(updated, /scripts\/backlog\/close\.ts/);
+    assert.equal(
+      updated.split(HUMAN_REVIEW_SECTION_START).length - 1,
+      1,
+      'exactly one section, never a second one appended beside the first',
+    );
+  });
+
+  // The caller (`dispatch.ts`'s `applyHumanReviewBody`) does not even call `gh` when the attempt
+  // reached nothing, so this is the belt to that braces: an empty list never rewrites a body.
+  it('returns the body untouched when there is no soft-list file to name', () => {
+    const current = '# T-12\n\nNota de una persona.';
+    assert.equal(upsertHumanReviewSection(current, []), current);
+  });
+
+  // T-31 round 3: a MALFORMED marker pair used to fall through to the append branch, so every retry
+  // added another section to the same body. Three shapes, each handled deterministically and each
+  // idempotent under a second rewrite.
+  it('never accumulates a second section on a body whose END precedes its START', () => {
+    const current = `${HUMAN_REVIEW_SECTION_END}\n\nNota de una persona.\n\n${HUMAN_REVIEW_SECTION_START}`;
+    const once = upsertHumanReviewSection(current, ['scripts/backlog/close.ts']);
+    const twice = upsertHumanReviewSection(once, ['packages/cli/src/generator.ts']);
+
+    assert.equal(twice.split(HUMAN_REVIEW_SECTION_START).length - 1, 1);
+    assert.equal(twice.split(HUMAN_REVIEW_SECTION_END).length - 1, 1);
+    assert.ok(twice.includes('Nota de una persona.'), 'human text must survive both rewrites');
+    assert.match(twice, /packages\/cli\/src\/generator\.ts/);
+  });
+
+  it('replaces a truncated section (a START with no END) instead of appending beside it', () => {
+    const before = '# T-12\n\nNota de una persona.\n\n';
+    const current = `${before}${HUMAN_REVIEW_SECTION_START}\n## Revisión humana requerida\n\n- a medio escribir`;
+
+    const updated = upsertHumanReviewSection(current, ['scripts/backlog/close.ts']);
+
+    assert.equal(updated.split(HUMAN_REVIEW_SECTION_START).length - 1, 1);
+    assert.equal(updated.split(HUMAN_REVIEW_SECTION_END).length - 1, 1);
+    assert.ok(updated.startsWith(before));
+    assert.doesNotMatch(updated, /a medio escribir/);
+  });
+
+  // T-31 round 4, measured defect: on a body holding TWO full pairs — the shape the pre-round-3 code
+  // produced on every retry, so open pull requests already hold it — the `lastIndexOf(END)` slice ran
+  // from the first START to the LAST END and swallowed everything between the two sections, including
+  // a person's note. "Everything outside the markers is returned byte-for-byte" is the headline
+  // promise of this function, and a mark that destroys the review it asks for is worse than no mark.
+  it('keeps the human text BETWEEN two full marker pairs, collapsing them into one section', () => {
+    const note = 'Nota de Ana: esto hay que mirarlo con calma.';
+    const current =
+      `# T-12\n\n${HUMAN_REVIEW_SECTION_START}\nprimera\n${HUMAN_REVIEW_SECTION_END}\n\n${note}\n\n` +
+      `${HUMAN_REVIEW_SECTION_START}\nsegunda\n${HUMAN_REVIEW_SECTION_END}\n\ncola de la PR.`;
+
+    const updated = upsertHumanReviewSection(current, ['packages/cli/src/generator.ts']);
+
+    assert.ok(updated.includes(note), 'the note between the two sections must survive');
+    assert.ok(updated.includes('cola de la PR.'), 'the tail must survive too');
+    assert.ok(updated.startsWith('# T-12\n\n'));
+    assert.doesNotMatch(updated, /primera|segunda/);
+    assert.match(updated, /packages\/cli\/src\/generator\.ts/);
+    assert.equal(updated.split(HUMAN_REVIEW_SECTION_START).length - 1, 1);
+    assert.equal(updated.split(HUMAN_REVIEW_SECTION_END).length - 1, 1);
+    // Idempotent: the collapsed body is the ordinary one-pair case, so a second rewrite changes only
+    // the section again and still loses nothing.
+    const twice = upsertHumanReviewSection(updated, ['scripts/backlog/close.ts']);
+    assert.ok(twice.includes(note));
+    assert.ok(twice.includes('cola de la PR.'));
+    assert.equal(twice.split(HUMAN_REVIEW_SECTION_START).length - 1, 1);
+  });
+
+  // T-31 round 4: the docstring claims the result always holds exactly ONE well-ordered pair, and
+  // this arrangement (a full pair, human text, then a truncated START) is the one that used to leave
+  // two STARTs and one END behind.
+  it('leaves exactly one well-ordered pair when a truncated START follows a full pair', () => {
+    const note = 'Nota de una persona.';
+    const current =
+      `${HUMAN_REVIEW_SECTION_START}\nprimera\n${HUMAN_REVIEW_SECTION_END}\n\n${note}\n\n${HUMAN_REVIEW_SECTION_START}`;
+
+    const updated = upsertHumanReviewSection(current, ['scripts/backlog/close.ts']);
+
+    assert.equal(updated.split(HUMAN_REVIEW_SECTION_START).length - 1, 1);
+    assert.equal(updated.split(HUMAN_REVIEW_SECTION_END).length - 1, 1);
+    assert.ok(updated.includes(note), 'human text between the pair and the stray START survives');
+    assert.ok(
+      updated.indexOf(HUMAN_REVIEW_SECTION_START) < updated.indexOf(HUMAN_REVIEW_SECTION_END),
+    );
+  });
+
+  it('drops a stray END marker rather than letting it pair with the section it appends', () => {
+    const current = `# T-12\n\n${HUMAN_REVIEW_SECTION_END}\n\nNota de una persona.`;
+    const updated = upsertHumanReviewSection(current, ['scripts/backlog/close.ts']);
+
+    assert.equal(updated.split(HUMAN_REVIEW_SECTION_END).length - 1, 1);
+    assert.ok(updated.includes('Nota de una persona.'));
+    assert.ok(
+      updated.indexOf(HUMAN_REVIEW_SECTION_START) < updated.indexOf(HUMAN_REVIEW_SECTION_END),
+      'the surviving pair must be well ordered',
+    );
+  });
+});
+
+// ── buildPrLabelArgs / buildPrReviewerArgs (T-31) ──────────────────────────────
+//
+// The mark's two best-effort halves: a `gh pr edit` call each, kept SEPARATE from each other (a
+// rejected reviewer must not take the label down with it) and from `pr create` (a label the
+// repository does not have would otherwise fail the PR creation itself, per design.md decision 8).
+
+describe('buildPrLabelArgs', () => {
+  it('produces the exact gh pr edit argv for the harness-review label', () => {
+    assert.deepEqual(buildPrLabelArgs('task/T-12'), [
+      'pr',
+      'edit',
+      'task/T-12',
+      '--add-label',
+      'harness-review',
+    ]);
+  });
+});
+
+describe('buildPrReviewerArgs', () => {
+  it('produces the exact gh pr edit argv for the configured reviewer handle', () => {
+    assert.deepEqual(buildPrReviewerArgs('task/T-12', 'octocat'), [
+      'pr',
+      'edit',
+      'task/T-12',
+      '--add-reviewer',
+      'octocat',
+    ]);
   });
 });
 
@@ -2028,7 +2964,7 @@ describe('executeClose — a runner that THROWS', () => {
     const { calls, runners } = recordingRunners({
       scopeCheck: () => {
         calls.push('scopeCheck');
-        return { ok: false, reason: 'scope-check-failed' };
+        return { ok: false, reason: 'scope-check-failed', humanReviewFiles: [] };
       },
       saveWork: () => {
         calls.push('saveWork');
@@ -2185,6 +3121,179 @@ describe('formatBlockComment', () => {
     });
     assert.ok(!/^---$/m.test(comment));
     assert.match(comment, /task\/T-12/);
+  });
+
+  // T-31 round 2. The soft-list mark lives on the pull request, and a FAILED close opens none: the
+  // failure plan is `save-work` then `block`, with no `open-pr` step at all. So the one channel
+  // that reaches a person on that path — this comment — must name the soft-list files the scope
+  // check admitted, or an attempt that touched the dispatcher's own sources and then failed leaves
+  // no record of having done so anywhere.
+  it('names the soft-list files the scope check admitted, since a failed close opens no PR to mark', () => {
+    const comment = formatBlockComment({
+      reason: 'format-lint-test-failed',
+      branch: 'task/T-12',
+      logPath: '.backlog/.dispatch/T-12/intento-1/run.log',
+      whatToDo: 'Corrige y reencola.',
+      attempt: 2,
+      terminal: false,
+      humanReviewFiles: ['scripts/backlog/close.ts', 'packages/cli/src/index.ts'],
+    });
+    assert.match(comment, /scripts\/backlog\/close\.ts/);
+    assert.match(comment, /packages\/cli\/src\/index\.ts/);
+  });
+
+  it('adds no soft-list section when the attempt reached none', () => {
+    const comment = formatBlockComment({
+      reason: 'format-lint-test-failed',
+      branch: 'task/T-12',
+      logPath: '.backlog/.dispatch/T-12/intento-1/run.log',
+      whatToDo: 'Corrige y reencola.',
+      attempt: 2,
+      terminal: false,
+      humanReviewFiles: [],
+    });
+    assert.ok(!/lista blanda/i.test(comment));
+  });
+
+  // T-31 round 3: the equivalent of the PR body's 120-file cap test, on the OTHER channel. Both
+  // existing block-comment tests pass two files, so `MAX_MARKED_FILES` and the dropped-count tail
+  // would pass here whether or not the cap applied — and this is the ONLY channel the failure path
+  // reaches. `sanitizeCommentBody` truncates the whole comment at 4000 chars, so an uncapped list
+  // does not merely bloat the comment: it pushes `whatToDo` (the one actionable line) off the end.
+  //
+  // Round 4: both tests passed `question: undefined`, so the risk they name — the actionable line
+  // evicted by the list — could not be reproduced by either. A `needs-guidance` question IS the
+  // worker's whole final report (`needsGuidanceQuestion`), routinely a couple of kilobytes, and with
+  // one of those in place the 2000-char list budget alone (half the comment's own 4000) still evicted
+  // the actionable line. Both tests now carry one.
+  it('caps the soft-list file list and keeps the actionable line inside the 4000-char body', () => {
+    const many = Array.from({ length: 120 }, (_, index) => `packages/cli/src/f${index}.ts`);
+    const comment = formatBlockComment({
+      reason: 'format-lint-test-failed',
+      question: `informe del worker: ${'x'.repeat(1900)}`,
+      branch: 'task/T-12',
+      logPath: '.backlog/.dispatch/T-12/intento-1/run.log',
+      whatToDo: 'Corrige y reencola.',
+      attempt: 2,
+      terminal: false,
+      humanReviewFiles: many,
+    });
+    assert.ok(comment.includes('packages/cli/src/f0.ts'));
+    assert.ok(!comment.includes('packages/cli/src/f119.ts'), 'the tail must be dropped, not spliced');
+    assert.match(comment, /y \d+ más/);
+    assert.ok(comment.includes('Corrige y reencola.'), 'the actionable line must survive the splice');
+    assert.ok(comment.length <= 4000);
+  });
+
+  it('caps the block comment list by total LENGTH too, not only by entry count', () => {
+    const long = Array.from(
+      { length: 40 },
+      (_, index) => `packages/cli/src/${'d'.repeat(600)}/f${index}.ts`,
+    );
+    const comment = formatBlockComment({
+      reason: 'format-lint-test-failed',
+      question: `informe del worker: ${'x'.repeat(1900)}`,
+      branch: 'task/T-12',
+      logPath: '.backlog/.dispatch/T-12/intento-1/run.log',
+      whatToDo: 'Corrige y reencola.',
+      attempt: 2,
+      terminal: false,
+      humanReviewFiles: long,
+    });
+    assert.match(comment, /y \d+ más/);
+    assert.ok(comment.includes('Corrige y reencola.'), 'the actionable line must survive the splice');
+    assert.ok(comment.length <= 4000);
+  });
+
+  // The measured eviction (T-31 round 4): 40 soft paths of ~60 chars fill the list budget (2000) and a
+  // 1900-char worker report fills most of the rest, and the comment reached EXACTLY 4000 chars with
+  // `whatToDo` cut off — because the list budget is half the comment budget and knows nothing about
+  // what the rest of the comment already used. The list is budgeted against what is left instead.
+  it('keeps the actionable line when a full soft list meets a full worker report', () => {
+    const sixtyish = Array.from(
+      { length: 40 },
+      (_, index) => `packages/cli/src/${'d'.repeat(40)}/f${index}.ts`,
+    );
+    const comment = formatBlockComment({
+      reason: 'needs-guidance',
+      question: `informe del worker: ${'x'.repeat(1900)}`,
+      branch: 'task/T-12',
+      logPath: '.backlog/.dispatch/T-12/intento-1/run.log',
+      whatToDo: 'Corrige y reencola.',
+      attempt: 2,
+      terminal: false,
+      humanReviewFiles: sixtyish,
+    });
+
+    assert.ok(comment.length <= 4000, `the comment was ${comment.length} chars`);
+    assert.ok(comment.endsWith('Corrige y reencola.'), 'the actionable line is the last thing said');
+    assert.match(comment, /lista blanda/, 'and the soft-list record is still there');
+  });
+
+  // The other half of the same budget: when the worker's own report is what does not fit, the report
+  // is the part that gets truncated, never the line telling a person what to do next.
+  it('truncates the QUESTION rather than the actionable line when the report alone overflows', () => {
+    const comment = formatBlockComment({
+      reason: 'needs-guidance',
+      question: 'y'.repeat(6000),
+      branch: 'task/T-12',
+      logPath: '.backlog/.dispatch/T-12/intento-1/run.log',
+      whatToDo: 'Corrige y reencola.',
+      attempt: 2,
+      terminal: false,
+      humanReviewFiles: ['scripts/backlog/close.ts'],
+    });
+
+    assert.ok(comment.length <= 4000);
+    assert.ok(comment.endsWith('Corrige y reencola.'), 'the actionable line is the last thing said');
+    assert.match(comment, /truncad/, 'a truncated report must say so');
+    assert.match(comment, /scripts\/backlog\/close\.ts/, 'the soft-list record survives too');
+  });
+
+  // T-31 round 4: the failure-path record carries BOTH kinds, and the comment must not present a
+  // mirror-output or hard-list leftover as a soft-list file the close admitted — the retry restores
+  // that tree into the slot from `task/<id>`, so this line is what tells the person releasing the
+  // task to clean it up.
+  it('names the forbidden leftovers apart from the soft-list ones, never as admitted files', () => {
+    const comment = formatBlockComment({
+      reason: 'needs-guidance',
+      branch: 'task/T-12',
+      logPath: '.backlog/.dispatch/T-12/intento-1/run.log',
+      whatToDo: 'Corrige y reencola.',
+      attempt: 2,
+      terminal: false,
+      forbiddenFiles: ['packages/cli/src/templates/monorepo/x.ts', '.claude/settings.json'],
+      humanReviewFiles: ['scripts/backlog/entry.ts'],
+    });
+
+    const forbiddenLine = comment
+      .split('\n')
+      .find((line) => line.includes('.claude/settings.json'));
+    const softLine = comment.split('\n').find((line) => line.includes('lista blanda'));
+
+    assert.ok(forbiddenLine !== undefined, 'the forbidden leftovers must be named');
+    assert.match(forbiddenLine ?? '', /prohibid/i, 'and named as forbidden, not as admitted');
+    assert.ok(forbiddenLine?.includes('packages/cli/src/templates/monorepo/x.ts'));
+    assert.ok(
+      !forbiddenLine?.includes('scripts/backlog/entry.ts'),
+      'the two kinds must not share a line',
+    );
+    assert.ok(softLine !== undefined && softLine.includes('scripts/backlog/entry.ts'));
+    assert.ok(!softLine?.includes('.claude/settings.json'));
+  });
+
+  it('adds no forbidden section when the attempt left none', () => {
+    const comment = formatBlockComment({
+      reason: 'format-lint-test-failed',
+      branch: 'task/T-12',
+      logPath: '.backlog/.dispatch/T-12/intento-1/run.log',
+      whatToDo: 'Corrige y reencola.',
+      attempt: 2,
+      terminal: false,
+      forbiddenFiles: [],
+      humanReviewFiles: [],
+    });
+    assert.ok(!/prohibid/i.test(comment));
   });
 });
 

@@ -387,7 +387,7 @@ function makeRunOnceContext(
       };
     },
     buildPrompt: () => 'assembled prompt',
-    workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+    workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
     writeFrontierAddendum: (task, attempt) =>
       `/dispatch/${task.id}/intento-${attempt}/frontier-addendum.md`,
     laneConfig: {
@@ -440,7 +440,7 @@ function makeRunOnceContext(
       },
       scopeCheck: () => {
         calls.push('scopeCheck');
-        return { ok: true };
+        return { ok: true, humanReviewFiles: [] };
       },
       formatLintTest: () => {
         calls.push('formatLintTest');
@@ -468,6 +468,10 @@ function makeRunOnceContext(
       saveWork: () => {
         calls.push('saveWork');
         return { pushSucceeded: true };
+      },
+      leftoverFiles: () => {
+        calls.push('leftoverFiles');
+        return { forbiddenFiles: [], humanReviewFiles: [] };
       },
       block: () => calls.push('block'),
       blockKeepSlot: () => calls.push('blockKeepSlot'),
@@ -696,6 +700,10 @@ describe('runOnce', () => {
     assert.deepEqual(calls.slice(calls.indexOf('spawnWorker')), [
       'spawnWorker',
       'finishAttempt',
+      // T-31 round 3: a session-level failure has no `scope-check` step, so `executeClose` asks the
+      // slot itself which files the attempt left behind, and of which kind — the `Blocked` comment
+      // is the only channel that path reaches.
+      'leftoverFiles',
       'saveWork',
       'block',
       'releaseSlot',
@@ -737,7 +745,7 @@ describe('runOnce', () => {
     );
     ctx.buildCloseRunners = () => ({
       boardCheck: () => ({ ok: true }),
-      scopeCheck: () => ({ ok: true }),
+      scopeCheck: () => ({ ok: true, humanReviewFiles: [] }),
       formatLintTest: () => ({ ok: true }),
       mirrorRegen: () => ({ ok: true }),
       reviewer: () => ({ ok: true }),
@@ -747,6 +755,7 @@ describe('runOnce', () => {
       recomputeParent: () => {},
       drain: () => {},
       saveWork: () => ({ pushSucceeded: true }),
+      leftoverFiles: () => ({ forbiddenFiles: [], humanReviewFiles: [] }),
       block: (details) => {
         blockedQuestion = details.question;
       },
@@ -1092,6 +1101,10 @@ describe('runOnce — the attempt sink is the only line collector', () => {
     assert.deepEqual(calls.slice(calls.indexOf('spawnWorker')), [
       'spawnWorker',
       'finishAttempt',
+      // T-31 round 3: a session-level failure has no `scope-check` step, so `executeClose` asks the
+      // slot itself which files the attempt left behind, and of which kind — the `Blocked` comment
+      // is the only channel that path reaches.
+      'leftoverFiles',
       'saveWork',
       'block',
       'releaseSlot',
