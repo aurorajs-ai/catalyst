@@ -666,6 +666,42 @@ describe('buildCloseRunners — a slot holds the task', () => {
     assert.ok(recorded.length > 0);
     assert.deepEqual(new Set(recorded.map((call) => call.cwd)), new Set([slotPath]));
   });
+
+  // Fix round B3: `resolveBaseRef(task, tasksById)` at this module's own `buildCloseRunners` — the
+  // `base` every mechanical step diffs against — is invisible to the type checker (no `tsc` runs
+  // over `scripts/` in CI) and every OTHER fixture in this file uses a top-level task, so deleting
+  // the `tasksById` argument stayed green everywhere else. A subtask's parent DECLARED branch (T-15)
+  // must reach the actual `git diff`, not just `close.ts`'s own unit tests for the pure function.
+  it("diffs the scope check against the parent's DECLARED branch, not task/<parentId>", () => {
+    const recorded: RunCall[] = [];
+    const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    const runners = buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      task: task({ id: 'T-1.1', parentId: 'T-0' }),
+      attempt: 1,
+      branch: 'task/T-1.1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: { 'T-0': task({ id: 'T-0', declaredBranch: 'fix/parent-branch-resolution' }) },
+      boardComplete: true,
+      slotPathFor: () => slotPath,
+      run: (command, args, options) => {
+        recorded.push({ command, args, cwd: options.cwd });
+        return '';
+      },
+      runCapturing: () => ({ status: 0, output: '' }),
+    });
+
+    runners.scopeCheck();
+
+    const diffCall = recorded.find(
+      (call) => call.command === 'git' && call.args[0] === 'diff' && call.args[1] === '--name-only',
+    );
+    assert.ok(diffCall, `expected a scoped git diff; got: ${JSON.stringify(recorded)}`);
+    assert.equal(diffCall.args[2], 'origin/fix/parent-branch-resolution...HEAD');
+  });
 });
 
 // P5 (round 9): the maintenance sweep already refuses to derive a parent from half a board
@@ -770,6 +806,47 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
     assert.deepEqual(result, { ok: true, compareUrl: 'https://github.com/o/r/pull/8' });
     const created = recorded.find((call) => call.command === 'gh' && call.args[1] === 'create');
     assert.ok(created, 'with no PR to reuse, the close must create one');
+  });
+
+  // Fix round B3: `tasksById` threaded into the `buildPrCreateArgs` call this module makes (K3's
+  // `openPr` runner) — invisible to the type checker (no `tsc` runs over `scripts/` in CI), and
+  // every other fixture in this describe block is a top-level task, so deleting that argument
+  // stayed green everywhere else. A subtask's PR must target the parent's DECLARED branch (T-15),
+  // not the `task/<parentId>` deduction.
+  it("opens the PR against the parent's DECLARED branch, not task/<parentId>", () => {
+    const recorded: RunCall[] = [];
+    const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    const runners = buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      task: task({ id: 'T-1.1', parentId: 'T-0' }),
+      attempt: 2,
+      branch: 'task/T-1.1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: { 'T-0': task({ id: 'T-0', declaredBranch: 'fix/parent-branch-resolution' }) },
+      boardComplete: true,
+      slotPathFor: () => slotPath,
+      run: (command, args, options) => {
+        recorded.push({ command, args, cwd: options.cwd });
+        if (command === 'gh' && args[1] === 'view') {
+          throw new Error('no pull requests found for branch "task/T-1.1"');
+        }
+        return command === 'gh' ? 'https://github.com/o/r/pull/9\n' : '';
+      },
+      runCapturing: () => ({ status: 0, output: '' }),
+      viewTask: () => boardView(),
+      runOsascript: () => {},
+    });
+
+    const result = runners.openPr();
+
+    assert.deepEqual(result, { ok: true, compareUrl: 'https://github.com/o/r/pull/9' });
+    const created = recorded.find((call) => call.command === 'gh' && call.args[1] === 'create');
+    assert.ok(created, 'expected a gh pr create call');
+    const baseIndex = created ? created.args.indexOf('--base') : -1;
+    assert.equal(created?.args[baseIndex + 1], 'fix/parent-branch-resolution');
   });
 
   // Measured defect (T-5, 2026-09-07, real e2e): the close's own `gh pr view`/`gh pr create` ran
