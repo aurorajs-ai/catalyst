@@ -52,6 +52,46 @@ export function createAttemptDir(dispatchRoot: string, taskId: string, attempt: 
   return dir;
 }
 
+// ── Close-attempt "enqueued once" marker (AU-8 defect 3, HIGH, 2026-09-08) ─────────────────────
+
+/**
+ * The marker file whose mere presence answers "has this Complex parent's ONE automated close
+ * attempt (`parent.ts`'s rules 4/5) ever been ENQUEUED" — durable from the moment rule 4 first
+ * fires, unlike `countAttempts` above (which only grows once `createAttemptDir` runs, and that
+ * happens LATE: after every guard, after `provisionSlot`, after `prepareSlot`, after `buildLaunch`).
+ * See `maintenance.ts`'s `MaintenanceFs.hasCloseAttemptBeenEnqueued` for the four reachable paths
+ * this closes — a guard block, an abort before the worker starts, a reconciler crash before it, and
+ * the narrow window between releasing the single-flight lock and `beginAttempt` — none of which
+ * ever created an `intento-N` directory, and all of which used to leave `attempts` at `0` forever,
+ * so the SAME "all children Done, PR unmerged" state re-derived `Queued` on every later pass.
+ *
+ * Named apart from `intento-N` deliberately: `ATTEMPT_DIR_PATTERN` must never match it, or
+ * `countAttempts` (guard 5's attempt cap) would count a phantom attempt no worker ever ran.
+ */
+const CLOSE_ATTEMPT_ENQUEUED_MARKER = 'close-attempt-enqueued';
+
+function closeAttemptEnqueuedMarkerPath(dispatchRoot: string, taskId: string): string {
+  return path.join(dispatchRoot, taskId, CLOSE_ATTEMPT_ENQUEUED_MARKER);
+}
+
+/** Whether `markCloseAttemptEnqueued` has ever been called for this task. */
+export function hasCloseAttemptBeenEnqueued(dispatchRoot: string, taskId: string): boolean {
+  return fs.existsSync(closeAttemptEnqueuedMarkerPath(dispatchRoot, taskId));
+}
+
+/**
+ * Marks it — called exactly once, the instant `parent.ts`'s rule 4 first derives `Queued` for a
+ * Complex parent (`maintenance.ts`'s `recomputeParent`), never from `beginAttempt`: waiting for a
+ * worker to actually start is the original AU-8 defect 3 bug. Idempotent, so a caller never needs
+ * to guard a repeat call — `mkdirSync`'s `recursive: true` and an empty-content overwrite both
+ * tolerate it.
+ */
+export function markCloseAttemptEnqueued(dispatchRoot: string, taskId: string): void {
+  const markerPath = closeAttemptEnqueuedMarkerPath(dispatchRoot, taskId);
+  fs.mkdirSync(path.dirname(markerPath), { recursive: true });
+  fs.writeFileSync(markerPath, '');
+}
+
 // ── Stream sink ────────────────────────────────────────────────────────────────
 
 const DEFAULT_HEARTBEAT_INTERVAL_MS = 30_000;
@@ -110,7 +150,10 @@ export function createAttemptSink(deps: AttemptSinkDeps): AttemptSink {
   const schedule = deps.scheduleHeartbeat ?? defaultScheduleHeartbeat;
   const collected: string[] = [];
 
-  const clearTimer = schedule(() => deps.refreshHeartbeat(new Date(deps.now()).toISOString()), interval);
+  const clearTimer = schedule(
+    () => deps.refreshHeartbeat(new Date(deps.now()).toISOString()),
+    interval,
+  );
   let stopped = false;
 
   return {

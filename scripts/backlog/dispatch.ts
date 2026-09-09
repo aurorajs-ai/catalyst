@@ -30,7 +30,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isSkillTriggerIndex, loadJsonIndex } from '../_catalog-runtime/index.js';
 import { findRepoRoot } from '../_catalog-runtime/repo-root.js';
-import { countAttempts, createAttemptDir, createAttemptSink } from './attempt.js';
+import {
+  countAttempts,
+  createAttemptDir,
+  createAttemptSink,
+  hasCloseAttemptBeenEnqueued,
+  markCloseAttemptEnqueued,
+} from './attempt.js';
 import {
   buildAttemptCommitMessage,
   buildPrCreateArgs,
@@ -68,19 +74,32 @@ import {
   loadLaneConfig,
   loadSettingsAllowRules,
   resetInjectorCache,
+  resolveOrphanInProgressThresholdMs,
   settingsSourcePaths,
   spawnWorker,
   type FrontierLaneSettings,
   type LocalLaneSettings,
 } from './launch.js';
-import { recomputeParent, type MaintenanceContext, type MaintenanceGit } from './maintenance.js';
+import {
+  PR_MERGE_STATE,
+  recomputeParent,
+  REMOTE_BRANCH_DELETE_RESULT,
+  toDerivationNode,
+  type MaintenanceContext,
+  type MaintenanceGit,
+  type PrMergeState,
+  type RemoteBranchDeleteResult,
+} from './maintenance.js';
 import { notify, type OsascriptRunner } from './notify.js';
+import { effectiveStatus } from './parent.js';
 import {
   assembleExecutorPrompt,
   buildFrontierAddendum,
   buildFrontierPrompt,
+  buildParentCloseAttemptPrompt,
   computeHookOutputs,
   extractDelegationContract,
+  isParentCloseAttempt,
   matchSkillPaths,
   parseAcceptanceCriteria,
   parseDefinitionOfDone,
@@ -228,7 +247,7 @@ function loadAllTasks(mainCheckoutPath: string): BoardLoad {
  * points at. These two axes coincide in real production (the reconciler always runs from the main
  * checkout with no `BACKLOG_CWD` override) and only diverge for an isolated test run.
  */
-function realMaintenanceFs(mainCheckoutPath: string, repoRoot: string) {
+export function realMaintenanceFs(mainCheckoutPath: string, repoRoot: string) {
   const dispatchDir = path.join(mainCheckoutPath, DISPATCH_SUBDIR);
   const slotsPath = path.join(dispatchDir, 'slots.json');
   const locksDir = path.join(dispatchDir, 'locks');
@@ -278,6 +297,19 @@ function realMaintenanceFs(mainCheckoutPath: string, repoRoot: string) {
         );
     },
     removeLock: (taskId: string): void => releaseLock(dispatchDir, taskId),
+    /**
+     * AU-8 point 10's fourth orphan check: whether `.backlog/.dispatch/<taskId>/` exists at all —
+     * the same directory `createAttemptDir` opens BEFORE a worker starts. A task the dispatcher has
+     * ever touched keeps this directory forever (it is gitignored, not cleaned up), so its presence
+     * means "this task WAS dispatched", independent of whether any lock or slot survives today.
+     */
+    hasAttemptDir: (taskId: string): boolean => fs.existsSync(path.join(dispatchDir, taskId)),
+    // AU-8 defect 3: the durable enqueue-time marker, filesystem-backed like everything else under
+    // `.backlog/.dispatch/` — see `attempt.ts`'s own JSDoc on both functions.
+    hasCloseAttemptBeenEnqueued: (taskId: string): boolean =>
+      hasCloseAttemptBeenEnqueued(dispatchDir, taskId),
+    markCloseAttemptEnqueued: (taskId: string): void =>
+      markCloseAttemptEnqueued(dispatchDir, taskId),
   };
 }
 
@@ -353,6 +385,66 @@ export function realGh(repoRoot: string, run: GhRunner = defaultGhRunner) {
         return false; // no PR yet, gh unavailable, or not authenticated — fail closed.
       }
     },
+    /**
+     * AU-8 point 3: the branch's most recent PR state (`OPEN`, `CLOSED`, `MERGED`), or `null` when
+     * `gh` reports no PR at all (or is unavailable/unauthenticated — the same fail-closed reading
+     * `isPrMerged` gives). Feeds `maintenance.ts`'s step 3b revert comment, so a person can tell a
+     * merged PR the sweep has not yet caught up to apart from one GitHub genuinely never merged.
+     */
+    prState: (branch: string): string | null => {
+      try {
+        const output = run('gh', ['pr', 'view', branch, '--json', 'state'], {
+          cwd: repoRoot,
+          env: ghEnv(),
+        });
+        const parsed = JSON.parse(output) as { state?: string };
+        return parsed.state ?? null;
+      } catch {
+        return null;
+      }
+    },
+    /**
+     * AU-8 defect 1's tri-state answer — see `MaintenanceGh.mergedState`'s own JSDoc for why this
+     * cannot reuse `isPrMerged`'s boolean or `prState`'s `string | null` for the decision.
+     *
+     * Deliberately asks `gh pr list --head <branch> --state all`, NOT `gh pr view <branch>`: `pr
+     * view` throws identically whether there is no PR for the branch, the `gh` binary is missing,
+     * the token expired, or the network is down — the exact ambiguity `isPrMerged` inherits. `pr
+     * list` instead SUCCEEDS with an empty array when a branch genuinely has no PR — a real,
+     * confirmed answer (`not-merged`) — and only THROWS when the call itself could not run to
+     * completion, which is the only thing that becomes `unknown`.
+     */
+    mergedState: (branch: string): PrMergeState => {
+      try {
+        const output = run(
+          'gh',
+          [
+            'pr',
+            'list',
+            '--head',
+            branch,
+            '--state',
+            'all',
+            '--json',
+            'state,mergedAt',
+            '--limit',
+            '1',
+          ],
+          { cwd: repoRoot, env: ghEnv() },
+        );
+        const pulls = JSON.parse(output) as Array<{ state?: string; mergedAt?: string | null }>;
+        if (pulls.length === 0) {
+          return PR_MERGE_STATE.NOT_MERGED; // confirmed: no PR was ever opened for this branch.
+        }
+        const [pr] = pulls;
+        return pr.state === 'MERGED' && Boolean(pr.mergedAt)
+          ? PR_MERGE_STATE.MERGED
+          : PR_MERGE_STATE.NOT_MERGED;
+      } catch {
+        // gh binary missing, auth expired, network down — an unanswerable question, never "not merged".
+        return PR_MERGE_STATE.UNKNOWN;
+      }
+    },
   };
 }
 
@@ -386,6 +478,28 @@ export function describeExecFailure(error: unknown): string {
  * `error.message` alone, which for a silenced `execFileSync` carries only "Command failed: …".
  */
 const BOARD_BUSY_PATTERN = /being modified by another process/i;
+
+/**
+ * Git's own wording for "the remote ref this push tried to delete does not exist" (verified against
+ * the real CLI's stderr — the existing `realGit — deleteRemoteBranch` test fixture below). Matched
+ * against the failure's `.message` — real `execFileSync` failures fold stderr into that string via
+ * `describeExecFailure`'s wrapping `run`, and an injected test `run` throws the raw string directly,
+ * so one pattern covers both.
+ */
+const REMOTE_REF_ALREADY_GONE_PATTERN = /remote ref does not exist/i;
+
+/**
+ * Git's own FIXED wording for "this ref does not resolve to anything" (`git rev-parse --verify
+ * <ref>`, deliberately without `--quiet` — see `branchHasUnmergedCommits`'s own comment for why).
+ * Measured directly (2026-09-08): a genuinely absent ref fails with exactly this text, exit 128; a
+ * missing `git` binary fails with `spawnSync git ENOENT` (no such text, no `Command failed:`
+ * prefix at all); a broken checkout (`fatal: not a git repository…`) fails with DIFFERENT text.
+ * Matched so `branchHasUnmergedCommits`'s first check can tell a confirmed-absent remote-tracking
+ * ref (safe: nothing survives on the remote to lose) apart from any OTHER failure of the same
+ * call (S2, 2026-09-08: the previous version read every failure of this call the same way,
+ * silently authorising a delete on a question it never actually answered).
+ */
+const BRANCH_REF_NOT_FOUND_PATTERN = /needed a single revision/i;
 
 export interface BoardWriteRetryOptions {
   /** Total tries, including the first one. Real callers pass 6. */
@@ -606,6 +720,102 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
     },
     detachSlot: (slotPath: string): void =>
       detachSlot(slotPath, (args, at) => run('git', args, at)),
+    branchExists: (branch: string): boolean => {
+      // The local ref first — cheap, no network. `--quiet` suppresses the "not a valid ref" noise
+      // `run`'s error wrapper would otherwise carry, and a throw here means only "no such local
+      // ref", never a reason to stop looking: the remote is checked next.
+      try {
+        run('git', ['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`], mainCheckoutPath);
+        return true;
+      } catch {
+        // fall through to the remote check below.
+      }
+      try {
+        run('git', ['ls-remote', '--exit-code', '--heads', 'origin', branch], mainCheckoutPath);
+        return true;
+      } catch {
+        return false; // absent on both — the legitimate "never pushed" case AU-8 point 7 relies on.
+      }
+    },
+    deleteLocalBranch: (branch: string): void => {
+      try {
+        run('git', ['branch', '-D', branch], mainCheckoutPath);
+      } catch {
+        // Tolerant by design (see this method's JSDoc on `MaintenanceGit`): the common case is a
+        // task never checked out in the main checkout at all, and this cleanup step must never
+        // fail the `Done` transition it runs alongside.
+      }
+    },
+    deleteRemoteBranch: (branch: string): RemoteBranchDeleteResult => {
+      try {
+        run('git', ['push', 'origin', '--delete', branch], mainCheckoutPath);
+        return REMOTE_BRANCH_DELETE_RESULT.DELETED;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (REMOTE_REF_ALREADY_GONE_PATTERN.test(message)) {
+          // GitHub's own "Automatically delete head branches" (enabled 2026-09-08) routinely beats
+          // this call to it — the NORMAL outcome, not a failure to report.
+          return REMOTE_BRANCH_DELETE_RESULT.ALREADY_GONE;
+        }
+        // A REAL failure (bad auth, a protected-branch rule, a network timeout) — defect 7,
+        // 2026-09-08: this used to be swallowed identically to the "already gone" case above, so
+        // the remote ref stayed alive with no log line and no honest signal in the result. See
+        // `maintenance.ts`'s `cleanupBranchOnDone` for what this outcome now does with it.
+        console.error(`dispatch.ts: git push origin --delete ${branch} failed:`, message);
+        return REMOTE_BRANCH_DELETE_RESULT.FAILED;
+      }
+    },
+    branchHasUnmergedCommits: (branch: string, baseRef: string): boolean => {
+      // The remote-tracking ref, not the local one: the rescue push (`saveWipAndPush`) lands its
+      // commits on `origin/<branch>` from inside a SLOT, and this runs in the main checkout, which
+      // never checks the branch out itself. `entry.ts` runs `git fetch origin --prune` at the top
+      // of every pass, before maintenance ever executes, so this remote-tracking ref is fresh for
+      // the SAME pass that is about to compare it — no extra fetch needed here.
+      //
+      // Deliberately WITHOUT `--quiet`: that flag suppresses git's own diagnostic on the exact
+      // failure this check needs to recognise, collapsing it into the SAME silent, empty-stderr
+      // failure a missing `git` binary or a broken checkout also produces through this `run` seam
+      // (which only ever surfaces a thrown Error's `.message`, never the raw exit code). Keeping
+      // the diagnostic is what lets `BRANCH_REF_NOT_FOUND_PATTERN` tell them apart.
+      try {
+        run('git', ['rev-parse', '--verify', `refs/remotes/origin/${branch}`], mainCheckoutPath);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (BRANCH_REF_NOT_FOUND_PATTERN.test(message)) {
+          // No remote-tracking ref at all (already deleted — GitHub's own auto-delete, or an
+          // earlier pass — or never pushed): nothing survives on the remote to lose, so there is
+          // nothing to refuse either.
+          return false;
+        }
+        // S2 [LOW], 2026-09-08: any OTHER failure of this call (the `git` binary missing, a
+        // corrupted checkout, a permissions error) is NOT a confirmed-absent answer — it is an
+        // unanswerable question, and `deleteLocalBranch` runs right after this on a `true` result,
+        // so misreading it as "nothing to lose" destroys the only copy of the branch on a mere
+        // inability to check. Fail in the SAME safe direction as the merge-base check below.
+        return true;
+      }
+      // `git merge-base --is-ancestor A B` exits 0 iff A is reachable from B — i.e. the branch's
+      // tip is fully contained in the base, so it carries nothing beyond it. Reuses the SAME `run`
+      // seam every other method here does (no new collaborator, no stdout to capture): any other
+      // outcome — genuinely not an ancestor, or an unreachable/unresolvable ref — throws through
+      // `run`'s wrapper, and both collapse to the SAME fail-safe refusal, since deletion is
+      // destructive and only a CONFIRMED-clean answer authorises it.
+      //
+      // S1 (2026-09-08): this check has an UNDECLARED dependency on the GitHub merge strategy. It
+      // is correct as shipped because this repo merges PRs with merge commits, so the branch tip
+      // stays a real ancestor of `baseRef` once merged. A squash or a rebase merge REWRITES the
+      // commits onto the base under a new SHA, so the original branch tip is no longer reachable
+      // from it — `--is-ancestor` would then answer "false" for EVERY genuinely-merged branch, and
+      // this refuses every delete, leaving `branchCleanupRefused` (and its PR comment) fire on
+      // every single `Done` task. Flipping the repo's merge strategy is what would break this, not
+      // a code change here — the next reader who considers that flip must re-derive this check.
+      try {
+        run('git', ['merge-base', '--is-ancestor', `origin/${branch}`, baseRef], mainCheckoutPath);
+        return false;
+      } catch {
+        return true;
+      }
+    },
   };
 }
 
@@ -639,6 +849,13 @@ export interface BuildCloseRunnersInput {
    * `reloadTasks` used to drop the flag, so the close derived from a partial board unaware.
    */
   boardComplete: boolean;
+  /**
+   * `lanes.json`'s `attempts` cap (AU-8 point 6) — threaded into `openPr`'s composed PR body
+   * alongside the attempt number, so a reviewer reading the PR sees "intento 2 de 3" rather than a
+   * bare count with no ceiling to judge it against. Optional so a caller with no lane config in
+   * hand (every existing test fixture) still gets `buildPrCreateArgs`'s own fallback.
+   */
+  maxAttempts?: number;
   /** Injected by tests; defaults to the real `slots.json` lookup. `null` = no slot holds the task. */
   slotPathFor?: (taskId: string) => string | null;
   /** Injected by tests; defaults to a real `execFileSync` returning stdout. */
@@ -936,10 +1153,22 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         }
 
         const title = buildPrTitle(task.id, parseTaskTitle(readTask()));
-        const output = runIn('gh', buildPrCreateArgs({ task, branch, attempt, title }), {
-          cwd,
-          env: ghEnv(),
-        });
+        // AU-8 point 6: the board text re-read right here (never the launch-time snapshot, which a
+        // worker's own notes/plan have moved past) becomes the PR's composed body via
+        // `buildPrCreateArgs`'s `taskText` — omitting it falls back to the legacy one-line body,
+        // which is exactly the gap this call site is closing.
+        const output = runIn(
+          'gh',
+          buildPrCreateArgs({
+            task,
+            branch,
+            attempt,
+            title,
+            taskText: readTask(),
+            maxAttempts: input.maxAttempts,
+          }),
+          { cwd, env: ghEnv() },
+        );
         notify(`${task.id}: PR abierta`, output.trim(), osascript);
         tickOwnedDod(mainCheckoutPath, task.id, readTask(), DOD_PR_OPENED);
         return { ok: true, compareUrl: output.trim() };
@@ -978,6 +1207,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         },
         gh: realGh(repoRoot),
         backlog: realBacklog(mainCheckoutPath),
+        fs: realMaintenanceFs(mainCheckoutPath, repoRoot),
       });
       if (recomputed) {
         console.log(
@@ -1679,6 +1909,15 @@ async function runPass(input: RunPassInput) {
   const maintenance: MaintenanceContext = {
     now: Date.now(),
     ttlMs: LOCK_TTL_MS,
+    // AU-8 point 5/10: `lanes.json`'s `orphanInProgressThresholdHours` converted to ms — the sweep's
+    // step 3c (an orphan `In Progress` task) is gated on this being SET, so without this line the
+    // step never runs at all (see `MaintenanceContext.orphanInProgressThresholdMs`'s own JSDoc).
+    // Defect 12 (2026-09-08): the conversion goes through `resolveOrphanInProgressThresholdMs`
+    // rather than a bare multiplication, so a configured `0` disables the sweep instead of becoming
+    // the most aggressive possible threshold.
+    orphanInProgressThresholdMs: resolveOrphanInProgressThresholdMs(
+      laneConfig.orphanInProgressThresholdHours,
+    ),
     isPidAlive: isProcessAlive,
     tasks: board.tasks,
     // A partial read must not let the sweep infer a deletion (see `MaintenanceContext`).
@@ -1826,13 +2065,33 @@ async function runPass(input: RunPassInput) {
         now: () => Date.now(),
       });
     },
-    buildPrompt: (task, attempt) =>
-      task.lane === LANE.LOCAL
-        ? buildLocalExecutorPrompt(mainCheckoutPath, repoRoot, task, attempt)
-        : // frontier: the same deterministic entry an interactive session uses, plus the prior
-          // attempt's failure on a retry — the orchestrator reads the task itself, but nothing on
-          // the board tells it that a previous attempt was blocked or why.
-          buildFrontierPrompt(task.id, readRetryContext(mainCheckoutPath, task.id, attempt)),
+    buildPrompt: (task, attempt) => {
+      if (task.lane === LANE.LOCAL) {
+        return buildLocalExecutorPrompt(mainCheckoutPath, repoRoot, task, attempt);
+      }
+      const retry = readRetryContext(mainCheckoutPath, task.id, attempt);
+      // AU-8, last point: a Complex parent whose children are all Done gets the FIXED close-attempt
+      // brief instead of the task-derived entry below — read against `tasksById` as it stands at
+      // THIS call (kept current by `reloadTasks` above, never the snapshot `runPass` started with),
+      // since `runOnce` calls `buildPrompt` only after its own post-maintenance reload. See
+      // `prompt.ts`'s `isParentCloseAttempt` for why this is re-derived here rather than threaded
+      // through as a flag from the maintenance pass that enqueued it.
+      //
+      // Defect 11 (2026-09-08): "is this child Done" for a child that is ITSELF a parent must use
+      // the SAME derivation `recomputeParent` used to decide `task` was ready to dispatch —
+      // `parent.ts`'s `effectiveStatus` over `maintenance.ts`'s `toDerivationNode`, with the SAME
+      // `gh`/`fs` this pass's own maintenance context already wires — never that child's literal
+      // board status, which a single pass can leave one write behind for a three-level tree.
+      const isChildDone = (child: Task): boolean =>
+        effectiveStatus(toDerivationNode(child.id, tasksById, maintenance.gh, maintenance.fs)) ===
+        TASK_STATUS.DONE;
+      return isParentCloseAttempt(task, { tasksById }, isChildDone)
+        ? buildParentCloseAttemptPrompt(task.id, retry)
+        : // frontier, ordinary work: the same deterministic entry an interactive session uses, plus
+          // the prior attempt's failure on a retry — the orchestrator reads the task itself, but
+          // nothing on the board tells it that a previous attempt was blocked or why.
+          buildFrontierPrompt(task.id, retry);
+    },
     workerSystemPromptPath: WORKER_SYSTEM_PROMPT_PATH,
     // Rendered into the attempt directory rather than handed over as the static skill file: it names
     // this task's id and the wrapper command bound to it, neither of which a shared file can carry.
@@ -1887,6 +2146,7 @@ async function runPass(input: RunPassInput) {
         requestDrain: input.requestDrain,
         tasksById,
         boardComplete,
+        maxAttempts: laneConfig.attempts,
       }),
   };
 

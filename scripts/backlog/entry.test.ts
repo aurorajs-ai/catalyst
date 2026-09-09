@@ -232,6 +232,7 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   attempts: 0,
   priority: 0,
   createdAt: 0,
+  updatedAt: 0,
   ...overrides,
 });
 
@@ -300,6 +301,11 @@ function noopMaintenanceContext(tasks: Task[], slots: SlotRegistry): Maintenance
             branch: `task/${slot.taskId}`,
           })),
       removeLock: () => {},
+      // AU-8 defect 3: no fixture in this suite exercises a Complex parent's close-attempt
+      // derivation (that lives in `maintenance.test.ts`), so a constant `false`/no-op pair is the
+      // whole contract this double owes `MaintenanceFs`.
+      hasCloseAttemptBeenEnqueued: () => false,
+      markCloseAttemptEnqueued: () => {},
     },
     gh: { isPrMerged: () => false },
     backlog: { setStatus: () => {}, comment: () => {} },
@@ -388,6 +394,7 @@ function makeRunOnceContext(
       slotsRoot: '.claude/worktrees',
       slots: ['dispatch-a'],
       attempts: 3,
+      orphanInProgressThresholdHours: 4,
       lanes: {
         local: {
           settings: 'scripts/backlog/lanes/local.settings.json',
@@ -750,6 +757,39 @@ describe('runOnce', () => {
 
     assert.equal(result.outcome.kind, 'dispatched');
     assert.equal(blockedQuestion, 'No pude confirmar el alcance exacto.\n\nstatus: needs-guidance');
+  });
+
+  // AU-8 point 7: `close.ts`'s `checkBranchNotMerged` existed and was tested on its own, but nothing
+  // called it — a green attempt still ran straight into `open-pr`'s own commit-and-push even when
+  // the branch's PR was already merged (AU-6.3's measured incident: two late commits pushed to an
+  // already-merged branch, lost silently because they never reached the parent). `runOnce` must ask
+  // BEFORE either push a close plan can make: the success path's `open-pr` step, and the failure
+  // path's `save-work` WIP commit.
+  it('asks checkBranchNotMerged before any push, and skips straight to blockKeepSlot when the PR is already merged', async () => {
+    const calls: string[] = [];
+    const ctx = makeRunOnceContext({ tasks: [baseTask()] }, calls);
+    ctx.maintenance = { ...ctx.maintenance, gh: { isPrMerged: () => true } };
+
+    const result = await runOnce(ctx);
+
+    assert.equal(result.outcome.kind, 'dispatched');
+    assert.deepEqual(calls.slice(calls.indexOf('finishAttempt')), [
+      'finishAttempt',
+      'blockKeepSlot',
+      'stopHeartbeat',
+    ]);
+  });
+
+  it('proceeds through the normal success plan (openPr included) when the branch has no merged PR', async () => {
+    const calls: string[] = [];
+    const ctx = makeRunOnceContext({ tasks: [baseTask()] }, calls);
+    ctx.maintenance = { ...ctx.maintenance, gh: { isPrMerged: () => false } };
+
+    const result = await runOnce(ctx);
+
+    assert.equal(result.outcome.kind, 'dispatched');
+    assert.ok(calls.includes('openPr'));
+    assert.ok(!calls.includes('blockKeepSlot'));
   });
 });
 
