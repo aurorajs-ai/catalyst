@@ -36,6 +36,8 @@ import {
   DETAIL_MODE,
   SCHEMA_DEFINITION_EXTENSION,
 } from '../../domain/config.js';
+import { selectRelevantCrossBcCandidates } from '../../domain/cross-bc-relations-discovery.js';
+import { isModuleGenerated } from '../../domain/module-resolution.js';
 import {
   getEnumProperties,
   getForeignRelationshipProperties,
@@ -48,10 +50,12 @@ import {
   buildBcRelationsModuleEntry,
   buildCustomFieldValueRelationsModuleEntry,
   buildI18nTableRelationsModuleEntry,
+  type CrossBcRelationCandidate,
 } from '../../domain/relations-builder.js';
 import {
   emptyBcRelationsSkeleton,
   upsertBcRelationsFile,
+  upsertCrossBcRelationEntry,
 } from '../../utils/relations-file.js';
 import {
   humanizeEnumOption,
@@ -77,6 +81,14 @@ import { getInitializer } from './helpers.js';
  * identity function and the comparison contract had zero coverage.
  */
 export type CodeFormatter = (code: string, filepath: string) => Promise<string>;
+
+/** Outcome of {@link CodeWriter.resolveAndUpsertCrossBcRelations} (tasks.md group 4). */
+export interface CrossBcResolutionSummary {
+  /** Every candidate that did NOT resolve or could not be anchored — reported, never silently dropped. */
+  skipped: CrossBcRelationCandidate[];
+  /** Count of entries actually upserted into the merged assembly file. */
+  written: number;
+}
 
 export interface CodeWriterOptions {
   aggregateName: string;
@@ -450,7 +462,20 @@ export class CodeWriter {
     const sourceFile = this.project.addSourceFileAtPath(relationsPath);
     const originalText = sourceFile.getFullText();
     const entry = buildBcRelationsModuleEntry(schema);
-    upsertBcRelationsFile(sourceFile, bcCamel, entry);
+    // Cross-BC entries (design.md D1/D3, `generate-cross-bc-drizzle-relations`,
+    // tasks.md group 2) belong at the merged assembly point
+    // (`@config/drizzle/aurora-drizzle-schema.ts`), never here: THIS file's
+    // `defineRelations(<bcCamel>Schema, ...)` is scoped to the bounded
+    // context's OWN schema map and cannot address a foreign table — writing
+    // one in would produce an unresolvable `r.<foreignKey>` reference.
+    // `buildBcRelationsModuleEntry` builds cross-BC entries too (group 2
+    // opened that gate), tagged `isCrossBc`, precisely so the bidirectional
+    // trigger at the end of THIS method (group 5,
+    // `resolveAndUpsertCrossBcRelations`) can route them to the cross-BC
+    // upsert (group 3). Filtering them out here is what keeps this file's
+    // contract unchanged while that other path carries them.
+    const sameBcRelations = entry.relations.filter((relation) => !relation.isCrossBc);
+    upsertBcRelationsFile(sourceFile, bcCamel, { ...entry, relations: sameBcRelations });
 
     // hasCustomFields (design.md D2, add-custom-fields change): the satellite
     // value table is not driven by aggregateProperties, so it needs a SECOND,
@@ -496,6 +521,21 @@ export class CodeWriter {
     // registration is idempotent by BC name (D2), so the repeated per-module/
     // per-pivot firing converges to a single spread pair per BC.
     await this.registerBcInDrizzleAggregation(this.boundedContextName);
+
+    // Cross-BC bidirectional trigger (design.md D3, tasks.md group 5):
+    // piggybacks on the SAME call site for the SAME reason as the
+    // aggregation registration above — this method already fires once per
+    // module/pivot with correct BC/module attribution (`schema`, not
+    // `this.boundedContextName`, since a pivot's own identity lives on the
+    // pseudo-schema `buildPivotSchema` built). Resolves and upserts every
+    // declared cross-BC relation whose OWNER or TARGET is THIS module: its
+    // own (filtered out of `sameBcRelations` above, tagged `isCrossBc`) and
+    // every OTHER already-declared relation elsewhere in the project that
+    // targets this module, now that it exists — the mechanism that lets
+    // "generate A, then generate B" complete the pair with no manual step.
+    await this.resolveAndUpsertCrossBcRelations(
+      selectRelevantCrossBcCandidates(schema, process.cwd()),
+    );
 
     // harden-generator-emission-contract (Defect D): piggybacks on the SAME
     // call site as the Drizzle registration above, per-module (not per-BC —
@@ -1669,6 +1709,105 @@ export class CodeWriter {
   }
 
   /**
+   * Resolution gate and skip reporting (design.md D3 "Resolution test",
+   * tasks.md group 4) for cross-BC relation candidates — the entries
+   * `code-writer.ts::declareBackSchemaInBcRelations` filters OUT of the
+   * per-BC relations file (`isCrossBc`, group 2/3). The caller decides WHICH
+   * candidates are relevant to the module currently being generated (tasks.md
+   * group 5's bidirectional trigger, `selectRelevantCrossBcCandidates` — which
+   * is the filter; `discoverDeclaredCrossBcRelations` is the unfiltered
+   * project-wide scan it wraps);
+   * this method only decides, per candidate, whether BOTH endpoints resolve —
+   * owner gate first, then target — and upserts or reports accordingly.
+   *
+   * Resolution is decided against BOTH endpoints' GENERATED backend modules
+   * (`isModuleGenerated`) — a YAML under `cliter/` is NOT evidence (12 of the
+   * 30 declared cross-BC references measured in AU-4.1 have one with no
+   * generated module). Gating only the target was a measured defect: a
+   * reverse candidate whose OWNER is ungenerated produced an entry naming an
+   * undefined `<owner>Relations` identifier and a table key absent from
+   * `auroraDrizzleSchema`, leaving an assembly file that neither compiles nor
+   * boots. An unresolved candidate is never silently dropped: it
+   * is REPORTED (`[CROSS-BC RELATION SKIPPED]`, naming both sides of the
+   * pair) — silence in a new place would reproduce the exact defect this
+   * change removes. A run with unresolvable candidates still completes and
+   * still writes every resolvable one (tasks.md 4.3) — a partially-generated
+   * project is a normal intermediate state, not a failure.
+   *
+   * Mirrors `registerBcInDrizzleAggregation`'s silent no-op when the
+   * aggregation file itself does not exist yet — that is a DIFFERENT,
+   * infrastructure-missing condition (the scaffold itself), not a "target
+   * not generated" resolution outcome, so it is not reported the same way.
+   */
+  async resolveAndUpsertCrossBcRelations(
+    candidates: CrossBcRelationCandidate[],
+  ): Promise<CrossBcResolutionSummary> {
+    const skipped: CrossBcRelationCandidate[] = [];
+    let written = 0;
+
+    if (candidates.length === 0) return { skipped, written };
+
+    const aggregationPath = join(
+      process.cwd(),
+      this.srcDirectory,
+      '@config',
+      'drizzle',
+      'aurora-drizzle-schema.ts',
+    );
+
+    if (!fs.existsSync(aggregationPath)) return { skipped, written };
+
+    const sourceFile = this.project.addSourceFileAtPath(aggregationPath);
+    const originalText = sourceFile.getFullText();
+    const srcDirAbsolute = join(process.cwd(), this.srcDirectory);
+
+    for (const candidate of candidates) {
+      // BOTH sides need a generated module, and for the SAME reason. The entry names the owner's
+      // per-BC relations map (`...<owner>Relations.<ownerKey>`) and the owner's table key on
+      // `auroraDrizzleSchema`; neither exists until the owner's bounded context is generated. A
+      // reverse candidate reaches this loop from any target's generation, so an owner that was
+      // never generated is a normal state, not an anomaly: `iam/account` alone has three such
+      // candidates today (`support/comment`, `support/issue`, `whatsapp/message`).
+      if (!isModuleGenerated(srcDirAbsolute, candidate.ownerBoundedContextKebab, candidate.ownerModuleKebab)) {
+        skipped.push(candidate);
+        this.logCrossBcSkip(candidate, 'owner module not generated yet');
+        continue;
+      }
+
+      if (!isModuleGenerated(srcDirAbsolute, candidate.targetBoundedContextKebab, candidate.targetModuleKebab)) {
+        skipped.push(candidate);
+        this.logCrossBcSkip(candidate, 'target module not generated yet');
+        continue;
+      }
+
+      const result = upsertCrossBcRelationEntry(sourceFile, {
+        ownerBoundedContextCamelCase: candidate.ownerBoundedContextCamelCase,
+        ownerKey: candidate.ownerKey,
+        relation: candidate.relation,
+      });
+
+      if (result.warning) {
+        skipped.push(candidate);
+        this.logCrossBcSkip(candidate, result.warning);
+        continue;
+      }
+
+      if (result.mutated) written += 1;
+    }
+
+    if (written > 0) {
+      await this.saveAndTrack(
+        sourceFile,
+        originalText,
+        'resolveAndUpsertCrossBcRelations',
+        `${written} cross-BC relation entry(ies)`,
+      );
+    }
+
+    return { skipped, written };
+  }
+
+  /**
    * REQUIRED-APPEND gate. For a file this generator MUST append to for the
    * module to FUNCTION, the `ignored file` sentinel is a HARD STOP, never a
    * silent skip. Seven targets, each named by the patcher that owns it:
@@ -1799,6 +1938,20 @@ export class CodeWriter {
     const cls = sourceFile.getClass(className);
     const decorator = cls?.getDecorator(decoratorName);
     return decorator!.getArguments()[0] as ObjectLiteralExpression;
+  }
+
+  /** `[CROSS-BC RELATION SKIPPED]` — names both sides of the pair, never silent (tasks.md group 4). */
+  private logCrossBcSkip(candidate: CrossBcRelationCandidate, reason: string): void {
+    this.logger.log(
+      '%s %s/%s.%s -> %s/%s (%s)',
+      chalk.yellow.bold('[CROSS-BC RELATION SKIPPED]'),
+      candidate.ownerBoundedContextKebab,
+      candidate.ownerModuleKebab,
+      candidate.relation.label,
+      candidate.targetBoundedContextKebab,
+      candidate.targetModuleKebab,
+      reason,
+    );
   }
 
   /**

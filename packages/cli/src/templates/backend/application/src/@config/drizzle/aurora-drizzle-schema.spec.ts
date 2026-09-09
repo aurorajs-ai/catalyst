@@ -6,21 +6,141 @@
 // LOCATION (group 12.2): moved out of `@aurora/persistence/` into
 // `@config/drizzle/` — see the co-located `aurora-drizzle-schema.ts` header
 // for the HR-PORTS-001 rationale.
-import { billerSchema } from '@app/biller/biller.relations';
-import { businessPartnerPortalSchema } from '@app/business-partner-portal/business-partner-portal.relations';
+//
+// CROSS-BC PIN (`generate-cross-bc-drizzle-relations`, tasks.md 7.1): the
+// `CROSS_BC_INVENTORY` table below and its two data-driven suites pin the
+// cross-BC shape — entry count per table AND the union invariant — BEFORE
+// the `crossBcRelations` block becomes generator-owned (task 7.3/7.4). They
+// are written to hold UNCHANGED once that regeneration lands: the generator
+// is expected to reproduce this exact same declared content from the same
+// YAML inputs, not a different one. If a regen ever changes what these pin,
+// that is a signal to look, not to update the pin to match.
+//
+// TWO deliberate exceptions, both added after looking: regenerating `hub/app`
+// and `biller/billing-run` (task 7.3) added `hubApp.accounts` and
+// `billerBillingRun.launchedByAccount`, taking the inventory from 16 entries
+// across 13 tables to 18 across 14. Neither is drift — they are the two
+// runtime failures AU-4.1 measured, the silent-column one and the noisy
+// `Unknown relation` one. Both were declared in `cliter/**` with no entry
+// here, no human ever hand-wrote them, and the generator does. The pin was
+// updated because the CORRECT content changed, and the union invariant is what
+// caught each of them — exactly as intended.
+import { billerRelations, billerSchema } from '@app/biller/biller.relations';
+import {
+  businessPartnerPortalRelations,
+  businessPartnerPortalSchema,
+} from '@app/business-partner-portal/business-partner-portal.relations';
 import { commonSchema } from '@app/common/common.relations';
-import { dashboardSchema } from '@app/dashboard/dashboard.relations';
-import { hubSchema } from '@app/hub/hub.relations';
-import { iamSchema } from '@app/iam/iam.relations';
+import { dashboardRelations, dashboardSchema } from '@app/dashboard/dashboard.relations';
+import { hubRelations, hubSchema } from '@app/hub/hub.relations';
+import { iamRelations, iamSchema } from '@app/iam/iam.relations';
 import { northwindSchema } from '@app/northwind/northwind.relations';
-import { oAuthSchema } from '@app/o-auth/o-auth.relations';
+import { oAuthRelations, oAuthSchema } from '@app/o-auth/o-auth.relations';
 import { partnerSchema } from '@app/partner/partner.relations';
-import { productionPlanningSchema } from '@app/production-planning/production-planning.relations';
-import { reportingSchema } from '@app/reporting/reporting.relations';
+import {
+  productionPlanningRelations,
+  productionPlanningSchema,
+} from '@app/production-planning/production-planning.relations';
+import { reportingRelations, reportingSchema } from '@app/reporting/reporting.relations';
 import { sapIntegrationSchema } from '@app/sap-integration/sap-integration.relations';
 import { toolsSchema } from '@app/tools/tools.relations';
 
 import { auroraDrizzleRelations, auroraDrizzleSchema } from './aurora-drizzle-schema';
+
+/**
+ * Canonical inventory of every declared cross-BC relation, measured against
+ * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **14 tables, 18
+ * entries**, the count `hubApp.accounts` and `billerBillingRun
+ * .launchedByAccount` took it to when task 7.3 regenerated their modules.
+ *
+ * It started at 13 tables / 16 entries — the hand-written block before that
+ * regeneration, matching the "16 resolve because someone remembered" figure
+ * `proposal.md` measured in AU-4.1. Both measurements are kept: the delta
+ * between them IS the defect this change closes.
+ *
+ * `ownRelations` is the per-BC relations object (e.g. `hubRelations.hubApp`)
+ * the cross-BC entries are merged INTO — used below to assert the union, not
+ * just the cross-BC half.
+ */
+const CROSS_BC_INVENTORY: {
+  crossBc: readonly { label: string; targetKey: keyof typeof auroraDrizzleSchema }[];
+  ownRelations: { relations: Record<string, unknown> };
+  tableKey: keyof typeof auroraDrizzleRelations;
+}[] = [
+  {
+    crossBc: [
+      { label: 'accounts', targetKey: 'iamAccount' },
+      { label: 'application', targetKey: 'oAuthApplication' },
+    ],
+    ownRelations: hubRelations.hubApp,
+    tableKey: 'hubApp',
+  },
+  { crossBc: [{ label: 'account', targetKey: 'iamAccount' }], ownRelations: hubRelations.hubAppAccount, tableKey: 'hubAppAccount' },
+  { crossBc: [{ label: 'client', targetKey: 'oAuthClient' }], ownRelations: iamRelations.iamAccount, tableKey: 'iamAccount' },
+  {
+    crossBc: [
+      { label: 'account', targetKey: 'iamAccount' },
+      { label: 'role', targetKey: 'iamRole' },
+    ],
+    ownRelations: dashboardRelations.dashboardLayout,
+    tableKey: 'dashboardLayout',
+  },
+  {
+    crossBc: [
+      { label: 'account', targetKey: 'iamAccount' },
+      { label: 'impersonatorAccount', targetKey: 'iamAccount' },
+    ],
+    ownRelations: oAuthRelations.oAuthCredential,
+    tableKey: 'oAuthCredential',
+  },
+  { crossBc: [{ label: 'favorites', targetKey: 'iamAccount' }], ownRelations: reportingRelations.reportingReport, tableKey: 'reportingReport' },
+  {
+    crossBc: [{ label: 'account', targetKey: 'iamAccount' }],
+    ownRelations: reportingRelations.reportingReportFavorite,
+    tableKey: 'reportingReportFavorite',
+  },
+  {
+    crossBc: [{ label: 'tenant', targetKey: 'iamTenant' }],
+    ownRelations: businessPartnerPortalRelations.businessPartnerPortalBusinessPartner,
+    tableKey: 'businessPartnerPortalBusinessPartner',
+  },
+  {
+    crossBc: [
+      { label: 'tenant', targetKey: 'iamTenant' },
+      { label: 'account', targetKey: 'iamAccount' },
+    ],
+    ownRelations: businessPartnerPortalRelations.businessPartnerPortalPartnerContact,
+    tableKey: 'businessPartnerPortalPartnerContact',
+  },
+  {
+    crossBc: [{ label: 'tenant', targetKey: 'iamTenant' }],
+    ownRelations: businessPartnerPortalRelations.businessPartnerPortalSupplierDocument,
+    tableKey: 'businessPartnerPortalSupplierDocument',
+  },
+  {
+    crossBc: [{ label: 'account', targetKey: 'iamAccount' }],
+    ownRelations: productionPlanningRelations.productionPlanningProductionOrderPositionEvent,
+    tableKey: 'productionPlanningProductionOrderPositionEvent',
+  },
+  {
+    crossBc: [{ label: 'account', targetKey: 'iamAccount' }],
+    ownRelations: productionPlanningRelations.productionPlanningAccountProductionOrderPosition,
+    tableKey: 'productionPlanningAccountProductionOrderPosition',
+  },
+  {
+    crossBc: [{ label: 'accounts', targetKey: 'iamAccount' }],
+    ownRelations: productionPlanningRelations.productionPlanningProductionOrderPosition,
+    tableKey: 'productionPlanningProductionOrderPosition',
+  },
+  // The second entry the generator adds and no human ever wrote — AU-4.1's
+  // other measured `Unknown relation` failure, the "noisy" one that rejected
+  // the whole `/biller/billing-run` query and returned zero rows.
+  {
+    crossBc: [{ label: 'launchedByAccount', targetKey: 'iamAccount' }],
+    ownRelations: billerRelations.billerBillingRun,
+    tableKey: 'billerBillingRun',
+  },
+];
 
 describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   const perBcSchemas: Record<string, unknown>[] = [
@@ -73,110 +193,59 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     expect(relationsKeyCount).toBe(schemaKeyCount);
   });
 
-  it('declares the CROSS-BC hubApp.application relation (hub -> o-auth) the per-BC files cannot express', () => {
-    // `HubCreateAppHandler` hydrates with `relations: { application: true }`
-    // (HubApp.applicationId -> OAuthApplication.id). The CLI-generated per-BC
-    // `hub.relations.ts` declares `hubApp: {}` because the o-auth table is not
-    // in the hub schema — cross-BC relations can ONLY live here, in the merged
-    // assembly point. Under Sequelize this was covered by the kept-alive
-    // cross-BC model associations; without this entry every eager-load of
-    // `application` crashes in PgDialect.buildRelationalQuery with
-    // "Cannot read properties of undefined (reading 'targetTable')".
-    const applicationRelation = auroraDrizzleRelations.hubApp.relations[
-      'application'
-    ] as unknown as {
-      targetTable: unknown;
-      sourceTable: unknown;
-    };
-
-    expect(applicationRelation).toBeDefined();
-    expect(applicationRelation.targetTable).toBe(auroraDrizzleSchema.oAuthApplication);
-    expect(applicationRelation.sourceTable).toBe(auroraDrizzleSchema.hubApp);
-  });
-
-  it('keeps the per-BC hub relations intact when the cross-BC entry is merged in', () => {
-    // The cross-BC merge must EXTEND hubApp's relations, never replace the
-    // whole tablesConfig entry (hubAppAccount.app comes from hub.relations.ts).
-    expect(auroraDrizzleRelations.hubApp.table).toBe(auroraDrizzleSchema.hubApp);
-    expect(auroraDrizzleRelations.hubAppAccount.relations.app).toBeDefined();
-  });
-
-  it('declares the CROSS-BC reportingReportFavorite.account relation (reporting -> iam) the per-BC files cannot express', () => {
-    // `cliter/reporting/report.aurora.yaml`'s `favorites` many-to-many declares the
-    // pivot's `accountId` field with `relationship.aggregateName: IamAccount` and the
-    // GraphQL type exposes `account: IamAccount` (reporting-report-favorite.graphql) —
-    // any GraphQL selection of that field builds `constraint.include: [{ association:
-    // 'account' }]`, which Drizzle resolves via `with: { account: true }`. Without this
-    // entry that crashes in PgDialect.buildRelationalQuery with "Cannot read properties
-    // of undefined (reading 'targetTable')", the same failure mode `hubApp.application`
-    // guards against above.
-    const accountRelation = auroraDrizzleRelations.reportingReportFavorite.relations[
-      'account'
-    ] as unknown as {
-      targetTable: unknown;
-      sourceTable: unknown;
-    };
-
-    expect(accountRelation).toBeDefined();
-    expect(accountRelation.targetTable).toBe(auroraDrizzleSchema.iamAccount);
-    expect(accountRelation.sourceTable).toBe(auroraDrizzleSchema.reportingReportFavorite);
-  });
-
-  it('keeps the per-BC reporting relations intact when the cross-BC entry is merged in', () => {
-    // The cross-BC merge must EXTEND reportingReportFavorite's relations, never replace
-    // the whole tablesConfig entry (the intra-BC `report` relation comes from
-    // reporting.relations.ts).
-    expect(auroraDrizzleRelations.reportingReportFavorite.table).toBe(
-      auroraDrizzleSchema.reportingReportFavorite,
-    );
-    expect(auroraDrizzleRelations.reportingReportFavorite.relations.report).toBeDefined();
-  });
-
-  // Cross-BC relations the task-13 sweep missed. Each one is declared in its
-  // aggregate's `*.aurora.yaml` AND exposed by the generated GraphQL type, so
-  // any `relations: { <field>: true }` read (e.g. the frontend detail views)
-  // crashes `assertKnownRelations` with "Unknown relation" without its entry.
-  it.each([
-    ['iamAccount', 'client', 'oAuthClient'],
-    ['dashboardLayout', 'account', 'iamAccount'],
-    ['dashboardLayout', 'role', 'iamRole'],
-    ['oAuthCredential', 'account', 'iamAccount'],
-    ['oAuthCredential', 'impersonatorAccount', 'iamAccount'],
-    ['hubAppAccount', 'account', 'iamAccount'],
-    ['reportingReport', 'favorites', 'iamAccount'],
-    ['businessPartnerPortalBusinessPartner', 'tenant', 'iamTenant'],
-    ['businessPartnerPortalPartnerContact', 'tenant', 'iamTenant'],
-    ['businessPartnerPortalPartnerContact', 'account', 'iamAccount'],
-    ['businessPartnerPortalSupplierDocument', 'tenant', 'iamTenant'],
-    ['productionPlanningProductionOrderPositionEvent', 'account', 'iamAccount'],
-    ['productionPlanningAccountProductionOrderPosition', 'account', 'iamAccount'],
-    ['productionPlanningProductionOrderPosition', 'accounts', 'iamAccount'],
-  ] as const)(
+  // Cross-BC relations the task-13 sweep missed, plus hubApp.application and
+  // reportingReportFavorite.account (previously pinned by two separate,
+  // ad-hoc tests — folded in here so there is ONE canonical inventory,
+  // `CROSS_BC_INVENTORY` above, instead of two sources of truth that could
+  // drift apart). Each one is declared in its aggregate's `*.aurora.yaml`
+  // AND exposed by the generated GraphQL type, so any `relations: { <field>:
+  // true }` read (e.g. the frontend detail views) crashes
+  // `assertKnownRelations` with "Unknown relation" without its entry.
+  it.each(CROSS_BC_INVENTORY.flatMap(({ crossBc, tableKey }) => crossBc.map((entry) => [tableKey, entry.label, entry.targetKey] as const)))(
     'declares the CROSS-BC %s.%s relation targeting %s',
-    (sourceKey, relationName, targetKey) => {
-      const tableConfig = auroraDrizzleRelations[sourceKey] as unknown as {
-        relations: Record<string, { targetTable: unknown; sourceTable: unknown }>;
+    (tableKey, label, targetKey) => {
+      const tableConfig = auroraDrizzleRelations[tableKey] as unknown as {
+        relations: Record<string, { sourceTable: unknown; targetTable: unknown }>;
       };
-      const relation = tableConfig.relations[relationName];
+      const relation = tableConfig.relations[label];
 
       expect(relation).toBeDefined();
       expect(relation.targetTable).toBe(auroraDrizzleSchema[targetKey]);
-      expect(relation.sourceTable).toBe(auroraDrizzleSchema[sourceKey]);
+      expect(relation.sourceTable).toBe(auroraDrizzleSchema[tableKey]);
     },
   );
 
-  it('keeps the per-BC relations intact on every newly deep-merged table', () => {
-    // Same EXTEND-never-replace invariant as hubApp/reportingReportFavorite above.
-    expect(auroraDrizzleRelations.iamAccount.table).toBe(auroraDrizzleSchema.iamAccount);
-    expect(auroraDrizzleRelations.iamAccount.relations.roles).toBeDefined();
-    expect(auroraDrizzleRelations.iamAccount.relations.tenants).toBeDefined();
-    expect(auroraDrizzleRelations.iamAccount.relations.user).toBeDefined();
-    expect(auroraDrizzleRelations.dashboardLayout.table).toBe(auroraDrizzleSchema.dashboardLayout);
-    expect(auroraDrizzleRelations.dashboardLayout.relations.items).toBeDefined();
-    expect(auroraDrizzleRelations.oAuthCredential.table).toBe(auroraDrizzleSchema.oAuthCredential);
-    expect(auroraDrizzleRelations.hubAppAccount.table).toBe(auroraDrizzleSchema.hubAppAccount);
-    expect(auroraDrizzleRelations.hubAppAccount.relations.app).toBeDefined();
-    expect(auroraDrizzleRelations.reportingReport.table).toBe(auroraDrizzleSchema.reportingReport);
-    expect(auroraDrizzleRelations.reportingReport.relations.category).toBeDefined();
+  // 16 was AU-4.1's measured figure — the entries that resolved because a
+  // human had remembered to hand-write them. The other two, `hubApp.accounts`
+  // and `billerBillingRun.launchedByAccount`, are the ones nobody wrote and
+  // the generator now does; each closes a measured `Unknown relation`
+  // failure. The count is pinned so a FURTHER change has to be deliberate,
+  // not so it can never move.
+  it('pins the TOTAL cross-BC entry count at 18 across 14 tables (AU-4.1 measured 16 hand-written, plus the two the generator adds)', () => {
+    expect(CROSS_BC_INVENTORY).toHaveLength(14);
+    const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);
+    expect(totalEntries).toBe(18);
   });
+
+  // The union invariant (design.md D2, spec.md "a module's own-BC entries
+  // and its cross-BC entries do not overwrite each other"): for EVERY table
+  // carrying a cross-BC entry, the merged relations object must contain the
+  // COMPLETE union of its own-BC relations (by reference — never cloned or
+  // replaced) AND its cross-BC ones, with NO extra or missing key. A "some
+  // own relations survived" smoke check would miss a silently dropped own
+  // relation or an accidental extra cross-BC entry; comparing the exact key
+  // COUNT catches both.
+  it.each(CROSS_BC_INVENTORY.map(({ crossBc, ownRelations, tableKey }) => [tableKey, ownRelations, crossBc] as const))(
+    'keeps %s\'s own-BC relations intact (by reference) when its cross-BC entries are merged in',
+    (tableKey, ownRelations, crossBc) => {
+      const merged = (auroraDrizzleRelations[tableKey] as unknown as { relations: Record<string, unknown> })
+        .relations;
+
+      for (const [ownLabel, ownRelation] of Object.entries(ownRelations.relations)) {
+        expect(merged[ownLabel]).toBe(ownRelation);
+      }
+
+      expect(Object.keys(merged)).toHaveLength(Object.keys(ownRelations.relations).length + crossBc.length);
+    },
+  );
 });
