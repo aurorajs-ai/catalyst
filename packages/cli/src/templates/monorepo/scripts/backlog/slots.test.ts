@@ -488,6 +488,23 @@ describe('resolveBranch', () => {
     );
   });
 
+  // Fix round B5: this throw is the LOUDEST failure in the system (guard 4b should have refused the
+  // dispatch before a slot was ever taken, per `resolveTaskBase`'s own doc comment — reaching this
+  // point is already a programming error) and `resolveTaskBase` computed `candidates` two lines
+  // above it, yet the message used to print only `origin/<branch>`, dropping them on the floor. A
+  // person debugging this crash from a log has nothing else to go on.
+  it('names the remote candidates the resolution already found, not just the branch it tried', () => {
+    assert.throws(
+      () =>
+        resolveBranch({
+          taskId: 'T-13',
+          parentId: 'T-12',
+          remoteBranches: ['main', 'wip-T-12-rescue'],
+        }),
+      /wip-T-12-rescue/,
+    );
+  });
+
   it('branches off the parent branch with no throw when it IS on the remote', () => {
     const result = resolveBranch({
       taskId: 'T-13',
@@ -495,6 +512,33 @@ describe('resolveBranch', () => {
       remoteBranches: ['main', 'task/T-12'],
     });
     assert.equal(result.base, 'origin/task/T-12');
+  });
+
+  // T-15: a subtask branches from its parent's REAL branch — an interactive session's worktree
+  // branch, declared via the parent's own "Branch:" description line — not from a deduction of the
+  // parent's id. `tasksById` is optional so every existing fixture above (no board in hand) keeps
+  // resolving `task/<parentId>`, exactly as it always has.
+  it("branches off the parent's DECLARED branch when tasksById carries one, never task/<parentId>", () => {
+    const result = resolveBranch({
+      taskId: 'T-13',
+      parentId: 'T-12',
+      tasksById: { 'T-12': { declaredBranch: 'fix/parent-branch-resolution' } },
+      remoteBranches: ['main', 'fix/parent-branch-resolution'],
+    });
+    assert.deepEqual(result, { ref: 'task/T-13', base: 'origin/fix/parent-branch-resolution' });
+  });
+
+  it("throws naming the DECLARED branch when it is the one missing from the remote", () => {
+    assert.throws(
+      () =>
+        resolveBranch({
+          taskId: 'T-13',
+          parentId: 'T-12',
+          tasksById: { 'T-12': { declaredBranch: 'fix/parent-branch-resolution' } },
+          remoteBranches: ['main'],
+        }),
+      /T-13.*parent branch.*origin\/fix\/parent-branch-resolution/s,
+    );
   });
 });
 

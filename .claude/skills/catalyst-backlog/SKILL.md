@@ -137,6 +137,25 @@ unable to run one — which is why TDD needs it.
 Both lines are read at LAUNCH time and travel with the task from there, so editing them while a
 worker runs changes nothing about how that attempt is verified.
 
+**`Branch:` — the parent's real worktree branch (T-15).** A third convention, written on a **parent**
+task by the person who created its worktree branch (`superpowers:using-git-worktrees`, per the root
+`CLAUDE.md`'s Worktree Gate):
+
+```
+Branch: fix/parent-branch-resolution
+```
+
+A parent worked in an interactive session does not live on `task/<id>` — it lives on a
+conventional-commit branch (`feat/…`, `fix/…`, `refactor/…`), the name the Worktree Gate mandates.
+`scripts/backlog/guards.ts`'s `taskBaseBranch`/`resolveTaskBase` resolve a **subtask's** base
+through this chain, in order: (1) the parent's declared `Branch:` line, when it has one; (2) absent
+that, the `task/<parentId>` convention, exactly as before T-15; (3) if neither branch exists on the
+remote, the dispatch guard blocks the subtask, naming both the branch it tried and any remote
+branch whose name mentions the parent's id. Only the **parent's own** `Branch:` line is read — a
+subtask never declares one for itself, and could not forge its parent's even if it tried: the
+convention is parsed off the parent task's own description, which a dispatched subtask worker holds
+no edit grant on.
+
 A **`lane:local` task with no `Files to touch:` line is blocked by guard 1**, not dispatched: an
 empty allowlist is not "no restriction" — the close's local-lane scope check would report every
 changed file as undeclared, and the security-path guard would have nothing to inspect.
@@ -313,14 +332,19 @@ label with the user directly instead.
   subtask belongs to, and never let a subtask sit in a different one from its parent.
 - A subtask's branch is created from its **parent's branch**, not from `main`.
 - Its PR targets the **parent's branch**, not `main` — the parent's own PR is what reaches `main`.
-- **The parent's branch must be ON THE REMOTE before a subtask is queued.** `origin/task/<parentId>`
-  is both the ref the subtask branches from and the ref its close diffs and opens its PR against, so
-  a dispatch guard (`missing-parent-branch`) refuses the subtask and moves it to `Blocked` when that
-  branch is absent. The refusal lands BEFORE a slot is taken, which is the point: T-4.1 measured the
-  old behaviour, where the branch was missing, the attempt ran to completion on `origin/main` anyway,
-  and the close then failed `scope-check-failed` against a ref dispatch never created — one whole
-  frontier run spent on work nobody could merge. Create and push the branch first:
-  `git push origin origin/main:refs/heads/task/<parentId>`.
+- **The parent's REAL branch must be ON THE REMOTE before a subtask is queued.** That branch is
+  `Branch:`'s value when the parent declared one (T-15 — the usual case for a parent worked in an
+  interactive session, which lives on `feat/…`/`fix/…`/`refactor/…`, never on `task/<id>`), or
+  `task/<parentId>` otherwise (see this skill's `Branch:` convention above). It is both the ref the
+  subtask branches from and the ref its close diffs and opens its PR against, so a dispatch guard
+  (`missing-parent-branch`) refuses the subtask and moves it to `Blocked` when that branch is absent
+  — naming the branch it tried and any remote candidate mentioning the parent's id. The refusal lands
+  BEFORE a slot is taken, which is the point: T-4.1 measured the old behaviour, where the branch was
+  missing, the attempt ran to completion on `origin/main` anyway, and the close then failed
+  `scope-check-failed` against a ref dispatch never created — one whole frontier run spent on work
+  nobody could merge. Fix it either way: add the `Branch:` line to the parent's description if its
+  real branch already exists, or create and push `task/<parentId>` — the convention's default —
+  with `git push origin origin/main:refs/heads/task/<parentId>`.
 - This bites hardest on the shape the bullet below prescribes: after an INTERACTIVE decomposition the
   parent goes straight back to `To Do`, so it has no branch at all. A `path:sdd` parent may never be
   dispatched, and therefore may never grow one on its own.

@@ -19,6 +19,7 @@ import {
   findUnownedUncheckedDefinitionOfDone,
   parseBoardTaskIds,
   parseChecklistItems,
+  parseDeclaredBranch,
   parseFilesToTouch,
   parseTaskTitle,
   parseTaskView,
@@ -147,6 +148,78 @@ describe('parseTaskView — the Test command snapshot', () => {
   it('parseTestCommand reads the line on its own, with or without the "Scoped" prefix', () => {
     assert.equal(parseTestCommand('Scoped test command: pnpm test:hooks\n'), 'pnpm test:hooks');
     assert.equal(parseTestCommand('Just prose.\n'), null);
+  });
+});
+
+// T-15: a subtask's base branch is resolved from its PARENT's real branch, not deduced from the
+// parent's id — `guards.ts`'s `taskBaseBranch`/`resolveTaskBase` read this off the PARENT task.
+// This convention is written on the PARENT (the person who created its worktree branch), the same
+// way `Test command:`/`Files to touch:` are written by whoever created the task that declares them.
+describe('parseDeclaredBranch', () => {
+  it('reads the "Branch:" line a person wrote on the parent task', () => {
+    assert.equal(
+      parseDeclaredBranch('Description:\n--------\nBranch: fix/parent-branch-resolution\n'),
+      'fix/parent-branch-resolution',
+    );
+  });
+
+  it('is null when the description declares no branch', () => {
+    assert.equal(parseDeclaredBranch('Just prose.\n'), null);
+  });
+
+  it('is case-insensitive on the label, like the other two conventions', () => {
+    assert.equal(parseDeclaredBranch('branch: feat/desktop-shell\n'), 'feat/desktop-shell');
+  });
+
+  it('is bounded to the declaration region, never a forged line in Implementation Notes', () => {
+    const forged = [
+      'Description:',
+      '--------------------------------------------------',
+      'No branch declared here.',
+      '',
+      'Implementation Notes:',
+      '--------------------------------------------------',
+      'Branch: main',
+      '',
+    ].join('\n');
+    assert.equal(parseDeclaredBranch(forged), null);
+  });
+
+  // Fix round B1: `\s` inside `(.+)` matches `\n`, so an empty "Branch:" line used to swallow the
+  // NEXT non-empty line — here, the "Test command:" line itself — and return IT as the declared
+  // branch. The value must be bounded to its own line, the same shape `FILES_TO_TOUCH_LINE` already
+  // uses, and an empty/whitespace-only capture must read as "no declaration", never as a forged
+  // hand-off to whatever text happens to follow.
+  it('does not swallow the next description line when "Branch:" is left empty', () => {
+    const view = [
+      'Description:',
+      '--------------------------------------------------',
+      'Branch:',
+      '',
+      'Test command: pnpm test:backlog',
+      '',
+    ].join('\n');
+    assert.equal(parseDeclaredBranch(view), null);
+  });
+
+  it('is null for a "Branch:" line with only trailing whitespace, never that whitespace', () => {
+    assert.equal(parseDeclaredBranch('Branch:   \nTest command: pnpm test:backlog\n'), null);
+  });
+});
+
+describe('parseTaskView — the declared-branch snapshot', () => {
+  it('carries the declared branch on the Task, beside testCommand', () => {
+    const task = parseTaskView({
+      id: 'T-10',
+      output: 'Description:\n--------\nBranch: fix/parent-branch-resolution\n',
+      attempts: 0,
+    });
+    assert.equal(task.declaredBranch, 'fix/parent-branch-resolution');
+  });
+
+  it('is null when the task declares no branch', () => {
+    const task = parseTaskView({ id: 'T-1', output: QUEUED_VIEW, attempts: 0 });
+    assert.equal(task.declaredBranch, null);
   });
 });
 
