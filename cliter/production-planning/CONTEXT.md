@@ -68,7 +68,7 @@ production-order-position.equipments (jsonb, snapshot) ── copiado de equipme
 
 Catálogo completo con casos exhaustivos, diagramas de cascada e implementación en
 `cliter/production-planning/business-rules/`. Resumen aquí para orientación rápida (ver también
-`.claude/skills/business-rules-guard/references/format.md`).
+`docs/business-rules/README.md`).
 
 ### Ciclo de estado del header (`production-order-header.md`)
 

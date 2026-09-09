@@ -127,11 +127,13 @@ HR are NOT enforced uniformly. Know which level a rule sits at — full detail i
 - **Content-blocked** — a rule that declares a `detect: { pattern, message }`
   field (propagated to `byId[id].detect`) is enforced by a `PreToolUse`
   content-guard that BLOCKS (exit 2) any `Write`/`Edit`/`MultiEdit` whose content
-  matches the pattern under the rule's paths. **Today the ONLY content-blocked
-  rule is `HR-ACL-001`** (`as unknown as`). An approach that needs that pattern
+  matches the pattern under the rule's paths. **Which rules these are is read
+  from `byId[<id>].detect` in the index, never from a list in prose** — today
+  `HR-ACL-001` (`as unknown as`) and `HR-DOCS-001` (rule-format content in the
+  `docs/` orientation maps) declare one. An approach that needs a blocked pattern
   is a hard VIOLATE.
-- **Advisory** — the other five rules (`HR-MODULES-001`, `HR-BRIDGES-001`,
-  `HR-PORTS-001`, `HR-CODEGEN-001`, `HR-MODES-001`) have NO `detect` field. They
+- **Advisory** — every rule WITHOUT a `detect` field (`HR-MODULES-001`,
+  `HR-BRIDGES-001`, `HR-PORTS-001`, `HR-CODEGEN-001`, `HR-MODES-001`, …). They
   are surfaced via this skill, prompt-time injection, propose-time detection, and
   checkpoint messaging; the agent applies judgment. They are **never
   auto-blocked** — a path glob cannot distinguish a legitimate new flow from a
@@ -206,8 +208,9 @@ It carries no format content and no procedure content — those live in
    `pnpm hr:validate` exit 2; cite only verified paths or reference the source in
    prose.
 9. **Expecting the content-guard to block semantic rules.** Only rules with a
-   `detect` field block (today only `HR-ACL-001`). MODULES/BRIDGES/PORTS/
-   CODEGEN/MODES are advisory — the agent's judgment is the enforcement.
+   `detect` field block — check `byId[<id>].detect` in the index rather than
+   trusting a list in prose (today `HR-ACL-001` and `HR-DOCS-001`). Every rule
+   without `detect` is advisory — the agent's judgment is the enforcement.
 10. **Skipping the `## Harness rules applicable` section in a proposal that
     touches governed paths.** Write `None` only when no active rule governs any
     touched path.
