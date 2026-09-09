@@ -1096,6 +1096,111 @@ describe("evaluateGuards — guard 4b: a subtask's parent branch missing from th
       assert.equal(result.reason, 'missing-parent-branch');
     }
   });
+
+  // T-15, acceptance criterion #2: a parent worked in an interactive session lives on a
+  // `feat/`/`fix/`/`refactor/` branch, never on `task/<id>` — its subtask must not stay blocked
+  // forever just because `task/T-4` itself was never created.
+  it("launches a subtask whose parent's DECLARED branch is on the remote, even though task/<parentId> is not", () => {
+    const board: Board = {
+      tasksById: {
+        'T-4': baseTask({ id: 'T-4', declaredBranch: 'fix/parent-branch-resolution' }),
+      },
+    };
+    const task = baseTask({ parentId: 'T-4' });
+    const result = evaluateGuards(task, board, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [
+      'main',
+      'fix/parent-branch-resolution',
+    ]);
+    assert.equal(result.kind, 'launch');
+  });
+
+  // T-15, acceptance criterion #3: the failure names the candidates found on the remote, not just
+  // the branch that was tried.
+  it('names the candidate remote branches in the block comment when the base is missing', () => {
+    const task = baseTask({ parentId: 'T-4' });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [
+      'main',
+      'wip-T-4-rescue',
+    ]);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'missing-parent-branch');
+      assert.match(result.comment, /wip-T-4-rescue/);
+    }
+  });
+
+  it('says explicitly when no candidate branch was found either', () => {
+    const task = baseTask({ parentId: 'T-4' });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [
+      'main',
+    ]);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.match(result.comment, /ninguna rama/i);
+    }
+  });
+
+  // Fix round B4: before T-15, guard 4b never consulted the board at all, so a transient board-read
+  // failure could never affect it. Now it does — `tasksById[parentId]` is `undefined` both when the
+  // parent genuinely has no branch AND when THIS pass's `backlog task view <parentId>` simply threw
+  // (`dispatch.ts`'s `loadBoard` drops that task and reports the whole read `complete: false`). The
+  // two must not read the same: the first is a real, actionable block; the second must wait for a
+  // pass whose read succeeds, not instruct a person to push a branch that may already exist.
+  it('waits, never blocks, when the parent id is absent from an INCOMPLETE board read', () => {
+    const incompleteBoard: Board = { tasksById: {}, complete: false };
+    const task = baseTask({ parentId: 'T-4' });
+    const result = evaluateGuards(
+      task,
+      incompleteBoard,
+      freeSlots(),
+      DEFAULT_DISPATCH_LIMITS,
+      null,
+      ['main'],
+    );
+    assert.equal(result.kind, 'wait');
+  });
+
+  it('still blocks on a COMPLETE board when the parent genuinely cannot be resolved', () => {
+    const completeBoard: Board = { tasksById: {}, complete: true };
+    const task = baseTask({ parentId: 'T-4' });
+    const result = evaluateGuards(task, completeBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [
+      'main',
+    ]);
+    assert.equal(result.kind, 'block');
+  });
+
+  it('resolves normally on an incomplete board when the PARENT itself was read (only some other task failed)', () => {
+    const incompleteBoard: Board = {
+      tasksById: {
+        'T-4': baseTask({ id: 'T-4', declaredBranch: 'fix/parent-branch-resolution' }),
+      },
+      complete: false,
+    };
+    const task = baseTask({ parentId: 'T-4' });
+    const result = evaluateGuards(
+      task,
+      incompleteBoard,
+      freeSlots(),
+      DEFAULT_DISPATCH_LIMITS,
+      null,
+      ['main', 'fix/parent-branch-resolution'],
+    );
+    assert.equal(result.kind, 'launch');
+  });
+
+  it('defaults to "complete" when board.complete is omitted, unchanged from before this fix round', () => {
+    const boardWithNoCompleteField: Board = { tasksById: {} };
+    const task = baseTask({ parentId: 'T-4' });
+    const result = evaluateGuards(
+      task,
+      boardWithNoCompleteField,
+      freeSlots(),
+      DEFAULT_DISPATCH_LIMITS,
+      null,
+      ['main'],
+    );
+    assert.equal(result.kind, 'block');
+  });
 });
 
 // ── Guard 5: attempts exhausted ────────────────────────────────────────────────
@@ -1406,35 +1511,131 @@ describe('evaluateGuards — evaluation order', () => {
   });
 });
 
-// ── taskBaseBranch / resolveTaskBase: the ONE naming rule (T-14, 2026-09-08) ──────
+// ── taskBaseBranch / resolveTaskBase: the resolution chain (T-14 → T-15) ─────────
+//
+// T-15: a subtask's base is DEDUCED no longer — `task/<parentId>` is only the FALLBACK once the
+// parent has declared no real branch (`Task.declaredBranch`, `task-view.ts`'s `parseDeclaredBranch`
+// reading the parent's own "Branch:" description line). A parent worked in an interactive session
+// lives on a `feat/`/`fix/`/`refactor/` branch per the root `CLAUDE.md`'s Worktree Gate, never on
+// `task/<id>` — this is the declaration that lets such a parent's subtasks dispatch at all.
 
 describe('taskBaseBranch', () => {
-  it("names a top-level task's base main", () => {
-    assert.equal(taskBaseBranch({ parentId: undefined }), 'main');
+  it("names a top-level task's base main, regardless of tasksById", () => {
+    assert.equal(taskBaseBranch({ parentId: undefined }, {}), 'main');
   });
 
-  it("names a subtask's base after its parent, never main", () => {
-    assert.equal(taskBaseBranch({ parentId: 'T-4' }), 'task/T-4');
+  it("falls back to task/<parentId> when the parent declared no branch", () => {
+    assert.equal(taskBaseBranch({ parentId: 'T-4' }, {}), 'task/T-4');
+  });
+
+  it("falls back to task/<parentId> when the parent is not even in tasksById", () => {
+    assert.equal(
+      taskBaseBranch({ parentId: 'T-4' }, { 'T-9': { declaredBranch: 'feat/unrelated' } }),
+      'task/T-4',
+    );
+  });
+
+  it("uses the parent's DECLARED branch when it named one — never task/<parentId>", () => {
+    assert.equal(
+      taskBaseBranch(
+        { parentId: 'T-4' },
+        { 'T-4': { declaredBranch: 'fix/parent-branch-resolution' } },
+      ),
+      'fix/parent-branch-resolution',
+    );
+  });
+
+  it('treats an empty declared branch the same as no declaration at all', () => {
+    assert.equal(taskBaseBranch({ parentId: 'T-4' }, { 'T-4': { declaredBranch: '' } }), 'task/T-4');
   });
 });
 
 describe('resolveTaskBase', () => {
   it('a top-level task is always ok, regardless of the remote list', () => {
-    assert.deepEqual(resolveTaskBase({ parentId: undefined }, []), { kind: 'ok', branch: 'main' });
+    assert.deepEqual(resolveTaskBase({ parentId: undefined }, {}, []), {
+      kind: 'ok',
+      branch: 'main',
+    });
   });
 
-  it("a subtask is ok when its parent's branch is on the remote", () => {
-    assert.deepEqual(resolveTaskBase({ parentId: 'T-4' }, ['main', 'task/T-4']), {
+  it("a subtask is ok when its parent's task/<id> branch is on the remote (no declaration)", () => {
+    assert.deepEqual(resolveTaskBase({ parentId: 'T-4' }, {}, ['main', 'task/T-4']), {
       kind: 'ok',
       branch: 'task/T-4',
     });
   });
 
-  it("a subtask is missing-parent-branch when its parent's branch is NOT on the remote", () => {
-    assert.deepEqual(resolveTaskBase({ parentId: 'T-4' }, ['main']), {
-      kind: 'missing-parent-branch',
-      branch: 'task/T-4',
-    });
+  it("a subtask is ok when its parent's DECLARED branch is on the remote", () => {
+    const tasksById = { 'T-4': { declaredBranch: 'fix/parent-branch-resolution' } };
+    assert.deepEqual(
+      resolveTaskBase({ parentId: 'T-4' }, tasksById, ['main', 'fix/parent-branch-resolution']),
+      { kind: 'ok', branch: 'fix/parent-branch-resolution' },
+    );
+  });
+
+  it("a subtask is missing-parent-branch when NEITHER the declared branch nor task/<id> is on the remote", () => {
+    const tasksById = { 'T-4': { declaredBranch: 'fix/parent-branch-resolution' } };
+    const result = resolveTaskBase({ parentId: 'T-4' }, tasksById, ['main']);
+    assert.equal(result.kind, 'missing-parent-branch');
+    if (result.kind === 'missing-parent-branch') {
+      assert.equal(result.branch, 'fix/parent-branch-resolution');
+    }
+  });
+
+  it('names candidate remote branches mentioning the parent id when the base is missing', () => {
+    const result = resolveTaskBase({ parentId: 'T-4' }, {}, ['main', 'wip-T-4-not-pushed-right']);
+    assert.equal(result.kind, 'missing-parent-branch');
+    if (result.kind === 'missing-parent-branch') {
+      assert.deepEqual(result.candidates, ['wip-T-4-not-pushed-right']);
+    }
+  });
+
+  it('reports no candidates when nothing on the remote mentions the parent id at all', () => {
+    const result = resolveTaskBase({ parentId: 'T-4' }, {}, ['main', 'task/T-9']);
+    assert.equal(result.kind, 'missing-parent-branch');
+    if (result.kind === 'missing-parent-branch') {
+      assert.deepEqual(result.candidates, []);
+    }
+  });
+
+  // The trap: `T-1` is a literal substring of `T-15`, `T-19`, `T-100`. A naive `includes` match
+  // would offer T-15's own branch as a "candidate" for T-1's missing base — actively misleading,
+  // since pushing T-1 onto that ref would branch it off a sibling subtask's unrelated work.
+  it('never proposes T-15\'s branch as a candidate for T-1 (whole-token id matching)', () => {
+    // T-15's own branch is on the remote, so resolving T-15 itself launches — nothing to prove
+    // there. The trap is on the OTHER side: T-1's base is missing, and T-15/T-19/T-100's branches
+    // (each containing "T-1" as a literal substring) sit on the remote as decoys.
+    const forT1 = resolveTaskBase({ parentId: 'T-1' }, {}, [
+      'main',
+      'wip-T-1-rescue',
+      'task/T-15',
+      'task/T-19',
+      'task/T-100',
+    ]);
+    assert.equal(forT1.kind, 'missing-parent-branch');
+    if (forT1.kind === 'missing-parent-branch') {
+      assert.deepEqual(forT1.candidates, ['wip-T-1-rescue']);
+    }
+  });
+
+  // The dotted-subtask continuation: `T-4.2` names a DIFFERENT task than `T-4`, so a candidate
+  // search for T-4 must not treat `T-4.2`'s branch as mentioning T-4.
+  it('does not treat a dotted subtask id (T-4.2) as mentioning its parent id (T-4)', () => {
+    const result = resolveTaskBase({ parentId: 'T-4' }, {}, ['main', 'task/T-4.2']);
+    assert.equal(result.kind, 'missing-parent-branch');
+    if (result.kind === 'missing-parent-branch') {
+      assert.deepEqual(result.candidates, []);
+    }
+  });
+
+  // Optional fix-round item: the candidate list is diagnostic only (it names branches for a PERSON
+  // to look at), so a lower-cased rescue branch is still worth surfacing.
+  it('matches the parent id case-insensitively, so a lower-cased rescue branch still surfaces', () => {
+    const result = resolveTaskBase({ parentId: 'T-4' }, {}, ['main', 'wip-t-4-rescue']);
+    assert.equal(result.kind, 'missing-parent-branch');
+    if (result.kind === 'missing-parent-branch') {
+      assert.deepEqual(result.candidates, ['wip-t-4-rescue']);
+    }
   });
 });
 

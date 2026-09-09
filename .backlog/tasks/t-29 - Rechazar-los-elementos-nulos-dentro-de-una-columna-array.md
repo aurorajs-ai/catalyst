@@ -1,10 +1,10 @@
 ---
 id: T-29
 title: Rechazar los elementos nulos dentro de una columna array
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-09 16:21'
-updated_date: '2026-09-09 16:50'
+updated_date: '2026-09-09 17:14'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -91,3 +91,12 @@ Detalle del hallazgo 3: todos los casos de minLength usaban un array vacio o ya 
 
 ### Para la persona que revise. 1. Bump de version de core-back, hoy 2.3.0. Recomendado MINOR 2.4.0: no es patch porque una entrada antes aceptada ahora da 400, y no es major porque ese dato ya estaba corrupto y rompia su propia lectura por GraphQL. La decision es de la persona, por dos motivos que un agente no puede resolver: el rango con caret de las apps generadas lo adopta solo y en silencio, y hay consumidores fuera de este repositorio. Ningun agente publica a npm. 2. Dos ficheros de documentacion quedan desfasados y estan FUERA del alcance declarado, asi que no se tocan: el reference de la skill catalyst-field-schema en backend y su plantilla gemela en packages/cli. Los dos siguen diciendo que array no valida por elemento salvo que rules lo declare, lo cual ya es falso. 3. Las filas que YA contienen nulos siguen igual: este change cierra la puerta de entrada, no limpia lo persistido. Esa limpieza es una accion sobre una base de datos compartida y la ejecuta una persona. 4. Queda diferida la validacion del TIPO del elemento: el schema emitido pierde arrayOptions en generacion, asi que exigiria tocar el generador, excluido del alcance.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-09 17:14
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

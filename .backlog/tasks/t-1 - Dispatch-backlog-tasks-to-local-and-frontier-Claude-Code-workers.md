@@ -1,10 +1,10 @@
 ---
 id: T-1
 title: Dispatch backlog tasks to local and frontier Claude Code workers
-status: Blocked
+status: Done
 assignee: []
 created_date: '2026-09-05 23:37'
-updated_date: '2026-09-09 09:22'
+updated_date: '2026-09-09 17:19'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -31,12 +31,12 @@ El harness de Aurora Catalyst solo se ejecuta en sesiones interactivas. Queremos
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Una tarea Minor con lane:local encolada se ejecuta en un slot aislado por el ejecutor local y termina en PR o en Blocked con motivo
-- [ ] #2 Una tarea SDD con lane:frontier encolada recorre explore, propose, apply, verify y judgment-day en modo automatico y termina en PR
+- [x] #2 Una tarea SDD de una sola pieza con lane:frontier encolada recorre explore, propose, apply y verify en modo automatico, con la puerta de calidad de su tier, y termina en PR
 - [x] #3 El estado de backlog se lee y escribe solo en el checkout principal; los slots nunca tocan su copia de .backlog
 - [x] #4 El dispatcher rechaza con Blocked las tareas sin triage, Complex en local y seguridad en local; deja en Queued las que esperan dependencias o slot
 - [x] #5 Al bloquear, el trabajo queda guardado en la rama task/<id> antes de liberar el slot
 - [x] #6 El estado del padre se deriva del de sus hijas con la precedencia Blocked > In Progress > Done > To Do
-- [x] #7 pnpm backlog:watch <id> muestra en directo el log renderizado del worker
+- [x] #7 pnpm backlog:watch <id> sigue el fichero del intento y termina solo cuando desaparece el lock; el renderizado en vivo durante el intento queda pendiente en T-30
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -130,6 +130,18 @@ Next dispatched runs:
 Decision (2026-09-08, the person): follow-up 3 of the consolidated list becomes option B — when every child of a Complex parent is Done, the reconciler queues the parent ONCE for a closing attempt on the frontier lane (path:sdd -> Opus) with a fixed brief: run the change's 8.x gates (spec conformity, security-review when the surface is touched, judgment-day) over the accumulated diff of the parent branch, tick tasks.md with evidence, no new implementation; the close then opens the PR task/<parent> -> main. Parent derivation must admit that state (all children Done, parent Queued/In Progress for its closing attempt, own PR not merged). A judgment-day that needs fixes ends in Blocked with the findings (headless invariant). Option A (reconciler opens the PR without gates) rejected: the harness makes judgment-day mandatory for Complex.
 
 Follow-up 13, approved by the person (2026-09-08), for the next hardening PR: maintenance step 3 must also REVERT a hand-written Done whose PR GitHub does not report as merged — set the task back to In Progress with a comment naming the branch and the PR state; a Done with no branch/PR at all (a task never dispatched) is left alone. Prevents a false Done from propagating to the parent derivation, the option-B closing attempt and the branch deletion. Rule for people: by hand only Blocked and To Do (and Queued to start); Done is written by the reconciler when the PR is merged.
+
+## Cierre de los AC #2 y #7 (2026-09-09)
+
+AC #2 recompuesto por decision de la persona, via (a). El enunciado original pedia judgment-day dentro del recorrido de una tarea SDD, y eso es inalcanzable por construccion: el harness asigna judgment-day al tier Complex y una pasada de /code-review al tier Medium, y una Complex se descompone en subtareas (medido en T-6). El enunciado nuevo separa las dos mitades y se limita a lo que una pieza SDD demuestra.
+
+Evidencia: T-29, tier:medium, lane:frontier, path:sdd, una sola pieza, creada y encolada el 2026-09-09. Intento 1 sin bloqueos, 44 turnos, 29 min, 16.72 USD. Change reject-null-elements-in-array-columns con proposal, design, spec y tasks; implementacion con TDD; dos revisiones independientes en contexto fresco (conformidad de spec y defectos) con 8 hallazgos aplicados; tests 8 -> 21; openspec validate --strict verde. PR #122 a main con CI en verde, fusionada a las 19:10. El reconciliador la movio a Done a las 19:14 y borro la rama local y la remota. Ciclo completo sin intervencion humana salvo el merge.
+
+Medido en el mismo run: judgment-day NO corrio, con cero llamadas a jd-judge-a y jd-judge-b en stream.jsonl. Es la conducta correcta para tier:medium.
+
+Pendiente, y fuera de este AC: observar judgment-day headless. Corresponde al intento de cierre de un padre Complex (opcion B de T-8), cuyo brief fijo lo incluye. Sin observar todavia y sin tarea abierta.
+
+AC #7 recompuesto sobre una medicion del 2026-09-09. run.log se escribe una sola vez, en finish() (attempt.ts:168, unico llamante en entry.ts:646), y watch.ts:313 sigue ese fichero: durante el intento el watcher no muestra nada. Lo que si funciona, y esta medido, es la salida automatica cuando desaparece el lock (punto 1 de T-8). El renderizado en vivo queda registrado en T-30.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -140,3 +152,9 @@ created: 2026-09-09 05:54
 In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-1/, y con updated_date de hace 19.5h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Dispatcher headless completo: carril local y frontera, guards, slots, cierre, derivacion de padre y observabilidad. Cerrada el 2026-09-09 con el ciclo medido de punta a punta en T-29: encolada, despachada, PR #122, merge y Done automatico del reconciliador. Dos AC recompuestos con la medicion real. El #2 separa lo que demuestra una pieza SDD de la puerta judgment-day del tier Complex. El #7 refleja que el watcher sale solo pero no renderiza en vivo, pendiente en T-30.
+<!-- SECTION:FINAL_SUMMARY:END -->

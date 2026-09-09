@@ -386,8 +386,16 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
   // Re-read AFTER the sweep, never the snapshot maintenance was given: this pass may have just
   // moved a dependency to `Done` or blocked a dead worker, and guarding against the older board
   // makes the pass answer questions its own maintenance step already resolved.
-  const tasks = ctx.reloadTasks().tasks;
-  const board: Board = { tasksById: Object.fromEntries(tasks.map((task) => [task.id, task])) };
+  const boardLoad = ctx.reloadTasks();
+  const tasks = boardLoad.tasks;
+  // `complete` travels onto `board` too, not just `tasks` — fix round B4: guard 4b
+  // (`checkParentBranchOnRemote`) reads it to tell "this pass's parent read failed transiently"
+  // apart from "the parent genuinely declares nothing", and dropping it here made both look
+  // identical to that guard.
+  const board: Board = {
+    tasksById: Object.fromEntries(tasks.map((task) => [task.id, task])),
+    complete: boardLoad.complete,
+  };
   const queued = tasks.filter((task) => task.status === TASK_STATUS.QUEUED);
   const selected = selectNextTask(queued);
   if (!selected) {
@@ -540,6 +548,7 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
       slotPath: slot.path,
       taskId: selected.id,
       parentId: selected.parentId,
+      tasksById: board.tasksById,
       remoteBranches: ctx.remoteBranches,
       branchesCheckedOutElsewhere: ctx.branchesCheckedOutElsewhere,
       runGit: ctx.runGit,

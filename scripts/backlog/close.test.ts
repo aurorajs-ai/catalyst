@@ -1341,6 +1341,29 @@ describe('resolveBaseBranch / resolveBaseRef', () => {
     }).base;
     assert.equal(dispatchBase, resolveBaseRef(task));
   });
+
+  // T-15: the close must measure a subtask against its parent's REAL branch — the same
+  // `tasksById`-driven resolution `guards.ts`'s `taskBaseBranch` now performs — not just the
+  // `task/<parentId>` deduction. `tasksById` is optional so every test above (no board in hand)
+  // keeps resolving `task/<parentId>`, unchanged.
+  it("resolves a subtask to its parent's DECLARED branch when tasksById carries one", () => {
+    const tasksById = { 'T-10': baseTask({ id: 'T-10', declaredBranch: 'fix/parent-branch-resolution' }) };
+    const task = baseTask({ parentId: 'T-10' });
+    assert.equal(resolveBaseBranch(task, tasksById), 'fix/parent-branch-resolution');
+    assert.equal(resolveBaseRef(task, tasksById), 'origin/fix/parent-branch-resolution');
+  });
+
+  it("never diverges from slots.ts's resolveBranch when the parent declared a real branch", () => {
+    const tasksById = { 'T-10': baseTask({ id: 'T-10', declaredBranch: 'fix/parent-branch-resolution' }) };
+    const task = baseTask({ parentId: 'T-10' });
+    const dispatchBase = resolveBranch({
+      taskId: task.id,
+      parentId: task.parentId,
+      tasksById,
+      remoteBranches: ['main', 'fix/parent-branch-resolution'],
+    }).base;
+    assert.equal(dispatchBase, resolveBaseRef(task, tasksById));
+  });
 });
 
 // ── mirror-regen: the CLI scaffold mirror the drift gate compares against ─────
@@ -1943,6 +1966,20 @@ describe('buildPrCreateArgs', () => {
     });
     const baseIndex = args.indexOf('--base');
     assert.equal(args[baseIndex + 1], 'task/T-10');
+  });
+
+  // T-15: with the parent's real branch in hand, the PR targets THAT — never task/T-10, which an
+  // interactive-session parent never creates.
+  it("targets the parent's DECLARED branch when tasksById carries one", () => {
+    const args = buildPrCreateArgs({
+      task: baseTask({ parentId: 'T-10' }),
+      branch: 'task/T-12',
+      attempt: 2,
+      title: 'T-12',
+      tasksById: { 'T-10': baseTask({ id: 'T-10', declaredBranch: 'fix/parent-branch-resolution' }) },
+    });
+    const baseIndex = args.indexOf('--base');
+    assert.equal(args[baseIndex + 1], 'fix/parent-branch-resolution');
   });
 
   // T-8 point 2: with a `taskText` to compose from, the body is `composePrBody`'s rich body, not

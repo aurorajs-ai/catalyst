@@ -25,6 +25,7 @@
  *     recorded call order, never the reverse (design.md decision (k)).
  */
 import {
+  type DeclaredBranchLookup,
   HUMAN_REVIEW_PATHS,
   LOCAL_FORBIDDEN_PATHS,
   matchesAnyPathPattern,
@@ -231,18 +232,24 @@ export function checkScope(input: CheckScopeInput): ScopeCheckResult {
  * remote-tracking form below.
  *
  * Delegates to `guards.ts`'s `taskBaseBranch` — the ONE place this naming convention lives, per
- * T-14 (2026-09-08). This function used to compute `task/<parentId>` on its own, and `slots.ts`'s
- * branch resolution used to compute its OWN answer independently; T-4.1 measured the two silently
- * disagreeing on a subtask whose parent branch was not yet pushed (`slots.ts` fell back to
- * `origin/main`, this function kept assuming `task/<parentId>` regardless), producing a
- * `scope-check-failed` diffing against a ref dispatch never created. `guards.ts`'s pre-launch guard
- * (`checkParentBranchOnRemote`) now refuses that dispatch before a slot is ever taken, so this
- * function no longer needs to check the remote itself — by the time a close runs, the branch is
- * guaranteed to exist — but it MUST keep consulting the same naming function `slots.ts` does, so the
- * two can never diverge again.
+ * T-14 (2026-09-08) and T-15 (2026-09-09, the declared-branch chain). This function used to compute
+ * `task/<parentId>` on its own, and `slots.ts`'s branch resolution used to compute its OWN answer
+ * independently; T-4.1 measured the two silently disagreeing on a subtask whose parent branch was
+ * not yet pushed (`slots.ts` fell back to `origin/main`, this function kept assuming
+ * `task/<parentId>` regardless), producing a `scope-check-failed` diffing against a ref dispatch
+ * never created. `guards.ts`'s pre-launch guard (`checkParentBranchOnRemote`) now refuses that
+ * dispatch before a slot is ever taken, so this function no longer needs to check the remote itself
+ * — by the time a close runs, the branch is guaranteed to exist — but it MUST keep consulting the
+ * same naming function `slots.ts` does, so the two can never diverge again.
+ *
+ * `tasksById` defaults to `{}` (no parent lookup in hand) rather than being required: every EXISTING
+ * caller that predates the declared-branch chain keeps resolving `task/<parentId>`, exactly as
+ * before — never a silently wrong answer, since an absent lookup reads the same as a parent that
+ * declared nothing. The two REAL close call sites (`dispatch.ts`'s `buildCloseRunners`) pass the
+ * board's actual `tasksById`.
  */
-export function resolveBaseBranch(task: Task): string {
-  return taskBaseBranch(task);
+export function resolveBaseBranch(task: Task, tasksById: DeclaredBranchLookup = {}): string {
+  return taskBaseBranch(task, tasksById);
 }
 
 /**
@@ -252,8 +259,8 @@ export function resolveBaseBranch(task: Task): string {
  * A subtask still measures against its PARENT's branch — diffing a child against `main` would
  * report every file the parent already changed as this child's scope violation.
  */
-export function resolveBaseRef(task: Task): string {
-  return `origin/${resolveBaseBranch(task)}`;
+export function resolveBaseRef(task: Task, tasksById: DeclaredBranchLookup = {}): string {
+  return `origin/${resolveBaseBranch(task, tasksById)}`;
 }
 
 // ── Scope check over the REAL diff ─────────────────────────────────────────────
@@ -637,6 +644,12 @@ export interface BuildPrCreateArgsInput {
    * behaviour this function had before `composePrBody` existed.
    */
   taskText?: string;
+  /**
+   * The board's task lookup, for `resolveBaseBranch`'s `--base` resolution — a subtask's parent may
+   * have DECLARED a real branch (T-15). Omitted falls back to `resolveBaseBranch`'s own default
+   * (`task/<parentId>`), the pre-T-15 behaviour.
+   */
+  tasksById?: DeclaredBranchLookup;
   /** `lanes.json`'s `attempts` cap, shown alongside the attempt number in the composed body. */
   maxAttempts?: number;
   /**
@@ -1035,7 +1048,7 @@ export function buildPrCreateArgs(input: BuildPrCreateArgsInput): string[] {
     'pr',
     'create',
     '--base',
-    resolveBaseBranch(input.task),
+    resolveBaseBranch(input.task, input.tasksById),
     '--head',
     input.branch,
     '--title',
