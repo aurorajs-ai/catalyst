@@ -1,7 +1,7 @@
 ---
 id: T-41
 title: Realign catalyst-form-composer-auditor with the SPEC-14 span model
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-09 22:33'
 updated_date: '2026-09-09 22:59'
