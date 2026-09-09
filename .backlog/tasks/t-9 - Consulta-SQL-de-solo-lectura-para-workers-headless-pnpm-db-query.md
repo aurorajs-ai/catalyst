@@ -1,10 +1,10 @@
 ---
 id: T-9
 title: 'Consulta SQL de solo lectura para workers headless (pnpm db:query)'
-status: In Progress
+status: Queued
 assignee: []
 created_date: '2026-09-08 10:31'
-updated_date: '2026-09-09 14:26'
+updated_date: '2026-09-09 14:30'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -18,7 +18,7 @@ references:
   - T-6.5
 priority: medium
 type: enhancement
-ordinal: 250
+ordinal: 1000
 ---
 
 ## Description
