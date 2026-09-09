@@ -123,6 +123,18 @@ export interface Task {
    * priority, so a task re-queued after a block keeps its original place in the line.
    */
   createdAt: number;
+  /**
+   * Epoch ms of the task's LAST EDIT (`Updated:` in `task view --plain`) — what the maintenance
+   * sweep's orphan-`In Progress` check (`maintenance.ts`, AU-8 point 10) ages against. It is the
+   * ONLY signal that tells an orphan (a task set to `In Progress` by hand, then abandoned) apart
+   * from a live interactive session: both leave no lock, no slot and no attempt directory behind,
+   * but a live session refreshes this field every time it writes notes or a plan, while an
+   * abandoned one does not. Falls back to `createdAt` when the view carried no `Updated:` line
+   * (AU-8 defect 4) — a task never edited since creation has no timestamp more recent than its own
+   * creation to report, and `0` there would read as INFINITELY old to the orphan age check above,
+   * blocking a fresh, correctly-triaged task on its very first pass.
+   */
+  updatedAt: number;
 }
 
 /** The subset of board state the dispatcher needs to resolve dependencies. */

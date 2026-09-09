@@ -27,7 +27,6 @@ import {
   normalizeRule,
   resolveTestCommand,
 } from './guards.js';
-import { TASK_ID_ENV, workerEditCommand } from './worker-edit.js';
 import {
   EXECUTION_PATH,
   LANE,
@@ -39,6 +38,7 @@ import {
   type SlotInfo,
   type Task,
 } from './types.js';
+import { TASK_ID_ENV, workerEditCommand } from './worker-edit.js';
 
 // ── lanes.json (native JSON.parse — no hand-rolled parser to own, unlike the retired lanes.yaml) ──
 //
@@ -94,6 +94,20 @@ function asStringArray(value: unknown, path_: string): string[] {
   return value.map((item, index) => asString(item, `${path_}[${index}]`));
 }
 
+/**
+ * `orphanInProgressThresholdHours` accepts `0` on purpose (defect 12, 2026-09-08) — see that
+ * field's own JSDoc on `LanesConfig`. A NEGATIVE value has no sane reading as a duration: silently
+ * treating it as "even more aggressive than 0" is not a threshold an operator would configure on
+ * purpose, so it is rejected here, at load time, same as every other malformed field.
+ */
+function asNonNegativeNumber(value: unknown, path_: string): number {
+  const parsed = asNumber(value, path_);
+  if (parsed < 0) {
+    throw new Error(`lanes.json: expected a non-negative number at "${path_}"`);
+  }
+  return parsed;
+}
+
 export interface LocalLaneProfile {
   settings: string;
   /** This lane's concurrency cap — `dispatchLimitsFrom` turns it into guard 6's capacity. */
@@ -145,11 +159,35 @@ export interface LanesConfig {
   slots: string[];
   /** The dispatch attempt ceiling — `dispatchLimitsFrom` turns it into guard 5's cap. */
   attempts: number;
+  /**
+   * AU-8 point 10's threshold, in hours: how long an `In Progress` task may carry no lock, no slot
+   * and no attempt directory before the maintenance sweep's step 3c blocks it as an orphan.
+   * `dispatch.ts` converts this to ms via `resolveOrphanInProgressThresholdMs` and passes it as
+   * `MaintenanceContext.orphanInProgressThresholdMs` — see that field's own JSDoc for why the
+   * sweep step it gates is a no-op until this is wired. Defaults to 4h when `lanes.json` omits it,
+   * the same "declared value wins, absence gets a real bound" pattern `reviewerTimeoutMinutes`
+   * uses just above.
+   *
+   * `0` is a legal, DELIBERATE value (defect 12, 2026-09-08): it is what an operator writes to turn
+   * the whole sweep off, and `resolveOrphanInProgressThresholdMs` is where that reads as "disabled"
+   * rather than as a 0 ms threshold — the most aggressive setting a config could produce, which a
+   * bare multiplication used to make it instead. `loadLaneConfig` rejects a NEGATIVE value outright:
+   * a duration cannot be negative, and silently treating one as "even more aggressive than 0" is not
+   * a threshold anyone would configure on purpose.
+   */
+  orphanInProgressThresholdHours: number;
   lanes: { local: LocalLaneProfile; frontier: FrontierLaneProfile };
 }
 
 /** The bound applied when `lanes.json` declares no `reviewerTimeoutMinutes` — never "unbounded". */
 const DEFAULT_REVIEWER_TIMEOUT_MINUTES = 15;
+
+/**
+ * The bound applied when `lanes.json` declares no `orphanInProgressThresholdHours` — a task set
+ * `In Progress` by hand and then abandoned would otherwise sit there forever with nothing to catch
+ * it (AU-8 point 10's whole reason to exist).
+ */
+const DEFAULT_ORPHAN_IN_PROGRESS_THRESHOLD_HOURS = 4;
 
 /** Reads and parses `lanes.json` into a typed `LanesConfig`, per design.md's Component design. */
 export function loadLaneConfig(lanesJsonPath: string): LanesConfig {
@@ -163,6 +201,13 @@ export function loadLaneConfig(lanesJsonPath: string): LanesConfig {
     slotsRoot: asString(parsed.slotsRoot, 'slotsRoot'),
     slots: asStringArray(parsed.slots, 'slots'),
     attempts: asNumber(parsed.attempts, 'attempts'),
+    orphanInProgressThresholdHours:
+      parsed.orphanInProgressThresholdHours === undefined
+        ? DEFAULT_ORPHAN_IN_PROGRESS_THRESHOLD_HOURS
+        : asNonNegativeNumber(
+            parsed.orphanInProgressThresholdHours,
+            'orphanInProgressThresholdHours',
+          ),
     lanes: {
       local: {
         settings: asString(local.settings, 'lanes.local.settings'),
@@ -185,11 +230,30 @@ export function loadLaneConfig(lanesJsonPath: string): LanesConfig {
           sdd: asString(frontierModel.sdd, 'lanes.frontier.model.sdd'),
         },
         maxTurns: asNumber(frontier.maxTurns, 'lanes.frontier.maxTurns'),
-        maxBudgetUsd: asOptionalPositiveNumber(frontier.maxBudgetUsd, 'lanes.frontier.maxBudgetUsd'),
+        maxBudgetUsd: asOptionalPositiveNumber(
+          frontier.maxBudgetUsd,
+          'lanes.frontier.maxBudgetUsd',
+        ),
         timeoutMinutes: asNumber(frontier.timeoutMinutes, 'lanes.frontier.timeoutMinutes'),
       },
     },
   };
+}
+
+/**
+ * Converts `LanesConfig.orphanInProgressThresholdHours` into what
+ * `MaintenanceContext.orphanInProgressThresholdMs` expects. Defect 12 (2026-09-08): `0` — already
+ * validated non-negative by `loadLaneConfig` — is the value an operator reaches for to turn the
+ * whole orphan sweep OFF, and `dispatch.ts` used to convert it with a bare multiplication, landing
+ * `0` ms as the threshold instead: the MOST aggressive setting a config could produce (`ageMs <= 0`
+ * is false for any real task age, so step 3c blocked every orphan candidate on its very first
+ * pass), not the least. `0` here maps to `undefined` — step 3c's own "disabled entirely" signal
+ * (see that field's JSDoc on `MaintenanceContext`). Any other value (already non-negative) converts
+ * to ms as-is; `undefined` is never a legal input to this function — the field itself always
+ * carries a real number once `loadLaneConfig` has run (default or declared).
+ */
+export function resolveOrphanInProgressThresholdMs(hours: number): number | undefined {
+  return hours === 0 ? undefined : hours * 3_600_000;
 }
 
 /**
@@ -199,7 +263,10 @@ export function loadLaneConfig(lanesJsonPath: string): LanesConfig {
  */
 export function dispatchLimitsFrom(config: LanesConfig): DispatchLimits {
   return {
-    capacity: { [LANE.LOCAL]: config.lanes.local.maxParallel, [LANE.FRONTIER]: config.lanes.frontier.maxParallel },
+    capacity: {
+      [LANE.LOCAL]: config.lanes.local.maxParallel,
+      [LANE.FRONTIER]: config.lanes.frontier.maxParallel,
+    },
     maxAttempts: config.attempts,
   };
 }
@@ -311,7 +378,9 @@ export function backlogRulesForTask(taskId: string, mainCheckoutPath: string): s
  */
 export function testCommandRuleForTask(declared: string | null): string[] {
   const resolved = resolveTestCommand(declared);
-  return resolved.kind === 'ok' ? [`Bash(${[resolved.command, ...resolved.args.map(requoteIfSpaced)].join(' ')}:*)`] : [];
+  return resolved.kind === 'ok'
+    ? [`Bash(${[resolved.command, ...resolved.args.map(requoteIfSpaced)].join(' ')}:*)`]
+    : [];
 }
 
 /**
@@ -381,7 +450,10 @@ export interface SettingsSource {
 }
 
 /** Where each settings source lives: the user file in the home directory, the project file in a checkout. */
-const SETTINGS_SOURCE_FILE: Record<SettingsAllowSource, (checkoutPath: string, homeDir: string) => string> = {
+const SETTINGS_SOURCE_FILE: Record<
+  SettingsAllowSource,
+  (checkoutPath: string, homeDir: string) => string
+> = {
   user: (_checkoutPath, homeDir) => path.join(homeDir, SETTINGS_RELATIVE_PATH),
   project: (checkoutPath) => path.join(checkoutPath, SETTINGS_RELATIVE_PATH),
 };
@@ -392,7 +464,11 @@ const SETTINGS_SOURCE_FILE: Record<SettingsAllowSource, (checkoutPath: string, h
  * the list that bounds a worker cannot be a file that worker edits, and both operands of the
  * subtraction must come from the same place.
  */
-export function settingsSourcePaths(lane: Lane, checkoutPath: string, homeDir: string): SettingsSource[] {
+export function settingsSourcePaths(
+  lane: Lane,
+  checkoutPath: string,
+  homeDir: string,
+): SettingsSource[] {
   return LANE_SETTING_SOURCES[lane].map((source) => ({
     source,
     path: SETTINGS_SOURCE_FILE[source](checkoutPath, homeDir),
@@ -434,14 +510,18 @@ function readAllowRules(settingsPath: string): string[] {
   try {
     parsed = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
   } catch (error) {
-    throw new Error(`launch.ts: cannot parse ${settingsPath}: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(
+      `launch.ts: cannot parse ${settingsPath}: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
   const allow = (parsed as { permissions?: { allow?: unknown } } | null)?.permissions?.allow;
   if (allow === undefined || allow === null) {
     return [];
   }
   if (!Array.isArray(allow) || allow.some((rule) => typeof rule !== 'string')) {
-    throw new Error(`launch.ts: ${settingsPath} declares a permissions.allow that is not a list of strings`);
+    throw new Error(
+      `launch.ts: ${settingsPath} declares a permissions.allow that is not a list of strings`,
+    );
   }
   return (allow as string[]).map(normalizeRule);
 }
@@ -642,7 +722,10 @@ export function buildLaunch(input: BuildLaunchInput): Launch {
     // does not grant — composed exactly as the frontier lane composes it, because the two lanes
     // differ in WHICH sources they load, not in whether a loaded rule needs cancelling.
     const deny = [
-      ...new Set([...(input.settings.permissions.deny ?? []).map(normalizeRule), ...settingsAllowRulesToDeny(input.settingsAllow, allow)]),
+      ...new Set([
+        ...(input.settings.permissions.deny ?? []).map(normalizeRule),
+        ...settingsAllowRulesToDeny(input.settingsAllow, allow),
+      ]),
     ];
     const args = [
       '-p',
@@ -705,7 +788,12 @@ export function buildLaunch(input: BuildLaunchInput): Launch {
   // this launch does not grant. `--allowedTools` adds to the settings files this lane loads on
   // purpose; a deny is what removes an allow from any source, so the explicit allow list above only
   // becomes the whole surface once the rest of those sources is denied out.
-  const deny = [...new Set([...(permissions?.deny ?? []).map(normalizeRule), ...settingsAllowRulesToDeny(input.settingsAllow, allow)])];
+  const deny = [
+    ...new Set([
+      ...(permissions?.deny ?? []).map(normalizeRule),
+      ...settingsAllowRulesToDeny(input.settingsAllow, allow),
+    ]),
+  ];
   const args = [
     '-p',
     input.prompt,
@@ -731,7 +819,9 @@ export function buildLaunch(input: BuildLaunchInput): Launch {
     // Omitted entirely when the profile carries no value (a subscription login, where the estimate
     // is not billed) — never emitted as `--max-budget-usd undefined`, which is not a flag Claude
     // Code parses as "no cap".
-    ...(input.laneProfile.maxBudgetUsd === undefined ? [] : ['--max-budget-usd', String(input.laneProfile.maxBudgetUsd)]),
+    ...(input.laneProfile.maxBudgetUsd === undefined
+      ? []
+      : ['--max-budget-usd', String(input.laneProfile.maxBudgetUsd)]),
     '--output-format',
     'stream-json',
     '--verbose',
@@ -768,7 +858,8 @@ const INHERITED_ENV_DENY = /^(ANTHROPIC_|CLAUDE_CODE_)/;
  * names that only their ENDING identifies (`*_TOKEN`, `*_SECRET`, `*_PASSWORD`, `*_API_KEY`,
  * `*_PRIVATE_KEY`) — anchored at the end so an ordinary `TOKEN_BUDGET` still travels.
  */
-const CREDENTIAL_ENV_PREFIX_DENY = /^(GH_|GITHUB_|NPM_|NODE_AUTH_|SOPS_|AWS_|AZURE_|GOOGLE_|OPENAI_)/;
+const CREDENTIAL_ENV_PREFIX_DENY =
+  /^(GH_|GITHUB_|NPM_|NODE_AUTH_|SOPS_|AWS_|AZURE_|GOOGLE_|OPENAI_)/;
 const CREDENTIAL_ENV_SUFFIX_DENY = /(TOKEN|SECRET|PASSWORD|API_KEY|PRIVATE_KEY)$/i;
 
 /**
@@ -781,7 +872,9 @@ export function isCredentialEnvKey(key: string): boolean {
 }
 
 /** `process.env` minus every key the dispatcher must not pass on. Pure, so it is testable. */
-export function sanitizeInheritedEnv(parentEnv: NodeJS.ProcessEnv = process.env): Record<string, string> {
+export function sanitizeInheritedEnv(
+  parentEnv: NodeJS.ProcessEnv = process.env,
+): Record<string, string> {
   const sanitized: Record<string, string> = {};
   for (const [key, value] of Object.entries(parentEnv)) {
     if (value !== undefined && !INHERITED_ENV_DENY.test(key) && !isCredentialEnvKey(key)) {
@@ -859,7 +952,10 @@ export function spawnWorker(
  * (or was never created — a child that failed to spawn has no pid at all). Exported so the
  * maintenance pass's cancellation step kills exactly what `spawnWorker` created.
  */
-export function killProcessTree(pid: number | undefined, kill: (target: number) => void = defaultKill): void {
+export function killProcessTree(
+  pid: number | undefined,
+  kill: (target: number) => void = defaultKill,
+): void {
   if (pid === undefined) {
     return;
   }
@@ -897,7 +993,11 @@ function isLmStudioModelsResponse(value: unknown): value is LmStudioModelsRespon
  * and a rejection would abort the entire reconciler pass — the maintenance sweep and every other
  * queued task with it — instead of blocking the one task that needed the local lane.
  */
-export async function checkLocalModelLoaded(fetchImpl: typeof fetch, baseUrl: string, model: string): Promise<boolean> {
+export async function checkLocalModelLoaded(
+  fetchImpl: typeof fetch,
+  baseUrl: string,
+  model: string,
+): Promise<boolean> {
   try {
     const response = await fetchImpl(`${baseUrl}/api/v0/models`);
     if (!response.ok) {
