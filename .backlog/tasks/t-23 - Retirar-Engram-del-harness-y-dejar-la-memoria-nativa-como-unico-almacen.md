@@ -4,7 +4,7 @@ title: Retirar Engram del harness y dejar la memoria nativa como unico almacen
 status: Done
 assignee: []
 created_date: '2026-09-09 10:22'
-updated_date: '2026-09-09 11:05'
+updated_date: '2026-09-09 11:29'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -77,6 +77,11 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Implementado en el worktree .claude/worktrees/chore+retire-engram, rama chore/retire-engram, commit a5debc79d. Revision adversarial en contexto limpio: 4 defectos, todos corregidos (el grave, un comentario que afirmaba un motivo no medido). Afirmaciones de los comentarios nuevos verificadas una a una. Tests: backlog 1093/1093, hooks 214/214, packager 219/219. Espejos regenerados con los tres packagers, sin drift. Conformidad 5/6: el sexto criterio queda parcial a proposito porque los 10 ficheros __fixtures__/stream-*.jsonl son grabaciones de ejecuciones reales y no se editan. Decision de comportamiento derivada aplazada a T-24. Pendiente tras el merge: desmontaje de la maquina (brew uninstall engram, ~/.engram, plugins, 3 JSON de configuracion) y la linea de engram en .claude/settings.local.json, que esta en el gitignore global y por eso no viaja en el PR.
+
+CIERRE COMPLETO (2026-09-09, posterior al resumen final): resueltas las dos derivadas que quedaban fuera del repo.
+- Skills globales: eliminadas las 10 skills sdd-* de ~/.claude/skills/ (stack ya retirado en agosto, no registrado en el catalogo, Engram era en ellas un backend de almacenamiento de primera clase). skill-registry NO se borro: esta viva en el catalogo, se le quitaron las 3 citas a Engram y una referencia colgante a 'SDD persistence mode'. Copia previa en engram-backup-2026-09-09/skills-globales-antes/.
+- Tap de Homebrew: por decision del desarrollador se desinstalaron gentleman-dots 2.7.3 y gga 2.10.1 y se quito el tap gentleman-programming/tap. Homebrew se negaba al untap mientras esas dos formulas siguieran instaladas.
+Auditoria final: sin binario, sin tap, sin directorios, sin referencias en ~/.claude ni en el repo. Unica derivada abierta: T-24.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
