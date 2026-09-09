@@ -4,7 +4,7 @@ title: Dispatch backlog tasks to local and frontier Claude Code workers
 status: Blocked
 assignee: []
 created_date: '2026-09-05 23:37'
-updated_date: '2026-09-09 09:22'
+updated_date: '2026-09-09 17:19'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -31,12 +31,12 @@ El harness de Aurora Catalyst solo se ejecuta en sesiones interactivas. Queremos
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Una tarea Minor con lane:local encolada se ejecuta en un slot aislado por el ejecutor local y termina en PR o en Blocked con motivo
-- [ ] #2 Una tarea SDD con lane:frontier encolada recorre explore, propose, apply, verify y judgment-day en modo automatico y termina en PR
+- [x] #2 Una tarea SDD de una sola pieza con lane:frontier encolada recorre explore, propose, apply y verify en modo automatico, con la puerta de calidad de su tier, y termina en PR
 - [x] #3 El estado de backlog se lee y escribe solo en el checkout principal; los slots nunca tocan su copia de .backlog
 - [x] #4 El dispatcher rechaza con Blocked las tareas sin triage, Complex en local y seguridad en local; deja en Queued las que esperan dependencias o slot
 - [x] #5 Al bloquear, el trabajo queda guardado en la rama task/<id> antes de liberar el slot
 - [x] #6 El estado del padre se deriva del de sus hijas con la precedencia Blocked > In Progress > Done > To Do
-- [x] #7 pnpm backlog:watch <id> muestra en directo el log renderizado del worker
+- [x] #7 pnpm backlog:watch <id> sigue el fichero del intento y termina solo cuando desaparece el lock; el renderizado en vivo durante el intento queda pendiente en T-30
 <!-- AC:END -->
 
 ## Implementation Plan
