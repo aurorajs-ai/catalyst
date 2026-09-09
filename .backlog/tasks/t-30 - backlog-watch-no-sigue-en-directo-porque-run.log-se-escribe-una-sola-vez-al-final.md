@@ -3,9 +3,10 @@ id: T-30
 title: >-
   backlog:watch no sigue en directo porque run.log se escribe una sola vez al
   final
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-09 16:43'
+updated_date: '2026-09-09 16:46'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -18,7 +19,7 @@ references:
   - T-29
 priority: medium
 type: bug
-ordinal: 37000
+ordinal: 1000
 ---
 
 ## Description
