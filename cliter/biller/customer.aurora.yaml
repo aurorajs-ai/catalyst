@@ -29,51 +29,91 @@ aggregateProperties:
     nullable: false
     index: unique
     description: CRM identifier for the customer (e.g. "C1".."C7" in the delivered dataset). The natural key every device, transit, service and charge is resolved against at import time; two customers cannot share it.
+    widget:
+      group: identification
+      detailSort: 1
+      span: 2
   - name: name
     type: varchar
     maxLength: 128
     nullable: false
     description: Given name, printed on the invoice header.
+    widget:
+      group: identification
+      detailSort: 2
+      span: 4
   - name: surname
     type: varchar
     maxLength: 128
     nullable: false
     description: Family name, printed on the invoice header alongside the given name.
+    widget:
+      group: identification
+      detailSort: 3
+      span: 4
   - name: taxId
     type: varchar
     maxLength: 64
     nullable: true
     description: Fiscal identifier (NIF/CIF in the pilot's jurisdiction). Required by the invoice for legal compliance; nullable at the model level because the CRM sync that provides it runs independently of customer registration.
+    widget:
+      group: identification
+      detailSort: 4
+      span: 2
   - name: address
     type: varchar
     maxLength: 255
     nullable: true
     description: Postal address line, printed on the invoice header.
+    widget:
+      group: contact
+      detailSort: 5
+      span: 5
   - name: postalCode
     type: varchar
     maxLength: 16
     nullable: true
     description: Postal code of the customer's address. Format varies by jurisdiction, so it is stored as free text rather than validated against a fixed pattern.
+    widget:
+      group: contact
+      detailSort: 6
+      span: 3
   - name: city
     type: varchar
     maxLength: 128
     nullable: true
     description: City or locality of the customer's address, printed on the invoice header.
+    widget:
+      group: contact
+      detailSort: 7
+      span: 4
   - name: country
     type: varchar
     maxLength: 128
     nullable: true
     description: Country of the customer's address. Absent from the delivered Excel extract; defaulted at import time until a real value is confirmed.
+    widget:
+      group: contact
+      detailSort: 8
+      span: 4
   - name: iban
     type: varchar
     maxLength: 36
     nullable: true
     description: "Bank account number for SEPA direct debit. Kept as a plain varchar instead of the platform's secret type because the invoice header must print it masked except its last four digits and the SEPA remittance needs the full value; masking it would need a server-side exemption at both call sites. Trade-off accepted for anonymized proof-of-concept data: the value is returned in full to any client that can read a customer, and because generated device, transit, service and charge fragments expand the related customer, that includes anyone holding a read permission on those modules too."
+    widget:
+      group: billing
+      detailSort: 10
+      span: 8
   - name: billingCycle
     type: varchar
     maxLength: 8
     nullable: true
     description: CRM billing-cycle code (e.g. "C01" for every row of the delivered dataset). Groups customers for invoice-run scheduling; this module only stores it, the billing engine consumes it.
+    widget:
+      group: billing
+      detailSort: 11
+      span: 4
   - name: status
     type: enum
     enumOptions:
@@ -83,24 +123,44 @@ aggregateProperties:
     defaultValue: ACTIVE
     index: index
     description: "Subscription status. ACTIVE: currently invoiced. INACTIVE: deregistered, see `deregisteredAt`. Deregistering a customer never deletes it — the record and its devices, transits, services and charges remain fully readable."
+    widget:
+      group: registration
+      detailSort: 12
+      span: 4
   - name: registeredAt
     type: date
     nullable: true
     description: Date the customer was registered with the operator (CRM `Fecha_Alta_Cliente`).
+    widget:
+      group: registration
+      detailSort: 13
+      span: 4
   - name: deregisteredAt
     type: date
     nullable: true
     description: Date the customer was deregistered (CRM `Fecha_Baja_Cliente`). Null while the customer is active; setting it does not delete or hide the customer or its history.
+    widget:
+      group: registration
+      detailSort: 14
+      span: 4
   - name: email
     type: varchar
     maxLength: 128
     nullable: true
     description: Contact e-mail address, used for invoice delivery and operator communication.
+    widget:
+      group: contact
+      detailSort: 9
+      span: 8
   - name: isBillingFailureSimulated
     type: boolean
     nullable: false
     defaultValue: false
     description: "Demonstration-only utility with no production equivalent: when on, the billing engine deliberately fails this customer's run so the panel can demonstrate error handling. Defaults to off on every new customer and must be labelled in the panel as a demo control, never presented as a real billing state."
+    widget:
+      group: simulation
+      detailSort: 15
+      span: 12
   - name: devices
     type: relationship
     nullable: true
