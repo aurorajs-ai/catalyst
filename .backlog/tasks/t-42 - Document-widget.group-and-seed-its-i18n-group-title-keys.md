@@ -4,7 +4,7 @@ title: Document widget.group and seed its i18n group-title keys
 status: In Progress
 assignee: []
 created_date: '2026-09-09 22:34'
-updated_date: '2026-09-09 23:09'
+updated_date: '2026-09-09 23:24'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -59,3 +59,9 @@ Files to touch:
 <!-- SECTION:PLAN:BEGIN -->
 1) Leer code-writer.ts (generateFrontTranslations) y catalyst-schema SKILL.md. 2) Documentar widget.group/span/detailSort en catalyst-schema con la regla del múltiplo de 12. 3) Sembrar claves i18n de group en generateFrontTranslations (add-if-missing) sin pisar labels de propiedades en colisión. 4) Test TDD en packages/cli/test/ que cubra seeding y colisión. 5) Revisión /code-review con checklist de conformidad (path direct, tier medium).
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Bloqueo de entorno, no resuelto: (1) Edit y Write sobre .claude/skills/catalyst-schema/SKILL.md son denegados por el motor de permisos ('don't ask mode'), pese a estar en 'Files to touch' de la tarea — probado por el sub-agente y por mí directamente, mismo resultado. Tengo la sección redactada y lista (widget.group/span/detailSort, regla de múltiplo de 12, colisión de claves i18n). (2) packages/cli no tiene node_modules en este worktree (paso de instalación propio, documentado en CLAUDE.md, aparte del install raíz); Bash para 'pnpm --dir packages/cli install' también es denegado, y el addendum del worker prohíbe ejecutar instalaciones. No puedo correr 'pnpm cli:test' con evidencia real. Hecho y verificable en el código: code-writer.ts (generateFrontTranslations) siembra clave i18n por cada widget.group distinto vía getFormDetailFieldsProperties, con guarda de colisión (salta + console.warn si el grupo coincide con una etiqueta de campo existente) — código en packages/cli/src/generator/engine/code-writer/code-writer.ts líneas ~1327-1352. Tests TDD añadidos en packages/cli/test/generator/engine/code-writer/code-writer-translations.test.ts (describe 'group title key seeding', 4 casos) pero SIN ejecutar — no hay evidencia de que pasen.
+<!-- SECTION:NOTES:END -->
