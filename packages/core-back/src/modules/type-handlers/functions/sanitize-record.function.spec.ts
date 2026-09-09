@@ -407,6 +407,22 @@ describe('sanitizeRecord', () => {
     });
   });
 
+  describe('array element null validation reaches the root BadRequestException (reject-null-elements-in-array-columns)', () => {
+    it('accumulates a null-element rejection into the existing errorSink — no new exception path', () => {
+      const schema: FieldSchema[] = [{ name: 'dTenants', type: 'array', nullable: false }];
+
+      expect.assertions(3);
+      try {
+        sanitizeRecord({ dTenants: ['a', null] }, schema);
+      } catch (error) {
+        expect(error).toBeInstanceOf(BadRequestException);
+        const response = (error as BadRequestException).getResponse() as { message: string[] };
+        expect(response.message).toHaveLength(1);
+        expect(response.message[0]).toMatch(/^dTenants\[1\]: /);
+      }
+    });
+  });
+
   describe('bidirectional thunk targets', () => {
     // A references B, B references A. Thunks break the module-level import cycle.
     const aSchema: FieldSchema[] = [
@@ -448,17 +464,12 @@ describe('sanitizeRecord', () => {
     });
 
     it('sanitizes a secret verbatim inside a nested relation too', () => {
-      const userSchema: FieldSchema[] = [
-        { name: 'rememberToken', type: 'secret', maxLength: 255 },
-      ];
+      const userSchema: FieldSchema[] = [{ name: 'rememberToken', type: 'secret', maxLength: 255 }];
       const accountSchema: FieldSchema[] = [
         { name: 'user', type: 'relation', cardinality: 'one', target: () => userSchema },
       ];
 
-      const result = sanitizeRecord(
-        { user: { rememberToken: 'RAW-TOKEN-VALUE' } },
-        accountSchema,
-      );
+      const result = sanitizeRecord({ user: { rememberToken: 'RAW-TOKEN-VALUE' } }, accountSchema);
 
       const user = result.user as Record<string, unknown>;
       expect(user.rememberToken).toBe('RAW-TOKEN-VALUE');
