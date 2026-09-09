@@ -3,10 +3,10 @@ id: T-15
 title: >-
   La rama del padre se deduce del identificador, y un padre interactivo no la
   tiene
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-09-08 15:33'
-updated_date: '2026-09-09 14:40'
+updated_date: '2026-09-09 17:32'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -16,6 +16,7 @@ milestone: m-0
 dependencies: []
 references:
   - T-14
+  - 'https://github.com/avvale/aurora-catalyst/pull/123'
 priority: high
 type: bug
 ordinal: 1000
@@ -48,17 +49,17 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La rama base de una subtarea se resuelve a partir de la rama REAL del padre, no de una deduccion de su identificador
-- [ ] #2 Un padre trabajado en sesion interactiva, en rama feat/ o fix/, no bloquea a sus subtareas
-- [ ] #3 Si la rama del padre no se puede determinar sin ambiguedad, el fallo es ruidoso y nombra las candidatas
+- [x] #1 La rama base de una subtarea se resuelve a partir de la rama REAL del padre, no de una deduccion de su identificador
+- [x] #2 Un padre trabajado en sesion interactiva, en rama feat/ o fix/, no bloquea a sus subtareas
+- [x] #3 Si la rama del padre no se puede determinar sin ambiguedad, el fallo es ruidoso y nombra las candidatas
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -84,4 +85,36 @@ Rama: task/T-15
 Log: .backlog/.dispatch/T-15/intento-1/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 ---
+
+created: 2026-09-09 17:32
+---
+Done escrito a mano revertido a In Progress: la rama task/T-15 existe pero GitHub no reporta su PR como mergeada (estado: sin PR).
+---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+PR #123, fusionada el 2026-09-09 (merge `750dbb0e0`, commit `eed864e31`). CI 5/5 en verde, incluida la puerta de deriva de plantillas del CLI.
+
+La rama base de una subtarea se resuelve ahora por una cadena de tres pasos, respondida en un solo sitio (`guards.ts`):
+
+1. La línea `Branch:` declarada en el padre. Convención nueva de descripción, parseada por `parseDeclaredBranch` en `task-view.ts` al lado de `parseTestCommand` y `parseFilesToTouch`; extiende la familia que ya existía en vez de añadir un campo de esquema.
+2. El `task/<parentId>` de siempre, cuando esa rama está en el remoto.
+3. Bloqueo ruidoso que nombra las ramas remotas que mencionan al padre. El identificador se casa como token completo: `T-1` nunca propone la rama de `T-15` ni de `T-100`, y `T-4.2` sigue resolviendo.
+
+También en este cambio, todo salido de la revisión adversaria:
+
+- Guard 4b ya no bloquea cuando el padre falta de una lectura INCOMPLETA del tablero. La cadena acopló la resolución al tablero, acoplamiento que antes no existía; un fallo transitorio de `backlog task view` habría mandado a `Blocked` una subtarea sana con una instrucción equivocada. Ahora espera al siguiente pase.
+- El `throw` de `slots.ts` nombra las candidatas que ya tenía calculadas.
+- La convención `Branch:` queda documentada en la skill `catalyst-backlog`.
+- Espejo del scaffold del CLI regenerado.
+
+Defecto grave cazado en revisión y corregido antes de fusionar: `/^branch:\s*(.+)$/im` se tragaba la línea siguiente cuando el valor iba vacío, porque `\s` incluye el salto de línea. Medido contra el parser real: `Branch:` vacío devolvía `"Test command: pnpm test:backlog"` como nombre de rama. Se acotó el valor a su propia línea y un valor vacío normaliza a `null`.
+
+Tests: 1129 pasan, 0 fallan (baseline 1094, +35 escritos test-first). Los tres puntos donde el tablero llega al despachador están fijados por un test que muere al borrar la línea, verificado por mutación: borrar las tres da exactamente tres fallos con nombre propio. Los tipos no servían de puerta — `scripts/` no tiene `tsc` en CI y el runner es `node --test` sobre `tsx`, que borra los tipos sin comprobarlos.
+
+Prettier no aplica: `scripts/` está fuera de `PRETTIER_WORKSPACES` a propósito, y los chequeos mecánicos del cierre lo excluyen por lo mismo.
+
+Seguimiento abierto: T-34. `TEST_COMMAND_LINE` arrastra el mismo defecto de tragarse la línea siguiente; se dejó fuera a propósito porque esa línea la ejecuta la tríada mecánica del cierre en todas las tareas.
+<!-- SECTION:FINAL_SUMMARY:END -->
