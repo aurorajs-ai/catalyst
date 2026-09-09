@@ -1,10 +1,10 @@
 ---
 id: T-18
 title: El Tipo de cuenta se puede cambiar en modo edicion pese al bloqueo declarado
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-08 15:36'
-updated_date: '2026-09-09 09:22'
+updated_date: '2026-09-09 11:05'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -51,27 +51,64 @@ para el diagnostico, no conclusion: en el DOM los controles enlazados por `[form
 `[formField]`, el `readonly()` del esquema no les llega. HIPOTESIS SIN CONFIRMAR: hay que leerlo en
 la plantilla.
 
-SIN MEDIR, y es lo que decide la severidad real: que le pasa a la fila `iam_user` si se guarda una
-cuenta USER convertida a SERVICE. Puede quedar una fila de usuario huerfana, o perderse. Medirlo en
-una cuenta de usar y tirar antes de decidir el arreglo.
+## AMPLIACION 2026-09-09 — el defecto no es solo del formulario
+
+Decision del usuario: una cuenta NO cambia de tipo nunca. Si el tipo es incorrecto, se borra la
+cuenta y se crea otra. No existe camino de conversion, ni hay que construirlo.
+
+LEIDO en el codigo (no medido todavia en base de datos):
+
+1. `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts` NO valida
+   el cambio de tipo. Valida unicidad, escalada de permisos y expansion de tenants. Nunca compara
+   `payload.type` contra `existing.type`. El campo entra en el `Obj.diffAtomic` y se persiste.
+   Consecuencia: bloquear el selector no cierra el agujero. La mutacion GraphQL lo sigue aceptando.
+2. `iam-update-accounts.handler.ts` (actualizacion masiva) no menciona `type` en ninguna linea.
+   Tampoco protege el invariante.
+3. La fila `iam_user` NO se borra al cambiar el tipo. Ademas, la linea 205 del handler by-id lee
+   `existing.type`, es decir el valor ANTIGUO, asi que el bloque que actualiza el usuario todavia se
+   ejecuta en esa misma peticion. El resultado es una cuenta `type = SERVICE` con una fila de
+   usuario viva colgando: incoherencia de dominio, no perdida de fila. Falta confirmarlo en una
+   cuenta de usar y tirar.
+4. Aurora tiene la propiedad `readonly: true` en el esquema YAML, pero significa "nunca editable":
+   el codegen la excluye del render, del modelo y de los validadores, y el runtime devuelve 400 si
+   la clave llega. NO sirve para `type`, que si se elige al crear. Al esquema le falta el concepto
+   "editable solo en creacion". Llevar esa semantica al generador queda FUERA de esta tarea; se
+   registra como pendiente aparte.
+5. La regla no esta escrita en `cliter/iam/business-rules/account.md`.
+
+El error nuevo del backend necesita clave de traduccion en `backend/src/i18n/es/iam.json` y
+`backend/src/i18n/en/iam.json`, siguiendo el patron de `iam.error.uniqueEmail`.
 
 CONTEXTO. Este defecto lo cubre el item 12.4 del smoke test manual del change
 (`openspec/changes/extend-iam-account-form-with-user-and-tooltips/tasks.md`, seccion 12). Los siete
 items de esa seccion siguen sin marcar, aunque el codigo del change ya esta en `main`. Encontrado
 mientras se cerraba T-2, que salio del mismo hueco de verificacion.
 
-Test command: pnpm --filter aurora-front test
+Ademas del comando declarado abajo, hay que ejecutar tambien la suite de frontend:
+`pnpm --filter aurora-front test`.
+
+Test command: pnpm --filter aurora-back test
 
 Files to touch:
 - frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts
+- frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.html
+- backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts
+- backend/src/@app/iam/account/application/update/iam-update-accounts.handler.ts
+- backend/src/i18n/es/iam.json
+- backend/src/i18n/en/iam.json
+- cliter/iam/business-rules/account.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 En modo edicion el selector Tipo no se puede cambiar, ni por raton ni por teclado
-- [ ] #2 Existe un test que falla si el bloqueo de Tipo en modo edicion deja de aplicarse
-- [ ] #3 Se ha medido y escrito que le pasa a la fila iam_user al guardar una cuenta USER convertida a SERVICE
-- [ ] #4 Se ha comprobado si tenantIds, tags y roleIds sufren el mismo fallo de binding, y el resultado esta escrito
+- [ ] #2 Existe un test de frontend que falla si el bloqueo de Tipo en modo edicion deja de aplicarse
+- [ ] #3 El handler iam-update-account-by-id rechaza un cambio de type con un error de conflicto, y existe un test que falla si esa guarda desaparece
+- [ ] #4 El handler masivo iam-update-accounts queda igual de protegido, o esta escrito por que no aplica
+- [ ] #5 El error nuevo tiene clave de traduccion en backend/src/i18n/es/iam.json y en backend/src/i18n/en/iam.json
+- [ ] #6 Se ha medido y escrito que le pasa a la fila iam_user al guardar una cuenta USER convertida a SERVICE
+- [ ] #7 Se ha comprobado si tenantIds, tags y roleIds sufren el mismo fallo de binding, y el resultado esta escrito
+- [ ] #8 La regla 'el tipo de una cuenta no cambia despues de crearla' esta escrita en cliter/iam/business-rules/account.md con su identificador BR
 <!-- AC:END -->
 
 ## Definition of Done
@@ -81,3 +118,13 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: orchestrator
+created: 2026-09-09 11:05
+---
+Alcance ampliado el 2026-09-09, con la tarea todavia en To Do (seccion 11 de catalyst-backlog: en To Do el alcance es moldeable). Motivo: se verifico que el backend acepta el cambio de tipo sin ninguna validacion, asi que arreglar solo el formulario dejaba el defecto vivo por API. Decision del usuario: una cuenta no cambia de tipo; el remedio a un tipo erroneo es borrar y crear. Se anaden backend, i18n y catalogo de reglas a Files to touch. Queda registrado como pendiente APARTE, no en esta tarea: llevar al generador la semantica 'editable solo en creacion', que hoy el esquema Aurora no tiene (readonly:true significa 'nunca editable' y romperia la creacion).
+---
+<!-- COMMENTS:END -->
