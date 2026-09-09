@@ -1,10 +1,10 @@
 ---
 id: T-29
 title: Rechazar los elementos nulos dentro de una columna array
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-09 16:21'
-updated_date: '2026-09-09 16:21'
+updated_date: '2026-09-09 16:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -61,3 +61,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+path:sdd, execution mode Automatic (headless).
+1. /opsx:propose — create the OpenSpec change. The design must record WHERE the element validation lives and WHY, and cite the archived precedent 2026-09-08-normalize-legacy-native-enums (validate in the application layer, no pgEnum, no CHECK in the database).
+2. /opsx:apply — implement with TDD (red -> green -> refactor) on ArrayTypeHandler.validate. A null or undefined element is rejected ALWAYS, independent of options.nullable, because options.nullable describes the COLUMN and not the element. The error contract copies the minLength branch: StructuredHandlerError when rules.translationKey exists, plain Error if it does not.
+3. Tests cover the nullable column and the null element separately.
+4. /code-review in fresh context (Medium tier) with a conformity checklist.
+5. No security surface: no change to guards, secrets, endpoints, queries or crypto. The security gate does not run.
+Closed scope: no change to packages/cli, no new field in the emitted field-schema, no rebuild of dist, no new artifacts.
+<!-- SECTION:PLAN:END -->
