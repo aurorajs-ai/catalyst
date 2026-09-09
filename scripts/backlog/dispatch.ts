@@ -39,20 +39,27 @@ import {
 } from './attempt.js';
 import {
   buildAttemptCommitMessage,
+  buildPrBodyArgs,
   buildPrCreateArgs,
+  buildPrLabelArgs,
+  buildPrReviewerArgs,
   buildPrTitle,
   buildWipCommitMessage,
   checkBoardIntegrity,
   collectAttemptDiff,
   collectChangedFiles,
+  collectLeftoverFiles,
   DOD_SCOPED_TESTS,
   evaluateAcceptanceGate,
   findOpenPrUrl,
   formatBlockComment,
+  HARNESS_REVIEW_LABEL,
   planMechanicalChecks,
+  readPrBody,
   resolveBaseRef,
   runMirrorRegen,
   runScopeCheck,
+  upsertHumanReviewSection,
   type CloseRunners,
 } from './close.js';
 import {
@@ -147,7 +154,26 @@ import { workerEditCommand } from './worker-edit.js';
 const DISPATCH_SUBDIR = '.backlog/.dispatch';
 const SKILL_TRIGGERS_INDEX_FILE = '.claude/skills-triggers-index.json';
 const DELEGATION_CONTRACT_FILE = '.claude/skills/catalyst-delegation/SKILL.md';
-const WORKER_SYSTEM_PROMPT_PATH = '.claude/skills/catalyst-backlog/worker-system-prompt.md';
+const WORKER_SYSTEM_PROMPT_FILE = '.claude/skills/catalyst-backlog/worker-system-prompt.md';
+/**
+ * The local lane's `--append-system-prompt-file`, resolved ABSOLUTELY against the repository root
+ * the dispatcher itself runs from — never left relative (T-31 round 3).
+ *
+ * `launch.ts` spawns the executor with `cwd` = the SLOT, so a relative path made the worker's own
+ * system prompt a file read FROM the slot: an instruction channel the attempt can write to, and one
+ * `--bare` does not close, because the flag is explicit on the command line. The frontier lane
+ * already does it this way (`writeFrontierAddendum` hands back an absolute path under the main
+ * checkout), and this is the same class of asset as the lane settings files and the addendum
+ * template — code, not board data, so it hangs off `repoRoot`.
+ *
+ * Two other mechanisms bound the same hole today (the local lane denies `.claude/**` outright, and
+ * `.claude/` is in `LOCAL_FORBIDDEN_PATHS`), which is exactly the "one mechanism is not enough"
+ * situation the hard list exists for: resolving the path closes the channel instead of watching it.
+ */
+export function resolveWorkerSystemPromptPath(repoRoot: string): string {
+  return path.join(repoRoot, WORKER_SYSTEM_PROMPT_FILE);
+}
+
 /** The frontier addendum's TEMPLATE — rendered per attempt by `prompt.ts`'s `buildFrontierAddendum`. */
 const FRONTIER_ADDENDUM_TEMPLATE_PATH =
   '.claude/skills/catalyst-backlog/frontier-worker-addendum.md';
@@ -856,6 +882,13 @@ export interface BuildCloseRunnersInput {
    * hand (every existing test fixture) still gets `buildPrCreateArgs`'s own fallback.
    */
   maxAttempts?: number;
+  /**
+   * `lanes.json`'s optional top-level `harnessReviewer` handle (T-31, design.md decision 8). Ships
+   * UNSET: `gh pr create --reviewer <self>` (and the equivalent edit) fails when the reviewer is the
+   * pull request's own author, and the dispatcher opens every PR as the same account. When absent,
+   * `openPr` records that once rather than attempting a call doomed to fail.
+   */
+  harnessReviewer?: string;
   /** Injected by tests; defaults to the real `slots.json` lookup. `null` = no slot holds the task. */
   slotPathFor?: (taskId: string) => string | null;
   /** Injected by tests; defaults to a real `execFileSync` returning stdout. */
@@ -921,6 +954,11 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
   };
   const attemptDir = path.join(mainCheckoutPath, DISPATCH_SUBDIR, task.id, `intento-${attempt}`);
   const base = resolveBaseRef(task);
+  // Set by `scopeCheck` below, read by `openPr`'s human-review mark — never recomputed at PR time
+  // (design.md decision 8, T-31): by then `mirrorRegen` has written into
+  // `packages/cli/src/templates/`, and a recomputation would match `packages/cli/` and mark EVERY
+  // attempt that touched any mirrored root, which is a mark that fires always and says nothing.
+  let humanReviewFiles: readonly string[] = [];
 
   return {
     // Re-read the board and compare it against the launch snapshot BEFORE any step trusts it. The
@@ -931,14 +969,23 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
     scopeCheck: () => {
       const cwd = slotPath(task.id);
       if (cwd === null) {
-        return { ok: false, reason: 'scope-check-failed', question: NO_SLOT_QUESTION };
+        return {
+          ok: false,
+          reason: 'scope-check-failed',
+          question: NO_SLOT_QUESTION,
+          humanReviewFiles: [],
+        };
       }
-      return runScopeCheck({
+      const result = runScopeCheck({
         lane: task.lane ?? LANE.LOCAL,
         declaredFiles: task.filesToTouch,
         base,
         runGit: (args) => runIn('git', args, { cwd }),
       });
+      if (result.ok) {
+        humanReviewFiles = result.humanReviewFiles;
+      }
+      return result;
     },
     formatLintTest: () => {
       const cwd = slotPath(task.id);
@@ -1112,6 +1159,75 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
       if (cwd === null) {
         return { ok: false, reason: 'open-pr-failed', question: NO_SLOT_QUESTION };
       }
+      // Applies the human-review mark's two best-effort halves — a SEPARATE `gh pr edit` call each
+      // (design.md decision 8, T-31): a rejected reviewer must not take the label down with it, and
+      // a label the repository does not have must not fail the close at all. Each failure is
+      // RECORDED (never propagated) with `describeExecFailure`, same as every other best-effort gh
+      // call in this runner. No-op when the scope check reported no soft-list file.
+      // The mark's BODY half, for the REUSE branch only: a newly created pull request already
+      // carries it inside `gh pr create --body` (`buildPrCreateArgs`), which is what makes that half
+      // unfailable. A retry has no create call at all, so without this the reused pull request names
+      // no soft-list file and the whole mark rests on the two `gh pr edit` calls the design allows to
+      // fail.
+      //
+      // It READS the body first and edits only its own delimited section
+      // (`upsertHumanReviewSection`). `gh pr edit --body` is a full replacement, and these are by
+      // construction the pull requests a person was asked to read and annotate — recomposing the
+      // body from the board erased every word that person had added (T-31 round 2). A body that
+      // cannot be read is not overwritten at all: with no idea what is there, the mark is skipped
+      // and recorded, like every other best-effort half.
+      const applyHumanReviewBody = (): void => {
+        if (humanReviewFiles.length === 0) {
+          return;
+        }
+        let currentBody: string;
+        try {
+          currentBody = readPrBody(branch, (args) => runIn('gh', args, { cwd, env: ghEnv() }));
+        } catch (error) {
+          console.error(
+            `dispatch.ts: ${task.id} — no se pudo leer el cuerpo de la PR reutilizada, así que no se reescribe (se perdería el texto humano): ${describeExecFailure(error)}`,
+          );
+          return;
+        }
+        try {
+          runIn(
+            'gh',
+            buildPrBodyArgs(branch, upsertHumanReviewSection(currentBody, humanReviewFiles)),
+            { cwd, env: ghEnv() },
+          );
+        } catch (error) {
+          console.error(
+            `dispatch.ts: ${task.id} — no se pudo reescribir el cuerpo de la PR reutilizada con la sección de revisión humana: ${describeExecFailure(error)}`,
+          );
+        }
+      };
+
+      const markForHumanReview = (): void => {
+        if (humanReviewFiles.length === 0) {
+          return;
+        }
+        try {
+          runIn('gh', buildPrLabelArgs(branch), { cwd, env: ghEnv() });
+        } catch (error) {
+          console.error(
+            `dispatch.ts: ${task.id} — no se pudo aplicar la etiqueta ${HARNESS_REVIEW_LABEL}: ${describeExecFailure(error)}`,
+          );
+        }
+        if (input.harnessReviewer) {
+          try {
+            runIn('gh', buildPrReviewerArgs(branch, input.harnessReviewer), { cwd, env: ghEnv() });
+          } catch (error) {
+            console.error(
+              `dispatch.ts: ${task.id} — no se pudo asignar el revisor ${input.harnessReviewer}: ${describeExecFailure(error)}`,
+            );
+          }
+        } else {
+          console.error(
+            `dispatch.ts: ${task.id} — PR marcada con ${HARNESS_REVIEW_LABEL}; sin revisor configurado.`,
+          );
+        }
+      };
+
       try {
         // Commit and push FIRST: `gh pr create --head <branch>` needs the branch on the remote, and
         // the executor is forbidden from running `git` itself, so on a green attempt everything it
@@ -1149,6 +1265,8 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
           console.error(`dispatch.ts: PR existente reutilizada para ${branch}: ${existing}`);
           notify(`${task.id}: PR existente reutilizada`, existing, osascript);
           tickOwnedDod(mainCheckoutPath, task.id, readTask(), DOD_PR_OPENED);
+          applyHumanReviewBody();
+          markForHumanReview();
           return { ok: true, compareUrl: existing };
         }
 
@@ -1166,11 +1284,13 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
             title,
             taskText: readTask(),
             maxAttempts: input.maxAttempts,
+            humanReviewFiles,
           }),
           { cwd, env: ghEnv() },
         );
         notify(`${task.id}: PR abierta`, output.trim(), osascript);
         tickOwnedDod(mainCheckoutPath, task.id, readTask(), DOD_PR_OPENED);
+        markForHumanReview();
         return { ok: true, compareUrl: output.trim() };
       } catch (error) {
         return { ok: false, reason: 'open-pr-failed', question: describeExecFailure(error) };
@@ -1221,6 +1341,24 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         slotPathFor: slotPath,
         run: (command, args, cwd) => void runIn(command, args, { cwd }),
       }).saveWipAndPush(branch),
+    // The record for a failure that no `scope-check` preceded (T-31 rounds 3 and 4): a session-level
+    // failure, or a `board-check` that diverted before it. Classified by LANE, from the same function
+    // the scope check reads, so the record and the verdict cannot disagree about a path. `base` is
+    // this task's own base ref — `origin/task/<parentId>` for a subtask, where diffing against
+    // `origin/main` would report the parent's whole accumulated diff as this attempt's leftovers.
+    // `executeClose` treats a throw as "none found": a close that already failed must not fail harder
+    // over a marking concern.
+    leftoverFiles: () => {
+      const cwd = slotPath(task.id);
+      if (cwd === null) {
+        return { forbiddenFiles: [], humanReviewFiles: [] };
+      }
+      return collectLeftoverFiles({
+        lane: task.lane ?? LANE.LOCAL,
+        base,
+        runGit: (args) => runIn('git', args, { cwd }),
+      });
+    },
     block: (details) => {
       // Blocked FIRST, released after: a task whose slot is already free but whose status still
       // says `In Progress` looks to the maintenance sweep like a worker that vanished. The reverse
@@ -2092,7 +2230,7 @@ async function runPass(input: RunPassInput) {
           // nothing on the board tells it that a previous attempt was blocked or why.
           buildFrontierPrompt(task.id, retry);
     },
-    workerSystemPromptPath: WORKER_SYSTEM_PROMPT_PATH,
+    workerSystemPromptPath: resolveWorkerSystemPromptPath(repoRoot),
     // Rendered into the attempt directory rather than handed over as the static skill file: it names
     // this task's id and the wrapper command bound to it, neither of which a shared file can carry.
     writeFrontierAddendum: (task, attempt) => {
@@ -2147,6 +2285,7 @@ async function runPass(input: RunPassInput) {
         tasksById,
         boardComplete,
         maxAttempts: laneConfig.attempts,
+        harnessReviewer: laneConfig.harnessReviewer,
       }),
   };
 
