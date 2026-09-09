@@ -3,10 +3,10 @@ id: T-31
 title: >-
   Partir FORBIDDEN_PATHS por mecanismo: bloquear en la cola lo que se ejecuta,
   dejar pasar con revision lo que es inerte
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-09 17:19'
-updated_date: '2026-09-09 17:19'
+updated_date: '2026-09-09 21:19'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -76,3 +76,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-09 21:19
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-31/, y con updated_date de hace 4.0h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+<!-- COMMENTS:END -->
