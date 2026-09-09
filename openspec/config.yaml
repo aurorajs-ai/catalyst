@@ -50,7 +50,7 @@ context: |
   - Identifiers, file names, JSON keys, and citations in **English**.
   - Keywords are deliberately **bilingual** (Spanish + English).
   - **Do NOT "harmonize" the language mix. It is intentional and documented in
-    `docs/business-rules/README.md` and `CLAUDE.md`.**
+    `.claude/skills/business-rules-guard/references/format.md` and `CLAUDE.md`.**
 
   ## Lifecycle
 
@@ -143,6 +143,10 @@ context: |
   DEROGATE against the EXISTING catalog and never declares HR to be created
   later, never schedules an HR promote task, and never lists "new HR" to be
   written post-archive (that document/promote tooling is deferred to slice S4).
+
+  - **Do NOT "harmonize" the Harness Rules language mix either. It is
+    intentional and documented in
+    `.claude/skills/harness-rules-guard/references/format.md` and `CLAUDE.md`.**
 
 # Per-artifact rules.
 rules:

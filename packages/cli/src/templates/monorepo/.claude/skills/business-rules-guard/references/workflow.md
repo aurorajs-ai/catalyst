@@ -3,7 +3,8 @@
 Cómo crear, derogar y modificar reglas. Para el formato exacto del `.md`, ver `format.md`.
 
 > Tres workflows independientes (A, B, C) más temas operativos (cross-aggregate, asunciones,
-> citas `@rule`). La nomenclatura coincide con `docs/business-rules/README.md`.
+> citas `@rule`). `docs/business-rules/README.md` es el mapa de orientación del sistema, no
+> repite esta nomenclatura.
 
 ---
 
