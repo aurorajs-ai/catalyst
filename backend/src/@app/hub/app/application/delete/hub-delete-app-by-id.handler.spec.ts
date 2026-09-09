@@ -142,6 +142,33 @@ describe('HubDeleteAppByIdHandler', () => {
     handler = moduleRef.get(HubDeleteAppByIdHandler);
   });
 
+  // ─── (sec) eager-load stripping on the WRITE path (security review F1) ─────
+  // Same divergence the four hub/app READ paths already close. It stopped being harmless when
+  // `HubApp.accounts` became resolvable: `IamAccount` declares no masked-type scalar, so an
+  // eager load hands the whole row — `dPermissions` included — to a caller with `hub.app.delete`.
+
+  it('(sec-1) strips DSL `relations` from constraint before the step-1 read', async () => {
+    await handler.main(APP_ID, { relations: { accounts: true } } as never, buildHandlerMeta());
+
+    expect(mockFindByIdService.main.mock.calls[0][1]).not.toHaveProperty('relations');
+  });
+
+  it('(sec-2) strips legacy `include` from constraint before the step-1 read', async () => {
+    await handler.main(APP_ID, { include: ['accounts'] } as never, buildHandlerMeta());
+
+    expect(mockFindByIdService.main.mock.calls[0][1]).not.toHaveProperty('include');
+  });
+
+  it('(sec-3) preserves `where` after stripping the eager-load keys', async () => {
+    await handler.main(
+      APP_ID,
+      { relations: { accounts: true }, where: { isActive: true } } as never,
+      buildHandlerMeta(),
+    );
+
+    expect(mockFindByIdService.main.mock.calls[0][1]).toEqual({ where: { isActive: true } });
+  });
+
   // ─── (a) success path ──────────────────────────────────────────────────────
 
   it('(a) reads the app, calls deprovision then deleteByIdService inside ONE transaction', async () => {
