@@ -97,8 +97,14 @@
 
 ## 9. Documentation and mirror
 
-- [ ] 9.1 Update `docs/PRD-RELACIONES-CRUZADAS.md` to record that the emission gate is closed and how a cross-BC relation now reaches the resolving layer; verify the document no longer describes the hand-written block as the mechanism
-- [ ] 9.2 Regenerate the packager mirror so `packages/cli/src/templates/monorepo/docs/` matches its source, and verify the CLI template drift check passes on the diff
+- [x] 9.1 Update `docs/PRD-RELACIONES-CRUZADAS.md` to record that the emission gate is closed and how a cross-BC relation now reaches the resolving layer; verify the document no longer describes the hand-written block as the mechanism
+- [x] 9.2 Regenerate the packager mirror so `packages/cli/src/templates/monorepo/docs/` matches its source, and verify the CLI template drift check passes on the diff
+
+> **9.2 caught more than the doc.** `publish.mjs` also mirrored the backend files changed in
+> `dc28005a9` and `494aa596b` — `aurora-drizzle-schema.ts`, its spec, `hub-app.graphql` and the new
+> group-8 spec — which are mirror sources too. The drift check would have failed the PR on those
+> even without a doc change. Verified idempotent (a second run produces no further diff) and the
+> mirrored doc is byte-identical to its source.
 
 ## 10. Spec conformity (FRESH context, read-only verifier, NOT the implementer)
 
