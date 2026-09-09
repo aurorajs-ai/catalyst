@@ -6,6 +6,7 @@ import path from 'node:path';
 import type { Property } from '../../../../src/generator/domain/model.js';
 
 import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.js';
+import { toPascalCase } from '../../../../src/generator/utils/string-utils.js';
 
 interface Sandbox {
   cleanup: () => void;
@@ -475,6 +476,126 @@ describe('CodeWriter.generateFrontTranslations', () => {
       expect(errors.userRolesRequired).to.equal(
         'The user must have at least one role assigned.',
       );
+    });
+  });
+
+  describe('group title key seeding', () => {
+    let sandbox: Sandbox;
+
+    const groupedProperties: Property[] = [
+      {
+        name: 'firstName',
+        type: 'varchar',
+        widget: { group: 'identification', property: {} as never, type: 'select' },
+      },
+      {
+        name: 'lastName',
+        type: 'varchar',
+        widget: { group: 'identification', property: {} as never, type: 'select' },
+      },
+      {
+        name: 'email',
+        type: 'varchar',
+        widget: { group: 'contact', property: {} as never, type: 'select' },
+      },
+    ];
+
+    beforeEach(() => {
+      sandbox = makeSandbox();
+    });
+
+    afterEach(() => {
+      sandbox.cleanup();
+    });
+
+    it('seeds a PascalCase-default key for each distinct widget.group across the module', async () => {
+      writeI18n(sandbox.i18nDir, 'en', {});
+
+      await makeCodeWriter(sandbox.srcDir, 'customer', 'customers').generateFrontTranslations(
+        groupedProperties,
+        'en',
+      );
+
+      const json = readI18n(sandbox.i18nDir, 'en');
+      const sub = json.customer as Record<string, string>;
+      expect(sub.Identification).to.equal('Identification');
+      expect(sub.Contact).to.equal('Contact');
+    });
+
+    it('does NOT overwrite an already-localized group-title key (idempotent)', async () => {
+      writeI18n(sandbox.i18nDir, 'en', {
+        customer: { Identification: 'Datos personales (custom)' },
+      });
+
+      await makeCodeWriter(sandbox.srcDir, 'customer', 'customers').generateFrontTranslations(
+        groupedProperties,
+        'en',
+      );
+
+      const json = readI18n(sandbox.i18nDir, 'en');
+      const sub = json.customer as Record<string, string>;
+      expect(sub.Identification).to.equal('Datos personales (custom)');
+      // Sibling group must still be seeded normally.
+      expect(sub.Contact).to.equal('Contact');
+    });
+
+    it('does NOT seed a group-title key that collides with an existing field-label key, and warns', async () => {
+      writeI18n(sandbox.i18nDir, 'en', {});
+
+      // 'address' is both a plain field (→ field-label key 'Address') AND the
+      // widget.group of a different field (→ would-be group-title key 'Address').
+      const collisionProperties: Property[] = [
+        { name: 'address', type: 'varchar' },
+        {
+          name: 'billingAddress',
+          type: 'varchar',
+          widget: { group: 'address', property: {} as never, type: 'select' },
+        },
+      ];
+
+      const originalWarn = console.warn;
+      const warnings: unknown[][] = [];
+      console.warn = (...args: unknown[]) => {
+        warnings.push(args);
+      };
+
+      try {
+        await makeCodeWriter(sandbox.srcDir, 'customer', 'customers').generateFrontTranslations(
+          collisionProperties,
+          'en',
+        );
+      } finally {
+        console.warn = originalWarn;
+      }
+
+      const json = readI18n(sandbox.i18nDir, 'en');
+      const sub = json.customer as Record<string, string>;
+      // Must equal the field-label default — exactly as if the group were never seeded.
+      expect(sub.Address).to.equal('Address');
+      expect(warnings.length).to.be.greaterThan(0);
+      expect(
+        warnings.some(
+          (args) =>
+            String(args[0]).includes('address') && String(args[0]).includes('customer'),
+        ),
+      ).to.be.true;
+    });
+
+    it('does NOT produce a spurious key for properties with no widget.group (NO_GROUP sentinel guard)', async () => {
+      writeI18n(sandbox.i18nDir, 'en', {});
+
+      const noGroupProperties: Property[] = [{ name: 'name', type: 'varchar' }];
+
+      await makeCodeWriter(sandbox.srcDir, 'customer', 'customers').generateFrontTranslations(
+        noGroupProperties,
+        'en',
+      );
+
+      const json = readI18n(sandbox.i18nDir, 'en');
+      const sub = json.customer as Record<string, string>;
+      const sentinelKey = toPascalCase('__no_group__');
+      expect(sub[sentinelKey]).to.be.undefined;
+      expect(Object.keys(sub)).to.deep.equal(['Name', 'Title', 'Customer', 'CustomerDetails', 'CustomerDetailsDescription', 'NoCustomersFound']);
     });
   });
 });
