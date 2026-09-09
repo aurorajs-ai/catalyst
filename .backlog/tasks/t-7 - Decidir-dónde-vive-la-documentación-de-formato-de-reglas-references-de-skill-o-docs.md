@@ -3,10 +3,10 @@ id: T-7
 title: >-
   Decidir dónde vive la documentación de formato de reglas: references de skill
   o docs/
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-07 23:41'
-updated_date: '2026-09-09 09:22'
+updated_date: '2026-09-09 21:47'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
