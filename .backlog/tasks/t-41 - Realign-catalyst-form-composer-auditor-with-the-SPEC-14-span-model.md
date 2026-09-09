@@ -4,7 +4,7 @@ title: Realign catalyst-form-composer-auditor with the SPEC-14 span model
 status: In Progress
 assignee: []
 created_date: '2026-09-09 22:33'
-updated_date: '2026-09-09 22:59'
+updated_date: '2026-09-09 23:07'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -54,3 +54,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1) Verified via reads (property-width.ts, form-body.eta, view-frame.eta, dialog-frame.eta) the real SPEC-14 model: uniform 12-col grid (grid-cols-1 md:grid-cols-12), resolveFieldSpan/getDefaultSpan/applyAutoExpand per-container, widget.group/widget.tab rendering. Also found cardMaxWidth (field-count based view-mode card width) is REAL and separate from the removed span-tier system -- must preserve it under a corrected heading, not delete it. 2) Rewrite SKILL.md: replace Grid tiers + Col-span proportions sections, Judge 1 items 2-3, Judge 3 item 3, verdict pre-analysis line, COMPOSE protocol steps 4-5, stale example text. 3) Rewrite references/catalyst-detail-form-rules.md sections 1 (Detail Modes table), 6-7 (grid+span model), 14 (example templates), 15-16 (closing refs). 4) Run node scripts/packager/frontend/application.mjs to regen the mirror, diff to confirm sync. 5) Run pnpm cli:test (declared test command). 6) Invoke catalyst-update-skill-registry per route-skill-md.md rule. 7) Fresh-context /code-review pass (Medium tier gate).
+<!-- SECTION:PLAN:END -->

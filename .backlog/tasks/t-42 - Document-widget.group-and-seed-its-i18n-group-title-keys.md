@@ -1,9 +1,10 @@
 ---
 id: T-42
 title: Document widget.group and seed its i18n group-title keys
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-09 22:34'
+updated_date: '2026-09-09 23:04'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
