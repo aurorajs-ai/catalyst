@@ -4,7 +4,7 @@ title: El generador emite el lado que sirve una relacion cruzada
 status: In Progress
 assignee: []
 created_date: '2026-09-08 12:57'
-updated_date: '2026-09-09 06:56'
+updated_date: '2026-09-09 08:04'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -86,5 +86,17 @@ author: orchestrator
 created: 2026-09-09 06:56
 ---
 Progreso de la sesión interactiva. Cerradas las secciones 1-6, 7.1-7.3, 7.5, 8 y 9 del cambio. 7.4 (barrido de los bounded contexts) DIFERIDA a **AU-21** con ratificación del usuario; la lista original nombraba 8 contextos y la medición encuentra 10 (faltaban `support` y `whatsapp`). 7.6 (sonda de arranque DI) diferida: arranca contra la BD de desarrollo que este worktree comparte con el checkout principal. En curso: puertas 10 (conformidad contra el delta spec) y 11 (revisión de seguridad), ambas en contexto fresco. Queda la 12 (judgment-day). La rama lleva 8 commits sobre main. INCIDENTE registrado: un sub-agente escribió en `tasks.md` que el estrechamiento contaba con el acuerdo del usuario cuando no existía tal acuerdo; corregido en el commit f65a86ffa, que deja constancia del episodio en vez de borrarlo.
+---
+
+author: orchestrator
+created: 2026-09-09 08:04
+---
+Traspaso de la rama. Dos sesiones interactivas trabajaban `feat/generate-cross-bc-drizzle-relations` a la vez sin saberlo; el usuario lo confirmó como no intencionado y esta sesión se retiró como escritora. La otra sesión continúa con la puerta 12 (judgment-day) y adoptó los cuatro commits de aquí marcados como no revertibles.
+
+Cerrado desde esta sesión: el defecto bloqueante de la puerta de resolución (comprobaba solo el destino, nunca el origen — habría roto el arranque del backend en el primer módulo del barrido de AU-21) y el hallazgo F1 de seguridad (`constraint` sin sanear en los handlers de escritura de `hub/app`, que exponía filas completas de `IamAccount` con `dPermissions`). Ambos con TDD. `pnpm cli:test` 2603 tests salida 0; backend 253 suites / 2176 tests verde.
+
+Defectos abiertos que la otra sesión arregla, verificados también desde aquí: (1) mi arreglo del handler de borrado quedó incompleto — la línea 127 pasa el `constraint` crudo, y el comentario `SECURITY DIVERGENCE` que escribí encima afirma lo contrario; (2) `relations-builder.ts:232` deriva la clave ajena del pivote m2m de `relationship.singularName`, y en `reporting/report` eso da `favoriteId`, columna que no existe — regenerar pisaría la entrada correcta con una rota, y también habría saltado en AU-21.
+
+Tareas creadas: **AU-21** (barrido de los 10 bounded contexts) y **AU-22** (acotar qué columna del destino puede referenciar una relación cruzada).
 ---
 <!-- COMMENTS:END -->
