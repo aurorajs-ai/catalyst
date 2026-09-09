@@ -20,7 +20,8 @@ import {
  *
  * `errorSink` mixes plain strings (15/16 handlers — unchanged) with
  * `StructuredHandlerError` objects (enforce-required-many-to-many-relationships,
- * design.md D3 — currently only `ArrayTypeHandler`'s `rules.minLength` violation).
+ * design.md D3 — currently `ArrayTypeHandler`'s `rules.minLength` violation and its
+ * null/undefined element rejection, reject-null-elements-in-array-columns).
  * Additive/backward-compatible: existing consumers that only ever saw strings
  * still see strings from every handler except the new one.
  *

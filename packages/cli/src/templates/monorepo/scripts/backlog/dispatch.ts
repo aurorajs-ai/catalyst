@@ -895,7 +895,7 @@ const NO_SLOT_QUESTION =
   'la tarea no tiene slot asignado en slots.json: no hay directorio donde verificar ni guardar su trabajo.';
 
 export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
-  const { mainCheckoutPath, repoRoot, task, attempt, branch } = input;
+  const { mainCheckoutPath, repoRoot, task, attempt, branch, tasksById } = input;
   const slotPath =
     input.slotPathFor ??
     ((taskId: string): string | null => findSlotPathForTask(mainCheckoutPath, taskId));
@@ -920,7 +920,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
     }
   };
   const attemptDir = path.join(mainCheckoutPath, DISPATCH_SUBDIR, task.id, `intento-${attempt}`);
-  const base = resolveBaseRef(task);
+  const base = resolveBaseRef(task, tasksById);
 
   return {
     // Re-read the board and compare it against the launch snapshot BEFORE any step trusts it. The
@@ -1165,6 +1165,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
             attempt,
             title,
             taskText: readTask(),
+            tasksById,
             maxAttempts: input.maxAttempts,
           }),
           { cwd, env: ghEnv() },
