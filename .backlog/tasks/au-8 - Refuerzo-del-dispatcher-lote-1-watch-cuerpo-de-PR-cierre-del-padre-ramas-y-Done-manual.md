@@ -3,10 +3,10 @@ id: AU-8
 title: >-
   Refuerzo del dispatcher, lote 1: watch, cuerpo de PR, cierre del padre, ramas
   y Done manual
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-08 10:31'
-updated_date: '2026-09-08 22:04'
+updated_date: '2026-09-09 05:50'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -138,5 +138,11 @@ Dos revisiones adversariales en contexto fresco. La primera dio catorce hallazgo
 Cuatro hallazgos menores aplazados a proposito en AU-20, con su escenario documentado.
 
 Aviso para cuando se mergee: esta tarea se queda en In Progress hasta que alguien la pase a Done, y su rama no se llama task/AU-8, asi que el paso 3 del reconciliador no la va a mover. Cuando el punto 10 este en main, un In Progress sin lock, sin slot y sin carpeta de intento pasa a Blocked a las cuatro horas. Es el comportamiento correcto y es esta misma tarea la que lo pidio, pero conviene cerrarla a mano al mergear.
+---
+
+author: orchestrator
+created: 2026-09-09 05:50
+---
+PR #115 mergeada el 2026-09-09 (commit de merge d1db88bf4). Tarea a Done a mano: su rama era feat/backlog-dispatcher-hardening, no task/AU-8, asi que el paso 3 del reconciliador no la habria movido.
 ---
 <!-- COMMENTS:END -->
