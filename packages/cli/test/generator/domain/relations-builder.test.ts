@@ -3,13 +3,16 @@
  * per-relation `{ label, expression }` pairs) fed into
  * `upsertBcRelationsFile` (tasks.md §5.3/5.4, group 13, design.md D12).
  *
- * Scope decision (documented, not escalated): RQB v2's `defineRelations`
- * resolves `r.<key>` against the SAME schema map passed to it. A relation
- * whose target lives in a DIFFERENT bounded context cannot be expressed
- * there (the target key does not exist in this BC's schema map) — only the
- * physical FK column + `.references()` is emitted (already covered by the
- * pgTable schema template, group 5.1/5.2). Cross-BC relation traversal via
- * `with:` is out of scope; the column data is still queryable.
+ * SUPERSEDED scope decision, kept because the suite below is what overturned
+ * it: RQB v2's `defineRelations` resolves `r.<key>` against the SAME schema
+ * map passed to it, so a relation whose target lives in a DIFFERENT bounded
+ * context cannot be expressed in the per-BC file — from which this file used
+ * to conclude that cross-BC traversal via `with:` was out of scope, physical
+ * FK column only. `generate-cross-bc-drizzle-relations` closed that gap: the
+ * per-BC file still cannot hold such an entry, but the builder now emits one
+ * (tagged `isCrossBc`, always with explicit `from`/`to`) for the MERGED
+ * assembly point at `@config/drizzle/aurora-drizzle-schema.ts` to carry. The
+ * `cross-BC relations` group below is the coverage for that behaviour.
  *
  * NOTE on exact RQB v2 syntax (`r.one.<table>({ from, to })`,
  * `r.many.<table>()`, `.through(...)` for many-to-many via pivot): this is a
@@ -180,6 +183,144 @@ const CROSS_BC_SCHEMA: ModuleDefinitionSchema = {
   moduleNames: 'apps',
 };
 
+/**
+ * Real measured shape (`cliter/reporting/report.aurora.yaml`):
+ * `reporting.report.favorites` is a cross-BC many-to-many to `iam/account`
+ * through the `reporting/report-favorite` pivot, and it declares
+ * `singularName: favorite` — a name that appears NOWHERE among the pivot's
+ * columns (`reportId`, `accountId`). It is the only real relation whose
+ * singular name diverges from the target module name, which is exactly why
+ * `CROSS_BC_SCHEMA.accounts` above (`singularName: 'account'` targeting
+ * module `account`) cannot catch a derivation that reads the wrong source:
+ * there the two strings coincide.
+ */
+const REPORT_SCHEMA: ModuleDefinitionSchema = {
+  aggregateName: 'ReportingReport',
+  aggregateProperties: [
+    { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+    {
+      name: 'favorites',
+      nullable: true,
+      relationship: {
+        aggregateName: 'IamAccount',
+        avoidConstraint: true,
+        field: '',
+        modulePath: 'iam/account',
+        pivot: {
+          aggregateName: 'ReportingReportFavorite',
+          aggregateProperties: [
+            {
+              name: 'reportId',
+              nullable: false,
+              primaryKey: true,
+              relationship: {
+                aggregateName: 'ReportingReport',
+                avoidConstraint: true,
+                field: 'report',
+                modulePath: 'reporting/report',
+                type: 'many-to-one',
+              },
+              type: 'id',
+            },
+            {
+              name: 'accountId',
+              nullable: false,
+              primaryKey: true,
+              relationship: {
+                aggregateName: 'IamAccount',
+                avoidConstraint: true,
+                field: 'account',
+                modulePath: 'iam/account',
+                type: 'many-to-one',
+              },
+              type: 'id',
+            },
+            { name: 'isFavorite', nullable: false, type: 'boolean' },
+          ],
+          boundedContextName: 'reporting',
+          moduleName: 'report-favorite',
+          moduleNames: 'reports-favorites',
+        },
+        singularName: 'favorite',
+        type: 'many-to-many',
+      },
+      type: 'relationship',
+    },
+  ],
+  boundedContextName: 'reporting',
+  hasAuditing: false,
+  hasOAuth: true,
+  hasTenant: false,
+  moduleName: 'report',
+  moduleNames: 'reports',
+};
+
+/**
+ * Real measured shape (`cliter/production-planning/production-order-position
+ * .aurora.yaml`): the pivot declares the TARGET's FK (`accountId`) FIRST and
+ * the owner's (`productionOrderPositionId`) second, so it also proves the
+ * derivation matches on `modulePath` rather than on declaration order.
+ */
+const PRODUCTION_ORDER_POSITION_SCHEMA: ModuleDefinitionSchema = {
+  aggregateName: 'ProductionPlanningProductionOrderPosition',
+  aggregateProperties: [
+    { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+    {
+      name: 'accounts',
+      nullable: true,
+      relationship: {
+        aggregateName: 'IamAccount',
+        avoidConstraint: true,
+        field: '',
+        modulePath: 'iam/account',
+        pivot: {
+          aggregateName: 'ProductionPlanningAccountProductionOrderPosition',
+          aggregateProperties: [
+            {
+              name: 'accountId',
+              nullable: false,
+              primaryKey: true,
+              relationship: {
+                aggregateName: 'IamAccount',
+                avoidConstraint: true,
+                field: 'account',
+                modulePath: 'iam/account',
+                type: 'many-to-one',
+              },
+              type: 'id',
+            },
+            {
+              name: 'productionOrderPositionId',
+              nullable: false,
+              primaryKey: true,
+              relationship: {
+                aggregateName: 'ProductionPlanningProductionOrderPosition',
+                avoidConstraint: true,
+                field: 'productionOrderPosition',
+                modulePath: 'production-planning/production-order-position',
+                type: 'many-to-one',
+              },
+              type: 'id',
+            },
+          ],
+          boundedContextName: 'production-planning',
+          moduleName: 'account-production-order-position',
+          moduleNames: 'accounts-production-order-positions',
+        },
+        singularName: 'account',
+        type: 'many-to-many',
+      },
+      type: 'relationship',
+    },
+  ],
+  boundedContextName: 'production-planning',
+  hasAuditing: true,
+  hasOAuth: true,
+  hasTenant: false,
+  moduleName: 'production-order-position',
+  moduleNames: 'production-order-positions',
+};
+
 // NOTE: a single top-level `describe` per file (mocha/max-top-level-suites,
 // enforced by `pnpm cli:test`'s `posttest` lint pass) — the cross-BC group
 // below nests inside this one rather than sitting beside it.
@@ -213,6 +354,43 @@ describe('buildBcRelationsModuleEntry', () => {
           'r.many.iamAccount({',
           '  from: r.hubApp.id.through(r.hubAppAccount.appId),',
           '  to: r.iamAccount.id.through(r.hubAppAccount.accountId),',
+          '})',
+        ].join('\n'),
+      );
+    });
+
+    it('derives BOTH pivot FK columns from the PIVOT, not from relationship.singularName (reporting.report.favorites -> iam/account through reporting/report-favorite)', () => {
+      // The regression this pins: `singularName: 'favorite'` produced
+      // `through(r.reportingReportFavorite.favoriteId)` — a column the pivot
+      // never declares. Byte-for-byte identical to the hand-written entry at
+      // `backend/src/@config/drizzle/aurora-drizzle-schema.ts`, which is what
+      // a regen must not overwrite (`upsertPropertySorted` REPLACES in place).
+      const favorites = buildBcRelationsModuleEntry(REPORT_SCHEMA).relations.find(
+        (relation) => relation.label === 'favorites',
+      );
+
+      expect(favorites).to.exist;
+      expect(favorites!.expression).to.equal(
+        [
+          'r.many.iamAccount({',
+          '  from: r.reportingReport.id.through(r.reportingReportFavorite.reportId),',
+          '  to: r.iamAccount.id.through(r.reportingReportFavorite.accountId),',
+          '})',
+        ].join('\n'),
+      );
+    });
+
+    it('matches the pivot FK columns by modulePath, not by declaration order (productionPlanning.productionOrderPosition.accounts)', () => {
+      const accounts = buildBcRelationsModuleEntry(PRODUCTION_ORDER_POSITION_SCHEMA).relations.find(
+        (relation) => relation.label === 'accounts',
+      );
+
+      expect(accounts).to.exist;
+      expect(accounts!.expression).to.equal(
+        [
+          'r.many.iamAccount({',
+          '  from: r.productionPlanningProductionOrderPosition.id.through(r.productionPlanningAccountProductionOrderPosition.productionOrderPositionId),',
+          '  to: r.iamAccount.id.through(r.productionPlanningAccountProductionOrderPosition.accountId),',
           '})',
         ].join('\n'),
       );

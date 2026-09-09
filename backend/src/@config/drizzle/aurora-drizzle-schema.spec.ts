@@ -49,12 +49,18 @@ import { auroraDrizzleRelations, auroraDrizzleSchema } from './aurora-drizzle-sc
 
 /**
  * Canonical inventory of every declared cross-BC relation, measured against
- * `backend/src/@config/drizzle/aurora-drizzle-schema.ts` as it stands today
- * (the hand-written block, before task 7.3/7.4's regeneration). 13 tables,
- * 16 entries — matching the "16 resolve because someone remembered" figure
- * `proposal.md` measured in AU-4.1. `ownRelations` is the per-BC relations
- * object (e.g. `hubRelations.hubApp`) the cross-BC entries are merged INTO —
- * used below to assert the union, not just the cross-BC half.
+ * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **14 tables, 18
+ * entries**, the count `hubApp.accounts` and `billerBillingRun
+ * .launchedByAccount` took it to when task 7.3 regenerated their modules.
+ *
+ * It started at 13 tables / 16 entries — the hand-written block before that
+ * regeneration, matching the "16 resolve because someone remembered" figure
+ * `proposal.md` measured in AU-4.1. Both measurements are kept: the delta
+ * between them IS the defect this change closes.
+ *
+ * `ownRelations` is the per-BC relations object (e.g. `hubRelations.hubApp`)
+ * the cross-BC entries are merged INTO — used below to assert the union, not
+ * just the cross-BC half.
  */
 const CROSS_BC_INVENTORY: {
   crossBc: readonly { label: string; targetKey: keyof typeof auroraDrizzleSchema }[];

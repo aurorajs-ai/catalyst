@@ -1,8 +1,11 @@
 /**
  * `CodeWriter.resolveAndUpsertCrossBcRelations` — the resolution gate and
  * skip reporting (tasks.md group 4, design.md D3 "Resolution test").
- * Resolution is decided against the TARGET's generated backend module
- * (`isModuleGenerated`), never against a YAML under `cliter/` — this suite
+ * Resolution is decided against BOTH endpoints' generated backend modules
+ * (`isModuleGenerated`) — owner gate first, then target — never against a
+ * YAML under `cliter/`. Order matters when reading these tests: a case named
+ * for the target gate must mark the OWNER generated, or the owner gate
+ * short-circuits and the assertion never reaches what it claims. This suite
  * builds candidates by hand (mirroring `cross-bc-relations-upsert.test.ts`'s
  * fixtures) rather than scanning `cliter/`, since the SCANNING side
  * (`discoverDeclaredCrossBcRelations`) is tasks.md group 5's concern.
@@ -130,6 +133,11 @@ describe('CodeWriter.resolveAndUpsertCrossBcRelations', () => {
   });
 
   it('an unresolvable target produces NO entry AND reports the skip, naming the relation and the target (tasks.md 4.1/4.2)', async () => {
+    // The OWNER must be generated for this test to reach the gate it is named
+    // for: the owner gate runs FIRST and short-circuits. Without this line the
+    // suite reported the owner skip while asserting fields it read straight
+    // off the input candidate — it stayed green with the target gate deleted.
+    markModuleGenerated(sandbox, 'hub', 'app');
     const writer = makeCodeWriter(sandbox);
 
     const summary = await writer.resolveAndUpsertCrossBcRelations([HUB_APP_TO_OAUTH_APPLICATION]);
@@ -138,6 +146,12 @@ describe('CodeWriter.resolveAndUpsertCrossBcRelations', () => {
     expect(summary.skipped).to.have.lengthOf(1);
     expect(summary.skipped[0].targetBoundedContextKebab).to.equal('o-auth');
     expect(summary.skipped[0].targetModuleKebab).to.equal('application');
+
+    // The reason is what proves WHICH gate fired — the only assertion here
+    // that the input candidate cannot satisfy on its own.
+    const skipLine = sandbox.logs.find((line) => line.includes('CROSS-BC RELATION'));
+    expect(skipLine, 'a skip line must name the target that did not resolve').to.exist;
+    expect(skipLine).to.contain('target module not generated yet');
 
     const written = fs.readFileSync(
       path.join(sandbox.srcDir, '@config', 'drizzle', 'aurora-drizzle-schema.ts'),
@@ -239,6 +253,9 @@ describe('CodeWriter.resolveAndUpsertCrossBcRelations', () => {
   });
 
   it('the skip line reaches the operator, naming BOTH sides of the pair (tasks.md 4.4)', async () => {
+    // Owner generated on purpose: this asserts the TARGET-gate skip line, and
+    // the owner gate short-circuits ahead of it.
+    markModuleGenerated(sandbox, 'hub', 'app');
     const writer = makeCodeWriter(sandbox);
 
     await writer.resolveAndUpsertCrossBcRelations([HUB_APP_TO_OAUTH_APPLICATION]);
@@ -248,6 +265,7 @@ describe('CodeWriter.resolveAndUpsertCrossBcRelations', () => {
     expect(skipLine).to.contain('hub/app');
     expect(skipLine).to.contain('application');
     expect(skipLine).to.contain('o-auth/application');
+    expect(skipLine).to.contain('target module not generated yet');
   });
 
   it('is a no-op when given no candidates', async () => {

@@ -468,11 +468,12 @@ export class CodeWriter {
     // `defineRelations(<bcCamel>Schema, ...)` is scoped to the bounded
     // context's OWN schema map and cannot address a foreign table — writing
     // one in would produce an unresolvable `r.<foreignKey>` reference.
-    // `buildBcRelationsModuleEntry` now builds cross-BC entries too (group 2
-    // opened that gate), tagged `isCrossBc`, precisely so a LATER task
-    // (group 5's bidirectional trigger) can route them to the new cross-BC
-    // upsert (group 3). Until that routing lands, filtering them out here
-    // keeps this file's contract unchanged.
+    // `buildBcRelationsModuleEntry` builds cross-BC entries too (group 2
+    // opened that gate), tagged `isCrossBc`, precisely so the bidirectional
+    // trigger at the end of THIS method (group 5,
+    // `resolveAndUpsertCrossBcRelations`) can route them to the cross-BC
+    // upsert (group 3). Filtering them out here is what keeps this file's
+    // contract unchanged while that other path carries them.
     const sameBcRelations = entry.relations.filter((relation) => !relation.isCrossBc);
     upsertBcRelationsFile(sourceFile, bcCamel, { ...entry, relations: sameBcRelations });
 
@@ -1714,8 +1715,8 @@ export class CodeWriter {
    * per-BC relations file (`isCrossBc`, group 2/3). The caller decides WHICH
    * candidates are relevant to the module currently being generated (tasks.md
    * group 5's bidirectional trigger, `discoverDeclaredCrossBcRelations`);
-   * this method only decides, per candidate, whether the TARGET resolves and
-   * upserts or reports accordingly.
+   * this method only decides, per candidate, whether BOTH endpoints resolve —
+   * owner gate first, then target — and upserts or reports accordingly.
    *
    * Resolution is decided against BOTH endpoints' GENERATED backend modules
    * (`isModuleGenerated`) — a YAML under `cliter/` is NOT evidence (12 of the
