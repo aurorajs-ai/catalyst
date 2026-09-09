@@ -4,7 +4,7 @@ title: El Tipo de cuenta se puede cambiar en modo edicion pese al bloqueo declar
 status: In Progress
 assignee: []
 created_date: '2026-09-08 15:36'
-updated_date: '2026-09-09 11:05'
+updated_date: '2026-09-09 11:35'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -107,7 +107,7 @@ Files to touch:
 - [ ] #4 El handler masivo iam-update-accounts queda igual de protegido, o esta escrito por que no aplica
 - [ ] #5 El error nuevo tiene clave de traduccion en backend/src/i18n/es/iam.json y en backend/src/i18n/en/iam.json
 - [ ] #6 Se ha medido y escrito que le pasa a la fila iam_user al guardar una cuenta USER convertida a SERVICE
-- [ ] #7 Se ha comprobado si tenantIds, tags y roleIds sufren el mismo fallo de binding, y el resultado esta escrito
+- [x] #7 Se ha comprobado si tenantIds, tags y roleIds sufren el mismo fallo de binding, y el resultado esta escrito
 - [ ] #8 La regla 'el tipo de una cuenta no cambia despues de crearla' esta escrita en cliter/iam/business-rules/account.md con su identificador BR
 <!-- AC:END -->
 
@@ -118,6 +118,46 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Criterio #7 — tenantIds, tags y roleIds (RESUELTO 2026-09-09)
+
+La hipotesis escrita en la descripcion de T-18 era FALSA. Decia que `type` no pasaba por
+`[formField]`. Si pasa: `account-form.component.ts:137-138` lo enlaza en un `<hlm-select
+[formField]="signalForm.type">`. La cadena se rompe mas abajo.
+
+MECANISMO REAL. Angular Signal Forms enruta un control NO nativo por su camino de custom-control,
+que llama a `host.setInputOnDirectives('readonly', value)`. Eso solo aterriza si alguna directiva
+del elemento anfitrion declara una entrada con ese nombre exacto. `HlmSelect`
+(`frontend/libs/ui/select/src/lib/hlm-select.ts:19-24`) solo reenvia
+`['disabled', 'value', 'isItemEqualToValue', 'itemToString']`, y el `BrnSelect` vendido no tiene
+entrada `readonly` en absoluto. Como `hlm-select` tampoco es un elemento de formulario nativo, no
+hay respaldo por atributo nativo. Resultado: `readonly` se descarta en silencio.
+
+tenantIds / tags / roleIds:
+- Los tres se enlazan por `[formField]` sobre `<au-multiple-search-select>`
+  (`account-form.component.ts:273-275`, `:307-309`, `:337-339`).
+- Ese componente (`frontend/src/@aurora/components/multiple-search-select/multiple-search-select.component.ts:67-76`)
+  declara `disabled`, pero NO declara `readonly` ni `name`.
+- Por tanto comparten EXACTAMENTE el mismo hueco estructural.
+- PERO hoy no hay bug activo en los tres: el esquema nunca les declara `readonly()` ni
+  `disabled()`. Lo unico que llevan es un `validate(path.tenantIds, ...)` en la linea 672, que este
+  hueco no afecta.
+
+CONCLUSION: defecto LATENTE en los tres, no manifiesto. Se activaria en cuanto alguien escriba
+`readonly(path.tenantIds, ...)`. La regla practica para el futuro es: sobre estos componentes usar
+`disabled(path.X, ...)`, nunca `readonly(path.X, ...)`.
+
+## Hallazgo adicional no previsto en la tarea
+
+`account-form.component.spec.ts`, bloque `describe('Edit-mode type lock')` (~lineas 174-217):
+el test existente afirma solo `component.signalForm.type().readonly()`, es decir estado de esquema,
+sin renderizar la plantilla (la cabecera del fichero lo dice en la linea ~126). Ese test PASA HOY
+con el bug vivo. No es cobertura, es un test tautologico. Se repara dentro de esta misma tarea,
+porque cae de lleno en el criterio #2.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
