@@ -177,19 +177,35 @@ export function resolveTestCommand(declared: string | null): TestCommandResoluti
   return { kind: 'ok', command, args };
 }
 
-// ── Subtask base branch: the ONE place a task's base is named (T-14, 2026-09-08) ──
+// ── Subtask base branch: the ONE place a task's base is named (T-14 → T-15) ──────
 //
 // A subtask branches from, and its close diffs and opens its PR against, its PARENT's branch —
 // never `main` directly (design.md decision (e): the parent integrates to `main` with ONE PR, so
-// `main` never holds half a decomposed change). `taskBaseBranch` is the naming convention alone
-// (`task/<parentId>`, or `main` for a top-level task); `resolveTaskBase` wraps it with the ONE
-// question the naming alone cannot answer — does that branch actually exist on the remote yet?
+// `main` never holds half a decomposed change). `taskBaseBranch` names that base; `resolveTaskBase`
+// wraps it with the remote-existence check.
+//
+// The base is no longer DEDUCED from the parent's id alone (T-14's `task/<parentId>` naming) — it
+// is RESOLVED through a three-step chain (T-15, 2026-09-09), because a parent worked in an
+// INTERACTIVE session does not live on `task/<id>` at all: it lives on a conventional-commit branch
+// (`feat/…`, `fix/…`, `refactor/…`), per the root `CLAUDE.md`'s Worktree Gate, and `task/<id>` then
+// never exists — so the old deduction blocked every subtask of such a parent permanently.
+//
+//   1. The parent's OWN declared branch (`Task.declaredBranch`, `task-view.ts`'s
+//      `parseDeclaredBranch` reading its "Branch:" description line — see
+//      `catalyst-backlog/SKILL.md`). Written by the person who created the parent's worktree
+//      branch; nothing here parses a description a second time — `tasksById[task.parentId]` is
+//      handed a task the caller already loaded, and this module only reads the field off it.
+//   2. No declaration → the T-14 convention, `task/<parentId>`, exactly as before.
+//   3. Neither branch exists on the remote → `missing-parent-branch`, naming every remote branch
+//      whose name MENTIONS the parent's id as a whole token (`candidateBranches` below) — never a
+//      plain substring match, since `T-1` is a literal substring of `T-15`, `T-19`, `T-100`, and a
+//      naive match would propose a sibling subtask's branch as if it were the parent's own.
 //
 // `close.ts`'s `resolveBaseBranch`/`resolveBaseRef` call `taskBaseBranch` directly: by the time
-// either runs, `checkParentBranchOnRemote` below has already refused a subtask whose parent branch
-// is missing, so there is nothing left to check. `slots.ts`'s `resolveBranch` calls
-// `resolveTaskBase` instead, because it is the one place that actually runs `git checkout` against
-// the answer and must fail loudly — not silently — if that invariant is ever violated.
+// either runs, `checkParentBranchOnRemote` below has already refused a subtask whose base is
+// missing, so there is nothing left to check. `slots.ts`'s `resolveBranch` calls `resolveTaskBase`
+// instead, because it is the one place that actually runs `git checkout` against the answer and
+// must fail loudly — not silently — if that invariant is ever violated.
 //
 // T-4.1 (2026-09-08) measured what happens without a single shared answer: `slots.ts` fell back to
 // `origin/main` on its own when a subtask's parent branch was not yet on the remote (its own doc
@@ -201,29 +217,79 @@ export function resolveTestCommand(declared: string | null): TestCommandResoluti
 // fallback existed for — a missing parent branch is now refused before a slot is ever taken — so
 // the fallback is gone rather than kept as a second, divergent answer.
 
-/** The naming convention alone, with no remote check: `task/<parentId>`, or `main` for a top-level task. */
-export function taskBaseBranch(task: Pick<Task, 'parentId'>): string {
-  return task.parentId ? `task/${task.parentId}` : 'main';
+/** The lookup every caller of `taskBaseBranch`/`resolveTaskBase` hands in: the board's task map, or
+ *  the minimal slice of it a test fixture needs — only `declaredBranch` is ever read off an entry. */
+export type DeclaredBranchLookup = Readonly<Record<string, Pick<Task, 'declaredBranch'>>>;
+
+/**
+ * The naming convention: the parent's DECLARED branch when it named one, `task/<parentId>` when it
+ * did not, or `main` for a top-level task. No remote check — see `resolveTaskBase` for that.
+ *
+ * `||`, not `??`: an entry whose `declaredBranch` is `''` reads the same as one that is `null` or
+ * `undefined`. `task-view.ts`'s `parseDeclaredBranch` never actually PRODUCES `''` — an empty or
+ * whitespace-only "Branch:" value already normalizes to `null` there (fix round B1, 2026-09-09;
+ * before that fix, `\s*(.+)` on a blank "Branch:" line silently swallowed the NEXT description line
+ * instead of capturing an empty string, so this `||` was guarding an input that could never arrive).
+ * `||` stays here anyway as the second line of defense for a `DeclaredBranchLookup` entry built by
+ * hand — a test fixture, or any future caller that does not route through the real parser — so this
+ * function cannot be handed an empty string and resolve a base that is itself the empty string.
+ */
+export function taskBaseBranch(
+  task: Pick<Task, 'parentId'>,
+  tasksById: DeclaredBranchLookup,
+): string {
+  if (!task.parentId) {
+    return 'main';
+  }
+  return tasksById[task.parentId]?.declaredBranch || `task/${task.parentId}`;
 }
 
 export type TaskBaseResolution =
-  { kind: 'ok'; branch: string } | { kind: 'missing-parent-branch'; branch: string };
+  | { kind: 'ok'; branch: string }
+  | { kind: 'missing-parent-branch'; branch: string; candidates: readonly string[] };
+
+/**
+ * Whether `branchName` mentions `taskId` as a WHOLE token — never a plain substring. `T-1` is a
+ * literal substring of `T-15`, `T-19` and `T-100`, so `String.includes` would offer every one of
+ * those sibling branches as a "candidate" for T-1's missing base. A boundary is anything that is
+ * NOT an identifier character on the left, and on the right anything that is not a digit — with one
+ * exception: a `.` immediately followed by a digit continues a DOTTED subtask id (`T-4.2` names a
+ * DIFFERENT task than `T-4`), so that is not a boundary either. Case-insensitive: this list is
+ * diagnostic only, read by a PERSON deciding which branch is theirs, and a lower-cased rescue
+ * branch (`wip-t-4-rescue`) is exactly the kind of thing worth surfacing to them.
+ */
+function mentionsIdToken(branchName: string, taskId: string): boolean {
+  const escaped = taskId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![A-Za-z0-9])${escaped}(?!\\d)(?!\\.\\d)`, 'i').test(branchName);
+}
+
+/** Every remote branch that mentions `taskId` as a whole token — see `mentionsIdToken`. */
+function candidateBranches(taskId: string, remoteBranches: readonly string[]): readonly string[] {
+  return remoteBranches.filter((branch) => mentionsIdToken(branch, taskId));
+}
 
 /**
  * `taskBaseBranch` PLUS the remote-existence check. `remoteBranches` is the same live `git branch
  * -r` list `slots.ts`'s `prepareSlot` and `checkParentBranchOnRemote` below both read — a top-level
- * task (no parent) is always `ok`, since `main` is assumed to exist; a subtask is `ok` only when
- * its parent's branch is actually on the remote, and `missing-parent-branch` otherwise.
+ * task (no parent) is always `ok`, since `main` is assumed to exist; a subtask is `ok` only when the
+ * branch `taskBaseBranch` names is actually on the remote. Otherwise `missing-parent-branch`, with
+ * `candidates` naming every OTHER remote branch that mentions the parent's id, for a person to pick
+ * from — step 3 of the resolution chain (see this file's header comment above).
  */
 export function resolveTaskBase(
   task: Pick<Task, 'parentId'>,
+  tasksById: DeclaredBranchLookup,
   remoteBranches: readonly string[],
 ): TaskBaseResolution {
-  const branch = taskBaseBranch(task);
+  const branch = taskBaseBranch(task, tasksById);
   if (!task.parentId || remoteBranches.includes(branch)) {
     return { kind: 'ok', branch };
   }
-  return { kind: 'missing-parent-branch', branch };
+  return {
+    kind: 'missing-parent-branch',
+    branch,
+    candidates: candidateBranches(task.parentId, remoteBranches),
+  };
 }
 
 // ── Permission-rule coverage: the primitive guard 1b and the launch both read ──────
@@ -519,6 +585,13 @@ export const GUARD_WAIT_REASON = {
   NO_FREE_SLOT: 'no-free-slot',
   /** This task's OWN slot still holds work that never reached the remote — see guard 6. */
   PUSH_PENDING: 'push-pending',
+  /**
+   * Guard 4b: this task's PARENT is absent from an INCOMPLETE board read (`Board.complete === false`
+   * and `board.tasksById[task.parentId]` undefined) — the parent's real base branch could not be
+   * determined THIS pass, not "the parent has none". Re-evaluated next pass once a complete read
+   * names it, same as `dependency-not-done`.
+   */
+  PARENT_READ_INCOMPLETE: 'parent-read-incomplete',
 } as const;
 
 export type GuardWaitReason = (typeof GUARD_WAIT_REASON)[keyof typeof GUARD_WAIT_REASON];
@@ -708,12 +781,22 @@ function checkSecurityPathOnLocal(task: Task): GuardResult | null {
   return null;
 }
 
-function missingParentBranchComment(branch: string): string {
+function missingParentBranchComment(
+  branch: string,
+  parentId: string,
+  candidates: readonly string[],
+): string {
+  const candidateLine =
+    candidates.length > 0
+      ? `Ramas remotas que mencionan a ${parentId} y podrían ser la correcta: ${candidates.join(', ')}.`
+      : `Ninguna rama remota menciona a ${parentId} tampoco.`;
   return (
-    `Bloqueado: el padre de esta subtarea no tiene rama publicada en el remoto (${branch} no existe ` +
-    'en origin). El close diferencia el trabajo y abre el PR contra la rama del padre (design.md ' +
-    'decisión (e)) — sin ella, el dispatch fallaría después de ya haber tomado un slot. Una persona ' +
-    `debe crear y empujar ${branch} antes de volver a encolar esta subtarea.`
+    `Bloqueado: el padre de esta subtarea (${parentId}) no tiene rama publicada en el remoto ` +
+    `(${branch} no existe en origin). El close diferencia el trabajo y abre el PR contra la rama del ` +
+    'padre (design.md decisión (e)) — sin ella, el dispatch fallaría después de ya haber tomado un ' +
+    `slot. ${candidateLine} Declara la rama real del padre con una línea "Branch: <nombre>" en su ` +
+    `descripción (catalyst-backlog/SKILL.md), o crea y empuja ${branch} — la convención por defecto — ` +
+    'y vuelve a encolar esta subtarea.'
   );
 }
 
@@ -749,16 +832,37 @@ function missingParentBranchComment(branch: string): string {
  * PARENT's branch is separately missing — this guard, which runs first since it is earlier in the
  * chain). That overlap is acceptable and left as is: both conditions need a person to resolve, and
  * the maintenance sweep retries the push independently of whatever this guard reports meanwhile.
+ *
+ * Fix round B4 (2026-09-09): before T-15's declared-branch chain, this guard never consulted the
+ * board at all — `task/<parentId>` was a pure deduction from the id, so nothing here could be
+ * wrong about a task the board failed to read. T-15 made this guard read `board.tasksById` for the
+ * parent's `declaredBranch`, and that IS something a transient read failure can get wrong:
+ * `dispatch.ts`'s `loadBoard` drops a task whose `backlog task view` threw and reports the whole
+ * read `complete: false`, and `tasksById[parentId]` is `undefined` in EXACTLY that case too — not
+ * only when the parent genuinely declares nothing. Blocking on the deduced fallback then would
+ * instruct a person to push a branch that likely already exists. So the FIRST thing this guard
+ * checks is narrower than "was the board complete": only when the board is incomplete AND this
+ * task's own parent id is unresolved does it wait; a task whose parent WAS read, on an otherwise
+ * incomplete board (some unrelated task's view failed), resolves exactly as it would on a complete
+ * one.
  */
 function checkParentBranchOnRemote(
   task: Task,
+  board: Board,
   remoteBranches: readonly string[],
 ): GuardResult | null {
-  const resolution = resolveTaskBase(task, remoteBranches);
+  if (task.parentId && board.complete === false && !(task.parentId in board.tasksById)) {
+    return wait(GUARD_WAIT_REASON.PARENT_READ_INCOMPLETE);
+  }
+  const resolution = resolveTaskBase(task, board.tasksById, remoteBranches);
   if (resolution.kind === 'missing-parent-branch') {
     return block(
       GUARD_BLOCK_REASON.MISSING_PARENT_BRANCH,
-      missingParentBranchComment(resolution.branch),
+      missingParentBranchComment(
+        resolution.branch,
+        task.parentId as string,
+        resolution.candidates,
+      ),
     );
   }
   return null;
@@ -850,7 +954,7 @@ export function evaluateGuards(
     // own doc comment for why: the security refusal must never be masked by an actionable-looking
     // "push a branch" message, and guard 6's push-pending wait must stay reachable as a wait.
     checkSecurityPathOnLocal(task) ??
-    checkParentBranchOnRemote(task, remoteBranches) ??
+    checkParentBranchOnRemote(task, board, remoteBranches) ??
     checkAttemptsExhausted(task, limits) ??
     checkFreeSlot(task, slots, limits) ?? { kind: 'launch' }
   );
