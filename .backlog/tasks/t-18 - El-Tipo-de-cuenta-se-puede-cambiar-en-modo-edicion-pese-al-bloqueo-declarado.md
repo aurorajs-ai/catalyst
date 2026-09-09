@@ -4,7 +4,7 @@ title: El Tipo de cuenta se puede cambiar en modo edicion pese al bloqueo declar
 status: In Progress
 assignee: []
 created_date: '2026-09-08 15:36'
-updated_date: '2026-09-09 11:50'
+updated_date: '2026-09-09 12:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -214,6 +214,88 @@ fabricar el dano que acabamos de prohibir. La pregunta util es la inversa y es d
 hay ya cuentas SERVICE arrastrando una fila `iam_user` viva? Se preparo la sonda en el scratchpad,
 pero el sandbox bloqueo su ejecucion (lee `.env` y abre conexion a la base de datos). Queda a
 decision del usuario.
+
+## Puertas de verificacion (2026-09-09) — y el fallo BLOQUEANTE que destaparon
+
+Dos revisiones en contexto fresco, independientes entre si. Ambas encontraron EL MISMO fallo.
+
+### Conformidad: APROBADO 5/5
+El revisor de codigo comprobo punto por punto la peticion original del usuario. Lo decisivo: se
+verifico que NO se construyo ningun camino de conversion (sin migracion, sin borrado en cascada de
+`iam_user`, sin endpoint de conversion). Construirlo habria contradicho la decision del usuario.
+
+### BLOQUEANTE — la guarda masiva era esquivable con `limit`/`offset`
+
+La primera version de la guarda masiva leia las filas con `getService.main(queryStatement, ...)`,
+reenviando el statement DEL CLIENTE. Eso es explotable, porque lectura y escritura consumen ese
+statement de forma distinta:
+
+- Lectura (`get` -> `toRqbFindConfig`) SI reenvia `limit`/`offset` al SQL
+  (`packages/core-back/.../drizzle-base.repository.ts:968`).
+- Escritura (`update` -> `compileWhereSql`) solo compila `translation.where`
+  (`drizzle-base.repository.ts:145`). Un `UPDATE ... WHERE` no tiene ventana de paginacion.
+
+La guarda inspeccionaba UNA PAGINA mientras la escritura tocaba el CONJUNTO ENTERO. Exploit
+disponible para cualquiera con `iam.account.update`:
+
+    iamUpdateAccounts(
+      payload: { type: SERVICE }
+      query: { where: { isActive: { eq: true } }, offset: 999999 }
+    )
+
+La lectura vuelve vacia por el offset, la guarda no salta, y el UPDATE convierte TODAS las cuentas
+activas. Es la corrupcion masiva que BR-IAM-ACCOUNT-002 existe para impedir, y sin reparacion
+posible: por decision de producto no hay conversion, asi que el remedio seria borrar y recrear cada
+cuenta.
+
+El orquestador verifico las dos afirmaciones en el codigo de core-back antes de aceptar el hallazgo.
+No se acepto por confianza.
+
+### El arreglo, y por que NO es el que propuso seguridad
+
+Seguridad propuso contar (`IamCountAccountService`). Es seguro, pero un contador devuelve un numero:
+el 409 no puede decir QUE cuenta bloqueo el lote. Quien desactiva 200 cuentas recibe un error sin id,
+sin recuento y sin nada en la propia peticion que identifique la fila. Callejon sin salida.
+
+Se adopto la propuesta del revisor de codigo: una SONDA ACOTADA. Se construye un statement NUEVO
+(no se reenvia el del cliente) con el predicado de discrepancia dentro del `where`
+(`{ and: [where del cliente, { type: { ne: payload.type } }] }`) y `limit: 1` propio.
+
+- Cierra el bypass: la paginacion del cliente nunca se reenvia porque el statement lo construimos
+  nosotros.
+- Mismo coste que contar: materializa UNA fila.
+- Ademas DEVUELVE al infractor, asi que el error lo nombra.
+
+Implementacion: `iam-update-accounts.handler.ts:50-65`. Constructor SIN cambios (no se inyecto nada,
+asi que no hubo riesgo de ciclo de DI). Clave nueva `error.typeImmutableBulk` con `{id}` y `{type}`
+en `es` y `en`. El handler por id NO se toco: lee por clave primaria, nunca fue vulnerable.
+
+### Verificacion por mutacion del arreglo (hecha por el orquestador)
+
+| Mutacion | Resultado |
+| --- | --- |
+| Sonda reenviando `limit`/`offset` del cliente | EXIT=1, caen 3 tests, entre ellos el que reproduce el exploit |
+| Sonda restaurada | 50/50 verde, EXIT=0 |
+
+### Estado final medido
+- backend `pnpm --filter aurora-back test --testPathPatterns 'src/@app/iam/account'`: 6 suites,
+  50 tests, EXIT=0.
+- frontend `ng test --include=...account-form.component.spec.ts`: 45 tests, EXIT=0.
+- `prettier --check` sobre los handlers modificados: EXIT=0.
+- `pnpm br:generate` y `pnpm br:validate`: EXIT=0, 0 errores, 0 warnings.
+- Arbol: 10 modificados + 1 nuevo. Sin ruido.
+
+### No bloqueantes, registrados y NO corregidos a proposito
+- Enviar `type: null` explicito se rechaza bien, pero el mensaje describe un cambio que nadie pidio.
+  Cosmetico.
+- Leer-y-escribir sin transaccion: una fila insertada entre ambos pasos se escaparia. Es el MISMO
+  patron que ya usaba la validacion de unicidad previa; este cambio no introduce nada nuevo.
+- Accesibilidad: `disabled` saca el control del orden de tabulacion, asi que quien navegue por
+  teclado no llegara al campo. `readonly` lo mantendria enfocable, pero Spartan no ofrece esa
+  entrada. Coste real, sin alternativa hoy.
+- Pre-existente, FUERA de alcance: `constraint` es suministrado por el cliente en todas las
+  operaciones de account (`@Args('constraint')`), cuando el contrato del proyecto lo define como
+  ambito de servidor. No hay aislamiento por tenant en account. Merece tarea propia.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
