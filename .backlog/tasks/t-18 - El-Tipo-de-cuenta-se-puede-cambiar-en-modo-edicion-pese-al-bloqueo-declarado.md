@@ -4,7 +4,7 @@ title: El Tipo de cuenta se puede cambiar en modo edicion pese al bloqueo declar
 status: In Progress
 assignee: []
 created_date: '2026-09-08 15:36'
-updated_date: '2026-09-09 12:10'
+updated_date: '2026-09-09 12:26'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -113,10 +113,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -305,5 +305,42 @@ author: orchestrator
 created: 2026-09-09 11:05
 ---
 Alcance ampliado el 2026-09-09, con la tarea todavia en To Do (seccion 11 de catalyst-backlog: en To Do el alcance es moldeable). Motivo: se verifico que el backend acepta el cambio de tipo sin ninguna validacion, asi que arreglar solo el formulario dejaba el defecto vivo por API. Decision del usuario: una cuenta no cambia de tipo; el remedio a un tipo erroneo es borrar y crear. Se anaden backend, i18n y catalogo de reglas a Files to touch. Queda registrado como pendiente APARTE, no en esta tarea: llevar al generador la semantica 'editable solo en creacion', que hoy el esquema Aurora no tiene (readonly:true significa 'nunca editable' y romperia la creacion).
+---
+
+author: orchestrator
+created: 2026-09-09 12:26
+---
+PR #119 abierto contra main: https://github.com/avvale/aurora-catalyst/pull/119
+Commit de2db2e62 en la rama fix/iam-account-type-immutable.
+
+La tarea NO se cierra todavia. Queda abierto el criterio #6 y por tanto la DoD #3.
+
+El criterio #6 cambio de enunciado durante el trabajo, y conviene explicar por que. Pedia medir que
+le pasa a la fila iam_user al convertir una cuenta. Con las guardas puestas esa conversion ya no es
+alcanzable por API, y provocarla a mano seria fabricar el dano que acabamos de prohibir. El
+mecanismo quedo establecido por lectura de codigo y esta escrito en las notas: la fila NO se borra,
+y el bloque que actualiza al usuario todavia se ejecuta en la misma peticion porque lee
+`existing.type`, el valor antiguo.
+
+La pregunta que SI queda util es la inversa, y es de solo lectura: hay ya cuentas SERVICE
+arrastrando una fila iam_user viva, es decir dano ya hecho antes de este arreglo? La sonda esta
+preparada en el scratchpad de la sesion. El sandbox bloqueo su ejecucion porque lee backend/.env y
+abre conexion a la base de datos. No se rodeo el bloqueo. Queda a decision del usuario ejecutarla o
+cerrar el criterio con el analisis de codigo.
+
+TRES PENDIENTES REGISTRADOS Y NO HECHOS A PROPOSITO, cada uno merece tarea propia:
+
+1. `constraint` lo suministra el cliente en TODAS las operaciones de account (`@Args('constraint')`),
+   cuando el contrato del proyecto lo define como ambito de servidor para aislamiento por tenant y
+   filtro de permisos. Es la causa raiz que hizo alcanzable el bypass, y significa que hoy no hay
+   aislamiento por tenant en cuentas mas alla de los permisos planos `iam.account.*`. Es el mas
+   importante de los tres.
+2. El esquema Aurora no tiene el concepto "editable solo en creacion". `readonly: true` significa
+   "nunca editable" y romperia la creacion. Ese hueco es lo que obligo a escribir esta guarda a
+   mano. Llevarlo al generador es un artefacto arquitectonico y exige consentimiento humano
+   explicito (puerta CUARTA del CLAUDE.md raiz).
+3. La seccion 12 del smoke test manual del change `extend-iam-account-form-with-user-and-tooltips`
+   sigue con sus siete items sin marcar, aunque el codigo ya esta en main. De ese hueco salieron
+   T-2 y T-18. Probablemente queden mas.
 ---
 <!-- COMMENTS:END -->
