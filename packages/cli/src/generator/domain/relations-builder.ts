@@ -25,9 +25,11 @@
  * a foreign table (design.md Context — the reason a merged assembly point
  * exists at all). `isCrossBc` is exactly the signal
  * `code-writer.ts::declareBackSchemaInBcRelations` filters on to keep
- * cross-BC entries out of that file until they are routed to the merged
- * assembly point's own upsert (tasks.md group 3) by the generation trigger
- * (tasks.md group 5, not yet wired at the time of this comment).
+ * cross-BC entries out of that file. That same method then routes them to
+ * the merged assembly point's own upsert (tasks.md group 3) through the
+ * bidirectional generation trigger (tasks.md group 5,
+ * `resolveAndUpsertCrossBcRelations` over
+ * `selectRelevantCrossBcCandidates`) — wired, not pending.
  *
  * NOTE: the exact RQB v2 method surface (`r.one.<table>({ from, to })`,
  * `r.many.<table>()`, `.through(...)` for many-to-many via a pivot) is a
@@ -38,7 +40,7 @@
  */
 
 import type { BcRelationEntry, BcRelationsModuleEntry } from '../utils/relations-file.js';
-import type { ModuleDefinitionSchema, Property } from './model.js';
+import type { ModuleDefinitionSchema, Property, RelationshipPivot } from './model.js';
 
 import { toCamelCase, toKebabCase, toPascalCase } from '../utils/string-utils.js';
 import {
@@ -79,6 +81,43 @@ function isSameBoundedContext(schema: ModuleDefinitionSchema, property: Property
 
 function moduleNameFromModulePath(modulePath: string): string {
   return modulePath.split('/').slice(1).join('-');
+}
+
+/** `<bc>/<module>` path of a schema, in the same kebab-case shape `relationship.modulePath` uses. */
+function modulePathOf(schema: ModuleDefinitionSchema): string {
+  return `${toKebabCase(schema.boundedContextName)}/${toKebabCase(schema.moduleName)}`;
+}
+
+/**
+ * The two FK columns of a many-to-many pivot, read off the PIVOT's own
+ * declared `aggregateProperties`: a pivot column IS a declared property, and
+ * the property whose `relationship.modulePath` names a side is that side's
+ * foreign key. Returns `null` per side when the pivot declares nothing that
+ * matches, leaving the caller to fall back.
+ *
+ * Matching is by `modulePath`, never by declaration order — measured
+ * (`cliter/production-planning/production-order-position.aurora.yaml`): that
+ * pivot declares the TARGET's `accountId` first and the owner's
+ * `productionOrderPositionId` second.
+ *
+ * A self-referencing many-to-many points both FKs at the SAME module, so the
+ * target side takes the second match: the own side already claimed the first.
+ */
+function findPivotForeignKeys(
+  pivot: RelationshipPivot,
+  ownModulePath: string,
+  targetModulePath: string,
+): { own: null | string; target: null | string } {
+  const properties = pivot.aggregateProperties ?? [];
+  const own = properties.find((property) => property.relationship?.modulePath === ownModulePath);
+  const target = properties.find(
+    (property) => property.relationship?.modulePath === targetModulePath && property !== own,
+  );
+
+  return {
+    own: own ? toCamelCase(own.name) : null,
+    target: target ? toCamelCase(target.name) : null,
+  };
 }
 
 /**
@@ -226,10 +265,24 @@ function buildRelationEntry(schema: ModuleDefinitionSchema, property: Property):
   if (isDrizzleManyToManyRelation(property)) {
     const pivot = relationship.pivot!;
     const pivotKey = schemaMapKey(pivot.boundedContextName, pivot.moduleName);
-    // Pivot FK columns follow the CLI's naturally-generated names:
-    // `<ownModuleCamel>Id` / `<targetSingularCamel>Id`.
-    const ownFk = `${toCamelCase(schema.moduleName)}Id`;
-    const targetFk = `${toCamelCase(relationship.singularName ?? targetModuleName)}Id`;
+    // Both pivot FK columns come from the PIVOT ITSELF — its declared
+    // properties ARE its columns. Measured defect
+    // (`cliter/reporting/report.aurora.yaml`): `report.favorites` declares
+    // `singularName: favorite` while the pivot's columns are `reportId` and
+    // `accountId`; deriving the target FK from `singularName` emitted
+    // `through(r.reportingReportFavorite.favoriteId)`, a column that does not
+    // exist. `singularName` is a presentation name and was never evidence
+    // about a column.
+    const pivotForeignKeys = findPivotForeignKeys(pivot, modulePathOf(schema), relationship.modulePath);
+    // FALLBACK — only for a pivot that declares NO matching property (an
+    // `aggregateProperties: []` pivot, as several test fixtures and any
+    // future YAML that omits the columns would be). It reproduces the CLI's
+    // naturally-generated names, and it is a GUESS on the target side: it is
+    // right only while `singularName` happens to equal the target module
+    // name. There is no better information available at that point.
+    const ownFk = pivotForeignKeys.own ?? `${toCamelCase(schema.moduleName)}Id`;
+    const targetFk =
+      pivotForeignKeys.target ?? `${toCamelCase(relationship.singularName ?? targetModuleName)}Id`;
     return {
       expression: [
         `r.many.${targetKey}({`,

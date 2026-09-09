@@ -40,7 +40,19 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
   // bcrypt hash, but `IamAccount` declares NO masked-type scalar, so an eager load returns the
   // whole row — `email`, `username` and `dPermissions`, the flattened permission tree — to a
   // caller holding nothing but `hub.app.update`.
-  it('(sec-1) strips DSL `relations` from constraint before calling the find service', async () => {
+  //
+  // EVERY service call, not just the find. Judgment Day round 2: these assertions used to read
+  // only `findByIdService.main.mock.calls` while `updateByIdService.main` receives the same
+  // constraint — deleting `safeConstraint` from the update call left them green. A new service
+  // call that takes the constraint must be added to this collector, or it is unguarded.
+  function constraintsPassedToEveryService(): unknown[] {
+    return [
+      ...findByIdService.main.mock.calls.map((call: unknown[]) => call[1]),
+      ...updateByIdService.main.mock.calls.map((call: unknown[]) => call[1]),
+    ];
+  }
+
+  it('(sec-1) strips DSL `relations` from constraint on every service call', async () => {
     findByIdService.main.mockResolvedValue({ id: APP_ID, code: 'c', name: 'n' });
 
     await handler.main(
@@ -49,12 +61,15 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
       { timezone: 'UTC' },
     );
 
-    for (const call of findByIdService.main.mock.calls) {
-      expect(call[1]).not.toHaveProperty('relations');
+    // two find calls (pre-read + post-write re-read) plus the update call
+    const constraints = constraintsPassedToEveryService();
+    expect(constraints).toHaveLength(3);
+    for (const constraint of constraints) {
+      expect(constraint).not.toHaveProperty('relations');
     }
   });
 
-  it('(sec-2) strips legacy `include` from constraint before calling the find service', async () => {
+  it('(sec-2) strips legacy `include` from constraint on every service call', async () => {
     findByIdService.main.mockResolvedValue({ id: APP_ID, code: 'c', name: 'n' });
 
     await handler.main(
@@ -63,12 +78,14 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
       { timezone: 'UTC' },
     );
 
-    for (const call of findByIdService.main.mock.calls) {
-      expect(call[1]).not.toHaveProperty('include');
+    const constraints = constraintsPassedToEveryService();
+    expect(constraints).toHaveLength(3);
+    for (const constraint of constraints) {
+      expect(constraint).not.toHaveProperty('include');
     }
   });
 
-  it('(pres-1) preserves `where` after stripping the eager-load keys', async () => {
+  it('(pres-1) preserves `where` after stripping the eager-load keys, on every service call', async () => {
     findByIdService.main.mockResolvedValue({ id: APP_ID, code: 'c', name: 'n' });
 
     await handler.main(
@@ -77,7 +94,11 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
       { timezone: 'UTC' },
     );
 
-    expect(findByIdService.main.mock.calls[0][1]).toEqual({ where: { isActive: true } });
+    const constraints = constraintsPassedToEveryService();
+    expect(constraints).toHaveLength(3);
+    for (const constraint of constraints) {
+      expect(constraint).toEqual({ where: { isActive: true } });
+    }
   });
 
   // One it() per immutable field so a single-strip regression pinpoints which field broke.

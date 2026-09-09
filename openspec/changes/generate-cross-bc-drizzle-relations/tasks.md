@@ -186,7 +186,7 @@
 >    so with `relations` stripped the field is never populated; and `accounts` targets `IamAccount`,
 >    not `OAuthApplication`.
 >
-> **One MEDIUM finding, DEFERRED with reason — see AU-20.** A cross-BC to-one relation lets
+> **One MEDIUM finding, DEFERRED with reason — see AU-22.** A cross-BC to-one relation lets
 > `aggregation.groupBy: ['<rel>.<column>']` put a joined column into the SELECT list, keyed by the
 > literal dot-path, which `@Format` then leaves untouched because the key matches no `FieldSchema`
 > entry. Its CLASS is inherited: it already applies to the ~14 pre-existing cross-BC to-one entries.
