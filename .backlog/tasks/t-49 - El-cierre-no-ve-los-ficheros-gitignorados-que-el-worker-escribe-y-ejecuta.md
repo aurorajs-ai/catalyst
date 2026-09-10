@@ -1,10 +1,10 @@
 ---
 id: T-49
 title: El cierre no ve los ficheros gitignorados que el worker escribe y ejecuta
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-10 09:44'
-updated_date: '2026-09-10 10:05'
+updated_date: '2026-09-10 20:38'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -17,7 +17,7 @@ references:
   - T-36
 priority: high
 type: bug
-ordinal: 54000
+ordinal: 1000
 ---
 
 ## Description

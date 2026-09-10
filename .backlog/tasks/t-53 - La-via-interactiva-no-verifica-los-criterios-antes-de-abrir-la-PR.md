@@ -1,10 +1,10 @@
 ---
 id: T-53
 title: La via interactiva no verifica los criterios antes de abrir la PR
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-10 17:26'
-updated_date: '2026-09-10 17:29'
+updated_date: '2026-09-10 20:38'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -64,10 +64,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Comments
@@ -77,5 +77,16 @@ author: orchestrator
 created: 2026-09-10 17:29
 ---
 Evidencia. AC1: CLAUDE.md, vinieta nueva bajo On completion de la Worktree Gate, justo donde el lector esta cuando va a abrir la PR. Manda marcar cada criterio con su evidencia antes de abrirla, y nombra el porque: la via despachada no puede saltarselo porque evaluateAcceptanceGate se niega, y la interactiva no tiene esa puerta. AC2: dos frases exactas. Espejo del packager regenerado, CLAUDE.md identico a su copia en packages/cli/src/templates/monorepo. pnpm test:backlog en 1303/1303. Esta misma tarea estrena la regla: los criterios se marcan ANTES de abrir su PR, no despues.
+---
+
+author: orchestrator
+created: 2026-09-10 20:37
+---
+Definition of Done, con evidencia. DoD1: pnpm test:backlog en 1303/1303. DoD2: no aplica Prettier, el script format solo cubre aurora-back y aurora-front y el diff son dos CLAUDE.md; barrels lint sin hallazgos en los ficheros del diff. DoD3: los dos criterios marcados con su evidencia en el comentario anterior. DoD4: PR 137 abierta contra main, los checks en verde. El commit lleva exactamente dos ficheros, la fuente y su espejo; la salida de compilacion de core-back que aparecia sin commitear era del pnpm install del worktree y quedo revertida.
+---
+
+created: 2026-09-10 20:38
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
