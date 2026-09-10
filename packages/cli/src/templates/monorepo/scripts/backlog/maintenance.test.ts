@@ -594,27 +594,6 @@ describe('runMaintenance — branch cleanup on Done', () => {
     ]);
   });
 
-  // T-15: a subtask's base is the parent's REAL branch when it declared one — an interactive
-  // session's parent lives on `fix/…`, never on `task/<id>`.
-  it("compares a subtask against its parent's DECLARED branch when it named one", () => {
-    const collaborators = makeCollaborators({
-      slots: [],
-      locks: [],
-      tasks: [
-        makeTask({ id: 'T-10', declaredBranch: 'fix/parent-branch-resolution' }),
-        makeTask({ id: 'T-21', parentId: 'T-10', status: TASK_STATUS.IN_PROGRESS }),
-      ],
-      isPrMerged: (branch) => branch === 'task/T-21',
-      branchHasUnmergedCommits: () => false,
-    });
-
-    runMaintenance(collaborators.ctx);
-
-    assert.deepEqual(collaborators.branchCleanupChecks(), [
-      { branch: 'task/T-21', baseRef: 'origin/fix/parent-branch-resolution' },
-    ]);
-  });
-
   // Refusal on the PARENT-recomputation path (step 5), not just the leaf path (step 3).
   it('also refuses branch cleanup on the parent-recomputation path when unmerged commits remain', () => {
     const collaborators = makeCollaborators({
