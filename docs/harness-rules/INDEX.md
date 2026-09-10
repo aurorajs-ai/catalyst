@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm hr:generate`.
 
-- Generado: `2026-09-01T21:24:40.666Z`
-- Reglas totales: **12**
-  - Activas: 11
+- Generado: `2026-09-09T22:39:41.175Z`
+- Reglas totales: **13**
+  - Activas: 12
   - Derogadas: 1
   - Propuestas: 0
-- Archivos: 10
+- Archivos: 11
 
 ## Catálogo
 
@@ -19,6 +19,7 @@
 | `HR-BARRELS-003` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `active` | `informational` | 2026-09-01 | [link](../../cliter/harness-rules/barrels.md) |
 | `HR-BRIDGES-001` | Cross-BC ports y adapters viven en @bridges/ |  |  | `active` | `blocking` | 2026-07-31 | [link](../../cliter/harness-rules/bridges.md) |
 | `HR-CODEGEN-001` | Generated files son editables; .origin reconcilia |  |  | `active` | `blocking` | 2026-05-28 | [link](../../cliter/harness-rules/generated-code.md) |
+| `HR-DOCS-001` | Sin plantilla de regla en el README de orientación |  |  | `active` | `blocking` | 2026-09-10 | [link](../../cliter/harness-rules/docs-location.md) |
 | `HR-FLOWS-001` | Los flujos hand-written siguen barrel-and-spread + un único composite handler |  |  | `active` | `blocking` | 2026-05-29 | [link](../../cliter/harness-rules/protocol-flows.md) |
 | `HR-MODES-001` | Solution mode = YAGNI sobre el campo afectado |  |  | `active` | `informational` | 2026-05-28 | [link](../../cliter/harness-rules/dev-modes.md) |
 | `HR-MODGRAPH-001` | `AuthenticationModule` (y todo módulo en el barrel de `@aurora/decorators`) es HOJA |  |  | `active` | `blocking` | 2026-05-29 | [link](../../cliter/harness-rules/module-graph.md) |

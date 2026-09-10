@@ -1,8 +1,8 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
-  "totalFiles": 10,
-  "totalRules": 12,
-  "activeRules": 11,
+  "totalFiles": 11,
+  "totalRules": 13,
+  "activeRules": 12,
   "derogatedRules": 1,
   "proposedRules": 0,
   "byId": {
@@ -172,6 +172,32 @@
       "state": "active",
       "severity": "informational",
       "last_updated": "2026-05-28"
+    },
+    "HR-DOCS-001": {
+      "id": "HR-DOCS-001",
+      "title": "Sin plantilla de regla en el README de orientación",
+      "filePath": "cliter/harness-rules/docs-location.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "docs/business-rules/README.md",
+        "docs/harness-rules/README.md"
+      ],
+      "keywords": [
+        "documentación de reglas",
+        "rules documentation",
+        "formato de regla",
+        "rule format",
+        "docs location",
+        "duplicación"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-10",
+      "detect": {
+        "pattern": "### Enunciado",
+        "message": "HR-DOCS-001 (blocking): el README de orientación de un catálogo de reglas no reproduce la plantilla de regla. El formato de regla vive en `.claude/skills/<catálogo>-guard/references/format.md` — edítalo ahí y enlaza desde el README, no lo pegues aquí."
+      }
     },
     "HR-CODEGEN-001": {
       "id": "HR-CODEGEN-001",
@@ -519,6 +545,24 @@
     "catalyst-dev-mode": [
       "HR-MODES-001"
     ],
+    "documentación de reglas": [
+      "HR-DOCS-001"
+    ],
+    "rules documentation": [
+      "HR-DOCS-001"
+    ],
+    "formato de regla": [
+      "HR-DOCS-001"
+    ],
+    "rule format": [
+      "HR-DOCS-001"
+    ],
+    "docs location": [
+      "HR-DOCS-001"
+    ],
+    "duplicación": [
+      "HR-DOCS-001"
+    ],
     "archivo generado editable": [
       "HR-CODEGEN-001",
       "HR-MODULES-001"
@@ -783,6 +827,18 @@
       "ruleIds": [
         "HR-MODES-001",
         "HR-CODEGEN-001"
+      ]
+    },
+    {
+      "pattern": "docs/business-rules/README.md",
+      "ruleIds": [
+        "HR-DOCS-001"
+      ]
+    },
+    {
+      "pattern": "docs/harness-rules/README.md",
+      "ruleIds": [
+        "HR-DOCS-001"
       ]
     },
     {
