@@ -4,7 +4,7 @@ title: The close treats an advisory barrels-lint status as a hard failure
 status: In Progress
 assignee: []
 created_date: '2026-09-10 21:52'
-updated_date: '2026-09-10 21:53'
+updated_date: '2026-09-10 22:00'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -50,16 +50,37 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A mechanical check whose exit status is declared advisory does not fail the attempt; the status is recorded in test.log with its label
-- [ ] #2 An exit status the check does not declare advisory still fails the attempt with format-lint-test-failed; covered by a test for BOTH directions on the barrels lint (exit 1 fails, exit 2 passes)
-- [ ] #3 Only the barrels lint declares an advisory status; Prettier and the task test command still fail on any non-zero status, asserted by a test
-- [ ] #4 pnpm test:backlog passes
+- [x] #1 A mechanical check whose exit status is declared advisory does not fail the attempt; the status is recorded in test.log with its label
+- [x] #2 An exit status the check does not declare advisory still fails the attempt with format-lint-test-failed; covered by a test for BOTH directions on the barrels lint (exit 1 fails, exit 2 passes)
+- [x] #3 Only the barrels lint declares an advisory status; Prettier and the task test command still fail on any non-zero status, asserted by a test
+- [x] #4 pnpm test:backlog passes
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+TDD: añadido MechanicalCheck.advisoryStatuses (opcional) y la función pura evaluateMechanicalCheckResult en close.ts; planMechanicalChecks declara advisoryStatuses:[2] solo en el check lint-barrels; el bucle de evaluación en dispatch.ts (formatLintTest) usa esa función en vez de comparar el status a mano, y anota el aviso en test.log. Pruebas nuevas en close.test.ts cubren ambas direcciones (exit 1 falla, exit 2 pasa) y confirman que prettier/test no heredan la tolerancia. Verificado con pnpm test:backlog (1312/1312) y revisión fresca sin defectos.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+AC1: dispatch.ts:1075-1082 — evaluateMechanicalCheckResult marca outcome.advisory; test.log recibe la línea [advisory] "<label>" exited <status>; not failing the attempt. sin fallar el intento. AC2: dispatch.ts:1083-1089 sigue devolviendo format-lint-test-failed cuando outcome.ok es false; probado en ambas direcciones en close.test.ts (exit 1 -> ok:false, exit 2 -> ok:true/advisory:true) contra el check real de lint-barrels. AC3: close.ts:1341-1345 declara advisoryStatuses:[2] SOLO en el check lint-barrels; prettier y el check de test no llevan ese campo, cubierto por una prueba que recorre todos los checks y por una prueba que falla prettier en exit 2. AC4: pnpm test:backlog -> 1312 tests, 0 fallos. Revisión fresca (subagente) sin defectos; conformidad 4/4 confirmada con evidencia file:line. Alcance: solo se tocaron scripts/backlog/close.ts, close.test.ts y dispatch.ts; scripts/harness-rules/lint-barrels.ts no se tocó.
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-10 22:00
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/142
+---
+<!-- COMMENTS:END -->
