@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/tariff/data-access/index.ts"
     },
     {
-      "integrity": "sha1:98cf82da398b185e64b35e4a85304539230763d8",
+      "integrity": "sha1:2c99139916ab1928a08f03ac71ef72db45ff3239",
       "path": "frontend/src/app/domains/admin/apps/biller/tariff/features/tariff-form.component.ts"
     },
     {

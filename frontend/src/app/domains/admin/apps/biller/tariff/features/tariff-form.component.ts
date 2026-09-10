@@ -33,7 +33,7 @@ import { type BillerTariff } from '@src/src/app/aurora.types';
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-3">
           <label hlmFieldLabel>
             {{ t('biller.tariff.Code') }}
             <span
@@ -55,7 +55,7 @@ import { type BillerTariff } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
+        <hlm-field class="col-span-12 md:col-span-9">
           <label hlmFieldLabel>
             {{ t('biller.tariff.Name') }}
             <span
@@ -77,7 +77,7 @@ import { type BillerTariff } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('biller.tariff.FeeAmount') }}
             <span
@@ -101,7 +101,7 @@ import { type BillerTariff } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('biller.tariff.FeeMode') }}
             <span
@@ -141,7 +141,7 @@ import { type BillerTariff } from '@src/src/app/aurora.types';
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('biller.tariff.ValidFrom') }}
             <span
@@ -162,7 +162,7 @@ import { type BillerTariff } from '@src/src/app/aurora.types';
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('biller.tariff.ValidTo') }}
           </label>
@@ -177,7 +177,7 @@ import { type BillerTariff } from '@src/src/app/aurora.types';
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 pt-9 md:col-span-9">
+        <hlm-field class="col-span-12 pt-9 md:col-span-4">
           <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
                reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
                it via closest(label). A static 'for' would WIN over that binding and could
@@ -231,6 +231,10 @@ export class TariffFormComponent {
       feeMode: init?.feeMode ?? null,
       validFrom: toWireDate(init?.validFrom),
       validTo: toWireDate(init?.validTo),
+      // Regen proposes `?? false` here: getPickModelDefault hardcodes 'false' for every
+      // boolean and never reads property.defaultValue (packages/cli property-pick-model.ts,
+      // case 'boolean'). The schema declares defaultValue: true, so that hunk is rejected —
+      // do not accept it on a future reconciliation.
       isActive: init?.isActive ?? true,
     };
   });
