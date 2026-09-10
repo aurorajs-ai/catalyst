@@ -3,10 +3,10 @@ id: T-43
 title: >-
   Un comentario de guards.ts cita un tercer eslabon de resolucion que T-52
   retiro
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-09 22:57'
-updated_date: '2026-09-10 21:04'
+updated_date: '2026-09-10 21:15'
 labels:
   - 'lane:frontier'
   - 'path:direct'
@@ -101,5 +101,10 @@ Ruta del espejo retirada de Files to touch: packages/cli/src/templates/ es salid
 created: 2026-09-10 21:04
 ---
 Evidencia. AC1: scripts/backlog/guards.ts:527 dice ahora 'the remote-existence half of the two-step resolution this file's header describes'; grep 'step [0-9] of the resolution' en scripts/backlog/*.ts no devuelve nada. AC2: espejo regenerado con node scripts/packager/publish.mjs (exit 0), cambio de una linea identica al fuente, sin edicion a mano. AC3: la puerta tsc --noEmit sobre scripts/ queda registrada en la descripcion y en el cuerpo de la PR #139 como decision pendiente de consentimiento; no se ha creado nada. DoD1: pnpm test:backlog 1303 pass / 0 fail. DoD2: scripts/ y packages/cli/src/templates/ estan fuera de PRETTIER_WORKSPACES (close.ts:1194), asi que Prettier no gobierna este diff; lint-barrels solo reporta hallazgos previos en frontend/.../tools.routes.ts, que son el asunto de T-45. DoD4: PR https://github.com/avvale/aurora-catalyst/pull/139 (task/T-43 -> main).
+---
+
+created: 2026-09-10 21:15
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
