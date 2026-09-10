@@ -8,7 +8,7 @@
  * `parseBumpSelection`, `assertPublishablePackage`, `tagNameFor` — move here unchanged, migrated
  * from that file. What is new is `releasePackage`, the shared orchestration both
  * `release-core-back.ts` and `release-core-front.ts` now call instead of duplicating the
- * build → test → bump → commit → tag → publish → push sequence.
+ * build → test → bump → publish → commit → tag → push sequence.
  *
  * `releasePackage` still performs REAL side effects — a git status check, a package.json write —
  * so this is not a pure-function test in the usual sense. What makes it testable without touching
@@ -24,6 +24,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import {
   assertPublishablePackage,
+  assertTagIsFree,
   ensureRegistryAuth,
   parseBumpSelection,
   parseWhoamiUsername,
@@ -387,7 +388,7 @@ describe('releasePackage', () => {
     );
   });
 
-  it('passes --no-git-checks, because this sequence commits+tags before publishing and pushes after', async () => {
+  it('passes --no-git-checks, because publish now runs against a deliberately dirty tree (the bump, uncommitted) and from a feature branch', async () => {
     const { repoRoot, packageDir } = makeCleanRepoWithPackage({
       name: '@aurorajs.dev/core-front',
       version: '2.0.0',
@@ -411,11 +412,10 @@ describe('releasePackage', () => {
     const publishCalls = calls.filter((call) => call.args.includes('publish'));
     assert.ok(
       publishCalls[0]?.args.includes('--no-git-checks'),
-      "publish must pass --no-git-checks — this sequence publishes BEFORE pushing, so pnpm's " +
-        '"no unpushed commits" check can never be satisfied by construction, and this repo ' +
-        "releases from feature branches, so pnpm's branch check would also reject a normal " +
-        'release; assertCleanWorkingTree() above already covers the one check (clean tree) that ' +
-        'is redundant rather than incompatible',
+      'publish must pass --no-git-checks — it now runs BEFORE the commit, against a tree the ' +
+        "version bump has deliberately left dirty, so pnpm's clean-tree check would reject it; " +
+        "and this repo releases from feature branches, so pnpm's branch check would reject a " +
+        'normal release too',
     );
   });
 
@@ -489,11 +489,11 @@ describe('releasePackage', () => {
     );
   });
 
-  it('runs the package prepack script (if declared) before staging and committing, so its regenerated files land in the same commit', async () => {
-    // packages/cli's prepack (`oclif readme --multi`) rewrites tracked README.md/docs/*. Run only
-    // AFTER the tag exists (left to pnpm publish's automatic lifecycle), the rewrite would dirty
-    // the tree post-tag and abort the NEXT release's assertCleanWorkingTree(). Simulated here with
-    // a fixture `prepack` script — the spy never actually runs a shell, only records the call.
+  it('runs the package prepack script (if declared) before publishing and before committing, so its regenerated files reach both', async () => {
+    // packages/cli's prepack (`oclif readme --multi`) rewrites tracked README.md/docs/*. Run
+    // explicitly here, deterministically, its output is on disk in time for both the publish
+    // (below) and the commit (further below) that stages this release. Simulated here with a
+    // fixture `prepack` script — the spy never actually runs a shell, only records the call.
     const { repoRoot, packageDir } = makeCleanRepoWithPackage({
       name: '@aurorajs.dev/catalyst-cli',
       version: '1.1.0',
@@ -518,10 +518,15 @@ describe('releasePackage', () => {
     const prepackIndex = calls.findIndex(
       (call) => call.command === 'pnpm' && call.args.includes('prepack'),
     );
+    const publishIndex = calls.findIndex((call) => call.args.includes('publish'));
     const commitIndex = calls.findIndex((call) => call.args.includes('commit'));
 
     assert.ok(prepackIndex !== -1, 'expected a prepack invocation');
     assert.equal(calls[prepackIndex]?.cwd, packageDir, 'prepack must run from the package directory');
+    assert.ok(
+      prepackIndex < publishIndex,
+      'prepack must run BEFORE publish, so the published tarball includes its regenerated files',
+    );
     assert.ok(
       prepackIndex < commitIndex,
       'prepack must run BEFORE the commit, so any file it regenerates is part of that same commit',
@@ -553,6 +558,243 @@ describe('releasePackage', () => {
 
     const addCall = calls.find((call) => call.command === 'git' && call.args.includes('add'));
     assert.deepEqual(addCall?.args, ['add', packageDir]);
+  });
+
+  // ── publish runs BEFORE the git writes (chore/release-auth-preflight, round 3) ─
+
+  it('publish runs before commit, tag, and both pushes — so a rejected publish leaves nothing to clean up', async () => {
+    // Pins the ORDER itself, not just that publish happens: moving `pnpm publish` back below the
+    // tag (the old, pre-this-change sequence) would leave every other test in this suite green —
+    // none of them assert relative position. This is the one test that would catch that
+    // regression.
+    const { repoRoot, packageDir } = makeCleanRepoWithPackage({
+      name: '@aurorajs.dev/core-front',
+      version: '2.0.0',
+      publishConfig: { access: 'public', directory: 'dist' },
+    });
+
+    const calls: Array<{ command: string; args: string[]; cwd: string }> = [];
+    const run = (command: string, args: string[], cwd: string): void => {
+      calls.push({ command, args, cwd });
+    };
+
+    await releasePackage({
+      repoRoot,
+      slug: 'core-front',
+      packageDir,
+      run,
+      askBumpType: async () => 'patch',
+      probeAuth: alwaysAuthenticated(),
+    });
+
+    const publishIndex = calls.findIndex((call) => call.args.includes('publish'));
+    const commitIndex = calls.findIndex(
+      (call) => call.command === 'git' && call.args.includes('commit'),
+    );
+    const tagIndex = calls.findIndex((call) => call.command === 'git' && call.args.includes('tag'));
+    const pushIndices = calls
+      .map((call, index) => ({ call, index }))
+      .filter(({ call }) => call.command === 'git' && call.args.includes('push'))
+      .map(({ index }) => index);
+
+    assert.notEqual(publishIndex, -1, 'expected a publish invocation');
+    assert.notEqual(commitIndex, -1, 'expected a commit invocation');
+    assert.notEqual(tagIndex, -1, 'expected a tag invocation');
+    assert.equal(pushIndices.length, 2, 'expected both the branch push and the tag push');
+
+    assert.ok(publishIndex < commitIndex, 'publish must run before the commit');
+    assert.ok(publishIndex < tagIndex, 'publish must run before the tag');
+    assert.ok(
+      pushIndices.every((index) => publishIndex < index),
+      'publish must run before both pushes',
+    );
+  });
+
+  it('publish fails: NOTHING is committed, tagged, or pushed, and the thrown message tells the reader the tree carries the bump', async () => {
+    const { repoRoot, packageDir, packageJsonPath } = makeCleanRepoWithPackage({
+      name: '@aurorajs.dev/core-front',
+      version: '2.0.0',
+      publishConfig: { access: 'public', directory: 'dist' },
+    });
+
+    const calls: Array<{ command: string; args: string[]; cwd: string }> = [];
+    const run = (command: string, args: string[], cwd: string): void => {
+      calls.push({ command, args, cwd });
+      if (args.includes('publish')) {
+        throw new Error('[E404] 404 Not Found - PUT https://registry.npmjs.org/...');
+      }
+    };
+
+    await assert.rejects(
+      releasePackage({
+        repoRoot,
+        slug: 'core-front',
+        packageDir,
+        run,
+        askBumpType: async () => 'patch',
+        probeAuth: alwaysAuthenticated(),
+      }),
+      (error: unknown) => {
+        assert.ok(error instanceof Error);
+        assert.match(error.message, /bump/i, 'must tell the reader the tree carries the bump');
+        const escapedPackageDir = packageDir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        assert.match(
+          error.message,
+          new RegExp(`git checkout -- ${escapedPackageDir}`),
+          'must name the concrete restore command',
+        );
+        assert.match(
+          error.message,
+          new RegExp(`git clean -fd ${escapedPackageDir}`),
+          'must also name the companion `git clean -fd` — `checkout` alone only restores TRACKED ' +
+            'files, leaving a newly-created untracked file (e.g. a fresh docs/<command>.md from ' +
+            'prepack) behind to abort the next release (finding G6)',
+        );
+        assert.match(error.message, /registro/i, 'must tell the reader to check the registry first');
+        return true;
+      },
+    );
+
+    assert.ok(
+      !calls.some((call) => call.command === 'git' && call.args.includes('commit')),
+      'no commit must have been made after a failed publish',
+    );
+    assert.ok(
+      !calls.some((call) => call.command === 'git' && call.args.includes('tag')),
+      'no tag must have been created after a failed publish',
+    );
+    assert.ok(
+      !calls.some((call) => call.command === 'git' && call.args.includes('push')),
+      'nothing must have been pushed after a failed publish',
+    );
+    // Finding G4: `runCommand` is a spy that executes nothing, so an implementer could "restore"
+    // the tree by adding `runCommand('git', ['checkout', '--', packageDir], repoRoot)` inside the
+    // catch and this test would stay green on every OTHER assertion — checkout/restore/clean are
+    // none of 'commit', 'tag', or 'push'. This assertion is the one that would catch it, and the
+    // file-content assertion below stays honest only because it is paired with this one.
+    assert.ok(
+      !calls.some(
+        (call) =>
+          call.command === 'git' &&
+          (call.args.includes('checkout') || call.args.includes('restore') || call.args.includes('clean')),
+      ),
+      'no restore command (checkout/restore/clean) must have been run automatically — the bump is left for the human to handle, never auto-discarded',
+    );
+
+    // The bump IS expected to survive — that is the point of this ordering (see finding A: never
+    // auto-restore, a publish can be accepted by the registry and still report failure).
+    const pkgAfter = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8')) as { version?: string };
+    assert.equal(
+      pkgAfter.version,
+      '2.0.1',
+      'the version bump must survive a failed publish — it is not safe to auto-discard',
+    );
+  });
+
+  // ── G1: the tag-collision preflight, restored ──────────────────────────────
+
+  it('an existing git tag aborts the release before anything is built, tested, bumped, published, committed or tagged', async () => {
+    // The severe regression this guards against: after the reorder, `git tag` runs AFTER
+    // `pnpm publish`. Without this preflight, a colliding tag would abort the release with the
+    // version already live on the registry and no way back — worse than the pre-reorder order,
+    // where the tag collision aborted while everything was still reversible.
+    const { repoRoot, packageDir } = makeCleanRepoWithPackage({
+      name: '@aurorajs.dev/core-front',
+      version: '2.0.0',
+      publishConfig: { access: 'public', directory: 'dist' },
+    });
+    // Pre-create the tag this release would produce: patch bump 2.0.0 -> 2.0.1 -> core-front-v2.0.1.
+    execFileSync('git', ['tag', 'core-front-v2.0.1'], { cwd: repoRoot });
+
+    const calls: Array<{ command: string; args: string[]; cwd: string }> = [];
+    const run = (command: string, args: string[], cwd: string): void => {
+      calls.push({ command, args, cwd });
+    };
+
+    await assert.rejects(
+      releasePackage({
+        repoRoot,
+        slug: 'core-front',
+        packageDir,
+        run,
+        askBumpType: async () => 'patch',
+        probeAuth: alwaysAuthenticated(),
+      }),
+      /core-front-v2\.0\.1/,
+    );
+
+    assert.deepEqual(
+      calls,
+      [],
+      'a colliding tag must abort before anything is built, tested, bumped, published, committed, tagged, or pushed',
+    );
+  });
+
+  it('assertTagIsFree treats a non-existent tag as the success path — a free tag never throws', () => {
+    const { repoRoot } = makeCleanRepoWithPackage({
+      name: '@aurorajs.dev/core-front',
+      version: '2.0.0',
+    });
+
+    assert.doesNotThrow(() => assertTagIsFree(repoRoot, 'core-front-v9.9.9-definitely-unused'));
+  });
+
+  // ── G2: a failure AFTER a successful publish must say so explicitly ────────
+
+  it('a failing git commit after a successful publish says the publish already completed and not to re-bump — never the raw git error', async () => {
+    const { repoRoot, packageDir } = makeCleanRepoWithPackage({
+      name: '@aurorajs.dev/core-front',
+      version: '2.0.0',
+      publishConfig: { access: 'public', directory: 'dist' },
+    });
+
+    const calls: Array<{ command: string; args: string[]; cwd: string }> = [];
+    const run = (command: string, args: string[], cwd: string): void => {
+      calls.push({ command, args, cwd });
+      if (command === 'git' && args.includes('commit')) {
+        throw new Error('fatal: unable to write new_index file');
+      }
+    };
+
+    await assert.rejects(
+      releasePackage({
+        repoRoot,
+        slug: 'core-front',
+        packageDir,
+        run,
+        askBumpType: async () => 'patch',
+        probeAuth: alwaysAuthenticated(),
+      }),
+      (error: unknown) => {
+        assert.ok(error instanceof Error);
+        assert.match(
+          error.message,
+          /@aurorajs\.dev\/core-front@2\.0\.1/,
+          'must name the exact package@version that is now live',
+        );
+        assert.match(error.message, /ya se completó|already (completed|published)/i, 'must state plainly that the publish already succeeded');
+        assert.match(error.message, /no.*bumpe|do not re-?bump/i, 'must tell the reader not to re-bump on retry');
+        // The raw reason MAY still appear, labeled ("Motivo original: ..."), same as
+        // `publishFailureMessage` — that is deliberate, for debuggability. What must NOT happen is
+        // the raw error propagating UNWRAPPED (message !== reason alone); the three assertions
+        // above already pin the wrapping — none of them would pass against the bare
+        // "fatal: unable to write new_index file" text a missing try/catch would let through.
+        assert.notEqual(
+          error.message,
+          'fatal: unable to write new_index file',
+          'the guard must not simply re-throw the raw error unwrapped',
+        );
+        return true;
+      },
+    );
+
+    // The publish itself must have run exactly once — this failure is downstream of it, not a
+    // reason to retry the publish.
+    assert.equal(
+      calls.filter((call) => call.args.includes('publish')).length,
+      1,
+      'publish must have run exactly once before the git failure',
+    );
   });
 
   it('does not run prepack for a package that declares none (core-back/core-front)', async () => {
