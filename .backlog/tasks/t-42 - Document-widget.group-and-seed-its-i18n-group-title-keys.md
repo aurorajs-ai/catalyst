@@ -1,10 +1,10 @@
 ---
 id: T-42
 title: Document widget.group and seed its i18n group-title keys
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-09 22:34'
-updated_date: '2026-09-10 22:06'
+updated_date: '2026-09-10 22:16'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -122,5 +122,10 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 created: 2026-09-10 22:06
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/143 (task/T-42 → main). Trabajada en sesión interactiva; los dos bloqueos del intento despachado eran del carril, no de la tarea.
+---
+
+created: 2026-09-10 22:16
+---
+PR #143 fusionada (merge commit `fcfc726e3`, 2026-09-10 22:14 UTC). Worktree `task+T-42` eliminado; rama `task/T-42` borrada en local y en remoto (GitHub ya la había borrado al fusionar). Cerrada a mano con la rama ya eliminada, así que ningún barrido posterior la revierte.
 ---
 <!-- COMMENTS:END -->
