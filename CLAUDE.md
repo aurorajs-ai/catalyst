@@ -124,6 +124,7 @@ For **Medium** and **Complex** tasks — on ANY execution path (superpowers, Ope
 - **Running the app in a worktree:** `pnpm dev:wt` runs the link script, `pnpm install` and `pnpm dev` in sequence, so it is safe as the single entry point.
 - **Working on `packages/cli`:** the root `pnpm install` above does NOT install its dependencies — it is deliberately excluded from workspace membership (D8). Run `pnpm --dir packages/cli install` (or `cd packages/cli && pnpm install`) once per worktree, then `pnpm cli:test`/`pnpm cli:build` from the root, or plain `pnpm test`/`pnpm build` from inside `packages/cli`.
 - On completion: finish with a PR to `main` (follow `superpowers:finishing-a-development-branch`); the verification/security gates below run BEFORE that PR as usual.
+- **Tick every acceptance criterion, with its evidence, BEFORE opening that PR.** A dispatched attempt cannot skip this — `close.ts`'s `evaluateAcceptanceGate` refuses to open a PR while one is unticked — and no such gate stands on the interactive path, so here the tick is yours to make.
 - **Minor** tasks (localized change, 1–2 files) do NOT trigger this proposal — never offer a worktree for them.
 - **Headless execution:** a task dispatched by `scripts/backlog/dispatch.ts` already runs in a reserved worktree slot on its own `task/T-nn` branch. The gate is satisfied by the slot — do not offer it, do not create anything, go straight to the work.
 
