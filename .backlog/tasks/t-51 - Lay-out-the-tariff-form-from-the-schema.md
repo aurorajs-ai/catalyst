@@ -4,7 +4,7 @@ title: Lay out the tariff form from the schema
 status: In Progress
 assignee: []
 created_date: '2026-09-10 14:05'
-updated_date: '2026-09-10 14:17'
+updated_date: '2026-09-10 15:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -19,9 +19,7 @@ references:
 priority: medium
 type: enhancement
 ordinal: 1000
----
-
-## Description
+---## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Lay out the tariff form the same way T-39 laid out the customer form: declare the intent in the schema and regenerate, never by hand-editing the generated component.
@@ -81,9 +79,9 @@ Files to touch:
 - [x] #1 tariff.aurora.yaml declares the layout via widget span and detailSort, with group only if the PR body justifies it
 - [x] #2 Every layout container's spans sum to an exact multiple of 12, so applyAutoExpand widens nothing
 - [x] #3 No field sits alone on a row that its own span leaves two thirds empty
-- [x] #4 If groups are declared, their titles are translated in both es.json and en.json and collide with no field label
-- [x] #5 The .origin hunk changing isActive's default to false is rejected, and a comment beside the line records why
-- [x] #6 Every span in tariff-form.component.ts comes from the regen, not from a hand edit; the only deliberate divergence is the rejected isActive default
+- [ ] #4 If groups are declared, their titles are translated in both es.json and en.json and collide with no field label
+- [ ] #5 The .origin hunk changing isActive's default to false is rejected, and a comment beside the line records why
+- [ ] #6 Every span in tariff-form.component.ts comes from the regen, not from a hand edit; the only deliberate divergence is the rejected isActive default
 <!-- AC:END -->
 
 ## Definition of Done
