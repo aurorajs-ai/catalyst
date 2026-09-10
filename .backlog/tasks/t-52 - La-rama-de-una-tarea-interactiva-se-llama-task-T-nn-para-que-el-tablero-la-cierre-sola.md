@@ -1,10 +1,10 @@
 ---
 id: T-52
 title: El tablero cierra sola una tarea interactiva y registra la URL de su PR
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-10 15:51'
-updated_date: '2026-09-10 15:52'
+updated_date: '2026-09-10 15:57'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -17,7 +17,7 @@ references:
   - T-51
 priority: high
 type: enhancement
-ordinal: 56000
+ordinal: 1000
 ---
 
 ## Description
@@ -47,7 +47,7 @@ La única diferencia es el nombre de la rama.
 
 **Conflicto 2, borrado de rama al cerrar: inofensivo.** Solo ocurre tras fusionar la PR, y `cleanupBranchOnDone` (`maintenance.ts:653`) se niega si la rama lleva commits no alcanzables desde su base, con `true` por defecto si no puede comprobarlo. El borrado local es `git branch -D` en un `try/catch` vacío, y git rechaza borrar una rama checkouteada en otro worktree.
 
-**Decisión ya tomada sobre `Branch:`.** Se CONSERVA el mecanismo que la lee (`taskBaseBranch`/`resolveTaskBase`): hay tareas creadas bajo la regla vieja que la declaran y quitarlo las rompería. Deja de ser el camino recomendado y pasa a ser la salida de emergencia para una rama que no pueda llamarse `task/T-nn`.
+**`Branch:` se RETIRA, no se conserva.** Medido 2026-09-10: CERO tareas la declaran, ni en el tablero activo ni en el archivo. No hay compatibilidad que preservar, y con `task/T-nn` universal el mecanismo pierde su caso de uso: la deducción acierta siempre. Se va entero — `parseDeclaredBranch` (`task-view.ts:423`), el campo `Task.declaredBranch` (`types.ts:118`), su consulta en `taskBaseBranch` (`guards.ts:525`, que queda en `task/<parentId>` a secas), el mensaje del guard 4b que pide declararla (`guards.ts:1163`) y la convención documentada en el skill. `branchFor` (`maintenance.ts:387`) NO se toca: ya deduce `task/<id>` y con esta convención acierta siempre.
 
 ## Parte 2 — el cierre registra la URL de su PR en la tarea
 
@@ -70,6 +70,9 @@ Test command: pnpm test:backlog
 Files to touch:
 - CLAUDE.md
 - .claude/skills/catalyst-backlog/SKILL.md
+- scripts/backlog/guards.ts
+- scripts/backlog/task-view.ts
+- scripts/backlog/types.ts
 - scripts/backlog/README.md
 - scripts/backlog/dispatch.ts
 - scripts/backlog/dispatch.test.ts
@@ -78,12 +81,13 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 La Worktree Gate del CLAUDE.md manda task/T-nn cuando la tarea existe en el tablero, y nombre convencional cuando no hay tarea
-- [ ] #2 El skill catalyst-backlog describe Branch: como salida de emergencia, no como el camino normal, y el mecanismo que lo lee sigue intacto
-- [ ] #3 Ninguna tarea ya creada que declare Branch: cambia de comportamiento
+- [ ] #2 La convencion Branch: queda retirada por completo: parser, campo de Task, su consulta en taskBaseBranch, el mensaje del guard 4b y su documentacion en el skill
+- [ ] #3 branchFor sigue deduciendo task/id, sin cambios
 - [ ] #4 Al abrir la PR, el cierre escribe un comentario en la tarea con su URL, por el canal de escritura del despachador
 - [ ] #5 El comentario se escribe tambien cuando el cierre reutiliza una PR existente, no solo cuando la crea
 - [ ] #6 Un test cubre que el comentario lleva la URL y que se escribe en los dos casos, creada y reutilizada
-- [ ] #7 El README del despachador registra las dos cosas, con la medicion de las ramas que lo demuestra
+- [ ] #7 Los tests que cubren la resolucion de rama base de una subtarea siguen pasando tras retirar Branch:
+- [ ] #8 El README del despachador registra las dos cosas, con la medicion de las ramas que lo demuestra
 <!-- AC:END -->
 
 ## Definition of Done
