@@ -25,8 +25,10 @@ import {
   detachSlot,
   isLockAlive,
   lockFilePath,
+  needsCliInstall,
   needsInstall,
   prepareSlot,
+  provisionCliDependencies,
   provisionSlot,
   readLock,
   refreshHeartbeat,
@@ -514,32 +516,6 @@ describe('resolveBranch', () => {
     assert.equal(result.base, 'origin/task/T-12');
   });
 
-  // T-15: a subtask branches from its parent's REAL branch — an interactive session's worktree
-  // branch, declared via the parent's own "Branch:" description line — not from a deduction of the
-  // parent's id. `tasksById` is optional so every existing fixture above (no board in hand) keeps
-  // resolving `task/<parentId>`, exactly as it always has.
-  it("branches off the parent's DECLARED branch when tasksById carries one, never task/<parentId>", () => {
-    const result = resolveBranch({
-      taskId: 'T-13',
-      parentId: 'T-12',
-      tasksById: { 'T-12': { declaredBranch: 'fix/parent-branch-resolution' } },
-      remoteBranches: ['main', 'fix/parent-branch-resolution'],
-    });
-    assert.deepEqual(result, { ref: 'task/T-13', base: 'origin/fix/parent-branch-resolution' });
-  });
-
-  it("throws naming the DECLARED branch when it is the one missing from the remote", () => {
-    assert.throws(
-      () =>
-        resolveBranch({
-          taskId: 'T-13',
-          parentId: 'T-12',
-          tasksById: { 'T-12': { declaredBranch: 'fix/parent-branch-resolution' } },
-          remoteBranches: ['main'],
-        }),
-      /T-13.*parent branch.*origin\/fix\/parent-branch-resolution/s,
-    );
-  });
 });
 
 // ── G3: which directory holds a task's work ───────────────────────────────────
@@ -914,6 +890,218 @@ describe('provisionSlot', () => {
 
     assert.deepEqual(calls, []);
     assert.deepEqual(result, { created: false, installed: false });
+  });
+
+  // T-50: `provisionSlot` never touches `packages/cli` at all — installing it is
+  // `provisionCliDependencies`'s job, called separately by the caller AFTER `prepareSlot`, never
+  // here. This would fail if a `pnpm --dir packages/cli install`/`pnpm cli:build` call crept back
+  // in, at any point in the sequence — `mentionsPackagesCli` checks each ARG for the substring, not
+  // for an exact array element (see the `mentionsPackagesCli` tests below for why that distinction
+  // matters).
+  it('never runs anything under packages/cli, even when the root install runs', () => {
+    const calls: string[][] = [];
+    provisionSlot({
+      slotPath: '/repo/.claude/worktrees/dispatch-a',
+      repoRoot: '/repo',
+      slotExists: false,
+      needsInstall: true,
+      run: (command, args) => {
+        calls.push([command, ...args]);
+      },
+    });
+
+    assert.equal(
+      mentionsPackagesCli(calls),
+      false,
+      'provisionSlot must never mention packages/cli — that is provisionCliDependencies’s job',
+    );
+  });
+});
+
+/**
+ * A `string[]` array's `.includes` compares EXACT elements, not substrings. Measured:
+ * `[['pnpm','cli:build'],['node','packages/cli/bin/run.js']].every(c=>!c.includes('packages/cli'))`
+ * is `true` — writing the guard above that way would have let `packages/cli/bin/run.js` (a
+ * substring match, never an exact one) slip through silently, contradicting its own comment.
+ */
+function mentionsPackagesCli(calls: readonly string[][]): boolean {
+  return calls.some((call) => call.some((arg) => arg.includes('packages/cli')));
+}
+
+describe('mentionsPackagesCli (guarding the guard above)', () => {
+  it('catches an exact packages/cli argument', () => {
+    assert.equal(mentionsPackagesCli([['pnpm', '--dir', 'packages/cli', 'install']]), true);
+  });
+
+  it('catches a --dir ./packages/cli form (a substring, never an exact element)', () => {
+    assert.equal(mentionsPackagesCli([['pnpm', '--dir', './packages/cli', 'install']]), true);
+  });
+
+  it('catches packages/cli as part of a longer path', () => {
+    assert.equal(mentionsPackagesCli([['node', 'packages/cli/bin/run.js']]), true);
+  });
+
+  it('does not flag unrelated calls', () => {
+    assert.equal(mentionsPackagesCli([['pnpm', 'install'], ['git', 'checkout', '-B', 'main']]), false);
+  });
+});
+
+// T-50: the DECISION lives in this pure function, so a review that inverted a negation in the
+// wiring has something direct to fail against instead of only end-to-end tests.
+describe('needsCliInstall', () => {
+  it('does not install when node_modules is present and the stored hash matches the current one', () => {
+    assert.equal(
+      needsCliInstall({
+        hasCliPackage: true,
+        cliNodeModulesExists: true,
+        storedCliLockfileHash: 'same-hash',
+        currentCliLockfileHash: 'same-hash',
+      }),
+      false,
+    );
+  });
+
+  it('installs when node_modules is missing, even with a matching hash', () => {
+    assert.equal(
+      needsCliInstall({
+        hasCliPackage: true,
+        cliNodeModulesExists: false,
+        storedCliLockfileHash: 'same-hash',
+        currentCliLockfileHash: 'same-hash',
+      }),
+      true,
+    );
+  });
+
+  it("installs when the CLI's own lockfile hash changed, even with node_modules present", () => {
+    assert.equal(
+      needsCliInstall({
+        hasCliPackage: true,
+        cliNodeModulesExists: true,
+        storedCliLockfileHash: 'old-hash',
+        currentCliLockfileHash: 'new-hash',
+      }),
+      true,
+    );
+  });
+
+  // Backward compatibility: a slot registered before `cliLockfileHash` existed reads it as
+  // `undefined`, which differs from any real hash and correctly fires the install once.
+  it('installs when the slot has no stored CLI hash at all (a legacy slot)', () => {
+    assert.equal(
+      needsCliInstall({
+        hasCliPackage: true,
+        cliNodeModulesExists: true,
+        storedCliLockfileHash: undefined,
+        currentCliLockfileHash: 'new-hash',
+      }),
+      true,
+    );
+  });
+
+  // The generated-monorepo case: `packages/cli/src/templates/monorepo/` has no `packages/`
+  // directory of its own and consumes the npm-published `catalyst` binary — this step must not
+  // apply there, regardless of what the other signals say.
+  it('never installs when the repo has no packages/cli of its own, whatever the other signals say', () => {
+    assert.equal(
+      needsCliInstall({
+        hasCliPackage: false,
+        cliNodeModulesExists: false,
+        storedCliLockfileHash: undefined,
+        currentCliLockfileHash: 'new-hash',
+      }),
+      false,
+    );
+  });
+
+  it('never fires on a hash mismatch alone when the current hash could not be read (null)', () => {
+    assert.equal(
+      needsCliInstall({
+        hasCliPackage: true,
+        cliNodeModulesExists: true,
+        storedCliLockfileHash: 'old-hash',
+        currentCliLockfileHash: null,
+      }),
+      false,
+    );
+  });
+});
+
+describe('provisionCliDependencies', () => {
+  it('runs pnpm --dir packages/cli install, from the slot, when needsCliInstall is true', () => {
+    const calls: Array<{ command: string; args: string[]; cwd: string }> = [];
+    const result = provisionCliDependencies({
+      slotPath: '/repo/.claude/worktrees/dispatch-a',
+      hasCliPackage: true,
+      needsCliInstall: true,
+      run: (command, args, cwd) => {
+        calls.push({ command, args, cwd });
+      },
+    });
+
+    assert.deepEqual(calls, [
+      {
+        command: 'rm',
+        args: ['-rf', 'packages/cli/dist'],
+        cwd: '/repo/.claude/worktrees/dispatch-a',
+      },
+      {
+        command: 'pnpm',
+        args: ['--dir', 'packages/cli', 'install'],
+        cwd: '/repo/.claude/worktrees/dispatch-a',
+      },
+    ]);
+    assert.deepEqual(result, { installed: true });
+  });
+
+  // `dist` is gitignored, so `prepareSlot`'s `clean -fd` (no `-x`) never removes it — a worker
+  // that inherits the PREVIOUS occupant's `dist` generates silently wrong code. This must fire
+  // EVERY time packages/cli exists, whether or not the install itself runs.
+  it('removes dist even when no install is needed — a matching hash does not mean a clean dist', () => {
+    const calls: string[][] = [];
+    const result = provisionCliDependencies({
+      slotPath: '/repo/.claude/worktrees/dispatch-a',
+      hasCliPackage: true,
+      needsCliInstall: false,
+      run: (command, args) => {
+        calls.push([command, ...args]);
+      },
+    });
+
+    assert.deepEqual(calls, [['rm', '-rf', 'packages/cli/dist']]);
+    assert.deepEqual(result, { installed: false });
+  });
+
+  it('does nothing at all — no dist removal, no install — when the repo has no packages/cli', () => {
+    const calls: string[][] = [];
+    const result = provisionCliDependencies({
+      slotPath: '/repo/.claude/worktrees/dispatch-a',
+      hasCliPackage: false,
+      needsCliInstall: true,
+      run: (command, args) => {
+        calls.push([command, ...args]);
+      },
+    });
+
+    assert.deepEqual(calls, []);
+    assert.deepEqual(result, { installed: false });
+  });
+
+  it('never builds the CLI — that stays the worker’s job (T-48)', () => {
+    const calls: string[][] = [];
+    provisionCliDependencies({
+      slotPath: '/repo/.claude/worktrees/dispatch-a',
+      hasCliPackage: true,
+      needsCliInstall: true,
+      run: (command, args) => {
+        calls.push([command, ...args]);
+      },
+    });
+
+    assert.ok(
+      calls.every((call) => !call.includes('cli:build')),
+      'provisionCliDependencies must never run the CLI build',
+    );
   });
 });
 

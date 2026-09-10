@@ -240,35 +240,6 @@ export function parseTestCommand(fullText: string): string | null {
   return match ? match[1].trim() : null;
 }
 
-// ── "Branch" convention ────────────────────────────────────────────────────────
-
-/**
- * `[^\S\n]*` — not `\s*` — between the label and the value, the same shape `FILES_TO_TOUCH_LINE`
- * uses: `\s` matches `\n`, so `\s*(.+)` on an EMPTY "Branch:" line would skip the blank line
- * entirely and let `(.+)` capture the next non-blank line instead — a fix-round defect (B1)
- * measured end to end: an empty "Branch:" line followed by "Test command: …" returned the test
- * command's text AS the declared branch.
- */
-const BRANCH_LINE = /^branch:[^\S\n]*(.*)$/im;
-
-/**
- * Reads the `catalyst-backlog` skill's "Branch: <name>" description convention — the FIRST link of
- * `guards.ts`'s base-branch resolution chain (`taskBaseBranch`/`resolveTaskBase`): a person writes
- * this on a PARENT task right after creating its worktree branch, since an interactive session's
- * branch is almost never `task/<id>` (the root `CLAUDE.md`'s Worktree Gate names it by
- * conventional-commit scope instead). `null` when the description declares none, when the line is
- * present but its value is empty or whitespace-only (an empty declaration is not a declaration),
- * or for a declaration that ONLY a worker's own writable sections carry (see `declarationRegion`)
- * — a subtask cannot forge its own parent's branch through its notes, since the parent is a
- * DIFFERENT task the subtask holds no edit grant on, but the same region bound applies here for the
- * same reason it applies to `parseTestCommand`.
- */
-export function parseDeclaredBranch(fullText: string): string | null {
-  const match = BRANCH_LINE.exec(declarationRegion(fullText));
-  const value = match?.[1].trim();
-  return value ? value : null;
-}
-
 // ── Checklists (Acceptance Criteria / Definition of Done) ─────────────────────
 
 export interface ChecklistItem {
@@ -420,7 +391,6 @@ export function parseTaskView(input: ParseTaskViewInput): Task {
     bc: labelValue('bc:'),
     filesToTouch: parseFilesToTouch(output),
     testCommand: parseTestCommand(output),
-    declaredBranch: parseDeclaredBranch(output),
     acceptanceCriteria: parseChecklistItems(output, ACCEPTANCE_CRITERIA_HEADING).map(
       (item) => item.text,
     ),

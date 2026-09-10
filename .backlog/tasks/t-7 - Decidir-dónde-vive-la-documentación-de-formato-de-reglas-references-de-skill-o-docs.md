@@ -3,10 +3,10 @@ id: T-7
 title: >-
   Decidir dónde vive la documentación de formato de reglas: references de skill
   o docs/
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-09-07 23:41'
-updated_date: '2026-09-09 09:22'
+updated_date: '2026-09-10 07:15'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -57,18 +57,59 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Está decidido y escrito qué pieza vive en references de skill y qué en docs/, con el criterio de quién la lee
-- [ ] #2 Ninguna sección de formato queda duplicada entre docs/<x>-rules/README.md y el format.md de su skill, ni en business ni en harness
-- [ ] #3 Los punteros del CLAUDE.md raíz y del README del repositorio apuntan al sitio nuevo
-- [ ] #4 _schema.json sigue donde los scripts lo leen, y pnpm br:validate y pnpm hr:validate pasan
-- [ ] #5 pnpm test:packager pasa y el espejo refleja el estado nuevo
-- [ ] #6 Existe una guardia que detecta una futura duplicación, o está escrito por qué se decidió no tenerla
+- [x] #1 Está decidido y escrito qué pieza vive en references de skill y qué en docs/, con el criterio de quién la lee
+- [x] #2 Ninguna sección de formato queda duplicada entre docs/<x>-rules/README.md y el format.md de su skill, ni en business ni en harness
+- [x] #3 Los punteros del CLAUDE.md raíz y del README del repositorio apuntan al sitio nuevo
+- [x] #4 _schema.json sigue donde los scripts lo leen, y pnpm br:validate y pnpm hr:validate pasan
+- [x] #5 pnpm test:packager pasa y el espejo refleja el estado nuevo
+- [x] #6 Existe una guardia que detecta una futura duplicación, o está escrito por qué se decidió no tenerla
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-10 05:58
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-7/, y con updated_date de hace 8.2h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+
+author: claude-session
+created: 2026-09-10 06:08
+---
+El bloqueo del comentario #1 es un falso positivo del vigilante. No era un `In Progress` huérfano de un despacho muerto: era una sesión interactiva viva, sin lock ni slot porque nunca pasó por el dispatcher. El `updated_date` llevaba 8.2h parado porque esta sesión escribió en el tablero una sola vez, al empezar.
+
+Trabajo terminado. Rama `docs/rules-format-location`, cinco commits, PR https://github.com/avvale/aurora-catalyst/pull/126.
+
+Puertas: `br:validate` 0, `hr:validate` 0, `test:packager` 219/219, `openspec validate --strict` 0, prettier limpio, espejo sin diff al regenerarlo.
+
+Revisión doble a ciegas: cinco hallazgos confirmados por ambos jueces y dos vistos por uno y medidos ciertos. Los siete arreglados; la re-judicatura acotada volvió limpia de los dos jueces.
+
+Sigue `In Progress` a la espera de la revisión de la PR.
+---
+<!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Cerrada. La documentación de formato de reglas vive donde está su lector.
+
+**Criterio.** El formato y el procedimiento bajan a las `references/` de su skill, porque los lee el agente mientras escribe una regla. El mecanismo se queda en `docs/`, porque lo lee quien toca `scripts/`. `_schema.json` no se mueve: lo lee un validador por ruta fija. `INDEX.md` tampoco: lo escribe un generador. Los dos README pasan a mapas de entrada — business 927 → 44 líneas, harness 395 → 39.
+
+**Guardia (#6).** `HR-DOCS-001` en `cliter/harness-rules/docs-location.md`. Entrada de catálogo, no código: el content-guard que ya existía la recoge del índice. Demostrada bloqueando y dejando pasar. Su límite está escrito: solo ve las escrituras de la IA.
+
+**PRD intruso.** `docs/PRD-RELACIONES-CRUZADAS.md` → `.backlog/docs/`. Ocho citas actualizadas; el archivo de OpenSpec conserva la ruta vieja por ser registro histórico.
+
+**Revisión.** Doble a ciegas. Cinco hallazgos confirmados por ambos jueces, dos vistos por uno y medidos ciertos. El más grave era propio: el cambio publicaba la segunda regla con `detect` y dejaba ocho sitios diciendo que solo había una. El arreglo no enumera reglas, hace autoridad al índice generado. Re-judicatura limpia.
+
+**Entrega.** PR #126 mergeada. Cambio archivado en `openspec/changes/archive/2026-09-10-split-rules-docs-by-reader/`, con sus 5 requisitos volcados a `openspec/specs/documentation-conventions/`.
+
+**Aplazado a propósito:** harness sigue sin guía de interpretación de su auditoría, que business sí tiene (`references/audit.md`). Es contenido nuevo, no reubicación.
+<!-- SECTION:FINAL_SUMMARY:END -->

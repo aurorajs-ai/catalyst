@@ -75,10 +75,9 @@ The system SHALL treat the headless orchestrator's dispatcher-acquired worktree 
 satisfying the Worktree Gate, so the headless orchestrator never asks whether to create an
 isolated workspace.
 
-#### Scenario: Headless execution never proposes a worktree
+#### Scenario: Headless execution never creates a worktree of its own
 
-- **WHEN** a headless orchestrator reaches the point in Medium/Complex work where an interactive
-  session would offer a worktree
+- **WHEN** a headless orchestrator reaches the Worktree Gate for work of any tier
 - **THEN** it proceeds directly, since the dispatcher's slot already is that isolated workspace
 
 ### Requirement: Headless orchestrator launch configuration
