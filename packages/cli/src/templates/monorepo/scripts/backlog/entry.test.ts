@@ -33,6 +33,7 @@ import {
   TASK_STATUS,
   TIER,
   type SettingsAllowRule,
+  type SlotInfo,
   type SlotRegistry,
   type Task,
 } from './types.js';
@@ -354,6 +355,13 @@ function makeRunOnceContext(
       calls.push('provisionSlot');
       return slot;
     },
+    // Returns a DISTINCT object from its input — a fake that echoed the same slot back could
+    // never distinguish "the right slot was passed in" from "any slot was passed in", so a test
+    // asserting on the persisted result would pass regardless of what argument reached it.
+    provisionCliDependencies: (slot) => {
+      calls.push('provisionCliDependencies');
+      return { ...slot, cliLockfileHash: 'stub-cli-lockfile-hash' };
+    },
     writeLock: () => calls.push('writeLock'),
     // The default fake still owns the lock: it echoes back what this pass would have written.
     readLock: (taskId) => ({
@@ -608,6 +616,14 @@ describe('runOnce', () => {
       'runGit(clean -fd)',
       'runGit(fetch origin --prune)',
       'runGit(checkout -B task/T-1 origin/main)',
+      // T-50: packages/cli's own dist-removal/install must run AFTER prepareSlot's git sequence
+      // above (never before, never folded into provisionSlot) — this position is what a caller
+      // that put it back before prepareSlot, or dropped it, would break. Its OWN `updateSlots`
+      // write follows immediately: `cliLockfileHash` is persisted only once this call returns —
+      // a SEPARATE write from the one right after `provisionSlot` above, never merged into it,
+      // since the two installs succeed (or fail) at different points in this sequence.
+      'provisionCliDependencies',
+      'updateSlots',
       'writeLock',
       'setInProgress',
       'releaseSingleFlight',
@@ -628,6 +644,43 @@ describe('runOnce', () => {
       'drain',
       'stopHeartbeat',
     ]);
+  });
+
+  // The wiring decision lives here — WHICH slot object reaches `ctx.provisionCliDependencies`,
+  // and whether its RETURN VALUE actually reaches `slots.json`. A fake that echoed its input back
+  // unchanged (the old default mock) could never distinguish a correct call from a wrong one; this
+  // fixture's default mock now returns a DISTINCT object (`cliLockfileHash: 'stub-cli-lockfile-hash'`)
+  // specifically so this assertion means something. This would fail if `entry.ts` called
+  // `ctx.provisionCliDependencies` with the wrong slot, or dropped its return value on the floor
+  // instead of persisting it.
+  it('passes the acquired slot to provisionCliDependencies and persists its returned cliLockfileHash', async () => {
+    const calls: string[] = [];
+    const written: SlotRegistry[] = [];
+    let received: SlotInfo | undefined;
+    const ctx = recordingUpdates(
+      makeRunOnceContext(
+        {
+          tasks: [baseTask()],
+          provisionCliDependencies: (slot) => {
+            received = slot;
+            calls.push('provisionCliDependencies');
+            return { ...slot, cliLockfileHash: 'stub-cli-lockfile-hash' };
+          },
+        },
+        calls,
+      ),
+      written,
+    );
+
+    await runOnce(ctx);
+
+    assert.equal(received?.name, 'dispatch-a', 'must receive the SLOT this task actually acquired');
+    const persisted = written.at(-1)?.slots.find((slot) => slot.name === 'dispatch-a');
+    assert.equal(
+      persisted?.cliLockfileHash,
+      'stub-cli-lockfile-hash',
+      'the CLI hash provisionCliDependencies returned must reach the registry',
+    );
   });
 
   // F2 (T-14 fix round, 2026-09-08): the pair below is what would have caught the F1 mutation —
@@ -1377,6 +1430,26 @@ describe('runOnce — the task branch is checked out in another slot', () => {
 
     assert.ok(calls.includes('runGit(checkout --detach)'), 'the handback must detach the slot');
   });
+
+  // The scenario the two-artifact hash design exists for: this early return happens AFTER
+  // `provisionSlot`'s own `persistSlot` already wrote the root's refreshed `lockfileHash`, but
+  // BEFORE `ctx.provisionCliDependencies` is ever reached — so nothing about `packages/cli` may be
+  // touched or persisted here, and the NEXT pass's `needsCliInstall` must still correctly see the
+  // CLI as not yet installed.
+  it('never touches packages/cli when the branch is already checked out elsewhere', async () => {
+    const calls: string[] = [];
+    const ctx = makeRunOnceContext(
+      { tasks: [baseTask()], branchesCheckedOutElsewhere: ['task/T-1'] },
+      calls,
+    );
+
+    await runOnce(ctx);
+
+    assert.ok(
+      !calls.includes('provisionCliDependencies'),
+      'a branch-in-use handback must never reach the CLI provisioning step',
+    );
+  });
 });
 
 // ── G5: a step between taking the slot and spawning the worker throws ─────────
@@ -1384,6 +1457,7 @@ describe('runOnce — the task branch is checked out in another slot', () => {
 describe('runOnce — the acquisition-to-spawn span aborts cleanly', () => {
   for (const failing of [
     'provisionSlot',
+    'provisionCliDependencies',
     'runGit',
     'beginAttempt',
     'buildPrompt',
@@ -1400,6 +1474,7 @@ describe('runOnce — the acquisition-to-spawn span aborts cleanly', () => {
           {
             tasks: [baseTask()],
             ...(failing === 'provisionSlot' ? { provisionSlot: boom } : {}),
+            ...(failing === 'provisionCliDependencies' ? { provisionCliDependencies: boom } : {}),
             ...(failing === 'runGit' ? { runGit: boom } : {}),
             ...(failing === 'beginAttempt' ? { beginAttempt: boom } : {}),
             ...(failing === 'buildPrompt' ? { buildPrompt: boom } : {}),
