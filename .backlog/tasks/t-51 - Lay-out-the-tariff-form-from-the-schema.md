@@ -77,8 +77,8 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 tariff.aurora.yaml declares the layout via widget span and detailSort, with group only if the PR body justifies it
-- [x] #2 Every layout container's spans sum to an exact multiple of 12, so applyAutoExpand widens nothing
-- [x] #3 No field sits alone on a row that its own span leaves two thirds empty
+- [ ] #2 Every layout container's spans sum to an exact multiple of 12, so applyAutoExpand widens nothing
+- [ ] #3 No field sits alone on a row that its own span leaves two thirds empty
 - [ ] #4 If groups are declared, their titles are translated in both es.json and en.json and collide with no field label
 - [ ] #5 The .origin hunk changing isActive's default to false is rejected, and a comment beside the line records why
 - [ ] #6 Every span in tariff-form.component.ts comes from the regen, not from a hand edit; the only deliberate divergence is the rejected isActive default
