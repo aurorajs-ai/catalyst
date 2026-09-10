@@ -14,6 +14,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  CLAUDE_DIR_SEGMENTS,
   denyWouldRevoke,
   evaluateGuards,
   findPermissionConflict,
@@ -21,6 +22,7 @@ import {
   HUMAN_REVIEW_PATHS,
   isDeadBashRule,
   LOCAL_FORBIDDEN_PATHS,
+  matchesPathSegment,
   resolveTaskBase,
   resolveTestCommand,
   SECURITY_PATH_PATTERNS,
@@ -164,6 +166,13 @@ describe('the split path criteria', () => {
       'scripts/',
       '.git/',
     ]);
+  });
+
+  // A FIFTH list (T-44), read by guard 1d only — see that guard's own describe block below for
+  // the matcher it needs. Anchoring the content here gives the `export` a real reader: nothing
+  // else in this suite imports `CLAUDE_DIR_SEGMENTS` by name.
+  it('CLAUDE_DIR_SEGMENTS holds one entry, a bare segment with no trailing slash', () => {
+    assert.deepEqual(CLAUDE_DIR_SEGMENTS, ['.claude']);
   });
 });
 
@@ -518,6 +527,201 @@ describe('evaluateGuards — guard 1c: a declared hard-list path', () => {
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
       assert.equal(result.reason, 'slot-executed-path');
+    }
+  });
+});
+
+// ── Guard 1d: a declared `.claude/` path blocks in the queue (T-44, 2026-09-10) ────
+//
+// Measured fact this guard is built on: a dispatched worker runs under `--permission-mode
+// dontAsk`. Under that mode, an Edit/Write on ANY path carrying a `.claude/` segment is DENIED
+// with `decision_reason_type: mode`, under EVERY permission rule shape tried (`Edit(./**)`,
+// `Edit(**)`, `Edit(**/.claude/**)`, `Edit(**/.claude/skills/**)`, the exact relative path, the
+// exact absolute path) — `claude -p` probes on a temporary repo, 2026-09-10. Two controls PASS
+// with `Edit(./**)` on the same run (`sub/plain/a.md`, `sub/.hidden/a.md`), so the trigger is the
+// NAME `.claude`, not "hidden directory". Real-world evidence:
+// `.backlog/.dispatch/T-41/intento-1/stream.jsonl` holds three Edit/Write denials on
+// `frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md` and one successful Edit on
+// `frontend/src/main.ts`, in the same run with the same allow list. No lane settings change can
+// fix this — the task must run in an interactive session, which is exactly what guard 1d's
+// comment tells a person to do.
+
+describe('evaluateGuards — guard 1d: a declared ".claude" path', () => {
+  for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
+    it(`blocks a lane:${lane} task declaring a ".claude" file, naming it and the cause`, () => {
+      const claudeFile = '.claude/skills/catalyst-backlog/SKILL.md';
+      const task = baseTask({
+        lane,
+        tier: lane === LANE.LOCAL ? 'minor' : 'medium',
+        filesToTouch: [claudeFile],
+      });
+      const result = evaluateGuards(
+        task,
+        emptyBoard,
+        freeSlots(),
+        DEFAULT_DISPATCH_LIMITS,
+        null,
+        [],
+      );
+      assert.equal(result.kind, 'block');
+      if (result.kind === 'block') {
+        assert.equal(result.reason, 'claude-dir-path');
+        assert.ok(
+          result.comment.includes(claudeFile),
+          'the comment must name the offending declared file',
+        );
+        assert.match(result.comment, /dontAsk/);
+        assert.match(result.comment, /sesión interactiva/i);
+      }
+    });
+  }
+
+  // T-44 round 2 measured `declarationReachesPathPattern` (guard 1c's substring/containment
+  // matcher) wrong for THIS list: its forward direction requires the declaration to literally
+  // contain the pattern text `.claude/`, trailing slash included, so a NESTED directory declared
+  // WITHOUT one — `frontend/.claude`, the exact shape T-41 used — matched neither direction and
+  // sailed straight through the guard. `matchesPathSegment` (a sibling of `matchesBasename`, split
+  // on `/` the same way) replaces it here. Tested directly against the exported matcher, isolated
+  // from guard ORDER: a bare root-level `.claude` also reaches `SLOT_EXECUTED_PATHS` by
+  // containment (`.claude/hooks/`, `.claude/settings.json`, …), so through `evaluateGuards` it is
+  // guard 1c that fires first and reports `slot-executed-path` — see that guard's own describe
+  // block above, which already covers this exact declaration. What matters for guard 1d itself is
+  // that its OWN predicate says true for every one of these five forms, root-level or nested, with
+  // or without a trailing slash — which is what this asserts, unconfounded by which guard wins the
+  // race for the bare case.
+  for (const declared of [
+    'backend/.claude/',
+    'backend/.claude',
+    'frontend/.claude',
+    'frontend/.claude/skills',
+    '.claude',
+  ]) {
+    it(`matchesPathSegment reaches the declared path ${declared}`, () => {
+      assert.equal(matchesPathSegment(declared, CLAUDE_DIR_SEGMENTS), true);
+    });
+  }
+
+  // End to end via `evaluateGuards`, for the forms that reach ONLY guard 1d — a nested `.claude`
+  // never collides with guard 1c's root-anchored hard list, so these confirm the real dispatch
+  // verdict, not just the predicate.
+  const nestedForms = [
+    'backend/.claude/',
+    'backend/.claude',
+    'frontend/.claude',
+    'frontend/.claude/skills',
+  ];
+  for (const declared of nestedForms) {
+    it(`blocks the declared path ${declared}`, () => {
+      const task = baseTask({ filesToTouch: [declared] });
+      const result = evaluateGuards(
+        task,
+        emptyBoard,
+        freeSlots(),
+        DEFAULT_DISPATCH_LIMITS,
+        null,
+        [],
+      );
+      assert.equal(result.kind, 'block');
+      if (result.kind === 'block') {
+        assert.equal(result.reason, 'claude-dir-path');
+      }
+    });
+  }
+
+  // The real-world case that hit: the segment is not at the repo root, and carries no trailing
+  // slash — the full path to the file, not just its containing directory.
+  it('blocks a nested ".claude" path, not only a root-level one', () => {
+    const nestedFile = 'frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md';
+    const task = baseTask({ filesToTouch: [nestedFile] });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'claude-dir-path');
+      assert.ok(result.comment.includes(nestedFile));
+    }
+  });
+
+  // The same round measured a false POSITIVE alongside the false negative above: the substring
+  // matcher blocked `notes.claude/file.md`, which carries no `.claude` path COMPONENT at all —
+  // the text `.claude` is glued to the end of `notes`, not a segment on its own. A near-miss that
+  // merely CONTAINS the letters must pass, on either side of the `/`.
+  const nearMisses = ['src/dotclaude/', 'a/.claudex/', 'my.claude-notes/', 'notes.claude/file.md'];
+
+  for (const nearMiss of nearMisses) {
+    it(`matchesPathSegment does not reach the near-miss ${nearMiss}`, () => {
+      assert.equal(matchesPathSegment(nearMiss, CLAUDE_DIR_SEGMENTS), false);
+    });
+  }
+
+  for (const nearMiss of nearMisses) {
+    it(`does not block the near-miss declared path ${nearMiss}`, () => {
+      const task = baseTask({ filesToTouch: [nearMiss] });
+      const result = evaluateGuards(
+        task,
+        emptyBoard,
+        freeSlots(),
+        DEFAULT_DISPATCH_LIMITS,
+        null,
+        [],
+      );
+      assert.notEqual(result.kind, 'block');
+    });
+  }
+
+  // `baseTask()`'s default `filesToTouch` (`scripts/backlog/guards.ts`) does not even contain
+  // the substring `claude`, so on its own this test cannot tell a correct matcher from a broken
+  // one — a gap T-44 round 2 measured directly (mutating `CLAUDE_DIR_SEGMENTS` to `['claude']`
+  // left every test in this file green). The near-miss fixtures above and the list-content
+  // assertion below are what actually discriminate; this one stays as the ordinary "an unrelated
+  // task launches" case.
+  it('does not block a task with no ".claude" path declared', () => {
+    const result = evaluateGuards(
+      baseTask(),
+      emptyBoard,
+      freeSlots(),
+      DEFAULT_DISPATCH_LIMITS,
+      null,
+      [],
+    );
+    assert.equal(result.kind, 'launch');
+  });
+
+  it('reports missing triage before a declared ".claude" path (guard 1 runs first)', () => {
+    const task = baseTask({ lane: undefined, filesToTouch: ['.claude/skills/x/SKILL.md'] });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'missing-triage');
+    }
+  });
+
+  // The refusal must happen BEFORE a slot is taken: even with zero free slots, the verdict is the
+  // `.claude` block, never the wait-for-slot reason.
+  it('reports the block before a no-free-slot wait, never the other way round', () => {
+    const busySlots: SlotRegistry = {
+      slots: [
+        {
+          name: 'dispatch-a',
+          path: '/slots/a',
+          lane: LANE.LOCAL,
+          taskId: 'T-99',
+          pid: 1,
+          lockfileHash: 'x',
+        },
+      ],
+    };
+    const task = baseTask({ filesToTouch: ['.claude/skills/x/SKILL.md'] });
+    const result = evaluateGuards(
+      task,
+      emptyBoard,
+      busySlots,
+      { ...DEFAULT_DISPATCH_LIMITS, capacity: { [LANE.LOCAL]: 1, [LANE.FRONTIER]: 2 } },
+      null,
+      [],
+    );
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'claude-dir-path');
     }
   });
 });
