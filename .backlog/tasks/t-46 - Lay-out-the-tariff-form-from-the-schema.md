@@ -4,7 +4,7 @@ title: Lay out the tariff form from the schema
 status: In Progress
 assignee: []
 created_date: '2026-09-10 07:15'
-updated_date: '2026-09-10 07:17'
+updated_date: '2026-09-10 07:18'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -74,3 +74,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Diseño: SIN widget.group (7 campos < umbral de 10+ que activa 'visual stress' en catalyst-form-composer-auditor; grupos de 2-3 campos no violan 'over-grouping' pero el propio form-composer ordena usar span+detailSort si no hay 8+ campos con subdominios claros). 3 filas, cada una suma 12: fila1 code(3)+name(9)=identificación; fila2 feeAmount(6)+feeMode(6)=configuración de precio; fila3 validFrom(4)+validTo(4)+isActive(4)=vigencia+estado. Declarar widget.span + widget.detailSort explícitos en las 7 propiedades visibles del YAML (mismo orden natural, pero explícito). Sin grupos -> no hace falta tocar es.json/en.json (las claves de campo ya existen). Regenerar con la CLI del worktree (--force), auditar exit code y git status de biller-icons.providers.ts / biller.navigation.ts, correr origin list. Sin TDD (exención objetiva: cambio puramente declarativo + archivo @aurora-catalyst-generated). Gate de verificación Medium/direct: /code-review con checklist de conformidad contra la descripción de T-46. Sin superficie de seguridad tocada -> sin /security-review.
+<!-- SECTION:PLAN:END -->
