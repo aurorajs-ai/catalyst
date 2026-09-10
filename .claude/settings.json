@@ -199,6 +199,7 @@
       "Bash(pnpm test:packager:*)",
       "Bash(pnpm test:catalyst-regen:*)",
       "Bash(pnpm cli:test:*)",
+      "Bash(pnpm --dir packages/cli install:*)",
       "Bash(node packages/cli/bin/run.js:*)",
       "Bash(pnpm cli:build:*)",
       "Bash(pnpm --filter aurora-back test:*)",
