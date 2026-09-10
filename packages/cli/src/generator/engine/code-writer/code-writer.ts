@@ -1324,33 +1324,6 @@ export class CodeWriter {
       }
     }
 
-    // Group section titles (`widget.group`, form-body.eta) key off the SAME
-    // `t('<bc>.<mod>.<PascalCase(...)>')` shape as a field label above — a group
-    // named after an existing property would silently clobber that field's
-    // label, so a colliding group is skipped and warned instead of seeded.
-    const groupNames = new Set(
-      getFormDetailFieldsProperties(properties)
-        .map((property) => property.widget?.group)
-        .filter((group): group is string => group !== undefined),
-    );
-
-    for (const group of groupNames) {
-      const pascalGroup = toPascalCase(group);
-      const collidesWithFieldLabel = visibleProperties.some(
-        (property) => toPascalCase(property.name) === pascalGroup,
-      );
-      if (collidesWithFieldLabel) {
-        console.warn(
-          `[widget.group] module '${this.moduleName}': group '${group}' would seed i18n key '${pascalGroup}', which collides with an existing field-label key. Skipping group-title seeding — rename the group or the field.`,
-        );
-        continue;
-      }
-
-      if (moduleTranslations[pascalGroup] === undefined) {
-        moduleTranslations[pascalGroup] = pascalGroup;
-      }
-    }
-
     // Per-option i18n keys for enum properties (scalar OR array-of-enum): the
     // enum form widget (partials/fields/enum-field.eta) and the ENUM table
     // cell (EnumCell) both resolve `t('<bc>.<mod>.<Pascal>.<OPTION>')` at
@@ -1413,6 +1386,39 @@ export class CodeWriter {
       const defaultFn =
         NO_RESULTS_FOUND_DEFAULTS[langCode] ?? NO_RESULTS_FOUND_DEFAULTS.en;
       moduleTranslations[noResultsKey] = defaultFn(pluralLower);
+    }
+
+    // Group section titles (`widget.group`, form-body.eta) share ONE flat key
+    // space with field labels, enum options and the module keys above:
+    // `t('<bc>.<mod>.<PascalCase(...)>')`. Seeding them LAST is what makes a
+    // collision harmless — add-if-missing then always finds the other key
+    // already in place, so a group can never take a name away from the key
+    // that owns it.
+    //
+    // The warning is therefore a diagnostic, not a guard. A group named after a
+    // field renders its `<h4>` with that FIELD's translation, which reads as
+    // correct and hides the mistake — so it has to be said out loud.
+    const groupNames = new Set(
+      getFormDetailFieldsProperties(properties)
+        .map((property) => property.widget?.group)
+        .filter((group): group is string => group !== undefined),
+    );
+
+    for (const group of groupNames) {
+      const pascalGroup = toPascalCase(group);
+      const collidesWithFieldLabel = visibleProperties.some(
+        (property) => toPascalCase(property.name) === pascalGroup,
+      );
+      if (collidesWithFieldLabel) {
+        console.warn(
+          `[widget.group] module '${this.moduleName}': group '${group}' resolves to i18n key '${pascalGroup}', which is already the label of the field '${group}'. The section title will render that field's translation — rename the group or the field.`,
+        );
+        continue;
+      }
+
+      if (moduleTranslations[pascalGroup] === undefined) {
+        moduleTranslations[pascalGroup] = pascalGroup;
+      }
     }
 
     // Judgment Day round 1, finding 2: no longer re-sorted — see
