@@ -1,10 +1,10 @@
 ---
 id: T-52
 title: El tablero cierra sola una tarea interactiva y registra la URL de su PR
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-09-10 15:51'
-updated_date: '2026-09-10 15:58'
+updated_date: '2026-09-10 15:59'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -97,3 +97,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-10 15:59
+---
+Bloqueado: la tarea declara "CLAUDE.md", que alcanza ficheros que se ejecutan dentro del slot durante el intento o el cierre (design.md — split-dispatcher-forbidden-paths, decisión 1: la lista no está en función de su severidad sino de si algo los ejecuta). Ese cambio necesita una sesión interactiva — quita la entrada de "Files to touch:" y haz esa parte del trabajo a mano.
+---
+<!-- COMMENTS:END -->
