@@ -4,7 +4,7 @@ title: Clear the 36 backend HR-BARRELS-003 deep-path imports
 status: In Progress
 assignee: []
 created_date: '2026-09-10 21:45'
-updated_date: '2026-09-10 22:29'
+updated_date: '2026-09-10 22:58'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -62,3 +62,18 @@ Files to touch:
 <!-- SECTION:PLAN:BEGIN -->
 Fix 36 HR-BARRELS-003 deep-path imports (no logic change): 28 en @app/biller/billing-run y siblings, 6 en aurora-hub-consumer.adapter (nuevo sub-barrel acotado bajo authentication, sin tocar el barrel raiz), 1 en o-auth-get-jwks (redirigir al sub-barrel domain/ ya existente, preserva el aislamiento ESM/jest), 1 en business-partner-portal-iam-provisioning (el barrel del modulo ya exporta el repo). Delegado a un writer con el algoritmo de lint-barrels.ts inyectado. Gates: pnpm --filter aurora-back test, /code-review con checklist de conformidad, /security-review por tocar authentication y o-auth.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+IMPLEMENTADO (import-specifier only, cero cambio de logica): 22+ hallazgos originales + 5 nuevos (customer/device/service/transit en biller-customer-worker.ts/biller-cycle-worker.ts) resueltos via barrel o sub-barrel. Grupo aurora-hub-consumer.adapter (6 refs cruzadas): resuelto con fix de dos partes (produccion + mocks internos y cruzados apuntan todos al nuevo sub-barrel acotado backend/src/@aurora/modules/authentication/infrastructure/strategies/aurora-hub/index.ts, NO reexportado por el barrel raiz de authentication ni por infrastructure/strategies/index.ts -- verificado por /code-review Angle A). Grupo o-auth-get-jwks: resuelto via el sub-barrel domain/ ya existente (solo exporta resolveAuthenticationMode, cero efectos secundarios, no arrastra jwks-rsa/jose). Grupo business-partner-portal: el barrel de business-partner ya exportaba el repo -- import corregido.
+
+BLOQUEADO -- 14 hallazgos deliberadamente NO corregidos, documentados con comentario en el propio fichero, porque convertirlos a forma barrel causa (o causaria, misma topologia) un ciclo de DI que rompe el arranque de NestJS -- exactamente lo que el AC#3 de esta tarea prohibe introducir:
+- business-partner-portal-iam-provisioning.service.ts:102 y su .spec.ts:41 (2) -- comentario PREEXISTENTE (no tocado por este diff), confirmado por business-partner-portal-iam-provisioning.e2e-spec.ts Scenario 7: el barrel del propio modulo importa de vuelta el servicio de este fichero via el barrel de @app/business-partner-portal/shared, y ademas el @Injectable() decorator captura los tipos de parametros del constructor en frio -- congela en undefined antes de que el barrel cierre.
+- 6 imports a @app/biller/billing-period (rollup.service.ts:19-20, cancel-billing-run handler:16, launch-billing-run handler:14-15, sync-worker.ts:7) -- comentario PREEXISTENTE a esta tarea, misma familia de fallo NestJS documentada in-situ.
+- 6 imports a @app/biller/billing-run-stage (rollup.service.ts:14, retry-billing-run-customer handler:17, billing-run-stage-progress.service.ts x4) -- topologia mutua verificada a mano: billing-run-stage/domain/biller-billing-run-stage.field-schema.ts:5 importa '@app/biller/billing-run' de vuelta, cerrando el mismo ciclo barrel-a-barrel que el caso de billing-period ya probado por e2e. Comentario nuevo anadido citando la linea exacta que cierra el ciclo.
+
+Verificacion: pnpm --filter aurora-back test -> 2232/2233 passed (254/255 suites); el unico fallo (@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts) es de un modulo NO tocado por este diff (git status lo confirma) -- preexistente y no relacionado. pnpm hr:lint-barrels denegado por permisos del carril frontier tanto para mi como para el sub-agente; verificacion via el hook PostToolUse lint-barrels (corre automatico en cada Write/Edit) file-by-file, mas grep manual final -- 0 violaciones fuera de los 14 documentados. /security-review: 0 hallazgos (diff sin logica nueva). /code-review (2 angulos en paralelo, fresh context): 0 hallazgos.
+
+AC#1 NO se puede marcar: literalmente quedan 14 hallazgos HR-BARRELS-003 bajo backend/, todos con severidad informational (no blocking) y todos documentados. Marcarlo como cumplido seria falso. Recomendacion (needs-guidance): aceptar los 14 como excepciones documentadas permanentes (consistente con el precedente ya existente en el propio codigo antes de esta tarea) y cerrar T-54 sobre los ~27 resueltos, o abrir un follow-up separado que re-declare el AC#1 explicitando la excepcion. No hay forma de cerrar el AC#1 tal como esta escrito sin violar el AC#3 de la misma tarea.
+<!-- SECTION:NOTES:END -->
