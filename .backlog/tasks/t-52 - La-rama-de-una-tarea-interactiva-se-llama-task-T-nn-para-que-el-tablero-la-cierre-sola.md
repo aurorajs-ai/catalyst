@@ -4,7 +4,7 @@ title: El tablero cierra sola una tarea interactiva y registra la URL de su PR
 status: Queued
 assignee: []
 created_date: '2026-09-10 15:51'
-updated_date: '2026-09-10 15:57'
+updated_date: '2026-09-10 15:58'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
