@@ -1,6 +1,17 @@
 import { BillerBillingRunStageStageEnum } from '@api/graphql';
-import { BillerBillingInvoiceComposerService } from '@app/biller/billing-run/application/compose';
+import {
+  BillerFindBillingRunByIdService,
+  BillerUpdateAndIncrementBillingRunsService,
+} from '@app/biller/billing-run';
+// Deep-path imports, NOT the `@app/biller/billing-run-error` barrel: billing-run-error's own
+// field-schema (`billing-run-error/domain/biller-billing-run-error.field-schema.ts:5`) imports
+// `@app/biller/billing-run` back. Reachability from billing-run's own barrel is not fully verified
+// for this worker, so this is the same conservative call as the billing-period deep import in
+// `biller-billing-run-rollup.service.ts`.
+import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error/application/get/biller-get-billing-run-errors.service';
+import { BillerUpdateBillingRunErrorsService } from '@app/biller/billing-run-error/application/update/biller-update-billing-run-errors.service';
 import { BillerCalculateInvoiceService } from '@app/biller/billing-run/application/calculate';
+import { BillerBillingInvoiceComposerService } from '@app/biller/billing-run/application/compose';
 import type { BillerBillingInput } from '@app/biller/billing-run/domain';
 import {
   BillerBillingRunRemittanceSettlementService,
@@ -8,16 +19,11 @@ import {
   BillerBillingRunStageProgressService,
   billerDerivePeriodBounds,
 } from '@app/biller/billing-run/shared';
-import { BillerUpdateAndIncrementBillingRunsService } from '@app/biller/billing-run';
-import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error/application/get/biller-get-billing-run-errors.service';
-import { BillerUpdateBillingRunErrorsService } from '@app/biller/billing-run-error/application/update/biller-update-billing-run-errors.service';
-import { BillerFindBillingRunByIdService } from '@app/biller/billing-run';
-import { BillerUpdateChargesService } from '@app/biller/charge/application/update/biller-update-charges.service';
-import { BillerGetChargesService } from '@app/biller/charge/application/get/biller-get-charges.service';
-import { BillerFindCustomerByIdService } from '@app/biller/customer/application/find/biller-find-customer-by-id.service';
-import { BillerGetDevicesService } from '@app/biller/device/application/get/biller-get-devices.service';
-import { BillerGetServicesService } from '@app/biller/service/application/get/biller-get-services.service';
-import { BillerGetTransitsService } from '@app/biller/transit/application/get/biller-get-transits.service';
+import { BillerGetChargesService, BillerUpdateChargesService } from '@app/biller/charge';
+import { BillerFindCustomerByIdService } from '@app/biller/customer';
+import { BillerGetDevicesService } from '@app/biller/device';
+import { BillerGetServicesService } from '@app/biller/service';
+import { BillerGetTransitsService } from '@app/biller/transit';
 import { DRIZZLE_CONNECTION, HandlerMeta } from '@aurorajs.dev/core-back';
 import { BILLING_CUSTOMER_QUEUE, BILLING_INVOICE_QUEUE } from '@config/bullmq';
 import { InjectQueue, OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
@@ -98,9 +104,8 @@ export class BillerCustomerWorker extends WorkerHost {
     const unresolvedErrors = await this.findUnresolvedErrors(runId, customerId);
     const isRetryOfPriorFailure = unresolvedErrors.length > 0;
 
-    const { periodStart, periodEnd, periodStartInstant, periodEndInstant } = billerDerivePeriodBounds(
-      run.period,
-    );
+    const { periodStart, periodEnd, periodStartInstant, periodEndInstant } =
+      billerDerivePeriodBounds(run.period);
 
     const devices = await this.getDevicesService.main({
       where: { customerId: { eq: customerId } },
@@ -173,9 +178,10 @@ export class BillerCustomerWorker extends WorkerHost {
         serviceType: service.serviceType,
         occurredAt: service.occurredAt,
         amount: String(service.amount),
-        discountAmount: service.discountAmount === undefined || service.discountAmount === null
-          ? null
-          : String(service.discountAmount),
+        discountAmount:
+          service.discountAmount === undefined || service.discountAmount === null
+            ? null
+            : String(service.discountAmount),
       })),
       charges: charges.map((charge: (typeof charges)[number]) => ({
         id: charge.id,
@@ -240,16 +246,10 @@ export class BillerCustomerWorker extends WorkerHost {
 
     await this.progressService.completeJob(runId, BillerBillingRunStageStageEnum.CUSTOMER);
 
-    await this.incrementRunService.main(
-      { customersOk: 1 },
-      { where: { id: { eq: runId } } },
-    );
+    await this.incrementRunService.main({ customersOk: 1 }, { where: { id: { eq: runId } } });
 
     if (invoiceId !== undefined) {
-      await this.incrementRunService.main(
-        { invoicesCreated: 1 },
-        { where: { id: { eq: runId } } },
-      );
+      await this.incrementRunService.main({ invoicesCreated: 1 }, { where: { id: { eq: runId } } });
     } else if (!isRetryOfPriorFailure) {
       // A FRESH customer with nothing to bill resolves its own reserved INVOICE slot directly —
       // no invoice job will ever be enqueued for it (design F5's reserved-slot accounting).
@@ -285,9 +285,14 @@ export class BillerCustomerWorker extends WorkerHost {
   }
 
   @OnWorkerEvent('failed')
-  async onWorkerFailed(job: Job<BillerCustomerJobPayload> | undefined, error: Error): Promise<void> {
+  async onWorkerFailed(
+    job: Job<BillerCustomerJobPayload> | undefined,
+    error: Error,
+  ): Promise<void> {
     if (!job?.data?.runId) {
-      this.logger.error(`[BillerCustomerWorker] onWorkerFailed: job has no runId. error=${error.message}`);
+      this.logger.error(
+        `[BillerCustomerWorker] onWorkerFailed: job has no runId. error=${error.message}`,
+      );
       return;
     }
 

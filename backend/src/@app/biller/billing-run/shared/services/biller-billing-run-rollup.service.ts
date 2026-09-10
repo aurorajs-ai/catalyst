@@ -1,6 +1,21 @@
 import { BillerBillingRunStateEnum } from '@api/graphql';
-import { BillerFindBillingRunByIdService, BillerUpdateBillingRunByIdService } from '@app/biller/billing-run';
+import {
+  BillerFindBillingRunByIdService,
+  BillerUpdateBillingRunByIdService,
+} from '@app/biller/billing-run';
+// Deep import, NOT the `@app/biller/billing-run-error` barrel: billing-run-error's own field-schema
+// (`billing-run-error/domain/biller-billing-run-error.field-schema.ts:5`) imports
+// `@app/biller/billing-run` back, and this service is reachable from billing-run's own barrel graph
+// (via `.../cancel-billing-run/...handler.ts` → `@app/biller/billing-run/shared`) — same DI-cycle
+// boot-failure family as the billing-period deep import below.
 import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error/application/get/biller-get-billing-run-errors.service';
+// Deep import, NOT the `@app/biller/billing-run-stage` barrel: this service is reachable from
+// billing-run's own barrel graph (via `.../cancel-billing-run/...handler.ts` →
+// `@app/biller/billing-run/shared`), and
+// `billing-run-stage/domain/biller-billing-run-stage.field-schema.ts:5` imports
+// `@app/biller/billing-run` back — importing the billing-run-stage BARREL here would close that
+// cycle. Same DI-cycle boot-failure family as the billing-period deep import right below — see its
+// comment.
 import { BillerGetBillingRunStagesService } from '@app/biller/billing-run-stage/application/get/biller-get-billing-run-stages.service';
 // Deep imports, NOT the `@app/biller/billing-period` barrel: that barrel closes an import cycle
 // through this module, and a cycle makes the constructor's design:paramtypes metadata resolve to

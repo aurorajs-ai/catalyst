@@ -1,4 +1,10 @@
 import { BillerBillingRunErrorStageEnum, BillerBillingRunStageStageEnum } from '@api/graphql';
+// Deep import, NOT the `@app/biller/billing-run-error` barrel: billing-run-error's own field-schema
+// (`billing-run-error/domain/biller-billing-run-error.field-schema.ts:5`) imports
+// `@app/biller/billing-run` back. Its siblings (`biller-customer-worker.ts`,
+// `biller-remittance-worker.ts`, `biller-billing-run-rollup.service.ts`) use the same barrel and
+// were reverted for the same reason — consistent deep-path here even though this file's own
+// reachability from billing-run's barrel is not verified either way.
 import { BillerCreateBillingRunErrorService } from '@app/biller/billing-run-error/application/create/biller-create-billing-run-error.service';
 import { BillerBillingRunStageProgressService } from '@app/biller/billing-run/shared';
 import { uuid } from '@aurorajs.dev/core-back';

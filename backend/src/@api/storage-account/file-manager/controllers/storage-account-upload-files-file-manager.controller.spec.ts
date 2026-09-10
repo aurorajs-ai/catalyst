@@ -1,27 +1,29 @@
 // See storage-account-copy-file-manager.controller.spec.ts header — same
 // documented "Jest + @Auth ESM limitation" workaround.
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
+jest.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
+  AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
+    getPassportOptions() {
+      return { jwtFromRequest: () => null, secretOrKey: 'mock' };
+    }
+    validate(): Promise<Record<string, never>> {
+      return Promise.resolve({});
+    }
+  },
+}));
 
-import { StorageAccountFileManagerFile, StorageAccountFileManagerService } from '@app/storage-account/file-manager';
+import {
+  StorageAccountFileManagerFile,
+  StorageAccountFileManagerService,
+} from '@app/storage-account/file-manager';
 import { BadRequestException } from '@nestjs/common';
 
 import { StorageAccountMulterFile } from '../shared';
 import { StorageAccountUploadFilesFileManagerController } from './storage-account-upload-files-file-manager.controller';
 
 describe('StorageAccountUploadFilesFileManagerController', () => {
-  const fileManagerService = { uploadFiles: jest.fn() } as unknown as StorageAccountFileManagerService;
+  const fileManagerService = {
+    uploadFiles: jest.fn(),
+  } as unknown as StorageAccountFileManagerService;
   let controller: StorageAccountUploadFilesFileManagerController;
 
   const multerFiles: StorageAccountMulterFile[] = [
@@ -64,8 +66,14 @@ describe('StorageAccountUploadFilesFileManagerController', () => {
     const result = await controller.uploadFiles(multerFiles, payloadRaw);
 
     expect(fileManagerService.uploadFiles).toHaveBeenCalledWith([
-      expect.objectContaining({ id: 'uuid-1', file: expect.objectContaining({ filename: 'one.txt' }) }),
-      expect.objectContaining({ id: 'uuid-2', file: expect.objectContaining({ filename: 'two.txt' }) }),
+      expect.objectContaining({
+        id: 'uuid-1',
+        file: expect.objectContaining({ filename: 'one.txt' }),
+      }),
+      expect.objectContaining({
+        id: 'uuid-2',
+        file: expect.objectContaining({ filename: 'two.txt' }),
+      }),
     ]);
     expect(result).toBe(uploaded);
   });

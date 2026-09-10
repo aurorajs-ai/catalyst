@@ -3,13 +3,29 @@
  * @source cliter/biller/billing-run.aurora.yaml
  */
 import { BillerBillingRunStateEnum } from '@api/graphql';
-import { BillerFindBillingRunByIdService, BillerUpdateBillingRunByIdService } from '@app/biller/billing-run';
+import {
+  BillerFindBillingRunByIdService,
+  BillerUpdateBillingRunByIdService,
+} from '@app/biller/billing-run';
 import { billerDerivePeriodBounds } from '@app/biller/billing-run/shared';
+// Deep import, NOT the `@app/biller/billing-period` barrel: billing-period's own field-schema
+// imports `@app/biller/billing-run` back, and this handler is reachable from billing-run's own
+// barrel (`billing-run/index.ts` imports it directly). Importing the billing-period barrel here
+// risks the same DI-cycle boot failure documented at `biller-billing-run-rollup.service.ts`'s
+// billing-period import ("nest build stays green; only booting the module finds it").
 import { BillerDeleteBillingPeriodsService } from '@app/biller/billing-period/application/delete/biller-delete-billing-periods.service';
-import { BillerUpdateChargesService } from '@app/biller/charge/application/update/biller-update-charges.service';
+import { BillerUpdateChargesService } from '@app/biller/charge';
+// Deep import, NOT the `@app/biller/invoice` barrel: invoice's own field-schema
+// (`invoice/domain/biller-invoice.field-schema.ts:5`) imports `@app/biller/billing-run` back, and
+// this handler is reachable from billing-run's own barrel — same DI-cycle boot-failure family as
+// the billing-period import above.
+import { BillerDeleteInvoiceLinesService } from '@app/biller/invoice-line';
 import { BillerDeleteInvoicesService } from '@app/biller/invoice/application/delete/biller-delete-invoices.service';
 import { BillerGetInvoicesService } from '@app/biller/invoice/application/get/biller-get-invoices.service';
-import { BillerDeleteInvoiceLinesService } from '@app/biller/invoice-line/application/delete/biller-delete-invoice-lines.service';
+// Deep import, NOT the `@app/biller/remittance` barrel: remittance's own field-schema
+// (`remittance/domain/biller-remittance.field-schema.ts:5`) imports `@app/biller/billing-run` back,
+// and this handler is reachable from billing-run's own barrel — same DI-cycle boot-failure family
+// as the billing-period import above.
 import { BillerDeleteRemittancesService } from '@app/biller/remittance/application/delete/biller-delete-remittances.service';
 import { DRIZZLE_CONNECTION, HandlerMeta } from '@aurorajs.dev/core-back';
 import { ConflictException, Inject, Injectable } from '@nestjs/common';
