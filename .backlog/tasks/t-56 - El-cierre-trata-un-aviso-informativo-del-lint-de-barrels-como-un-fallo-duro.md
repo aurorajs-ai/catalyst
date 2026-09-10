@@ -1,10 +1,10 @@
 ---
 id: T-56
 title: The close treats an advisory barrels-lint status as a hard failure
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-10 21:52'
-updated_date: '2026-09-10 21:52'
+updated_date: '2026-09-10 21:53'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
