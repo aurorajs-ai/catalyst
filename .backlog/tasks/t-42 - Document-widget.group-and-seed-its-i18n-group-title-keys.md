@@ -1,10 +1,10 @@
 ---
 id: T-42
 title: Document widget.group and seed its i18n group-title keys
-status: Blocked
+status: To Do
 assignee: []
 created_date: '2026-09-09 22:34'
-updated_date: '2026-09-09 23:24'
+updated_date: '2026-09-10 21:36'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -16,7 +16,7 @@ references:
   - T-39
 priority: medium
 type: feature
-ordinal: 48000
+ordinal: 9500
 ---
 
 ## Description
