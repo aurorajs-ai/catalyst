@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-08 15:33'
-updated_date: '2026-09-09 17:32'
+updated_date: '2026-09-10 15:52'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -19,7 +19,7 @@ references:
   - 'https://github.com/avvale/aurora-catalyst/pull/123'
 priority: high
 type: bug
-ordinal: 1000
+ordinal: 750
 ---
 
 ## Description
@@ -87,6 +87,11 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 ---
 
 created: 2026-09-09 17:32
+---
+Done escrito a mano revertido a In Progress: la rama task/T-15 existe pero GitHub no reporta su PR como mergeada (estado: sin PR).
+---
+
+created: 2026-09-10 15:52
 ---
 Done escrito a mano revertido a In Progress: la rama task/T-15 existe pero GitHub no reporta su PR como mergeada (estado: sin PR).
 ---
