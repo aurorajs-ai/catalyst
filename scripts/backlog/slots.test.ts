@@ -516,32 +516,6 @@ describe('resolveBranch', () => {
     assert.equal(result.base, 'origin/task/T-12');
   });
 
-  // T-15: a subtask branches from its parent's REAL branch — an interactive session's worktree
-  // branch, declared via the parent's own "Branch:" description line — not from a deduction of the
-  // parent's id. `tasksById` is optional so every existing fixture above (no board in hand) keeps
-  // resolving `task/<parentId>`, exactly as it always has.
-  it("branches off the parent's DECLARED branch when tasksById carries one, never task/<parentId>", () => {
-    const result = resolveBranch({
-      taskId: 'T-13',
-      parentId: 'T-12',
-      tasksById: { 'T-12': { declaredBranch: 'fix/parent-branch-resolution' } },
-      remoteBranches: ['main', 'fix/parent-branch-resolution'],
-    });
-    assert.deepEqual(result, { ref: 'task/T-13', base: 'origin/fix/parent-branch-resolution' });
-  });
-
-  it("throws naming the DECLARED branch when it is the one missing from the remote", () => {
-    assert.throws(
-      () =>
-        resolveBranch({
-          taskId: 'T-13',
-          parentId: 'T-12',
-          tasksById: { 'T-12': { declaredBranch: 'fix/parent-branch-resolution' } },
-          remoteBranches: ['main'],
-        }),
-      /T-13.*parent branch.*origin\/fix\/parent-branch-resolution/s,
-    );
-  });
 });
 
 // ── G3: which directory holds a task's work ───────────────────────────────────
