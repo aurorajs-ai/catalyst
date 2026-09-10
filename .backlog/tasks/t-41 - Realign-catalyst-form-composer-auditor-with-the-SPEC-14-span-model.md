@@ -1,10 +1,10 @@
 ---
 id: T-41
 title: Realign catalyst-form-composer-auditor with the SPEC-14 span model
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-09 22:33'
-updated_date: '2026-09-10 06:22'
+updated_date: '2026-09-10 07:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -91,3 +91,9 @@ created: 2026-09-10 06:22
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/127 (task/T-41 -> main). Los 4 criterios marcados con evidencia en las notas. Queda en In Progress hasta el merge.
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Realineada la skill catalyst-form-composer-auditor con SPEC-14. La skill documentaba calculateFieldColSpan, gridMode y SPAN_TABLE sobre tiers compact/medium/full en rejillas grid-2/grid-6/grid-12; ninguno existe en packages/cli/src, asi que el checklist del juez 1 habria marcado como violacion cada span que el generador emite. Ahora documenta el modelo real: rejilla uniforme de 12 columnas (FORM_GRID_CLASS en form-body.eta), widget.span resuelto por resolveFieldSpan sobre getDefaultSpan con clamp a [1,12], la pasada applyAutoExpand por contenedor, y el agrupado por widget.group/widget.tab. cardMaxWidth se CONSERVA bajo encabezado corregido: es real, independiente del sistema de tiers retirado, y solo aplica a view-frame.eta sin pestanas (ausente en view-frame-tabbed.eta y en dialog-frame.eta). Reescritos los tres prompts de juez para que citen helpers existentes. Espejo del packager regenerado con node scripts/packager/frontend/application.mjs, nunca a mano. Verificacion: pnpm cli:test 2605 passing exit 0; prettier --check pasa en los dos ficheros fuente (fallaba tambien en la version base, corregido con --write); diff -rq fuente vs espejo sin salida; grep de terminos muertos vacio en fuente y espejo. Una revision en contexto fresco verifico cada afirmacion contra property-width.ts y los partials/form/*.eta, y cazo dos usos vivos de 'tier' en lineas que la reescritura no habia tocado (SKILL.md:258 y SKILL.md:490), corregidos. PR https://github.com/avvale/aurora-catalyst/pull/127 mergeada en main (a9c4099). Ejecutada en sesion interactiva porque el carril frontier no puede editar rutas bajo .claude/ (medido; seguimiento en T-44). Pendiente ajeno detectado y encolado: T-45.
+<!-- SECTION:FINAL_SUMMARY:END -->
