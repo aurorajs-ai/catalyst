@@ -61,7 +61,8 @@ First identify which **route** applies.
 | **Edit the catalog**               | A convention genuinely changed and the rule must be derogated/replaced                           | Derogate + create a new rule with a NEW id; `pnpm hr:generate && hr:validate` |
 
 There IS a `/harness-rules:audit` command (read-only health/drift: script
-sections A-B + LLM section E — see `references/enforcement.md`). There is **no**
+sections A-B + LLM section E — see `references/enforcement.md`; to READ its
+report finding by finding, `references/audit.md`). There is **no**
 `/harness-rules:document` or `/harness-rules:promote` command, by design: HR are
 not bootstrapped from an aggregate's code, nor crystallized per-change. Beyond
 audit, HR enforcement is the prompt-time injection + propose-time detection +
@@ -179,6 +180,9 @@ Read the reference file that applies:
   how to create/derogate/modify a rule) → `references/format.md`.
 - **The three activation layers + advisory-vs-content-blocked split** →
   `references/enforcement.md`.
+- **How to read the `/harness-rules:audit` report** (what each section means,
+  what each drift finding means, and the concrete action it asks for — including
+  why check 1a fails the audit and 1b does not) → `references/audit.md`.
 
 For a first-time orientation map (what the catalog is, a file table, the
 command table, and pointers to the rest), read `docs/harness-rules/README.md`.
@@ -220,7 +224,9 @@ It carries no format content and no procedure content — those live in
 The only HR slash command is **`/harness-rules:audit`** (read-only health/drift:
 script sections A-B + LLM section E; not exposed as a `pnpm hr:*` alias — run via
 the slash command or `npx tsx scripts/harness-rules/audit.ts`, `--json` for
-tooling). `/harness-rules:document` and `/harness-rules:promote` do NOT exist by
+tooling). To interpret the report it produces — every section, every drift
+finding, and the action each one asks for — read `references/audit.md`.
+`/harness-rules:document` and `/harness-rules:promote` do NOT exist by
 design (HR are not bootstrapped from code / not crystallized per-change). Operate
 the catalog with the pnpm scripts:
 
