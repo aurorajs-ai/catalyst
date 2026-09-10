@@ -1,10 +1,10 @@
 ---
 id: T-45
-title: Resolve HR-BARRELS-003 on CLI-generated routes files
+title: HR-BARRELS-003 misfires on Angular lazy-route imports
 status: To Do
 assignee: []
 created_date: '2026-09-10 06:55'
-updated_date: '2026-09-10 21:39'
+updated_date: '2026-09-10 21:44'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -13,7 +13,7 @@ labels:
 dependencies: []
 references:
   - T-41
-priority: medium
+priority: high
 type: bug
 ordinal: 4750
 ---
@@ -21,64 +21,48 @@ ordinal: 4750
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-pnpm hr:lint-barrels exits 2 with five HR-BARRELS-003 findings in frontend/src/app/domains/admin/apps/tools/tools.routes.ts (lines 169, 176, 183, 190, 197), covering custom-field-entity, custom-field-definition and custom-field-option.
+HR-BARRELS-003 fires on Angular lazy-route imports, where the barrel form it demands is architecturally impossible. Carve the exception into the linter and the rule catalog.
 
-That file carries the @aurora-catalyst-generated header with @source cliter/tools, so the fix does NOT belong in the emitted file — the next catalyst generate would overwrite it. The linter already classifies these findings in a [generado] bucket and fails the whole run anyway. That is the real defect: a gate that always fires tells nobody anything, and it currently blocks the barrels lint for every branch, whether or not the branch touches routes.
+MEASURED ON A CLEAN main, 2026-09-10: `pnpm hr:lint-barrels` exits 2 with 292 HR-BARRELS-003 findings. Only manual findings reach the exit code — `computeExitCode` skips `isGenerated` (lint-barrels.ts:768) and `main()` feeds it `manualFindings` alone (lines 958-967) — so the 237 `[generado]` findings are already suppressed and are NOT the cause of the exit code. The 55 manual findings are. This corrects the original description of this task, which blamed the generated file.
 
-Settle between the two real options with evidence, then implement the one chosen:
+THE DEFECT. Five of those 55 findings sit on a dynamic `import()` inside a route definition:
 
-1. The routes template under packages/cli emits barrel imports, so generated code satisfies the rule like hand-written code does.
-2. HR-BARRELS-003 does not apply to generated files, and the linter stops failing on the [generado] bucket.
+  frontend/src/app/domains/admin/apps/queue-manager/queue-manager.routes.ts:8,13
+  frontend/src/app/domains/admin/apps/reporting/reporting.routes.ts:9,13,18
 
-Option 2 is cheaper and matches the proportionality principle — enforcement covers architectural integrity, not the shape of codegen output. Option 1 makes the generated tree consistent with the rule everyone else follows. Do not assume: decide with the reason recorded.
+Angular emits one chunk per route only when the specifier names one concrete component file. Routing that import through `<bc>/<module>/index.ts` would pull the whole module into an eager chunk — the exact regression the parent change `reduce-frontend-eager-payload`, which introduced HR-BARRELS-003, was built to prevent. So the barrel form the rule demands cannot apply here, and a per-component micro-barrel would satisfy the linter's letter against its own intent.
 
-Caveat for the executor: scripts/harness-rules/ is in the dispatch guard's refused paths, so option 2 CANNOT be implemented by a dispatched worker. If the decision lands on option 2, report needs-guidance instead of editing there.
+The same import shape produces all 237 `[generado]` findings in `tools.routes.ts`, so this carve-out clears both surfaces at once and `packages/cli` needs NO change. Option 1 of the original description (emit barrel imports from the routes template) is therefore rejected: it would be architecturally wrong, not merely more expensive.
 
-Test command: pnpm cli:test
+WHY IT IS WORTH FIXING, not merely tidy. The close runs the barrels linter scoped to the attempt's own changed files (`planMechanicalChecks`, close.ts:1299-1309) and fails the attempt on ANY non-zero status (`dispatch.ts:1078`, `format-lint-test-failed`). `computeExitCode` returns 2 for an informational finding, so a dispatched task that merely touches a `*.routes.ts` file loses its whole attempt over an import Angular requires. Pre-existing debt in files the attempt does not touch is not affected, which is why the remaining 50 findings are hygiene and this one is a blocker.
+
+SCOPE THE EXCEPTION BY THE IMPORT FORM, NEVER BY THE FILE NAME. A `*.routes.ts` file also carries ordinary static imports, and those stay violations: `reporting.routes.ts:2-3` import resolvers by deep path and must be fixed by exporting them from their module barrel. They belong to the follow-up debt task, not here. A blanket per-file exemption would wrongly clear them.
+
+NOT DISPATCHABLE, ON EITHER LANE. `scripts/harness-rules/` is on the close's hard path list (`SLOT_EXECUTED_PATHS`): the barrels lint runs `tsx scripts/harness-rules/lint-barrels.ts` from inside the slot, so guard 1c blocks this task in the queue. Work it in an interactive session, on a `task/T-45` worktree.
+
+Test command: pnpm test:catalog
 
 Files to touch:
-- packages/cli/src/templates/codegen/
+- scripts/harness-rules/lint-barrels.ts
+- scripts/harness-rules/lint-barrels.test.ts
+- cliter/harness-rules/barrels.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 pnpm hr:lint-barrels exits 0 on a clean checkout
-- [ ] #2 The chosen option is recorded with its reason, next to the code that implements it
-- [ ] #3 If the routes template changed, a regenerated tools.routes.ts imports through barrels and pnpm cli:test still passes
+- [ ] #1 A dynamic import() inside a route definition produces no HR-BARRELS-003 finding, and a static deep-path import in the SAME file still produces one; both directions covered by a test in scripts/harness-rules/lint-barrels.test.ts
+- [ ] #2 pnpm hr:lint-barrels reports zero findings for queue-manager.routes.ts and for the generated tools.routes.ts, and still reports reporting.routes.ts:2-3 (the static resolver imports)
+- [ ] #3 HR-BARRELS-003 in cliter/harness-rules/barrels.md records the exception and its reason (per-route code splitting) in both Casos exhaustivos and Anchor patterns
+- [ ] #4 pnpm test:catalog passes
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [x] #1 Scoped tests pass with the command declared in the task
-- [x] #2 Prettier and barrels lint pass on the diff
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
-
-## Implementation Plan
-
-<!-- SECTION:PLAN:BEGIN -->
-Investigated HR-BARRELS-003 on frontend/src/app/domains/admin/apps/tools/tools.routes.ts (generated by packages/cli's routes template). Read lint-barrels.ts, its test suite, the PostToolUse hook, and .husky/pre-commit to establish ground truth on how generated-file findings are handled today, then evaluated Option 1 (fix the template) vs Option 2 (rule/linter should not apply here). Conclusion: Option 2. Angular's loadComponent()/import() lazy-route pattern requires a deep-path specifier pointing at the concrete feature component file -- that is how per-route code-splitting works. Routing that import through the module barrel (or module's index.ts) would bundle the whole module eagerly for every route, undoing the exact optimization the reduce-frontend-eager-payload change (which introduced HR-BARRELS-003) was built to deliver. So Option 1 is not a cheaper-vs-more-correct tradeoff -- it is architecturally wrong for this file shape. Reporting needs-guidance because implementing Option 2 requires editing scripts/harness-rules/lint-barrels.ts (or its rule-catalog scope), which is in the dispatch guard's refused paths per this task's own caveat, and I could not empirically re-verify the current exit code myself (lane Bash permissions only allow the declared test command, pnpm cli:test; every other invocation, including pnpm hr:lint-barrels itself, was denied).
-<!-- SECTION:PLAN:END -->
-
-## Implementation Notes
-
-<!-- SECTION:NOTES:BEGIN -->
-DECISION: Option 2 (HR-BARRELS-003 does not architecturally apply to CLI-generated *.routes.ts lazy-load imports). Reason recorded here per AC #2.
-
-Evidence:
-1. frontend/src/app/domains/admin/apps/tools/tools.routes.ts uses Angular's loadComponent: () => import('./<module>/features/<x>.component') for EVERY route. This is Angular's mandated lazy-route shape: the specifier must resolve to one concrete file so the bundler emits one chunk per route. Importing the module's barrel (index.ts) instead would pull every component of that module into one eager chunk for any route referencing it.
-2. That is exactly the regression the parent change reduce-frontend-eager-payload (openspec/changes/archive/2026-09-01-..., which introduced HR-BARRELS-003) was built to prevent for @aurora -- applying the same barrel-only rule to route-level lazy imports would reintroduce an eager-bundle problem in a different surface.
-3. A per-component micro-barrel (wrapping each feature component in its own folder+index.ts just to satisfy the file-vs-folder heuristic in classifyImport()) would satisfy the linter's letter but not its intent (hiding real implementation detail behind a real public surface) -- lint-satisfying theater, not a fix.
-4. Cross-checked whether this is already handled: computeExitCode() in scripts/harness-rules/lint-barrels.ts has a documented D7 rule -- generated-file findings NEVER contribute to the exit code (tested at lint-barrels.test.ts:840-842, 'violacion de fichero generado -> exit 0'). main() feeds computeExitCode only from manualFindings, excluding generatedFindings entirely (lines ~952-967). The PostToolUse hook (.claude/hooks/lint-barrels.ts:204) returns silently on any generated file. .husky/pre-commit (lines 78-81) explicitly treats exit code 2 as non-blocking. So the 'gate that always fires' symptom described in the task is, per current code+tests, already suppressed at every enforcement surface I could read -- I could not find the bug that would make pnpm hr:lint-barrels return a non-zero exit code purely from this generated file today.
-
-BLOCKER for finishing this task as a dispatched worker:
-- I could not run pnpm hr:lint-barrels myself to empirically confirm AC #1 either way: this lane's Bash permission only allows the exact declared test command (pnpm cli:test); every other invocation (pnpm hr:lint-barrels, grep, cat) was denied.
-- If a real gate failure does reproduce, or if the rule catalog / linter genuinely needs a documented carve-out for *.routes.ts lazy-route imports, the fix belongs in scripts/harness-rules/lint-barrels.ts and/or cliter/harness-rules/barrels.md -- scripts/harness-rules/ is explicitly in the dispatch guard's refused paths per this task's own caveat.
-- I did NOT touch packages/cli/src/templates/codegen/: implementing Option 1 there would be building the wrong fix per the reasoning above, so I left it alone rather than force a change I believe is architecturally incorrect.
-
-No acceptance criteria checked -- no implementation was made. Escalating as needs-guidance for a human to confirm the Option 2 decision and either (a) re-verify the current pnpm hr:lint-barrels exit code outside this sandbox, or (b) make the scripts/harness-rules/ change themselves, or (c) hand this back to a worker/lane that can touch that path.
-<!-- SECTION:NOTES:END -->
 
 ## Comments
 
@@ -93,5 +77,10 @@ Quedan criterios sin marcar con evidencia:
 Rama: task/T-45
 Log: .backlog/.dispatch/T-45/intento-1/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-10 21:43
+---
+Reescrita 2026-09-10 tras medir el linter en un main limpio. La premisa original era falsa: el exit 2 lo producen 55 hallazgos MANUALES, no el fichero generado (computeExitCode ya excluye los generados, lint-barrels.ts:768). El alcance real es un carve-out de HR-BARRELS-003 para el import() dinamico de una ruta lazy, que afecta por igual al codigo generado y al escrito a mano. Rechazada la Opcion 1 (plantilla del CLI). La deuda restante (50 hallazgos) sale a T-54 y T-55. La tarea NO es despachable: scripts/harness-rules/ esta en la lista dura.
 ---
 <!-- COMMENTS:END -->
