@@ -1,10 +1,10 @@
 ---
 id: T-51
 title: Lay out the tariff form from the schema
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-10 14:05'
-updated_date: '2026-09-10 14:07'
+updated_date: '2026-09-10 14:08'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -18,7 +18,7 @@ references:
   - T-50
 priority: medium
 type: enhancement
-ordinal: 9500
+ordinal: 1000
 ---
 
 ## Description
