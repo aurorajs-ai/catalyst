@@ -1,10 +1,10 @@
 ---
 id: T-46
 title: Lay out the tariff form from the schema
-status: Blocked
+status: To Do
 assignee: []
 created_date: '2026-09-10 07:15'
-updated_date: '2026-09-10 07:23'
+updated_date: '2026-09-10 07:39'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -16,7 +16,7 @@ references:
   - T-39
 priority: medium
 type: enhancement
-ordinal: 1000
+ordinal: 9500
 ---
 
 ## Description
