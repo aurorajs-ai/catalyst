@@ -27,6 +27,8 @@ import {
   ghEnv,
   loadBoard,
   parseReleaseSlotArg,
+  readCliLockfileHash,
+  readLockfileHash,
   realBacklog,
   realGh,
   realGit,
@@ -38,6 +40,7 @@ import {
 } from './dispatch.js';
 import { type SingleFlightResult } from './entry.js';
 import { REMOTE_BRANCH_DELETE_RESULT } from './maintenance.js';
+import { computeLockfileHash } from './slots.js';
 import {
   EXECUTION_PATH,
   LANE,
@@ -174,6 +177,69 @@ describe('findSlotPathForTask', () => {
 
   it('returns null — never the main checkout — when slots.json does not exist yet', () => {
     assert.equal(findSlotPathForTask(checkoutWithRegistry(null), 'T-1'), null);
+  });
+});
+
+// T-50: `readLockfileHash` covers ONLY the root `pnpm-lock.yaml`, never `packages/cli`'s own
+// lockfile too. The two installs are
+// decided and persisted at different points in the dispatch sequence (the root's before
+// `prepareSlot`, the CLI's only after its own install succeeds, later in the same pass, past an
+// early `branch-in-use` return), so one digest could not honor either success moment correctly:
+// a slot could read as "CLI installed" the moment the ROOT's lockfile alone moved, or the reverse.
+describe('readLockfileHash', () => {
+  function repoWithRootLockfile(content: string): string {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-lockfile-repo-'));
+    fs.writeFileSync(path.join(root, 'pnpm-lock.yaml'), content);
+    return root;
+  }
+
+  it('hashes the root pnpm-lock.yaml alone', () => {
+    const root = repoWithRootLockfile('lockfileVersion: 9.0\npackages: {}\n');
+    assert.equal(readLockfileHash(root), computeLockfileHash(path.join(root, 'pnpm-lock.yaml')));
+  });
+
+  it('is unaffected by packages/cli/pnpm-lock.yaml — changing it must not change this hash', () => {
+    const root = repoWithRootLockfile('lockfileVersion: 9.0\npackages: {}\n');
+    const before = readLockfileHash(root);
+
+    fs.mkdirSync(path.join(root, 'packages', 'cli'), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, 'packages', 'cli', 'pnpm-lock.yaml'),
+      'lockfileVersion: 9.0\npackages: { cli: 1 }\n',
+    );
+
+    assert.equal(readLockfileHash(root), before);
+  });
+
+  it('returns null when the root lockfile cannot be read', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-lockfile-repo-'));
+    assert.equal(readLockfileHash(root), null);
+  });
+});
+
+describe('readCliLockfileHash', () => {
+  it("hashes packages/cli's OWN lockfile, independent of the root's", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-cli-lockfile-repo-'));
+    fs.writeFileSync(path.join(root, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\npackages: {}\n');
+    fs.mkdirSync(path.join(root, 'packages', 'cli'), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, 'packages', 'cli', 'pnpm-lock.yaml'),
+      'lockfileVersion: 9.0\npackages: { cli: 1 }\n',
+    );
+
+    assert.equal(
+      readCliLockfileHash(root),
+      computeLockfileHash(path.join(root, 'packages/cli/pnpm-lock.yaml')),
+    );
+  });
+
+  // The generated-monorepo case: callers are expected to gate on `hasCliPackage` before calling
+  // this at all, but the function itself must still degrade gracefully rather than throw.
+  it('returns null — never throws — when packages/cli has no lockfile of its own', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-cli-lockfile-repo-'));
+    fs.writeFileSync(path.join(root, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\npackages: {}\n');
+    assert.doesNotThrow(() => readCliLockfileHash(root));
+    assert.equal(readCliLockfileHash(root), null);
   });
 });
 
