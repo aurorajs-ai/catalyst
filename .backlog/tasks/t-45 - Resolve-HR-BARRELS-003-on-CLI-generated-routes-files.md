@@ -4,7 +4,7 @@ title: HR-BARRELS-003 misfires on Angular lazy-route imports
 status: In Progress
 assignee: []
 created_date: '2026-09-10 06:55'
-updated_date: '2026-09-10 22:14'
+updated_date: '2026-09-10 22:42'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -50,10 +50,11 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A dynamic import() inside a route definition produces no HR-BARRELS-003 finding, and a static deep-path import in the SAME file still produces one; both directions covered by a test in scripts/harness-rules/lint-barrels.test.ts
-- [ ] #2 pnpm hr:lint-barrels reports zero findings for queue-manager.routes.ts and for the generated tools.routes.ts, and still reports reporting.routes.ts:2-3 (the static resolver imports)
-- [ ] #3 HR-BARRELS-003 in cliter/harness-rules/barrels.md records the exception and its reason (per-route code splitting) in both Casos exhaustivos and Anchor patterns
-- [ ] #4 pnpm test:catalog passes
+- [ ] #1 A dynamic import() inside a route definition produces no HR-BARRELS finding, and a static deep-path import in the SAME file still produces one; both directions covered by a test in scripts/harness-rules/lint-barrels.test.ts
+- [ ] #2 pnpm hr:lint-barrels reports zero dynamic-import() findings in queue-manager.routes.ts and in the generated *.routes.ts files, and STILL reports the static resolver imports (reporting.routes.ts:2-3 and their generated equivalents)
+- [ ] #3 HR-BARRELS-003 is marked derogated and HR-BARRELS-004 is its active successor, recording the exception and its reason (per-route code splitting) in its Enunciado, its Casos exhaustivos and its Anchor patterns; pnpm hr:validate passes
+- [ ] #4 After the derogation the linter still enforces the rule: the manual finding count stays at 50, proving the runtime rule lookup was repointed at HR-BARRELS-004 and check-active did not silently disable the check
+- [ ] #5 pnpm test:catalog, pnpm test:hooks and pnpm test:backlog pass
 <!-- AC:END -->
 
 ## Definition of Done
@@ -92,5 +93,10 @@ Bloqueado: la tarea declara "scripts/harness-rules/lint-barrels.ts", que alcanza
 created: 2026-09-10 22:14
 ---
 Respondido: el bloqueo no es un error de la tarea, es su premisa. T-45 declara scripts/harness-rules/ a proposito y por eso NO se despacha; la propia descripcion lo dice. Se trabaja en sesion interactiva sobre un worktree task/T-45, que es lo que empieza ahora. No re-encolar.
+---
+
+created: 2026-09-10 22:42
+---
+AC corregidos 2026-09-11 con el usuario. #2: la redaccion anterior (cero hallazgos en tools.routes.ts) era inalcanzable, porque los imports estaticos de resolvers deben seguir reportandose y eximirlos exigiria una exencion por nombre de fichero, prohibida por el propio brief. #3: pasa a la forma derogacion 003 -> 004, decidida por el usuario. #4 es nuevo y fija la trampa medida: el linter lee el estado de la regla del catalogo, asi que derogar sin repuntar la busqueda apagaria el check en silencio.
 ---
 <!-- COMMENTS:END -->
