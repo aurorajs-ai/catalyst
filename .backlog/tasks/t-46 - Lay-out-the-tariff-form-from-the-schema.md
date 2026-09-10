@@ -1,10 +1,10 @@
 ---
 id: T-46
 title: Lay out the tariff form from the schema
-status: Queued
+status: To Do
 assignee: []
 created_date: '2026-09-10 07:15'
-updated_date: '2026-09-10 13:24'
+updated_date: '2026-09-10 13:26'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -16,7 +16,7 @@ references:
   - T-39
 priority: medium
 type: enhancement
-ordinal: 1000
+ordinal: 9500
 ---
 
 ## Description
@@ -28,7 +28,13 @@ The tariff form declares no `widget` at all, so every span falls back to `getDef
 
 HEAD START: attempt 1 of this task already committed the schema edit to the branch `task/T-46` — the three-row design below, with no `widget.group`. Read it, judge it on its merits, and keep or change it. Regenerating and reconciling is the ONLY step still missing.
 
-Attempts 1 and 2 both blocked on a bad instruction in THIS description, now corrected: it told the worker to build and run the CLI out of its own slot, which the lane refuses by design (a command that runs a file the worker can rewrite is arbitrary execution). Use the global `catalyst` binary, which the lane grants — see the regeneration step below.
+Three attempts blocked on the environment, never on the work. What each one hit, and what closed it:
+
+1. Attempts 1 and 2: neither `pnpm cli:build` nor `node packages/cli/bin/run.js` was on the lane's allow list. Both are granted now (PR #133).
+2. Attempt 3: the description was corrected to the global `catalyst` binary instead. The permission was granted, but the command failed with exit 127 — `/Users/carlos/Library/pnpm/bin` is not on the PATH the worker inherits from the dispatcher, and `dontAsk` refuses an absolute path or an inline PATH rewrite.
+3. Neither path could have worked anyway: the slot had no `packages/cli/node_modules` and no `dist`, because the slot's root install does not reach a package that is not a workspace member. Provisioning installs the dependencies now (PR #134).
+
+Use the slot's OWN CLI — see the regeneration step below. Do not use the global `catalyst` binary: it resolves to the MAIN checkout's `packages/cli`, so it can never reflect this slot's sources, and it is not on the worker's PATH.
 
 DESIGN DECISION YOU MUST MAKE, not assume: the form has 7 visible fields (code, name, feeAmount, feeMode, validFrom, validTo, isActive). The form-composer skill flags visual stress for a FLAT form of 10+ fields and calls a group of one field over-structure. Seven fields sit below that line, so `widget.group` may well be the wrong tool here and plain `span` + `detailSort` the right one. Decide with the skill in hand and state the reason in the PR body. Do not copy the customer form's five-group shape just because it exists.
 
@@ -52,13 +58,16 @@ REJECT ONE HUNK OF THE REGEN PROPOSAL — this is not optional, and the generato
 
 `getPickModelDefault` (`packages/cli/src/generator/domain/property-pick-model.ts`, the `case 'boolean'` branch) returns a hardcoded `'false'` for EVERY boolean and never reads `property.defaultValue`. The tariff schema declares `defaultValue: true` on `isActive`, so accepting that hunk would make every new tariff inactive — a behaviour change wearing the clothes of a layout change. Accept the span hunks, reject this one, and leave a short comment beside the line saying why, so the next reconciliation does not accept it by reflex. Do NOT fix the generator in this task.
 
-Regenerate with the global binary:
+Regenerate with the slot's own CLI, in two steps and in this order:
 
-    catalyst generate front module --name=biller/tariff --force
+    pnpm cli:build
+    node packages/cli/bin/run.js generate front module --name=biller/tariff --force
 
-`--force` is mandatory or the regen is a silent no-op. Do NOT try to build or run the CLI out of the slot (`pnpm cli:build`, `node packages/cli/bin/run.js`): the lane denies both on purpose, and the denial is not a bug to work around.
+The build is not optional and it is not a cache warm-up. Provisioning removes `packages/cli/dist` on every acquisition, precisely so no slot inherits the build output of whatever task ran there before — a `dist` from another task would generate this module with THAT task's templates, silently. So `bin/run.js` will fail outright until you build. The dependencies are already installed by provisioning; you do not install anything.
 
-The global binary runs the MAIN checkout's `packages/cli/dist`, not the slot's sources. That is correct for this task, which changes no generator code. If the emitted output looks like it came from an older generator — a span the current `property-width.ts` would not produce — stop and report `status: needs-guidance` rather than committing it; a stale `dist` needs a person, not a workaround.
+`--force` is mandatory or the regen is a silent no-op.
+
+Both commands are granted to this lane. If either is denied, that is a real finding: stop and report `status: needs-guidance` with the denial, rather than looking for a way around it.
 
 Afterwards audit the exit code, check `git status` for `biller-icons.providers.ts` and `biller.navigation.ts` (a partial regen rewrites both silently, with no `.origin` file — revert them if they changed), and run `catalyst origin list` to see what the generator refused to overwrite.
 
@@ -174,6 +183,11 @@ Se agotaron los 3 intentos de dispatch; revisa el fallo manualmente, no se reint
 ---
 
 created: 2026-09-10 10:08
+---
+Bloqueado: se agotaron los 3 intentos de dispatch.
+---
+
+created: 2026-09-10 13:25
 ---
 Bloqueado: se agotaron los 3 intentos de dispatch.
 ---
