@@ -224,8 +224,9 @@ generator turns the token into a definite Tailwind width class (mechanics docume
 
 ### Form Layout — `widget.group`, `widget.span`, `widget.detailSort`
 
-These three properties are the only way to lay out a generated detail form. All three are
-optional. A module that declares none renders a flat, single-section form.
+These three properties lay out the fields inside a form section. All three are optional. A module
+that declares none renders a flat, single-section form. (`widget.tab` is the container ABOVE
+groups; it is not covered here.)
 
 | Property     | Type    | Range      | Meaning                                                                                                                                      |
 | ------------ | ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -306,14 +307,19 @@ The template renders the title as `t('<bc-kebab>.<module-kebab>.<PascalCase(grou
 `catalyst generate` seeds that key with a PascalCase default, add-if-missing — an already
 translated value is never touched.
 
-⚠️ **A group named after a property collides with that property's label.** Both produce the same
-key: the field `address` and the group `address` both want `Address`. The generator resolves this
-by **skipping the group-title key and emitting a `console.warn`** — the field label always wins,
-because it is the one already wired to a rendered control. The consequence is that the section
-renders with an untranslated title until you fix it.
+**Group titles share ONE flat key space** with field labels, enum options and the module's own
+keys (`Title`, `<Singular>Details`, `No<Plural>Found`). The generator seeds group titles LAST, so
+add-if-missing always finds the rightful owner of a name already in place. A group therefore never
+takes a key away from anything.
 
-Do not rely on the guard. **Name a group after the concept it holds, not after one of its
-fields** — `contact`, not `email`.
+⚠️ **That protects the data, not your screen.** A group named after a field renders its `<h4>`
+with that FIELD's translation: declare a field `address` and a group `address`, and the section
+heading shows whatever `Address` was translated to. It reads as correct, so nobody investigates.
+The generator emits a `console.warn` for exactly this case — read it.
+
+**Name a group after the concept it holds, not after one of its fields** — `contact`, not
+`email`. The module's own key names deserve the same care: a group called `title` renders its
+heading with the list page's title text.
 
 ---
 
