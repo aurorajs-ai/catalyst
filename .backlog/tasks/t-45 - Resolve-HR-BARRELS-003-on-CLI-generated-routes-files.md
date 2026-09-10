@@ -1,10 +1,10 @@
 ---
 id: T-45
 title: HR-BARRELS-003 misfires on Angular lazy-route imports
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-10 06:55'
-updated_date: '2026-09-10 21:44'
+updated_date: '2026-09-10 22:04'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -15,7 +15,7 @@ references:
   - T-41
 priority: high
 type: bug
-ordinal: 4750
+ordinal: 1000
 ---
 
 ## Description
