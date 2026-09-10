@@ -540,7 +540,10 @@ describe('CodeWriter.generateFrontTranslations', () => {
     });
 
     it('does NOT seed a group-title key that collides with an existing field-label key, and warns', async () => {
-      writeI18n(sandbox.i18nDir, 'en', {});
+      // Pre-localized field label: the collision guard must leave it untouched.
+      // Seeding an EMPTY file would not prove it — the group default and the
+      // field-label default are the same string, so an overwrite would be invisible.
+      writeI18n(sandbox.i18nDir, 'en', { customer: { Address: 'Dirección' } });
 
       // 'address' is both a plain field (→ field-label key 'Address') AND the
       // widget.group of a different field (→ would-be group-title key 'Address').
@@ -570,8 +573,8 @@ describe('CodeWriter.generateFrontTranslations', () => {
 
       const json = readI18n(sandbox.i18nDir, 'en');
       const sub = json.customer as Record<string, string>;
-      // Must equal the field-label default — exactly as if the group were never seeded.
-      expect(sub.Address).to.equal('Address');
+      // The hand-written field label survives — exactly as if the group were never seeded.
+      expect(sub.Address).to.equal('Dirección');
       expect(warnings.length).to.be.greaterThan(0);
       expect(
         warnings.some(
