@@ -1,9 +1,10 @@
 ---
 id: T-50
 title: El aprovisionamiento del slot deja packages/cli sin instalar ni construir
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-10 10:27'
+updated_date: '2026-09-10 10:31'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
