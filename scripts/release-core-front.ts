@@ -12,14 +12,14 @@
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { releasePackage, run, askBumpType } from './release-helpers.js';
+import { releasePackage, run, askBumpType, probeRegistryAuth } from './release-helpers.js';
 
 async function main(): Promise<void> {
   const repoRoot = path.resolve(import.meta.dirname, '..');
   const slug = 'core-front';
   const packageDir = path.join(repoRoot, 'packages', slug);
 
-  await releasePackage({ repoRoot, slug, packageDir, run, askBumpType });
+  await releasePackage({ repoRoot, slug, packageDir, run, askBumpType, probeAuth: probeRegistryAuth });
 }
 
 // Guarda de entry-point: el fichero se importa desde su spec, que no debe publicar nada.
