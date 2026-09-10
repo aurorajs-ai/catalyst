@@ -4,7 +4,7 @@ title: El aprovisionamiento del slot deja packages/cli sin instalar ni construir
 status: In Progress
 assignee: []
 created_date: '2026-09-10 10:27'
-updated_date: '2026-09-10 10:31'
+updated_date: '2026-09-10 11:23'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -52,11 +52,13 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un slot recien aprovisionado tiene packages/cli/node_modules y packages/cli/dist
-- [ ] #2 Un worker despachado puede ejecutar node packages/cli/bin/run.js en su slot sin pasos manuales
-- [ ] #3 El disparador de la instalacion del CLI queda decidido y documentado: o lo cubre el hash del lockfile, o corre junto al install de la raiz
-- [ ] #4 Un test cubre que el aprovisionamiento instala y construye packages/cli, y que no lo repite cuando no hace falta
-- [ ] #5 El coste anadido al aprovisionamiento esta medido y registrado
+- [ ] #1 Provisioning installs packages/cli dependencies when the CLI lockfile changed or packages/cli/node_modules is missing
+- [ ] #2 Provisioning never runs pnpm cli:build: the worker builds the CLI in its own slot, after checkout, with the rule PR 133 grants it
+- [ ] #3 The CLI install runs AFTER prepareSlot resets, cleans and checks out, so the dispatcher only executes a git-restored tree
+- [ ] #4 A repo with no packages/cli skips the CLI step entirely, and the root lockfile hash is still computed so the root install keeps running
+- [ ] #5 The trigger decision itself is testable and tested: inverting it turns the suite red
+- [ ] #6 The added provisioning cost is measured and recorded with its date and method
+- [ ] #7 The README records that the first acquisition of each slot after this lands always fires, once, and self-corrects
 <!-- AC:END -->
 
 ## Definition of Done
