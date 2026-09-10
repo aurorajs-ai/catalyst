@@ -1,10 +1,10 @@
 ---
 id: T-52
 title: El tablero cierra sola una tarea interactiva y registra la URL de su PR
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-09-10 15:51'
-updated_date: '2026-09-10 15:59'
+updated_date: '2026-09-10 16:01'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
