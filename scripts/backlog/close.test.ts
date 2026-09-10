@@ -33,6 +33,7 @@ import {
   collectLeftoverFiles,
   composePrBody,
   evaluateAcceptanceGate,
+  evaluateMechanicalCheckResult,
   executeClose,
   findOpenPrUrl,
   formatBlockComment,
@@ -2696,6 +2697,7 @@ describe('planMechanicalChecks', () => {
         label: 'lint-barrels',
         command: 'pnpm',
         args: ['hr:lint-barrels', '--', 'backend/src/@app/o-auth/session.service.ts'],
+        advisoryStatuses: [2],
       },
       {
         label: 'test',
@@ -2805,6 +2807,7 @@ describe('planMechanicalChecks', () => {
           label: 'lint-barrels',
           command: 'pnpm',
           args: ['hr:lint-barrels', '--', 'backend/src/@api/x.ts'],
+          advisoryStatuses: [2],
         },
       ],
     );
@@ -2886,6 +2889,7 @@ describe('planMechanicalChecks', () => {
         label: 'lint-barrels',
         command: 'pnpm',
         args: ['hr:lint-barrels', '--', 'backend/src/@api/kept.ts'],
+        advisoryStatuses: [2],
       },
     ]);
   });
@@ -2917,6 +2921,80 @@ describe('planMechanicalChecks', () => {
       exists: () => false,
     });
     assert.deepEqual(plan.skippedPrettierFiles, []);
+  });
+
+  // T-56: HR-BARRELS-003's exit 2 is `informational`, not `blocking` (`computeExitCode`,
+  // scripts/harness-rules/lint-barrels.ts) — `.husky/pre-commit` already lets it through. Only the
+  // lint-barrels check may declare that tolerance; prettier and the task's own test command have no
+  // such contract and must keep failing on any non-zero status.
+  it('declares exit 2 advisory on the lint-barrels check, and no advisory status on any other check', () => {
+    const plan = planMechanicalChecks({
+      testCommand: 'pnpm --filter aurora-back test session.spec.ts',
+      lintBarrels: true,
+      changedFiles: changed,
+      exists: () => true,
+    });
+    const lintBarrels = plan.checks.find((check) => check.label === 'lint-barrels');
+    assert.deepEqual(lintBarrels?.advisoryStatuses, [2]);
+
+    for (const check of plan.checks) {
+      if (check.label === 'lint-barrels') continue;
+      assert.equal(
+        check.advisoryStatuses,
+        undefined,
+        `${check.label} must declare no advisory status`,
+      );
+    }
+  });
+});
+
+describe('evaluateMechanicalCheckResult', () => {
+  const lintBarrelsCheck = {
+    label: 'lint-barrels',
+    command: 'pnpm',
+    args: ['hr:lint-barrels', '--', 'backend/src/@api/x.ts'],
+    advisoryStatuses: [2],
+  };
+  const prettierCheck = {
+    label: 'prettier --check (aurora-back)',
+    command: 'pnpm',
+    args: ['--filter', 'aurora-back', 'exec', 'prettier', '--check'],
+  };
+
+  it('passes any check on exit 0', () => {
+    assert.deepEqual(evaluateMechanicalCheckResult(lintBarrelsCheck, 0), {
+      ok: true,
+      advisory: false,
+    });
+    assert.deepEqual(evaluateMechanicalCheckResult(prettierCheck, 0), {
+      ok: true,
+      advisory: false,
+    });
+  });
+
+  // AC2, direction 1: a blocking barrels finding (exit 1) still fails the attempt.
+  it('fails lint-barrels on exit 1 — a blocking finding is not declared advisory', () => {
+    assert.deepEqual(evaluateMechanicalCheckResult(lintBarrelsCheck, 1), {
+      ok: false,
+      advisory: false,
+    });
+  });
+
+  // AC2, direction 2: an informational barrels finding (exit 2) is tolerated.
+  it('passes lint-barrels on exit 2 — the declared advisory status', () => {
+    assert.deepEqual(evaluateMechanicalCheckResult(lintBarrelsCheck, 2), {
+      ok: true,
+      advisory: true,
+    });
+  });
+
+  // AC3: prettier declares no advisory status, so it fails on the very same exit code that
+  // lint-barrels tolerates — the tolerance never leaks to a check that did not ask for it.
+  it('fails a check with no advisory contract on exit 2, unlike lint-barrels', () => {
+    assert.deepEqual(evaluateMechanicalCheckResult(prettierCheck, 2), {
+      ok: false,
+      advisory: false,
+    });
   });
 });
 
