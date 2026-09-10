@@ -50,7 +50,10 @@ context: |
   - Identifiers, file names, JSON keys, and citations in **English**.
   - Keywords are deliberately **bilingual** (Spanish + English).
   - **Do NOT "harmonize" the language mix. It is intentional and documented in
-    `docs/business-rules/README.md` and `CLAUDE.md`.**
+    `.claude/skills/business-rules-guard/references/format.md` and `CLAUDE.md`.**
+  - **Do NOT "harmonize" the Harness Rules language mix either. It is
+    intentional and documented in
+    `.claude/skills/harness-rules-guard/references/format.md` and `CLAUDE.md`.**
 
   ## Lifecycle
 
@@ -124,13 +127,14 @@ context: |
   Harness Rules are enforced at two levels, not uniformly. A rule that declares a
   `detect` field (a literal pattern plus a message, propagated to the rule's
   index entry) is CONTENT-BLOCKED — a PreToolUse content-guard blocks writes
-  matching the pattern under the rule's paths. Today the only content-blocked
-  rule is `HR-ACL-001` (the `as unknown as` double cast). Every other rule
-  (HR-MODULES-001, HR-BRIDGES-001, HR-PORTS-001, HR-CODEGEN-001, HR-MODES-001) is
+  matching the pattern under the rule's paths. Every rule WITHOUT a `detect` is
   ADVISORY — surfaced via the skill, prompt-time injection, and checkpoint
-  messaging, with the agent applying judgment. A path glob cannot tell a
-  legitimate new flow from a shadow module, so advisory rules are never
-  auto-blocked.
+  messaging, with the agent applying judgment. Which rules are content-blocked is
+  read from `cliter/harness-rules-index.json` (`byId[<id>].detect` present or
+  absent), never from a list written in prose; today `HR-ACL-001` (the
+  `as unknown as` double cast) and `HR-DOCS-001` (rule-format content in the
+  `docs/` orientation maps) declare one. A path glob cannot tell a legitimate new
+  flow from a shadow module, so advisory rules are never auto-blocked.
 
   ## Harness lifecycle — stable constraints, NOT per-change invariants
 

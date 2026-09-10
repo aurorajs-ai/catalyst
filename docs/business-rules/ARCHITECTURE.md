@@ -1,9 +1,11 @@
 # Business Rules — Architecture
 
 > Documento técnico que explica **cada pieza** del sistema de business rules y
-> **cómo se relacionan entre sí**. Para uso operativo (cómo añadir reglas,
-> cómo correr los comandos), ver el [`README.md`](./README.md). Para
-> migración a otros repos, ver [`MIGRATION.md`](./MIGRATION.md).
+> **cómo se relacionan entre sí**. Para el mapa de orientación del catálogo (qué
+> es, dónde vive cada pieza, tabla de comandos), ver el
+> [`README.md`](./README.md); para el procedimiento de añadir, derogar o
+> modificar reglas, [`.claude/skills/business-rules-guard/references/workflow.md`](../../.claude/skills/business-rules-guard/references/workflow.md).
+> Para migración a otros repos, ver [`MIGRATION.md`](./MIGRATION.md).
 
 ---
 
@@ -72,8 +74,7 @@ hermanas del mismo agregado.
 
 **Contenido**: frontmatter file-level (BC, agregados, paths, keywords) +
 body con secciones `## BR-<ID> — <título>`. Detalle exhaustivo del formato
-en [`README.md`](./README.md) y en
-[`.claude/skills/business-rules-guard/references/format.md`](../../.claude/skills/business-rules-guard/references/format.md).
+en [`.claude/skills/business-rules-guard/references/format.md`](../../.claude/skills/business-rules-guard/references/format.md).
 
 ---
 
@@ -501,7 +502,8 @@ de defensa contra que Claude se invente convenciones distintas o
 ## Escenarios operativos completos
 
 > Esta sección describe **escenarios E2E** del sistema. Los escenarios A y B coinciden con
-> los **Workflows A y B** documentados en `README.md` (acciones sobre el catálogo); el
+> los **Workflows A y B** documentados en
+> [`.claude/skills/business-rules-guard/references/workflow.md`](../../.claude/skills/business-rules-guard/references/workflow.md) (acciones sobre el catálogo); el
 > escenario D es una manifestación del Workflow C. Los escenarios C y E son casos de uso
 > operativos (consulta, audit) que no se asocian a un workflow de modificación del catálogo.
 
@@ -647,7 +649,7 @@ Todos los archivos creados por el sistema (excluyendo las reglas en sí):
 .
 ├── docs/
 │   └── business-rules/
-│       ├── README.md                                    ← guía operativa
+│       ├── README.md                                    ← mapa de orientación
 │       ├── ARCHITECTURE.md                              ← este documento
 │       ├── MIGRATION.md                                 ← portabilidad a otros repos
 │       ├── _schema.json                                 ← JSON Schema del frontmatter
@@ -724,7 +726,8 @@ Todos los archivos creados por el sistema (excluyendo las reglas en sí):
 **Día a día**:
 
 - Cualquier cambio que toque dominio sigue el Workflow A (vía OpenSpec; ver
-  `README.md` o el escenario A más arriba).
+  `.claude/skills/business-rules-guard/references/workflow.md` o el escenario A
+  más arriba).
 - La pre-commit hook mantiene el índice sincronizado y valida estructura.
 - El CI estructural valida cada PR.
 
