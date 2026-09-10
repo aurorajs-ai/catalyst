@@ -1,10 +1,10 @@
 ---
 id: T-46
 title: Lay out the tariff form from the schema
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-10 07:15'
-updated_date: '2026-09-10 07:44'
+updated_date: '2026-09-10 07:45'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -95,6 +95,8 @@ Diseño: SIN widget.group (7 campos < umbral de 10+ que activa 'visual stress' e
 
 <!-- SECTION:NOTES:BEGIN -->
 BLOQUEO DE ENTORNO (needs-guidance): cliter/biller/tariff.aurora.yaml ya tiene widget.span + widget.detailSort en los 7 campos visibles (code=3, name=9, feeAmount=6, feeMode=6, validFrom=4, validTo=4, isActive=4; 3 filas, cada una suma 12; sin widget.group -> justificado porque 7 campos está por debajo del umbral de 8-10+ que activa 'visual stress' en catalyst-form-composer-auditor). Verifiqué el componente ANTES de editar: el layout roto descrito en la tarea es exacto (isActive termina en col-span-9 porque applyAutoExpand rellena la última fila incompleta). PERO no puedo ejecutar el paso de regeneración: ni 'pnpm cli:build' ni 'node packages/cli/bin/run.js generate front module --name=biller/tariff --force' están en la lista blanca de Bash de .claude/settings.json de este worktree (modo don't-ask deniega todo lo no listado, y las reglas del carril frontier prohíben editar .claude/). Delegé el mismo intento a un sub-agente y recibió la misma denegación. Sin la regeneración no puedo verificar AC#2, AC#3 ni AC#4, así que no marco ningún criterio. Hipótesis: falta añadir 'Bash(pnpm cli:build:*)' y 'Bash(node packages/cli/bin/run.js:*)' (o equivalentes más estrechos) al permissions.allow de este worktree, o un humano debe correr esos dos comandos y devolverme la salida.
+
+REINTENTO (intento 2): la tarea afirmaba 'the permission gap that blocked it is fixed', pero verifiqué .claude/settings.json de este worktree y el permissions.allow sigue SIN 'pnpm --dir packages/cli install', 'pnpm cli:build' ni 'node packages/cli/bin/run.js'. Probé los tres comandos directamente (no delegados) y los tres fueron denegados por el modo don't-ask, igual que en el intento 1. No existe settings.local.json en este worktree que añada excepciones. El YAML (cliter/biller/tariff.aurora.yaml) sigue con el diseño de 3 filas sin widget.group del intento 1 (code=3+name=9, feeAmount=6+feeMode=6, validFrom=4+validTo=4+isActive=4), sin cambios. No puedo regenerar, así que AC#2, AC#3, AC#4 y AC#6 (dependen del componente regenerado) siguen sin verificar. Hipótesis sin cambios: falta añadir 'Bash(pnpm --dir packages/cli install:*)', 'Bash(pnpm cli:build:*)' y 'Bash(node packages/cli/bin/run.js:*)' al permissions.allow, o una persona debe correr esos tres comandos y pasarme la salida (git status + origin list) para que yo audite el resultado.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -114,6 +116,21 @@ Sin la regeneración, no puedo verificar los criterios de aceptación #2, #3 y #
 Mi hipótesis: hace falta añadir `Bash(pnpm cli:build:*)` y `Bash(node packages/cli/bin/run.js:*)` (o patrones más estrechos) al `permissions.allow` de este worktree, o que una persona corra esos dos comandos y me pase la salida.
 Rama: task/T-46
 Log: .backlog/.dispatch/T-46/intento-1/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-10 07:45
+---
+needs-guidance
+**status: needs-guidance**
+
+Confirmé el bloqueo del intento anterior. La tarea afirmaba que el permiso ya estaba arreglado, pero no es así: `.claude/settings.json` de este worktree sigue sin `pnpm --dir packages/cli install`, `pnpm cli:build` ni `node packages/cli/bin/run.js` en `permissions.allow`. Probé los tres comandos de forma directa y los tres fueron denegados.
+
+No puedo editar `.claude/settings.json` (el carril frontier lo prohíbe) ni regenerar el componente sin esos comandos. El YAML de `cliter/biller/tariff.aurora.yaml` del intento 1 sigue intacto (3 filas, sin `widget.group`, sumas de 12). No puedo verificar AC#2, AC#3, AC#4 ni AC#6, así que no marqué ningún criterio.
+
+Dejé la evidencia en las notas de T-46. Hace falta que una persona añada esos tres permisos al `permissions.allow` del worktree, o que corra los tres comandos y me pase la salida (`git status` + `origin list`).
+Rama: task/T-46
+Log: .backlog/.dispatch/T-46/intento-2/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 ---
 <!-- COMMENTS:END -->
