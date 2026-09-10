@@ -539,10 +539,10 @@ describe('CodeWriter.generateFrontTranslations', () => {
       expect(sub.Contact).to.equal('Contact');
     });
 
-    it('does NOT seed a group-title key that collides with an existing field-label key, and warns', async () => {
-      // Pre-localized field label: the collision guard must leave it untouched.
-      // Seeding an EMPTY file would not prove it — the group default and the
-      // field-label default are the same string, so an overwrite would be invisible.
+    it('leaves the field label intact when a group is named after a field, and warns', async () => {
+      // Pre-localized field label: an overwrite must be visible. Seeding an EMPTY
+      // file would not prove anything — the group default and the field-label
+      // default are the same string.
       writeI18n(sandbox.i18nDir, 'en', { customer: { Address: 'Dirección' } });
 
       // 'address' is both a plain field (→ field-label key 'Address') AND the
@@ -584,7 +584,31 @@ describe('CodeWriter.generateFrontTranslations', () => {
       ).to.be.true;
     });
 
-    it('does NOT produce a spurious key for properties with no widget.group (NO_GROUP sentinel guard)', async () => {
+    it('does NOT clobber a module-level key when a group is named after one', async () => {
+      writeI18n(sandbox.i18nDir, 'en', {});
+
+      // 'title' is not a property, so the field-label guard never sees it, but
+      // PascalCase('title') is the module heading key seeded further down.
+      const moduleKeyProperties: Property[] = [
+        {
+          name: 'name',
+          type: 'varchar',
+          widget: { group: 'title', property: {} as never, type: 'select' },
+        },
+      ];
+
+      await makeCodeWriter(sandbox.srcDir, 'customer', 'customers').generateFrontTranslations(
+        moduleKeyProperties,
+        'en',
+      );
+
+      const json = readI18n(sandbox.i18nDir, 'en');
+      const sub = json.customer as Record<string, string>;
+      // The list-page heading keeps the plural module name, not the group default.
+      expect(sub.Title).to.equal('Customers');
+    });
+
+    it('does NOT produce a spurious key for properties with no widget.group', async () => {
       writeI18n(sandbox.i18nDir, 'en', {});
 
       const noGroupProperties: Property[] = [{ name: 'name', type: 'varchar' }];
