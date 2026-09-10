@@ -61,7 +61,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -69,3 +69,12 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 collectChangedFiles (close.ts:343-402) ahora añade un tercer git status --ignored acotado a packages/cli/dist (IGNORED_SCAN_PATHS), unido por Set a los otros dos reads. Vía 1 (--ignored global) descartada por medición: git status --porcelain -z --untracked-files=all --ignored sin pathspec en este checkout dio 138184 entradas (sobre todo node_modules preexistente de la provisión, mas backend/.env y backend/.keys apareciendo como cambiados sin estarlo). Vía 2 (packages/cli/dist en la lista dura) descartada porque chocaría con un pnpm cli:build legitimo. Solucion final: escaneo con pathspec acotado + reutiliza la clasificacion soft ya existente (HUMAN_REVIEW_PATHS incluye packages/cli/), asi que un write ahi se detecta y se marca para revision humana, nunca falla el intento. Verificado con pnpm cli:build real: 3202 ficheros bajo packages/cli/dist visibles al nuevo scan, todos clasificables como soft. Tests nuevos: close.test.ts:1610-1663 (deteccion + no duplicado) y close.test.ts:1878-1901 (runScopeCheck ok:true con humanReviewFiles). pnpm test:backlog: 1307/1307 verde. /code-review medium en contexto fresco con checklist de conformidad: 5/5 puntos presentes, sin hallazgos.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-10 20:50
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/138
+---
+<!-- COMMENTS:END -->

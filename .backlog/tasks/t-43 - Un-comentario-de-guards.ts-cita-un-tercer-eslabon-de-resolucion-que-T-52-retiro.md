@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-09 22:57'
-updated_date: '2026-09-10 20:45'
+updated_date: '2026-09-10 20:51'
 labels:
   - 'lane:frontier'
   - 'path:direct'
@@ -49,8 +49,10 @@ Qué sobrevive:
   chain (see this file's header comment above)". La cabecera de ese mismo fichero (líneas 461-484)
   ya no numera pasos: describe dos, la deducción y la comprobación remota. El lector que siga la
   referencia no encuentra el paso que se le nombra. El espejo del packager arrastra la misma línea
-  (`packages/cli/src/templates/monorepo/scripts/backlog/guards.ts:527`) y se REGENERA, nunca se
-  edita a mano.
+  (`packages/cli/src/templates/monorepo/scripts/backlog/guards.ts:527`), y NO se declara ni se
+  edita a mano: `packages/cli/src/templates/` es salida del espejo, refusada en los dos carriles
+  (`isMirrorOutput`, `close.ts:118`), y el propio close la regenera después de juzgar el alcance
+  porque `cli-template-drift-check.yml` lista `scripts/backlog/**` entre sus raíces.
 - Una decisión pendiente. Ningún workflow hace `tsc --noEmit` sobre `scripts/`: `tooling-tests.yml`
   solo corre `pnpm test:backlog`, y `scripts/` no pertenece a ningún tsconfig con puerta de CI. Eso
   seguiría siendo cierto aunque los dos defectos hayan muerto. Es un artefacto arquitectónico nuevo
@@ -66,7 +68,6 @@ Test command: pnpm test:backlog
 
 Files to touch:
 - scripts/backlog/
-- packages/cli/src/templates/monorepo/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -90,5 +91,10 @@ Files to touch:
 created: 2026-09-10 20:45
 ---
 Verificado en main (c7157faa2) el 2026-09-10: los dos defectos originales murieron con T-52 (570e690fe), que retiro la convencion Branch: y con ella el parametro opcional tasksById. resolveBaseBranch/resolveBaseRef toman solo el task; grep -rn 'tasksById?' scripts/backlog/*.ts no devuelve nada; README.md:22 ya describe la cadena real de dos eslabones. Alcance reescrito a lo unico vivo: el comentario obsoleto de guards.ts:527 y la decision pendiente sobre la puerta tsc. Tier bajado de medium a minor.
+---
+
+created: 2026-09-10 20:51
+---
+Ruta del espejo retirada de Files to touch: packages/cli/src/templates/ es salida refusada en los dos carriles (isMirrorOutput, close.ts:118) y la regenera el propio close. Carril local descartado: LOCAL_FORBIDDEN_PATHS (guards.ts:275) incluye scripts/ entero, y guard 1c no lee los extras del carril, asi que la tarea gastaria un slot y solo fallaria en el close.
 ---
 <!-- COMMENTS:END -->
