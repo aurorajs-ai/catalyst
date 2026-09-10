@@ -48,7 +48,7 @@ $ npm install -g @aurorajs.dev/catalyst-cli
 $ catalyst COMMAND
 running command...
 $ catalyst (--version)
-@aurorajs.dev/catalyst-cli/1.1.1 darwin-arm64 node-v24.16.0
+@aurorajs.dev/catalyst-cli/1.1.2 darwin-arm64 node-v24.16.0
 $ catalyst --help [COMMAND]
 USAGE
   $ catalyst COMMAND
