@@ -4,7 +4,7 @@ title: El generador emite una relacion cruzada que la capa de datos no puede ser
 status: In Progress
 assignee: []
 created_date: '2026-09-07 00:50'
-updated_date: '2026-09-09 21:29'
+updated_date: '2026-09-10 05:58'
 labels:
   - 'tier:complex'
   - 'bc:framework'
@@ -111,5 +111,10 @@ In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.
 created: 2026-09-09 21:29
 ---
 In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-4/, y con updated_date de hace 4.1h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+
+created: 2026-09-10 05:58
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-4/, y con updated_date de hace 8.5h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
 ---
 <!-- COMMENTS:END -->

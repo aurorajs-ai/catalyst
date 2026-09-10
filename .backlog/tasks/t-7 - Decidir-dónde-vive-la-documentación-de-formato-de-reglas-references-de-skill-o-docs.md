@@ -3,10 +3,10 @@ id: T-7
 title: >-
   Decidir dónde vive la documentación de formato de reglas: references de skill
   o docs/
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-07 23:41'
-updated_date: '2026-09-09 21:47'
+updated_date: '2026-09-10 05:58'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -72,3 +72,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-10 05:58
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-7/, y con updated_date de hace 8.2h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+<!-- COMMENTS:END -->
