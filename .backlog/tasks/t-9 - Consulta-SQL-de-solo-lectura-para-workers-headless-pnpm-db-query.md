@@ -1,10 +1,10 @@
 ---
 id: T-9
 title: 'Consulta SQL de solo lectura para workers headless (pnpm db:query)'
-status: Blocked
+status: To Do
 assignee: []
 created_date: '2026-09-08 10:31'
-updated_date: '2026-09-09 14:45'
+updated_date: '2026-09-10 20:50'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -42,6 +42,7 @@ Files to touch:
 - [ ] #1 pnpm db:query rechaza toda sentencia que no empiece por SELECT o WITH y cualquier punto y coma intermedio
 - [ ] #2 La consulta corre en una transaccion READ ONLY y devuelve texto tabulado o JSON
 - [ ] #3 El carril frontera concede el comando como par glob y el skill de migraciones lo documenta como via de descubrimiento
+- [ ] #4 El skill documenta db:query como via de catalogo y recuentos, y prohibe pegar filas de datos en notas de tarea, comentarios o cuerpo de PR
 <!-- AC:END -->
 
 ## Definition of Done
@@ -68,5 +69,10 @@ Ficheros fuera del alcance declarado: scripts/backlog/lanes/frontier.settings.js
 Rama: task/T-9
 Log: .backlog/.dispatch/T-9/intento-1/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-10 20:50
+---
+Bloqueo resuelto en parte por T-31 (2a1f9bfae, 2026-09-10): scripts/backlog/ paso de la lista unica FORBIDDEN_PATHS a la lista blanda, asi que scripts/backlog/lanes/frontier.settings.json ya no falla el scope check (se admite y marca la PR harness-review). Pero la tarea SIGUE sin ser despachable, por dos guardianes nuevos: 1c bloquea la declaracion de backend/package.json (patron package.json de la lista dura) y 1d bloquea backend/.claude/skills/catalyst-schema-migrations/SKILL.md (segmento .claude). Los dos ficheros son necesarios: sin el script db:query y sin jest.roots ampliado en backend/package.json, el propio Test command de la tarea no encuentra el spec. Por eso va a To Do y no a Queued: se trabaja en sesion interactiva. El intento 1 dejo backend/scripts/db/query.ts y query.spec.ts ya escritos en origin/task/T-9 (86e7b5f); partir de ahi. Anadido el AC #4: la fuga no la crea el acceso a la base de datos, la crea copiar filas a un sitio publico, porque close.ts:712 empalma las Implementation Notes del worker literales en el cuerpo de una PR publica.
 ---
 <!-- COMMENTS:END -->
