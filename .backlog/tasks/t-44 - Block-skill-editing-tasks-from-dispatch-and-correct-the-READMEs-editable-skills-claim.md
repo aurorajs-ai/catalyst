@@ -3,10 +3,10 @@ id: T-44
 title: >-
   Block skill-editing tasks from dispatch and correct the README's
   editable-skills claim
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-10 06:54'
-updated_date: '2026-09-10 07:13'
+updated_date: '2026-09-10 08:12'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -44,16 +44,29 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 scripts/backlog/README.md no longer claims a dispatched worker can edit a skill under .claude/skills/, and records the measurement that disproves it
-- [ ] #2 A dispatch guard refuses a task whose Files to touch names a path with a .claude/ segment, before a slot is taken
-- [ ] #3 The refusal reason names the real cause (dontAsk denies every .claude/ edit) and points to running the task in an interactive session
-- [ ] #4 A guard test covers both the refusal and a task with no .claude/ path passing
+- [x] #1 scripts/backlog/README.md no longer claims a dispatched worker can edit a skill under .claude/skills/, and records the measurement that disproves it
+- [x] #2 A dispatch guard refuses a task whose Files to touch names a path with a .claude/ segment, before a slot is taken
+- [x] #3 The refusal reason names the real cause (dontAsk denies every .claude/ edit) and points to running the task in an interactive session
+- [x] #4 A guard test covers both the refusal and a task with no .claude/ path passing
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+**Cerrada.** PR #129 fusionada el 2026-09-10 08:12 UTC, merge commit `a418f363837aec62b140e02a548822f6f6f84b7c`.
+
+Dos fallos de CI en la primera subida, ninguno de T-44:
+
+1. El espejo del packager no se regeneró antes del push. Corregido: `node scripts/packager/publish.mjs` va dentro del propio commit de T-44, como hace el resto del repo.
+2. `launch.test.ts` esperaba 30 reglas de proyecto denegadas y hay 32. El commit `bf7faed9c` de `main` añadió dos reglas a `.claude/settings.json` sin actualizar la aserción. Corregido en un commit propio dentro de la misma PR, con el aprendizaje anclado en el comentario del test.
+
+Al medir ese segundo fallo apareció un defecto en `main` que queda ABIERTO: `bf7faed9c` no concede lo que su mensaje dice. El despachador lee `.claude/settings.json` como la superficie que hay que QUITAR, así que las dos reglas nuevas acaban en `--disallowedTools` en ambos carriles. Para concederlas de verdad van en `scripts/backlog/lanes/frontier.settings.json`. Pendiente de decisión del humano (qué carriles).
+<!-- SECTION:FINAL_SUMMARY:END -->
