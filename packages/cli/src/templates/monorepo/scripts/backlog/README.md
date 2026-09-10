@@ -931,6 +931,47 @@ DETECTOR behind it, for the case where a permission rule silently fails to match
 It runs FIRST because every step after it trusts the board: the scope check reads the declared
 files, the triad the test command, the gate and the reviewer the criteria.
 
+### A task's branch closes itself only when it is `task/T-nn` (T-52)
+
+The maintenance sweep's step 3 (see the module table above) closes a task by DEDUCING its branch
+from its id — `maintenance.ts`'s `branchFor` — and asking `gh` whether that branch's PR merged. That
+deduction is only ever right if the task's real branch actually IS `task/<id>`. The root `CLAUDE.md`'s
+Worktree Gate mandates exactly that naming for any task that exists on the board, whoever works it —
+a dispatched worker's slot already lives on `task/<id>`, and an interactive session branches the
+same way — with a conventional-commit name (`feat/…`, `fix/…`, `refactor/…`) reserved for work with
+NO Backlog task at all.
+
+Measured 2026-09-10, same day and same board: T-51, on `task/T-51`, moved to `Done` two minutes
+after its PR merged; T-15, on `fix/parent-branch-resolution`, sat in `In Progress` for a day with
+its work already merged; T-44, T-48 and T-50 were moved to `Done` by hand. The branch name was the
+only difference — `branchFor`'s deduction needs no change: it was already correct for every
+dispatched task, and is now correct for an interactive one too.
+
+A subtask's base is `task/<parentId>` alone (`scripts/backlog/guards.ts`'s
+`taskBaseBranch`/`resolveTaskBase`) — a pure deduction from the parent's id, never something a
+parent declares in its own description: with `task/T-nn` universal there is nothing left for a
+declaration to override. Measured the same day: zero tasks, active or archived, ever declared one.
+
+### The close comments the PR's URL on the task (T-52)
+
+Opening a PR fires a macOS notification (`notify.ts`, `T-nn: PR abierta`/`T-nn: PR existente
+reutilizada`) AND writes the URL as a comment on the task — persistent, consultable with
+`backlog task view`, where the notification is ephemeral and useless to anyone not watching that Mac
+at that moment. `dispatch.ts`'s `buildCloseRunners` writes it through `realBacklog` — the same
+dispatcher-owned write channel every other board mutation in this module goes through
+(`BACKLOG_DISPATCH_ACTIVE='1'` in its env, retried over Backlog.md's per-task lock) — routed through
+the same injected `run` every git/gh call in `openPr` already uses, so a test observes it exactly
+like any other recorded call. A raw `backlog` invocation would read as a human write and skip that
+retry entirely.
+
+The write is a TRAIL, never part of the close's contract: `gh pr create` has already returned the
+URL by the time it runs, so a failure here is caught and logged, never left to turn a good attempt
+into `open-pr-failed` — the same discipline `tickOwnedDod` already applies to its own writes.
+
+Both `openPr` branches write it: creating a PR AND reusing one already open on a retry (T-8's
+`PR existente reutilizada` path) — a retry is precisely when the trail matters most, since the
+notification for the ORIGINAL PR may be long gone.
+
 ### Forbidden paths, split by mechanism (T-31)
 
 The scope check (`checkScope`, `guards.ts`/`close.ts`) reads two path lists, split by ONE mechanical

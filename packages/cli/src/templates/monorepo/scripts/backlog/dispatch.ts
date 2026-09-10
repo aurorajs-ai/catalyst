@@ -393,6 +393,22 @@ export function ghEnv(parentEnv: NodeJS.ProcessEnv = process.env): Record<string
 }
 
 /**
+ * Strips the `undefined` values `NodeJS.ProcessEnv` allows, so an env built from it (like
+ * `realBacklog`'s `{...process.env, BACKLOG_DISPATCH_ACTIVE: '1'}`) satisfies `RunInSlot`'s
+ * stricter `Record<string, string>` — unlike `ghEnv`, nothing here is DENIED, since a board write
+ * carries none of `gh`'s credential concerns.
+ */
+function definedEnv(env: NodeJS.ProcessEnv): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const [key, value] of Object.entries(env)) {
+    if (value !== undefined) {
+      result[key] = value;
+    }
+  }
+  return result;
+}
+
+/**
  * `gh` resolves the repository from the CWD it runs in, so `cwd` is not optional here: without it
  * the call inherited whatever directory launched the reconciler — under launchd, `/` — and `gh pr
  * view` then answered about no repository at all (or, from a nested checkout, about the wrong one).
@@ -930,7 +946,7 @@ const NO_SLOT_QUESTION =
   'la tarea no tiene slot asignado en slots.json: no hay directorio donde verificar ni guardar su trabajo.';
 
 export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
-  const { mainCheckoutPath, repoRoot, task, attempt, branch, tasksById } = input;
+  const { mainCheckoutPath, repoRoot, task, attempt, branch } = input;
   const slotPath =
     input.slotPathFor ??
     ((taskId: string): string | null => findSlotPathForTask(mainCheckoutPath, taskId));
@@ -954,8 +970,30 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
       return '';
     }
   };
+  // The dispatcher-owned board-write channel (`BACKLOG_DISPATCH_ACTIVE='1'`, retried over
+  // Backlog.md's per-task lock) — routed through the same injected `runIn` every git/gh call in
+  // this closure uses, so a test observes it exactly like any other recorded call, never through a
+  // raw `backlog` invocation `entry.ts`'s dispatcher-owned-write sentinel would fail to recognize.
+  const boardBacklog = realBacklog(mainCheckoutPath, {
+    run: (args, options) => {
+      runIn('backlog', args, { cwd: options.cwd, env: definedEnv(options.env) });
+    },
+  });
+  /**
+   * A TRAIL, not part of the close's contract: `realBacklog` throws on a write it could not
+   * complete after its own retries, and `openPr` must never let that decide whether the attempt
+   * itself was good — the PR already exists by the time this runs. Swallowed the same way
+   * `tickOwnedDod` swallows its own failures (`console.error`, keep going), never rethrown.
+   */
+  const recordPrUrl = (text: string): void => {
+    try {
+      boardBacklog.comment(task.id, text);
+    } catch (error) {
+      console.error(`dispatch.ts: could not comment the PR URL on ${task.id}:`, error);
+    }
+  };
   const attemptDir = path.join(mainCheckoutPath, DISPATCH_SUBDIR, task.id, `intento-${attempt}`);
-  const base = resolveBaseRef(task, tasksById);
+  const base = resolveBaseRef(task);
   // Set by `scopeCheck` below, read by `openPr`'s human-review mark — never recomputed at PR time
   // (design.md decision 8, T-31): by then `mirrorRegen` has written into
   // `packages/cli/src/templates/`, and a recomputation would match `packages/cli/` and mark EVERY
@@ -1266,6 +1304,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         if (existing !== null) {
           console.error(`dispatch.ts: PR existente reutilizada para ${branch}: ${existing}`);
           notify(`${task.id}: PR existente reutilizada`, existing, osascript);
+          recordPrUrl(`PR existente reutilizada: ${existing}`);
           tickOwnedDod(mainCheckoutPath, task.id, readTask(), DOD_PR_OPENED);
           applyHumanReviewBody();
           markForHumanReview();
@@ -1285,16 +1324,17 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
             attempt,
             title,
             taskText: readTask(),
-            tasksById,
             maxAttempts: input.maxAttempts,
             humanReviewFiles,
           }),
           { cwd, env: ghEnv() },
         );
-        notify(`${task.id}: PR abierta`, output.trim(), osascript);
+        const prUrl = output.trim();
+        notify(`${task.id}: PR abierta`, prUrl, osascript);
+        recordPrUrl(`PR abierta: ${prUrl}`);
         tickOwnedDod(mainCheckoutPath, task.id, readTask(), DOD_PR_OPENED);
         markForHumanReview();
-        return { ok: true, compareUrl: output.trim() };
+        return { ok: true, compareUrl: prUrl };
       } catch (error) {
         return { ok: false, reason: 'open-pr-failed', question: describeExecFailure(error) };
       }
