@@ -51,6 +51,7 @@ import {
   collectLeftoverFiles,
   DOD_SCOPED_TESTS,
   evaluateAcceptanceGate,
+  evaluateMechanicalCheckResult,
   findOpenPrUrl,
   formatBlockComment,
   HARNESS_REVIEW_LABEL,
@@ -1071,11 +1072,15 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
 
       for (const check of plan.checks) {
         const result = runCapturing(check.command, check.args, cwd);
+        const outcome = evaluateMechanicalCheckResult(check, result.status);
+        const advisoryNote = outcome.advisory
+          ? `[advisory] "${check.label}" exited ${result.status}; not failing the attempt.\n`
+          : '';
         fs.appendFileSync(
           path.join(attemptDir, 'test.log'),
-          `$ ${check.command} ${check.args.join(' ')}\n${result.output}\n`,
+          `$ ${check.command} ${check.args.join(' ')}\n${result.output}\n${advisoryNote}`,
         );
-        if (result.status !== 0) {
+        if (!outcome.ok) {
           return {
             ok: false,
             reason: 'format-lint-test-failed',

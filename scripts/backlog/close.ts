@@ -1159,6 +1159,40 @@ export interface MechanicalCheck {
   label: string;
   command: string;
   args: string[];
+  /**
+   * Non-zero exit statuses this check treats as advisory, not a failure — the check's OWN
+   * pass/fail contract. Absent (every check but lint-barrels) means any non-zero status still
+   * fails, unchanged from before this field existed. Declared per check, not read from the exit
+   * code by the evaluation loop, so a future check never inherits a tolerance it did not ask for.
+   */
+  advisoryStatuses?: readonly number[];
+}
+
+export interface MechanicalCheckOutcome {
+  /** False only when the status is neither zero nor declared advisory — this fails the attempt. */
+  ok: boolean;
+  /** True when a non-zero status passed because the check declared it advisory. */
+  advisory: boolean;
+}
+
+/**
+ * Turns a check's raw exit status into pass/fail, honouring the check's OWN advisory contract
+ * instead of hardcoding a status number here. Exit 0 always passes; any other status passes ONLY
+ * when the check declares it advisory (today: lint-barrels' exit 2 — HR-BARRELS-003's
+ * `informational` tier, the same contract `.husky/pre-commit` already honours). A status the
+ * check does not name still fails, so a check added later inherits no tolerance silently.
+ */
+export function evaluateMechanicalCheckResult(
+  check: MechanicalCheck,
+  status: number,
+): MechanicalCheckOutcome {
+  if (status === 0) {
+    return { ok: true, advisory: false };
+  }
+  if (check.advisoryStatuses?.includes(status)) {
+    return { ok: true, advisory: true };
+  }
+  return { ok: false, advisory: false };
 }
 
 export interface PlanMechanicalChecksInput {
@@ -1305,6 +1339,10 @@ export function planMechanicalChecks(input: PlanMechanicalChecksInput): Mechanic
       label: 'lint-barrels',
       command: 'pnpm',
       args: [LINT_BARRELS_SCRIPT, '--', ...barrelsFiles],
+      // HR-BARRELS-003's `informational` severity maps to exit 2 (`computeExitCode`,
+      // scripts/harness-rules/lint-barrels.ts) — the same status `.husky/pre-commit` already lets
+      // through. Only THIS check owns that tolerance; prettier and the test step declare none.
+      advisoryStatuses: [2],
     });
   }
 
