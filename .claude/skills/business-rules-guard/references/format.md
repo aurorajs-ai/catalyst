@@ -1,7 +1,9 @@
 # Format reference — Business Rules Catalog
 
-Formato exacto y obligatorio del catálogo. Para racionalidad de las decisiones
-y workflow de uso, ver `docs/business-rules/README.md` y `workflow.md`.
+Formato exacto y obligatorio del catálogo: convención de IDs, frontmatter,
+mezcla de idiomas, estado y severidad, y la plantilla canónica por regla. Para
+el mapa de orientación del sistema, ver `docs/business-rules/README.md`. Para
+el workflow de uso (crear/derogar/modificar), ver `workflow.md`.
 
 ---
 
@@ -15,6 +17,27 @@ cliter/<bounded-context>/business-rules/<aggregate>.md
 - Si una regla afecta a varios agregados o BCs, **vive en UN único archivo**:
   el del agregado donde está su invariante final. Los otros agregados/BCs
   llevan apuntadores cortos sin contenido duplicado.
+
+---
+
+## Convención de identificadores
+
+```
+BR-<BOUNDED-CONTEXT>-<AGGREGATE>-<NNN>
+
+Ejemplos:
+  BR-IAM-USER-001
+  BR-PROD-EVENT-005           (BOUNDED-CONTEXT abreviado a PROD)
+  BR-PRODUCTION-HEADER-007    (forma extendida)
+```
+
+- **MAYÚSCULAS** deliberadamente. Destacan visualmente como referencias en código, prosa, commits y
+  PRs.
+- `<BOUNDED-CONTEXT>` y `<AGGREGATE>` pueden ser el nombre completo o una abreviatura coherente. Lo
+  importante: estables y únicos dentro del proyecto.
+- `<NNN>` es un número secuencial, zero-padded a 3 dígitos, único dentro del agregado.
+- **No se reutilizan IDs**. Cuando una regla se deroga, su ID queda permanentemente asignado a la
+  entrada derogada. Las reglas siguientes usan IDs nuevos.
 
 ---
 
@@ -50,6 +73,28 @@ Campos:
 | `paths`            | string[]     | Globs respecto a la raíz del repo. Top-level: `backend/`, `frontend/`, `cliter/`, `scripts/`, `docs/`. |
 
 Validado contra `docs/business-rules/_schema.json` por `pnpm br:validate`.
+
+---
+
+## Mezcla deliberada de idiomas
+
+Esta es una decisión de diseño **explícita** y debe respetarse:
+
+| Elemento                                | Idioma                               |
+| --------------------------------------- | ------------------------------------ |
+| Prosa (enunciados, glosarios, casos)    | **Español**                          |
+| Identificadores (IDs, frontmatter keys) | **Inglés**                           |
+| Nombres de archivo y rutas              | **Inglés**                           |
+| Citaciones en código (`@rule`)          | **Inglés** (el ID es inglés)         |
+| Keywords                                | **Bilingüe** (español + inglés)      |
+| Tablas de casos                         | **Español** en cabeceras y contenido |
+
+**Razón**: producto y equipo discuten reglas en español; identificadores estables en inglés evitan
+ambigüedades de traducción y se integran con tooling mayoritariamente en inglés.
+
+> **CRÍTICO — DO NOT HARMONIZE**: ningún agente, script ni dev debe "armonizar" la mezcla. Si ves
+> "español + inglés" en una regla, es a propósito. Traducir el catálogo a un solo idioma es un
+> anti-patrón explícito que `SKILL.md` enumera y la audit detecta.
 
 ---
 
@@ -210,6 +255,29 @@ Plantilla cross-BC (apuntador desde otro bounded context):
   - `### Tests`: cuando hay tests linkeables.
   - `### Reglas relacionadas`: cuando hay reglas con relación semántica.
   - `### Derogación`: cuando `Estado: derogated`.
+
+---
+
+## Estado y severidad
+
+Cada regla declara dos dimensiones en su tabla de metadatos:
+
+### Estado
+
+| Valor       | Significado                                                             |
+| ----------- | ----------------------------------------------------------------------- |
+| `active`    | Implementada y vigente.                                                 |
+| `derogated` | Reemplazada o retirada. Su ID queda permanentemente tomado.             |
+| `proposed`  | Documentada pero aún no implementada. Excepción al post-implementation. |
+
+### Severidad
+
+| Valor           | Significado                                                                |
+| --------------- | -------------------------------------------------------------------------- |
+| `blocking`      | Romperla causa fallo del sistema o comportamiento incorrecto del dominio.  |
+| `informational` | Convención u orientación. Su violación no rompe nada pero genera fricción. |
+
+> **Solo dos niveles**, sin "warning" intermedio. Los niveles intermedios generan fatiga.
 
 ---
 

@@ -14,7 +14,7 @@ milestone: m-1
 dependencies: []
 references:
   - openspec/changes/generate-cross-bc-drizzle-relations
-  - docs/PRD-RELACIONES-CRUZADAS.md
+  - .backlog/docs/PRD-RELACIONES-CRUZADAS.md
 priority: medium
 type: enhancement
 ordinal: 30000

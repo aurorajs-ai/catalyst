@@ -54,13 +54,15 @@ Bucket de tamaño:  OK
 
 ### Buckets y acciones
 
-| Bucket          | Activas    | Acción recomendada                                                |
-| --------------- | ---------- | ----------------------------------------------------------------- |
-| `OK`            | < 150      | Operación normal. Sweep semántico completo viable.                |
-| `INFO`          | 150–249    | Sweep semántico completo viable; valorar scoping si es ruidoso.   |
-| `WARN`          | 250–499    | Empezar filtrado por BC en sweep semántico (preguntar al user).   |
-| `SOFT_ERROR`    | 500–999    | Filtrado por BC obligatorio. Sweep completo solo con opt-in.      |
-| `REARCHITECT`   | ≥ 1000     | Pairwise no escala; replantear (RAG / sub-catálogos / embeddings). |
+El bucket es un warning escalonado según el tamaño del catálogo:
+
+| Bucket          | Activas    | Acción recomendada                                                                     |
+| --------------- | ---------- | --------------------------------------------------------------------------------------- |
+| `OK`            | < 150      | Operación normal, sin warnings. Sweep semántico completo viable.                       |
+| `INFO`          | 150–249    | Log informativo. Sweep semántico completo viable; valorar scoping si es ruidoso.       |
+| `WARN`          | 250–499    | Empezar filtrado por BC en sweep semántico (preguntar al user) y sugerirlo en propose. |
+| `SOFT_ERROR`    | 500–999    | Filtrado por BC obligatorio. Sweep completo solo con opt-in.                            |
+| `REARCHITECT`   | ≥ 1000     | Pairwise no escala; replantear (RAG / sub-catálogos / embeddings).                      |
 
 `Tamaño estimado` usa la heurística de ~700 tokens por regla. Útil para
 decidir cuánto del catálogo cabe en el contexto del análisis semántico.
