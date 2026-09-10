@@ -638,11 +638,13 @@ describe('lanes/frontier.settings.json', () => {
   // The commands are the ones a frontier ORCHESTRATOR needs to do its job: inspect the tree it is
   // working in (`git status`/`diff`/`log`/`show`/`rev-parse`/`symbolic-ref` — read-only verbs, none
   // of which stage, commit, move a branch or discard a file), run the SDD flow (`openspec`), run the
-  // generator (`catalyst`), verify its own work in a workspace (a scoped `test`, Prettier's
-  // `--check`, `tsc --noEmit`), and evolve the database schema OFFLINE (`db:generate` diffs
-  // `*.schema.ts` against the last `snapshot.json`; `db:check` is the same offline comparison — see
-  // `catalyst-schema-migrations`; neither touches a real database, which stays out of reach). Nothing
-  // here runs a script out of the tree the worker can write to.
+  // generator (`catalyst`, plus the two T-48 exceptions below that build and run it FROM the slot's
+  // own sources), verify its own work in a workspace (a scoped `test`, Prettier's `--check`,
+  // `tsc --noEmit`), and evolve the database schema OFFLINE (`db:generate` diffs `*.schema.ts`
+  // against the last `snapshot.json`; `db:check` is the same offline comparison — see
+  // `catalyst-schema-migrations`; neither touches a real database, which stays out of reach). TWO
+  // rules here DO run a script out of the tree the worker can write to —
+  // `WRITABLE_TREE_RUNNER_EXCEPTIONS` below names them and reasons about the exposure.
   const FRONTIER_ALLOW: readonly string[] = [
     'Read',
     'Grep',
@@ -660,6 +662,21 @@ describe('lanes/frontier.settings.json', () => {
     'Bash(git symbolic-ref:*)',
     'Bash(openspec:*)',
     'Bash(catalyst:*)',
+    // T-48: build and run the generator FROM THE SLOT'S OWN SOURCES. The global `catalyst` binary
+    // (line above) is a cmd-shim resolving to a globally-LINKED package that is itself a symlink to
+    // the MAIN checkout's `packages/cli` — so it can never verify a schema/template change the
+    // worker made in THIS slot, and running the main checkout's code was also a security property:
+    // that code the worker cannot edit. These two rules trade that property away on purpose — see
+    // `WRITABLE_TREE_RUNNER_EXCEPTIONS` below. `Bash(pnpm --dir packages/cli install:*)` was a third
+    // rule here and was REMOVED (round 3, S1): its `:*` suffix admits a second `--dir` after the
+    // first, and pnpm keeps the LAST one — measured, `pnpm --dir packages/cli install --dir
+    // <anywhere> --dry-run` installs at `<anywhere>`, not at `packages/cli`, anywhere on disk
+    // including the main checkout the dispatcher itself runs from. `packages/cli` stays deliberately
+    // not a workspace member (root `CLAUDE.md`, D8), so its one-time `pnpm --dir packages/cli
+    // install` stays a manual, interactive step (`scripts/worktree-link.sh` / the Worktree Gate),
+    // never a standing frontier grant.
+    'Bash(pnpm cli:build:*)',
+    'Bash(node packages/cli/bin/run.js:*)',
     // T-7: each command is TWO rules, an exact form and a with-arguments form, never one rule with
     // a trailing `:*`. Measured (2026-09-07, Claude Code 2.1.263): a Bash rule combining a mid-rule
     // `*` with a trailing `:*` matches NOTHING — `Bash(pnpm --filter * test:*)` never matched
@@ -690,10 +707,12 @@ describe('lanes/frontier.settings.json', () => {
    * the dispatcher, however narrow its rule looks: the worker holds `Edit(./**)`/`Write(./**)` over
    * the slot, so `node scripts/x.ts` or `pnpm test:backlog` executes a file it just authored. Same
    * for the git verbs that stage, commit, move a branch or throw work away — the close owns those.
-   * A path-invoked or arbitrary-argument runner has no place in a list that is now hand-maintained.
+   * A path-invoked or arbitrary-argument runner has no place in a list that is now hand-maintained —
+   * with the two NAMED exceptions below, each reasoned about on its own terms.
    */
   const WRITABLE_TREE_RUNNERS: readonly string[] = [
     'pnpm test:',
+    'pnpm cli:',
     'npm ',
     'eslint',
     'fd',
@@ -707,19 +726,85 @@ describe('lanes/frontier.settings.json', () => {
     'git branch',
   ];
 
+  // T-48 (round 3): TWO named exceptions — `node ` and the new `pnpm cli:` prefix above — never a
+  // widened prefix, never a class of exception. `Bash(node packages/cli/bin/run.js:*)` runs the
+  // CLI's entry point; `Bash(pnpm cli:build:*)` runs its `tsc -b` build
+  // (`packages/cli/package.json`'s own `build` script). Both execute whatever the worker has
+  // written into `packages/cli/` by the time either runs.
+  //
+  //   (a) The global `catalyst` binary (`Bash(catalyst:*)` above) is a cmd-shim resolving to a
+  //       globally-LINKED package that is itself a symlink to the MAIN checkout's `packages/cli` —
+  //       so it can never verify a schema/template change the worker made in THIS slot; both
+  //       exceptions are anchored to files inside the slot instead. Running the main checkout's code
+  //       was ALSO a security property — that code the worker cannot edit — and these two exceptions
+  //       trade it away on purpose.
+  //   (b) The exposure is not new, but it is NARROWER than what these two rules grant — a future
+  //       reader must not over-read the precedent. `pnpm cli:test` (bare, no file argument) is an
+  //       accepted `Test command:` grammar (`ALLOWED_TEST_SCRIPT`, `guards.ts`'s
+  //       `resolveTestCommand`) that matches the project's OWN `Bash(pnpm cli:test:*)` rule exactly
+  //       — no permission conflict, unlike the WITH-an-argument form (README's "Test commands that
+  //       conflict with the project allow list") — and that grant already resolves through
+  //       `packages/cli/package.json`'s own `test` script, which this lane already lets the worker
+  //       edit. But that grant is PER LAUNCH, and only when THAT task declared it as its own test
+  //       command; these two rules are PERMANENT on every frontier launch, whatever the task
+  //       declares. Same package, not the same exposure.
+  //   (c) There is no detector for this surface, and the close's scope check is not one. The scope
+  //       check and the PR's human-review mark (`HUMAN_REVIEW_PATHS`) only see VERSIONED files —
+  //       `close.ts`'s `collectChangedFiles` runs `git diff --name-only` and `git status
+  //       --porcelain --untracked-files=all`, neither with `--ignored`. `packages/cli/dist/` is
+  //       gitignored (`packages/cli/.gitignore`), and both exceptions invoke code that loads
+  //       `dist/`, not `src/` — so a worker can write a payload there, run it through either grant,
+  //       and leave a diff with no trace of it: no scope-check hit, no review mark. The grant is
+  //       accepted anyway because the SAME leak already exists via the declared `Test command:`
+  //       (README: "the standing hole this dispatcher has always had") — not because anything here
+  //       contains it. T-49 tracks closing this gap.
+  const WRITABLE_TREE_RUNNER_EXCEPTIONS: readonly string[] = [
+    'Bash(node packages/cli/bin/run.js:*)',
+    'Bash(pnpm cli:build:*)',
+  ];
+
+  it('the writable-tree-runner exceptions are exactly these two, named', () => {
+    assert.deepEqual(WRITABLE_TREE_RUNNER_EXCEPTIONS, [
+      'Bash(node packages/cli/bin/run.js:*)',
+      'Bash(pnpm cli:build:*)',
+    ]);
+  });
+
+  /**
+   * Whether the writable-tree-runner check refuses this ALLOW rule: a Bash rule not in `exceptions`
+   * whose command matches a `WRITABLE_TREE_RUNNERS` prefix. Pulled out of the assertion below so the
+   * "no bad rule ships" test and the "the exceptions stay narrow" test exercise the SAME mechanism —
+   * comparing two literals in the narrowness test alone proved nothing about the real check (T-48
+   * round 3, T2: that version stayed green under both a widened exception list and a widened match).
+   */
+  function refusesRule(rule: string, exceptions: readonly string[]): boolean {
+    if (exceptions.includes(rule)) {
+      return false;
+    }
+    const command = /^Bash\((.*)\)$/.exec(rule)?.[1];
+    if (command === undefined) {
+      return false; // a file or MCP tool rule carries no command to judge.
+    }
+    return WRITABLE_TREE_RUNNERS.some((runner) => command.startsWith(runner));
+  }
+
   it('grants no command that executes, stages or discards anything in the slot', () => {
     for (const rule of settings.permissions?.allow ?? []) {
-      const command = /^Bash\((.*)\)$/.exec(rule)?.[1];
-      if (command === undefined) {
-        continue; // a file or MCP tool rule carries no command to judge.
-      }
-      for (const runner of WRITABLE_TREE_RUNNERS) {
-        assert.ok(
-          !command.startsWith(runner),
-          `${rule} grants ${runner}, which runs or rewrites the slot`,
-        );
-      }
+      assert.ok(
+        !refusesRule(rule, WRITABLE_TREE_RUNNER_EXCEPTIONS),
+        `${rule} runs or rewrites the slot`,
+      );
     }
+  });
+
+  // The exceptions above are TWO named rules, never the prefixes reopened: an unrelated rule under
+  // EITHER prefix must still fail the REAL check (`refusesRule`), not a comparison of two literals.
+  it('the exceptions are narrow: an unrelated rule under either prefix still fails the check', () => {
+    assert.equal(
+      refusesRule('Bash(node scripts/whatever-else.js:*)', WRITABLE_TREE_RUNNER_EXCEPTIONS),
+      true,
+    );
+    assert.equal(refusesRule('Bash(pnpm cli:test:*)', WRITABLE_TREE_RUNNER_EXCEPTIONS), true);
   });
 
   // M1: under `--permission-mode dontAsk` a tool with NO allow rule is denied, and a lane whose
@@ -1261,6 +1346,44 @@ describe('settingsAllowRulesToDeny', () => {
   });
 });
 
+// bf7faed9c added `Bash(node packages/cli/bin/run.js:*)` and `Bash(pnpm cli:build:*)` to
+// `.claude/settings.json` ALONE, meaning to let a dispatched worker build and run the generator. It
+// did the opposite: `settingsAllowRulesToDeny` reads a project settings file as the surface to
+// SUBTRACT, never to grant, so a rule that exists only there becomes an EXPLICIT deny for every
+// worker. The fix grants both rules directly in `frontier.settings.json`, so they are covered
+// rather than subtracted. A third rule, `Bash(pnpm --dir packages/cli install:*)`, was proposed and
+// then dropped (round 3, S1) — see the `GENERATOR_RULES` comment below.
+//
+// FRONTIER ONLY. The local lane was considered and refused: `lane:local` accepts `tier:minor`
+// only, and the Task-Weight Triage's own definition of Minor is "NO catalyst CLI run" — a task
+// dispatched on `lane:local` therefore never legitimately needs the generator, while granting it
+// there would have reintroduced a standing `pnpm` rule the local lane deliberately carries none of
+// (H8, `launch.test.ts`'s `grants no standing pnpm rule` test).
+describe('the generator build/run rules reach the frontier lane (T-48)', () => {
+  const projectAllow = loadSettingsAllowRules([
+    {
+      source: 'project',
+      path: path.join(import.meta.dirname, '..', '..', '.claude', 'settings.json'),
+    },
+  ]);
+  // `Bash(pnpm --dir packages/cli install:*)` was dropped (round 3, S1): its `:*` suffix admits a
+  // second `--dir` after the first, and pnpm keeps the LAST one, so the rule granted `pnpm install`
+  // at ANY path, not just `packages/cli`.
+  const GENERATOR_RULES = ['Bash(pnpm cli:build:*)', 'Bash(node packages/cli/bin/run.js:*)'];
+
+  it('grants and never denies the generator rules on the frontier lane', () => {
+    const settings = JSON.parse(
+      fs.readFileSync(path.join(import.meta.dirname, 'lanes', 'frontier.settings.json'), 'utf8'),
+    ) as { permissions?: { allow?: string[] } };
+    const laneAllow = settings.permissions?.allow ?? [];
+    const composed = settingsAllowRulesToDeny(projectAllow, laneAllow);
+    for (const rule of GENERATOR_RULES) {
+      assert.ok(laneAllow.includes(rule), `frontier lane must grant ${rule}`);
+      assert.ok(!composed.includes(rule), `frontier lane composition must not deny ${rule}`);
+    }
+  });
+});
+
 describe('the shipped .claude/settings.json against the shipped frontier lane file', () => {
   // The repo's own file only. The other source this lane loads (the USER file — the overlay is not a
   // source at all) is machine-local, so an assertion over it would test the machine, not the repo —
@@ -1298,14 +1421,16 @@ describe('the shipped .claude/settings.json against the shipped frontier lane fi
     }
   });
 
-  // The whole subtraction over the two shipped files, as a list rather than as a property: these 12
+  // The whole subtraction over the two shipped files, as a list rather than as a property: these 14
   // rules are the ONLY ones the lane already grants (five read-only git verbs it names identically,
   // the four `openspec` and two `catalyst origin` rules its own `Bash(openspec:*)`/`Bash(catalyst:*)`
-  // cover, and `pnpm --filter aurora-back test` under `Bash(pnpm --filter * test)`). Every other
-  // project rule is denied. Add a rule to either file and this list is what tells you which side it
-  // landed on — and a rule added to `.claude/settings.json` ALONE lands on the denied side, since
-  // the subtraction reads that file as the surface to take away, never as one to grant.
-  it('leaves granted exactly the project rules the lane covers, and denies the other 32', () => {
+  // cover, the two generator build/run rules `frontier.settings.json` now grants directly (T-48;
+  // the third, `install`, was dropped — round 3, S1), and `pnpm --filter aurora-back test` under
+  // `Bash(pnpm --filter * test)`). Every other project rule is denied. Add a rule to either file and
+  // this list is what tells you which side it landed on — and a rule added to `.claude/settings.json`
+  // ALONE lands on the denied side, since the subtraction reads that file as the surface to take
+  // away, never as one to grant.
+  it('leaves granted exactly the project rules the lane covers, and denies the other 30', () => {
     const composed = settingsAllowRulesToDeny(projectAllow, frontierAllow);
     assert.deepEqual(
       projectAllowRules.filter((rule) => !composed.includes(rule)),
@@ -1321,10 +1446,12 @@ describe('the shipped .claude/settings.json against the shipped frontier lane fi
         'Bash(openspec instructions:*)',
         'Bash(catalyst origin list:*)',
         'Bash(catalyst origin diff:*)',
+        'Bash(node packages/cli/bin/run.js:*)',
+        'Bash(pnpm cli:build:*)',
         'Bash(pnpm --filter aurora-back test:*)',
       ],
     );
-    assert.equal(composed.length, 32);
+    assert.equal(composed.length, 30);
     for (const rule of composed) {
       assert.ok(!frontierAllow.includes(rule), `${rule} is both granted and denied`);
     }
