@@ -2,10 +2,10 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm hr:generate`.
 
-- Generado: `2026-09-09T22:39:41.175Z`
-- Reglas totales: **13**
+- Generado: `2026-09-10T23:02:59.015Z`
+- Reglas totales: **14**
   - Activas: 12
-  - Derogadas: 1
+  - Derogadas: 2
   - Propuestas: 0
 - Archivos: 11
 
@@ -14,9 +14,10 @@
 | ID | Título | BCs | Agregados | Estado | Severidad | Last updated | Archivo |
 | -- | ------ | --- | --------- | ------ | --------- | ------------ | ------- |
 | `HR-ACL-001` | Sin ACLs fake via as unknown as double cast |  |  | `active` | `blocking` | 2026-05-28 | [link](../../cliter/harness-rules/types-acl.md) |
-| `HR-BARRELS-001` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `derogated` | `informational` | 2026-09-01 | [link](../../cliter/harness-rules/barrels.md) |
-| `HR-BARRELS-002` | @bridges: el barrel de módulo expone contratos; los adapters van en su sub-barrel |  |  | `active` | `blocking` | 2026-09-01 | [link](../../cliter/harness-rules/barrels.md) |
-| `HR-BARRELS-003` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `active` | `informational` | 2026-09-01 | [link](../../cliter/harness-rules/barrels.md) |
+| `HR-BARRELS-001` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `derogated` | `informational` | 2026-09-11 | [link](../../cliter/harness-rules/barrels.md) |
+| `HR-BARRELS-002` | @bridges: el barrel de módulo expone contratos; los adapters van en su sub-barrel |  |  | `active` | `blocking` | 2026-09-11 | [link](../../cliter/harness-rules/barrels.md) |
+| `HR-BARRELS-003` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `derogated` | `informational` | 2026-09-11 | [link](../../cliter/harness-rules/barrels.md) |
+| `HR-BARRELS-004` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `active` | `informational` | 2026-09-11 | [link](../../cliter/harness-rules/barrels.md) |
 | `HR-BRIDGES-001` | Cross-BC ports y adapters viven en @bridges/ |  |  | `active` | `blocking` | 2026-07-31 | [link](../../cliter/harness-rules/bridges.md) |
 | `HR-CODEGEN-001` | Generated files son editables; .origin reconcilia |  |  | `active` | `blocking` | 2026-05-28 | [link](../../cliter/harness-rules/generated-code.md) |
 | `HR-DOCS-001` | Sin plantilla de regla en el README de orientación |  |  | `active` | `blocking` | 2026-09-10 | [link](../../cliter/harness-rules/docs-location.md) |

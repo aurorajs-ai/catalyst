@@ -1,8 +1,11 @@
 /**
- * lint-barrels.ts — Linter determinista para HR-BARRELS-002 y HR-BARRELS-003 (deep-path imports).
+ * lint-barrels.ts — Linter determinista para HR-BARRELS-002 y HR-BARRELS-004 (deep-path imports).
  *
- * HR-BARRELS-003 sustituye a la derogada HR-BARRELS-001 (change reduce-frontend-eager-payload,
- * task 5.5): mismos chequeos de deep-path, ahora atribuidos al id activo. El discriminante de
+ * HR-BARRELS-004 sustituye a la derogada HR-BARRELS-003 (T-45: defecto de proceso — la excepción
+ * por `import()` dinámico se había editado en sitio sobre HR-BARRELS-003 en vez de derogar+crear;
+ * ver `cliter/harness-rules/barrels.md`). HR-BARRELS-003, a su vez, sustituyó a la derogada
+ * HR-BARRELS-001 (change reduce-frontend-eager-payload, task 5.5): mismos chequeos de deep-path,
+ * ahora atribuidos al id activo. El discriminante de
  * unidad gobernada (`unitOf`) se extendió para tratar cada superficie declarada del @aurora
  * frontend (grupo o módulo, tabla D1 del design de esa change) como unidad — la tabla de alias de
  * `frontend/tsconfig.json` no puede impedir que un specifier RELATIVO escape a un fichero de
@@ -64,6 +67,13 @@ const FRONTEND_AURORA_MODULE_SURFACES = new Set([
 export interface ExtractedSpecifier {
   specifier: string;
   line: number;
+  /**
+   * 'dynamic': proviene de un `import('...')` con literal — es un límite de code-splitting
+   * deliberado (T-45, HR-BARRELS-004 caso 10): Angular emite un chunk propio por specifier
+   * concreto, así que classifyImport() lo exime de la regla POR FORMA, nunca por fichero.
+   * 'static': import/export ... from, o jest.mock() — sigue gobernado sin cambios.
+   */
+  kind: 'static' | 'dynamic';
 }
 
 /** Resultado de un chequeo 002 sobre un fichero o especificador. */
@@ -140,7 +150,7 @@ export function unitOf(absolutePath: string, repoRoot: string): string | undefin
     return undefined;
   }
 
-  // Frontend @aurora — superficies declaradas (D1 de reduce-frontend-eager-payload, HR-BARRELS-003)
+  // Frontend @aurora — superficies declaradas (D1 de reduce-frontend-eager-payload, HR-BARRELS-004)
   const frontendAuroraPrefix = path.join(repoRoot, 'frontend', 'src', '@aurora') + path.sep;
   if (absolutePath.startsWith(frontendAuroraPrefix)) {
     const relative = absolutePath.slice(frontendAuroraPrefix.length);
@@ -318,6 +328,7 @@ export function extractSpecifiers(source: string): ExtractedSpecifier[] {
     results.push({
       specifier,
       line: lineAt(specifierOffset),
+      kind: 'static',
     });
   }
 
@@ -326,6 +337,7 @@ export function extractSpecifiers(source: string): ExtractedSpecifier[] {
     results.push({
       specifier: match[2],
       line: lineAt(match.index),
+      kind: 'dynamic',
     });
   }
 
@@ -334,6 +346,7 @@ export function extractSpecifiers(source: string): ExtractedSpecifier[] {
     results.push({
       specifier: match[2],
       line: lineAt(match.index),
+      kind: 'static',
     });
   }
 
@@ -348,11 +361,14 @@ export function extractSpecifiers(source: string): ExtractedSpecifier[] {
 // ---------------------------------------------------------------------------
 
 /**
- * Clasifica un import individual como 'ok' o 'violation' según HR-BARRELS-003 (D2-D4; regla
- * activa desde la derogación de HR-BARRELS-001 en reduce-frontend-eager-payload).
+ * Clasifica un import individual como 'ok' o 'violation' según HR-BARRELS-004 (D2-D4; regla
+ * activa desde la derogación de HR-BARRELS-003, T-45 — que a su vez sustituyó a la derogada
+ * HR-BARRELS-001 en reduce-frontend-eager-payload).
  *
  * Algoritmo (D2 del design):
  *   T = resolveSpecifier(specifier)
+ *   isDynamicImport              → OK (T-45: import() dinámico — chunk boundary deliberado, ver
+ *                                  HR-BARRELS-004 caso 10 en cliter/harness-rules/barrels.md)
  *   unidad(T) = undefined       → OK (target sin unidad: @api/graphql, seeds, @aurora/decorators…)
  *   unidad(T) = unidad(importer)→ OK (mismo módulo, cualquier forma)
  *   distinto                    → T debe ser carpeta con index.ts (barrel o sub-barrel)
@@ -364,7 +380,15 @@ export function classifyImport(
   tsconfigPaths: TsconfigPaths,
   exists: (absPath: string) => boolean,
   repoRoot: string,
+  isDynamicImport = false,
 ): ImportClassification {
+  // HR-BARRELS-004 caso 10: un import() dinámico con literal es el límite de code-splitting que
+  // Angular usa para emitir un chunk propio por ruta lazy (loadComponent/loadChildren). Enrutarlo
+  // por un barrel de grupo arrastraría el módulo entero al chunk — la regresión que la regla
+  // existe para evitar (change reduce-frontend-eager-payload). Exención por FORMA del import,
+  // nunca por nombre de fichero: un import ... from ESTÁTICO al mismo target sigue violando.
+  if (isDynamicImport) return 'ok';
+
   const resolved = resolveSpecifier(specifier, importerAbsPath, tsconfigPaths, exists);
   if (resolved === undefined) {
     // No se pudo resolver → no bloquear (fail-open en cero info)
@@ -436,7 +460,7 @@ export function suggestBarrel(
     }
   }
 
-  // Frontend @aurora — mismas superficies declaradas que unitOf() (task 5.8, HR-BARRELS-003):
+  // Frontend @aurora — mismas superficies declaradas que unitOf() (task 5.8, HR-BARRELS-004):
   // sin esta rama, un target aquí SÍ tiene unidad (unitOf) pero el mensaje no nombra el alias.
   const frontendAuroraPrefix = path.join(repoRoot, 'frontend', 'src', '@aurora') + path.sep;
   if (resolvedTargetPath.startsWith(frontendAuroraPrefix)) {
@@ -635,16 +659,16 @@ function isCompositionRoot(absPath: string, repoRoot: string): boolean {
 // ---------------------------------------------------------------------------
 
 /**
- * Lee el índice del catálogo y devuelve la severidad y estado de HR-BARRELS-003 (deep-path
- * imports; sustituye a la derogada HR-BARRELS-001, task 5.5 de reduce-frontend-eager-payload) y
- * HR-BARRELS-002 (sin cambios).
+ * Lee el índice del catálogo y devuelve la severidad y estado de HR-BARRELS-004 (deep-path
+ * imports; sustituye a la derogada HR-BARRELS-003, T-45, que a su vez sustituyó a la derogada
+ * HR-BARRELS-001, task 5.5 de reduce-frontend-eager-payload) y HR-BARRELS-002 (sin cambios).
  */
 interface RuleMeta {
   severity: 'blocking' | 'informational';
   state: string;
 }
 
-function loadRuleMeta(repoRoot: string): { rule003: RuleMeta; rule002: RuleMeta } {
+function loadRuleMeta(repoRoot: string): { rule004: RuleMeta; rule002: RuleMeta } {
   const indexPath = path.join(repoRoot, 'cliter', 'harness-rules-index.json');
   const raw = fs.readFileSync(indexPath, 'utf-8');
   const index = JSON.parse(raw) as { byId: Record<string, { severity: string; state: string }> };
@@ -661,7 +685,7 @@ function loadRuleMeta(repoRoot: string): { rule003: RuleMeta; rule002: RuleMeta 
   }
 
   return {
-    rule003: toMeta('HR-BARRELS-003'),
+    rule004: toMeta('HR-BARRELS-004'),
     rule002: toMeta('HR-BARRELS-002'),
   };
 }
@@ -854,7 +878,7 @@ export function lintFile(
   }
 
   // Chequeos por especificador
-  for (const { specifier, line } of specifiers) {
+  for (const { specifier, line, kind: specifierKind } of specifiers) {
     // Chequeo 002-B: import de .../adapters fuera de composition roots
     const adapterImportViolations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
       absolutePath,
@@ -872,13 +896,14 @@ export function lintFile(
       });
     }
 
-    // Chequeo 001: classificación de import
+    // Chequeo 001: classificación de import (T-45: 'dynamic' exime por FORMA, ver classifyImport)
     const classification = classifyImport(
       absolutePath,
       specifier,
       tsconfigPaths,
       existsOnDisk,
       repoRoot,
+      specifierKind === 'dynamic',
     );
 
     if (classification === 'violation') {
@@ -906,13 +931,13 @@ export function main(): void {
   const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
   const files = args.length > 0 ? args.map((a) => path.resolve(a)) : collectGoverned(repoRoot);
 
-  // rule003 gobierna los findings de kind '001' (deep-path): el tag interno 'kind: 001' identifica
+  // rule004 gobierna los findings de kind '001' (deep-path): el tag interno 'kind: 001' identifica
   // la FAMILIA de chequeo (heredada de HR-BARRELS-001), no el id de catálogo que la gobierna hoy.
-  const { rule003, rule002 } = loadRuleMeta(repoRoot);
+  const { rule004, rule002 } = loadRuleMeta(repoRoot);
   const tsconfigPaths = { ...loadBackendPaths(repoRoot), ...loadFrontendPaths(repoRoot) };
 
   // Apagar chequeos de reglas no activas
-  const check003Active = rule003.state === 'active';
+  const check004Active = rule004.state === 'active';
   const check002Active = rule002.state === 'active';
 
   interface FileFindings {
@@ -937,7 +962,7 @@ export function main(): void {
     const generated = isGeneratedFile(content);
     const rawFindings = lintFile(file, content, tsconfigPaths, repoRoot);
 
-    const findings001 = check003Active
+    const findings001 = check004Active
       ? (rawFindings.filter((f) => f.kind === '001') as Finding001[])
       : [];
     const findings002 = check002Active
@@ -960,9 +985,9 @@ export function main(): void {
       ...ff.findings001.map(() => ({ kind: '001' as const, isGenerated: false })),
       ...ff.findings002.map(() => ({ kind: '002' as const, isGenerated: false })),
     ]),
-    rule003.severity,
+    rule004.severity,
     rule002.severity,
-    check003Active,
+    check004Active,
     check002Active,
   );
 
@@ -976,7 +1001,7 @@ export function main(): void {
         const relFile = path.relative(repoRoot, ff.file);
         for (const f of ff.findings001) {
           const barrel = f.suggestedBarrel ? ` → barrel sugerido: ${f.suggestedBarrel}` : '';
-          console.log(`  HR-BARRELS-003  ${relFile}:${f.line}  ${f.specifier}${barrel}`);
+          console.log(`  HR-BARRELS-004  ${relFile}:${f.line}  ${f.specifier}${barrel}`);
         }
         for (const f of ff.findings002) {
           const lineStr = f.line > 0 ? `:${f.line}` : '';
@@ -991,7 +1016,7 @@ export function main(): void {
         const relFile = path.relative(repoRoot, ff.file);
         for (const f of ff.findings001) {
           const barrel = f.suggestedBarrel ? ` → barrel sugerido: ${f.suggestedBarrel}` : '';
-          console.log(`  [generado] HR-BARRELS-003  ${relFile}:${f.line}  ${f.specifier}${barrel}`);
+          console.log(`  [generado] HR-BARRELS-004  ${relFile}:${f.line}  ${f.specifier}${barrel}`);
         }
         for (const f of ff.findings002) {
           const lineStr = f.line > 0 ? `:${f.line}` : '';

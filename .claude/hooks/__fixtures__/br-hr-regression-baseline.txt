@@ -125,13 +125,13 @@ Recordatorio: las reglas anteriores son **memoria + detector**, no enforcement. 
 
 Detectadas 4 harness rules activas relacionadas con el prompt; mostrando las 3 más relevantes. Estas NO son memoria opcional: son CONSTRAINTS arquitectónicos que gobiernan lo que vas a tocar. El catálogo vive en `cliter/harness-rules/<topic>.md` (índice: `cliter/harness-rules-index.json`).
 
-## HR-BARRELS-003 — Importar activos por barrel (módulo o sub-barrel público), no por deep-path
+## HR-BARRELS-004 — Importar activos por barrel (módulo o sub-barrel público), no por deep-path
 
 | Campo     | Valor                                                                                                                                                                                                                          |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Estado    | `active`                                                                                                                                                                                                                       |
 | Severidad | `informational`                                                                                                                                                                                                              |
-| Origen    | Sustituye a **HR-BARRELS-001** (`derogated` 2026-09-01): change `reduce-frontend-eager-payload`. El frontend `@aurora` deja de ser un barrel único y pasa a exponer, además del barrel raíz, un conjunto de sub-barrel aliases declarados explícitamente en `frontend/tsconfig.json` (`@aurora/components`, `@aurora/modules/health`, …). El resto del enunciado y de la matriz de casos de HR-BARRELS-001 se conserva sin cambios. |
+| Origen    | Sustituye a **HR-BARRELS-003** (`derogated` 2026-09-11): defecto de proceso detectado en revisión — la excepción por `import()` dinámico de rutas lazy (T-45) se había registrado editando EN SITIO el `### Enunciado` y la matriz de `### Casos exhaustivos` de HR-BARRELS-003 en vez de derogar y crear una regla nueva (convención 7 de `harness-rules-guard`). El resto del enunciado y de la matriz de casos de HR-BARRELS-003 se conserva sin cambios; esta regla añade el caso 10 (excepción por FORMA para `import()` dinámico) y lo declara explícitamente en el `### Enunciado`, para que el enunciado no contradiga su propia matriz de casos. |
 
 ### Enunciado
 
@@ -144,6 +144,15 @@ la superficie pública; los ficheros internos son detalle de implementación y n
 el import specifier de OTRO módulo. Si el activo no está expuesto, se AÑADE al `index.ts`
 correspondiente (del módulo o de un sub-barrel) y se importa por barrel.
 
+**Excepción por FORMA — `import()` dinámico**: el specifier de un `import('...')` con literal
+como target de una ruta lazy (típicamente `loadComponent`/`loadChildren` de una ruta Angular en un
+`*.routes.ts`) queda EXENTO de esta regla sea cual sea su profundidad — es el límite de
+code-splitting que Angular usa para emitir un chunk propio por ruta; enrutarlo por un barrel
+arrastraría el módulo entero al chunk, la regresión que esta regla existe para evitar. La excepción
+es de la FORMA del import (`import(...)` con literal), NUNCA del fichero: un `import ... from '...'`
+ESTÁTICO al mismo target, o en el mismo `*.routes.ts` (p.ej. un resolver), sigue siendo deep-path
+prohibido.
+
 Importar de un sub-barrel acotado en vez del barrel raíz no solo es válido: a veces es
 OBLIGATORIO. Ej.: los contratos de `@aurora/modules/authentication/domain/ports` (Symbols +
 interfaces, cero side-effects) se importan por ese sub-barrel para NO arrastrar el
@@ -154,18 +163,7 @@ interfaces, cero side-effects) se importan por ese sub-barrel para NO arrastrar 
 se importan directamente). Frontend: `@aurora` expone un **barrel raíz** (`from '@aurora'`) MÁS un
 conjunto de **sub-barrel aliases declarados explícitamente** en `frontend/tsconfig.json`
 (`@aurora/components`, `@aurora/modules/health`, …) — importar de un alias declarado es válido; un
-specifier que nombra un fichero de implementación sigue prohibido y, al no estar en esa tabla,
-simplemente NO RESUELVE. Y los BC bajo `app/domains/admin/apps/<bc>/<module>` y `<bc>/shared`
-(cada uno con su `index.ts`).
-
-La regla gobierna la **FORMA** del import, no su **legitimidad**: qué módulo puede importar de cuál
-lo siguen gobernando HR-BRIDGES-001 (cross-BC SOLO vía un port en `@bridges/`) y HR-MODULES-001.
-Usar la forma barrel NUNCA autoriza un import cross-BC que esas reglas prohíben.
-
-### Casos exhaustivos
-
-| #   | Situación                                                                                                            | ¿Permitido? | Acción correcta                                                                            |
-| --- | -------------------------------------------------------------------------------------------------------------------- | ----------- | -----------------------------------------------------------------
+specifier que nombra un fichero de implementación sigue prohibi
 
 ... (truncated)
 
