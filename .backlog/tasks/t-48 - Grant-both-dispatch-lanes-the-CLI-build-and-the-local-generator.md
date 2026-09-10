@@ -4,7 +4,7 @@ title: Grant both dispatch lanes the CLI build and the local generator
 status: Done
 assignee: []
 created_date: '2026-09-10 08:18'
-updated_date: '2026-09-10 10:05'
+updated_date: '2026-09-10 14:07'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -15,7 +15,6 @@ dependencies: []
 references:
   - 'https://github.com/avvale/aurora-catalyst/pull/130'
   - T-44
-  - T-46
   - T-36
 modified_files:
   - scripts/backlog/lanes/frontier.settings.json

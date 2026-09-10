@@ -4,7 +4,7 @@ title: El aprovisionamiento del slot deja packages/cli sin instalar ni construir
 status: Done
 assignee: []
 created_date: '2026-09-10 10:27'
-updated_date: '2026-09-10 13:25'
+updated_date: '2026-09-10 14:07'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -13,7 +13,6 @@ labels:
 milestone: m-0
 dependencies: []
 references:
-  - T-46
   - T-48
   - T-49
 modified_files:

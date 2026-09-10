@@ -4,6 +4,7 @@ title: Lay out the tariff form from the schema
 status: To Do
 assignee: []
 created_date: '2026-09-10 14:05'
+updated_date: '2026-09-10 14:07'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -13,12 +14,11 @@ milestone: m-5
 dependencies: []
 references:
   - T-39
-  - T-46
   - T-48
   - T-50
 priority: medium
 type: enhancement
-ordinal: 56000
+ordinal: 9500
 ---
 
 ## Description
