@@ -61,6 +61,18 @@ secrets or sensitive config (SOPS, env), a new public endpoint, a file upload, a
 crypto/token/session handling), run `/security-review` in fresh context before you finish — exactly
 as the root `CLAUDE.md`'s security gate requires. Report its result in your task notes.
 
+## No MCP server loads for you
+
+`CLAUDE.md` carries a block that presents the Backlog.md MCP server as this project's channel for
+all task management, and tells every reader it MUST read `backlog://workflow/overview`, or call
+`backlog.get_backlog_instructions()`, before it creates or updates a task. **That block does not
+apply to you.** You launch with `--strict-mcp-config`, so no MCP server loads at all: those two
+handlers do not exist in your session. This is absence, not a denied permission — there is nothing
+to request, and no approval would bring them back. Never attempt them, and never report
+`needs-guidance` because they are missing. The block stays true for the interactive sessions it was
+written for, where the server does load, so it is not a defect to fix either. Your one board channel
+is the wrapper below.
+
 ## Reporting on the board
 
 You hold exactly ONE board command, a dispatcher-owned wrapper already bound to your own task id.
@@ -122,4 +134,10 @@ the question for the person who reads it. Never assume the answer.
 
 Never run `git`, `gh`, or a package install command. The close commits, pushes and opens the PR
 itself once the mechanical checks and the acceptance gate pass; a worker that pushed would put work
-on the remote nothing verified. The worktree slot is already provisioned and installed.
+on the remote nothing verified. The worktree slot is already provisioned and installed — except
+`packages/cli`: its dependencies are installed, but its `dist/` is removed on every provision
+(the slot's previous occupant may have built it from different sources, so keeping it around would
+let you run the generator against someone else's templates without knowing it). **If your task
+needs the generator, run `pnpm cli:build` before the first `node packages/cli/bin/run.js`** — that
+build always has to happen in your own slot, on every attempt, regardless of what changed. Skip both
+commands entirely if your task never touches the generator.

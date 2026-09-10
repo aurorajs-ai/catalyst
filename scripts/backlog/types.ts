@@ -140,6 +140,19 @@ export interface Task {
 /** The subset of board state the dispatcher needs to resolve dependencies. */
 export interface Board {
   tasksById: Readonly<Record<string, Task>>;
+  /**
+   * Whether `tasksById` is the WHOLE board — the same distinction `BoardLoad.complete` carries from
+   * the read that produced it (`dispatch.ts`'s `loadBoard` drops a task whose `backlog task view`
+   * threw and reports the read incomplete rather than silently proceeding as if it did not exist).
+   * The parent-recomputation path (`dispatch.ts`'s `recomputeParent`, `maintenance.ts`'s step 5)
+   * reads it: deriving a parent from some but not all of its children produces a confident wrong
+   * answer, so that derivation is skipped entirely when the board it would read is incomplete.
+   *
+   * Optional, defaulting to "complete" (`true`) — every caller that predates this field (most
+   * existing test fixtures, and every real board load that succeeded outright) keeps every reader's
+   * prior behaviour unchanged.
+   */
+  complete?: boolean;
 }
 
 // ── Slot registry (`slots.json`) ───────────────────────────────────────────────
@@ -153,6 +166,19 @@ export interface SlotInfo {
   pid: number | null;
   /** Hash of the `pnpm-lock.yaml` last installed in this slot, or `null` if never installed. */
   lockfileHash: string | null;
+  /**
+   * Hash of `packages/cli/pnpm-lock.yaml` last installed in this slot — `undefined` for a slot
+   * registered before this field existed. Deliberately a SEPARATE field from `lockfileHash`
+   * (T-50), never folded into it: the two are persisted at DIFFERENT points in the dispatch
+   * sequence — `lockfileHash` right after the root's own install, `cliLockfileHash` only after the
+   * CLI's install has actually succeeded, later in the same pass (after `prepareSlot`). A single
+   * combined field cannot honor two different success moments; an early return between them (a
+   * `branch-in-use` handback) would otherwise let one persisted write silently vouch for work the
+   * other artifact never did. `undefined` differs from any real hash, so a legacy slot's first
+   * acquisition re-triggers the CLI install once and self-corrects from there — the exact slots
+   * that genuinely have no `packages/cli/node_modules` of their own yet.
+   */
+  cliLockfileHash?: string | null;
   /**
    * Set when a close or a maintenance sweep could not PUSH the work this slot holds. The slot then
    * holds the only copy of that work, so it is neither released nor reassigned until the

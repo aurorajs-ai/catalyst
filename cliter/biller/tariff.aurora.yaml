@@ -31,11 +31,17 @@ aggregateProperties:
     index: unique
     nullable: false
     description: Unique commercial plan code (e.g. "O387", "O4" in the delivered dataset) that identifies this tariff across the panel and the import.
+    widget:
+      detailSort: 1
+      span: 3
   - name: name
     type: varchar
     maxLength: 128
     nullable: false
     description: Human-readable name of the tariff (e.g. "Cuota anual"), the value shown throughout the panel.
+    widget:
+      detailSort: 2
+      span: 9
   - name: feeAmount
     type: decimal
     decimals:
@@ -43,6 +49,9 @@ aggregateProperties:
       - 2
     nullable: false
     description: Base fee amount, editable from the panel at any time. Later billing periods read this value, never a copy taken at device-assignment time.
+    widget:
+      detailSort: 3
+      span: 6
   - name: feeMode
     type: enum
     enumOptions:
@@ -50,19 +59,31 @@ aggregateProperties:
       - PAY_PER_USE
     nullable: false
     description: Which of a device's two fee modes this tariff prices. Matched against `device.feeMode` by the billing engine, not enforced as a foreign-key constraint here.
+    widget:
+      detailSort: 4
+      span: 6
   - name: validFrom
     type: date
     nullable: false
     description: Date from which this tariff's amount applies.
+    widget:
+      detailSort: 5
+      span: 4
   - name: validTo
     type: date
     nullable: true
     description: Date until which this tariff's amount applies. Null means the tariff is valid indefinitely from `validFrom` — an open-ended tariff has no end of validity.
+    widget:
+      detailSort: 6
+      span: 4
   - name: isActive
     type: boolean
     nullable: false
     defaultValue: true
     description: Whether the tariff is currently eligible to apply. Clearing it deactivates the plan without deleting it or detaching the devices assigned to it — it stays in the list, flagged inactive.
+    widget:
+      detailSort: 7
+      span: 4
   - name: devices
     type: relationship
     nullable: true

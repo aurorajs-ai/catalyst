@@ -27,16 +27,20 @@ import {
   ghEnv,
   loadBoard,
   parseReleaseSlotArg,
+  readCliLockfileHash,
+  readLockfileHash,
   realBacklog,
   realGh,
   realGit,
   realMaintenanceFs,
   releaseSlotByName,
+  resolveWorkerSystemPromptPath,
   tickOwnedDod,
   withBoardWriteRetry,
 } from './dispatch.js';
 import { type SingleFlightResult } from './entry.js';
 import { REMOTE_BRANCH_DELETE_RESULT } from './maintenance.js';
+import { computeLockfileHash } from './slots.js';
 import {
   EXECUTION_PATH,
   LANE,
@@ -173,6 +177,69 @@ describe('findSlotPathForTask', () => {
 
   it('returns null — never the main checkout — when slots.json does not exist yet', () => {
     assert.equal(findSlotPathForTask(checkoutWithRegistry(null), 'T-1'), null);
+  });
+});
+
+// T-50: `readLockfileHash` covers ONLY the root `pnpm-lock.yaml`, never `packages/cli`'s own
+// lockfile too. The two installs are
+// decided and persisted at different points in the dispatch sequence (the root's before
+// `prepareSlot`, the CLI's only after its own install succeeds, later in the same pass, past an
+// early `branch-in-use` return), so one digest could not honor either success moment correctly:
+// a slot could read as "CLI installed" the moment the ROOT's lockfile alone moved, or the reverse.
+describe('readLockfileHash', () => {
+  function repoWithRootLockfile(content: string): string {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-lockfile-repo-'));
+    fs.writeFileSync(path.join(root, 'pnpm-lock.yaml'), content);
+    return root;
+  }
+
+  it('hashes the root pnpm-lock.yaml alone', () => {
+    const root = repoWithRootLockfile('lockfileVersion: 9.0\npackages: {}\n');
+    assert.equal(readLockfileHash(root), computeLockfileHash(path.join(root, 'pnpm-lock.yaml')));
+  });
+
+  it('is unaffected by packages/cli/pnpm-lock.yaml — changing it must not change this hash', () => {
+    const root = repoWithRootLockfile('lockfileVersion: 9.0\npackages: {}\n');
+    const before = readLockfileHash(root);
+
+    fs.mkdirSync(path.join(root, 'packages', 'cli'), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, 'packages', 'cli', 'pnpm-lock.yaml'),
+      'lockfileVersion: 9.0\npackages: { cli: 1 }\n',
+    );
+
+    assert.equal(readLockfileHash(root), before);
+  });
+
+  it('returns null when the root lockfile cannot be read', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-lockfile-repo-'));
+    assert.equal(readLockfileHash(root), null);
+  });
+});
+
+describe('readCliLockfileHash', () => {
+  it("hashes packages/cli's OWN lockfile, independent of the root's", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-cli-lockfile-repo-'));
+    fs.writeFileSync(path.join(root, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\npackages: {}\n');
+    fs.mkdirSync(path.join(root, 'packages', 'cli'), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, 'packages', 'cli', 'pnpm-lock.yaml'),
+      'lockfileVersion: 9.0\npackages: { cli: 1 }\n',
+    );
+
+    assert.equal(
+      readCliLockfileHash(root),
+      computeLockfileHash(path.join(root, 'packages/cli/pnpm-lock.yaml')),
+    );
+  });
+
+  // The generated-monorepo case: callers are expected to gate on `hasCliPackage` before calling
+  // this at all, but the function itself must still degrade gracefully rather than throw.
+  it('returns null — never throws — when packages/cli has no lockfile of its own', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-cli-lockfile-repo-'));
+    fs.writeFileSync(path.join(root, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\npackages: {}\n');
+    assert.doesNotThrow(() => readCliLockfileHash(root));
+    assert.equal(readCliLockfileHash(root), null);
   });
 });
 
@@ -383,7 +450,7 @@ describe('buildCloseRunners — mirrorRegen', () => {
     const recorded: RunCall[] = [];
     const runners = runnersFor(slot, (command, args, cwd) => {
       recorded.push({ command, args, cwd });
-      return command === 'git' && args[0] === 'diff' ? 'backend/src/@app/iam/x.ts\n' : '';
+      return command === 'git' && args[0] === 'diff' ? 'backend/src/@app/iam/x.ts\0' : '';
     });
 
     const result = runners.mirrorRegen();
@@ -402,7 +469,7 @@ describe('buildCloseRunners — mirrorRegen', () => {
     const recorded: RunCall[] = [];
     const runners = runnersFor(slot, (command, args, cwd) => {
       recorded.push({ command, args, cwd });
-      return command === 'git' && args[0] === 'diff' ? 'openspec/changes/x/design.md\n' : '';
+      return command === 'git' && args[0] === 'diff' ? 'openspec/changes/x/design.md\0' : '';
     });
 
     assert.equal(runners.mirrorRegen().ok, true);
@@ -420,7 +487,7 @@ describe('buildCloseRunners — mirrorRegen', () => {
           stderr: "Error: ENOENT: no such file or directory, scandir 'frontend/src'",
         });
       }
-      return args[0] === 'diff' ? 'backend/src/@app/iam/x.ts\n' : '';
+      return args[0] === 'diff' ? 'backend/src/@app/iam/x.ts\0' : '';
     });
 
     const result = runners.mirrorRegen();
@@ -639,6 +706,130 @@ describe('buildCloseRunners — saving work', () => {
   });
 });
 
+// T-31 round 3: the record for a failure no `scope-check` preceded. `needs-guidance`, a timeout, an
+// exhausted budget and a crash all plan straight to `save-work` (and `board-check` diverts before the
+// scope check), so nothing reports the leftover files — while the tree those failures leave behind IS
+// pushed to `task/<id>` and restored into the slot by the retry. This runner is where `executeClose`
+// gets them from on those paths.
+describe('buildCloseRunners — leftoverFiles', () => {
+  function runnersReading(
+    slotPath: string | null,
+    gitOutput: string,
+    recorded: RunCall[],
+    overrides: Partial<Task> = {},
+  ) {
+    return buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      task: task(overrides),
+      attempt: 1,
+      branch: 'task/T-1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: {},
+      boardComplete: true,
+      slotPathFor: () => slotPath,
+      run: (command, args, options) => {
+        recorded.push({ command, args, cwd: options.cwd });
+        return command === 'git' && args[0] === 'diff' ? gitOutput : '';
+      },
+      runCapturing: () => ({ status: 0, output: '' }),
+    });
+  }
+
+  // The fixture task is `lane: local`, where `scripts/` is a refused extra: `scripts/backlog/close.ts`
+  // is therefore a forbidden leftover on THIS lane and a soft one on the frontier lane, and the record
+  // says which — it asks the same classifier `checkScope` asks, per lane.
+  it('classifies the slot diff into the two kinds, reading inside the slot', () => {
+    const recorded: RunCall[] = [];
+    const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+
+    const record = runnersReading(
+      slotPath,
+      'scripts/backlog/close.ts\0backend/src/@app/iam/x.ts\0packages/cli/src/index.ts\0',
+      recorded,
+    ).leftoverFiles();
+
+    assert.deepEqual(record.forbiddenFiles, [
+      'scripts/backlog/close.ts',
+      'backend/src/@app/iam/x.ts',
+    ]);
+    assert.deepEqual(record.humanReviewFiles, ['packages/cli/src/index.ts']);
+    assert.deepEqual(new Set(recorded.map((call) => call.cwd)), new Set([slotPath]));
+  });
+
+  it('reports the same diff on the frontier lane by that lane own criteria', () => {
+    const recorded: RunCall[] = [];
+    const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+
+    const record = runnersReading(
+      slotPath,
+      'scripts/backlog/close.ts\0.claude/settings.json\0',
+      recorded,
+      { lane: LANE.FRONTIER },
+    ).leftoverFiles();
+
+    assert.deepEqual(record.forbiddenFiles, ['.claude/settings.json']);
+    assert.deepEqual(record.humanReviewFiles, ['scripts/backlog/close.ts']);
+  });
+
+  // T-31 round 4: the base ref was asserted nowhere — replacing it with a hardcoded `origin/main`
+  // left the suite green. For a SUBTASK the base is the parent's branch, and `origin/main` would
+  // report every file the parent already changed as this attempt's leftovers.
+  it('diffs against the task own base ref, the parent branch for a subtask', () => {
+    const recorded: RunCall[] = [];
+    const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+
+    runnersReading(slotPath, '', recorded, { parentId: 'T-10' }).leftoverFiles();
+
+    assert.deepEqual(recorded[0].args, [
+      'diff',
+      '--name-only',
+      '-z',
+      'origin/task/T-10...HEAD',
+    ]);
+    assert.deepEqual(recorded[1].args, ['status', '--porcelain', '-z', '--untracked-files=all']);
+  });
+
+  it('diffs a top-level task against origin/main', () => {
+    const recorded: RunCall[] = [];
+    const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+
+    runnersReading(slotPath, '', recorded).leftoverFiles();
+
+    assert.deepEqual(recorded[0].args, ['diff', '--name-only', '-z', 'origin/main...HEAD']);
+  });
+
+  it('reports none when no slot holds the task, running no command at all', () => {
+    const recorded: RunCall[] = [];
+    assert.deepEqual(
+      runnersReading(null, 'scripts/backlog/close.ts\0', recorded).leftoverFiles(),
+      { forbiddenFiles: [], humanReviewFiles: [] },
+    );
+    assert.deepEqual(recorded, []);
+  });
+});
+
+// T-31 round 3: the executor's own system prompt is an INSTRUCTION channel, and `launch.ts` spawns
+// the worker with `cwd` = the slot. A relative `--append-system-prompt-file` therefore read the
+// worker's brief FROM the slot — a file the attempt can write, and one `--bare` does not close,
+// because the flag is explicit. The frontier lane already hands over an absolute path.
+describe('resolveWorkerSystemPromptPath', () => {
+  it('resolves the worker system prompt against the repo root, so the slot cannot supply it', () => {
+    const resolved = resolveWorkerSystemPromptPath('/repos/aurora-catalyst');
+    assert.ok(path.isAbsolute(resolved), 'a relative path would be read from the slot');
+    assert.equal(
+      resolved,
+      path.join('/repos/aurora-catalyst', '.claude/skills/catalyst-backlog/worker-system-prompt.md'),
+    );
+    assert.ok(
+      !resolved.includes('.claude/worktrees'),
+      'it must never resolve inside a dispatch slot',
+    );
+  });
+});
+
 describe('buildCloseRunners — a slot holds the task', () => {
   it('runs the scope check inside the slot, never in the main checkout', () => {
     const recorded: RunCall[] = [];
@@ -662,7 +853,7 @@ describe('buildCloseRunners — a slot holds the task', () => {
       runCapturing: () => ({ status: 0, output: '' }),
     });
 
-    assert.deepEqual(runners.scopeCheck(), { ok: true });
+    assert.deepEqual(runners.scopeCheck(), { ok: true, humanReviewFiles: [] });
     assert.ok(recorded.length > 0);
     assert.deepEqual(new Set(recorded.map((call) => call.cwd)), new Set([slotPath]));
   });
@@ -707,11 +898,7 @@ describe('buildCloseRunners — recomputeParent and a partially read board', () 
   it('derives as usual when the board read was complete', () => {
     const views: string[] = [];
     runnersWithBoardComplete(true, views).recomputeParent();
-    assert.deepEqual(
-      views,
-      ['T-1'],
-      'the child status must be re-read before deriving the parent',
-    );
+    assert.deepEqual(views, ['T-1'], 'the child status must be re-read before deriving the parent');
   });
 });
 
@@ -770,6 +957,45 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
     assert.deepEqual(result, { ok: true, compareUrl: 'https://github.com/o/r/pull/8' });
     const created = recorded.find((call) => call.command === 'gh' && call.args[1] === 'create');
     assert.ok(created, 'with no PR to reuse, the close must create one');
+  });
+
+  // T-52: a subtask's PR targets `task/<parentId>` — the ONLY base a subtask ever resolves to now
+  // that the Worktree Gate mandates `task/T-nn` for any task on the board (the declared-branch
+  // override this used to test is retired).
+  it("opens the PR against the parent's task/<parentId> branch", () => {
+    const recorded: RunCall[] = [];
+    const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    const runners = buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      task: task({ id: 'T-1.1', parentId: 'T-0' }),
+      attempt: 2,
+      branch: 'task/T-1.1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: { 'T-0': task({ id: 'T-0' }) },
+      boardComplete: true,
+      slotPathFor: () => slotPath,
+      run: (command, args, options) => {
+        recorded.push({ command, args, cwd: options.cwd });
+        if (command === 'gh' && args[1] === 'view') {
+          throw new Error('no pull requests found for branch "task/T-1.1"');
+        }
+        return command === 'gh' ? 'https://github.com/o/r/pull/9\n' : '';
+      },
+      runCapturing: () => ({ status: 0, output: '' }),
+      viewTask: () => boardView(),
+      runOsascript: () => {},
+    });
+
+    const result = runners.openPr();
+
+    assert.deepEqual(result, { ok: true, compareUrl: 'https://github.com/o/r/pull/9' });
+    const created = recorded.find((call) => call.command === 'gh' && call.args[1] === 'create');
+    assert.ok(created, 'expected a gh pr create call');
+    const baseIndex = created ? created.args.indexOf('--base') : -1;
+    assert.equal(created?.args[baseIndex + 1], 'task/T-0');
   });
 
   // Measured defect (T-5, 2026-09-07, real e2e): the close's own `gh pr view`/`gh pr create` ran
@@ -870,6 +1096,655 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
     assert.match(body, /Why this task exists\./);
     assert.match(body, /Intento 2 de 3\./);
     assert.doesNotMatch(body, /^Dispatched attempt/);
+  });
+});
+
+// ── openPr records the PR URL on the task (T-52) ────────────────────────────────
+//
+// A task worked interactively never closed itself: the maintenance sweep deduces `task/<id>` and
+// asks `gh` whether ITS PR merged, but before T-52 the only trace of where that PR even was lived
+// in a macOS notification (`notify`) nobody was necessarily watching. The close now writes that URL
+// as a board comment too, through `realBacklog` — the dispatcher-owned write channel every other
+// board mutation in this module goes through (`BACKLOG_DISPATCH_ACTIVE='1'` in its env, retried
+// over Backlog.md's per-task lock) — never a raw `backlog` invocation. Both `openPr` branches reach
+// it: creating a PR, and reusing one already open on a retry.
+
+interface RunCallWithEnv extends RunCall {
+  env?: Record<string, string | undefined>;
+}
+
+/** The `backlog task edit <id> --comment <text>` call among everything `openPr` ran, or undefined. */
+function findCommentCall(recorded: readonly RunCallWithEnv[]): RunCallWithEnv | undefined {
+  return recorded.find(
+    (call) => call.command === 'backlog' && call.args[0] === 'task' && call.args[1] === 'edit',
+  );
+}
+
+describe('buildCloseRunners — openPr records the PR URL on the task', () => {
+  it('comments the CREATED PR URL on the task, through the dispatcher-owned write channel', () => {
+    const recorded: RunCallWithEnv[] = [];
+    const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    const result = buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      task: task(),
+      attempt: 1,
+      branch: 'task/T-1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: {},
+      boardComplete: true,
+      slotPathFor: () => slotPath,
+      run: (command, args, options) => {
+        recorded.push({ command, args, cwd: options.cwd, env: options.env });
+        if (command === 'gh' && args[1] === 'view') {
+          throw new Error('no pull requests found for branch "task/T-1"');
+        }
+        return command === 'gh' ? 'https://github.com/o/r/pull/8\n' : '';
+      },
+      runCapturing: () => ({ status: 0, output: '' }),
+      viewTask: () => boardView(),
+      runOsascript: () => {},
+    }).openPr();
+
+    assert.deepEqual(result, { ok: true, compareUrl: 'https://github.com/o/r/pull/8' });
+    const commentCall = findCommentCall(recorded);
+    assert.ok(
+      commentCall,
+      `expected a "backlog task edit --comment" call; got: ${JSON.stringify(recorded)}`,
+    );
+    assert.equal(commentCall!.args[2], 'T-1');
+    const commentIndex = commentCall!.args.indexOf('--comment');
+    assert.notEqual(commentIndex, -1);
+    assert.match(commentCall!.args[commentIndex + 1], /https:\/\/github\.com\/o\/r\/pull\/8/);
+    // Proves the write went through `realBacklog`, not a raw `backlog` invocation bypassing the
+    // dispatcher-owned-write sentinel every other board mutation in this module carries.
+    assert.equal(commentCall!.env?.BACKLOG_DISPATCH_ACTIVE, '1');
+    // The MAIN checkout's board, never the slot's own `.backlog/` copy (design.md decision (l)) — a
+    // mutation that changed the write's `cwd` to the slot would pass every assertion above.
+    assert.equal(commentCall!.cwd, MAIN_CHECKOUT);
+  });
+
+  // B1 (adversarial review, second round): the comment is a TRAIL, never part of the close's
+  // contract — `gh pr create` already returned the URL by the time this runs, so a board write that
+  // fails afterward must never turn a good attempt into `open-pr-failed`. Mutation this catches:
+  // letting the write's error propagate out of `openPr` instead of being swallowed the way
+  // `tickOwnedDod` swallows its own.
+  it('does not fail openPr when the comment write itself fails — it is a trail, not part of the contract', () => {
+    const recorded: RunCallWithEnv[] = [];
+    const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    const result = buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      task: task(),
+      attempt: 1,
+      branch: 'task/T-1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: {},
+      boardComplete: true,
+      slotPathFor: () => slotPath,
+      run: (command, args, options) => {
+        recorded.push({ command, args, cwd: options.cwd, env: options.env });
+        if (command === 'backlog') {
+          // Deliberately NOT `BOARD_BUSY_PATTERN`-shaped ("being modified by another process") —
+          // this must fail once and stay failed, not retry for real (blocking) seconds in a test.
+          throw new Error('backlog: permission denied');
+        }
+        if (command === 'gh' && args[1] === 'view') {
+          throw new Error('no pull requests found for branch "task/T-1"');
+        }
+        return command === 'gh' ? 'https://github.com/o/r/pull/8\n' : '';
+      },
+      runCapturing: () => ({ status: 0, output: '' }),
+      viewTask: () => boardView(),
+      runOsascript: () => {},
+    }).openPr();
+
+    assert.deepEqual(
+      result,
+      { ok: true, compareUrl: 'https://github.com/o/r/pull/8' },
+      'a failed board comment must never turn a successful PR creation into open-pr-failed',
+    );
+    const commentAttempt = recorded.find((call) => call.command === 'backlog');
+    assert.ok(
+      commentAttempt,
+      `expected the comment write to have been attempted (and swallowed); got: ${JSON.stringify(recorded)}`,
+    );
+  });
+
+  it('comments the REUSED PR URL on the task too, not only when it creates one', () => {
+    const recorded: RunCallWithEnv[] = [];
+    const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    const result = buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      task: task(),
+      attempt: 2,
+      branch: 'task/T-1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: {},
+      boardComplete: true,
+      slotPathFor: () => slotPath,
+      run: (command, args, options) => {
+        recorded.push({ command, args, cwd: options.cwd, env: options.env });
+        if (command === 'gh' && args[1] === 'view') {
+          return JSON.stringify({ url: 'https://github.com/o/r/pull/7', state: 'OPEN' });
+        }
+        return '';
+      },
+      runCapturing: () => ({ status: 0, output: '' }),
+      viewTask: () => boardView(),
+      runOsascript: () => {},
+    }).openPr();
+
+    assert.deepEqual(result, { ok: true, compareUrl: 'https://github.com/o/r/pull/7' });
+    assert.ok(
+      !recorded.some((call) => call.command === 'gh' && call.args[1] === 'create'),
+      'the reuse path must never call gh pr create',
+    );
+    const commentCall = findCommentCall(recorded);
+    assert.ok(
+      commentCall,
+      `expected a "backlog task edit --comment" call on the reuse path too; got: ${JSON.stringify(recorded)}`,
+    );
+    assert.equal(commentCall!.args[2], 'T-1');
+    const commentIndex = commentCall!.args.indexOf('--comment');
+    assert.notEqual(commentIndex, -1);
+    assert.match(commentCall!.args[commentIndex + 1], /https:\/\/github\.com\/o\/r\/pull\/7/);
+    assert.equal(commentCall!.env?.BACKLOG_DISPATCH_ACTIVE, '1');
+    assert.equal(commentCall!.cwd, MAIN_CHECKOUT);
+  });
+
+  it('does not fail openPr when the comment write fails on the REUSED-PR path either', () => {
+    const recorded: RunCallWithEnv[] = [];
+    const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    const result = buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      task: task(),
+      attempt: 2,
+      branch: 'task/T-1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: {},
+      boardComplete: true,
+      slotPathFor: () => slotPath,
+      run: (command, args, options) => {
+        recorded.push({ command, args, cwd: options.cwd, env: options.env });
+        if (command === 'backlog') {
+          throw new Error('backlog: permission denied');
+        }
+        if (command === 'gh' && args[1] === 'view') {
+          return JSON.stringify({ url: 'https://github.com/o/r/pull/7', state: 'OPEN' });
+        }
+        return '';
+      },
+      runCapturing: () => ({ status: 0, output: '' }),
+      viewTask: () => boardView(),
+      runOsascript: () => {},
+    }).openPr();
+
+    assert.deepEqual(
+      result,
+      { ok: true, compareUrl: 'https://github.com/o/r/pull/7' },
+      'a failed board comment must never turn a reused PR into open-pr-failed',
+    );
+  });
+});
+
+// ── openPr marks the PR for human review (T-31) ────────────────────────────────
+//
+// `scopeCheck` captures the soft-list files in a closure variable `openPr` reads (design.md
+// decision 8: never recomputed at PR time, since `mirrorRegen` by then has written into
+// `packages/cli/src/templates/`). Every test here calls `scopeCheck()` BEFORE `openPr()` for
+// exactly that reason.
+
+describe('buildCloseRunners — openPr marks the PR for human review', () => {
+  function runnersForMark(
+    recorded: RunCall[],
+    options: {
+      harnessReviewer?: string;
+      softListFile?: string | null;
+      ghAnswer?: (args: string[]) => string;
+    } = {},
+  ) {
+    const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    const softListFile =
+      options.softListFile === undefined ? 'scripts/backlog/dispatch.ts' : options.softListFile;
+    return buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      // FRONTIER: no declared-files allowlist to satisfy, so the soft-list file above needs no
+      // `Files to touch:` entry to be admitted.
+      task: task({ lane: LANE.FRONTIER }),
+      attempt: 2,
+      branch: 'task/T-1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: {},
+      boardComplete: true,
+      harnessReviewer: options.harnessReviewer,
+      slotPathFor: () => slotPath,
+      run: (command, args, runOptions) => {
+        recorded.push({ command, args, cwd: runOptions.cwd });
+        if (command === 'git' && args[0] === 'diff') {
+          return softListFile ? `${softListFile}\0` : '';
+        }
+        if (command === 'git') {
+          return '';
+        }
+        if (command === 'gh') {
+          return options.ghAnswer
+            ? options.ghAnswer(args)
+            : args[1] === 'view'
+              ? (() => {
+                  throw new Error('no pull requests found for branch "task/T-1"');
+                })()
+              : 'https://github.com/o/r/pull/10\n';
+        }
+        return '';
+      },
+      runCapturing: () => ({ status: 0, output: '' }),
+      viewTask: () => boardView(),
+      runOsascript: () => {},
+    });
+  }
+
+  it('applies the label and the configured reviewer AFTER the pull request exists', () => {
+    const recorded: RunCall[] = [];
+    const runners = runnersForMark(recorded, { harnessReviewer: 'octocat' });
+    assert.equal(runners.scopeCheck().ok, true);
+    const result = runners.openPr();
+    assert.equal(result.ok, true);
+
+    const ghCalls = recorded.filter((call) => call.command === 'gh');
+    const createIndex = ghCalls.findIndex((call) => call.args[1] === 'create');
+    const labelIndex = ghCalls.findIndex((call) => call.args.includes('--add-label'));
+    const reviewerIndex = ghCalls.findIndex((call) => call.args.includes('--add-reviewer'));
+    assert.ok(createIndex !== -1, 'the PR must have been created');
+    assert.ok(labelIndex > createIndex, 'the label is applied after the PR exists');
+    assert.ok(reviewerIndex > createIndex, 'the reviewer is applied after the PR exists');
+    assert.deepEqual(ghCalls[labelIndex].args, [
+      'pr',
+      'edit',
+      'task/T-1',
+      '--add-label',
+      'harness-review',
+    ]);
+    assert.deepEqual(ghCalls[reviewerIndex].args, [
+      'pr',
+      'edit',
+      'task/T-1',
+      '--add-reviewer',
+      'octocat',
+    ]);
+  });
+
+  it('a gh pr edit that throws leaves openPr ok:true with its compare URL, and records the reason', () => {
+    const recorded: RunCall[] = [];
+    const errors: unknown[] = [];
+    const originalConsoleError = console.error;
+    console.error = (...args: unknown[]) => {
+      errors.push(args);
+    };
+    let result: unknown;
+    try {
+      const runners = runnersForMark(recorded, {
+        harnessReviewer: 'octocat',
+        ghAnswer: (args) => {
+          if (args[1] === 'view') {
+            throw new Error('no pull requests found for branch "task/T-1"');
+          }
+          if (args[1] === 'edit') {
+            throw new Error('HTTP 404: Label not found');
+          }
+          return 'https://github.com/o/r/pull/10\n';
+        },
+      });
+      assert.equal(runners.scopeCheck().ok, true);
+      result = runners.openPr();
+    } finally {
+      console.error = originalConsoleError;
+    }
+    assert.deepEqual(result, { ok: true, compareUrl: 'https://github.com/o/r/pull/10' });
+    assert.ok(
+      errors.some((call) => String(call).includes('404') || JSON.stringify(call).includes('404')),
+      'the gh pr edit failure must be recorded, not silently swallowed',
+    );
+  });
+
+  it('a rejected reviewer does not prevent the label', () => {
+    const recorded: RunCall[] = [];
+    const originalConsoleError = console.error;
+    console.error = () => {};
+    let result: unknown;
+    try {
+      const runners = runnersForMark(recorded, {
+        harnessReviewer: 'octocat',
+        ghAnswer: (args) => {
+          if (args[1] === 'view') {
+            throw new Error('no pull requests found for branch "task/T-1"');
+          }
+          if (args.includes('--add-reviewer')) {
+            throw new Error('HTTP 422: Reviewer cannot be requested (author)');
+          }
+          return 'https://github.com/o/r/pull/10\n';
+        },
+      });
+      assert.equal(runners.scopeCheck().ok, true);
+      result = runners.openPr();
+    } finally {
+      console.error = originalConsoleError;
+    }
+    assert.equal((result as { ok: boolean }).ok, true);
+    const labelCall = recorded.find(
+      (call) => call.command === 'gh' && call.args.includes('--add-label'),
+    );
+    assert.ok(labelCall, 'the label must still be applied even though the reviewer was rejected');
+  });
+
+  it('an unset harnessReviewer is recorded once, and no reviewer call is attempted', () => {
+    const recorded: RunCall[] = [];
+    const errors: unknown[] = [];
+    const originalConsoleError = console.error;
+    console.error = (...args: unknown[]) => {
+      errors.push(args);
+    };
+    try {
+      const runners = runnersForMark(recorded);
+      assert.equal(runners.scopeCheck().ok, true);
+      runners.openPr();
+    } finally {
+      console.error = originalConsoleError;
+    }
+    assert.ok(
+      !recorded.some((call) => call.command === 'gh' && call.args.includes('--add-reviewer')),
+      'no reviewer handle configured means no reviewer call at all',
+    );
+    assert.ok(
+      errors.some((call) => JSON.stringify(call).includes('sin revisor configurado')),
+      'the absence of a configured reviewer must be recorded once',
+    );
+  });
+
+  it('with no soft-list files, neither gh pr edit runs at all', () => {
+    const recorded: RunCall[] = [];
+    const runners = runnersForMark(recorded, {
+      harnessReviewer: 'octocat',
+      softListFile: null,
+    });
+    const scope = runners.scopeCheck();
+    assert.deepEqual(scope.humanReviewFiles, []);
+    runners.openPr();
+    assert.ok(
+      !recorded.some((call) => call.command === 'gh' && call.args[1] === 'edit'),
+      'nothing to mark means no gh pr edit call at all',
+    );
+  });
+
+  // All THREE halves of the mark, the body included. The body is the half design.md decision 8
+  // calls unfailable, and on the create branch it is: it travels inside `gh pr create --body`. The
+  // reuse branch never calls create, so without its own `gh pr edit --body` the reused pull request
+  // would name no soft-list file at all and the whole mark would rest on the two calls the design
+  // explicitly allows to fail. Reachable shape: attempt 1 green with no soft file opens the PR,
+  // attempt 2 touches `packages/cli/**` and reuses it.
+  it('the reused-PR branch of openPr applies the same mark — body, label and reviewer', () => {
+    const recorded: RunCall[] = [];
+    const runners = runnersForMark(recorded, {
+      harnessReviewer: 'octocat',
+      ghAnswer: (args) => {
+        if (args[1] === 'view') {
+          return JSON.stringify({ url: 'https://github.com/o/r/pull/7', state: 'OPEN' });
+        }
+        return '';
+      },
+    });
+    assert.equal(runners.scopeCheck().ok, true);
+    const result = runners.openPr();
+    assert.deepEqual(result, { ok: true, compareUrl: 'https://github.com/o/r/pull/7' });
+    assert.ok(
+      !recorded.some((call) => call.command === 'gh' && call.args[1] === 'create'),
+      'a branch with an open PR must not be asked to create a second one',
+    );
+
+    const bodyCall = recorded.find(
+      (call) => call.command === 'gh' && call.args.includes('--body'),
+    );
+    assert.ok(bodyCall, 'the reused PR must have its body rewritten with the review section');
+    assert.deepEqual(bodyCall!.args.slice(0, 3), ['pr', 'edit', 'task/T-1']);
+    const body = bodyCall!.args[bodyCall!.args.indexOf('--body') + 1];
+    assert.match(body, /## Revisión humana requerida/);
+    assert.match(body, /scripts\/backlog\/dispatch\.ts/);
+
+    assert.ok(
+      recorded.some((call) => call.command === 'gh' && call.args.includes('--add-label')),
+      'the reused PR must still get the label',
+    );
+    assert.ok(
+      recorded.some((call) => call.command === 'gh' && call.args.includes('--add-reviewer')),
+      'the reused PR must still get the reviewer',
+    );
+  });
+
+  // T-31 round 2. `gh pr edit --body` REPLACES the body, and these are by construction the pull
+  // requests a person was asked to read and annotate — the retry flow reuses the same branch. The
+  // rewrite therefore reads the body that is actually there and edits only its own delimited
+  // section, so a reviewer's own notes survive it.
+  it('preserves the human text already in the reused PR body, editing only its own section', () => {
+    const recorded: RunCall[] = [];
+    const humanNote = 'Ojo: esto rompe el seed de permisos, hablar con Ana antes de fusionar.';
+    const runners = runnersForMark(recorded, {
+      ghAnswer: (args) => {
+        if (args[1] === 'view' && args.includes('body')) {
+          return JSON.stringify({ body: `# T-1\n\n## Resumen\n\nlo que hace.\n\n${humanNote}` });
+        }
+        if (args[1] === 'view') {
+          return JSON.stringify({ url: 'https://github.com/o/r/pull/7', state: 'OPEN' });
+        }
+        return '';
+      },
+    });
+    assert.equal(runners.scopeCheck().ok, true);
+    runners.openPr();
+
+    const bodyCall = recorded.find(
+      (call) => call.command === 'gh' && call.args.includes('--body'),
+    );
+    assert.ok(bodyCall, 'the reused PR must still have its body updated');
+    const body = bodyCall!.args[bodyCall!.args.indexOf('--body') + 1];
+    assert.ok(body.includes(humanNote), "a reviewer's own note must not be destroyed by the mark");
+    assert.match(body, /## Revisión humana requerida/);
+    assert.match(body, /scripts\/backlog\/dispatch\.ts/);
+  });
+
+  // Failing to READ the body is not a licence to overwrite it: with no idea what is there, the
+  // rewrite is skipped and recorded. The label and the reviewer still land.
+  it('skips the body rewrite (recording it) when the current body cannot be read', () => {
+    const recorded: RunCall[] = [];
+    const errors: unknown[] = [];
+    const originalConsoleError = console.error;
+    console.error = (...args: unknown[]) => {
+      errors.push(args);
+    };
+    let result: unknown;
+    try {
+      const runners = runnersForMark(recorded, {
+        harnessReviewer: 'octocat',
+        ghAnswer: (args) => {
+          if (args[1] === 'view' && args.includes('body')) {
+            throw new Error('HTTP 502: Bad gateway');
+          }
+          if (args[1] === 'view') {
+            return JSON.stringify({ url: 'https://github.com/o/r/pull/7', state: 'OPEN' });
+          }
+          return '';
+        },
+      });
+      assert.equal(runners.scopeCheck().ok, true);
+      result = runners.openPr();
+    } finally {
+      console.error = originalConsoleError;
+    }
+    assert.deepEqual(result, { ok: true, compareUrl: 'https://github.com/o/r/pull/7' });
+    assert.ok(
+      !recorded.some((call) => call.command === 'gh' && call.args.includes('--body')),
+      'an unreadable body must never be overwritten with a recomposed one',
+    );
+    assert.ok(
+      errors.some((call) => JSON.stringify(call).includes('502')),
+      'the failed read must be recorded',
+    );
+    assert.ok(
+      recorded.some((call) => call.command === 'gh' && call.args.includes('--add-label')),
+      'the label still lands',
+    );
+  });
+
+  // The body rewrite is best-effort like the other two `gh pr edit` calls: it happens after the
+  // push has already updated the reused pull request, so losing it must not lose the attempt.
+  it('a body rewrite that throws on the reused branch is recorded, not fatal, and the label still lands', () => {
+    const recorded: RunCall[] = [];
+    const errors: unknown[] = [];
+    const originalConsoleError = console.error;
+    console.error = (...args: unknown[]) => {
+      errors.push(args);
+    };
+    let result: unknown;
+    try {
+      const runners = runnersForMark(recorded, {
+        harnessReviewer: 'octocat',
+        ghAnswer: (args) => {
+          if (args[1] === 'view') {
+            return JSON.stringify({ url: 'https://github.com/o/r/pull/7', state: 'OPEN' });
+          }
+          if (args.includes('--body')) {
+            throw new Error('HTTP 422: body too long');
+          }
+          return '';
+        },
+      });
+      assert.equal(runners.scopeCheck().ok, true);
+      result = runners.openPr();
+    } finally {
+      console.error = originalConsoleError;
+    }
+    assert.deepEqual(result, { ok: true, compareUrl: 'https://github.com/o/r/pull/7' });
+    assert.ok(
+      errors.some((call) => JSON.stringify(call).includes('422')),
+      'the body rewrite failure must be recorded, not silently swallowed',
+    );
+    assert.ok(
+      recorded.some((call) => call.command === 'gh' && call.args.includes('--add-label')),
+      'a failed body rewrite must not take the label down with it',
+    );
+  });
+
+  // Spec scenario "The mirror regeneration does not mark the pull request by itself". The verdict is
+  // taken at `scope-check`, BEFORE `mirrorRegen` writes anything, and stored in a closure variable
+  // (design.md decision 8). This test drives the three runners in their real order with a git
+  // fixture that starts reporting the regenerated mirror files only AFTER the packager ran — so a
+  // re-reading at PR time would see `packages/cli/src/templates/…`, match the soft `packages/cli/`
+  // pattern, and mark an attempt whose own diff never left `backend/`.
+  it('the mirror regeneration does not mark the pull request by itself', () => {
+    const slot = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    fs.mkdirSync(path.join(slot, '.github', 'workflows'), { recursive: true });
+    fs.writeFileSync(
+      path.join(slot, '.github', 'workflows', 'cli-template-drift-check.yml'),
+      ['on:', '  pull_request:', '    paths:', "      - 'backend/**'", ''].join('\n'),
+    );
+
+    const recorded: RunCall[] = [];
+    let packagerRan = false;
+    const runners = buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      task: task({ lane: LANE.FRONTIER }),
+      attempt: 1,
+      branch: 'task/T-1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: {},
+      boardComplete: true,
+      harnessReviewer: 'octocat',
+      slotPathFor: () => slot,
+      run: (command, args, options) => {
+        recorded.push({ command, args, cwd: options.cwd });
+        if (command === 'node') {
+          packagerRan = true;
+          return '';
+        }
+        if (command === 'git' && args[0] === 'diff') {
+          return packagerRan
+            ? 'backend/src/@app/iam/x.ts\0packages/cli/src/templates/monorepo/backend/src/@app/iam/x.ts\0'
+            : 'backend/src/@app/iam/x.ts\0';
+        }
+        if (command === 'gh') {
+          if (args[1] === 'view') {
+            throw new Error('no pull requests found for branch "task/T-1"');
+          }
+          return 'https://github.com/o/r/pull/11\n';
+        }
+        return '';
+      },
+      runCapturing: () => ({ status: 0, output: '' }),
+      viewTask: () => boardView(),
+      runOsascript: () => {},
+    });
+
+    const scope = runners.scopeCheck();
+    assert.equal(scope.ok, true);
+    assert.deepEqual(
+      scope.humanReviewFiles,
+      [],
+      'the pre-regen diff touched only backend/, which is on neither list',
+    );
+
+    const regen = runners.mirrorRegen();
+    assert.equal(regen.ok, true);
+    assert.ok(
+      recorded.some((call) => call.command === 'node'),
+      'the packager must actually have run, or this test proves nothing',
+    );
+
+    assert.equal(runners.openPr().ok, true);
+    assert.ok(
+      !recorded.some((call) => call.command === 'gh' && call.args[1] === 'edit'),
+      'the mirror the close itself wrote must not mark the pull request',
+    );
+    const created = recorded.find((call) => call.command === 'gh' && call.args[1] === 'create');
+    assert.ok(created, 'the PR must have been created');
+    const body = created!.args[created!.args.indexOf('--body') + 1];
+    assert.doesNotMatch(body, /Revisión humana requerida/);
+  });
+
+  // The body rewrite belongs to the MARK, not to the reuse: an attempt that reached no soft-list
+  // file must leave the reused pull request's body exactly as the attempt that opened it wrote it.
+  it('does not rewrite the reused PR body when there is no soft-list file to name', () => {
+    const recorded: RunCall[] = [];
+    const runners = runnersForMark(recorded, {
+      harnessReviewer: 'octocat',
+      softListFile: null,
+      ghAnswer: (args) => {
+        if (args[1] === 'view') {
+          return JSON.stringify({ url: 'https://github.com/o/r/pull/7', state: 'OPEN' });
+        }
+        return '';
+      },
+    });
+    assert.deepEqual(runners.scopeCheck().humanReviewFiles, []);
+    runners.openPr();
+    assert.ok(
+      !recorded.some((call) => call.command === 'gh' && call.args[1] === 'edit'),
+      'nothing to mark means no gh pr edit call at all, the body included',
+    );
   });
 });
 
@@ -1867,12 +2742,9 @@ describe('tickOwnedDod — retries a busy --check-dod write', () => {
 // second reconciler pass touching the same task) never reached the `Blocked` comment or the log.
 describe('describeExecFailure', () => {
   it('appends the captured stderr, trimmed, to the bare exec message', () => {
-    const error = Object.assign(
-      new Error('Command failed: backlog task edit T-5 -s In Progress'),
-      {
-        stderr: Buffer.from('Error: T-5 is already In Progress\n'),
-      },
-    );
+    const error = Object.assign(new Error('Command failed: backlog task edit T-5 -s In Progress'), {
+      stderr: Buffer.from('Error: T-5 is already In Progress\n'),
+    });
 
     assert.equal(
       describeExecFailure(error),

@@ -16,7 +16,9 @@
  * iterates `byId`, and acts only on rules that are `state: 'active'` and declare
  * a `detect` block. Adding a new mechanical rule is therefore a CATALOG edit
  * (declare `detect` in the rule's `.md`, run `pnpm hr:generate`), never a hook
- * edit. Today the only such rule is HR-ACL-001 (the double-cast pattern).
+ * edit. Which rules declare one is read from the index at runtime, never from a
+ * list written here — today HR-ACL-001 (the double-cast pattern) and HR-DOCS-001
+ * (the rule template in the docs orientation READMEs).
  *
  * Hook contract:
  *   - Receives `{ tool_name, tool_input, cwd }` via stdin (Claude Code).
@@ -30,12 +32,15 @@
  *   The whole `main()` body runs inside a try/catch whose handler is `exit(0)`,
  *   so NO degraded input can ever turn this hook into an accidental block.
  *
- * Scope safety: HR-ACL-001's `paths` are `backend/src/@app/**` and
- * `backend/src/@bridges/**`. Edits under `.claude/`, `docs/`, `openspec/`, or any
- * markdown are NEVER blocked — they fall outside the rule's `paths`. This hook
- * itself lives in `.claude/hooks/`, so mentioning the pattern here does not
- * self-block. The `glob`/`rulesByPath` matcher and the index loader/guard/
- * relativizer are REUSED from the shared catalog runtime, not reimplemented.
+ * Scope safety: the blast radius is exactly the union of the `paths` globs of the
+ * active rules that declare a `detect` — nothing wider. A file outside those globs
+ * is never blocked, whatever it contains, and no file type is blocked as such:
+ * markdown is in scope only where a rule's `paths` say so (HR-DOCS-001 governs
+ * `docs/business-rules/README.md` and `docs/harness-rules/README.md`, and nothing
+ * else under `docs/`). This hook itself lives in `.claude/hooks/`, which no
+ * `detect` rule's `paths` cover, so mentioning a pattern here does not self-block.
+ * The `glob`/`rulesByPath` matcher and the index loader/guard/relativizer are
+ * REUSED from the shared catalog runtime, not reimplemented.
  *
  * Repo-root note: paths are relativized against the TRUE repo root resolved by
  * walking up (`findRepoRoot`), NOT against `CLAUDE_PROJECT_DIR ?? cwd`. The

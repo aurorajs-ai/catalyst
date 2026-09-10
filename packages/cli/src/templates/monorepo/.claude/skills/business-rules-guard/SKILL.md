@@ -86,8 +86,10 @@ Read the reference file that applies:
 - **Exact `.md` format** → `references/format.md`.
 - **Interpret audit reports** → `references/audit.md`.
 
-For high-level system context (rationale, languages, ID policy,
-structure), read `docs/business-rules/README.md`. For deep technical
+For a first-time orientation map (what the catalog is, a file table, the
+command table, and pointers to the rest), read `docs/business-rules/README.md`.
+It carries no format content and no procedure content — those live in
+`references/format.md` and `references/workflow.md`. For deep technical
 detail (every component, every file, every flow), read
 `docs/business-rules/ARCHITECTURE.md`.
 

@@ -48,55 +48,14 @@ Tiempo estimado: **15-20 minutos**.
 
 ## Lista exhaustiva de archivos
 
-### Archivos NUEVOS (copiar tal cual)
+El árbol completo del sistema — qué es NUEVO (copiar tal cual), qué es MODIFICADO (aplicar como
+patch) y qué es GENERADO (no copiar, aparece al ejecutar) — está documentado una sola vez en
+[`ARCHITECTURE.md` — Mapa de archivos del sistema](./ARCHITECTURE.md#mapa-de-archivos-del-sistema)
+y en sus notas "Archivos modificados" / "Archivos artefacto generados" justo debajo. Cópialo tal
+cual para los archivos nuevos; aplica como parche (sin sobrescribir tu configuración existente) los
+que esa lista marca como modificados; no toques los que marca como generados.
 
-```
-docs/business-rules/README.md                         ← guía operativa
-docs/business-rules/ARCHITECTURE.md                   ← documento técnico
-docs/business-rules/MIGRATION.md                      ← este archivo
-docs/business-rules/_schema.json                      ← JSON Schema del frontmatter
-
-scripts/business-rules/types.ts                       ← interfaces compartidas
-scripts/business-rules/parse-catalog.ts               ← parser
-scripts/business-rules/generate-index.ts              ← generador de índice
-scripts/business-rules/validate-catalog.ts            ← validador estructural
-scripts/business-rules/validate-citations.ts          ← validador de @rule
-scripts/business-rules/audit.ts                       ← reporte estructural
-scripts/business-rules/promote.ts                     ← cristaliza desde archive
-scripts/business-rules/document.ts                    ← bootstrap retroactivo
-scripts/business-rules/check.ts                       ← validación dirigida
-
-.claude/hooks/inject-prompt-context.ts                 ← UserPromptSubmit hook
-
-.claude/commands/business-rules/promote.md            ← /business-rules:promote
-.claude/commands/business-rules/document.md           ← /business-rules:document
-.claude/commands/business-rules/audit.md              ← /business-rules:audit
-.claude/commands/business-rules/check.md              ← /business-rules:check
-
-.claude/skills/business-rules-guard/SKILL.md          ← entry skill
-.claude/skills/business-rules-guard/references/format.md
-.claude/skills/business-rules-guard/references/workflow.md
-.claude/skills/business-rules-guard/references/audit.md
-
-.github/workflows/business-rules-check.yml            ← CI estructural
-```
-
-### Archivos MODIFICADOS (patches a aplicar)
-
-```
-package.json                                          ← scripts + devDependencies
-.husky/pre-commit                                     ← append bloque
-.claude/settings.json                                 ← append hook
-openspec/config.yaml                                  ← append context + rules  [opcional]
-CLAUDE.md                                             ← append sección + fila tabla
-```
-
-### Archivos GENERADOS (no copiar; aparecen al ejecutar)
-
-```
-cliter/business-rules-index.json                      ← pnpm br:generate
-docs/business-rules/INDEX.md                          ← pnpm br:generate
-```
+Lo que `ARCHITECTURE.md` no cubre — porque describe ESTE repo, no la migración — es qué NO copiar:
 
 ### Archivos ESPECÍFICOS del repo origen (NO copiar)
 

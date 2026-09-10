@@ -248,9 +248,22 @@ export interface RunOnceContext {
   /**
    * Brings the slot's worktree into existence and installs it if the lockfile moved, returning the
    * slot with its refreshed `lockfileHash`. Injected because it shells out to `git worktree add`,
-   * `scripts/worktree-link.sh` and `pnpm install`.
+   * `scripts/worktree-link.sh` and `pnpm install`. Never touches `packages/cli` — see
+   * `provisionCliDependencies` just below.
    */
   provisionSlot: (slot: SlotInfo) => SlotInfo;
+  /**
+   * Removes the slot's stale `packages/cli/dist` and, when needed, (re)installs `packages/cli`'s
+   * OWN dependencies (T-50) — never builds it, the worker does that itself
+   * (`Bash(pnpm cli:build:*)`, T-48). MUST be called AFTER `prepareSlot` has already
+   * reset/cleaned/checked the slot onto the task's branch, never before: `provisionSlot` above runs
+   * BEFORE `prepareSlot`, while the slot's tree may still belong to whichever task last occupied
+   * it, and acting on `packages/cli` there could touch that stale tree instead of the one git just
+   * restored from the remote for THIS task. Returns the slot with `cliLockfileHash` refreshed ONLY
+   * when the install actually ran and succeeded — `SlotInfo.cliLockfileHash`'s doc comment explains
+   * why this is a field of its own, persisted at its own point, never folded into `lockfileHash`.
+   */
+  provisionCliDependencies: (slot: SlotInfo) => SlotInfo;
   writeLock: (lock: DispatchLock) => void;
   /**
    * Reads this task's dispatch lock back from disk, or `null` when there is none. The close checks
@@ -386,8 +399,15 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
   // Re-read AFTER the sweep, never the snapshot maintenance was given: this pass may have just
   // moved a dependency to `Done` or blocked a dead worker, and guarding against the older board
   // makes the pass answer questions its own maintenance step already resolved.
-  const tasks = ctx.reloadTasks().tasks;
-  const board: Board = { tasksById: Object.fromEntries(tasks.map((task) => [task.id, task])) };
+  const boardLoad = ctx.reloadTasks();
+  const tasks = boardLoad.tasks;
+  // `complete` travels onto `board` too, not just `tasks`, keeping this read the same shape as
+  // every other board load in this module — no guard reads it today (`resolveTaskBase` resolves a
+  // subtask's base purely off the live `remoteBranches` list), but the field costs nothing to carry.
+  const board: Board = {
+    tasksById: Object.fromEntries(tasks.map((task) => [task.id, task])),
+    complete: boardLoad.complete,
+  };
   const queued = tasks.filter((task) => task.status === TASK_STATUS.QUEUED);
   const selected = selectNextTask(queued);
   if (!selected) {
@@ -533,7 +553,10 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
     // The worktree may not exist yet (a fresh checkout, or someone pruned `.claude/worktrees/`):
     // create and install it before anything runs against it. Returns the slot with the lockfile
     // hash this install used, so the next task on this slot skips a redundant `pnpm install`.
-    const slot = { ...ctx.provisionSlot(acquireResult.slot), pid: ctx.currentPid };
+    // Annotated, not inferred: the literal would narrow `pid` to `number`, and the
+    // reassignment at `provisionCliDependencies` below carries the port's nullable
+    // `SlotInfo.pid` — `null` is what a FREE slot holds (`slots.ts`'s release paths).
+    let slot: SlotInfo = { ...ctx.provisionSlot(acquireResult.slot), pid: ctx.currentPid };
     persistSlot(slot);
 
     const prepared = prepareSlot({
@@ -558,6 +581,15 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
         outcome: { kind: 'waiting', reason: 'branch-in-use', taskId: selected.id },
       };
     }
+
+    // T-50: only NOW, after `prepareSlot` has reset/cleaned/checked this slot onto the task's own
+    // branch, may anything act on `packages/cli` (dist removal, dependency install). Persisted
+    // in its OWN write, separate from the one above: `cliLockfileHash` must reach `slots.json`
+    // only once the CLI's own install has actually succeeded, never before — see
+    // `SlotInfo.cliLockfileHash`'s doc comment for why a single combined write cannot honor both
+    // this and the root's success moment at once.
+    slot = ctx.provisionCliDependencies(slot);
+    persistSlot(slot);
 
     const nowIso = new Date().toISOString();
     const lock: DispatchLock = {

@@ -61,7 +61,8 @@ First identify which **route** applies.
 | **Edit the catalog**               | A convention genuinely changed and the rule must be derogated/replaced                           | Derogate + create a new rule with a NEW id; `pnpm hr:generate && hr:validate` |
 
 There IS a `/harness-rules:audit` command (read-only health/drift: script
-sections A-B + LLM section E — see `references/enforcement.md`). There is **no**
+sections A-B + LLM section E — see `references/enforcement.md`; to READ its
+report finding by finding, `references/audit.md`). There is **no**
 `/harness-rules:document` or `/harness-rules:promote` command, by design: HR are
 not bootstrapped from an aggregate's code, nor crystallized per-change. Beyond
 audit, HR enforcement is the prompt-time injection + propose-time detection +
@@ -127,11 +128,13 @@ HR are NOT enforced uniformly. Know which level a rule sits at — full detail i
 - **Content-blocked** — a rule that declares a `detect: { pattern, message }`
   field (propagated to `byId[id].detect`) is enforced by a `PreToolUse`
   content-guard that BLOCKS (exit 2) any `Write`/`Edit`/`MultiEdit` whose content
-  matches the pattern under the rule's paths. **Today the ONLY content-blocked
-  rule is `HR-ACL-001`** (`as unknown as`). An approach that needs that pattern
+  matches the pattern under the rule's paths. **Which rules these are is read
+  from `byId[<id>].detect` in the index, never from a list in prose** — today
+  `HR-ACL-001` (`as unknown as`) and `HR-DOCS-001` (rule-format content in the
+  `docs/` orientation maps) declare one. An approach that needs a blocked pattern
   is a hard VIOLATE.
-- **Advisory** — the other five rules (`HR-MODULES-001`, `HR-BRIDGES-001`,
-  `HR-PORTS-001`, `HR-CODEGEN-001`, `HR-MODES-001`) have NO `detect` field. They
+- **Advisory** — every rule WITHOUT a `detect` field (`HR-MODULES-001`,
+  `HR-BRIDGES-001`, `HR-PORTS-001`, `HR-CODEGEN-001`, `HR-MODES-001`, …). They
   are surfaced via this skill, prompt-time injection, propose-time detection, and
   checkpoint messaging; the agent applies judgment. They are **never
   auto-blocked** — a path glob cannot distinguish a legitimate new flow from a
@@ -173,14 +176,18 @@ HR are NOT enforced uniformly. Know which level a rule sits at — full detail i
 Read the reference file that applies:
 
 - **Exact rule-file format** (frontmatter, `detect`, metadata table, decision
-  matrix, anchor patterns) → `references/format.md`.
+  matrix, anchor patterns, scope semantics, language mix, state/severity, and
+  how to create/derogate/modify a rule) → `references/format.md`.
 - **The three activation layers + advisory-vs-content-blocked split** →
   `references/enforcement.md`.
+- **How to read the `/harness-rules:audit` report** (what each section means,
+  what each drift finding means, and the concrete action it asks for — including
+  why check 1a fails the audit and 1b does not) → `references/audit.md`.
 
-For high-level system context (rationale, dual location, scope semantics, ID
-policy, format-vs-BR differences), read `docs/harness-rules/README.md`. It is the
-canonical catalog convention doc — this skill references it, it does not
-duplicate it.
+For a first-time orientation map (what the catalog is, a file table, the
+command table, and pointers to the rest), read `docs/harness-rules/README.md`.
+It carries no format content and no procedure content — those live in
+`references/format.md`.
 
 ## Anti-patterns (do not do)
 
@@ -196,7 +203,7 @@ duplicate it.
 4. **Reusing derogated identifiers.** Compromises historical traceability of
    citations in code and PRs.
 5. **"Harmonizing" the language mix** to a single language. It is deliberate and
-   documented in `docs/harness-rules/README.md` and `CLAUDE.md`.
+   documented in `references/format.md` and `CLAUDE.md`.
 6. **Hand-editing `cliter/harness-rules-index.json` or
    `docs/harness-rules/INDEX.md`.** They are generated; run `pnpm hr:generate`.
 7. **Declaring `aggregates` on a procedural HR** just out of BR habit. It is
@@ -205,8 +212,9 @@ duplicate it.
    `pnpm hr:validate` exit 2; cite only verified paths or reference the source in
    prose.
 9. **Expecting the content-guard to block semantic rules.** Only rules with a
-   `detect` field block (today only `HR-ACL-001`). MODULES/BRIDGES/PORTS/
-   CODEGEN/MODES are advisory — the agent's judgment is the enforcement.
+   `detect` field block — check `byId[<id>].detect` in the index rather than
+   trusting a list in prose (today `HR-ACL-001` and `HR-DOCS-001`). Every rule
+   without `detect` is advisory — the agent's judgment is the enforcement.
 10. **Skipping the `## Harness rules applicable` section in a proposal that
     touches governed paths.** Write `None` only when no active rule governs any
     touched path.
@@ -216,7 +224,9 @@ duplicate it.
 The only HR slash command is **`/harness-rules:audit`** (read-only health/drift:
 script sections A-B + LLM section E; not exposed as a `pnpm hr:*` alias — run via
 the slash command or `npx tsx scripts/harness-rules/audit.ts`, `--json` for
-tooling). `/harness-rules:document` and `/harness-rules:promote` do NOT exist by
+tooling). To interpret the report it produces — every section, every drift
+finding, and the action each one asks for — read `references/audit.md`.
+`/harness-rules:document` and `/harness-rules:promote` do NOT exist by
 design (HR are not bootstrapped from code / not crystallized per-change). Operate
 the catalog with the pnpm scripts:
 

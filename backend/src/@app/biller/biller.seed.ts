@@ -549,6 +549,19 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion biller.remittance */
+
+  // #region AI customizations — hand-written navigation surface: `biller.master` groups the
+  // master-data screens (customer, tariff, device, service) under one collapsible sidebar node.
+  // It guards no endpoint; it only decides whether the group is visible. Re-apply after a regen.
+  /* #region biller.master */
+  {
+    id: '86beec97-7883-43f5-b4f1-dde93e22847b',
+    name: 'biller.master.access',
+    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
+    roleIds: [],
+  },
+  /* #endregion biller.master */
+  // #endregion
 ];
 
 // Manually maintained, re-apply after any regen of the biller bounded context (design D12): the

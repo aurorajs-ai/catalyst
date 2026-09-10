@@ -137,17 +137,74 @@ unable to run one — which is why TDD needs it.
 Both lines are read at LAUNCH time and travel with the task from there, so editing them while a
 worker runs changes nothing about how that attempt is verified.
 
+**A subtask's base is always `task/<parentId>` (T-14).** The root `CLAUDE.md`'s Worktree Gate
+mandates that same `task/T-nn` naming for ANY task on the board, interactive or dispatched (T-52),
+so a subtask's base branch is a pure deduction from its parent's id — never something a parent
+declares. `scripts/backlog/guards.ts`'s `taskBaseBranch`/`resolveTaskBase` name that base and check
+it exists on the remote; if it does not, the dispatch guard blocks the subtask, naming both the
+branch it tried and any remote branch whose name mentions the parent's id. (T-15 briefly widened
+this to a `Branch:` description convention that let a parent declare a different real branch, for
+the case where an interactive-session parent lived on `feat/…`/`fix/…`/`refactor/…` — T-52 retired
+it once the Worktree Gate itself started mandating `task/T-nn`, since the override then had nothing
+left to override; the convention was measured to have zero declarations, active or archived.)
+
 A **`lane:local` task with no `Files to touch:` line is blocked by guard 1**, not dispatched: an
 empty allowlist is not "no restriction" — the close's local-lane scope check would report every
 changed file as undeclared, and the security-path guard would have nothing to inspect.
 
 **A task that must change a dependency is not dispatchable at all — on either lane.** `package.json`
-(root or any workspace one), `pnpm-lock.yaml` and `node_modules/` are in the close's
-`FORBIDDEN_PATHS`, so declaring one in `Files to touch:` does not authorise it: they define the
-environment the close then runs Prettier, the barrels lint and the task's own test command in, and a
-rewritten `test` script is code the dispatcher executes moments later. Do the dependency change in
-an interactive session, where a person reads the install and its diff; queue the work that USES it
-afterwards.
+(root or any workspace one), `pnpm-lock.yaml` and `node_modules/` are on the close's HARD path list
+(`guards.ts`'s `SLOT_EXECUTED_PATHS`), so declaring one in `Files to touch:` does not authorise it:
+they define the environment the close then runs Prettier, the barrels lint and the task's own test
+command in, and a rewritten `test` script is code the dispatcher executes moments later. Do the
+dependency change in an interactive session, where a person reads the install and its diff; queue
+the work that USES it afterwards.
+
+**Two path lists, split by one criterion (T-31): does the file execute inside the slot during the
+attempt or the close?**
+
+- **HARD** (`SLOT_EXECUTED_PATHS`) — the harness's own settings and local overlay, its hook and
+  script directories, the version-control hooks the close's own commit runs, the package
+  manifest/lockfile/dependency tree the close runs Prettier, the barrels lint and the test command
+  with, the board directory the attempt is judged against, and the two script directories the close
+  SPAWNS from inside the slot: `scripts/packager/` (the mirror regeneration runs it, and it globs
+  and spawns whatever `.mjs` files it finds in its own directory) and `scripts/harness-rules/` (the
+  barrels lint runs `tsx scripts/harness-rules/lint-barrels.ts`). **Declaring one of these in `Files
+  to touch:` blocks the task in the QUEUE** (guard 1c, `slot-executed-path`) — a real session before
+  a slot is ever spent, not a discovery at close. Declaring a DIRECTORY whose subtree contains one
+  blocks it just the same, with or without a trailing slash (`- .claude/` and `- .claude` both).
+  Refused at close on both lanes regardless of declaration.
+- **HARD, by BASENAME** (`SLOT_EXECUTED_BASENAMES`) — `CLAUDE.md`, at any depth and in any casing.
+  Same treatment as the paths above: guard 1c blocks a task that declares it, and the close refuses
+  it on both lanes. A task that needs to touch any `CLAUDE.md` belongs in an interactive session.
+  Two measured reasons: `lane:local`'s close runs an AI reviewer over the attempt's own diff from
+  inside the slot, and it reads the instruction file it finds there (the executor writing its own
+  examiner's brief); and on EITHER lane a failed attempt's whole slot tree is pushed to `task/<id>`
+  and restored by the retry, so what one attempt writes there is what the next attempt's executor
+  boots reading — and a failed close opens no pull request, so no PR mark would be applied.
+- **SOFT** (`HUMAN_REVIEW_PATHS`) — the dispatcher's own sources (`scripts/backlog/`) and the
+  generator package (`packages/cli/`). Admitted, not blocked: the task dispatches normally, and the
+  close marks its pull request `harness-review` for a person to read before merging. When the close
+  FAILS instead, there is no pull request to mark, so the `Blocked` comment names those files — on
+  every failure shape, including the session-level ones (`needs-guidance`, a timeout, an exhausted
+  budget, a crash) and a `board-check` failure, none of which reach the close's scope check at all.
+  On a failure with no scope check behind it the comment carries TWO lists, because the leftover tree
+  is classified exactly as the scope check would classify it: the soft-list paths (read them) and any
+  HARD-list or mirror-output path the attempt left behind (remove them — the retry restores that tree
+  into the slot). On
+  `lane:local` a soft path still has to be DECLARED in `Files to touch:` to pass — the
+  undeclared-file check is unchanged — and `scripts/backlog/` stays refused on that lane regardless,
+  because the wider `scripts/` local-lane extra still catches it.
+
+  **Soft does not mean inert**, and when writing a task it is worth knowing why: admitting the diff
+  is what lets the close run the task's own declared `Test command:` inside the slot, so a soft-list
+  edit under `scripts/backlog/` can change what that run does; and a failed attempt's soft-list edit
+  survives into the retry through the same WIP push described above. What makes these two soft is
+  narrower — no process reads them as INSTRUCTIONS, and the dispatcher itself runs from the main
+  checkout, never the slot.
+
+The mirror output `packages/cli/src/templates/` stays refused on both lanes either way — it is the
+close's own regenerated output, never a worker's writing surface.
 
 ## 2. Task taxonomy
 
@@ -313,13 +370,14 @@ label with the user directly instead.
   subtask belongs to, and never let a subtask sit in a different one from its parent.
 - A subtask's branch is created from its **parent's branch**, not from `main`.
 - Its PR targets the **parent's branch**, not `main` — the parent's own PR is what reaches `main`.
-- **The parent's branch must be ON THE REMOTE before a subtask is queued.** `origin/task/<parentId>`
-  is both the ref the subtask branches from and the ref its close diffs and opens its PR against, so
-  a dispatch guard (`missing-parent-branch`) refuses the subtask and moves it to `Blocked` when that
-  branch is absent. The refusal lands BEFORE a slot is taken, which is the point: T-4.1 measured the
-  old behaviour, where the branch was missing, the attempt ran to completion on `origin/main` anyway,
-  and the close then failed `scope-check-failed` against a ref dispatch never created — one whole
-  frontier run spent on work nobody could merge. Create and push the branch first:
+- **The parent's `task/<parentId>` branch must be ON THE REMOTE before a subtask is queued.** It is
+  both the ref the subtask branches from and the ref its close diffs and opens its PR against, so a
+  dispatch guard (`missing-parent-branch`) refuses the subtask and moves it to `Blocked` when that
+  branch is absent — naming the branch it tried and any remote candidate mentioning the parent's id.
+  The refusal lands BEFORE a slot is taken, which is the point: T-4.1 measured the old behaviour,
+  where the branch was missing, the attempt ran to completion on `origin/main` anyway, and the close
+  then failed `scope-check-failed` against a ref dispatch never created — one whole frontier run
+  spent on work nobody could merge. Fix it by creating and pushing `task/<parentId>` with
   `git push origin origin/main:refs/heads/task/<parentId>`.
 - This bites hardest on the shape the bullet below prescribes: after an INTERACTIVE decomposition the
   parent goes straight back to `To Do`, so it has no branch at all. A `path:sdd` parent may never be
@@ -432,7 +490,18 @@ genuinely task-specific completion hygiene beyond the project defaults; use
    `Blocked` is the ONLY human column, so the comment always carries enough to act on).
 2. Answer the question: correct a mislabeled tier, resolve an ambiguity, approve a decomposition,
    or fix whatever stopped the push. A `missing-parent-branch` block asks for one concrete action and
-   nothing else: create and push `task/<parentId>` (see section 6), then re-queue.
+   nothing else: create and push `task/<parentId>` (see section 6), then re-queue. A
+   `slot-executed-path` block (guard 1c, T-31 — see section 1's hard/soft split) also asks for one
+   concrete action: take the named HARD-list file out of `Files to touch:` and do that part of the
+   work in an interactive session, where a person reads the diff — it can never be dispatched, on
+   either lane — then re-queue what remains. When the comment also lists **rutas de la lista blanda
+   tocadas por el intento**, that is not the block's cause: it is the record that the failed attempt
+   changed soft-list files (`scripts/backlog/`, `packages/cli/`) with no pull request to mark, and
+   those changes are sitting on `task/<id>` waiting for the retry to restore them. Read that diff
+   before re-queueing. A second list, **rutas prohibidas que el intento dejó en el slot**, is the
+   same record's other half and needs the opposite action: those paths are refused on both lanes, the
+   retry would restore them into the slot from `task/<id>`, so remove them from the branch (or drop
+   the branch) before re-queueing.
 3. Record the answer as a comment (`--comment`), then move the task:
    - `Queued` — the dispatcher retries on the **same branch**, with the prior comment and any
      reviewer findings carried into the retry prompt automatically.

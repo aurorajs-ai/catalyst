@@ -19,7 +19,7 @@ references:
   - openspec/changes/archive/2026-09-08-add-backlog-task-dispatch
 priority: high
 type: enhancement
-ordinal: 3000
+ordinal: 6000
 ---
 
 ## Description

@@ -24,7 +24,17 @@
  *     the matching runners. This is why the WIP commit always precedes the slot release in the
  *     recorded call order, never the reverse (design.md decision (k)).
  */
-import { resolveTestCommand, SECURITY_PATH_PATTERNS, taskBaseBranch } from './guards.js';
+import {
+  HUMAN_REVIEW_PATHS,
+  LOCAL_FORBIDDEN_PATHS,
+  matchesAnyPathPattern,
+  matchesBasename,
+  resolveTestCommand,
+  SECURITY_PATH_PATTERNS,
+  SLOT_EXECUTED_BASENAMES,
+  SLOT_EXECUTED_PATHS,
+  taskBaseBranch,
+} from './guards.js';
 import {
   ACCEPTANCE_CRITERIA_HEADING,
   DEFINITION_OF_DONE_HEADING,
@@ -40,84 +50,16 @@ import {
 } from './task-view.js';
 import { DEFAULT_DISPATCH_LIMITS, LANE, TASK_STATUS, type Lane, type Task } from './types.js';
 
-// ── Mechanical scope check (design.md decision (i)) ────────────────────────────
-
-/**
- * Forbidden for the frontier lane's close-time re-check. A frontier orchestrator legitimately
- * discovers files a task could not predict (design.md decision (i)), so — unlike the local lane —
- * it is NOT checked against a declared-files allowlist, only against this list: the generator, the
- * harness's own permission surface, and the dispatcher's lane profiles. Security paths are NOT
- * here — they are a LOCAL-lane rule (`SECURITY_PATH_PATTERNS`, applied in the branch below); a
- * frontier orchestrator running the full harness may legitimately touch auth code.
- *
- * `.backlog/` IS here. The check used to strip it from the diff instead, on the theory that a slot
- * never touches its own board copy — but nothing enforced that theory, and a worker that did write
- * there rewrote the very acceptance criteria the close judges the attempt against, invisibly. The
- * board is dispatcher state, reachable only through `worker-edit.ts`; a change to it in the slot is
- * a violation on both lanes.
- *
- * `.claude/hooks/` and `.claude/scripts/` are here because the harness EXECUTES them inside the
- * slot: the project's `PostToolUse` hook runs `$CLAUDE_PROJECT_DIR/.claude/hooks/format-with-prettier.ts`
- * after every Write/Edit, and `CLAUDE_PROJECT_DIR` is the slot the worker is writing to — so a hook
- * it writes there runs as the worker on its very next edit, past every permission rule. The lane
- * settings deny the writes; this is the second mechanism, over the real diff.
- *
- * `scripts/backlog/` is the WHOLE dispatcher, not just its `lanes/` profiles: the guards that
- * admitted the task, this close, and the `worker-edit.ts` wrapper that is the worker's only board
- * channel all live there. An attempt that edits any of them edits its own examiner — and a dispatched
- * change to the dispatcher is a job for an interactive session, where a person reads the diff.
- *
- * `package.json`, `pnpm-lock.yaml` and `node_modules/` are here for the same reason on BOTH lanes:
- * they define the ENVIRONMENT this close then runs its Prettier, its barrels lint and the task's
- * own test command in. A rewritten `test` script or lockfile is code the dispatcher executes
- * moments later. The cost is deliberate and documented (README, `catalyst-backlog`): a task that
- * must add a dependency cannot be dispatched — that change belongs in an interactive session.
- */
-export const FORBIDDEN_PATHS: readonly string[] = [
-  'packages/cli/',
-  '.claude/settings.json',
-  // The local overlay is the same surface as the file above — hooks and permissions — and it is
-  // NOT caught by that pattern: `.claude/settings.local.json` does not contain
-  // `.claude/settings.json` as a substring. It is also the file Claude Code reads LAST, so a rule
-  // written there outranks the one it overlays.
-  '.claude/settings.local.json',
-  '.claude/hooks/',
-  '.claude/scripts/',
-  '.husky/',
-  'scripts/backlog/',
-  '.backlog/',
-  'package.json',
-  'pnpm-lock.yaml',
-  'node_modules/',
-];
-
-/**
- * Forbidden on both lanes by BASENAME rather than as a substring. `CLAUDE.md` is the instruction
- * file every later reader treats as law — the next dispatched worker on this slot included — and it
- * lives at the root of the repo and of every scope, so there is no directory prefix to match. A
- * substring pattern would also swallow unrelated names that merely contain it (`claude.mdx`), which
- * is why the match is on the file name itself.
- */
-export const FORBIDDEN_BASENAMES: readonly string[] = ['CLAUDE.md'];
-
-/**
- * Forbidden for the LOCAL lane, on top of `FORBIDDEN_PATHS`: everything that RUNS during the close
- * or governs what the worker may do. The lane settings deny writes to these paths already, but a
- * permission rule is one mechanism and this is the second: a rule that silently fails to match
- * would otherwise let a `tier:minor` executor write `.husky/pre-commit` and have the dispatcher's
- * own `git commit` execute it moments later.
- *
- * Matched as substrings (like `FORBIDDEN_PATHS`), so `scripts/` also catches `backend/src/scripts/`
- * — and `package.json` in the shared list catches `backend/package.json`. Deliberately wide: the
- * local lane takes `tier:minor` product fixes only; nothing it legitimately does lives under any of
- * these.
- */
-export const LOCAL_FORBIDDEN_PATHS: readonly string[] = [
-  ...FORBIDDEN_PATHS,
-  '.claude/',
-  'scripts/',
-  '.git/',
-];
+// ── Mechanical scope check (design.md decision (i); path criteria: T-31) ───────
+//
+// The path criteria this check reads — `SLOT_EXECUTED_PATHS`/`SLOT_EXECUTED_BASENAMES` (hard,
+// refused on both lanes), `HUMAN_REVIEW_PATHS` (soft, admitted and marked), and
+// `LOCAL_FORBIDDEN_PATHS` (the hard list plus the local lane's own extras) — live in
+// `guards.ts`, alongside `SECURITY_PATH_PATTERNS`: a
+// criterion checked BOTH before launch (against DECLARED files, guard 1c) and here (against the
+// REAL diff) belongs with the other guard-1 checks, and this module already imports `guards.js`, so
+// keeping the lists here would close an import cycle the moment a guard needed them too. See that
+// module's own doc comments for the worked examples and the T-31 measurements behind each entry.
 
 export interface CheckScopeInput {
   lane: Lane;
@@ -128,22 +70,13 @@ export interface CheckScopeInput {
 export interface ScopeCheckResult {
   ok: boolean;
   violatingFiles: string[];
-}
-
-function matchesAnyPattern(file: string, patterns: readonly string[]): boolean {
-  const lowerFile = file.toLowerCase();
-  return patterns.some((pattern) => lowerFile.includes(pattern.toLowerCase()));
-}
-
-/** `FORBIDDEN_BASENAMES` over one path — the file NAME, so `backend/CLAUDE.md` is a hit too. */
-function matchesForbiddenBasename(file: string): boolean {
-  const basename = file.slice(file.lastIndexOf('/') + 1).toLowerCase();
-  return FORBIDDEN_BASENAMES.some((forbidden) => forbidden.toLowerCase() === basename);
-}
-
-/** The two forbidden-path mechanisms as one question: a substring pattern, or a forbidden basename. */
-function isForbidden(file: string, patterns: readonly string[]): boolean {
-  return matchesAnyPattern(file, patterns) || matchesForbiddenBasename(file);
+  /**
+   * Files this attempt's diff reaches on the SOFT list, reported only when `ok` — a mixed diff that
+   * also hits the hard list reports the hard-list violation instead, per design.md decision 5's
+   * evaluation order (mirror prefix → hard list → soft list), and never softens by naming both.
+   * `dispatch.ts`'s `openPr` runner threads this into the pull request's human-review mark.
+   */
+  humanReviewFiles: string[];
 }
 
 const SIBLING_TEST_SUFFIX = /\.(spec|test)\.[cm]?[jt]sx?$/;
@@ -174,27 +107,119 @@ function isDeclared(file: string, declaredFiles: readonly string[]): boolean {
 }
 
 /**
+ * Every file this attempt reaches under the packager's OWN output root — see `MIRROR_OUTPUT_PREFIX`
+ * below. Anchored (a prefix, not a substring) so only the real output root matches, and
+ * case-INSENSITIVE like every sibling matcher in this module: this repo is developed on a
+ * case-insensitive filesystem, where `Packages/CLI/src/Templates/…` names the same file on disk,
+ * and a case-sensitive check let that spelling slip past the mirror-first precedence into the soft
+ * branch and be merely marked (T-31 round 2).
+ */
+function isMirrorOutput(file: string): boolean {
+  return file.toLowerCase().startsWith(MIRROR_OUTPUT_PREFIX.toLowerCase());
+}
+
+/** The two kinds of path a changed-file set holds, each file in exactly ONE of them. */
+export interface PathClassification {
+  /**
+   * The mirror output and the lane's own refused paths — a violation on any lane that reaches them,
+   * and (on the failure path) the leftovers a person has to clean out of the slot by hand.
+   */
+  forbiddenFiles: string[];
+  /**
+   * The soft-list hits: `HUMAN_REVIEW_PATHS`, as substrings, among the files NEITHER of the two
+   * checks above claimed. Admitted by the close and marked for a human.
+   */
+  humanReviewFiles: string[];
+}
+
+/**
+ * The paths this LANE refuses outright. The frontier lane refuses the hard list; the local lane
+ * refuses the same list plus its own three extras (`LOCAL_FORBIDDEN_PATHS`) and every security path,
+ * since a local worker runs with the developer's own credentials.
+ */
+function forbiddenPathsFor(lane: Lane): readonly string[] {
+  return lane === LANE.LOCAL
+    ? [...SECURITY_PATH_PATTERNS, ...LOCAL_FORBIDDEN_PATHS]
+    : SLOT_EXECUTED_PATHS;
+}
+
+/**
+ * Every file in `files` placed in exactly one bucket, in design.md decision 5's fixed order: the
+ * mirror-output prefix first, then the lane's refused paths (plus `SLOT_EXECUTED_BASENAMES`, matched
+ * by file name at any depth), then — only for what neither claimed — the soft list.
+ *
+ * The ONE place that order lives, because two callers need the same answer for two different
+ * purposes and round 3 shipped them as two independent readings that disagreed (T-31 round 4):
+ * `checkScope` turns this into a VERDICT (may this attempt proceed?), and `collectLeftoverFiles`
+ * turns it into a RECORD (what did this attempt leave behind, whatever the verdict). Sharing the
+ * classification is what makes "the record classifies the tree the way the check would" true by
+ * construction instead of by two prose comments agreeing.
+ */
+function classifyChangedPaths(
+  files: readonly string[],
+  forbiddenPaths: readonly string[],
+): PathClassification {
+  const forbiddenFiles: string[] = [];
+  const humanReviewFiles: string[] = [];
+  for (const file of files) {
+    if (isMirrorOutput(file)) {
+      forbiddenFiles.push(file);
+      continue;
+    }
+    if (
+      matchesAnyPathPattern(file, forbiddenPaths) ||
+      matchesBasename(file, SLOT_EXECUTED_BASENAMES)
+    ) {
+      forbiddenFiles.push(file);
+      continue;
+    }
+    if (matchesAnyPathPattern(file, HUMAN_REVIEW_PATHS)) {
+      humanReviewFiles.push(file);
+    }
+  }
+  return { forbiddenFiles, humanReviewFiles };
+}
+
+/**
  * Local: every changed file must have been declared before launch, AND none may match a security
  * path (the close-time half of the double check — the pre-launch half is `guards.ts`'s
  * `checkSecurityPathOnLocal`, over DECLARED files only) or a `LOCAL_FORBIDDEN_PATHS` entry. Being
  * declared is not enough for the second list: a task may not authorise itself into the harness's
  * own machinery — `.backlog/` included, since declaring the board would authorise a worker to edit
- * the criteria it is judged against.
+ * the criteria it is judged against. A SOFT-list file is admissible on this lane too, but only when
+ * DECLARED and caught by no `LOCAL_FORBIDDEN_PATHS` extra (design.md decision 6): `scripts/` still
+ * catches `scripts/backlog/`, which is soft everywhere else.
  *
- * Frontier: no allowlist (see `FORBIDDEN_PATHS`'s doc comment) — only the forbidden-paths list.
+ * Frontier: no declared-files allowlist (see `guards.ts`'s `SLOT_EXECUTED_PATHS` doc comment) —
+ * only the hard list, checked against the real diff regardless of declaration.
+ *
+ * `SLOT_EXECUTED_BASENAMES` (the instruction file) is checked on BOTH branches, matched by file
+ * name at any depth and case-insensitively — see its own doc comment in `guards.ts` for the two
+ * measured mechanisms that keep it hard.
+ *
+ * Both lanes evaluate in the SAME fixed order (design.md decision 5), because the two patterns
+ * overlap as substrings: the mirror-output prefix first — `packages/cli/src/templates/…` would
+ * otherwise also match the soft `packages/cli/` pattern and silently become a marked PR instead of
+ * a violation — then the lane's refused paths, then (only once nothing violated) the soft list. That
+ * order is `classifyChangedPaths`, shared with the failure path's own record: the two must agree
+ * about a path, and round 3 shipped them as separate readings that did not.
  */
 export function checkScope(input: CheckScopeInput): ScopeCheckResult {
-  if (input.lane === LANE.LOCAL) {
-    const undeclared = input.changedFiles.filter((file) => !isDeclared(file, input.declaredFiles));
-    const forbidden = input.changedFiles.filter((file) =>
-      isForbidden(file, [...SECURITY_PATH_PATTERNS, ...LOCAL_FORBIDDEN_PATHS]),
-    );
-    const violatingFiles = Array.from(new Set([...undeclared, ...forbidden]));
-    return { ok: violatingFiles.length === 0, violatingFiles };
-  }
-
-  const violatingFiles = input.changedFiles.filter((file) => isForbidden(file, FORBIDDEN_PATHS));
-  return { ok: violatingFiles.length === 0, violatingFiles };
+  const classified = classifyChangedPaths(input.changedFiles, forbiddenPathsFor(input.lane));
+  // The declared-files allowlist is the local lane's own rule and the one part of the verdict that is
+  // not a property of the PATH: it asks what the task promised, which a record of leftovers cannot.
+  const undeclared =
+    input.lane === LANE.LOCAL
+      ? input.changedFiles.filter(
+          (file) => !isMirrorOutput(file) && !isDeclared(file, input.declaredFiles),
+        )
+      : [];
+  const violatingFiles = Array.from(new Set([...classified.forbiddenFiles, ...undeclared]));
+  return {
+    ok: violatingFiles.length === 0,
+    violatingFiles,
+    humanReviewFiles: violatingFiles.length === 0 ? classified.humanReviewFiles : [],
+  };
 }
 
 // ── Base ref: the one answer to "what does this task branch off, and merge back into?" ────
@@ -211,10 +236,10 @@ export function checkScope(input: CheckScopeInput): ScopeCheckResult {
  * disagreeing on a subtask whose parent branch was not yet pushed (`slots.ts` fell back to
  * `origin/main`, this function kept assuming `task/<parentId>` regardless), producing a
  * `scope-check-failed` diffing against a ref dispatch never created. `guards.ts`'s pre-launch guard
- * (`checkParentBranchOnRemote`) now refuses that dispatch before a slot is ever taken, so this
- * function no longer needs to check the remote itself — by the time a close runs, the branch is
- * guaranteed to exist — but it MUST keep consulting the same naming function `slots.ts` does, so the
- * two can never diverge again.
+ * (`checkParentBranchOnRemote`) refuses that dispatch before a slot is ever taken, so this function
+ * no longer needs to check the remote itself — by the time a close runs, the branch is guaranteed to
+ * exist — but it MUST keep consulting the same naming function `slots.ts` does, so the two can never
+ * diverge again.
  */
 export function resolveBaseBranch(task: Task): string {
   return taskBaseBranch(task);
@@ -280,16 +305,29 @@ function parsePorcelainPaths(output: string): string[] {
 
 /**
  * Runs the close's mechanical scope verification against the slot's real changes and feeds them to
- * `checkScope`. Two git reads, unioned, because either one alone leaves a hole:
+ * `checkScope`. Three git reads, unioned, because any one alone leaves a hole:
  *
- *   - `git diff --name-only <base>...HEAD` covers what the attempt COMMITTED. Three dots, not two:
- *     `...` compares against the merge base, so commits that landed on `base` after the branch
- *     started are not reported as this task's changes.
+ *   - `git diff --name-only -z <base>...HEAD` covers what the attempt COMMITTED. Three dots, not
+ *     two: `...` compares against the merge base, so commits that landed on `base` after the
+ *     branch started are not reported as this task's changes. `-z` because quoting is ON by
+ *     default: without it a path holding a `"`, a backslash, a newline or a non-ASCII byte comes
+ *     back wrapped in `"…"` with C-escapes, and the string then compared against the path lists is
+ *     not the path on disk. Measured consequence (T-31 review): a quoted
+ *     `packages/cli/src/templates/…` fails `isMirrorOutput`'s anchored `startsWith` while still
+ *     matching the unanchored soft pattern `packages/cli/`, so a hand-written mirror edit would be
+ *     admitted and merely marked — the exact inversion of the mirror-first precedence. Round 2
+ *     replaced the first fix, `-c core.quotepath=false`, which covers ONLY the non-ASCII half of
+ *     that class and left `"`/backslash/newline paths quoted; `--name-only` does accept `-z`
+ *     (measured), so the committed half now reads NUL-separated exactly as the `status` half does.
  *   - `git status --porcelain --untracked-files=all` covers what it did NOT commit. The executor is
  *     explicitly forbidden from invoking `git` at all (the lane's deny list blocks it), so a normal
  *     successful attempt leaves everything in the working tree — checking HEAD alone would let a
  *     scope violation through by simply not committing it, and an untracked new file never appears
  *     in a `git diff` under any flags.
+ *   - the same `status` call, scoped to `IGNORED_SCAN_PATHS` and with `--ignored` added, covers what
+ *     neither of the two above can see at all: a write under a path the repo's OWN `.gitignore`
+ *     hides (T-49). Deliberately NOT a blanket `--ignored` over the whole tree — see
+ *     `IGNORED_SCAN_PATHS`'s doc comment for the 138184-entry volume that was measured and rejected.
  *
  * A `git` failure fails the check rather than passing it: an unverifiable diff is exactly the case
  * design.md decision (i) refuses to trust ("the 4-bit probe produced scope creep while reporting
@@ -301,24 +339,74 @@ export interface CollectChangedFilesInput {
 }
 
 /**
- * Every repo-relative path this attempt produced: what it COMMITTED (`<base>...HEAD`) plus what it
- * left dirty or untracked. Exported because the mechanical triad scopes its Prettier and barrels
+ * Where a THIRD, gitignore-aware git read is scoped (T-49). Neither the `diff` half above nor the
+ * plain `status` half carries `--ignored`, so a write under a gitignored path never reached
+ * `changedFiles` at all — measured incident: `packages/cli/.gitignore` hides `dist/`, and
+ * `packages/cli/bin/run.js` LOADS `dist/`, not `src/`, so a worker that wrote its payload there and
+ * ran it left a clean diff: no scope-check hit, no human-review mark, no trace in a `Blocked`
+ * comment.
+ *
+ * The obvious fix — add `--ignored` to the plain `status` call, repo-wide — was measured and
+ * rejected (2026-09-10, this checkout): `git status --porcelain -z --untracked-files=all --ignored`
+ * with no pathspec returned 138184 entries, almost all of it pre-existing `node_modules/` content
+ * installed at slot PROVISIONING (every dispatched attempt gets a `pnpm install` before it starts,
+ * per the root `CLAUDE.md`'s dispatched-worker section) and therefore not written by the attempt at
+ * all — plus `backend/.env` and `backend/.keys` surfacing as "changed" simply for existing. That
+ * volume, repeated on every close of every task, and those two paths landing in a changed-files list
+ * at all, is worse than the hole it closes.
+ *
+ * A pathspec-scoped `--ignored` read avoids both: `git status --ignored -- packages/cli/dist` reads
+ * ONLY that gitignored subtree, so the reachable answer stays "did this attempt touch the one
+ * directory the incident named", never "list everything gitignored in the repo". `node_modules/`
+ * stays deliberately OUT of this list: it is already `SLOT_EXECUTED_PATHS`-hard, and the one attack
+ * this scan exists to catch there — a worker `git add -f`-ing a tampered dependency — already
+ * surfaces in the plain `diff`/`status` halves above, since a forced add overrides the ignore rule
+ * that hides it. Scoping this list to it too would buy nothing but the 138184-entry regression just
+ * measured.
+ */
+const IGNORED_SCAN_PATHS: readonly string[] = ['packages/cli/dist'];
+
+/**
+ * Every repo-relative path this attempt produced: what it COMMITTED (`<base>...HEAD`), what it left
+ * dirty or untracked, and what it wrote under a gitignored path this module knows to watch
+ * (`IGNORED_SCAN_PATHS`, T-49). Exported because the mechanical triad scopes its Prettier and barrels
  * runs to exactly this set — running them repo-wide fails every attempt on someone else's diff.
  * Throws on a git failure; the callers turn that into a mechanical failure with the reason.
  */
 export function collectChangedFiles(input: CollectChangedFilesInput): string[] {
+  // No `trim()` on the entries. `-z` already means "nothing is escaped", and trimming would rewrite
+  // exactly the paths that flag exists to preserve: a filename with a leading or trailing space, a
+  // tab or a newline would be compared against the path lists and the declared allowlist under a
+  // spelling that is not the path on disk. The trailing empty field the terminating NUL leaves is
+  // dropped by `filter(Boolean)`, which is all the trim was ever doing here — and the `status` half
+  // (`parsePorcelainPaths`) never trimmed, so the two halves disagreed on the same path.
   const committed = input
-    .runGit(['diff', '--name-only', `${input.base}...HEAD`])
-    .split('\n')
-    .map((line) => line.trim())
+    .runGit(['diff', '--name-only', '-z', `${input.base}...HEAD`])
+    .split('\0')
     .filter(Boolean);
   const dirty = parsePorcelainPaths(
     input.runGit(['status', '--porcelain', '-z', '--untracked-files=all']),
   );
-  return [...new Set([...committed, ...dirty])];
+  const ignored = parsePorcelainPaths(
+    input.runGit([
+      'status',
+      '--porcelain',
+      '-z',
+      '--untracked-files=all',
+      '--ignored',
+      '--',
+      ...IGNORED_SCAN_PATHS,
+    ]),
+  );
+  return [...new Set([...committed, ...dirty, ...ignored])];
 }
 
-export function runScopeCheck(input: RunScopeCheckInput): MechanicalStepResult {
+/** `runScopeCheck`'s return, widened with the soft-list files `dispatch.ts`'s `openPr` runner reads (T-31). */
+export interface ScopeCheckStepResult extends MechanicalStepResult {
+  humanReviewFiles: string[];
+}
+
+export function runScopeCheck(input: RunScopeCheckInput): ScopeCheckStepResult {
   let changedFiles: string[];
   try {
     changedFiles = collectChangedFiles({ base: input.base, runGit: input.runGit });
@@ -327,6 +415,7 @@ export function runScopeCheck(input: RunScopeCheckInput): MechanicalStepResult {
       ok: false,
       reason: 'scope-check-failed',
       question: `git no se pudo ejecutar: ${String(error)}`,
+      humanReviewFiles: [],
     };
   }
 
@@ -336,10 +425,41 @@ export function runScopeCheck(input: RunScopeCheckInput): MechanicalStepResult {
       ok: false,
       reason: 'scope-check-failed',
       question: `Ficheros fuera del alcance declarado: ${result.violatingFiles.join(', ')}`,
+      humanReviewFiles: [],
     };
   }
 
-  return { ok: true };
+  return { ok: true, humanReviewFiles: result.humanReviewFiles };
+}
+
+export interface CollectLeftoverFilesInput extends CollectChangedFilesInput {
+  /** Which paths are refused, and therefore which of the two buckets a leftover lands in. */
+  lane: Lane;
+}
+
+/**
+ * What the slot's current tree holds, CLASSIFIED and with no verdict attached — the informational
+ * counterpart of `runScopeCheck`, for the close paths that never run it (T-31 rounds 3 and 4): a
+ * session-level failure's plan starts at `save-work`, and `board-check` diverts before
+ * `scope-check`, so in both cases `checkScope` is never called and the `Blocked` comment would
+ * otherwise name nothing at all while the failed tree is pushed to `task/<id>` and restored into the
+ * slot by the retry.
+ *
+ * Deliberately NOT `runScopeCheck`: that function reports `humanReviewFiles: []` whenever the diff
+ * violates, which is the right answer for a verdict and the wrong one for a record. A worker that
+ * stopped with `needs-guidance` may well have left BOTH kinds behind, and the person releasing the
+ * task needs to be told about both.
+ *
+ * Round 3 filtered the tree through the soft list alone, which reported a mirror-output path — the
+ * one prefix refused on both lanes — as a soft-list file the close admits, and said nothing at all
+ * about `.claude/settings.json`. Both halves now come from `classifyChangedPaths`, the same function
+ * `checkScope` reads, so the record and the verdict cannot classify a path differently.
+ *
+ * Throws on a `git` failure; `executeClose` records that as "none found" rather than failing a close
+ * that has already failed.
+ */
+export function collectLeftoverFiles(input: CollectLeftoverFilesInput): PathClassification {
+  return classifyChangedPaths(collectChangedFiles(input), forbiddenPathsFor(input.lane));
 }
 
 // ── mirror-regen: keeping the CLI scaffold mirror in step with the attempt ────
@@ -351,8 +471,9 @@ export function runScopeCheck(input: RunScopeCheckInput): MechanicalStepResult {
  *
  * Measured defect (PR #96, dispatched task T-3): the attempt edited `backend/src/@app/iam/**` and
  * `frontend/src/app/domains/admin/apps/iam/**`, both mirrored roots, and the PR failed that gate.
- * The worker could not fix it — `packages/cli/` is in `FORBIDDEN_PATHS`, correctly: the generator is
- * not a dispatched worker's business — and no close step regenerated the mirror either, so ANY
+ * The worker could not fix it — this prefix is refused on both lanes regardless of the T-31 split
+ * (`packages/cli/` itself is soft, but its OWN generated mirror never is: `checkScope` checks this
+ * prefix first, before either path list) — and no close step regenerated the mirror either, so ANY
  * dispatched task touching a mirrored root could never pass CI on its own. This step closes that.
  */
 const MIRROR_OUTPUT_PREFIX = 'packages/cli/src/templates/';
@@ -462,7 +583,7 @@ const mirrorRegenFailure = (question: string): MirrorRegenResult => ({
  * reason at all.
  *
  * The scope check's silence about `packages/cli/src/templates/**` is the STEP ORDER, not a hole in
- * `FORBIDDEN_PATHS`: `scope-check` already returned its verdict over the pre-regen file set, so a
+ * the path lists: `scope-check` already returned its verdict over the pre-regen file set, so a
  * mirror path the WORKER wrote by hand is still a violation, and this dispatcher-owned output
  * simply arrives after the judging is done.
  */
@@ -562,6 +683,12 @@ export interface BuildPrCreateArgsInput {
   taskText?: string;
   /** `lanes.json`'s `attempts` cap, shown alongside the attempt number in the composed body. */
   maxAttempts?: number;
+  /**
+   * Soft-list files `checkScope` reported for this attempt (T-31). Threaded into the body's
+   * human-review section — the mark's unfailable half, since it is one argv with the body the PR
+   * is created with. Empty or omitted → no section at all.
+   */
+  humanReviewFiles?: readonly string[];
 }
 
 export interface FindOpenPrInput {
@@ -596,6 +723,17 @@ export function findOpenPrUrl(input: FindOpenPrInput): string | null {
   }
   const parsed = JSON.parse(raw) as { url?: string; state?: string };
   return parsed.state === 'OPEN' && parsed.url ? parsed.url : null;
+}
+
+/**
+ * The body a pull request currently has, so a mark can be added to it without discarding what is
+ * already written there (`upsertHumanReviewSection`). Throws on a `gh` or JSON failure: the caller
+ * must be able to tell "the body is empty" from "I could not read the body", because only the first
+ * one may be safely overwritten.
+ */
+export function readPrBody(branch: string, runGh: (args: string[]) => string): string {
+  const parsed = JSON.parse(runGh(['pr', 'view', branch, '--json', 'body'])) as { body?: string };
+  return parsed.body ?? '';
 }
 
 // ── PR body composition (T-8 point 2) ─────────────────────────────────────────
@@ -648,6 +786,229 @@ export interface ComposePrBodyInput {
   attempt: number;
   /** `lanes.json`'s `attempts` cap; shown alongside the attempt number when given. */
   maxAttempts?: number;
+  /** Soft-list files `checkScope` reported (T-31); empty or omitted → no human-review section. */
+  humanReviewFiles?: readonly string[];
+}
+
+/**
+ * How many soft-list paths any mark renders in full. The list is worker-influenced (it is derived
+ * from the attempt's own diff) and it is spliced into a PUBLIC pull request body and into the `gh`
+ * argv, which is the same unbounded-splice defect T-8 point 13 fixed for the worker's
+ * implementation notes with `sanitizeCommentBody`. A generated module or a wide refactor under
+ * `packages/cli/` produces hundreds of paths, so the count carries what the truncation drops: the
+ * complete list is in the diff the reviewer is being sent to read anyway.
+ */
+const MAX_MARKED_FILES = 40;
+
+/**
+ * The markers that delimit the human-review section inside a pull request body. HTML comments, so
+ * GitHub renders nothing for them, and they are what `upsertHumanReviewSection` finds the section
+ * by on a rewrite.
+ */
+export const HUMAN_REVIEW_SECTION_START = '<!-- dispatcher:human-review:start -->';
+export const HUMAN_REVIEW_SECTION_END = '<!-- dispatcher:human-review:end -->';
+
+/**
+ * How many CHARACTERS of rendered paths any mark splices, and how long a single path may be. The
+ * count cap above bounds how MANY entries appear and says nothing about their size: forty paths of
+ * four kilobytes each is a 160 KB section in a public pull request body and in a `gh` argv. Two
+ * budgets rather than one, so a single pathological path cannot consume the whole list.
+ *
+ * This cap does NOT keep the `Blocked` comment's actionable line alive, and round 3's docstring
+ * claimed it did. Measured (T-31 round 4): 40 soft paths of ~60 chars fill this budget and a
+ * 1900-char worker report fills most of the rest, and the comment came to EXACTLY
+ * `MAX_COMMENT_CHARS` with `whatToDo` cut off — a list budget that is half the comment budget and
+ * knows nothing about what the rest of the comment already used cannot bound the total.
+ * `formatBlockComment` budgets its lists against the room the comment has LEFT for exactly that
+ * reason; this stays the ceiling that applies wherever there is no such room to measure (the PR body
+ * and the `gh` argv).
+ */
+const MAX_MARKED_LIST_CHARS = 2000;
+const MAX_MARKED_PATH_CHARS = 200;
+
+/**
+ * One path as it may be spliced into a pull request body, a `gh` argv or a board comment. Paths
+ * reach here VERBATIM from `git diff -z` / `git status -z` (that is the whole point of `-z`), so
+ * every byte a filename may legally hold arrives intact — including the ones that break the
+ * channels this list travels through:
+ *
+ *   - `<` and `>` are escaped, so a rendered path can never spell an HTML comment and therefore
+ *     never spell `HUMAN_REVIEW_SECTION_START`/`_END`. Measured defect (T-31 round 3): a file named
+ *     with the literal end marker inside it put a second copy of that marker in the middle of the
+ *     list, so `upsertHumanReviewSection`'s `indexOf(END)` landed mid-list and the next rewrite
+ *     sliced at the wrong offset — destroying the human text the delimited section exists to keep.
+ *     The escapes render as the literal characters on GitHub, so nothing is lost to a reader.
+ *   - control characters (a newline, a tab, a NUL) become `?`: one changed file must render as one
+ *     entry, or a single path silently becomes several bullets, or several comma-separated names.
+ *   - the path itself is capped, so one entry cannot swallow the whole budget below.
+ *
+ * ONE rendering for both channels, decided in T-31 round 4 rather than left implicit: the escapes
+ * render back as `<` and `>` on GitHub and appear LITERALLY (`&lt;`) in a `Blocked` comment read
+ * through `backlog task view --plain`, where there are no markers to protect. A second, channel-aware
+ * renderer would mean two code paths over worker-supplied bytes — the class of thing this function
+ * exists to keep to one — for a cosmetic gain: `packages/cli/x&lt;y&gt;.ts` still identifies the file
+ * on a board a person is reading in order to go and look at it. So the escape is unconditional, and
+ * the board channel shows it.
+ */
+function renderMarkedPath(file: string): string {
+  const escaped = file
+    .replace(/[\u0000-\u001f\u007f]/g, '?')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  return escaped.length > MAX_MARKED_PATH_CHARS
+    ? `${escaped.slice(0, MAX_MARKED_PATH_CHARS)}…`
+    : escaped;
+}
+
+interface CappedFileList {
+  shown: readonly string[];
+  omitted: number;
+}
+
+/**
+ * `files` RENDERED (see `renderMarkedPath`) and capped on both budgets — the entry count and
+ * `charBudget` characters of paths — plus how many entries were dropped. The caller renders `omitted`
+ * so the reviewer knows the list is partial; the complete set is in the diff they are being sent to
+ * read.
+ *
+ * `charBudget` defaults to `MAX_MARKED_LIST_CHARS`, which is the right answer for the pull-request
+ * body (a body has no other budget to share). `formatBlockComment` passes a SMALLER one: what the
+ * comment has left after everything that must survive it.
+ */
+function capFileList(
+  files: readonly string[],
+  charBudget: number = MAX_MARKED_LIST_CHARS,
+): CappedFileList {
+  const shown: string[] = [];
+  let used = 0;
+  for (const file of files) {
+    if (shown.length >= MAX_MARKED_FILES) {
+      break;
+    }
+    const rendered = renderMarkedPath(file);
+    // The `shown.length > 0` clause is what keeps a single over-budget path from rendering an empty
+    // list: one entry always gets in, truncated by `MAX_MARKED_PATH_CHARS` if need be.
+    if (used + rendered.length > charBudget && shown.length > 0) {
+      break;
+    }
+    shown.push(rendered);
+    used += rendered.length;
+  }
+  return { shown, omitted: files.length - shown.length };
+}
+
+/** The capped list on ONE line, for a comment that has no room for a bullet list. */
+function formatFileList(files: readonly string[], charBudget?: number): string {
+  const { shown, omitted } = capFileList(files, charBudget);
+  return omitted > 0 ? `${shown.join(', ')} (y ${omitted} más)` : shown.join(', ');
+}
+
+/**
+ * The mark's unfailable half (design.md decision 8, T-31): a section naming the soft-list files a
+ * pull request reaches, so a person reviewing it sees WHY before they see the diff. `null` when
+ * `files` is empty — the caller renders that as "no section at all", not an empty heading.
+ *
+ * The membership is rendered FROM `HUMAN_REVIEW_PATHS`, never spelled out in the prose: the
+ * hard-coded sentence this replaces named `CLAUDE.md` among the soft entries and went stale the
+ * moment that basename went back to hard (T-31 round 2) — the exact prose/code drift this whole
+ * change exists to undo.
+ */
+function humanReviewSection(files: readonly string[]): string | null {
+  if (files.length === 0) {
+    return null;
+  }
+  const { shown, omitted } = capFileList(files);
+  const list = shown.map((file) => `- ${file}`).join('\n');
+  const tail = omitted > 0 ? `\n- (y ${omitted} ficheros más; ver el diff completo)` : '';
+  const membership = HUMAN_REVIEW_PATHS.map((pattern) => `\`${pattern}\``).join(', ');
+  return (
+    `${HUMAN_REVIEW_SECTION_START}\n` +
+    '## Revisión humana requerida\n\n' +
+    `Este intento tocó rutas de la lista blanda (${membership}): admitidas por el cierre, pero ` +
+    'nadie automático las ha juzgado. Requieren lectura humana antes de fusionar:\n\n' +
+    `${list}${tail}\n` +
+    HUMAN_REVIEW_SECTION_END
+  );
+}
+
+/**
+ * `currentBody` with the human-review section for `files` written into it: replacing the delimited
+ * section already there, or appended when there is none. Everything outside the markers is
+ * returned byte-for-byte.
+ *
+ * Why this is not a recomposition (T-31 round 2). `gh pr edit --body` is a full REPLACEMENT, and
+ * the pull requests this mark rewrites are precisely the ones a person was asked to read and
+ * annotate — the retry flow reuses the same branch, so the second attempt's rewrite landed on a
+ * body a reviewer may have been editing. "The body is a deterministic function of the task"
+ * (design.md decision 8) is true of the dispatcher-authored half and false of every word a human
+ * added, and a mark that destroys the review it asks for is worse than no mark.
+ *
+ * An empty `files` returns the body untouched: there is nothing to mark, and removing a section a
+ * previous attempt legitimately added is not this function's call to make.
+ *
+ * A MALFORMED or REPEATED marker arrangement is resolved deterministically rather than falling
+ * through to the append branch (T-31 round 3 — that fall-through accumulated a second section on
+ * every retry, since the pair stayed malformed and the next rewrite appended again). The body is
+ * walked once, left to right, and each dispatcher-authored region is dropped while everything
+ * between the regions is kept:
+ *
+ *   - a START with a later END — the ordinary case — is a section: dropped, and the FIRST one is
+ *     where the new section is written;
+ *   - a SECOND (third, …) full pair is another section, dropped the same way. Round 3 spliced from
+ *     the first START to the LAST END instead, which swallowed everything between the two sections —
+ *     measured (T-31 round 4) on exactly the bodies this fix exists to repair, since the pre-round-3
+ *     code appended a second section on every retry and open pull requests already hold that shape;
+ *   - a START with no END after it is a TRUNCATED section (the dispatcher's own tail, cut short by
+ *     a failed write), so the drop runs from that START to the end of the body;
+ *   - an END with no START before it is a stray marker, removed so it cannot pair with the START
+ *     this call writes. Only the invisible marker comment goes; every word around it survives.
+ *
+ * The result therefore always holds exactly ONE well-ordered pair, which makes the next rewrite the
+ * ordinary case again — and no text a person wrote OUTSIDE a section is ever removed.
+ */
+export function upsertHumanReviewSection(currentBody: string, files: readonly string[]): string {
+  const section = humanReviewSection(files);
+  if (section === null) {
+    return currentBody;
+  }
+  // Everything the walk keeps, in order, with `null` marking where the new section goes.
+  const kept: Array<string | null> = [];
+  let cursor = 0;
+  while (cursor <= currentBody.length) {
+    const start = currentBody.indexOf(HUMAN_REVIEW_SECTION_START, cursor);
+    if (start === -1) {
+      kept.push(dropStrayEndMarkers(currentBody.slice(cursor)));
+      break;
+    }
+    kept.push(dropStrayEndMarkers(currentBody.slice(cursor, start)));
+    if (!kept.includes(null)) {
+      kept.push(null);
+    }
+    const end = currentBody.indexOf(
+      HUMAN_REVIEW_SECTION_END,
+      start + HUMAN_REVIEW_SECTION_START.length,
+    );
+    if (end === -1) {
+      // A truncated section: the rest of the body is the dispatcher's own half-written tail.
+      break;
+    }
+    cursor = end + HUMAN_REVIEW_SECTION_END.length;
+  }
+
+  if (!kept.includes(null)) {
+    const body = kept.join('');
+    return body.length > 0 ? `${body}\n\n${section}` : section;
+  }
+  return kept.map((piece) => (piece === null ? section : piece)).join('');
+}
+
+/**
+ * `text` with every END marker deleted and every other byte kept. Applied to the stretches BETWEEN
+ * sections, where an END belongs to no section and would otherwise pair with the START this rewrite
+ * writes — the marker comment is invisible on GitHub, so nothing a reader sees is lost.
+ */
+function dropStrayEndMarkers(text: string): string {
+  return text.split(HUMAN_REVIEW_SECTION_END).join('');
 }
 
 /**
@@ -694,6 +1055,11 @@ export function composePrBody(input: ComposePrBodyInput): string {
     : `Intento ${input.attempt}.`;
   sections.push(`## Estadísticas del intento\n\n${attemptLine}`);
 
+  const reviewSection = humanReviewSection(input.humanReviewFiles ?? []);
+  if (reviewSection) {
+    sections.push(reviewSection);
+  }
+
   return sections.join('\n\n');
 }
 
@@ -706,6 +1072,7 @@ export function buildPrCreateArgs(input: BuildPrCreateArgsInput): string[] {
         taskText: input.taskText,
         attempt: input.attempt,
         maxAttempts: input.maxAttempts,
+        humanReviewFiles: input.humanReviewFiles,
       })
     : `Dispatched attempt ${input.attempt} for ${input.task.id}.`;
   return [
@@ -720,6 +1087,40 @@ export function buildPrCreateArgs(input: BuildPrCreateArgsInput): string[] {
     '--body',
     body,
   ];
+}
+
+// ── The human-review mark's two best-effort halves (design.md decision 8, T-31) ──
+//
+// Both are a SEPARATE `gh pr edit` call, deliberately: a label the repository does not have would
+// otherwise fail `gh pr create` itself and turn a green attempt into a blocked task with a WIP
+// commit, and a rejected reviewer must not take the label down with it. `dispatch.ts`'s `openPr`
+// runner applies both, wrapped so a failure is RECORDED (the attempt's own log) and never fatal.
+
+/** The GitHub label a soft-list attempt's pull request is marked with. Created once, by hand (task 5.1). */
+export const HARNESS_REVIEW_LABEL = 'harness-review';
+
+/** `gh pr edit <branch> --add-label harness-review`. */
+export function buildPrLabelArgs(branch: string): string[] {
+  return ['pr', 'edit', branch, '--add-label', HARNESS_REVIEW_LABEL];
+}
+
+/**
+ * `gh pr edit <branch> --body <body>` — the mark's BODY half on the reuse branch only.
+ *
+ * On a newly created pull request the body travels inside `gh pr create --body`
+ * (`buildPrCreateArgs`), which is what makes it the half that cannot fail. A retry pushes to the
+ * same branch and REUSES the pull request already open on it, so there is no create call to carry
+ * it: without this the reused body would never name the soft-list files, and the mark would rest
+ * entirely on the two calls design.md decision 8 explicitly allows to fail. Best-effort like them —
+ * the push has already updated the pull request by the time this runs.
+ */
+export function buildPrBodyArgs(branch: string, body: string): string[] {
+  return ['pr', 'edit', branch, '--body', body];
+}
+
+/** `gh pr edit <branch> --add-reviewer <handle>` — `reviewer` is `lanes.json`'s optional `harnessReviewer`. */
+export function buildPrReviewerArgs(branch: string, reviewer: string): string[] {
+  return ['pr', 'edit', branch, '--add-reviewer', reviewer];
 }
 
 // ── The WIP auto-save commit message ──────────────────────────────────────────
@@ -758,6 +1159,40 @@ export interface MechanicalCheck {
   label: string;
   command: string;
   args: string[];
+  /**
+   * Non-zero exit statuses this check treats as advisory, not a failure — the check's OWN
+   * pass/fail contract. Absent (every check but lint-barrels) means any non-zero status still
+   * fails, unchanged from before this field existed. Declared per check, not read from the exit
+   * code by the evaluation loop, so a future check never inherits a tolerance it did not ask for.
+   */
+  advisoryStatuses?: readonly number[];
+}
+
+export interface MechanicalCheckOutcome {
+  /** False only when the status is neither zero nor declared advisory — this fails the attempt. */
+  ok: boolean;
+  /** True when a non-zero status passed because the check declared it advisory. */
+  advisory: boolean;
+}
+
+/**
+ * Turns a check's raw exit status into pass/fail, honouring the check's OWN advisory contract
+ * instead of hardcoding a status number here. Exit 0 always passes; any other status passes ONLY
+ * when the check declares it advisory (today: lint-barrels' exit 2 — HR-BARRELS-003's
+ * `informational` tier, the same contract `.husky/pre-commit` already honours). A status the
+ * check does not name still fails, so a check added later inherits no tolerance silently.
+ */
+export function evaluateMechanicalCheckResult(
+  check: MechanicalCheck,
+  status: number,
+): MechanicalCheckOutcome {
+  if (status === 0) {
+    return { ok: true, advisory: false };
+  }
+  if (check.advisoryStatuses?.includes(status)) {
+    return { ok: true, advisory: true };
+  }
+  return { ok: false, advisory: false };
 }
 
 export interface PlanMechanicalChecksInput {
@@ -904,6 +1339,10 @@ export function planMechanicalChecks(input: PlanMechanicalChecksInput): Mechanic
       label: 'lint-barrels',
       command: 'pnpm',
       args: [LINT_BARRELS_SCRIPT, '--', ...barrelsFiles],
+      // HR-BARRELS-003's `informational` severity maps to exit 2 (`computeExitCode`,
+      // scripts/harness-rules/lint-barrels.ts) — the same status `.husky/pre-commit` already lets
+      // through. Only THIS check owns that tolerance; prettier and the test step declare none.
+      advisoryStatuses: [2],
     });
   }
 
@@ -1074,6 +1513,22 @@ export interface BlockDetails {
   attempt: number;
   /** True once the attempt that just failed reached the configured attempt cap — no retry left. */
   terminal: boolean;
+  /**
+   * The soft-list files `checkScope` ADMITTED for this attempt (T-31 round 2), when the scope check
+   * got that far. On the green path the mark lives on the pull request; on this path there is no
+   * pull request at all — `planClose`'s failure plan is `save-work` then `block`, with no `open-pr`
+   * step — so the `Blocked` comment is the only channel that reaches a person, and it names them.
+   * Empty or omitted → no section in the comment.
+   */
+  humanReviewFiles?: readonly string[];
+  /**
+   * The REFUSED paths the failed attempt left in the slot: the mirror output and the lane's hard
+   * list (T-31 round 4). Only the probe on a failure with no scope check behind it produces these —
+   * a `scope-check-failed` verdict already names its violations in `question`. They are reported as
+   * violations and never merged into the list above: the retry restores this tree into the slot from
+   * `task/<id>`, so the person releasing the task is the one who has to clean it out.
+   */
+  forbiddenFiles?: readonly string[];
 }
 
 export type CloseStep =
@@ -1108,6 +1563,10 @@ interface BuildBlockDetailsInput {
   attempt: number;
   /** `lanes.json`'s `attempts`; guard 5 caps on the same number, so both must read one source. */
   maxAttempts: number;
+  /** The soft-list files the scope check admitted before a later step failed — see `BlockDetails`. */
+  humanReviewFiles?: readonly string[];
+  /** The refused paths the failed attempt left behind, when nothing classified them earlier. */
+  forbiddenFiles?: readonly string[];
 }
 
 function buildBlockDetails(input: BuildBlockDetailsInput): BlockDetails {
@@ -1121,6 +1580,8 @@ function buildBlockDetails(input: BuildBlockDetailsInput): BlockDetails {
     whatToDo: terminal ? whatToDoTerminal(input.maxAttempts) : WHAT_TO_DO_RETRY,
     attempt: input.attempt + 1,
     terminal,
+    humanReviewFiles: input.humanReviewFiles ?? [],
+    forbiddenFiles: input.forbiddenFiles ?? [],
   };
 }
 
@@ -1228,17 +1689,75 @@ export function needsGuidanceQuestion(resultText: string | undefined): string | 
   return sanitizeCommentBody(resultText, RUN_LOG_TRUNCATION_TAIL);
 }
 
-/** The `Blocked` comment carries everything design.md decision (m) says a person needs to act. */
+/**
+ * The failure path's own record, one line per kind (T-31 round 4). Two lines rather than one, because
+ * the two kinds ask a person for different things: a refused leftover has to be removed from the
+ * slot's tree before the retry restores it again, while a soft-list one has to be READ.
+ */
+const FORBIDDEN_LEFTOVERS_PREFIX =
+  '\nRutas prohibidas que el intento dejó en el slot (el reintento las restaura; revísalas a mano): ';
+const SOFT_LIST_LEFTOVERS_PREFIX =
+  '\nRutas de la lista blanda tocadas por el intento (requieren lectura humana): ';
+
+/** The tail a report truncated INSIDE the comment carries; the whole one is in the log named above. */
+const QUESTION_TRUNCATION_TAIL = '\n\n(pregunta truncada; ver el log del intento)';
+
+/**
+ * One `prefix: <capped list>` line, or nothing at all — an empty list has no line, and neither does a
+ * `room` too small to hold the prefix plus one path. `room` is what the comment has left, prefix
+ * included.
+ */
+function leftoverLine(prefix: string, files: readonly string[], room: number): string {
+  if (files.length === 0 || room - prefix.length <= 0) {
+    return '';
+  }
+  return `${prefix}${formatFileList(files, room - prefix.length)}`;
+}
+
+/** `text` cut to `budget` chars with `tail` marking the cut, or nothing when not even `tail` fits. */
+function truncateTo(text: string, budget: number, tail: string): string {
+  if (text.length <= budget) {
+    return text;
+  }
+  if (budget <= tail.length) {
+    return '';
+  }
+  return `${text.slice(0, budget - tail.length)}${tail}`;
+}
+
+/**
+ * The `Blocked` comment carries everything design.md decision (m) says a person needs to act.
+ *
+ * Composed under an explicit PRIORITY, because `sanitizeCommentBody` truncates from the END and the
+ * last line is the only actionable one — round 3 let a full file list plus a worker report push it off
+ * the comment (measured, T-31 round 4: exactly 4000 chars, no `whatToDo`). In the order things must
+ * survive:
+ *
+ *   1. the reason, the branch/compare/log pointers and `whatToDo` — dispatcher-authored and bounded
+ *      by the ids and paths they name, so they are never budgeted;
+ *   2. the two leftover lines, against the room those leave;
+ *   3. the worker's own report (`question`), against what is left after that. It is by far the
+ *      longest part, it is the only one a worker authors, and it survives in full in the `run.log`
+ *      the comment names two lines above.
+ */
 export function formatBlockComment(details: BlockDetails): string {
-  const body = [
-    details.reason,
-    details.question ? `\n${details.question}` : '',
-    `\nRama: ${details.branch}`,
-    details.compareUrl ? `\nPR/compare: ${details.compareUrl}` : '',
-    `\nLog: ${details.logPath}`,
-    `\n${details.whatToDo}`,
-  ].join('');
-  return sanitizeCommentBody(body);
+  const head = details.reason;
+  const pointers =
+    `\nRama: ${details.branch}` +
+    (details.compareUrl ? `\nPR/compare: ${details.compareUrl}` : '') +
+    `\nLog: ${details.logPath}`;
+  const action = `\n${details.whatToDo}`;
+
+  let room = MAX_COMMENT_CHARS - (head.length + pointers.length + action.length);
+  const forbidden = leftoverLine(FORBIDDEN_LEFTOVERS_PREFIX, details.forbiddenFiles ?? [], room);
+  room -= forbidden.length;
+  const softList = leftoverLine(SOFT_LIST_LEFTOVERS_PREFIX, details.humanReviewFiles ?? [], room);
+  room -= softList.length;
+  const question = details.question
+    ? truncateTo(`\n${details.question}`, Math.max(0, room), QUESTION_TRUNCATION_TAIL)
+    : '';
+
+  return sanitizeCommentBody([head, question, pointers, forbidden, softList, action].join(''));
 }
 
 export interface PlanCloseSuccessInput {
@@ -1338,7 +1857,13 @@ export interface SaveWorkResult {
 
 export interface CloseRunners {
   boardCheck: () => MechanicalStepResult;
-  scopeCheck: () => MechanicalStepResult;
+  /**
+   * Narrower than the other mechanical runners on purpose: the caller reads `humanReviewFiles` off
+   * this result to mark the pull request (T-31), and typing it as a bare `MechanicalStepResult`
+   * erased exactly the field the whole mark depends on. `executeClose` only ever reads the
+   * `MechanicalStepResult` half, which `ScopeCheckStepResult` extends.
+   */
+  scopeCheck: () => ScopeCheckStepResult;
   formatLintTest: () => MechanicalStepResult;
   mirrorRegen: () => MechanicalStepResult;
   reviewer: () => MechanicalStepResult;
@@ -1348,6 +1873,15 @@ export interface CloseRunners {
   recomputeParent: () => void;
   drain: () => void;
   saveWork: () => SaveWorkResult;
+  /**
+   * What the slot's CURRENT tree holds, classified into refused and soft-list paths — asked for on
+   * every divert that no `scope-check` preceded (T-31 rounds 3 and 4): a session-level failure, whose
+   * plan starts at `save-work`, and a `board-check` failure, the one mechanical step that diverts
+   * before the scope check. Informational, never a verdict: it answers "what did this attempt leave
+   * behind", not "may it". Its failure is not the close's failure, so a throw is caught and recorded
+   * as "none found".
+   */
+  leftoverFiles: () => PathClassification;
   block: (details: BlockDetails) => void;
   blockKeepSlot: (details: BlockDetails) => void;
 }
@@ -1390,6 +1924,15 @@ export function executeClose(
   context: ExecuteCloseContext,
 ): string[] {
   const executed: string[] = [];
+  // The leftover files the `Blocked` comment names (T-31 rounds 2 and 4). That path opens no pull
+  // request to mark, so the comment is the only channel a person ever sees them through. Two sources,
+  // never both: the scope check's own verdict when it ran, and the `leftoverFiles` probe when the
+  // divert happened before it (a session-level failure, or `board-check`).
+  let humanReviewFiles: readonly string[] = [];
+  let forbiddenFiles: readonly string[] = [];
+  // Whether anything has classified this attempt's tree yet. Keyed on the CLASSIFICATION rather than
+  // on the plan shape, so no future step ordering can reintroduce a divert that records nothing.
+  let classified = false;
 
   /**
    * Runs one mechanical runner, turning a THROW into an ordinary failure result. A `git`, `gh` or
@@ -1410,6 +1953,18 @@ export function executeClose(
     question: string | undefined,
     compareUrl: string | undefined,
   ): void => {
+    // Asked BEFORE `saveWork`, whose WIP commit is what moves the working tree — and only when
+    // nothing has classified the tree yet: re-reading git after a step failed would report a
+    // DIFFERENT file set (`mirrorRegen` may have written the mirror by then), the recomputation
+    // design.md decision 8 forbids for the PR mark.
+    if (!classified) {
+      classified = true;
+      try {
+        ({ humanReviewFiles, forbiddenFiles } = runners.leftoverFiles());
+      } catch (error) {
+        console.error('close.ts: leftoverFiles threw; blocking with no leftover record:', error);
+      }
+    }
     // A throwing `saveWork` is treated as a FAILED push: the slot is kept for the recovery retry
     // rather than released over work that may never have been committed.
     let pushSucceeded: boolean;
@@ -1429,6 +1984,8 @@ export function executeClose(
       logPath: context.logPath,
       attempt: context.attempt,
       maxAttempts: context.maxAttempts ?? DEFAULT_DISPATCH_LIMITS.maxAttempts,
+      humanReviewFiles,
+      forbiddenFiles,
     });
 
     if (pushSucceeded) {
@@ -1455,12 +2012,30 @@ export function executeClose(
         break;
       }
       case 'scope-check': {
-        const result = attempt('scope-check', runners.scopeCheck);
+        // Typed against the runner directly, not through `attempt`'s `MechanicalStepResult`: the
+        // soft-list field is exactly what a widened type erases. A THROW is still an ordinary
+        // failure, with nothing admitted.
+        let result: ScopeCheckStepResult;
+        try {
+          result = runners.scopeCheck();
+        } catch (error) {
+          result = {
+            ok: false,
+            reason: 'scope-check-crashed',
+            question: String(error),
+            humanReviewFiles: [],
+          };
+        }
         executed.push('scopeCheck');
         if (!result.ok) {
+          // The verdict already names its violating files in `question`, so this divert has its
+          // record: nothing left to probe for.
+          classified = true;
           divert(result.reason ?? 'scope-check-failed', result.question, undefined);
           return executed;
         }
+        humanReviewFiles = result.humanReviewFiles;
+        classified = true;
         break;
       }
       case 'format-lint-test': {
@@ -1526,6 +2101,13 @@ export function executeClose(
         // block/block-keep-slot step the caller's planClose call already built right after this
         // one — peek it, then let `divert` recompute authoritative details from the REAL push
         // result (which may differ from what the caller assumed when it built this plan).
+        //
+        // No `scope-check` step ran on this plan — `needs-guidance`, a timeout, an exhausted budget
+        // and a crash are the most common non-green outcomes there are — so `divert` is the one that
+        // probes the slot for the record. The tree they leave behind is pushed to `task/<id>` by
+        // `saveWork` and restored into the slot by the retry, so "a failed close names the leftover
+        // files in the `Blocked` comment instead" has to hold here or it holds almost nowhere
+        // (design.md decision 8, its Risks entry, and the skill all promise it unconditionally).
         const failureContext = peekFailureContext(plan[index + 1]);
         divert(
           failureContext?.reason ?? 'session-failed',

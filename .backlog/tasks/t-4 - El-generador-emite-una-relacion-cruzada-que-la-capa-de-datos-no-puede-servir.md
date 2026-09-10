@@ -4,7 +4,7 @@ title: El generador emite una relacion cruzada que la capa de datos no puede ser
 status: In Progress
 assignee: []
 created_date: '2026-09-07 00:50'
-updated_date: '2026-09-09 13:24'
+updated_date: '2026-09-10 18:06'
 labels:
   - 'tier:complex'
   - 'bc:framework'
@@ -14,7 +14,7 @@ labels:
 milestone: m-1
 dependencies: []
 references:
-  - docs/PRD-RELACIONES-CRUZADAS.md
+  - .backlog/docs/PRD-RELACIONES-CRUZADAS.md
   - packages/cli/src/generator/domain/relations-builder.ts
   - backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md
 priority: high
@@ -25,7 +25,7 @@ ordinal: 1000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Un agregado puede declarar en su YAML una relacion hacia otro bounded context, y el generador la emite en TODAS las capas menos en la unica que tiene que resolverla. El documento de referencia es `docs/PRD-RELACIONES-CRUZADAS.md`, escrito y luego corregido con mediciones; esta tarea es su entrada en el backlog, no su duplicado.
+Un agregado puede declarar en su YAML una relacion hacia otro bounded context, y el generador la emite en TODAS las capas menos en la unica que tiene que resolverla. El documento de referencia es `.backlog/docs/PRD-RELACIONES-CRUZADAS.md`, escrito y luego corregido con mediciones; esta tarea es su entrada en el backlog, no su duplicado.
 
 **Alcance medido:** 30 referencias cruzadas, 12 parejas de contextos, unos 18 modulos. No es un caso aislado de `biller`.
 
@@ -99,6 +99,36 @@ In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.
 ---
 
 created: 2026-09-09 13:24
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-4/, y con updated_date de hace 4.0h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+
+created: 2026-09-09 17:26
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-4/, y con updated_date de hace 4.0h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+
+created: 2026-09-09 21:29
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-4/, y con updated_date de hace 4.1h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+
+created: 2026-09-10 05:58
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-4/, y con updated_date de hace 8.5h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+
+created: 2026-09-10 10:03
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-4/, y con updated_date de hace 4.1h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+
+created: 2026-09-10 14:05
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-4/, y con updated_date de hace 4.0h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+
+created: 2026-09-10 18:05
 ---
 In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-4/, y con updated_date de hace 4.0h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
 ---
