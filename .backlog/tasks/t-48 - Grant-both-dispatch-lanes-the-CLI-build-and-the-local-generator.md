@@ -4,7 +4,7 @@ title: Grant both dispatch lanes the CLI build and the local generator
 status: In Progress
 assignee: []
 created_date: '2026-09-10 08:18'
-updated_date: '2026-09-10 08:19'
+updated_date: '2026-09-10 09:25'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -56,10 +56,12 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Both lane files grant Bash(pnpm cli:build:*), Bash(node packages/cli/bin/run.js:*) and Bash(pnpm --dir packages/cli install:*)
+- [ ] #1 frontier.settings.json grants Bash(pnpm cli:build:*), Bash(node packages/cli/bin/run.js:*) and Bash(pnpm --dir packages/cli install:*)
 - [ ] #2 .claude/settings.json carries the same three rules, so the subtraction leaves them granted rather than denied
-- [ ] #3 A measurement proves the three rules reach a worker on BOTH lanes: laneGrants=true and denied=false
-- [ ] #4 launch.test.ts asserts the new counts, and its 12-rule covered list grows to include the three
+- [ ] #3 A measurement proves the three rules reach a worker on the frontier lane: laneGrants=true and denied=false
+- [ ] #4 launch.test.ts asserts the new counts, and its covered-rule list grows to include the three
+- [ ] #5 WRITABLE_TREE_RUNNERS carries a NARROW named exception for that one path, documented with its reason, and a test proves any other node rule is still refused
+- [ ] #6 local.settings.json is unchanged, and the H8 test (no standing pnpm rule) still passes untouched
 <!-- AC:END -->
 
 ## Definition of Done
@@ -69,3 +71,13 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: orchestrator
+created: 2026-09-10 09:25
+---
+Alcance reducido a un solo carril. La implementacion escalo dos contradicciones verificadas: el prefijo 'node ' esta en WRITABLE_TREE_RUNNERS (launch.test.ts:709), y el carril local no lleva ninguna regla pnpm permanente (H8, launch.test.ts:563, README.md:305). Decision del humano: FRONTIER SI, con una excepcion estrecha y nombrada solo para packages/cli/bin/run.js, documentada, sin relajar la lista, y con un test que demuestra que cualquier otra regla node sigue rechazada. La sostienen tres hechos: el binario global catalyst apunta al checkout principal, asi que un slot correria el dist ajeno contra sus fuentes; Bash(pnpm cli:test:*) ya esta concedido y resuelve por el mismo packages/cli/package.json editable, luego el alcance no es nuevo; y la barrera real es el scope-check del cierre mas la marca de revision humana, no el fichero del carril. T-36 lo cierra bien. LOCAL NO: lane:local solo admite tier:minor y la tabla de triaje define Minor como 'NO catalyst CLI run', asi que la concesion no serviria a ningun caso y romperia H8. El test H8 queda intacto.
+---
+<!-- COMMENTS:END -->
