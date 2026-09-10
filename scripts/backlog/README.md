@@ -19,7 +19,7 @@ this file documents how the pieces fit together operationally.
 | --- | --- |
 | `entry.ts` | Orchestration root: resolves `BACKLOG_CWD`, serializes concurrent invocations with a single-flight file lock, applies the anti-loop guard to a status-change trigger, selects the next `Queued` task, and wires maintenance → selection → guards → model readiness → slot acquisition → launch → close into one pass (`runOnce`, async). It also RELEASES the single-flight lock mid-pass — see "Process model" below |
 | `maintenance.ts` | Runs first on every pass, and RETURNS the post-sweep slot registry the rest of the pass acts on, in a fixed order — step 0: retries a push a previous pass could not complete, refusing (never retrying) once the branch's PR reads confirmed `merged` rather than landing commits nobody will ever look at (defect 8, 2026-09-08 — the same push gate `close.ts`'s `checkBranchNotMerged` applies before the close's own pushes); step 1: sweeps locks with a dead PID or an expired heartbeat, killing a hung worker first, then saving its work before releasing anything — same confirmed-merged refusal as step 0 rather than pushing a dead worker's WIP onto an already-merged branch; step 2: releases slots with no live process; step 3: moves a task with a merged PR to `Done` (via `gh`, one poll per branch per pass) — skipping any task with an ALIVE lock, since a retry runs on the same branch and the PREVIOUS attempt's merged PR would otherwise declare the task `Done` mid-run, which the cancellation sweep then reads as "not cancelled" and leaves the worker running against a closed task — deleting the task's `task/<id>` branch (local, then remote) once it reaches `Done` this way, but ONLY when the branch is first confirmed to carry no commit unreachable from its base (`MaintenanceGit.branchHasUnmergedCommits`, compared against `guards.ts`'s `taskBaseBranch` — never a hand-rolled `main`, which would block every subtask) — a branch that fails that check is left ENTIRELY alone, reported in `MaintenanceResult.branchCleanupRefused` rather than `cleanedUpBranches`, so the fail-safe `unknown`-still-pushes decision in steps 0/1 below can never again turn a rescue push landed on an already-merged branch into commits destroyed outright (the remaining T-8 point 5 hole, closed 2026-09-08) — and even once that check passes, deletion still counts as done ONLY when the remote half is CONFIRMED gone (deleted this pass, or already absent) rather than merely attempted (defect 7, 2026-09-08); step 3b: reverts a hand-written `Done` back to `In Progress` when its branch exists but GitHub does not report its PR merged; step 3c: blocks an orphan `In Progress` task (no lock, no slot, no attempt directory, and an `updated_date` older than `lanes.json`'s `orphanInProgressThresholdHours`) — entirely OFF when that threshold is `0`, the operator's explicit way to disable this step, rather than the most aggressive setting a bare millisecond conversion used to make it (defect 12, 2026-09-08); step 4: kills a manually-cancelled task's WORKER after its work is saved — a cancellation being an EXPLICIT `Blocked`/`To Do`, or a task gone from a board that was read in FULL (`boardComplete`), never merely "not `In Progress`"; step 5: recomputes every parent's derived state, deleting the branch of any parent this step itself closes (same unmerged-commits check and confirmed-gone condition as step 3); step 6: commits any pending `.backlog/**` changes with a conventional message |
-| `guards.ts` | `evaluateGuards(task, board, slots, limits, permissions, remoteBranches)` — the dispatch guards over the selected task, in fixed order (missing triage — **also, `tier:medium` + `lane:local` (`tier-lane-mismatch`; `tier:complex` + `lane:local` is guard 2's own `complex-on-local`, unchanged), on `lane:local` no declared `Files to touch:`, and on EITHER lane no declared `Test command:`, or one the allowlist refuses** — then **guard 1c, on BOTH lanes: a task whose declared `Files to touch:` reach the HARD path list (`slot-executed-path`; T-31 — evaluated immediately after guard 1, because a task declaring a file that can never be admitted has nothing a later guard could make actionable), which does NOT fire on a soft-list declaration** — then **guard 1b, on BOTH lanes: a loaded settings allow rule with no safe deny** — Complex on local, unmet dependency, security path on local, **guard 4b: a subtask's parent branch missing from the remote (`missing-parent-branch`; T-14, 2026-09-08 — see `resolveTaskBase` below — placed AFTER security so that refusal is never masked by an actionable-looking "push a branch" message)**, attempts exhausted, no free slot), returning `launch` / `wait` (stays `Queued`, as `dependency-not-done`, `no-free-slot` or `push-pending`) / `block` (moves to `Blocked` with a Spanish cause). `limits`, `permissions` and `remoteBranches` are all REQUIRED (no defaults, T-14 fix round) — a caller that drops `remoteBranches` used to silently block every subtask on the board with a false cause, undetected by the suite because no test fixture had ever exercised a subtask through `evaluateGuards`. The two caps arrive as `limits`, derived from `lanes.json` by `launch.ts`'s `dispatchLimitsFrom` rather than from a module constant; `permissions` (the loaded settings allow list and the whole surface the launch would grant) is composed by `entry.ts`, so this module keeps taking no filesystem access. The board it reads is the one re-read AFTER the maintenance sweep, so a dependency this very pass moved to `Done` unblocks its dependent immediately. Also owns `resolveTestCommand`, the single allowlist for a declared `Test command:` line — read by guard 1 here, by `launch.ts` for the per-task Bash grant, and by `close.ts` for the triad — `grantCovers`/`denyWouldRevoke`/`findPermissionConflict`, the permission-rule comparison guard 1b decides with and `launch.ts` composes its deny list from, in that dependency direction — two predicates because the two directions are different questions: coverage ("already granted, skip it") is stricter than the real matcher, revocation ("would a deny for this kill that grant?") is exactly as coarse as it — and `taskBaseBranch`/`resolveTaskBase`, the ONE place a task's base branch is named (`task/<parentId>`, or `main`) and, for `resolveTaskBase`, checked against the remote: guard 4b blocks on it, `slots.ts`'s `resolveBranch` consults it (and throws rather than falling back if it is ever violated post-guard), and `close.ts`'s `resolveBaseBranch`/`resolveBaseRef` consult the naming half — T-4.1 measured what two independent answers to "what is this task's base?" costs (a whole frontier worker run, blocked on `scope-check-failed` after finishing correctly) |
+| `guards.ts` | `evaluateGuards(task, board, slots, limits, permissions, remoteBranches)` — the dispatch guards over the selected task, in fixed order (missing triage — **also, `tier:medium` + `lane:local` (`tier-lane-mismatch`; `tier:complex` + `lane:local` is guard 2's own `complex-on-local`, unchanged), on `lane:local` no declared `Files to touch:`, and on EITHER lane no declared `Test command:`, or one the allowlist refuses** — then **guard 1c, on BOTH lanes: a task whose declared `Files to touch:` reach the HARD path list (`slot-executed-path`; T-31 — evaluated immediately after guard 1, because a task declaring a file that can never be admitted has nothing a later guard could make actionable), which does NOT fire on a soft-list declaration** — then **guard 1d, on BOTH lanes: a task whose declared `Files to touch:` reach a `.claude` path component at any depth (`claude-dir-path`; T-44 — placed right after guard 1c for the same reason: `--permission-mode dontAsk` denies that Edit/Write outright, so no lane settings change and no later guard's verdict could ever make it actionable)** — then **guard 1b, on BOTH lanes: a loaded settings allow rule with no safe deny** — Complex on local, unmet dependency, security path on local, **guard 4b: a subtask's parent branch missing from the remote (`missing-parent-branch`; T-14, 2026-09-08 — see `resolveTaskBase` below — placed AFTER security so that refusal is never masked by an actionable-looking "push a branch" message)**, attempts exhausted, no free slot), returning `launch` / `wait` (stays `Queued`, as `dependency-not-done`, `no-free-slot` or `push-pending`) / `block` (moves to `Blocked` with a Spanish cause). `limits`, `permissions` and `remoteBranches` are all REQUIRED (no defaults, T-14 fix round) — a caller that drops `remoteBranches` used to silently block every subtask on the board with a false cause, undetected by the suite because no test fixture had ever exercised a subtask through `evaluateGuards`. The two caps arrive as `limits`, derived from `lanes.json` by `launch.ts`'s `dispatchLimitsFrom` rather than from a module constant; `permissions` (the loaded settings allow list and the whole surface the launch would grant) is composed by `entry.ts`, so this module keeps taking no filesystem access. The board it reads is the one re-read AFTER the maintenance sweep, so a dependency this very pass moved to `Done` unblocks its dependent immediately. Also owns `resolveTestCommand`, the single allowlist for a declared `Test command:` line — read by guard 1 here, by `launch.ts` for the per-task Bash grant, and by `close.ts` for the triad — `grantCovers`/`denyWouldRevoke`/`findPermissionConflict`, the permission-rule comparison guard 1b decides with and `launch.ts` composes its deny list from, in that dependency direction — two predicates because the two directions are different questions: coverage ("already granted, skip it") is stricter than the real matcher, revocation ("would a deny for this kill that grant?") is exactly as coarse as it — and `taskBaseBranch`/`resolveTaskBase`, the ONE place a task's base branch is named (`task/<parentId>`, or `main`) and, for `resolveTaskBase`, checked against the remote: guard 4b blocks on it, `slots.ts`'s `resolveBranch` consults it (and throws rather than falling back if it is ever violated post-guard), and `close.ts`'s `resolveBaseBranch`/`resolveBaseRef` consult the naming half — T-4.1 measured what two independent answers to "what is this task's base?" costs (a whole frontier worker run, blocked on `scope-check-failed` after finishing correctly) |
 | `slots.ts` | Acquires and releases one of the three reusable worktrees, provisions one on demand (`git worktree add --detach origin/main` → `scripts/worktree-link.sh` → `pnpm install`), the dispatch-lock lifecycle (PID + heartbeat — `writeLock`, `releaseLock` and `refreshHeartbeat` all run under the SAME per-task exclusive lock, since a mutex only one participant enters is not a mutex), the lockfile-hash install check, branch resolution (reuse the existing `task/T-nn` branch on retry, otherwise `guards.ts`'s `resolveTaskBase` names the base — `origin/task/<parent>` for a subtask, `origin/main` otherwise — and `resolveBranch` THROWS if that base is missing from the remote, rather than the silent `origin/main` substitution it used to make: T-14, 2026-09-08 — see `guards.ts`'s guard 4b, which now refuses that dispatch before a slot is ever taken, making the case a programming error here rather than a fallback to route around), `slotPathForTask` (the directory holding a task's work, or `null`), `releaseSlotAndDetach` — the ONE release procedure every path uses — `releaseHeldSlotEntries` (the MANUAL rescue behind `--release-slot`, the only release that clears `heldForRecovery`), and `updateSlots`/`createRegistryLock`, the ONE mutation primitive every `slots.json` write goes through |
 | `launch.ts` | Per-lane launch preparation: lane/model resolution from task labels, the exact `claude` command for each lane (the lane settings' `permissions.allow`/`deny` become `--allowedTools`/`--disallowedTools`, merged on both lanes with `backlogRulesForTask`'s ONE rule — the dispatcher-owned `worker-edit.ts` wrapper bound to that task id, which both reads (`--view`) and writes — plus `testCommandRuleForTask`'s rule for the task's own declared test, with an argument containing whitespace re-quoted so the granted string is the one the close spawns), `settingsSourcePaths` + `loadSettingsAllowRules` (each loaded rule tagged with the source file it came from, since a path glob is relative to that file) + `settingsAllowRulesToDeny` + `composeGrantedAllow` (the one composition of the whole granted surface — lane list plus the per-task grants — that guard 1b compares and `buildLaunch` writes into `--allowedTools`) (BOTH lanes load a settings source on purpose and name it — `--setting-sources user` locally, `user,project` on the frontier lane, never the click-approval overlay, with `LANE_SETTING_SOURCES` the one list the flag value and the loaded files both derive from — so every allow rule those sources contribute and the lane does not grant is emitted as a deny; coverage-aware through `guards.ts`'s `findPermissionConflict`, whose no-safe-deny verdict guard 1b already turned into a block before this ran — the throw here is the invariant behind that guard), `assertLaneGrantsFileAccess` (refuses to launch unless the merged allow list actually grants a read AND a write rule — a lane holding only `Bash` rules is not a restricted worker, it is a worker that cannot open a file), `dispatchLimitsFrom` (the `maxParallel`/`attempts` caps the guards and the slot acquisition read), `sanitizeInheritedEnv` (drops every inherited `ANTHROPIC_*`/`CLAUDE_CODE_*` key and every other credential-shaped one — `isCredentialEnvKey`), the async line-streamed `spawnWorker` (detached, reporting the child pid through `onSpawn`), `killProcessTree`, and the LM Studio `/api/v0/models` readiness check before a local-lane launch |
 | `close.ts` | The dispatch close: `checkBoardIntegrity` (the board still says `In Progress`, and the acceptance/DoD texts, the title, the parent, the declared files and the declared test command still read as they did at launch), `checkScope` (the mirror-output prefix first — refused on both lanes regardless of the two lists — then `guards.ts`'s hard list `SLOT_EXECUTED_PATHS`/`SLOT_EXECUTED_BASENAMES` (on local, `LOCAL_FORBIDDEN_PATHS` — the hard list plus three local-only path extras — and the security paths as well), then, once nothing violated, the soft list `HUMAN_REVIEW_PATHS` — admitted and reported in `humanReviewFiles`, never a violation; see "Forbidden paths, split by mechanism" below) and `runScopeCheck`/`collectChangedFiles` over the slot's real changes (plus `collectLeftoverFiles`, the same read CLASSIFIED the same way and with no verdict attached — refused paths and soft-list paths in separate buckets — for the failure paths that never run the scope check: a session-level failure and a `board-check` divert), `resolveBaseBranch` (the PR's `--base`, delegating to `guards.ts`'s `taskBaseBranch` — the SAME naming `slots.ts`'s branch resolution consults, since T-4.1 measured the two disagreeing when each computed its own answer) and `resolveBaseRef` (the `origin/…` ref the work is diffed against and branched from), `planMechanicalChecks` (Prettier `--write` then `--check` per workspace → barrels lint → the task's declared test — validated by `guards.ts`'s `resolveTestCommand`, which this module READS rather than owns — all scoped to the attempt's own changed files), `evaluateAcceptanceGate` (the pre-PR gate), `buildWipCommitMessage`/`buildAttemptCommitMessage`/`buildPrTitle`, `formatBlockComment`/`sanitizeCommentBody`, `buildPrCreateArgs`/`buildPrLabelArgs`/`buildPrReviewerArgs`/`buildPrBodyArgs` (the human-review mark), `collectAttemptDiff`, `planClose` (a pure planner over the ordered steps), and `executeClose` (walks the plan through injected runners, always saving work before releasing a slot on any failure) |
@@ -648,32 +648,53 @@ not the worker: `scripts/packager/` (spawned by the mirror regeneration) and `sc
 the FULL deny lists against that allowance set, so the wider lane can never again be guarded less by
 omission.
 
-Those allowances are NARROWED, not blanket. The frontier lane replaces the local lane's `.claude/**`
-deny with the executable corners of that directory plus BOTH settings files and the instruction
-files: `Edit`/`Write` on `.claude/hooks/**`, `.claude/scripts/**`, `.claude/settings.json`,
+Those allowances are NARROWED, not blanket, in the settings file the frontier lane SHIPS. The
+frontier lane replaces the local lane's `.claude/**` deny with an ALLOW on the executable corners
+of that directory plus BOTH settings files and the instruction files: `Edit`/`Write` on
+`.claude/hooks/**`, `.claude/scripts/**`, `.claude/settings.json`,
 `.claude/settings.local.json`,
 `CLAUDE.md` and `**/CLAUDE.md` (and the `Claude.md`/`claude.md` casings, since macOS is
-case-insensitive while a permission glob compares the spelling it was given). The reason is that the
-harness EXECUTES the first two inside the slot: the project's `PostToolUse` hook runs
+case-insensitive while a permission glob compares the spelling it was given). None of the five ever
+actually fires on a dispatched worker: `--permission-mode dontAsk` denies an Edit/Write on ANY path
+carrying a `.claude/` segment outright, whatever this allow list grants — see the correction below
+("A tool under `scripts/`…") for the measurement. The reason the settings carve these five out at
+all, and the reason they stay worth carving out even though the write never lands, is what the
+harness would EXECUTE if it did: the project's `PostToolUse` hook runs
 `$CLAUDE_PROJECT_DIR/.claude/hooks/format-with-prettier.ts` after every Write/Edit, and
-`CLAUDE_PROJECT_DIR` is the slot the worker is writing to — so a hook written there runs as the
-worker on its very next edit, past every other rule; `.claude/scripts/` runs the same way from
+`CLAUDE_PROJECT_DIR` is the slot the worker writes to — so a hook written there would run as the
+worker on its very next edit, past every other rule; `.claude/scripts/` would run the same way from
 `SessionStart`. `.claude/settings.json` is the file this very launch READS to compose its deny list,
 and the project settings source the worker itself loads — the one place where "the file it edited
-decides what it may do" would be literally true; `.claude/settings.local.json` is the same surface —
-hooks and permissions — and the file Claude Code reads LAST, so a rule written there outranks the one
-it overlays. `.claude/hooks/**`, `.claude/scripts/**` and both settings files are in the close's HARD
-list (`SLOT_EXECUTED_PATHS`) too, so the real diff is checked on BOTH lanes even if a permission rule
-fails to match — and `.claude/settings.local.json` needed its own entry there, because the matcher
-compares substrings and `.claude/settings.local.json` does not contain `.claude/settings.json`.
+decides what it may do" would be literally true, if the write could ever land; `.claude/settings.local.json`
+is the same surface — hooks and permissions — and the file Claude Code reads LAST, so a rule written
+there would outrank the one it overlays. That is exactly why `.claude/hooks/**`, `.claude/scripts/**`
+and both settings files are ALSO in the close's HARD list (`SLOT_EXECUTED_PATHS`), checked against
+the real diff on BOTH lanes even if a permission rule fails to match: a second, independent barrier
+for a write `dontAsk` already refuses, kept as defence in depth rather than removed now that the
+first barrier is measured — and `.claude/settings.local.json` needed its own entry there, because
+the matcher compares substrings and `.claude/settings.local.json` does not contain
+`.claude/settings.json`.
 `CLAUDE.md` is what the next reader (the next dispatched worker on this slot included) treats as law,
 and it is the one entry on the hard list the harness READS rather than executes: it is in
 `SLOT_EXECUTED_BASENAMES`, refused at close on BOTH lanes and blocked in the queue by guard 1c — see
 the list section for the two measured mechanisms (the local lane's AI reviewer reads it, and a failed
-attempt's copy is restored into the slot for the retry's executor to read). A skill under
-`.claude/skills/` and a tool under `scripts/` (outside `scripts/backlog/`) stay editable — that is
-the allowance the wider lane exists for, and `.claude/` read as INSTRUCTIONS is the gap the list
-section records by name.
+attempt's copy is restored into the slot for the retry's executor to read). A tool under `scripts/`
+(outside `scripts/backlog/`) stays editable — that is the allowance the wider lane exists for. A
+skill under `.claude/skills/` does NOT — and neither does ANYTHING under `.claude/`, the executable
+corners this paragraph just listed included: `--permission-mode dontAsk` (the mode every
+dispatched worker runs under, `launch.ts`) denies an Edit/Write on ANY path carrying a `.claude/`
+segment, under EVERY permission rule shape tried — an `Edit(./**)`-style relative glob, a bare
+`Edit(**)`, a `.claude/`-scoped double-star glob at the root and nested under `skills`, the exact
+relative path, and the exact absolute path — so the settings allowances above never actually reach
+ANY path under `.claude/`, whatever the lane grants. Measured 2026-09-10 with `claude -p` probes
+on a temporary repo: two controls PASS with the relative glob on the same run (`sub/plain/a.md`,
+`sub/.hidden/a.md`), so the trigger is the NAME `.claude`, not "hidden directory". Real-world
+evidence: `.backlog/.dispatch/T-41/intento-1/stream.jsonl` holds three Edit/Write denials on
+`frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md` and one successful Edit on
+`frontend/src/main.ts`, in the same run with the same allow list. No lane settings change can fix
+this — a task whose work reaches a `.claude/` path can only be done in an interactive session, and
+guard 1d (`checkDeclaredClaudeDirPath`, `CLAUDE_DIR_SEGMENTS` in `guards.ts`) refuses a task that
+declares one before a slot is ever taken — see "Forbidden paths, split by mechanism" below.
 
 The frontier lane additionally denies the raw board write on BOTH surfaces it could reach —
 `Bash(backlog task edit:*)` / `Bash(backlog task edit *)` and the
@@ -812,7 +833,9 @@ files, the triad the test command, the gate and the reviewer the criteria.
 ### Forbidden paths, split by mechanism (T-31)
 
 The scope check (`checkScope`, `guards.ts`/`close.ts`) reads two path lists, split by ONE mechanical
-question: **does this file execute inside the slot during the attempt or the close?**
+question: **does this file execute inside the slot during the attempt or the close?** A third,
+unrelated mechanism — read only pre-launch, by guard 1d, never by `checkScope` — closes this section
+below.
 
 - **`SLOT_EXECUTED_PATHS`** (hard, `guards.ts`) — the harness's own settings and its local overlay
   (`.claude/settings.json`, `.claude/settings.local.json`), the hook and script directories the
@@ -843,13 +866,23 @@ question: **does this file execute inside the slot during the attempt or the clo
   - the slot's own `.git/` directory — its hooks really do run, but no `diff`/`status` output ever
     reports a path inside it, so a list entry could never be enforced;
   - `.claude/` read as INSTRUCTIONS on the frontier lane — `skills/`, `rules/`, `agents/`,
-    `commands/`. The executor reads them; no close step executes them. They are on neither list, so
-    a frontier attempt can rewrite its own skills and neither the pull request nor the `Blocked`
-    comment says so. This is the gap with a live self-instruction consequence, and it is wider than
-    it looks: a failed attempt's tree is pushed to `task/<id>` and RESTORED by the retry's
-    `checkout -B` (see the soft list below), so what attempt 1 writes there is what attempt 2's
-    executor boots reading. Widening the criteria into a soft PATH list for `.claude/` is a
-    follow-up;
+    `commands/`. The executor reads them; no close step executes them; and neither `.claude/`
+    generically nor `.claude/skills/` specifically is on `SLOT_EXECUTED_PATHS` or
+    `HUMAN_REVIEW_PATHS`. A frontier attempt CANNOT rewrite its own skills, though:
+    `--permission-mode dontAsk` (every dispatched worker's mode, `launch.ts`) denies an Edit/Write
+    on ANY path carrying a `.claude/` segment, under every permission rule shape tried, whatever
+    the lane's own `.claude/**` allowances grant — measured 2026-09-10, see "Lane profiles" above
+    for the method, the rule shapes and the real-world evidence
+    (`.backlog/.dispatch/T-41/intento-1/stream.jsonl`). So this is NOT a live self-instruction gap:
+    the write it would depend on never happens, on either lane. It is caught earlier still — guard
+    1d (`checkDeclaredClaudeDirPath`, `CLAUDE_DIR_SEGMENTS` in `guards.ts`) refuses a task that
+    DECLARES a `.claude/` path in the queue, before a slot is ever taken, precisely because the
+    harness's own permission mode makes the declaration undispatchable — not because of anything on
+    this close-time list. The restore-on-retry mechanism is real, for paths a worker CAN write: a
+    failed attempt's tree is pushed to `task/<id>` and RESTORED by the retry's `checkout -B` (see
+    the soft list below). It never reaches `.claude/`, because nothing is ever written there to
+    restore — which is also why a soft PATH list for `.claude/` has no object: there is no write
+    left for one to admit or refuse;
   - the drift-check workflow the mirror step parses — a worker can only cost itself the attempt with
     it, never gain privilege;
   - the task's declared `Test command:` — the standing hole this dispatcher has always had, and the
@@ -932,6 +965,27 @@ question: **does this file execute inside the slot during the attempt or the clo
   substrings, so `scripts/` also catches `scripts/backlog/dispatch.ts` even though that entry is soft
   everywhere else: a soft path is not automatically admissible on the local lane, and being declared
   was never sufficient for a local-lane extra either.
+- **`CLAUDE_DIR_SEGMENTS`** (hard, `guards.ts`, T-44) is the THIRD mechanism this section's opening
+  flagged — not read by `checkScope` at close at all, because there is never a real diff for it to
+  check. A dispatched worker runs under `--permission-mode dontAsk` (`launch.ts`), and that mode
+  denies an Edit/Write on ANY path carrying a `.claude` segment, under every permission rule shape
+  tried (`Edit(./**)`, `Edit(**)`, a `.claude/`-scoped double-star glob at the root and nested under
+  `skills`, the exact relative path, the exact absolute path — measured 2026-09-10 with `claude -p`
+  probes on a temporary repo; two controls pass with the relative glob on the same run, so the
+  trigger is the NAME `.claude`, not "hidden directory"; real-world evidence:
+  `.backlog/.dispatch/T-41/intento-1/stream.jsonl`, three denials on
+  `frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md` and one successful Edit on
+  `frontend/src/main.ts` in the same run). No lane settings change can fix that, so the only useful
+  place to catch it is the QUEUE, before a slot is ever taken: guard 1d
+  (`checkDeclaredClaudeDirPath`) blocks a task whose `Files to touch:` carries a `.claude` path
+  COMPONENT at any depth, matched by `matchesPathSegment` — a sibling of `matchesBasename` split the
+  same way, NOT guard 1c's `declarationReachesPathPattern`: a segment match is the only one that
+  answers this question correctly, since that substring/containment matcher misses a nested
+  directory declared without a trailing slash (`frontend/.claude`, the exact form T-41 declared)
+  and fires on an unrelated name that merely contains the text (`notes.claude/file.md`) — with its
+  own list and reason
+  (`claude-dir-path`) — see "Lane profiles" above for the full measurement. The `Blocked` comment
+  points to the only fix: do that part of the work in an interactive session.
 
 A pull request marked for human review carries FOUR halves, deliberately unequal (design.md
 decision 8), and exactly ONE of them cannot fail:
