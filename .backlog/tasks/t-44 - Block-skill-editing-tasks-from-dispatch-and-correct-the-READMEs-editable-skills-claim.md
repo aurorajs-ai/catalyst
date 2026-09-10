@@ -3,9 +3,10 @@ id: T-44
 title: >-
   Block skill-editing tasks from dispatch and correct the README's
   editable-skills claim
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-10 06:54'
+updated_date: '2026-09-10 07:13'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
