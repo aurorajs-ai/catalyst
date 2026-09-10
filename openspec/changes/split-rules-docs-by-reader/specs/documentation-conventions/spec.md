@@ -128,8 +128,10 @@ heredoc, is not blocked.
   without introducing rule-format content
 - **THEN** the write proceeds
 
-#### Scenario: The rule is added without touching hook code
+#### Scenario: The rule is added without touching hook logic
 
 - **WHEN** the new rule's `.md` is added under `cliter/harness-rules/` and `pnpm hr:generate` runs
 - **THEN** the content-guard enforces it from the index
-- **AND** no file under `.claude/hooks/` is modified
+- **AND** no executable line under `.claude/hooks/` changes: the hook hardcodes no rule, so giving a
+  rule blocking teeth is a catalog edit. A docstring there may still need correcting when it names
+  the rules that declare `detect`, and that correction changes no behavior
