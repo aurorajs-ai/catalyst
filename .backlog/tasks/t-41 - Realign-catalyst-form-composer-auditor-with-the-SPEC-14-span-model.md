@@ -4,7 +4,7 @@ title: Realign catalyst-form-composer-auditor with the SPEC-14 span model
 status: In Progress
 assignee: []
 created_date: '2026-09-09 22:33'
-updated_date: '2026-09-10 05:59'
+updated_date: '2026-09-10 06:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -41,10 +41,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 No skill file mentions calculateFieldColSpan, gridMode, SPAN_TABLE or the compact/medium/full tiers
-- [ ] #2 The compact ruleset documents widget.span, resolveFieldSpan and the per-container applyAutoExpand pass
-- [ ] #3 Judge 1's checklist cites the helpers the generator really implements
-- [ ] #4 The packager mirror under packages/cli matches the source skill
+- [x] #1 No skill file mentions calculateFieldColSpan, gridMode, SPAN_TABLE or the compact/medium/full tiers
+- [x] #2 The compact ruleset documents widget.span, resolveFieldSpan and the per-container applyAutoExpand pass
+- [x] #3 Judge 1's checklist cites the helpers the generator really implements
+- [x] #4 The packager mirror under packages/cli matches the source skill
 <!-- AC:END -->
 
 ## Definition of Done
@@ -65,6 +65,8 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 BLOCKED (needs-guidance), not completed. Investigation done (see plan): confirmed the real SPEC-14 model via property-width.ts (getDefaultSpan/resolveFieldSpan/applyAutoExpand), form-body.eta (uniform FORM_GRID_CLASS='grid grid-cols-1 md:grid-cols-12 gap-x-4 gap-y-5', per-container auto-expand keyed by widget.group), and view-frame.eta's cardMaxWidth (REAL, separate field-count-based view-mode card width rule that must be preserved, not deleted). Full corrected content for both SKILL.md and references/catalyst-detail-form-rules.md is designed and ready to apply (documented in this attempt's transcript) -- no code change was possible to actually write it. BLOCKER: the Edit and Write tools are denied for any path containing a '.claude/' segment (tested frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md -- denied twice, both Edit and Write; then confirmed Edit WORKS on a dot-free path, frontend/src/main.ts, with a reverted no-op test edit). Bash redirection to write files is also unavailable (only git read-only + the worker-edit.ts wrapper + the declared test command are granted). This contradicts scripts/backlog/README.md's own documented assumption ('the lane settings grant Write(./**) with no CLAUDE.md deny' / 'a frontier attempt can rewrite its own skills') -- guards.ts's SLOT_EXECUTED_PATHS and frontier.settings.json's deny list both deliberately do NOT forbid .claude/skills/, so this looks like an unintended gap between the documented design and the actual Claude Code permission-engine matching of Edit(./**)/Write(./**) against paths with an interior dot-segment, not a deliberate restriction. RECOMMENDATION: verify whether any past frontier attempt has ever successfully edited a file under any .claude/skills/ path; if none has, this is a previously-unknown systemic gap blocking ALL skill-editing tasks on the frontier lane, not specific to T-41 -- worth an explicit allow-rule test (e.g. an literal '.claude/**' or '**/.claude/**' entry) or routing skill-edit tasks to an interactive session.
+
+Ejecutada en sesion interactiva (el carril frontier no puede editar rutas bajo .claude/ — ver el comentario de desbloqueo). Worktree .claude/worktrees/t41-form-composer-auditor sobre task/T-41. Evidencia por criterio: AC1 grep de calculateFieldColSpan|gridMode|SPAN_TABLE|tier|grid-2|grid-6 vacio en fuente y espejo (incluye dos residuos que la revision cazo: SKILL.md:258 'tier chosen' y SKILL.md:490 'change tier', mas 'grid-cols classes' en plural). AC2 SKILL.md tabla de widget.span y secciones de span y auto-expand, verificadas contra packages/cli/src/generator/domain/property-width.ts:21-136. AC3 checklist del juez 1 cita resolveFieldSpan/getDefaultSpan/applyAutoExpand/cardMaxWidth; juez 3 cita cardMaxWidth y widget.span. AC4 diff -rq fuente vs packages/cli/src/templates/frontend/application/.claude/skills/... sin salida. cardMaxWidth PRESERVADO y acotado a view-frame.eta sin pestanas. Puertas: pnpm cli:test 2605 passing exit 0; prettier --check pasa en los dos ficheros fuente (fallaba tambien en la version base, corregido con --write). Pendiente ajeno: pnpm hr:lint-barrels falla con HR-BARRELS-003 en frontend/src/app/domains/admin/apps/tools/tools.routes.ts, fichero que este cambio no toca.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -82,5 +84,10 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 created: 2026-09-10 05:59
 ---
 Respondido. La causa NO es la lista del carril: medido 2026-09-10 con sondas 'claude -p', bajo --permission-mode dontAsk ninguna regla concede Edit sobre una ruta con segmento .claude/ — ni Edit(./**), ni Edit(**), ni Edit(**/.claude/**), ni Edit(**/.claude/skills/**), ni la ruta exacta relativa o absoluta. Controles que SI pasan con Edit(./**): sub/plain/a.md y sub/.hidden/a.md, asi que no es 'directorio oculto', es el nombre .claude. Sin dontAsk la misma regla sobre la misma ruta si permite. Conclusion: el carril frontier NO puede editar skills y ninguna regla lo arregla; scripts/backlog/README.md:651 afirma lo contrario y es falso. Esta tarea se ejecuta en sesion interactiva. El agujero del despachador se trata aparte.
+---
+
+created: 2026-09-10 06:22
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/127 (task/T-41 -> main). Los 4 criterios marcados con evidencia en las notas. Queda en In Progress hasta el merge.
 ---
 <!-- COMMENTS:END -->
