@@ -553,7 +553,10 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
     // The worktree may not exist yet (a fresh checkout, or someone pruned `.claude/worktrees/`):
     // create and install it before anything runs against it. Returns the slot with the lockfile
     // hash this install used, so the next task on this slot skips a redundant `pnpm install`.
-    let slot = { ...ctx.provisionSlot(acquireResult.slot), pid: ctx.currentPid };
+    // Annotated, not inferred: the literal would narrow `pid` to `number`, and the
+    // reassignment at `provisionCliDependencies` below carries the port's nullable
+    // `SlotInfo.pid` — `null` is what a FREE slot holds (`slots.ts`'s release paths).
+    let slot: SlotInfo = { ...ctx.provisionSlot(acquireResult.slot), pid: ctx.currentPid };
     persistSlot(slot);
 
     const prepared = prepareSlot({
