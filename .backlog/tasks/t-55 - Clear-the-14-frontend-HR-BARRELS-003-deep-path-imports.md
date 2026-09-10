@@ -1,10 +1,10 @@
 ---
 id: T-55
 title: Clear the 14 frontend HR-BARRELS-003 deep-path imports
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-10 21:45'
-updated_date: '2026-09-10 21:45'
+updated_date: '2026-09-10 22:25'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -16,7 +16,7 @@ references:
   - T-45
 priority: low
 type: chore
-ordinal: 58000
+ordinal: 2000
 ---
 
 ## Description
