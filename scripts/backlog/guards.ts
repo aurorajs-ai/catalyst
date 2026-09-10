@@ -1161,10 +1161,8 @@ function missingParentBranchComment(
  * This guard reads no board state at all: `task.parentId` is the subtask's own field (always known
  * once it is triaged), and `resolveTaskBase` below resolves purely against the live
  * `remoteBranches` list. Nothing here can go stale the way a board read can — a `backlog task view`
- * that threw this pass has no bearing on whether `task/<parentId>` is on the remote. (Before T-52,
- * this guard also read the parent's `declaredBranch` off `board.tasksById`, which a transient board
- * read failure COULD get wrong; that lookup — and the wait it needed to cover for it — is gone along
- * with the `Branch:` convention it served.)
+ * that threw this pass has no bearing on whether `task/<parentId>` is on the remote. That is why it
+ * carries no wait for an incomplete board read: there is no board read left to be incomplete.
  */
 function checkParentBranchOnRemote(task: Task, remoteBranches: readonly string[]): GuardResult | null {
   const resolution = resolveTaskBase(task, remoteBranches);
