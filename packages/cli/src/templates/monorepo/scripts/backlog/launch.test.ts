@@ -640,11 +640,14 @@ describe('lanes/frontier.settings.json', () => {
   // of which stage, commit, move a branch or discard a file), run the SDD flow (`openspec`), run the
   // generator (`catalyst`, plus the two T-48 exceptions below that build and run it FROM the slot's
   // own sources), verify its own work in a workspace (a scoped `test`, Prettier's `--check`,
-  // `tsc --noEmit`), and evolve the database schema OFFLINE (`db:generate` diffs `*.schema.ts`
-  // against the last `snapshot.json`; `db:check` is the same offline comparison — see
-  // `catalyst-schema-migrations`; neither touches a real database, which stays out of reach). TWO
-  // rules here DO run a script out of the tree the worker can write to —
-  // `WRITABLE_TREE_RUNNER_EXCEPTIONS` below names them and reasons about the exposure.
+  // `tsc --noEmit`), evolve the database schema OFFLINE (`db:generate` diffs `*.schema.ts` against
+  // the last `snapshot.json`; `db:check` is the same offline comparison — see
+  // `catalyst-schema-migrations`; neither opens a connection), and READ the live database
+  // (`db:query`). The lane's database boundary is READ-ONLY, not absent: `db:query` does open a
+  // connection, and what keeps it harmless is the dedicated non-superuser role it connects with
+  // plus two more layers, not this list — see the comment on its rules below. TWO rules here DO
+  // run a script out of the tree the worker can write to — `WRITABLE_TREE_RUNNER_EXCEPTIONS` below
+  // names them and reasons about the exposure.
   const FRONTIER_ALLOW: readonly string[] = [
     'Read',
     'Grep',
@@ -696,6 +699,18 @@ describe('lanes/frontier.settings.json', () => {
     'Bash(pnpm --filter * db:generate *)',
     'Bash(pnpm --filter * db:check)',
     'Bash(pnpm --filter * db:check *)',
+    // T-9: read-only catalog lookups via `db:query`. Unlike the offline pair above it DOES open a
+    // connection, and only ever runs a single `SELECT`/`WITH` — enforced by the connecting role
+    // (a dedicated non-superuser, the primary control), `validateReadOnlyQuery()` and a READ ONLY
+    // transaction. See `catalyst-schema-migrations`. Both forms are granted because SKILL.md's own
+    // copy-pasteable examples use the ROOT form (`pnpm db:query "<SQL>"`), not the
+    // `--filter` form: a worker following the skill literally would otherwise run a DENIED
+    // command. The root script is a proxy to the same `db:query`, so this adds no reach
+    // beyond the `--filter` form already granted.
+    'Bash(pnpm --filter * db:query)',
+    'Bash(pnpm --filter * db:query *)',
+    'Bash(pnpm db:query)',
+    'Bash(pnpm db:query *)',
   ];
 
   it('ships exactly the explicit allow list, in order — no inheritance, nothing implicit', () => {
