@@ -1303,8 +1303,9 @@ describe('the shipped .claude/settings.json against the shipped frontier lane fi
   // the four `openspec` and two `catalyst origin` rules its own `Bash(openspec:*)`/`Bash(catalyst:*)`
   // cover, and `pnpm --filter aurora-back test` under `Bash(pnpm --filter * test)`). Every other
   // project rule is denied. Add a rule to either file and this list is what tells you which side it
-  // landed on.
-  it('leaves granted exactly the project rules the lane covers, and denies the other 30', () => {
+  // landed on — and a rule added to `.claude/settings.json` ALONE lands on the denied side, since
+  // the subtraction reads that file as the surface to take away, never as one to grant.
+  it('leaves granted exactly the project rules the lane covers, and denies the other 32', () => {
     const composed = settingsAllowRulesToDeny(projectAllow, frontierAllow);
     assert.deepEqual(
       projectAllowRules.filter((rule) => !composed.includes(rule)),
@@ -1323,7 +1324,7 @@ describe('the shipped .claude/settings.json against the shipped frontier lane fi
         'Bash(pnpm --filter aurora-back test:*)',
       ],
     );
-    assert.equal(composed.length, 30);
+    assert.equal(composed.length, 32);
     for (const rule of composed) {
       assert.ok(!frontierAllow.includes(rule), `${rule} is both granted and denied`);
     }
