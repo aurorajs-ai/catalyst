@@ -4,7 +4,7 @@ title: El tablero cierra sola una tarea interactiva y registra la URL de su PR
 status: In Progress
 assignee: []
 created_date: '2026-09-10 15:51'
-updated_date: '2026-09-10 16:01'
+updated_date: '2026-09-10 17:01'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -80,22 +80,22 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La Worktree Gate del CLAUDE.md manda task/T-nn cuando la tarea existe en el tablero, y nombre convencional cuando no hay tarea
-- [ ] #2 La convencion Branch: queda retirada por completo: parser, campo de Task, su consulta en taskBaseBranch, el mensaje del guard 4b y su documentacion en el skill
-- [ ] #3 branchFor sigue deduciendo task/id, sin cambios
-- [ ] #4 Al abrir la PR, el cierre escribe un comentario en la tarea con su URL, por el canal de escritura del despachador
-- [ ] #5 El comentario se escribe tambien cuando el cierre reutiliza una PR existente, no solo cuando la crea
-- [ ] #6 Un test cubre que el comentario lleva la URL y que se escribe en los dos casos, creada y reutilizada
-- [ ] #7 Los tests que cubren la resolucion de rama base de una subtarea siguen pasando tras retirar Branch:
-- [ ] #8 El README del despachador registra las dos cosas, con la medicion de las ramas que lo demuestra
+- [x] #1 La Worktree Gate del CLAUDE.md manda task/T-nn cuando la tarea existe en el tablero, y nombre convencional cuando no hay tarea
+- [x] #2 La convencion Branch: queda retirada por completo: parser, campo de Task, su consulta en taskBaseBranch, el mensaje del guard 4b y su documentacion en el skill
+- [x] #3 branchFor sigue deduciendo task/id, sin cambios
+- [x] #4 Al abrir la PR, el cierre escribe un comentario en la tarea con su URL, por el canal de escritura del despachador
+- [x] #5 El comentario se escribe tambien cuando el cierre reutiliza una PR existente, no solo cuando la crea
+- [x] #6 Un test cubre que el comentario lleva la URL y que se escribe en los dos casos, creada y reutilizada
+- [x] #7 Los tests que cubren la resolucion de rama base de una subtarea siguen pasando tras retirar Branch:
+- [x] #8 El README del despachador registra las dos cosas, con la medicion de las ramas que lo demuestra
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Comments
@@ -104,5 +104,11 @@ Files to touch:
 created: 2026-09-10 15:59
 ---
 Bloqueado: la tarea declara "CLAUDE.md", que alcanza ficheros que se ejecutan dentro del slot durante el intento o el cierre (design.md — split-dispatcher-forbidden-paths, decisión 1: la lista no está en función de su severidad sino de si algo los ejecuta). Ese cambio necesita una sesión interactiva — quita la entrada de "Files to touch:" y haz esa parte del trabajo a mano.
+---
+
+author: orchestrator
+created: 2026-09-10 17:01
+---
+Evidencia de los ocho criterios, verificada en la rama task/T-52. AC1: CLAUDE.md:119, parrafo propio que ata la regla a si existe tarea, no a la respuesta de la Worktree Gate. AC2: cero ocurrencias de declaredBranch en scripts/backlog; parser, campo, consulta, mensaje del guard 4b y documentacion del skill retirados. AC3: maintenance.ts:387 sigue siendo task/ mas el id, diff vacio. AC4 y AC5: recordPrUrl en dispatch.ts:1334 (creada) y :1307 (reutilizada), via realBacklog con el centinela BACKLOG_DISPATCH_ACTIVE. AC6: dos tests en dispatch.test.ts, uno por camino, que afirman la URL, el env del centinela y el cwd del checkout principal. AC7: 17 referencias a taskBaseBranch/resolveTaskBase siguen cubiertas en guards.test.ts, y el guard 4b sigue bloqueando y nombrando la rama intentada. AC8: README.md:934, seccion nueva con la tabla de medicion T-51/T-15/T-44/T-48/T-50. Suite en 1303/1303. Tres mutaciones comprobadas por el orquestador: relanzar el fallo del comentario deja 2 tests en rojo, quitar parentId de prepareSlot deja 1, y escribir con el cwd del slot deja 2. Corregido ademas un comentario superviviente en guards.ts:1164 que narraba el estado anterior en vez del presente.
 ---
 <!-- COMMENTS:END -->
