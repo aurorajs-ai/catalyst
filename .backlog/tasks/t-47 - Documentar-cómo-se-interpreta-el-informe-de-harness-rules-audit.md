@@ -1,9 +1,10 @@
 ---
 id: T-47
 title: 'Documentar cómo se interpreta el informe de /harness-rules:audit'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-10 07:18'
+updated_date: '2026-09-10 07:23'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
