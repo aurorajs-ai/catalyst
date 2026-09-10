@@ -559,10 +559,12 @@ describe('lanes/frontier.settings.json', () => {
   // working in (`git status`/`diff`/`log`/`show`/`rev-parse`/`symbolic-ref` — read-only verbs, none
   // of which stage, commit, move a branch or discard a file), run the SDD flow (`openspec`), run the
   // generator (`catalyst`), verify its own work in a workspace (a scoped `test`, Prettier's
-  // `--check`, `tsc --noEmit`), and evolve the database schema OFFLINE (`db:generate` diffs
+  // `--check`, `tsc --noEmit`), evolve the database schema OFFLINE (`db:generate` diffs
   // `*.schema.ts` against the last `snapshot.json`; `db:check` is the same offline comparison — see
-  // `catalyst-schema-migrations`; neither touches a real database, which stays out of reach). Nothing
-  // here runs a script out of the tree the worker can write to.
+  // `catalyst-schema-migrations`; neither touches a real database), and inspect the LIVE database
+  // read-only (`db:query`, a single `SELECT`/`WITH` enforced by a dedicated non-superuser role plus
+  // two more layers — see `catalyst-schema-migrations`). Nothing here runs a script out of the tree
+  // the worker can write to.
   const FRONTIER_ALLOW: readonly string[] = [
     'Read',
     'Grep',
@@ -599,6 +601,18 @@ describe('lanes/frontier.settings.json', () => {
     'Bash(pnpm --filter * db:generate *)',
     'Bash(pnpm --filter * db:check)',
     'Bash(pnpm --filter * db:check *)',
+    // T-9: read-only catalog lookups via `db:query`, offline like the pair above (opens a
+    // connection, but only ever `SELECT`/`WITH`, enforced read-only by the connecting role,
+    // `validateReadOnlyQuery()`, and a READ ONLY transaction — see
+    // catalyst-schema-migrations). Both forms are granted because SKILL.md's own
+    // copy-pasteable examples use the ROOT form (`pnpm db:query "<SQL>"`), not the
+    // `--filter` form: a worker following the skill literally would otherwise run a DENIED
+    // command. The root script is a proxy to the same `db:query`, so this adds no reach
+    // beyond the `--filter` form already granted.
+    'Bash(pnpm --filter * db:query)',
+    'Bash(pnpm --filter * db:query *)',
+    'Bash(pnpm db:query)',
+    'Bash(pnpm db:query *)',
   ];
 
   it('ships exactly the explicit allow list, in order — no inheritance, nothing implicit', () => {
