@@ -4,7 +4,7 @@ title: Document widget.group and seed its i18n group-title keys
 status: In Progress
 assignee: []
 created_date: '2026-09-09 22:34'
-updated_date: '2026-09-10 21:41'
+updated_date: '2026-09-10 22:06'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -40,18 +40,18 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 catalyst-schema documents widget.group, widget.span and widget.detailSort, including the exact-multiple-of-12 rule per group
-- [ ] #2 generateFrontTranslations seeds a key for every distinct widget.group of the module
-- [ ] #3 A group name colliding with a property name never overwrites the field label, and the behaviour is documented
-- [ ] #4 A CLI test covers the seeding and the collision case
+- [x] #1 catalyst-schema documents widget.group, widget.span and widget.detailSort, including the exact-multiple-of-12 rule per group
+- [x] #2 generateFrontTranslations seeds a key for every distinct widget.group of the module
+- [x] #3 A group name colliding with a property name never overwrites the field label, and the behaviour is documented
+- [x] #4 A CLI test covers the seeding and the collision case
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -63,7 +63,30 @@ Files to touch:
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Bloqueo de entorno, no resuelto: (1) Edit y Write sobre .claude/skills/catalyst-schema/SKILL.md son denegados por el motor de permisos ('don't ask mode'), pese a estar en 'Files to touch' de la tarea — probado por el sub-agente y por mí directamente, mismo resultado. Tengo la sección redactada y lista (widget.group/span/detailSort, regla de múltiplo de 12, colisión de claves i18n). (2) packages/cli no tiene node_modules en este worktree (paso de instalación propio, documentado en CLAUDE.md, aparte del install raíz); Bash para 'pnpm --dir packages/cli install' también es denegado, y el addendum del worker prohíbe ejecutar instalaciones. No puedo correr 'pnpm cli:test' con evidencia real. Hecho y verificable en el código: code-writer.ts (generateFrontTranslations) siembra clave i18n por cada widget.group distinto vía getFormDetailFieldsProperties, con guarda de colisión (salta + console.warn si el grupo coincide con una etiqueta de campo existente) — código en packages/cli/src/generator/engine/code-writer/code-writer.ts líneas ~1327-1352. Tests TDD añadidos en packages/cli/test/generator/engine/code-writer/code-writer-translations.test.ts (describe 'group title key seeding', 4 casos) pero SIN ejecutar — no hay evidencia de que pasen.
+Completada en sesión interactiva sobre la rama `task/T-42` (worktree `.claude/worktrees/task+T-42`). Los dos bloqueos del intento despachado eran del carril, no de la tarea: aquí `pnpm --dir packages/cli install` y la edición de `.claude/skills/**` funcionan sin problema.
+
+EVIDENCIA POR CRITERIO
+- AC1 — `.claude/skills/catalyst-schema/SKILL.md:225-322`, sección "Form Layout": tabla de las tres propiedades con rangos (contrastados con `aurora-2.0.json` → `widgetDefinition`), ejemplo YAML de `cliter/biller/customer.aurora.yaml`, semántica del orden y regla de auto-expansión. Espejo `packages/cli/src/templates/monorepo/.claude/skills/catalyst-schema/SKILL.md` idéntico byte a byte (`node scripts/packager/publish.mjs`, exit 0, sin deriva).
+- AC2 — `code-writer.ts` (`generateFrontTranslations`): recolecta los grupos con `getFormDetailFieldsProperties` y siembra una clave por grupo distinto, add-if-missing, para cada fichero de idioma que emite el generador.
+- AC3 — La siembra de grupos se ejecuta DESPUÉS de las etiquetas de campo, las opciones de enum y las claves de módulo, así que add-if-missing encuentra siempre al dueño legítimo de la clave: un grupo no puede quitarle el nombre a nadie. El `console.warn` queda como diagnóstico. Documentado en `SKILL.md:308-322`.
+- AC4 — `packages/cli/test/generator/engine/code-writer/code-writer-translations.test.ts:482-628`, 5 tests. Suite completa `pnpm cli:test`: 2610 passing, 0 failing, exit 0.
+
+CORRECCIÓN A LA REGLA QUE ENUNCIABA LA TAREA
+El enunciado "un grupo cuyos spans suman un múltiplo exacto de 12 conserva sus anchos" es FALSO para grupos de más de una fila. Medido contra `applyAutoExpand` (`packages/cli/src/generator/domain/property-width.ts:116-136`): `[7,7,10]` → `[7,7,12]` y `[8,8,8]` → `[8,8,12]`, ambos con suma 24. La regla real es por FILA: cada fila que se forma debe cerrar en 12 exactos; si la última queda corta, se ensancha el ÚLTIMO campo del contenedor. Es la regla documentada.
+
+DEFECTO ENCONTRADO Y CORREGIDO EN REVISIÓN
+El código del intento anterior tenía la guarda de colisión limitada a las etiquetas de campo, y corría ANTES de sembrar las claves de módulo. Un grupo llamado `title` ganaba la carrera y dejaba el encabezado de la página de listado en "Title" en vez del plural del módulo, sin aviso. Reproducido con un test en rojo antes del arreglo (`does NOT clobber a module-level key when a group is named after one`).
+
+PENDIENTES DECLINADOS (bajos, no bloqueantes)
+- Un grupo cuyos campos son todos no renderizables (p. ej. `grid-elements-manager`) siembra una clave huérfana que ninguna `<h4>` consume. Ruido cosmético de i18n.
+- `widget.tab` sigue sin documentar en catalyst-schema. La sección nueva acota su alcance explícitamente en vez de dar a entender que no existe.
+
+PUERTAS
+- Seguridad: no dispara. El diff no toca auth, secretos, endpoints, subidas, SQL crudo ni criptografía.
+- Verificación (tier medium, path direct): `/code-review` en contexto fresco con checklist de conformidad. Veredicto dual; los hallazgos bloqueantes están corregidos en `e67bf6508` y `8674d7f33`.
+- ESLint sobre el diff: 0 errores (los 64 avisos son previos y en otros ficheros).
+- `hr:lint-barrels`: falla, con 0 hallazgos en `packages/cli` — deriva previa en `frontend/`.
+- Prettier: `packages/cli` no está formateado con su propia config ni en `main`; los bloques nuevos sí lo están (prettier no propone ningún cambio sobre ellos).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -94,5 +117,10 @@ questions:
 Rama: task/T-42
 Log: .backlog/.dispatch/T-42/intento-1/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-10 22:06
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/143 (task/T-42 → main). Trabajada en sesión interactiva; los dos bloqueos del intento despachado eran del carril, no de la tarea.
 ---
 <!-- COMMENTS:END -->

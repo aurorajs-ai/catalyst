@@ -1,10 +1,10 @@
 ---
 id: T-56
 title: The close treats an advisory barrels-lint status as a hard failure
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-10 21:52'
-updated_date: '2026-09-10 22:00'
+updated_date: '2026-09-10 22:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -82,5 +82,10 @@ AC1: dispatch.ts:1075-1082 — evaluateMechanicalCheckResult marca outcome.advis
 created: 2026-09-10 22:00
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/142
+---
+
+created: 2026-09-10 22:10
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->

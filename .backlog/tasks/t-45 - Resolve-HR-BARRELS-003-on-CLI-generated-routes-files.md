@@ -1,10 +1,10 @@
 ---
 id: T-45
 title: HR-BARRELS-003 misfires on Angular lazy-route imports
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-09-10 06:55'
-updated_date: '2026-09-10 22:04'
+updated_date: '2026-09-10 22:05'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -82,5 +82,10 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 created: 2026-09-10 21:43
 ---
 Reescrita 2026-09-10 tras medir el linter en un main limpio. La premisa original era falsa: el exit 2 lo producen 55 hallazgos MANUALES, no el fichero generado (computeExitCode ya excluye los generados, lint-barrels.ts:768). El alcance real es un carve-out de HR-BARRELS-003 para el import() dinamico de una ruta lazy, que afecta por igual al codigo generado y al escrito a mano. Rechazada la Opcion 1 (plantilla del CLI). La deuda restante (50 hallazgos) sale a T-54 y T-55. La tarea NO es despachable: scripts/harness-rules/ esta en la lista dura.
+---
+
+created: 2026-09-10 22:05
+---
+Bloqueado: la tarea declara "scripts/harness-rules/lint-barrels.ts", que alcanza ficheros que se ejecutan dentro del slot durante el intento o el cierre (design.md — split-dispatcher-forbidden-paths, decisión 1: la lista no está en función de su severidad sino de si algo los ejecuta). Ese cambio necesita una sesión interactiva — quita la entrada de "Files to touch:" y haz esa parte del trabajo a mano.
 ---
 <!-- COMMENTS:END -->
