@@ -4,7 +4,7 @@ title: La via interactiva no verifica los criterios antes de abrir la PR
 status: In Progress
 assignee: []
 created_date: '2026-09-10 17:26'
-updated_date: '2026-09-10 17:28'
+updated_date: '2026-09-10 17:29'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -58,8 +58,8 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La Worktree Gate del CLAUDE.md manda marcar cada criterio con su evidencia antes de abrir la PR, y nombra en una frase por que la via interactiva lo necesita y la despachada no
-- [ ] #2 La regla ocupa dos frases o menos: la gate ya es larga
+- [x] #1 La Worktree Gate del CLAUDE.md manda marcar cada criterio con su evidencia antes de abrir la PR, y nombra en una frase por que la via interactiva lo necesita y la despachada no
+- [x] #2 La regla ocupa dos frases o menos: la gate ya es larga
 <!-- AC:END -->
 
 ## Definition of Done
@@ -69,3 +69,13 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: orchestrator
+created: 2026-09-10 17:29
+---
+Evidencia. AC1: CLAUDE.md, vinieta nueva bajo On completion de la Worktree Gate, justo donde el lector esta cuando va a abrir la PR. Manda marcar cada criterio con su evidencia antes de abrirla, y nombra el porque: la via despachada no puede saltarselo porque evaluateAcceptanceGate se niega, y la interactiva no tiene esa puerta. AC2: dos frases exactas. Espejo del packager regenerado, CLAUDE.md identico a su copia en packages/cli/src/templates/monorepo. pnpm test:backlog en 1303/1303. Esta misma tarea estrena la regla: los criterios se marcan ANTES de abrir su PR, no despues.
+---
+<!-- COMMENTS:END -->
