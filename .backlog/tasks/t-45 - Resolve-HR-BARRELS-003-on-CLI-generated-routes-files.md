@@ -1,9 +1,10 @@
 ---
 id: T-45
 title: Resolve HR-BARRELS-003 on CLI-generated routes files
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-10 06:55'
+updated_date: '2026-09-10 20:39'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -14,7 +15,7 @@ references:
   - T-41
 priority: medium
 type: bug
-ordinal: 51000
+ordinal: 1000
 ---
 
 ## Description
