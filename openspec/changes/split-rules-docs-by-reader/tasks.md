@@ -254,7 +254,7 @@
       spec. No security-review task is scheduled: the diff touches
       no authentication/authorization path, no secret or env handling, no public endpoint, no upload,
       no raw query and no crypto/token/session code.
-- [ ] 9.3 Open the PR to `main` from `docs/rules-format-location`, with the 8.6 evidence table and
+- [x] 9.3 Open the PR to `main` from `docs/rules-format-location`, with the 8.6 evidence table and
       the 1.5 / 2.2 coverage mappings in the description. Verify the CI drift check passes — it is
       the gate that catches an uncommitted mirror.
 
