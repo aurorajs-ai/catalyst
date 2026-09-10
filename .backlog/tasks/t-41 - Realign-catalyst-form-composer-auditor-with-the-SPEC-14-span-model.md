@@ -1,10 +1,10 @@
 ---
 id: T-41
 title: Realign catalyst-form-composer-auditor with the SPEC-14 span model
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-09-09 22:33'
-updated_date: '2026-09-09 23:14'
+updated_date: '2026-09-10 05:59'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -77,5 +77,10 @@ I sent an Explore agent to map the stale skill content against the real SPEC-14 
 Rama: task/T-41
 Log: .backlog/.dispatch/T-41/intento-1/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-10 05:59
+---
+Respondido. La causa NO es la lista del carril: medido 2026-09-10 con sondas 'claude -p', bajo --permission-mode dontAsk ninguna regla concede Edit sobre una ruta con segmento .claude/ — ni Edit(./**), ni Edit(**), ni Edit(**/.claude/**), ni Edit(**/.claude/skills/**), ni la ruta exacta relativa o absoluta. Controles que SI pasan con Edit(./**): sub/plain/a.md y sub/.hidden/a.md, asi que no es 'directorio oculto', es el nombre .claude. Sin dontAsk la misma regla sobre la misma ruta si permite. Conclusion: el carril frontier NO puede editar skills y ninguna regla lo arregla; scripts/backlog/README.md:651 afirma lo contrario y es falso. Esta tarea se ejecuta en sesion interactiva. El agujero del despachador se trata aparte.
 ---
 <!-- COMMENTS:END -->
