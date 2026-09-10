@@ -25,6 +25,7 @@
     "db:generate": "pnpm --filter aurora-back db:generate",
     "db:migrate": "pnpm --filter aurora-back db:migrate",
     "db:check": "pnpm --filter aurora-back db:check",
+    "db:query": "pnpm --filter aurora-back db:query",
     "format": "pnpm --filter aurora-back --filter aurora-front run format",
     "prepare": "husky || true",
     "br:generate": "tsx scripts/business-rules/generate-index.ts",

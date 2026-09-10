@@ -6,21 +6,24 @@ description: >
   applied at boot by `DrizzleMigrationsRunner` (gated by `DATABASE_MIGRATE_ON_BOOT`, default
   `true`), which matches pending migrations by FOLDER NAME against
   `drizzle.__drizzle_migrations.name`, runs them all in ONE transaction with NO advisory lock. Also
-  covers the `db:generate` / `db:migrate` / `db:check` scripts, `generate` vs `migrate` vs `push`
-  (push is prototyping-only, never point it at a shared database), the
-  `DATABASE_MIGRATIONS_SCHEMA`/`_TABLE` journal location and its restricted- hosting gotcha, and
-  verified failure modes (hand-edited `migration.sql` without a regenerated snapshot, worktrees
-  sharing a dev database with migrate-on-boot, Postgres index-name collisions, the CLI distributing
-  `.schema.ts` definitions but never migrations). Trigger: creating or editing any `*.schema.ts`
-  under `src/@app/*/*/infrastructure/drizzle/`; running or reasoning about `drizzle-kit
-  generate|migrate|push`, `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:check`; a PR failing
-  `schema-drift-check.yml`; touching `DrizzleMigrationsRunner`, `drizzle-migrations.module.ts`, or
-  `drizzle-migrations-journal.config.ts`; deciding whether a database change needs a migration at
-  all; the words "migration", "migración", "schema drift", "snapshot.json", "drizzle-kit", or
-  "`__drizzle_migrations`" — EVEN IF the user only says "I added a field to the schema" or "the boot
-  is applying migrations twice". Does NOT cover ad-hoc `ALTER`s or one-shot data backfills routed
-  through the `tools` BC's declarative migrations table (see `catalyst-tools`), nor the Aurora YAML
-  → `.schema.ts` codegen itself (see `catalyst-schema` in the monorepo root).
+  covers the `db:generate` / `db:migrate` / `db:check` / `db:query` scripts — the last one being the
+  read-only path an agent uses to inspect the LIVE Postgres catalog with no `psql` in its
+  environment — `generate` vs `migrate` vs `push` (push is prototyping-only, never point it at a
+  shared database), the `DATABASE_MIGRATIONS_SCHEMA`/`_TABLE` journal location and its
+  restricted-hosting gotcha, and verified failure modes (hand-edited `migration.sql` without a
+  regenerated snapshot, worktrees sharing a dev database with migrate-on-boot, Postgres index-name
+  collisions, the CLI distributing `.schema.ts` definitions but never migrations). Trigger: creating
+  or editing any `*.schema.ts` under `src/@app/*/*/infrastructure/drizzle/`; running or reasoning
+  about `drizzle-kit generate|migrate|push`, `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:check`,
+  `pnpm db:query`; needing to read the live Postgres catalog or a row count from a headless session
+  with no `psql`; a PR failing `schema-drift-check.yml`; touching `DrizzleMigrationsRunner`,
+  `drizzle-migrations.module.ts`, or `drizzle-migrations-journal.config.ts`; deciding whether a
+  database change needs a migration at all; the words "migration", "migración", "schema drift",
+  "snapshot.json", "drizzle-kit", or "`__drizzle_migrations`" — EVEN IF the user only says "I added
+  a field to the schema" or "the boot is applying migrations twice". Does NOT cover ad-hoc `ALTER`s
+  or one-shot data backfills routed through the `tools` BC's declarative migrations table (see
+  `catalyst-tools`), nor the Aurora YAML → `.schema.ts` codegen itself (see `catalyst-schema` in the
+  monorepo root).
 license: MIT
 metadata:
   author: aurora
@@ -97,13 +100,97 @@ honest. This project deliberately does **not** wire `push` to any script or CI j
 Defined in `backend/package.json`, proxied from the monorepo root (`pnpm db:generate` etc. delegate
 to `pnpm --filter aurora-back db:<x>`).
 
-| Script                                       | What it does                                                                                                                                                                                                                                                                                                                                        | When                                                                                                                        |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm db:generate --name <descriptive-name>` | Wraps `drizzle-kit generate`; **`--name` is mandatory** — refuses to run without it. Bare `drizzle-kit generate` silently invents a random nickname (`busy_mystique`) instead of failing, which is exactly the gap that let an unreviewable, unnamed migration slip through in the incident this workflow repairs.                                  | After editing any `*.schema.ts`.                                                                                            |
-| `pnpm db:migrate`                            | Applies pending migrations **without starting the Nest app**, reusing the exact same `migrate()` call the boot runner uses (`backend/scripts/db/migrate.ts`), including the same journal-location resolution (`drizzle-migrations-journal.config.ts`). Loads `.env` with a minimal hand-rolled parser (no `dotenv` dependency in `backend/`).       | Deploys with `DATABASE_MIGRATE_ON_BOOT=false` (see below), or applying by hand without booting Nest.                        |
-| `pnpm db:check`                              | Runs a probe `generate --name db-check-drift-probe` in a try/finally, detects whether a new migration folder got created (or drizzle-kit asked for hints, exit 2) — either means drift — and **always deletes the probe folder** before exiting, success or failure. Fully offline, no DB needed. Exit 0 = no drift; exit ≠ 0 = drift or ambiguity. | CI (`schema-drift-check.yml`, runs on PRs touching `*.schema.ts` or the migrations folder) and locally before opening a PR. |
+| Script                                       | What it does                                                                                                                                                                                                                                                                                                                                        | When                                                                                                                                                                                                       |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm db:generate --name <descriptive-name>` | Wraps `drizzle-kit generate`; **`--name` is mandatory** — refuses to run without it. Bare `drizzle-kit generate` silently invents a random nickname (`busy_mystique`) instead of failing, which is exactly the gap that let an unreviewable, unnamed migration slip through in the incident this workflow repairs.                                  | After editing any `*.schema.ts`.                                                                                                                                                                           |
+| `pnpm db:migrate`                            | Applies pending migrations **without starting the Nest app**, reusing the exact same `migrate()` call the boot runner uses (`backend/scripts/db/migrate.ts`), including the same journal-location resolution (`drizzle-migrations-journal.config.ts`). Loads `.env` with a minimal hand-rolled parser (no `dotenv` dependency in `backend/`).       | Deploys with `DATABASE_MIGRATE_ON_BOOT=false` (see below), or applying by hand without booting Nest.                                                                                                       |
+| `pnpm db:check`                              | Runs a probe `generate --name db-check-drift-probe` in a try/finally, detects whether a new migration folder got created (or drizzle-kit asked for hints, exit 2) — either means drift — and **always deletes the probe folder** before exiting, success or failure. Fully offline, no DB needed. Exit 0 = no drift; exit ≠ 0 = drift or ambiguity. | CI (`schema-drift-check.yml`, runs on PRs touching `*.schema.ts` or the migrations folder) and locally before opening a PR.                                                                                |
+| `pnpm db:query "<SQL>"`                      | Runs one read-only `SELECT`/`WITH` statement against the live database — rejects anything else (embedded `;`, multiple statements, any non-`SELECT`/`WITH` keyword) before opening a connection, then executes inside `BEGIN TRANSACTION READ ONLY` / `COMMIT`. Add `--json` for machine-readable output; default is a formatted table.             | Inspecting the live Postgres catalog or row data when `*.schema.ts` and the migrations journal don't answer the question — see [Catalog discovery with `db:query`](#catalog-discovery-with-dbquery) below. |
 
-Implementation: `backend/scripts/db/{generate,migrate,check}.ts`, run via `tsx`.
+Implementation: `backend/scripts/db/{generate,migrate,check,query}.ts`, run via `tsx`.
+
+## Catalog discovery with `db:query`
+
+A headless worker has no `psql` (or any interactive database client) in its environment. `db:query`
+is how an agent inspects the LIVE database when `*.schema.ts` and the migrations journal do not
+answer the question — what a legacy column's real Postgres type is, whether an ENUM type is still
+attached to anything, how many rows match a condition — without a client and without write access.
+
+A worked case: `openspec/changes/archive/2026-09-08-normalize-legacy-native-enums/design.md`
+(decision **D5**) hits exactly this wall. The `sap-integration` BC declares three `enum` columns in
+its YAML, but the database has four `enum_sap_integration_*` types — the fourth can only be found by
+querying the catalog:
+
+```sql
+-- 1. Tipos ENUM del esquema y la columna que los usa
+SELECT c.relname AS tabla, a.attname AS columna, t.typname AS tipo
+FROM pg_type t
+JOIN pg_namespace n ON n.oid = t.typnamespace
+LEFT JOIN pg_attribute a ON a.atttypid = t.oid AND a.attnum > 0 AND NOT a.attisdropped
+LEFT JOIN pg_class c ON c.oid = a.attrelid
+WHERE t.typtype = 'e' AND n.nspname = 'public'
+ORDER BY t.typname;
+```
+
+Read-only is enforced by three layers. The **primary** control is the connecting role: `db:query`
+connects with `DATABASE_QUERY_USER` / `DATABASE_QUERY_PASSWORD`, a dedicated role that must not be a
+superuser. `runReadOnlyQuery()` in `query.ts` probes the live connection right after opening it and
+aborts if the role turns out to be a superuser or a member of a server-file role
+(`pg_read_server_files` / `pg_write_server_files` / `pg_execute_server_program`) — the property this
+control depends on is measured against the actual connection, not trusted from configuration. There
+is no fallback to `DATABASE_USER`: if `DATABASE_QUERY_USER` is absent, `db:query` refuses to run.
+
+Set the role up once per environment:
+
+```sql
+CREATE ROLE catalyst_readonly LOGIN PASSWORD '<put it in SOPS, not here>';
+GRANT CONNECT ON DATABASE <database> TO catalyst_readonly;
+GRANT USAGE ON SCHEMA public TO catalyst_readonly;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO catalyst_readonly;
+-- The migrations journal (`drizzle.__drizzle_migrations` by default — see
+-- DATABASE_MIGRATIONS_SCHEMA/_TABLE below) lives in its OWN schema, not `public`. "Which
+-- migrations has this database applied?" is the most obvious question this tool exists to
+-- answer, and it fails with "permission denied for schema drizzle" without this grant.
+GRANT USAGE ON SCHEMA drizzle TO catalyst_readonly;
+GRANT SELECT ON ALL TABLES IN SCHEMA drizzle TO catalyst_readonly;
+-- `FOR ROLE` is load-bearing, not decoration: migrations run as DATABASE_USER, not as the
+-- superuser pasting this snippet. `ALTER DEFAULT PRIVILEGES` with no `FOR ROLE` only covers
+-- tables the CURRENT role (the one running this statement) creates later — it says nothing
+-- about tables DATABASE_USER creates. Without `FOR ROLE`, the very next `pnpm db:migrate`
+-- creates a table catalyst_readonly cannot read, which is exactly what this line exists to
+-- prevent.
+ALTER DEFAULT PRIVILEGES FOR ROLE <the DATABASE_USER role, e.g. catalyst_app> IN SCHEMA public
+  GRANT SELECT ON TABLES TO catalyst_readonly;
+```
+
+No grant is needed for `pg_catalog` — PostgreSQL grants `USAGE` on it to `PUBLIC` by default, which
+is why catalog discovery (the D5 example above) works with nothing more than `SELECT` privileges on
+`public`.
+
+Two more layers back the role up, for the case where it turns out to be more privileged than
+intended: `validateReadOnlyQuery()` rejects anything but a single `SELECT`/`WITH` statement — plus a
+denylist of filesystem/host-reaching functions (`DENIED_SQL_FUNCTIONS` in `query.ts`) — before a
+connection even opens. The query then still runs inside `BEGIN TRANSACTION READ ONLY`, which makes
+Postgres refuse any statement whose plan modifies data — **writes only, not reads**.
+
+The role fixes filesystem/host access, not column-level exposure: it still holds `SELECT` on every
+table, so nothing above stops it from reading a `password`/`secret`/token column raw. See the
+callout below for what does.
+
+> **Use `db:query` for the catalog and for row counts — type names, column names, constraint names,
+> `count(*)`. That is what it is for.**
+>
+> **Never paste result rows containing real data into a task note, a task comment, a commit message,
+> or a PR body.** The repository is private, so the audience is repository collaborators, not the
+> internet — but `scripts/backlog/close.ts`'s `composePrBody` splices a worker's Implementation
+> Notes verbatim (through `sanitizeCommentBody`, which strips stray `---` lines and truncates — it
+> does not redact) into the body of a GitHub pull request that every collaborator can read. Report a
+> shape or a number ("4 columns still use a native enum", "1 340 rows"), never the rows themselves.
+>
+> `db:query` also reads columns RAW, bypassing the `@Format` masking that hides `password` /
+> `secret` / token columns on every API read (`BR-IAM-USER-001`, `BR-IAM-USER-002`) — a `SELECT *`
+> over `iam_user` or `o_auth_credential` returns exactly what the API refuses to return. Name the
+> columns you need instead of `SELECT *`.
 
 ## Boot gating: `DATABASE_MIGRATE_ON_BOOT`
 
@@ -201,6 +288,12 @@ pnpm db:migrate
 
 # Offline drift check — no DB required (what CI runs on schema-touching PRs)
 pnpm db:check
+
+# Read-only catalog lookup — no psql needed
+pnpm db:query "SELECT typname FROM pg_type WHERE typtype = 'e'"
+
+# Same, machine-readable
+pnpm db:query "SELECT typname FROM pg_type WHERE typtype = 'e'" --json
 ```
 
 ## Resources
