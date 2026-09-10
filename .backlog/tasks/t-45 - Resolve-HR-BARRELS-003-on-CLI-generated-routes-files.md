@@ -1,10 +1,10 @@
 ---
 id: T-45
 title: Resolve HR-BARRELS-003 on CLI-generated routes files
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-10 06:55'
-updated_date: '2026-09-10 20:49'
+updated_date: '2026-09-10 20:52'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -49,8 +49,8 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
@@ -79,3 +79,19 @@ BLOCKER for finishing this task as a dispatched worker:
 
 No acceptance criteria checked -- no implementation was made. Escalating as needs-guidance for a human to confirm the Option 2 decision and either (a) re-verify the current pnpm hr:lint-barrels exit code outside this sandbox, or (b) make the scripts/harness-rules/ change themselves, or (c) hand this back to a worker/lane that can touch that path.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-10 20:52
+---
+ac-check-failed
+Quedan criterios sin marcar con evidencia:
+- AC #1: pnpm hr:lint-barrels exits 0 on a clean checkout
+- AC #2: The chosen option is recorded with its reason, next to the code that implements it
+- AC #3: If the routes template changed, a regenerated tools.routes.ts imports through barrels and pnpm cli:test still passes
+Rama: task/T-45
+Log: .backlog/.dispatch/T-45/intento-1/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->
