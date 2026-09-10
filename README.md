@@ -58,10 +58,12 @@ pnpm front:test     # tests frontend
   `solution` (entregar un requisito concreto). Se cambia con
   [`/catalyst-dev-mode`](./.claude/commands/catalyst-dev-mode.md).
 - **Catálogos de reglas.** Dos catálogos paralelos, complementarios al código:
-  - [Business Rules](./docs/business-rules/README.md) — invariantes de **negocio** (validaciones,
-    cascadas, políticas de dominio).
-  - [Harness Rules](./docs/harness-rules/README.md) — restricciones de **arquitectura/framework** (dónde
-    viven las cosas, qué patrones se siguen).
+  - [Business Rules](./docs/business-rules/README.md) — mapa de orientación; invariantes de
+    **negocio** (validaciones, cascadas, políticas de dominio). Formato y procedimiento en
+    [`business-rules-guard`](./.claude/skills/business-rules-guard/references/format.md).
+  - [Harness Rules](./docs/harness-rules/README.md) — mapa de orientación; restricciones de
+    **arquitectura/framework** (dónde viven las cosas, qué patrones se siguen). Formato y
+    procedimiento en [`harness-rules-guard`](./.claude/skills/harness-rules-guard/references/format.md).
 - **SDD (Spec-Driven Development).** Los cambios sustanciales se planifican con los comandos `opsx`
   (`explore → propose → apply → archive`); los artefactos viven en `openspec/`.
 

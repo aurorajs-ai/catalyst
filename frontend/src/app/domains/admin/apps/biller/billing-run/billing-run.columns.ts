@@ -59,7 +59,7 @@ export const getBillingRunStandaloneColumns = (properties?: {
     },
     // No Account column. It would ask for the `launchedByAccount` relation, which crosses into
     // iam/account and empties this table with "Unknown relation". The panel does not need the
-    // email to operate. See docs/PRD-RELACIONES-CRUZADAS.md.
+    // email to operate. See .backlog/docs/PRD-RELACIONES-CRUZADAS.md.
     {
       accessorKey: 'customersTotal',
       id: 'customersTotal',
