@@ -4,6 +4,7 @@ title: Clear the 36 backend HR-BARRELS-003 deep-path imports
 status: To Do
 assignee: []
 created_date: '2026-09-10 21:45'
+updated_date: '2026-09-10 22:12'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -14,7 +15,7 @@ references:
   - T-45
 priority: low
 type: chore
-ordinal: 57000
+ordinal: 51000
 ---
 
 ## Description
