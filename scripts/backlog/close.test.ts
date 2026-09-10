@@ -29,6 +29,7 @@ import {
   checkBranchNotMerged,
   checkScope,
   collectAttemptDiff,
+  collectChangedFiles,
   collectLeftoverFiles,
   composePrBody,
   evaluateAcceptanceGate,
@@ -1608,6 +1609,59 @@ describe('checkScope — the mirror stays forbidden for the worker itself', () =
   }
 });
 
+// T-49: the plain `status` half never carries `--ignored`, so a gitignored write (measured incident:
+// `packages/cli/dist/commands/**`, which `packages/cli/.gitignore` hides and `packages/cli/bin/run.js`
+// loads) never reaches `changedFiles` at all — not a hard-list hit, not a soft-list mark, invisible.
+// The fix is a THIRD, pathspec-scoped `--ignored` read, never a blanket one: `git status --ignored
+// --untracked-files=all` over the repo root was measured (2026-09-10, this checkout) at 138184
+// entries, almost all of it pre-existing `node_modules/` content installed at slot provisioning —
+// not written by the attempt — plus `backend/.env` and `backend/.keys` surfacing as "changed" simply
+// for existing. Scoping the pathspec to `packages/cli/dist` avoids both: the volume explosion and the
+// false positives on baseline files no attempt touched.
+describe('collectChangedFiles — the ignored scan (T-49)', () => {
+  it('sees a file written under the gitignored packages/cli/dist, which the plain status call cannot', () => {
+    const calls: string[][] = [];
+    const files = collectChangedFiles({
+      base: 'main',
+      runGit: (args) => {
+        calls.push(args);
+        if (args[0] === 'diff') return '';
+        if (args.includes('--ignored')) return '!! packages/cli/dist/commands/evil.js\0';
+        return ''; // the plain status call never sees an ignored path — the bug this closes.
+      },
+    });
+
+    assert.deepEqual(files, ['packages/cli/dist/commands/evil.js']);
+    assert.deepEqual(calls[2], [
+      'status',
+      '--porcelain',
+      '-z',
+      '--untracked-files=all',
+      '--ignored',
+      '--',
+      'packages/cli/dist',
+    ]);
+  });
+
+  it('does not invent a file when nothing ignored changed', () => {
+    const files = collectChangedFiles({ base: 'main', runGit: () => '' });
+    assert.deepEqual(files, []);
+  });
+
+  it('does not duplicate a path the plain status call already reports', () => {
+    const files = collectChangedFiles({
+      base: 'main',
+      runGit: (args) => {
+        if (args[0] === 'diff') return '';
+        // Same path from both the plain and the ignored call — a rename out of `dist/` mid-attempt
+        // is not plausible, but a Set union must not report it twice regardless of how it got there.
+        return '!! packages/cli/dist/commands/evil.js\0';
+      },
+    });
+    assert.deepEqual(files, ['packages/cli/dist/commands/evil.js']);
+  });
+});
+
 describe('runScopeCheck', () => {
   it('asks git for the committed diff and the working tree, and passes when everything checks out', () => {
     const calls: string[][] = [];
@@ -1624,6 +1678,15 @@ describe('runScopeCheck', () => {
     assert.deepEqual(calls, [
       ['diff', '--name-only', '-z', 'main...HEAD'],
       ['status', '--porcelain', '-z', '--untracked-files=all'],
+      [
+        'status',
+        '--porcelain',
+        '-z',
+        '--untracked-files=all',
+        '--ignored',
+        '--',
+        'packages/cli/dist',
+      ],
     ]);
     assert.deepEqual(result, { ok: true, humanReviewFiles: [] });
   });
@@ -1810,6 +1873,31 @@ describe('runScopeCheck', () => {
 
     assert.equal(result.ok, false);
     assert.match(result.reason ?? '', /scope/);
+  });
+
+  // T-49: `packages/cli/.gitignore` hides `dist/`, and `packages/cli/bin/run.js` LOADS `dist/`, not
+  // `src/`. Before this fix neither git read carried `--ignored`, so a worker writing straight into
+  // `packages/cli/dist/commands/**` and running it left a clean diff — no scope-check hit, no
+  // human-review mark, no trace in a `Blocked` comment. This is the same soft classification a
+  // TRACKED `packages/cli/` file already gets (`HUMAN_REVIEW_PATHS`), which is why a legitimate
+  // `pnpm cli:build` (also writing under `packages/cli/dist`) does not fail the attempt either.
+  it('marks a write under the gitignored packages/cli/dist for human review, never a hard failure', () => {
+    const result = runScopeCheck({
+      lane: LANE.FRONTIER,
+      declaredFiles: [],
+      base: 'main',
+      runGit: (args) =>
+        args[0] === 'diff'
+          ? ''
+          : args.includes('--ignored')
+            ? '!! packages/cli/dist/commands/generate.js\0'
+            : '',
+    });
+
+    assert.deepEqual(result, {
+      ok: true,
+      humanReviewFiles: ['packages/cli/dist/commands/generate.js'],
+    });
   });
 });
 
