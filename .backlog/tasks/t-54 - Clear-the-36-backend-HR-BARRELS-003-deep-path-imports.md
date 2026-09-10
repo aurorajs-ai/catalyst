@@ -1,10 +1,10 @@
 ---
 id: T-54
 title: Clear the 36 backend HR-BARRELS-003 deep-path imports
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-10 21:45'
-updated_date: '2026-09-10 22:25'
+updated_date: '2026-09-10 22:29'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -56,3 +56,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Fix 36 HR-BARRELS-003 deep-path imports (no logic change): 28 en @app/biller/billing-run y siblings, 6 en aurora-hub-consumer.adapter (nuevo sub-barrel acotado bajo authentication, sin tocar el barrel raiz), 1 en o-auth-get-jwks (redirigir al sub-barrel domain/ ya existente, preserva el aislamiento ESM/jest), 1 en business-partner-portal-iam-provisioning (el barrel del modulo ya exporta el repo). Delegado a un writer con el algoritmo de lint-barrels.ts inyectado. Gates: pnpm --filter aurora-back test, /code-review con checklist de conformidad, /security-review por tocar authentication y o-auth.
+<!-- SECTION:PLAN:END -->
