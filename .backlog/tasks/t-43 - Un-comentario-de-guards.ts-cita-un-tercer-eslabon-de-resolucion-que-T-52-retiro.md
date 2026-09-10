@@ -3,10 +3,10 @@ id: T-43
 title: >-
   Un comentario de guards.ts cita un tercer eslabon de resolucion que T-52
   retiro
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-09 22:57'
-updated_date: '2026-09-10 20:51'
+updated_date: '2026-09-10 21:04'
 labels:
   - 'lane:frontier'
   - 'path:direct'
@@ -72,17 +72,17 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Ningun comentario de scripts/backlog/guards.ts cita un paso de resolucion que su cabecera no describe
-- [ ] #2 El espejo packages/cli/src/templates/monorepo/ queda regenerado con el mismo texto, nunca editado a mano
-- [ ] #3 La puerta tsc --noEmit sobre scripts/ queda registrada como decision pendiente de consentimiento, no creada
+- [x] #1 Ningun comentario de scripts/backlog/guards.ts cita un paso de resolucion que su cabecera no describe
+- [x] #2 El espejo packages/cli/src/templates/monorepo/ queda regenerado con el mismo texto, nunca editado a mano
+- [x] #3 La puerta tsc --noEmit sobre scripts/ queda registrada como decision pendiente de consentimiento, no creada
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Comments
@@ -96,5 +96,10 @@ Verificado en main (c7157faa2) el 2026-09-10: los dos defectos originales murier
 created: 2026-09-10 20:51
 ---
 Ruta del espejo retirada de Files to touch: packages/cli/src/templates/ es salida refusada en los dos carriles (isMirrorOutput, close.ts:118) y la regenera el propio close. Carril local descartado: LOCAL_FORBIDDEN_PATHS (guards.ts:275) incluye scripts/ entero, y guard 1c no lee los extras del carril, asi que la tarea gastaria un slot y solo fallaria en el close.
+---
+
+created: 2026-09-10 21:04
+---
+Evidencia. AC1: scripts/backlog/guards.ts:527 dice ahora 'the remote-existence half of the two-step resolution this file's header describes'; grep 'step [0-9] of the resolution' en scripts/backlog/*.ts no devuelve nada. AC2: espejo regenerado con node scripts/packager/publish.mjs (exit 0), cambio de una linea identica al fuente, sin edicion a mano. AC3: la puerta tsc --noEmit sobre scripts/ queda registrada en la descripcion y en el cuerpo de la PR #139 como decision pendiente de consentimiento; no se ha creado nada. DoD1: pnpm test:backlog 1303 pass / 0 fail. DoD2: scripts/ y packages/cli/src/templates/ estan fuera de PRETTIER_WORKSPACES (close.ts:1194), asi que Prettier no gobierna este diff; lint-barrels solo reporta hallazgos previos en frontend/.../tools.routes.ts, que son el asunto de T-45. DoD4: PR https://github.com/avvale/aurora-catalyst/pull/139 (task/T-43 -> main).
 ---
 <!-- COMMENTS:END -->
