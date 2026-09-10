@@ -1,0 +1,75 @@
+---
+id: T-46
+title: Lay out the tariff form from the schema
+status: To Do
+assignee: []
+created_date: '2026-09-10 07:15'
+labels:
+  - 'tier:medium'
+  - 'lane:frontier'
+  - 'path:direct'
+  - 'bc:biller'
+milestone: m-5
+dependencies: []
+references:
+  - T-39
+priority: medium
+type: enhancement
+ordinal: 52000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Lay out the tariff form the same way T-39 laid out the customer form: declare the intent in the schema and regenerate, never by hand-editing the generated component.
+
+The tariff form declares no `widget` at all, so every span falls back to `getDefaultSpan`, and the result is ragged. With today's defaults (code 4, name 12, feeAmount 4, feeMode 3, validFrom 3, validTo 3, isActive 3) the rows resolve to: `code` alone at 4/12 with two thirds of its row empty, `name` full width on its own, then `feeAmount+feeMode+validFrom` at 10/12, and a last row of `validTo+isActive` that `applyAutoExpand` widens arbitrarily because it is incomplete. Verify this by reading the emitted component before changing anything; do not take the numbers on trust.
+
+DESIGN DECISION YOU MUST MAKE, not assume: the form has 7 visible fields (code, name, feeAmount, feeMode, validFrom, validTo, isActive). The form-composer skill flags visual stress for a FLAT form of 10+ fields and calls a group of one field over-structure. Seven fields sit below that line, so `widget.group` may well be the wrong tool here and plain `span` + `detailSort` the right one. Decide with the skill in hand and state the reason in the PR body. Do not copy the customer form's five-group shape just because it exists.
+
+Starting point to confirm or replace — three rows, no group headers, one concept per row:
+
+| Row | Fields | span |
+| --- | --- | --- |
+| 1 | code, name | 3 / 9 |
+| 2 | feeAmount, feeMode | 6 / 6 |
+| 3 | validFrom, validTo, isActive | 4 / 4 / 4 |
+
+Two mechanical rules T-39 measured, which bind whatever design you land on:
+
+1. `applyAutoExpand` (`packages/cli/src/generator/domain/property-width.ts`) runs PER CONTAINER — each `widget.group`, or the whole form when there are none — and widens the last field of an incomplete final row. Spans that sum to an exact multiple of 12 per container survive verbatim; anything else gets a field silently widened.
+2. If you do declare groups, the title key is `t('biller.tariff.<PascalCase(group)>')`, the same key space as the FIELD labels. A group named `name` or `code` would reuse a field label. Add the group keys by hand to `frontend/public/i18n/biller/{es,en}.json` — the generator does not seed them yet (T-42).
+
+Regenerate with the worktree's own CLI, not the global `catalyst` binary, which is a symlink to the main checkout:
+
+    pnpm --dir packages/cli install
+    pnpm cli:build
+    node packages/cli/bin/run.js generate front module --name=biller/tariff --force
+
+`--force` is mandatory or the regen is a silent no-op. Afterwards audit the exit code, check `git status` for `biller-icons.providers.ts` and `biller.navigation.ts` (a partial regen rewrites both silently, with no `.origin` file — revert them if they changed), and run `origin list` to reconcile anything the generator refused to overwrite.
+
+Test command: pnpm --filter aurora-front test
+
+Files to touch:
+- cliter/biller/tariff.aurora.yaml
+- frontend/public/i18n/biller/es.json
+- frontend/public/i18n/biller/en.json
+- frontend/src/app/domains/admin/apps/biller/tariff/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 tariff.aurora.yaml declares the layout via widget span and detailSort, with group only if the PR body justifies it
+- [ ] #2 Every layout container's spans sum to an exact multiple of 12, so applyAutoExpand widens nothing
+- [ ] #3 No field sits alone on a row that its own span leaves two thirds empty
+- [ ] #4 No hand edit remains in tariff-form.component.ts: a clean regen reproduces the layout byte for byte
+- [ ] #5 If groups are declared, their titles are translated in both es.json and en.json and collide with no field label
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->

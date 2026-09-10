@@ -3,10 +3,10 @@ id: T-7
 title: >-
   Decidir dónde vive la documentación de formato de reglas: references de skill
   o docs/
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-07 23:41'
-updated_date: '2026-09-10 06:08'
+updated_date: '2026-09-10 07:15'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -95,3 +95,21 @@ Revisión doble a ciegas: cinco hallazgos confirmados por ambos jueces y dos vis
 Sigue `In Progress` a la espera de la revisión de la PR.
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Cerrada. La documentación de formato de reglas vive donde está su lector.
+
+**Criterio.** El formato y el procedimiento bajan a las `references/` de su skill, porque los lee el agente mientras escribe una regla. El mecanismo se queda en `docs/`, porque lo lee quien toca `scripts/`. `_schema.json` no se mueve: lo lee un validador por ruta fija. `INDEX.md` tampoco: lo escribe un generador. Los dos README pasan a mapas de entrada — business 927 → 44 líneas, harness 395 → 39.
+
+**Guardia (#6).** `HR-DOCS-001` en `cliter/harness-rules/docs-location.md`. Entrada de catálogo, no código: el content-guard que ya existía la recoge del índice. Demostrada bloqueando y dejando pasar. Su límite está escrito: solo ve las escrituras de la IA.
+
+**PRD intruso.** `docs/PRD-RELACIONES-CRUZADAS.md` → `.backlog/docs/`. Ocho citas actualizadas; el archivo de OpenSpec conserva la ruta vieja por ser registro histórico.
+
+**Revisión.** Doble a ciegas. Cinco hallazgos confirmados por ambos jueces, dos vistos por uno y medidos ciertos. El más grave era propio: el cambio publicaba la segunda regla con `detect` y dejaba ocho sitios diciendo que solo había una. El arreglo no enumera reglas, hace autoridad al índice generado. Re-judicatura limpia.
+
+**Entrega.** PR #126 mergeada. Cambio archivado en `openspec/changes/archive/2026-09-10-split-rules-docs-by-reader/`, con sus 5 requisitos volcados a `openspec/specs/documentation-conventions/`.
+
+**Aplazado a propósito:** harness sigue sin guía de interpretación de su auditoría, que business sí tiene (`references/audit.md`). Es contenido nuevo, no reubicación.
+<!-- SECTION:FINAL_SUMMARY:END -->
