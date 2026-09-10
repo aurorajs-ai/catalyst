@@ -1,10 +1,10 @@
 ---
 id: T-49
 title: El cierre no ve los ficheros gitignorados que el worker escribe y ejecuta
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-10 09:44'
-updated_date: '2026-09-10 20:50'
+updated_date: '2026-09-10 20:58'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -76,5 +76,10 @@ collectChangedFiles (close.ts:343-402) ahora añade un tercer git status --ignor
 created: 2026-09-10 20:50
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/138
+---
+
+created: 2026-09-10 20:58
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
