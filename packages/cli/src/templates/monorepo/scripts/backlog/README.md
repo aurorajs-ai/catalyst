@@ -373,6 +373,7 @@ Read  Grep  Glob  Edit(./**)  Write(./**)  Agent  Skill  TodoWrite
 Bash(git status:*)  Bash(git diff:*)  Bash(git log:*)  Bash(git show:*)
 Bash(git rev-parse:*)  Bash(git symbolic-ref:*)
 Bash(openspec:*)  Bash(catalyst:*)
+Bash(pnpm cli:build:*)  Bash(node packages/cli/bin/run.js:*)
 Bash(pnpm --filter * test)  Bash(pnpm --filter * test *)
 Bash(pnpm --filter * exec prettier --check)  Bash(pnpm --filter * exec prettier --check *)
 Bash(pnpm --filter * exec tsc --noEmit)  Bash(pnpm --filter * exec tsc --noEmit *)
@@ -386,15 +387,59 @@ needs to BE one (it delegates to sub-agents and reads skills by path) — under
 is not a restricted worker, it is a worker that cannot open a file. The commands are what a frontier
 orchestrator's job actually needs: inspect the tree it works in (read-only `git` verbs — none of them
 stages, commits, moves a branch or discards a file), run the SDD flow (`openspec`), run the generator
-(`catalyst`), verify its own work in a workspace (a scoped test, Prettier's `--check`,
-`tsc --noEmit`), and evolve a workspace's Drizzle schema OFFLINE (`db:generate`/`db:check` — both diff
-`*.schema.ts` against the last `snapshot.json`; neither touches a database, per
-`catalyst-schema-migrations`). **No granted command runs a script out of the tree the worker can write to** — no
-`node`, `tsx`, `npx`, bare `pnpm run` or `pnpm test:` rule — which is the property that makes the
-`Edit`/`Write` allowance over `scripts/**` safe (see the deny section below). `launch.test.ts` holds
-that as an assertion over the shipped file, not as a comment.
+(`catalyst`, plus `Bash(pnpm cli:build:*)`/`Bash(node packages/cli/bin/run.js:*)` — T-48, see below —
+which build and run it FROM THE SLOT'S OWN SOURCES, unlike `catalyst:*`'s globally-linked binary),
+verify its own work in a workspace (a scoped test, Prettier's `--check`, `tsc --noEmit`), and evolve a
+workspace's Drizzle schema OFFLINE (`db:generate`/`db:check` — both diff `*.schema.ts` against the
+last `snapshot.json`; neither touches a database, per `catalyst-schema-migrations`). **Two granted
+commands run a script out of the tree the worker can write to** — the two named above, each anchored
+to a fixed path inside `packages/cli/`, never a bare `node`/`tsx`/`npx`/`pnpm run` rule and never
+reaching `scripts/**` (see "T-48: two named exceptions" below for the full reasoning, including why
+the close's scope check is not a barrier here — `packages/cli/dist/` is gitignored). Every OTHER
+granted command still runs no script out of the tree the worker can write to; `launch.test.ts` holds
+that, and the two named exceptions, as assertions over the shipped file, not as comments.
 
-It used to be the project's own list, subtracted from: `launch.ts` read `.claude/settings.json`'s 43
+**T-48: two named exceptions, not a widened prefix.** `Bash(node packages/cli/bin/run.js:*)` runs the
+CLI's entry point; `Bash(pnpm cli:build:*)` runs its `tsc -b` build
+(`packages/cli/package.json`'s own `build` script). Both execute whatever the worker has written into
+`packages/cli/` by the time either runs, which the lane's own `Write(./**)` already lets it do. Three
+things are true about that trade:
+
+- The global `catalyst` binary is a cmd-shim resolving to a globally-LINKED package that is itself a
+  symlink to the MAIN checkout's `packages/cli` — so it can never verify a schema/template change the
+  worker made in THIS slot, which is why the two exceptions are anchored to files inside the slot
+  instead. Running the main checkout's code was ALSO a security property — that code the worker
+  cannot edit — and these two exceptions trade it away on purpose.
+- The exposure is not new, but it is NARROWER than what these two rules grant. `pnpm cli:test` (bare,
+  no file argument) is an accepted `Test command:` grammar (`ALLOWED_TEST_SCRIPT`,
+  `guards.ts`'s `resolveTestCommand`) that matches the project's OWN `Bash(pnpm cli:test:*)` rule
+  exactly — no permission conflict, unlike the WITH-an-argument form (see "Test commands that
+  conflict with the project allow list" above) — and that grant already resolves through
+  `packages/cli/package.json`'s own `test` script, which this lane already lets the worker edit. But
+  that grant is PER LAUNCH, and only when THAT task declared it as its own test command; the two T-48
+  rules are PERMANENT on every frontier launch, whatever the task declares. Same package, not the
+  same exposure.
+- There is no detector for this surface, and the close's scope check is not one. The scope check and
+  the PR's human-review mark (`HUMAN_REVIEW_PATHS`) only see VERSIONED files —
+  `close.ts`'s `collectChangedFiles` runs `git diff --name-only` and `git status --porcelain
+  --untracked-files=all`, neither with `--ignored`. `packages/cli/dist/` is gitignored
+  (`packages/cli/.gitignore`), and both exceptions invoke code that loads `dist/`, not `src/` — so a
+  worker can write a payload there, run it through either grant, and leave a diff with no trace of
+  it: no scope-check hit, no review mark. The grant is accepted anyway because the SAME leak already
+  exists via the declared `Test command:` (see "the standing hole this dispatcher has always had"
+  below) — not because anything here contains it. T-49 tracks closing this gap.
+
+`Bash(pnpm --dir packages/cli install:*)` is deliberately NOT granted, and must not be added: its
+`:*` suffix admits a second `--dir` after the first, and pnpm keeps the LAST one, so the rule would
+grant `pnpm install` at ANY path on disk, not just `packages/cli` — including the main checkout the
+dispatcher itself runs from. Measured 2026-09-10: `pnpm --dir packages/cli install --dir /tmp/absent
+--dry-run` fails on `/tmp/absent`, not on `packages/cli`. `packages/cli` stays
+deliberately not a workspace member (root `CLAUDE.md`, D8), so its one-time `pnpm --dir packages/cli
+install` per worktree remains a manual, interactive step (`scripts/worktree-link.sh` / the Worktree
+Gate), never a standing frontier grant. `guards.ts` independently refuses `install` as a declared
+`Test command:` script for the same class of reason (`ALLOWED_TEST_SCRIPT`).
+
+It used to be the project's own list, subtracted from: `launch.ts` read `.claude/settings.json`'s 44
 `permissions.allow` rules at launch and dropped the dangerous ones by command prefix. The reasoning
 was that the rules people maintain should stay one list rather than being copied into a second one
 that drifts — but an inherited list is a moving target, and a SUBTRACTION over it reopens with every
@@ -413,7 +458,7 @@ launch guard asks for CAPABILITIES, not for a non-empty list: `assertLaneGrantsF
 unless the merged allow list carries at least one read rule (`Read`) and at least one write rule
 (`Edit`/`Write`, bare or path-scoped), and the task is blocked with that reason rather than burning
 an attempt on a worker that discovers mid-run it cannot write. "Non-empty" was the wrong
-question — 43 `Bash` rules satisfy it.
+question — 42 `Bash` rules satisfy it.
 
 **But the launch is not the only source of `allow`.** The frontier lane passes
 `--setting-sources user,project`: this worker runs the FULL harness and needs the project's hooks.
@@ -526,8 +571,8 @@ own (`Edit`, `Edit(**)`, `Edit(./**)`) blocks the task unless the lane grants th
 one grant that does reach outside the slot. Without the tag it read as covered by `Edit(./**)`, an
 artefact of the `./` normalization, and the worker got `$HOME` silently.
 
-What that denies out, measured against the shipped project file — 42 rules loaded, 30 denied, 12
-already covered by the lane: `Bash(fd:*)`, `Bash(find:*)`,
+What that denies out, measured against the shipped project file — 44 rules loaded, 30 denied, 14
+already covered by the lane (T-48's two generator rules among them): `Bash(fd:*)`, `Bash(find:*)`,
 `Bash(grep:*)`, the staging/committing/discarding git verbs, `Bash(gh auth:*)`/`Bash(gh pr:*)`,
 `Bash(npm run format:*)`, `Bash(npm test:*)`, the three `npx` rules, `Bash(eslint:*)`, the
 `pnpm exec` pair, every `Bash(pnpm test:…)` / `Bash(pnpm cli:test:*)` / `Bash(pnpm br:validate:*)` /
@@ -641,12 +686,15 @@ list (`SLOT_EXECUTED_PATHS`) re-checking both `.claude/settings*.json` against t
 regardless of what the permission rule matched. `scripts/backlog/` is SOFT now (T-31) — admitted, and
 marking the pull request for human review, rather than re-checked as a violation.
 `scripts/**` stays writable, and it is safe BECAUSE no granted command
-executes it: the allow list carries no `node`, `tsx`, `npx`, `pnpm test:` or bare `pnpm run` rule, so
-the pair is a permission to EDIT a script, never to run one — with two exceptions the CLOSE creates,
-not the worker: `scripts/packager/` (spawned by the mirror regeneration) and `scripts/harness-rules/`
-(run by the barrels lint), which is why both are on the close's hard list. `launch.test.ts` compares
-the FULL deny lists against that allowance set, so the wider lane can never again be guarded less by
-omission.
+executes ANYTHING UNDER IT: the allow list's two runners that reach outside `--filter`ed workspaces —
+`Bash(node packages/cli/bin/run.js:*)` and `Bash(pnpm cli:build:*)`, T-48's two named exceptions to
+the rule below — are anchored to `packages/cli/`, never to `scripts/`, so the pair over `scripts/**`
+stays a permission to EDIT a script, never to run one — with two exceptions the CLOSE creates, not
+the worker: `scripts/packager/` (spawned by the mirror regeneration) and `scripts/harness-rules/`
+(run by the barrels lint), which is why both are on the close's hard list. Outside those two paths,
+the allow list carries no `node`, `tsx`, `npx`, `pnpm test:` or bare `pnpm run` rule at all.
+`launch.test.ts` compares the FULL deny lists against that allowance set, so the wider lane can never
+again be guarded less by omission.
 
 Those allowances are NARROWED, not blanket, in the settings file the frontier lane SHIPS. The
 frontier lane replaces the local lane's `.claude/**` deny with an ALLOW on the executable corners
