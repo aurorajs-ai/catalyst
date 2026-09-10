@@ -25,7 +25,6 @@
  *     recorded call order, never the reverse (design.md decision (k)).
  */
 import {
-  type DeclaredBranchLookup,
   HUMAN_REVIEW_PATHS,
   LOCAL_FORBIDDEN_PATHS,
   matchesAnyPathPattern,
@@ -232,24 +231,18 @@ export function checkScope(input: CheckScopeInput): ScopeCheckResult {
  * remote-tracking form below.
  *
  * Delegates to `guards.ts`'s `taskBaseBranch` — the ONE place this naming convention lives, per
- * T-14 (2026-09-08) and T-15 (2026-09-09, the declared-branch chain). This function used to compute
- * `task/<parentId>` on its own, and `slots.ts`'s branch resolution used to compute its OWN answer
- * independently; T-4.1 measured the two silently disagreeing on a subtask whose parent branch was
- * not yet pushed (`slots.ts` fell back to `origin/main`, this function kept assuming
- * `task/<parentId>` regardless), producing a `scope-check-failed` diffing against a ref dispatch
- * never created. `guards.ts`'s pre-launch guard (`checkParentBranchOnRemote`) now refuses that
- * dispatch before a slot is ever taken, so this function no longer needs to check the remote itself
- * — by the time a close runs, the branch is guaranteed to exist — but it MUST keep consulting the
- * same naming function `slots.ts` does, so the two can never diverge again.
- *
- * `tasksById` defaults to `{}` (no parent lookup in hand) rather than being required: every EXISTING
- * caller that predates the declared-branch chain keeps resolving `task/<parentId>`, exactly as
- * before — never a silently wrong answer, since an absent lookup reads the same as a parent that
- * declared nothing. The two REAL close call sites (`dispatch.ts`'s `buildCloseRunners`) pass the
- * board's actual `tasksById`.
+ * T-14 (2026-09-08). This function used to compute `task/<parentId>` on its own, and `slots.ts`'s
+ * branch resolution used to compute its OWN answer independently; T-4.1 measured the two silently
+ * disagreeing on a subtask whose parent branch was not yet pushed (`slots.ts` fell back to
+ * `origin/main`, this function kept assuming `task/<parentId>` regardless), producing a
+ * `scope-check-failed` diffing against a ref dispatch never created. `guards.ts`'s pre-launch guard
+ * (`checkParentBranchOnRemote`) refuses that dispatch before a slot is ever taken, so this function
+ * no longer needs to check the remote itself — by the time a close runs, the branch is guaranteed to
+ * exist — but it MUST keep consulting the same naming function `slots.ts` does, so the two can never
+ * diverge again.
  */
-export function resolveBaseBranch(task: Task, tasksById: DeclaredBranchLookup = {}): string {
-  return taskBaseBranch(task, tasksById);
+export function resolveBaseBranch(task: Task): string {
+  return taskBaseBranch(task);
 }
 
 /**
@@ -259,8 +252,8 @@ export function resolveBaseBranch(task: Task, tasksById: DeclaredBranchLookup = 
  * A subtask still measures against its PARENT's branch — diffing a child against `main` would
  * report every file the parent already changed as this child's scope violation.
  */
-export function resolveBaseRef(task: Task, tasksById: DeclaredBranchLookup = {}): string {
-  return `origin/${resolveBaseBranch(task, tasksById)}`;
+export function resolveBaseRef(task: Task): string {
+  return `origin/${resolveBaseBranch(task)}`;
 }
 
 // ── Scope check over the REAL diff ─────────────────────────────────────────────
@@ -312,7 +305,7 @@ function parsePorcelainPaths(output: string): string[] {
 
 /**
  * Runs the close's mechanical scope verification against the slot's real changes and feeds them to
- * `checkScope`. Two git reads, unioned, because either one alone leaves a hole:
+ * `checkScope`. Three git reads, unioned, because any one alone leaves a hole:
  *
  *   - `git diff --name-only -z <base>...HEAD` covers what the attempt COMMITTED. Three dots, not
  *     two: `...` compares against the merge base, so commits that landed on `base` after the
@@ -331,6 +324,10 @@ function parsePorcelainPaths(output: string): string[] {
  *     successful attempt leaves everything in the working tree — checking HEAD alone would let a
  *     scope violation through by simply not committing it, and an untracked new file never appears
  *     in a `git diff` under any flags.
+ *   - the same `status` call, scoped to `IGNORED_SCAN_PATHS` and with `--ignored` added, covers what
+ *     neither of the two above can see at all: a write under a path the repo's OWN `.gitignore`
+ *     hides (T-49). Deliberately NOT a blanket `--ignored` over the whole tree — see
+ *     `IGNORED_SCAN_PATHS`'s doc comment for the 138184-entry volume that was measured and rejected.
  *
  * A `git` failure fails the check rather than passing it: an unverifiable diff is exactly the case
  * design.md decision (i) refuses to trust ("the 4-bit probe produced scope creep while reporting
@@ -342,8 +339,37 @@ export interface CollectChangedFilesInput {
 }
 
 /**
- * Every repo-relative path this attempt produced: what it COMMITTED (`<base>...HEAD`) plus what it
- * left dirty or untracked. Exported because the mechanical triad scopes its Prettier and barrels
+ * Where a THIRD, gitignore-aware git read is scoped (T-49). Neither the `diff` half above nor the
+ * plain `status` half carries `--ignored`, so a write under a gitignored path never reached
+ * `changedFiles` at all — measured incident: `packages/cli/.gitignore` hides `dist/`, and
+ * `packages/cli/bin/run.js` LOADS `dist/`, not `src/`, so a worker that wrote its payload there and
+ * ran it left a clean diff: no scope-check hit, no human-review mark, no trace in a `Blocked`
+ * comment.
+ *
+ * The obvious fix — add `--ignored` to the plain `status` call, repo-wide — was measured and
+ * rejected (2026-09-10, this checkout): `git status --porcelain -z --untracked-files=all --ignored`
+ * with no pathspec returned 138184 entries, almost all of it pre-existing `node_modules/` content
+ * installed at slot PROVISIONING (every dispatched attempt gets a `pnpm install` before it starts,
+ * per the root `CLAUDE.md`'s dispatched-worker section) and therefore not written by the attempt at
+ * all — plus `backend/.env` and `backend/.keys` surfacing as "changed" simply for existing. That
+ * volume, repeated on every close of every task, and those two paths landing in a changed-files list
+ * at all, is worse than the hole it closes.
+ *
+ * A pathspec-scoped `--ignored` read avoids both: `git status --ignored -- packages/cli/dist` reads
+ * ONLY that gitignored subtree, so the reachable answer stays "did this attempt touch the one
+ * directory the incident named", never "list everything gitignored in the repo". `node_modules/`
+ * stays deliberately OUT of this list: it is already `SLOT_EXECUTED_PATHS`-hard, and the one attack
+ * this scan exists to catch there — a worker `git add -f`-ing a tampered dependency — already
+ * surfaces in the plain `diff`/`status` halves above, since a forced add overrides the ignore rule
+ * that hides it. Scoping this list to it too would buy nothing but the 138184-entry regression just
+ * measured.
+ */
+const IGNORED_SCAN_PATHS: readonly string[] = ['packages/cli/dist'];
+
+/**
+ * Every repo-relative path this attempt produced: what it COMMITTED (`<base>...HEAD`), what it left
+ * dirty or untracked, and what it wrote under a gitignored path this module knows to watch
+ * (`IGNORED_SCAN_PATHS`, T-49). Exported because the mechanical triad scopes its Prettier and barrels
  * runs to exactly this set — running them repo-wide fails every attempt on someone else's diff.
  * Throws on a git failure; the callers turn that into a mechanical failure with the reason.
  */
@@ -361,7 +387,18 @@ export function collectChangedFiles(input: CollectChangedFilesInput): string[] {
   const dirty = parsePorcelainPaths(
     input.runGit(['status', '--porcelain', '-z', '--untracked-files=all']),
   );
-  return [...new Set([...committed, ...dirty])];
+  const ignored = parsePorcelainPaths(
+    input.runGit([
+      'status',
+      '--porcelain',
+      '-z',
+      '--untracked-files=all',
+      '--ignored',
+      '--',
+      ...IGNORED_SCAN_PATHS,
+    ]),
+  );
+  return [...new Set([...committed, ...dirty, ...ignored])];
 }
 
 /** `runScopeCheck`'s return, widened with the soft-list files `dispatch.ts`'s `openPr` runner reads (T-31). */
@@ -644,12 +681,6 @@ export interface BuildPrCreateArgsInput {
    * behaviour this function had before `composePrBody` existed.
    */
   taskText?: string;
-  /**
-   * The board's task lookup, for `resolveBaseBranch`'s `--base` resolution — a subtask's parent may
-   * have DECLARED a real branch (T-15). Omitted falls back to `resolveBaseBranch`'s own default
-   * (`task/<parentId>`), the pre-T-15 behaviour.
-   */
-  tasksById?: DeclaredBranchLookup;
   /** `lanes.json`'s `attempts` cap, shown alongside the attempt number in the composed body. */
   maxAttempts?: number;
   /**
@@ -1048,7 +1079,7 @@ export function buildPrCreateArgs(input: BuildPrCreateArgsInput): string[] {
     'pr',
     'create',
     '--base',
-    resolveBaseBranch(input.task, input.tasksById),
+    resolveBaseBranch(input.task),
     '--head',
     input.branch,
     '--title',

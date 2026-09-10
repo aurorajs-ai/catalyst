@@ -3,10 +3,10 @@ id: T-15
 title: >-
   La rama del padre se deduce del identificador, y un padre interactivo no la
   tiene
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-08 15:33'
-updated_date: '2026-09-09 17:32'
+updated_date: '2026-09-10 17:30'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -19,7 +19,7 @@ references:
   - 'https://github.com/avvale/aurora-catalyst/pull/123'
 priority: high
 type: bug
-ordinal: 1000
+ordinal: 750
 ---
 
 ## Description
@@ -89,6 +89,22 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 created: 2026-09-09 17:32
 ---
 Done escrito a mano revertido a In Progress: la rama task/T-15 existe pero GitHub no reporta su PR como mergeada (estado: sin PR).
+---
+
+created: 2026-09-10 15:52
+---
+Done escrito a mano revertido a In Progress: la rama task/T-15 existe pero GitHub no reporta su PR como mergeada (estado: sin PR).
+---
+
+created: 2026-09-10 17:30
+---
+Done a mano, tercera vez, ahora sin rama que lo revierta. El trabajo se fusionó en la PR #123 (merge `750dbb0e0`, commit `eed864e31`) desde la rama `fix/parent-branch-resolution` de una sesión interactiva.
+
+Las dos reversiones anteriores las causó la rama `task/T-15`, viva en el remoto con un solo commit vacío (`4152baaf3 chore(t-15): wip dispatcher auto-save`) del intento headless que se bloqueó. El paso 7 de `maintenance.ts:998` deduce la rama con `branchFor(task.id)`, la encontraba sin PR y deshacía el Done. La limpieza tampoco la borraba: `branchHasUnmergedCommits` veía ese commit y se negaba.
+
+Rama borrada en local y en el remoto, verificado que no era ancestro del merge. Un Done sin rama lo salta el paso 7.
+
+Causa de fondo abierta: `maintenance.ts` sigue deduciendo la rama del identificador, el mismo defecto que esta tarea arregló en `guards.ts`. No lee la línea `Branch:` que introdujo la PR #123.
 ---
 <!-- COMMENTS:END -->
 

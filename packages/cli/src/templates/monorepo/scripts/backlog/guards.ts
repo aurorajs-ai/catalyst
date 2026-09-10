@@ -1,6 +1,6 @@
 /**
- * guards.ts — the nine dispatch guards over a selected `Queued` task (the original six, plus
- * guards 1b, 1c and 4b, added after the fact — see their own doc comments).
+ * guards.ts — the ten dispatch guards over a selected `Queued` task (the original six, plus
+ * guards 1b, 1c, 1d and 4b, added after the fact — see their own doc comments).
  *
  * Implements `specs/backlog-task-dispatcher/spec.md` — "Dispatch guards over the selected task",
  * "Lane capacity caps" — and `specs/headless-harness-execution/spec.md` — "Security paths
@@ -10,7 +10,7 @@
  * Pure function, no filesystem or process access: `evaluateGuards` takes the already-loaded task,
  * board (for dependency lookups) and slot registry, and returns one of three outcomes —
  * `launch`, `wait` (leave `Queued`, re-evaluate next pass), or `block` (move to `Blocked` with a
- * cause and a user-facing Spanish comment, since the board is in Spanish). The nine guards run in
+ * cause and a user-facing Spanish comment, since the board is in Spanish). The ten guards run in
  * a FIXED order and the first one that fires wins — later guards are never evaluated once an
  * earlier one has decided the outcome (see the "evaluation order" tests in `guards.test.ts`).
  *
@@ -19,7 +19,7 @@
  * one Bash grant, and `close.ts` runs it as the triad's last check; and the split path criteria
  * (T-31), which live HERE and not in `close.ts` so that dependency stays one-way — the close already
  * reads this module for `SECURITY_PATH_PATTERNS`, and pre-launch validation is upstream of the close
- * by definition. The four lists have DIFFERENT readers, and which reads which is load-bearing:
+ * by definition. The five lists have DIFFERENT readers, and which reads which is load-bearing:
  *
  *   - `SLOT_EXECUTED_PATHS` + `SLOT_EXECUTED_BASENAMES` (hard) — read by BOTH guard 1c (against the
  *     task's DECLARED files, before a slot is spent) and `close.ts`'s `checkScope` (against the real
@@ -30,6 +30,11 @@
  *   - `LOCAL_FORBIDDEN_PATHS` (the hard list plus the local lane's extras) — read by `checkScope`'s
  *     local branch ONLY. Guard 1c does not extend to the extras either (design.md Non-Goals), so a
  *     `lane:local` task declaring `scripts/foo.ts` is still discovered at close.
+ *   - `CLAUDE_DIR_SEGMENTS` (T-44) — read by guard 1d ONLY, never by `checkScope`. There is no real
+ *     diff for `checkScope` to check it against: `--permission-mode dontAsk` denies the write
+ *     outright, on EITHER lane, so a `.claude` path a task did not think to declare can never reach
+ *     the close as a changed file in the first place — this list exists purely to save a worker the
+ *     wasted attempt of discovering that refusal after a slot is already spent.
  */
 import {
   TASK_STATUS,
@@ -215,6 +220,45 @@ export const SLOT_EXECUTED_BASENAMES: readonly string[] = ['CLAUDE.md'];
 export const HUMAN_REVIEW_PATHS: readonly string[] = ['scripts/backlog/', 'packages/cli/'];
 
 /**
+ * HARD, for a reason ORTHOGONAL to every list above: not because something inside the slot
+ * executes or reads the file, but because the harness itself refuses the write outright. A
+ * dispatched worker runs under `--permission-mode dontAsk` (`launch.ts`). Under that mode, an
+ * Edit/Write on ANY path carrying a `.claude/` segment is DENIED with `decision_reason_type:
+ * mode`, under EVERY permission rule shape tried: an `Edit(./**)`-style relative glob, a bare
+ * `Edit(**)`, a `.claude/`-scoped double-star glob at the root and nested under `skills`, the
+ * exact relative path, and the exact absolute path — measured 2026-09-10 with `claude -p` probes
+ * on a temporary repo. Two controls PASS with the relative glob on the same run
+ * (`sub/plain/a.md`, `sub/.hidden/a.md`), so the trigger is the NAME `.claude`, not "hidden
+ * directory" or "outside a lane's grant" — a lane's own `.claude/` allowances
+ * (`frontier.settings.json`'s `Edit`/`Write` on `.claude/hooks/`, `.claude/scripts/` and the two
+ * settings files — see the README's "Lane profiles") are exactly as denied as anything else under
+ * `.claude/`. Real-world evidence: `.backlog/.dispatch/T-41/intento-1/stream.jsonl` holds
+ * three Edit/Write denials on `frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md`
+ * and one successful Edit on `frontend/src/main.ts`, in the same run with the same allow list.
+ *
+ * Consequently: no lane settings change can fix this — a task whose work reaches a `.claude/`
+ * path can only be done in an interactive session. `checkDeclaredClaudeDirPath` (guard 1d) refuses
+ * a task that DECLARES one before a slot is ever taken, mirroring guard 1c
+ * (`checkDeclaredSlotExecutedPath`) above in shape — a list, a check function, a block reason, a
+ * comment builder — but not in cause: guard 1c blocks because the close EXECUTES or READS the
+ * file, this blocks because the harness never lets the write happen at all, on EITHER lane.
+ *
+ * Matched by PATH SEGMENT, not by substring — `matchesPathSegment` below, a sibling of
+ * `matchesBasename` split the same way, generalized from "the last component" to "any component".
+ * `declarationReachesPathPattern` (guard 1c's matcher) was measured wrong for this list (T-44
+ * round 2): its substring direction (`declared.includes('.claude/')`) requires the trailing slash,
+ * so a nested directory declared WITHOUT one — `frontend/.claude`, the exact shape T-41 used —
+ * matched neither direction and sailed through; and the same substring direction produces a false
+ * POSITIVE on `notes.claude/file.md`, which carries no `.claude` segment at all. A segment
+ * comparison has neither failure mode: split the declaration on `/` and compare each component
+ * whole, so `frontend/.claude`, `frontend/.claude/skills` and `.claude` all reach `.claude`
+ * (root-level or nested, with or without a trailing slash), while `notes.claude/` and
+ * `my.claude-notes/` do not (`.claude` is not one of their components). The entry itself carries no
+ * trailing slash for the same reason — it names a SEGMENT, not a path prefix.
+ */
+export const CLAUDE_DIR_SEGMENTS: readonly string[] = ['.claude'];
+
+/**
  * Forbidden for the LOCAL lane, on top of `SLOT_EXECUTED_PATHS`: everything that RUNS during the
  * close or governs what the worker may do. The lane settings deny writes to these paths already,
  * but a permission rule is one mechanism and this is the second: a rule that silently fails to match
@@ -245,6 +289,20 @@ export function matchesAnyPathPattern(file: string, patterns: readonly string[])
 export function matchesBasename(file: string, basenames: readonly string[]): boolean {
   const basename = file.slice(file.lastIndexOf('/') + 1).toLowerCase();
   return basenames.some((name) => name.toLowerCase() === basename);
+}
+
+/**
+ * Sibling of `matchesBasename` above, generalized from "the last path component" to "any
+ * component": splits `value` on `/` and compares each piece WHOLE against `segments`, case
+ * insensitively. Guard 1d (`checkDeclaredClaudeDirPath`) reads this rather than
+ * `declarationReachesPathPattern`'s substring matching, which cannot express "this exact
+ * component" — see `CLAUDE_DIR_SEGMENTS`'s doc comment for the two failure modes that forced the
+ * split (a nested directory declared without a trailing slash sailing through; a bare substring
+ * hit inside an unrelated name).
+ */
+export function matchesPathSegment(value: string, segments: readonly string[]): boolean {
+  const parts = value.toLowerCase().split('/');
+  return segments.some((segment) => parts.includes(segment.toLowerCase()));
 }
 
 /**
@@ -400,71 +458,40 @@ export function resolveTestCommand(declared: string | null): TestCommandResoluti
   return { kind: 'ok', command, args };
 }
 
-// ── Subtask base branch: the ONE place a task's base is named (T-14 → T-15) ──────
+// ── Subtask base branch: the ONE place a task's base is named (T-14) ──────
 //
 // A subtask branches from, and its close diffs and opens its PR against, its PARENT's branch —
 // never `main` directly (design.md decision (e): the parent integrates to `main` with ONE PR, so
-// `main` never holds half a decomposed change). `taskBaseBranch` names that base; `resolveTaskBase`
+// `main` never holds half a decomposed change). `taskBaseBranch` names that base as a pure
+// deduction from the parent's id — `task/<parentId>` (`main` for a top-level task); `resolveTaskBase`
 // wraps it with the remote-existence check.
 //
-// The base is no longer DEDUCED from the parent's id alone (T-14's `task/<parentId>` naming) — it
-// is RESOLVED through a three-step chain (T-15, 2026-09-09), because a parent worked in an
-// INTERACTIVE session does not live on `task/<id>` at all: it lives on a conventional-commit branch
-// (`feat/…`, `fix/…`, `refactor/…`), per the root `CLAUDE.md`'s Worktree Gate, and `task/<id>` then
-// never exists — so the old deduction blocked every subtask of such a parent permanently.
-//
-//   1. The parent's OWN declared branch (`Task.declaredBranch`, `task-view.ts`'s
-//      `parseDeclaredBranch` reading its "Branch:" description line — see
-//      `catalyst-backlog/SKILL.md`). Written by the person who created the parent's worktree
-//      branch; nothing here parses a description a second time — `tasksById[task.parentId]` is
-//      handed a task the caller already loaded, and this module only reads the field off it.
-//   2. No declaration → the T-14 convention, `task/<parentId>`, exactly as before.
-//   3. Neither branch exists on the remote → `missing-parent-branch`, naming every remote branch
-//      whose name MENTIONS the parent's id as a whole token (`candidateBranches` below) — never a
-//      plain substring match, since `T-1` is a literal substring of `T-15`, `T-19`, `T-100`, and a
-//      naive match would propose a sibling subtask's branch as if it were the parent's own.
+// The root `CLAUDE.md`'s Worktree Gate mandates `task/T-nn` for any task that exists on the board,
+// interactive or dispatched (T-52), so this deduction is the base — never something a parent
+// declares. `missing-parent-branch` fires when that branch is not (yet) on the remote, naming every
+// remote branch whose name MENTIONS the parent's id as a whole token (`candidateBranches` below) —
+// never a plain substring match, since `T-1` is a literal substring of `T-15`, `T-19`, `T-100`, and
+// a naive match would propose a sibling subtask's branch as if it were the parent's own.
 //
 // `close.ts`'s `resolveBaseBranch`/`resolveBaseRef` call `taskBaseBranch` directly: by the time
 // either runs, `checkParentBranchOnRemote` below has already refused a subtask whose base is
 // missing, so there is nothing left to check. `slots.ts`'s `resolveBranch` calls `resolveTaskBase`
 // instead, because it is the one place that actually runs `git checkout` against the answer and
-// must fail loudly — not silently — if that invariant is ever violated.
-//
-// T-4.1 (2026-09-08) measured what happens without a single shared answer: `slots.ts` fell back to
-// `origin/main` on its own when a subtask's parent branch was not yet on the remote (its own doc
-// comment recorded why — a `checkout` against a missing ref used to take the whole pass down AFTER
-// the slot was already taken), while `close.ts` kept assuming `task/<parentId>` regardless. The
-// worker finished correctly, on `origin/main`, and the close then failed `scope-check-failed`
-// diffing against `origin/task/T-4` — a ref dispatch never created. One frontier run lost to two
-// functions quietly disagreeing. `checkParentBranchOnRemote` removes the REASON `slots.ts`'s
-// fallback existed for — a missing parent branch is now refused before a slot is ever taken — so
-// the fallback is gone rather than kept as a second, divergent answer.
-
-/** The lookup every caller of `taskBaseBranch`/`resolveTaskBase` hands in: the board's task map, or
- *  the minimal slice of it a test fixture needs — only `declaredBranch` is ever read off an entry. */
-export type DeclaredBranchLookup = Readonly<Record<string, Pick<Task, 'declaredBranch'>>>;
+// must fail loudly — not silently — if that invariant is ever violated. This module is the ONE
+// place that names a task's base, so the two can never disagree: T-4.1 (2026-09-08) measured the
+// cost of letting them — a subtask finished correctly on a branch its close then diffed against a
+// different one, `scope-check-failed` against a ref dispatch never created, a whole frontier run
+// lost to two functions computing two independent answers to the same question.
 
 /**
- * The naming convention: the parent's DECLARED branch when it named one, `task/<parentId>` when it
- * did not, or `main` for a top-level task. No remote check — see `resolveTaskBase` for that.
- *
- * `||`, not `??`: an entry whose `declaredBranch` is `''` reads the same as one that is `null` or
- * `undefined`. `task-view.ts`'s `parseDeclaredBranch` never actually PRODUCES `''` — an empty or
- * whitespace-only "Branch:" value already normalizes to `null` there (fix round B1, 2026-09-09;
- * before that fix, `\s*(.+)` on a blank "Branch:" line silently swallowed the NEXT description line
- * instead of capturing an empty string, so this `||` was guarding an input that could never arrive).
- * `||` stays here anyway as the second line of defense for a `DeclaredBranchLookup` entry built by
- * hand — a test fixture, or any future caller that does not route through the real parser — so this
- * function cannot be handed an empty string and resolve a base that is itself the empty string.
+ * The naming convention: `task/<parentId>` for a subtask, `main` for a top-level task. No remote
+ * check — see `resolveTaskBase` for that.
  */
-export function taskBaseBranch(
-  task: Pick<Task, 'parentId'>,
-  tasksById: DeclaredBranchLookup,
-): string {
+export function taskBaseBranch(task: Pick<Task, 'parentId'>): string {
   if (!task.parentId) {
     return 'main';
   }
-  return tasksById[task.parentId]?.declaredBranch || `task/${task.parentId}`;
+  return `task/${task.parentId}`;
 }
 
 export type TaskBaseResolution =
@@ -497,14 +524,13 @@ function candidateBranches(taskId: string, remoteBranches: readonly string[]): r
  * task (no parent) is always `ok`, since `main` is assumed to exist; a subtask is `ok` only when the
  * branch `taskBaseBranch` names is actually on the remote. Otherwise `missing-parent-branch`, with
  * `candidates` naming every OTHER remote branch that mentions the parent's id, for a person to pick
- * from — step 3 of the resolution chain (see this file's header comment above).
+ * from — the remote-existence half of the two-step resolution this file's header describes.
  */
 export function resolveTaskBase(
   task: Pick<Task, 'parentId'>,
-  tasksById: DeclaredBranchLookup,
   remoteBranches: readonly string[],
 ): TaskBaseResolution {
-  const branch = taskBaseBranch(task, tasksById);
+  const branch = taskBaseBranch(task);
   if (!task.parentId || remoteBranches.includes(branch)) {
     return { kind: 'ok', branch };
   }
@@ -800,6 +826,7 @@ export const GUARD_BLOCK_REASON = {
   SECURITY_PATH_ON_LOCAL: 'security-path-on-local',
   ATTEMPTS_EXHAUSTED: 'attempts-exhausted',
   SLOT_EXECUTED_PATH: 'slot-executed-path',
+  CLAUDE_DIR_PATH: 'claude-dir-path',
 } as const;
 
 export type GuardBlockReason = (typeof GUARD_BLOCK_REASON)[keyof typeof GUARD_BLOCK_REASON];
@@ -809,13 +836,6 @@ export const GUARD_WAIT_REASON = {
   NO_FREE_SLOT: 'no-free-slot',
   /** This task's OWN slot still holds work that never reached the remote — see guard 6. */
   PUSH_PENDING: 'push-pending',
-  /**
-   * Guard 4b: this task's PARENT is absent from an INCOMPLETE board read (`Board.complete === false`
-   * and `board.tasksById[task.parentId]` undefined) — the parent's real base branch could not be
-   * determined THIS pass, not "the parent has none". Re-evaluated next pass once a complete read
-   * names it, same as `dependency-not-done`.
-   */
-  PARENT_READ_INCOMPLETE: 'parent-read-incomplete',
 } as const;
 
 export type GuardWaitReason = (typeof GUARD_WAIT_REASON)[keyof typeof GUARD_WAIT_REASON];
@@ -953,6 +973,44 @@ function checkDeclaredSlotExecutedPath(task: Task): GuardResult | null {
     : null;
 }
 
+function claudeDirPathComment(file: string): string {
+  return (
+    `Bloqueado: la tarea declara "${file}", una ruta bajo un segmento ".claude". Con ` +
+    '--permission-mode dontAsk (el modo del dispatch), el harness deniega CUALQUIER Edit/Write que ' +
+    'alcance una ruta con ese segmento, bajo cualquier forma de regla de permisos probada — ningún ' +
+    'cambio en los settings del lane lo soluciona (medido 2026-09-10, ver ' +
+    '`scripts/backlog/README.md`, "Forbidden paths, split by mechanism"). ' +
+    'Ese trabajo necesita una sesión interactiva — quita la entrada de "Files to touch:" y hazlo a mano.'
+  );
+}
+
+/**
+ * Guard 1d: on BOTH lanes, a task may not DECLARE a path carrying a `.claude` segment — the
+ * harness's own `--permission-mode dontAsk` refuses that Edit/Write outright (see
+ * `CLAUDE_DIR_SEGMENTS`'s doc comment for the measurement), so no lane settings change could ever
+ * make it actionable and no later guard's verdict — a free-slot wait, a parent-branch push — would
+ * be anything but misleading for it.
+ *
+ * Same SHAPE as guard 1c (`checkDeclaredSlotExecutedPath`) — a declared-path scan, a list, a check
+ * function, a block reason, a comment builder — but a different MATCHER, cause and list: guard 1c
+ * reads `declarationReachesPathPattern` (substring/containment) because it is about what the SLOT
+ * executes or reads, against a list of specific paths; this reads `matchesPathSegment` (whole path
+ * component) because it is about a bare directory NAME that can appear at any depth, and a
+ * substring match over that name both misses a nested declaration with no trailing slash and false
+ * positives on an unrelated name that merely contains it — see `CLAUDE_DIR_SEGMENTS`'s doc comment.
+ * No basename half either: `.claude` is a directory component, not a filename
+ * `SLOT_EXECUTED_BASENAMES`'s whole-name match would apply to.
+ *
+ * PLACED directly after guard 1c and before everything else, for the same reason guard 1c sits
+ * where it does: a task declaring a `.claude` path can never be dispatched, on either lane.
+ */
+function checkDeclaredClaudeDirPath(task: Task): GuardResult | null {
+  const offending = task.filesToTouch.find((file) => matchesPathSegment(file, CLAUDE_DIR_SEGMENTS));
+  return offending
+    ? block(GUARD_BLOCK_REASON.CLAUDE_DIR_PATH, claudeDirPathComment(offending))
+    : null;
+}
+
 /**
  * The two permission lists guard 1b compares, loaded by the CALLER (this module stays pure): every
  * `permissions.allow` rule this worker's settings sources contribute, and the whole surface the
@@ -1063,9 +1121,7 @@ function missingParentBranchComment(
     `Bloqueado: el padre de esta subtarea (${parentId}) no tiene rama publicada en el remoto ` +
     `(${branch} no existe en origin). El close diferencia el trabajo y abre el PR contra la rama del ` +
     'padre (design.md decisión (e)) — sin ella, el dispatch fallaría después de ya haber tomado un ' +
-    `slot. ${candidateLine} Declara la rama real del padre con una línea "Branch: <nombre>" en su ` +
-    `descripción (catalyst-backlog/SKILL.md), o crea y empuja ${branch} — la convención por defecto — ` +
-    'y vuelve a encolar esta subtarea.'
+    `slot. ${candidateLine} Crea y empuja ${branch} y vuelve a encolar esta subtarea.`
   );
 }
 
@@ -1102,28 +1158,14 @@ function missingParentBranchComment(
  * chain). That overlap is acceptable and left as is: both conditions need a person to resolve, and
  * the maintenance sweep retries the push independently of whatever this guard reports meanwhile.
  *
- * Fix round B4 (2026-09-09): before T-15's declared-branch chain, this guard never consulted the
- * board at all — `task/<parentId>` was a pure deduction from the id, so nothing here could be
- * wrong about a task the board failed to read. T-15 made this guard read `board.tasksById` for the
- * parent's `declaredBranch`, and that IS something a transient read failure can get wrong:
- * `dispatch.ts`'s `loadBoard` drops a task whose `backlog task view` threw and reports the whole
- * read `complete: false`, and `tasksById[parentId]` is `undefined` in EXACTLY that case too — not
- * only when the parent genuinely declares nothing. Blocking on the deduced fallback then would
- * instruct a person to push a branch that likely already exists. So the FIRST thing this guard
- * checks is narrower than "was the board complete": only when the board is incomplete AND this
- * task's own parent id is unresolved does it wait; a task whose parent WAS read, on an otherwise
- * incomplete board (some unrelated task's view failed), resolves exactly as it would on a complete
- * one.
+ * This guard reads no board state at all: `task.parentId` is the subtask's own field (always known
+ * once it is triaged), and `resolveTaskBase` below resolves purely against the live
+ * `remoteBranches` list. Nothing here can go stale the way a board read can — a `backlog task view`
+ * that threw this pass has no bearing on whether `task/<parentId>` is on the remote. That is why it
+ * carries no wait for an incomplete board read: there is no board read left to be incomplete.
  */
-function checkParentBranchOnRemote(
-  task: Task,
-  board: Board,
-  remoteBranches: readonly string[],
-): GuardResult | null {
-  if (task.parentId && board.complete === false && !(task.parentId in board.tasksById)) {
-    return wait(GUARD_WAIT_REASON.PARENT_READ_INCOMPLETE);
-  }
-  const resolution = resolveTaskBase(task, board.tasksById, remoteBranches);
+function checkParentBranchOnRemote(task: Task, remoteBranches: readonly string[]): GuardResult | null {
+  const resolution = resolveTaskBase(task, remoteBranches);
   if (resolution.kind === 'missing-parent-branch') {
     return block(
       GUARD_BLOCK_REASON.MISSING_PARENT_BRANCH,
@@ -1181,8 +1223,8 @@ function checkFreeSlot(
 // ── Entry point ───────────────────────────────────────────────────────────────
 
 /**
- * Evaluates the nine dispatch guards — the original six, plus 1b, 1c and 4b, added after the fact
- * (see their own doc comments) — in the fixed order the spec defines. Each guard returns `null` to
+ * Evaluates the ten dispatch guards — the original six, plus 1b, 1c, 1d and 4b, added after the
+ * fact (see their own doc comments) — in the fixed order the spec defines. Each guard returns `null` to
  * fall through to the next one, or a terminal `GuardResult` that short-circuits the rest. Reaching
  * the end with every guard falling through means the task is clear to launch.
  *
@@ -1217,6 +1259,11 @@ export function evaluateGuards(
     // task declaring a hard-list file can never be dispatched at all, so no later guard's verdict —
     // a free-slot wait, a parent-branch push — would be anything but misleading for it.
     checkDeclaredSlotExecutedPath(task) ??
+    // Guard 1d runs directly after guard 1c, for the same reason: a task declaring a `.claude/`
+    // path can never be dispatched at all (the harness's own permission mode refuses the write,
+    // not a lane setting a later guard could reason about), so it belongs beside guard 1c rather
+    // than after the checks that assume the task's declared scope is actionable.
+    checkDeclaredClaudeDirPath(task) ??
     // After the triage checks on purpose: the granted list the caller composed includes the rule for
     // the task's declared test command, so a line the allowlist refuses must be reported as that
     // refusal rather than as whatever the (absent) rule fails to conflict with.
@@ -1227,7 +1274,7 @@ export function evaluateGuards(
     // own doc comment for why: the security refusal must never be masked by an actionable-looking
     // "push a branch" message, and guard 6's push-pending wait must stay reachable as a wait.
     checkSecurityPathOnLocal(task) ??
-    checkParentBranchOnRemote(task, board, remoteBranches) ??
+    checkParentBranchOnRemote(task, remoteBranches) ??
     checkAttemptsExhausted(task, limits) ??
     checkFreeSlot(task, slots, limits) ?? { kind: 'launch' }
   );

@@ -55,7 +55,8 @@ Use this when:
    - **derived** — invariant computed from other data (totals, counts).
    - **policy** — business policy (limits, ratios, exceptions).
 
-4. **Draft each rule** following the canonical template in `docs/business-rules/README.md`:
+4. **Draft each rule** following the canonical template in
+   `.claude/skills/business-rules-guard/references/format.md`:
    - ID: `BR-<BC-CORTO>-<AGG-CORTO>-<NNN>` (next sequential per aggregate; never reuse a derogated identifier).
    - Title in Spanish, short and specific.
    - Metadata table (Tipo, Estado, Severidad, Origen). New retro-documented rules: `Estado: active`, `Origen: retro-documentada desde código existente`.

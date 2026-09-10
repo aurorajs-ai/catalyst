@@ -33,6 +33,7 @@ import {
   TASK_STATUS,
   TIER,
   type SettingsAllowRule,
+  type SlotInfo,
   type SlotRegistry,
   type Task,
 } from './types.js';
@@ -354,6 +355,13 @@ function makeRunOnceContext(
       calls.push('provisionSlot');
       return slot;
     },
+    // Returns a DISTINCT object from its input — a fake that echoed the same slot back could
+    // never distinguish "the right slot was passed in" from "any slot was passed in", so a test
+    // asserting on the persisted result would pass regardless of what argument reached it.
+    provisionCliDependencies: (slot) => {
+      calls.push('provisionCliDependencies');
+      return { ...slot, cliLockfileHash: 'stub-cli-lockfile-hash' };
+    },
     writeLock: () => calls.push('writeLock'),
     // The default fake still owns the lock: it echoes back what this pass would have written.
     readLock: (taskId) => ({
@@ -608,6 +616,14 @@ describe('runOnce', () => {
       'runGit(clean -fd)',
       'runGit(fetch origin --prune)',
       'runGit(checkout -B task/T-1 origin/main)',
+      // T-50: packages/cli's own dist-removal/install must run AFTER prepareSlot's git sequence
+      // above (never before, never folded into provisionSlot) — this position is what a caller
+      // that put it back before prepareSlot, or dropped it, would break. Its OWN `updateSlots`
+      // write follows immediately: `cliLockfileHash` is persisted only once this call returns —
+      // a SEPARATE write from the one right after `provisionSlot` above, never merged into it,
+      // since the two installs succeed (or fail) at different points in this sequence.
+      'provisionCliDependencies',
+      'updateSlots',
       'writeLock',
       'setInProgress',
       'releaseSingleFlight',
@@ -630,6 +646,43 @@ describe('runOnce', () => {
     ]);
   });
 
+  // The wiring decision lives here — WHICH slot object reaches `ctx.provisionCliDependencies`,
+  // and whether its RETURN VALUE actually reaches `slots.json`. A fake that echoed its input back
+  // unchanged (the old default mock) could never distinguish a correct call from a wrong one; this
+  // fixture's default mock now returns a DISTINCT object (`cliLockfileHash: 'stub-cli-lockfile-hash'`)
+  // specifically so this assertion means something. This would fail if `entry.ts` called
+  // `ctx.provisionCliDependencies` with the wrong slot, or dropped its return value on the floor
+  // instead of persisting it.
+  it('passes the acquired slot to provisionCliDependencies and persists its returned cliLockfileHash', async () => {
+    const calls: string[] = [];
+    const written: SlotRegistry[] = [];
+    let received: SlotInfo | undefined;
+    const ctx = recordingUpdates(
+      makeRunOnceContext(
+        {
+          tasks: [baseTask()],
+          provisionCliDependencies: (slot) => {
+            received = slot;
+            calls.push('provisionCliDependencies');
+            return { ...slot, cliLockfileHash: 'stub-cli-lockfile-hash' };
+          },
+        },
+        calls,
+      ),
+      written,
+    );
+
+    await runOnce(ctx);
+
+    assert.equal(received?.name, 'dispatch-a', 'must receive the SLOT this task actually acquired');
+    const persisted = written.at(-1)?.slots.find((slot) => slot.name === 'dispatch-a');
+    assert.equal(
+      persisted?.cliLockfileHash,
+      'stub-cli-lockfile-hash',
+      'the CLI hash provisionCliDependencies returned must reach the registry',
+    );
+  });
+
   // F2 (T-14 fix round, 2026-09-08): the pair below is what would have caught the F1 mutation —
   // the reviewer deleted `ctx.remoteBranches` from the `evaluateGuards` call this module makes and
   // the WHOLE suite stayed green at 963/963, because no `runOnce` fixture ever exercised guard 4b in
@@ -648,39 +701,26 @@ describe('runOnce', () => {
     assert.equal(result.outcome.kind, 'dispatched');
   });
 
-  // Fix round B3: `tasksById: board.tasksById` in the `prepareSlot` call is the wiring point this
-  // test exists to protect — deleting it is invisible to the type checker (this repo's CI never
-  // runs `tsc` over `scripts/`) and every OTHER fixture here has no parent that declared a branch,
-  // so nothing failed when that line was silently dropped. A parent's DECLARED branch (T-15) must
-  // reach the actual `git checkout`, not just guard 4b's pre-launch check.
-  it("prepares the slot against the parent's DECLARED branch, not the task/<parentId> deduction", async () => {
+  // Restores the coverage "Fix round B3" used to protect (T-52 dropped the declared-branch half of
+  // that test along with the `Branch:` convention, but not this half): `selected.parentId` must
+  // actually REACH `prepareSlot` — this module's own `parentId: selected.parentId` wiring
+  // (`entry.ts`'s `prepareSlot` call) — not just guard 4b's pre-launch check. `PrepareSlotInput`'s
+  // `parentId` is optional and this repo's CI never runs `tsc` over `scripts/`, so dropping that one
+  // argument is invisible to the type checker; only a test that inspects the actual `git checkout`
+  // catches it. With `task/<parentId>` the ONLY base a subtask ever resolves to (T-52), the checkout
+  // must target `origin/task/T-0`.
+  it("prepares the slot against the parent's task/<parentId> branch — parentId must reach prepareSlot", async () => {
     const calls: string[] = [];
     const ctx = makeRunOnceContext(
-      {
-        tasks: [
-          // Not QUEUED: the parent is not a dispatch candidate itself here, only a board entry
-          // `board.tasksById` must expose for the subtask's `declaredBranch` lookup.
-          baseTask({
-            id: 'T-0',
-            status: TASK_STATUS.IN_PROGRESS,
-            declaredBranch: 'fix/parent-branch-resolution',
-          }),
-          baseTask({ id: 'T-1', parentId: 'T-0' }),
-        ],
-        remoteBranches: ['main', 'fix/parent-branch-resolution'],
-      },
+      { tasks: [baseTask({ parentId: 'T-0' })], remoteBranches: ['main', 'task/T-0'] },
       calls,
     );
     const result = await runOnce(ctx);
 
     assert.equal(result.outcome.kind, 'dispatched');
     assert.ok(
-      calls.includes('runGit(checkout -B task/T-1 origin/fix/parent-branch-resolution)'),
-      `expected a checkout against the declared branch; got: ${calls.join(', ')}`,
-    );
-    assert.ok(
-      !calls.some((call) => call.includes('origin/task/T-0')),
-      'must never fall back to the task/<parentId> deduction when the parent declared a real branch',
+      calls.includes('runGit(checkout -B task/T-1 origin/task/T-0)'),
+      `expected a checkout against the parent's task/<parentId> branch; got: ${calls.join(', ')}`,
     );
   });
 
@@ -699,12 +739,11 @@ describe('runOnce', () => {
     assert.deepEqual(calls, ['onBlock']);
   });
 
-  // Fix round B4: `reloadTasks()` returns the whole `BoardLoad`, `complete` included — this module
-  // used to keep only `.tasks`, so an incomplete read (the parent's own `backlog task view` threw)
-  // was indistinguishable from a complete one where the parent genuinely declares nothing. Guard 4b
-  // must WAIT here, not block: blocking would tell a person to push a branch that likely exists —
-  // the read just failed transiently this pass.
-  it('waits, never blocks, on guard 4b when the board read was incomplete and the parent is unreadable', async () => {
+  // T-52 fix round B3: guard 4b resolves a subtask's base purely off `task.parentId` and the live
+  // `remoteBranches` — never the board — so an incomplete board read (the parent's own
+  // `backlog task view` threw this pass) has no bearing on the verdict. It must still BLOCK, exactly
+  // as it would on a complete board.
+  it('blocks on guard 4b even when the board read was incomplete — board completeness has no bearing', async () => {
     const calls: string[] = [];
     const ctx = makeRunOnceContext(
       {
@@ -718,11 +757,10 @@ describe('runOnce', () => {
     );
     const result = await runOnce(ctx);
 
-    assert.equal(result.outcome.kind, 'waiting');
-    if (result.outcome.kind === 'waiting') {
-      assert.equal(result.outcome.reason, 'parent-read-incomplete');
+    assert.equal(result.outcome.kind, 'blocked');
+    if (result.outcome.kind === 'blocked') {
+      assert.equal(result.outcome.reason, 'missing-parent-branch');
     }
-    assert.deepEqual(calls, [], 'a wait must take no slot and call onBlock for nothing');
   });
 
   it('writes the lock with BACKLOG_DISPATCH_ACTIVE carried in the launch env (checked via the recorded launch, not the lock)', async () => {
@@ -1377,6 +1415,26 @@ describe('runOnce — the task branch is checked out in another slot', () => {
 
     assert.ok(calls.includes('runGit(checkout --detach)'), 'the handback must detach the slot');
   });
+
+  // The scenario the two-artifact hash design exists for: this early return happens AFTER
+  // `provisionSlot`'s own `persistSlot` already wrote the root's refreshed `lockfileHash`, but
+  // BEFORE `ctx.provisionCliDependencies` is ever reached — so nothing about `packages/cli` may be
+  // touched or persisted here, and the NEXT pass's `needsCliInstall` must still correctly see the
+  // CLI as not yet installed.
+  it('never touches packages/cli when the branch is already checked out elsewhere', async () => {
+    const calls: string[] = [];
+    const ctx = makeRunOnceContext(
+      { tasks: [baseTask()], branchesCheckedOutElsewhere: ['task/T-1'] },
+      calls,
+    );
+
+    await runOnce(ctx);
+
+    assert.ok(
+      !calls.includes('provisionCliDependencies'),
+      'a branch-in-use handback must never reach the CLI provisioning step',
+    );
+  });
 });
 
 // ── G5: a step between taking the slot and spawning the worker throws ─────────
@@ -1384,6 +1442,7 @@ describe('runOnce — the task branch is checked out in another slot', () => {
 describe('runOnce — the acquisition-to-spawn span aborts cleanly', () => {
   for (const failing of [
     'provisionSlot',
+    'provisionCliDependencies',
     'runGit',
     'beginAttempt',
     'buildPrompt',
@@ -1400,6 +1459,7 @@ describe('runOnce — the acquisition-to-spawn span aborts cleanly', () => {
           {
             tasks: [baseTask()],
             ...(failing === 'provisionSlot' ? { provisionSlot: boom } : {}),
+            ...(failing === 'provisionCliDependencies' ? { provisionCliDependencies: boom } : {}),
             ...(failing === 'runGit' ? { runGit: boom } : {}),
             ...(failing === 'beginAttempt' ? { beginAttempt: boom } : {}),
             ...(failing === 'buildPrompt' ? { buildPrompt: boom } : {}),

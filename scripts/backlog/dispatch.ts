@@ -122,7 +122,9 @@ import {
   detachSlot,
   isLockAlive,
   isProcessAlive,
+  needsCliInstall,
   needsInstall,
+  provisionCliDependencies,
   provisionSlot,
   readLock,
   refreshHeartbeat,
@@ -388,6 +390,22 @@ export function ghEnv(parentEnv: NodeJS.ProcessEnv = process.env): Record<string
     env[key] = value;
   }
   return env;
+}
+
+/**
+ * Strips the `undefined` values `NodeJS.ProcessEnv` allows, so an env built from it (like
+ * `realBacklog`'s `{...process.env, BACKLOG_DISPATCH_ACTIVE: '1'}`) satisfies `RunInSlot`'s
+ * stricter `Record<string, string>` — unlike `ghEnv`, nothing here is DENIED, since a board write
+ * carries none of `gh`'s credential concerns.
+ */
+function definedEnv(env: NodeJS.ProcessEnv): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const [key, value] of Object.entries(env)) {
+    if (value !== undefined) {
+      result[key] = value;
+    }
+  }
+  return result;
 }
 
 /**
@@ -928,7 +946,7 @@ const NO_SLOT_QUESTION =
   'la tarea no tiene slot asignado en slots.json: no hay directorio donde verificar ni guardar su trabajo.';
 
 export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
-  const { mainCheckoutPath, repoRoot, task, attempt, branch, tasksById } = input;
+  const { mainCheckoutPath, repoRoot, task, attempt, branch } = input;
   const slotPath =
     input.slotPathFor ??
     ((taskId: string): string | null => findSlotPathForTask(mainCheckoutPath, taskId));
@@ -952,8 +970,30 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
       return '';
     }
   };
+  // The dispatcher-owned board-write channel (`BACKLOG_DISPATCH_ACTIVE='1'`, retried over
+  // Backlog.md's per-task lock) — routed through the same injected `runIn` every git/gh call in
+  // this closure uses, so a test observes it exactly like any other recorded call, never through a
+  // raw `backlog` invocation `entry.ts`'s dispatcher-owned-write sentinel would fail to recognize.
+  const boardBacklog = realBacklog(mainCheckoutPath, {
+    run: (args, options) => {
+      runIn('backlog', args, { cwd: options.cwd, env: definedEnv(options.env) });
+    },
+  });
+  /**
+   * A TRAIL, not part of the close's contract: `realBacklog` throws on a write it could not
+   * complete after its own retries, and `openPr` must never let that decide whether the attempt
+   * itself was good — the PR already exists by the time this runs. Swallowed the same way
+   * `tickOwnedDod` swallows its own failures (`console.error`, keep going), never rethrown.
+   */
+  const recordPrUrl = (text: string): void => {
+    try {
+      boardBacklog.comment(task.id, text);
+    } catch (error) {
+      console.error(`dispatch.ts: could not comment the PR URL on ${task.id}:`, error);
+    }
+  };
   const attemptDir = path.join(mainCheckoutPath, DISPATCH_SUBDIR, task.id, `intento-${attempt}`);
-  const base = resolveBaseRef(task, tasksById);
+  const base = resolveBaseRef(task);
   // Set by `scopeCheck` below, read by `openPr`'s human-review mark — never recomputed at PR time
   // (design.md decision 8, T-31): by then `mirrorRegen` has written into
   // `packages/cli/src/templates/`, and a recomputation would match `packages/cli/` and mark EVERY
@@ -1264,6 +1304,7 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         if (existing !== null) {
           console.error(`dispatch.ts: PR existente reutilizada para ${branch}: ${existing}`);
           notify(`${task.id}: PR existente reutilizada`, existing, osascript);
+          recordPrUrl(`PR existente reutilizada: ${existing}`);
           tickOwnedDod(mainCheckoutPath, task.id, readTask(), DOD_PR_OPENED);
           applyHumanReviewBody();
           markForHumanReview();
@@ -1283,16 +1324,17 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
             attempt,
             title,
             taskText: readTask(),
-            tasksById,
             maxAttempts: input.maxAttempts,
             humanReviewFiles,
           }),
           { cwd, env: ghEnv() },
         );
-        notify(`${task.id}: PR abierta`, output.trim(), osascript);
+        const prUrl = output.trim();
+        notify(`${task.id}: PR abierta`, prUrl, osascript);
+        recordPrUrl(`PR abierta: ${prUrl}`);
         tickOwnedDod(mainCheckoutPath, task.id, readTask(), DOD_PR_OPENED);
         markForHumanReview();
-        return { ok: true, compareUrl: output.trim() };
+        return { ok: true, compareUrl: prUrl };
       } catch (error) {
         return { ok: false, reason: 'open-pr-failed', question: describeExecFailure(error) };
       }
@@ -1739,12 +1781,41 @@ function readCheckedOutBranches(repoRoot: string): string[] {
 }
 
 /** `null` when the lockfile cannot be read — the install check then never fires spuriously. */
-function readLockfileHash(repoRoot: string): string | null {
+export function readLockfileHash(repoRoot: string): string | null {
   try {
     return computeLockfileHash(path.join(repoRoot, 'pnpm-lock.yaml'));
   } catch (error) {
     console.error(
       'dispatch.ts: could not hash pnpm-lock.yaml; skipping the slot install check:',
+      error,
+    );
+    return null;
+  }
+}
+
+/**
+ * `packages/cli`'s OWN lockfile hash, read separately from the root's (T-50): `packages/cli` is
+ * deliberately not a pnpm workspace member (root `CLAUDE.md`, D8), so it carries its own
+ * `pnpm-lock.yaml` outside the root's. Kept in its own function, and its own `SlotInfo` field
+ * (`cliLockfileHash`), rather than folded into `readLockfileHash`'s digest: the two installs are
+ * decided and persisted at different points in the dispatch sequence (the root's before
+ * `prepareSlot`, the CLI's only after its own install succeeds, later in the same pass), so one
+ * combined hash could not honor either success moment on its own — a single field could go stale
+ * for the CLI's half while reading as current for the root's, or vice-versa, with no way to tell
+ * from the outside which install a mismatch was actually about.
+ *
+ * Callers must check `hasCliPackage` FIRST: called on a repo with no `packages/cli` of its own (the
+ * monorepo THIS CLI generates — `packages/cli/src/templates/monorepo/` has no `packages/`
+ * directory at all), this always fails to read the file and logs accordingly; the caller is
+ * expected to skip calling it entirely in that case, matching `needsCliInstall`'s own
+ * `hasCliPackage` gate, so no such repo ever sees that log line.
+ */
+export function readCliLockfileHash(repoRoot: string): string | null {
+  try {
+    return computeLockfileHash(path.join(repoRoot, 'packages/cli/pnpm-lock.yaml'));
+  } catch (error) {
+    console.error(
+      'dispatch.ts: could not hash packages/cli/pnpm-lock.yaml; skipping the CLI install check:',
       error,
     );
     return null;
@@ -2127,6 +2198,14 @@ async function runPass(input: RunPassInput) {
 
   const branchesCheckedOutElsewhere = readCheckedOutBranches(repoRoot);
   const lockfileHash = readLockfileHash(repoRoot);
+  // T-50: a monorepo GENERATED by this CLI (`packages/cli/src/templates/monorepo/`) has no
+  // `packages/cli` of its own — it consumes the npm-published `catalyst` binary instead — so the
+  // CLI install/dist-removal step never applies there at all. Checked once per pass: the MAIN
+  // checkout's own `packages/cli` either exists or it does not, for every slot alike. Only read
+  // the CLI's own lockfile hash when the package exists at all, so a generated monorepo never logs
+  // the "could not hash" line `readCliLockfileHash` would otherwise produce on every pass.
+  const hasCliPackage = fs.existsSync(path.join(repoRoot, 'packages/cli'));
+  const currentCliLockfileHash = hasCliPackage ? readCliLockfileHash(repoRoot) : null;
 
   const ctx: RunOnceContext = {
     shouldSelect: shouldDispatchFromCallback(env),
@@ -2166,6 +2245,37 @@ async function runPass(input: RunPassInput) {
         },
       });
       return install && lockfileHash !== null ? { ...slot, lockfileHash } : slot;
+    },
+    // T-50: MUST run after `entry.ts` has already called `prepareSlot` — never before, never
+    // folded into `provisionSlot` above. `provisionSlot` runs BEFORE `prepareSlot` (the worktree
+    // may not even exist yet), so acting on `packages/cli` there could touch whatever tree the
+    // slot's PREVIOUS occupant left behind rather than the one `prepareSlot` restores for THIS
+    // task. Returns the slot with `cliLockfileHash` refreshed ONLY when the install actually
+    // succeeded (this call returning at all means it did — a throwing `run` propagates out of
+    // `provisionCliDependencies` and this function never reaches its `return`), never persisted
+    // before that, per `SlotInfo.cliLockfileHash`'s two-artifact design.
+    provisionCliDependencies: (slot) => {
+      const cliNodeModulesExists = fs.existsSync(path.join(slot.path, 'packages/cli/node_modules'));
+      const decision = needsCliInstall({
+        hasCliPackage,
+        cliNodeModulesExists,
+        storedCliLockfileHash: slot.cliLockfileHash,
+        currentCliLockfileHash,
+      });
+      const result = provisionCliDependencies({
+        slotPath: slot.path,
+        hasCliPackage,
+        needsCliInstall: decision,
+        run: (command, args, cwd) => {
+          console.log(`dispatch.ts: provisioning ${slot.name} — ${command} ${args.join(' ')}`);
+          execFileSync(command, args, { cwd, stdio: 'inherit' });
+        },
+      });
+      const cliLockfileHash =
+        result.installed && currentCliLockfileHash !== null
+          ? currentCliLockfileHash
+          : slot.cliLockfileHash;
+      return { ...slot, cliLockfileHash };
     },
     runGit: (args, cwd) => {
       try {

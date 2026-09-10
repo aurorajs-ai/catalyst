@@ -199,6 +199,8 @@
       "Bash(pnpm test:packager:*)",
       "Bash(pnpm test:catalyst-regen:*)",
       "Bash(pnpm cli:test:*)",
+      "Bash(node packages/cli/bin/run.js:*)",
+      "Bash(pnpm cli:build:*)",
       "Bash(pnpm --filter aurora-back test:*)",
       "mcp__claude-in-chrome__read_console_messages",
       "mcp__claude-in-chrome__tabs_context_mcp"

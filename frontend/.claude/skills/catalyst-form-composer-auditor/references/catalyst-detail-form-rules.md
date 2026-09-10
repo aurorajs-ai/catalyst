@@ -21,15 +21,15 @@ front:
   solidIcon: mat_solid:tag
 ```
 
-|                       | Dialog Mode                              | View Mode                        |
-| --------------------- | ---------------------------------------- | -------------------------------- |
-| **Container**         | `HlmDialog` overlay on list              | `hlmCard` on dedicated route     |
-| **Available grids**   | grid-2, grid-6                           | grid-2, grid-6, grid-12          |
-| **Max width**         | Set by dialog (~640px)                   | `max-w-lg`, `max-w-3xl`, or full |
-| **Tabs support**      | **No** (space too limited)               | **Yes**, via `hlm-tabs`          |
-| **Sections (groups)** | Yes                                      | Yes                              |
-| **Shareable URL**     | Via query param (`?action=edit&id=uuid`) | Via route (`/tag/edit/:id`)      |
-| **List context**      | Visible behind the dialog                | Lost (navigated away)            |
+|                       | Dialog Mode                                                                                                                          | View Mode                                                                                                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Container**         | `HlmDialog` overlay on list                                                                                                          | `hlmCard` on dedicated route                                                                                                                                                                |
+| **Grid**              | uniform `grid-cols-1 md:grid-cols-12` — SAME class as view mode                                                                      | uniform `grid-cols-1 md:grid-cols-12`                                                                                                                                                       |
+| **Width**             | `front.dialogWidth` token (`sm`/`md`/`lg`/`xl`/`full`, default `md`), resolved by `getDialogWidthClass` — independent of field count | `cardMaxWidth`: `max-w-lg` (≤5 fields), `max-w-3xl` (≤10), full otherwise — non-tabbed forms only; a tabbed view form gives every tab panel a plain `<section hlmCard>` with no width class |
+| **Tabs support**      | **No** (space too limited)                                                                                                           | **Yes**, via `hlm-tabs`                                                                                                                                                                     |
+| **Sections (groups)** | Yes                                                                                                                                  | Yes                                                                                                                                                                                         |
+| **Shareable URL**     | Via query param (`?action=edit&id=uuid`)                                                                                             | Via route (`/tag/edit/:id`)                                                                                                                                                                 |
+| **List context**      | Visible behind the dialog                                                                                                            | Lost (navigated away)                                                                                                                                                                       |
 
 **Rule**: `widget.tab` is **ignored** in dialog mode. If a schema has tabs but the detail mode is
 `dialog`, that is a PRD violation — flag it.
@@ -48,13 +48,14 @@ front:
 
 ## 3. Property-Level Fields (under `widget`)
 
-| Field                   | Type      | Default    | Description                                                                                                           |
-| ----------------------- | --------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
-| `widget.tab`            | `string`  | —          | Tab identifier. Fields sharing `tab` render in the same tab panel. **View mode only.**                                |
-| `widget.group`          | `string`  | —          | Section identifier. Fields sharing `group` render under a common section title with visual separator. **Both modes.** |
-| `widget.detailSort`     | `number`  | `Infinity` | Ordering within the group (ascending)                                                                                 |
-| `widget.isDetailHidden` | `boolean` | `false`    | Hides the field from the detail form                                                                                  |
-| `widget.type`           | `string`  | —          | Component selector for relationship fields (`select`, `multiple-select`, `grid-select-element`, etc.)                 |
+| Field                   | Type      | Default    | Description                                                                                                                                                                                      |
+| ----------------------- | --------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `widget.tab`            | `string`  | —          | Tab identifier. Fields sharing `tab` render in the same tab panel. **View mode only.**                                                                                                           |
+| `widget.group`          | `string`  | —          | Section identifier. Fields sharing `group` render under a common section title with visual separator. **Both modes.**                                                                            |
+| `widget.detailSort`     | `number`  | `Infinity` | Ordering within the group (ascending)                                                                                                                                                            |
+| `widget.isDetailHidden` | `boolean` | `false`    | Hides the field from the detail form                                                                                                                                                             |
+| `widget.type`           | `string`  | —          | Component selector for relationship fields (`select`, `multiple-select`, `grid-select-element`, etc.)                                                                                            |
+| `widget.span`           | `number`  | —          | Explicit column span override in `[1, 12]`, honored by `resolveFieldSpan`. Out-of-range values are clamped with a `console.warn`. Unset → `getDefaultSpan`'s type-based default (see Section 6). |
 
 Example:
 
@@ -122,45 +123,72 @@ Has any field with `tab`?
 
 ### Generated HTML — tabs + groups (view mode)
 
+The outer `<form>` wraps the ENTIRE `hlm-tabs` block — a tab panel is `<section hlmCard>` with no
+width class (no `cardMaxWidth` in the tabbed frame), and its grid is the same `FORM_GRID_CLASS` as
+everywhere else:
+
 ```html
-<div
-  hlmTabs
-  tab="personal-data"
+<form
+  id="..."
+  novalidate
+  (submit)="..."
 >
-  <hlm-tabs-list>
-    <button hlmTabsTrigger="personal-data">Personal Data</button>
-    <button hlmTabsTrigger="password-change">Password</button>
-  </hlm-tabs-list>
+  <div
+    [tab]="activeTab()"
+    hlmTabs
+    (tabChange)="activeTab.set($event)"
+  >
+    <hlm-tabs-list class="w-full">
+      <button
+        type="button"
+        hlmTabsTrigger="personal-data"
+      >
+        Personal Data
+      </button>
+      <button
+        type="button"
+        hlmTabsTrigger="password-change"
+      >
+        Password
+      </button>
+    </hlm-tabs-list>
 
-  <div hlmTabsContent="personal-data">
-    <section
-      class="max-w-lg"
-      hlmCard
-    >
-      <div hlmCardHeader>
-        <h3 hlmCardTitle>Personal Information</h3>
-      </div>
-      <div hlmCardContent>
-        <form class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
-          <!-- name, email fields -->
-        </form>
-      </div>
-    </section>
-  </div>
+    <div hlmTabsContent="personal-data">
+      <section hlmCard>
+        <div hlmCardHeader>
+          <h3 hlmCardTitle>Personal Data</h3>
+          <p hlmCardDescription>Personal Data description</p>
+        </div>
+        <div hlmCardContent>
+          <div class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
+            <!-- name, email fields, each with its own col-span-12 md:col-span-N -->
+          </div>
+        </div>
+      </section>
+    </div>
 
-  <div hlmTabsContent="password-change">
-    <!-- password fields -->
+    <div hlmTabsContent="password-change">
+      <!-- same section/card/grid shape for password fields -->
+    </div>
   </div>
-</div>
+</form>
 ```
 
 ### Generated HTML — groups only (dialog mode or view without tabs)
 
+The `<form>` element itself carries `FORM_GRID_CLASS` — no wrapping `<div>` is needed here because
+there is no per-tab card boundary:
+
 ```html
-<form class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+<form
+  id="..."
+  class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
+  novalidate
+  (submit)="..."
+>
   <!-- Section: general -->
   <h4 class="col-span-full text-sm font-semibold">General</h4>
-  <!-- fields with group: 'general' -->
+  <!-- fields with group: 'general', each with its own col-span-12 md:col-span-N -->
 
   <hlm-field-separator class="col-span-full" />
 
@@ -172,159 +200,116 @@ Has any field with `tab`?
 
 ---
 
-## 6. Grid Tiers (Adaptive)
+## 6. Grid & Column Span (SPEC-14)
 
-The grid adapts to the detail mode and the number of visible fields:
-
-| Field count | Dialog mode                  | View mode                       |
-| ----------- | ---------------------------- | ------------------------------- |
-| ≤5          | `compact` (grid-2)           | `compact` (grid-2 + `max-w-lg`) |
-| 6–10        | `medium` (grid-6)            | `medium` (grid-6 + `max-w-3xl`) |
-| >10         | `medium` (capped for dialog) | `full` (grid-12, full width)    |
-
-### Form wrapper by mode and tier
-
-```html
-<!-- VIEW MODE -->
-<!-- compact: ≤5 fields -->
-<section
-  class="max-w-lg"
-  hlmCard
->
-  <form class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
-    <!-- medium: 6–10 fields -->
-    <section
-      class="max-w-3xl"
-      hlmCard
-    >
-      <form class="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-6">
-        <!-- full: >10 fields -->
-        <section hlmCard>
-          <form class="grid grid-cols-6 gap-x-4 gap-y-5 md:grid-cols-12">
-            <!-- DIALOG MODE -->
-            <!-- compact: ≤5 fields -->
-            <form class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
-              <!-- medium: ≥6 fields (max for dialog) -->
-              <form class="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-6"></form>
-            </form>
-          </form>
-        </section>
-      </form>
-    </section>
-  </form>
-</section>
-```
-
-### Tier decision logic
+The generator uses ONE uniform 12-column grid — it does not adapt to `front.detailMode` or to the
+visible field count. The constant lives in `form-body.eta` and is applied identically to the whole
+form, to every `widget.group` block, and to every `widget.tab` panel:
 
 ```typescript
-const fields = getFormDetailFieldsProperties(aggregateProperties);
-const fieldCount = fields.length;
-const isDialog = schema.front?.detailMode === 'dialog';
-
-const gridMode =
-  fieldCount <= 5 ? 'compact' : fieldCount <= 10 ? 'medium' : isDialog ? 'medium' : 'full'; // dialog caps at medium
+const FORM_GRID_CLASS = 'grid grid-cols-1 md:grid-cols-12 gap-x-4 gap-y-5';
 ```
 
----
+`grid-cols-1` is the mobile fallback (every field full-width below the `md` breakpoint); at `md` and
+above the grid is 12 columns and each field's own span decides its width.
 
-## 7. Column Span Calculation
+### Per-field span (`getDefaultSpan` / `resolveFieldSpan`)
 
-Every field receives a `col-span-*` class. The same **semantic proportion** (third, half, twoThirds,
-full) maps to different concrete values per tier — preserving visual proportion across responsive
-contexts.
-
-### Proportion → col-span per tier
-
-| Proportion      | compact (grid-2) | medium (grid-6) | full (grid-12) |
-| --------------- | ---------------- | --------------- | -------------- |
-| third (1/3)     | 1                | 2               | 4              |
-| half (1/2)      | 1                | 3               | 6              |
-| twoThirds (2/3) | 1                | 4               | 8              |
-| full (100%)     | 2                | 6               | 12             |
-
-### Length → proportion
+Implementation: `packages/cli/src/generator/domain/property-width.ts`.
 
 ```typescript
-function lengthToProportion(length: number | undefined): 'third' | 'half' | 'twoThirds' | 'full' {
-  if (!length) return 'full';
-  if (length <= 30) return 'third';
-  if (length <= 60) return 'half';
-  if (length <= 90) return 'twoThirds';
-  return 'full';
-}
-```
-
-### Type → proportion
-
-| Type                                   | Proportion                                   |
-| -------------------------------------- | -------------------------------------------- |
-| `boolean`                              | third                                        |
-| `date`, `timestamp`                    | third                                        |
-| `enum`                                 | third                                        |
-| `password`                             | half                                         |
-| `char`                                 | `lengthToProportion(property.length)`        |
-| `varchar`, `int`, `smallint`, `bigint` | `lengthToProportion(property.maxLength)`     |
-| `decimal`, `float`                     | `lengthToProportion(property.decimals?.[0])` |
-| `text`                                 | full                                         |
-| `id`, `relationship`                   | half (full if `widget.type` includes "grid") |
-
-### Reference implementation
-
-```typescript
-type GridMode = 'compact' | 'medium' | 'full';
-
-const SPAN_TABLE: Record<
-  GridMode,
-  { third: number; half: number; twoThirds: number; full: number }
-> = {
-  compact: { third: 1, half: 1, twoThirds: 1, full: 2 },
-  medium: { third: 2, half: 3, twoThirds: 4, full: 6 },
-  full: { third: 4, half: 6, twoThirds: 8, full: 12 },
-};
-
-function calculateFieldColSpan(property: Property, gridMode: GridMode): string {
-  const spans = SPAN_TABLE[gridMode];
-
-  switch (property.type) {
-    case 'boolean':
-    case 'date':
-    case 'timestamp':
-    case 'enum':
-      return 'col-span-' + spans.third;
-
-    case 'password':
-      return 'col-span-' + spans.half;
-
-    case 'char':
-      return 'col-span-' + spans[lengthToProportion(property.length)];
-
-    case 'varchar':
-    case 'int':
-    case 'smallint':
-    case 'bigint':
-      return 'col-span-' + spans[lengthToProportion(property.maxLength)];
-
-    case 'decimal':
-    case 'float':
-      return 'col-span-' + spans[lengthToProportion(property.decimals?.[0])];
-
-    case 'text':
-      return 'col-span-' + spans.full;
-
-    case 'id':
-    case 'relationship':
-      if (property.widget?.type?.includes('grid')) return 'col-span-' + spans.full;
-      return 'col-span-' + spans.half;
-
-    default:
-      return 'col-span-' + spans.full;
+export function resolveFieldSpan(property: Property): number {
+  const explicit = property.widget?.span;
+  if (typeof explicit === 'number') {
+    // out-of-range values are clamped to [1, 12] with a console.warn
+    return Math.max(1, Math.min(12, explicit));
   }
+  return getDefaultSpan(property);
 }
 ```
 
-**Invariant**: partials never know the grid mode. They receive a pre-calculated `colSpan` string and
-apply it as-is to `<hlm-field class="{{ colSpan }}">`.
+`getDefaultSpan` checks the widget type FIRST — only these four relational widgets override the
+underlying primitive type; every other widget (`search-select`, `multiple-search-select`,
+`async-multiple-search-select`, `color-picker`, …) falls through to the type table below:
+
+| `widget.type`                   | Span |
+| ------------------------------- | ---- |
+| `grid-select-element`           | 12   |
+| `grid-select-multiple-elements` | 12   |
+| `async-search-select`           | 6    |
+| `select`, `multiple-select`     | 4    |
+
+Type table (no widget override, or a widget not in the table above):
+
+| `property.type`                                              | Span                                                                                                                                                     |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `array` (`arrayOptions.type === 'enum'`)                     | 4 if >5 options, else 3                                                                                                                                  |
+| `array` (any other `arrayOptions.type`)                      | 12                                                                                                                                                       |
+| `bigint`, `decimal`, `float`, `int`, `smallint`, `timestamp` | 4                                                                                                                                                        |
+| `boolean`, `date`, `dateTime`                                | 3                                                                                                                                                        |
+| `char`, `secret`, `varchar`                                  | `maxLength`/`length` undefined or >80 → 12; ≤30 → 4; else (31–80) → 6                                                                                    |
+| `enum`                                                       | 4 if >5 options, else 3                                                                                                                                  |
+| `id`                                                         | 4 (defensive default — a bare `id` without a widget never actually reaches the template, filtered out upstream by `form-body.eta`'s `isRenderableField`) |
+| `password`                                                   | 6                                                                                                                                                        |
+| `text`                                                       | 12                                                                                                                                                       |
+| anything else                                                | 12                                                                                                                                                       |
+
+Note what this table does NOT do, compared to a naive proportional model: numeric types
+(`int`/`bigint`/`decimal`/`float`/`timestamp`) get a FIXED span of 4 regardless of `maxLength` or
+`decimals` — only `char`/`secret`/`varchar` scale with declared length.
+
+The resolved number becomes `col-span-12 md:col-span-{{ span }}` on `<hlm-field>`. Partials never
+compute a span themselves — `form-body.eta` resolves it once per field and passes the finished class
+string down through `fieldCtx(property, colSpan)`.
+
+## 7. Auto-Expand and View-Mode Card Width
+
+### Auto-expand (`applyAutoExpand`)
+
+Column spans rarely divide 12 evenly, so a container's last row can end up short — a lone 4-span
+field alone in its row, wasting 8 columns. `form-body.eta` closes that gap with one call per
+rendering container:
+
+```typescript
+const spans = fields.map((p) => it.width.resolveFieldSpan(p));
+const expanded = it.width.applyAutoExpand(spans);
+```
+
+A "container" is one group's field list — the `NO_GROUP` pseudo-group covering every ungrouped field
+counts as a single container, and inside a tab, each of THAT tab's groups is its own container (the
+call happens once per `[groupKey, fields]` pair, whether or not tabs are in play). `applyAutoExpand`
+walks the spans left-to-right accumulating a running row total, wraps to a fresh row on overflow,
+and — if the final row does not sum to exactly 12 — expands the LAST field of the container to
+absorb the remainder. Rows that already sum to exactly 12 are left untouched. It is pure:
+same-length array in, same-length array out.
+
+Worked example — three fields with spans `[4, 4, 6]` in one container: row 1 fills to 8 with the
+first two fields (room for 4 more, but the next field is 6 → overflow → wrap); row 2 starts fresh
+with the 6-span field alone, incomplete (6 of 12) → the LAST field's span is expanded from 6 to 12.
+Result: `[4, 4, 12]`.
+
+### View-mode card max-width (`cardMaxWidth`)
+
+Independent of the grid/span system above — a different mechanism, do not conflate the two.
+`view-frame.eta` (the NON-tabbed view-mode frame only) sizes the card that wraps the whole form
+based on the visible field count:
+
+```typescript
+const formFieldCount = it.filters.getFormDetailFieldsProperties(
+  it.schema.aggregateProperties,
+).length;
+const cardMaxWidth = formFieldCount <= 5 ? 'max-w-lg' : formFieldCount <= 10 ? 'max-w-3xl' : '';
+```
+
+| Visible fields | Card class                  |
+| -------------- | --------------------------- |
+| ≤5             | `max-w-lg`                  |
+| 6–10           | `max-w-3xl`                 |
+| >10            | (none emitted — full width) |
+
+This does NOT apply when the form uses tabs (`view-frame-tabbed.eta` renders every tab panel as a
+plain `<section hlmCard>`, no width class) or when `front.detailMode: 'dialog'` (dialog width comes
+from the unrelated `front.dialogWidth` token — see Section 1).
 
 ---
 
@@ -344,9 +329,9 @@ Every field partial follows the same structure:
 ```
 
 The label authors no `for`. `CONTROL` registers itself as the ancestor `<hlm-field>`'s
-`BrnLabelable`, and `BrnField` resolves the label's `for` from that registration — an authored
-`for` would win over that resolution (template bindings beat directive host bindings) and could
-then silently disagree with the id the control actually renders.
+`BrnLabelable`, and `BrnField` resolves the label's `for` from that registration — an authored `for`
+would win over that resolution (template bindings beat directive host bindings) and could then
+silently disagree with the id the control actually renders.
 
 Rules:
 
@@ -433,9 +418,9 @@ Filtered by `getFormGroupFieldsProperties` + `isAllowProperty`:
 - **Hidden in form**: `id` — included in FormGroup for submit, **NOT rendered**
 - **Excluded by flag**: `widget.isDetailHidden: true`
 - **Excluded by flag**: `readonly: true` — unlike `widget.isDetailHidden`, the property is ALSO
-  absent from the FormGroup model, its default, and its validators (not just the rendered
-  control). The client can never instantiate or modify it; only the database default/trigger or
-  the backend's own write services set it.
+  absent from the FormGroup model, its default, and its validators (not just the rendered control).
+  The client can never instantiate or modify it; only the database default/trigger or the backend's
+  own write services set it.
 - **Excluded by type**: non-enum `array`, `jsonb` (manual only in Phase 1)
 - **Excluded by relationship**: `one-to-many` (rendered elsewhere, not in form)
 
@@ -459,7 +444,7 @@ Within the form, render order is:
 
 ## 14. Reference Target Output
 
-### View mode, compact, no tabs, no groups
+### View mode, no tabs, no groups (≤5 visible fields → `cardMaxWidth: max-w-lg`)
 
 ```typescript
 @Component({
@@ -487,11 +472,11 @@ Within the form, render order is:
         </div>
         <div hlmCardContent>
           <form
-            class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2"
+            class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
             [formGroup]="signalForm"
             (ngSubmit)="onSubmit()"
           >
-            <!-- field partials -->
+            <!-- field partials, each with its own col-span-12 md:col-span-N -->
           </form>
         </div>
       </section>
@@ -503,7 +488,11 @@ export default class TagDetailComponent {
 }
 ```
 
-### Dialog mode, medium, with groups
+### Dialog mode, with groups
+
+Dialog width comes from `front.dialogWidth` (via `getDialogWidthClass` on `<hlm-dialog-content>`,
+not shown here) — it is unrelated to the field count. The grid itself is the same `FORM_GRID_CLASS`
+as the view-mode example above.
 
 ```typescript
 @Component({
@@ -525,13 +514,13 @@ export default class TagDetailComponent {
     </hlm-dialog-header>
 
     <form
-      class="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-6"
+      class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
       [formGroup]="signalForm"
       (ngSubmit)="onSubmit()"
     >
       <!-- group: general -->
       <h4 class="col-span-full text-sm font-semibold">General</h4>
-      <!-- name, owner, city, address, phone, email fields -->
+      <!-- name, owner, city, address, phone, email fields, each with its own col-span-12 md:col-span-N -->
 
       <hlm-field-separator class="col-span-full" />
 
@@ -562,32 +551,35 @@ export class RestaurantDetailDialog {
 }
 ```
 
-### View mode with tabs, compact
+### View mode with tabs
+
+Each tab panel is a plain `<section hlmCard>` — NO width class (`cardMaxWidth` only applies to the
+non-tabbed view frame, Section 7).
 
 ```typescript
 template: `
-  <div hlmTabs tab="personal-data">
-    <hlm-tabs-list>
-      <button hlmTabsTrigger="personal-data">Personal Data</button>
-      <button hlmTabsTrigger="password-change">Password</button>
+  <div hlmTabs [tab]="activeTab()" (tabChange)="activeTab.set($event)">
+    <hlm-tabs-list class="w-full">
+      <button hlmTabsTrigger="personal-data" type="button">Personal Data</button>
+      <button hlmTabsTrigger="password-change" type="button">Password</button>
     </hlm-tabs-list>
 
     <div hlmTabsContent="personal-data">
-      <section class="max-w-lg" hlmCard>
+      <section hlmCard>
         <div hlmCardHeader>
           <h3 hlmCardTitle>Personal Info</h3>
           <p hlmCardDescription>Your personal information</p>
         </div>
         <div hlmCardContent>
-          <form class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5" ...>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-x-4 gap-y-5">
             <!-- name, email, phone, department -->
-          </form>
+          </div>
         </div>
       </section>
     </div>
 
     <div hlmTabsContent="password-change">
-      <section class="max-w-lg" hlmCard>
+      <section hlmCard>
         <!-- password fields -->
       </section>
     </div>
@@ -609,7 +601,7 @@ apply **with these substitutions**:
 
 What migrates from prototype to catalyst:
 
-- Layout and composition (grid tiers, col-span, tabs, groups)
+- Layout and composition (field spans, tabs, groups)
 - FormGroup structure (validators, pickModel)
 - Component selection (which Spartan controls for which types)
 - Visual hierarchy decisions
@@ -626,13 +618,18 @@ What does NOT migrate:
 A composed form is correct when:
 
 1. Every visible field uses the correct partial per dispatch
-2. Every field's `col-span-*` matches `calculateFieldColSpan(type, length, gridMode)`
-3. The grid-cols class matches the tier for the visible field count
+2. Every field's `col-span-12 md:col-span-N` matches `resolveFieldSpan(property)` (honoring
+   `widget.span` when declared, else `getDefaultSpan`) AFTER `applyAutoExpand` runs on its container
+3. Every container (form, group block, tab panel) uses the same `FORM_GRID_CLASS`
+   (`grid grid-cols-1 md:grid-cols-12 gap-x-4 gap-y-5`) — it never varies by mode or field count
 4. The FormGroup has the correct validators and pickModel defaults per type
 5. Excluded properties are NOT rendered
 6. `id` is in FormGroup but NOT rendered
 7. Ordering follows: tab → group → detailSort
 8. The partial contract (`hlm-field` → `hlmFieldLabel` → control → `hlm-field-error`) is intact
-9. Switching between dialog/view mode requires only changing `front.detailMode` — no template
-   structural changes needed
+9. Switching between dialog/view mode requires only changing `front.detailMode` — the grid class is
+   IDENTICAL in both modes, so no template structural change is needed beyond tabs being ignored in
+   dialog mode
 10. Tabs are present ONLY in view mode
+11. For a non-tabbed view-mode form, `cardMaxWidth` matches the visible field count (`max-w-lg` ≤5,
+    `max-w-3xl` ≤10, full width >10) — not applicable to a tabbed view form or to dialog mode
