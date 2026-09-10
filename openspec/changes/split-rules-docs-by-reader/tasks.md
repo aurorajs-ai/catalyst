@@ -132,8 +132,10 @@
       `.claude/skills/business-rules-guard/references/format.md`. Verify with
       `rg -n 'docs/business-rules/README' scripts/ .claude/commands/` returning no hit that promises
       format content.
-- [x] 4.5 Update `cliter/production-planning/CONTEXT.md:71`, which cites the BR README for catalog
-      conventions, to point at the skill reference. Verify by reading the edited line.
+- [x] 4.5 Check `cliter/production-planning/CONTEXT.md:71`, which cites the BR README. Read the
+      sentence before editing: it offers a quick ORIENTATION summary, so by the placement criterion
+      its target is the orientation map, `docs/business-rules/README.md`, and the line already names
+      it. Repoint it at a skill reference ONLY if the sentence is about rule format or procedure.
 - [x] 4.6 Do NOT edit anything under `openspec/changes/archive/**`, and do NOT edit anything under
       `packages/cli/src/templates/**`. The archive is historical record; the template directory is
       packager output regenerated in task 7. Verify with
@@ -210,22 +212,22 @@
 
 ## 8. Verification gates (each with evidence)
 
-- [ ] 8.1 Run `pnpm br:validate` and record the exit code. Verify it exits `0`; if it exits `2`,
+- [x] 8.1 Run `pnpm br:validate` and record the exit code. Verify it exits `0`; if it exits `2`,
       a `### Implementa` path stopped resolving and must be fixed before proceeding.
-- [ ] 8.2 Run `pnpm hr:validate` and record the exit code. Verify it exits `0`.
-- [ ] 8.3 Run `pnpm test:packager` (the declared test command for this task). Verify every test
+- [x] 8.2 Run `pnpm hr:validate` and record the exit code. Verify it exits `0`.
+- [x] 8.3 Run `pnpm test:packager` (the declared test command for this task). Verify every test
       passes, in particular the `INDEX.md` `- Generado:` sentinel assertion
       (`scripts/packager/monorepo-mirror-artifacts.test.mjs:113-122`) and the dangling-link assertion
       over the emitted HR `INDEX.md` (`:187-201`), which now has to resolve the new
       `docs-location.md` link.
-- [ ] 8.4 Run prettier over the changed files in `backend/` and `frontend/` only. `scripts/` sits
+- [x] 8.4 Run prettier over the changed files in `backend/` and `frontend/` only. `scripts/` sits
       outside `PRETTIER_WORKSPACES` — do NOT run prettier across `scripts/`, and do not reformat
       `docs/`, which is kept with manual wrap (root `README.md`, "Convenciones"). Verify the diff
       contains no unrelated reformatting.
-- [ ] 8.5 Run `pnpm hr:lint-barrels` if the frontend files were touched beyond comments. If the only
+- [x] 8.5 Run `pnpm hr:lint-barrels` if the frontend files were touched beyond comments. If the only
       frontend change is the comment path (task 6.2), state that and skip. Verify by inspecting
       `git diff -- frontend/`.
-- [ ] 8.6 Walk the six acceptance criteria of backlog task T-7 and record evidence
+- [x] 8.6 Walk the six acceptance criteria of backlog task T-7 and record evidence
       (`file:line` or command output) for each: (1) the placement criterion is written down;
       (2) no format section is duplicated between either `docs/<x>-rules/README.md` and its skill's
       `format.md`; (3) `CLAUDE.md` and the root `README.md` point at the new place;
@@ -235,7 +237,7 @@
 
 ## 9. Independent review (fresh context, not the implementer)
 
-- [ ] 9.1 SPEC CONFORMITY pass, run in FRESH context by a READ-ONLY verifier (Read/Grep/Glob plus
+- [x] 9.1 SPEC CONFORMITY pass, run in FRESH context by a READ-ONLY verifier (Read/Grep/Glob plus
       Bash for the gate commands; it never edits). Walk EVERY requirement and scenario in
       `openspec/changes/split-rules-docs-by-reader/specs/documentation-conventions/spec.md` and
       classify each as implemented, partial, or missing, citing `file:line` evidence. Checked boxes
@@ -243,7 +245,7 @@
       paragraph" scenario: sample at least five sections from the 1.5 and 2.2 mapping tables and
       confirm the content really landed where the table claims. Any partial or missing item goes back
       to implementation BEFORE 9.2 runs.
-- [ ] 9.2 `judgment-day` (dual blind review) in FRESH context over the full diff. T-7 is
+- [x] 9.2 `judgment-day` (dual blind review) in FRESH context over the full diff. T-7 is
       `tier:complex`, so the verification gate is the two-judge protocol
       (`.claude/skills/judgment-day/SKILL.md`), NOT a single `/code-review` pass. The judges must
       also weigh whether any unique paragraph was lost in the relocation, not only whether the
@@ -258,7 +260,7 @@
 
 ## 10. Deferred, deliberately not done here
 
-- [ ] 10.1 Record in the PR description (not as work) that the HR skill still has no
+- [x] 10.1 Record in the PR description (not as work) that the HR skill still has no
       audit-interpretation guide while BR has one
       (`.claude/skills/business-rules-guard/references/audit.md`, 287 lines). Writing
       `.claude/skills/harness-rules-guard/references/audit.md` is NEW content, not relocation, and is
