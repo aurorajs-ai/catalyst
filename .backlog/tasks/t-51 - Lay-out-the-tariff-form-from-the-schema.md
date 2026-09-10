@@ -1,10 +1,10 @@
 ---
 id: T-51
 title: Lay out the tariff form from the schema
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-10 14:05'
-updated_date: '2026-09-10 14:08'
+updated_date: '2026-09-10 14:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -93,3 +93,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Diseño confirmado (no reemplazado): span+detailSort sin group, 3 filas — code/name 3/9, feeAmount/feeMode 6/6, validFrom/validTo/isActive 4/4/4 (suman 12 cada una). form-composer: 7 campos < umbral de 10 para stress visual, grupo de un único campo es over-structure. 1) Editar cliter/biller/tariff.aurora.yaml con widget.span+detailSort por campo. 2) pnpm cli:build && node packages/cli/bin/run.js generate front module --name=biller/tariff --force. 3) Verificar diff: aceptar hunks de span, rechazar el hunk isActive default true->false con comentario. 4) Revisar git status de biller-icons.providers.ts y biller.navigation.ts. 5) catalyst origin list. 6) pnpm --filter aurora-front test. 7) /code-review (tier medium, path direct, checklist de conformidad). 8) PR.
+<!-- SECTION:PLAN:END -->
