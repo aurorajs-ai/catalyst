@@ -1,10 +1,10 @@
 ---
 id: T-46
 title: Lay out the tariff form from the schema
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-09-10 07:15'
-updated_date: '2026-09-10 10:05'
+updated_date: '2026-09-10 10:08'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -171,5 +171,10 @@ AC#2, #3, #4 y #6 siguen sin verificar porque dependen del componente regenerado
 Rama: task/T-46
 Log: .backlog/.dispatch/T-46/intento-3/run.log
 Se agotaron los 3 intentos de dispatch; revisa el fallo manualmente, no se reintentará solo.
+---
+
+created: 2026-09-10 10:08
+---
+Bloqueado: se agotaron los 3 intentos de dispatch.
 ---
 <!-- COMMENTS:END -->
