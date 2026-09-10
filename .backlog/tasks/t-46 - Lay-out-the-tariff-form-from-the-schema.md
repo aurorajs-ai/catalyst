@@ -1,10 +1,10 @@
 ---
 id: T-46
 title: Lay out the tariff form from the schema
-status: Blocked
+status: Queued
 assignee: []
 created_date: '2026-09-10 07:15'
-updated_date: '2026-09-10 08:16'
+updated_date: '2026-09-10 10:05'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
