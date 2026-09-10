@@ -22,7 +22,8 @@
     "graphql:types": "ts-node generate-typings",
     "db:generate": "tsx scripts/db/generate.ts",
     "db:migrate": "tsx scripts/db/migrate.ts",
-    "db:check": "tsx scripts/db/check.ts"
+    "db:check": "tsx scripts/db/check.ts",
+    "db:query": "tsx scripts/db/query.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.111.0",
@@ -114,6 +115,10 @@
       "ts"
     ],
     "rootDir": "src",
+    "roots": [
+      "<rootDir>",
+      "<rootDir>/../scripts"
+    ],
     "globalSetup": "<rootDir>/../test/jest-global-setup.ts",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
