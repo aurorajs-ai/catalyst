@@ -20,7 +20,7 @@ metadata:
 - User asks to **audit** an existing detail/form component (correctness, organization, UX)
 - User is editing a `*-detail.component.ts`, `*-form.component.ts`, or dialog variant and wants
   validation against the PRD
-- User mentions balancing form layout: dialog vs view, tabs vs groups, col-span tiers
+- User mentions balancing form layout: dialog vs view, tabs vs groups, field column spans
 - User wants to evaluate visual stress, field grouping, visual hierarchy, or UX on a form
 
 ---
@@ -61,13 +61,14 @@ prompts.
 
 ### Property-level config (under `widget`)
 
-| Field                         | Type    | Effect                                                                                              |
-| ----------------------------- | ------- | --------------------------------------------------------------------------------------------------- |
-| `widget.tab`            | string  | Tab id. Fields sharing `tab` render in the same tab panel. **View mode only.**                      |
-| `widget.group`          | string  | Section id. Fields sharing `group` render under a common section title + separator. **Both modes.** |
-| `widget.detailSort`     | number  | Ascending order within group. Default `Infinity`.                                                   |
-| `widget.isDetailHidden` | boolean | Hides field from the form.                                                                          |
-| `widget.type`           | string  | Relationship selector (`select`, `multiple-select`, `grid-select-element`, etc.)                    |
+| Field                   | Type          | Effect                                                                                                                                                                                         |
+| ----------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `widget.tab`            | string        | Tab id. Fields sharing `tab` render in the same tab panel. **View mode only.**                                                                                                                 |
+| `widget.group`          | string        | Section id. Fields sharing `group` render under a common section title + separator. **Both modes.**                                                                                            |
+| `widget.detailSort`     | number        | Ascending order within group. Default `Infinity`.                                                                                                                                              |
+| `widget.isDetailHidden` | boolean       | Hides field from the form.                                                                                                                                                                     |
+| `widget.type`           | string        | Relationship selector (`select`, `multiple-select`, `grid-select-element`, etc.)                                                                                                               |
+| `widget.span`           | number (1–12) | Explicit column span override, honored by `resolveFieldSpan`. Out-of-range values are clamped to `[1, 12]` with a `console.warn`. Unset → falls back to `getDefaultSpan` (type-based default). |
 
 ### Dispatch (2 levels)
 
@@ -79,46 +80,89 @@ for property in getFormDetailFieldsProperties(aggregateProperties):
     -> partials/fields/{property.type}-field.eta
 ```
 
-### Grid tiers
+### Grid (SPEC-14)
 
-| Field count | Dialog mode        | View mode                     |
-| ----------- | ------------------ | ----------------------------- |
-| ≤5          | `compact` (grid-2) | `compact` (grid-2 + max-w-lg) |
-| 6–10        | `medium` (grid-6)  | `medium` (grid-6 + max-w-3xl) |
-| >10         | `medium` (capped)  | `full` (grid-12, full width)  |
+Every form, group block, and tab panel renders the SAME uniform 12-column grid — there is no
+mode-dependent or field-count-dependent grid class. The constant lives in `form-body.eta`:
 
-### Col-span proportions (AUTHORITATIVE)
+```js
+const FORM_GRID_CLASS = 'grid grid-cols-1 md:grid-cols-12 gap-x-4 gap-y-5';
+```
 
-Proportion per grid tier:
+Dialog mode and view mode use this identical class. Nothing about the grid itself changes when
+`front.detailMode` flips — the only thing `detailMode: 'dialog'` changes structurally is that tabs
+are ignored (see Rendering hierarchy below).
 
-| Proportion | compact | medium | full |
-| ---------- | ------- | ------ | ---- |
-| third      | 1       | 2      | 4    |
-| half       | 1       | 3      | 6    |
-| twoThirds  | 1       | 4      | 8    |
-| full       | 2       | 6      | 12   |
+### Column span (`getDefaultSpan` / `resolveFieldSpan`)
 
-Length → proportion:
+Each field gets a span in `[1, 12]`, resolved by `resolveFieldSpan(property)`
+(`packages/cli/src/generator/domain/property-width.ts`):
 
-| Length    | Proportion |
-| --------- | ---------- |
-| undefined | full       |
-| ≤30       | third      |
-| ≤60       | half       |
-| ≤90       | twoThirds  |
-| >90       | full       |
+1. If `widget.span` is declared, use it (clamped to `[1, 12]` with a `console.warn` if out of
+   range).
+2. Otherwise, `getDefaultSpan(property)` picks a type-based default.
 
-Type → proportion:
+`getDefaultSpan` checks the widget type FIRST — only these four override the underlying primitive
+type; every other widget (including the search/async-search relationship selectors) falls through to
+the type table below:
 
-| Type                           | Proportion                                         |
-| ------------------------------ | -------------------------------------------------- |
-| boolean, date, timestamp, enum | third                                              |
-| password                       | half                                               |
-| char                           | `lengthToProportion(length)`                       |
-| varchar, int, smallint, bigint | `lengthToProportion(maxLength)`                    |
-| decimal, float                 | `lengthToProportion(decimals[0])`                  |
-| text                           | full                                               |
-| id, relationship               | half (full if `widget.type` includes "grid") |
+| `widget.type`                   | Span |
+| ------------------------------- | ---- |
+| `grid-select-element`           | 12   |
+| `grid-select-multiple-elements` | 12   |
+| `async-search-select`           | 6    |
+| `select`, `multiple-select`     | 4    |
+
+Then the type table:
+
+| `property.type`                                              | Span                                                                                             |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `array` (enum)                                               | 4 if >5 options, else 3                                                                          |
+| `array` (non-enum)                                           | 12                                                                                               |
+| `bigint`, `decimal`, `float`, `int`, `smallint`, `timestamp` | 4                                                                                                |
+| `boolean`, `date`, `dateTime`                                | 3                                                                                                |
+| `char`, `secret`, `varchar`                                  | `maxLength`/`length` undefined or >80 → 12; ≤30 → 4; else (31–80) → 6                            |
+| `enum`                                                       | 4 if >5 options, else 3                                                                          |
+| `id`                                                         | 4 (defensive — a bare `id` without a widget is filtered out upstream and never actually renders) |
+| `password`                                                   | 6                                                                                                |
+| `text`                                                       | 12                                                                                               |
+| anything else                                                | 12                                                                                               |
+
+The resolved span becomes the class `col-span-12 md:col-span-{{ span }}` on `<hlm-field>` (full
+width below the `md` breakpoint, the real span at `md` and above).
+
+### Auto-expand (`applyAutoExpand`)
+
+Column spans rarely divide 12 evenly, so a container's last row can end up short. `form-body.eta`
+calls `it.width.applyAutoExpand(spans)` once **per rendering container** — a container is one
+group's field list (the `NO_GROUP` pseudo-group covering every ungrouped field counts as one
+container), and inside a tab, each of that tab's groups is its own container. `applyAutoExpand`
+walks the spans left-to-right, wraps into a new row on overflow, and — if the final row is short —
+expands the LAST field in that container to absorb the remainder. It never touches a row that
+already sums to exactly 12, and it is pure (same length in, same length out).
+
+### View-mode card max-width (`cardMaxWidth`)
+
+Independent of the grid/span system above — do not confuse the two. `view-frame.eta` (the NON-tabbed
+view-mode frame only) wraps the form in a card whose width depends on the visible field count:
+
+```js
+const formFieldCount = it.filters.getFormDetailFieldsProperties(
+  it.schema.aggregateProperties,
+).length;
+const cardMaxWidth = formFieldCount <= 5 ? 'max-w-lg' : formFieldCount <= 10 ? 'max-w-3xl' : '';
+```
+
+| Visible fields | Card class          |
+| -------------- | ------------------- |
+| ≤5             | `max-w-lg`          |
+| 6–10           | `max-w-3xl`         |
+| >10            | (none — full width) |
+
+This does NOT apply when the form uses tabs (`view-frame-tabbed.eta` gives every tab panel a plain
+`<section hlmCard>` with no width class) or when the module is `detailMode: 'dialog'` (dialog width
+is controlled independently by `front.dialogWidth` — a `sm`/`md`/`lg`/`xl`/`full` token resolved by
+`getDialogWidthClass`, default `md`).
 
 ### Rendering hierarchy
 
@@ -135,7 +179,12 @@ Has any field with `tab`?
           NO  → flat fields
 ```
 
-**Critical**: `tab` is **ignored in dialog mode** (too little space).
+**Critical**: `tab` is **ignored in dialog mode** (too little space) — `form-body.eta` computes
+`useFormTabs = hasFormTabs && !isDialog`.
+
+Every branch of this tree — the whole form when there are no groups, each `<section hlmCard>` group
+block, and each tab's content — renders `FORM_GRID_CLASS`, and each one's field list gets its own
+independent `applyAutoExpand` pass (see Grid section above).
 
 ### Field partial contract
 
@@ -150,17 +199,17 @@ Has any field with `tab`?
 </hlm-field>
 ```
 
-No `for` on the label: `CONTROL` registers itself as the ancestor `<hlm-field>`'s `BrnLabelable`
-and `BrnField` resolves `for` from that registration — an authored `for` would win instead and
-could disagree with the id the control actually renders.
+No `for` on the label: `CONTROL` registers itself as the ancestor `<hlm-field>`'s `BrnLabelable` and
+`BrnField` resolves `for` from that registration — an authored `for` would win instead and could
+disagree with the id the control actually renders.
 
 ### Exclusions (never rendered in forms)
 
 - Timestamps: `createdAt`, `updatedAt`, `deletedAt`
 - Internal: `rowId`, `meta` (jsonb)
 - Hidden flag: `widget.isDetailHidden: true`
-- Readonly flag: `readonly: true` — unlike `isDetailHidden`, ALSO absent from the FormGroup
-  model, default and validators (client can never instantiate or modify it)
+- Readonly flag: `readonly: true` — unlike `isDetailHidden`, ALSO absent from the FormGroup model,
+  default and validators (client can never instantiate or modify it)
 - Excluded types: non-enum `array`, `jsonb`
 - Relationships: `one-to-many` (rendered elsewhere)
 - `id`: included in FormGroup for submit, NOT rendered
@@ -204,11 +253,11 @@ This skill runs inside `aurora-catalyst-prototype`. When composing or auditing h
    file.
 
 4. **Review executor output inline** — do not re-delegate unless the output breaks the partial
-   contract. Check: imports, FormGroup validators, col-span classes, grid-cols classes,
+   contract. Check: imports, FormGroup validators, field span classes, the uniform grid class,
    dispatch correctness.
 
-5. **Hand to user** with a short summary of decisions taken (tier chosen, groups/tabs applied, any
-   deviations).
+5. **Hand to user** with a short summary of decisions taken (spans assigned, groups/tabs applied,
+   any deviations).
 
 ### Executor Prompt Template
 
@@ -238,8 +287,10 @@ You are composing an Angular detail/form component for Aurora Catalyst prototype
 1. Filter excluded properties
 2. Sort by detailSort
 3. Group by tab (if any) and by group (if any)
-4. Determine grid tier from visible field count
-5. For each field: calculate colSpan + pick the correct Spartan control
+4. For each field: resolve its span via `resolveFieldSpan` (honor `widget.span`, else
+   `getDefaultSpan`'s type table) and pick the correct Spartan control
+5. Apply `applyAutoExpand` per container (each group's field list, or the whole ungrouped list) to
+   fill any incomplete final row
 6. Generate the FormGroup with validators and pickModel defaults
 7. Emit a complete standalone component (TypeScript + inline HTML template)
 
@@ -317,9 +368,13 @@ You are an adversarial reviewer specialized in Aurora Catalyst PRD compliance.
 ## Your Lens — CHECK ONLY THESE
 1. Dispatch: each field goes to the correct partial type
    (widget.type → relationship; else property.type → field)
-2. Col-span: each field's col-span class matches calculateFieldColSpan(type, length, gridMode)
-3. Grid tier: form grid-cols matches visible field count tier
-   (≤5 compact, 6-10 medium, >10 full for view / medium-capped for dialog)
+2. Column span: each field's `col-span-12 md:col-span-N` matches `resolveFieldSpan(property)`
+   (honors `widget.span` when declared, else `getDefaultSpan`'s type table) AFTER
+   `applyAutoExpand` is applied to its container (its group's field list, or the whole ungrouped
+   list)
+3. View-mode card width: for a non-tabbed view-mode form, `cardMaxWidth` matches the visible field
+   count (`max-w-lg` ≤5, `max-w-3xl` ≤10, none >10). Not applicable to tabbed view forms or to
+   dialog mode (dialog width comes from `front.dialogWidth`, unrelated to field count)
 4. Validators: required iff !nullable; maxLength / minLength / length present when spec'd
 5. pickModel defaults: initial FormGroup values match the PRD default table
 6. Excluded properties: createdAt, updatedAt, deletedAt, rowId, meta, one-to-many, array (non-enum),
@@ -338,7 +393,7 @@ Structured findings only. No praise. No approval.
 Each finding:
 - Severity: CRITICAL | WARNING (real) | WARNING (theoretical) | SUGGESTION
 - File:Line (if applicable)
-- Rule violated: cite the exact rule (e.g., "col-span proportion for varchar maxLength=20 → third → col-span-2 in medium, got col-span-4")
+- Rule violated: cite the exact rule (e.g., "getDefaultSpan for varchar maxLength=20 → 4, expected col-span-12 md:col-span-4, got col-span-12 md:col-span-6")
 - Suggested fix: one-line intent
 
 If no issues: `VERDICT: CLEAN — PRD compliance verified.`
@@ -411,15 +466,19 @@ for spacing, density, and visual hierarchy rules.
    → Propose dialog mode.
 2. **Visual stress**: a flat form with 10+ fields without tabs/groups overwhelms.
    → Propose groups (if fields fall into subdomains) or tabs (if there are distinct flows).
-3. **Grid tier mismatch**: the field count vs chosen tier — is the density right? A medium grid
-   with 3 fields wastes space; a compact grid with 12 fields feels cramped.
-4. **Visual weight balance**: does a `text` spanning full column sit next to 5 `boolean`
+3. **Card width mismatch (view mode, no tabs)**: does `cardMaxWidth` fit the field count and
+   content? A `max-w-lg` card with dense multi-line content feels cramped; full width with only 4
+   short fields feels sparse.
+4. **Span monotony**: the grid is always uniform 12-column — is there real span variety (a mix of
+   3/4/6/12), or do most fields default to full-width (12), making the form read as one narrow
+   column despite the grid? Propose `widget.span` overrides to break up the rhythm.
+5. **Visual weight balance**: does a `text` spanning full column sit next to 5 `boolean`
    switches? That descompensa the visual rhythm. Propose reordering or splitting.
-5. **Prominence of critical fields**: is the primary identifier (name, title, code) visually
+6. **Prominence of critical fields**: is the primary identifier (name, title, code) visually
    prominent? Is it first, with proper emphasis? Required fields — are they visible at a glance?
-6. **Emphasis proposals**: which components should be highlighted (full-width, top placement,
+7. **Emphasis proposals**: which components should be highlighted (full-width, top placement,
    visual separator above)? Propose concrete emphasis moves.
-7. **Comprehension path**: can a first-time user fill this form top-to-bottom, left-to-right,
+8. **Comprehension path**: can a first-time user fill this form top-to-bottom, left-to-right,
    without backtracking? Flag jarring jumps or unnatural orderings.
 
 ## Return Format
@@ -429,7 +488,7 @@ Each finding:
 - Severity: WARNING (real) | SUGGESTION
 - Issue: what feels off
 - Perceptual reason: why it creates stress or confusion
-- Concrete fix: reorder, regroup, change mode, change tier, emphasize field, etc.
+- Concrete fix: reorder, regroup, change mode, adjust `widget.span`, emphasize field, etc.
 
 If no issues: `VERDICT: CLEAN — Visual & cognitive load balanced.`
 
@@ -447,7 +506,7 @@ End with: `Judge: Visual & UX | Findings: {N}`
 - Field count: {N} visible, {M} excluded
 - Tabs: {list or "none"}
 - Groups: {list or "none"}
-- Grid tier: {compact | medium | full}
+- Card max-width (view, no tabs only): {max-w-lg | max-w-3xl | full | n/a — dialog/tabbed}
 
 ### Round {N} — Findings by Lens
 
@@ -572,7 +631,7 @@ Before saying "done" / "listo":
 1. If in AUDIT mode: did all 3 judges return? Was the verdict presented to the user?
 2. If fixes were applied: did the affected judges re-run and return CLEAN?
 3. If in COMPOSE mode: did the executor return a complete component? Did you verify the partial
-   contract, imports order, and grid-cols class?
+   contract, imports order, and the uniform grid class?
 4. Did you run Prettier (or ask the user to) on any file written? (Per project CLAUDE.md.)
 
 If any answer is "no" → go back and complete it.
