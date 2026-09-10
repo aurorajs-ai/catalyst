@@ -4,7 +4,7 @@ title: HR-BARRELS-003 misfires on Angular lazy-route imports
 status: In Progress
 assignee: []
 created_date: '2026-09-10 06:55'
-updated_date: '2026-09-10 22:42'
+updated_date: '2026-09-10 23:03'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -50,20 +50,60 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A dynamic import() inside a route definition produces no HR-BARRELS finding, and a static deep-path import in the SAME file still produces one; both directions covered by a test in scripts/harness-rules/lint-barrels.test.ts
-- [ ] #2 pnpm hr:lint-barrels reports zero dynamic-import() findings in queue-manager.routes.ts and in the generated *.routes.ts files, and STILL reports the static resolver imports (reporting.routes.ts:2-3 and their generated equivalents)
-- [ ] #3 HR-BARRELS-003 is marked derogated and HR-BARRELS-004 is its active successor, recording the exception and its reason (per-route code splitting) in its Enunciado, its Casos exhaustivos and its Anchor patterns; pnpm hr:validate passes
-- [ ] #4 After the derogation the linter still enforces the rule: the manual finding count stays at 50, proving the runtime rule lookup was repointed at HR-BARRELS-004 and check-active did not silently disable the check
-- [ ] #5 pnpm test:catalog, pnpm test:hooks and pnpm test:backlog pass
+- [x] #1 A dynamic import() inside a route definition produces no HR-BARRELS finding, and a static deep-path import in the SAME file still produces one; both directions covered by a test in scripts/harness-rules/lint-barrels.test.ts
+- [x] #2 pnpm hr:lint-barrels reports zero dynamic-import() findings in queue-manager.routes.ts and in the generated *.routes.ts files, and STILL reports the static resolver imports (reporting.routes.ts:2-3 and their generated equivalents)
+- [x] #3 HR-BARRELS-003 is marked derogated and HR-BARRELS-004 is its active successor, recording the exception and its reason (per-route code splitting) in its Enunciado, its Casos exhaustivos and its Anchor patterns; pnpm hr:validate passes
+- [x] #4 After the derogation the linter still enforces the rule: the manual finding count stays at 50, proving the runtime rule lookup was repointed at HR-BARRELS-004 and check-active did not silently disable the check
+- [x] #5 pnpm test:catalog, pnpm test:hooks and pnpm test:backlog pass
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Implemented on branch task/T-45, in two stacked steps, each with its own fresh-context review.
+
+STEP 1 — the carve-out. `ExtractedSpecifier` gained `kind: 'static' | 'dynamic'`, set at extraction time; `classifyImport()` returns 'ok' early when the specifier came from a dynamic `import()`. The exemption is on the import FORM and is applied before any resolution, so no file name or path can reach the decision. Measured: 135 findings removed, 135/135 sitting on a dynamic `import()`, 0 added, HR-BARRELS-002 unchanged.
+
+STEP 2 — the derogation. Recording the exception by editing `### Casos exhaustivos` in place violated the catalog's convention 7 / anti-pattern 3. HR-BARRELS-003 is now `derogated` with its `### Derogación` section, and HR-BARRELS-004 is its active successor, carrying cases 1-9 byte-identical plus the exception, stated in the `### Enunciado` itself so the rule no longer contradicts its own matrix.
+
+THE TRAP, and why criterion 4 exists. The linter resolves the rule from the catalog at runtime (`toMeta(...)`, then `state === 'active'` gates the findings). Marking 003 derogated without repointing that lookup would have made the linter silently stop reporting every deep-path violation. Both lookups were repointed: `scripts/harness-rules/lint-barrels.ts:688` and `.claude/hooks/lint-barrels.ts:134`.
+
+EVIDENCE (final run, this branch)
+
+AC #1 — `scripts/harness-rules/lint-barrels.ts:386` (form-based early return), `:902` (propagation), `:337` (labelling). Tests at `lint-barrels.test.ts:648-659` (the classifyImport pair, flipping only `isDynamicImport`) and `:848-869` (one `*.routes.ts` holding a dynamic AND a static deep-path import, asserting exactly one finding AND its specifier). The reviewer killed each new test with a deliberate mutation; mutation M4 — replacing the form check with `importerAbsPath.endsWith('.routes.ts')` — fails 2 tests, so the suite mechanically rejects the file-based shortcut the task forbade.
+
+AC #2 — `pnpm hr:lint-barrels`, whole repo: exit 2, 50 manual + 107 generated, zero `HR-BARRELS-003` labels. 59 findings sit in a `*.routes.ts`: the 57 generated static resolver imports plus `reporting.routes.ts:2-3`. Every dynamic `import()` finding is gone; every static one is still reported. `queue-manager.routes.ts` → `✔ sin violaciones`.
+
+AC #3 — `cliter/harness-rules/barrels.md`: HR-BARRELS-003 `Estado: derogated` with `### Derogación`; HR-BARRELS-004 active, the exception in its `### Enunciado`, in its `### Casos exhaustivos` (case 10) and in its `### Anchor patterns` ("Excepción por FORMA"). The derogation paperwork follows the same shape the already-derogated HR-BARRELS-001 uses in this same file. `pnpm hr:validate` → 11 files, 0 errors, 0 warnings, exit 0.
+
+AC #4 — manual count stayed at 50, unchanged from the pre-change baseline. That is the proof the runtime lookup was repointed: had it not been, `state !== 'active'` would have emptied the findings and the count would read 0.
+
+AC #5 — `pnpm test:catalog` 112/112, `pnpm test:hooks` 214/214, `pnpm test:backlog` 1312/1312, `pnpm test:packager` 219/219.
+
+TWO REVIEW FINDINGS, both fixed before the PR
+
+F1 (would have failed CI) — `packages/cli/src/templates/backend/application/src/@config/drizzle/aurora-field-schemas.ts` still cited the derogated id. It is a verbatim mirror of `backend/**`, and only the monorepo mirror had been regenerated; `cli-template-drift-check.yml` triggers on `backend/**` and would have gone red on that one file. Fixed by running `node scripts/packager/publish.mjs` (all 13 mirrors), never by hand-editing a template.
+
+F2 — `.husky/pre-commit` cited the derogated id in three comments. Harmless at runtime, but HR-BARRELS-004's own `### Implementa` names that file as one of its three enforcement surfaces, so a reader would have landed on a retired rule.
+
+FILES BEYOND THE ORIGINAL "Files to touch" LIST, and why
+
+The declared list assumed the carve-out alone. The derogation the user approved mid-task widened it: the rule id is enforced at runtime, so every live citation had to move with it. Added: `.claude/hooks/lint-barrels.ts` + test, `scripts/backlog/close.ts` + test, `.husky/pre-commit`, the two backend citation files, the regenerated `cliter/harness-rules-index.json` and `docs/harness-rules/INDEX.md`, the regenerated packager mirrors, and `.claude/hooks/__fixtures__/br-hr-regression-baseline.txt`. That last one is a byte-for-byte golden snapshot that went stale with the catalog edit; the reviewer proved its delta is exactly the 003→004 content change — 4 hunks, all inside the HR-BARRELS block, same rule blocks in the same order, and the consuming assertion still a full-string `assert.equal`.
+
+DELIBERATELY UNTOUCHED
+
+`openspec/changes/archive/` (historical records, correctly citing the id of their time) and `openspec/specs/` (the harness-rules-guard skill's convention 10 forbids modifying `openspec/` except `config.yaml`). Both keep citing HR-BARRELS-003; if a live spec proves stale, that is its own task.
+
+FOLLOW-UP RAISED: T-59 — the CLI routes template emits the resolver import by deep path, which is what the 57 remaining generated findings are. The fix is the `data-access` sub-barrel, NOT the module barrel: the module barrel re-exports `./features`, so importing it would pull every feature component into the routes chunk — the same eager-payload regression this rule exists to prevent.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
@@ -98,5 +138,10 @@ Respondido: el bloqueo no es un error de la tarea, es su premisa. T-45 declara s
 created: 2026-09-10 22:42
 ---
 AC corregidos 2026-09-11 con el usuario. #2: la redaccion anterior (cero hallazgos en tools.routes.ts) era inalcanzable, porque los imports estaticos de resolvers deben seguir reportandose y eximirlos exigiria una exencion por nombre de fichero, prohibida por el propio brief. #3: pasa a la forma derogacion 003 -> 004, decidida por el usuario. #4 es nuevo y fija la trampa medida: el linter lee el estado de la regla del catalogo, asi que derogar sin repuntar la busqueda apagaria el check en silencio.
+---
+
+created: 2026-09-10 23:03
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/145 (rama task/T-45 -> main). Commit 427304fae, 25 ficheros. Los 5 criterios marcados con evidencia en las notas.
 ---
 <!-- COMMENTS:END -->
