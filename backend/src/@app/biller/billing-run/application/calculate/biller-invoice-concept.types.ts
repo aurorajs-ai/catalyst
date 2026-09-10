@@ -10,7 +10,7 @@ import type { BillerInvoiceLineDraft } from '@app/biller/billing-run/domain';
  * named step design D2 requires, and only then is a `BillerInvoiceLineDraft` complete.
  *
  * This type stays private to `application/calculate/`: `calculate/index.ts` keeps exporting only
- * `BillerCalculateInvoiceService` (HR-BARRELS-003), so no consumer outside the seam ever sees a
+ * `BillerCalculateInvoiceService` (HR-BARRELS-004), so no consumer outside the seam ever sees a
  * half-built line. It is derived from `BillerInvoiceLineDraft` rather than declared beside it, so a
  * field added to the contract cannot be forgotten here.
  *
