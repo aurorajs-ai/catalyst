@@ -1,10 +1,10 @@
 ---
 id: T-40
 title: Translate the biller module's raw English labels
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-09 22:24'
-updated_date: '2026-09-10 20:54'
+updated_date: '2026-09-10 21:24'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -49,3 +49,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-10 21:24
+---
+crash
+Rama: task/T-40
+Log: .backlog/.dispatch/T-40/intento-1/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->
