@@ -18,6 +18,8 @@
       "Bash(git symbolic-ref:*)",
       "Bash(openspec:*)",
       "Bash(catalyst:*)",
+      "Bash(pnpm cli:build:*)",
+      "Bash(node packages/cli/bin/run.js:*)",
       "Bash(pnpm --filter * test)",
       "Bash(pnpm --filter * test *)",
       "Bash(pnpm --filter * exec prettier --check)",

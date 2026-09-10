@@ -5,7 +5,8 @@
  * (heading regex, metadata-table parsing, body slicing, frontmatter
  * normalization) is no longer duplicated here.
  *
- * Per-rule structure expected (see docs/business-rules/README.md):
+ * Per-rule structure expected (see
+ * .claude/skills/business-rules-guard/references/format.md):
  *
  *   ## <ID> — <title>
  *

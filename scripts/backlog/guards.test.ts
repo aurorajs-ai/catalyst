@@ -14,14 +14,20 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  CLAUDE_DIR_SEGMENTS,
   denyWouldRevoke,
   evaluateGuards,
   findPermissionConflict,
   grantCovers,
+  HUMAN_REVIEW_PATHS,
   isDeadBashRule,
+  LOCAL_FORBIDDEN_PATHS,
+  matchesPathSegment,
   resolveTaskBase,
   resolveTestCommand,
   SECURITY_PATH_PATTERNS,
+  SLOT_EXECUTED_BASENAMES,
+  SLOT_EXECUTED_PATHS,
   taskBaseBranch,
   TEST_COMMAND_REFUSED,
 } from './guards.js';
@@ -85,6 +91,89 @@ const freeSlots = (): SlotRegistry => ({
       lockfileHash: null,
     },
   ],
+});
+
+// ── The split path criteria (T-31): moved here from close.ts ─────────────────
+//
+// One criterion, two lists: does the file execute inside the slot during the attempt or the
+// close? `SLOT_EXECUTED_PATHS` plus the basename list `SLOT_EXECUTED_BASENAMES` (hard) answer
+// yes; `HUMAN_REVIEW_PATHS` (soft) answers no. `LOCAL_FORBIDDEN_PATHS` is the hard list plus the
+// local lane's own extras, unchanged by the split.
+
+describe('the split path criteria', () => {
+  it('SLOT_EXECUTED_PATHS holds the eleven hard entries', () => {
+    assert.deepEqual(SLOT_EXECUTED_PATHS, [
+      '.claude/settings.json',
+      '.claude/settings.local.json',
+      '.claude/hooks/',
+      '.claude/scripts/',
+      '.husky/',
+      'package.json',
+      'pnpm-lock.yaml',
+      'node_modules/',
+      '.backlog/',
+      'scripts/packager/',
+      'scripts/harness-rules/',
+    ]);
+  });
+
+  // The second entry the backward enumeration found: the close's mechanical triad runs
+  // `pnpm hr:lint-barrels` with `cwd` = the slot, and the root `package.json` maps that script to
+  // `tsx scripts/harness-rules/lint-barrels.ts` — the SLOT's copy of that file. The script name is
+  // protected (`package.json` is hard), the file it names was not.
+  it('SLOT_EXECUTED_PATHS covers the barrels linter the close runs from the slot', () => {
+    assert.ok(SLOT_EXECUTED_PATHS.includes('scripts/harness-rules/'));
+  });
+
+  // The entry the backward enumeration of design.md decision 1 found (T-31 review): the close's
+  // `mirrorRegen` step runs `node scripts/packager/publish.mjs` with `cwd` = the slot, and that
+  // script GLOBS `monorepo.mjs`, `backend/*.mjs` and `frontend/*.mjs` inside its OWN directory
+  // (`PACKAGER_DIR`, derived from `import.meta.url` — the slot's copy) and spawns every match with
+  // the dispatcher's inherited environment.
+  it('SLOT_EXECUTED_PATHS covers the packager the close spawns from the slot', () => {
+    assert.ok(SLOT_EXECUTED_PATHS.includes('scripts/packager/'));
+    assert.ok(!HUMAN_REVIEW_PATHS.some((pattern) => 'scripts/packager/'.includes(pattern)));
+  });
+
+  it('HUMAN_REVIEW_PATHS holds the dispatcher sources and the generator package', () => {
+    assert.deepEqual(HUMAN_REVIEW_PATHS, ['scripts/backlog/', 'packages/cli/']);
+  });
+
+  // `CLAUDE.md` is HARD on both lanes (T-31 round 2). The premise that demoted it — "a soft-list
+  // edit is inert during the attempt" — was measured false in two independent ways: the failure
+  // path pushes the whole slot tree to `task/<id>` (`saveWipAndPush`) and the retry's
+  // `checkout -B task/<id> origin/task/<id>` restores it, so attempt 2's executor boots reading
+  // what attempt 1 wrote; and on the frontier lane no mark of any kind is applied on a failed
+  // attempt, because that plan has no `open-pr` step. An instruction file is the one soft
+  // candidate whose restoration is a self-instruction channel, so it goes back to hard.
+  it('SLOT_EXECUTED_BASENAMES holds CLAUDE.md — hard on both lanes', () => {
+    assert.deepEqual(SLOT_EXECUTED_BASENAMES, ['CLAUDE.md']);
+  });
+
+  // The soft basename list is GONE, not emptied: `LOCAL_FORBIDDEN_BASENAMES` used to be derived
+  // from it (`[...HUMAN_REVIEW_BASENAMES]`), which made any future soft basename a local refusal
+  // by accident. One hard basename list, applied on both branches, has no such coupling.
+  it('exports no soft basename list any more', async () => {
+    const guards = (await import('./guards.js')) as Record<string, unknown>;
+    assert.equal(guards.HUMAN_REVIEW_BASENAMES, undefined);
+    assert.equal(guards.LOCAL_FORBIDDEN_BASENAMES, undefined);
+  });
+
+  it('LOCAL_FORBIDDEN_PATHS is the hard list plus the local lane extras, byte-for-byte', () => {
+    assert.deepEqual(LOCAL_FORBIDDEN_PATHS, [
+      ...SLOT_EXECUTED_PATHS,
+      '.claude/',
+      'scripts/',
+      '.git/',
+    ]);
+  });
+
+  // A FIFTH list (T-44), read by guard 1d only — see that guard's own describe block below for
+  // the matcher it needs. Anchoring the content here gives the `export` a real reader: nothing
+  // else in this suite imports `CLAUDE_DIR_SEGMENTS` by name.
+  it('CLAUDE_DIR_SEGMENTS holds one entry, a bare segment with no trailing slash', () => {
+    assert.deepEqual(CLAUDE_DIR_SEGMENTS, ['.claude']);
+  });
 });
 
 // ── Guard 1: missing triage ───────────────────────────────────────────────────
@@ -238,6 +327,402 @@ describe('evaluateGuards — guard 1: a task with no "Test command:" line', () =
       [],
     );
     assert.equal(result.kind, 'launch');
+  });
+});
+
+// ── Guard 1c: a declared hard-list path blocks in the queue (T-31, 2026-09-09) ────
+//
+// The defect T-31 measured: none of the guards compared a task's DECLARED files against the
+// forbidden list before a slot was spent — the close discovered it, four workers late. This guard
+// closes that on the HARD list only (design.md decision 4): the SOFT list is admissible work that
+// marks its pull request for human review instead, never a queue block.
+
+describe('evaluateGuards — guard 1c: a declared hard-list path', () => {
+  for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
+    it(`blocks a lane:${lane} task declaring a hard-list file, naming it`, () => {
+      const hardFile = SLOT_EXECUTED_PATHS[0];
+      const task = baseTask({
+        lane,
+        tier: lane === LANE.LOCAL ? 'minor' : 'medium',
+        filesToTouch: [hardFile],
+      });
+      const result = evaluateGuards(
+        task,
+        emptyBoard,
+        freeSlots(),
+        DEFAULT_DISPATCH_LIMITS,
+        null,
+        [],
+      );
+      assert.equal(result.kind, 'block');
+      if (result.kind === 'block') {
+        assert.equal(result.reason, 'slot-executed-path');
+        assert.ok(
+          result.comment.includes(hardFile),
+          'the comment must name the offending declared file',
+        );
+      }
+    });
+  }
+
+  // Every entry, not just the first: a guard tested against `SLOT_EXECUTED_PATHS[0]` alone proves
+  // nothing about the rest of the list, and the entries do not all have the same shape — some are
+  // exact files, some are directory prefixes. The loop is over the list itself so it keeps
+  // covering every entry when one is added.
+  for (const pattern of SLOT_EXECUTED_PATHS) {
+    const declared = pattern.endsWith('/') ? `${pattern}whatever.ts` : pattern;
+    it(`blocks a task declaring ${declared}`, () => {
+      const task = baseTask({ filesToTouch: [declared] });
+      const result = evaluateGuards(
+        task,
+        emptyBoard,
+        freeSlots(),
+        DEFAULT_DISPATCH_LIMITS,
+        null,
+        [],
+      );
+      assert.equal(result.kind, 'block');
+      if (result.kind === 'block') {
+        assert.equal(result.reason, 'slot-executed-path');
+      }
+    });
+  }
+
+  // The matcher lowercases both sides, so a declaration that differs only in casing is the same
+  // declaration. A case-sensitive match would let `Package.json` through the queue.
+  it('blocks a declaration that differs from the pattern only in casing', () => {
+    const task = baseTask({ filesToTouch: ['Backend/Package.json'] });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'slot-executed-path');
+    }
+  });
+
+  // A DIRECTORY declaration (trailing `/`, the shape `close.ts`'s `isDeclared` reads as "the whole
+  // subtree is mine") REACHES every hard entry under it, so the guard must see it. A plain
+  // substring match does not: `.claude/` does not contain `.claude/settings.json`, so `- .claude/`
+  // used to sail past guard 1c and be discovered at close instead — the exact cost this guard
+  // exists to save.
+  // A directory declaration is a directory declaration whether or not the person typing it
+  // remembered the trailing slash. Gating the containment direction on `endsWith('/')` let
+  // `- .claude` and `- scripts` — the shapes a `Files to touch:` list is actually written in —
+  // sail past guard 1c, which is exactly the wasted worker this guard exists to prevent. The
+  // declaration is normalised to a directory prefix instead, so `.claude` reaches
+  // `.claude/settings.json` the same way `.claude/` does.
+  for (const declared of ['.claude/', 'scripts/', '.claude/hooks/', '.claude', 'scripts', '.backlog']) {
+    it(`blocks a directory declaration that covers a hard entry: ${declared}`, () => {
+      const task = baseTask({ filesToTouch: [declared] });
+      const result = evaluateGuards(
+        task,
+        emptyBoard,
+        freeSlots(),
+        DEFAULT_DISPATCH_LIMITS,
+        null,
+        [],
+      );
+      assert.equal(result.kind, 'block');
+      if (result.kind === 'block') {
+        assert.equal(result.reason, 'slot-executed-path');
+      }
+    });
+  }
+
+  // The reverse direction matches on SEGMENT boundaries, so a declaration that is a bare textual
+  // prefix of a pattern is not a declaration of it: `package` prefixes `package.json` but names the
+  // directory `package/`, which no hard entry lives under, and `pnpm-lock` does the same to
+  // `pnpm-lock.yaml`. Both inputs are real prefixes of a hard entry, so dropping the boundary and
+  // matching on a raw `startsWith` turns these green tests red — which is what makes them cover
+  // the rule instead of merely running past it (mutation-checked, T-31 round 2: the previous
+  // version of this test used `packages/cli/src/generator.ts`, which prefixes nothing and stayed
+  // green with the whole direction deleted).
+  for (const declared of ['package', 'pnpm-lock']) {
+    it(`does not block the bare prefix declaration ${declared}, which no hard entry lives under`, () => {
+      const task = baseTask({ filesToTouch: [declared] });
+      const result = evaluateGuards(
+        task,
+        emptyBoard,
+        freeSlots(),
+        DEFAULT_DISPATCH_LIMITS,
+        null,
+        [],
+      );
+      assert.notEqual(result.kind, 'block');
+    });
+  }
+
+  // The instruction file is HARD again on both lanes (T-31 round 2), and guard 1c blocks a task
+  // that declares it — matched by BASENAME at any depth, and case-insensitively, exactly as
+  // `checkScope` matches it against the real diff.
+  for (const declared of ['CLAUDE.md', 'backend/CLAUDE.md', 'frontend/claude.md']) {
+    it(`blocks a task declaring the instruction file ${declared}`, () => {
+      const task = baseTask({ filesToTouch: [declared] });
+      const result = evaluateGuards(
+        task,
+        emptyBoard,
+        freeSlots(),
+        DEFAULT_DISPATCH_LIMITS,
+        null,
+        [],
+      );
+      assert.equal(result.kind, 'block');
+      if (result.kind === 'block') {
+        assert.equal(result.reason, 'slot-executed-path');
+        assert.ok(result.comment.includes(declared));
+      }
+    });
+  }
+
+  // The basename is a WHOLE-NAME match, not a substring: a file whose name merely contains it is
+  // ordinary work.
+  it('does not block a declaration whose name only contains the instruction-file name', () => {
+    const task = baseTask({ filesToTouch: ['docs/claude.mdx'] });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.notEqual(result.kind, 'block');
+  });
+
+  it('does not block a task declaring only soft-list files — admissible, marks the PR instead', () => {
+    const task = baseTask({ filesToTouch: [HUMAN_REVIEW_PATHS[0]] });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.notEqual(result.kind, 'block');
+  });
+
+  it('does not fire on a task declaring no files at all', () => {
+    const task = baseTask({ lane: LANE.FRONTIER, tier: 'medium', filesToTouch: [] });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.notEqual(result.kind, 'block');
+  });
+
+  it('reports missing triage before a declared hard-list path (guard 1 runs first)', () => {
+    const task = baseTask({ lane: undefined, filesToTouch: [SLOT_EXECUTED_PATHS[0]] });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'missing-triage');
+    }
+  });
+
+  it('reports the block before a no-free-slot wait, never the other way round', () => {
+    const busySlots: SlotRegistry = {
+      slots: [
+        {
+          name: 'dispatch-a',
+          path: '/slots/a',
+          lane: LANE.LOCAL,
+          taskId: 'T-99',
+          pid: 1,
+          lockfileHash: 'x',
+        },
+      ],
+    };
+    const task = baseTask({ filesToTouch: [SLOT_EXECUTED_PATHS[0]] });
+    const result = evaluateGuards(
+      task,
+      emptyBoard,
+      busySlots,
+      { ...DEFAULT_DISPATCH_LIMITS, capacity: { [LANE.LOCAL]: 1, [LANE.FRONTIER]: 2 } },
+      null,
+      [],
+    );
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'slot-executed-path');
+    }
+  });
+});
+
+// ── Guard 1d: a declared `.claude/` path blocks in the queue (T-44, 2026-09-10) ────
+//
+// Measured fact this guard is built on: a dispatched worker runs under `--permission-mode
+// dontAsk`. Under that mode, an Edit/Write on ANY path carrying a `.claude/` segment is DENIED
+// with `decision_reason_type: mode`, under EVERY permission rule shape tried (`Edit(./**)`,
+// `Edit(**)`, `Edit(**/.claude/**)`, `Edit(**/.claude/skills/**)`, the exact relative path, the
+// exact absolute path) — `claude -p` probes on a temporary repo, 2026-09-10. Two controls PASS
+// with `Edit(./**)` on the same run (`sub/plain/a.md`, `sub/.hidden/a.md`), so the trigger is the
+// NAME `.claude`, not "hidden directory". Real-world evidence:
+// `.backlog/.dispatch/T-41/intento-1/stream.jsonl` holds three Edit/Write denials on
+// `frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md` and one successful Edit on
+// `frontend/src/main.ts`, in the same run with the same allow list. No lane settings change can
+// fix this — the task must run in an interactive session, which is exactly what guard 1d's
+// comment tells a person to do.
+
+describe('evaluateGuards — guard 1d: a declared ".claude" path', () => {
+  for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
+    it(`blocks a lane:${lane} task declaring a ".claude" file, naming it and the cause`, () => {
+      const claudeFile = '.claude/skills/catalyst-backlog/SKILL.md';
+      const task = baseTask({
+        lane,
+        tier: lane === LANE.LOCAL ? 'minor' : 'medium',
+        filesToTouch: [claudeFile],
+      });
+      const result = evaluateGuards(
+        task,
+        emptyBoard,
+        freeSlots(),
+        DEFAULT_DISPATCH_LIMITS,
+        null,
+        [],
+      );
+      assert.equal(result.kind, 'block');
+      if (result.kind === 'block') {
+        assert.equal(result.reason, 'claude-dir-path');
+        assert.ok(
+          result.comment.includes(claudeFile),
+          'the comment must name the offending declared file',
+        );
+        assert.match(result.comment, /dontAsk/);
+        assert.match(result.comment, /sesión interactiva/i);
+      }
+    });
+  }
+
+  // T-44 round 2 measured `declarationReachesPathPattern` (guard 1c's substring/containment
+  // matcher) wrong for THIS list: its forward direction requires the declaration to literally
+  // contain the pattern text `.claude/`, trailing slash included, so a NESTED directory declared
+  // WITHOUT one — `frontend/.claude`, the exact shape T-41 used — matched neither direction and
+  // sailed straight through the guard. `matchesPathSegment` (a sibling of `matchesBasename`, split
+  // on `/` the same way) replaces it here. Tested directly against the exported matcher, isolated
+  // from guard ORDER: a bare root-level `.claude` also reaches `SLOT_EXECUTED_PATHS` by
+  // containment (`.claude/hooks/`, `.claude/settings.json`, …), so through `evaluateGuards` it is
+  // guard 1c that fires first and reports `slot-executed-path` — see that guard's own describe
+  // block above, which already covers this exact declaration. What matters for guard 1d itself is
+  // that its OWN predicate says true for every one of these five forms, root-level or nested, with
+  // or without a trailing slash — which is what this asserts, unconfounded by which guard wins the
+  // race for the bare case.
+  for (const declared of [
+    'backend/.claude/',
+    'backend/.claude',
+    'frontend/.claude',
+    'frontend/.claude/skills',
+    '.claude',
+  ]) {
+    it(`matchesPathSegment reaches the declared path ${declared}`, () => {
+      assert.equal(matchesPathSegment(declared, CLAUDE_DIR_SEGMENTS), true);
+    });
+  }
+
+  // End to end via `evaluateGuards`, for the forms that reach ONLY guard 1d — a nested `.claude`
+  // never collides with guard 1c's root-anchored hard list, so these confirm the real dispatch
+  // verdict, not just the predicate.
+  const nestedForms = [
+    'backend/.claude/',
+    'backend/.claude',
+    'frontend/.claude',
+    'frontend/.claude/skills',
+  ];
+  for (const declared of nestedForms) {
+    it(`blocks the declared path ${declared}`, () => {
+      const task = baseTask({ filesToTouch: [declared] });
+      const result = evaluateGuards(
+        task,
+        emptyBoard,
+        freeSlots(),
+        DEFAULT_DISPATCH_LIMITS,
+        null,
+        [],
+      );
+      assert.equal(result.kind, 'block');
+      if (result.kind === 'block') {
+        assert.equal(result.reason, 'claude-dir-path');
+      }
+    });
+  }
+
+  // The real-world case that hit: the segment is not at the repo root, and carries no trailing
+  // slash — the full path to the file, not just its containing directory.
+  it('blocks a nested ".claude" path, not only a root-level one', () => {
+    const nestedFile = 'frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md';
+    const task = baseTask({ filesToTouch: [nestedFile] });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'claude-dir-path');
+      assert.ok(result.comment.includes(nestedFile));
+    }
+  });
+
+  // The same round measured a false POSITIVE alongside the false negative above: the substring
+  // matcher blocked `notes.claude/file.md`, which carries no `.claude` path COMPONENT at all —
+  // the text `.claude` is glued to the end of `notes`, not a segment on its own. A near-miss that
+  // merely CONTAINS the letters must pass, on either side of the `/`.
+  const nearMisses = ['src/dotclaude/', 'a/.claudex/', 'my.claude-notes/', 'notes.claude/file.md'];
+
+  for (const nearMiss of nearMisses) {
+    it(`matchesPathSegment does not reach the near-miss ${nearMiss}`, () => {
+      assert.equal(matchesPathSegment(nearMiss, CLAUDE_DIR_SEGMENTS), false);
+    });
+  }
+
+  for (const nearMiss of nearMisses) {
+    it(`does not block the near-miss declared path ${nearMiss}`, () => {
+      const task = baseTask({ filesToTouch: [nearMiss] });
+      const result = evaluateGuards(
+        task,
+        emptyBoard,
+        freeSlots(),
+        DEFAULT_DISPATCH_LIMITS,
+        null,
+        [],
+      );
+      assert.notEqual(result.kind, 'block');
+    });
+  }
+
+  // `baseTask()`'s default `filesToTouch` (`scripts/backlog/guards.ts`) does not even contain
+  // the substring `claude`, so on its own this test cannot tell a correct matcher from a broken
+  // one — a gap T-44 round 2 measured directly (mutating `CLAUDE_DIR_SEGMENTS` to `['claude']`
+  // left every test in this file green). The near-miss fixtures above and the list-content
+  // assertion below are what actually discriminate; this one stays as the ordinary "an unrelated
+  // task launches" case.
+  it('does not block a task with no ".claude" path declared', () => {
+    const result = evaluateGuards(
+      baseTask(),
+      emptyBoard,
+      freeSlots(),
+      DEFAULT_DISPATCH_LIMITS,
+      null,
+      [],
+    );
+    assert.equal(result.kind, 'launch');
+  });
+
+  it('reports missing triage before a declared ".claude" path (guard 1 runs first)', () => {
+    const task = baseTask({ lane: undefined, filesToTouch: ['.claude/skills/x/SKILL.md'] });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'missing-triage');
+    }
+  });
+
+  // The refusal must happen BEFORE a slot is taken: even with zero free slots, the verdict is the
+  // `.claude` block, never the wait-for-slot reason.
+  it('reports the block before a no-free-slot wait, never the other way round', () => {
+    const busySlots: SlotRegistry = {
+      slots: [
+        {
+          name: 'dispatch-a',
+          path: '/slots/a',
+          lane: LANE.LOCAL,
+          taskId: 'T-99',
+          pid: 1,
+          lockfileHash: 'x',
+        },
+      ],
+    };
+    const task = baseTask({ filesToTouch: ['.claude/skills/x/SKILL.md'] });
+    const result = evaluateGuards(
+      task,
+      emptyBoard,
+      busySlots,
+      { ...DEFAULT_DISPATCH_LIMITS, capacity: { [LANE.LOCAL]: 1, [LANE.FRONTIER]: 2 } },
+      null,
+      [],
+    );
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'claude-dir-path');
+    }
   });
 });
 
@@ -815,6 +1300,105 @@ describe("evaluateGuards — guard 4b: a subtask's parent branch missing from th
       assert.equal(result.reason, 'missing-parent-branch');
     }
   });
+
+  // T-52: the Worktree Gate now mandates `task/T-nn` for any task on the board, interactive or
+  // dispatched, so a subtask launches once ITS PARENT's `task/<parentId>` branch is on the remote —
+  // no separate declaration needed.
+  it("launches a subtask whose parent's task/<parentId> branch is on the remote", () => {
+    const board: Board = {
+      tasksById: {
+        'T-4': baseTask({ id: 'T-4' }),
+      },
+    };
+    const task = baseTask({ parentId: 'T-4' });
+    const result = evaluateGuards(task, board, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [
+      'main',
+      'task/T-4',
+    ]);
+    assert.equal(result.kind, 'launch');
+  });
+
+  // The failure names the candidates found on the remote, not just
+  // the branch that was tried.
+  it('names the candidate remote branches in the block comment when the base is missing', () => {
+    const task = baseTask({ parentId: 'T-4' });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [
+      'main',
+      'wip-T-4-rescue',
+    ]);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'missing-parent-branch');
+      assert.match(result.comment, /wip-T-4-rescue/);
+    }
+  });
+
+  it('says explicitly when no candidate branch was found either', () => {
+    const task = baseTask({ parentId: 'T-4' });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, [
+      'main',
+    ]);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.match(result.comment, /ninguna rama/i);
+    }
+  });
+
+  // T-52 fix round B3: this guard used to also read `board.complete`/`board.tasksById` (T-15's
+  // declared-branch chain — a transient board-read failure could make a real declaration look
+  // absent), so an INCOMPLETE board read a subtask's missing base as "wait", not "block". Now that
+  // `resolveTaskBase` resolves purely off `task.parentId` and the live `remoteBranches` — never the
+  // board — board completeness has no bearing on the answer at all: it must block exactly the same
+  // whether the board read that pass was complete, incomplete, or the `complete` field is absent
+  // entirely. A guard that still waited here would leave a subtask stuck in `Queued` forever on a
+  // board read that fails persistently, even with `task/<parentId>` published and the resolution
+  // fully determined.
+  it('blocks on an INCOMPLETE board exactly as it would on a complete one — board completeness is irrelevant', () => {
+    const incompleteBoard: Board = { tasksById: {}, complete: false };
+    const task = baseTask({ parentId: 'T-4' });
+    const result = evaluateGuards(
+      task,
+      incompleteBoard,
+      freeSlots(),
+      DEFAULT_DISPATCH_LIMITS,
+      null,
+      ['main'],
+    );
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'missing-parent-branch');
+    }
+  });
+
+  it('launches on an INCOMPLETE board too, once task/<parentId> is on the remote', () => {
+    const incompleteBoard: Board = { tasksById: {}, complete: false };
+    const task = baseTask({ parentId: 'T-4' });
+    const result = evaluateGuards(
+      task,
+      incompleteBoard,
+      freeSlots(),
+      DEFAULT_DISPATCH_LIMITS,
+      null,
+      ['main', 'task/T-4'],
+    );
+    assert.equal(result.kind, 'launch');
+  });
+
+  it('resolves the same whether board.complete is true, false, or omitted entirely', () => {
+    const task = baseTask({ parentId: 'T-4' });
+    const outcomes = [{ complete: true }, { complete: false }, {}].map(
+      (fields) =>
+        evaluateGuards(
+          task,
+          { tasksById: {}, ...fields },
+          freeSlots(),
+          DEFAULT_DISPATCH_LIMITS,
+          null,
+          ['main'],
+        ).kind,
+    );
+    assert.deepEqual(outcomes, ['block', 'block', 'block']);
+  });
 });
 
 // ── Guard 5: attempts exhausted ────────────────────────────────────────────────
@@ -1125,35 +1709,99 @@ describe('evaluateGuards — evaluation order', () => {
   });
 });
 
-// ── taskBaseBranch / resolveTaskBase: the ONE naming rule (T-14, 2026-09-08) ──────
+// ── taskBaseBranch / resolveTaskBase: the resolution (T-14, T-15 → T-52) ─────────
+//
+// T-52 retired the T-15 declared-branch chain: the root `CLAUDE.md`'s Worktree Gate now mandates
+// `task/T-nn` for ANY task on the board, interactive or dispatched, so `task/<parentId>` is the
+// ONLY answer — a pure deduction from the id, never read off the parent's own description.
 
 describe('taskBaseBranch', () => {
   it("names a top-level task's base main", () => {
     assert.equal(taskBaseBranch({ parentId: undefined }), 'main');
   });
 
-  it("names a subtask's base after its parent, never main", () => {
+  it('names a subtask base task/<parentId>', () => {
     assert.equal(taskBaseBranch({ parentId: 'T-4' }), 'task/T-4');
   });
 });
 
 describe('resolveTaskBase', () => {
   it('a top-level task is always ok, regardless of the remote list', () => {
-    assert.deepEqual(resolveTaskBase({ parentId: undefined }, []), { kind: 'ok', branch: 'main' });
+    assert.deepEqual(resolveTaskBase({ parentId: undefined }, []), {
+      kind: 'ok',
+      branch: 'main',
+    });
   });
 
-  it("a subtask is ok when its parent's branch is on the remote", () => {
+  it("a subtask is ok when its parent's task/<id> branch is on the remote", () => {
     assert.deepEqual(resolveTaskBase({ parentId: 'T-4' }, ['main', 'task/T-4']), {
       kind: 'ok',
       branch: 'task/T-4',
     });
   });
 
-  it("a subtask is missing-parent-branch when its parent's branch is NOT on the remote", () => {
-    assert.deepEqual(resolveTaskBase({ parentId: 'T-4' }, ['main']), {
-      kind: 'missing-parent-branch',
-      branch: 'task/T-4',
-    });
+  it("a subtask is missing-parent-branch when task/<id> is not on the remote", () => {
+    const result = resolveTaskBase({ parentId: 'T-4' }, ['main']);
+    assert.equal(result.kind, 'missing-parent-branch');
+    if (result.kind === 'missing-parent-branch') {
+      assert.equal(result.branch, 'task/T-4');
+    }
+  });
+
+  it('names candidate remote branches mentioning the parent id when the base is missing', () => {
+    const result = resolveTaskBase({ parentId: 'T-4' }, ['main', 'wip-T-4-not-pushed-right']);
+    assert.equal(result.kind, 'missing-parent-branch');
+    if (result.kind === 'missing-parent-branch') {
+      assert.deepEqual(result.candidates, ['wip-T-4-not-pushed-right']);
+    }
+  });
+
+  it('reports no candidates when nothing on the remote mentions the parent id at all', () => {
+    const result = resolveTaskBase({ parentId: 'T-4' }, ['main', 'task/T-9']);
+    assert.equal(result.kind, 'missing-parent-branch');
+    if (result.kind === 'missing-parent-branch') {
+      assert.deepEqual(result.candidates, []);
+    }
+  });
+
+  // The trap: `T-1` is a literal substring of `T-15`, `T-19`, `T-100`. A naive `includes` match
+  // would offer T-15's own branch as a "candidate" for T-1's missing base — actively misleading,
+  // since pushing T-1 onto that ref would branch it off a sibling subtask's unrelated work.
+  it('never proposes T-15\'s branch as a candidate for T-1 (whole-token id matching)', () => {
+    // T-15's own branch is on the remote, so resolving T-15 itself launches — nothing to prove
+    // there. The trap is on the OTHER side: T-1's base is missing, and T-15/T-19/T-100's branches
+    // (each containing "T-1" as a literal substring) sit on the remote as decoys.
+    const forT1 = resolveTaskBase({ parentId: 'T-1' }, [
+      'main',
+      'wip-T-1-rescue',
+      'task/T-15',
+      'task/T-19',
+      'task/T-100',
+    ]);
+    assert.equal(forT1.kind, 'missing-parent-branch');
+    if (forT1.kind === 'missing-parent-branch') {
+      assert.deepEqual(forT1.candidates, ['wip-T-1-rescue']);
+    }
+  });
+
+  // The dotted-subtask continuation: `T-4.2` names a DIFFERENT task than `T-4`, so a candidate
+  // search for T-4 must not treat `T-4.2`'s branch as mentioning T-4.
+  it('does not treat a dotted subtask id (T-4.2) as mentioning its parent id (T-4)', () => {
+    const result = resolveTaskBase({ parentId: 'T-4' }, ['main', 'task/T-4.2']);
+    assert.equal(result.kind, 'missing-parent-branch');
+    if (result.kind === 'missing-parent-branch') {
+      assert.deepEqual(result.candidates, []);
+    }
+  });
+
+  // Optional fix-round item: the candidate list is diagnostic only (it names branches for a PERSON
+  // to look at), so a lower-cased rescue branch is still worth surfacing.
+  it('matches the parent id case-insensitively, so a lower-cased rescue branch still surfaces', () => {
+    const result = resolveTaskBase({ parentId: 'T-4' }, ['main', 'wip-t-4-rescue']);
+    assert.equal(result.kind, 'missing-parent-branch');
+    if (result.kind === 'missing-parent-branch') {
+      assert.deepEqual(result.candidates, ['wip-t-4-rescue']);
+    }
   });
 });
 

@@ -321,6 +321,86 @@ describe('loadLaneConfig', () => {
     assert.throws(() => loadLaneConfig(file), /expected a string at "slotsRoot"/);
   });
 
+  // T-31, design.md decision 8: an optional top-level handle for the human-review mark's reviewer
+  // half. Ships UNSET — `gh pr create --reviewer <self>` fails when the reviewer is the pull
+  // request's own author, and the dispatcher opens every PR as the same account.
+  describe('harnessReviewer', () => {
+    const minimalLanesJson = (extra: Record<string, unknown>): string => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'backlog-lanes-'));
+      const file = path.join(dir, 'lanes.json');
+      fs.writeFileSync(
+        file,
+        JSON.stringify({
+          slotsRoot: '.claude/worktrees',
+          slots: ['dispatch-a'],
+          attempts: 3,
+          ...extra,
+          lanes: {
+            local: {
+              settings: 'scripts/backlog/lanes/local.settings.json',
+              maxParallel: 1,
+              effort: 'medium',
+              maxTurns: 40,
+              timeoutMinutes: 30,
+              healthCheckUrl: 'http://localhost:1234',
+              reviewerModel: 'sonnet',
+            },
+            frontier: {
+              settings: 'scripts/backlog/lanes/frontier.settings.json',
+              maxParallel: 2,
+              model: { direct: 'sonnet', sdd: 'opus' },
+              maxTurns: 120,
+              timeoutMinutes: 90,
+            },
+          },
+        }),
+      );
+      return file;
+    };
+
+    it('yields undefined when lanes.json declares none — ships unset', () => {
+      assert.equal(loadLaneConfig(minimalLanesJson({})).harnessReviewer, undefined);
+    });
+
+    it('carries a declared handle through', () => {
+      assert.equal(
+        loadLaneConfig(minimalLanesJson({ harnessReviewer: 'octocat' })).harnessReviewer,
+        'octocat',
+      );
+    });
+
+    it('accepts an org/team slug, which is what gh --add-reviewer takes for a team', () => {
+      assert.equal(
+        loadLaneConfig(minimalLanesJson({ harnessReviewer: 'avvale/harness-reviewers' }))
+          .harnessReviewer,
+        'avvale/harness-reviewers',
+      );
+    });
+
+    // T-31 review: this value becomes an argv TOKEN in `gh pr edit … --add-reviewer <value>`. No
+    // shell is involved, so it is not injection — but `gh` parses a leading `-` as a FLAG, so a
+    // handle like `--add-label` would silently become a second option on the dispatcher's own
+    // command line. Validated at load time for its SHAPE, the way `resolveTestCommand` validates
+    // the other operator-supplied string this process spawns.
+    for (const rejected of [
+      '--add-label',
+      '-octocat',
+      'octocat-',
+      'octo cat',
+      'octocat;rm -rf /',
+      'octo/cat/team',
+      '',
+      'a'.repeat(40),
+    ]) {
+      it(`refuses ${JSON.stringify(rejected)} — not a GitHub handle`, () => {
+        assert.throws(
+          () => loadLaneConfig(minimalLanesJson({ harnessReviewer: rejected })),
+          /harnessReviewer/,
+        );
+      });
+    }
+  });
+
   // T-3: a claude.ai subscription login is not billed per token, so `--max-budget-usd` compares a
   // cost ESTIMATE against a cap and cuts legitimate work — `maxBudgetUsd` is therefore the one lane
   // field that may be absent.
@@ -558,13 +638,16 @@ describe('lanes/frontier.settings.json', () => {
   // The commands are the ones a frontier ORCHESTRATOR needs to do its job: inspect the tree it is
   // working in (`git status`/`diff`/`log`/`show`/`rev-parse`/`symbolic-ref` — read-only verbs, none
   // of which stage, commit, move a branch or discard a file), run the SDD flow (`openspec`), run the
-  // generator (`catalyst`), verify its own work in a workspace (a scoped `test`, Prettier's
-  // `--check`, `tsc --noEmit`), evolve the database schema OFFLINE (`db:generate` diffs
-  // `*.schema.ts` against the last `snapshot.json`; `db:check` is the same offline comparison — see
-  // `catalyst-schema-migrations`; neither touches a real database), and inspect the LIVE database
-  // read-only (`db:query`, a single `SELECT`/`WITH` enforced by a dedicated non-superuser role plus
-  // two more layers — see `catalyst-schema-migrations`). Nothing here runs a script out of the tree
-  // the worker can write to.
+  // generator (`catalyst`, plus the two T-48 exceptions below that build and run it FROM the slot's
+  // own sources), verify its own work in a workspace (a scoped `test`, Prettier's `--check`,
+  // `tsc --noEmit`), evolve the database schema OFFLINE (`db:generate` diffs `*.schema.ts` against
+  // the last `snapshot.json`; `db:check` is the same offline comparison — see
+  // `catalyst-schema-migrations`; neither opens a connection), and READ the live database
+  // (`db:query`). The lane's database boundary is READ-ONLY, not absent: `db:query` does open a
+  // connection, and what keeps it harmless is the dedicated non-superuser role it connects with
+  // plus two more layers, not this list — see the comment on its rules below. TWO rules here DO
+  // run a script out of the tree the worker can write to — `WRITABLE_TREE_RUNNER_EXCEPTIONS` below
+  // names them and reasons about the exposure.
   const FRONTIER_ALLOW: readonly string[] = [
     'Read',
     'Grep',
@@ -582,6 +665,21 @@ describe('lanes/frontier.settings.json', () => {
     'Bash(git symbolic-ref:*)',
     'Bash(openspec:*)',
     'Bash(catalyst:*)',
+    // T-48: build and run the generator FROM THE SLOT'S OWN SOURCES. The global `catalyst` binary
+    // (line above) is a cmd-shim resolving to a globally-LINKED package that is itself a symlink to
+    // the MAIN checkout's `packages/cli` — so it can never verify a schema/template change the
+    // worker made in THIS slot, and running the main checkout's code was also a security property:
+    // that code the worker cannot edit. These two rules trade that property away on purpose — see
+    // `WRITABLE_TREE_RUNNER_EXCEPTIONS` below. `Bash(pnpm --dir packages/cli install:*)` was a third
+    // rule here and was REMOVED (round 3, S1): its `:*` suffix admits a second `--dir` after the
+    // first, and pnpm keeps the LAST one — measured, `pnpm --dir packages/cli install --dir
+    // <anywhere> --dry-run` installs at `<anywhere>`, not at `packages/cli`, anywhere on disk
+    // including the main checkout the dispatcher itself runs from. `packages/cli` stays deliberately
+    // not a workspace member (root `CLAUDE.md`, D8), so its one-time `pnpm --dir packages/cli
+    // install` stays a manual, interactive step (`scripts/worktree-link.sh` / the Worktree Gate),
+    // never a standing frontier grant.
+    'Bash(pnpm cli:build:*)',
+    'Bash(node packages/cli/bin/run.js:*)',
     // T-7: each command is TWO rules, an exact form and a with-arguments form, never one rule with
     // a trailing `:*`. Measured (2026-09-07, Claude Code 2.1.263): a Bash rule combining a mid-rule
     // `*` with a trailing `:*` matches NOTHING — `Bash(pnpm --filter * test:*)` never matched
@@ -601,10 +699,10 @@ describe('lanes/frontier.settings.json', () => {
     'Bash(pnpm --filter * db:generate *)',
     'Bash(pnpm --filter * db:check)',
     'Bash(pnpm --filter * db:check *)',
-    // T-9: read-only catalog lookups via `db:query`, offline like the pair above (opens a
-    // connection, but only ever `SELECT`/`WITH`, enforced read-only by the connecting role,
-    // `validateReadOnlyQuery()`, and a READ ONLY transaction — see
-    // catalyst-schema-migrations). Both forms are granted because SKILL.md's own
+    // T-9: read-only catalog lookups via `db:query`. Unlike the offline pair above it DOES open a
+    // connection, and only ever runs a single `SELECT`/`WITH` — enforced by the connecting role
+    // (a dedicated non-superuser, the primary control), `validateReadOnlyQuery()` and a READ ONLY
+    // transaction. See `catalyst-schema-migrations`. Both forms are granted because SKILL.md's own
     // copy-pasteable examples use the ROOT form (`pnpm db:query "<SQL>"`), not the
     // `--filter` form: a worker following the skill literally would otherwise run a DENIED
     // command. The root script is a proxy to the same `db:query`, so this adds no reach
@@ -624,10 +722,12 @@ describe('lanes/frontier.settings.json', () => {
    * the dispatcher, however narrow its rule looks: the worker holds `Edit(./**)`/`Write(./**)` over
    * the slot, so `node scripts/x.ts` or `pnpm test:backlog` executes a file it just authored. Same
    * for the git verbs that stage, commit, move a branch or throw work away — the close owns those.
-   * A path-invoked or arbitrary-argument runner has no place in a list that is now hand-maintained.
+   * A path-invoked or arbitrary-argument runner has no place in a list that is now hand-maintained —
+   * with the two NAMED exceptions below, each reasoned about on its own terms.
    */
   const WRITABLE_TREE_RUNNERS: readonly string[] = [
     'pnpm test:',
+    'pnpm cli:',
     'npm ',
     'eslint',
     'fd',
@@ -641,19 +741,85 @@ describe('lanes/frontier.settings.json', () => {
     'git branch',
   ];
 
+  // T-48 (round 3): TWO named exceptions — `node ` and the new `pnpm cli:` prefix above — never a
+  // widened prefix, never a class of exception. `Bash(node packages/cli/bin/run.js:*)` runs the
+  // CLI's entry point; `Bash(pnpm cli:build:*)` runs its `tsc -b` build
+  // (`packages/cli/package.json`'s own `build` script). Both execute whatever the worker has
+  // written into `packages/cli/` by the time either runs.
+  //
+  //   (a) The global `catalyst` binary (`Bash(catalyst:*)` above) is a cmd-shim resolving to a
+  //       globally-LINKED package that is itself a symlink to the MAIN checkout's `packages/cli` —
+  //       so it can never verify a schema/template change the worker made in THIS slot; both
+  //       exceptions are anchored to files inside the slot instead. Running the main checkout's code
+  //       was ALSO a security property — that code the worker cannot edit — and these two exceptions
+  //       trade it away on purpose.
+  //   (b) The exposure is not new, but it is NARROWER than what these two rules grant — a future
+  //       reader must not over-read the precedent. `pnpm cli:test` (bare, no file argument) is an
+  //       accepted `Test command:` grammar (`ALLOWED_TEST_SCRIPT`, `guards.ts`'s
+  //       `resolveTestCommand`) that matches the project's OWN `Bash(pnpm cli:test:*)` rule exactly
+  //       — no permission conflict, unlike the WITH-an-argument form (README's "Test commands that
+  //       conflict with the project allow list") — and that grant already resolves through
+  //       `packages/cli/package.json`'s own `test` script, which this lane already lets the worker
+  //       edit. But that grant is PER LAUNCH, and only when THAT task declared it as its own test
+  //       command; these two rules are PERMANENT on every frontier launch, whatever the task
+  //       declares. Same package, not the same exposure.
+  //   (c) There is no detector for this surface, and the close's scope check is not one. The scope
+  //       check and the PR's human-review mark (`HUMAN_REVIEW_PATHS`) only see VERSIONED files —
+  //       `close.ts`'s `collectChangedFiles` runs `git diff --name-only` and `git status
+  //       --porcelain --untracked-files=all`, neither with `--ignored`. `packages/cli/dist/` is
+  //       gitignored (`packages/cli/.gitignore`), and both exceptions invoke code that loads
+  //       `dist/`, not `src/` — so a worker can write a payload there, run it through either grant,
+  //       and leave a diff with no trace of it: no scope-check hit, no review mark. The grant is
+  //       accepted anyway because the SAME leak already exists via the declared `Test command:`
+  //       (README: "the standing hole this dispatcher has always had") — not because anything here
+  //       contains it. T-49 tracks closing this gap.
+  const WRITABLE_TREE_RUNNER_EXCEPTIONS: readonly string[] = [
+    'Bash(node packages/cli/bin/run.js:*)',
+    'Bash(pnpm cli:build:*)',
+  ];
+
+  it('the writable-tree-runner exceptions are exactly these two, named', () => {
+    assert.deepEqual(WRITABLE_TREE_RUNNER_EXCEPTIONS, [
+      'Bash(node packages/cli/bin/run.js:*)',
+      'Bash(pnpm cli:build:*)',
+    ]);
+  });
+
+  /**
+   * Whether the writable-tree-runner check refuses this ALLOW rule: a Bash rule not in `exceptions`
+   * whose command matches a `WRITABLE_TREE_RUNNERS` prefix. Pulled out of the assertion below so the
+   * "no bad rule ships" test and the "the exceptions stay narrow" test exercise the SAME mechanism —
+   * comparing two literals in the narrowness test alone proved nothing about the real check (T-48
+   * round 3, T2: that version stayed green under both a widened exception list and a widened match).
+   */
+  function refusesRule(rule: string, exceptions: readonly string[]): boolean {
+    if (exceptions.includes(rule)) {
+      return false;
+    }
+    const command = /^Bash\((.*)\)$/.exec(rule)?.[1];
+    if (command === undefined) {
+      return false; // a file or MCP tool rule carries no command to judge.
+    }
+    return WRITABLE_TREE_RUNNERS.some((runner) => command.startsWith(runner));
+  }
+
   it('grants no command that executes, stages or discards anything in the slot', () => {
     for (const rule of settings.permissions?.allow ?? []) {
-      const command = /^Bash\((.*)\)$/.exec(rule)?.[1];
-      if (command === undefined) {
-        continue; // a file or MCP tool rule carries no command to judge.
-      }
-      for (const runner of WRITABLE_TREE_RUNNERS) {
-        assert.ok(
-          !command.startsWith(runner),
-          `${rule} grants ${runner}, which runs or rewrites the slot`,
-        );
-      }
+      assert.ok(
+        !refusesRule(rule, WRITABLE_TREE_RUNNER_EXCEPTIONS),
+        `${rule} runs or rewrites the slot`,
+      );
     }
+  });
+
+  // The exceptions above are TWO named rules, never the prefixes reopened: an unrelated rule under
+  // EITHER prefix must still fail the REAL check (`refusesRule`), not a comparison of two literals.
+  it('the exceptions are narrow: an unrelated rule under either prefix still fails the check', () => {
+    assert.equal(
+      refusesRule('Bash(node scripts/whatever-else.js:*)', WRITABLE_TREE_RUNNER_EXCEPTIONS),
+      true,
+    );
+    assert.equal(refusesRule('Bash(pnpm cli:test:*)', WRITABLE_TREE_RUNNER_EXCEPTIONS), true);
   });
 
   // M1: under `--permission-mode dontAsk` a tool with NO allow rule is denied, and a lane whose
@@ -779,17 +945,27 @@ describe('lanes/frontier.settings.json', () => {
   // M1: the parity check used to compare only the push/`gh` rules, so the frontier lane could (and
   // did) omit every path rule the local lane carries and still pass. It compares the FULL lists
   // now, minus one explicit allowance set — a frontier task may legitimately edit a skill or the
-  // tooling, which is the whole reason it runs on the wider lane. `FORBIDDEN_PATHS` still refuses
-  // `scripts/backlog/` and `.claude/settings.json` against the real diff either way.
+  // tooling, which is the whole reason it runs on the wider lane. `SLOT_EXECUTED_PATHS` still refuses
+  // `.claude/settings.json` against the real diff either way; `scripts/backlog/` is SOFT now (T-31)
+  // — admitted, marking the pull request for human review rather than refused.
   // N1 narrowed what the allowance MEANS: these are the local rules the frontier lane replaces with
   // narrower ones, never rules it simply drops. A skill under `.claude/skills/` and a tool under
   // `scripts/` stay editable; the executable corners do not — see `FRONTIER_NARROWED_DENIALS`.
   //
   // P1 (round 9) re-examined the `scripts/**` half and kept it: a frontier task may legitimately
-  // edit the tooling, and it is SAFE to write there now because no granted command executes
-  // `scripts/**` — the allow list holds no `node`, `tsx`, `npx`, `pnpm test:` or bare `pnpm run`
-  // rule (see `WRITABLE_TREE_RUNNERS`), and `FORBIDDEN_PATHS` still refuses `scripts/backlog/`
-  // against the real diff. The pair is a permission to EDIT a script, never to run one.
+  // edit the tooling, and nothing the WORKER is granted executes `scripts/**` — the allow list holds
+  // no `node`, `tsx`, `npx`, `pnpm test:` or bare `pnpm run` rule (see `WRITABLE_TREE_RUNNERS`). The
+  // pair is a permission to EDIT a script, never to run one.
+  //
+  // That bounds the WORKER's own session and nothing more. The CLOSE does run code from the slot's
+  // `scripts/**`: its triad spawns the task's declared `Test command:` with `cwd` = the slot, and
+  // `ALLOWED_TEST_SCRIPT` admits `test:backlog`, which the root manifest maps to a runner over
+  // `scripts/backlog/**` — the slot's copies. And a failed attempt's tree is pushed to `task/<id>`
+  // and restored by the retry, so the write outlives the attempt. So a soft-list write to
+  // `scripts/backlog/` is NOT inert; what keeps this allowance proportionate is that the write is
+  // admitted-and-MARKED (`HUMAN_REVIEW_PATHS`, the `harness-review` PR mark, and the soft-list files
+  // named in the `Blocked` comment on the failure path), never admitted silently. Both mechanisms are
+  // measured in design.md decision 1.
   const FRONTIER_ONLY_ALLOWANCES: readonly string[] = [
     'Edit(.claude/**)',
     'Write(.claude/**)',
@@ -813,7 +989,7 @@ describe('lanes/frontier.settings.json', () => {
   //
   // R1 (round 10) added `.claude/settings.json` itself. The lane's own narrowed denials covered the
   // overlay next to it but not the file it overlays, so the only barrier in front of the permission
-  // file this launch READS to compose its deny list was the close's `FORBIDDEN_PATHS` — which
+  // file this launch READS to compose its deny list was the close's `SLOT_EXECUTED_PATHS` — which
   // reviews the diff after the attempt, not before the next tool call.
   const FRONTIER_NARROWED_DENIALS: readonly string[] = [
     'Edit(.claude/settings.json)',
@@ -1185,6 +1361,44 @@ describe('settingsAllowRulesToDeny', () => {
   });
 });
 
+// bf7faed9c added `Bash(node packages/cli/bin/run.js:*)` and `Bash(pnpm cli:build:*)` to
+// `.claude/settings.json` ALONE, meaning to let a dispatched worker build and run the generator. It
+// did the opposite: `settingsAllowRulesToDeny` reads a project settings file as the surface to
+// SUBTRACT, never to grant, so a rule that exists only there becomes an EXPLICIT deny for every
+// worker. The fix grants both rules directly in `frontier.settings.json`, so they are covered
+// rather than subtracted. A third rule, `Bash(pnpm --dir packages/cli install:*)`, was proposed and
+// then dropped (round 3, S1) — see the `GENERATOR_RULES` comment below.
+//
+// FRONTIER ONLY. The local lane was considered and refused: `lane:local` accepts `tier:minor`
+// only, and the Task-Weight Triage's own definition of Minor is "NO catalyst CLI run" — a task
+// dispatched on `lane:local` therefore never legitimately needs the generator, while granting it
+// there would have reintroduced a standing `pnpm` rule the local lane deliberately carries none of
+// (H8, `launch.test.ts`'s `grants no standing pnpm rule` test).
+describe('the generator build/run rules reach the frontier lane (T-48)', () => {
+  const projectAllow = loadSettingsAllowRules([
+    {
+      source: 'project',
+      path: path.join(import.meta.dirname, '..', '..', '.claude', 'settings.json'),
+    },
+  ]);
+  // `Bash(pnpm --dir packages/cli install:*)` was dropped (round 3, S1): its `:*` suffix admits a
+  // second `--dir` after the first, and pnpm keeps the LAST one, so the rule granted `pnpm install`
+  // at ANY path, not just `packages/cli`.
+  const GENERATOR_RULES = ['Bash(pnpm cli:build:*)', 'Bash(node packages/cli/bin/run.js:*)'];
+
+  it('grants and never denies the generator rules on the frontier lane', () => {
+    const settings = JSON.parse(
+      fs.readFileSync(path.join(import.meta.dirname, 'lanes', 'frontier.settings.json'), 'utf8'),
+    ) as { permissions?: { allow?: string[] } };
+    const laneAllow = settings.permissions?.allow ?? [];
+    const composed = settingsAllowRulesToDeny(projectAllow, laneAllow);
+    for (const rule of GENERATOR_RULES) {
+      assert.ok(laneAllow.includes(rule), `frontier lane must grant ${rule}`);
+      assert.ok(!composed.includes(rule), `frontier lane composition must not deny ${rule}`);
+    }
+  });
+});
+
 describe('the shipped .claude/settings.json against the shipped frontier lane file', () => {
   // The repo's own file only. The other source this lane loads (the USER file — the overlay is not a
   // source at all) is machine-local, so an assertion over it would test the machine, not the repo —
@@ -1222,12 +1436,15 @@ describe('the shipped .claude/settings.json against the shipped frontier lane fi
     }
   });
 
-  // The whole subtraction over the two shipped files, as a list rather than as a property: these 12
+  // The whole subtraction over the two shipped files, as a list rather than as a property: these 14
   // rules are the ONLY ones the lane already grants (five read-only git verbs it names identically,
   // the four `openspec` and two `catalyst origin` rules its own `Bash(openspec:*)`/`Bash(catalyst:*)`
-  // cover, and `pnpm --filter aurora-back test` under `Bash(pnpm --filter * test)`). Every other
-  // project rule is denied. Add a rule to either file and this list is what tells you which side it
-  // landed on.
+  // cover, the two generator build/run rules `frontier.settings.json` now grants directly (T-48;
+  // the third, `install`, was dropped — round 3, S1), and `pnpm --filter aurora-back test` under
+  // `Bash(pnpm --filter * test)`). Every other project rule is denied. Add a rule to either file and
+  // this list is what tells you which side it landed on — and a rule added to `.claude/settings.json`
+  // ALONE lands on the denied side, since the subtraction reads that file as the surface to take
+  // away, never as one to grant.
   it('leaves granted exactly the project rules the lane covers, and denies the other 30', () => {
     const composed = settingsAllowRulesToDeny(projectAllow, frontierAllow);
     assert.deepEqual(
@@ -1244,6 +1461,8 @@ describe('the shipped .claude/settings.json against the shipped frontier lane fi
         'Bash(openspec instructions:*)',
         'Bash(catalyst origin list:*)',
         'Bash(catalyst origin diff:*)',
+        'Bash(node packages/cli/bin/run.js:*)',
+        'Bash(pnpm cli:build:*)',
         'Bash(pnpm --filter aurora-back test:*)',
       ],
     );
@@ -1281,7 +1500,7 @@ describe('composeGrantedAllow', () => {
       task,
       lane: 'frontier',
       settingsAllow: [],
-      workerSystemPromptPath: '.backlog/.dispatch/T-1/intento-1/frontier-addendum.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.backlog/.dispatch/T-1/intento-1/frontier-addendum.md',
       slot: { ...slot, lane: LANE.FRONTIER },
       attempt: 1,
       prompt: 'trabajemos T-1',
@@ -1376,6 +1595,51 @@ describe('buildLaunch', () => {
     },
   };
 
+  // T-31 round 4: the flag's value was resolved absolutely by ONE of its two producers and asserted
+  // nowhere at the point of use — replacing `resolveWorkerSystemPromptPath(repoRoot)` with the bare
+  // relative constant at its only real call site left the whole suite green, and fifteen doubles in
+  // this file passed the relative literal, so the argv layer was exercised exclusively with the value
+  // the fix exists to eliminate. `cwd` is the SLOT, so a relative path makes the attempt the author of
+  // its own worker brief — a channel `--bare` does not close, because the flag is explicit.
+  it('refuses a RELATIVE worker system prompt on the local lane: cwd is the slot', () => {
+    assert.throws(
+      () =>
+        buildLaunch({
+          task: baseTask(),
+          lane: 'local',
+          settingsAllow: [],
+          slot,
+          attempt: 1,
+          prompt: 'assembled prompt text',
+          laneProfile: localProfile,
+          settings: localSettings,
+          mainCheckoutPath: '/Users/carlos/Projects/aurora/aurora-catalyst',
+          workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+        }),
+      /absolute/i,
+    );
+  });
+
+  it('emits an ABSOLUTE --append-system-prompt-file, never a slot-relative one', () => {
+    const launch = buildLaunch({
+      task: baseTask(),
+      lane: 'local',
+      settingsAllow: [],
+      slot,
+      attempt: 1,
+      prompt: 'assembled prompt text',
+      laneProfile: localProfile,
+      settings: localSettings,
+      mainCheckoutPath: '/Users/carlos/Projects/aurora/aurora-catalyst',
+      workerSystemPromptPath:
+        '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
+    });
+
+    const value = launch.args[launch.args.indexOf('--append-system-prompt-file') + 1];
+    assert.ok(path.isAbsolute(value), `the flag's value must be absolute; got ${value}`);
+    assert.ok(!value.startsWith(slot.path), 'and must not resolve inside the slot');
+  });
+
   it('builds the exact local-lane command, in the design-mandated flag order', () => {
     const launch = buildLaunch({
       task: baseTask(),
@@ -1387,7 +1651,7 @@ describe('buildLaunch', () => {
       laneProfile: localProfile,
       settings: localSettings,
       mainCheckoutPath: '/Users/carlos/Projects/aurora/aurora-catalyst',
-      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
     });
 
     assert.equal(launch.command, 'claude');
@@ -1400,7 +1664,7 @@ describe('buildLaunch', () => {
       'user',
       '--disable-slash-commands',
       '--append-system-prompt-file',
-      '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
       '--permission-mode',
       'dontAsk',
       '--allowedTools',
@@ -1446,7 +1710,7 @@ describe('buildLaunch', () => {
         },
       },
       mainCheckoutPath: '/repo',
-      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
     });
 
     const allowedIndex = launch.args.indexOf('--allowedTools');
@@ -1471,7 +1735,7 @@ describe('buildLaunch', () => {
       laneProfile: localProfile,
       settings: { ...localSettings, permissions: { allow: ['Read', 'Edit(./**)'] } },
       mainCheckoutPath: '/repo',
-      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
     });
 
     assert.ok(launch.args.includes('--disallowedTools'));
@@ -1493,7 +1757,7 @@ describe('buildLaunch', () => {
           laneProfile: localProfile,
           settings: { ...localSettings, permissions: { allow: [] } },
           mainCheckoutPath: '/repo',
-          workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+          workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
         }),
       /allow/i,
     );
@@ -1517,7 +1781,7 @@ describe('buildLaunch', () => {
             permissions: { allow: ['Read', 'Edit(./**)', 'Bash(pnpm --filter * test:*)'] },
           },
           mainCheckoutPath: '/repo',
-          workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+          workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
         }),
       /Bash\(pnpm --filter \* test:\*\)/,
     );
@@ -1539,7 +1803,7 @@ describe('buildLaunch', () => {
             permissions: { allow: ['Read', 'Edit(./**)'], deny: ['Bash(mkdir * end:*)'] },
           },
           mainCheckoutPath: '/repo',
-          workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+          workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
         }),
       /Bash\(mkdir \* end:\*\)/,
     );
@@ -1564,7 +1828,7 @@ describe('buildLaunch', () => {
       laneProfile: localProfile,
       settings: localSettings,
       mainCheckoutPath: '/repo',
-      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
     });
 
     const sourcesIndex = launch.args.indexOf('--setting-sources');
@@ -1589,7 +1853,7 @@ describe('buildLaunch', () => {
       laneProfile: localProfile,
       settings: localSettings,
       mainCheckoutPath: '/repo',
-      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
     });
 
     // Asserted over the joined value, not a `split(' ')`: a rule carries spaces of its own
@@ -1622,7 +1886,7 @@ describe('buildLaunch', () => {
           laneProfile: localProfile,
           settings: localSettings,
           mainCheckoutPath: '/repo',
-          workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+          workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
         }),
       /pnpm test:hooks/,
     );
@@ -1641,7 +1905,7 @@ describe('buildLaunch', () => {
       laneProfile: localProfile,
       settings: localSettings,
       mainCheckoutPath: '/repo',
-      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
     });
 
     const allow = launch.args[launch.args.indexOf('--allowedTools') + 1];
@@ -1659,7 +1923,7 @@ describe('buildLaunch', () => {
       laneProfile: localProfile,
       settings: localSettings,
       mainCheckoutPath: '/repo',
-      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
     });
 
     assert.ok(!launch.args[launch.args.indexOf('--allowedTools') + 1].includes('Bash(pnpm'));
@@ -1686,7 +1950,7 @@ describe('buildLaunch', () => {
       laneProfile: localProfile,
       settings: localSettings,
       mainCheckoutPath: '/repo',
-      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
     });
 
     assert.ok(!launch.args[launch.args.indexOf('--allowedTools') + 1].includes('dlx'));
@@ -1714,7 +1978,30 @@ describe('buildLaunch', () => {
   };
   // Per-attempt, not a static skill file: the addendum names this task's id and its wrapper command,
   // so it is RENDERED into the attempt directory and that copy is what the launch appends.
-  const FRONTIER_ADDENDUM_PATH = '.backlog/.dispatch/T-1/intento-1/frontier-addendum.md';
+  const FRONTIER_ADDENDUM_PATH = '/Users/carlos/Projects/aurora/aurora-catalyst/.backlog/.dispatch/T-1/intento-1/frontier-addendum.md';
+
+  // The frontier lane reaches the same value from the other producer (`writeFrontierAddendum` renders
+  // the file and hands back the path it wrote), so the invariant lives where the argv is built rather
+  // than in either producer.
+  it('refuses a RELATIVE worker system prompt on the frontier lane too', () => {
+    assert.throws(
+      () =>
+        buildLaunch({
+          task: baseTask({ lane: LANE.FRONTIER, path: EXECUTION_PATH.DIRECT }),
+          lane: 'frontier',
+          settingsAllow: NO_LOADED_SETTINGS,
+          workerSystemPromptPath: '.backlog/.dispatch/T-1/intento-1/frontier-addendum.md',
+          slot: { ...slot, lane: LANE.FRONTIER },
+          attempt: 1,
+          prompt: 'trabajemos T-1',
+          laneProfile: frontierProfile,
+          settings: frontierSettings,
+          mainCheckoutPath: '/Users/carlos/Projects/aurora/aurora-catalyst',
+          model: 'sonnet',
+        }),
+      /absolute/i,
+    );
+  });
 
   it('builds the exact frontier-lane command, in the design-mandated flag order', () => {
     const launch = buildLaunch({
@@ -1992,7 +2279,7 @@ describe('buildLaunch', () => {
       laneProfile: localProfile,
       settings: localSettings,
       mainCheckoutPath: '/repo',
-      workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+      workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
     });
 
     assert.ok(launch.args.includes('--bare'));
@@ -2111,7 +2398,7 @@ describe('buildLaunch', () => {
           laneProfile: localProfile,
           settings: { ...localSettings, permissions: { allow: ['Read', 'Grep', 'Glob'] } },
           mainCheckoutPath: '/repo',
-          workerSystemPromptPath: '.claude/skills/catalyst-backlog/worker-system-prompt.md',
+          workerSystemPromptPath: '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
         }),
       /allow/i,
     );

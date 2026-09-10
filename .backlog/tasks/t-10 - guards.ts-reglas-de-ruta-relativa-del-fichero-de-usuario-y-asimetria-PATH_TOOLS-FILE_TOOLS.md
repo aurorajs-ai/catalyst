@@ -3,10 +3,10 @@ id: T-10
 title: >-
   guards.ts: reglas de ruta relativa del fichero de usuario y asimetria
   PATH_TOOLS/FILE_TOOLS
-status: To Do
+status: Blocked
 assignee: []
 created_date: '2026-09-08 10:31'
-updated_date: '2026-09-09 09:22'
+updated_date: '2026-09-09 14:35'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -18,7 +18,7 @@ references:
   - T-1
 priority: low
 type: bug
-ordinal: 15000
+ordinal: 1000
 ---
 
 ## Description
@@ -54,3 +54,42 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Bloqueo confirmado: FORBIDDEN_PATHS en scripts/backlog/close.ts:87 incluye 'scripts/backlog/'. Cualquier edicion de guards.ts/guards.test.ts en este despacho headless hara fallar el scope-check del close (violatingFiles). La propia descripcion de la tarea ya lo advierte: 'NO despachable'. Se necesita sesion interactiva humana para este trabajo, no un worker headless.
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-09 14:35
+---
+needs-guidance
+**status: needs-guidance**
+
+I did not change any code. I found a hard block, not a normal task obstacle.
+
+**The block**
+
+Task T-10 asks for edits to `scripts/backlog/guards.ts` and `scripts/backlog/guards.test.ts`. But `scripts/backlog/close.ts:87` lists `scripts/backlog/` in `FORBIDDEN_PATHS`. The close step checks the scope of every headless attempt against this list. So the close will reject any edit to these files, no matter how correct the fix is.
+
+The task description says this directly: "NO despachable: scripts/backlog/ esta en FORBIDDEN_PATHS. Sesion interactiva, TDD, code-review." This means the task itself states it needs a human, interactive session — not a headless dispatch.
+
+**Why I stopped**
+
+I run as a headless worker under `BACKLOG_DISPATCH_ACTIVE=1`. The task's own text says this exact work must NOT run headless. This is a contradiction between how the task was queued and what the task says about itself. I have no channel to ask a person mid-task, so per the headless-invariant rule, I stop here and report the conflict instead of guessing.
+
+**What I did on the board**
+
+I added a note to T-10 with this finding, for the person who reviews the blocked task. I did not tick any acceptance criterion, since none can be satisfied without an edit the close will always reject.
+
+**My hypothesis for the reviewer**
+
+Someone should re-queue this task for an interactive session, per its own instructions, or add a one-time exception to the close's scope check for this specific task and file set.
+Rama: task/T-10
+Log: .backlog/.dispatch/T-10/intento-1/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->

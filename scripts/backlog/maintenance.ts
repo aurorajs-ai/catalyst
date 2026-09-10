@@ -958,7 +958,8 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
       tasksById[task.id] = { ...task, status: TASK_STATUS.DONE };
       // T-8 point 5 — never reached on the Blocked path. Defect 7: only push it when the remote
       // half is CONFIRMED gone, not merely attempted. `taskBaseBranch` is the subtask's OWN base —
-      // its parent's branch, never `main` — the same naming `close.ts`'s PR diff already uses.
+      // `task/<parentId>`, never `main` — the same naming `close.ts`'s PR diff already uses (T-14,
+      // T-52).
       const baseRef = `origin/${taskBaseBranch(task)}`;
       const outcome = cleanupBranchOnDone(task.id, ctx.git, baseRef);
       if (outcome === BRANCH_CLEANUP_OUTCOME.CLEANED) {
@@ -1131,7 +1132,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
         // T-8 point 5 applies here too: a parent that reaches Done because every child did, and
         // its own PR merged, gets the same branch cleanup a leaf task gets from step 3. Defect 7:
         // same "confirmed gone" condition as the leaf path above. The base is THIS parent's own
-        // `parentId` (its grandparent's branch, or `main`) — a parent can itself be a subtask.
+        // `parentId` (`task/<grandparentId>`, or `main`) — a parent can itself be a subtask.
         const baseRef = `origin/${taskBaseBranch(tasksById[parentId])}`;
         const outcome = cleanupBranchOnDone(parentId, ctx.git, baseRef);
         if (outcome === BRANCH_CLEANUP_OUTCOME.CLEANED) {
