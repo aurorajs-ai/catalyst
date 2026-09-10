@@ -524,7 +524,7 @@ function candidateBranches(taskId: string, remoteBranches: readonly string[]): r
  * task (no parent) is always `ok`, since `main` is assumed to exist; a subtask is `ok` only when the
  * branch `taskBaseBranch` names is actually on the remote. Otherwise `missing-parent-branch`, with
  * `candidates` naming every OTHER remote branch that mentions the parent's id, for a person to pick
- * from — step 3 of the resolution chain (see this file's header comment above).
+ * from — the remote-existence half of the two-step resolution this file's header describes.
  */
 export function resolveTaskBase(
   task: Pick<Task, 'parentId'>,
