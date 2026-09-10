@@ -1,9 +1,10 @@
 ---
 id: T-40
 title: Translate the biller module's raw English labels
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-09 22:24'
+updated_date: '2026-09-10 20:45'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -15,7 +16,7 @@ references:
   - T-39
 priority: low
 type: chore
-ordinal: 46000
+ordinal: 1000
 ---
 
 ## Description
