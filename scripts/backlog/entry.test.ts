@@ -701,39 +701,26 @@ describe('runOnce', () => {
     assert.equal(result.outcome.kind, 'dispatched');
   });
 
-  // Fix round B3: `tasksById: board.tasksById` in the `prepareSlot` call is the wiring point this
-  // test exists to protect — deleting it is invisible to the type checker (this repo's CI never
-  // runs `tsc` over `scripts/`) and every OTHER fixture here has no parent that declared a branch,
-  // so nothing failed when that line was silently dropped. A parent's DECLARED branch (T-15) must
-  // reach the actual `git checkout`, not just guard 4b's pre-launch check.
-  it("prepares the slot against the parent's DECLARED branch, not the task/<parentId> deduction", async () => {
+  // Restores the coverage "Fix round B3" used to protect (T-52 dropped the declared-branch half of
+  // that test along with the `Branch:` convention, but not this half): `selected.parentId` must
+  // actually REACH `prepareSlot` — this module's own `parentId: selected.parentId` wiring
+  // (`entry.ts`'s `prepareSlot` call) — not just guard 4b's pre-launch check. `PrepareSlotInput`'s
+  // `parentId` is optional and this repo's CI never runs `tsc` over `scripts/`, so dropping that one
+  // argument is invisible to the type checker; only a test that inspects the actual `git checkout`
+  // catches it. With `task/<parentId>` the ONLY base a subtask ever resolves to (T-52), the checkout
+  // must target `origin/task/T-0`.
+  it("prepares the slot against the parent's task/<parentId> branch — parentId must reach prepareSlot", async () => {
     const calls: string[] = [];
     const ctx = makeRunOnceContext(
-      {
-        tasks: [
-          // Not QUEUED: the parent is not a dispatch candidate itself here, only a board entry
-          // `board.tasksById` must expose for the subtask's `declaredBranch` lookup.
-          baseTask({
-            id: 'T-0',
-            status: TASK_STATUS.IN_PROGRESS,
-            declaredBranch: 'fix/parent-branch-resolution',
-          }),
-          baseTask({ id: 'T-1', parentId: 'T-0' }),
-        ],
-        remoteBranches: ['main', 'fix/parent-branch-resolution'],
-      },
+      { tasks: [baseTask({ parentId: 'T-0' })], remoteBranches: ['main', 'task/T-0'] },
       calls,
     );
     const result = await runOnce(ctx);
 
     assert.equal(result.outcome.kind, 'dispatched');
     assert.ok(
-      calls.includes('runGit(checkout -B task/T-1 origin/fix/parent-branch-resolution)'),
-      `expected a checkout against the declared branch; got: ${calls.join(', ')}`,
-    );
-    assert.ok(
-      !calls.some((call) => call.includes('origin/task/T-0')),
-      'must never fall back to the task/<parentId> deduction when the parent declared a real branch',
+      calls.includes('runGit(checkout -B task/T-1 origin/task/T-0)'),
+      `expected a checkout against the parent's task/<parentId> branch; got: ${calls.join(', ')}`,
     );
   });
 
@@ -752,12 +739,11 @@ describe('runOnce', () => {
     assert.deepEqual(calls, ['onBlock']);
   });
 
-  // Fix round B4: `reloadTasks()` returns the whole `BoardLoad`, `complete` included — this module
-  // used to keep only `.tasks`, so an incomplete read (the parent's own `backlog task view` threw)
-  // was indistinguishable from a complete one where the parent genuinely declares nothing. Guard 4b
-  // must WAIT here, not block: blocking would tell a person to push a branch that likely exists —
-  // the read just failed transiently this pass.
-  it('waits, never blocks, on guard 4b when the board read was incomplete and the parent is unreadable', async () => {
+  // T-52 fix round B3: guard 4b resolves a subtask's base purely off `task.parentId` and the live
+  // `remoteBranches` — never the board — so an incomplete board read (the parent's own
+  // `backlog task view` threw this pass) has no bearing on the verdict. It must still BLOCK, exactly
+  // as it would on a complete board.
+  it('blocks on guard 4b even when the board read was incomplete — board completeness has no bearing', async () => {
     const calls: string[] = [];
     const ctx = makeRunOnceContext(
       {
@@ -771,11 +757,10 @@ describe('runOnce', () => {
     );
     const result = await runOnce(ctx);
 
-    assert.equal(result.outcome.kind, 'waiting');
-    if (result.outcome.kind === 'waiting') {
-      assert.equal(result.outcome.reason, 'parent-read-incomplete');
+    assert.equal(result.outcome.kind, 'blocked');
+    if (result.outcome.kind === 'blocked') {
+      assert.equal(result.outcome.reason, 'missing-parent-branch');
     }
-    assert.deepEqual(calls, [], 'a wait must take no slot and call onBlock for nothing');
   });
 
   it('writes the lock with BACKLOG_DISPATCH_ACTIVE carried in the launch env (checked via the recorded launch, not the lock)', async () => {

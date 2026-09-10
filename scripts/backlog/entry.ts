@@ -401,10 +401,9 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
   // makes the pass answer questions its own maintenance step already resolved.
   const boardLoad = ctx.reloadTasks();
   const tasks = boardLoad.tasks;
-  // `complete` travels onto `board` too, not just `tasks` — fix round B4: guard 4b
-  // (`checkParentBranchOnRemote`) reads it to tell "this pass's parent read failed transiently"
-  // apart from "the parent genuinely declares nothing", and dropping it here made both look
-  // identical to that guard.
+  // `complete` travels onto `board` too, not just `tasks`, keeping this read the same shape as
+  // every other board load in this module — no guard reads it today (`resolveTaskBase` resolves a
+  // subtask's base purely off the live `remoteBranches` list), but the field costs nothing to carry.
   const board: Board = {
     tasksById: Object.fromEntries(tasks.map((task) => [task.id, task])),
     complete: boardLoad.complete,
@@ -561,7 +560,6 @@ export async function runOnce(ctx: RunOnceContext): Promise<RunOnceResult> {
       slotPath: slot.path,
       taskId: selected.id,
       parentId: selected.parentId,
-      tasksById: board.tasksById,
       remoteBranches: ctx.remoteBranches,
       branchesCheckedOutElsewhere: ctx.branchesCheckedOutElsewhere,
       runGit: ctx.runGit,

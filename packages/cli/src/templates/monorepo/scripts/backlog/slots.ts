@@ -17,7 +17,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { type DeclaredBranchLookup, resolveTaskBase } from './guards.js';
+import { resolveTaskBase } from './guards.js';
 import {
   DEFAULT_DISPATCH_LIMITS,
   type DispatchLock,
@@ -430,14 +430,6 @@ export interface ResolveBranchInput {
    *  convention — or `undefined` when this task has no parent. Matches `Task.parentId`'s own type
    *  (`types.ts`: `parentId?: string`, never `null`) so passing it through needs no conversion. */
   parentId?: string;
-  /**
-   * The board's task lookup, for the PARENT's DECLARED branch (`guards.ts`'s `resolveTaskBase`
-   * reads `tasksById[parentId]?.declaredBranch` — T-15, 2026-09-09). Optional so a caller with no
-   * board in hand (every fixture that predates the declared-branch chain) keeps resolving
-   * `task/<parentId>`, exactly as before — never a silently wrong answer, since an absent lookup
-   * reads the same as a parent that declared nothing.
-   */
-  tasksById?: DeclaredBranchLookup;
   remoteBranches: string[];
 }
 
@@ -476,11 +468,7 @@ export function resolveBranch(input: ResolveBranchInput): ResolveBranchResult {
   if (input.remoteBranches.includes(ref)) {
     return { ref, base: 'existing' };
   }
-  const resolution = resolveTaskBase(
-    { parentId: input.parentId },
-    input.tasksById ?? {},
-    input.remoteBranches,
-  );
+  const resolution = resolveTaskBase({ parentId: input.parentId }, input.remoteBranches);
   if (resolution.kind === 'missing-parent-branch') {
     // Fix round B5: this is the LOUDEST failure the resolution chain has — reaching it at all means
     // guard 4b already failed to do its job — so the candidates it computed two lines above must
@@ -503,8 +491,6 @@ export interface PrepareSlotInput {
   taskId: string;
   /** Matches `Task.parentId`'s own type (`types.ts`: `parentId?: string`, never `null`). */
   parentId?: string;
-  /** See `ResolveBranchInput.tasksById` — threaded straight through to `resolveBranch`. */
-  tasksById?: DeclaredBranchLookup;
   remoteBranches: string[];
   /** Branch names other worktrees currently have checked out (`git worktree list --porcelain`). */
   branchesCheckedOutElsewhere: readonly string[];
@@ -533,7 +519,6 @@ export function prepareSlot(input: PrepareSlotInput): PrepareSlotResult {
   const resolved = resolveBranch({
     taskId: input.taskId,
     parentId: input.parentId,
-    tasksById: input.tasksById,
     remoteBranches: input.remoteBranches,
   });
 

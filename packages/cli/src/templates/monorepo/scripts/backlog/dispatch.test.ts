@@ -857,49 +857,6 @@ describe('buildCloseRunners — a slot holds the task', () => {
     assert.ok(recorded.length > 0);
     assert.deepEqual(new Set(recorded.map((call) => call.cwd)), new Set([slotPath]));
   });
-
-  // Fix round B3: `resolveBaseRef(task, tasksById)` at this module's own `buildCloseRunners` — the
-  // `base` every mechanical step diffs against — is invisible to the type checker (no `tsc` runs
-  // over `scripts/` in CI) and every OTHER fixture in this file uses a top-level task, so deleting
-  // the `tasksById` argument stayed green everywhere else. A subtask's parent DECLARED branch (T-15)
-  // must reach the actual `git diff`, not just `close.ts`'s own unit tests for the pure function.
-  it("diffs the scope check against the parent's DECLARED branch, not task/<parentId>", () => {
-    const recorded: RunCall[] = [];
-    const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
-    const runners = buildCloseRunners({
-      mainCheckoutPath: MAIN_CHECKOUT,
-      repoRoot: MAIN_CHECKOUT,
-      task: task({ id: 'T-1.1', parentId: 'T-0' }),
-      attempt: 1,
-      branch: 'task/T-1.1',
-      reviewerModel: 'sonnet',
-      reviewerTimeoutMs: 15 * 60_000,
-      requestDrain: () => {},
-      tasksById: { 'T-0': task({ id: 'T-0', declaredBranch: 'fix/parent-branch-resolution' }) },
-      boardComplete: true,
-      slotPathFor: () => slotPath,
-      run: (command, args, options) => {
-        recorded.push({ command, args, cwd: options.cwd });
-        return '';
-      },
-      runCapturing: () => ({ status: 0, output: '' }),
-    });
-
-    runners.scopeCheck();
-
-    const diffCall = recorded.find(
-      (call) => call.command === 'git' && call.args[0] === 'diff' && call.args[1] === '--name-only',
-    );
-    assert.ok(diffCall, `expected a scoped git diff; got: ${JSON.stringify(recorded)}`);
-    // The whole argv, not `args[2]`: T-31 inserted `-z` ahead of the range, and an index-addressed
-    // assertion followed the wrong element instead of failing on the shift.
-    assert.deepEqual(diffCall.args, [
-      'diff',
-      '--name-only',
-      '-z',
-      'origin/fix/parent-branch-resolution...HEAD',
-    ]);
-  });
 });
 
 // P5 (round 9): the maintenance sweep already refuses to derive a parent from half a board
@@ -1002,12 +959,10 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
     assert.ok(created, 'with no PR to reuse, the close must create one');
   });
 
-  // Fix round B3: `tasksById` threaded into the `buildPrCreateArgs` call this module makes (K3's
-  // `openPr` runner) — invisible to the type checker (no `tsc` runs over `scripts/` in CI), and
-  // every other fixture in this describe block is a top-level task, so deleting that argument
-  // stayed green everywhere else. A subtask's PR must target the parent's DECLARED branch (T-15),
-  // not the `task/<parentId>` deduction.
-  it("opens the PR against the parent's DECLARED branch, not task/<parentId>", () => {
+  // T-52: a subtask's PR targets `task/<parentId>` — the ONLY base a subtask ever resolves to now
+  // that the Worktree Gate mandates `task/T-nn` for any task on the board (the declared-branch
+  // override this used to test is retired).
+  it("opens the PR against the parent's task/<parentId> branch", () => {
     const recorded: RunCall[] = [];
     const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
     const runners = buildCloseRunners({
@@ -1019,7 +974,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
       reviewerModel: 'sonnet',
       reviewerTimeoutMs: 15 * 60_000,
       requestDrain: () => {},
-      tasksById: { 'T-0': task({ id: 'T-0', declaredBranch: 'fix/parent-branch-resolution' }) },
+      tasksById: { 'T-0': task({ id: 'T-0' }) },
       boardComplete: true,
       slotPathFor: () => slotPath,
       run: (command, args, options) => {
@@ -1040,7 +995,7 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
     const created = recorded.find((call) => call.command === 'gh' && call.args[1] === 'create');
     assert.ok(created, 'expected a gh pr create call');
     const baseIndex = created ? created.args.indexOf('--base') : -1;
-    assert.equal(created?.args[baseIndex + 1], 'fix/parent-branch-resolution');
+    assert.equal(created?.args[baseIndex + 1], 'task/T-0');
   });
 
   // Measured defect (T-5, 2026-09-07, real e2e): the close's own `gh pr view`/`gh pr create` ran
@@ -1141,6 +1096,205 @@ describe('buildCloseRunners — openPr and the PR already on the branch', () => 
     assert.match(body, /Why this task exists\./);
     assert.match(body, /Intento 2 de 3\./);
     assert.doesNotMatch(body, /^Dispatched attempt/);
+  });
+});
+
+// ── openPr records the PR URL on the task (T-52) ────────────────────────────────
+//
+// A task worked interactively never closed itself: the maintenance sweep deduces `task/<id>` and
+// asks `gh` whether ITS PR merged, but before T-52 the only trace of where that PR even was lived
+// in a macOS notification (`notify`) nobody was necessarily watching. The close now writes that URL
+// as a board comment too, through `realBacklog` — the dispatcher-owned write channel every other
+// board mutation in this module goes through (`BACKLOG_DISPATCH_ACTIVE='1'` in its env, retried
+// over Backlog.md's per-task lock) — never a raw `backlog` invocation. Both `openPr` branches reach
+// it: creating a PR, and reusing one already open on a retry.
+
+interface RunCallWithEnv extends RunCall {
+  env?: Record<string, string | undefined>;
+}
+
+/** The `backlog task edit <id> --comment <text>` call among everything `openPr` ran, or undefined. */
+function findCommentCall(recorded: readonly RunCallWithEnv[]): RunCallWithEnv | undefined {
+  return recorded.find(
+    (call) => call.command === 'backlog' && call.args[0] === 'task' && call.args[1] === 'edit',
+  );
+}
+
+describe('buildCloseRunners — openPr records the PR URL on the task', () => {
+  it('comments the CREATED PR URL on the task, through the dispatcher-owned write channel', () => {
+    const recorded: RunCallWithEnv[] = [];
+    const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    const result = buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      task: task(),
+      attempt: 1,
+      branch: 'task/T-1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: {},
+      boardComplete: true,
+      slotPathFor: () => slotPath,
+      run: (command, args, options) => {
+        recorded.push({ command, args, cwd: options.cwd, env: options.env });
+        if (command === 'gh' && args[1] === 'view') {
+          throw new Error('no pull requests found for branch "task/T-1"');
+        }
+        return command === 'gh' ? 'https://github.com/o/r/pull/8\n' : '';
+      },
+      runCapturing: () => ({ status: 0, output: '' }),
+      viewTask: () => boardView(),
+      runOsascript: () => {},
+    }).openPr();
+
+    assert.deepEqual(result, { ok: true, compareUrl: 'https://github.com/o/r/pull/8' });
+    const commentCall = findCommentCall(recorded);
+    assert.ok(
+      commentCall,
+      `expected a "backlog task edit --comment" call; got: ${JSON.stringify(recorded)}`,
+    );
+    assert.equal(commentCall!.args[2], 'T-1');
+    const commentIndex = commentCall!.args.indexOf('--comment');
+    assert.notEqual(commentIndex, -1);
+    assert.match(commentCall!.args[commentIndex + 1], /https:\/\/github\.com\/o\/r\/pull\/8/);
+    // Proves the write went through `realBacklog`, not a raw `backlog` invocation bypassing the
+    // dispatcher-owned-write sentinel every other board mutation in this module carries.
+    assert.equal(commentCall!.env?.BACKLOG_DISPATCH_ACTIVE, '1');
+    // The MAIN checkout's board, never the slot's own `.backlog/` copy (design.md decision (l)) — a
+    // mutation that changed the write's `cwd` to the slot would pass every assertion above.
+    assert.equal(commentCall!.cwd, MAIN_CHECKOUT);
+  });
+
+  // B1 (adversarial review, second round): the comment is a TRAIL, never part of the close's
+  // contract — `gh pr create` already returned the URL by the time this runs, so a board write that
+  // fails afterward must never turn a good attempt into `open-pr-failed`. Mutation this catches:
+  // letting the write's error propagate out of `openPr` instead of being swallowed the way
+  // `tickOwnedDod` swallows its own.
+  it('does not fail openPr when the comment write itself fails — it is a trail, not part of the contract', () => {
+    const recorded: RunCallWithEnv[] = [];
+    const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    const result = buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      task: task(),
+      attempt: 1,
+      branch: 'task/T-1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: {},
+      boardComplete: true,
+      slotPathFor: () => slotPath,
+      run: (command, args, options) => {
+        recorded.push({ command, args, cwd: options.cwd, env: options.env });
+        if (command === 'backlog') {
+          // Deliberately NOT `BOARD_BUSY_PATTERN`-shaped ("being modified by another process") —
+          // this must fail once and stay failed, not retry for real (blocking) seconds in a test.
+          throw new Error('backlog: permission denied');
+        }
+        if (command === 'gh' && args[1] === 'view') {
+          throw new Error('no pull requests found for branch "task/T-1"');
+        }
+        return command === 'gh' ? 'https://github.com/o/r/pull/8\n' : '';
+      },
+      runCapturing: () => ({ status: 0, output: '' }),
+      viewTask: () => boardView(),
+      runOsascript: () => {},
+    }).openPr();
+
+    assert.deepEqual(
+      result,
+      { ok: true, compareUrl: 'https://github.com/o/r/pull/8' },
+      'a failed board comment must never turn a successful PR creation into open-pr-failed',
+    );
+    const commentAttempt = recorded.find((call) => call.command === 'backlog');
+    assert.ok(
+      commentAttempt,
+      `expected the comment write to have been attempted (and swallowed); got: ${JSON.stringify(recorded)}`,
+    );
+  });
+
+  it('comments the REUSED PR URL on the task too, not only when it creates one', () => {
+    const recorded: RunCallWithEnv[] = [];
+    const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    const result = buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      task: task(),
+      attempt: 2,
+      branch: 'task/T-1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: {},
+      boardComplete: true,
+      slotPathFor: () => slotPath,
+      run: (command, args, options) => {
+        recorded.push({ command, args, cwd: options.cwd, env: options.env });
+        if (command === 'gh' && args[1] === 'view') {
+          return JSON.stringify({ url: 'https://github.com/o/r/pull/7', state: 'OPEN' });
+        }
+        return '';
+      },
+      runCapturing: () => ({ status: 0, output: '' }),
+      viewTask: () => boardView(),
+      runOsascript: () => {},
+    }).openPr();
+
+    assert.deepEqual(result, { ok: true, compareUrl: 'https://github.com/o/r/pull/7' });
+    assert.ok(
+      !recorded.some((call) => call.command === 'gh' && call.args[1] === 'create'),
+      'the reuse path must never call gh pr create',
+    );
+    const commentCall = findCommentCall(recorded);
+    assert.ok(
+      commentCall,
+      `expected a "backlog task edit --comment" call on the reuse path too; got: ${JSON.stringify(recorded)}`,
+    );
+    assert.equal(commentCall!.args[2], 'T-1');
+    const commentIndex = commentCall!.args.indexOf('--comment');
+    assert.notEqual(commentIndex, -1);
+    assert.match(commentCall!.args[commentIndex + 1], /https:\/\/github\.com\/o\/r\/pull\/7/);
+    assert.equal(commentCall!.env?.BACKLOG_DISPATCH_ACTIVE, '1');
+    assert.equal(commentCall!.cwd, MAIN_CHECKOUT);
+  });
+
+  it('does not fail openPr when the comment write fails on the REUSED-PR path either', () => {
+    const recorded: RunCallWithEnv[] = [];
+    const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
+    const result = buildCloseRunners({
+      mainCheckoutPath: MAIN_CHECKOUT,
+      repoRoot: MAIN_CHECKOUT,
+      task: task(),
+      attempt: 2,
+      branch: 'task/T-1',
+      reviewerModel: 'sonnet',
+      reviewerTimeoutMs: 15 * 60_000,
+      requestDrain: () => {},
+      tasksById: {},
+      boardComplete: true,
+      slotPathFor: () => slotPath,
+      run: (command, args, options) => {
+        recorded.push({ command, args, cwd: options.cwd, env: options.env });
+        if (command === 'backlog') {
+          throw new Error('backlog: permission denied');
+        }
+        if (command === 'gh' && args[1] === 'view') {
+          return JSON.stringify({ url: 'https://github.com/o/r/pull/7', state: 'OPEN' });
+        }
+        return '';
+      },
+      runCapturing: () => ({ status: 0, output: '' }),
+      viewTask: () => boardView(),
+      runOsascript: () => {},
+    }).openPr();
+
+    assert.deepEqual(
+      result,
+      { ok: true, compareUrl: 'https://github.com/o/r/pull/7' },
+      'a failed board comment must never turn a reused PR into open-pr-failed',
+    );
   });
 });
 
