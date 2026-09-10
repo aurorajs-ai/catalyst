@@ -1,10 +1,10 @@
 ---
 id: T-45
 title: HR-BARRELS-003 misfires on Angular lazy-route imports
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-09-10 06:55'
-updated_date: '2026-09-10 22:05'
+updated_date: '2026-09-10 22:14'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -87,5 +87,10 @@ Reescrita 2026-09-10 tras medir el linter en un main limpio. La premisa original
 created: 2026-09-10 22:05
 ---
 Bloqueado: la tarea declara "scripts/harness-rules/lint-barrels.ts", que alcanza ficheros que se ejecutan dentro del slot durante el intento o el cierre (design.md — split-dispatcher-forbidden-paths, decisión 1: la lista no está en función de su severidad sino de si algo los ejecuta). Ese cambio necesita una sesión interactiva — quita la entrada de "Files to touch:" y haz esa parte del trabajo a mano.
+---
+
+created: 2026-09-10 22:14
+---
+Respondido: el bloqueo no es un error de la tarea, es su premisa. T-45 declara scripts/harness-rules/ a proposito y por eso NO se despacha; la propia descripcion lo dice. Se trabaja en sesion interactiva sobre un worktree task/T-45, que es lo que empieza ahora. No re-encolar.
 ---
 <!-- COMMENTS:END -->
