@@ -1,27 +1,29 @@
 // See storage-account-copy-file-manager.controller.spec.ts header — same
 // documented "Jest + @Auth ESM limitation" workaround.
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
+jest.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
+  AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
+    getPassportOptions() {
+      return { jwtFromRequest: () => null, secretOrKey: 'mock' };
+    }
+    validate(): Promise<Record<string, never>> {
+      return Promise.resolve({});
+    }
+  },
+}));
 
-import { StorageAccountFileManagerFile, StorageAccountFileManagerService } from '@app/storage-account/file-manager';
+import {
+  StorageAccountFileManagerFile,
+  StorageAccountFileManagerService,
+} from '@app/storage-account/file-manager';
 import { BadRequestException } from '@nestjs/common';
 
 import { StorageAccountMulterFile } from '../shared';
 import { StorageAccountUploadFileFileManagerController } from './storage-account-upload-file-file-manager.controller';
 
 describe('StorageAccountUploadFileFileManagerController', () => {
-  const fileManagerService = { uploadFile: jest.fn() } as unknown as StorageAccountFileManagerService;
+  const fileManagerService = {
+    uploadFile: jest.fn(),
+  } as unknown as StorageAccountFileManagerService;
   let controller: StorageAccountUploadFileFileManagerController;
 
   const multerFile: StorageAccountMulterFile = {

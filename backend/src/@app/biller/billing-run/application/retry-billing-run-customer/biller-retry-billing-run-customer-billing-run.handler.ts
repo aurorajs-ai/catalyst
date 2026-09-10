@@ -4,11 +4,17 @@
  */
 import { BillerBillingRunStageStageEnum, BillerBillingRunStateEnum } from '@api/graphql';
 import { BillerFindBillingRunByIdService } from '@app/biller/billing-run';
-import { BillerUpdateAndIncrementBillingRunStagesService } from '@app/biller/billing-run-stage/application/update/biller-update-and-increment-billing-run-stages.service';
 import {
   BillerGetBillingRunErrorsService,
   BillerUpdateBillingRunErrorsService,
 } from '@app/biller/billing-run-error';
+// Deep import, NOT the `@app/biller/billing-run-stage` barrel: this handler is reachable from
+// billing-run's own barrel (`billing-run/index.ts` imports it directly), and
+// `billing-run-stage/domain/biller-billing-run-stage.field-schema.ts:5` imports
+// `@app/biller/billing-run` back — importing the billing-run-stage BARREL here would close that
+// cycle. Same DI-cycle boot-failure family documented at `biller-billing-run-rollup.service.ts`'s
+// billing-period import.
+import { BillerUpdateAndIncrementBillingRunStagesService } from '@app/biller/billing-run-stage/application/update/biller-update-and-increment-billing-run-stages.service';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { BILLING_CUSTOMER_QUEUE } from '@config/bullmq';
 import { InjectQueue } from '@nestjs/bullmq';

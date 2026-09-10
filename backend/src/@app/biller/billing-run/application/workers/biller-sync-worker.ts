@@ -1,6 +1,14 @@
-import { BillerBillingRunStateEnum, BillerBillingRunStageStageEnum } from '@api/graphql';
+import { BillerBillingRunStageStageEnum, BillerBillingRunStateEnum } from '@api/graphql';
+// Deep import, NOT the `@app/biller/billing-period` barrel: billing-period's own field-schema
+// imports `@app/biller/billing-run` back. This worker is not reached through billing-run's own
+// barrel today, but the same DI-cycle boot-failure family is documented at
+// `biller-billing-run-rollup.service.ts`'s billing-period import, and confirming safety here needs
+// the `test:e2e` app-boot probe, which this environment cannot run — left deep-path conservatively.
 import { BillerGetBillingPeriodsService } from '@app/biller/billing-period/application/get/biller-get-billing-periods.service';
-import { BillerFindBillingRunByIdService, BillerUpdateBillingRunByIdService } from '@app/biller/billing-run';
+import {
+  BillerFindBillingRunByIdService,
+  BillerUpdateBillingRunByIdService,
+} from '@app/biller/billing-run';
 import {
   BillerBillingRunRollupService,
   BillerBillingRunStageProgressService,
@@ -113,7 +121,9 @@ export class BillerSyncWorker extends WorkerHost {
   @OnWorkerEvent('failed')
   async onWorkerFailed(job: Job<BillerSyncJobPayload> | undefined, error: Error): Promise<void> {
     if (!job?.data?.runId) {
-      this.logger.error(`[BillerSyncWorker] onWorkerFailed: job has no runId. error=${error.message}`);
+      this.logger.error(
+        `[BillerSyncWorker] onWorkerFailed: job has no runId. error=${error.message}`,
+      );
       return;
     }
 
