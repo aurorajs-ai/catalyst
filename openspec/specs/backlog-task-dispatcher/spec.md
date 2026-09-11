@@ -147,20 +147,46 @@ priority and then by age.
 - **WHEN** two `Queued` tasks share the same priority
 - **THEN** the reconciler selects the one queued earlier first
 
-### Requirement: Six dispatch guards over the selected task
+### Requirement: Ten dispatch guards over the selected task
 
-The system SHALL evaluate six guards over the selected `Queued` task, in order, before acquiring a
-slot: (1) an incomplete declared contract moves it to `Blocked`; (2) `tier:complex` on `lane:local`
-moves it to `Blocked`; (3) an unmet dependency leaves it `Queued` for re-evaluation; (4)
-`lane:local` with a declared file under a security path moves it to `Blocked`; (5) attempts
-exhausted against the configured cap moves it to `Blocked`; (6) no free slot for its lane leaves it
-`Queued` and the reconciler returns.
+The system SHALL evaluate ten guards over the selected `Queued` task, in a fixed order, before
+acquiring a slot: (1) an incomplete declared contract moves it to `Blocked`; (1c) a declared file
+reaching the hard, slot-executed path list moves it to `Blocked`; (1d) a declared file under a
+`.claude` path segment moves it to `Blocked`; (1b) a loaded settings permission rule broader than
+what the launch would grant, with no safe deny, moves it to `Blocked`; (2) `tier:complex` on
+`lane:local` moves it to `Blocked`; (3) an unknown dependency moves it to `Blocked`, an unfinished
+one leaves it `Queued` for re-evaluation; (4) `lane:local` with a declared file under a security
+path moves it to `Blocked`; (4b) a subtask whose parent branch is missing from the remote moves it
+to `Blocked`; (5) attempts exhausted against the configured cap moves it to `Blocked`; (6) no free
+slot for its lane leaves it `Queued` and the reconciler returns.
 
 Guard 1 blocks for three distinct reasons, each with its own cause: missing `tier`/`lane`/`path`
 triage; a `lane:local` task that declares no files to touch, since the declared list is both the
 allowlist the close checks the real diff against and what the security-path guard inspects; and a
 task whose `Test command:` line is absent or refused by the allowlist that the close's own triad
 reads, so a line nothing may run is never dispatched.
+
+Guards 1c and 1d run immediately after guard 1, before every other guard: a task that declares a
+file the close can never admit on either lane — the harness's own settings, hook and script
+directories, the package manifest, the lockfile, the dependency tree, or the board directory (guard
+1c, the hard `SLOT_EXECUTED_PATHS`/`SLOT_EXECUTED_BASENAMES` lists), or any path carrying a
+`.claude` segment at any depth (guard 1d, because `--permission-mode dontAsk` denies that Edit/Write
+outright under every permission rule shape, so no lane settings change could ever make it
+actionable) — can never be dispatched at all, so no later guard's verdict (a free-slot wait, a
+parent-branch push) would be anything but misleading for it.
+
+Guard 1b runs after the triage checks, on either lane: a settings `allow` rule this worker's
+settings sources load may not be broader than a rule the launch itself grants, nor scope a file
+tool the lane does not cover, because denying such a rule would revoke the launch's own grant and
+not denying it would hand the worker a wider permission than anyone reviewed.
+
+Guard 4b runs after guard 4 (security) and before guard 5: a subtask's parent `task/<parentId>`
+branch must already exist on the remote before a slot is ever taken. Placed after guard 4 so the
+security refusal — which a person cannot work around — is never masked by an actionable-looking
+"push the branch" message, and before guard 5/6 so a `push-pending` wait from guard 6 stays
+reachable as a wait rather than becoming unreachable under an earlier terminal block. See "Slot
+acquisition and branch resolution" below for why a missing parent branch is never silently routed
+around instead.
 
 #### Scenario: Missing triage blocks the task
 
@@ -181,11 +207,31 @@ reads, so a line nothing may run is never dispatched.
 - **THEN** the reconciler moves it to `Blocked` with the refusal and the offending line, and no
   worker process starts
 
+#### Scenario: A declared hard-list or `.claude` path blocks in the queue
+
+- **WHEN** the selected task's `Files to touch:` reaches a path on the hard, slot-executed list
+  (guard 1c) or carries a `.claude` path segment at any depth (guard 1d)
+- **THEN** the reconciler moves it to `Blocked` naming the offending file, before any slot is taken
+
+#### Scenario: A settings permission broader than the launch grant blocks the task
+
+- **WHEN** a settings source this worker would load grants a rule broader than what the launch
+  itself would grant, with no deny that would not also revoke that same grant
+- **THEN** the reconciler moves it to `Blocked` with the conflicting rule, rather than launch a
+  worker under an unreviewed permission surface
+
 #### Scenario: Complex on the local lane blocks the task
 
 - **WHEN** the selected task carries `tier:complex` and `lane:local`
 - **THEN** the reconciler moves it to `Blocked` with a comment that Complex requires the frontier
   lane
+
+#### Scenario: A subtask blocks when its parent branch is missing from the remote
+
+- **WHEN** the selected task has a parent and that parent's `task/<parentId>` branch does not exist
+  on the remote
+- **THEN** the reconciler moves it to `Blocked` naming the missing branch and any remote branch
+  that mentions the parent's id, before any slot is taken
 
 #### Scenario: No free slot leaves the task Queued
 
@@ -200,6 +246,14 @@ The system SHALL acquire a worktree slot by resetting and cleaning it, then chec
 the task's parent branch if it has a parent; SHALL write a lock file with the worker's PID and a
 timestamp; and SHALL set the task to `In Progress` once the slot is acquired.
 
+A subtask's parent branch missing from the remote is never silently substituted with `main`. Guard
+4b above already refuses that dispatch before any slot is taken, so slot acquisition itself SHALL
+throw rather than fall back if it is ever reached with a missing parent branch — naming the branch
+it tried and any remote branch that mentions the parent's id — because reaching this point means
+guard 4b already failed to do its job, and a silent substitution here previously let a whole
+frontier run finish correctly and then fail at the close, which diffs and opens its PR against the
+branch guard 4b's own naming names, not whatever this step happened to fall back to.
+
 #### Scenario: A retry reuses its existing remote branch
 
 - **WHEN** a task being dispatched already has a `task/<id>` branch on the remote from a prior
@@ -211,6 +265,14 @@ timestamp; and SHALL set the task to `In Progress` once the slot is acquired.
 - **WHEN** a task with a parent is dispatched for the first time and its `task/<id>` branch does
   not yet exist on the remote
 - **THEN** the slot branches from the parent task's branch, not from `main`
+
+#### Scenario: Slot acquisition throws if a subtask's parent branch is missing (should never happen)
+
+- **WHEN** slot acquisition resolves a subtask's base branch and the parent's `task/<parentId>`
+  branch is absent from the remote
+- **THEN** it throws rather than falling back to `main`, naming the missing branch and any remote
+  branch that mentions the parent's id, since guard 4b should already have blocked this dispatch
+  before any slot was taken
 
 ### Requirement: Lane capacity caps
 

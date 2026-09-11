@@ -144,10 +144,17 @@ export interface MaintenanceGh {
    * leaving a stale `Done` to be re-checked on the NEXT pass rather than reverting on a question
    * `gh` could not actually answer.
    *
-   * OPTIONAL for the same reason `prState` is: an unwired caller must default to `unknown` (never
-   * to a guessed `merged`/`not-merged`) — see step 3b's own use of it.
+   * REQUIRED, unlike `prState` — T-20 point 4 (2026-09-11): this answer also gates two pushers
+   * (the recovery retry and the dead-worker rescue) that must never land a commit on an
+   * already-merged branch. A caller free to omit the collaborator entirely made "cannot confirm"
+   * indistinguishable from "confirmed not merged" at those two sites — a missing CAPABILITY
+   * silently switching a safety gate off, not a legitimate `unknown` answer. Making it required
+   * moves that failure to the type checker: a `MaintenanceGh` built with no `mergedState` no longer
+   * compiles, so there is no runtime branch left to fail open. A collaborator that genuinely cannot
+   * answer (the `gh` outage this whole tri-state exists for) still returns `PR_MERGE_STATE.UNKNOWN`
+   * itself — that is the legitimate use of the third state, not an excuse to omit the function.
    */
-  mergedState?(branch: string): PrMergeState;
+  mergedState(branch: string): PrMergeState;
 }
 
 /**
@@ -442,18 +449,19 @@ export interface RecomputeParentInput {
    * SAME `false` (see `MaintenanceGh.mergedState`'s own JSDoc for the identical trap step 3b was
    * built to avoid), and when every child is Done, THIS parent's own merge state is the one thing
    * standing between `Done` and a derived `In Progress`/`Queued` that differs from the board and
-   * therefore gets WRITTEN. `mergedState` is optional for the same reason it is everywhere else in
-   * this module: an unwired caller must default to `unknown`, never to a guessed answer.
+   * therefore gets WRITTEN. `mergedState` is REQUIRED on `MaintenanceGh` (T-20 point 4): a caller
+   * with no way to answer it no longer type-checks, so the only `unknown` this function can ever
+   * see is a WIRED collaborator's honest answer to a real `gh` outage, never an omitted function.
    */
   gh: Pick<MaintenanceGh, 'isPrMerged' | 'mergedState'>;
   /** Only `setStatus` is used: a derivation either moves the parent or does nothing at all. */
   backlog: Pick<MaintenanceBacklog, 'setStatus'>;
   /**
    * The durable "has rule 4 already fired for this parent, ever" signal (T-8 defect 3) — see
-   * `MaintenanceFs.hasCloseAttemptBeenEnqueued`'s own JSDoc. Required, not optional: unlike
-   * `prState`/`branchExists`/`mergedState` elsewhere in this module, there is no safe "unwired"
-   * default here — defaulting to `false` would silently resurrect the bug this signal exists to
-   * close (every caller re-deriving `Queued` forever for a parent that already ran once).
+   * `MaintenanceFs.hasCloseAttemptBeenEnqueued`'s own JSDoc. Required for the same reason
+   * `mergedState` now is: there is no safe "unwired" default here — defaulting to `false` would
+   * silently resurrect the bug this signal exists to close (every caller re-deriving `Queued`
+   * forever for a parent that already ran once).
    */
   fs: Pick<MaintenanceFs, 'hasCloseAttemptBeenEnqueued' | 'markCloseAttemptEnqueued'>;
 }
@@ -491,7 +499,7 @@ export function recomputeParent(input: RecomputeParentInput): RecomputedParent |
     children.length > 0 && children.every((child) => effectiveStatus(child) === TASK_STATUS.DONE);
   let ownPrMerged = node.ownPrMerged ?? false;
   if (allChildrenDone) {
-    const mergeState = input.gh.mergedState?.(branchFor(input.parentId)) ?? PR_MERGE_STATE.UNKNOWN;
+    const mergeState = input.gh.mergedState(branchFor(input.parentId));
     if (mergeState === PR_MERGE_STATE.UNKNOWN) {
       return null; // gh outage: cannot tell "merged" from "not yet" — say nothing this pass.
     }
@@ -554,10 +562,13 @@ function deadWorkerComment(lock: DispatchLock, workSaved: boolean): string {
  * purpose for a maybe; the worst case of pushing under genuine uncertainty is a few commits that
  * land on an already-merged branch and go unused (recoverable — they still exist, on the remote),
  * while the worst case of refusing is the ONLY copy of the work never reaching the remote at all.
- * Only a CONFIRMED `merged` answer blocks the push.
+ * Only a CONFIRMED `merged` answer blocks the push. `mergedState` is REQUIRED on `MaintenanceGh`
+ * (T-20 point 4, 2026-09-11): a caller with no way to answer this question no longer type-checks,
+ * so the only `unknown` this function can ever see is a WIRED collaborator's honest answer to a
+ * real outage — never an omitted function silently read as "not merged".
  */
 function isBranchConfirmedMerged(gh: Pick<MaintenanceGh, 'mergedState'>, branch: string): boolean {
-  return (gh.mergedState?.(branch) ?? PR_MERGE_STATE.UNKNOWN) === PR_MERGE_STATE.MERGED;
+  return gh.mergedState(branch) === PR_MERGE_STATE.MERGED;
 }
 
 /**
@@ -796,7 +807,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
       if (cached !== undefined) {
         return cached;
       }
-      const state = ctx.gh.mergedState?.(branch) ?? PR_MERGE_STATE.UNKNOWN;
+      const state = ctx.gh.mergedState(branch);
       mergeStateCache.set(branch, state);
       return state;
     },
@@ -999,7 +1010,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
     if (!(ctx.git.branchExists?.(branch) ?? false)) {
       continue; // no branch, no PR: legitimately done by hand (or `branchExists` is not wired yet).
     }
-    const mergeState = ctx.gh.mergedState?.(branch) ?? PR_MERGE_STATE.UNKNOWN;
+    const mergeState = ctx.gh.mergedState(branch);
     if (mergeState === PR_MERGE_STATE.UNKNOWN) {
       // `gh` could not actually answer (outage, missing binary, expired token) — the worst case of
       // skipping here is a stale `Done` re-checked on the NEXT pass, never a revert this pass cannot

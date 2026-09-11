@@ -172,7 +172,10 @@ function makeCollaborators(input: {
     gh: {
       isPrMerged: input.isPrMerged ?? (() => false),
       prState: input.prState ?? (() => null),
-      mergedState: input.mergedState,
+      // Defaults to a WIRED fake answering "not merged" — `MaintenanceGh.mergedState` is required
+      // (T-20 point 4, 2026-09-11), so every real `gh` collaborator answers it; a test silent on
+      // this feature should see a normal answer rather than have to think about it.
+      mergedState: input.mergedState ?? (() => 'not-merged'),
     },
     backlog: {
       setStatus: (id, status, comment) => {
@@ -680,6 +683,7 @@ describe('runMaintenance — hand-written Done reverted when its PR is not merge
       tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS })],
       isPrMerged: (branch) => branch === 'task/T-3',
       branchExists: (branch) => branch === 'task/T-3',
+      mergedState: (branch) => (branch === 'task/T-3' ? 'merged' : 'not-merged'),
     });
 
     const result = runMaintenance(collaborators.ctx);
@@ -1032,6 +1036,7 @@ describe('runMaintenance — parent recomputation', () => {
         makeTask({ id: 'T-11', parentId: 'T-10', status: TASK_STATUS.DONE }),
       ],
       isPrMerged: (branch) => branch === 'task/T-10',
+      mergedState: (branch) => (branch === 'task/T-10' ? 'merged' : 'not-merged'),
     });
 
     const result = runMaintenance(collaborators.ctx);
@@ -1151,7 +1156,7 @@ describe('recomputeParent', () => {
     const result = recomputeParent({
       parentId: 'T-10',
       tasksById: parentAndChild(TASK_STATUS.BLOCKED),
-      gh: { isPrMerged: () => false },
+      gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
       backlog: { setStatus: (id, status) => edits.push([id, status]) },
       fs: fakeCloseAttemptFs(),
     });
@@ -1169,7 +1174,7 @@ describe('recomputeParent', () => {
     const result = recomputeParent({
       parentId: 'T-10',
       tasksById: parentAndChild(TASK_STATUS.IN_PROGRESS),
-      gh: { isPrMerged: () => false },
+      gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
       backlog: { setStatus: (id, status) => edits.push([id, status]) },
       fs: fakeCloseAttemptFs(),
     });
@@ -1219,20 +1224,6 @@ describe('recomputeParent', () => {
     assert.deepEqual(edits, [], 'the board Done status must survive an unanswerable gh outage');
   });
 
-  it('an unwired mergedState (caller predates T-8) is treated the same as an outage — derives nothing', () => {
-    const edits: Array<[string, string]> = [];
-    const result = recomputeParent({
-      parentId: 'T-10',
-      tasksById: parentAndChild(TASK_STATUS.DONE, TASK_STATUS.DONE),
-      gh: { isPrMerged: () => false },
-      backlog: { setStatus: (id, status) => edits.push([id, status]) },
-      fs: fakeCloseAttemptFs(),
-    });
-
-    assert.equal(result, null);
-    assert.deepEqual(edits, []);
-  });
-
   it('is a no-op for a task with no children — a leaf has nothing to derive from', () => {
     const result = recomputeParent({
       parentId: 'T-10',
@@ -1248,7 +1239,7 @@ describe('recomputeParent', () => {
     const result = recomputeParent({
       parentId: 'T-99',
       tasksById: parentAndChild(TASK_STATUS.BLOCKED),
-      gh: { isPrMerged: () => false },
+      gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
       backlog: { setStatus: () => {} },
       fs: fakeCloseAttemptFs(),
     });
@@ -1519,6 +1510,12 @@ describe('runMaintenance — a dead worker never loses its work', () => {
     );
   });
 
+  // T-20 point 4 (2026-09-11, hardened): `mergedState` is now REQUIRED on `MaintenanceGh`, so a
+  // caller with no way to answer this question no longer type-checks — the fail-closed behaviour
+  // moved from a runtime guard here to the compiler. What stays a runtime concern is the legitimate
+  // third answer a WIRED collaborator can still give: `unknown`, from a real `gh` outage, which
+  // must keep pushing through (rescue reasoning unchanged) rather than being read as a confirmed
+  // merge.
   it('still saves a dead worker WIP when mergedState is unknown — refusing risks the only copy', () => {
     const collaborators = makeCollaborators({
       slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
@@ -1628,6 +1625,9 @@ describe('runMaintenance — a concurrent per-slot change made mid-pass', () => 
         );
         return false;
       },
+      // Wired, answering "not merged" — this test is about the registry race, not the merged-branch
+      // gate, so it must NOT trip T-20 point 4's fail-closed refusal for an unwired collaborator.
+      mergedState: () => 'not-merged',
     };
 
     runMaintenance(collaborators.ctx);

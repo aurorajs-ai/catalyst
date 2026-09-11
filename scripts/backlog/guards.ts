@@ -895,9 +895,9 @@ function tierLaneMismatchComment(tier: Tier): string {
 }
 
 const MISSING_TEST_COMMAND_COMMENT =
-  'Bloqueado: la tarea no declara la línea "Test command:" en su descripción — sin ella el close no ' +
-  'puede probar nada, y el criterio "scoped tests pass" de la Definition of Done se quedaría sin ' +
-  'evidencia. Declara el comando con el que se verifica el cambio (p. ej. "pnpm --filter aurora-back test").';
+  'Bloqueado: la tarea no declara la línea "Test command:" en su descripción, o la deja vacía — sin ' +
+  'ella el close no puede probar nada, y el criterio "scoped tests pass" de la Definition of Done se ' +
+  'quedaría sin evidencia. Declara el comando con el que se verifica el cambio (p. ej. "pnpm --filter aurora-back test").';
 
 const MISSING_FILES_TO_TOUCH_COMMENT =
   'Bloqueado: una tarea lane:local necesita la línea "Files to touch:" en su descripción — es la ' +
