@@ -743,10 +743,14 @@ export function denyWouldRevoke(rule: string, grant: string): boolean {
  * executes files out of a tree it can write to. A non-covered scoping of a FILE tool that reaches
  * INSIDE the slot would be denied into a worker that cannot read or write there at all — while one
  * that only reaches outside it (`/etc/**`, `~/notes/**`, `../**`) is denied like any other rule,
- * which is the whole point of the subtraction. And a USER-file path rule with no scoping of its own
- * (`Edit`, `Edit(**)`, `Edit(./**)`) is relative to the home directory, not to the slot: the lane
- * has no way to grant that, so the apparent coverage by its slot-scoped `Edit(./**)` is an artefact
- * of the `./` normalization, not a real one.
+ * which is the whole point of the subtraction. And a USER-file path rule that does not already read
+ * as leaving the working directory — bare (`Edit`, `Edit(**)`, `Edit(./**)`) or a plain relative
+ * scoping (`Edit(Documents/**)`) alike — is relative to the home directory, not to the slot: the
+ * lane has no way to grant that, so the apparent coverage by its slot-scoped `Edit(./**)` is an
+ * artefact of the `./` normalization stripping both down to the same empty base, not a real one.
+ * Only a grant with no scoping of its own reaches far enough outside the slot to cover it. A
+ * user-file rule that already reads as leaving (absolute, `~/subdir`, `..`) is not this shape at
+ * all — it falls through to the ordinary deny path, same as the identical `project`-sourced rule.
  *
  * None of the three is a choice to make unattended, so the task is blocked with the rules named.
  */
@@ -756,9 +760,18 @@ export type PermissionConflict =
 /**
  * Would a deny for this file-tool rule reach inside the slot? A bare rule and an unscoped glob take
  * the tool away wholesale; a relative glob narrows a directory the worker may well be working in.
+ *
+ * A bare home wildcard (`~` or `~/**`) is a THIRD shape, and `leavesWorkingDirectory` cannot answer
+ * for it: the slot lives inside the home directory (root `CLAUDE.md`, "Worktree location"), so `~`
+ * is not an exit like `/` or `..` — it is a SUPERSET that reaches back into the slot too, and is
+ * treated as reaching inside it here. A scoped home path (`~/notes/**`) still reads as leaving, same
+ * as before: it names a sibling directory, not the slot.
  */
 function denyReachesInsideSlot(rule: { tool: string; argument: string | null }): boolean {
   const base = ruleBase(rule);
+  if (base === '~' || base === '~/') {
+    return true;
+  }
   return base.length === 0 || !leavesWorkingDirectory(base);
 }
 
@@ -777,11 +790,23 @@ export function findPermissionConflict(
     const rule = normalizeRule(entry.rule);
     const parsed = parseRule(rule);
     // Checked BEFORE coverage on purpose: coverage is what gets this wrong. Only a BARE lane grant
-    // reaches outside the slot, so only a bare grant can cover a home-relative rule.
+    // reaches outside the slot, so only a bare grant can cover a home-relative rule — a user-file
+    // rule stays home-relative even when it carries its own scoping (`Edit(Documents/**)`), so the
+    // check is not limited to a bare rule.
+    //
+    // Scoped to `!leavesWorkingDirectory` on purpose (fix round, code-review): a user rule whose
+    // base ALREADY reads as leaving (absolute, `~/subdir`, `..`) is not the shape this branch exists
+    // for — `grantCovers`'s own leaving-mismatch check already refuses to call it "covered", and
+    // `denyReachesInsideSlot` below already knows it does not reach the slot, so it falls through to
+    // the ordinary deny path like the identical `project`-sourced rule does (see the parallel
+    // `projectRules` cases in guard 1b). Widening this branch to catch those too force-blocked a
+    // task over a settings rule that never touched the slot at all. The one "leaves" shape that DOES
+    // still need blocking — a bare `~`/`~/**` home wildcard, because the slot lives inside home — is
+    // caught by `denyReachesInsideSlot` further down, not by this branch.
     if (
       entry.source === 'user' &&
       PATH_TOOLS.includes(parsed.tool) &&
-      ruleBase(parsed).length === 0
+      !leavesWorkingDirectory(ruleBase(parsed))
     ) {
       if (!grantsToolUnscoped(parsed.tool)) {
         return { kind: 'file-tool', rule };
@@ -1027,15 +1052,24 @@ export interface PermissionComposition {
 }
 
 function permissionConflictComment(conflict: PermissionConflict): string {
-  return conflict.kind === 'broader'
-    ? `Bloqueado: conflicto de permisos — la regla de settings ${conflict.rule} es más amplia que ` +
-        `${conflict.granted}, que el launch concede. Denegarla revocaría esa concesión y no denegarla daría al ` +
-        'worker una regla más amplia de la revisada. La salida habitual es declarar un "Test command:" que la ' +
-        'lista del proyecto no cubra — la forma "pnpm --filter <pkg> test <fichero>" — en vez de ampliar el ' +
-        'allowlist del lane, que vale para todas las tareas y no solo para esta.'
-    : `Bloqueado: conflicto de permisos — la regla de settings ${conflict.rule} acota una herramienta de ` +
-        'ficheros dentro del slot y el allowlist del lane no la cubre. Denegarla dejaría al worker sin poder ' +
-        'abrir ficheros con ella. Estrecha la regla de settings o amplía el allowlist del lane.';
+  if (conflict.kind === 'broader') {
+    return (
+      `Bloqueado: conflicto de permisos — la regla de settings ${conflict.rule} es más amplia que ` +
+      `${conflict.granted}, que el launch concede. Denegarla revocaría esa concesión y no denegarla daría al ` +
+      'worker una regla más amplia de la revisada. La salida habitual es declarar un "Test command:" que la ' +
+      'lista del proyecto no cubra — la forma "pnpm --filter <pkg> test <fichero>" — en vez de ampliar el ' +
+      'allowlist del lane, que vale para todas las tareas y no solo para esta.'
+    );
+  }
+  // PATH_TOOLS includes Glob and Grep, no solo los FILE_TOOLS que "abren" un fichero — el texto debe
+  // nombrar la herramienta real y la acción real, no asumir siempre "abrir un fichero" (defecto 3).
+  const tool = parseRule(conflict.rule).tool;
+  const action = FILE_TOOLS.includes(tool) ? 'abrir ficheros' : 'buscar rutas';
+  return (
+    `Bloqueado: conflicto de permisos — la regla de settings ${conflict.rule} acota ${tool} dentro del ` +
+    'slot y el allowlist del lane no la cubre. Denegarla dejaría al worker sin poder ' +
+    `${action} con ella. Estrecha la regla de settings o amplía el allowlist del lane.`
+  );
 }
 
 /**
