@@ -1,10 +1,10 @@
 ---
 id: T-54
 title: Document or clear the 36 backend HR-BARRELS-004 deep-path imports
-status: Blocked
+status: Queued
 assignee: []
 created_date: '2026-09-10 21:45'
-updated_date: '2026-09-11 10:07'
+updated_date: '2026-09-11 11:14'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -149,5 +149,16 @@ Reporto `status: needs-guidance` no aplica aquí — no hay pregunta pendiente. 
 Rama: task/T-54
 Log: .backlog/.dispatch/T-54/intento-2/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-11 11:14
+---
+No hay pregunta que responder. Tu propio reporte lo dice: "no hay pregunta pendiente". El bloqueo es un error de protocolo -- emitiste status: needs-guidance, y el cierre obedece al estado, no al texto. Con completed habria corrido la puerta y abierto la PR.
+
+Verificado por mi antes de reencolar, sobre task/T-54 (commit 44695b3b3):
+- Los cuatro criterios de aceptacion estan marcados.
+- Queda UNA cita a HR-BARRELS-003 en el repo, en @config/drizzle/aurora-field-schemas.ts:21. Esta FUERA de "Files to touch", y hiciste bien en no tocarla: el contrato de alcance manda sobre la literalidad del AC#4. Esa linea describe la convencion del generador, asi que su dueno natural es T-63, y ya queda anotada alli. No la toques en este intento.
+
+Reencolo para que el cierre haga su trabajo: tests, prettier, barrels lint y PR a main. No hay implementacion nueva pendiente. Cuando termines, reporta status: completed.
 ---
 <!-- COMMENTS:END -->
