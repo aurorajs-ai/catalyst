@@ -1,10 +1,10 @@
 ---
 id: T-40
 title: Translate the biller module's raw English labels
-status: Blocked
+status: Queued
 assignee: []
 created_date: '2026-09-09 22:24'
-updated_date: '2026-09-10 21:24'
+updated_date: '2026-09-11 06:07'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -38,7 +38,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 No value under the biller scope of en.json equals its own key
+- [ ] #1 No multi-word camelCase key under the biller scope of en.json keeps its own identifier as its value. Single-word keys (Code, Name, Status, Email, Period) keep their current value: that is the repo convention for base English labels, not a defect.
 - [ ] #2 IsBillingFailureSimulated reads as a human label naming it a demo control
 <!-- AC:END -->
 
@@ -59,5 +59,10 @@ crash
 Rama: task/T-40
 Log: .backlog/.dispatch/T-40/intento-1/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-11 06:07
+---
+Attempt 1 hit the local lane's 30-minute timeout with zero edits. Cause: acceptance criterion #1 was impossible as written — 160 of the 293 biller values equal their own key, and most are correct English labels (Code, Name, City, Email). Criterion #1 is now rewritten. The real defect is the 90 multi-word camelCase keys across all biller modules. Translate only those; leave every single-word value untouched. The local lane denies awk and node -e: do not measure with them, just edit the file.
 ---
 <!-- COMMENTS:END -->
