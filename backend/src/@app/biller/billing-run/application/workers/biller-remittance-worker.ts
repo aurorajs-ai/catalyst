@@ -1,12 +1,9 @@
 import { BillerBillingRunStageStageEnum, BillerRemittanceStatusEnum } from '@api/graphql';
 import { BillerFindBillingRunByIdService } from '@app/biller/billing-run';
-// Deep-path imports, NOT the `@app/biller/billing-run-error`, `@app/biller/invoice` or
-// `@app/biller/remittance` barrels: each sibling module's own field-schema
-// (`billing-run-error/domain/biller-billing-run-error.field-schema.ts:5`,
-// `invoice/domain/biller-invoice.field-schema.ts:5`,
-// `remittance/domain/biller-remittance.field-schema.ts:5`) imports `@app/biller/billing-run` back.
-// Reachability from billing-run's own barrel is not fully verified for this worker, so this is the
-// same conservative call as the billing-period deep import in `biller-billing-run-rollup.service.ts`.
+// Deep-path imports, NOT the `@app/biller/billing-run-error`, `@app/biller/invoice` or `@app/biller/remittance`
+// barrels: `billing-run-error/domain/biller-billing-run-error.field-schema.ts:5`, `invoice/domain/biller-invoice.field-schema.ts:5`,
+// `remittance/domain/biller-remittance.field-schema.ts:5` import `@app/biller/billing-run` back —
+// reachability from billing-run's barrel unverified.
 import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error/application/get/biller-get-billing-run-errors.service';
 import {
   billerAddAmounts,

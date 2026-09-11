@@ -3,11 +3,8 @@ import {
   BillerFindBillingRunByIdService,
   BillerUpdateAndIncrementBillingRunsService,
 } from '@app/biller/billing-run';
-// Deep-path imports, NOT the `@app/biller/billing-run-error` barrel: billing-run-error's own
-// field-schema (`billing-run-error/domain/biller-billing-run-error.field-schema.ts:5`) imports
-// `@app/biller/billing-run` back. Reachability from billing-run's own barrel is not fully verified
-// for this worker, so this is the same conservative call as the billing-period deep import in
-// `biller-billing-run-rollup.service.ts`.
+// Deep-path imports, NOT the `@app/biller/billing-run-error` barrel: `billing-run-error/domain/biller-billing-run-error.field-schema.ts:5`
+// imports `@app/biller/billing-run` back — reachability from billing-run's barrel unverified.
 import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error/application/get/biller-get-billing-run-errors.service';
 import { BillerUpdateBillingRunErrorsService } from '@app/biller/billing-run-error/application/update/biller-update-billing-run-errors.service';
 import { BillerCalculateInvoiceService } from '@app/biller/billing-run/application/calculate';

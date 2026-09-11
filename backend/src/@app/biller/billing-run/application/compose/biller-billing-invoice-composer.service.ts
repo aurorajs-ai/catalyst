@@ -2,11 +2,8 @@ import type { BillerInvoiceDraft } from '@app/biller/billing-run/domain';
 // Deep import: `invoice-line/domain/biller-invoice-line.field-schema.ts:6` →
 // `invoice/domain/biller-invoice.field-schema.ts:5` → `@app/biller/billing-run` back.
 import { BillerCreateInvoiceLinesService } from '@app/biller/invoice-line/application/create/biller-create-invoice-lines.service';
-// Deep import, NOT the `@app/biller/invoice` barrel: invoice's own field-schema
-// (`invoice/domain/biller-invoice.field-schema.ts:5`) imports `@app/biller/billing-run` back.
-// Reachability from billing-run's own barrel is not fully verified for this file, so this is the
-// same conservative call as the billing-period deep import in
-// `biller-billing-run-rollup.service.ts`: not worth risking the same DI-cycle boot failure.
+// Deep import, NOT the `@app/biller/invoice` barrel: `invoice/domain/biller-invoice.field-schema.ts:5`
+// imports `@app/biller/billing-run` back — reachability from billing-run's barrel unverified.
 import { BillerCreateInvoiceService } from '@app/biller/invoice/application/create/biller-create-invoice.service';
 import { BillerFindInvoiceService } from '@app/biller/invoice/application/find/biller-find-invoice.service';
 import { HandlerMeta, uuid } from '@aurorajs.dev/core-back';

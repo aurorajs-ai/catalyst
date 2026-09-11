@@ -4,12 +4,9 @@
 // by ts-jest). Mocked BEFORE any import, per the documented "Jest + @Auth ESM
 // limitation" (catalyst-backend-testing SKILL.md) — same workaround used by
 // `authentication.module.spec.ts` and the storage-account GraphQL e2e spec.
-// Mocked via the `aurora-hub/` sub-barrel (HR-BARRELS-004), NOT the deep file: production code
-// (`authentication.module.ts`, `authentication-strategy.factory.ts`) ALSO imports
-// `AuroraHubConsumerAdapter` from this same sub-barrel now, so this specifier resolves to the
-// exact same module Jest must intercept. Mocking a DIFFERENT specifier (e.g. the deep file, while
-// production imports the barrel — or vice versa) resolves to a different file and Jest's mock
-// never intercepts the real require, letting `jwks-rsa` load for real.
+// Mocked via the `aurora-hub/` sub-barrel (HR-BARRELS-004), matching what production code
+// (`authentication.module.ts`, `authentication-strategy.factory.ts`) now imports: mocking a
+// specifier different from production's leaves the real adapter loadable (jest.mock keys on the resolved module path).
 jest.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
   AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
     getPassportOptions() {
