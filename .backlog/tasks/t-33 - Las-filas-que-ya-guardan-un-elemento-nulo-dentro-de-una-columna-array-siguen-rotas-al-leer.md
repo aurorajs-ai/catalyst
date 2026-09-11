@@ -1,11 +1,10 @@
 ---
 id: T-33
-title: >-
-  Las filas que ya guardan un elemento nulo dentro de una columna array siguen
-  rotas al leer
+title: Limpiar los elementos null ya guardados en columnas array (post T-29)
 status: To Do
 assignee: []
 created_date: '2026-09-09 17:21'
+updated_date: '2026-09-11 21:55'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -22,15 +21,9 @@ ordinal: 39000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-T-29 (PR #122) cerro la puerta de entrada: ArrayTypeHandler rechaza un elemento nulo al escribir. No toco lo que ya estaba guardado. Medido el 2026-09-08 en AU-2: iam_account.d_tenants tenia 12 nulos de 15.
-
-Esas filas siguen rompiendo su propia lectura. Si el SDL declara [ID!]!, un solo elemento nulo propaga la no-nulidad y anula el objeto entero, con HTTP 200 y el detalle en errors. El path del error apunta al indice, que es lo que distingue "el array es nulo" de "un elemento lo es".
-
-Entregable: la lista medida de columnas array con elementos nulos hoy, y una migracion declarativa que limpie las filas afectadas.
-
-Dos avisos que no debes saltarte:
-- El descubrimiento necesita una consulta de solo lectura al catalogo. Un worker headless no la tiene: es la capacidad de T-9, hoy bloqueada. Mientras no exista, la consulta la ejecuta una persona desde el checkout principal, como se hizo en T-6.3. No adivines el alcance.
-- Decide que hace la limpieza cuando el array queda vacio al quitar los nulos, y si esa columna admite un array vacio. Mira el schema de cada columna afectada; no lo asumas.
+Problema: las filas que ya guardan un elemento null dentro de una columna array rompen su propia lectura GraphQL. Si el SDL declara [ID!]!, un solo elemento null anula el objeto entero, con HTTP 200 y el detalle en errors.
+Evidencia: iam_account.d_tenants medido el 2026-09-08 en AU-2 con 12 nulos de 15. T-29 (PR #122) cerró la entrada y no tocó lo ya guardado. El worker mide el alcance con pnpm db:query (T-9, concedido al carril frontier); no lo adivina.
+Hecho cuando: existe una migración declarativa e idempotente que limpia los elementos null de toda columna array afectada, con la lista medida de tablas y columnas y su recuento real. Para cada columna queda escrito qué hace la limpieza si el array queda vacío y si esa columna admite un array vacío.
 
 Artefactos nuevos permitidos: ninguno.
 
@@ -42,9 +35,9 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Existe la lista medida de tablas y columnas array con elementos nulos, con su recuento real, no una estimacion
-- [ ] #2 Una migracion declarativa elimina los elementos nulos de las columnas afectadas y es idempotente
-- [ ] #3 Queda escrito que hace la limpieza cuando el array queda vacio, y por que esa decision es correcta para cada columna afectada
+- [ ] #1 La lista medida de tablas y columnas array con elementos null, con su recuento real vía pnpm db:query, queda escrita en las notas
+- [ ] #2 Una migración declarativa elimina esos elementos y es idempotente: una segunda ejecución no cambia nada
+- [ ] #3 Para cada columna afectada queda escrito qué hace la limpieza si el array queda vacío, y si esa columna admite un array vacío
 <!-- AC:END -->
 
 ## Definition of Done
