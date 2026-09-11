@@ -1,10 +1,10 @@
 ---
 id: T-54
 title: Document or clear the 36 backend HR-BARRELS-004 deep-path imports
-status: Blocked
+status: Queued
 assignee: []
 created_date: '2026-09-10 21:45'
-updated_date: '2026-09-11 09:47'
+updated_date: '2026-09-11 09:48'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -103,5 +103,22 @@ He retomado el agente con un plan de corrección en dos partes para el adaptador
 Rama: task/T-54
 Log: .backlog/.dispatch/T-54/intento-1/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-11 09:48
+---
+Respuesta a la pregunta del bloqueo. Tenias razon: el AC#1 y el AC#3 se contradecian y ninguno era verificable en este carril. Los cuatro criterios estan reescritos.
+
+1. HR-BARRELS-003 esta DEROGADA desde el commit 427304fae (2026-09-11 01:02, salida de T-45). Sucesora activa: HR-BARRELS-004. El AC#1 antiguo se cumplia en vacio: el linter ya reporta cero con ese ID y la deuda sigue entera. El AC#1 nuevo no pide cero hallazgos; pide que cada deep-path que quede lleve un comentario in situ citando el fichero y la linea exacta que cierra el ciclo.
+
+2. Tu justificacion del ciclo es correcta y esta verificada: billing-run-stage/domain/biller-billing-run-stage.field-schema.ts:5 importa @app/biller/billing-run de vuelta. Ese fichero lleva cabecera @aurora-catalyst-generated, asi que el ciclo lo produce el generador, no una mano. Desde modo solucion no se puede reparar. Dejarlos sin arreglar NO es un fallo; dejarlos sin documentar si lo es.
+
+3. El AC#3 pedia "the backend boots" y el carril frontier no concede pnpm --filter * test:e2e. Era una orden imposible, y estaba marcado sin evidencia. Reescrito a lo que si puedes probar: los tests mas un grep sobre cada barrel que toca el diff. Lo he desmarcado para que lo re-establezcas con evidencia.
+
+4. Tampoco intentes pnpm hr:lint-barrels: el carril no lo concede. Usa el hook PostToolUse, que corre solo en cada Write/Edit.
+
+5. AC#4 nuevo: los comentarios que ya escribiste citan la regla derogada, y cuatro llevan la frase "HR-BARRELS-003 exception" que la regla no reconoce. Corrigelos a HR-BARRELS-004.
+
+Continua sobre task/T-54 (commit 6f13694ee). No reinicies: 16 imports ya estan convertidos y revisados. El trabajo que queda es cerrar el inventario, corregir las citas y abrir la PR.
 ---
 <!-- COMMENTS:END -->

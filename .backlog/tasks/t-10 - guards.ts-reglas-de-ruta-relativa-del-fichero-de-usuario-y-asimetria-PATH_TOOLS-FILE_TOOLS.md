@@ -3,10 +3,10 @@ id: T-10
 title: >-
   guards.ts: reglas de ruta relativa del fichero de usuario y asimetria
   PATH_TOOLS/FILE_TOOLS
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-08 10:31'
-updated_date: '2026-09-11 09:46'
+updated_date: '2026-09-11 09:48'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
