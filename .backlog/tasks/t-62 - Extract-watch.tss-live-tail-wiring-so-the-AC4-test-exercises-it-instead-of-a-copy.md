@@ -3,10 +3,10 @@ id: T-62
 title: >-
   Extract watch.ts's live-tail wiring so the AC4 test exercises it instead of a
   copy
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-11 10:45'
-updated_date: '2026-09-11 11:17'
+updated_date: '2026-09-11 11:58'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -84,5 +84,10 @@ Extraída tailAttemptStream(streamPath, lockExists, out, onExit?, schedulePoll?)
 created: 2026-09-11 11:17
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/152
+---
+
+created: 2026-09-11 11:58
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
