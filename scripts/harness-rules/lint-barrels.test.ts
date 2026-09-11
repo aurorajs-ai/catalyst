@@ -104,7 +104,7 @@ describe('unitOf()', () => {
     assert.equal(unitOf(file, REPO), undefined);
   });
 
-  // HR-BARRELS-003 (task 5.5): cada superficie declarada del @aurora frontend
+  // HR-BARRELS-004 (task 5.5): cada superficie declarada del @aurora frontend
   // (grupo o módulo, tabla D1 de reduce-frontend-eager-payload) cuenta como unidad gobernada.
   it('frontend @aurora/components/** (superficie de grupo) → "@aurora/components"', () => {
     const file = `${REPO}/frontend/src/@aurora/components/data-table/cells/boolean-cell.component.ts`;
@@ -148,7 +148,7 @@ describe('suggestBarrel()', () => {
     assert.equal(suggestBarrel(file, REPO), 'o-auth/client');
   });
 
-  // HR-BARRELS-003 (task 5.8): frontend @aurora surfaces must suggest their declared alias too,
+  // HR-BARRELS-004 (task 5.8): frontend @aurora surfaces must suggest their declared alias too,
   // mirroring unitOf() (task 5.5) so the message names the barrel a developer should import from.
   it('frontend @aurora/components/** (superficie de grupo) → "@aurora/components"', () => {
     const file = `${REPO}/frontend/src/@aurora/components/data-table/cells/boolean-cell.component.ts`;
@@ -233,7 +233,7 @@ describe('resolveSpecifier()', () => {
 // 5.5 — resolveSpecifier() con alias EXACTOS del frontend @aurora (D1, sin '/*')
 // ---------------------------------------------------------------------------
 
-describe('resolveSpecifier() — alias exacto frontend @aurora (HR-BARRELS-003)', () => {
+describe('resolveSpecifier() — alias exacto frontend @aurora (HR-BARRELS-004)', () => {
   // frontend/tsconfig.json declara estos alias como entradas EXACTAS (sin comodín '/*'),
   // a diferencia de los alias de backend: "@aurora/components": ["./src/@aurora/components/index.ts"].
   const frontendAuroraPaths: Record<string, string[]> = {
@@ -345,6 +345,32 @@ describe('extractSpecifiers()', () => {
     const results = extractSpecifiers(source);
     assert.equal(results.length, 1);
     assert.equal(results[0].specifier, '@app/o-auth/shared');
+  });
+
+  // T-45: cada specifier lleva su 'kind' de origen — es lo que permite a classifyImport()
+  // eximir el import() dinámico sin tocar el resto del pipeline (extractSpecifiers no toca disco).
+  it('etiqueta un import ... from estático con kind "static"', () => {
+    const source = `import { Foo } from '@app/o-auth/shared';\n`;
+    const results = extractSpecifiers(source);
+    assert.equal(results[0].kind, 'static');
+  });
+
+  it('etiqueta un export ... from estático con kind "static"', () => {
+    const source = `export { Bar } from '@bridges/iam/permission';\n`;
+    const results = extractSpecifiers(source);
+    assert.equal(results[0].kind, 'static');
+  });
+
+  it('etiqueta un jest.mock() con kind "static"', () => {
+    const source = `jest.mock('@app/iam/user/application/create.service');\n`;
+    const results = extractSpecifiers(source);
+    assert.equal(results[0].kind, 'static');
+  });
+
+  it('etiqueta un import() dinámico con kind "dynamic"', () => {
+    const source = `const m = import('./queue/features/queue-list.component');\n`;
+    const results = extractSpecifiers(source);
+    assert.equal(results[0].kind, 'dynamic');
   });
 });
 
@@ -545,10 +571,10 @@ describe('classifyImport() — HR-BARRELS-001', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 5.5 — classifyImport() — HR-BARRELS-003 (frontend @aurora sub-barrel aliases)
+// 5.5 — classifyImport() — HR-BARRELS-004 (frontend @aurora sub-barrel aliases)
 // ---------------------------------------------------------------------------
 
-describe('classifyImport() — HR-BARRELS-003 (frontend @aurora)', () => {
+describe('classifyImport() — HR-BARRELS-004 (frontend @aurora)', () => {
   // frontend/tsconfig.json declara estos alias como entradas EXACTAS (D1 del design de
   // reduce-frontend-eager-payload), nunca un comodín '@aurora/*'.
   const frontendAuroraPaths: Record<string, string[]> = {
@@ -559,7 +585,7 @@ describe('classifyImport() — HR-BARRELS-003 (frontend @aurora)', () => {
 
   // Caso rojo (task 5.5): la tabla de alias no puede impedir que un specifier RELATIVO
   // escape a un fichero de implementación del @aurora frontend — el linter debe seguir
-  // cazándolo, ahora atribuido a HR-BARRELS-003 en vez de a la derogada HR-BARRELS-001.
+  // cazándolo, ahora atribuido a HR-BARRELS-004 en vez de a la derogada HR-BARRELS-001.
   it('relativo que escapa a un fichero de implementación de @aurora → violation', () => {
     const importer = `${FRONTEND}/iam/widgets/iam.widgets.ts`;
     const result = classifyImport(
@@ -607,6 +633,29 @@ describe('classifyImport() — HR-BARRELS-003 (frontend @aurora)', () => {
       existsIn(`${REPO}/frontend/src/@aurora/modules/health/index.ts`),
       REPO,
     );
+    assert.equal(result, 'ok');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// T-45 — classifyImport() — exención de FORMA para import() dinámico (HR-BARRELS-004)
+// ---------------------------------------------------------------------------
+
+describe('classifyImport() — exención de import() dinámico (HR-BARRELS-004, T-45)', () => {
+  // Mismo shape que el caso real medido en queue-manager.routes.ts: el fichero de rutas vive
+  // en la raíz del BC (sin unidad propia) y su loadComponent apunta a un fichero de
+  // implementación de otro módulo — sin la exención, esto es 'violation' (caso 3 de la matriz).
+  const importer = `${FRONTEND}/queue-manager/queue-manager.routes.ts`;
+  const deepPathSpecifier = './queue/features/queue-list.component';
+  const existsDeepFile = existsIn(`${FRONTEND}/queue-manager/queue/features/queue-list.component.ts`);
+
+  it('deep-path dinámico sin exención (isDynamicImport omitido) → violation', () => {
+    const result = classifyImport(importer, deepPathSpecifier, {}, existsDeepFile, REPO);
+    assert.equal(result, 'violation');
+  });
+
+  it('el MISMO deep-path, marcado isDynamicImport=true → ok (chunk boundary deliberado)', () => {
+    const result = classifyImport(importer, deepPathSpecifier, {}, existsDeepFile, REPO, true);
     assert.equal(result, 'ok');
   });
 });
@@ -790,6 +839,33 @@ describe('lintFile()', () => {
     const findings = lintFile(file, content, {}, REPO, () => false, () => true);
     const findings002c = findings.filter((f) => f.kind === '002');
     assert.equal(findings002c.length, 1);
+  });
+
+  // T-45: mismo fichero que el caso real (queue-manager.routes.ts) con AMBAS formas de import
+  // hacia sendos deep-paths cross-unit — el import() dinámico de la ruta lazy queda exento por
+  // FORMA, el import ... from estático (p.ej. un resolver) sigue siendo deep-path prohibido.
+  // Cubre las dos direcciones exigidas por el criterio de aceptación 1 en un único fichero.
+  it('import() dinámico exento, import ... from estático en el MISMO fichero sigue violando', () => {
+    const file = `${FRONTEND}/queue-manager/queue-manager.routes.ts`;
+    const content = [
+      `import { someResolver } from './queue/features/queue-list.resolver';`,
+      `export const queueManagerRoutes = [`,
+      `  { path: '', loadComponent: () => import('./queue/features/queue-list.component') },`,
+      `];`,
+    ].join('\n');
+    const findings = lintFile(
+      file,
+      content,
+      {},
+      REPO,
+      existsIn(
+        `${FRONTEND}/queue-manager/queue/features/queue-list.resolver.ts`,
+        `${FRONTEND}/queue-manager/queue/features/queue-list.component.ts`,
+      ),
+    );
+    const findings001 = findings.filter((f) => f.kind === '001') as Array<{ specifier: string }>;
+    assert.equal(findings001.length, 1);
+    assert.equal(findings001[0].specifier, './queue/features/queue-list.resolver');
   });
 });
 
