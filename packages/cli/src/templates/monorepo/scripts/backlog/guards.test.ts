@@ -320,42 +320,66 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
   // A non-covered scoping of a FILE tool is a conflict only when the deny that cancels it would
   // reach INSIDE the slot — that deny is what takes away the worker's ability to open a file there.
   // A scoping that only reaches outside the slot is denied like any other rule, which is the point.
-  for (const rule of ['Edit(frontend/**)', 'Edit(**)', 'Edit(./**)', 'Edit']) {
-    it(`blocks a settings rule whose deny would disable a file tool inside the slot: ${rule}`, () => {
-      const result = evaluateGuards(
-        frontierTask(),
-        emptyBoard,
-        freeSlots(),
-        DEFAULT_DISPATCH_LIMITS,
-        {
-          settingsAllow: projectRules(rule),
-          grantedAllow: ['Read', 'Write(./**)', 'Bash(openspec:*)'],
-        },
-        [],
-      );
-      assert.equal(result.kind, 'block');
-      if (result.kind === 'block') {
-        assert.equal(result.reason, 'permission-conflict');
-        assert.ok(result.comment.includes(rule));
-      }
-    });
+  // Parametrized over all three FILE_TOOLS (not just Edit), each with a granted list that does NOT
+  // grant that tool, so the case always falls through to `denyReachesInsideSlot`.
+  const fileToolGrants: Record<'Read' | 'Edit' | 'Write', string[]> = {
+    Read: ['Edit(./**)', 'Write(./**)', 'Bash(openspec:*)'],
+    Edit: ['Read', 'Write(./**)', 'Bash(openspec:*)'],
+    Write: ['Read', 'Edit(./**)', 'Bash(openspec:*)'],
+  };
+
+  for (const tool of ['Read', 'Edit', 'Write'] as const) {
+    // `${tool}(~/**)` is a THIRD shape here, distinct from a relative glob (narrows a slot
+    // directory) and a bare/unscoped rule (takes the tool away wholesale): the slot lives inside
+    // the home directory (root CLAUDE.md, "Worktree location"), so a bare "~" wildcard is a
+    // SUPERSET that reaches back into the slot too — it is not an exit like "/" or "..".
+    for (const rule of [
+      `${tool}(frontend/**)`,
+      `${tool}(**)`,
+      `${tool}(./**)`,
+      tool,
+      `${tool}(~/**)`,
+    ]) {
+      it(`blocks a settings rule whose deny would disable a file tool inside the slot: ${rule}`, () => {
+        const result = evaluateGuards(
+          frontierTask(),
+          emptyBoard,
+          freeSlots(),
+          DEFAULT_DISPATCH_LIMITS,
+          {
+            settingsAllow: projectRules(rule),
+            grantedAllow: fileToolGrants[tool],
+          },
+          [],
+        );
+        assert.equal(result.kind, 'block');
+        if (result.kind === 'block') {
+          assert.equal(result.reason, 'permission-conflict');
+          assert.ok(result.comment.includes(rule));
+        }
+      });
+    }
   }
 
-  for (const rule of ['Edit(/etc/**)', 'Edit(~/notes/**)', 'Edit(../**)']) {
-    it(`lets a file-tool scoping that only reaches outside the slot fall through to a deny: ${rule}`, () => {
-      const result = evaluateGuards(
-        frontierTask(),
-        emptyBoard,
-        freeSlots(),
-        DEFAULT_DISPATCH_LIMITS,
-        {
-          settingsAllow: projectRules(rule),
-          grantedAllow: ['Edit(./**)', 'Bash(openspec:*)'],
-        },
-        [],
-      );
-      assert.equal(result.kind, 'launch');
-    });
+  for (const tool of ['Read', 'Edit', 'Write'] as const) {
+    // A scoped home path (`~/notes/**`) is NOT the same shape as the bare `~/**` above: it names a
+    // sibling directory, not the slot, so it stays in the "only reaches outside" group.
+    for (const rule of [`${tool}(/etc/**)`, `${tool}(~/notes/**)`, `${tool}(../**)`]) {
+      it(`lets a file-tool scoping that only reaches outside the slot fall through to a deny: ${rule}`, () => {
+        const result = evaluateGuards(
+          frontierTask(),
+          emptyBoard,
+          freeSlots(),
+          DEFAULT_DISPATCH_LIMITS,
+          {
+            settingsAllow: projectRules(rule),
+            grantedAllow: [`${tool}(./**)`, 'Bash(openspec:*)'],
+          },
+          [],
+        );
+        assert.equal(result.kind, 'launch');
+      });
+    }
   }
 
   // A USER-file path scoping is relative to the home directory, not to the slot, so the lane's
@@ -379,6 +403,55 @@ describe('evaluateGuards — guard 1b: a settings rule broader than one the laun
       if (result.kind === 'block') {
         assert.equal(result.reason, 'permission-conflict');
         assert.ok(result.comment.includes(rule));
+      }
+    });
+  }
+
+  // Defect 1 (T-10): a RELATIVE user-file path rule (its own scoping, not bare) is STILL
+  // home-relative, not slot-relative — it must block the same way the bare forms above do, not read
+  // as covered by the lane's slot-scoped `Edit(./**)`.
+  it('blocks a user-file rule scoped to a RELATIVE path, not just a bare one', () => {
+    const result = evaluateGuards(
+      frontierTask(),
+      emptyBoard,
+      freeSlots(),
+      DEFAULT_DISPATCH_LIMITS,
+      {
+        settingsAllow: userRules('Edit(Documents/**)'),
+        grantedAllow: frontierGrants(),
+      },
+      [],
+    );
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'permission-conflict');
+      assert.ok(result.comment.includes('Edit(Documents/**)'));
+    }
+  });
+
+  // Defect 3 (T-10): PATH_TOOLS includes Glob and Grep, not just the FILE_TOOLS that "open" a file —
+  // the conflict text must name the real tool and the real action, not claim the worker cannot open
+  // a file when the tool in question searches or lists paths instead.
+  for (const tool of ['Glob', 'Grep'] as const) {
+    it(`names the real tool for a bare user-file rule on ${tool}, not "abrir un fichero"`, () => {
+      const result = evaluateGuards(
+        frontierTask(),
+        emptyBoard,
+        freeSlots(),
+        DEFAULT_DISPATCH_LIMITS,
+        {
+          settingsAllow: userRules(tool),
+          grantedAllow: ['Read', 'Edit(./**)', 'Write(./**)', 'Bash(openspec:*)'],
+        },
+        [],
+      );
+      assert.equal(result.kind, 'block');
+      if (result.kind === 'block') {
+        assert.ok(result.comment.includes(tool), `comment must name ${tool}`);
+        assert.ok(
+          !result.comment.includes('abrir ficheros') && !result.comment.includes('abrir un fichero'),
+          'comment must not claim the conflict is about opening a file',
+        );
       }
     });
   }
@@ -643,6 +716,49 @@ describe('findPermissionConflict', () => {
       ),
       null,
     );
+  });
+
+  // Defect 1 (T-10): a user-file rule scoped to a RELATIVE path is still home-relative, not
+  // slot-relative — the `./` normalization strips the lane's `Edit(./**)` down to an empty base,
+  // which then wrongly reads as a prefix of "Documents" too. Only a bare grant reaches far enough
+  // outside the slot to cover a user-file rule, scoped or not.
+  it('reports a RELATIVE user-file path rule as a file-tool conflict, not covered by a slot grant', () => {
+    assert.deepEqual(findPermissionConflict(userRules('Edit(Documents/**)'), ['Edit(./**)']), {
+      kind: 'file-tool',
+      rule: 'Edit(Documents/**)',
+    });
+  });
+
+  // Defect 4 (T-10): the CLASS of the conflict, not just the guard-level reason, must be `file-tool`
+  // for a bare user-file rule the lane only grants scoped.
+  it('reports a bare user-file rule as a file-tool conflict (asserted by kind, not just reason)', () => {
+    assert.deepEqual(findPermissionConflict(userRules('Edit'), ['Edit(./**)']), {
+      kind: 'file-tool',
+      rule: 'Edit',
+    });
+  });
+
+  // Fix-round regression (code-review, T-10): the point-1 fix must stay scoped to a rule whose base
+  // does NOT already read as leaving the working directory. A user-file rule that is ALREADY
+  // unambiguous about pointing outside the slot (absolute, "~/subdir", "..") must still fall through
+  // to the ordinary coverage/deny path — the SAME `null` a `project`-sourced rule of the identical
+  // shape gets (see the parallel `projectRules` loop in the guard-1b suite above) — not be force-
+  // blocked just for being "user"-sourced. Forcing a block here would refuse a task over a settings
+  // rule that never touched the slot at all.
+  it('is null for a user-file rule that already reads as leaving the working directory', () => {
+    assert.equal(findPermissionConflict(userRules('Edit(/etc/**)'), ['Edit(./**)']), null);
+    assert.equal(findPermissionConflict(userRules('Edit(~/notes/**)'), ['Edit(./**)']), null);
+    assert.equal(findPermissionConflict(userRules('Edit(../**)'), ['Edit(./**)']), null);
+  });
+
+  // The bare home wildcard is the one "leaving" shape that must still block — via the SAME
+  // `denyReachesInsideSlot` mechanism a `project`-sourced `~/**` rule blocks through (defect 2),
+  // because the slot lives inside home and this one genuinely reaches back into it.
+  it('still reports a bare user-file "~/**" rule as a file-tool conflict, via denyReachesInsideSlot', () => {
+    assert.deepEqual(findPermissionConflict(userRules('Edit(~/**)'), ['Edit(./**)']), {
+      kind: 'file-tool',
+      rule: 'Edit(~/**)',
+    });
   });
 });
 
