@@ -18,7 +18,7 @@
  *
  * Each entry is keyed by the exact `this.aggregateName` its generated repository assigns, because
  * that is the key the guard resolves. Imports go through each module's BARREL
- * (`@app/<bc>/<module>` — HR-BARRELS-003), which is also what the generated `*.field-schema.ts`
+ * (`@app/<bc>/<module>` — HR-BARRELS-004), which is also what the generated `*.field-schema.ts`
  * files use for their own relation targets: importing the narrower `domain` sub-barrel buys no
  * isolation, because the field schema behind it imports its relation targets by module barrel
  * anyway (measured: `iam-user.field-schema.ts` imports `@app/iam/account`).

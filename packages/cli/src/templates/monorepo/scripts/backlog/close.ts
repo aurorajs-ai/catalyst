@@ -1178,7 +1178,7 @@ export interface MechanicalCheckOutcome {
 /**
  * Turns a check's raw exit status into pass/fail, honouring the check's OWN advisory contract
  * instead of hardcoding a status number here. Exit 0 always passes; any other status passes ONLY
- * when the check declares it advisory (today: lint-barrels' exit 2 — HR-BARRELS-003's
+ * when the check declares it advisory (today: lint-barrels' exit 2 — HR-BARRELS-004's
  * `informational` tier, the same contract `.husky/pre-commit` already honours). A status the
  * check does not name still fails, so a check added later inherits no tolerance silently.
  */
@@ -1339,7 +1339,7 @@ export function planMechanicalChecks(input: PlanMechanicalChecksInput): Mechanic
       label: 'lint-barrels',
       command: 'pnpm',
       args: [LINT_BARRELS_SCRIPT, '--', ...barrelsFiles],
-      // HR-BARRELS-003's `informational` severity maps to exit 2 (`computeExitCode`,
+      // HR-BARRELS-004's `informational` severity maps to exit 2 (`computeExitCode`,
       // scripts/harness-rules/lint-barrels.ts) — the same status `.husky/pre-commit` already lets
       // through. Only THIS check owns that tolerance; prettier and the test step declare none.
       advisoryStatuses: [2],
