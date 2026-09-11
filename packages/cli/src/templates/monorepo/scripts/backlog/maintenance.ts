@@ -561,6 +561,21 @@ function isBranchConfirmedMerged(gh: Pick<MaintenanceGh, 'mergedState'>, branch:
 }
 
 /**
+ * T-20 point 4: a MISSING `mergedState` collaborator answers a different question than a WIRED one
+ * returning `UNKNOWN`. `UNKNOWN` means the query ran and genuinely could not tell (a `gh` outage) —
+ * `isBranchConfirmedMerged` above already treats that as "push through", and the rescue reasoning
+ * documented there stands. No collaborator at all means nobody gave this gate a way to check in the
+ * first place: reading that as "not merged" (the old behaviour, via the same `?? UNKNOWN` fallback)
+ * silently disables the one safety gate this whole mechanism exists to provide. Both callers below
+ * check this FIRST and refuse the push before ever asking `isBranchConfirmedMerged` — production
+ * always wires the collaborator (`dispatch.ts`), so this guards a caller that does not, not a live
+ * runtime path.
+ */
+function isMergedStateWired(gh: Pick<MaintenanceGh, 'mergedState'>): boolean {
+  return typeof gh.mergedState === 'function';
+}
+
+/**
  * Defect 8's `Blocked` comment for the dead-worker rescue (step 1): unlike `deadWorkerComment`,
  * the push was never attempted — pushing would have landed commits on a branch whose PR already
  * merged, silently lost the moment T-8 point 5 deletes that branch. Names the branch and the slot
@@ -576,6 +591,21 @@ function deadWorkerBranchAlreadyMergedComment(lock: DispatchLock): string {
 }
 
 /**
+ * T-20 point 4's `Blocked` comment for the dead-worker rescue, distinct from the one above: this
+ * fires when the merge state could not even be CHECKED (`mergedState` unwired), not when it
+ * confirmed a merge — the wording must not claim a certainty the gate never had.
+ */
+function deadWorkerMergedStateUnwiredComment(lock: DispatchLock): string {
+  const pid = lock.workerPid ?? lock.pid;
+  return (
+    `el worker murió sin cerrar (pid ${pid}); no se pudo comprobar si la PR de ${lock.branch} está ` +
+    'mergeada porque el colaborador "mergedState" no está cableado, así que el trabajo pendiente en ' +
+    'el slot NO se empujó (más vale una recuperación manual que arriesgar un commit sobre una rama ' +
+    'que podría estar ya mergeada). Revísalo a mano en el slot antes de liberarlo.'
+  );
+}
+
+/**
  * Defect 8's comment for the recovery retry (step 0) when it stops for the same reason: the held
  * WIP was never pushed because the branch's PR already merged, so retrying it again next pass would
  * only repeat the same refusal. Names the branch and the slot path, same as the exhausted-retries
@@ -586,6 +616,20 @@ function recoveryBranchAlreadyMergedComment(branch: string, slotPath: string): s
     `recuperación del push detenida: la PR de ${branch} ya consta como mergeada, así que el WIP ` +
     `pendiente en ${slotPath} no se empujó (habría llegado después de la mergeada y se habría ` +
     'perdido en silencio al borrarse la rama — T-6.3). Revísalo a mano.'
+  );
+}
+
+/**
+ * T-20 point 4's counterpart to `recoveryBranchAlreadyMergedComment` for the recovery retry (step
+ * 0): fires when `mergedState` is unwired, not when it confirmed a merge — see
+ * `deadWorkerMergedStateUnwiredComment` for why the wording must not claim that certainty.
+ */
+function recoveryMergedStateUnwiredComment(branch: string, slotPath: string): string {
+  return (
+    `recuperación del push detenida: no se pudo comprobar si la PR de ${branch} está mergeada porque ` +
+    `el colaborador "mergedState" no está cableado, así que el WIP pendiente en ${slotPath} no se ` +
+    'empujó (más vale una recuperación manual que arriesgar un commit sobre una rama que podría ' +
+    'estar ya mergeada). Revísalo a mano.'
   );
 }
 
@@ -823,6 +867,17 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
     if (priorAttempts >= MAX_RECOVERY_ATTEMPTS) {
       continue;
     }
+    // T-20 point 4: no `mergedState` collaborator at all means this gate cannot even ask, so it
+    // refuses the push rather than falling through to `isBranchConfirmedMerged`'s `unknown`
+    // handling below — that path is reserved for a WIRED collaborator hitting a real `gh` outage.
+    if (!isMergedStateWired(ctx.gh)) {
+      countRecoveryAttempt(slot.name, MAX_RECOVERY_ATTEMPTS);
+      const comment = recoveryMergedStateUnwiredComment(branchFor(taskId), slot.path);
+      ctx.backlog.comment(taskId, comment);
+      ctx.notify(`${taskId}: mergedState no cableado`, comment);
+      pushRefusedMergedBranches.push(taskId);
+      continue;
+    }
     // Defect 8: a branch whose PR already merged never gets retried — see `isBranchConfirmedMerged`
     // for why `unknown` does not land here, only a CONFIRMED merge. Marked exhausted immediately
     // (not incremented one attempt at a time) because a merge does not un-merge on the next pass —
@@ -885,6 +940,26 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
       ctx.killProcess(workerPid);
     }
 
+    // T-20 point 4: same fail-closed guard as step 0 — no `mergedState` collaborator means this
+    // gate cannot ask at all, so it refuses rather than falling through to `isBranchConfirmedMerged`
+    // below, whose `unknown` handling is reserved for a WIRED collaborator hitting a `gh` outage.
+    if (!isMergedStateWired(ctx.gh)) {
+      ctx.fs.removeLock(lock.taskId);
+      holdForRecovery(lock.taskId);
+      heldForRecovery.push(lock.taskId);
+      ctx.backlog.setStatus(
+        lock.taskId,
+        TASK_STATUS.BLOCKED,
+        deadWorkerMergedStateUnwiredComment(lock),
+      );
+      transitions.push(`${lock.taskId} -> ${TASK_STATUS.BLOCKED}`);
+      if (tasksById[lock.taskId]) {
+        tasksById[lock.taskId] = { ...tasksById[lock.taskId], status: TASK_STATUS.BLOCKED };
+      }
+      releasedLocks.push(lock.taskId);
+      pushRefusedMergedBranches.push(lock.taskId);
+      continue;
+    }
     // Defect 8: never push a dead worker's WIP onto a branch whose PR already merged — those
     // commits would land after the merge and be lost the moment T-8 point 5 deletes the branch.
     // The slot still holds the ONLY copy of the unpushed work, so it is held for recovery exactly

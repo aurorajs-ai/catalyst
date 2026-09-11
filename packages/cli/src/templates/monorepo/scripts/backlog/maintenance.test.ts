@@ -172,7 +172,11 @@ function makeCollaborators(input: {
     gh: {
       isPrMerged: input.isPrMerged ?? (() => false),
       prState: input.prState ?? (() => null),
-      mergedState: input.mergedState,
+      // Defaults to a WIRED fake answering "not merged": production always wires this collaborator
+      // (`dispatch.ts`), so a test silent on this feature should see a normal answer, not the
+      // fail-closed refusal T-20 point 4 reserves for a truly UNWIRED collaborator. A test for that
+      // case overrides `ctx.gh` directly, dropping `mergedState` instead of setting it here.
+      mergedState: input.mergedState ?? (() => 'not-merged'),
     },
     backlog: {
       setStatus: (id, status, comment) => {
@@ -680,6 +684,7 @@ describe('runMaintenance — hand-written Done reverted when its PR is not merge
       tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS })],
       isPrMerged: (branch) => branch === 'task/T-3',
       branchExists: (branch) => branch === 'task/T-3',
+      mergedState: (branch) => (branch === 'task/T-3' ? 'merged' : 'not-merged'),
     });
 
     const result = runMaintenance(collaborators.ctx);
@@ -1032,6 +1037,7 @@ describe('runMaintenance — parent recomputation', () => {
         makeTask({ id: 'T-11', parentId: 'T-10', status: TASK_STATUS.DONE }),
       ],
       isPrMerged: (branch) => branch === 'task/T-10',
+      mergedState: (branch) => (branch === 'task/T-10' ? 'merged' : 'not-merged'),
     });
 
     const result = runMaintenance(collaborators.ctx);
@@ -1519,6 +1525,31 @@ describe('runMaintenance — a dead worker never loses its work', () => {
     );
   });
 
+  // T-20 point 4: `isBranchConfirmedMerged` used to answer `false` (push through) when the
+  // `mergedState` collaborator was not wired AT ALL, collapsing "cannot confirm" into "confirmed
+  // not merged" — a missing CAPABILITY silently switching the merged-branch safety gate off.
+  // Production always wires it (`dispatch.ts`); this is the fail-closed guard for a caller that
+  // does not — distinct from the `unknown` case right below, which is a wired collaborator hitting
+  // a real `gh` outage and must still push through (rescue reasoning unchanged).
+  it('refuses the rescue push when mergedState is not wired at all — fails CLOSED, not open', () => {
+    const collaborators = makeCollaborators({
+      slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
+      locks: [makeLock({ taskId: 'T-1', pid: 999, workerPid: 4242, branch: 'task/T-1' })],
+      tasks: [makeTask({ id: 'T-1' })],
+      isPidAlive: () => false,
+      saveWipAndPush: () => assert.fail('an unconfirmable merge state must never be pushed to'),
+    });
+    const ctx = { ...collaborators.ctx, gh: { isPrMerged: () => false, prState: () => null } };
+
+    const result = runMaintenance(ctx);
+
+    assert.deepEqual(result.pushRefusedMergedBranches, ['T-1']);
+    assert.deepEqual(result.heldForRecovery, ['T-1']);
+    const comment = collaborators.comments().find((entry) => entry.id === 'T-1')?.comment ?? '';
+    assert.match(comment, /mergedState.*no est[aá] cableado/);
+    assert.match(comment, /task\/T-1/);
+  });
+
   it('still saves a dead worker WIP when mergedState is unknown — refusing risks the only copy', () => {
     const collaborators = makeCollaborators({
       slots: [busySlot('dispatch-a', 'local', 'T-1', 999)],
@@ -1628,6 +1659,9 @@ describe('runMaintenance — a concurrent per-slot change made mid-pass', () => 
         );
         return false;
       },
+      // Wired, answering "not merged" — this test is about the registry race, not the merged-branch
+      // gate, so it must NOT trip T-20 point 4's fail-closed refusal for an unwired collaborator.
+      mergedState: () => 'not-merged',
     };
 
     runMaintenance(collaborators.ctx);
@@ -1920,6 +1954,27 @@ describe('runMaintenance — the push recovery retry is bounded', () => {
     assert.equal(collaborators.slotsAfter().slots[0].heldForRecovery, true);
     assert.equal(collaborators.notifications().length, 1);
     assert.match(collaborators.comments()[0]?.comment ?? '', /ya consta como mergeada/);
+    assert.match(collaborators.comments()[0]?.comment ?? '', /task\/T-1/);
+  });
+
+  // T-20 point 4: same fail-closed fix as the dead-worker rescue above, for the OTHER pusher this
+  // gate guards.
+  it('refuses the recovery retry push when mergedState is not wired at all — fails CLOSED', () => {
+    const collaborators = makeCollaborators({
+      slots: [heldSlot(undefined)],
+      locks: [],
+      tasks: [makeTask({ id: 'T-1', status: TASK_STATUS.BLOCKED })],
+      saveWipAndPush: () => assert.fail('an unconfirmable merge state must never be pushed to'),
+    });
+    const ctx = { ...collaborators.ctx, gh: { isPrMerged: () => false, prState: () => null } };
+
+    const result = runMaintenance(ctx);
+
+    assert.deepEqual(result.pushRefusedMergedBranches, ['T-1']);
+    assert.deepEqual(result.recoveredPushes, []);
+    assert.equal(collaborators.slotsAfter().slots[0].recoveryAttempts, MAX_RECOVERY_ATTEMPTS);
+    assert.equal(collaborators.slotsAfter().slots[0].heldForRecovery, true);
+    assert.match(collaborators.comments()[0]?.comment ?? '', /mergedState.*no est[aá] cableado/);
     assert.match(collaborators.comments()[0]?.comment ?? '', /task\/T-1/);
   });
 

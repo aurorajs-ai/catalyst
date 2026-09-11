@@ -332,6 +332,20 @@ one to move on — "no milestone" is the developer's answer, not a default the o
 - **Medium or Complex**: always create a task in `To Do`, before any code change, regardless of
   who will end up working it (a person in a session, or a dispatched worker).
 
+### 3.1 Two rules for what goes into it
+
+**A harness task needs an incident, not a reading.** A task labelled `bc:harness` cites the attempt
+that failed (`.backlog/.dispatch/<id>/intento-N`) or the `Blocked` task that surfaced it. A review
+finding with no incident goes to `scripts/backlog/README.md` → "Accepted risks" as one line, never
+to the board. Reason: measured 2026-09-11 — every closed harness task spawned one to four children
+from review findings alone (T-31 → T-35/36/37/38; T-8 → T-20; T-9 → T-57/58).
+
+**A description a human reads in 30 seconds.** Three labelled blocks, ten lines maximum before the
+mechanical `Test command:` / `Files to touch:` lines: `Problem:` (what breaks, for whom),
+`Evidence:` (the incident or measurement, with a path), `Done when:` (one sentence; the acceptance
+criteria carry the detail). Reason: the board owner could no longer understand their own tasks —
+AI-written tasks had become AI-only reading.
+
 ## 4. When the orchestrator creates it
 
 | Path | Creation point |
@@ -411,16 +425,28 @@ label with the user directly instead.
 **Headless decomposition** (no person present) does not go through `backlog task create` at all —
 that command, and the backlog MCP write tools, are both denied to a dispatched worker. Its only
 board write is the same wrapper it uses to report progress, `scripts/backlog/worker-edit.ts`, in a
-second mode:
+second mode.
+
+**The path is never written by hand.** `workerEditCommand` (`scripts/backlog/worker-edit.ts`)
+composes an ABSOLUTE path to the wrapper in the MAIN checkout, and `launch.ts`'s `backlogRulesForTask`
+grants exactly that string — a worker that types the relative form below resolves it against its own
+SLOT (a different copy of the file, with no `BACKLOG_CWD` behind it) and the permission matcher
+denies it before it ever runs. A dispatched worker never composes this path itself either: the
+frontier system-prompt addendum (`frontier-worker-addendum.md`) hands it the already-bound command
+through the `{{WORKER_EDIT_COMMAND}}` placeholder. The shape below stands for that bound command —
+substitute the real one your launch granted, never the bare relative path:
 
 ```bash
-npx --loglevel=error tsx scripts/backlog/worker-edit.ts T-10 --subtask \
+<mainCheckoutPath>/scripts/backlog/worker-edit.ts T-10 --subtask \
   --title "IPC bridge" \
   --desc-file .claude/worktrees/dispatch-b/subtask-desc.txt \
   --labels tier:medium,lane:frontier,path:direct,bc:desktop \
   --ac "Renderer can invoke a main-process handler and receive its result" \
   --priority Medium --type feature --depends-on T-9
 ```
+
+(the real command also carries the `npx --loglevel=error tsx` prefix `workerEditCommand` adds — the
+line above is trimmed to the part that changes per launch)
 
 **Never quote a multi-line `--desc` with `$'…\n…'` (ANSI-C quoting).** T-6 measured four `--subtask`
 invocations out of five DENIED by the Bash permission matcher for exactly that shape — `$'` reads to
