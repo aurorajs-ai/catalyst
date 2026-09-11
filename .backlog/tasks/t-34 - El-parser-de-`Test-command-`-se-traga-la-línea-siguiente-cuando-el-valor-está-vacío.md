@@ -3,10 +3,10 @@ id: T-34
 title: >-
   El parser de `Test command:` se traga la línea siguiente cuando el valor está
   vacío
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-09 17:28'
-updated_date: '2026-09-11 12:51'
+updated_date: '2026-09-11 13:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -72,3 +72,12 @@ Files to touch:
 
 PR: https://github.com/avvale/aurora-catalyst/pull/154 (lote, rama task/T-34)
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-11 13:20
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
