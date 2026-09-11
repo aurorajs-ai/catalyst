@@ -4,7 +4,7 @@ import { HUB_SESSION_MANAGER, JWT_SIGNER, ACCOUNT_LOADER } from './domain/ports'
 import { authenticationStrategyProvider } from './infrastructure/factory/authentication-strategy.factory';
 import { hubSessionManagerProvider } from './infrastructure/providers/hub-session-manager.provider';
 import { jwtSignerProvider } from './infrastructure/providers/jwt-signer.provider';
-import { AuroraHubConsumerAdapter } from './infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter';
+import { AuroraHubConsumerAdapter } from './infrastructure/strategies/aurora-hub';
 import { AuthenticationCacheInvalidatorAdapter } from './infrastructure/strategies/authentication-cache-invalidator.adapter';
 import { JwtPassportStrategy } from './infrastructure/strategies/jwt-passport.strategy';
 import { JwtSignerAdapter } from './infrastructure/strategies/local-provider/jwt-signer.adapter';

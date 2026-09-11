@@ -171,7 +171,7 @@ describe('LocalProviderAdapter — aurora-hub mode skips readFileSync', () => {
 // ---------------------------------------------------------------------------
 
 // Mock the ESM-importing module before any imports run.
-jest.mock('../strategies/aurora-hub/aurora-hub-consumer.adapter', () => ({
+jest.mock('../strategies/aurora-hub', () => ({
   AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {},
 }));
 

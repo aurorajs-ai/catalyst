@@ -4,7 +4,7 @@ import {
   BillerBillingRunRollupService,
   BillerBillingRunStageProgressService,
 } from '@app/biller/billing-run/shared';
-import { BillerGetCustomersService } from '@app/biller/customer/application/get/biller-get-customers.service';
+import { BillerGetCustomersService } from '@app/biller/customer';
 import { BILLING_CUSTOMER_QUEUE, BILLING_CYCLE_QUEUE } from '@config/bullmq';
 import { InjectQueue, OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
@@ -126,7 +126,9 @@ export class BillerCycleWorker extends WorkerHost {
   @OnWorkerEvent('failed')
   async onWorkerFailed(job: Job<BillerCycleJobPayload> | undefined, error: Error): Promise<void> {
     if (!job?.data?.runId) {
-      this.logger.error(`[BillerCycleWorker] onWorkerFailed: job has no runId. error=${error.message}`);
+      this.logger.error(
+        `[BillerCycleWorker] onWorkerFailed: job has no runId. error=${error.message}`,
+      );
       return;
     }
 

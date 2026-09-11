@@ -1,6 +1,11 @@
-import { BillerBillingRunStateEnum, BillerBillingRunStageStageEnum } from '@api/graphql';
+import { BillerBillingRunStageStageEnum, BillerBillingRunStateEnum } from '@api/graphql';
+// Deep import, NOT the `@app/biller/billing-period` barrel: `billing-period/domain/biller-billing-period.field-schema.ts:5`
+// imports `@app/biller/billing-run` back — reachability from billing-run's barrel unverified.
 import { BillerGetBillingPeriodsService } from '@app/biller/billing-period/application/get/biller-get-billing-periods.service';
-import { BillerFindBillingRunByIdService, BillerUpdateBillingRunByIdService } from '@app/biller/billing-run';
+import {
+  BillerFindBillingRunByIdService,
+  BillerUpdateBillingRunByIdService,
+} from '@app/biller/billing-run';
 import {
   BillerBillingRunRollupService,
   BillerBillingRunStageProgressService,
@@ -113,7 +118,9 @@ export class BillerSyncWorker extends WorkerHost {
   @OnWorkerEvent('failed')
   async onWorkerFailed(job: Job<BillerSyncJobPayload> | undefined, error: Error): Promise<void> {
     if (!job?.data?.runId) {
-      this.logger.error(`[BillerSyncWorker] onWorkerFailed: job has no runId. error=${error.message}`);
+      this.logger.error(
+        `[BillerSyncWorker] onWorkerFailed: job has no runId. error=${error.message}`,
+      );
       return;
     }
 

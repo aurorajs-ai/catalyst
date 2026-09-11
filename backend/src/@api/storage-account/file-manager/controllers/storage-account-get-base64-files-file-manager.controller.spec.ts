@@ -1,18 +1,15 @@
 // See storage-account-copy-file-manager.controller.spec.ts header — same
 // documented "Jest + @Auth ESM limitation" workaround.
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
+jest.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
+  AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
+    getPassportOptions() {
+      return { jwtFromRequest: () => null, secretOrKey: 'mock' };
+    }
+    validate(): Promise<Record<string, never>> {
+      return Promise.resolve({});
+    }
+  },
+}));
 
 import { StorageAccountFileManagerFileInput } from '@api/graphql';
 import {
@@ -23,7 +20,9 @@ import {
 import { StorageAccountGetBase64FilesFileManagerController } from './storage-account-get-base64-files-file-manager.controller';
 
 describe('StorageAccountGetBase64FilesFileManagerController', () => {
-  const fileManagerService = { getBase64Files: jest.fn() } as unknown as StorageAccountFileManagerService;
+  const fileManagerService = {
+    getBase64Files: jest.fn(),
+  } as unknown as StorageAccountFileManagerService;
   let controller: StorageAccountGetBase64FilesFileManagerController;
 
   beforeEach(() => {
@@ -36,7 +35,10 @@ describe('StorageAccountGetBase64FilesFileManagerController', () => {
       { filename: 'a.pdf', relativePathSegments: ['documents'] },
       { filename: 'b.pdf', relativePathSegments: ['documents'] },
     ];
-    const base64Results: StorageAccountFileManagerBase64[] = [{ base64: 'YQ==' }, { base64: 'Yg==' }];
+    const base64Results: StorageAccountFileManagerBase64[] = [
+      { base64: 'YQ==' },
+      { base64: 'Yg==' },
+    ];
     (fileManagerService.getBase64Files as jest.Mock).mockResolvedValue(base64Results);
 
     const result = await controller.getBase64Files(files);
