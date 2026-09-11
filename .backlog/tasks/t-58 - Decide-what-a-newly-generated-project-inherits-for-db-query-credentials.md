@@ -1,9 +1,12 @@
 ---
 id: T-58
-title: 'Decide what a newly generated project inherits for db:query credentials'
+title: >-
+  Decidir qué hereda un proyecto recién generado para las credenciales de
+  db:query
 status: To Do
 assignee: []
 created_date: '2026-09-10 22:34'
+updated_date: '2026-09-11 21:58'
 labels:
   - 'tier:medium'
   - 'lane:frontier'

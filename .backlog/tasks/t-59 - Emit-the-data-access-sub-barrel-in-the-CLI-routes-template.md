@@ -1,9 +1,10 @@
 ---
 id: T-59
-title: Emit the data-access sub-barrel in the CLI routes template
+title: Emitir el sub-barrel de data-access en la plantilla de rutas del CLI
 status: To Do
 assignee: []
 created_date: '2026-09-10 22:44'
+updated_date: '2026-09-11 21:59'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -20,9 +21,9 @@ ordinal: 62000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-The CLI routes template emits the resolver import by deep path, which HR-BARRELS-004 reports. Measured on a clean main, 2026-09-11: 57 findings across 10 generated `*.routes.ts` files (biller 13, production-planning 12, tools 7, o-auth 6, iam 6, business-partner-portal 6, sap-integration 3, common 2, northwind 1, hub 1).
+La plantilla de rutas del CLI emite el import del resolver por deep path, lo cual HR-BARRELS-004 reporta. Medido en un main limpio, 2026-09-11: 57 hallazgos en 10 ficheros `*.routes.ts` generados (biller 13, production-planning 12, tools 7, o-auth 6, iam 6, business-partner-portal 6, sap-integration 3, common 2, northwind 1, hub 1).
 
-Emitted today, in `frontend/src/app/domains/admin/apps/tools/tools.routes.ts`:
+Emitido hoy, en `frontend/src/app/domains/admin/apps/tools/tools.routes.ts`:
 
     import {
       customFieldDefinitionDetailResolver,
@@ -30,17 +31,17 @@ Emitted today, in `frontend/src/app/domains/admin/apps/tools/tools.routes.ts`:
       customFieldDefinitionNewResolver,
     } from './custom-field-definition/data-access/custom-field-definition.resolvers';
 
-FIX: emit the `data-access` SUB-BARREL, not the file:
+SOLUCIÓN: emitir el SUB-BARREL de `data-access`, no el fichero:
 
     } from './custom-field-definition/data-access';
 
-DO NOT EMIT THE MODULE BARREL. `./custom-field-definition/index.ts` re-exports `./features`, so a static import from it would pull every feature component of that module into the routes chunk — the eager-payload regression the rule exists to prevent, and the same trap T-45 documented for lazy-route imports. The `data-access` sub-barrel is a legitimate barrel form under the rule's case 2 (a folder with its own `index.ts` exposing a bounded surface), and it costs nothing extra: the resolvers already import `detail-config` and `list-config` themselves, so the sub-barrel adds only the `.graphql` module beside them.
+NO EMITIR EL BARREL DEL MÓDULO. `./custom-field-definition/index.ts` reexporta `./features`, así que un import estático desde ahí arrastraría cada componente de feature de ese módulo al chunk de rutas — la regresión de eager-payload que la regla existe para prevenir, y la misma trampa que T-45 documentó para los imports de lazy-route. El sub-barrel `data-access` es una forma de barrel legítima bajo el caso 2 de la regla (una carpeta con su propio `index.ts` que expone una superficie acotada), y no cuesta nada extra: los resolvers ya importan `detail-config` y `list-config` por sí mismos, así que el sub-barrel solo añade el módulo `.graphql` junto a ellos.
 
-SCOPE: the routes template under `packages/cli/`. The module barrel and the `data-access` sub-barrel are already generated correctly and need no change. The dynamic `loadComponent: () => import('./<module>/features/<x>.component')` imports stay EXACTLY as they are — T-45 exempted that form on purpose, and routing them through a barrel would break per-route code splitting.
+ALCANCE: la plantilla de rutas bajo `packages/cli/`. El barrel del módulo y el sub-barrel `data-access` ya se generan correctamente y no necesitan cambios. Los imports dinámicos `loadComponent: () => import('./<module>/features/<x>.component')` se mantienen EXACTAMENTE como están — T-45 eximió esa forma a propósito, y enrutarlos a través de un barrel rompería el code splitting por ruta.
 
-FRAMEWORK MODE. This task edits the generator. Switch with `/catalyst-dev-mode framework` before working it. Verify the change by regenerating a module and reading the emitted file, not only by unit test.
+MODO FRAMEWORK. Esta tarea edita el generador. Cambiar con `/catalyst-dev-mode framework` antes de trabajarla. Verificar el cambio regenerando un módulo y leyendo el fichero emitido, no solo con el test unitario.
 
-Related observation, NOT in scope: `custom-field-definition.resolvers.ts:21` imports a SIBLING module's barrel (`'../../custom-field-group'`), which drags that module's feature components into the same chunk. That is a second eager-payload leak in generated data-access code, with its own cause and its own template. Raise it separately if it proves real.
+Observación relacionada, FUERA DE ALCANCE: `custom-field-definition.resolvers.ts:21` importa el barrel de un módulo HERMANO (`'../../custom-field-group'`), lo que arrastra los componentes de feature de ese módulo al mismo chunk. Esa es una segunda fuga de eager-payload en el código data-access generado, con su propia causa y su propia plantilla. Plantearla por separado si se confirma real.
 
 Test command: pnpm cli:test
 
@@ -50,10 +51,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The routes template emits the resolver import from the module data-access sub-barrel, never from the resolvers file and never from the module barrel
-- [ ] #2 The dynamic loadComponent import() specifiers are byte-identical to what the template emits today
-- [ ] #3 A regenerated tools.routes.ts produces zero HR-BARRELS findings, and pnpm hr:lint-barrels drops the 57 generated routes findings to zero
-- [ ] #4 pnpm cli:test passes
+- [ ] #1 La plantilla de rutas emite el import del resolver desde el sub-barrel data-access del módulo, nunca desde el fichero de resolvers ni desde el barrel del módulo
+- [ ] #2 Los especificadores de los import() dinámicos de loadComponent son idénticos byte a byte a lo que la plantilla emite hoy
+- [ ] #3 Un tools.routes.ts regenerado produce cero hallazgos de HR-BARRELS, y pnpm hr:lint-barrels reduce a cero los 57 hallazgos de rutas generadas
+- [ ] #4 pnpm cli:test pasa
 <!-- AC:END -->
 
 ## Definition of Done
