@@ -148,6 +148,20 @@ describe('parseTaskView — the Test command snapshot', () => {
     assert.equal(parseTestCommand('Scoped test command: pnpm test:hooks\n'), 'pnpm test:hooks');
     assert.equal(parseTestCommand('Just prose.\n'), null);
   });
+
+  // T-34: `\s*` swallows the newline after an EMPTY `Test command:` value and captures the next
+  // non-blank description line instead — here, `Files to touch:` itself. An empty declared value
+  // must read as "no command declared", the same as no line at all.
+  it('reads an empty Test command value as undeclared, never as the next description line', () => {
+    assert.equal(
+      parseTestCommand('Test command:\n\nFiles to touch:\n- scripts/backlog/task-view.ts\n'),
+      null,
+    );
+  });
+
+  it('reads a whitespace-only Test command value as undeclared', () => {
+    assert.equal(parseTestCommand('Test command:   \n\nMore prose.\n'), null);
+  });
 });
 
 describe('parseTaskView — triage labels', () => {
@@ -164,6 +178,16 @@ describe('parseTaskView — triage labels', () => {
     assert.equal(task.tier, undefined);
     assert.equal(task.lane, undefined);
     assert.equal(task.path, undefined);
+  });
+
+  // T-34 follow-up: `\s*` after the label crosses the newline the same way it did for
+  // `Test command:` — an EMPTY `Labels:` line let the pattern capture the next header line
+  // instead of reading as "no labels". Here that next line looks like a label itself
+  // (`bc:phantom`), so a swallow reads as a real, undeclared `bc:` value instead of `undefined`.
+  it('reads an empty Labels: line as no labels, never as the following header line', () => {
+    const task = parseTaskView({ id: 'T-9', output: 'Labels:\n\nbc:phantom\n', attempts: 0 });
+    assert.equal(task.bc, undefined);
+    assert.equal(task.tier, undefined);
   });
 
   // J8: the three triage values used to be CAST, never validated, so `lane:Frontier` reached

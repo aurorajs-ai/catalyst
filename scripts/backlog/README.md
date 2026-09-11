@@ -431,7 +431,9 @@ Bash(pnpm --filter * test)  Bash(pnpm --filter * test *)
 Bash(pnpm --filter * exec prettier --check)  Bash(pnpm --filter * exec prettier --check *)
 Bash(pnpm --filter * exec tsc --noEmit)  Bash(pnpm --filter * exec tsc --noEmit *)
 Bash(pnpm --filter * db:generate)  Bash(pnpm --filter * db:generate *)
+Bash(pnpm db:generate)  Bash(pnpm db:generate *)
 Bash(pnpm --filter * db:check)  Bash(pnpm --filter * db:check *)
+Bash(pnpm db:check)  Bash(pnpm db:check *)
 ```
 
 The file tools are path-scoped to the slot like the local lane's, plus the two tools an orchestrator
@@ -1049,7 +1051,11 @@ below.
   resulting pull request for human review (see "open-pr reuses the PR" below) instead of failing the
   close. On the local lane a soft path still has to be DECLARED to pass — the undeclared-file check
   is unchanged — and `scripts/backlog/` stays refused there regardless, because the local lane's
-  wider `scripts/` extra (below) still catches it.
+  wider `scripts/` extra (below) still catches it. On the frontier lane, `checkScope` does NOT
+  require a soft path to be declared (T-37, 2026-09-11, decided: not required) — that lane's
+  `checkScope` branch never consults `declaredFiles` at all, so an undeclared soft-list edit is
+  admitted the same as a declared one, and the `harness-review` mark is the mitigation the decision
+  relies on rather than a gap to close.
 
   **Soft does NOT mean inert**, and the two mechanisms that make it not mean that were measured
   directly, so nobody has to rediscover them:
@@ -1800,3 +1806,19 @@ the human decision above regardless.
   relying on it to gate new-file creation. It now carries the frontier lane too, whose `allow`
   grants the same `Write(./**)`; the close's scope check and `SLOT_EXECUTED_PATHS` are the barriers
   that do not depend on it.
+
+## Accepted risks
+
+Measured, weighed, and deliberately left as is — not oversights, and not to be re-proposed without
+new evidence.
+
+- The declared `Test command:` names a repo script; the allowlist constrains the line's shape, not
+  what the script does. Accepted because the script lives in the repo and reaches the slot only
+  through a reviewed PR. (T-36)
+- The attempt directory doubles as the "was dispatched" signal for the orphan sweep, so a parent
+  enqueued and immediately guard-blocked becomes invisible to that sweep. (T-20 §1)
+- `sanitizeCommentBody` replaces `---` with `___` in PR bodies, a restriction inherited from
+  `backlog task edit --comment`. (T-20 §2)
+- `isParentCloseAttempt` keeps a default `isChildDone` that no production caller uses. (T-20 §3)
+- Guard 1c checks the shared hard list only; the three local-lane path extras are enforced at the
+  close, not in the queue. (T-35)
