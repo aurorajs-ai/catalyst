@@ -308,7 +308,7 @@ function noopMaintenanceContext(tasks: Task[], slots: SlotRegistry): Maintenance
       hasCloseAttemptBeenEnqueued: () => false,
       markCloseAttemptEnqueued: () => {},
     },
-    gh: { isPrMerged: () => false },
+    gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
     backlog: { setStatus: () => {}, comment: () => {} },
     git: {
       hasPendingBacklogChanges: () => false,
@@ -877,7 +877,10 @@ describe('runOnce', () => {
   it('asks checkBranchNotMerged before any push, and skips straight to blockKeepSlot when the PR is already merged', async () => {
     const calls: string[] = [];
     const ctx = makeRunOnceContext({ tasks: [baseTask()] }, calls);
-    ctx.maintenance = { ...ctx.maintenance, gh: { isPrMerged: () => true } };
+    ctx.maintenance = {
+      ...ctx.maintenance,
+      gh: { isPrMerged: () => true, mergedState: () => 'merged' },
+    };
 
     const result = await runOnce(ctx);
 
@@ -892,7 +895,10 @@ describe('runOnce', () => {
   it('proceeds through the normal success plan (openPr included) when the branch has no merged PR', async () => {
     const calls: string[] = [];
     const ctx = makeRunOnceContext({ tasks: [baseTask()] }, calls);
-    ctx.maintenance = { ...ctx.maintenance, gh: { isPrMerged: () => false } };
+    ctx.maintenance = {
+      ...ctx.maintenance,
+      gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
+    };
 
     const result = await runOnce(ctx);
 
@@ -1543,6 +1549,7 @@ describe('runOnce — the board is re-read after maintenance', () => {
         }
         return false;
       },
+      mergedState: (branch) => (branch === 'task/T-2' ? 'merged' : 'not-merged'),
     };
     ctx.reloadTasks = () => ({
       tasks: [swept ? { ...dependency, status: TASK_STATUS.DONE } : dependency, dependent],
