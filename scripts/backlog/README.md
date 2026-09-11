@@ -210,6 +210,11 @@ top-level `lanes.json` fields; `harnessReviewer` (top-level, optional) is the hu
 `lanes.frontier.maxBudgetUsd` is optional too: set a number on an API-key login for a hard dollar
 stop, omit it on a subscription login where the estimate is not billed.
 
+Both settings files' `env` also carries `DATABASE_MIGRATE_ON_BOOT: "false"`: a slot's backend boot
+(a task's own `test:e2e` `Test command:`) would otherwise apply an unreviewed branch's pending
+migrations straight to the shared dev database, so applying migrations stays a human step on either
+lane.
+
 **`--bare` does not stop settings loading.** Both lanes name a `--setting-sources` value and load it
 for real — the local lane's `user` file, the frontier lane's `user,project` (bringing the project's
 hooks and `.mcp.json`-independent tool set). Whatever loads still brings its own
@@ -462,3 +467,6 @@ new evidence.
 - `isParentCloseAttempt` keeps a default `isChildDone` that no production caller uses. (T-20 §3)
 - Guard 1c checks the shared hard list only; the three local-lane path extras are enforced at the
   close, not in the queue. (T-35)
+- A worker that reports `needs-guidance` with no `questions:` block is closed as a block, not as a
+  completion: the close obeys the reported status, not the text. One occurrence in 39 dispatches;
+  it costs one attempt. (T-54 attempt 2)
