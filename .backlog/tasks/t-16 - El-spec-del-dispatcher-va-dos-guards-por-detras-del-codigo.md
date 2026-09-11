@@ -4,7 +4,7 @@ title: El spec del dispatcher va dos guards por detras del codigo
 status: In Progress
 assignee: []
 created_date: '2026-09-08 15:33'
-updated_date: '2026-09-11 11:43'
+updated_date: '2026-09-11 12:51'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -41,14 +41,22 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El spec enumera los ocho guards reales, en el orden en que corren
-- [ ] #2 La seccion de resolucion de rama dice que lanza cuando falta la rama del padre, y por que
+- [x] #1 El spec enumera los ocho guards reales, en el orden en que corren
+- [x] #2 La seccion de resolucion de rama dice que lanza cuando falta la rama del padre, y por que
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-09-11 lote task/T-34: spec enumera los diez guards reales en orden (1,1c,1d,1b,2,3,4,4b,5,6) verificados contra guards.ts evaluateGuards; seccion 'Slot acquisition and branch resolution' documenta el throw de slots.ts resolveBranch; openspec validate --specs OK. La nota 'Dispatch, paso a paso' del diagrama del usuario tambien dice seis: la actualiza el.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/154 (lote, rama task/T-34)
+<!-- SECTION:NOTES:END -->

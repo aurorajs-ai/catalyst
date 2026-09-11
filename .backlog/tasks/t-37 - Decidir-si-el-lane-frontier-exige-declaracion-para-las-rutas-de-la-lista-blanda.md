@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-09 20:57'
-updated_date: '2026-09-11 11:43'
+updated_date: '2026-09-11 12:51'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -43,20 +43,24 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La pregunta esta contestada por una persona y la respuesta queda registrada en la tarea
-- [ ] #2 Si la respuesta es exigir declaracion: un fichero blando NO declarado vuelve a fallar el scope check en el lane frontier, y uno declarado pasa marcando la PR
+- [x] #1 La pregunta esta contestada por una persona y la respuesta queda registrada en la tarea
+- [x] #2 Si la respuesta es exigir declaracion: un fichero blando NO declarado vuelve a fallar el scope check en el lane frontier, y uno declarado pasa marcando la PR
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-09-11: decision = NO exigir declaracion en frontier para la lista blanda. El flujo dibujado ya lo fija ('frontier: ningun fichero en la lista de rutas prohibidas'); la lista blanda se admite y marca la PR con harness-review. Se documenta en una linea del README (PR de lote task/T-34) y se cierra.
+
+2026-09-11 lote task/T-34: AC1 decision 'no exigir' registrada en README (Forbidden paths, split by mechanism), verificada contra close.ts checkScope (frontier no lee declaredFiles); AC2 no aplica por la respuesta.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/154 (lote, rama task/T-34)
 <!-- SECTION:NOTES:END -->

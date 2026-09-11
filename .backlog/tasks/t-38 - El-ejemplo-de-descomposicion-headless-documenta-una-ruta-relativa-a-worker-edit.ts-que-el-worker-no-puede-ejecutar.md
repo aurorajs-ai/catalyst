@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-09 20:57'
-updated_date: '2026-09-11 11:43'
+updated_date: '2026-09-11 12:51'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -44,14 +44,22 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El ejemplo de --subtask en SKILL.md refleja la forma que el worker puede ejecutar de verdad, o dice explicitamente que la ruta la compone el dispatcher y no se escribe a mano
-- [ ] #2 Ninguna otra mencion del wrapper en SKILL.md deja entender que una ruta relativa funcione dentro de un slot
+- [x] #1 El ejemplo de --subtask en SKILL.md refleja la forma que el worker puede ejecutar de verdad, o dice explicitamente que la ruta la compone el dispatcher y no se escribe a mano
+- [x] #2 Ninguna otra mencion del wrapper en SKILL.md deja entender que una ruta relativa funcione dentro de un slot
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-09-11 lote task/T-34: SKILL.md usa <mainCheckoutPath>/scripts/backlog/worker-edit.ts con nota de que el dispatcher liga la ruta real por lanzamiento ({{WORKER_EDIT_COMMAND}}); grep sin restos de la forma relativa.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/154 (lote, rama task/T-34)
+<!-- SECTION:NOTES:END -->
