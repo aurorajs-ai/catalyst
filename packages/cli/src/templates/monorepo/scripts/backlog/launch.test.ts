@@ -1740,6 +1740,34 @@ describe('buildLaunch', () => {
     assert.equal(launch.env.CLAUDE_CODE_MAX_CONTEXT_TOKENS, '48896');
   });
 
+  // A slot's backend boot runs the task's `Test command:` — on this lane, potentially a
+  // `test:e2e` script that starts the backend against the SHARED dev database. Without this key
+  // the boot would apply an unreviewed branch's pending migrations to that database; applying
+  // migrations stays a human step (see `scripts/backlog/README.md` — Lane profiles). Reads the
+  // SHIPPED file for the same reason the CLAUDE_CODE_MAX_CONTEXT_TOKENS test above does: a later
+  // edit that drops the key from the file fails here, not just in a hand-rolled fixture.
+  it('carries DATABASE_MIGRATE_ON_BOOT=false from the shipped local.settings.json into the composed launch env', () => {
+    const shippedSettings = JSON.parse(
+      fs.readFileSync(path.join(import.meta.dirname, 'lanes', 'local.settings.json'), 'utf8'),
+    ) as LocalLaneSettings;
+
+    const launch = buildLaunch({
+      task: baseTask(),
+      lane: 'local',
+      settingsAllow: [],
+      slot,
+      attempt: 1,
+      prompt: 'assembled prompt text',
+      laneProfile: localProfile,
+      settings: shippedSettings,
+      mainCheckoutPath: '/Users/carlos/Projects/aurora/aurora-catalyst',
+      workerSystemPromptPath:
+        '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
+    });
+
+    assert.equal(launch.env.DATABASE_MIGRATE_ON_BOOT, 'false');
+  });
+
   it('emits the lane settings deny list as --disallowedTools, right after --allowedTools', () => {
     const launch = buildLaunch({
       task: baseTask(),
@@ -2100,6 +2128,32 @@ describe('buildLaunch', () => {
       BACKLOG_TASK_ID: 'T-1',
       CLAUDE_PROJECT_DIR: slot.path,
     });
+  });
+
+  // Mirrors the local-lane test above: the frontier lane dispatches Medium/Complex work too, and a
+  // slot's backend boot must never apply an unreviewed branch's migrations to the shared dev
+  // database on this lane either. Reads the SHIPPED file so a later edit that drops the key fails
+  // here.
+  it('carries DATABASE_MIGRATE_ON_BOOT=false from the shipped frontier.settings.json into the composed launch env', () => {
+    const shippedSettings = JSON.parse(
+      fs.readFileSync(path.join(import.meta.dirname, 'lanes', 'frontier.settings.json'), 'utf8'),
+    ) as FrontierLaneSettings;
+
+    const launch = buildLaunch({
+      task: baseTask({ lane: LANE.FRONTIER, path: EXECUTION_PATH.DIRECT }),
+      lane: 'frontier',
+      settingsAllow: NO_LOADED_SETTINGS,
+      workerSystemPromptPath: FRONTIER_ADDENDUM_PATH,
+      slot: { ...slot, lane: LANE.FRONTIER },
+      attempt: 1,
+      prompt: 'trabajemos T-1',
+      laneProfile: frontierProfile,
+      settings: shippedSettings,
+      mainCheckoutPath: '/Users/carlos/Projects/aurora/aurora-catalyst',
+      model: 'sonnet',
+    });
+
+    assert.equal(launch.env.DATABASE_MIGRATE_ON_BOOT, 'false');
   });
 
   // T-3: a claude.ai subscription login is not billed per token, so a profile with no
