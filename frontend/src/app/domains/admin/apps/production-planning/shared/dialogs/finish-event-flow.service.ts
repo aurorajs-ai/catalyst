@@ -1,8 +1,8 @@
 import { inject, Injector, runInInjectionContext, Service } from '@angular/core';
-import { Apollo } from 'apollo-angular';
 import { HlmDialogService } from '@spartan-ng/helm/dialog';
+import { Apollo } from 'apollo-angular';
 import { filter, first, map, Observable, of, switchMap } from 'rxjs';
-import { finishProductionProductionOrderPositionEventMutation } from '../../production-order-position-event/data-access/production-order-position-event.graphql';
+import { finishProductionProductionOrderPositionEventMutation } from '../../production-order-position-event';
 import { FinishEventDialog } from './finish-event-dialog.component';
 import type { FinishEventDialogResult } from './finish-event-dialog.derive';
 import { buildFinishProductionPayload, requiresWeightDialog } from './finish-event-flow.derive';
@@ -43,29 +43,29 @@ export class FinishEventFlowService {
             FinishEventDialogResult | undefined
           >
         ).pipe(
-            first(),
-            map((reason) => buildFinishProductionPayload(event.id, weight, reason)),
-            filter((payload) => payload !== null),
-            switchMap((payload) =>
-              runInInjectionContext(this.injector, () =>
-                this.apollo.mutate<{
-                  productionPlanningFinishProductionProductionOrderPositionEvent: boolean;
-                }>({
-                  mutation: finishProductionProductionOrderPositionEventMutation,
-                  variables: {
-                    payload: {
-                      id: payload.id,
-                      totalWeight: payload.weight,
-                      typeStop: payload.typeStop,
-                      issueTypeId: payload.issueTypeId,
-                      observations: payload.observations,
-                    },
+          first(),
+          map((reason) => buildFinishProductionPayload(event.id, weight, reason)),
+          filter((payload) => payload !== null),
+          switchMap((payload) =>
+            runInInjectionContext(this.injector, () =>
+              this.apollo.mutate<{
+                productionPlanningFinishProductionProductionOrderPositionEvent: boolean;
+              }>({
+                mutation: finishProductionProductionOrderPositionEventMutation,
+                variables: {
+                  payload: {
+                    id: payload.id,
+                    totalWeight: payload.weight,
+                    typeStop: payload.typeStop,
+                    issueTypeId: payload.issueTypeId,
+                    observations: payload.observations,
                   },
-                }),
-              ),
+                },
+              }),
             ),
-            map(() => true as const),
           ),
+          map(() => true as const),
+        ),
       ),
     );
   }

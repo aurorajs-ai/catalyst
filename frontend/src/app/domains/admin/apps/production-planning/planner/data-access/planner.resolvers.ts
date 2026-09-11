@@ -2,7 +2,7 @@ import type { ResolveFn } from '@angular/router';
 import type { TypedDocumentNode } from '@apollo/client/core';
 import { queryGet, type FetchVariables } from '@aurora';
 import { forkJoin, map } from 'rxjs';
-import { getQuery as getProductionCentersQuery } from '../../production-center/data-access/production-center.graphql';
+import { getQuery as getProductionCentersQuery } from '../../production-center';
 import { getOperatorAccountsQuery, getPositionsForPlannerQuery } from './planner.graphql';
 import type {
   PlannerData,

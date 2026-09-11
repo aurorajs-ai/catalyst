@@ -14,8 +14,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
-import { getQuery as getIssueTypesQuery } from '../../issue-type/data-access/issue-type.graphql';
 import { ProductionPlanningProductionOrderPositionEventTypeStopEnum as TypeStop } from '@src/src/app/aurora.types';
+import { getQuery as getIssueTypesQuery } from '../../issue-type';
 import {
   buildFinishEventResult,
   deriveFinishEventDialogVisibility,
@@ -130,24 +130,26 @@ interface IssueTypeOption {
           @for (issueType of issueTypes(); track issueType.id) {
             <option [value]="issueType.id">{{ issueType.name }}</option>
           }
-          <option [value]="otherIssueTypeId">{{ t('production-planning.shared.OtherReason') }}</option>
+          <option [value]="otherIssueTypeId">
+            {{ t('production-planning.shared.OtherReason') }}
+          </option>
         </select>
       }
 
       @if (visibility().showObservations) {
         <textarea
           class="min-h-24"
-          rows="3"
           [ngModel]="observations()"
           [placeholder]="t('production-planning.shared.ObservationsPlaceholder')"
+          rows="3"
           hlmTextarea
           (ngModelChange)="observations.set($event)"
         ></textarea>
       }
 
       <div
-        hlmDialogFooter
         class="mt-2 flex gap-2"
+        hlmDialogFooter
       >
         <button
           class="h-12 flex-1"
@@ -159,8 +161,8 @@ interface IssueTypeOption {
         </button>
         <button
           class="h-12 flex-1"
-          hlmBtn
           [disabled]="!canConfirm()"
+          hlmBtn
           (click)="confirm()"
         >
           {{ t('Confirm') }}
@@ -201,7 +203,10 @@ export class FinishEventDialog implements OnInit {
   }
 
   protected canConfirm(): boolean {
-    return buildFinishEventResult(this.typeStop(), this.selectedIssueTypeId(), this.observations()) !== null;
+    return (
+      buildFinishEventResult(this.typeStop(), this.selectedIssueTypeId(), this.observations()) !==
+      null
+    );
   }
 
   protected confirm(): void {
