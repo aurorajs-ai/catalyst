@@ -1,10 +1,10 @@
 ---
 id: T-61
 title: Declare the local lane's real context window so Claude Code compacts in time
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-11 09:43'
-updated_date: '2026-09-11 09:49'
+updated_date: '2026-09-11 10:43'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -85,5 +85,10 @@ AC1: scripts/backlog/lanes/local.settings.json declara "CLAUDE_CODE_MAX_CONTEXT_
 created: 2026-09-11 09:49
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/150
+---
+
+created: 2026-09-11 10:43
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
