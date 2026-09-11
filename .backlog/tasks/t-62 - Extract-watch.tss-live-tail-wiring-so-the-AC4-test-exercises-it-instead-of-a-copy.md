@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-11 10:45'
-updated_date: '2026-09-11 11:07'
+updated_date: '2026-09-11 11:10'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -58,10 +58,10 @@ Allowed new artifacts: none. `tailAttemptStream` is a function inside an existin
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 main()'s catch-up half and its live-tail half both run inside one exported function that the test calls directly
-- [ ] #2 The AC4 live-tail test no longer declares its own renderer, remainder or onChunk: it drives the exported function
-- [ ] #3 A test covers attaching to a stream.jsonl that ALREADY holds lines: the pre-existing lines render once, and the lines appended afterwards render too, with none duplicated or skipped
-- [ ] #4 No behaviour change: pnpm test:backlog passes and the rendered output is byte-identical to what renderStream produces for the same final content
+- [x] #1 main()'s catch-up half and its live-tail half both run inside one exported function that the test calls directly
+- [x] #2 The AC4 live-tail test no longer declares its own renderer, remainder or onChunk: it drives the exported function
+- [x] #3 A test covers attaching to a stream.jsonl that ALREADY holds lines: the pre-existing lines render once, and the lines appended afterwards render too, with none duplicated or skipped
+- [x] #4 No behaviour change: pnpm test:backlog passes and the rendered output is byte-identical to what renderStream produces for the same final content
 <!-- AC:END -->
 
 ## Definition of Done
@@ -71,3 +71,9 @@ Allowed new artifacts: none. `tailAttemptStream` is a function inside an existin
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Extraída tailAttemptStream(streamPath, lockExists, out, onExit?, schedulePoll?) en watch.ts, con el catch-up y el bucle de followFile que antes vivian solo dentro de main() (AC1). main() ahora llama a tailAttemptStream en vez de repetir el codigo. El test de AC4 (watch.test.ts) ya no declara su propio renderer/remainder/onChunk: llama a tailAttemptStream directamente (AC2). Se añadió un test nuevo que escribe una linea antes de llamar a tailAttemptStream (catch-up), comprueba que se renderiza una sola vez, luego añade una segunda linea y comprueba que solo esa se renderiza, sin duplicados ni saltos (AC3). pnpm test:backlog: 1348/1348 pass, 0 fail; ambos tests de main() (el original y el nuevo) verifican con assert.deepEqual(rendered, renderStream(finalLines)) que la salida es byte-identica a renderStream (AC4). No se pudo ejecutar prettier/hr:lint-barrels de forma independiente: el carril frontier deniega cualquier comando Bash fuera de pnpm test:backlog y del wrapper worker-edit; el codigo nuevo sigue el estilo exacto del fichero existente (comillas simples, comas finales, misma indentacion).
+<!-- SECTION:NOTES:END -->
