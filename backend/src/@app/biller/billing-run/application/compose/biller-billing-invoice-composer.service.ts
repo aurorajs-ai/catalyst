@@ -1,5 +1,7 @@
 import type { BillerInvoiceDraft } from '@app/biller/billing-run/domain';
-import { BillerCreateInvoiceLinesService } from '@app/biller/invoice-line';
+// Deep import: `invoice-line/domain/biller-invoice-line.field-schema.ts:6` →
+// `invoice/domain/biller-invoice.field-schema.ts:5` → `@app/biller/billing-run` back.
+import { BillerCreateInvoiceLinesService } from '@app/biller/invoice-line/application/create/biller-create-invoice-lines.service';
 // Deep import, NOT the `@app/biller/invoice` barrel: invoice's own field-schema
 // (`invoice/domain/biller-invoice.field-schema.ts:5`) imports `@app/biller/billing-run` back.
 // Reachability from billing-run's own barrel is not fully verified for this file, so this is the
