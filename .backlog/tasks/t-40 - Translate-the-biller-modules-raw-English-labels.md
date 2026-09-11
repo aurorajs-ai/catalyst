@@ -1,10 +1,10 @@
 ---
 id: T-40
 title: Translate the biller module's raw English labels
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-09 22:24'
-updated_date: '2026-09-11 07:08'
+updated_date: '2026-09-11 07:15'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -91,5 +91,10 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 created: 2026-09-11 07:08
 ---
 Cerrado a mano. El intento 2 completó el trabajo y lo dejó en task/T-40 (90 claves, un solo fichero), pero agotó el timeout de 30 minutos del carril antes de emitir su informe final, asi que el despachador lo registro como crash y no abrio PR. Verificado desde la sesion interactiva: JSON valido, prettier --check OK sobre el fichero de la rama desde el workspace aurora-front, ningun spec del frontend afirma sobre estas cadenas. Se abre la PR a mano.
+---
+
+created: 2026-09-11 07:15
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->

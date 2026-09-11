@@ -1,10 +1,10 @@
 ---
 id: T-55
 title: Clear the 14 frontend HR-BARRELS-003 deep-path imports
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-10 21:45'
-updated_date: '2026-09-11 06:18'
+updated_date: '2026-09-11 07:15'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -79,5 +79,10 @@ Observaciones fuera de alcance, no actuadas en T-55 (no estan en 'Files to touch
 created: 2026-09-11 06:18
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/146
+---
+
+created: 2026-09-11 07:15
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
