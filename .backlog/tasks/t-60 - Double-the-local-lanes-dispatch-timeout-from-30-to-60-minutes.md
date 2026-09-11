@@ -1,10 +1,12 @@
 ---
 id: T-60
-title: Double the local lane's dispatch timeout from 30 to 60 minutes
-status: To Do
+title: >-
+  Raise the local lane's timeout to 60 minutes and grant it prettier --check and
+  read-only git
+status: Queued
 assignee: []
 created_date: '2026-09-11 07:13'
-updated_date: '2026-09-11 07:14'
+updated_date: '2026-09-11 07:20'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -16,17 +18,17 @@ references:
   - T-40
 priority: medium
 type: chore
-ordinal: 63000
+ordinal: 1000
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-The local lane cuts an attempt at 30 minutes (`timeoutMinutes: 30` in `scripts/backlog/lanes.json`). Raise it to 60.
+Two changes to the local dispatch lane, both measured on T-40.
 
-## What was measured
+## 1. Raise the timeout from 30 to 60 minutes
 
-T-40 hit that wall on both of its attempts:
+`timeoutMinutes` in `scripts/backlog/lanes.json` cuts a local-lane attempt at 30 minutes. T-40 hit that wall on both of its attempts:
 
 - Attempt 1 reached the cut with zero edits.
 - Attempt 2 finished the work and pushed it at about 1430s, then was cut at 1800s before it emitted its final report. The dispatcher read the missing report as a crash and opened no pull request, so a completed change needed a hand-close from an interactive session.
@@ -35,26 +37,46 @@ The turn budget is NOT the binding constraint and must not change with it: attem
 
 `orphanInProgressThresholdHours` stays at 4. It still covers a 60-minute attempt.
 
-## Why the clock fills — the finding this task does NOT fix
+### Why the clock fills
 
 A local-lane worker has no `Bash` entry in its `allow` list (`scripts/backlog/lanes/local.settings.json`). Per launch it receives only three commands: `grep`, the board wrapper (`scripts/backlog/worker-edit.ts`), and the task's own declared test command.
 
 That forces any bulk text transformation through one Edit call per occurrence. On T-40 this was 78 calls at about 9s each — roughly 700s of the 1800s budget. Attempt 2 died of the clock for exactly this reason, after `python3` and `awk` were both denied.
 
-While the surface stays as it is, any task of this shape on `lane:local` will repeat it. Raising the ceiling buys room; it does not remove the cause.
+Raising the ceiling buys room; it does not remove that cause. Any task of this shape on `lane:local` will keep spending its budget one edit at a time. Widening the surface far enough to fix it means granting a weak unattended model a general-purpose text-processing command, which is a separate decision with its own security weight and is NOT part of this task.
 
-Copying the frontier lane's allow list would NOT close this specific gap: frontier grants read-only git, `prettier --check`, `tsc --noEmit` and the pnpm test scripts, but no general-purpose text-processing command either. The permission surface is a separate decision with its own security weight — a weak unattended model is deliberately given less reach — and it belongs in its own task, not in this one.
+## 2. Grant the local lane prettier --check and read-only git
+
+This is a narrower and different gap, and it is a defect rather than a preference: the lane grades an attempt on a Definition-of-Done item it forbids the worker to verify.
+
+- `prettier --check` — DoD item 2 requires Prettier to pass on the diff, and the close runs it. T-40's attempt 2 tried it, was denied, and had to DECLARE the result by deduction in its notes instead of measuring it. A worker must be able to test the condition it is judged by.
+- read-only git (`status`, `diff`, `log`, `show`, `rev-parse`, `symbolic-ref`) — without it a worker cannot inspect its own diff before reporting.
+
+Copy both groups VERBATIM from `scripts/backlog/lanes/frontier.settings.json`, which already declares them, so the two lanes cannot drift into two spellings of the same grant.
+
+Also mirror frontier's explicit denies for the mutating git commands (`add`, `commit`, `branch`, `restore`, `clean`; `push` is already denied on local). Nothing outside the allow list runs under `dontAsk` anyway, so this is belt-and-braces — which is the convention the local lane already follows, since it denies `git push` today while granting no git at all.
+
+`tsc --noEmit` is deliberately NOT included: the local lane takes `tier:minor` only, and a Minor change large enough to need a type check does not belong on it.
+
+## Review note
+
+The diff touches a lane's permission surface, which is sensitive config. Both files live under `scripts/backlog/`, the soft path list, so the close marks the pull request `harness-review` and a person reads it before merging. That human read IS the security gate here — do not treat the mark as a formality.
 
 Test command: pnpm test:backlog
 
 Files to touch:
 - scripts/backlog/lanes.json
+- scripts/backlog/lanes/local.settings.json
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 lanes.local.timeoutMinutes in scripts/backlog/lanes.json reads 60
 - [ ] #2 No other field of lanes.json changes; maxTurns stays at 40 on the local lane and both frontier-lane values are untouched
+- [ ] #3 local.settings.json allows read-only git (status, diff, log, show, rev-parse, symbolic-ref), with entries character-identical to the ones frontier.settings.json declares
+- [ ] #4 local.settings.json allows prettier --check, with entries character-identical to the ones frontier.settings.json declares
+- [ ] #5 The mutating git commands (add, commit, branch, restore, clean, push) are all denied on the local lane
+- [ ] #6 No tool beyond those two groups is added to the local lane's allow list; no entry is removed from its deny list
 <!-- AC:END -->
 
 ## Definition of Done
