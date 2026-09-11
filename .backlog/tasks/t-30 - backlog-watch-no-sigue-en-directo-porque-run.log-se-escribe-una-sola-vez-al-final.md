@@ -3,10 +3,10 @@ id: T-30
 title: >-
   backlog:watch no sigue en directo porque run.log se escribe una sola vez al
   final
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-09 16:43'
-updated_date: '2026-09-11 09:20'
+updated_date: '2026-09-11 09:23'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -27,23 +27,25 @@ ordinal: 9500
 <!-- SECTION:DESCRIPTION:BEGIN -->
 El AC #7 de T-1 dice que pnpm backlog:watch <id> muestra EN DIRECTO el log renderizado del worker, y esta marcado como cumplido. El codigo de hoy no lo permite.
 
-Medido el 2026-09-09 leyendo el codigo durante el run vivo de T-29:
+Medido el 2026-09-09 leyendo el codigo durante el run vivo de T-29, y re-verificado el 2026-09-11 sobre main:
 - attempt.ts:168 es el UNICO sitio que llama a writeRunLog, y esta dentro de finish().
-- sink.finish() tiene un solo llamante de produccion: entry.ts:646, despues de que el worker termine.
-- onLine (attempt.ts) solo hace appendStreamLine. Durante el run existe stream.jsonl, no run.log.
+- sink.finish() tiene un solo llamante de produccion: entry.ts:678, despues de que el worker termine.
+- onLine (attempt.ts:165) solo hace appendStreamLine. Durante el run existe stream.jsonl, no run.log.
 - watch.ts:313 sigue run.log.
 
 Consecuencia: mientras el worker trabaja, el watcher imprime "Tailing .../run.log ..." y nada mas. El fichero aparece de golpe al terminar el intento. Observado en T-29: 828 eventos y 1.9 MB de stream.jsonl a los 17 minutos, con run.log inexistente. La tarea parecia muerta.
 
-Ademas el codigo se contradice con su propia documentacion. El comentario de cabecera de attempt.ts:10 afirma que "backlog:watch tails run.log LIVE, which is why createAttemptDir runs before...". Dejar los dos de acuerdo es parte del encargo.
+Ademas el codigo se contradice con su propia documentacion. El comentario de cabecera de attempt.ts:10 afirma que "backlog:watch tails run.log LIVE, which is why createAttemptDir runs before...", mientras que watch.ts:32 afirma lo contrario: "run.log is written exactly once, by sink.finish()". Dejar los tres de acuerdo (los dos comentarios y el mecanismo real) es parte del encargo.
 
 Decidir e implementar una de las dos vias, con el motivo escrito:
 (a) el sink renderiza de forma incremental a run.log segun llegan las lineas, y watch se queda como esta;
-(b) watch renderiza stream.jsonl en vivo con el mismo renderStream, y run.log queda como artefacto final del intento.
+(b) watch renderiza stream.jsonl en vivo con el mismo renderEvent, y run.log queda como artefacto final del intento.
 
-Cuidado con el coste de la via (a): renderStream recibe hoy la coleccion entera en cada llamada, asi que una escritura por linea no puede volver a renderizar toda la sesion cada vez.
+Cuidado con el coste de la via (a): renderStream recibe hoy la coleccion entera en cada llamada, asi que una escritura por linea no puede volver a renderizar toda la sesion cada vez. La via (b) ya tiene media pieza puesta: render.ts:10 exporta renderEvent suelto, y su comentario dice que es "so watch.ts (task 3.20) can" renderizar linea a linea.
 
-NO despachable: scripts/backlog/ esta en FORBIDDEN_PATHS para los workers de ambos carriles. Se trabaja en sesion interactiva, con TDD, code-review en contexto fresco, espejo del CLI regenerado y PR a main.
+Despachable en lane:frontier desde T-31 (Done): scripts/backlog/ paso de la lista dura a HUMAN_REVIEW_PATHS (guards.ts:220), asi que el carril frontier admite el diff y el cierre marca la PR para revision humana. Sigue SIN ser despachable en lane:local, donde el extra scripts/ de LOCAL_FORBIDDEN_PATHS lo sigue atrapando.
+
+NO tocar el espejo del CLI a mano. packages/cli/src/templates/ se rechaza en ambos carriles y el scope-check corre ANTES del paso mirror-regen (close.ts:1815-1817), que lo regenera solo. Por eso el espejo ya no figura en Files to touch.
 
 Artefactos nuevos permitidos: ninguno.
 
@@ -51,7 +53,6 @@ Test command: pnpm test:backlog
 
 Files to touch:
 - scripts/backlog/
-- packages/cli/src/templates/monorepo/scripts/backlog/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -94,5 +95,10 @@ I made no code change. I appended this finding to the task's notes and stop here
 Rama: task/T-30
 Log: .backlog/.dispatch/T-30/intento-1/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-11 09:23
+---
+Liberada. La causa del bloqueo caduco: T-31 (Done) movio scripts/backlog/ de la lista dura a HUMAN_REVIEW_PATHS (guards.ts:220), asi que el carril frontier admite el diff y el cierre marca la PR para revision humana. Corregidos tres errores del enunciado: (1) el parrafo NO despachable, (2) Files to touch declaraba packages/cli/src/templates/monorepo/scripts/backlog/, ruta que el scope-check rechaza en ambos carriles y que el paso mirror-regen regenera solo, (3) la referencia entry.ts:646 ahora es entry.ts:678. El defecto sigue abierto: verificado sobre main el 2026-09-11. La rama task/T-30 del intento fallido ya no existe (llevaba un commit vacio, a6228ffc8, 201 commits por detras de main y sin PR), para que prepareSlot base el reintento en origin/main y no en un arbol obsoleto.
 ---
 <!-- COMMENTS:END -->
