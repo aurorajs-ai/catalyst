@@ -144,10 +144,17 @@ export interface MaintenanceGh {
    * leaving a stale `Done` to be re-checked on the NEXT pass rather than reverting on a question
    * `gh` could not actually answer.
    *
-   * OPTIONAL for the same reason `prState` is: an unwired caller must default to `unknown` (never
-   * to a guessed `merged`/`not-merged`) — see step 3b's own use of it.
+   * REQUIRED, unlike `prState` — T-20 point 4 (2026-09-11): this answer also gates two pushers
+   * (the recovery retry and the dead-worker rescue) that must never land a commit on an
+   * already-merged branch. A caller free to omit the collaborator entirely made "cannot confirm"
+   * indistinguishable from "confirmed not merged" at those two sites — a missing CAPABILITY
+   * silently switching a safety gate off, not a legitimate `unknown` answer. Making it required
+   * moves that failure to the type checker: a `MaintenanceGh` built with no `mergedState` no longer
+   * compiles, so there is no runtime branch left to fail open. A collaborator that genuinely cannot
+   * answer (the `gh` outage this whole tri-state exists for) still returns `PR_MERGE_STATE.UNKNOWN`
+   * itself — that is the legitimate use of the third state, not an excuse to omit the function.
    */
-  mergedState?(branch: string): PrMergeState;
+  mergedState(branch: string): PrMergeState;
 }
 
 /**
@@ -442,18 +449,19 @@ export interface RecomputeParentInput {
    * SAME `false` (see `MaintenanceGh.mergedState`'s own JSDoc for the identical trap step 3b was
    * built to avoid), and when every child is Done, THIS parent's own merge state is the one thing
    * standing between `Done` and a derived `In Progress`/`Queued` that differs from the board and
-   * therefore gets WRITTEN. `mergedState` is optional for the same reason it is everywhere else in
-   * this module: an unwired caller must default to `unknown`, never to a guessed answer.
+   * therefore gets WRITTEN. `mergedState` is REQUIRED on `MaintenanceGh` (T-20 point 4): a caller
+   * with no way to answer it no longer type-checks, so the only `unknown` this function can ever
+   * see is a WIRED collaborator's honest answer to a real `gh` outage, never an omitted function.
    */
   gh: Pick<MaintenanceGh, 'isPrMerged' | 'mergedState'>;
   /** Only `setStatus` is used: a derivation either moves the parent or does nothing at all. */
   backlog: Pick<MaintenanceBacklog, 'setStatus'>;
   /**
    * The durable "has rule 4 already fired for this parent, ever" signal (T-8 defect 3) — see
-   * `MaintenanceFs.hasCloseAttemptBeenEnqueued`'s own JSDoc. Required, not optional: unlike
-   * `prState`/`branchExists`/`mergedState` elsewhere in this module, there is no safe "unwired"
-   * default here — defaulting to `false` would silently resurrect the bug this signal exists to
-   * close (every caller re-deriving `Queued` forever for a parent that already ran once).
+   * `MaintenanceFs.hasCloseAttemptBeenEnqueued`'s own JSDoc. Required for the same reason
+   * `mergedState` now is: there is no safe "unwired" default here — defaulting to `false` would
+   * silently resurrect the bug this signal exists to close (every caller re-deriving `Queued`
+   * forever for a parent that already ran once).
    */
   fs: Pick<MaintenanceFs, 'hasCloseAttemptBeenEnqueued' | 'markCloseAttemptEnqueued'>;
 }
@@ -491,7 +499,7 @@ export function recomputeParent(input: RecomputeParentInput): RecomputedParent |
     children.length > 0 && children.every((child) => effectiveStatus(child) === TASK_STATUS.DONE);
   let ownPrMerged = node.ownPrMerged ?? false;
   if (allChildrenDone) {
-    const mergeState = input.gh.mergedState?.(branchFor(input.parentId)) ?? PR_MERGE_STATE.UNKNOWN;
+    const mergeState = input.gh.mergedState(branchFor(input.parentId));
     if (mergeState === PR_MERGE_STATE.UNKNOWN) {
       return null; // gh outage: cannot tell "merged" from "not yet" — say nothing this pass.
     }
@@ -554,25 +562,13 @@ function deadWorkerComment(lock: DispatchLock, workSaved: boolean): string {
  * purpose for a maybe; the worst case of pushing under genuine uncertainty is a few commits that
  * land on an already-merged branch and go unused (recoverable — they still exist, on the remote),
  * while the worst case of refusing is the ONLY copy of the work never reaching the remote at all.
- * Only a CONFIRMED `merged` answer blocks the push.
+ * Only a CONFIRMED `merged` answer blocks the push. `mergedState` is REQUIRED on `MaintenanceGh`
+ * (T-20 point 4, 2026-09-11): a caller with no way to answer this question no longer type-checks,
+ * so the only `unknown` this function can ever see is a WIRED collaborator's honest answer to a
+ * real outage — never an omitted function silently read as "not merged".
  */
 function isBranchConfirmedMerged(gh: Pick<MaintenanceGh, 'mergedState'>, branch: string): boolean {
-  return (gh.mergedState?.(branch) ?? PR_MERGE_STATE.UNKNOWN) === PR_MERGE_STATE.MERGED;
-}
-
-/**
- * T-20 point 4: a MISSING `mergedState` collaborator answers a different question than a WIRED one
- * returning `UNKNOWN`. `UNKNOWN` means the query ran and genuinely could not tell (a `gh` outage) —
- * `isBranchConfirmedMerged` above already treats that as "push through", and the rescue reasoning
- * documented there stands. No collaborator at all means nobody gave this gate a way to check in the
- * first place: reading that as "not merged" (the old behaviour, via the same `?? UNKNOWN` fallback)
- * silently disables the one safety gate this whole mechanism exists to provide. Both callers below
- * check this FIRST and refuse the push before ever asking `isBranchConfirmedMerged` — production
- * always wires the collaborator (`dispatch.ts`), so this guards a caller that does not, not a live
- * runtime path.
- */
-function isMergedStateWired(gh: Pick<MaintenanceGh, 'mergedState'>): boolean {
-  return typeof gh.mergedState === 'function';
+  return gh.mergedState(branch) === PR_MERGE_STATE.MERGED;
 }
 
 /**
@@ -591,21 +587,6 @@ function deadWorkerBranchAlreadyMergedComment(lock: DispatchLock): string {
 }
 
 /**
- * T-20 point 4's `Blocked` comment for the dead-worker rescue, distinct from the one above: this
- * fires when the merge state could not even be CHECKED (`mergedState` unwired), not when it
- * confirmed a merge — the wording must not claim a certainty the gate never had.
- */
-function deadWorkerMergedStateUnwiredComment(lock: DispatchLock): string {
-  const pid = lock.workerPid ?? lock.pid;
-  return (
-    `el worker murió sin cerrar (pid ${pid}); no se pudo comprobar si la PR de ${lock.branch} está ` +
-    'mergeada porque el colaborador "mergedState" no está cableado, así que el trabajo pendiente en ' +
-    'el slot NO se empujó (más vale una recuperación manual que arriesgar un commit sobre una rama ' +
-    'que podría estar ya mergeada). Revísalo a mano en el slot antes de liberarlo.'
-  );
-}
-
-/**
  * Defect 8's comment for the recovery retry (step 0) when it stops for the same reason: the held
  * WIP was never pushed because the branch's PR already merged, so retrying it again next pass would
  * only repeat the same refusal. Names the branch and the slot path, same as the exhausted-retries
@@ -616,20 +597,6 @@ function recoveryBranchAlreadyMergedComment(branch: string, slotPath: string): s
     `recuperación del push detenida: la PR de ${branch} ya consta como mergeada, así que el WIP ` +
     `pendiente en ${slotPath} no se empujó (habría llegado después de la mergeada y se habría ` +
     'perdido en silencio al borrarse la rama — T-6.3). Revísalo a mano.'
-  );
-}
-
-/**
- * T-20 point 4's counterpart to `recoveryBranchAlreadyMergedComment` for the recovery retry (step
- * 0): fires when `mergedState` is unwired, not when it confirmed a merge — see
- * `deadWorkerMergedStateUnwiredComment` for why the wording must not claim that certainty.
- */
-function recoveryMergedStateUnwiredComment(branch: string, slotPath: string): string {
-  return (
-    `recuperación del push detenida: no se pudo comprobar si la PR de ${branch} está mergeada porque ` +
-    `el colaborador "mergedState" no está cableado, así que el WIP pendiente en ${slotPath} no se ` +
-    'empujó (más vale una recuperación manual que arriesgar un commit sobre una rama que podría ' +
-    'estar ya mergeada). Revísalo a mano.'
   );
 }
 
@@ -840,7 +807,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
       if (cached !== undefined) {
         return cached;
       }
-      const state = ctx.gh.mergedState?.(branch) ?? PR_MERGE_STATE.UNKNOWN;
+      const state = ctx.gh.mergedState(branch);
       mergeStateCache.set(branch, state);
       return state;
     },
@@ -865,17 +832,6 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
     const priorAttempts = slot.recoveryAttempts ?? 0;
     // Already given up on: a person owns this slot now, and retrying would only re-notify them.
     if (priorAttempts >= MAX_RECOVERY_ATTEMPTS) {
-      continue;
-    }
-    // T-20 point 4: no `mergedState` collaborator at all means this gate cannot even ask, so it
-    // refuses the push rather than falling through to `isBranchConfirmedMerged`'s `unknown`
-    // handling below — that path is reserved for a WIRED collaborator hitting a real `gh` outage.
-    if (!isMergedStateWired(ctx.gh)) {
-      countRecoveryAttempt(slot.name, MAX_RECOVERY_ATTEMPTS);
-      const comment = recoveryMergedStateUnwiredComment(branchFor(taskId), slot.path);
-      ctx.backlog.comment(taskId, comment);
-      ctx.notify(`${taskId}: mergedState no cableado`, comment);
-      pushRefusedMergedBranches.push(taskId);
       continue;
     }
     // Defect 8: a branch whose PR already merged never gets retried — see `isBranchConfirmedMerged`
@@ -940,26 +896,6 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
       ctx.killProcess(workerPid);
     }
 
-    // T-20 point 4: same fail-closed guard as step 0 — no `mergedState` collaborator means this
-    // gate cannot ask at all, so it refuses rather than falling through to `isBranchConfirmedMerged`
-    // below, whose `unknown` handling is reserved for a WIRED collaborator hitting a `gh` outage.
-    if (!isMergedStateWired(ctx.gh)) {
-      ctx.fs.removeLock(lock.taskId);
-      holdForRecovery(lock.taskId);
-      heldForRecovery.push(lock.taskId);
-      ctx.backlog.setStatus(
-        lock.taskId,
-        TASK_STATUS.BLOCKED,
-        deadWorkerMergedStateUnwiredComment(lock),
-      );
-      transitions.push(`${lock.taskId} -> ${TASK_STATUS.BLOCKED}`);
-      if (tasksById[lock.taskId]) {
-        tasksById[lock.taskId] = { ...tasksById[lock.taskId], status: TASK_STATUS.BLOCKED };
-      }
-      releasedLocks.push(lock.taskId);
-      pushRefusedMergedBranches.push(lock.taskId);
-      continue;
-    }
     // Defect 8: never push a dead worker's WIP onto a branch whose PR already merged — those
     // commits would land after the merge and be lost the moment T-8 point 5 deletes the branch.
     // The slot still holds the ONLY copy of the unpushed work, so it is held for recovery exactly
@@ -1074,7 +1010,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
     if (!(ctx.git.branchExists?.(branch) ?? false)) {
       continue; // no branch, no PR: legitimately done by hand (or `branchExists` is not wired yet).
     }
-    const mergeState = ctx.gh.mergedState?.(branch) ?? PR_MERGE_STATE.UNKNOWN;
+    const mergeState = ctx.gh.mergedState(branch);
     if (mergeState === PR_MERGE_STATE.UNKNOWN) {
       // `gh` could not actually answer (outage, missing binary, expired token) — the worst case of
       // skipping here is a stale `Done` re-checked on the NEXT pass, never a revert this pass cannot
