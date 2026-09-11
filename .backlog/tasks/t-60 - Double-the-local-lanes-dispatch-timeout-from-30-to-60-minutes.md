@@ -3,10 +3,10 @@ id: T-60
 title: >-
   Raise the local lane's timeout to 60 minutes and grant it prettier --check and
   read-only git
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-11 07:13'
-updated_date: '2026-09-11 07:20'
+updated_date: '2026-09-11 07:21'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
