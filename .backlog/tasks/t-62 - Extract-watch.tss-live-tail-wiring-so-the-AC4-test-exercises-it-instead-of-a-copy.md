@@ -3,9 +3,10 @@ id: T-62
 title: >-
   Extract watch.ts's live-tail wiring so the AC4 test exercises it instead of a
   copy
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-11 10:45'
+updated_date: '2026-09-11 11:06'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -17,7 +18,7 @@ references:
   - T-30
 priority: low
 type: chore
-ordinal: 64000
+ordinal: 1000
 ---
 
 ## Description
