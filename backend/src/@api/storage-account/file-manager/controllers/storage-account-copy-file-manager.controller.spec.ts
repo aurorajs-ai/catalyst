@@ -4,7 +4,7 @@
 // by ts-jest). Mocked BEFORE any import, per the documented "Jest + @Auth ESM
 // limitation" (catalyst-backend-testing SKILL.md) — same workaround used by
 // `authentication.module.spec.ts` and the storage-account GraphQL e2e spec.
-// Mocked via the `aurora-hub/` sub-barrel (HR-BARRELS-003), NOT the deep file: production code
+// Mocked via the `aurora-hub/` sub-barrel (HR-BARRELS-004), NOT the deep file: production code
 // (`authentication.module.ts`, `authentication-strategy.factory.ts`) ALSO imports
 // `AuroraHubConsumerAdapter` from this same sub-barrel now, so this specifier resolves to the
 // exact same module Jest must intercept. Mocking a DIFFERENT specifier (e.g. the deep file, while

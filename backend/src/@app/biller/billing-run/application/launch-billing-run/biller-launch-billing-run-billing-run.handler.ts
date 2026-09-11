@@ -7,10 +7,11 @@ import {
   BillerCreateBillingRunService,
   BillerFindBillingRunByIdService,
 } from '@app/biller/billing-run';
-// Deep import, NOT the `@app/biller/billing-period` barrel: billing-period's own field-schema
-// imports `@app/biller/billing-run` back, and this handler is reachable from billing-run's own
-// barrel (`billing-run/index.ts` imports it directly) — same DI-cycle boot-failure family documented
-// at `biller-billing-run-rollup.service.ts`'s billing-period import.
+// Deep import, NOT the `@app/biller/billing-period` barrel:
+// `billing-period/domain/biller-billing-period.field-schema.ts:5` imports `@app/biller/billing-run`
+// back, and this handler is reachable from billing-run's own barrel (`billing-run/index.ts` imports
+// it directly) — same DI-cycle boot-failure family documented at
+// `biller-billing-run-rollup.service.ts`'s billing-period import.
 import { BillerCreateBillingPeriodService } from '@app/biller/billing-period/application/create/biller-create-billing-period.service';
 import { BillerGetBillingPeriodsService } from '@app/biller/billing-period/application/get/biller-get-billing-periods.service';
 import { BillerBillingParameterReaderService } from '@app/biller/billing-run/shared';

@@ -1,6 +1,7 @@
 import { BillerBillingRunStageStageEnum, BillerBillingRunStateEnum } from '@api/graphql';
-// Deep import, NOT the `@app/biller/billing-period` barrel: billing-period's own field-schema
-// imports `@app/biller/billing-run` back. This worker is not reached through billing-run's own
+// Deep import, NOT the `@app/biller/billing-period` barrel:
+// `billing-period/domain/biller-billing-period.field-schema.ts:5` imports `@app/biller/billing-run`
+// back. This worker is not reached through billing-run's own
 // barrel today, but the same DI-cycle boot-failure family is documented at
 // `biller-billing-run-rollup.service.ts`'s billing-period import, and confirming safety here needs
 // the `test:e2e` app-boot probe, which this environment cannot run — left deep-path conservatively.

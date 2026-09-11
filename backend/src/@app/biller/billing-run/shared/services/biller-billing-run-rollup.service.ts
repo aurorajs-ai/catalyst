@@ -17,10 +17,12 @@ import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error/
 // cycle. Same DI-cycle boot-failure family as the billing-period deep import right below — see its
 // comment.
 import { BillerGetBillingRunStagesService } from '@app/biller/billing-run-stage/application/get/biller-get-billing-run-stages.service';
-// Deep imports, NOT the `@app/biller/billing-period` barrel: that barrel closes an import cycle
-// through this module, and a cycle makes the constructor's design:paramtypes metadata resolve to
-// undefined at decoration time — Nest then reports "argument at index [4] is not available" even
-// though the provider IS registered. `nest build` stays green; only booting the module finds it.
+// Deep imports, NOT the `@app/biller/billing-period` barrel:
+// `billing-period/domain/biller-billing-period.field-schema.ts:5` imports `@app/biller/billing-run`
+// back, so that barrel closes an import cycle through this module, and a cycle makes the
+// constructor's design:paramtypes metadata resolve to undefined at decoration time — Nest then
+// reports "argument at index [4] is not available" even though the provider IS registered.
+// `nest build` stays green; only booting the module finds it.
 import { BillerDeleteBillingPeriodsService } from '@app/biller/billing-period/application/delete/biller-delete-billing-periods.service';
 import { BillerUpdateBillingPeriodsService } from '@app/biller/billing-period/application/update/biller-update-billing-periods.service';
 import { DRIZZLE_CONNECTION, HandlerMeta } from '@aurorajs.dev/core-back';
