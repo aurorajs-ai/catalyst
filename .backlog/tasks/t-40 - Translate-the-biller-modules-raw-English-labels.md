@@ -1,10 +1,10 @@
 ---
 id: T-40
 title: Translate the biller module's raw English labels
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-09-09 22:24'
-updated_date: '2026-09-11 06:38'
+updated_date: '2026-09-11 07:08'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -44,10 +44,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -60,6 +60,8 @@ Edit frontend/public/i18n/biller/en.json: translate every multi-word camelCase k
 
 <!-- SECTION:NOTES:BEGIN -->
 AC#1: verified via grep for values containing an internal capital in frontend/public/i18n/biller/en.json — the only remaining internal-capital value is 'PDF' (single-word, correct label). All 90 multi-word camelCase self-values translated (TaxId->Tax ID, PostalCode->Postal Code, BillingCycle->Billing Cycle, RegisteredAt->Registration date, DeregisteredAt->Deregistration date, CustomerId->Customer ID, SerialNumber->Serial number, PayPerUseFrom/To->Pay Per Use From/To, EventType->Event type, BaseAmount/DiscountAmount/TaxRate/NetAmount/GrossAmount->spaced forms, CustomersTotal/Ok/Failed, InvoicesCreated, FailureReason, StartedAt/FinishedAt/CancelledAt, JobsTotal/Completed/Failed/Pending, JobId->Job ID, RecordedAt/RetriedAt, IsResolved->Resolved, PeriodStart/End, IssuedAt, DueDate, IdempotencyKey, Net/Tax/GrossTotal, ToRefund->Refundable (boolean per backend schema), DeviceCount, SourceRef, IsPartial->Partial, InvoiceCount, TotalAmount, GeneratedAt, RowId->Row ID in all 13 modules). Single-word values (Code, Name, City, Email, Status, Period, ...) untouched. AC#2: IsBillingFailureSimulated now reads 'Simulate billing failure (demo)' — names it a demo control, matching the existing 'Simulated failure (demo)' style in billing-run scope and satisfying BR-BILLER-005. Test: pnpm --filter aurora-front test -> 161 files / 1888 tests passed. Prettier: edits replaced string-literal contents in place only; indentation/quotes/structure unchanged.
+
+Cierre a mano (sesion interactiva, 2026-09-11). DoD#1: pnpm --filter aurora-front test -> 161 ficheros / 1888 tests OK (intento 2, log +1312s, posterior a todas las ediciones); ademas verificado que ningun spec del frontend afirma sobre las cadenas cambiadas. DoD#2: prettier --check sobre frontend/public/i18n/biller/en.json desde el workspace aurora-front -> OK; el diff no contiene TypeScript, asi que HR-BARRELS no tiene nada que lintar. DoD#3: AC#1 y AC#2 marcados con evidencia en las notas del intento 2. DoD#4: PR https://github.com/avvale/aurora-catalyst/pull/147 -> main.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -84,5 +86,10 @@ crash
 Rama: task/T-40
 Log: .backlog/.dispatch/T-40/intento-2/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-11 07:08
+---
+Cerrado a mano. El intento 2 completó el trabajo y lo dejó en task/T-40 (90 claves, un solo fichero), pero agotó el timeout de 30 minutos del carril antes de emitir su informe final, asi que el despachador lo registro como crash y no abrio PR. Verificado desde la sesion interactiva: JSON valido, prettier --check OK sobre el fichero de la rama desde el workspace aurora-front, ningun spec del frontend afirma sobre estas cadenas. Se abre la PR a mano.
 ---
 <!-- COMMENTS:END -->
