@@ -1,5 +1,7 @@
 {
-  "env": {},
+  "env": {
+    "DATABASE_MIGRATE_ON_BOOT": "false"
+  },
   "permissions": {
     "allow": [
       "Read",
