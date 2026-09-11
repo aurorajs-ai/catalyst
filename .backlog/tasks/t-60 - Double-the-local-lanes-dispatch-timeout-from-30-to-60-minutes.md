@@ -3,10 +3,10 @@ id: T-60
 title: >-
   Raise the local lane's timeout to 60 minutes and grant it prettier --check and
   read-only git
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-11 07:13'
-updated_date: '2026-09-11 07:27'
+updated_date: '2026-09-11 09:18'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -99,5 +99,10 @@ AC1-2: lanes.json — solo timeoutMinutes local pasa de 30 a 60; el resto (maxTu
 created: 2026-09-11 07:27
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/148
+---
+
+created: 2026-09-11 09:18
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
