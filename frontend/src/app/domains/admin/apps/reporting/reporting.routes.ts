@@ -1,6 +1,6 @@
 import type { Routes } from '@angular/router';
-import { reportCategoryListResolver } from './report-category/data-access/report-category.resolvers';
-import { reportListResolver } from './report/data-access/report.resolvers';
+import { reportListResolver } from './report';
+import { reportCategoryListResolver } from './report-category';
 
 export const reportingRoutes: Routes = [
   {

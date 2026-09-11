@@ -9,10 +9,10 @@ import {
 import { Apollo } from 'apollo-angular';
 import { type Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { getQuery as getBillingPeriodsQuery } from '../../billing-period/data-access/billing-period.graphql';
-import { getQuery as getBillingRunErrorsQuery } from '../../billing-run-error/data-access/billing-run-error.graphql';
-import { getQuery as getBillingRunStagesQuery } from '../../billing-run-stage/data-access/billing-run-stage.graphql';
-import { getQuery as getCustomersQuery } from '../../customer/data-access/customer.graphql';
+import { getQuery as getBillingPeriodsQuery } from '../../billing-period';
+import { getQuery as getBillingRunErrorsQuery } from '../../billing-run-error';
+import { getQuery as getBillingRunStagesQuery } from '../../billing-run-stage';
+import { getQuery as getCustomersQuery } from '../../customer';
 import { resolveDistinctCycles } from './billing-run.derive';
 import {
   cancelBillingRunBillingRunMutation,
@@ -113,7 +113,7 @@ export class BillingRunControlService {
           fetchPolicy: 'network-only',
         })
         .pipe(
-          map((r) => ((r.data?.objects ?? []).filter(Boolean) as BillerBillingRunStage[])),
+          map((r) => (r.data?.objects ?? []).filter(Boolean) as BillerBillingRunStage[]),
           catchError((err) => throwError(() => err)),
         ),
     );
@@ -136,7 +136,7 @@ export class BillingRunControlService {
           fetchPolicy: 'network-only',
         })
         .pipe(
-          map((r) => ((r.data?.objects ?? []).filter(Boolean) as BillerBillingRunError[])),
+          map((r) => (r.data?.objects ?? []).filter(Boolean) as BillerBillingRunError[]),
           catchError((err) => throwError(() => err)),
         ),
     );
@@ -156,7 +156,7 @@ export class BillingRunControlService {
           fetchPolicy: 'network-only',
         })
         .pipe(
-          map((r) => (((r.data?.objects ?? [])[0] ?? null) as BillerBillingPeriod | null)),
+          map((r) => ((r.data?.objects ?? [])[0] ?? null) as BillerBillingPeriod | null),
           catchError((err) => throwError(() => err)),
         ),
     );
