@@ -3,10 +3,10 @@ id: T-38
 title: >-
   El ejemplo de descomposicion headless documenta una ruta relativa a
   worker-edit.ts que el worker no puede ejecutar
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-09 20:57'
-updated_date: '2026-09-11 12:51'
+updated_date: '2026-09-11 13:22'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -63,3 +63,9 @@ Files to touch:
 
 PR: https://github.com/avvale/aurora-catalyst/pull/154 (lote, rama task/T-34)
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The subtask example in catalyst-backlog/SKILL.md uses the absolute main-checkout path to worker-edit.ts that the dispatcher grants per launch. PR #154.
+<!-- SECTION:FINAL_SUMMARY:END -->

@@ -1,10 +1,10 @@
 ---
 id: T-16
 title: El spec del dispatcher va dos guards por detras del codigo
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-08 15:33'
-updated_date: '2026-09-11 12:51'
+updated_date: '2026-09-11 13:22'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -60,3 +60,9 @@ Files to touch:
 
 PR: https://github.com/avvale/aurora-catalyst/pull/154 (lote, rama task/T-34)
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+openspec/specs/backlog-task-dispatcher/spec.md enumerates the ten real guards in order and documents the throw on a missing parent branch. PR #154.
+<!-- SECTION:FINAL_SUMMARY:END -->
