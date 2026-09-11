@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-08 22:02'
-updated_date: '2026-09-11 11:43'
+updated_date: '2026-09-11 12:51'
 labels:
   - 'lane:frontier'
   - 'path:direct'
@@ -45,19 +45,23 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Cuando mergedState no esta cableado, la puerta de rama mergeada se niega a empujar en vez de apagarse
+- [x] #1 Cuando mergedState no esta cableado, la puerta de rama mergeada se niega a empujar en vez de apagarse
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-09-11 (revision del bucle de tareas del harness): se descartan los puntos 1, 2 y 3 del lote. Ninguno se observo en un intento real; los tres son hallazgos de lectura de codigo. Quedan anotados como riesgos aceptados en scripts/backlog/README.md. Solo el punto 4 (fail-open) se conserva, como Minor, y sale en la PR de lote de task/T-34.
+
+2026-09-11 lote task/T-34: la puerta se movio al tipo. MaintenanceGh.mergedState es obligatorio (maintenance.ts:157); un caller sin cablear no compila. Borrado el guard de ejecucion inicial tras la revision (agotaba el presupuesto de recuperacion del slot). Caso outage (mergedState devuelve unknown) sigue empujando, con test. maintenance+entry 163/163.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/154 (lote, rama task/T-34)
 <!-- SECTION:NOTES:END -->

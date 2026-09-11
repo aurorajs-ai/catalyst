@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-09 17:28'
-updated_date: '2026-09-11 11:43'
+updated_date: '2026-09-11 12:51'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -52,15 +52,23 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una línea `Test command:` con el valor vacío o de solo espacios se lee como comando no declarado, nunca como la línea siguiente
-- [ ] #2 El guard 1 bloquea esa tarea nombrando la línea `Test command:` que falta, no un comando que nadie escribió
-- [ ] #3 Un `Test command:` normal sigue leyéndose igual: la suite existente pasa sin tocar ninguna expectativa
+- [x] #1 Una línea `Test command:` con el valor vacío o de solo espacios se lee como comando no declarado, nunca como la línea siguiente
+- [x] #2 El guard 1 bloquea esa tarea nombrando la línea `Test command:` que falta, no un comando que nadie escribió
+- [x] #3 Un `Test command:` normal sigue leyéndose igual: la suite existente pasa sin tocar ninguna expectativa
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-09-11 lote task/T-34: AC1 task-view.ts headerValueLine -> [^\S\n]* y valor vacio = null (test 'reads an empty Test command value as undeclared'); AC2 guard 1 bloquea con missing-test-command y el aviso cubre 'o la deja vacia' (guards.ts ~897); AC3 task-view.test.ts 62/62, test:backlog 1349/1349. Mismo defecto corregido en los 5 parsers hermanos (Status/Priority/Labels/Created/Updated). Prettier/barrels: no aplica a scripts/.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/154 (lote, rama task/T-34)
+<!-- SECTION:NOTES:END -->

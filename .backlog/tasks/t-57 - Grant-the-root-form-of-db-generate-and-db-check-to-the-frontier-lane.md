@@ -4,7 +4,7 @@ title: 'Grant the root form of db:generate and db:check to the frontier lane'
 status: In Progress
 assignee: []
 created_date: '2026-09-10 22:34'
-updated_date: '2026-09-11 11:43'
+updated_date: '2026-09-11 12:51'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -41,15 +41,23 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 frontier.settings.json concede db:generate y db:check como PARES glob, en la forma raiz y en la forma --filter, y ninguna regla combina un * intermedio con un :* final
-- [ ] #2 FRONTIER_ALLOW en launch.test.ts espeja la lista allow del JSON entrada por entrada y en el orden del fichero, y pnpm test:backlog pasa
-- [ ] #3 db:migrate sigue sin concederse
+- [x] #1 frontier.settings.json concede db:generate y db:check como PARES glob, en la forma raiz y en la forma --filter, y ninguna regla combina un * intermedio con un :* final
+- [x] #2 FRONTIER_ALLOW en launch.test.ts espeja la lista allow del JSON entrada por entrada y en el orden del fichero, y pnpm test:backlog pasa
+- [x] #3 db:migrate sigue sin concederse
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-09-11 lote task/T-34: frontier.settings.json anade Bash(pnpm db:generate), Bash(pnpm db:generate *), Bash(pnpm db:check), Bash(pnpm db:check *); launch.test.ts FRONTIER_ALLOW espeja el JSON (164/164); db:migrate ausente de toda lista; README bloque 'As shipped' actualizado.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/154 (lote, rama task/T-34)
+<!-- SECTION:NOTES:END -->
