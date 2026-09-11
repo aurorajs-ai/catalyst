@@ -431,7 +431,9 @@ Bash(pnpm --filter * test)  Bash(pnpm --filter * test *)
 Bash(pnpm --filter * exec prettier --check)  Bash(pnpm --filter * exec prettier --check *)
 Bash(pnpm --filter * exec tsc --noEmit)  Bash(pnpm --filter * exec tsc --noEmit *)
 Bash(pnpm --filter * db:generate)  Bash(pnpm --filter * db:generate *)
+Bash(pnpm db:generate)  Bash(pnpm db:generate *)
 Bash(pnpm --filter * db:check)  Bash(pnpm --filter * db:check *)
+Bash(pnpm db:check)  Bash(pnpm db:check *)
 ```
 
 The file tools are path-scoped to the slot like the local lane's, plus the two tools an orchestrator
