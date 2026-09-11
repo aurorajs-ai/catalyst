@@ -3,10 +3,10 @@ id: T-64
 title: >-
   Resolver el conflicto entre el descarte de columnas derivadas y el rechazo de
   elementos null que deja main en rojo
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-11 11:30'
-updated_date: '2026-09-11 21:59'
+updated_date: '2026-09-11 23:06'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
