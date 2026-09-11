@@ -4,7 +4,7 @@ title: Translate the biller module's raw English labels
 status: In Progress
 assignee: []
 created_date: '2026-09-09 22:24'
-updated_date: '2026-09-11 06:08'
+updated_date: '2026-09-11 06:11'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -49,6 +49,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Edit frontend/public/i18n/biller/en.json: translate every multi-word camelCase key under the biller scope to a human-readable English label, leave single-word values untouched, make IsBillingFailureSimulated name it a demo control; then run pnpm --filter aurora-front test.
+<!-- SECTION:PLAN:END -->
 
 ## Comments
 
