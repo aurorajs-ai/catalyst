@@ -4,7 +4,7 @@ title: 'Guard 1c no cubre los extras de lane:local (scripts/, .claude/, .git/)'
 status: To Do
 assignee: []
 created_date: '2026-09-09 18:02'
-updated_date: '2026-09-10 07:38'
+updated_date: '2026-09-11 11:43'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -47,6 +47,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-09-11: DESCARTADA en la revision del bucle de tareas del harness. Hipotetica (Non-Goal explicito de T-31), sin incidente real, caso raro (lane:local solo admite tier:minor), medio resuelta por T-44 y con AC contradictorios con su comentario. Queda como riesgo aceptado en scripts/backlog/README.md.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 

@@ -3,9 +3,10 @@ id: T-37
 title: >-
   Decidir si el lane frontier exige declaracion para las rutas de la lista
   blanda
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-09 20:57'
+updated_date: '2026-09-11 11:43'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -53,3 +54,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-09-11: decision = NO exigir declaracion en frontier para la lista blanda. El flujo dibujado ya lo fija ('frontier: ningun fichero en la lista de rutas prohibidas'); la lista blanda se admite y marca la PR con harness-review. Se documenta en una linea del README (PR de lote task/T-34) y se cierra.
+<!-- SECTION:NOTES:END -->

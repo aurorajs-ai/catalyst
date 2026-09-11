@@ -3,9 +3,10 @@ id: T-34
 title: >-
   El parser de `Test command:` se traga la línea siguiente cuando el valor está
   vacío
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-09 17:28'
+updated_date: '2026-09-11 11:43'
 labels:
   - 'tier:medium'
   - 'lane:frontier'

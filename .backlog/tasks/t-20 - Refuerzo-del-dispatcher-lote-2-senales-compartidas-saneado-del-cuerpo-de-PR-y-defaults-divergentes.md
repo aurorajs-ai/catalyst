@@ -1,17 +1,17 @@
 ---
 id: T-20
 title: >-
-  Refuerzo del dispatcher, lote 2: senales compartidas, saneado del cuerpo de PR
-  y defaults divergentes
-status: To Do
+  isBranchConfirmedMerged se apaga en silencio cuando mergedState no esta
+  cableado
+status: In Progress
 assignee: []
 created_date: '2026-09-08 22:02'
-updated_date: '2026-09-09 09:22'
+updated_date: '2026-09-11 11:43'
 labels:
-  - 'tier:medium'
   - 'lane:frontier'
   - 'path:direct'
   - 'bc:harness'
+  - 'tier:minor'
 milestone: m-0
 dependencies: []
 references:
@@ -45,10 +45,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El marcador de cierre encolado y el directorio de intento son senales distintas: un padre encolado y bloqueado por un guard sigue siendo visible para la barrida de huerfanos
-- [ ] #2 El cuerpo de la PR conserva la prosa del worker sin sustituir --- por ___, y mantiene el tope de longitud
-- [ ] #3 isParentCloseAttempt tiene una sola respuesta a si un hijo esta Done, sin default divergente en el modulo
-- [ ] #4 Cuando mergedState no esta cableado, la puerta de rama mergeada se niega a empujar en vez de apagarse
+- [ ] #1 Cuando mergedState no esta cableado, la puerta de rama mergeada se niega a empujar en vez de apagarse
 <!-- AC:END -->
 
 ## Definition of Done
@@ -58,3 +55,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-09-11 (revision del bucle de tareas del harness): se descartan los puntos 1, 2 y 3 del lote. Ninguno se observo en un intento real; los tres son hallazgos de lectura de codigo. Quedan anotados como riesgos aceptados en scripts/backlog/README.md. Solo el punto 4 (fail-open) se conserva, como Minor, y sale en la PR de lote de task/T-34.
+<!-- SECTION:NOTES:END -->

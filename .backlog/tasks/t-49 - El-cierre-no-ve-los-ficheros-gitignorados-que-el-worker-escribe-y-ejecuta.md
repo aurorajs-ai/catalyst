@@ -4,7 +4,7 @@ title: El cierre no ve los ficheros gitignorados que el worker escribe y ejecuta
 status: Done
 assignee: []
 created_date: '2026-09-10 09:44'
-updated_date: '2026-09-10 20:58'
+updated_date: '2026-09-11 11:43'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -14,7 +14,6 @@ milestone: m-0
 dependencies: []
 references:
   - T-48
-  - T-36
 priority: high
 type: bug
 ordinal: 3000

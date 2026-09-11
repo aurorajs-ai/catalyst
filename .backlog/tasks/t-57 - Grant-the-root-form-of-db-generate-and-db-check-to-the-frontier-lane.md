@@ -1,9 +1,10 @@
 ---
 id: T-57
 title: 'Grant the root form of db:generate and db:check to the frontier lane'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-10 22:34'
+updated_date: '2026-09-11 11:43'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
