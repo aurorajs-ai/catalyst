@@ -1,11 +1,15 @@
 import { BillerBillingRunStageStageEnum, BillerRemittanceStatusEnum } from '@api/graphql';
 import { BillerFindBillingRunByIdService } from '@app/biller/billing-run';
+// Deep-path imports, NOT the `@app/biller/billing-run-error`, `@app/biller/invoice` or `@app/biller/remittance`
+// barrels: `billing-run-error/domain/biller-billing-run-error.field-schema.ts:5`, `invoice/domain/biller-invoice.field-schema.ts:5`,
+// `remittance/domain/biller-remittance.field-schema.ts:5` import `@app/biller/billing-run` back —
+// reachability from billing-run's barrel unverified.
+import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error/application/get/biller-get-billing-run-errors.service';
 import {
   billerAddAmounts,
   BillerBillingRunRollupService,
   BillerBillingRunStageProgressService,
 } from '@app/biller/billing-run/shared';
-import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error/application/get/biller-get-billing-run-errors.service';
 import { BillerGetInvoicesService } from '@app/biller/invoice/application/get/biller-get-invoices.service';
 import { BillerUpdateInvoicesService } from '@app/biller/invoice/application/update/biller-update-invoices.service';
 import { BillerCreateRemittanceService } from '@app/biller/remittance/application/create/biller-create-remittance.service';
@@ -88,9 +92,14 @@ export class BillerRemittanceWorker extends WorkerHost {
   }
 
   @OnWorkerEvent('failed')
-  async onWorkerFailed(job: Job<BillerRemittanceJobPayload> | undefined, error: Error): Promise<void> {
+  async onWorkerFailed(
+    job: Job<BillerRemittanceJobPayload> | undefined,
+    error: Error,
+  ): Promise<void> {
     if (!job?.data?.runId) {
-      this.logger.error(`[BillerRemittanceWorker] onWorkerFailed: job has no runId. error=${error.message}`);
+      this.logger.error(
+        `[BillerRemittanceWorker] onWorkerFailed: job has no runId. error=${error.message}`,
+      );
       return;
     }
 

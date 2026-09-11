@@ -3,13 +3,27 @@
  * @source cliter/biller/billing-run.aurora.yaml
  */
 import { BillerBillingRunStateEnum } from '@api/graphql';
-import { BillerFindBillingRunByIdService, BillerUpdateBillingRunByIdService } from '@app/biller/billing-run';
+import {
+  BillerFindBillingRunByIdService,
+  BillerUpdateBillingRunByIdService,
+} from '@app/biller/billing-run';
 import { billerDerivePeriodBounds } from '@app/biller/billing-run/shared';
+// Deep import, NOT the `@app/biller/billing-period` barrel: `billing-period/domain/biller-billing-period.field-schema.ts:5`
+// imports `@app/biller/billing-run` back — same DI-cycle boot-failure family, see
+// `biller-billing-run-rollup.service.ts`.
 import { BillerDeleteBillingPeriodsService } from '@app/biller/billing-period/application/delete/biller-delete-billing-periods.service';
-import { BillerUpdateChargesService } from '@app/biller/charge/application/update/biller-update-charges.service';
+import { BillerUpdateChargesService } from '@app/biller/charge';
+// Deep import: `invoice-line/domain/biller-invoice-line.field-schema.ts:6` →
+// `invoice/domain/biller-invoice.field-schema.ts:5` → `@app/biller/billing-run` back.
+import { BillerDeleteInvoiceLinesService } from '@app/biller/invoice-line/application/delete/biller-delete-invoice-lines.service';
+// Deep import, NOT the `@app/biller/invoice` barrel: `invoice/domain/biller-invoice.field-schema.ts:5`
+// imports `@app/biller/billing-run` back — same DI-cycle boot-failure family, see
+// `biller-billing-run-rollup.service.ts`.
 import { BillerDeleteInvoicesService } from '@app/biller/invoice/application/delete/biller-delete-invoices.service';
 import { BillerGetInvoicesService } from '@app/biller/invoice/application/get/biller-get-invoices.service';
-import { BillerDeleteInvoiceLinesService } from '@app/biller/invoice-line/application/delete/biller-delete-invoice-lines.service';
+// Deep import, NOT the `@app/biller/remittance` barrel: `remittance/domain/biller-remittance.field-schema.ts:5`
+// imports `@app/biller/billing-run` back — same DI-cycle boot-failure family, see
+// `biller-billing-run-rollup.service.ts`.
 import { BillerDeleteRemittancesService } from '@app/biller/remittance/application/delete/biller-delete-remittances.service';
 import { DRIZZLE_CONNECTION, HandlerMeta } from '@aurorajs.dev/core-back';
 import { ConflictException, Inject, Injectable } from '@nestjs/common';
