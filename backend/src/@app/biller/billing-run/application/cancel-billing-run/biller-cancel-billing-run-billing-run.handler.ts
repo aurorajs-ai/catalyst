@@ -16,11 +16,13 @@ import { billerDerivePeriodBounds } from '@app/biller/billing-run/shared';
 // green; only booting the module finds it").
 import { BillerDeleteBillingPeriodsService } from '@app/biller/billing-period/application/delete/biller-delete-billing-periods.service';
 import { BillerUpdateChargesService } from '@app/biller/charge';
+// Deep import: `invoice-line/domain/biller-invoice-line.field-schema.ts:6` →
+// `invoice/domain/biller-invoice.field-schema.ts:5` → `@app/biller/billing-run` back.
+import { BillerDeleteInvoiceLinesService } from '@app/biller/invoice-line/application/delete/biller-delete-invoice-lines.service';
 // Deep import, NOT the `@app/biller/invoice` barrel: invoice's own field-schema
 // (`invoice/domain/biller-invoice.field-schema.ts:5`) imports `@app/biller/billing-run` back, and
 // this handler is reachable from billing-run's own barrel — same DI-cycle boot-failure family as
 // the billing-period import above.
-import { BillerDeleteInvoiceLinesService } from '@app/biller/invoice-line';
 import { BillerDeleteInvoicesService } from '@app/biller/invoice/application/delete/biller-delete-invoices.service';
 import { BillerGetInvoicesService } from '@app/biller/invoice/application/get/biller-get-invoices.service';
 // Deep import, NOT the `@app/biller/remittance` barrel: remittance's own field-schema
