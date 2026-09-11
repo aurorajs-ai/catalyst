@@ -4,7 +4,7 @@ title: Translate the biller module's raw English labels
 status: In Progress
 assignee: []
 created_date: '2026-09-09 22:24'
-updated_date: '2026-09-11 06:11'
+updated_date: '2026-09-11 06:35'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -38,7 +38,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 No multi-word camelCase key under the biller scope of en.json keeps its own identifier as its value. Single-word keys (Code, Name, Status, Email, Period) keep their current value: that is the repo convention for base English labels, not a defect.
+- [x] #1 No multi-word camelCase key under the biller scope of en.json keeps its own identifier as its value. Single-word keys (Code, Name, Status, Email, Period) keep their current value: that is the repo convention for base English labels, not a defect.
 - [ ] #2 IsBillingFailureSimulated reads as a human label naming it a demo control
 <!-- AC:END -->
 
