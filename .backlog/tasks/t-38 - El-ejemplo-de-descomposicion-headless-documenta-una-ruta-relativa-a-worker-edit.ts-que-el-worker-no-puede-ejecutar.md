@@ -3,9 +3,10 @@ id: T-38
 title: >-
   El ejemplo de descomposicion headless documenta una ruta relativa a
   worker-edit.ts que el worker no puede ejecutar
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-09 20:57'
+updated_date: '2026-09-11 11:43'
 labels:
   - 'tier:minor'
   - 'lane:frontier'

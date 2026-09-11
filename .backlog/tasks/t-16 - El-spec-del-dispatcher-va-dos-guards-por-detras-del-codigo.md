@@ -1,10 +1,10 @@
 ---
 id: T-16
 title: El spec del dispatcher va dos guards por detras del codigo
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-08 15:33'
-updated_date: '2026-09-09 09:22'
+updated_date: '2026-09-11 11:43'
 labels:
   - 'tier:minor'
   - 'lane:frontier'

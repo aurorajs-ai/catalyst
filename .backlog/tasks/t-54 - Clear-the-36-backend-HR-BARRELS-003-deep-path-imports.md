@@ -1,10 +1,10 @@
 ---
 id: T-54
 title: Document or clear the 36 backend HR-BARRELS-004 deep-path imports
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-09-10 21:45'
-updated_date: '2026-09-11 11:30'
+updated_date: '2026-09-11 11:44'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -101,6 +101,8 @@ AC#3 -- pnpm --filter aurora-back test: 2232/2233 passed (254/255 suites); el un
 AC#4 -- grep final sobre backend/src/@app: 0 ficheros con HR-BARRELS-003, 0 con la frase 'HR-BARRELS-003 exception'.
 
 Todos los cambios de esta sesion son comentario-only (cero logica tocada); el test suite se reejecuto integro tras ellos con el mismo resultado que antes de los cambios.
+
+2026-09-11: rescatada en sesion interactiva (worktree .claude/worktrees/task-T-54). El tercer intento fallo en el cierre por iam-update-account-by-id.handler.spec.ts, un test que el diff de T-54 no toca (es el fallo que T-64 describe). No se reencola.
 <!-- SECTION:NOTES:END -->
 
 ## Comments

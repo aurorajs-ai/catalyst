@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-09 18:02'
+updated_date: '2026-09-11 11:43'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -35,3 +36,9 @@ Requiere explorar el diseño antes de implementar: qué acota razonablemente un 
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-09-11: DESCARTADA en la revision del bucle de tareas del harness. Riesgo teorico: el script que nombra Test command vive en el repo y pasa por PR; un atacante con control de package.json ya tiene el repo. Queda como riesgo aceptado en scripts/backlog/README.md. No re-proponer sin un incidente real.
+<!-- SECTION:NOTES:END -->
