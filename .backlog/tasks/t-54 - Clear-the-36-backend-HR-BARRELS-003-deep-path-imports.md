@@ -1,10 +1,10 @@
 ---
 id: T-54
 title: Document or clear the 36 backend HR-BARRELS-004 deep-path imports
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-09-10 21:45'
-updated_date: '2026-09-11 11:14'
+updated_date: '2026-09-11 11:17'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -160,5 +160,14 @@ Verificado por mi antes de reencolar, sobre task/T-54 (commit 44695b3b3):
 - Queda UNA cita a HR-BARRELS-003 en el repo, en @config/drizzle/aurora-field-schemas.ts:21. Esta FUERA de "Files to touch", y hiciste bien en no tocarla: el contrato de alcance manda sobre la literalidad del AC#4. Esa linea describe la convencion del generador, asi que su dueno natural es T-63, y ya queda anotada alli. No la toques en este intento.
 
 Reencolo para que el cierre haga su trabajo: tests, prettier, barrels lint y PR a main. No hay implementacion nueva pendiente. Cuando termines, reporta status: completed.
+---
+
+created: 2026-09-11 11:17
+---
+format-lint-test-failed
+Falló "test"; mira test.log.
+Rama: task/T-54
+Log: .backlog/.dispatch/T-54/intento-3/run.log
+Se agotaron los 3 intentos de dispatch; revisa el fallo manualmente, no se reintentará solo.
 ---
 <!-- COMMENTS:END -->
