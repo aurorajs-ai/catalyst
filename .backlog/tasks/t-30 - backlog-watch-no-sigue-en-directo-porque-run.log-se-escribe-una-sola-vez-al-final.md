@@ -3,10 +3,10 @@ id: T-30
 title: >-
   backlog:watch no sigue en directo porque run.log se escribe una sola vez al
   final
-status: Blocked
+status: To Do
 assignee: []
 created_date: '2026-09-09 16:43'
-updated_date: '2026-09-09 16:47'
+updated_date: '2026-09-11 09:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -19,7 +19,7 @@ references:
   - T-29
 priority: medium
 type: bug
-ordinal: 2000
+ordinal: 9500
 ---
 
 ## Description
