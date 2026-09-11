@@ -1,7 +1,7 @@
 import type { ResolveFn } from '@angular/router';
 import { queryGet } from '@aurora';
 import { forkJoin, map } from 'rxjs';
-import { getQuery as getRoomsQuery } from '../../room/data-access/room.graphql';
+import { getQuery as getRoomsQuery } from '../../room';
 import type { DashboardRoom, ProductionDashboardResolvedData } from './production-dashboard.types';
 
 /**

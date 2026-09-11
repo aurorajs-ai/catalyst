@@ -23,7 +23,7 @@ import {
 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { catchError, of } from 'rxjs';
-import { ReportViewerComponent } from '../report-viewer/report-viewer.component';
+import { ReportViewerComponent } from '../report-viewer';
 import { makeExecuteReportFn } from './data-access/execute-report.fetcher';
 import { queryReportCatalog } from './data-access/report-catalog.fetcher';
 import { toggleReportFavorite } from './data-access/toggle-favorite.fetcher';
