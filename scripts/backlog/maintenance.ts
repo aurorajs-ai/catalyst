@@ -1055,6 +1055,15 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
       if (task.status !== TASK_STATUS.IN_PROGRESS || aliveLocksByTaskId.has(task.id)) {
         continue;
       }
+      // A parent's status is DERIVED from its children (parent.ts), never written by hand, so it
+      // can never be an orphan by this step's own definition — it will never carry a lock, a slot
+      // or an attempt directory of its own. Without this guard, a Complex parent sitting `In
+      // Progress` with a Done/To Do child mix (correct per parent.ts) gets blocked here on every
+      // pass once its `updated_date` goes stale, since nothing about it ever refreshes that field.
+      const hasChildren = Object.values(tasksById).some((candidate) => candidate.parentId === task.id);
+      if (hasChildren) {
+        continue;
+      }
       if (revertedThisPass.has(task.id)) {
         // T-8 defect 2: measured failure scenario — a person pushes `task/T-20`, opens a PR, and
         // marks the task `Done` by hand at 09:00. A pass runs at 14:00. Step 3b reverts it to
