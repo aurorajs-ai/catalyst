@@ -1,10 +1,10 @@
 ---
 id: T-40
 title: Translate the biller module's raw English labels
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-09 22:24'
-updated_date: '2026-09-11 06:35'
+updated_date: '2026-09-11 06:38'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -39,7 +39,7 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 No multi-word camelCase key under the biller scope of en.json keeps its own identifier as its value. Single-word keys (Code, Name, Status, Email, Period) keep their current value: that is the repo convention for base English labels, not a defect.
-- [ ] #2 IsBillingFailureSimulated reads as a human label naming it a demo control
+- [x] #2 IsBillingFailureSimulated reads as a human label naming it a demo control
 <!-- AC:END -->
 
 ## Definition of Done
@@ -56,6 +56,12 @@ Files to touch:
 Edit frontend/public/i18n/biller/en.json: translate every multi-word camelCase key under the biller scope to a human-readable English label, leave single-word values untouched, make IsBillingFailureSimulated name it a demo control; then run pnpm --filter aurora-front test.
 <!-- SECTION:PLAN:END -->
 
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+AC#1: verified via grep for values containing an internal capital in frontend/public/i18n/biller/en.json — the only remaining internal-capital value is 'PDF' (single-word, correct label). All 90 multi-word camelCase self-values translated (TaxId->Tax ID, PostalCode->Postal Code, BillingCycle->Billing Cycle, RegisteredAt->Registration date, DeregisteredAt->Deregistration date, CustomerId->Customer ID, SerialNumber->Serial number, PayPerUseFrom/To->Pay Per Use From/To, EventType->Event type, BaseAmount/DiscountAmount/TaxRate/NetAmount/GrossAmount->spaced forms, CustomersTotal/Ok/Failed, InvoicesCreated, FailureReason, StartedAt/FinishedAt/CancelledAt, JobsTotal/Completed/Failed/Pending, JobId->Job ID, RecordedAt/RetriedAt, IsResolved->Resolved, PeriodStart/End, IssuedAt, DueDate, IdempotencyKey, Net/Tax/GrossTotal, ToRefund->Refundable (boolean per backend schema), DeviceCount, SourceRef, IsPartial->Partial, InvoiceCount, TotalAmount, GeneratedAt, RowId->Row ID in all 13 modules). Single-word values (Code, Name, City, Email, Status, Period, ...) untouched. AC#2: IsBillingFailureSimulated now reads 'Simulate billing failure (demo)' — names it a demo control, matching the existing 'Simulated failure (demo)' style in billing-run scope and satisfying BR-BILLER-005. Test: pnpm --filter aurora-front test -> 161 files / 1888 tests passed. Prettier: edits replaced string-literal contents in place only; indentation/quotes/structure unchanged.
+<!-- SECTION:NOTES:END -->
+
 ## Comments
 
 <!-- COMMENTS:BEGIN -->
@@ -70,5 +76,13 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 created: 2026-09-11 06:07
 ---
 Attempt 1 hit the local lane's 30-minute timeout with zero edits. Cause: acceptance criterion #1 was impossible as written — 160 of the 293 biller values equal their own key, and most are correct English labels (Code, Name, City, Email). Criterion #1 is now rewritten. The real defect is the 90 multi-word camelCase keys across all biller modules. Translate only those; leave every single-word value untouched. The local lane denies awk and node -e: do not measure with them, just edit the file.
+---
+
+created: 2026-09-11 06:38
+---
+crash
+Rama: task/T-40
+Log: .backlog/.dispatch/T-40/intento-2/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 ---
 <!-- COMMENTS:END -->
