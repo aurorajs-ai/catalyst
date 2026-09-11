@@ -1,10 +1,10 @@
 ---
 id: T-57
 title: 'Grant the root form of db:generate and db:check to the frontier lane'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-10 22:34'
-updated_date: '2026-09-11 12:51'
+updated_date: '2026-09-11 13:22'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -61,3 +61,9 @@ Files to touch:
 
 PR: https://github.com/avvale/aurora-catalyst/pull/154 (lote, rama task/T-34)
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+frontier.settings.json grants the root forms pnpm db:generate / pnpm db:check (bare and with arguments) beside the --filter forms; db:migrate stays ungranted; launch.test.ts mirrors the JSON. PR #154.
+<!-- SECTION:FINAL_SUMMARY:END -->

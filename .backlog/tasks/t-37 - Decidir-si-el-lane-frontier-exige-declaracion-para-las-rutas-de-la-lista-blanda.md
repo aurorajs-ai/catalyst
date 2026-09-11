@@ -3,10 +3,10 @@ id: T-37
 title: >-
   Decidir si el lane frontier exige declaracion para las rutas de la lista
   blanda
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-09 20:57'
-updated_date: '2026-09-11 12:51'
+updated_date: '2026-09-11 13:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -64,3 +64,9 @@ Files to touch:
 
 PR: https://github.com/avvale/aurora-catalyst/pull/154 (lote, rama task/T-34)
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Decision: the frontier lane does not require declaring soft-list paths; the close admits them and marks the PR harness-review. Recorded in scripts/backlog/README.md. PR #154.
+<!-- SECTION:FINAL_SUMMARY:END -->

@@ -3,10 +3,10 @@ id: T-20
 title: >-
   isBranchConfirmedMerged se apaga en silencio cuando mergedState no esta
   cableado
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-08 22:02'
-updated_date: '2026-09-11 12:51'
+updated_date: '2026-09-11 13:22'
 labels:
   - 'lane:frontier'
   - 'path:direct'
@@ -65,3 +65,9 @@ Files to touch:
 
 PR: https://github.com/avvale/aurora-catalyst/pull/154 (lote, rama task/T-34)
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Point 4 of the T-8 batch: MaintenanceGh.mergedState is now required, so an unwired caller fails at compile time instead of silently disabling the merged-branch push gate. Points 1-3 were closed as accepted risks (scripts/backlog/README.md). PR #154.
+<!-- SECTION:FINAL_SUMMARY:END -->
