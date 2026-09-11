@@ -147,9 +147,9 @@ priority and then by age.
 - **WHEN** two `Queued` tasks share the same priority
 - **THEN** the reconciler selects the one queued earlier first
 
-### Requirement: Eight dispatch guards over the selected task
+### Requirement: Ten dispatch guards over the selected task
 
-The system SHALL evaluate eight guards over the selected `Queued` task, in a fixed order, before
+The system SHALL evaluate ten guards over the selected `Queued` task, in a fixed order, before
 acquiring a slot: (1) an incomplete declared contract moves it to `Blocked`; (1c) a declared file
 reaching the hard, slot-executed path list moves it to `Blocked`; (1d) a declared file under a
 `.claude` path segment moves it to `Blocked`; (1b) a loaded settings permission rule broader than
