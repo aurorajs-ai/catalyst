@@ -3,10 +3,10 @@ id: T-30
 title: >-
   backlog:watch no sigue en directo porque run.log se escribe una sola vez al
   final
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-09 16:43'
-updated_date: '2026-09-11 09:23'
+updated_date: '2026-09-11 09:26'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -70,6 +70,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Via (b): watch.ts tailea stream.jsonl EN VIVO con renderEvent (render.ts), linea a linea via un nuevo createLiveRenderer (t0 incremental, coste O(1) por evento). run.log queda como antes: artefacto final, escrito una vez por sink.finish() (attempt.ts, sin cambios de comportamiento ahi). Nuevo helper puro splitCompleteLines en watch.ts para bufferizar una linea JSONL partida entre dos polls. TDD: tests nuevos en render.test.ts (createLiveRenderer) y watch.test.ts (splitCompleteLines) antes de tocar main(). Cabeceras de attempt.ts y watch.ts reescritas para describir el mecanismo real (stream.jsonl en vivo, run.log final), sin contradecirse. AC4 se verifica con un intento real, no solo el fixture. Gate Medium: TDD + /code-review en contexto fresco antes de cerrar. Sin superficie de seguridad tocada -> sin /security-review.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
