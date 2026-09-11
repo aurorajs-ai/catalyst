@@ -9,7 +9,7 @@
       "maxParallel": 1,
       "effort": "medium",
       "maxTurns": 40,
-      "timeoutMinutes": 30,
+      "timeoutMinutes": 60,
       "healthCheckUrl": "http://localhost:1234",
       "reviewerModel": "sonnet",
       "reviewerTimeoutMinutes": 15
