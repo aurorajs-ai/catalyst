@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-11 07:13'
-updated_date: '2026-09-11 07:21'
+updated_date: '2026-09-11 07:27'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -71,18 +71,33 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 lanes.local.timeoutMinutes in scripts/backlog/lanes.json reads 60
-- [ ] #2 No other field of lanes.json changes; maxTurns stays at 40 on the local lane and both frontier-lane values are untouched
-- [ ] #3 local.settings.json allows read-only git (status, diff, log, show, rev-parse, symbolic-ref), with entries character-identical to the ones frontier.settings.json declares
-- [ ] #4 local.settings.json allows prettier --check, with entries character-identical to the ones frontier.settings.json declares
-- [ ] #5 The mutating git commands (add, commit, branch, restore, clean, push) are all denied on the local lane
-- [ ] #6 No tool beyond those two groups is added to the local lane's allow list; no entry is removed from its deny list
+- [x] #1 lanes.local.timeoutMinutes in scripts/backlog/lanes.json reads 60
+- [x] #2 No other field of lanes.json changes; maxTurns stays at 40 on the local lane and both frontier-lane values are untouched
+- [x] #3 local.settings.json allows read-only git (status, diff, log, show, rev-parse, symbolic-ref), with entries character-identical to the ones frontier.settings.json declares
+- [x] #4 local.settings.json allows prettier --check, with entries character-identical to the ones frontier.settings.json declares
+- [x] #5 The mutating git commands (add, commit, branch, restore, clean, push) are all denied on the local lane
+- [x] #6 No tool beyond those two groups is added to the local lane's allow list; no entry is removed from its deny list
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+AC1-2: lanes.json — solo timeoutMinutes local pasa de 30 a 60; el resto (maxTurns:40 local, ambos valores de frontier) queda intacto (diff de una linea). AC3-6: local.settings.json recibe, copiados caracter por caracter de frontier.settings.json, el grupo de git de solo lectura (status/diff/log/show/rev-parse/symbolic-ref) y el par de prettier --check en 'allow', mas las denegaciones de add/commit/restore/branch/clean en 'deny' (push y gh ya estaban denegados); ningun otro permiso se añadio ni se quito. Evidencia de medicion: 'pnpm test:backlog' (node --test) -> 1312 pass / 0 fail tras corregir dos aserciones desactualizadas en launch.test.ts (timeoutMinutes esperaba 30; el test H8 'no standing pnpm rule' esperaba lista vacia y ahora acepta exactamente el par prettier --check, ya que ese es el propio cambio pedido por T-60, no una regresion). scripts/backlog/ esta fuera de PRETTIER_WORKSPACES y de BARRELS_GOVERNED_PREFIXES en close.ts, asi que el DoD de Prettier/barrels no aplica a estos ficheros — verificado leyendo close.ts.
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-11 07:27
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/148
+---
+<!-- COMMENTS:END -->
