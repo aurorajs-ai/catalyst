@@ -427,6 +427,13 @@ label with the user directly instead.
 - After an SDD design phase splits a Complex task into subtasks: **headless**, the parent moves to
   `Blocked` asking a person to review the split before queueing; **in an interactive session**,
   the parent returns straight to `To Do` — the human already approved the split in conversation.
+- **The automated parent close (the bullet above) stops at the merged PR.** It runs the
+  verification gates and opens `task/<parentId>` -> `main`; it never runs `/opsx:archive`, syncs
+  specs, or runs `/business-rules:promote` — those are a PERSON's step after the merge. This is the
+  sixth manual responsibility on this board, beside: creating the task with its triage, moving it
+  to `Queued`, reviewing and merging its PR, answering a `Blocked` question, and applying a pending
+  migration (see `scripts/backlog/README.md`'s "Lane profiles" — a dispatched slot never migrates
+  the shared database on boot).
 
 **Headless decomposition** (no person present) does not go through `backlog task create` at all —
 that command, and the backlog MCP write tools, are both denied to a dispatched worker. Its only
@@ -563,8 +570,11 @@ happened there, but never widen its AC or its `Files to touch` to absorb the new
 attempt's evidence stops matching its contract, the local lane's scope check has nothing stable to
 judge, and a `Done` stops meaning "this contract was met".
 
-A hook that refuses the frozen edits mechanically is planned (see T-8); until it lands, this section
-is the guard.
+Nothing refuses a frozen edit AT EDIT TIME — `backlog task edit` on a `Queued`/`In Progress`/`Done`
+task accepts a title, description or AC change mechanically. The guard is downstream: the
+dispatcher snapshots the board at launch, and the close's `board-check` step re-reads the task and
+compares it against that snapshot before trusting anything else — a mismatch diverts the attempt
+(`board-check-failed`) rather than letting it proceed against a contract the worker never saw.
 
 ## Commands
 
