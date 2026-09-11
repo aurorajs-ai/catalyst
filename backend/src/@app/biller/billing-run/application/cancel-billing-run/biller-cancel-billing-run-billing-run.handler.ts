@@ -8,11 +8,12 @@ import {
   BillerUpdateBillingRunByIdService,
 } from '@app/biller/billing-run';
 import { billerDerivePeriodBounds } from '@app/biller/billing-run/shared';
-// Deep import, NOT the `@app/biller/billing-period` barrel: billing-period's own field-schema
-// imports `@app/biller/billing-run` back, and this handler is reachable from billing-run's own
-// barrel (`billing-run/index.ts` imports it directly). Importing the billing-period barrel here
-// risks the same DI-cycle boot failure documented at `biller-billing-run-rollup.service.ts`'s
-// billing-period import ("nest build stays green; only booting the module finds it").
+// Deep import, NOT the `@app/biller/billing-period` barrel:
+// `billing-period/domain/biller-billing-period.field-schema.ts:5` imports `@app/biller/billing-run`
+// back, and this handler is reachable from billing-run's own barrel (`billing-run/index.ts` imports
+// it directly). Importing the billing-period barrel here risks the same DI-cycle boot failure
+// documented at `biller-billing-run-rollup.service.ts`'s billing-period import ("nest build stays
+// green; only booting the module finds it").
 import { BillerDeleteBillingPeriodsService } from '@app/biller/billing-period/application/delete/biller-delete-billing-periods.service';
 import { BillerUpdateChargesService } from '@app/biller/charge';
 // Deep import, NOT the `@app/biller/invoice` barrel: invoice's own field-schema

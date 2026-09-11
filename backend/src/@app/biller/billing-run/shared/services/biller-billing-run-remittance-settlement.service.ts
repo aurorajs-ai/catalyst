@@ -9,7 +9,7 @@ import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error/
 // predate T-54 and carry the SAME field-schema back-import risk as the billing-run-error import
 // above — see `invoice/domain/biller-invoice.field-schema.ts:5` and
 // `remittance/domain/biller-remittance.field-schema.ts:5`. Left as-is: they are already barrel-form
-// (nothing for HR-BARRELS-003 to flag) and reverting pre-existing, apparently-working code is out
+// (nothing for HR-BARRELS-004 to flag) and reverting pre-existing, apparently-working code is out
 // of this task's scope.
 import { BillerFindInvoiceByIdService, BillerUpdateInvoicesService } from '@app/biller/invoice';
 import {
