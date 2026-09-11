@@ -4,7 +4,7 @@ title: Document or clear the 36 backend HR-BARRELS-004 deep-path imports
 status: Blocked
 assignee: []
 created_date: '2026-09-10 21:45'
-updated_date: '2026-09-11 11:17'
+updated_date: '2026-09-11 11:30'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -169,5 +169,10 @@ Falló "test"; mira test.log.
 Rama: task/T-54
 Log: .backlog/.dispatch/T-54/intento-3/run.log
 Se agotaron los 3 intentos de dispatch; revisa el fallo manualmente, no se reintentará solo.
+---
+
+created: 2026-09-11 11:30
+---
+El cierre no fallo por tu diff. main lleva en rojo desde el 2026-09-09 por iam-update-account-by-id.handler.spec.ts, ajeno a esta tarea; medido sobre main limpia. Abierta T-64 para eso. Esta tarea agoto sus 3 intentos de dispatch, asi que su PR se abrira a mano cuando main este verde.
 ---
 <!-- COMMENTS:END -->
