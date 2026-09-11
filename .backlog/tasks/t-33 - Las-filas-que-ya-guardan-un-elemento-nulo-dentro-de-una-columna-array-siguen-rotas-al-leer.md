@@ -15,7 +15,7 @@ references:
   - T-29
 priority: medium
 type: bug
-ordinal: 39000
+ordinal: 17812.5
 ---
 
 ## Description
