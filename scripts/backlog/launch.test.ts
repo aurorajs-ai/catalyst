@@ -701,8 +701,15 @@ describe('lanes/frontier.settings.json', () => {
     // assume.
     'Bash(pnpm --filter * db:generate)',
     'Bash(pnpm --filter * db:generate *)',
+    // T-57: `catalyst-schema-migrations`'s own examples use the ROOT form (`pnpm db:check`, `pnpm
+    // db:generate --name ...`), the same gap T-9 closed for `db:query` below — a worker copying the
+    // skill literally would otherwise run a DENIED command. `db:migrate` stays UNGRANTED: it writes.
+    'Bash(pnpm db:generate)',
+    'Bash(pnpm db:generate *)',
     'Bash(pnpm --filter * db:check)',
     'Bash(pnpm --filter * db:check *)',
+    'Bash(pnpm db:check)',
+    'Bash(pnpm db:check *)',
     // T-9: read-only catalog lookups via `db:query`. Unlike the offline pair above it DOES open a
     // connection, and only ever runs a single `SELECT`/`WITH` — enforced by the connecting role
     // (a dedicated non-superuser, the primary control), `validateReadOnlyQuery()` and a READ ONLY
