@@ -1,10 +1,10 @@
 ---
 id: T-40
 title: Translate the biller module's raw English labels
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-09 22:24'
-updated_date: '2026-09-11 06:07'
+updated_date: '2026-09-11 06:08'
 labels:
   - 'tier:minor'
   - 'lane:local'
