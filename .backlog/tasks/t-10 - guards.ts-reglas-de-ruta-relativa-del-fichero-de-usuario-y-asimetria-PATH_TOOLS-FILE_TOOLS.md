@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-08 10:31'
-updated_date: '2026-09-11 09:48'
+updated_date: '2026-09-11 09:55'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -63,10 +63,18 @@ Files to touch:
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Fix TDD (guards.test.ts primero, en rojo) de los 4 defectos: (1) findPermissionConflict ahora aplica el chequeo de fichero de usuario a CUALQUIER regla PATH_TOOLS del fichero de usuario, no solo a las rulebase vacia -- una ruta relativa sigue siendo relativa al HOME, no al slot; (2) denyReachesInsideSlot trata base === '~' o '~/' como caso aparte que SI alcanza el slot (superset), sin tocar leavesWorkingDirectory (que sigue sirviendo para el chequeo de cobertura en grantCovers); (3) permissionConflictComment ahora nombra la herramienta real via parseRule y usa 'buscar rutas' para Glob/Grep en vez de 'abrir ficheros'; (4) tests: bucles de FILE_TOOLS generalizados a Read/Edit/Write, casos ~/** anadidos, test directo de findPermissionConflict que afirma kind:'file-tool', mas casos de ruta relativa y Glob/Grep. pnpm test:backlog: 1115/1115 verdes. Pendiente: /security-review en fresco (guards.ts es superficie de permisos del dispatcher) y /code-review con checklist de conformidad (path:direct, tier:medium).
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Reverificado el 2026-09-11 contra el codigo actual. El bloqueo de 2026-09-09 esta caducado: FORBIDDEN_PATHS ya no existe; T-31 partio la lista y scripts/backlog/ quedo en la BLANDA (HUMAN_REVIEW_PATHS, guards.ts:220), asi que el close admite el diff y marca la PR harness-review. Guard 1c tampoco bloquea: SLOT_EXECUTED_PATHS no contiene scripts/backlog/ (guards.ts:135). Se corrigio ademas la ficha: se quito packages/cli/src/templates/monorepo/scripts/backlog/ de Files to touch (salida del espejo, prohibida en ambos carriles y regenerada por el close), y se reescribio el AC del glob de ancestro, que nombraba ../** cuando el peligroso es ~/**.
+
+security-review (fresco): SIN hallazgos. Los 3 cambios (findPermissionConflict, denyReachesInsideSlot, permissionConflictComment) tensan checks existentes en direccion fail-closed; ninguno debilita una comprobacion ni abre superficie nueva. Sin parsing de input externo, sin inyeccion, sin cripto/auth.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
