@@ -1,10 +1,10 @@
 ---
 id: T-54
-title: Clear the 36 backend HR-BARRELS-003 deep-path imports
+title: Document or clear the 36 backend HR-BARRELS-004 deep-path imports
 status: Blocked
 assignee: []
 created_date: '2026-09-10 21:45'
-updated_date: '2026-09-10 23:06'
+updated_date: '2026-09-11 09:47'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -21,15 +21,23 @@ ordinal: 1000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-36 HR-BARRELS-003 findings sit on hand-written backend files that import another module by deep path instead of by its barrel. Measured on a clean main, 2026-09-10, with `pnpm hr:lint-barrels`. These are genuine violations: the rule applies, the barrel form is possible, and nobody fixed them.
+36 HR-BARRELS-004 findings sit on hand-written backend files that import another module by deep path instead of by its barrel. Re-measured on a clean main, 2026-09-11, with `pnpm hr:lint-barrels`: 36 manual findings under `backend/`, the same population the task was created for.
 
-Hygiene, not a blocker. The close runs the barrels linter scoped to the attempt's own changed files, so this debt only bites a task that touches one of these files. Split from T-45, which fixes a DIFFERENT problem in the same lint run (the rule misfires on Angular lazy routes).
+RULE ID UPDATED. This task was written against HR-BARRELS-003, which commit `427304fae` (2026-09-11) DEROGATED in favour of HR-BARRELS-004, its active successor (T-45's outcome: the rule misfired on Angular lazy routes). The linter gates its findings on `state === 'active'`, so a criterion phrased against 003 is satisfied by an empty result while the debt stands. Every citation here, and every in-situ comment the branch already wrote, must name 004.
 
-The fix per finding: export the asset from the target module's `index.ts` (or from a bounded sub-barrel), then import through it. Case 4 of HR-BARRELS-003 in `cliter/harness-rules/barrels.md`.
+Hygiene, not a blocker. The close runs the barrels linter scoped to the attempt's own changed files, and HR-BARRELS-004 is `informational` severity (exit 2), which the close treats as ADVISORY — it never fails an attempt. The acceptance criteria below are the only real gate.
 
-WATCH FOR IMPORT CYCLES. A module barrel executes whole at runtime, so widening one can pull a supplier's services into a consumer's module graph — the failure HR-MODGRAPH-001 and HR-BARRELS-002 exist to prevent. Where the root barrel would drag too much, add a bounded sub-barrel instead (the `@aurora/modules/authentication/domain/ports` precedent). Six of these findings are exactly that shape: five `.spec.ts` files plus one resolver spec import `@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter`, and `AuthenticationModule` is a leaf that must not be dragged in through its root barrel.
+The fix per finding: export the asset from the target module's `index.ts` (or from a bounded sub-barrel), then import through it. Case 4 of HR-BARRELS-004 in `cliter/harness-rules/barrels.md`.
 
-Distribution: 28 findings in `@app/biller/billing-run` (imports of sibling `@app/biller/*` modules), 6 in the authentication-adapter shape above, 1 in `@app/business-partner-portal`, 1 in `@app/o-auth/flows`.
+WATCH FOR IMPORT CYCLES. A module barrel executes whole at runtime, so widening one can pull a supplier's services into a consumer's module graph — the failure HR-MODGRAPH-001 and HR-BARRELS-002 exist to prevent. Where the root barrel would drag too much, add a bounded sub-barrel instead (the `@aurora/modules/authentication/domain/ports` precedent).
+
+A LARGE SHARE OF THESE CANNOT BE FIXED, AND THAT IS EXPECTED. Inside `@app/biller`, each sibling module's GENERATED field-schema imports `@app/biller/billing-run` back (verified: `billing-run-stage/domain/biller-billing-run-stage.field-schema.ts:5`). That closes a barrel-to-barrel cycle the generator produces, not a hand-written mistake, so it cannot be repaired from solution mode. Those imports stay deep-path WITH an in-situ comment naming the exact file and line that closes the cycle. Leaving one undocumented is the failure; leaving one unfixed is not.
+
+VERIFICATION IS CONSTRAINED BY THE LANE. `lane:frontier` grants neither `pnpm hr:lint-barrels` nor `pnpm --filter aurora-back test:e2e`. Do not attempt either. Evidence comes from the PostToolUse lint-barrels hook (it runs automatically on every Write/Edit, file by file), from grep over the touched barrels, and from the declared test command.
+
+PRIOR WORK EXISTS ON `task/T-54`, commit `6f13694ee`: 24 files, 16 imports converted to barrel form, the rest documented in situ. Its comments still cite the derogated `HR-BARRELS-003` and one carries the phrase "HR-BARRELS-003 exception", which the rule does not recognise. Build on that branch; do not restart.
+
+Distribution of the 36 manual findings on main today: 27 in `@app/biller/billing-run`, 5 in `@api/storage-account/file-manager`, 2 in `@app/business-partner-portal/shared`, 1 in `@app/o-auth/flows`, 1 in `@api/queue-manager/flows`. The last 6 are the `aurora-hub-consumer.adapter` shape the branch already resolved with a bounded sub-barrel.
 
 Test command: pnpm --filter aurora-back test
 
@@ -44,9 +52,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 pnpm hr:lint-barrels reports zero HR-BARRELS-003 findings under backend/
+- [ ] #1 Every deep-path import left under backend/ that HR-BARRELS-004 governs carries an in-situ comment naming the exact file and line that closes the DI cycle; the notes list the complete inventory of those exceptions with its count
 - [x] #2 Every fix goes through a module barrel or a bounded sub-barrel; no asset is re-exported from a root barrel that would drag a leaf module (HR-MODGRAPH-001)
-- [x] #3 pnpm --filter aurora-back test passes, and the backend boots (no DI cycle introduced by a widened barrel)
+- [ ] #3 pnpm --filter aurora-back test passes, and no barrel widened by this diff gains an edge towards a module that imports it back (verified by grep over every barrel the diff touches)
+- [ ] #4 No in-situ comment, and no note, cites the derogated HR-BARRELS-003; every citation names HR-BARRELS-004 and the phrase 'HR-BARRELS-003 exception' is gone
 <!-- AC:END -->
 
 ## Definition of Done

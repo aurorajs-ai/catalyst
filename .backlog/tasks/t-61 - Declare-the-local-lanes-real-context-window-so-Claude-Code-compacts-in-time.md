@@ -1,7 +1,7 @@
 ---
 id: T-61
 title: Declare the local lane's real context window so Claude Code compacts in time
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-11 09:43'
 updated_date: '2026-09-11 09:44'

@@ -3,10 +3,10 @@ id: T-30
 title: >-
   backlog:watch no sigue en directo porque run.log se escribe una sola vez al
   final
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-09 16:43'
-updated_date: '2026-09-11 09:39'
+updated_date: '2026-09-11 09:47'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -113,5 +113,10 @@ Liberada. La causa del bloqueo caduco: T-31 (Done) movio scripts/backlog/ de la 
 created: 2026-09-11 09:39
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/149
+---
+
+created: 2026-09-11 09:47
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
