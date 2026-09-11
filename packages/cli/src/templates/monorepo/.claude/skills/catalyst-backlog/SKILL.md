@@ -332,7 +332,7 @@ one to move on — "no milestone" is the developer's answer, not a default the o
 - **Medium or Complex**: always create a task in `To Do`, before any code change, regardless of
   who will end up working it (a person in a session, or a dispatched worker).
 
-### 3.1 Two rules for what goes into it
+### 3.1 Three rules for what goes into it
 
 **A harness task needs an incident, not a reading.** A task labelled `bc:harness` cites the attempt
 that failed (`.backlog/.dispatch/<id>/intento-N`) or the `Blocked` task that surfaced it. A review
@@ -341,10 +341,16 @@ to the board. Reason: measured 2026-09-11 — every closed harness task spawned 
 from review findings alone (T-31 → T-35/36/37/38; T-8 → T-20; T-9 → T-57/58).
 
 **A description a human reads in 30 seconds.** Three labelled blocks, ten lines maximum before the
-mechanical `Test command:` / `Files to touch:` lines: `Problem:` (what breaks, for whom),
-`Evidence:` (the incident or measurement, with a path), `Done when:` (one sentence; the acceptance
-criteria carry the detail). Reason: the board owner could no longer understand their own tasks —
-AI-written tasks had become AI-only reading.
+mechanical `Test command:` / `Files to touch:` lines: `Problema:` (what breaks, for whom),
+`Evidencia:` (the incident or measurement, with a path), `Hecho cuando:` (one sentence; the
+acceptance criteria carry the detail). Reason: the board owner could no longer understand their own
+tasks — AI-written tasks had become AI-only reading.
+
+**Tasks and PRs are written in Spanish.** Title, description, acceptance criteria, notes and final
+summary of a task, and the title and body of the PR that closes it, are Spanish — the board and the
+PR are where a person reads and decides. Identifiers, paths and commands stay as they are, and the
+two mechanical lines `Test command:` / `Files to touch:` are never translated: `task-view.ts` parses
+them. Code, commit messages, OpenSpec specs and skills stay in English.
 
 ## 4. When the orchestrator creates it
 
