@@ -1,10 +1,12 @@
 ---
 id: T-63
-title: Stop the generator emitting root-barrel imports for field-schema relations
+title: >-
+  Hacer que el generador deje de emitir imports de barrel raíz para relaciones
+  de field-schema
 status: To Do
 assignee: []
 created_date: '2026-09-11 11:12'
-updated_date: '2026-09-11 11:14'
+updated_date: '2026-09-11 21:59'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -22,43 +24,43 @@ ordinal: 64000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-The generator emits every cross-module relation in a field-schema as an import from the target module's ROOT barrel. A module barrel executes whole at runtime, so two modules that relate to each other close a barrel-to-barrel cycle in the NestJS module graph — the failure HR-MODGRAPH-001 and HR-BARRELS-002 exist to prevent.
+El generador emite cada relación cross-module en un field-schema como un import desde el barrel RAÍZ del módulo destino. Un barrel de módulo se ejecuta entero en tiempo de ejecución, así que dos módulos que se relacionan entre sí cierran un ciclo barrel-a-barrel en el grafo de módulos de NestJS — el fallo que HR-MODGRAPH-001 y HR-BARRELS-002 existen para prevenir.
 
-THE EMITTER. `packages/cli/src/generator/domain/property-mappers.ts:709`, inside `buildFieldSchemaImports`, builds the specifier as `@app/${entry.targetModulePath}`. The `.eta` template only spreads the result (`buildFieldSchemaImports(entries)` into `importsArray`), so the decision lives in that one line, not in the template.
+EL EMISOR. `packages/cli/src/generator/domain/property-mappers.ts:709`, dentro de `buildFieldSchemaImports`, construye el especificador como `@app/${entry.targetModulePath}`. La plantilla `.eta` solo esparce (spread) el resultado (`buildFieldSchemaImports(entries)` en `importsArray`), así que la decisión vive en esa única línea, no en la plantilla.
 
-MEASURED on a clean main, 2026-09-11: 54 of the 73 `*.field-schema.ts` files under `backend/src` carry at least one such import. The densest targets are `@app/iam/account` (16 importers), `@app/biller/customer` (6), and `@app/o-auth/client`, `@app/iam/tenant`, `@app/iam/role`, `@app/biller/device`, `@app/biller/billing-run`, `@app/business-partner-portal/business-partner` (5 each).
+MEDIDO en un main limpio, 2026-09-11: 54 de los 73 ficheros `*.field-schema.ts` bajo `backend/src` llevan al menos un import de este tipo. Los destinos más densos son `@app/iam/account` (16 importadores), `@app/biller/customer` (6), y `@app/o-auth/client`, `@app/iam/tenant`, `@app/iam/role`, `@app/biller/device`, `@app/biller/billing-run`, `@app/business-partner-portal/business-partner` (5 cada uno).
 
-WHAT IS ALREADY SAFE, AND WHAT IS NOT. The VALUE reference is already lazy — the template emits `target: () => <Aggregate>FieldSchema`, a thunk, so nothing is dereferenced at module-evaluation time. The problem is only the import SPECIFIER: naming the root barrel pulls that module's application services and infrastructure into the importer's graph, which a narrower specifier would not. Do not "fix" the thunk; it is correct.
+QUÉ YA ES SEGURO Y QUÉ NO. La referencia de VALOR ya es lazy — la plantilla emite `target: () => <Aggregate>FieldSchema`, un thunk, así que nada se desreferencia en tiempo de evaluación del módulo. El problema es solo el ESPECIFICADOR del import: nombrar el barrel raíz arrastra los servicios de aplicación e infraestructura de ese módulo al grafo del importador, cosa que un especificador más estrecho no haría. No "arreglar" el thunk; es correcto tal como está.
 
-THE APPROACH IS OPEN — this is why the task is `path:sdd`. At least three designs deserve comparison before one is chosen:
-- emit the module's `domain` sub-barrel (`@app/<module>/domain`), which today exports the field-schema and the module's types and appears side-effect-light;
-- emit the field-schema file by deep path, which is narrowest but is exactly the shape HR-BARRELS-004 reports;
-- restructure where field schemas live, so no module barrel ever has to carry one.
-Whichever wins, verify it holds for EVERY module: a design that assumes a `domain/index.ts` exists, or that it exports the field-schema, must be checked against all 73, not against the two that motivated the task.
+EL ENFOQUE ESTÁ ABIERTO — por eso la tarea es `path:sdd`. Al menos tres diseños merecen comparación antes de elegir uno:
+- emitir el sub-barrel `domain` del módulo (`@app/<module>/domain`), que hoy exporta el field-schema y los tipos del módulo y parece ligero en efectos secundarios;
+- emitir el fichero de field-schema por deep path, que es lo más estrecho pero es exactamente la forma que HR-BARRELS-004 reporta;
+- reestructurar dónde viven los field schemas, de modo que ningún barrel de módulo tenga que llevar uno nunca.
+Gane el que gane, verificar que se sostiene para CADA módulo: un diseño que asuma que existe un `domain/index.ts`, o que este exporta el field-schema, debe comprobarse contra los 73, no solo contra los dos que motivaron la tarea.
 
-BLAST RADIUS. This changes what the generator emits for every bounded context, so it is a generation-contract change: the next `catalyst generate` rewrites all 54 files. Regenerate and inspect the diff before proposing to merge.
+RADIO DE IMPACTO. Esto cambia lo que el generador emite para cada bounded context, así que es un cambio del contrato de generación: el siguiente `catalyst generate` reescribe los 54 ficheros. Regenerar e inspeccionar el diff antes de proponer el merge.
 
-TWO HARD CONSTRAINTS ON DISPATCH, both measured:
-- `packages/cli/src/templates/` is REFUSED on both lanes (`close.ts`'s `MIRROR_OUTPUT_PREFIX`) — it is the packager's own regenerated output. If the chosen design needs an `.eta` edit, the work cannot be dispatched at all and belongs in an interactive session.
-- `packages/cli/` outside that prefix is on the SOFT list: admitted, and the close marks its pull request `harness-review` for a person to read.
-Also note `packages/cli` is deliberately NOT a workspace member, so `pnpm --filter` matches nothing there.
+DOS RESTRICCIONES DURAS SOBRE EL DISPATCH, ambas medidas:
+- `packages/cli/src/templates/` está RECHAZADO en los dos carriles (`MIRROR_OUTPUT_PREFIX` de `close.ts`) — es la salida regenerada propia del packager. Si el diseño elegido necesita un edit de `.eta`, el trabajo no se puede despachar en absoluto y pertenece a una sesión interactiva.
+- `packages/cli/` fuera de ese prefijo está en la lista blanda: se admite, y el close marca su pull request como `harness-review` para que una persona la lea.
+Notar también que `packages/cli` deliberadamente NO es miembro del workspace, así que `pnpm --filter` no encuentra nada ahí.
 
-WHY IT MATTERS NOW. T-54 documents ~20 backend deep-path imports as permanent exceptions precisely because this cycle makes the barrel form unsafe. Those exceptions exist to work around this defect. Fixing it here is what would let them go.
+POR QUÉ IMPORTA AHORA. T-54 documenta ~20 imports por deep path del backend como excepciones permanentes precisamente porque este ciclo hace insegura la forma de barrel. Esas excepciones existen para sortear este defecto. Arreglarlo aquí es lo que permitiría retirarlas.
 
 Test command: pnpm cli:test
 
 Files to touch:
 - packages/cli/src/generator/domain/property-mappers.ts
 
-LEFTOVER FROM T-54. One comment still cites the derogated HR-BARRELS-003: `backend/src/@config/drizzle/aurora-field-schemas.ts:21`. T-54's worker left it deliberately — the file is outside that task's declared scope. It describes the very convention this task changes (`@app/<bc>/<module>`, the root-barrel form the generator emits), so update it here, with whatever specifier the chosen design settles on.
+RESTO DE T-54. Un comentario todavía cita el HR-BARRELS-003 derogado: `backend/src/@config/drizzle/aurora-field-schemas.ts:21`. El worker de T-54 lo dejó deliberadamente — el fichero está fuera del alcance declarado de esa tarea. Describe justo la convención que esta tarea cambia (`@app/<bc>/<module>`, la forma de barrel raíz que emite el generador), así que actualizarlo aquí, con el especificador que el diseño elegido determine.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 buildFieldSchemaImports no longer emits a module root barrel for a relation target; the chosen specifier is justified against the two rejected designs
-- [ ] #2 The design is verified against all 73 field-schema files, not only the motivating ones; any module that cannot satisfy it is named with its reason
-- [ ] #3 After a full regeneration, no generated field-schema import opens a barrel-to-barrel edge between two modules that relate to each other (verified by grep over the regenerated output)
-- [ ] #4 pnpm cli:test passes, and the regeneration diff over backend/src is reviewed file by file before the PR
+- [ ] #1 buildFieldSchemaImports ya no emite un barrel raíz de módulo para un destino de relación; el especificador elegido está justificado frente a los dos diseños rechazados
+- [ ] #2 El diseño se verifica contra los 73 ficheros de field-schema, no solo contra los que motivaron la tarea; cualquier módulo que no pueda satisfacerlo se nombra junto con su razón
+- [ ] #3 Tras una regeneración completa, ningún import de field-schema generado abre una arista barrel-a-barrel entre dos módulos que se relacionan entre sí (verificado con grep sobre la salida regenerada)
+- [ ] #4 pnpm cli:test pasa, y el diff de la regeneración sobre backend/src se revisa fichero por fichero antes de la PR
 <!-- AC:END -->
 
 ## Definition of Done
