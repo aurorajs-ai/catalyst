@@ -148,6 +148,20 @@ describe('parseTaskView — the Test command snapshot', () => {
     assert.equal(parseTestCommand('Scoped test command: pnpm test:hooks\n'), 'pnpm test:hooks');
     assert.equal(parseTestCommand('Just prose.\n'), null);
   });
+
+  // T-34: `\s*` swallows the newline after an EMPTY `Test command:` value and captures the next
+  // non-blank description line instead — here, `Files to touch:` itself. An empty declared value
+  // must read as "no command declared", the same as no line at all.
+  it('reads an empty Test command value as undeclared, never as the next description line', () => {
+    assert.equal(
+      parseTestCommand('Test command:\n\nFiles to touch:\n- scripts/backlog/task-view.ts\n'),
+      null,
+    );
+  });
+
+  it('reads a whitespace-only Test command value as undeclared', () => {
+    assert.equal(parseTestCommand('Test command:   \n\nMore prose.\n'), null);
+  });
 });
 
 describe('parseTaskView — triage labels', () => {
