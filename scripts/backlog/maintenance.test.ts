@@ -848,6 +848,51 @@ describe('runMaintenance — orphan In Progress detection', () => {
 
     assert.deepEqual(result.orphanInProgressBlocked, []);
   });
+
+  // Measured incident: a Complex parent whose children are (Done, Done, To Do, To Do) derives
+  // `In Progress` (parent.ts) with no lock/slot/attempt-dir of its own, since a parent's status is
+  // never written by hand. Step 3c saw the same absence a real orphan leaves and blocked it,
+  // writing a false "orphan" comment on every pass since it was set to `In Progress`.
+  it('does not block a parent In Progress whose status is derived from its children', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [
+        makeTask({ id: 'T-4', status: TASK_STATUS.IN_PROGRESS, updatedAt: OLD_ENOUGH }),
+        makeTask({ id: 'T-4.1', status: TASK_STATUS.DONE, parentId: 'T-4' }),
+        makeTask({ id: 'T-4.2', status: TASK_STATUS.DONE, parentId: 'T-4' }),
+        makeTask({ id: 'T-4.3', status: TASK_STATUS.TO_DO, parentId: 'T-4' }),
+        makeTask({ id: 'T-4.4', status: TASK_STATUS.TO_DO, parentId: 'T-4' }),
+      ],
+      hasAttemptDir: () => false,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.orphanInProgressBlocked, []);
+    assert.deepEqual(
+      collaborators.statusEdits().filter((edit) => edit.id === 'T-4'),
+      [],
+      'a parent must never be moved to Blocked by the orphan sweep — its status is derived, never orphaned',
+    );
+  });
+
+  // Sibling of the test above: a CHILDLESS In Progress task in the exact same state (no lock, no
+  // slot, no attempt dir, stale updated_date) is still a real orphan and must still be blocked —
+  // the parent exemption must not become a blanket exemption.
+  it('still blocks a childless In Progress task in the same state — no regression', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'T-9', status: TASK_STATUS.IN_PROGRESS, updatedAt: OLD_ENOUGH })],
+      hasAttemptDir: () => false,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.orphanInProgressBlocked, ['T-9']);
+    assert.deepEqual(collaborators.statusEdits(), [{ id: 'T-9', status: TASK_STATUS.BLOCKED }]);
+  });
 });
 
 // ── Step 4: manual cancellation — save before kill before release ─────────────
