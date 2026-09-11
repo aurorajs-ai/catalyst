@@ -1,10 +1,10 @@
 ---
 id: T-45
 title: HR-BARRELS-003 misfires on Angular lazy-route imports
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-10 06:55'
-updated_date: '2026-09-10 23:03'
+updated_date: '2026-09-11 06:00'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -143,5 +143,10 @@ AC corregidos 2026-09-11 con el usuario. #2: la redaccion anterior (cero hallazg
 created: 2026-09-10 23:03
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/145 (rama task/T-45 -> main). Commit 427304fae, 25 ficheros. Los 5 criterios marcados con evidencia en las notas.
+---
+
+created: 2026-09-11 06:00
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
