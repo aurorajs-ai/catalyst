@@ -312,6 +312,67 @@ export function followFile(
   return stopPolling;
 }
 
+// ── tailAttemptStream — main()'s live-tail wiring, extracted for direct test coverage ──────────
+
+export interface TailAttemptStreamInput {
+  streamPath: string;
+  /** Whether the task's dispatch lock file is STILL there — passed straight through to `followFile`. */
+  lockExists: () => boolean;
+  /** Called once per rendered line: `console.log` in production, a collector in a test. */
+  out: (line: string) => void;
+  /** Called once, after the final chunk (if any), right before the poll stops. */
+  onExit?: () => void;
+  /** Injected so a test drives the poll tick by hand; defaults to a real `setInterval`. */
+  schedulePoll?: PollScheduler;
+}
+
+/**
+ * `main()`'s live-tail wiring (T-30 AC4), extracted so a test can drive the REAL catch-up + live
+ * loop instead of a hand-copied one: catches up whatever the attempt already produced before this
+ * watcher attached, then follows `streamPath` for further growth, feeding every complete line
+ * through ONE `createLiveRenderer` so the catch-up half and the live half never disagree on state.
+ */
+export function tailAttemptStream(input: TailAttemptStreamInput): void {
+  const { streamPath, lockExists, out, onExit, schedulePoll } = input;
+
+  const renderer = createLiveRenderer();
+  let remainder = '';
+  const renderChunk = (chunk: string): void => {
+    const split = splitCompleteLines(remainder, chunk);
+    remainder = split.remainder;
+    for (const line of split.lines) {
+      if (line.trim().length === 0) {
+        continue;
+      }
+      const rendered = renderer.feed(line);
+      if (rendered !== null) {
+        out(rendered);
+      }
+    }
+  };
+
+  // Catches up whatever the attempt already produced before this watcher attached. Read as a
+  // BUFFER, not a decoded string, so `consumedSize` below is the exact byte count on disk — the
+  // same unit `fs.statSync().size` reports — and never a character count a multi-byte UTF-8
+  // sequence would throw off. That exact count is handed to `followFile` as `initialSize`: a fresh
+  // `fs.statSync` of its own, taken an instant later, would fold in whatever the worker appended
+  // during that instant and never read it (a real risk here — the worker writes `stream.jsonl`
+  // continuously, unlike `run.log`, written once at the very end).
+  let consumedSize = 0;
+  if (fs.existsSync(streamPath)) {
+    const buffer = fs.readFileSync(streamPath);
+    consumedSize = buffer.length;
+    renderChunk(buffer.toString('utf8'));
+  }
+
+  followFile(streamPath, renderChunk, {
+    initialSize: consumedSize,
+    lockExists,
+    onExit,
+    schedulePoll,
+  });
+}
+
 // ── main ────────────────────────────────────────────────────────────────────────
 
 function readSlotRegistry(dispatchDir: string): SlotRegistry {
@@ -368,42 +429,13 @@ function main(): void {
   const streamPath = path.join(taskDir, latest, 'stream.jsonl');
   console.log(`Tailing ${streamPath} ...`);
 
-  const renderer = createLiveRenderer();
-  let remainder = '';
-  const renderChunk = (chunk: string): void => {
-    const split = splitCompleteLines(remainder, chunk);
-    remainder = split.remainder;
-    for (const line of split.lines) {
-      if (line.trim().length === 0) {
-        continue;
-      }
-      const rendered = renderer.feed(line);
-      if (rendered !== null) {
-        console.log(rendered);
-      }
-    }
-  };
-
-  // Catches up whatever the attempt already produced before this watcher attached. Read as a
-  // BUFFER, not a decoded string, so `consumedSize` below is the exact byte count on disk — the
-  // same unit `fs.statSync().size` reports — and never a character count a multi-byte UTF-8
-  // sequence would throw off. That exact count is handed to `followFile` as `initialSize`: a fresh
-  // `fs.statSync` of its own, taken an instant later, would fold in whatever the worker appended
-  // during that instant and never read it (a real risk here — the worker writes `stream.jsonl`
-  // continuously, unlike `run.log`, written once at the very end).
-  let consumedSize = 0;
-  if (fs.existsSync(streamPath)) {
-    const buffer = fs.readFileSync(streamPath);
-    consumedSize = buffer.length;
-    renderChunk(buffer.toString('utf8'));
-  }
-
   // T-8 point 1: stop on our own once the task's lock is gone, instead of polling forever — two
   // watchers were measured six hours orphaned after their task had already finished.
   const lockPath = lockFilePath(dispatchDir, taskId);
-  followFile(streamPath, renderChunk, {
-    initialSize: consumedSize,
+  tailAttemptStream({
+    streamPath,
     lockExists: () => fs.existsSync(lockPath),
+    out: (line) => console.log(line),
     onExit: () => {
       console.log(`\nbacklog:watch: ${taskId}'s lock is gone; the attempt finished.`);
     },
