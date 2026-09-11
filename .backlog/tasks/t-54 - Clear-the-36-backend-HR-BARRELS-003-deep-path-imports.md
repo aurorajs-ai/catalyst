@@ -1,10 +1,10 @@
 ---
 id: T-54
 title: Document or clear the 36 backend HR-BARRELS-004 deep-path imports
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-10 21:45'
-updated_date: '2026-09-11 09:48'
+updated_date: '2026-09-11 09:54'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
