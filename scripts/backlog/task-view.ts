@@ -227,17 +227,23 @@ export function parseFilesToTouch(fullText: string): string[] {
 
 // ── "Test command" convention ─────────────────────────────────────────────────
 
-const TEST_COMMAND_LINE = /^(?:Scoped )?test command:\s*(.+)$/im;
+/**
+ * `[^\S\n]*`, not `\s*`: `\s` matches the newline too, so a line with an EMPTY value ("Test
+ * command:" with nothing after it) let the pattern cross into the description's next non-blank
+ * line and capture THAT as the command — the same defect `Branch:` had before T-15 confined its
+ * value to its own line (`FILES_TO_TOUCH_LINE`, above, uses this same shape).
+ */
+const TEST_COMMAND_LINE = /^(?:Scoped )?test command:[^\S\n]*(.*)$/im;
 
 /**
  * Reads the `catalyst-backlog` skill's "Test command: <cmd>" description line — the command the
- * close's mechanical triad runs — or `null` when the description declares none. Lives here beside
- * `parseFilesToTouch` because both are conventions inside the same `--plain` text, and this module
- * owns that format.
+ * close's mechanical triad runs — or `null` when the description declares none, INCLUDING a line
+ * present but left blank: an empty declaration is "no command declared", never a license to read
+ * whatever text happens to follow it.
  */
 export function parseTestCommand(fullText: string): string | null {
-  const match = TEST_COMMAND_LINE.exec(declarationRegion(fullText));
-  return match ? match[1].trim() : null;
+  const value = TEST_COMMAND_LINE.exec(declarationRegion(fullText))?.[1].trim();
+  return value ? value : null;
 }
 
 // ── Checklists (Acceptance Criteria / Definition of Done) ─────────────────────
