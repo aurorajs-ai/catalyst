@@ -7,9 +7,11 @@
  * tails EXACTLY this rendering, written once to `run.log` per
  * `.backlog/.dispatch/<TASK_ID>/intento-<N>/`).
  *
- * `renderEvent` is exported standalone (not just `renderStream`) so `watch.ts` (task 3.20) can
- * render events as they arrive live, one at a time, without buffering a whole file first — the
- * same function `renderStream` calls per line here.
+ * `renderEvent` is exported standalone (not just `renderStream`) so `createLiveRenderer` below —
+ * and through it, `watch.ts`'s live tail of `stream.jsonl` (T-30) — can render events as they
+ * arrive, one at a time, without buffering a whole file first. It is the SAME function
+ * `renderStream` calls per line here, so a live tail and a post-hoc `run.log` read never disagree
+ * on what a given event renders as.
  *
  * Deliberately noise-reducing: a SUCCESSFUL tool result renders nothing (the preceding tool_use
  * line already says what ran; seeing its own success again adds no information), only an ERRORED
@@ -150,10 +152,13 @@ export function renderEvent(event: unknown, t0: number): string | null {
 
 /**
  * Replays a whole recorded `stream-json` session (one JSON object per line — the raw shape
- * `stream.jsonl` stores) into its ordered human-rendered lines, per design.md's `run.log` (what
- * `pnpm backlog:watch` tails). The session's start time (`t0`) is taken from the first line that
- * carries a parseable `timestamp`; an unparseable line is skipped rather than aborting the whole
- * replay (a `run.log` should not go blank because one line was truncated mid-write).
+ * `stream.jsonl` stores) into its ordered human-rendered lines, per design.md's `run.log` — the
+ * final, whole-session artifact `sink.finish()` (`attempt.ts`) writes once, at the end of an
+ * attempt. `pnpm backlog:watch` no longer replays this batch form while a worker is running (see
+ * `createLiveRenderer` below); it still applies here, to `run.log`, and to any offline replay of a
+ * recorded session. The session's start time (`t0`) is taken from the first line that carries a
+ * parseable `timestamp`; an unparseable line is skipped rather than aborting the whole replay (a
+ * `run.log` should not go blank because one line was truncated mid-write).
  */
 export function renderStream(lines: readonly string[]): string[] {
   const events = lines
@@ -183,6 +188,50 @@ function findSessionStart(events: readonly unknown[]): number {
     }
   }
   return Date.now();
+}
+
+// ── createLiveRenderer — the incremental counterpart `watch.ts` feeds live ────────
+
+export interface LiveRenderer {
+  /**
+   * Feeds one raw `stream.jsonl` line (already split off its trailing newline). Returns the
+   * rendered line via `renderEvent`, or `null` when the event is silent or the line does not
+   * parse as JSON — same tolerance `renderStream` has for a line truncated mid-write.
+   */
+  feed: (line: string) => string | null;
+}
+
+/**
+ * Builds a `renderEvent`-based renderer for `pnpm backlog:watch`'s live tail of `stream.jsonl`
+ * (T-30): each new line is rendered the instant it arrives, at O(1) cost per line — unlike
+ * `renderStream`, it never re-renders the lines collected so far. `t0` is carried in closure state
+ * and set once, from the first fed line whose `timestamp` parses — the same rule `findSessionStart`
+ * applies to a whole recorded session, just derived incrementally instead of by scanning ahead.
+ */
+export function createLiveRenderer(): LiveRenderer {
+  let t0: number | null = null;
+  return {
+    feed: (line) => {
+      let event: unknown;
+      try {
+        event = JSON.parse(line);
+      } catch {
+        return null;
+      }
+      if (t0 === null && isRecord(event) && typeof event.timestamp === 'string') {
+        const parsed = Date.parse(event.timestamp);
+        if (!Number.isNaN(parsed)) {
+          t0 = parsed;
+        }
+      }
+      // `t0 ?? Date.now()`: the fallback never actually shapes a rendered line. `elapsedLabel`
+      // (the only reader of `t0`) returns '+?s' on its OWN whenever `event.timestamp` itself fails
+      // to parse — and that is the ONLY case `t0` can still be `null` here, since a parseable
+      // timestamp on THIS event would already have set it, just above. A real `number` is required
+      // by `renderEvent`'s signature regardless, so the fallback stays for that, not for its value.
+      return renderEvent(event, t0 ?? Date.now());
+    },
+  };
 }
 
 // ── classifyStreamOutcome — terminal-outcome classification for `entry.ts`/`close.ts` ──────

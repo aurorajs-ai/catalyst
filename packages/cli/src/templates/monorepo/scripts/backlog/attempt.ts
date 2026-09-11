@@ -7,8 +7,10 @@
  *
  *   - `countAttempts` is where guard 5's attempt cap gets its number — no directories means the
  *     cap can never fire, and a task retries forever;
- *   - `pnpm backlog:watch <id>` tails `run.log` LIVE, which is why `createAttemptDir` runs before
- *     the worker starts rather than when the close writes its logs;
+ *   - `pnpm backlog:watch <id>` tails `stream.jsonl` LIVE (`watch.ts`, T-30), rendering each new
+ *     line through the same `renderEvent` `run.log` uses — which is why `createAttemptDir` runs
+ *     before the worker starts rather than when the close writes its logs: the directory must exist
+ *     for a watcher to find it, well before the first line ever arrives;
  *   - a retry's prompt reads the prior attempt's `review.md` (`prompt.ts`'s `RetryContext`), so a
  *     second attempt does not repeat the mistake the reviewer already named.
  *

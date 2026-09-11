@@ -21,7 +21,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { classifyStreamOutcome, extractResultText, planKindForOutcome, renderEvent, renderStream, STREAM_OUTCOME } from './render.js';
+import {
+  classifyStreamOutcome,
+  createLiveRenderer,
+  extractResultText,
+  planKindForOutcome,
+  renderEvent,
+  renderStream,
+  STREAM_OUTCOME,
+} from './render.js';
 
 const FIXTURE_PATH = path.join(import.meta.dirname, '__fixtures__', 'stream-success.jsonl');
 
@@ -169,6 +177,66 @@ describe('renderStream', () => {
   it('skips unparseable lines instead of throwing', () => {
     const lines = ['not json at all', ...readFixtureLines().slice(0, 3)];
     assert.doesNotThrow(() => renderStream(lines));
+  });
+});
+
+// ── createLiveRenderer: the incremental renderer `watch.ts` feeds one line at a time ──
+//
+// T-30: `pnpm backlog:watch <id>` must show new lines AS the worker produces them, tailing
+// `stream.jsonl` instead of waiting for `run.log` (written once, at the very end, by
+// `sink.finish()`). `createLiveRenderer` is the piece that makes that cost O(1) per line: it
+// keeps `t0` in closure state and renders one event at a time, rather than `renderStream`'s
+// batch replay — a per-line write must never re-render the whole session collected so far.
+
+describe('createLiveRenderer', () => {
+  it('renders the SAME lines as a batch renderStream, fed one at a time', () => {
+    const lines = readFixtureLines();
+    const renderer = createLiveRenderer();
+    const fed = lines.map((line) => renderer.feed(line)).filter((line): line is string => line !== null);
+    assert.deepEqual(fed, renderStream(lines));
+  });
+
+  it('derives t0 from the first line carrying a parseable timestamp, like renderStream', () => {
+    const renderer = createLiveRenderer();
+    // No timestamp at all: silent event, t0 still unset.
+    assert.equal(renderer.feed(JSON.stringify({ type: 'system', subtype: 'init' })), null);
+    const first = renderer.feed(
+      JSON.stringify({
+        type: 'assistant',
+        timestamp: '2026-09-04T20:08:41.000Z',
+        message: { content: [{ type: 'tool_use', name: 'Read', input: {} }] },
+      }),
+    );
+    assert.match(first as string, /^\+0s/);
+    const second = renderer.feed(
+      JSON.stringify({
+        type: 'assistant',
+        timestamp: '2026-09-04T20:08:53.000Z', // 12s after the first event, which set t0
+        message: { content: [{ type: 'tool_use', name: 'Read', input: {} }] },
+      }),
+    );
+    assert.match(second as string, /^\+12s/);
+  });
+
+  it('returns null for a line that fails to parse as JSON, without throwing', () => {
+    const renderer = createLiveRenderer();
+    assert.doesNotThrow(() => {
+      assert.equal(renderer.feed('not json at all'), null);
+    });
+  });
+
+  it('keeps rendering later valid lines after an unparseable one', () => {
+    const renderer = createLiveRenderer();
+    renderer.feed('not json at all');
+    const line = renderer.feed(
+      JSON.stringify({
+        type: 'assistant',
+        timestamp: '2026-09-04T20:08:41.000Z',
+        message: { content: [{ type: 'text', text: 'still works' }] },
+      }),
+    );
+    assert.ok(line);
+    assert.match(line as string, /still works/);
   });
 });
 
