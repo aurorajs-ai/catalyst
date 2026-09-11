@@ -1,10 +1,10 @@
 ---
 id: T-55
 title: Clear the 14 frontend HR-BARRELS-003 deep-path imports
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-10 21:45'
-updated_date: '2026-09-10 22:25'
+updated_date: '2026-09-11 06:01'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -56,3 +56,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1) Medir hr:lint-barrels para confirmar los 14 hallazgos. 2) Delegar a un sub-agente la corrección: exportar cada asset desde el index.ts del módulo destino (o <bc>/shared) y cambiar el import a la forma de barrel, sin tocar ningún import() de ruta lazy. 3) Ejecutar pnpm --filter aurora-front test. 4) Revisar con /code-review (gate Medium, path directo). 5) Verificar pnpm hr:lint-barrels en cero y marcar los criterios de aceptación con evidencia.
+<!-- SECTION:PLAN:END -->
