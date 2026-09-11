@@ -17,7 +17,7 @@ references:
   - .backlog/docs/PRD-RELACIONES-CRUZADAS.md
 priority: medium
 type: enhancement
-ordinal: 30000
+ordinal: 20968.75
 ---
 
 ## Description

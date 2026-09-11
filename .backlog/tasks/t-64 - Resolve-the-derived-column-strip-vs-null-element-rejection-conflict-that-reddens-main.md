@@ -19,7 +19,7 @@ references:
   - T-54
 priority: high
 type: bug
-ordinal: 65000
+ordinal: 9500
 ---
 
 ## Description

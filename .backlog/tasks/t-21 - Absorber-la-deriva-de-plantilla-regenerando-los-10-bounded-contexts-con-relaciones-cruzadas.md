@@ -20,7 +20,7 @@ references:
   - openspec/changes/generate-cross-bc-drizzle-relations
 priority: medium
 type: chore
-ordinal: 29000
+ordinal: 20875
 ---
 
 ## Description
