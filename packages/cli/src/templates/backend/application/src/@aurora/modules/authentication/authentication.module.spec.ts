@@ -13,22 +13,19 @@
  */
 
 // Mock the ESM-importing adapter BEFORE any module imports run.
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return {
-          jwtFromRequest: () => null,
-          secretOrKey: 'mock',
-        };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
+jest.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
+  AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
+    getPassportOptions() {
+      return {
+        jwtFromRequest: () => null,
+        secretOrKey: 'mock',
+      };
+    }
+    validate(): Promise<Record<string, never>> {
+      return Promise.resolve({});
+    }
+  },
+}));
 
 import { CacheModule } from '@nestjs/cache-manager';
 import { ConfigModule } from '@nestjs/config';

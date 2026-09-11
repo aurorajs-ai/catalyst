@@ -7,7 +7,7 @@ import {
   type IAuthenticationStrategy,
 } from '../../domain/ports';
 import { resolveAuthenticationMode } from '../../domain/resolve-authentication-mode';
-import { AuroraHubConsumerAdapter } from '../strategies/aurora-hub/aurora-hub-consumer.adapter';
+import { AuroraHubConsumerAdapter } from '../strategies/aurora-hub';
 import { LocalProviderAdapter } from '../strategies/local-provider/local-provider.adapter';
 
 /**
