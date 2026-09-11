@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { createLiveRenderer, renderStream } from './render.js';
+import { renderStream } from './render.js';
 import { LANE, type DispatchLock, type SlotInfo } from './types.js';
 import {
   buildSlotsTable,
@@ -24,6 +24,7 @@ import {
   latestAttemptDirName,
   readNewBytes,
   splitCompleteLines,
+  tailAttemptStream,
   type PollScheduler,
 } from './watch.js';
 
@@ -411,35 +412,26 @@ describe('followFile', () => {
   });
 });
 
-// ── `main()`'s live-tail wiring, exercised end to end (T-30 AC4) ─────────────────
+// ── `tailAttemptStream` — `main()`'s live-tail wiring, exercised end to end (T-30 AC4) ──────────
 //
 // tasks.md 3.20's old manual check copied a whole RECORDED fixture into `run.log` and watched it
 // stream — that proves a static file can be tailed, never that growth is visible WHILE it happens.
-// This test drives a REAL file through several REAL `fs.appendFileSync` writes, one poll tick after
-// each — the exact wiring `main()` uses (`splitCompleteLines` + `createLiveRenderer` feeding
-// `followFile`'s chunks) — and checks two things a copied fixture cannot: (1) an event is rendered
-// after its OWN write, before any later one exists, and (2) the accumulated live output matches
-// `renderStream`'s batch replay of the same final content exactly, so a live tail and the eventual
-// `run.log` never disagree.
+// These tests drive `tailAttemptStream` directly — the SAME function `main()` calls, not a
+// hand-copied loop — so editing `main()`'s wiring cannot leave a copy behind for the test to keep
+// protecting instead.
 
 describe("main()'s live-tail wiring over a growing stream.jsonl", () => {
   it('renders each event as its own line completes, matching a batch renderStream of the final content', () => {
     const filePath = tempLogPath('stream.jsonl');
     const scheduler = manualScheduler();
-    const renderer = createLiveRenderer();
-    let remainder = '';
     const rendered: string[] = [];
-    const onChunk = (chunk: string): void => {
-      const split = splitCompleteLines(remainder, chunk);
-      remainder = split.remainder;
-      for (const line of split.lines) {
-        if (line.trim().length === 0) continue;
-        const out = renderer.feed(line);
-        if (out !== null) rendered.push(out);
-      }
-    };
 
-    followFile(filePath, onChunk, { lockExists: () => true, schedulePoll: scheduler.schedulePoll });
+    tailAttemptStream({
+      streamPath: filePath,
+      lockExists: () => true,
+      out: (line) => rendered.push(line),
+      schedulePoll: scheduler.schedulePoll,
+    });
 
     const firstEvent = JSON.stringify({
       type: 'assistant',
@@ -458,6 +450,49 @@ describe("main()'s live-tail wiring over a growing stream.jsonl", () => {
     fs.appendFileSync(filePath, `${secondEvent}\n`);
     scheduler.tick();
 
+    assert.equal(rendered.length, 2);
+    assert.match(rendered[1], /^result success/);
+
+    const finalLines = fs
+      .readFileSync(filePath, 'utf8')
+      .split('\n')
+      .filter((line) => line.trim() !== '');
+    assert.deepEqual(rendered, renderStream(finalLines));
+  });
+
+  // AC3: the common real-use path — a watcher attaches MINUTES into a live dispatch, when
+  // `stream.jsonl` already holds lines. `tailAttemptStream`'s catch-up read must render those
+  // pre-existing lines exactly once, and the `initialSize` it hands `followFile` must make the
+  // first live tick pick up ONLY what was appended afterwards — never re-reading the catch-up
+  // bytes (a duplicate) and never skipping the boundary between them (a gap).
+  it('catches up pre-existing lines once, then tails appended lines with none duplicated or skipped', () => {
+    const filePath = tempLogPath('stream.jsonl');
+    const firstEvent = JSON.stringify({
+      type: 'assistant',
+      timestamp: '2026-09-11T10:00:00.000Z',
+      message: { content: [{ type: 'tool_use', name: 'Read', input: { file_path: 'a.ts' } }] },
+    });
+    fs.writeFileSync(filePath, `${firstEvent}\n`);
+
+    const scheduler = manualScheduler();
+    const rendered: string[] = [];
+
+    tailAttemptStream({
+      streamPath: filePath,
+      lockExists: () => true,
+      out: (line) => rendered.push(line),
+      schedulePoll: scheduler.schedulePoll,
+    });
+
+    // The catch-up read runs synchronously, before any poll tick.
+    assert.equal(rendered.length, 1);
+    assert.match(rendered[0], /Read/);
+
+    const secondEvent = JSON.stringify({ type: 'result', subtype: 'success', num_turns: 1 });
+    fs.appendFileSync(filePath, `${secondEvent}\n`);
+    scheduler.tick();
+
+    // Exactly one more line — the appended one, never the pre-existing line again.
     assert.equal(rendered.length, 2);
     assert.match(rendered[1], /^result success/);
 
