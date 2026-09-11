@@ -1,16 +1,10 @@
 import { BillerBillingRunStageStageEnum, BillerRemittanceStatusEnum } from '@api/graphql';
-// Deep import, NOT the `@app/biller/billing-run-error` barrel: billing-run-error's own field-schema
-// (`billing-run-error/domain/biller-billing-run-error.field-schema.ts:5`) imports
-// `@app/biller/billing-run` back, and this service is reachable from billing-run's own barrel graph
-// (via `.../cancel-billing-run/...handler.ts` → `@app/biller/billing-run/shared`) — same DI-cycle
-// boot-failure family as the billing-period deep import in `biller-billing-run-rollup.service.ts`.
+// Deep import, NOT the `@app/biller/billing-run-error` barrel: `billing-run-error/domain/biller-billing-run-error.field-schema.ts:5`
+// imports `@app/biller/billing-run` back — same DI-cycle boot-failure family, see
+// `biller-billing-run-rollup.service.ts`.
 import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error/application/get/biller-get-billing-run-errors.service';
-// NOTE (pre-existing, not touched by this task): the invoice/remittance barrel imports below
-// predate T-54 and carry the SAME field-schema back-import risk as the billing-run-error import
-// above — see `invoice/domain/biller-invoice.field-schema.ts:5` and
-// `remittance/domain/biller-remittance.field-schema.ts:5`. Left as-is: they are already barrel-form
-// (nothing for HR-BARRELS-004 to flag) and reverting pre-existing, apparently-working code is out
-// of this task's scope.
+// Barrel imports below carry the same field-schema back-import risk as above
+// (`invoice/domain/biller-invoice.field-schema.ts:5`, `remittance/domain/biller-remittance.field-schema.ts:5`), unverified.
 import { BillerFindInvoiceByIdService, BillerUpdateInvoicesService } from '@app/biller/invoice';
 import {
   BillerCreateRemittanceService,

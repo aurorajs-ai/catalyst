@@ -1,11 +1,7 @@
 import { BillerBillingRunStageStageEnum } from '@api/graphql';
-// Deep import, NOT the `@app/biller/billing-run-stage` barrel: this service is reachable from
-// billing-run's own barrel graph (via `.../cancel-billing-run/...handler.ts` →
-// `@app/biller/billing-run/shared`), and
-// `billing-run-stage/domain/biller-billing-run-stage.field-schema.ts:5` imports
-// `@app/biller/billing-run` back — importing the billing-run-stage BARREL here would close that
-// cycle. Same DI-cycle boot-failure family documented at `biller-billing-run-rollup.service.ts`'s
-// billing-period import.
+// Deep import, NOT the `@app/biller/billing-run-stage` barrel: `billing-run-stage/domain/biller-billing-run-stage.field-schema.ts:5`
+// imports `@app/biller/billing-run` back — same DI-cycle boot-failure family, see
+// `biller-billing-run-rollup.service.ts`.
 import { BillerCreateBillingRunStageService } from '@app/biller/billing-run-stage/application/create/biller-create-billing-run-stage.service';
 import { BillerFindBillingRunStageService } from '@app/biller/billing-run-stage/application/find/biller-find-billing-run-stage.service';
 import { BillerUpdateAndIncrementBillingRunStagesService } from '@app/biller/billing-run-stage/application/update/biller-update-and-increment-billing-run-stages.service';
