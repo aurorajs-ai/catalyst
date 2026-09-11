@@ -6,7 +6,8 @@
     "ANTHROPIC_MODEL": "qwen/qwen3.8-27b",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "qwen/qwen3.8-27b",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "qwen/qwen3.8-27b",
-    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "qwen/qwen3.8-27b"
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "qwen/qwen3.8-27b",
+    "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "48896"
   },
   "permissions": {
     "allow": [
