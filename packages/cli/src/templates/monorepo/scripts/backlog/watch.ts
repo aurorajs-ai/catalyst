@@ -1,40 +1,54 @@
 /**
- * watch.ts — `pnpm backlog:watch [id]`: tails a running task's human-rendered log, or (with no
- * id) lists busy dispatch slots.
+ * watch.ts — `pnpm backlog:watch [id]`: tails a running task's human-rendered log LIVE, or (with
+ * no id) lists busy dispatch slots.
  *
  * Implements `specs/backlog-task-dispatcher/spec.md` — "Observability of running and busy dispatch
- * state" (`pnpm backlog:watch T-12` streams that attempt's rendered log; `pnpm backlog:watch`
- * with no id lists busy slots from `slots.json`). Reads only — never writes board state, a lock,
- * or a slot; a pure spectator over `.backlog/.dispatch/`.
+ * state" (`pnpm backlog:watch T-12` streams that attempt's rendered log AS THE WORKER PRODUCES IT;
+ * `pnpm backlog:watch` with no id lists busy slots from `slots.json`). Reads only — never writes
+ * board state, a lock, or a slot; a pure spectator over `.backlog/.dispatch/`.
+ *
+ * T-30: the tailed file is `stream.jsonl`, the raw event log `attempt.ts`'s sink appends to as the
+ * worker runs, never `run.log` — `run.log` is the whole-session artifact `sink.finish()` writes
+ * ONCE, at the very end of the attempt, so a watcher tailing it saw nothing until the worker was
+ * already done. `main` renders each newly-completed line through `createLiveRenderer` (render.ts) —
+ * the SAME `renderEvent` `run.log` is built from, so a live tail and the final `run.log` read never
+ * disagree — at O(1) cost per line, never re-rendering the session collected so far. A poll tick can
+ * land mid-write and hand a partial trailing line; `splitCompleteLines` is the pure step that holds
+ * that partial segment back as `remainder` until the next chunk completes it, so the renderer only
+ * ever sees whole JSON lines.
  *
  * The pure helpers (`latestAttemptDirName`, `buildSlotsTable`, `formatSlotsTable`, `readNewBytes`,
- * `followTick`) are unit-tested in `watch.test.ts`. So is the poll-scheduling glue in `followFile`
- * itself — the stop-on-lock-disappearance loop, its `onExit` callback, and the default "no
- * `lockExists` option means never stop" behaviour — via an injectable `schedulePoll` (mirrors
- * `attempt.ts`'s `HeartbeatScheduler`) that lets a test drive one tick by hand instead of waiting on
- * a real interval. Only `main`'s argv parsing and console wiring are still verified manually per
- * tasks.md 3.20 — copy a recorded fixture into a temp `.backlog/.dispatch/<id>/intento-1/run.log`
- * and watch new lines stream as the file grows.
+ * `splitCompleteLines`, `followTick`) are unit-tested in `watch.test.ts`. So is the poll-scheduling
+ * glue in `followFile` itself — the stop-on-lock-disappearance loop, its `onExit` callback, and the
+ * default "no `lockExists` option means never stop" behaviour — via an injectable `schedulePoll`
+ * (mirrors `attempt.ts`'s `HeartbeatScheduler`) that lets a test drive one tick by hand instead of
+ * waiting on a real interval. Per T-30 AC4, `watch.test.ts`'s live-tail wiring test drives a REAL,
+ * growing file through several REAL `fs.appendFileSync` writes with polling ticks between them,
+ * proving an event renders after its OWN write, before any later one exists — the fixture-replay
+ * check tasks.md 3.20 used before `stream.jsonl` was tailed only ever copied a WHOLE recorded
+ * session into `run.log` at once, which proves nothing about whether growth is visible WHILE the
+ * worker still runs. `main`'s argv parsing and its `console`/`process.stdout` wiring to the real
+ * filesystem remain unverified by an automated test, same as before this change.
  *
  * T-8 point 1: `followFile` used to be a bare `setInterval` with no exit condition at all — two
  * watchers were measured six hours orphaned after their task's dispatch had already finished,
  * because nothing ever told the poller to stop. It now stops on its own once the task's lock file
  * (`locks/<TASK_ID>.json`) disappears — the close removes it as its very last step (`releaseLock`,
  * `entry.ts`), so "the lock is gone" means "there is nothing left to tail" — but it flushes
- * whatever `run.log` holds at THAT tick before stopping: a watcher that noticed the lock was gone
- * and exited without reading the file's final growth would lose exactly the tail of the log, which
- * is where a failure's explanation usually lives. `followTick` is the pure step that makes both
- * halves — "read what's new" and "stop after this read" — one atomic decision instead of two racy
- * ones.
+ * whatever `stream.jsonl` holds at THAT tick before stopping: a watcher that noticed the lock was
+ * gone and exited without reading the file's final growth would lose exactly the tail of the
+ * stream, which is where a failure's explanation usually lives. `followTick` is the pure step that
+ * makes both halves — "read what's new" and "stop after this read" — one atomic decision instead of
+ * two racy ones.
  *
- * T-8 defect 9 (2026-09-08 hardening): a missing `run.log` used to make a tick bail out via
+ * T-8 defect 9 (2026-09-08 hardening): a missing tailed file used to make a tick bail out via
  * `catch { return; }` BEFORE `followTick` — and therefore `lockExists` — was ever consulted.
- * `run.log` is written exactly once, by `sink.finish()` (`attempt.ts`), and two paths remove the
- * lock without ever calling it: `abortDispatch` (`entry.ts`) and the maintenance dead-worker sweep.
- * A watcher started on a task whose dispatch aborts before the worker ever streamed a line — a
- * failed `pnpm install`, say — therefore polled forever, the exact six-hour orphan AC1 exists to
- * kill. A missing file now reads as "no growth" instead of skipping the tick, so the lock is still
- * checked and the watcher still stops.
+ * `stream.jsonl` is created lazily, by the first `appendStreamLine` call (`attempt.ts`'s sink), so a
+ * task whose dispatch aborts before the worker ever streamed a line — a failed `pnpm install`, say —
+ * never creates it at all; two paths remove the lock without the worker ever emitting anything:
+ * `abortDispatch` (`entry.ts`) and the maintenance dead-worker sweep. Such a watcher therefore
+ * polled forever, the exact six-hour orphan AC1 exists to kill. A missing file now reads as "no
+ * growth" instead of skipping the tick, so the lock is still checked and the watcher still stops.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,6 +56,7 @@ import { fileURLToPath } from 'node:url';
 import { findRepoRoot } from '../_catalog-runtime/repo-root.js';
 import { ATTEMPT_DIR_PATTERN } from './attempt.js';
 import { resolveContext } from './entry.js';
+import { createLiveRenderer } from './render.js';
 import { lockFilePath } from './slots.js';
 import type { DispatchLock, SlotInfo, SlotRegistry } from './types.js';
 
@@ -138,6 +153,28 @@ export function readNewBytes(input: ReadNewBytesInput): ReadNewBytesResult {
   return { content: input.readRange(input.previousSize), newSize: input.currentSize };
 }
 
+// ── splitCompleteLines — line-buffering a JSONL file's live growth ──────────────
+
+export interface SplitCompleteLinesResult {
+  /** Every newline-terminated line completed by this chunk, in order. */
+  lines: string[];
+  /** The trailing partial line (no newline yet), carried into the next call as its first argument. */
+  remainder: string;
+}
+
+/**
+ * Splits `remainder + chunk` into complete lines and a new remainder — the pure step behind
+ * tailing `stream.jsonl` live (T-30): a poll tick can land mid-write, handing `followFile`'s chunk a
+ * partial trailing JSON line `JSON.parse` cannot handle yet. Holding that partial segment back
+ * until the next chunk completes it is what lets `createLiveRenderer` (render.ts) only ever see
+ * whole lines, exactly as `renderStream`'s batch replay does.
+ */
+export function splitCompleteLines(remainder: string, chunk: string): SplitCompleteLinesResult {
+  const parts = (remainder + chunk).split('\n');
+  const newRemainder = parts.pop() ?? '';
+  return { lines: parts, remainder: newRemainder };
+}
+
 export interface FollowTickInput {
   previousSize: number;
   currentSize: number;
@@ -151,11 +188,11 @@ export interface FollowTickResult {
   newSize: number;
   /**
    * True once this tick has both read whatever growth there was AND found the lock gone — the
-   * caller stops polling AFTER this tick, never instead of it. `attempt.ts`'s `finish()` renders
-   * the whole `run.log` and `entry.ts`'s close removes the lock only at the very end, once the
-   * slot is released or held (`stopHeartbeat`) — so by the time the lock disappears, the file
-   * already holds everything there is to hold, and this same tick's `readNewBytes` step is what
-   * catches it.
+   * caller stops polling AFTER this tick, never instead of it. `stream.jsonl` gets its last line
+   * appended before `attempt.ts`'s `finish()` returns, and `entry.ts`'s close removes the lock only
+   * at the very end, once the slot is released or held (`stopHeartbeat`) — so by the time the lock
+   * disappears, the tailed file already holds everything there is to hold, and this same tick's
+   * `readNewBytes` step is what catches it.
    */
   done: boolean;
 }
@@ -197,6 +234,16 @@ export interface FollowFileOptions {
   onExit?: () => void;
   /** Injected so tests drive the poll tick by hand; defaults to a real `setInterval`. */
   schedulePoll?: PollScheduler;
+  /**
+   * The byte count a caller has ALREADY consumed (e.g. a catch-up read done before calling
+   * `followFile`), used as `previousSize` instead of `followFile`'s own initial `fs.statSync`.
+   * Without this, a caller who reads existing content first and only then calls `followFile` leaves
+   * a window between that read and `followFile`'s own stat — on a file another process keeps
+   * appending to (unlike a `run.log` written once, at the very end), bytes written inside that
+   * window are folded into the fresh stat's `previousSize` as if already consumed and are never
+   * read at all. Passing the caller's own consumed length closes the window instead of narrowing it.
+   */
+  initialSize?: number;
 }
 
 /**
@@ -212,10 +259,14 @@ export function followFile(
   const pollMs = options.pollMs ?? DEFAULT_POLL_MS;
   const schedulePoll = options.schedulePoll ?? defaultSchedulePoll;
   let previousSize = 0;
-  try {
-    previousSize = fs.statSync(filePath).size;
-  } catch {
-    previousSize = 0;
+  if (options.initialSize !== undefined) {
+    previousSize = options.initialSize;
+  } else {
+    try {
+      previousSize = fs.statSync(filePath).size;
+    } catch {
+      previousSize = 0;
+    }
   }
 
   const stopPolling = schedulePoll(() => {
@@ -223,12 +274,13 @@ export function followFile(
     try {
       currentSize = fs.statSync(filePath).size;
     } catch {
-      // T-8 defect 9: the file may not exist YET (attempt just started), or may never exist AT
+      // T-8 defect 9: the file may not exist YET (attempt just started; `stream.jsonl` is created
+      // lazily by the FIRST `appendStreamLine` call in `attempt.ts`'s sink), or may never exist AT
       // ALL — `abortDispatch` (entry.ts) and the maintenance dead-worker sweep both remove the
-      // task's lock without ever calling `sink.finish()` (attempt.ts), the only thing that writes
-      // `run.log`. Treat a missing file as "no growth" rather than skipping the tick, so
-      // `lockExists` below is still consulted this tick — otherwise a watcher whose target file
-      // never appears polls forever even after the lock (and the task) is long gone.
+      // task's lock without the worker ever emitting a line. Treat a missing file as "no growth"
+      // rather than skipping the tick, so `lockExists` below is still consulted this tick —
+      // otherwise a watcher whose target file never appears polls forever even after the lock (and
+      // the task) is long gone.
       currentSize = previousSize;
     }
     const result = followTick({
@@ -310,16 +362,47 @@ function main(): void {
     return;
   }
 
-  const runLog = path.join(taskDir, latest, 'run.log');
-  console.log(`Tailing ${runLog} ...`);
-  if (fs.existsSync(runLog)) {
-    process.stdout.write(fs.readFileSync(runLog, 'utf8'));
+  // T-30: tails `stream.jsonl` LIVE, one raw event at a time, through `createLiveRenderer` — the
+  // same `renderEvent` `run.log` is built from — instead of waiting for `run.log`, which
+  // `sink.finish()` (attempt.ts) only writes once, at the very end of the attempt.
+  const streamPath = path.join(taskDir, latest, 'stream.jsonl');
+  console.log(`Tailing ${streamPath} ...`);
+
+  const renderer = createLiveRenderer();
+  let remainder = '';
+  const renderChunk = (chunk: string): void => {
+    const split = splitCompleteLines(remainder, chunk);
+    remainder = split.remainder;
+    for (const line of split.lines) {
+      if (line.trim().length === 0) {
+        continue;
+      }
+      const rendered = renderer.feed(line);
+      if (rendered !== null) {
+        console.log(rendered);
+      }
+    }
+  };
+
+  // Catches up whatever the attempt already produced before this watcher attached. Read as a
+  // BUFFER, not a decoded string, so `consumedSize` below is the exact byte count on disk — the
+  // same unit `fs.statSync().size` reports — and never a character count a multi-byte UTF-8
+  // sequence would throw off. That exact count is handed to `followFile` as `initialSize`: a fresh
+  // `fs.statSync` of its own, taken an instant later, would fold in whatever the worker appended
+  // during that instant and never read it (a real risk here — the worker writes `stream.jsonl`
+  // continuously, unlike `run.log`, written once at the very end).
+  let consumedSize = 0;
+  if (fs.existsSync(streamPath)) {
+    const buffer = fs.readFileSync(streamPath);
+    consumedSize = buffer.length;
+    renderChunk(buffer.toString('utf8'));
   }
 
   // T-8 point 1: stop on our own once the task's lock is gone, instead of polling forever — two
   // watchers were measured six hours orphaned after their task had already finished.
   const lockPath = lockFilePath(dispatchDir, taskId);
-  followFile(runLog, (chunk) => process.stdout.write(chunk), {
+  followFile(streamPath, renderChunk, {
+    initialSize: consumedSize,
     lockExists: () => fs.existsSync(lockPath),
     onExit: () => {
       console.log(`\nbacklog:watch: ${taskId}'s lock is gone; the attempt finished.`);

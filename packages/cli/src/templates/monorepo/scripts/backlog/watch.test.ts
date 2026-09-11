@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import { createLiveRenderer, renderStream } from './render.js';
 import { LANE, type DispatchLock, type SlotInfo } from './types.js';
 import {
   buildSlotsTable,
@@ -22,6 +23,7 @@ import {
   formatSlotsTable,
   latestAttemptDirName,
   readNewBytes,
+  splitCompleteLines,
   type PollScheduler,
 } from './watch.js';
 
@@ -240,6 +242,35 @@ describe('followTick', () => {
   });
 });
 
+// ── splitCompleteLines (T-30: line-buffering `stream.jsonl`'s live growth) ───────
+//
+// `stream.jsonl` grows by whole JSON lines, but a poll tick can land mid-write and hand
+// `followFile`'s chunk a partial trailing line. `splitCompleteLines` is the pure step that holds
+// that partial segment back as `remainder` until the next chunk completes it, so `createLiveRenderer`
+// (render.ts) is never fed a line `JSON.parse` cannot handle just because it was read too early.
+
+describe('splitCompleteLines', () => {
+  it('splits a chunk with a trailing newline into complete lines, remainder empty', () => {
+    const result = splitCompleteLines('', 'a\nb\n');
+    assert.deepEqual(result, { lines: ['a', 'b'], remainder: '' });
+  });
+
+  it('keeps a partial last line as remainder when the chunk has no trailing newline', () => {
+    const result = splitCompleteLines('', 'a\nb\npartial');
+    assert.deepEqual(result, { lines: ['a', 'b'], remainder: 'partial' });
+  });
+
+  it('prepends the carried-over remainder before splitting the new chunk', () => {
+    const result = splitCompleteLines('par', 'tial\nnext\n');
+    assert.deepEqual(result, { lines: ['partial', 'next'], remainder: '' });
+  });
+
+  it('returns no complete lines when the chunk carries no newline at all', () => {
+    const result = splitCompleteLines('so ', 'far no newline');
+    assert.deepEqual(result, { lines: [], remainder: 'so far no newline' });
+  });
+});
+
 // ── followFile (T-8 defects 9 and 10: the poll-scheduling glue itself) ────────
 
 /**
@@ -343,6 +374,27 @@ describe('followFile', () => {
     assert.equal(scheduler.stopCallCount, 0);
   });
 
+  it('uses options.initialSize as previousSize instead of its own stat, closing the catch-up race (T-30)', () => {
+    // Simulates a caller that already consumed 6 bytes ("first\n") via its own catch-up read, THEN
+    // — before followFile ever gets to run, exactly the race window a fresh internal stat cannot
+    // see around — a second process appends more. A followFile that stat'd the file itself at
+    // construction would read the CURRENT (post-append) size as its baseline and never surface the
+    // append at all; only trusting the caller's own count with `initialSize` catches it.
+    const filePath = tempLogPath('stream.jsonl');
+    fs.writeFileSync(filePath, 'first\n');
+    fs.appendFileSync(filePath, 'second\n');
+    const scheduler = manualScheduler();
+    const chunks: string[] = [];
+    followFile(filePath, (chunk) => chunks.push(chunk), {
+      initialSize: 6,
+      schedulePoll: scheduler.schedulePoll,
+    });
+
+    scheduler.tick();
+
+    assert.deepEqual(chunks, ['second\n']);
+  });
+
   it('keeps polling (never calls the stop function) while the lock is still there', () => {
     const filePath = tempLogPath('run.log');
     fs.writeFileSync(filePath, 'a');
@@ -356,5 +408,63 @@ describe('followFile', () => {
     scheduler.tick();
 
     assert.equal(scheduler.stopCallCount, 0);
+  });
+});
+
+// ── `main()`'s live-tail wiring, exercised end to end (T-30 AC4) ─────────────────
+//
+// tasks.md 3.20's old manual check copied a whole RECORDED fixture into `run.log` and watched it
+// stream — that proves a static file can be tailed, never that growth is visible WHILE it happens.
+// This test drives a REAL file through several REAL `fs.appendFileSync` writes, one poll tick after
+// each — the exact wiring `main()` uses (`splitCompleteLines` + `createLiveRenderer` feeding
+// `followFile`'s chunks) — and checks two things a copied fixture cannot: (1) an event is rendered
+// after its OWN write, before any later one exists, and (2) the accumulated live output matches
+// `renderStream`'s batch replay of the same final content exactly, so a live tail and the eventual
+// `run.log` never disagree.
+
+describe("main()'s live-tail wiring over a growing stream.jsonl", () => {
+  it('renders each event as its own line completes, matching a batch renderStream of the final content', () => {
+    const filePath = tempLogPath('stream.jsonl');
+    const scheduler = manualScheduler();
+    const renderer = createLiveRenderer();
+    let remainder = '';
+    const rendered: string[] = [];
+    const onChunk = (chunk: string): void => {
+      const split = splitCompleteLines(remainder, chunk);
+      remainder = split.remainder;
+      for (const line of split.lines) {
+        if (line.trim().length === 0) continue;
+        const out = renderer.feed(line);
+        if (out !== null) rendered.push(out);
+      }
+    };
+
+    followFile(filePath, onChunk, { lockExists: () => true, schedulePoll: scheduler.schedulePoll });
+
+    const firstEvent = JSON.stringify({
+      type: 'assistant',
+      timestamp: '2026-09-11T10:00:00.000Z',
+      message: { content: [{ type: 'tool_use', name: 'Read', input: { file_path: 'a.ts' } }] },
+    });
+    fs.appendFileSync(filePath, `${firstEvent}\n`);
+    scheduler.tick();
+
+    // Visible LIVE, after only the first write — a copied-fixture check cannot show this: the
+    // whole file already existed before it was ever tailed.
+    assert.equal(rendered.length, 1);
+    assert.match(rendered[0], /Read/);
+
+    const secondEvent = JSON.stringify({ type: 'result', subtype: 'success', num_turns: 1 });
+    fs.appendFileSync(filePath, `${secondEvent}\n`);
+    scheduler.tick();
+
+    assert.equal(rendered.length, 2);
+    assert.match(rendered[1], /^result success/);
+
+    const finalLines = fs
+      .readFileSync(filePath, 'utf8')
+      .split('\n')
+      .filter((line) => line.trim() !== '');
+    assert.deepEqual(rendered, renderStream(finalLines));
   });
 });
