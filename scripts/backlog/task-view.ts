@@ -71,15 +71,38 @@ function declarationRegion(taskText: string): string {
   return boundary ? taskText.slice(0, boundary.index) : taskText;
 }
 
+// ── Header value lines ──────────────────────────────────────────────────────────
+
+/**
+ * A `Label: <value>` line, with the value bounded to its OWN LINE — never `\s*`, which also
+ * matches a newline: an EMPTY value (`Label:` with nothing after it) let `\s*` cross into the
+ * following header line and capture THAT as the value instead of reading as "no value declared"
+ * (T-34, first found on `Test command:`, then measured to hit every sibling below the same way —
+ * an empty `Labels:` swallowing the next header line is a real untriaged-subtask shape, since
+ * Backlog.md renders `Labels:` directly above `Parent:` with no blank line between them).
+ *
+ * `label` is itself regex-composable text, not always a literal word — `TEST_COMMAND_LINE` passes
+ * an alternation (`(?:Scoped )?test command`) the same way `PARENT_LINE` passes `TASK_ID.source`
+ * elsewhere in this file. Extra `flags` past the default `'m'` are for case-insensitive labels
+ * inside the description body (`FILES_TO_TOUCH_LINE`, `TEST_COMMAND_LINE`), never for the header
+ * fields, which the CLI always renders with a fixed case.
+ */
+function headerValueLine(label: string, flags = 'm'): RegExp {
+  return new RegExp(String.raw`^${label}:[^\S\n]*(.*)$`, flags);
+}
+
 // ── Line-level readers (header region) ────────────────────────────────────────
+
+const STATUS_LINE = headerValueLine('Status');
 
 /**
  * Backlog.md renders the status with a leading state glyph (`○ To Do`, `◒ In Progress`,
- * `● Blocked`) that is absent in some builds and configs. Skipping "the first whitespace-delimited
- * token" reads `Status: To Do` as `Do`, so the optional prefix is matched as NON-LETTERS only —
- * a glyph can never be confused with the first word of the status itself.
+ * `● Blocked`) that is absent in some builds and configs. Stripped from the CAPTURED value
+ * (rather than folded into `STATUS_LINE` itself) so the line-isolation shape stays identical
+ * across every header reader — a glyph can never be confused with the first word of the status
+ * itself, since the strip requires at least one NON-letter, non-space character before it.
  */
-const STATUS_LINE = /^Status:\s*(?:[^\sA-Za-z]+\s+)?(.+?)\s*$/m;
+const STATUS_GLYPH_PREFIX = /^[^\sA-Za-z]+\s+/;
 
 /**
  * The status line, validated against the real board columns — never cast blindly: an unreadable
@@ -88,29 +111,35 @@ const STATUS_LINE = /^Status:\s*(?:[^\sA-Za-z]+\s+)?(.+?)\s*$/m;
  */
 export function parseTaskStatus(taskText: string): TaskStatus {
   const raw = STATUS_LINE.exec(headerRegion(taskText))?.[1];
-  return BOARD_STATUSES.find((status) => status === raw) ?? TASK_STATUS.UNKNOWN;
+  const status = raw?.trim().replace(STATUS_GLYPH_PREFIX, '');
+  return BOARD_STATUSES.find((candidate) => candidate === status) ?? TASK_STATUS.UNKNOWN;
 }
 
-const PRIORITY_LINE = /^Priority:\s*(\w+)$/m;
-const LABELS_LINE = /^Labels:\s*(.+)$/m;
-const CREATED_LINE = /^Created:\s*(.+?)(\s*\(UTC\))?$/m;
+const PRIORITY_LINE = headerValueLine('Priority');
+const LABELS_LINE = headerValueLine('Labels');
+const CREATED_LINE = headerValueLine('Created');
 /**
- * `Updated:` mirrors `Created:` exactly — same "space-separated, UTC-marked" rendering, same
- * `(.+?)(\s*\(UTC\))?` shape — because it is the SAME timestamp mechanism the CLI already renders
- * for creation, just re-stamped on every edit. Kept as its own regex (rather than reusing
- * `CREATED_LINE` with a different label) so a future change to one heading's rendering does not
- * silently reach the other.
+ * `Updated:` mirrors `Created:` exactly — same rendering, same shape — because it is the SAME
+ * timestamp mechanism the CLI already renders for creation, just re-stamped on every edit. Kept as
+ * its own regex (rather than reusing `CREATED_LINE` with a different label) so a future change to
+ * one heading's rendering does not silently reach the other.
  */
-const UPDATED_LINE = /^Updated:\s*(.+?)(\s*\(UTC\))?$/m;
+const UPDATED_LINE = headerValueLine('Updated');
+
+/** The `(UTC)` marker `Created:`/`Updated:` append, on the SAME line as the timestamp. */
+const UTC_MARKER = /\s*\(UTC\)$/;
 
 /**
  * `Created: 2026-09-06 15:40 (UTC)` is UTC, but `Date.parse` reads the space-separated form as
  * LOCAL time — a silent hours-wide skew in the age tiebreaker. Rewritten to an ISO instant so the
  * `(UTC)` marker the CLI prints is actually honored. Shared by `Created:` and `Updated:` — both
- * render the same way, so both parse the same way.
+ * render the same way, so both parse the same way. Takes the WHOLE captured line value and strips
+ * the marker itself (rather than a second capture group in the line regex, the pre-T-34 shape) so
+ * `headerValueLine` stays one single-purpose builder for every header reader.
  */
-function parseCreatedAt(raw: string, hadUtcMarker: boolean): number {
-  const isoish = raw.trim().replace(' ', 'T');
+function parseCreatedAt(rawValue: string): number {
+  const hadUtcMarker = UTC_MARKER.test(rawValue);
+  const isoish = rawValue.replace(UTC_MARKER, '').trim().replace(' ', 'T');
   const withSeconds = /T\d{2}:\d{2}$/.test(isoish) ? `${isoish}:00` : isoish;
   return Date.parse(hadUtcMarker ? `${withSeconds}Z` : withSeconds) || 0;
 }
@@ -186,7 +215,7 @@ function parseDependencies(fullText: string): string[] {
 
 // ── "Files to touch" convention ────────────────────────────────────────────────
 
-const FILES_TO_TOUCH_LINE = /^files to touch:[^\S\n]*(.*)$/im;
+const FILES_TO_TOUCH_LINE = headerValueLine('files to touch', 'im');
 const LIST_ITEM = /^[^\S\n]*[-*][^\S\n]+(.+?)[^\S\n]*$/;
 
 /**
@@ -228,12 +257,10 @@ export function parseFilesToTouch(fullText: string): string[] {
 // ── "Test command" convention ─────────────────────────────────────────────────
 
 /**
- * `[^\S\n]*`, not `\s*`: `\s` matches the newline too, so a line with an EMPTY value ("Test
- * command:" with nothing after it) let the pattern cross into the description's next non-blank
- * line and capture THAT as the command — the same defect `Branch:` had before T-15 confined its
- * value to its own line (`FILES_TO_TOUCH_LINE`, above, uses this same shape).
+ * Reuses `headerValueLine` (this is the shape T-34 first fixed it for — see that builder's own
+ * JSDoc). The label itself is an alternation, not a literal word: a `Scoped ` prefix is optional.
  */
-const TEST_COMMAND_LINE = /^(?:Scoped )?test command:[^\S\n]*(.*)$/im;
+const TEST_COMMAND_LINE = headerValueLine('(?:Scoped )?test command', 'im');
 
 /**
  * Reads the `catalyst-backlog` skill's "Test command: <cmd>" description line — the command the
@@ -384,7 +411,7 @@ export function parseTaskView(input: ParseTaskViewInput): Task {
 
   const createdMatch = CREATED_LINE.exec(header);
   const updatedMatch = UPDATED_LINE.exec(header);
-  const createdAt = createdMatch ? parseCreatedAt(createdMatch[1], Boolean(createdMatch[2])) : 0;
+  const createdAt = createdMatch ? parseCreatedAt(createdMatch[1]) : 0;
 
   return {
     id: input.id,
@@ -415,6 +442,6 @@ export function parseTaskView(input: ParseTaskViewInput): Task {
     // fresh, correctly-triaged task on its very first pass. `createdAt` is the honest fallback: a
     // task with no more recent edit has no timestamp more recent than its own creation to report —
     // never a timestamp older than time itself.
-    updatedAt: updatedMatch ? parseCreatedAt(updatedMatch[1], Boolean(updatedMatch[2])) : createdAt,
+    updatedAt: updatedMatch ? parseCreatedAt(updatedMatch[1]) : createdAt,
   };
 }
