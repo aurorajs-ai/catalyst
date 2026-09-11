@@ -180,6 +180,16 @@ describe('parseTaskView — triage labels', () => {
     assert.equal(task.path, undefined);
   });
 
+  // T-34 follow-up: `\s*` after the label crosses the newline the same way it did for
+  // `Test command:` — an EMPTY `Labels:` line let the pattern capture the next header line
+  // instead of reading as "no labels". Here that next line looks like a label itself
+  // (`bc:phantom`), so a swallow reads as a real, undeclared `bc:` value instead of `undefined`.
+  it('reads an empty Labels: line as no labels, never as the following header line', () => {
+    const task = parseTaskView({ id: 'T-9', output: 'Labels:\n\nbc:phantom\n', attempts: 0 });
+    assert.equal(task.bc, undefined);
+    assert.equal(task.tier, undefined);
+  });
+
   // J8: the three triage values used to be CAST, never validated, so `lane:Frontier` reached
   // `resolveLane` as a lane nothing matches — the task passed guard 1 as fully triaged and then
   // died in an "unreachable" throw. An unrecognised value must read exactly like a missing one.
