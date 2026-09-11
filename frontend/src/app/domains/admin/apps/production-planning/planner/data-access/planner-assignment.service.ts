@@ -1,10 +1,7 @@
-import { Injector, runInInjectionContext, Service, inject } from '@angular/core';
+import { inject, Injector, runInInjectionContext, Service } from '@angular/core';
 import { mutateCreate, mutateDeleteByKeys } from '@aurora';
-import {
-  createMutation,
-  deleteByIdMutation,
-} from '../../account-production-order-position/data-access/account-production-order-position.graphql';
 import type { Observable } from 'rxjs';
+import { createMutation, deleteByIdMutation } from '../../account-production-order-position';
 
 /**
  * Thin wrapper over the `account-production-order-position` pivot mutations,

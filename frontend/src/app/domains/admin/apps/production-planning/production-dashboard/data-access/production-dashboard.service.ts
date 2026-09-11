@@ -1,14 +1,14 @@
 import { inject, Injector, runInInjectionContext, Service } from '@angular/core';
-import { Apollo } from 'apollo-angular';
-import { map, type Observable } from 'rxjs';
 import { mutateCreate, mutateDeleteById, queryGet } from '@aurora';
 import type { ProductionPlanningCreateProductionOrderPositionEventInput } from '@src/src/app/aurora.types';
-import { getProcessesProductionOrderPositionQuery } from '../../production-order-position/data-access/production-order-position.graphql';
+import { Apollo } from 'apollo-angular';
+import { map, type Observable } from 'rxjs';
+import { getProcessesProductionOrderPositionQuery } from '../../production-order-position';
 import {
   createMutation,
   deleteByIdMutation,
   getQuery as getEventsQuery,
-} from '../../production-order-position-event/data-access/production-order-position-event.graphql';
+} from '../../production-order-position-event';
 import { buildDashboardEventsConstraint } from './production-dashboard.derive';
 import type { DashboardPositionEvent, DashboardProcess } from './production-dashboard.types';
 
@@ -42,7 +42,9 @@ export class ProductionDashboardService {
           variables: { productionOrderPositionId },
           fetchPolicy: 'network-only',
         })
-        .pipe(map((result) => result.data?.productionPlanningGetProcessesProductionOrderPosition ?? [])),
+        .pipe(
+          map((result) => result.data?.productionPlanningGetProcessesProductionOrderPosition ?? []),
+        ),
     );
   }
 
