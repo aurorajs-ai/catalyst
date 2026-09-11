@@ -106,7 +106,7 @@ describe('loadLaneConfig', () => {
     assert.equal(config.lanes.local.maxParallel, 1);
     assert.equal(config.lanes.local.effort, 'medium');
     assert.equal(config.lanes.local.maxTurns, 40);
-    assert.equal(config.lanes.local.timeoutMinutes, 30);
+    assert.equal(config.lanes.local.timeoutMinutes, 60);
     assert.equal(config.lanes.local.healthCheckUrl, 'http://localhost:1234');
     assert.equal(config.lanes.local.reviewerModel, 'sonnet');
     assert.equal(config.lanes.local.reviewerTimeoutMinutes, 15);
@@ -559,12 +559,15 @@ describe('lanes/local.settings.json — the executor permission surface', () => 
 
   // H8: `Bash(pnpm --filter * test*)` was a trailing glob over every pnpm subcommand whose words
   // happened to line up — `pnpm --filter x test-and-publish`, and anything else `test*` matched. The
-  // task's own snapshotted, allowlist-validated command is granted per launch instead.
-  it('grants no standing pnpm rule: the task test command is granted per launch', () => {
-    assert.deepEqual(
-      settings.permissions.allow.filter((rule) => rule.includes('pnpm')),
-      [],
-    );
+  // task's own snapshotted, allowlist-validated command is still granted per launch, never as a
+  // standing rule here. T-60 adds ONE standing pnpm rule: `exec prettier --check`, copied verbatim
+  // from `frontier.settings.json`, where it is a fixed verification tool (not a task-shaped test
+  // command) — the worker must be able to test the same Prettier condition the close judges it on.
+  it('grants no standing pnpm rule beyond the fixed prettier --check pair', () => {
+    assert.deepEqual(settings.permissions.allow.filter((rule) => rule.includes('pnpm')), [
+      'Bash(pnpm --filter * exec prettier --check)',
+      'Bash(pnpm --filter * exec prettier --check *)',
+    ]);
   });
 
   // H13: bare `Edit`/`Write` let the executor write anywhere the process could reach, the main
