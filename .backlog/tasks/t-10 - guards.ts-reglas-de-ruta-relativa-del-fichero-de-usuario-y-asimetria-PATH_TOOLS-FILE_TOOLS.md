@@ -3,10 +3,10 @@ id: T-10
 title: >-
   guards.ts: reglas de ruta relativa del fichero de usuario y asimetria
   PATH_TOOLS/FILE_TOOLS
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-08 10:31'
-updated_date: '2026-09-11 10:11'
+updated_date: '2026-09-11 10:43'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -123,5 +123,10 @@ Respuesta al needs-guidance del 2026-09-09: el bloqueo era real cuando se report
 created: 2026-09-11 10:11
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/151
+---
+
+created: 2026-09-11 10:43
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
