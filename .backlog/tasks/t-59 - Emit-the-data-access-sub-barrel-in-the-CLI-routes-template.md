@@ -20,7 +20,7 @@ ordinal: 62000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-The CLI routes template emits the resolver import by deep path, which HR-BARRELS-003 (soon HR-BARRELS-004) reports. Measured on a clean main, 2026-09-11: 57 findings across 10 generated `*.routes.ts` files (biller 13, production-planning 12, tools 7, o-auth 6, iam 6, business-partner-portal 6, sap-integration 3, common 2, northwind 1, hub 1).
+The CLI routes template emits the resolver import by deep path, which HR-BARRELS-004 reports. Measured on a clean main, 2026-09-11: 57 findings across 10 generated `*.routes.ts` files (biller 13, production-planning 12, tools 7, o-auth 6, iam 6, business-partner-portal 6, sap-integration 3, common 2, northwind 1, hub 1).
 
 Emitted today, in `frontend/src/app/domains/admin/apps/tools/tools.routes.ts`:
 
