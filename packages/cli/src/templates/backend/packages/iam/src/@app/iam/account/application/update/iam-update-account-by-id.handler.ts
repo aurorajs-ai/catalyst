@@ -182,8 +182,9 @@ export class IamUpdateAccountByIdHandler {
     // dApplicationCodes / dPermissions / dTenants are derived OUTPUT columns, readonly in the
     // field schema: a client-supplied value is rejected by @ApplySchema before main() runs, so
     // `payload` can never carry them. They reach enrichedPayload only through the computed*/
-    // resolved* variables below — IamUpdateAccountByIdPayload is the internal, service-only type
-    // that keeps them assignable here (design.md D2).
+    // resolved* variables below, assigned on IamUpdateAccountByIdPayload — the internal type
+    // that keeps them assignable for this write. See
+    // openspec/changes/archive/*-reject-client-supplied-derived-account-columns/design.md D2.
     const enrichedPayload: IamUpdateAccountByIdPayload = { ...payload };
     if (computedApplicationCodes !== undefined) {
       enrichedPayload.dApplicationCodes = computedApplicationCodes;

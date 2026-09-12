@@ -175,6 +175,30 @@ describe('IamCreateAccountHandler', () => {
     expect(createService.main).not.toHaveBeenCalled();
   });
 
+  it('rejects a client-supplied dPermissions on create', async () => {
+    const payload = {
+      ...buildPayload(),
+      dPermissions: { all: ['iam.sudo'] },
+    } as IamCreateAccountInput;
+
+    await expect(handler.main(payload, buildCurrentAccount())).rejects.toMatchObject(
+      readonlyRejection('dPermissions'),
+    );
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects a client-supplied dTenants on create', async () => {
+    const payload = {
+      ...buildPayload(),
+      dTenants: [T_ROOT],
+    } as IamCreateAccountInput;
+
+    await expect(handler.main(payload, buildCurrentAccount())).rejects.toMatchObject(
+      readonlyRejection('dTenants'),
+    );
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
   it('rejects when email already exists', async () => {
     getAccountsService.main.mockResolvedValueOnce([
       { id: COLLIDER_ID, email: 'service@example.com', username: 'other', code: null },
@@ -231,8 +255,9 @@ describe('IamCreateAccountHandler', () => {
       { id: ROLE_ID, permissions: [{ name: 'p1' }, { name: 'p2' }] },
     ]);
 
-    // dApplicationCodes/dPermissions/dTenants are no longer part of IamCreateAccountInput —
-    // a client cannot even construct a payload carrying them. This test only proves the
+    // dApplicationCodes/dPermissions/dTenants are no longer declared on the TypeScript
+    // IamCreateAccountInput type, and a runtime payload that carries them is rejected by the
+    // readonly gate (see the sibling rejection tests above). This test only proves the
     // server-side computation still reaches the service unconditionally.
     const payload = buildPayload({
       roleIds: [ROLE_ID],
