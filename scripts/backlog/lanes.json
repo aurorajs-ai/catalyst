@@ -2,7 +2,7 @@
   "slotsRoot": ".claude/worktrees",
   "slots": ["dispatch-a", "dispatch-b", "dispatch-c"],
   "attempts": 3,
-  "orphanInProgressThresholdHours": 4,
+  "orphanInProgressThresholdHours": 24,
   "lanes": {
     "local": {
       "settings": "scripts/backlog/lanes/local.settings.json",

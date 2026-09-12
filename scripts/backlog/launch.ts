@@ -240,7 +240,7 @@ const DEFAULT_REVIEWER_TIMEOUT_MINUTES = 15;
  * `In Progress` by hand and then abandoned would otherwise sit there forever with nothing to catch
  * it (T-8 point 10's whole reason to exist).
  */
-const DEFAULT_ORPHAN_IN_PROGRESS_THRESHOLD_HOURS = 4;
+const DEFAULT_ORPHAN_IN_PROGRESS_THRESHOLD_HOURS = 24;
 
 /** Reads and parses `lanes.json` into a typed `LanesConfig`, per design.md's Component design. */
 export function loadLaneConfig(lanesJsonPath: string): LanesConfig {
