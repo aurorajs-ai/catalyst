@@ -473,3 +473,7 @@ new evidence.
 - A worker that reports `needs-guidance` with no `questions:` block is closed as a block, not as a
   completion: the close obeys the reported status, not the text. One occurrence in 39 dispatches;
   it costs one attempt. (T-54 attempt 2)
+- A Complex parent whose children merged to `main` through their own PRs still gets its one
+  automated close attempt on its own stale branch. The frontier worker refuses it (measured on T-4:
+  102 s, $1.36, no PR opened). An automatic rule cannot tell that branch from one with real work
+  without a destructive false-Done path, so the parent is closed by hand after deleting its branch.
