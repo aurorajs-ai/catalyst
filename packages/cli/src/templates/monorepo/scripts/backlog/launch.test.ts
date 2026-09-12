@@ -125,7 +125,7 @@ describe('loadLaneConfig', () => {
     // T-8 point 5: the shipped file declares 4 — `dispatch.ts` converts this to ms and passes it as
     // `MaintenanceContext.orphanInProgressThresholdMs`, which gates the sweep's orphan-`In Progress`
     // check (point 10).
-    assert.equal(config.orphanInProgressThresholdHours, 4);
+    assert.equal(config.orphanInProgressThresholdHours, 24);
   });
 
   it('parses a minimal synthetic file with the same shape', () => {
@@ -137,6 +137,7 @@ describe('loadLaneConfig', () => {
         slotsRoot: '.claude/worktrees',
         slots: ['dispatch-a', 'dispatch-b'],
         attempts: 3,
+        orphanInProgressThresholdHours: 24,
         lanes: {
           local: {
             settings: 'scripts/backlog/lanes/local.settings.json',
@@ -146,6 +147,7 @@ describe('loadLaneConfig', () => {
             timeoutMinutes: 30,
             healthCheckUrl: 'http://localhost:1234',
             reviewerModel: 'sonnet',
+            reviewerTimeoutMinutes: 15,
           },
           frontier: {
             settings: 'scripts/backlog/lanes/frontier.settings.json',
@@ -163,12 +165,13 @@ describe('loadLaneConfig', () => {
     assert.deepEqual(config.slots, ['dispatch-a', 'dispatch-b']);
     assert.equal(config.lanes.local.maxTurns, 40);
     assert.deepEqual(config.lanes.frontier.model, { direct: 'sonnet', sdd: 'opus' });
-    // G1: a hung reviewer holds a slot for as long as nobody bounds it. The synthetic file above
-    // declares no `reviewerTimeoutMinutes`, so the default must be a real bound, not "none".
+    // G1: a hung reviewer holds a slot for as long as nobody bounds it. `lanes.json` is the only
+    // source of truth for this bound — there is no code-level fallback (see the dedicated
+    // "missing entirely" test below), so the synthetic file above must declare it.
     assert.equal(config.lanes.local.reviewerTimeoutMinutes, 15);
-    // T-8 point 5: the synthetic file above declares no `orphanInProgressThresholdHours` either —
-    // the default (4h) must apply the same way `reviewerTimeoutMinutes`'s does, never `undefined`.
-    assert.equal(config.orphanInProgressThresholdHours, 4);
+    // T-8 point 5: same rule for the sweep's orphan threshold — mandatory in `lanes.json`, no
+    // code default, so the synthetic file above declares it too.
+    assert.equal(config.orphanInProgressThresholdHours, 24);
   });
 
   // T-8 point 5.
@@ -192,6 +195,7 @@ describe('loadLaneConfig', () => {
               timeoutMinutes: 30,
               healthCheckUrl: 'http://localhost:1234',
               reviewerModel: 'sonnet',
+              reviewerTimeoutMinutes: 15,
             },
             frontier: {
               settings: 'scripts/backlog/lanes/frontier.settings.json',
@@ -226,6 +230,44 @@ describe('loadLaneConfig', () => {
               timeoutMinutes: 30,
               healthCheckUrl: 'http://localhost:1234',
               reviewerModel: 'sonnet',
+              reviewerTimeoutMinutes: 15,
+            },
+            frontier: {
+              settings: 'scripts/backlog/lanes/frontier.settings.json',
+              maxParallel: 2,
+              model: { direct: 'sonnet', sdd: 'opus' },
+              maxTurns: 120,
+              timeoutMinutes: 90,
+            },
+          },
+        }),
+      );
+
+      assert.throws(
+        () => loadLaneConfig(file),
+        /expected a number at "orphanInProgressThresholdHours"/,
+      );
+    });
+
+    it('throws when orphanInProgressThresholdHours is missing entirely — lanes.json is the only source, there is no code fallback', () => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'backlog-lanes-'));
+      const file = path.join(dir, 'lanes.json');
+      fs.writeFileSync(
+        file,
+        JSON.stringify({
+          slotsRoot: '.claude/worktrees',
+          slots: ['dispatch-a'],
+          attempts: 3,
+          lanes: {
+            local: {
+              settings: 'scripts/backlog/lanes/local.settings.json',
+              maxParallel: 1,
+              effort: 'medium',
+              maxTurns: 40,
+              timeoutMinutes: 30,
+              healthCheckUrl: 'http://localhost:1234',
+              reviewerModel: 'sonnet',
+              reviewerTimeoutMinutes: 15,
             },
             frontier: {
               settings: 'scripts/backlog/lanes/frontier.settings.json',
@@ -266,6 +308,7 @@ describe('loadLaneConfig', () => {
               timeoutMinutes: 30,
               healthCheckUrl: 'http://localhost:1234',
               reviewerModel: 'sonnet',
+              reviewerTimeoutMinutes: 15,
             },
             frontier: {
               settings: 'scripts/backlog/lanes/frontier.settings.json',
@@ -291,6 +334,45 @@ describe('loadLaneConfig', () => {
       assert.throws(
         () => loadLaneConfig(writeLanesJsonWithOrphanThreshold(-1)),
         /expected a non-negative number at "orphanInProgressThresholdHours"/,
+      );
+    });
+  });
+
+  describe('lanes.local.reviewerTimeoutMinutes', () => {
+    it('throws when reviewerTimeoutMinutes is missing entirely — lanes.json is the only source, there is no code fallback', () => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'backlog-lanes-'));
+      const file = path.join(dir, 'lanes.json');
+      fs.writeFileSync(
+        file,
+        JSON.stringify({
+          slotsRoot: '.claude/worktrees',
+          slots: ['dispatch-a'],
+          attempts: 3,
+          orphanInProgressThresholdHours: 24,
+          lanes: {
+            local: {
+              settings: 'scripts/backlog/lanes/local.settings.json',
+              maxParallel: 1,
+              effort: 'medium',
+              maxTurns: 40,
+              timeoutMinutes: 30,
+              healthCheckUrl: 'http://localhost:1234',
+              reviewerModel: 'sonnet',
+            },
+            frontier: {
+              settings: 'scripts/backlog/lanes/frontier.settings.json',
+              maxParallel: 2,
+              model: { direct: 'sonnet', sdd: 'opus' },
+              maxTurns: 120,
+              timeoutMinutes: 90,
+            },
+          },
+        }),
+      );
+
+      assert.throws(
+        () => loadLaneConfig(file),
+        /expected a number at "lanes\.local\.reviewerTimeoutMinutes"/,
       );
     });
   });
@@ -335,6 +417,7 @@ describe('loadLaneConfig', () => {
           slotsRoot: '.claude/worktrees',
           slots: ['dispatch-a'],
           attempts: 3,
+          orphanInProgressThresholdHours: 24,
           ...extra,
           lanes: {
             local: {
@@ -345,6 +428,7 @@ describe('loadLaneConfig', () => {
               timeoutMinutes: 30,
               healthCheckUrl: 'http://localhost:1234',
               reviewerModel: 'sonnet',
+              reviewerTimeoutMinutes: 15,
             },
             frontier: {
               settings: 'scripts/backlog/lanes/frontier.settings.json',
@@ -415,6 +499,7 @@ describe('loadLaneConfig', () => {
           slotsRoot: '.claude/worktrees',
           slots: ['dispatch-a'],
           attempts: 3,
+          orphanInProgressThresholdHours: 24,
           lanes: {
             local: {
               settings: 'scripts/backlog/lanes/local.settings.json',
@@ -424,6 +509,7 @@ describe('loadLaneConfig', () => {
               timeoutMinutes: 30,
               healthCheckUrl: 'http://localhost:1234',
               reviewerModel: 'sonnet',
+              reviewerTimeoutMinutes: 15,
             },
             frontier: {
               settings: 'scripts/backlog/lanes/frontier.settings.json',
