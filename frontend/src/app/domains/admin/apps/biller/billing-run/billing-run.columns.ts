@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/billing-run.aurora.yaml
  */
-import { DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { DateCell, EnumCell, relationCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BillerBillingRun } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -57,9 +57,19 @@ export const getBillingRunStandaloneColumns = (properties?: {
       exportable: true,
       cell: () => flexRenderComponent(EnumCell, { inputs: { prefix: 'biller.billing-run.State' } }),
     },
-    // No Account column. It would ask for the `launchedByAccount` relation, which crosses into
-    // iam/account and empties this table with "Unknown relation". The panel does not need the
-    // email to operate. See .backlog/docs/PRD-RELACIONES-CRUZADAS.md.
+    {
+      accessorFn: (row) => row.launchedByAccount?.email ?? '',
+      id: 'launchedByAccount.email',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'launchedByAccount' },
+      label: () => translator?.translate('biller.billing-run.Account') ?? 'Account',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: relationCell<BillerBillingRun, 'launchedByAccount'>('launchedByAccount'),
+    },
     {
       accessorKey: 'customersTotal',
       id: 'customersTotal',

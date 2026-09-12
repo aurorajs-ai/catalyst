@@ -1,0 +1,38 @@
+/**
+ * T-4.3: the `account.email` relation column follows the same missing-relation marker as
+ * `supplier-document.columns.ts` (T-17) — '—' only when the relation object itself is missing,
+ * never when it resolved but the displayed field is legitimately empty. The other relation columns
+ * on this module (productionOrderPosition, process, room, equipment, issueType) are same-BC
+ * relations, out of this task's scope (only cross-BC relations are covered).
+ */
+import { getProductionOrderPositionEventStandaloneColumns } from './production-order-position-event.columns';
+
+const makeInfo = (value: string | undefined, original: Record<string, unknown>) => ({
+  getValue: () => value,
+  row: { original },
+});
+
+describe('getProductionOrderPositionEventStandaloneColumns — account column cell', () => {
+  const columns = getProductionOrderPositionEventStandaloneColumns();
+  const column = columns.find((c) => c.id === 'account.email')!;
+  const cellFn = () => column.cell as (info: ReturnType<typeof makeInfo>) => string;
+
+  it('column exists in the column definitions', () => {
+    expect(column).toBeDefined();
+  });
+
+  it('renders the placeholder when the relation itself is missing', () => {
+    expect(cellFn()(makeInfo('irrelevant', { account: null }))).toBe('—');
+    expect(cellFn()(makeInfo(undefined, {}))).toBe('—');
+  });
+
+  it('renders the real value when the relation resolved with a value', () => {
+    expect(cellFn()(makeInfo('jdoe@example.com', { account: { id: 'a-1' } }))).toBe(
+      'jdoe@example.com',
+    );
+  });
+
+  it('renders empty (NOT the placeholder) when the relation resolved but the field is empty', () => {
+    expect(cellFn()(makeInfo('', { account: { id: 'a-1' } }))).toBe('');
+  });
+});

@@ -2,10 +2,14 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position-event.aurora.yaml
  */
-import { DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { DateCell, EnumCell, relationCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ProductionPlanningProductionOrderPositionEvent } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+
+// `relationCell` is applied only to `account` — the cross-BC relation (iam/account); the other
+// relation columns on this module (productionOrderPosition, process, room, equipment, issueType)
+// are same-BC, out of this task's scope (T-4.3).
 
 export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -54,7 +58,7 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
       searchable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: relationCell<ProductionPlanningProductionOrderPositionEvent, 'account'>('account'),
     },
     {
       accessorKey: 'status',

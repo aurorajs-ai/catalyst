@@ -15,6 +15,7 @@ export * from './lib/column-helpers';
 export * from './lib/custom-field-column';
 export * from './lib/get-relations-node';
 export * from './lib/merge-custom-field-columns';
+export * from './lib/relation-cell';
 export * from './lib/resolve-custom-field-filter';
 export * from './services/column-config-storage';
 export * from './services/in-memory-column-config-storage';

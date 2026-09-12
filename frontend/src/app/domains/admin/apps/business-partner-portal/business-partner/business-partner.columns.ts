@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/business-partner.aurora.yaml
  */
-import { type DataTableColumnDef } from '@aurora';
+import { relationCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalBusinessPartner } from '@src/src/app/aurora.types';
 
@@ -24,7 +24,7 @@ export const getBusinessPartnerStandaloneColumns = (properties?: {
       searchable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: relationCell<BusinessPartnerPortalBusinessPartner, 'tenant'>('tenant'),
     },
     {
       accessorKey: 'rowId',
