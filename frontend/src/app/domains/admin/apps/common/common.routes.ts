@@ -7,12 +7,8 @@ import {
   countryDetailResolver,
   countryListResolver,
   countryNewResolver,
-} from './country/data-access/country.resolvers';
-import {
-  langDetailResolver,
-  langListResolver,
-  langNewResolver,
-} from './lang/data-access/lang.resolvers';
+} from './country/data-access';
+import { langDetailResolver, langListResolver, langNewResolver } from './lang/data-access';
 
 export const commonRoutes: Routes = [
   {

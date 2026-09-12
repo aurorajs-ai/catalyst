@@ -4,31 +4,34 @@
  */
 import type { Routes } from '@angular/router';
 // #region AI customizations — hand-written screens (no aggregate YAML, not CLI-owned)
+// Deep imports here are correct, not the HR-BARRELS-004 violation: neither
+// `planner/` nor `production-dashboard/` has a `data-access/index.ts` (no
+// aggregate YAML means no CLI-generated sub-barrel to import from).
 import { plannerResolver } from './planner/data-access/planner.resolvers';
 import { productionDashboardResolver } from './production-dashboard/data-access/production-dashboard.resolvers';
 // #endregion
-import { equipmentFormatListResolver } from './equipment-format/data-access/equipment-format.resolvers';
+import { equipmentFormatListResolver } from './equipment-format/data-access';
 import {
   equipmentDetailResolver,
   equipmentListResolver,
   equipmentNewResolver,
-} from './equipment/data-access/equipment.resolvers';
-import { issueTypeListResolver } from './issue-type/data-access/issue-type.resolvers';
-import { processListResolver } from './process/data-access/process.resolvers';
-import { productListResolver } from './product/data-access/product.resolvers';
-import { productionCenterListResolver } from './production-center/data-access/production-center.resolvers';
+} from './equipment/data-access';
+import { issueTypeListResolver } from './issue-type/data-access';
+import { processListResolver } from './process/data-access';
+import { productListResolver } from './product/data-access';
+import { productionCenterListResolver } from './production-center/data-access';
 import {
   productionOrderHeaderDetailResolver,
   productionOrderHeaderListResolver,
   productionOrderHeaderNewResolver,
-} from './production-order-header/data-access/production-order-header.resolvers';
+} from './production-order-header/data-access';
 import {
   productionOrderPositionEventDetailResolver,
   productionOrderPositionEventListResolver,
   productionOrderPositionEventNewResolver,
-} from './production-order-position-event/data-access/production-order-position-event.resolvers';
-import { productionOrderPositionListResolver } from './production-order-position/data-access/production-order-position.resolvers';
-import { roomListResolver } from './room/data-access/room.resolvers';
+} from './production-order-position-event/data-access';
+import { productionOrderPositionListResolver } from './production-order-position/data-access';
+import { roomListResolver } from './room/data-access';
 
 export const productionPlanningRoutes: Routes = [
   {

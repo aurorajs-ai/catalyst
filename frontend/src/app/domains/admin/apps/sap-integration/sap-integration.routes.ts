@@ -3,15 +3,9 @@
  * @source cliter/sap-integration
  */
 import type { Routes } from '@angular/router';
-import {
-  sapEventLogDetailResolver,
-  sapEventLogListResolver,
-} from './sap-event-log/data-access/sap-event-log.resolvers';
-import {
-  sapSyncErrorDetailResolver,
-  sapSyncErrorListResolver,
-} from './sap-sync-error/data-access/sap-sync-error.resolvers';
-import { sapSyncStateListResolver } from './sap-sync-state/data-access/sap-sync-state.resolvers';
+import { sapEventLogDetailResolver, sapEventLogListResolver } from './sap-event-log/data-access';
+import { sapSyncErrorDetailResolver, sapSyncErrorListResolver } from './sap-sync-error/data-access';
+import { sapSyncStateListResolver } from './sap-sync-state/data-access';
 
 // #region AI customizations
 export const sapIntegrationRoutes: Routes = [

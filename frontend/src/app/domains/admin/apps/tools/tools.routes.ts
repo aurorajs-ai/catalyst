@@ -7,35 +7,29 @@ import {
   customFieldDefinitionDetailResolver,
   customFieldDefinitionListResolver,
   customFieldDefinitionNewResolver,
-} from './custom-field-definition/data-access/custom-field-definition.resolvers';
+} from './custom-field-definition/data-access';
 import {
   customFieldEntityDetailResolver,
   customFieldEntityListResolver,
   customFieldEntityNewResolver,
-} from './custom-field-entity/data-access/custom-field-entity.resolvers';
+} from './custom-field-entity/data-access';
 import {
   customFieldGroupDetailResolver,
   customFieldGroupListResolver,
   customFieldGroupNewResolver,
-} from './custom-field-group/data-access/custom-field-group.resolvers';
+} from './custom-field-group/data-access';
 import {
   customFieldOptionDetailResolver,
   customFieldOptionListResolver,
   customFieldOptionNewResolver,
-} from './custom-field-option/data-access/custom-field-option.resolvers';
+} from './custom-field-option/data-access';
 import {
   keyValueDetailResolver,
   keyValueListResolver,
   keyValueNewResolver,
-} from './key-value/data-access/key-value.resolvers';
-import {
-  migrationDetailResolver,
-  migrationListResolver,
-} from './migration/data-access/migration.resolvers';
-import {
-  procedureDetailResolver,
-  procedureListResolver,
-} from './procedure/data-access/procedure.resolvers';
+} from './key-value/data-access';
+import { migrationDetailResolver, migrationListResolver } from './migration/data-access';
+import { procedureDetailResolver, procedureListResolver } from './procedure/data-access';
 
 export const toolsRoutes: Routes = [
   {
