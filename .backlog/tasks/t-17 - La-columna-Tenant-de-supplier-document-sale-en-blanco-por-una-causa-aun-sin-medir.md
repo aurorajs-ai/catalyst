@@ -3,10 +3,10 @@ id: T-17
 title: >-
   La columna Tenant de supplier-document sale en blanco por una causa aun sin
   medir
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-08 15:33'
-updated_date: '2026-09-12 15:55'
+updated_date: '2026-09-12 16:24'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -86,3 +86,12 @@ Revision del tier aplicada: spec tautologico del backend retirado (b56b59dce); h
 
 PR: https://github.com/avvale/aurora-catalyst/pull/164
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-12 16:24
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
