@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-08 15:33'
-updated_date: '2026-09-12 15:06'
+updated_date: '2026-09-12 15:42'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -34,7 +34,7 @@ Hipotesis pendientes de medir, en orden de coste:
 
 Esta tarea NO cambia la guarda de la capa de datos. Su entregable es la causa, medida, y el arreglo que se derive de ella. Mientras no se sepa, T-4.3 no puede clasificar este modulo.
 
-Test command: pnpm --filter aurora-back test
+Test command: pnpm --filter aurora-front test -- --include=**/business-partner-portal/supplier-document/**/*.spec.ts
 
 Files to touch:
 - backend/src/@app/business-partner-portal/
@@ -55,3 +55,30 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+MEDICION T-17 (2026-09-12)
+
+AC1 — Causa, reproducible con pnpm db:query (rol de solo lectura) sobre aurora-catalyst-dev:
+
+  SELECT sd.id, sd.tenant_id, t.id AS tenant_row, sd.business_partner_id, bp.id AS bp_row
+  FROM business_partner_portal_supplier_document sd
+  LEFT JOIN iam_tenant t ON t.id = sd.tenant_id
+  LEFT JOIN business_partner_portal_business_partner bp ON bp.id = sd.business_partner_id;
+
+  id ...d0c1 | tenant_id ...00a1 | tenant_row NULL | business_partner_id ...00b0 | bp_row NULL
+
+La unica fila de la tabla (SDOC-SMOKE-000042, fixture del smoke test archivado 2026-07-10) apunta a un tenant y a un business partner que no existen. tenantId se declara con avoidConstraint: true, asi que Postgres no tiene FK y nunca lo impidio. La relacion resuelve honestamente a null: no es fallo de la app ni del cauce, es dato huerfano de la BD de dev. purchase_invoice_header_id si existe (PINV-SMOKE-001).
+
+Hipotesis descartadas: (2) build obsoleto — no aplica, 1 explica el caso completo; (3) cauce — el resolver del listado (frontend supplier-document.resolvers.ts:32) manda relations: { tenant: true, businessPartner: true, purchaseInvoiceHeader: true } via getRelationsNode(getSupplierDocumentStandaloneColumns()), el fragmento selecciona tenant { id name }, y DrizzleCriteria conserva la clave en el with. Verificado por lectura y por un test que se retiro por tautologico (probaba core-back, no el proyecto).
+
+AC2 — Fix en frontend supplier-document.columns.ts: las tres celdas de relacion (tenant.name, businessPartner.tin, purchaseInvoiceHeader.invoiceNumber) muestran un guion SOLO cuando el objeto de la relacion falta; con relacion presente muestran el valor tal cual. Helper unico de modulo; tests por columna para los tres estados (ausente / con valor / vacio) en supplier-document.columns.spec.ts, rojo antes y verde despues.
+
+AC3 — Alcance sobre las 18 relaciones de crossBcRelations (tabla completa en el informe del escritor): dos listados tienen fallo de CAUCE real, la columna existe y el statement nunca pide la relacion: business-partner-portal/business-partner.tenant (siempre en blanco) y hub/app.application (blanco en la primera carga; se corrige al ordenar o filtrar). Anotado en T-4.3. Ademas, business-partner.tenant y partner-contact.tenant comparten la misma forma (r.one.iamTenant con avoidConstraint: true) y sus celdas siguen con el patron `?? ''`, asi que una FK huerfana alli tambien saldria en blanco. El resto: sin columna expuesta, pivote sin columnas o resolver correcto.
+
+Seguimiento del generador (sin tarea, anotado tambien en T-4.3): la plantilla packages/cli/src/templates/codegen/frontend/module/__module_name__/__module_name__.columns.ts.eta (~133,182,220,263,332) emite la celda en blanco para toda rama de relacion; 33 ficheros *.columns.ts generados llevan el mismo patron. Cuando T-4.3 sanee los modulos con relacion cruzada, aplicar la misma celda; el cambio de plantilla es modo framework.
+
+Test command actualizado al del frontend porque el unico test que fija el fix vive alli (el declarado, pnpm --filter aurora-back test, no lo ejecuta y CI tampoco corre aurora-front en PR).
+<!-- SECTION:NOTES:END -->
