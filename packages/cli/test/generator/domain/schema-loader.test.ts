@@ -7,6 +7,7 @@ import YAML from 'yaml';
 import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
 
 import {
+  assertRelationshipModulePathsExist,
   loadSchema,
   parseBoundedContextModule,
   saveSchema,
@@ -735,6 +736,162 @@ describe('schema-loader', () => {
       // sibling fields preserved
       expect(front.detailMode).to.equal('dialog');
       expect(front.outlineIcon).to.equal('user');
+    });
+  });
+
+  describe('assertRelationshipModulePathsExist (authoring-time gate — reject-cross-bc-modulepath-without-target-schema)', () => {
+    let tempDir: string;
+
+    beforeEach(() => {
+      tempDir = join(tmpdir(), `aurora-schema-modulepath-${Date.now()}`);
+      mkdirSync(tempDir, { recursive: true });
+    });
+
+    afterEach(() => {
+      rmSync(tempDir, { force: true, recursive: true });
+    });
+
+    function writeSchema(
+      boundedContextName: string,
+      moduleName: string,
+      properties: unknown[],
+    ): void {
+      const dir = join(tempDir, 'cliter', boundedContextName);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(
+        join(dir, `${moduleName}.aurora.yaml`),
+        YAML.stringify({
+          ...validSchema,
+          aggregateProperties: properties,
+          boundedContextName,
+          moduleName,
+          moduleNames: `${moduleName}s`,
+        }),
+        'utf8',
+      );
+    }
+
+    it('loadSchema itself stays permissive: it does NOT throw for a modulePath with no matching schema', () => {
+      writeSchema('iam', 'widget', [
+        {
+          name: 'ownerId',
+          relationship: {
+            aggregateName: 'Ghost',
+            avoidConstraint: false,
+            field: 'id',
+            modulePath: 'iam/does-not-exist',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        },
+      ]);
+
+      expect(() => loadSchema('iam', 'widget', tempDir)).to.not.throw();
+    });
+
+    it('throws naming the property, the declared modulePath, and the expected file path when the target schema does not exist', () => {
+      writeSchema('iam', 'widget', [
+        {
+          name: 'ownerId',
+          relationship: {
+            aggregateName: 'Ghost',
+            avoidConstraint: false,
+            field: 'id',
+            modulePath: 'iam/does-not-exist',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        },
+      ]);
+      const schema = loadSchema('iam', 'widget', tempDir);
+
+      expect(() => assertRelationshipModulePathsExist(schema, tempDir)).to.throw(
+        /iam\/widget\.ownerId.*iam\/does-not-exist.*iam[/\\]does-not-exist\.aurora\.yaml/s,
+      );
+    });
+
+    it('does not throw when a cross-BC modulePath names a target schema that exists', () => {
+      writeSchema('common', 'tag', []);
+      writeSchema('iam', 'widget', [
+        {
+          name: 'tagId',
+          relationship: {
+            aggregateName: 'Tag',
+            avoidConstraint: false,
+            field: 'id',
+            modulePath: 'common/tag',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        },
+      ]);
+      const schema = loadSchema('iam', 'widget', tempDir);
+
+      expect(() => assertRelationshipModulePathsExist(schema, tempDir)).to.not.throw();
+    });
+
+    it('does not throw when a same-BC modulePath names a target schema that exists', () => {
+      writeSchema('iam', 'role', []);
+      writeSchema('iam', 'widget', [
+        {
+          name: 'roleId',
+          relationship: {
+            aggregateName: 'Role',
+            avoidConstraint: false,
+            field: 'id',
+            modulePath: 'iam/role',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        },
+      ]);
+      const schema = loadSchema('iam', 'widget', tempDir);
+
+      expect(() => assertRelationshipModulePathsExist(schema, tempDir)).to.not.throw();
+    });
+
+    it('rejects a relationship modulePath nested inside a many-to-many pivot the same way', () => {
+      // The outer relationship's own target exists — only the PIVOT-NESTED
+      // property's modulePath is broken, so the throw is unambiguous.
+      writeSchema('common', 'tag', []);
+      writeSchema('iam', 'widget', [
+        {
+          name: 'tags',
+          relationship: {
+            aggregateName: 'Tag',
+            avoidConstraint: false,
+            field: 'id',
+            modulePath: 'common/tag',
+            pivot: {
+              aggregateName: 'IamWidgetTag',
+              aggregateProperties: [
+                { name: 'id', type: 'id' },
+                {
+                  name: 'ghostId',
+                  relationship: {
+                    aggregateName: 'Ghost',
+                    avoidConstraint: false,
+                    field: 'id',
+                    modulePath: 'iam/does-not-exist',
+                    type: 'many-to-one',
+                  },
+                  type: 'id',
+                },
+              ],
+              boundedContextName: 'iam',
+              moduleName: 'widgetTag',
+              moduleNames: 'widgetsTag',
+            },
+            type: 'many-to-many',
+          },
+          type: 'relationship',
+        },
+      ]);
+      const schema = loadSchema('iam', 'widget', tempDir);
+
+      expect(() => assertRelationshipModulePathsExist(schema, tempDir)).to.throw(
+        /iam\/does-not-exist/,
+      );
     });
   });
 });
