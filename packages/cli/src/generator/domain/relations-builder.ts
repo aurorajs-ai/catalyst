@@ -79,7 +79,16 @@ function isSameBoundedContext(schema: ModuleDefinitionSchema, property: Property
   return property.relationship!.modulePath.split('/')[0] === toKebabCase(schema.boundedContextName);
 }
 
-function moduleNameFromModulePath(modulePath: string): string {
+/**
+ * `<module>` half of a `relationship.modulePath`, in the SAME shape the
+ * generator's own relation-building resolves it to a file/schema-map key:
+ * every segment after the bounded context is joined with '-' (e.g.
+ * `iam/user/profile` -> `user-profile`), not just the second segment. The
+ * authoring-time gate (`schema-loader.ts::assertRelationshipModulePathsExist`)
+ * imports this instead of re-deriving its own 2-segment split, so a
+ * multi-segment modulePath resolves to the SAME file both places check.
+ */
+export function moduleNameFromModulePath(modulePath: string): string {
   return modulePath.split('/').slice(1).join('-');
 }
 

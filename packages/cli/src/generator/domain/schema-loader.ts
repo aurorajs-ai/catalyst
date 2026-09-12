@@ -13,6 +13,7 @@ import {
   SCHEMA_DEFINITION_EXTENSION,
   VALID_PROPERTY_TYPES,
 } from './config.js';
+import { moduleNameFromModulePath } from './relations-builder.js';
 
 /**
  * Load a module definition schema from a YAML file.
@@ -212,8 +213,21 @@ function walkRelationshipModulePaths(
     const modulePath = property.relationship?.modulePath;
 
     if (modulePath) {
-      const { boundedContextName: targetBc, moduleName: targetModule } =
-        parseBoundedContextModule(modulePath);
+      const propertyPath = `${boundedContextName}/${moduleName}.${property.name}`;
+      // Same resolver the generator itself uses to turn a modulePath into a
+      // bc/module pair (relations-builder.ts's moduleNameFromModulePath) —
+      // NOT a 2-segment destructure, which silently drops every segment past
+      // the second and checks the wrong file for a 3+-segment modulePath
+      // (e.g. `iam/user/profile` -> `user-profile`, not bare `user`).
+      const targetBc = modulePath.split('/')[0];
+      const targetModule = moduleNameFromModulePath(modulePath);
+
+      if (!targetBc || !targetModule) {
+        throw new Error(
+          `YAML schema error in "${propertyPath}": relationship.modulePath "${modulePath}" is malformed (expected "bounded-context/module").`,
+        );
+      }
+
       const targetYamlPath = path.join(
         cwd,
         'cliter',
@@ -223,7 +237,7 @@ function walkRelationshipModulePaths(
 
       if (!fs.existsSync(targetYamlPath)) {
         throw new Error(
-          `YAML schema error in "${boundedContextName}/${moduleName}.${property.name}": relationship.modulePath "${modulePath}" does not name an existing schema. Expected file: ${targetYamlPath}`,
+          `YAML schema error in "${propertyPath}": relationship.modulePath "${modulePath}" does not name an existing schema. Expected file: ${targetYamlPath}`,
         );
       }
     }
