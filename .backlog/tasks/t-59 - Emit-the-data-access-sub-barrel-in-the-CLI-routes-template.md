@@ -4,7 +4,7 @@ title: Emitir el sub-barrel de data-access en la plantilla de rutas del CLI
 status: In Progress
 assignee: []
 created_date: '2026-09-10 22:44'
-updated_date: '2026-09-12 23:22'
+updated_date: '2026-09-12 23:46'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -64,3 +64,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-09-13 en sesion (modo framework). Correccion de premisa: el import por deep-path no lo emite la plantilla .eta de rutas (solo el bootstrap vacio) sino el generador ts-morph CodeWriter.generateFrontRoutes (code-writer.ts:~1083); se corrige ahi, con migracion in-place del moduleSpecifier antiguo porque ImportDriver empareja por texto exacto. Verificado con regeneracion real de tools/custom-field-definition (binario del worktree): unico diff aceptado el import de tools.routes.ts; un .origin de deriva rechazado y un fichero patched-in-place restaurado. Los otros nueve *.routes.ts alineados a mano (sin regenerar: ficheros de ambito de BC sin .origin). hr:lint-barrels en rutas: 57 -> 2. Los 2 restantes (production-planning/planner y production-dashboard) son pantallas escritas a mano sin YAML ni sub-barrel data-access: no son el defecto de T-59 y crear un barrel es un artefacto nuevo; quedan como deuda fuera de alcance (decision del orquestador, sin tarea). Observacion medida, fuera de alcance: custom-field-definition.resolvers.ts:21 importa el barrel del modulo hermano custom-field-group, que reexporta features (segunda fuga de eager-payload, plantilla propia).
+<!-- SECTION:NOTES:END -->
