@@ -95,21 +95,10 @@ export const getAppStandaloneColumns = (properties?: {
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
-    /* #region customizations */
-    {
-      accessorFn: (row) => row.application?.name ?? '',
-      id: 'application.name',
-      size: 220,
-      minSize: 140,
-      relation: { association: 'application' },
-      label: () => translator?.translate('hub.app.Application') ?? 'Application',
-      sortable: true,
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    /* #endregion customizations */
+    // No Application column. `hubSanitizeEagerLoads()` strips `relations` from every hub/app read
+    // (BR-HUB-APP-003, blocking) so a client can never eager-load OAuthApplication — the relation
+    // can never resolve here. `code` already IS the OAuth client_id (BR-HUB-APP-013), so the column
+    // added nothing `code` does not already show. See app.cross-context.spec.ts.
     {
       accessorKey: 'isActive',
       id: 'isActive',

@@ -20364,14 +20364,6 @@ export type HubAppFieldsFragment = {
   isActive: boolean;
   createdAt?: string | null;
   updatedAt?: string | null;
-  application?: {
-    __typename?: 'OAuthApplication';
-    id: string;
-    rowId: number;
-    code: string;
-    name: string;
-    isMaster: boolean;
-  } | null;
 };
 
 export type HubPaginateAppsQueryVariables = Exact<{
@@ -20406,14 +20398,6 @@ export type HubGetAppsQuery = {
     isActive: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
-    application?: {
-      __typename?: 'OAuthApplication';
-      id: string;
-      rowId: number;
-      code: string;
-      name: string;
-      isMaster: boolean;
-    } | null;
   } | null>;
 };
 
@@ -20439,14 +20423,6 @@ export type HubFindAppByIdQuery = {
     isActive: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
-    application?: {
-      __typename?: 'OAuthApplication';
-      id: string;
-      rowId: number;
-      code: string;
-      name: string;
-      isMaster: boolean;
-    } | null;
   } | null;
 };
 
@@ -20472,14 +20448,6 @@ export type HubFindAppQuery = {
     isActive: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
-    application?: {
-      __typename?: 'OAuthApplication';
-      id: string;
-      rowId: number;
-      code: string;
-      name: string;
-      isMaster: boolean;
-    } | null;
   } | null;
 };
 
@@ -20510,14 +20478,6 @@ export type HubCreateAppMutation = {
       secret: string;
       redirectUri: string;
     } | null;
-    application?: {
-      __typename?: 'OAuthApplication';
-      id: string;
-      rowId: number;
-      code: string;
-      name: string;
-      isMaster: boolean;
-    } | null;
   } | null;
 };
 
@@ -20542,14 +20502,6 @@ export type HubUpdateAppByIdMutation = {
     isActive: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
-    application?: {
-      __typename?: 'OAuthApplication';
-      id: string;
-      rowId: number;
-      code: string;
-      name: string;
-      isMaster: boolean;
-    } | null;
   } | null;
 };
 
@@ -20574,14 +20526,6 @@ export type HubDeleteAppByIdMutation = {
     isActive: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
-    application?: {
-      __typename?: 'OAuthApplication';
-      id: string;
-      rowId: number;
-      code: string;
-      name: string;
-      isMaster: boolean;
-    } | null;
   } | null;
 };
 
