@@ -151,8 +151,10 @@ export class IamCreateAccountHandler {
     // #region create account
     // dApplicationCodes / dPermissions / dTenants are derived OUTPUT columns, readonly in the
     // field schema — a client-supplied value is rejected by @ApplySchema before main() runs.
-    // IamCreateAccountPayload is the internal, service-only type that keeps them assignable
-    // here for the server's own computed values (design.md D2/D3).
+    // The public IamCreateAccountInput type does not declare them, so the handler assigns the
+    // server-computed values on IamCreateAccountPayload, the internal type that keeps them
+    // assignable for this write. See
+    // openspec/changes/archive/*-reject-client-supplied-derived-account-columns/design.md D2/D3.
     const operationId = uuid();
     const enrichedPayload: IamCreateAccountPayload = {
       ...payload,
