@@ -105,24 +105,24 @@ interface TypeHandler {
 
 The 16 handlers in catalyst today:
 
-| Type        | Behavior highlights                                                                  |
-| ----------- | ------------------------------------------------------------------------------------ |
-| `id`        | UUID v4; `maxLength: 36`.                                                            |
-| `varchar`   | String; validates `maxLength` and `rules.minLength`.                                 |
-| `text`      | Unbounded string; validates `rules.minLength`.                                       |
-| `char`      | Fixed-length string; validates exact length from `maxLength`.                        |
-| `password`  | See spotlight below.                                                                 |
-| `enum`      | Validates membership in `enumOptions`. Never null unless `nullable: true`.           |
-| `boolean`   | Validates it is `true` / `false`.                                                    |
-| `timestamp` | ISO 8601; `sanitize` strips timezone, `format` applies `handlerMeta.timezone`.       |
-| `date`      | Calendar date without time; format respects `handlerMeta.timezone`.                  |
-| `array`     | JS array; no per-element validation unless `rules` declares one.                     |
-| `jsonb`     | Arbitrary JSON, stored as `jsonb` in Postgres. No schema validation inside.          |
-| `json`      | Arbitrary JSON stored as `json`. Same semantics as `jsonb` from the handler.         |
-| `bigint`    | Arbitrary-precision integer as string. Range-validated.                              |
-| `smallint`  | 16-bit signed integer (-32768..32767). Validates range.                              |
-| `int`       | 32-bit signed integer. Validates range.                                              |
-| `decimal`   | Fixed-precision decimal; `decimals: [total, scale]` (e.g., `[10, 2]` = 99999999.99). |
+| Type        | Behavior highlights                                                                                                                                  |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`        | UUID v4; `maxLength: 36`.                                                                                                                            |
+| `varchar`   | String; validates `maxLength` and `rules.minLength`.                                                                                                 |
+| `text`      | Unbounded string; validates `rules.minLength`.                                                                                                       |
+| `char`      | Fixed-length string; validates exact length from `maxLength`.                                                                                        |
+| `password`  | See spotlight below.                                                                                                                                 |
+| `enum`      | Validates membership in `enumOptions`. Never null unless `nullable: true`.                                                                           |
+| `boolean`   | Validates it is `true` / `false`.                                                                                                                    |
+| `timestamp` | ISO 8601; `sanitize` strips timezone, `format` applies `handlerMeta.timezone`.                                                                       |
+| `date`      | Calendar date without time; format respects `handlerMeta.timezone`.                                                                                  |
+| `array`     | JS array; a `null`/`undefined` element is always rejected (index named in the error); `rules.minLength` adds a floor. Element TYPE is not validated. |
+| `jsonb`     | Arbitrary JSON, stored as `jsonb` in Postgres. No schema validation inside.                                                                          |
+| `json`      | Arbitrary JSON stored as `json`. Same semantics as `jsonb` from the handler.                                                                         |
+| `bigint`    | Arbitrary-precision integer as string. Range-validated.                                                                                              |
+| `smallint`  | 16-bit signed integer (-32768..32767). Validates range.                                                                                              |
+| `int`       | 32-bit signed integer. Validates range.                                                                                                              |
+| `decimal`   | Fixed-precision decimal; `decimals: [total, scale]` (e.g., `[10, 2]` = 99999999.99).                                                                 |
 
 When a type requires additional constraints, `rules` carries them. Observed rules today:
 
