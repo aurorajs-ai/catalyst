@@ -99,9 +99,6 @@ input IamCreateAccountInput {
   clientId: ID!
   tags: [GraphQLString!]
   scopes: [GraphQLString!]
-  dApplicationCodes: [GraphQLString!]!
-  dPermissions: JSON!
-  dTenants: [ID!]!
   meta: JSON
   roleIds: [ID!]
   tenantIds: [ID!]
@@ -119,9 +116,6 @@ input IamUpdateAccountByIdInput {
   clientId: ID
   tags: [GraphQLString!]
   scopes: [GraphQLString!]
-  dApplicationCodes: [GraphQLString!]
-  dPermissions: JSON
-  dTenants: [ID!]
   meta: JSON
   roleIds: [ID!]
   tenantIds: [ID!]
@@ -139,9 +133,6 @@ input IamUpdateAccountsInput {
   clientId: ID
   tags: [GraphQLString!]
   scopes: [GraphQLString!]
-  dApplicationCodes: [GraphQLString!]
-  dPermissions: JSON
-  dTenants: [ID!]
   meta: JSON
   roleIds: [ID!]
   tenantIds: [ID!]
@@ -161,7 +152,10 @@ type Query {
   # additionalApis
   iamMeAccount: IamAccount!
 
-  iamCheckPasswordMeAccount(query: QueryStatementInput, constraint: QueryStatementInput): [IamAccount]!
+  iamCheckPasswordMeAccount(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamAccount]!
 
   iamCheckUniqueUsernameAccount(username: String!, avoidUsernames: [String!]): Boolean!
 
@@ -176,7 +170,10 @@ type Query {
 type Mutation {
   iamCreateAccount(payload: IamCreateAccountInput!): IamAccount
 
-  iamUpdateAccountById(payload: IamUpdateAccountByIdInput!, constraint: QueryStatementInput): IamAccount
+  iamUpdateAccountById(
+    payload: IamUpdateAccountByIdInput!
+    constraint: QueryStatementInput
+  ): IamAccount
 
   iamUpdateAccounts(
     payload: IamUpdateAccountsInput!

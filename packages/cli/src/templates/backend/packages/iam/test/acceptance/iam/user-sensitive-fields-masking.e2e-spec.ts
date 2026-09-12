@@ -61,7 +61,7 @@ import type { IamDrizzleAccountRepository } from '@app/iam/account/infrastructur
 import type { IamCreateUserHandler } from '@app/iam/user/application/create/iam-create-user.handler';
 import type { IamDrizzleUserRepository } from '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository';
 
-import { IamAccountTypeEnum } from '@api/graphql';
+import { IamAccountTypeEnum, IamCreateAccountInput } from '@api/graphql';
 import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
 import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter';
 import { INestApplication } from '@nestjs/common';
@@ -173,6 +173,10 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
     accountRepository = moduleRef.get(AccountRepositoryClass, { strict: false });
 
     // Own fixture account — FK target for iam_user.account_id (real FK constraint).
+    // This calls the repository directly (bypassing IamCreateAccountHandler), so it is not
+    // subject to @ApplySchema's readonly rejection — but dApplicationCodes/dPermissions/
+    // dTenants left the public IamCreateAccountInput type the repository is generic over
+    // (design.md), so the fixture must still supply them for the NOT NULL columns via a cast.
     await accountRepository.create({
       id: sentinelAccountId,
       type: IamAccountTypeEnum.USER,
@@ -182,7 +186,7 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
       dApplicationCodes: [],
       dPermissions: { all: [] },
       dTenants: [],
-    });
+    } as unknown as IamCreateAccountInput);
 
     // Real create flow (real handler → real @ApplySchema → real repository → real DB).
     await createUserHandler.main(
