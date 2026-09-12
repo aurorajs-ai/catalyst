@@ -3,12 +3,12 @@
  * @source cliter/o-auth
  */
 import type { Routes } from '@angular/router';
-import { accessTokenListResolver } from './access-token/data-access/access-token.resolvers';
-import { applicationListResolver } from './application/data-access/application.resolvers';
-import { authorizationCodeListResolver } from './authorization-code/data-access/authorization-code.resolvers';
-import { clientListResolver } from './client/data-access/client.resolvers';
-import { refreshTokenListResolver } from './refresh-token/data-access/refresh-token.resolvers';
-import { scopeListResolver } from './scope/data-access/scope.resolvers';
+import { accessTokenListResolver } from './access-token/data-access';
+import { applicationListResolver } from './application/data-access';
+import { authorizationCodeListResolver } from './authorization-code/data-access';
+import { clientListResolver } from './client/data-access';
+import { refreshTokenListResolver } from './refresh-token/data-access';
+import { scopeListResolver } from './scope/data-access';
 
 export const oAuthRoutes: Routes = [
   {
