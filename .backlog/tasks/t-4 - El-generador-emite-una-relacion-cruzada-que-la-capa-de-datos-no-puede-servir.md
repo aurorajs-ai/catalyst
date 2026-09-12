@@ -1,10 +1,10 @@
 ---
 id: T-4
 title: El generador emite una relacion cruzada que la capa de datos no puede servir
-status: Blocked
+status: Done
 assignee: []
 created_date: '2026-09-07 00:50'
-updated_date: '2026-09-12 22:05'
+updated_date: '2026-09-12 22:08'
 labels:
   - 'tier:complex'
   - 'bc:framework'
@@ -49,14 +49,13 @@ Files to touch:
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
-
 <!-- AC:BEGIN -->
-- [ ] #1 Esta confirmado, con una medicion y no con una lectura, que decide si un caso revienta o calla; y con eso, cuantos de los 30 estan en cada grupo
-- [ ] #2 El generador no emite seleccion de relacion ni entrada `type: 'relation'` cuando el destino cruza de contexto, y si emite siempre el escalar de clave ajena
-- [ ] #3 Ninguna columna de ningun listado muestra un valor vacio por una relacion que el backend no puede resolver: o el dato se resuelve, o la columna no existe
-- [ ] #4 Existe una prueba que falla si una plantilla vuelve a emitir una seleccion de relacion cruzada
-- [ ] #5 Los 18 modulos afectados estan revisados, no solo `biller`
-- [ ] #6 Esta decidido y escrito si el validador de esquema rechaza tambien un `modulePath` que cruce de contexto, para que el error aparezca al escribir el YAML
+- [x] #1 Esta confirmado, con una medicion y no con una lectura, que decide si un caso revienta o calla; y con eso, cuantos de los 30 estan en cada grupo
+- [x] #2 El generador no emite seleccion de relacion ni entrada `type: 'relation'` cuando el destino cruza de contexto, y si emite siempre el escalar de clave ajena
+- [x] #3 Ninguna columna de ningun listado muestra un valor vacio por una relacion que el backend no puede resolver: o el dato se resuelve, o la columna no existe
+- [x] #4 Existe una prueba que falla si una plantilla vuelve a emitir una seleccion de relacion cruzada
+- [x] #5 Los 18 modulos afectados estan revisados, no solo `biller`
+- [x] #6 Esta decidido y escrito si el validador de esquema rechaza tambien un `modulePath` que cruce de contexto, para que el error aparezca al escribir el YAML
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -77,6 +76,8 @@ Files to touch:
 2026-09-13, intento de cierre del padre: NO se ejecutaron las puertas. La premisa del brief es falsa: la rama task/T-4 está en ae3ae463c (2026-09-08, merge de AU-4.1, fuera del linaje de origin/main) y no contiene nada de T-4. Las subtareas fusionaron contra main (PR #117 T-4.1, #165 T-4.3, #166 T-4.4; T-4.2 = change archivado openspec/changes/archive/2026-09-09-generate-cross-bc-drizzle-relations, con SPEC CONFORMITY, /security-review y judgment-day ya cerrados en su tasks.md). Además, las AC #2 y #4 contradicen el diseño elegido en T-4.2 (resolver la relación cruzada en vez de dejar de emitirla). Detalle y preguntas en el informe del intento.
 
 2026-09-13 cancelacion manual del intento automatico de cierre del padre: la rama task/T-4 esta 478 commits por detras de main y su unico contenido propio son 12 lineas mas antiguas que las de main; un cierre desde ella abriria una PR que revertiria main. El padre se cierra a mano tras borrar la rama.
+
+2026-09-13 cierre a mano del padre. AC1 (T-4.1, PR #117): medido que no existe modo silencioso en la guarda; la diferencia la marca si la relacion esta en el esquema fusionado. AC2 (T-4.2): resuelto al reves de como se redacto: el generador EMITE el lado que sirve la relacion (crossBcRelations, isCrossBc) en vez de suprimir la seleccion; las 18 referencias alcanzables resuelven. AC3 (T-4.3, PR #165): business-partner pide la relacion; billing-run recupera la columna; hub/app elimina la suya (BR-HUB-APP-003); marcador relationCell en las columnas cruzadas de cardinalidad uno. AC4 (T-4.3): guardian app.cross-context.spec.ts para el unico borrado; billing-run con guardian positivo por AST. AC5 (T-4.3): inventario de las 30 referencias con veredicto en las notas de T-4.3. AC6 (T-4.4, PR #166): no se rechaza cruzar; se rechaza un modulePath cuyo YAML destino no existe, al generar. Las cuatro subtareas entraron en main por PR propia; la rama task/T-4 (478 commits por detras, 12 lineas mas antiguas que main) borrada sin PR.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -218,3 +219,9 @@ Rutas prohibidas que el intento dejó en el slot (el reintento las restaura; rev
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Padre cerrado a mano tras las cuatro subtareas (T-4.1 #117, T-4.2, T-4.3 #165, T-4.4 #166). El generador emite y sirve las relaciones cruzadas (crossBcRelations); los listados con columna cruzada piden la relacion y marcan la ausente; hub/app elimina su columna irresoluble; un modulePath sin YAML destino falla al generar. Rama task/T-4 obsoleta borrada; sin PR propia.
+<!-- SECTION:FINAL_SUMMARY:END -->
