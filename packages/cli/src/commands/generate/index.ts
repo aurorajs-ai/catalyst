@@ -4,7 +4,10 @@ import * as fs from 'node:fs';
 
 import type { GenerationContext, Scope } from '../../generator/domain/model.js';
 
-import { loadSchema } from '../../generator/domain/schema-loader.js';
+import {
+  assertRelationshipModulePathsExist,
+  loadSchema,
+} from '../../generator/domain/schema-loader.js';
 import { loadLockFiles } from '../../generator/engine/lock-file.js';
 import { generateBackModule } from '../../generator/handlers/back.handler.js';
 import { generateFrontModule } from '../../generator/handlers/front.handler.js';
@@ -97,6 +100,7 @@ export default class Generate extends Command {
     const { boundedContextName, moduleName } = this.parseName(flags.name);
 
     const schema = loadSchema(boundedContextName, moduleName);
+    assertRelationshipModulePathsExist(schema);
     const lockFiles = loadLockFiles(boundedContextName, moduleName, scope);
 
     const ctx: GenerationContext = {
