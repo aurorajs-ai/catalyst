@@ -1080,10 +1080,51 @@ export class CodeWriter {
     const routesArray = getInitializer(routesDecl) as ArrayLiteralExpression;
     if (!routesArray) return;
 
-    const resolversModulePath = `./${modKebab}/data-access/${modKebab}.resolvers`;
+    // HR-BARRELS-004: import from the module's data-access SUB-BARREL, never
+    // the deep resolvers file, and NEVER the module barrel (`./${modKebab}`,
+    // which re-exports `./features` and would drag every feature component
+    // into the routes chunk). The sub-barrel already re-exports the
+    // resolvers alongside detail-config/list-config/graphql, at no extra
+    // cost.
+    const resolversModulePath = `./${modKebab}/data-access`;
+    const legacyResolversModulePath = `./${modKebab}/data-access/${modKebab}.resolvers`;
     const listResolverImport = `${modCamel}ListResolver`;
     const newResolverImport = `${modCamel}NewResolver`;
     const detailResolverImport = `${modCamel}DetailResolver`;
+
+    // Migrate a resolver import still pointing at the deep file (pre-fix
+    // codegen output, or a previously-generated file predating this fix) to
+    // the sub-barrel in place. `ImportDriver` matches declarations by exact
+    // module-specifier text, so without this rewrite an already-generated
+    // file would keep its deep import forever — the create/remove loop below
+    // only ever looks at `resolversModulePath`.
+    const legacyImportDecl = sourceFile.getImportDeclaration(
+      legacyResolversModulePath,
+    );
+    if (legacyImportDecl) {
+      const subBarrelImportDecl = sourceFile.getImportDeclaration(
+        resolversModulePath,
+      );
+      if (subBarrelImportDecl) {
+        // Both forms present (unexpected, but handle it): merge the legacy
+        // specifiers into the sub-barrel import (preserving aliases), then
+        // drop the legacy declaration.
+        const existingNames = new Set(
+          subBarrelImportDecl.getNamedImports().map((ni) => ni.getName()),
+        );
+        const toAdd = legacyImportDecl
+          .getNamedImports()
+          .filter((ni) => !existingNames.has(ni.getName()))
+          .map((ni) => ({
+            alias: ni.getAliasNode()?.getText(),
+            name: ni.getName(),
+          }));
+        if (toAdd.length > 0) subBarrelImportDecl.addNamedImports(toAdd);
+        legacyImportDecl.remove();
+      } else {
+        legacyImportDecl.setModuleSpecifier(resolversModulePath);
+      }
+    }
 
     // ── path/element helpers ────────────────────────────────────────────
     // Non-object elements (e.g. a `...sharedRoutes` spread) are skipped, never
