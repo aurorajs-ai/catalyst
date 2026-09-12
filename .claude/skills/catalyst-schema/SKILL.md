@@ -155,6 +155,11 @@ aggregateProperties:
     key: parentId
 ```
 
+A `modulePath` whose target `cliter/<bc>/<module>.aurora.yaml` does not exist is an authoring
+error: `catalyst generate` fails at its load step, naming the property, the declared `modulePath`,
+and the expected file path, before writing anything — a target that exists but has not been
+generated yet only prints a `[CROSS-BC RELATION SKIPPED]` warning at generation time.
+
 ---
 
 ### Web Component — `displayFields` (for `grid-select-element`)
