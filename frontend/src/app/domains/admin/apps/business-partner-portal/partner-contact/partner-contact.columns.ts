@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/partner-contact.aurora.yaml
  */
-import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { BooleanCell, relationCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalPartnerContact } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -36,7 +36,7 @@ export const getPartnerContactStandaloneColumns = (properties?: {
       searchable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: relationCell<BusinessPartnerPortalPartnerContact, 'tenant'>('tenant'),
     },
     {
       accessorFn: (row) => row.businessPartner?.tin ?? '',
@@ -246,7 +246,7 @@ export const getPartnerContactStandaloneColumns = (properties?: {
       searchable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: relationCell<BusinessPartnerPortalPartnerContact, 'account'>('account'),
     },
     {
       accessorKey: 'notes',
