@@ -1,10 +1,10 @@
 ---
 id: T-4
 title: El generador emite una relacion cruzada que la capa de datos no puede servir
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-09-07 00:50'
-updated_date: '2026-09-12 22:02'
+updated_date: '2026-09-12 22:05'
 labels:
   - 'tier:complex'
   - 'bc:framework'
@@ -73,6 +73,10 @@ Files to touch:
 **La primera version de esta tarea diagnosticaba mal, y se corrige aqui en vez de dejarlo pasar.** Decia que la mutacion de lanzamiento falla y que no se crea ninguna ejecucion: es FALSO. La mutacion funciona, la ejecucion se crea y el pipeline entero corre. Lo que fallaba era el refresco del listado que el panel lanza justo despues, y de ahi venia el sintoma que se observo. Tambien era falso que el backend traduzca la SELECCION GraphQL a una peticion de relacion: la clausula `with` de Drizzle se deriva exclusivamente de `queryStatement.relations`, y eso lo pone la COLUMNA del listado, no el fragmento. Se comprobo leyendo la cadena entera de lectura. Un arreglo aplicado en el handler de lanzamiento por ese diagnostico erroneo era inerte y se ha revertido.
 
 **Lo local ya esta parcheado; el defecto de fondo no.** En `biller/billing-run` se retiraron la columna Cuenta y el bloque de navegacion del fragmento, y `frontend/src/app/domains/admin/apps/biller/billing-run/billing-run.cross-context.spec.ts` vigila que un regenerado no los devuelva — porque las dos ediciones son BORRADOS, y un borrado no tiene region de personalizacion donde vivir. Esa guardia protege un modulo de dieciocho. Los otros diecisiete siguen expuestos.
+
+2026-09-13, intento de cierre del padre: NO se ejecutaron las puertas. La premisa del brief es falsa: la rama task/T-4 está en ae3ae463c (2026-09-08, merge de AU-4.1, fuera del linaje de origin/main) y no contiene nada de T-4. Las subtareas fusionaron contra main (PR #117 T-4.1, #165 T-4.3, #166 T-4.4; T-4.2 = change archivado openspec/changes/archive/2026-09-09-generate-cross-bc-drizzle-relations, con SPEC CONFORMITY, /security-review y judgment-day ya cerrados en su tasks.md). Además, las AC #2 y #4 contradicen el diseño elegido en T-4.2 (resolver la relación cruzada en vez de dejar de emitirla). Detalle y preguntas en el informe del intento.
+
+2026-09-13 cancelacion manual del intento automatico de cierre del padre: la rama task/T-4 esta 478 commits por detras de main y su unico contenido propio son 12 lineas mas antiguas que las de main; un cierre desde ella abriria una PR que revertiria main. El padre se cierra a mano tras borrar la rama.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -161,5 +165,56 @@ In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.
 created: 2026-09-11 20:48
 ---
 In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-4/, y con updated_date de hace 4.0h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+
+created: 2026-09-12 22:04
+---
+needs-guidance
+No cerré T-4. No ejecuté las puertas de verificación y no marqué ningún criterio de aceptación. El brief dice que la rama `task/T-4` acumula el trabajo de las subtareas, y eso es falso.
+
+## Qué medí
+
+1. **La rama `task/T-4` está desfasada y no tiene nada de T-4.**
+   - Su HEAD es `ae3ae463c`, del 2026-09-08: el merge del PR #113 de `task/AU-4.1`.
+   - `git merge-base --is-ancestor HEAD origin/main` sale con código 1. La historia de `main` se reescribió cuando el prefijo pasó de `AU-` a `T-` (`01039099a`).
+   - El diff frente a `origin/main` solo trae los ficheros de AU-4.1 (`graphql.ts` y `account.resolvers.ts` de `iam`). `main` ya tiene ese contenido; solo cambian 2 líneas del renombrado.
+   - Ningún fichero de `packages/cli/src/generator/` cambia en la rama.
+
+2. **Las subtareas fusionaron contra `main`, no contra `task/T-4`.**
+   - T-4.1: PR #117 (`907d45877`).
+   - T-4.2: está en `main` como el change `openspec/changes/archive/2026-09-09-generate-cross-bc-drizzle-relations`, ya archivado.
+   - T-4.3: PR #165 (`6c40ac449`).
+   - T-4.4: PR #166 (`4a1a6958c`).
+
+3. **Las puertas del change ya se ejecutaron cuando se archivó.** Su `tasks.md` en `origin/main` recoge la evidencia:
+   - 10.1 SPEC CONFORMITY: encontró un fallo real (faltaba comprobar el lado propietario) y se corrigió con TDD.
+   - 11.1 `/security-review`: un hallazgo MEDIUM, aplazado a T-22.
+   - 12.1 `judgment-day`: APPROVED en la segunda ronda.
+   - Quedan abiertos a propósito: 7.4 (pasa a T-21) y 7.6 (la prueba de arranque de DI nunca se ejecutó y espera a una persona con el entorno de desarrollo).
+
+4. **Las AC #2 y #4 de T-4 contradicen el diseño que se eligió.**
+   - Piden que el generador deje de emitir la relación entre contextos, y una prueba que falle si una plantilla vuelve a emitirla.
+   - T-4.2 hizo lo contrario: el generador ahora emite la relación en `crossBcRelations`, así que el backend sí puede resolverla.
+   - La AC #3 ("o el dato se resuelve, o la columna no existe") sí encaja con ese diseño.
+
+## Por qué paré
+
+- Si ejecuto las puertas sobre el diff de `task/T-4`, reviso código que no es de T-4.
+- Si las ejecuto sobre `main`, repito puertas que ya se cerraron. Además, el brief pide expresamente el diff de la rama.
+- Si el cierre abre el PR `task/T-4` → `main`, ese PR lleva un diff viejo de AU-4.1 y nada del change.
+
+Añadí una nota con este hallazgo en T-4. No toqué git, el estado, las AC ni el código.
+
+## Preguntas para la persona que revisa
+
+1. **¿Cómo se cierra T-4?** Recomiendo cerrarla a mano como `Done`, porque sus cuatro hijas están `Done` y en `main`. Antes, borrar la rama `task/T-4`: si queda, un cierre a mano puede volver atrás por esa rama. Otra opción es rehacer la rama desde `origin/main` y volver a despachar; así el PR sale vacío.
+2. **¿Qué se hace con las AC #2 y #4?** Recomiendo cambiarlas para que describan el diseño real: la relación se resuelve, y hay una prueba que lo vigila. Otra opción es marcarlas como sustituidas por la decisión de T-4.2. Tal como están escritas, no se pueden marcar con honestidad.
+3. **¿Quién cierra la tarea 7.6 del change archivado?** Hay que ejecutar `app.e2e-spec` en
+
+(pregunta truncada; ver el log del intento)
+Rama: task/T-4
+Log: .backlog/.dispatch/T-4/intento-1/run.log
+Rutas prohibidas que el intento dejó en el slot (el reintento las restaura; revísalas a mano): packages/cli/src/templates/frontend/application/src/@aurora/modules/graphql/graphql.spec.ts, packages/cli/src/templates/frontend/application/src/@aurora/modules/graphql/graphql.ts, packages/cli/src/templates/frontend/packages/iam/src/app/domains/admin/apps/iam/account/data-access/account.resolvers.spec.ts, packages/cli/src/templates/frontend/packages/iam/src/app/domains/admin/apps/iam/account/data-access/account.resolvers.ts, packages/cli/src/templates/frontend/packages/iam/src/app/domains/admin/apps/iam/account/features/account-detail.component.spec.ts
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 ---
 <!-- COMMENTS:END -->
