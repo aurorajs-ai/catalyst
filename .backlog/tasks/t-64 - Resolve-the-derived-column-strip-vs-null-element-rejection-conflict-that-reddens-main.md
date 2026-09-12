@@ -6,7 +6,7 @@ title: >-
 status: Blocked
 assignee: []
 created_date: '2026-09-11 11:30'
-updated_date: '2026-09-12 03:08'
+updated_date: '2026-09-12 08:50'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -58,20 +58,28 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 pnpm --filter aurora-back test está en verde en la rama: 2233/2233, sin ninguna aserción debilitada o eliminada de iam-update-account-by-id.handler.spec.ts
-- [ ] #2 El comportamiento elegido para una columna derivada suministrada por el cliente se enuncia en una frase y se justifica frente a los dos diseños rechazados, incluyendo qué concede cada uno a quien llama y sondea la existencia de la columna
-- [ ] #3 Un test cubre directamente el caso en conflicto: una columna derivada que lleva un elemento null, que verifica el comportamiento elegido, y que falla si el comportamiento se revierte
-- [ ] #4 la suite de tests propia de packages/core-back pasa, y ningún otro módulo cambia su comportamiento de saneamiento en silencio (verificado por la suite completa de backend de arriba)
-- [ ] #5 /security-review se ejecuta en contexto limpio y sus hallazgos confirmados se corrigen
+- [x] #1 pnpm --filter aurora-back test está en verde en la rama: 2233/2233, sin ninguna aserción debilitada o eliminada de iam-update-account-by-id.handler.spec.ts
+- [x] #2 El comportamiento elegido para una columna derivada suministrada por el cliente se enuncia en una frase y se justifica frente a los dos diseños rechazados, incluyendo qué concede cada uno a quien llama y sondea la existencia de la columna
+- [x] #3 Un test cubre directamente el caso en conflicto: una columna derivada que lleva un elemento null, que verifica el comportamiento elegido, y que falla si el comportamiento se revierte
+- [x] #4 la suite de tests propia de packages/core-back pasa, y ningún otro módulo cambia su comportamiento de saneamiento en silencio (verificado por la suite completa de backend de arriba)
+- [x] #5 /security-review se ejecuta en contexto limpio y sus hallazgos confirmados se corrigen
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-09-12 SDD interactivo, change reject-client-supplied-derived-account-columns, opcion D (readonly schema-first). AC1: pnpm --filter aurora-back test 2241/2241 (base 2233 + 8 nuevos), cuatro aserciones de descarta pasan a rechaza-con-mensaje, ninguna otra cambia. AC2: design.md D1 enuncia y justifica frente a A/B/C con el analisis de sondeo. AC3: tests con null en by-id y bulk asertan 'dTenants: property is readonly'; medido rojo (4 fallos) al quitar readonly. AC4: core-back 908/908, diff vacio. AC5: /security-review sin hallazgos, 11 caminos. Conformidad spec PASS (hallazgos aplicados); judgment-day APPROVED tras 1 fix + 1 re-jurada. Hallazgo extra cerrado: el bulk-update persistia dPermissions del cliente. Seguimiento generador sin tarea: payload bulk-create, dPermissions any, seccion barrel, JSDoc payload-types.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/158
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
