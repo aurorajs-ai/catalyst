@@ -531,8 +531,7 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
         tenantIds: [TENANT_ID], // the VERIFIED tenant, not ATTACKER_TENANT_ID
         user: expect.objectContaining({ password: 'hunter2', name: 'Ada', surname: 'Lovelace' }),
       });
-      // Pin: re-adding these derived-column placeholders to the provision input must fail this
-      // test, not just the deleted 400-status e2e coverage.
+      // Pin: re-adding these derived-column placeholders must fail this unit test.
       expect(input).not.toHaveProperty('dApplicationCodes');
       expect(input).not.toHaveProperty('dPermissions');
       expect(input).not.toHaveProperty('dTenants');
