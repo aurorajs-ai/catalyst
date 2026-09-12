@@ -57,6 +57,7 @@ jest.mock(
 
 // TYPE-ONLY static imports (erased at runtime) — see file-header comment for why the VALUE
 // import is deferred to a post-`app.init()` `require()`.
+import type { IamCreateAccountPayload } from '@app/iam/account';
 import type { IamDrizzleAccountRepository } from '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository';
 import type { IamCreateUserHandler } from '@app/iam/user/application/create/iam-create-user.handler';
 import type { IamDrizzleUserRepository } from '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository';
@@ -173,7 +174,13 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
     accountRepository = moduleRef.get(AccountRepositoryClass, { strict: false });
 
     // Own fixture account — FK target for iam_user.account_id (real FK constraint).
-    await accountRepository.create({
+    // This calls the repository directly (bypassing IamCreateAccountHandler), so it is not
+    // subject to @ApplySchema's readonly rejection — but dApplicationCodes/dPermissions/
+    // dTenants left the public IamCreateAccountInput type the repository is generic over
+    // (design.md). IamCreateAccountPayload is the internal type this change introduces for
+    // exactly this case — a server-side writer that still needs to set the three columns —
+    // so the fixture types the object with it directly instead of casting through it.
+    const accountFixture: IamCreateAccountPayload = {
       id: sentinelAccountId,
       type: IamAccountTypeEnum.USER,
       username: `e2e-user-masking-${sentinelAccountId.slice(0, 8)}`,
@@ -182,7 +189,8 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
       dApplicationCodes: [],
       dPermissions: { all: [] },
       dTenants: [],
-    });
+    };
+    await accountRepository.create(accountFixture);
 
     // Real create flow (real handler → real @ApplySchema → real repository → real DB).
     await createUserHandler.main(

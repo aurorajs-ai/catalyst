@@ -93,9 +93,6 @@ interface AccountFormModel {
   tenantIds: string[];
   hasAddChildTenants: boolean;
   roleIds: string[];
-  dApplicationCodes: string[];
-  dPermissions: Record<string, unknown>;
-  dTenants: string[];
   user: AccountFormUser;
 }
 
@@ -560,11 +557,6 @@ export class AccountFormComponent {
       tenantIds: (init?.tenants ?? []).flatMap((t) => (t?.id ? [t.id] : [])),
       hasAddChildTenants: false,
       roleIds: (init?.roles ?? []).flatMap((r) => (r?.id ? [r.id] : [])),
-      dApplicationCodes: (init?.dApplicationCodes ?? []).filter(
-        (v): v is string => typeof v === 'string',
-      ),
-      dPermissions: (init?.dPermissions as Record<string, unknown>) ?? {},
-      dTenants: (init?.dTenants ?? []).filter((v): v is string => typeof v === 'string'),
       user: {
         id: (userInit?.['id'] as string | null) ?? null,
         name: (userInit?.['name'] as string) ?? '',

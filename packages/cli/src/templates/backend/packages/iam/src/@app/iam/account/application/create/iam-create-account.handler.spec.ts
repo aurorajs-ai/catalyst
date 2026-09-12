@@ -34,9 +34,6 @@ const buildPayload = (overrides: Partial<IamCreateAccountInput> = {}): IamCreate
   clientId: CLIENT_ID,
   tags: null,
   scopes: null,
-  dApplicationCodes: [],
-  dPermissions: {},
-  dTenants: [],
   meta: null,
   roleIds: [],
   tenantIds: [],
@@ -49,6 +46,19 @@ const buildCurrentAccount = (overrides: Partial<IamAccount> = {}): IamAccount =>
     dPermissions: { all: ['p1', 'p2', 'p3', IamPermissions.SUDO] },
     ...overrides,
   }) as unknown as IamAccount;
+
+/**
+ * Asserting only the exception class would also pass for any other 400 (a type or null-element
+ * failure); the message binds the assertion to the readonly gate
+ * (`buildReadonlyFieldRejectedMessage`, type-handler.types.ts:137-147).
+ */
+const readonlyRejection = (field: string) => ({
+  response: {
+    message: expect.arrayContaining([
+      expect.stringMatching(new RegExp(`^${field}: property is readonly`)),
+    ]),
+  },
+});
 
 describe('IamCreateAccountHandler', () => {
   let handler: IamCreateAccountHandler;
@@ -149,6 +159,42 @@ describe('IamCreateAccountHandler', () => {
     expect(userCreateService.main).not.toHaveBeenCalled();
   });
 
+  it('rejects a client-supplied dApplicationCodes on create', async () => {
+    const payload = {
+      ...buildPayload(),
+      dApplicationCodes: ['APP_HACKED'],
+    } as IamCreateAccountInput;
+
+    await expect(handler.main(payload, buildCurrentAccount())).rejects.toMatchObject(
+      readonlyRejection('dApplicationCodes'),
+    );
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects a client-supplied dPermissions on create', async () => {
+    const payload = {
+      ...buildPayload(),
+      dPermissions: { all: ['iam.sudo'] },
+    } as IamCreateAccountInput;
+
+    await expect(handler.main(payload, buildCurrentAccount())).rejects.toMatchObject(
+      readonlyRejection('dPermissions'),
+    );
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects a client-supplied dTenants on create', async () => {
+    const payload = {
+      ...buildPayload(),
+      dTenants: [T_ROOT],
+    } as IamCreateAccountInput;
+
+    await expect(handler.main(payload, buildCurrentAccount())).rejects.toMatchObject(
+      readonlyRejection('dTenants'),
+    );
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
   it('rejects when email already exists', async () => {
     getAccountsService.main.mockResolvedValueOnce([
       { id: COLLIDER_ID, email: 'service@example.com', username: 'other', code: null },
@@ -196,7 +242,7 @@ describe('IamCreateAccountHandler', () => {
     );
   });
 
-  it('overrides dApplicationCodes and dPermissions with computed values', async () => {
+  it('computes dApplicationCodes and dPermissions from clientId/roleIds (D3 evidence)', async () => {
     clientReader.findByIdWithApplications.mockResolvedValueOnce({
       id: CLIENT_ID,
       applicationCodes: ['APP_X', 'APP_Y'],
@@ -205,10 +251,12 @@ describe('IamCreateAccountHandler', () => {
       { id: ROLE_ID, permissions: [{ name: 'p1' }, { name: 'p2' }] },
     ]);
 
+    // dApplicationCodes/dPermissions/dTenants are no longer declared on the TypeScript
+    // IamCreateAccountInput type, and a runtime payload that carries them is rejected by the
+    // readonly gate (see the sibling rejection tests above). This test only proves the
+    // server-side computation still reaches the service unconditionally.
     const payload = buildPayload({
       roleIds: [ROLE_ID],
-      dApplicationCodes: ['SHOULD_BE_DISCARDED'],
-      dPermissions: { all: ['SHOULD_BE_DISCARDED'] },
     });
 
     await handler.main(payload, buildCurrentAccount());
