@@ -3,7 +3,7 @@
  * @source cliter/iam/account.aurora.yaml
  */
 import { IamAccount } from '@api/graphql';
-import { IamDrizzleAccountRepository } from '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository';
+import { IamDrizzleAccountRepository } from '@app/iam/account';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -16,12 +16,10 @@ export class IamFindAccountService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamAccount> {
-    const account = await this.repository.find({
+    return await this.repository.find({
       queryStatement,
       constraint,
       handlerMeta,
     });
-
-    return account;
   }
 }

@@ -8,7 +8,7 @@ import {
   IamUpdateTenantAccountByIdInput,
   IamUpdateTenantsAccountsInput,
 } from '@api/graphql';
-import { iamTenantAccountTable } from '@app/iam/tenant-account/infrastructure/drizzle/iam-drizzle-tenant-account.schema';
+import { iamTenantAccountTable } from '@app/iam/tenant-account';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,
