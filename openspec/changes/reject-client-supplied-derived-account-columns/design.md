@@ -6,7 +6,7 @@ See `proposal.md` — Why. Three facts shape the approach; each was re-measured 
 2. **`sanitizeRecord` only touches keys that are present, and a `readonly` key is an error, not a discard.** `sanitize-record.function.ts:48` skips absent keys; `:86-88` pushes `buildReadonlyFieldRejectedMessage(fieldPath)` into the error sink for a `readonly` field, BEFORE the type-handler lookup; `:135` throws `BadRequestException(errorSink)` at the root. The array rule that reddened `main` (`array.type-handler.ts:50-53`, T-29 / `b74abed68`) is unconditional and therefore never reached once the readonly branch fires first.
 3. **The write path already has a generated seam for exactly this case.** `packages/cli/src/generator/domain/property-mappers.ts:700` maps YAML `readonly` onto the field-schema entry; `isAllowProperty` (`:439-477`) drops readonly properties from the create/update inputs and DTOs; and `readonly-payload-types.ts:87-99` emits `<Bc>Create<Module>Payload`, `<Bc>Update<Module>ByIdPayload`, `<Bc>Update<Modules>Payload` — the public input intersected with the readonly properties as optional members. That machinery landed with the archived change `2026-08-20-non-editable-field-codegen` (decisions D4, D5, D7, D8, D13, D14, D15, D16) and is consumed here unchanged.
 
-Constraint from the task: no assertion that passes today in `iam-update-account-by-id.handler.spec.ts` may be weakened or deleted (AC #1), and the suite must end at 2233/2233.
+Constraint from the task: no assertion that passes today in `iam-update-account-by-id.handler.spec.ts` may be weakened or deleted (AC #1), and the suite must end fully green — 2233/2233 was the pre-change baseline, and the measured result after the 8 tests this change adds is 2241/2241.
 
 ## Goals / Non-Goals
 
@@ -75,7 +75,7 @@ TDD applies to the hand-written code (Complex tier, no opt-out). CLI-generated f
 | --- | --- |
 | The two account update handlers and the create handler | `pnpm --filter aurora-back test -- --testPathPatterns 'src/@app/iam/account'` |
 | Bridge + BPP + seeder fixtures that carry the three keys in a write payload | `pnpm --filter aurora-back test -- --testPathPatterns 'iam-account-provisioner\|business-partner-portal-iam-provisioning\|iam-bootstrap'` |
-| Whole backend suite, the AC #1 and AC #4 evidence | `pnpm --filter aurora-back test` → 2233/2233 |
+| Whole backend suite, the AC #1 and AC #4 evidence | `pnpm --filter aurora-back test` → 2233/2233 baseline, 2241/2241 with the 8 tests this change adds |
 | `core-back` regression — nothing changes there, and that is the point | `pnpm --filter core-back test` |
 | Frontend form | `pnpm --filter aurora-front test -- account-form` (the existing `account-form.component.spec.ts` does not reference the three columns; it must stay green after they leave the model) |
 
@@ -84,6 +84,8 @@ Test-quality bar for the rewritten tests: each must FAIL if the behaviour is rev
 ### D7: regeneration is the risky step, and it is sequenced as one
 
 `iam/account` is a heavily customised module, so the regeneration is run with `--force` (without it every diverged file is skipped with `[INFO] <file> exist` and the YAML change propagates nowhere) and every resulting `.origin` is reconciled ONE FILE AT A TIME, hunk by hunk, relevance before authorship. `catalyst origin accept` over a directory is forbidden and blocked by the PostToolUse hook. Before any regeneration, `pnpm cli:build` — the global `catalyst` binary is a symlink to `packages/cli/dist/`, and a stale `dist/` silently reverts generator features. The three BC-scope files with no per-module lock (`backend/src/@app/iam/iam.seed.ts`, `frontend/.../apps/iam/iam.navigation.ts`, `frontend/.../apps/iam/iam-icons.providers.ts`) produce NO `.origin` and no warning: they are inspected in `git status` and reverted unless a hunk provably belongs to this change. Duplicate permission entries in the seed kill the backend at boot.
+
+**Follow-up (deferred, no task):** `iam-account.payload-types.ts`'s JSDoc was hand-corrected during the judgment-day fix round to state that handlers ALSO type with the internal payload, not only services — true for `iam/account`, where the recompute lives inside the handler (see D2). The file carries `@aurora-catalyst-generated`; the next `catalyst generate back module --name=iam/account --force` reverts the comment to the generator's original wording, which is wrong for any module shaped like this one. The correct fix belongs to the generator template that emits this JSDoc (`readonly-payload-types.ts`, Framework mode), not to this change — recorded here so the drift is not mistaken for a regression when it reappears.
 
 ## Risks / Trade-offs
 
