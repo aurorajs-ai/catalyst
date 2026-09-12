@@ -4,7 +4,7 @@ title: La referencia de catalyst-field-schema afirma que array no valida por ele
 status: In Progress
 assignee: []
 created_date: '2026-09-09 17:20'
-updated_date: '2026-09-12 12:04'
+updated_date: '2026-09-12 12:09'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -37,14 +37,22 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La tabla de tipos describe la validacion real de array: el elemento nulo se rechaza siempre, y rules solo anade comprobaciones adicionales como minLength
-- [ ] #2 El gemelo de packages/cli queda regenerado por el packager, nunca editado a mano
+- [x] #1 La tabla de tipos describe la validacion real de array: el elemento nulo se rechaza siempre, y rules solo anade comprobaciones adicionales como minLength
+- [x] #2 El gemelo de packages/cli queda regenerado por el packager, nunca editado a mano
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-09-12: fila array de field-schema-and-decorators.md corregida (rechazo incondicional de elemento null con índice; rules.minLength solo añade mínimo; tipo del elemento no validado), verificado contra array.type-handler.ts. Gemelo regenerado por scripts/packager/publish.mjs, byte-idéntico. pnpm test:packager 220/220. Commit 1adc0a67 en task/T-32.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/162
+<!-- SECTION:NOTES:END -->
