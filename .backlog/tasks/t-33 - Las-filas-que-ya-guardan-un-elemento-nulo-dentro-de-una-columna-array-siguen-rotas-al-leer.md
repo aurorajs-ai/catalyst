@@ -1,10 +1,10 @@
 ---
 id: T-33
 title: Limpiar los elementos null ya guardados en columnas array (post T-29)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-09 17:21'
-updated_date: '2026-09-12 13:20'
+updated_date: '2026-09-12 14:43'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -57,3 +57,12 @@ PR: https://github.com/avvale/aurora-catalyst/pull/163
 
 Corrección: el packager SÍ espeja backend/src/database/migrations (el escritor lo negó sin medir; el drift check de la PR lo cazó). Espejo regenerado y subido.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-12 14:43
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
