@@ -332,7 +332,7 @@ one to move on — "no milestone" is the developer's answer, not a default the o
 - **Medium or Complex**: always create a task in `To Do`, before any code change, regardless of
   who will end up working it (a person in a session, or a dispatched worker).
 
-### 3.1 Three rules for what goes into it
+### 3.1 Four rules for what goes into it
 
 **A harness task needs an incident, not a reading.** A task labelled `bc:harness` cites the attempt
 that failed (`.backlog/.dispatch/<id>/intento-N`) or the `Blocked` task that surfaced it. A review
@@ -351,6 +351,13 @@ summary of a task, and the title and body of the PR that closes it, are Spanish 
 PR are where a person reads and decides. Identifiers, paths and commands stay as they are, and the
 two mechanical lines `Test command:` / `Files to touch:` are never translated: `task-view.ts` parses
 them. Code, commit messages, OpenSpec specs and skills stay in English.
+
+**An adjacent fix found in session may ride in the same PR.** Interactive path only: the fix is
+surfaced to the owner and approved, it touches the same subject and files, and it changes no
+acceptance criterion of the task (a task's scope is frozen once it leaves `To Do`). When any of the
+three fails, it goes to the task's notes, and it becomes a task only with an incident behind it
+(first rule above). A dispatched worker never widens: the close measures its diff against
+`Files to touch:` and the forbidden-path lists, and anything outside them blocks the attempt.
 
 ## 4. When the orchestrator creates it
 
