@@ -47,6 +47,23 @@ const buildCurrentAccount = (overrides: Partial<IamAccount> = {}): IamAccount =>
     ...overrides,
   }) as unknown as IamAccount;
 
+/**
+ * A rejection driven by `readonly: true` (sanitize-record.function.ts:87) is not the ONLY way
+ * `@ApplySchema` can throw a BadRequestException — e.g. ArrayTypeHandler's null-element rule
+ * (array.type-handler.ts:50-53) throws one too, with a DIFFERENT message. Asserting only
+ * `rejects.toThrow(BadRequestException)` would still pass if the readonly enforcement were
+ * reverted and the null-element rule alone kept firing — matching the exact
+ * `buildReadonlyFieldRejectedMessage` shape (type-handler.types.ts:137-147) is what makes the
+ * test fail for the RIGHT reason.
+ */
+const readonlyRejection = (field: string) => ({
+  response: {
+    message: expect.arrayContaining([
+      expect.stringMatching(new RegExp(`^${field}: property is readonly`)),
+    ]),
+  },
+});
+
 describe('IamCreateAccountHandler', () => {
   let handler: IamCreateAccountHandler;
   let createService: { main: jest.Mock };
@@ -150,9 +167,11 @@ describe('IamCreateAccountHandler', () => {
     const payload = {
       ...buildPayload(),
       dApplicationCodes: ['APP_HACKED'],
-    } as unknown as IamCreateAccountInput;
+    } as IamCreateAccountInput;
 
-    await expect(handler.main(payload, buildCurrentAccount())).rejects.toThrow(BadRequestException);
+    await expect(handler.main(payload, buildCurrentAccount())).rejects.toMatchObject(
+      readonlyRejection('dApplicationCodes'),
+    );
     expect(createService.main).not.toHaveBeenCalled();
   });
 
