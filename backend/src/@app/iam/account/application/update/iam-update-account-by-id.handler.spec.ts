@@ -9,6 +9,7 @@ import { IamPermissions } from '@app/iam/shared';
 import { IamGetTenantsService } from '@app/iam/tenant';
 import { IamUpdateUserByIdService } from '@app/iam/user';
 import { IAM_CLIENT_READER } from '@bridges/iam/client';
+import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { IamUpdateAccountByIdHandler } from './iam-update-account-by-id.handler';
@@ -149,44 +150,46 @@ describe('IamUpdateAccountByIdHandler', () => {
     expect(persisted.dPermissions).toEqual({ all: ['p_new'], [ROLE_NEW]: ['p_new'] });
   });
 
-  it('strips a client-supplied dTenants when tenantIds is not provided', async () => {
-    await handler.main(buildPayload({ dTenants: ['x', 'y'] }), buildCaller());
+  it('rejects a client-supplied dTenants when tenantIds is not provided', async () => {
+    const payload = {
+      ...buildPayload(),
+      dTenants: ['x', 'y'],
+    } as unknown as IamUpdateAccountByIdInput;
 
-    const persisted = updateByIdService.main.mock.calls[0][0];
-    expect(persisted.dTenants).not.toEqual(['x', 'y']);
-    expect(persisted).not.toHaveProperty('dTenants');
+    await expect(handler.main(payload, buildCaller())).rejects.toThrow(BadRequestException);
+    expect(updateByIdService.main).not.toHaveBeenCalled();
   });
 
-  it('strips a client-supplied dApplicationCodes when clientId does not change', async () => {
-    await handler.main(buildPayload({ dApplicationCodes: ['APP_HACKED'] }), buildCaller());
+  it('rejects a client-supplied dApplicationCodes when clientId does not change', async () => {
+    const payload = {
+      ...buildPayload(),
+      dApplicationCodes: ['APP_HACKED'],
+    } as unknown as IamUpdateAccountByIdInput;
 
+    await expect(handler.main(payload, buildCaller())).rejects.toThrow(BadRequestException);
     expect(clientReader.findByIdWithApplications).not.toHaveBeenCalled();
-    const persisted = updateByIdService.main.mock.calls[0][0];
-    expect(persisted.dApplicationCodes).not.toEqual(['APP_HACKED']);
-    expect(persisted).not.toHaveProperty('dApplicationCodes');
+    expect(updateByIdService.main).not.toHaveBeenCalled();
   });
 
-  it('strips a client-supplied dPermissions when roleIds is not provided', async () => {
-    await handler.main(
-      buildPayload({ dPermissions: { all: [IamPermissions.SUDO] } }),
-      buildCaller(),
-    );
+  it('rejects a client-supplied dPermissions when roleIds is not provided', async () => {
+    const payload = {
+      ...buildPayload(),
+      dPermissions: { all: [IamPermissions.SUDO] },
+    } as unknown as IamUpdateAccountByIdInput;
 
+    await expect(handler.main(payload, buildCaller())).rejects.toThrow(BadRequestException);
     expect(getRolesService.main).not.toHaveBeenCalled();
-    const persisted = updateByIdService.main.mock.calls[0][0];
-    expect(persisted.dPermissions).not.toEqual({ all: [IamPermissions.SUDO] });
-    expect(persisted).not.toHaveProperty('dPermissions');
+    expect(updateByIdService.main).not.toHaveBeenCalled();
   });
 
-  it('strips a client-supplied dTenants containing a null entry when tenantIds is not provided (production incident)', async () => {
-    await handler.main(
-      buildPayload({ dTenants: ['tenant-a', null as unknown as string, 'tenant-b'] }),
-      buildCaller(),
-    );
+  it('rejects a client-supplied dTenants containing a null entry when tenantIds is not provided (production incident)', async () => {
+    const payload = {
+      ...buildPayload(),
+      dTenants: ['tenant-a', null as unknown as string, 'tenant-b'],
+    } as unknown as IamUpdateAccountByIdInput;
 
-    const persisted = updateByIdService.main.mock.calls[0][0];
-    expect(persisted.dTenants).not.toEqual(['tenant-a', null, 'tenant-b']);
-    expect(persisted).not.toHaveProperty('dTenants');
+    await expect(handler.main(payload, buildCaller())).rejects.toThrow(BadRequestException);
+    expect(updateByIdService.main).not.toHaveBeenCalled();
   });
 
   it('rejects when caller without SUDO updates roles to permissions they do not hold', async () => {
