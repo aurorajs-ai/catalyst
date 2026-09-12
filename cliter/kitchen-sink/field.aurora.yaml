@@ -1,0 +1,19 @@
+version: 0.0.1
+boundedContextName: kitchen-sink
+moduleName: field
+moduleNames: fields
+aggregateName: KitchenSinkField
+description: >
+  Stub target for kitchen-sink/my-module's one-to-many relationship example
+  (the grid-elements-manager widget showcase). Exists only so the grammar
+  showcase resolves under the modulePath authoring gate — not a generatable
+  module.
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: Primary key. Referenced by my-module.fields (relationship.modulePath).

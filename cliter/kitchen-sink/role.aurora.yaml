@@ -1,0 +1,19 @@
+version: 0.0.1
+boundedContextName: kitchen-sink
+moduleName: role
+moduleNames: roles
+aggregateName: KitchenSinkRole
+description: >
+  Stub target for kitchen-sink/my-module's many-to-many relationship example
+  (async-search-multiple-select widget showcase, pivot
+  KitchenSinkMyModuleRole). Exists only so the grammar showcase resolves
+  under the modulePath authoring gate — not a generatable module.
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: Primary key. Referenced by the my-module-role pivot's roleId FK.
