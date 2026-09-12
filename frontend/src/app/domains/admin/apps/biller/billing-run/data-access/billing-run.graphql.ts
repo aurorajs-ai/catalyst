@@ -43,9 +43,12 @@ export const billerBillingRunFields: TypedDocumentNode<BillerBillingRunFieldsFra
       state
       launchedByAccountId
       # Minimal selection: since T-4.2 the backend serves this cross-BC relation (see
-      # crossBcRelations in aurora-drizzle-schema.ts), so the list column can show the launcher's
-      # email. Never select dPermissions/dTenants/dApplicationCodes/meta/tags/scopes here — a
-      # billing list has no business reading the launcher's permission snapshot.
+      # crossBcRelations in aurora-drizzle-schema.ts). This field comes back populated only on a
+      # read whose query/constraint carries relations: { launchedByAccount: true } — today, only
+      # the list's pagination (billing-run.resolvers.ts); the detail read and findRun() (used by
+      # the polling composable) do not ask for it and receive null, which nothing renders outside
+      # the list column. Never select dPermissions/dTenants/dApplicationCodes/meta/tags/scopes here
+      # — a billing list has no business reading the launcher's permission snapshot.
       launchedByAccount {
         id
         email
