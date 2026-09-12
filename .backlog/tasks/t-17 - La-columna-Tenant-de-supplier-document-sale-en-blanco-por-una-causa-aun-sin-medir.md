@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-08 15:33'
-updated_date: '2026-09-12 15:42'
+updated_date: '2026-09-12 15:55'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -43,17 +43,17 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La causa de la columna en blanco esta identificada con una medicion reproducible, no con una lectura
-- [ ] #2 La columna Tenant de supplier-document muestra el dato, o desaparece porque el dato no existe; en blanco no es un resultado aceptable
-- [ ] #3 Si la causa afecta a otras relaciones del bloque crossBcRelations, el alcance real queda escrito en las notas
+- [x] #1 La causa de la columna en blanco esta identificada con una medicion reproducible, no con una lectura
+- [x] #2 La columna Tenant de supplier-document muestra el dato, o desaparece porque el dato no existe; en blanco no es un resultado aceptable
+- [x] #3 Si la causa afecta a otras relaciones del bloque crossBcRelations, el alcance real queda escrito en las notas
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -81,4 +81,8 @@ AC3 — Alcance sobre las 18 relaciones de crossBcRelations (tabla completa en e
 Seguimiento del generador (sin tarea, anotado tambien en T-4.3): la plantilla packages/cli/src/templates/codegen/frontend/module/__module_name__/__module_name__.columns.ts.eta (~133,182,220,263,332) emite la celda en blanco para toda rama de relacion; 33 ficheros *.columns.ts generados llevan el mismo patron. Cuando T-4.3 sanee los modulos con relacion cruzada, aplicar la misma celda; el cambio de plantilla es modo framework.
 
 Test command actualizado al del frontend porque el unico test que fija el fix vive alli (el declarado, pnpm --filter aurora-back test, no lo ejecuta y CI tampoco corre aurora-front en PR).
+
+Revision del tier aplicada: spec tautologico del backend retirado (b56b59dce); helper relationCell distingue relacion ausente (guion) de campo vacio (valor tal cual), 12/12 tests del modulo rojo->verde (44366cf2f). Backend 2241/2241. Espejo sin cambios (supplier-document no se empaqueta).
+
+PR: https://github.com/avvale/aurora-catalyst/pull/164
 <!-- SECTION:NOTES:END -->
