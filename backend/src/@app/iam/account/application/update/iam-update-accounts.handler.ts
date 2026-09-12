@@ -36,6 +36,9 @@ export class IamUpdateAccountsHandler {
     private readonly countService: IamCountAccountService,
   ) {}
 
+  /**
+   * @rule BR-IAM-ACCOUNT-003 — dApplicationCodes/dPermissions/dTenants are readonly for clients.
+   */
   @EmitEvent('iam.account.updated')
   @ApplySchema(IamAccountFieldSchema)
   async main(
