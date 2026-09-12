@@ -531,12 +531,6 @@ export class BusinessPartnerPortalIamProvisioningService {
         email: contact.email ?? undefined,
         isActive: true,
         clientId,
-        // Placeholders — IamCreateAccountHandler recomputes these from
-        // roleIds/tenantIds/clientId internally; the input type requires them
-        // non-nullable (mirrors @bridges/iam/account adapter spec fixtures).
-        dApplicationCodes: [],
-        dPermissions: {},
-        dTenants: [],
         roleIds: [roleId],
         tenantIds: [partnerTenantId],
         user: {
