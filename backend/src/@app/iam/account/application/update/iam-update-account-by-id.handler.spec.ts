@@ -9,7 +9,6 @@ import { IamPermissions } from '@app/iam/shared';
 import { IamGetTenantsService } from '@app/iam/tenant';
 import { IamUpdateUserByIdService } from '@app/iam/user';
 import { IAM_CLIENT_READER } from '@bridges/iam/client';
-import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { IamUpdateAccountByIdHandler } from './iam-update-account-by-id.handler';
@@ -21,6 +20,27 @@ const ROLE_NEW = 'b1111111-b111-4111-8111-111111111111';
 const USER_ID = 'e1111111-e111-4111-8111-111111111111';
 const COLLIDER_ID = 'f0000000-f000-4000-8000-000000000000';
 const CALLER_ID = 'd0000000-0000-4000-8000-000000000000';
+const T_ROOT = '11111111-1111-4111-8111-111111111111';
+const T_CHILD_1 = '11111111-1111-4111-8111-111111111112';
+const T_CHILD_2 = '11111111-1111-4111-8111-111111111113';
+const T_OTHER = '22222222-2222-4222-8222-222222222222';
+
+/**
+ * A rejection driven by `readonly: true` (sanitize-record.function.ts:87) is not the ONLY way
+ * `@ApplySchema` can throw a BadRequestException — e.g. ArrayTypeHandler's null-element rule
+ * (array.type-handler.ts:50-53) throws one too, with a DIFFERENT message. Asserting only
+ * `rejects.toThrow(BadRequestException)` would still pass if the readonly enforcement were
+ * reverted and the null-element rule alone kept firing — matching the exact
+ * `buildReadonlyFieldRejectedMessage` shape (type-handler.types.ts:137-147) is what makes the
+ * test fail for the RIGHT reason.
+ */
+const readonlyRejection = (field: string) => ({
+  response: {
+    message: expect.arrayContaining([
+      expect.stringMatching(new RegExp(`^${field}: property is readonly`)),
+    ]),
+  },
+});
 
 const buildExisting = (overrides: Partial<IamAccount> = {}): IamAccount =>
   ({
@@ -102,6 +122,9 @@ describe('IamUpdateAccountByIdHandler', () => {
     expect(clientReader.findByIdWithApplications).not.toHaveBeenCalled();
     expect(getRolesService.main).not.toHaveBeenCalled();
     expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+    const persisted = updateByIdService.main.mock.calls[0][0];
+    expect(persisted).not.toHaveProperty('dApplicationCodes');
+    expect(persisted).not.toHaveProperty('dPermissions');
   });
 
   it('fetches the existing account via the Aurora Query DSL — relations.user (not Sequelize include)', async () => {
@@ -154,9 +177,11 @@ describe('IamUpdateAccountByIdHandler', () => {
     const payload = {
       ...buildPayload(),
       dTenants: ['x', 'y'],
-    } as unknown as IamUpdateAccountByIdInput;
+    } as IamUpdateAccountByIdInput;
 
-    await expect(handler.main(payload, buildCaller())).rejects.toThrow(BadRequestException);
+    await expect(handler.main(payload, buildCaller())).rejects.toMatchObject(
+      readonlyRejection('dTenants'),
+    );
     expect(updateByIdService.main).not.toHaveBeenCalled();
   });
 
@@ -164,9 +189,11 @@ describe('IamUpdateAccountByIdHandler', () => {
     const payload = {
       ...buildPayload(),
       dApplicationCodes: ['APP_HACKED'],
-    } as unknown as IamUpdateAccountByIdInput;
+    } as IamUpdateAccountByIdInput;
 
-    await expect(handler.main(payload, buildCaller())).rejects.toThrow(BadRequestException);
+    await expect(handler.main(payload, buildCaller())).rejects.toMatchObject(
+      readonlyRejection('dApplicationCodes'),
+    );
     expect(clientReader.findByIdWithApplications).not.toHaveBeenCalled();
     expect(updateByIdService.main).not.toHaveBeenCalled();
   });
@@ -175,9 +202,11 @@ describe('IamUpdateAccountByIdHandler', () => {
     const payload = {
       ...buildPayload(),
       dPermissions: { all: [IamPermissions.SUDO] },
-    } as unknown as IamUpdateAccountByIdInput;
+    } as IamUpdateAccountByIdInput;
 
-    await expect(handler.main(payload, buildCaller())).rejects.toThrow(BadRequestException);
+    await expect(handler.main(payload, buildCaller())).rejects.toMatchObject(
+      readonlyRejection('dPermissions'),
+    );
     expect(getRolesService.main).not.toHaveBeenCalled();
     expect(updateByIdService.main).not.toHaveBeenCalled();
   });
@@ -186,10 +215,28 @@ describe('IamUpdateAccountByIdHandler', () => {
     const payload = {
       ...buildPayload(),
       dTenants: ['tenant-a', null as unknown as string, 'tenant-b'],
-    } as unknown as IamUpdateAccountByIdInput;
+    } as IamUpdateAccountByIdInput;
 
-    await expect(handler.main(payload, buildCaller())).rejects.toThrow(BadRequestException);
+    await expect(handler.main(payload, buildCaller())).rejects.toMatchObject(
+      readonlyRejection('dTenants'),
+    );
     expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('expands tenantIds with descendants when hasAddChildTenants is true', async () => {
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+      { id: T_CHILD_2, parentId: T_ROOT },
+      { id: T_OTHER, parentId: null },
+    ]);
+
+    const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: true });
+    await handler.main(payload, buildCaller());
+
+    const persisted = updateByIdService.main.mock.calls[0][0];
+    expect(new Set(persisted.tenantIds)).toEqual(new Set([T_ROOT, T_CHILD_1, T_CHILD_2]));
+    expect(new Set(persisted.dTenants)).toEqual(new Set([T_ROOT, T_CHILD_1, T_CHILD_2]));
   });
 
   it('rejects when caller without SUDO updates roles to permissions they do not hold', async () => {

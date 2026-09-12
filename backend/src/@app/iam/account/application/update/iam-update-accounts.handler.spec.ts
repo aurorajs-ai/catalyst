@@ -5,13 +5,29 @@ import {
   IamUpdateAccountsService,
 } from '@app/iam/account';
 import { QueryStatement } from '@aurorajs.dev/core-back';
-import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { IamUpdateAccountsHandler } from './iam-update-accounts.handler';
 
 const buildPayload = (overrides: Partial<IamUpdateAccountsInput> = {}): IamUpdateAccountsInput => ({
   ...overrides,
+});
+
+/**
+ * A rejection driven by `readonly: true` (sanitize-record.function.ts:87) is not the ONLY way
+ * `@ApplySchema` can throw a BadRequestException — e.g. ArrayTypeHandler's null-element rule
+ * (array.type-handler.ts:50-53) throws one too, with a DIFFERENT message. Asserting only
+ * `rejects.toThrow(BadRequestException)` would still pass if the readonly enforcement were
+ * reverted and the null-element rule alone kept firing — matching the exact
+ * `buildReadonlyFieldRejectedMessage` shape (type-handler.types.ts:137-147) is what makes the
+ * test fail for the RIGHT reason.
+ */
+const readonlyRejection = (field: string) => ({
+  response: {
+    message: expect.arrayContaining([
+      expect.stringMatching(new RegExp(`^${field}: property is readonly`)),
+    ]),
+  },
 });
 
 const buildAccount = (overrides: Partial<IamAccount> = {}): IamAccount =>
@@ -224,10 +240,10 @@ describe('IamUpdateAccountsHandler', () => {
     const payload = {
       ...buildPayload(),
       dApplicationCodes: ['APP_HACKED'],
-    } as unknown as IamUpdateAccountsInput;
+    } as IamUpdateAccountsInput;
 
-    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toThrow(
-      BadRequestException,
+    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toMatchObject(
+      readonlyRejection('dApplicationCodes'),
     );
     expect(updateService.main).not.toHaveBeenCalled();
   });
@@ -236,10 +252,10 @@ describe('IamUpdateAccountsHandler', () => {
     const payload = {
       ...buildPayload(),
       dPermissions: { all: ['SUDO'] },
-    } as unknown as IamUpdateAccountsInput;
+    } as IamUpdateAccountsInput;
 
-    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toThrow(
-      BadRequestException,
+    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toMatchObject(
+      readonlyRejection('dPermissions'),
     );
     expect(updateService.main).not.toHaveBeenCalled();
   });
@@ -248,10 +264,10 @@ describe('IamUpdateAccountsHandler', () => {
     const payload = {
       ...buildPayload(),
       dTenants: ['tenant-a'],
-    } as unknown as IamUpdateAccountsInput;
+    } as IamUpdateAccountsInput;
 
-    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toThrow(
-      BadRequestException,
+    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toMatchObject(
+      readonlyRejection('dTenants'),
     );
     expect(updateService.main).not.toHaveBeenCalled();
   });
@@ -260,10 +276,10 @@ describe('IamUpdateAccountsHandler', () => {
     const payload = {
       ...buildPayload(),
       dTenants: ['tenant-a', null as unknown as string, 'tenant-b'],
-    } as unknown as IamUpdateAccountsInput;
+    } as IamUpdateAccountsInput;
 
-    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toThrow(
-      BadRequestException,
+    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toMatchObject(
+      readonlyRejection('dTenants'),
     );
     expect(updateService.main).not.toHaveBeenCalled();
   });
