@@ -205,8 +205,11 @@ These files are read directly, never passed with `--settings`.
 | Reviewer | `sonnet`, 15 min timeout | none — the AC/DoD gate is the only check |
 
 `attempts` (global, both lanes: 3) and `orphanInProgressThresholdHours` (24) are the other two
-top-level `lanes.json` fields; `harnessReviewer` (top-level, optional) is the human-review mark's
-`gh` reviewer handle, unset by default since `gh` refuses to assign the PR's own author as reviewer.
+top-level `lanes.json` fields. Both `orphanInProgressThresholdHours` and `lanes.local.reviewerTimeoutMinutes`
+are MANDATORY: `lanes.json` is their only source of truth, and `loadLaneConfig` has no code-level
+fallback for either — an omitted key is a load-time error, not a silent default. `harnessReviewer`
+(top-level, optional) is the human-review mark's `gh` reviewer handle, unset by default since `gh`
+refuses to assign the PR's own author as reviewer.
 `lanes.frontier.maxBudgetUsd` is optional too: set a number on an API-key login for a hard dollar
 stop, omit it on a subscription login where the estimate is not billed.
 
