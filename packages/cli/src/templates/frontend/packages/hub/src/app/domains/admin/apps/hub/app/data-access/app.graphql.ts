@@ -33,13 +33,6 @@ export const hubAppFields: TypedDocumentNode<HubAppFieldsFragment, unknown> = gq
     color
     sort
     applicationId
-    application {
-      id
-      rowId
-      code
-      name
-      isMaster
-    }
     isActive
     createdAt
     updatedAt
@@ -50,6 +43,10 @@ export const hubAppFields: TypedDocumentNode<HubAppFieldsFragment, unknown> = gq
 // there by hand after this file was written and is not selected here because the launchpad
 // component reads its own per-user preferences through a dedicated hand-written query
 // (`hub-launchpad.component.ts` / `launchpad.graphql.ts`), not through this generic fragment.
+//
+// Note: `application` is NOT selected either, by BR-HUB-APP-003 (blocking): `hubSanitizeEagerLoads()`
+// strips `relations` from every hub/app read, so a client can never eager-load OAuthApplication
+// through this fragment. See app.cross-context.spec.ts.
 
 // default methods
 export const paginationQuery: TypedDocumentNode<
