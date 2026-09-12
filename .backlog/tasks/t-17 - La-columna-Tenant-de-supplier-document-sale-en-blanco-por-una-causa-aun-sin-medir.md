@@ -3,10 +3,10 @@ id: T-17
 title: >-
   La columna Tenant de supplier-document sale en blanco por una causa aun sin
   medir
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-08 15:33'
-updated_date: '2026-09-09 09:38'
+updated_date: '2026-09-12 15:06'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
