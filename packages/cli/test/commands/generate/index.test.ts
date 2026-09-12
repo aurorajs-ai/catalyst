@@ -1,5 +1,9 @@
 import { runCommand } from '@oclif/test';
 import { expect } from 'chai';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import YAML from 'yaml';
 
 // The end-of-run review-mode behaviour is verified at two levels:
 //   - resolveReviewMode precedence (flags vs TTY): test/origin/interactive/review-mode.test.ts
@@ -10,18 +14,77 @@ import { expect } from 'chai';
 // via those pure units. Here we cover the oclif flag wiring, which is what the
 // command file owns.
 
-describe('generate (review flags)', () => {
-  it('registers --review and --no-review in help', async () => {
-    const { stdout } = await runCommand('generate --help');
-    expect(stdout).to.contain('--review');
-    expect(stdout).to.contain('--no-review');
+describe('generate', () => {
+  describe('review flags', () => {
+    it('registers --review and --no-review in help', async () => {
+      const { stdout } = await runCommand('generate --help');
+      expect(stdout).to.contain('--review');
+      expect(stdout).to.contain('--no-review');
+    });
+
+    it('rejects --review and --no-review together (mutually exclusive)', async () => {
+      const { error } = await runCommand(
+        'generate back module --name=iam/account --review --no-review',
+      );
+      expect(error).to.not.equal(undefined);
+      expect(error?.message).to.contain('no-review');
+    });
   });
 
-  it('rejects --review and --no-review together (mutually exclusive)', async () => {
-    const { error } = await runCommand(
-      'generate back module --name=iam/account --review --no-review',
-    );
-    expect(error).to.not.equal(undefined);
-    expect(error?.message).to.contain('no-review');
+  // reject-cross-bc-modulepath-without-target-schema: `assertRelationshipModulePathsExist`
+  // (schema-loader.ts) is called right after `loadSchema` in this command, BEFORE any
+  // generation step runs — so a broken `relationship.modulePath` must fail here, naming
+  // the modulePath, and must write nothing to disk.
+  describe('relationship modulePath authoring guard', () => {
+    let cwd: string;
+    let previousCwd: string;
+
+    beforeEach(() => {
+      cwd = mkdtempSync(join(tmpdir(), 'generate-modulepath-'));
+      previousCwd = process.cwd();
+      process.chdir(cwd);
+    });
+
+    afterEach(() => {
+      process.chdir(previousCwd);
+      rmSync(cwd, { force: true, recursive: true });
+    });
+
+    it('fails before writing anything when the module declares a relationship.modulePath with no matching schema', async () => {
+      const dir = join(cwd, 'cliter', 'iam');
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(
+        join(dir, 'widget.aurora.yaml'),
+        YAML.stringify({
+          aggregateName: 'IamWidget',
+          aggregateProperties: [
+            {
+              name: 'ownerId',
+              relationship: {
+                aggregateName: 'Ghost',
+                avoidConstraint: false,
+                field: 'id',
+                modulePath: 'iam/does-not-exist',
+                type: 'many-to-one',
+              },
+              type: 'id',
+            },
+          ],
+          boundedContextName: 'iam',
+          hasAuditing: false,
+          hasOAuth: false,
+          hasTenant: false,
+          moduleName: 'widget',
+          moduleNames: 'widgets',
+        }),
+        'utf8',
+      );
+
+      const { error } = await runCommand('generate back module --name=iam/widget');
+
+      expect(error).to.not.equal(undefined);
+      expect(error?.message).to.contain('iam/does-not-exist');
+      expect(existsSync(join(cwd, 'backend'))).to.equal(false);
+    });
   });
 });
