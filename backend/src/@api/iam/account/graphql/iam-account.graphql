@@ -99,9 +99,6 @@ input IamCreateAccountInput {
   clientId: ID!
   tags: [GraphQLString!]
   scopes: [GraphQLString!]
-  dApplicationCodes: [GraphQLString!]!
-  dPermissions: JSON!
-  dTenants: [ID!]!
   meta: JSON
   roleIds: [ID!]
   tenantIds: [ID!]
@@ -119,9 +116,6 @@ input IamUpdateAccountByIdInput {
   clientId: ID
   tags: [GraphQLString!]
   scopes: [GraphQLString!]
-  dApplicationCodes: [GraphQLString!]
-  dPermissions: JSON
-  dTenants: [ID!]
   meta: JSON
   roleIds: [ID!]
   tenantIds: [ID!]
@@ -139,9 +133,6 @@ input IamUpdateAccountsInput {
   clientId: ID
   tags: [GraphQLString!]
   scopes: [GraphQLString!]
-  dApplicationCodes: [GraphQLString!]
-  dPermissions: JSON
-  dTenants: [ID!]
   meta: JSON
   roleIds: [ID!]
   tenantIds: [ID!]

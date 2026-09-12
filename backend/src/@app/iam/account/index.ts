@@ -6,6 +6,11 @@
 export * from './domain';
 
 // 2 - export infrastructure
+export type {
+  IamCreateAccountPayload,
+  IamUpdateAccountByIdPayload,
+  IamUpdateAccountsPayload,
+} from './application/iam-account.payload-types';
 export { IamDrizzleAccountRepository } from './infrastructure/drizzle/iam-drizzle-account.repository';
 export { iamAccountTable } from './infrastructure/drizzle/iam-drizzle-account.schema';
 
