@@ -1,9 +1,10 @@
 ---
 id: T-32
 title: La referencia de catalyst-field-schema afirma que array no valida por elemento
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-09 17:20'
+updated_date: '2026-09-12 12:04'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
