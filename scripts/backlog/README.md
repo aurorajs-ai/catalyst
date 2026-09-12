@@ -204,7 +204,7 @@ These files are read directly, never passed with `--settings`.
 | `--setting-sources` | `user` | `user,project` |
 | Reviewer | `sonnet`, 15 min timeout | none — the AC/DoD gate is the only check |
 
-`attempts` (global, both lanes: 3) and `orphanInProgressThresholdHours` (4) are the other two
+`attempts` (global, both lanes: 3) and `orphanInProgressThresholdHours` (24) are the other two
 top-level `lanes.json` fields; `harnessReviewer` (top-level, optional) is the human-review mark's
 `gh` reviewer handle, unset by default since `gh` refuses to assign the PR's own author as reviewer.
 `lanes.frontier.maxBudgetUsd` is optional too: set a number on an API-key login for a hard dollar

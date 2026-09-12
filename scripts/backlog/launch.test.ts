@@ -125,7 +125,7 @@ describe('loadLaneConfig', () => {
     // T-8 point 5: the shipped file declares 4 — `dispatch.ts` converts this to ms and passes it as
     // `MaintenanceContext.orphanInProgressThresholdMs`, which gates the sweep's orphan-`In Progress`
     // check (point 10).
-    assert.equal(config.orphanInProgressThresholdHours, 4);
+    assert.equal(config.orphanInProgressThresholdHours, 24);
   });
 
   it('parses a minimal synthetic file with the same shape', () => {
@@ -168,7 +168,7 @@ describe('loadLaneConfig', () => {
     assert.equal(config.lanes.local.reviewerTimeoutMinutes, 15);
     // T-8 point 5: the synthetic file above declares no `orphanInProgressThresholdHours` either —
     // the default (4h) must apply the same way `reviewerTimeoutMinutes`'s does, never `undefined`.
-    assert.equal(config.orphanInProgressThresholdHours, 4);
+    assert.equal(config.orphanInProgressThresholdHours, 24);
   });
 
   // T-8 point 5.
