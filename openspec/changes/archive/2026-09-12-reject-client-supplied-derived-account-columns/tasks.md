@@ -43,5 +43,5 @@
 
 ## 7. Post-archive
 
-- [ ] 7.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the new `iam/account` rule declared in the proposal's `Nuevas` subsection, then fill its body (statement, exhaustive cases) by hand and set its state to `active`. Verify with `pnpm br:generate && pnpm br:validate`.
-- [ ] 7.2 Optional: add an `@rule BR-IAM-ACCOUNT-<NNN>` JSDoc citation on the three write handlers once `promote` has assigned the identifier. Verify with `pnpm br:validate:citations`.
+- [x] 7.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the new `iam/account` rule declared in the proposal's `Nuevas` subsection, then fill its body (statement, exhaustive cases) by hand and set its state to `active`. Verify with `pnpm br:generate && pnpm br:validate`. Done: BR-IAM-ACCOUNT-003 created in `cliter/iam/business-rules/account.md`, state `active`, `pnpm br:validate` → 34 archivos, 0 errores.
+- [x] 7.2 Optional: add an `@rule BR-IAM-ACCOUNT-<NNN>` JSDoc citation on the three write handlers once `promote` has assigned the identifier. Verify with `pnpm br:validate:citations`. Done: cited on `iam-create-account.handler.ts`, `iam-update-account-by-id.handler.ts` and `iam-update-accounts.handler.ts`, next to `main()`.
