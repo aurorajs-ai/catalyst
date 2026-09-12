@@ -172,6 +172,74 @@ function validatePropertyTypes(
   }
 }
 
+/**
+ * Authoring-time gate for the module a caller is actively generating: every
+ * `relationship.modulePath` declared on `schema` (including one nested inside
+ * a many-to-many pivot's own `aggregateProperties`) MUST name a schema that
+ * exists on disk — crossing a bounded context is legitimate (decided in
+ * T-4.2), the target YAML simply has to be there. Deliberately kept OUT of
+ * `loadSchema`/`validateSchema`, which stays a permissive read primitive:
+ * `discoverDeclaredCrossBcRelations` scans every `cliter/` YAML to find
+ * candidates before `isModuleGenerated` decides which ones resolve, and
+ * `cross-schema-resolver`/`property-mappers` load a related schema for one
+ * specific check without requiring every other relationship on it to
+ * resolve — all three would break if `loadSchema` itself refused a schema
+ * over an unrelated dangling `modulePath`. Call this explicitly at the one
+ * point where "the author is generating THIS module right now" is true (the
+ * `generate` command, right after its own `loadSchema` call).
+ */
+export function assertRelationshipModulePathsExist(
+  schema: ModuleDefinitionSchema,
+  cwd: string = process.cwd(),
+): void {
+  walkRelationshipModulePaths(
+    schema.aggregateProperties,
+    schema.boundedContextName,
+    schema.moduleName,
+    cwd,
+  );
+}
+
+function walkRelationshipModulePaths(
+  properties: Property[] | undefined,
+  boundedContextName: string,
+  moduleName: string,
+  cwd: string,
+): void {
+  if (!Array.isArray(properties)) return;
+
+  for (const property of properties) {
+    const modulePath = property.relationship?.modulePath;
+
+    if (modulePath) {
+      const { boundedContextName: targetBc, moduleName: targetModule } =
+        parseBoundedContextModule(modulePath);
+      const targetYamlPath = path.join(
+        cwd,
+        'cliter',
+        targetBc,
+        targetModule + SCHEMA_DEFINITION_EXTENSION,
+      );
+
+      if (!fs.existsSync(targetYamlPath)) {
+        throw new Error(
+          `YAML schema error in "${boundedContextName}/${moduleName}.${property.name}": relationship.modulePath "${modulePath}" does not name an existing schema. Expected file: ${targetYamlPath}`,
+        );
+      }
+    }
+
+    const pivot = property.relationship?.pivot;
+    if (pivot) {
+      walkRelationshipModulePaths(
+        pivot.aggregateProperties,
+        pivot.boundedContextName ?? boundedContextName,
+        pivot.moduleName ?? moduleName,
+        cwd,
+      );
+    }
+  }
+}
+
 function validateFrontBlock(obj: Record<string, unknown>): void {
   const {front} = obj;
   if (front === undefined || front === null) return;
