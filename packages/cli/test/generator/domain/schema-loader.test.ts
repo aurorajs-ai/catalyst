@@ -893,5 +893,79 @@ describe('schema-loader', () => {
         /iam\/does-not-exist/,
       );
     });
+
+    // The generator's own resolver (relations-builder.ts's
+    // moduleNameFromModulePath) joins every segment AFTER the bounded
+    // context with '-', so `iam/user/profile` resolves to
+    // cliter/iam/user-profile.aurora.yaml. The gate must use the SAME
+    // resolver, not a 2-segment destructure that silently drops trailing
+    // segments and checks the wrong file.
+    it('resolves a three-segment modulePath the same way the generator does (dash-joined module name)', () => {
+      writeSchema('iam', 'user-profile', []);
+      writeSchema('iam', 'widget', [
+        {
+          name: 'profileId',
+          relationship: {
+            aggregateName: 'IamUserProfile',
+            avoidConstraint: false,
+            field: 'id',
+            modulePath: 'iam/user/profile',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        },
+      ]);
+      const schema = loadSchema('iam', 'widget', tempDir);
+
+      expect(() => assertRelationshipModulePathsExist(schema, tempDir)).to.not.throw();
+    });
+
+    it('a missing three-segment target names the dash-joined file, not the 2-segment one', () => {
+      writeSchema('iam', 'widget', [
+        {
+          name: 'profileId',
+          relationship: {
+            aggregateName: 'IamUserProfile',
+            avoidConstraint: false,
+            field: 'id',
+            modulePath: 'iam/user/profile',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        },
+      ]);
+      const schema = loadSchema('iam', 'widget', tempDir);
+
+      expect(() => assertRelationshipModulePathsExist(schema, tempDir)).to.throw(
+        /iam[/\\]user-profile\.aurora\.yaml/,
+      );
+    });
+
+    it('a modulePath with no slash fails naming the property and the module, not with "Invalid format"', () => {
+      writeSchema('iam', 'widget', [
+        {
+          name: 'ownerId',
+          relationship: {
+            aggregateName: 'Ghost',
+            avoidConstraint: false,
+            field: 'id',
+            modulePath: 'nowhereformat',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        },
+      ]);
+      const schema = loadSchema('iam', 'widget', tempDir);
+
+      try {
+        assertRelationshipModulePathsExist(schema, tempDir);
+        expect.fail('expected assertRelationshipModulePathsExist to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('iam/widget.ownerId');
+        expect(message).to.include('nowhereformat');
+        expect(message).to.not.include('Invalid format');
+      }
+    });
   });
 });
