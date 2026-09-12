@@ -14,13 +14,9 @@ const buildPayload = (overrides: Partial<IamUpdateAccountsInput> = {}): IamUpdat
 });
 
 /**
- * A rejection driven by `readonly: true` (sanitize-record.function.ts:87) is not the ONLY way
- * `@ApplySchema` can throw a BadRequestException — e.g. ArrayTypeHandler's null-element rule
- * (array.type-handler.ts:50-53) throws one too, with a DIFFERENT message. Asserting only
- * `rejects.toThrow(BadRequestException)` would still pass if the readonly enforcement were
- * reverted and the null-element rule alone kept firing — matching the exact
- * `buildReadonlyFieldRejectedMessage` shape (type-handler.types.ts:137-147) is what makes the
- * test fail for the RIGHT reason.
+ * Asserting only the exception class would also pass for any other 400 (a type or null-element
+ * failure); the message binds the assertion to the readonly gate
+ * (`buildReadonlyFieldRejectedMessage`, type-handler.types.ts:137-147).
  */
 const readonlyRejection = (field: string) => ({
   response: {
