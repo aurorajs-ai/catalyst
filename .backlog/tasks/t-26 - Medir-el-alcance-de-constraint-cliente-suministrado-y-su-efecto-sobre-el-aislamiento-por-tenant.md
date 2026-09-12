@@ -3,9 +3,10 @@ id: T-26
 title: >-
   Medir el alcance de constraint cliente-suministrado y su efecto sobre el
   aislamiento por tenant
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-09 13:18'
+updated_date: '2026-09-12 10:29'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
