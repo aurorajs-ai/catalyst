@@ -5,7 +5,7 @@ bounded_contexts:
 aggregates:
   - iam/account
   - o-auth/application
-last_updated: 2026-09-09
+last_updated: 2026-09-12
 keywords:
   - dPermissions
   - permisos denormalizados
@@ -30,6 +30,16 @@ keywords:
   - service account
   - fila de usuario huérfana
   - orphan user row
+  - columnas derivadas
+  - derived columns
+  - solo lectura
+  - readonly
+  - dApplicationCodes
+  - dTenants
+  - readonly-property-semantics
+  - sanitizeRecord
+  - contrato público de escritura
+  - public write contract
 paths:
   - backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts
   - backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts
@@ -37,8 +47,10 @@ paths:
   - backend/src/@app/o-auth/flows/application/create-token/services/**
   - backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts
   - cliter/iam/account.aurora.yaml
+  - backend/src/@app/iam/account/application/create/iam-create-account.handler.ts
   - backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts
   - backend/src/@app/iam/account/application/update/iam-update-accounts.handler.ts
+  - backend/src/@app/iam/account/domain/iam-account.field-schema.ts
   - frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts
 ---
 
@@ -220,3 +232,70 @@ es justo lo que deben hacer.
 
 - **BR-IAM-ACCOUNT-001** — recálculo de `dPermissions` en cada emisión de token. Independiente: opera
   sobre roles y permisos, nunca sobre `type`. Ambas comparten agregado y ninguna condiciona a la otra.
+
+---
+
+## BR-IAM-ACCOUNT-003 — Las columnas derivadas de cuenta son de solo lectura para el cliente
+
+| Campo      | Valor                                                                                              |
+| ---------- | ---------------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                            |
+| Severidad  | `blocking`                                                                                          |
+| Origen     | openspec/changes/archive/2026-09-12-reject-client-supplied-derived-account-columns/proposal.md     |
+| Trigger en | iam/account — cualquier escritura (create, update-by-id, update masivo) que incluya una de las tres columnas derivadas |
+| Efecto en  | iam/account — contrato público de escritura (DTO REST y GraphQL input); ninguna, sobre la columna de persistencia |
+
+### Enunciado
+
+Las tres columnas derivadas de `IamAccount` — `dApplicationCodes`, `dPermissions` y `dTenants` — son
+de solo lectura para cualquier cliente: están ausentes del contrato público de escritura en los tres
+transportes y en las tres operaciones (create, update-by-id, update masivo), y un valor suministrado
+por el cliente se rechaza siempre con `400`, nunca se descarta en silencio ni se persiste. El cómputo
+server-side de las tres columnas sigue escribiéndolas en la misma operación, porque ese cómputo pasa
+por un service sin el decorador de saneamiento, nunca por el contrato público.
+
+### Casos exhaustivos
+
+| #  | Operación                          | Origen del valor                              | Transporte | Resultado                                                                   |
+| -- | ----------------------------------- | ---------------------------------------------- | ---------- | ---------------------------------------------------------------------------- |
+| 1  | Create                              | Cliente suministra `dApplicationCodes`         | REST       | `400` nombrando el campo; no se crea la cuenta                              |
+| 2  | Create                              | Cliente suministra `dPermissions`              | REST       | `400` nombrando el campo; no se crea la cuenta                              |
+| 3  | Create                              | Cliente suministra `dTenants`                  | REST       | `400` nombrando el campo; no se crea la cuenta                              |
+| 4  | Update-by-id                        | Cliente suministra `dApplicationCodes`         | REST       | `400` nombrando el campo; no se invoca al service de actualización         |
+| 5  | Update-by-id                        | Cliente suministra `dPermissions`              | REST       | `400` nombrando el campo; no se invoca al service de actualización         |
+| 6  | Update-by-id                        | Cliente suministra `dTenants` con un elemento `null` (incidente en producción) | REST | `400` nombrando `dTenants`; no se persiste nada |
+| 7  | Update masivo                       | Cliente suministra `dApplicationCodes`, `dPermissions` o `dTenants` | REST | `400` nombrando el campo; no se invoca al service de actualización masiva |
+| 8  | Update masivo                       | Cliente suministra `dTenants` con un elemento `null` | REST | `400` nombrando `dTenants`; no se persiste nada                            |
+| 9  | Create, update-by-id o update masivo | Cliente incluye la columna en el input          | GraphQL    | Error de validación de documento (campo desconocido); la operación no se ejecuta |
+| 10 | Recompute server-side (cambio de `clientId`/`roleIds`/`tenantIds`, o refresco de `dPermissions` en emisión de token) | Handler o service, nunca el cliente | interno (sin transporte) | Se persiste en la misma escritura, sin error de campo de solo lectura |
+| 11 | Lectura por detalle, listado o valor de retorno de una escritura | —                          | REST/GraphQL | Las tres columnas se devuelven con su valor persistido, sin cambio          |
+
+### Implementa
+
+- `packages/core-back/src/modules/type-handlers/functions/sanitize-record.function.ts:86-87` — si `field.readonly === true`, empuja `buildReadonlyFieldRejectedMessage(fieldPath)` al `errorSink` ANTES de mirar el type handler del campo; `:135` lanza `BadRequestException(errorSink)` con todos los rechazos acumulados. Mecanismo genérico de `readonly-property-semantics`, reutilizado aquí sin cambios.
+- `backend/src/@app/iam/account/domain/iam-account.field-schema.ts:75-90` — las entradas `dApplicationCodes`, `dPermissions` y `dTenants` declaran `readonly: true`, generado desde `cliter/iam/account.aurora.yaml` por `packages/cli/src/generator/domain/property-mappers.ts:700`.
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:155-164` — construye `enrichedPayload: IamCreateAccountPayload` (tipo interno, no el input público) con `dApplicationCodes`, `dPermissions` y `dTenants` calculados server-side; el input público `IamCreateAccountInput` ya no declara las tres propiedades, así que un valor entrante nunca llega al cuerpo del handler.
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:188-198` — construye `enrichedPayload: IamUpdateAccountByIdPayload` y solo escribe cada columna derivada si detecta el cambio correspondiente (`clientId`, `roleIds` o `tenantIds`); si nada cambia, las tres quedan ausentes del payload que llega al service.
+- `backend/src/@app/iam/account/application/update/iam-update-accounts.handler.ts` — no computa ni escribe ninguna de las tres columnas; el rechazo de un valor entrante ocurre igualmente en el saneamiento del payload, antes de que el handler la vea.
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts` — el recompute de `dPermissions` en cada emisión de token (BR-IAM-ACCOUNT-001) invoca al service de update-by-id directamente, sin pasar por `@ApplySchema`/saneamiento, por lo que esta regla no lo alcanza.
+
+### Tests
+
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.spec.ts:'IamCreateAccountHandler > rejects a client-supplied dApplicationCodes on create'`
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.spec.ts:'IamCreateAccountHandler > rejects a client-supplied dPermissions on create'`
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.spec.ts:'IamCreateAccountHandler > rejects a client-supplied dTenants on create'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'IamUpdateAccountByIdHandler > rejects a client-supplied dApplicationCodes when clientId does not change'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'IamUpdateAccountByIdHandler > rejects a client-supplied dPermissions when roleIds is not provided'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'IamUpdateAccountByIdHandler > rejects a client-supplied dTenants when tenantIds is not provided'`
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts:'IamUpdateAccountByIdHandler > rejects a client-supplied dTenants containing a null entry when tenantIds is not provided (production incident)'`
+- `backend/src/@app/iam/account/application/update/iam-update-accounts.handler.spec.ts:'IamUpdateAccountsHandler > rejects a client-supplied dApplicationCodes'`
+- `backend/src/@app/iam/account/application/update/iam-update-accounts.handler.spec.ts:'IamUpdateAccountsHandler > rejects a client-supplied dPermissions'`
+- `backend/src/@app/iam/account/application/update/iam-update-accounts.handler.spec.ts:'IamUpdateAccountsHandler > rejects a client-supplied dTenants'`
+- `backend/src/@app/iam/account/application/update/iam-update-accounts.handler.spec.ts:'IamUpdateAccountsHandler > rejects a client-supplied dTenants containing a null entry (production incident)'`
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-001** — el recompute de `dPermissions` en cada emisión de token escribe la columna a través de un service sin saneamiento; esta regla es la razón por la que ningún service de escritura de `IamAccount` puede decorarse con `@ApplySchema`/`@Sanitize`.
+- **BR-IAM-ACCOUNT-002** — inmutabilidad del tipo de cuenta; ambas reglas viven en los mismos handlers de update pero gobiernan campos distintos y no se condicionan entre sí.
+- **BR-BPP-003** — el ciclo contacto→cuenta de BPP deja de enviar los tres placeholders (`dApplicationCodes: []`, `dPermissions: {}`, `dTenants: []`) que existían solo para satisfacer el input público; con las columnas fuera del input, sobraban.
+
