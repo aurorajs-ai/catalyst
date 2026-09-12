@@ -5,6 +5,7 @@ import {
   IamUpdateAccountsService,
 } from '@app/iam/account';
 import { QueryStatement } from '@aurorajs.dev/core-back';
+import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { IamUpdateAccountsHandler } from './iam-update-accounts.handler';
@@ -212,5 +213,58 @@ describe('IamUpdateAccountsHandler', () => {
       undefined,
     );
     expect(updateService.main).toHaveBeenCalledTimes(1);
+  });
+
+  // The bulk-update path had NO defence at all before this change: dApplicationCodes,
+  // dPermissions and dTenants are derived OUTPUT columns nothing here recomputes, so a
+  // client-supplied value used to reach the persistence delta verbatim (the
+  // privilege-escalation path the incident comment on the by-id handler warns about).
+  // `readonly: true` on the field schema now rejects all three uniformly.
+  it('rejects a client-supplied dApplicationCodes', async () => {
+    const payload = {
+      ...buildPayload(),
+      dApplicationCodes: ['APP_HACKED'],
+    } as unknown as IamUpdateAccountsInput;
+
+    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toThrow(
+      BadRequestException,
+    );
+    expect(updateService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects a client-supplied dPermissions', async () => {
+    const payload = {
+      ...buildPayload(),
+      dPermissions: { all: ['SUDO'] },
+    } as unknown as IamUpdateAccountsInput;
+
+    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toThrow(
+      BadRequestException,
+    );
+    expect(updateService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects a client-supplied dTenants', async () => {
+    const payload = {
+      ...buildPayload(),
+      dTenants: ['tenant-a'],
+    } as unknown as IamUpdateAccountsInput;
+
+    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toThrow(
+      BadRequestException,
+    );
+    expect(updateService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects a client-supplied dTenants containing a null entry (production incident)', async () => {
+    const payload = {
+      ...buildPayload(),
+      dTenants: ['tenant-a', null as unknown as string, 'tenant-b'],
+    } as unknown as IamUpdateAccountsInput;
+
+    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toThrow(
+      BadRequestException,
+    );
+    expect(updateService.main).not.toHaveBeenCalled();
   });
 });

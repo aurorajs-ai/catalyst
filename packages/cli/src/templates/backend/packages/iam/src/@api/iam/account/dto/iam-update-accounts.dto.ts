@@ -74,27 +74,6 @@ export class IamUpdateAccountsDto {
   scopes?: string[];
 
   @ApiProperty({
-    type: Array,
-    description:
-      "Denormalized array of application codes that this account has access to. Stored for query performance optimization to avoid joins. Should be kept in sync with the account's roles and permissions. Updated automatically when roles or permissions change. Required field - empty array indicates no application access.",
-  })
-  dApplicationCodes?: string[];
-
-  @ApiProperty({
-    type: Object,
-    description:
-      'Denormalized JSON structure containing the flattened permission tree for this account. Combines permissions from all assigned roles for fast authorization checks. Structure: { "all": ["permission.name", ...], "[roleId]": ["permission.name", ...] }. Recalculated on account create, on account update with roleIds, and on every token issuance (password / authorization_code / refresh_token grants). Persist is write-only-if-changed: no UPDATE is issued when the snapshot is already current. A recalculation failure at token issuance is fail-soft (the stored snapshot is returned and the error is logged; the token issuance always succeeds). Required field - empty object indicates no permissions granted. Uses JSONB for efficient querying and indexing in PostgreSQL.',
-  })
-  dPermissions?: any;
-
-  @ApiProperty({
-    type: Array,
-    description:
-      'Denormalized array of tenant IDs that this account belongs to. Stored for query performance to quickly filter data by tenant access. Should match the many-to-many relationship in the tenants field. Updated automatically when tenant associations change. Required field - empty array indicates no tenant access.',
-  })
-  dTenants?: string[];
-
-  @ApiProperty({
     type: Object,
     description:
       "Optional JSON field for storing custom account metadata and properties. Use for application-specific data that doesn't warrant dedicated columns. Examples: UI preferences, feature flags, custom fields, integration metadata. NULL indicates no custom metadata. No schema validation - use carefully.",
