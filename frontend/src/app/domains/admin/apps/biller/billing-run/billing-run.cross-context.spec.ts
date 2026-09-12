@@ -1,73 +1,52 @@
 /**
- * A regression guard, and the only one this defect can have.
- *
- * `billerBillingRun` declares `launchedByAccount`, which points at `iam/account`. A relation that
- * crosses a bounded context cannot be expressed in the Drizzle layer — the generator's own
- * relations builder skips it on purpose — so any read that ASKS for it fails outright with
- * "Unknown relation". Measured on the running panel: the runs table rendered "no runs found" over
- * five rows that were in the database.
- *
- * Two places produce that request, and both live in files the generator owns: a column declaring
- * `relation: { association }`, which the data table turns into a relations block, and the shared
- * fragment, which every query on this aggregate spreads. A regeneration restores both, and without
- * this file nothing fails — the symptom is silent and total.
- *
- * The real fix belongs to the generator. See `.backlog/docs/PRD-RELACIONES-CRUZADAS.md` (backlog T-4).
+ * T-4.3: since T-4.2, `billerBillingRun.launchedByAccount` is served by the backend (measured —
+ * `crossBcRelations` in `backend/src/@config/drizzle/aurora-drizzle-schema.ts:134-235`). The
+ * `FOREIGN_RELATIONS` guard this file used to carry (asserting the column's ABSENCE) is now false:
+ * `5ab63b3f9` removed the column and the fragment's navigation selection as a stop-gap for a
+ * backend limitation that no longer applies. This replaces that guard with its positive
+ * counterpart — the column is declared, requests the `launchedByAccount` relation, and the shared
+ * fragment selects it (minimally: `id email username`, never the permission snapshot fields a
+ * billing list has no business reading).
  */
-import '@angular/compiler';
 import { getRelationsNode } from '@aurora';
 import { print } from 'graphql';
 import { getBillingRunStandaloneColumns } from './billing-run.columns';
 import { billerBillingRunFields } from './data-access/billing-run.graphql';
 
-/** Every relation target that lives outside the `biller` bounded context. */
-const FOREIGN_RELATIONS = ['launchedByAccount'];
-
-/**
- * What every column declares, and nothing else. Reading the whole column would drag in the ids, and
- * the harmless foreign-key scalar `launchedByAccountId` contains the relation's own name. Reading
- * only `getRelationsNode`'s output would miss a NESTED `include` chain, which never surfaces at the
- * top level it returns.
- */
-function declaredRelations(columns: ReturnType<typeof getBillingRunStandaloneColumns>): string {
-  return JSON.stringify(columns.map((column) => column.relation ?? null));
-}
-
-describe('the billing-run module asks for no relation that crosses a bounded context', () => {
-  it('declares no column that pulls a foreign relation into the pagination', () => {
+describe('the billing-run module asks for the launchedByAccount relation it now resolves', () => {
+  it('declares a column that requests the launchedByAccount relation', () => {
     const columns = getBillingRunStandaloneColumns();
+    const column = columns.find((c) => c.id === 'launchedByAccount.email');
 
-    for (const relation of FOREIGN_RELATIONS) {
-      expect(declaredRelations(columns)).not.toContain(relation);
-    }
-    expect(getRelationsNode(columns)).toBeUndefined();
+    expect(column?.relation).toEqual({ association: 'launchedByAccount' });
+    expect(getRelationsNode(columns)).toEqual({ launchedByAccount: true });
   });
 
-  // The positive control, over BOTH detectors the assertion above relies on: a guard whose detector
-  // has quietly stopped detecting passes every negative assertion in this file.
-  it('still detects a relation when a column declares one, nested or not', () => {
-    const columns = getBillingRunStandaloneColumns();
-    const probe = { id: 'probe', relation: { association: 'probe' } } as (typeof columns)[number];
-    const nested = {
-      id: 'nested',
-      relation: { association: 'probe', include: [{ association: 'launchedByAccount' }] },
-    } as (typeof columns)[number];
-
-    expect(getRelationsNode([...columns, probe])).toEqual({ probe: true });
-    expect(declaredRelations([...columns, probe])).toContain('probe');
-    // The nested chain the top-level node cannot show is exactly what the string form catches.
-    expect(declaredRelations([...columns, nested])).toContain('launchedByAccount');
-  });
-
-  it('selects no foreign navigation in the fragment every query on the aggregate shares', () => {
+  it('selects launchedByAccount in the fragment every query on the aggregate shares', () => {
     const fragment = print(billerBillingRunFields);
 
-    for (const relation of FOREIGN_RELATIONS) {
-      expect(fragment).not.toContain(`${relation} {`);
+    expect(fragment).toContain('launchedByAccount {');
+    expect(fragment).toContain('id');
+    expect(fragment).toContain('email');
+    expect(fragment).toContain('username');
+  });
+
+  it('does NOT select the launcher permission snapshot — a billing list has no need for it', () => {
+    const fragment = print(billerBillingRunFields);
+
+    for (const field of [
+      'dPermissions',
+      'dTenants',
+      'dApplicationCodes',
+      'meta',
+      'tags',
+      'scopes',
+    ]) {
+      expect(fragment).not.toContain(field);
     }
   });
 
-  it('keeps the foreign key scalar, which is what the panel actually needs', () => {
+  it('keeps the foreign key scalar', () => {
     expect(print(billerBillingRunFields)).toContain('launchedByAccountId');
   });
 });
