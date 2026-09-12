@@ -35,11 +35,11 @@
 
 ## 6. Quality gates
 
-- [ ] 6.1 SPEC CONFORMITY (FRESH context, NOT the implementer, read-only verifier with Read/Grep/Glob plus Bash for scoped tests): walk every requirement and scenario in `specs/iam-account-create-orchestration/spec.md` and classify each as implemented, partial or missing, citing evidence as `file:line` plus the covering test. Checked boxes in this file are self-reported and are not evidence. Any partial or missing requirement goes back to section 3 or 4 BEFORE the next gate runs.
-- [ ] 6.2 SECURITY REVIEW (FRESH context, NOT the implementer): run `/security-review` over the change's diff. The diff touches `iam/`, the input-sanitization path, and a route whose own comment records a production data-corruption incident plus a privilege-escalation path through `dPermissions`. Fix every confirmed finding before 6.3. This is the AC #5 evidence.
-- [ ] 6.3 FINAL VERIFICATION (FRESH context, NOT the implementer): run `judgment-day` (blind dual review → fix → re-judge) — the change is Complex tier. The review must judge TEST QUALITY, not only presence: for each new or rewritten test, would it FAIL if the behaviour were reverted? A test that passes regardless is a finding to fix.
-- [ ] 6.4 Tick every acceptance criterion of T-64 with its evidence (AC #1 the suite count and the spec diff, AC #2 the one-sentence statement and the three rejected designs in `proposal.md` / `design.md` D1, AC #3 the null-element rejection test, AC #4 the `core-back` result plus the empty diff, AC #5 the security-review outcome) BEFORE opening the PR.
-- [ ] 6.5 Open the PR to `main` from `task/T-64`.
+- [x] 6.1 SPEC CONFORMITY (FRESH context, NOT the implementer, read-only verifier with Read/Grep/Glob plus Bash for scoped tests): walk every requirement and scenario in `specs/iam-account-create-orchestration/spec.md` and classify each as implemented, partial or missing, citing evidence as `file:line` plus the covering test. Checked boxes in this file are self-reported and are not evidence. Any partial or missing requirement goes back to section 3 or 4 BEFORE the next gate runs.
+- [x] 6.2 SECURITY REVIEW (FRESH context, NOT the implementer): run `/security-review` over the change's diff. The diff touches `iam/`, the input-sanitization path, and a route whose own comment records a production data-corruption incident plus a privilege-escalation path through `dPermissions`. Fix every confirmed finding before 6.3. This is the AC #5 evidence.
+- [x] 6.3 FINAL VERIFICATION (FRESH context, NOT the implementer): run `judgment-day` (blind dual review → fix → re-judge) — the change is Complex tier. The review must judge TEST QUALITY, not only presence: for each new or rewritten test, would it FAIL if the behaviour were reverted? A test that passes regardless is a finding to fix.
+- [x] 6.4 Tick every acceptance criterion of T-64 with its evidence (AC #1 the suite count and the spec diff, AC #2 the one-sentence statement and the three rejected designs in `proposal.md` / `design.md` D1, AC #3 the null-element rejection test, AC #4 the `core-back` result plus the empty diff, AC #5 the security-review outcome) BEFORE opening the PR.
+- [x] 6.5 Open the PR to `main` from `task/T-64`.
 
 ## 7. Post-archive
 
