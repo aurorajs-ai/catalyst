@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-09-09 13:18'
-updated_date: '2026-09-12 10:38'
+updated_date: '2026-09-12 11:23'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -124,6 +124,8 @@ AC4 — Recomendacion y tamano
 
 AC5 — Via
 - (a) directa. (b) SDD obligatorio: es una primitiva nueva del framework y un cambio del contrato de generacion (Architectural Artifact Gate: consentimiento explicito antes de crearla).
+
+CORRECCION 2026-09-12 (dato del dueño): los decoradores multitenant EXISTEN en el proyecto legacy, pendientes de migrar. Medido en /Users/carlos/Projects/aurora/aurora-back/src/@api/iam/shared/decorators/: tenant-constraint.decorator.ts (63 lineas; inyecta { where: { tenantIds: { overlap: account.dTenants } } } en el argumento constraint, indice 2, o un OR por tenant si la columna no es array; exige @CurrentAccount()), tenant-policy.decorator.ts, account-constraint.decorator.ts, account-policy.decorator.ts. 29 resolvers del legacy usan @TenantConstraint(). Es la misma ruta @api/iam/shared que la rama hasTenant del generador ya importa. La pieza (b) pasa de primitiva nueva a MIGRACION del legacy; la pieza (a) no es documentacion falsa sino adelantada: se corrige dentro de la misma tarea de migracion. Tarea de seguimiento creada con esta medicion como evidencia.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
