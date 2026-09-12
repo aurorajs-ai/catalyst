@@ -5,7 +5,21 @@
 import { DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ProductionPlanningProductionOrderPositionEvent } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
+import { flexRenderComponent, type CellContext } from '@tanstack/angular-table';
+
+/**
+ * Renders '—' only when the relation object itself is missing; a resolved relation with a
+ * legitimately empty field still renders empty. Module-local: `@aurora/components/data-table/cells/`
+ * hosts Angular flexRender components with stories (BooleanCell, DateCell, EnumCell), not plain cell
+ * functions, so a shared extraction does not fit that directory's established shape (T-4.3). Applied
+ * only to `account` — the cross-BC relation (iam/account); the other relation columns on this module
+ * (productionOrderPosition, process, room, equipment, issueType) are same-BC, out of this task's
+ * scope.
+ */
+const relationCell =
+  <K extends keyof ProductionPlanningProductionOrderPositionEvent>(relation: K) =>
+  (info: CellContext<ProductionPlanningProductionOrderPositionEvent, unknown>) =>
+    info.row.original[relation] == null ? '—' : (info.getValue<string>() ?? '');
 
 export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -54,7 +68,7 @@ export const getProductionOrderPositionEventStandaloneColumns = (properties?: {
       searchable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: relationCell('account'),
     },
     {
       accessorKey: 'status',
