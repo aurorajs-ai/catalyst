@@ -2,16 +2,16 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamCreateAccountInput } from '@api/graphql';
-import { IamDrizzleAccountRepository } from '@app/iam/account';
+import { IamDrizzleAccountRepository } from '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
+import { IamCreateAccountPayload } from '../iam-account.payload-types';
 
 @Injectable()
 export class IamCreateAccountService {
   constructor(private readonly repository: IamDrizzleAccountRepository) {}
 
-  async main(payload: IamCreateAccountInput, handlerMeta?: HandlerMeta): Promise<void> {
+  async main(payload: IamCreateAccountPayload, handlerMeta?: HandlerMeta): Promise<void> {
     await this.repository.create(payload, {
       createOptions: handlerMeta?.repositoryOptions,
     });

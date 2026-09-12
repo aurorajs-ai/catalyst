@@ -3,7 +3,7 @@
  * @source cliter/iam/role-account.aurora.yaml
  */
 import { IamRoleAccount } from '@api/graphql';
-import { IamDrizzleRoleAccountRepository } from '@app/iam/role-account';
+import { IamDrizzleRoleAccountRepository } from '@app/iam/role-account/infrastructure/drizzle/iam-drizzle-role-account.repository';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -17,7 +17,7 @@ export class IamFindRoleAccountByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamRoleAccount> {
-    return await this.repository.findById(undefined, {
+    const roleAccount = await this.repository.findById(undefined, {
       constraint,
       handlerMeta,
       findArguments: {
@@ -25,5 +25,7 @@ export class IamFindRoleAccountByIdService {
         accountId: accountId,
       },
     });
+
+    return roleAccount;
   }
 }

@@ -8,7 +8,7 @@ import {
   IamUpdateAccountByIdInput,
   IamUpdateAccountsInput,
 } from '@api/graphql';
-import { iamAccountTable } from '@app/iam/account';
+import { iamAccountTable } from '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema';
 import { iamRoleAccountTable } from '@app/iam/role-account';
 import { iamTenantAccountTable } from '@app/iam/tenant-account';
 import {
@@ -56,6 +56,7 @@ export class IamDrizzleAccountRepository extends DrizzleCatalystRepository<
           .values(aggregate.roleIds.map((roleId: string) => ({ roleId, accountId: model.id })));
       } catch (error) {
         console.error('[Error] IamDrizzleAccountRepository:', error);
+        throw error;
       }
     }
     if (Array.isArray(aggregate?.tenantIds) && aggregate.tenantIds.length > 0) {
@@ -68,6 +69,7 @@ export class IamDrizzleAccountRepository extends DrizzleCatalystRepository<
           );
       } catch (error) {
         console.error('[Error] IamDrizzleAccountRepository:', error);
+        throw error;
       }
     }
   }
@@ -107,6 +109,7 @@ export class IamDrizzleAccountRepository extends DrizzleCatalystRepository<
         }
       } catch (error) {
         console.error('[Error] IamDrizzleAccountRepository:', error);
+        throw error;
       }
     }
     if (Array.isArray(aggregate?.tenantIds)) {
@@ -138,6 +141,7 @@ export class IamDrizzleAccountRepository extends DrizzleCatalystRepository<
         }
       } catch (error) {
         console.error('[Error] IamDrizzleAccountRepository:', error);
+        throw error;
       }
     }
   }
