@@ -9,6 +9,7 @@ import {
   IamCreateUserInput,
 } from '@api/graphql';
 import {
+  IamCreateAccountPayload,
   IamCreateAccountService,
   IamFindAccountByIdService,
   IamGetAccountsService,
@@ -148,8 +149,12 @@ export class IamCreateAccountHandler {
     // #endregion
 
     // #region create account
+    // dApplicationCodes / dPermissions / dTenants are derived OUTPUT columns, readonly in the
+    // field schema — a client-supplied value is rejected by @ApplySchema before main() runs.
+    // IamCreateAccountPayload is the internal, service-only type that keeps them assignable
+    // here for the server's own computed values (design.md D2/D3).
     const operationId = uuid();
-    const enrichedPayload: IamCreateAccountInput = {
+    const enrichedPayload: IamCreateAccountPayload = {
       ...payload,
       tenantIds: resolvedTenantIds,
       dApplicationCodes: computedApplicationCodes,
