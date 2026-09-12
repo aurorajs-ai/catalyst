@@ -3,10 +3,10 @@ id: T-64
 title: >-
   Resolver el conflicto entre el descarte de columnas derivadas y el rechazo de
   elementos null que deja main en rojo
-status: Blocked
+status: Done
 assignee: []
 created_date: '2026-09-11 11:30'
-updated_date: '2026-09-12 08:50'
+updated_date: '2026-09-12 09:46'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -89,3 +89,9 @@ created: 2026-09-12 03:08
 In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-64/, y con updated_date de hace 4.0h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Opción D aplicada: las columnas derivadas dApplicationCodes/dPermissions/dTenants son readonly en el YAML; salen del contrato público de escritura y un valor del cliente se rechaza con 400 en las tres operaciones. Cierra además la escalada de privilegios del bulk-update. PR #158 fusionada. Bloqueada por el vigilante de huérfanos a las 03:08 UTC mientras la PR estaba abierta (sesión interactiva sin latido): corregido a mano.
+<!-- SECTION:FINAL_SUMMARY:END -->
