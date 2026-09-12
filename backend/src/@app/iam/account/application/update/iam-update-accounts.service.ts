@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamDrizzleAccountRepository } from '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository';
+import { IamDrizzleAccountRepository } from '@app/iam/account';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { IamUpdateAccountsPayload } from '../iam-account.payload-types';

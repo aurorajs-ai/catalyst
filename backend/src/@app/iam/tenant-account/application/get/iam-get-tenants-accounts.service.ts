@@ -3,7 +3,7 @@
  * @source cliter/iam/tenant-account.aurora.yaml
  */
 import { IamTenantAccount } from '@api/graphql';
-import { IamDrizzleTenantAccountRepository } from '@app/iam/tenant-account/infrastructure/drizzle/iam-drizzle-tenant-account.repository';
+import { IamDrizzleTenantAccountRepository } from '@app/iam/tenant-account';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -16,12 +16,10 @@ export class IamGetTenantsAccountsService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamTenantAccount[]> {
-    const rows = await this.repository.get({
+    return await this.repository.get({
       queryStatement,
       constraint,
       handlerMeta,
     });
-
-    return rows;
   }
 }

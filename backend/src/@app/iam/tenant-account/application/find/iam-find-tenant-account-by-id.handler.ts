@@ -3,7 +3,7 @@
  * @source cliter/iam/tenant-account.aurora.yaml
  */
 import { IamTenantAccount } from '@api/graphql';
-import { IamFindTenantAccountByIdService } from '@app/iam/tenant-account/application/find/iam-find-tenant-account-by-id.service';
+import { IamFindTenantAccountByIdService } from '@app/iam/tenant-account';
 import { IamTenantAccountFieldSchema } from '@app/iam/tenant-account/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

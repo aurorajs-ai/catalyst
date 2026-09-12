@@ -3,7 +3,7 @@
  * @source cliter/iam/role-account.aurora.yaml
  */
 import { IamCreateRoleAccountInput } from '@api/graphql';
-import { IamDrizzleRoleAccountRepository } from '@app/iam/role-account/infrastructure/drizzle/iam-drizzle-role-account.repository';
+import { IamDrizzleRoleAccountRepository } from '@app/iam/role-account';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
