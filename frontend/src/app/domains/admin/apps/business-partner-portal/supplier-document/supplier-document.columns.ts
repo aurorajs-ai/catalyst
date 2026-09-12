@@ -5,7 +5,17 @@
 import { BooleanCell, DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalSupplierDocument } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
+import { flexRenderComponent, type CellContext } from '@tanstack/angular-table';
+
+/**
+ * Renders '—' only when the relation object itself is missing (a dangling FK
+ * — `avoidConstraint: true` never enforces it, T-17); a resolved relation
+ * with a legitimately empty field still renders empty.
+ */
+const relationCell =
+  <K extends keyof BusinessPartnerPortalSupplierDocument>(relation: K) =>
+  (info: CellContext<BusinessPartnerPortalSupplierDocument, unknown>) =>
+    info.row.original[relation] == null ? '—' : (info.getValue<string>() ?? '');
 
 export const getSupplierDocumentStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -36,7 +46,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       searchable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: relationCell('tenant'),
     },
     {
       accessorFn: (row) => row.businessPartner?.tin ?? '',
@@ -51,7 +61,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       searchable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: relationCell('businessPartner'),
     },
     {
       accessorKey: 'documentNumber',
@@ -230,7 +240,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       searchable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      cell: relationCell('purchaseInvoiceHeader'),
     },
     {
       accessorKey: 'ocrConfidenceScore',
