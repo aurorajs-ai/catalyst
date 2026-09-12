@@ -13,6 +13,19 @@ const buildPayload = (overrides: Partial<IamUpdateAccountsInput> = {}): IamUpdat
   ...overrides,
 });
 
+/**
+ * Asserting only the exception class would also pass for any other 400 (a type or null-element
+ * failure); the message binds the assertion to the readonly gate
+ * (`buildReadonlyFieldRejectedMessage`, type-handler.types.ts:137-147).
+ */
+const readonlyRejection = (field: string) => ({
+  response: {
+    message: expect.arrayContaining([
+      expect.stringMatching(new RegExp(`^${field}: property is readonly`)),
+    ]),
+  },
+});
+
 const buildAccount = (overrides: Partial<IamAccount> = {}): IamAccount =>
   ({
     id: 'a1111111-a111-4111-8111-111111111111',
@@ -212,5 +225,58 @@ describe('IamUpdateAccountsHandler', () => {
       undefined,
     );
     expect(updateService.main).toHaveBeenCalledTimes(1);
+  });
+
+  // The bulk-update path had NO defence at all before this change: dApplicationCodes,
+  // dPermissions and dTenants are derived OUTPUT columns nothing here recomputes, so a
+  // client-supplied value used to reach the persistence delta verbatim (the
+  // privilege-escalation path the incident comment on the by-id handler warns about).
+  // `readonly: true` on the field schema now rejects all three uniformly.
+  it('rejects a client-supplied dApplicationCodes', async () => {
+    const payload = {
+      ...buildPayload(),
+      dApplicationCodes: ['APP_HACKED'],
+    } as IamUpdateAccountsInput;
+
+    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toMatchObject(
+      readonlyRejection('dApplicationCodes'),
+    );
+    expect(updateService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects a client-supplied dPermissions', async () => {
+    const payload = {
+      ...buildPayload(),
+      dPermissions: { all: ['SUDO'] },
+    } as IamUpdateAccountsInput;
+
+    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toMatchObject(
+      readonlyRejection('dPermissions'),
+    );
+    expect(updateService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects a client-supplied dTenants', async () => {
+    const payload = {
+      ...buildPayload(),
+      dTenants: ['tenant-a'],
+    } as IamUpdateAccountsInput;
+
+    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toMatchObject(
+      readonlyRejection('dTenants'),
+    );
+    expect(updateService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects a client-supplied dTenants containing a null entry (production incident)', async () => {
+    const payload = {
+      ...buildPayload(),
+      dTenants: ['tenant-a', null as unknown as string, 'tenant-b'],
+    } as IamUpdateAccountsInput;
+
+    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toMatchObject(
+      readonlyRejection('dTenants'),
+    );
+    expect(updateService.main).not.toHaveBeenCalled();
   });
 });

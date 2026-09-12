@@ -9,6 +9,7 @@ import {
   IamCreateUserInput,
 } from '@api/graphql';
 import {
+  IamCreateAccountPayload,
   IamCreateAccountService,
   IamFindAccountByIdService,
   IamGetAccountsService,
@@ -21,10 +22,10 @@ import { IamCreateUserService } from '@app/iam/user';
 import {
   ApplySchema,
   Arr,
-  QueryStatement,
   EmitEvent,
   HandlerMeta,
   Obj,
+  QueryStatement,
   uuid,
   type WhereClause,
 } from '@aurorajs.dev/core-back';
@@ -148,8 +149,14 @@ export class IamCreateAccountHandler {
     // #endregion
 
     // #region create account
+    // dApplicationCodes / dPermissions / dTenants are derived OUTPUT columns, readonly in the
+    // field schema — a client-supplied value is rejected by @ApplySchema before main() runs.
+    // The public IamCreateAccountInput type does not declare them, so the handler assigns the
+    // server-computed values on IamCreateAccountPayload, the internal type that keeps them
+    // assignable for this write. See
+    // openspec/changes/archive/*-reject-client-supplied-derived-account-columns/design.md D2/D3.
     const operationId = uuid();
-    const enrichedPayload: IamCreateAccountInput = {
+    const enrichedPayload: IamCreateAccountPayload = {
       ...payload,
       tenantIds: resolvedTenantIds,
       dApplicationCodes: computedApplicationCodes,

@@ -20,6 +20,27 @@ const ROLE_NEW = 'b1111111-b111-4111-8111-111111111111';
 const USER_ID = 'e1111111-e111-4111-8111-111111111111';
 const COLLIDER_ID = 'f0000000-f000-4000-8000-000000000000';
 const CALLER_ID = 'd0000000-0000-4000-8000-000000000000';
+const T_ROOT = '11111111-1111-4111-8111-111111111111';
+const T_CHILD_1 = '11111111-1111-4111-8111-111111111112';
+const T_CHILD_2 = '11111111-1111-4111-8111-111111111113';
+const T_OTHER = '22222222-2222-4222-8222-222222222222';
+
+/**
+ * A rejection driven by `readonly: true` (sanitize-record.function.ts:87) is not the ONLY way
+ * `@ApplySchema` can throw a BadRequestException — e.g. ArrayTypeHandler's null-element rule
+ * (array.type-handler.ts:50-53) throws one too, with a DIFFERENT message. Asserting only
+ * `rejects.toThrow(BadRequestException)` would still pass if the readonly enforcement were
+ * reverted and the null-element rule alone kept firing — matching the exact
+ * `buildReadonlyFieldRejectedMessage` shape (type-handler.types.ts:137-147) is what makes the
+ * test fail for the RIGHT reason.
+ */
+const readonlyRejection = (field: string) => ({
+  response: {
+    message: expect.arrayContaining([
+      expect.stringMatching(new RegExp(`^${field}: property is readonly`)),
+    ]),
+  },
+});
 
 const buildExisting = (overrides: Partial<IamAccount> = {}): IamAccount =>
   ({
@@ -101,6 +122,9 @@ describe('IamUpdateAccountByIdHandler', () => {
     expect(clientReader.findByIdWithApplications).not.toHaveBeenCalled();
     expect(getRolesService.main).not.toHaveBeenCalled();
     expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+    const persisted = updateByIdService.main.mock.calls[0][0];
+    expect(persisted).not.toHaveProperty('dApplicationCodes');
+    expect(persisted).not.toHaveProperty('dPermissions');
   });
 
   it('fetches the existing account via the Aurora Query DSL — relations.user (not Sequelize include)', async () => {
@@ -149,44 +173,70 @@ describe('IamUpdateAccountByIdHandler', () => {
     expect(persisted.dPermissions).toEqual({ all: ['p_new'], [ROLE_NEW]: ['p_new'] });
   });
 
-  it('strips a client-supplied dTenants when tenantIds is not provided', async () => {
-    await handler.main(buildPayload({ dTenants: ['x', 'y'] }), buildCaller());
+  it('rejects a client-supplied dTenants when tenantIds is not provided', async () => {
+    const payload = {
+      ...buildPayload(),
+      dTenants: ['x', 'y'],
+    } as IamUpdateAccountByIdInput;
 
-    const persisted = updateByIdService.main.mock.calls[0][0];
-    expect(persisted.dTenants).not.toEqual(['x', 'y']);
-    expect(persisted).not.toHaveProperty('dTenants');
+    await expect(handler.main(payload, buildCaller())).rejects.toMatchObject(
+      readonlyRejection('dTenants'),
+    );
+    expect(updateByIdService.main).not.toHaveBeenCalled();
   });
 
-  it('strips a client-supplied dApplicationCodes when clientId does not change', async () => {
-    await handler.main(buildPayload({ dApplicationCodes: ['APP_HACKED'] }), buildCaller());
+  it('rejects a client-supplied dApplicationCodes when clientId does not change', async () => {
+    const payload = {
+      ...buildPayload(),
+      dApplicationCodes: ['APP_HACKED'],
+    } as IamUpdateAccountByIdInput;
 
+    await expect(handler.main(payload, buildCaller())).rejects.toMatchObject(
+      readonlyRejection('dApplicationCodes'),
+    );
     expect(clientReader.findByIdWithApplications).not.toHaveBeenCalled();
-    const persisted = updateByIdService.main.mock.calls[0][0];
-    expect(persisted.dApplicationCodes).not.toEqual(['APP_HACKED']);
-    expect(persisted).not.toHaveProperty('dApplicationCodes');
+    expect(updateByIdService.main).not.toHaveBeenCalled();
   });
 
-  it('strips a client-supplied dPermissions when roleIds is not provided', async () => {
-    await handler.main(
-      buildPayload({ dPermissions: { all: [IamPermissions.SUDO] } }),
-      buildCaller(),
-    );
+  it('rejects a client-supplied dPermissions when roleIds is not provided', async () => {
+    const payload = {
+      ...buildPayload(),
+      dPermissions: { all: [IamPermissions.SUDO] },
+    } as IamUpdateAccountByIdInput;
 
+    await expect(handler.main(payload, buildCaller())).rejects.toMatchObject(
+      readonlyRejection('dPermissions'),
+    );
     expect(getRolesService.main).not.toHaveBeenCalled();
-    const persisted = updateByIdService.main.mock.calls[0][0];
-    expect(persisted.dPermissions).not.toEqual({ all: [IamPermissions.SUDO] });
-    expect(persisted).not.toHaveProperty('dPermissions');
+    expect(updateByIdService.main).not.toHaveBeenCalled();
   });
 
-  it('strips a client-supplied dTenants containing a null entry when tenantIds is not provided (production incident)', async () => {
-    await handler.main(
-      buildPayload({ dTenants: ['tenant-a', null as unknown as string, 'tenant-b'] }),
-      buildCaller(),
+  it('rejects a client-supplied dTenants containing a null entry when tenantIds is not provided (production incident)', async () => {
+    const payload = {
+      ...buildPayload(),
+      dTenants: ['tenant-a', null as unknown as string, 'tenant-b'],
+    } as IamUpdateAccountByIdInput;
+
+    await expect(handler.main(payload, buildCaller())).rejects.toMatchObject(
+      readonlyRejection('dTenants'),
     );
+    expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('expands tenantIds with descendants when hasAddChildTenants is true', async () => {
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+      { id: T_CHILD_2, parentId: T_ROOT },
+      { id: T_OTHER, parentId: null },
+    ]);
+
+    const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: true });
+    await handler.main(payload, buildCaller());
 
     const persisted = updateByIdService.main.mock.calls[0][0];
-    expect(persisted.dTenants).not.toEqual(['tenant-a', null, 'tenant-b']);
-    expect(persisted).not.toHaveProperty('dTenants');
+    expect(new Set(persisted.tenantIds)).toEqual(new Set([T_ROOT, T_CHILD_1, T_CHILD_2]));
+    expect(new Set(persisted.dTenants)).toEqual(new Set([T_ROOT, T_CHILD_1, T_CHILD_2]));
   });
 
   it('rejects when caller without SUDO updates roles to permissions they do not hold', async () => {

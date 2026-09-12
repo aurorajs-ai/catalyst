@@ -2,17 +2,17 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamUpdateAccountByIdInput } from '@api/graphql';
 import { IamDrizzleAccountRepository } from '@app/iam/account';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
+import { IamUpdateAccountByIdPayload } from '../iam-account.payload-types';
 
 @Injectable()
 export class IamUpdateAccountByIdService {
   constructor(private readonly repository: IamDrizzleAccountRepository) {}
 
   async main(
-    payload: IamUpdateAccountByIdInput,
+    payload: IamUpdateAccountByIdPayload,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<void> {

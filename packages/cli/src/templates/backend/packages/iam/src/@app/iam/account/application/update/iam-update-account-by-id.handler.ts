@@ -11,6 +11,7 @@ import {
 import {
   IamFindAccountByIdService,
   IamGetAccountsService,
+  IamUpdateAccountByIdPayload,
   IamUpdateAccountByIdService,
 } from '@app/iam/account';
 import { IamAccountFieldSchema } from '@app/iam/account/domain';
@@ -178,18 +179,13 @@ export class IamUpdateAccountByIdHandler {
     // #endregion
 
     // #region update account (with diff to skip unchanged fields)
-    // dApplicationCodes / dPermissions / dTenants are derived OUTPUT columns: they must never come
-    // from the raw client payload (a client that sends one of them directly, without triggering its
-    // recompute, would have it persisted verbatim — a privilege-escalation path via dPermissions,
-    // and the cause of a production data-corruption incident on dTenants). They may only reach
-    // enrichedPayload through the computed*/resolved* variables below.
-    const {
-      dApplicationCodes: _dApplicationCodes,
-      dPermissions: _dPermissions,
-      dTenants: _dTenants,
-      ...safePayload
-    } = payload;
-    const enrichedPayload: IamUpdateAccountByIdInput = { ...safePayload };
+    // dApplicationCodes / dPermissions / dTenants are derived OUTPUT columns, readonly in the
+    // field schema: a client-supplied value is rejected by @ApplySchema before main() runs, so
+    // `payload` can never carry them. They reach enrichedPayload only through the computed*/
+    // resolved* variables below, assigned on IamUpdateAccountByIdPayload — the internal type
+    // that keeps them assignable for this write. See
+    // openspec/changes/archive/*-reject-client-supplied-derived-account-columns/design.md D2.
+    const enrichedPayload: IamUpdateAccountByIdPayload = { ...payload };
     if (computedApplicationCodes !== undefined) {
       enrichedPayload.dApplicationCodes = computedApplicationCodes;
     }

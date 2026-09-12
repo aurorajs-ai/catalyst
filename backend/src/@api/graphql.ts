@@ -1580,9 +1580,6 @@ export interface IamCreateAccountInput {
     clientId: string;
     tags?: Nullable<GraphQLString[]>;
     scopes?: Nullable<GraphQLString[]>;
-    dApplicationCodes: GraphQLString[];
-    dPermissions: JSON;
-    dTenants: string[];
     meta?: Nullable<JSON>;
     roleIds?: Nullable<string[]>;
     tenantIds?: Nullable<string[]>;
@@ -1600,9 +1597,6 @@ export interface IamUpdateAccountByIdInput {
     clientId?: Nullable<string>;
     tags?: Nullable<GraphQLString[]>;
     scopes?: Nullable<GraphQLString[]>;
-    dApplicationCodes?: Nullable<GraphQLString[]>;
-    dPermissions?: Nullable<JSON>;
-    dTenants?: Nullable<string[]>;
     meta?: Nullable<JSON>;
     roleIds?: Nullable<string[]>;
     tenantIds?: Nullable<string[]>;
@@ -1620,9 +1614,6 @@ export interface IamUpdateAccountsInput {
     clientId?: Nullable<string>;
     tags?: Nullable<GraphQLString[]>;
     scopes?: Nullable<GraphQLString[]>;
-    dApplicationCodes?: Nullable<GraphQLString[]>;
-    dPermissions?: Nullable<JSON>;
-    dTenants?: Nullable<string[]>;
     meta?: Nullable<JSON>;
     roleIds?: Nullable<string[]>;
     tenantIds?: Nullable<string[]>;
