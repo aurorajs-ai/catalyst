@@ -45,7 +45,7 @@ aggregateProperties:
     relationship:
       type: many-to-one
       aggregateName: KitchenSinkOtherModule
-      modulePath: kitchen-sink/other-module
+      modulePath: common/country
       key: id
       field: otherModule
       avoidConstraint: true
@@ -56,7 +56,7 @@ aggregateProperties:
       type: one-to-many
       singularName: field
       aggregateName: KitchenSinkField
-      modulePath: kitchen-sink/field
+      modulePath: tools/custom-field-definition
       avoidConstraint: true
     widget:
       type: grid-elements-manager
@@ -75,7 +75,7 @@ aggregateProperties:
       type: many-to-many
       singularName: role
       aggregateName: KitchenSinkRole
-      modulePath: kitchen-sink/role
+      modulePath: iam/role
       avoidConstraint: true
       isDenormalized: true
       pivot:
@@ -103,7 +103,7 @@ aggregateProperties:
             relationship:
               type: many-to-one
               aggregateName: KitchenSinkRole
-              modulePath: kitchen-sink/role
+              modulePath: iam/role
               field: role
               avoidConstraint: true
         excludedOperations:
