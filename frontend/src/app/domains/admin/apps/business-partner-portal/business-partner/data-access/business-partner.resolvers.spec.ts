@@ -1,0 +1,47 @@
+/**
+ * T-4.3: `businessPartnerListResolver` builds its `query` with no `relations` node, so the list's
+ * `tenant.name` column (declared in `business-partner.columns.ts` with
+ * `relation: { association: 'tenant' }`) never eager-loads `tenant` on the initial page load — the
+ * backend now serves this relation (measured since T-4.2), the frontend request just never asks
+ * for it. This spec pins the fix: the resolver must derive `relations` from
+ * `getBusinessPartnerStandaloneColumns()`, the same pattern `partner-contact.resolvers.ts` and
+ * `supplier-document.resolvers.ts` already follow in this bounded context.
+ */
+import '@angular/compiler';
+import { TestBed } from '@angular/core/testing';
+import type { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { Apollo } from 'apollo-angular';
+import { firstValueFrom, isObservable, of } from 'rxjs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { businessPartnerListResolver } from './business-partner.resolvers';
+
+describe('businessPartnerListResolver', () => {
+  const query = vi.fn();
+
+  beforeEach(() => {
+    query.mockReset();
+    query.mockReturnValue(of({ data: {} }));
+
+    TestBed.configureTestingModule({
+      providers: [{ provide: Apollo, useValue: { query } }],
+    });
+  });
+
+  async function runResolver() {
+    const result = TestBed.runInInjectionContext(() =>
+      businessPartnerListResolver({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+    );
+    return isObservable(result) ? await firstValueFrom(result) : result;
+  }
+
+  it('sends query.relations so the backend eager-loads tenant', async () => {
+    await runResolver();
+
+    expect(query).toHaveBeenCalledTimes(1);
+    const variables = query.mock.calls[0][0]?.variables as {
+      query?: { relations?: Record<string, unknown> };
+    };
+
+    expect(variables?.query?.relations).toEqual({ tenant: true });
+  });
+});

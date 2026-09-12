@@ -10,6 +10,7 @@ import {
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
+  getRelationsNode,
   getSearchableColumnIds,
   getToggleableColumns,
   HeadSelection,
@@ -172,6 +173,7 @@ export default class BusinessPartnerListComponent {
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
+  private readonly relations = getRelationsNode(this.baseColumns);
   protected readonly columns: DataTableColumnDef<BusinessPartnerPortalBusinessPartner>[] = [
     {
       id: 'actions',
@@ -212,12 +214,12 @@ export default class BusinessPartnerListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    relations: () => this.relations,
   });
 
   constructor() {
     const seed = this.route.snapshot.data['pagination'] as
-      | DataTableData<BusinessPartnerPortalBusinessPartner>
-      | undefined;
+      DataTableData<BusinessPartnerPortalBusinessPartner> | undefined;
     if (seed) this.paginated.seed(seed);
   }
 
