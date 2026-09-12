@@ -9,9 +9,26 @@
  * billing list has no business reading).
  */
 import { getRelationsNode } from '@aurora';
-import { print } from 'graphql';
+import { Kind, print, type FieldNode, type FragmentDefinitionNode } from 'graphql';
 import { getBillingRunStandaloneColumns } from './billing-run.columns';
 import { billerBillingRunFields } from './data-access/billing-run.graphql';
+
+/**
+ * Reads the exact set of sub-field names selected under `launchedByAccount` in the shared
+ * fragment, by walking the AST rather than substring-matching the printed document — a
+ * blacklist of forbidden field names (dPermissions, dTenants, ...) passes even after someone
+ * adds a NEW field the list never anticipated; an exact selection-set assertion cannot.
+ */
+function launchedByAccountSelection(): string[] {
+  const fragment = billerBillingRunFields.definitions[0] as FragmentDefinitionNode;
+  const field = fragment.selectionSet.selections.find(
+    (s): s is FieldNode => s.kind === Kind.FIELD && s.name.value === 'launchedByAccount',
+  );
+  if (!field?.selectionSet) return [];
+  return field.selectionSet.selections
+    .filter((s): s is FieldNode => s.kind === Kind.FIELD)
+    .map((s) => s.name.value);
+}
 
 describe('the billing-run module asks for the launchedByAccount relation it now resolves', () => {
   it('declares a column that requests the launchedByAccount relation', () => {
@@ -22,28 +39,8 @@ describe('the billing-run module asks for the launchedByAccount relation it now 
     expect(getRelationsNode(columns)).toEqual({ launchedByAccount: true });
   });
 
-  it('selects launchedByAccount in the fragment every query on the aggregate shares', () => {
-    const fragment = print(billerBillingRunFields);
-
-    expect(fragment).toContain('launchedByAccount {');
-    expect(fragment).toContain('id');
-    expect(fragment).toContain('email');
-    expect(fragment).toContain('username');
-  });
-
-  it('does NOT select the launcher permission snapshot — a billing list has no need for it', () => {
-    const fragment = print(billerBillingRunFields);
-
-    for (const field of [
-      'dPermissions',
-      'dTenants',
-      'dApplicationCodes',
-      'meta',
-      'tags',
-      'scopes',
-    ]) {
-      expect(fragment).not.toContain(field);
-    }
+  it('selects EXACTLY id, email, username under launchedByAccount — never the permission snapshot', () => {
+    expect(launchedByAccountSelection().sort()).toEqual(['email', 'id', 'username']);
   });
 
   it('keeps the foreign key scalar', () => {
