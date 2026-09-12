@@ -4,7 +4,7 @@ title: Limpiar los elementos null ya guardados en columnas array (post T-29)
 status: In Progress
 assignee: []
 created_date: '2026-09-09 17:21'
-updated_date: '2026-09-12 13:06'
+updated_date: '2026-09-12 13:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -54,4 +54,6 @@ Files to touch:
 2026-09-12 en sesión. AC1: inventario con pnpm db:query de las 13 columnas array del esquema public (13 tablas): 0 filas con elemento null en TODAS hoy, incluida iam_account.d_tenants (12 filas). La fila de 15 elementos que el 2026-09-08 tenía 12 nulos está limpia sin ninguna migración commiteada entre medias: alguien la corrigió con un UPDATE manual sobre la BD de dev. AC2: migración declarativa 0004_remove_null_elements_from_array_columns.sql (mecanismo tools, como 0002): UPDATE iam_account SET d_tenants = array_remove(d_tenants, NULL) WHERE array_position(d_tenants, NULL) IS NOT NULL; idempotente por el WHERE. Solo d_tenants: única columna con incidente documentado. AC3: d_tenants es notNull sin default y el YAML declara el array vacío como estado válido ('empty array indicates no tenant access'), así que array_remove dejando {} es correcto. Sin test unitario: los specs de tools mockean el filesystem y no hay patrón para un .sql concreto; verificación real solo contra BD, prohibida aquí. Suite backend 2241/2241. Revisión: diff de 3 sentencias SQL, verificado inline (semántica de array_position con NULL desde PG 9.5). NO aplicada a la BD compartida: paso humano (activar el registro y run-scripts, o arranque normal).
 
 PR: https://github.com/avvale/aurora-catalyst/pull/163
+
+Corrección: el packager SÍ espeja backend/src/database/migrations (el escritor lo negó sin medir; el drift check de la PR lo cazó). Espejo regenerado y subido.
 <!-- SECTION:NOTES:END -->
