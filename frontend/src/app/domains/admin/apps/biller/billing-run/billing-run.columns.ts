@@ -5,7 +5,19 @@
 import { DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BillerBillingRun } from '@src/src/app/aurora.types';
-import { flexRenderComponent } from '@tanstack/angular-table';
+import { flexRenderComponent, type CellContext } from '@tanstack/angular-table';
+
+/**
+ * Renders '—' only when the relation object itself is missing (a dangling FK, or — same visible
+ * effect — a relation the query never asked for); a resolved relation with a legitimately empty
+ * field still renders empty. Module-local: `@aurora/components/data-table/cells/` hosts Angular
+ * flexRender components with stories (BooleanCell, DateCell, EnumCell), not plain cell functions,
+ * so a shared extraction does not fit that directory's established shape (T-4.3).
+ */
+const relationCell =
+  <K extends keyof BillerBillingRun>(relation: K) =>
+  (info: CellContext<BillerBillingRun, unknown>) =>
+    info.row.original[relation] == null ? '—' : (info.getValue<string>() ?? '');
 
 export const getBillingRunStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -57,9 +69,19 @@ export const getBillingRunStandaloneColumns = (properties?: {
       exportable: true,
       cell: () => flexRenderComponent(EnumCell, { inputs: { prefix: 'biller.billing-run.State' } }),
     },
-    // No Account column. It would ask for the `launchedByAccount` relation, which crosses into
-    // iam/account and empties this table with "Unknown relation". The panel does not need the
-    // email to operate. See .backlog/docs/PRD-RELACIONES-CRUZADAS.md.
+    {
+      accessorFn: (row) => row.launchedByAccount?.email ?? '',
+      id: 'launchedByAccount.email',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'launchedByAccount' },
+      label: () => translator?.translate('biller.billing-run.Account') ?? 'Account',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: relationCell('launchedByAccount'),
+    },
     {
       accessorKey: 'customersTotal',
       id: 'customersTotal',

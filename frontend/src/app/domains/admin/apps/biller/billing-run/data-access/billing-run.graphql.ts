@@ -41,10 +41,16 @@ export const billerBillingRunFields: TypedDocumentNode<BillerBillingRunFieldsFra
       period
       cycle
       state
-      # Only the scalar. The launchedByAccount navigation points at iam/account, another bounded
-      # context, and the Drizzle layer cannot express a relation that crosses one, so asking for it
-      # fails every query that uses this fragment. See .backlog/docs/PRD-RELACIONES-CRUZADAS.md.
       launchedByAccountId
+      # Minimal selection: since T-4.2 the backend serves this cross-BC relation (see
+      # crossBcRelations in aurora-drizzle-schema.ts), so the list column can show the launcher's
+      # email. Never select dPermissions/dTenants/dApplicationCodes/meta/tags/scopes here — a
+      # billing list has no business reading the launcher's permission snapshot.
+      launchedByAccount {
+        id
+        email
+        username
+      }
       customersTotal
       customersOk
       customersFailed
