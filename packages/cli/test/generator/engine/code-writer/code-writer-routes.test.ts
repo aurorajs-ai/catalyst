@@ -471,6 +471,77 @@ export const iamRoutes: Routes = [
     });
   });
 
+  // ── HR-BARRELS-004: resolver imports from the data-access sub-barrel ────
+  // The routes generator used to emit the resolver import by deep path
+  // (`./<module>/data-access/<module>.resolvers`), which HR-BARRELS-004
+  // flags — a deep import into a folder that has its own `index.ts`. The
+  // fix targets the sub-barrel (`./<module>/data-access`), never the
+  // MODULE barrel (`./<module>`), which re-exports `./features` and would
+  // drag every feature component into the routes chunk.
+  describe('HR-BARRELS-004: data-access sub-barrel import', () => {
+    it('imports resolvers from the data-access sub-barrel, never the deep resolvers file, on first generation', async () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      await makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).to.contain("from './user/data-access';");
+      expect(out).not.to.contain('user.resolvers');
+      // loadComponent specifiers are untouched by the sub-barrel switch.
+      expect(out).to.contain("import('./user/features/user-list.component')");
+      expect(out).to.contain(
+        "import('./user/features/user-detail.component')",
+      );
+    });
+
+    it('migrates a pre-existing deep-path resolver import to the data-access sub-barrel on regeneration, keeping loadComponent specifiers byte-identical', async () => {
+      writeRawRoutesFile(
+        sandbox.srcDir,
+        'iam',
+        `import type { Routes } from '@angular/router';
+import {
+  userDetailResolver,
+  userListResolver,
+  userNewResolver,
+} from './user/data-access/user.resolvers';
+
+export const iamRoutes: Routes = [
+  {
+    path: 'user',
+    loadComponent: () => import('./user/features/user-list.component'),
+    resolve: { pagination: userListResolver },
+  },
+  {
+    path: 'user/new',
+    loadComponent: () => import('./user/features/user-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: userNewResolver },
+  },
+  {
+    path: 'user/edit/:id',
+    loadComponent: () => import('./user/features/user-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: userDetailResolver },
+  },
+];
+`,
+      );
+
+      await makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).to.contain("from './user/data-access';");
+      expect(out).not.to.contain('user.resolvers');
+      expect(out).to.contain("path: 'user'");
+      expect(out).to.contain("path: 'user/new'");
+      expect(out).to.contain("path: 'user/edit/:id'");
+      expect(out).to.contain("import('./user/features/user-list.component')");
+      expect(out).to.contain(
+        "import('./user/features/user-detail.component')",
+      );
+    });
+  });
+
   // ── Adversarial code-review hardening (10 confirmed root causes) ────────
   describe('reconciliation hardening (adversarial review findings)', () => {
     it('[Finding 1] recognizes double-quoted path literals and does not duplicate the module block on reconciliation', async () => {
@@ -712,7 +783,7 @@ export const iamRoutes: Routes = [
         sandbox.srcDir,
         'iam',
         `import type { Routes } from '@angular/router';
-import { userListResolver } from './user/data-access/user.resolvers';
+import { userListResolver } from './user/data-access';
 
 export const iamRoutes: Routes = [
   {
@@ -747,7 +818,7 @@ export const iamRoutes: Routes = [
         sandbox.srcDir,
         'iam',
         `import type { Routes } from '@angular/router';
-import { userDetailResolver, userListResolver } from './user/data-access/user.resolvers';
+import { userDetailResolver, userListResolver } from './user/data-access';
 
 export const iamRoutes: Routes = [
   {
@@ -773,7 +844,7 @@ export const iamRoutes: Routes = [
       expect(out).to.contain('data: { userDetailResolver: false }');
       // But the import specifier for the now-truly-unused resolver is gone.
       const importLineMatch = out.match(
-        /import \{([^}]*)\} from '\.\/user\/data-access\/user\.resolvers';/,
+        /import \{([^}]*)\} from '\.\/user\/data-access';/,
       );
       expect(importLineMatch).to.not.equal(null);
       expect(importLineMatch?.[1]).to.not.contain('userDetailResolver');
