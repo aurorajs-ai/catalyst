@@ -1,10 +1,10 @@
 ---
 id: T-59
 title: Emitir el sub-barrel de data-access en la plantilla de rutas del CLI
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-10 22:44'
-updated_date: '2026-09-11 21:59'
+updated_date: '2026-09-12 23:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
