@@ -81,9 +81,6 @@ describe('IamAccountProvisionerAdapter', () => {
         username: 'contact-user',
         isActive: true,
         clientId: 'client-uuid',
-        dApplicationCodes: [],
-        dPermissions: {},
-        dTenants: [],
         user: { id: 'embedded-user-uuid', name: 'Contact', password: 'hunter2' },
       };
       const hydratedAccount = { id: ACCOUNT_ID, username: 'contact-user' };
