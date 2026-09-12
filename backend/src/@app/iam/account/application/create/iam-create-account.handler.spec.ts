@@ -152,9 +152,7 @@ describe('IamCreateAccountHandler', () => {
       dApplicationCodes: ['APP_HACKED'],
     } as unknown as IamCreateAccountInput;
 
-    await expect(handler.main(payload, buildCurrentAccount())).rejects.toThrow(
-      BadRequestException,
-    );
+    await expect(handler.main(payload, buildCurrentAccount())).rejects.toThrow(BadRequestException);
     expect(createService.main).not.toHaveBeenCalled();
   });
 

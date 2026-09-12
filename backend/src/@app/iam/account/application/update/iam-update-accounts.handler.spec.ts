@@ -226,9 +226,9 @@ describe('IamUpdateAccountsHandler', () => {
       dApplicationCodes: ['APP_HACKED'],
     } as unknown as IamUpdateAccountsInput;
 
-    await expect(
-      handler.main(payload, { where: { id: { in: ['x'] } } }),
-    ).rejects.toThrow(BadRequestException);
+    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toThrow(
+      BadRequestException,
+    );
     expect(updateService.main).not.toHaveBeenCalled();
   });
 
@@ -238,9 +238,9 @@ describe('IamUpdateAccountsHandler', () => {
       dPermissions: { all: ['SUDO'] },
     } as unknown as IamUpdateAccountsInput;
 
-    await expect(
-      handler.main(payload, { where: { id: { in: ['x'] } } }),
-    ).rejects.toThrow(BadRequestException);
+    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toThrow(
+      BadRequestException,
+    );
     expect(updateService.main).not.toHaveBeenCalled();
   });
 
@@ -250,9 +250,9 @@ describe('IamUpdateAccountsHandler', () => {
       dTenants: ['tenant-a'],
     } as unknown as IamUpdateAccountsInput;
 
-    await expect(
-      handler.main(payload, { where: { id: { in: ['x'] } } }),
-    ).rejects.toThrow(BadRequestException);
+    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toThrow(
+      BadRequestException,
+    );
     expect(updateService.main).not.toHaveBeenCalled();
   });
 
@@ -262,9 +262,9 @@ describe('IamUpdateAccountsHandler', () => {
       dTenants: ['tenant-a', null as unknown as string, 'tenant-b'],
     } as unknown as IamUpdateAccountsInput;
 
-    await expect(
-      handler.main(payload, { where: { id: { in: ['x'] } } }),
-    ).rejects.toThrow(BadRequestException);
+    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toThrow(
+      BadRequestException,
+    );
     expect(updateService.main).not.toHaveBeenCalled();
   });
 });
