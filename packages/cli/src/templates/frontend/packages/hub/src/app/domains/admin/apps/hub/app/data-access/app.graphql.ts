@@ -45,13 +45,11 @@ export const hubAppFields: TypedDocumentNode<HubAppFieldsFragment, unknown> = gq
     updatedAt
   }
 `;
-// Note: `accounts` (the hub_app_account m2m pivot, per-user launchpad preferences) is declared as
-// a relationship in cliter/hub/app.aurora.yaml, but the backend SDL (hub-app.graphql) does not
-// expose an `accounts` field on `HubApp` — same class of schema/backend drift as iam/user's
-// `password` (see account.graphql.ts, user.graphql.ts): a relation the codegen would select given
-// the YAML, that the CURRENT backend does not implement at the API layer. Excluded here to match
-// the pre-regen state (no `accounts` selection existed before); flagged for follow-up alongside
-// the other findings from this regen, not fixed at the schema/backend level here.
+// Note: `accounts` (the hub_app_account m2m pivot, per-user launchpad preferences) IS exposed on
+// `HubApp` by the backend SDL (backend/src/@api/hub/app/graphql/hub-app.graphql:90) — it was added
+// there by hand after this file was written and is not selected here because the launchpad
+// component reads its own per-user preferences through a dedicated hand-written query
+// (`hub-launchpad.component.ts` / `launchpad.graphql.ts`), not through this generic fragment.
 
 // default methods
 export const paginationQuery: TypedDocumentNode<
