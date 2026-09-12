@@ -178,8 +178,9 @@ export interface LocalLaneProfile {
   /**
    * Wall-clock bound on that reviewer subprocess. It is spawned AFTER the worker exits, while this
    * process still owns the slot — so a reviewer that never returns holds one of three worktrees
-   * indefinitely, and no sweep can take it back while the heartbeat keeps beating. Defaults to 15
-   * minutes when `lanes.json` omits it.
+   * indefinitely, and no sweep can take it back while the heartbeat keeps beating. MANDATORY:
+   * `lanes.json` is the only source of truth for this value — there is no code-level fallback, so
+   * omitting it from the file is a load-time error, not a silent default.
    */
   reviewerTimeoutMinutes: number;
 }
@@ -210,9 +211,9 @@ export interface LanesConfig {
    * and no attempt directory before the maintenance sweep's step 3c blocks it as an orphan.
    * `dispatch.ts` converts this to ms via `resolveOrphanInProgressThresholdMs` and passes it as
    * `MaintenanceContext.orphanInProgressThresholdMs` — see that field's own JSDoc for why the
-   * sweep step it gates is a no-op until this is wired. Defaults to 4h when `lanes.json` omits it,
-   * the same "declared value wins, absence gets a real bound" pattern `reviewerTimeoutMinutes`
-   * uses just above.
+   * sweep step it gates is a no-op until this is wired. MANDATORY: `lanes.json` is the only source
+   * of truth for this value — there is no code-level fallback, so omitting it from the file is a
+   * load-time error, not a silent default.
    *
    * `0` is a legal, DELIBERATE value (defect 12, 2026-09-08): it is what an operator writes to turn
    * the whole sweep off, and `resolveOrphanInProgressThresholdMs` is where that reads as "disabled"
@@ -232,16 +233,6 @@ export interface LanesConfig {
   lanes: { local: LocalLaneProfile; frontier: FrontierLaneProfile };
 }
 
-/** The bound applied when `lanes.json` declares no `reviewerTimeoutMinutes` — never "unbounded". */
-const DEFAULT_REVIEWER_TIMEOUT_MINUTES = 15;
-
-/**
- * The bound applied when `lanes.json` declares no `orphanInProgressThresholdHours` — a task set
- * `In Progress` by hand and then abandoned would otherwise sit there forever with nothing to catch
- * it (T-8 point 10's whole reason to exist).
- */
-const DEFAULT_ORPHAN_IN_PROGRESS_THRESHOLD_HOURS = 24;
-
 /** Reads and parses `lanes.json` into a typed `LanesConfig`, per design.md's Component design. */
 export function loadLaneConfig(lanesJsonPath: string): LanesConfig {
   const parsed = JSON.parse(fs.readFileSync(lanesJsonPath, 'utf8')) as Record<string, unknown>;
@@ -254,13 +245,10 @@ export function loadLaneConfig(lanesJsonPath: string): LanesConfig {
     slotsRoot: asString(parsed.slotsRoot, 'slotsRoot'),
     slots: asStringArray(parsed.slots, 'slots'),
     attempts: asNumber(parsed.attempts, 'attempts'),
-    orphanInProgressThresholdHours:
-      parsed.orphanInProgressThresholdHours === undefined
-        ? DEFAULT_ORPHAN_IN_PROGRESS_THRESHOLD_HOURS
-        : asNonNegativeNumber(
-            parsed.orphanInProgressThresholdHours,
-            'orphanInProgressThresholdHours',
-          ),
+    orphanInProgressThresholdHours: asNonNegativeNumber(
+      parsed.orphanInProgressThresholdHours,
+      'orphanInProgressThresholdHours',
+    ),
     harnessReviewer: asOptionalGitHubHandle(parsed.harnessReviewer, 'harnessReviewer'),
     lanes: {
       local: {
@@ -271,10 +259,10 @@ export function loadLaneConfig(lanesJsonPath: string): LanesConfig {
         timeoutMinutes: asNumber(local.timeoutMinutes, 'lanes.local.timeoutMinutes'),
         healthCheckUrl: asString(local.healthCheckUrl, 'lanes.local.healthCheckUrl'),
         reviewerModel: asString(local.reviewerModel, 'lanes.local.reviewerModel'),
-        reviewerTimeoutMinutes:
-          local.reviewerTimeoutMinutes === undefined
-            ? DEFAULT_REVIEWER_TIMEOUT_MINUTES
-            : asNumber(local.reviewerTimeoutMinutes, 'lanes.local.reviewerTimeoutMinutes'),
+        reviewerTimeoutMinutes: asNumber(
+          local.reviewerTimeoutMinutes,
+          'lanes.local.reviewerTimeoutMinutes',
+        ),
       },
       frontier: {
         settings: asString(frontier.settings, 'lanes.frontier.settings'),
