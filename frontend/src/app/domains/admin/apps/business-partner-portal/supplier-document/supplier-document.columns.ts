@@ -2,20 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
-import { BooleanCell, DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { BooleanCell, DateCell, EnumCell, relationCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalSupplierDocument } from '@src/src/app/aurora.types';
-import { flexRenderComponent, type CellContext } from '@tanstack/angular-table';
-
-/**
- * Renders '—' only when the relation object itself is missing (a dangling FK
- * — `avoidConstraint: true` never enforces it, T-17); a resolved relation
- * with a legitimately empty field still renders empty.
- */
-const relationCell =
-  <K extends keyof BusinessPartnerPortalSupplierDocument>(relation: K) =>
-  (info: CellContext<BusinessPartnerPortalSupplierDocument, unknown>) =>
-    info.row.original[relation] == null ? '—' : (info.getValue<string>() ?? '');
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getSupplierDocumentStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -46,7 +36,7 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       searchable: true,
       filterable: true,
       exportable: true,
-      cell: relationCell('tenant'),
+      cell: relationCell<BusinessPartnerPortalSupplierDocument, 'tenant'>('tenant'),
     },
     {
       accessorFn: (row) => row.businessPartner?.tin ?? '',
@@ -61,7 +51,9 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       searchable: true,
       filterable: true,
       exportable: true,
-      cell: relationCell('businessPartner'),
+      cell: relationCell<BusinessPartnerPortalSupplierDocument, 'businessPartner'>(
+        'businessPartner',
+      ),
     },
     {
       accessorKey: 'documentNumber',
@@ -240,7 +232,9 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       searchable: true,
       filterable: true,
       exportable: true,
-      cell: relationCell('purchaseInvoiceHeader'),
+      cell: relationCell<BusinessPartnerPortalSupplierDocument, 'purchaseInvoiceHeader'>(
+        'purchaseInvoiceHeader',
+      ),
     },
     {
       accessorKey: 'ocrConfidenceScore',

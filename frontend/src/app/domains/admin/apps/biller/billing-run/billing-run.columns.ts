@@ -2,22 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/billing-run.aurora.yaml
  */
-import { DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { DateCell, EnumCell, relationCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BillerBillingRun } from '@src/src/app/aurora.types';
-import { flexRenderComponent, type CellContext } from '@tanstack/angular-table';
-
-/**
- * Renders '—' only when the relation object itself is missing (a dangling FK, or — same visible
- * effect — a relation the query never asked for); a resolved relation with a legitimately empty
- * field still renders empty. Module-local: `@aurora/components/data-table/cells/` hosts Angular
- * flexRender components with stories (BooleanCell, DateCell, EnumCell), not plain cell functions,
- * so a shared extraction does not fit that directory's established shape (T-4.3).
- */
-const relationCell =
-  <K extends keyof BillerBillingRun>(relation: K) =>
-  (info: CellContext<BillerBillingRun, unknown>) =>
-    info.row.original[relation] == null ? '—' : (info.getValue<string>() ?? '');
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getBillingRunStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -80,7 +68,7 @@ export const getBillingRunStandaloneColumns = (properties?: {
       searchable: true,
       filterable: true,
       exportable: true,
-      cell: relationCell('launchedByAccount'),
+      cell: relationCell<BillerBillingRun, 'launchedByAccount'>('launchedByAccount'),
     },
     {
       accessorKey: 'customersTotal',
