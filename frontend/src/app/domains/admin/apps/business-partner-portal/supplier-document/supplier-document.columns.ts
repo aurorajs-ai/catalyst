@@ -36,7 +36,11 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       searchable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      // A dangling `tenantId` (relation FK points to no existing row —
+      // `avoidConstraint: true` means Postgres never enforces it) resolves
+      // `tenant` to `null` legitimately. Render that as a visible placeholder
+      // instead of an indistinguishable blank cell (T-17).
+      cell: (info) => info.getValue<string>() || '—',
     },
     {
       accessorFn: (row) => row.businessPartner?.tin ?? '',
@@ -51,7 +55,8 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       searchable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      // Same dangling-FK case as the `tenant` column above (T-17).
+      cell: (info) => info.getValue<string>() || '—',
     },
     {
       accessorKey: 'documentNumber',
@@ -230,7 +235,8 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       searchable: true,
       filterable: true,
       exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      // Same dangling-FK case as the `tenant` column above (T-17).
+      cell: (info) => info.getValue<string>() || '—',
     },
     {
       accessorKey: 'ocrConfidenceScore',
