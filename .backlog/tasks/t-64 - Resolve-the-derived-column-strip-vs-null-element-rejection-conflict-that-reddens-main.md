@@ -3,10 +3,10 @@ id: T-64
 title: >-
   Resolver el conflicto entre el descarte de columnas derivadas y el rechazo de
   elementos null que deja main en rojo
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-11 11:30'
-updated_date: '2026-09-11 23:06'
+updated_date: '2026-09-12 03:08'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -72,3 +72,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-12 03:08
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-64/, y con updated_date de hace 4.0h (umbral 4.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+<!-- COMMENTS:END -->
