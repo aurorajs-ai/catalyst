@@ -1,10 +1,10 @@
 ---
 id: T-32
 title: La referencia de catalyst-field-schema afirma que array no valida por elemento
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-09 17:20'
-updated_date: '2026-09-12 12:09'
+updated_date: '2026-09-12 12:56'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -56,3 +56,12 @@ Files to touch:
 
 PR: https://github.com/avvale/aurora-catalyst/pull/162
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-12 12:56
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

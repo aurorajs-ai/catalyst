@@ -1,10 +1,10 @@
 ---
 id: T-33
 title: Limpiar los elementos null ya guardados en columnas array (post T-29)
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-09 17:21'
-updated_date: '2026-09-11 21:55'
+updated_date: '2026-09-12 12:58'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
