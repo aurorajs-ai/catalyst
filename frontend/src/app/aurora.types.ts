@@ -2755,9 +2755,6 @@ export type IamBoundedContext = {
 export type IamCreateAccountInput = {
   clientId: Scalars['ID']['input'];
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
-  dApplicationCodes: Array<Scalars['GraphQLString']['input']>;
-  dPermissions: Scalars['JSON']['input'];
-  dTenants: Array<Scalars['ID']['input']>;
   email?: InputMaybe<Scalars['GraphQLString']['input']>;
   hasAddChildTenants?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   id: Scalars['ID']['input'];
@@ -2970,9 +2967,6 @@ export type IamTenantAccount = {
 export type IamUpdateAccountByIdInput = {
   clientId?: InputMaybe<Scalars['ID']['input']>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
-  dApplicationCodes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
-  dPermissions?: InputMaybe<Scalars['JSON']['input']>;
-  dTenants?: InputMaybe<Array<Scalars['ID']['input']>>;
   email?: InputMaybe<Scalars['GraphQLString']['input']>;
   hasAddChildTenants?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   id: Scalars['ID']['input'];
@@ -2990,9 +2984,6 @@ export type IamUpdateAccountByIdInput = {
 export type IamUpdateAccountsInput = {
   clientId?: InputMaybe<Scalars['ID']['input']>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
-  dApplicationCodes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
-  dPermissions?: InputMaybe<Scalars['JSON']['input']>;
-  dTenants?: InputMaybe<Array<Scalars['ID']['input']>>;
   email?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
