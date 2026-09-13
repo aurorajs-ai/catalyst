@@ -88,8 +88,8 @@ export class HubDeleteAppByIdHandler {
   @EmitEvent('hub.app.deleted')
   @Format(HubAppFieldSchema)
   async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<HubApp> {
-    // Reject before sanitizing: a reference to `accounts` is an EXISTS oracle over IamAccount —
-    // same guard the four hub/app READ paths apply, closed here for the delete path too.
+    // Reject before sanitizing, and before the transaction below: a reference to `accounts` is an
+    // EXISTS oracle over IamAccount, and a rejected delete must leave no side effect behind.
     hubAssertNoAccountsReference(constraint);
 
     // SECURITY DIVERGENCE — do NOT remove on regeneration. `constraint` is sanitised the same way

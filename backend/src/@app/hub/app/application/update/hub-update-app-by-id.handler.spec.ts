@@ -220,7 +220,7 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
     const rejection = await handler
       .main(
         { id: APP_ID, name: 'Updated' },
-        { where: { 'accounts.email': { eq: 'user@example.test' } } } as never,
+        { where: { 'accounts.email': { eq: 'user@example.test' } } },
         { timezone: 'UTC' },
       )
       .catch((error: unknown) => error);

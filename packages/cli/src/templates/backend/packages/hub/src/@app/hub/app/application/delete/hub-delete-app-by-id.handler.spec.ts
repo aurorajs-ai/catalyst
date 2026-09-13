@@ -202,7 +202,7 @@ describe('HubDeleteAppByIdHandler', () => {
     const rejection = await handler
       .main(
         APP_ID,
-        { where: { 'accounts.email': { eq: 'user@example.test' } } } as never,
+        { where: { 'accounts.email': { eq: 'user@example.test' } } },
         buildHandlerMeta(),
       )
       .catch((error: unknown) => error);
