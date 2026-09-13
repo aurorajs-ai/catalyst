@@ -53,7 +53,7 @@ import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
 import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
 import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
-import { NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HubDeleteAppByIdHandler } from './hub-delete-app-by-id.handler';
@@ -192,6 +192,32 @@ describe('HubDeleteAppByIdHandler', () => {
     for (const constraint of constraints) {
       expect(constraint).toEqual({ where: { isActive: true } });
     }
+  });
+
+  // ─── Security (close-hub-accounts-query-oracle): a reference to `accounts` is an
+  //     EXISTS oracle over IamAccount — rejected with a 403 before ANY read, write, or
+  //     transaction is opened. ────────────────────────────────────────────────
+
+  it('(oracle-1) rejects an accounts reference in constraint with 403, opens no transaction, calls no service', async () => {
+    const rejection = await handler
+      .main(
+        APP_ID,
+        { where: { 'accounts.email': { eq: 'user@example.test' } } } as never,
+        buildHandlerMeta(),
+      )
+      .catch((error: unknown) => error);
+
+    expect(rejection).toBeInstanceOf(ForbiddenException);
+    expect((rejection as ForbiddenException).getResponse()).toMatchObject({
+      statusCode: 403,
+      params: { path: 'accounts.email', aggregate: 'HubApp' },
+    });
+    expect(mockFindByIdService.main).not.toHaveBeenCalled();
+    expect(mockDb.transaction).not.toHaveBeenCalled();
+    expect(mockProvisioner.deprovision).not.toHaveBeenCalled();
+    expect(mockDeleteByIdService.main).not.toHaveBeenCalled();
+    expect(mockPermissionWriter.deleteByName).not.toHaveBeenCalled();
+    expect(mockBoundedContextWriter.deleteByName).not.toHaveBeenCalled();
   });
 
   // ─── (a) success path ──────────────────────────────────────────────────────
