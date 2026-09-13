@@ -3,23 +3,18 @@ import {
   BillerDeleteBillingPeriodsService,
   BillerUpdateBillingPeriodsService,
 } from '@app/biller/billing-period';
-// Deep-path imports, NOT the `@app/biller/billing-run` barrel. Measured cause (2026-09-13, task
-// T-63): the root barrel exports this module's generated handlers (launch/cancel/retry), which
-// import `BillerBillingParameterReaderService`/`billerDerivePeriodBounds` from
-// `@app/biller/billing-run/shared` — the SAME barrel that re-exports THIS file. That closes a
-// self-reference: while this file is still being evaluated, its own import of the root barrel
-// pulls in a handler that requires `billing-run/shared` back, which requires this file again mid
-// definition, and Node hands back the still-incomplete module — `BillerBillingRunRollupService`
-// is `undefined` at that instant. Nothing later corrects it: `@Injectable()` on
-// `BillerBillingRunStageProgressService` (which injects this class) bakes `design:paramtypes` in
-// at that exact moment. Reproduced: `pnpm --filter aurora-back test
-// --testPathPatterns=biller-billing-run-stage-progress` fails "argument at index [5] is not
-// available" whenever this import is the barrel form. Pre-existing self-reference, unrelated to
-// the field-schema specifier this task changes — narrowing that specifier did not create it.
-import { BillerFindBillingRunByIdService } from '@app/biller/billing-run/application/find/biller-find-billing-run-by-id.service';
-import { BillerUpdateBillingRunByIdService } from '@app/biller/billing-run/application/update/biller-update-billing-run-by-id.service';
+// Deep-path imports, NOT the `@app/biller/billing-run` barrel: it exports the generated
+// launch/cancel/retry handlers, which import back through `@app/biller/billing-run/shared` — the
+// barrel re-exporting THIS file — leaving `BillerBillingRunRollupService` `undefined` when
+// `BillerBillingRunStageProgressService`'s `@Injectable()` bakes in `design:paramtypes`. The edge
+// predates this task; narrowing the field-schema specifier changed WHICH file primes the root
+// barrel first (on `main`, `billing-run-stage`'s field-schema did, via the root barrel it used to
+// import). Reproduced: `pnpm --filter aurora-back test
+// --testPathPatterns=biller-billing-run-stage-progress` fails "argument at index [5]" otherwise.
 import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error';
 import { BillerGetBillingRunStagesService } from '@app/biller/billing-run-stage';
+import { BillerFindBillingRunByIdService } from '@app/biller/billing-run/application/find/biller-find-billing-run-by-id.service';
+import { BillerUpdateBillingRunByIdService } from '@app/biller/billing-run/application/update/biller-update-billing-run-by-id.service';
 import { DRIZZLE_CONNECTION, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
 
