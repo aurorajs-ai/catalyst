@@ -1,7 +1,5 @@
 import { BillerBillingRunErrorStageEnum, BillerBillingRunStageStageEnum } from '@api/graphql';
-// Deep import, NOT the `@app/biller/billing-run-error` barrel: `billing-run-error/domain/biller-billing-run-error.field-schema.ts:5`
-// imports `@app/biller/billing-run` back — reachability from billing-run's barrel unverified.
-import { BillerCreateBillingRunErrorService } from '@app/biller/billing-run-error/application/create/biller-create-billing-run-error.service';
+import { BillerCreateBillingRunErrorService } from '@app/biller/billing-run-error';
 import { BillerBillingRunStageProgressService } from '@app/biller/billing-run/shared';
 import { uuid } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

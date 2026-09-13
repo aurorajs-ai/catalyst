@@ -1,7 +1,5 @@
 import { BillerBillingRunStageStageEnum, BillerBillingRunStateEnum } from '@api/graphql';
-// Deep import, NOT the `@app/biller/billing-period` barrel: `billing-period/domain/biller-billing-period.field-schema.ts:5`
-// imports `@app/biller/billing-run` back — reachability from billing-run's barrel unverified.
-import { BillerGetBillingPeriodsService } from '@app/biller/billing-period/application/get/biller-get-billing-periods.service';
+import { BillerGetBillingPeriodsService } from '@app/biller/billing-period';
 import {
   BillerFindBillingRunByIdService,
   BillerUpdateBillingRunByIdService,

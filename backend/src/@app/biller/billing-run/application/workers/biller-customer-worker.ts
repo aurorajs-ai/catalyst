@@ -3,10 +3,10 @@ import {
   BillerFindBillingRunByIdService,
   BillerUpdateAndIncrementBillingRunsService,
 } from '@app/biller/billing-run';
-// Deep-path imports, NOT the `@app/biller/billing-run-error` barrel: `billing-run-error/domain/biller-billing-run-error.field-schema.ts:5`
-// imports `@app/biller/billing-run` back — reachability from billing-run's barrel unverified.
-import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error/application/get/biller-get-billing-run-errors.service';
-import { BillerUpdateBillingRunErrorsService } from '@app/biller/billing-run-error/application/update/biller-update-billing-run-errors.service';
+import {
+  BillerGetBillingRunErrorsService,
+  BillerUpdateBillingRunErrorsService,
+} from '@app/biller/billing-run-error';
 import { BillerCalculateInvoiceService } from '@app/biller/billing-run/application/calculate';
 import { BillerBillingInvoiceComposerService } from '@app/biller/billing-run/application/compose';
 import type { BillerBillingInput } from '@app/biller/billing-run/domain';
