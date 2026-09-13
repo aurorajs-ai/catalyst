@@ -3,10 +3,10 @@ id: T-58
 title: >-
   Decidir qué hereda un proyecto recién generado para las credenciales de
   db:query
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-10 22:34'
-updated_date: '2026-09-13 16:48'
+updated_date: '2026-09-13 16:57'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -118,6 +118,19 @@ created: 2026-09-13 16:47
 **Incidente de permisos, dos veces.** Los dos revisores imprimieron líneas del `.env` con búsquedas amplias (`grep -rn` / `--include="*.env"`), pese a la prohibición explícita en sus prompts. Se vieron nombres de clave y `DATABASE_USER = postgres`; ninguna contraseña. La regla de denegación del harness cubre `Read`/`Edit`, no un `grep` recursivo que casa el fichero de paso. Una instrucción en el prompt no basta para esa vía.
 
 **Pendiente declinado, sin construir.** No existe test extremo a extremo que compruebe que las dos claves aterrizan en el `backend/.env` de un proyecto recién generado. La copia es un `fs.copyFileSync` de una línea y la ruta ya está cubierta por `copy-dir-recursive`/`monorepo.handler`. Se deja anotado, no se crea artefacto nuevo.
+---
+
+created: 2026-09-13 16:57
+---
+PR mergeado: tarea completada.
+---
+
+author: claude-opus-5 (sesión interactiva)
+created: 2026-09-13 16:57
+---
+**Cerrada.** PR #174 mergeada el 2026-09-13 16:57 UTC, commit de merge `3f9d6d1fb`. Verificado con `git branch -r --contains 3be381112`: el commit está en `origin/main`.
+
+Limpieza hecha antes de marcar Done, para que ninguna rama fantasma revierta el estado: la rama remota `task/T-58` ya no existía tras el merge, el worktree `.claude/worktrees/T-58` se retiró sin cambios pendientes y la rama local se borró.
 ---
 <!-- COMMENTS:END -->
 
