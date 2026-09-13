@@ -38,21 +38,29 @@ export default defineConfig(
       'prettier/prettier': ['error', { endOfLine: 'auto', tabWidth: 2 }],
     },
   },
-  // ── Aislamiento cross-BC (HR-BRIDGES-001) ────────────────────────────────
-  // Ningún archivo de las CAPAS DE COMPORTAMIENTO de un BC (application/ e
-  // infrastructure/) puede importar de otro `@app/<other-bc>`: las dependencias
-  // cross-BC se enrutan por un port de `@bridges/`.
+  // ── Cross-BC isolation (HR-BRIDGES-002, section "Enforcement mecánico") ──
+  // This block checks EXACTLY what the rule declares as mechanically enforced,
+  // and only for targets under `@app/**` with a string-literal specifier:
+  //   - files under a folder named application/, infrastructure/ or domain/ of
+  //     `@app/<bc>` (other than an E1 field-schema) import nothing from another
+  //     `@app/<other-bc>`;
+  //   - E1: a `domain/**/*.field-schema.ts` imports from another `@app/<other-bc>`
+  //     only its domain/;
+  //   - E2: `@config/drizzle/aurora-drizzle-schema.ts` imports from `@app` only a
+  //     BC-root `*.relations.ts`.
+  // Declared limit, NOT an exemption: other files of `@app/<bc>/` (e.g. `shared/`,
+  // `<bc>.relations.ts`), all of `@api/**`, any other file outside `@app/**`
+  // except the assembly point (e.g. `@bridges/**`, other `@config/` files), and
+  // imports whose target is `@api/**` or `@bridges/**` are not linted here. The rule still applies to them by
+  // review; do not read a clean run as proof that they comply.
   //
-  // Alcance deliberado — solo se vigila `from: ['app-behavioral']`. La capa
-  // `domain/` queda EXENTA a propósito: los `*.field-schema.ts` generados por
-  // `catalyst generate` referencian legítimamente el `FieldSchema` de otro BC
-  // para describir relaciones (eager-load del Query DSL). Vigilar `domain/`
-  // metería falsos positivos NO arreglables (el generador los reintroduce en
-  // cada regen). Se prefiere robustez ante el codegen a cerrar el hueco teórico
-  // de un fichero de dominio hand-written que importe cross-BC (hoy: cero casos).
+  // Element order matters (first match wins): `domain` must precede
+  // `application` because `o-auth` has a MODULE named `application`, so
+  // `@app/o-auth/application/domain` would otherwise classify as behavioral
+  // and flag every generated field-schema that targets it.
   // ─────────────────────────────────────────────────────────────────────────
   {
-    files: ['src/@app/**/*.ts'],
+    files: ['src/@app/**/*.ts', 'src/@config/drizzle/aurora-drizzle-schema.ts'],
     plugins: { boundaries },
     settings: {
       'import/resolver': {
@@ -61,7 +69,28 @@ export default defineConfig(
         },
       },
       'boundaries/root-path': import.meta.dirname,
+      // The plugin default is `import` only; a re-export or a dynamic `import()` would cross
+      // silently while the rule states "imports nothing".
+      'boundaries/dependency-nodes': ['import', 'export', 'dynamic-import', 'require'],
       'boundaries/elements': [
+        {
+          type: 'drizzle-assembly',
+          mode: 'full',
+          pattern: 'src/@config/drizzle/aurora-drizzle-schema.ts',
+        },
+        {
+          type: 'app-relations',
+          mode: 'full',
+          pattern: 'src/@app/*/*.relations.ts',
+          capture: ['bc'],
+        },
+        {
+          type: 'app-field-schema',
+          mode: 'full',
+          pattern: 'src/@app/*/**/domain/**/*.field-schema.ts',
+          capture: ['bc'],
+        },
+        { type: 'app-domain', mode: 'full', pattern: 'src/@app/*/**/domain/**', capture: ['bc'] },
         {
           type: 'app-behavioral',
           mode: 'full',
@@ -78,13 +107,32 @@ export default defineConfig(
           default: 'allow',
           rules: [
             {
-              from: ['app-behavioral'],
+              from: ['app-behavioral', 'app-domain'],
               disallow: [
+                ['app-relations', { bc: '!${from.bc}' }],
+                ['app-field-schema', { bc: '!${from.bc}' }],
+                ['app-domain', { bc: '!${from.bc}' }],
                 ['app-behavioral', { bc: '!${from.bc}' }],
                 ['app-other', { bc: '!${from.bc}' }],
               ],
               message:
-                'Cross-BC prohibido: comportamiento de "${from.bc}" no puede importar de "@app/${target.bc}". Enruta la dependencia por un port de @bridges/ (HR-BRIDGES-001).',
+                'Cross-BC import forbidden: "${from.bc}" cannot import from "@app/${target.bc}". Route the dependency through a @bridges/ port (HR-BRIDGES-002).',
+            },
+            {
+              from: ['app-field-schema'],
+              disallow: [
+                ['app-relations', { bc: '!${from.bc}' }],
+                ['app-behavioral', { bc: '!${from.bc}' }],
+                ['app-other', { bc: '!${from.bc}' }],
+              ],
+              message:
+                'Cross-BC import forbidden: a field-schema of "${from.bc}" may import only the domain/ of "@app/${target.bc}" (HR-BRIDGES-002, E1).',
+            },
+            {
+              from: ['drizzle-assembly'],
+              disallow: ['app-field-schema', 'app-domain', 'app-behavioral', 'app-other'],
+              message:
+                'The cross-BC relations assembly point may import from @app only a BC-root "<bc>.relations" module (HR-BRIDGES-002, E2).',
             },
           ],
         },
