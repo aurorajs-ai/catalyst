@@ -167,7 +167,9 @@ export function useBillingRunPolling(
           // raising the unreadable-progress banner on a run that read perfectly.
           if (TERMINAL_STATES.includes(value.state)) armed = false;
         }
-        done(true);
+        // With `errorPolicy: 'all'` a GraphQL error arrives here as `null`, not through `error`, so
+        // an empty read must spend the failure budget exactly like a network error.
+        done(value !== null);
       },
       error: () => done(false),
     });
