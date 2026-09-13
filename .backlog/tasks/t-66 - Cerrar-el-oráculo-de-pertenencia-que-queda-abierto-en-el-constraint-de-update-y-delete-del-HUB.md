@@ -3,10 +3,10 @@ id: T-66
 title: >-
   Cerrar el oráculo de pertenencia que queda abierto en el constraint de update
   y delete del HUB
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-13 17:29'
-updated_date: '2026-09-13 20:50'
+updated_date: '2026-09-13 20:57'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -81,3 +81,32 @@ Files to touch:
 
 La tarea sigue `In Progress`: el merge de la PR es del humano.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-13 20:57
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Cerrado el oráculo de pertenencia que quedaba abierto en el `constraint` de `hubUpdateAppById` y `hubDeleteAppById`.
+
+**Qué fallaba.** Ambos handlers pasaban el `constraint` del cliente a `findByIdService` y ramificaban entre 404 y 200 antes de mutar nada. Con `hub.app.update` y un payload sin delta, la diferencia de respuesta contestaba a «¿pertenece esta cuenta a esta app?». Misma sonda EXISTS que T-22 cerró en las cuatro lecturas, al precio de un permiso de administración en vez del universal `hub.launchpad.access`.
+
+**Qué se hizo.** Una llamada a la función existente `hubAssertNoAccountsReference(constraint)` como primera sentencia de `main()` en los dos handlers. Sin duplicar la lógica de recorrido. En el borrado queda 33 líneas por encima de `db.transaction`: un rechazo no abre transacción ni deja efecto.
+
+**Evidencia.** Suite completa 256 suites / 2275 tests verdes (base 2273); `@app/hub/app` 14/179; `tsc --noEmit` EXIT 0; `hr:lint-barrels` sobre los `.ts` de backend del diff EXIT 0; Prettier limpio; espejo del packager sin deriva y `test:packager` 220/220.
+
+La calidad de los tests se midió tres veces por tres partes distintas —ejecutor, orquestador y revisor en contexto fresco—: mutar la aserción hace fallar exactamente 2 tests, uno por handler, y vigilan también el orden, no solo el lanzamiento.
+
+**Dos puertas en contexto fresco, ninguna del implementador.** Seguridad: vector cerrado, cero hallazgos bloqueantes, decoradores verificados leyendo su fuente. Código y conformidad: sin defectos bloqueantes, los 5 criterios PRESENTES con evidencia `fichero:línea`. De ahí salieron dos nits, corregidos: dos `as never` que `tsc` demostró innecesarios, y medio comentario que repetía el bloque de seguridad de abajo.
+
+**Riesgo residual documentado, no introducido aquí y sin tarea por decisión:** desde `HubApp` sigue alcanzándose `application → clients → accessTokens`, con `accountId` sin enmascarar. Es preexistente, afecta igual a las cuatro lecturas, el revisor lo razonó sin ejecutarlo contra base de datos, y es una instancia del riesgo general que el apartado 5 del PRD ya acepta y documenta.
+
+PR #179, fusionada en `9bd3832f0`.
+<!-- SECTION:FINAL_SUMMARY:END -->
