@@ -3,10 +3,10 @@ id: T-21
 title: >-
   Absorber la deriva de plantilla regenerando los 10 bounded contexts con
   relaciones cruzadas
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-09 06:50'
-updated_date: '2026-09-13 16:33'
+updated_date: '2026-09-13 16:42'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -179,5 +179,10 @@ DoD #4 marcado. La tarea sigue `In Progress`: el merge de la PR es del humano. S
 created: 2026-09-13 14:47
 ---
 AC1 aclarado en notas (2026-09-13): inventario de 10 BC; regenerados completos los 8 materializados; support y whatsapp no aplican; en business-partner-portal no se generan partner-address ni legal-entity. AC1 no se marca: el literal de 10 no se cumple.
+---
+
+created: 2026-09-13 16:42
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
