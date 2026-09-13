@@ -37,6 +37,7 @@ import { HubApp } from '@api/graphql';
 import { HubDeleteAppByIdService } from '@app/hub/app/application/delete/hub-delete-app-by-id.service';
 import { HubFindAppByIdService } from '@app/hub/app/application/find/hub-find-app-by-id.service';
 import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
+import { hubAssertNoAccountsReference } from '@app/hub/app/shared/functions/hub-assert-no-accounts-reference.function';
 import { hubSanitizeEagerLoads } from '@app/hub/app/shared/functions/hub-sanitize-eager-loads.function';
 import {
   DRIZZLE_CONNECTION,
@@ -87,6 +88,10 @@ export class HubDeleteAppByIdHandler {
   @EmitEvent('hub.app.deleted')
   @Format(HubAppFieldSchema)
   async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<HubApp> {
+    // Reject before sanitizing, and before the transaction below: a reference to `accounts` is an
+    // EXISTS oracle over IamAccount, and a rejected delete must leave no side effect behind.
+    hubAssertNoAccountsReference(constraint);
+
     // SECURITY DIVERGENCE — do NOT remove on regeneration. `constraint` is sanitised the same way
     // the four hub/app READ paths sanitise it (BR-HUB-APP-003). The omission was harmless only
     // while `application` was the sole cross-BC relation, whose `secret` is `type: 'password'`
