@@ -1,7 +1,15 @@
+import { SanitizeOperation } from '../functions/sanitize-record.function';
 import { FieldSchema } from '../shared/type-handler.types';
 export interface SanitizeOptions {
     schema: FieldSchema[];
     payloadIndex?: number;
+    /**
+     * Which write operation the decorated handler performs
+     * (add-create-only-property-semantics). ADDITIVE and optional — omitting
+     * it is indistinguishable from `'create'`, so no already-generated module
+     * changes behavior. Only the object form accepts it.
+     */
+    operation?: SanitizeOperation;
 }
 /**
  * Method decorator that sanitizes the payload argument
