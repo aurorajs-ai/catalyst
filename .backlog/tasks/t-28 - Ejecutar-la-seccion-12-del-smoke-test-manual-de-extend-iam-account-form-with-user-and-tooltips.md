@@ -3,9 +3,10 @@ id: T-28
 title: >-
   Ejecutar la seccion 12 del smoke test manual de
   extend-iam-account-form-with-user-and-tooltips
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-09 13:18'
+updated_date: '2026-09-13 14:36'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
