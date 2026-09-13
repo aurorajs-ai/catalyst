@@ -1,10 +1,10 @@
 ---
 id: T-13
 title: El presupuesto de fallos del sondeo de billing-run no cuenta una lectura nula
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-08 13:08'
-updated_date: '2026-09-13 13:57'
+updated_date: '2026-09-13 14:07'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -89,5 +89,10 @@ success
 Rama: task/T-13
 Log: .backlog/.dispatch/T-13/intento-1/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-13 14:07
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
