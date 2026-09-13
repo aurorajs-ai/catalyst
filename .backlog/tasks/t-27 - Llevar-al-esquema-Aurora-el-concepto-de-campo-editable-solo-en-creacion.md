@@ -4,6 +4,7 @@ title: Llevar al esquema Aurora el concepto de campo editable solo en creacion
 status: To Do
 assignee: []
 created_date: '2026-09-09 13:18'
+updated_date: '2026-09-13 15:22'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -90,3 +91,52 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Diagnóstico de la puerta CUARTA (2026-09-13, sesión ecba2b80-596d-4151-ad1f-f0c8a371ce75, claude-opus-5, solo lectura)
+
+**Origen de la autorización:** el usuario delegó el consenso técnico en el supervisor y en Claude en esta sesión. Consenso preliminar del supervisor: `createOnly: true` con semántica A. **El AC #1 NO está marcado**: pide consentimiento humano explícito literal y aquí no hay ninguno registrado.
+
+### 1. Motivo con evidencia
+`readonly: true` rechaza la clave en toda escritura de cliente, create incluido (`packages/core-back/src/modules/type-handlers/functions/sanitize-record.function.ts:86`). La misma necesidad está escrita a mano con tres semánticas: hub/app borra `code`/`applicationId` sin avisar (`hub-update-app-by-id.handler.ts:58-59`); tools rechaza el cambio solo en by-id (`tools-update-custom-field-definition-by-id.handler.ts:69`, `tools-update-custom-field-option-by-id.handler.ts:64`); iam/account da 409 al cambiar, en by-id y masiva (T-18).
+
+### 2. Mecanismos existentes, uno a uno
+- `readonly`: no, bloquea create.
+- `readonly` como enum: no; 7 comprobaciones truthy en el CLI lo tratarían como 'nunca escribible' y rompería create; rompe también la ida y vuelta con sheets (`parseBooleanValue`).
+- `nullable`/`defaultValue`/`autoIncrement`/`primaryKey`/`index`: no, dan forma a la columna.
+- Claves de `FieldSchema` y opciones de `@ApplySchema`: no, ninguna conoce la operación.
+- `widget.*`: no, solo UI; la API seguiría aceptando el cambio.
+- `conflictUpdateFields`: parcial, solo upsert y descarte silencioso (contra D14).
+- `excludedOperations`: parcial, quita update entero.
+- `excludedFiles`, `.origin`, reglas de negocio, harness rules: no.
+El change archivado `non-editable-field-codegen` no estudió ni aplazó la variante. Restricciones heredadas: D4, D14, D15, D17 y la medición 10 (REST no filtra el DTO).
+
+### 3. Conflicto, impacto y coste de retirar
+**Semántica acordada (A):** la clave está en el input de create y se quita de `UpdateById`/`UpdateMany` (GraphQL y DTO). `sanitizeRecord` rechaza su presencia en update con 400, mediante una opción aditiva de operación en `@ApplySchema` de `core-back`. En modo `edit`, el formulario generado aplica `disabled()` y quita la clave del payload, porque hoy emite el modelo completo (`__module_name__-form.component.ts.eta:499`).
+**Upsert:** el CLI falla al generar si hay `createOnly` y upsert no está en `excludedOperations`, hasta que exista soporte.
+**createMany:** es create y acepta la clave. **rawData:** solo lectura. **updateAndIncrement:** service interno sin handler.
+**Incompatibilidad:** `readonly` y `createOnly` juntos dan error en el loader.
+**iam/account:** convivencia como decisión final dentro del AC #5. No hay migración ni tarea nueva. BR-IAM-ACCOUNT-002 y su 409 no cambian.
+**Coste de retirar:** bajo. Si se quita la clave y se regenera, vuelven los inputs; el flag de runtime no hace nada si no está. Queda fijada la opción de operación de `@ApplySchema` y la regla upsert/createOnly.
+
+**JSON schema (`/Users/carlos/Projects/aurora/aurora-json-schema/aurora-2.0.json`, remoto `git@github.com:avvale/aurora-json-schema.git`):**
+- El CLI no lo carga: `schema-loader.ts` solo valida claves obligatorias, bloque front y tipos, y pasa las claves desconocidas por cast (`:44`).
+- En este repo no hay CI, cabecera `yaml-language-server`, `.vscode yaml.schemas` ni script que lo use. `_catalog-runtime/validate.ts` usa ajv para los catálogos BR/HR, no para `*.aurora.yaml`.
+- Solo lo consumen los editores, vía el catálogo de SchemaStore (`fileMatch *.aurora.yaml` -> `schemastore.org/aurora-2.0.json`), la validación manual con ajv y los tests propios de ese repo.
+- **No es imprescindible** para que la feature funcione ni para que el CLI la valide.
+- Si se omite, el AC #3 queda cierto solo para el CLI: la gramática oficial rechazaría `createOnly` (`additionalProperties: false`) y el editor lo marcaría como error.
+- Opción mínima compatible: una rama y una PR en aurora-json-schema con la clave boolean y fixtures positivo y negativo. Publicar en SchemaStore es un paso aparte.
+
+### 4. Documentación futura (pendiente de implementar)
+- **Dónde:** `.claude/skills/catalyst-schema/types-reference.md`; descripción de la clave en `aurora-2.0.json`; spec hermana de `openspec/specs/readonly-property-semantics`; `packages/core-back/src/modules/type-handlers/TYPE-HANDLERS.md`.
+- **Qué va:** un invariante de dominio fijado en create que ningún cliente cambia después.
+- **Qué NO va:** un bloqueo solo de UI (`widget`); valores calculados por el sistema (`readonly`); congelación condicionada al estado o máquinas de estados (siguen a mano).
+
+### 5. Base y solapes
+- **Base propuesta:** `origin/main` = `222b5ec15` (merge de la PR #172 de T-19). El `main` local `c11ddcd21` solo añade commits de `.backlog`.
+- **Por qué no la cabeza de T-21:** T-27 no depende de T-21, y esa base arrastraría a esta PR su regeneración sin mergear.
+- **Solape real con T-21 (`0c3296b86`/`3abaa2a01`) y T-22 (sin commits propios después de `0c3296b86`):** solo `packages/cli/src/templates/codegen/backend/@api/__module_name__/graphql/__bounded_context_name__-__module_name__.graphql.eta`. T-21 cambia hunks desde la línea 212 (bloques Query/Mutation). T-27 cambia los inputs en las líneas 140, 165 y 190. Son hunks distintos, pero el segundo merge debe rebasar.
+- Sin solape con `core-back`, `sanitize-record`, las plantillas del formulario ni los handlers de update de iam/account. T-21 toca solo los services find/get/paginate de iam/account.
+<!-- SECTION:NOTES:END -->
