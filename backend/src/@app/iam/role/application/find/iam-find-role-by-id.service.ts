@@ -12,9 +12,11 @@ export class IamFindRoleByIdService {
   constructor(private readonly repository: IamDrizzleRoleRepository) {}
 
   async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<IamRole> {
-    return await this.repository.findById(id, {
+    const role = await this.repository.findById(id, {
       constraint,
       handlerMeta,
     });
+
+    return role;
   }
 }

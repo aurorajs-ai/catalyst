@@ -16,10 +16,12 @@ export class IamFindRoleService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamRole> {
-    return await this.repository.find({
+    const role = await this.repository.find({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return role;
   }
 }
