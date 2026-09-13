@@ -1,4 +1,13 @@
-## ADDED Requirements
+## Purpose
+
+Esta capability ofrece una traza de auditoría de cada ejecución de la sincronización de stock
+SAP→Lacrem: persiste un registro `Shipment` por intento — fecha, estado de éxito o fallo, número
+de intento, y el payload enviado o la respuesta recibida según el resultado — y expone un listado
+paginado y filtrable junto con el detalle de cada registro. Existe como capability propia, separada
+de la lógica de sincronización (`lacrem-stock-sync`), porque el equipo de operaciones necesita
+observar y diagnosticar ejecuciones pasadas desde un dashboard sin volver a disparar la integración.
+
+## Requirements
 
 ### Requirement: Registro de ejecución (Shipment)
 

@@ -1,5 +1,7 @@
 # component-catalog
 
+## Purpose
+
 Defines how reusable components under `frontend/src/@aurora/components/**` are documented and consumed — both by developers (structured TS files read in-editor) and by AI agents (`*.stories.ts` as canonical source of truth). Covers story authoring conventions, optional `parameters.aurora` semantic metadata, and the Claude-facing discovery protocol.
 
 ## Requirements
