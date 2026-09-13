@@ -38,6 +38,24 @@ describe('TenantConstraint', () => {
     }
   }
 
+  class ScalarNullableTarget {
+    handlerSpy = jest.fn((..._args: unknown[]) => undefined);
+
+    @TenantConstraint({ nullable: true })
+    main(account: unknown, queryStatement: unknown, constraint: unknown, meta?: unknown): unknown {
+      return this.handlerSpy(account, queryStatement, constraint, meta);
+    }
+  }
+
+  class ArrayNullableTarget {
+    handlerSpy = jest.fn((..._args: unknown[]) => undefined);
+
+    @TenantConstraint({ isArray: true, nullable: true, targetProperty: 'tenantIds' })
+    main(account: unknown, queryStatement: unknown, constraint: unknown, meta?: unknown): unknown {
+      return this.handlerSpy(account, queryStatement, constraint, meta);
+    }
+  }
+
   it('(a) scalar column with an empty caller constraint becomes { where: { <prop>: { in: dTenants } } }', () => {
     const target = new ScalarTarget();
     const account = { dTenants };
@@ -186,5 +204,108 @@ describe('TenantConstraint', () => {
       {},
       { where: { tenantId: { [WHERE_OPERATOR.IN]: dTenants } } },
     );
+  });
+
+  /**
+   * Nullable tenant column (item B, add-tenant-scope-decorators): NULL means
+   * "visible to all tenants" — the SAME semantics `ReportTenantScoper` already
+   * implements for both branches at
+   * `backend/src/@aurora/modules/report-engine/report-tenant.scoper.ts:93-98,110-112`.
+   * Without the `or`/`isNull` branch, `NULL && ARRAY[...]` (and `NULL IN (...)`)
+   * evaluate to NULL in Postgres, not true — every globally-visible row would
+   * become invisible to every caller.
+   */
+  describe('nullable tenant column (item B)', () => {
+    it('(a) scalar nullable column emits { or: [{ <prop>: { isNull: true } }, { <prop>: { in: dTenants } }] }', () => {
+      const target = new ScalarNullableTarget();
+      const account = { dTenants };
+
+      target.main(account, {}, {}, undefined);
+
+      expect(target.handlerSpy).toHaveBeenCalledWith(
+        account,
+        {},
+        {
+          where: {
+            [LOGICAL_OPERATOR.OR]: [
+              { tenantId: { isNull: true } },
+              { tenantId: { [WHERE_OPERATOR.IN]: dTenants } },
+            ],
+          },
+        },
+        undefined,
+      );
+    });
+
+    it('(b) multi-valued nullable column emits { or: [{ <prop>: { isNull: true } }, { <prop>: { overlap: dTenants } }] }', () => {
+      const target = new ArrayNullableTarget();
+      const account = { dTenants };
+
+      target.main(account, {}, {}, undefined);
+
+      expect(target.handlerSpy).toHaveBeenCalledWith(
+        account,
+        {},
+        {
+          where: {
+            [LOGICAL_OPERATOR.OR]: [
+              { tenantIds: { isNull: true } },
+              { tenantIds: { [WHERE_OPERATOR.OVERLAP]: dTenants } },
+            ],
+          },
+        },
+        undefined,
+      );
+    });
+
+    it('(c) non-nullable columns keep emitting the bare predicate with NO or wrapper — regression guard', () => {
+      const scalarTarget = new ScalarTarget();
+      const arrayTarget = new ArrayTarget();
+      const account = { dTenants };
+
+      scalarTarget.main(account, {}, {}, undefined);
+      arrayTarget.main(account, {}, {}, undefined);
+
+      expect(scalarTarget.handlerSpy).toHaveBeenCalledWith(
+        account,
+        {},
+        { where: { tenantId: { [WHERE_OPERATOR.IN]: dTenants } } },
+        undefined,
+      );
+      expect(arrayTarget.handlerSpy).toHaveBeenCalledWith(
+        account,
+        {},
+        { where: { tenantIds: { [WHERE_OPERATOR.OVERLAP]: dTenants } } },
+        undefined,
+      );
+    });
+
+    it("(d) the nullable branch still composes correctly under the outer AND when the caller supplies a where, including the disjunction case", () => {
+      const target = new ScalarNullableTarget();
+      const account = { dTenants };
+      const disjunction = {
+        [LOGICAL_OPERATOR.OR]: [{ name: { eq: 'A' } }, { name: { eq: 'B' } }],
+      };
+
+      target.main(account, {}, { where: disjunction }, undefined);
+
+      const [, , actualConstraint] = target.handlerSpy.mock.calls[0] as [
+        unknown,
+        unknown,
+        QueryStatement,
+      ];
+
+      expect(actualConstraint.where).toEqual({
+        [LOGICAL_OPERATOR.AND]: [
+          disjunction,
+          {
+            [LOGICAL_OPERATOR.OR]: [
+              { tenantId: { isNull: true } },
+              { tenantId: { [WHERE_OPERATOR.IN]: dTenants } },
+            ],
+          },
+        ],
+      });
+    });
   });
 });

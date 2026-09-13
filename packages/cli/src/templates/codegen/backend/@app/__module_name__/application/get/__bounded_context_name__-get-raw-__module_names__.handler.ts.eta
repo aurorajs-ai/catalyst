@@ -23,9 +23,6 @@
     },
   ];
 _%>
-<% if (it.schema.hasTenant) { -%>
-<%_ importsArray.push({ items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` }); _%>
-<% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
 export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>GetRaw<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Handler
@@ -36,9 +33,6 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>GetRaw<%= i
 
   @Format(<%= it.schema.aggregateName %>FieldSchema)
   async main(
-    <% if (it.schema.hasTenant) { -%>
-    account: IamAccountResponse,
-    <% } -%>
     rawSQL?: string,
     handlerMeta?: HandlerMeta,
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>[]>

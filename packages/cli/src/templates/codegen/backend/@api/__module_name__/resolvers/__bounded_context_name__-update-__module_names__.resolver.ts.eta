@@ -22,12 +22,11 @@ _%>
 <% if (it.schema.hasAuditing) { -%>
 <%_ importsArray.push({ items: ['Auditing', 'AuditingMeta', 'AuditingMeta'], path: it.config.AURORA_CORE_BACK }); _%>
 <% } -%>
+<%_
+  const tenantProperty = it.schema.hasTenant ? it.filters.getTenantProperty(it.schema.aggregateProperties ?? []) : undefined;
+_%>
 <% if (it.schema.hasTenant) { -%>
-<%_ importsArray.push(
-  { items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` },
-  { items: 'TenantPolicy', path: `${it.config.API_CONTAINER}/iam/shared` },
-  { items: 'CurrentAccount', path: it.config.AURORA_CORE_BACK },
-); _%>
+<%_ importsArray.push({ items: ['CurrentAccount', 'TenantPolicy', 'TenantScopedAccount'], path: it.config.AURORA_CORE_BACK }); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Resolver()
@@ -42,12 +41,12 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
 
   @Mutation('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>')
   <% if (it.schema.hasTenant) { -%>
-  @TenantPolicy()
+  @TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %> })
   <% } -%>
   async main(
     @Args('payload') payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Input,
     <% if (it.schema.hasTenant) { -%>
-    @CurrentAccount() account: IamAccountResponse,
+    @CurrentAccount() account: TenantScopedAccount,
     <% } -%>
     @Args('query') queryStatement?: QueryStatement,
     @Args('constraint') constraint?: QueryStatement,

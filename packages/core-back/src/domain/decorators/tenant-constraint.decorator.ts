@@ -18,6 +18,11 @@ export interface TenantConstraintOptions {
   /** `true` when the tenant column holds a SET of tenants (`overlap`); `false` for a single
    * tenant value (`in`). */
   isArray?: boolean;
+  /** `true` when the tenant column is nullable. A `NULL` tenant value means "visible to all
+   * tenants" (a global record) — the same semantics `ReportTenantScoper` already implements at
+   * `backend/src/@aurora/modules/report-engine/report-tenant.scoper.ts:93-98,110-112`. Defaults
+   * to `false`, preserving the bare predicate for every column that is not nullable. */
+  nullable?: boolean;
 }
 
 /**
@@ -49,6 +54,7 @@ export function TenantConstraint(options?: TenantConstraintOptions): MethodDecor
     constraintIndex = 2,
     targetProperty = 'tenantId',
     isArray = false,
+    nullable = false,
   } = options ?? {};
 
   return function (_target: object, _propertyKey: string | symbol, descriptor: PropertyDescriptor) {
@@ -57,9 +63,23 @@ export function TenantConstraint(options?: TenantConstraintOptions): MethodDecor
     descriptor.value = function (...args: unknown[]) {
       const account = resolveTenantScopedAccount(args, accountIndex, 'TenantConstraint');
 
-      const tenantWhere: WhereClause = isArray
+      const scopedPredicate: WhereClause = isArray
         ? { [targetProperty]: { [WHERE_OPERATOR.OVERLAP]: account.dTenants } }
         : { [targetProperty]: { [WHERE_OPERATOR.IN]: account.dTenants } };
+
+      // NULL means "visible to all tenants" (global records) — matches
+      // ReportTenantScoper.buildPredicate exactly, for both the scalar and
+      // the multi-valued branch. `NULL && ARRAY[...]` / `NULL IN (...)`
+      // evaluate to NULL in Postgres, not true, so without this branch a
+      // nullable tenant column would silently hide every global row.
+      const tenantWhere: WhereClause = nullable
+        ? {
+            [LOGICAL_OPERATOR.OR]: [
+              { [targetProperty]: { [WHERE_OPERATOR.IS_NULL]: true } },
+              scopedPredicate,
+            ],
+          }
+        : scopedPredicate;
 
       const callerConstraint = (args[constraintIndex] as QueryStatement | undefined) ?? {};
 
