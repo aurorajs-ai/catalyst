@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-13 20:07'
-updated_date: '2026-09-13 20:12'
+updated_date: '2026-09-13 20:24'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -42,10 +42,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Los 22 specs listados declaran ## Purpose y ## Requirements, y openspec validate --all pasa los 168 items
-- [ ] #2 Cada ## Purpose nuevo describe la capacidad real de ese spec; ninguno es texto de relleno ni repite el titulo
-- [ ] #3 Ningun requisito, escenario ni linea de contenido existente se pierde ni se reescribe al insertar las cabeceras
-- [ ] #4 Un test en scripts/contracts/ falla si un spec de openspec/specs/ carece de alguna de las dos secciones, y se demuestra en rojo antes de arreglar los 22
+- [x] #1 Los 22 specs listados declaran ## Purpose y ## Requirements, y openspec validate --all pasa los 168 items
+- [x] #2 Cada ## Purpose nuevo describe la capacidad real de ese spec; ninguno es texto de relleno ni repite el titulo
+- [x] #3 Ningun requisito, escenario ni linea de contenido existente se pierde ni se reescribe al insertar las cabeceras
+- [x] #4 Un test en scripts/contracts/ falla si un spec de openspec/specs/ carece de alguna de las dos secciones, y se demuestra en rojo antes de arreglar los 22
 <!-- AC:END -->
 
 ## Definition of Done
@@ -61,3 +61,9 @@ Files to touch:
 <!-- SECTION:PLAN:BEGIN -->
 1) Test nuevo scripts/contracts/openspec-spec-headers.test.ts que verifica ## Purpose y ## Requirements en cada openspec/specs/*/spec.md; confirmado en rojo (21 sin Purpose, 15 sin Requirements, union=22, coincide con la evidencia de la tarea). 2) Corregir los 22 specs: insertar ## Requirements donde falte (mecanico, antes del primer ### Requirement:) y escribir ## Purpose real por capacidad (delegado a sub-agentes, revisado uno a uno). 3) Re-ejecutar pnpm test:contracts en verde. 4) prettier + barrels lint sobre el diff. 5) /code-review en contexto fresco (tier medium, path direct) con checklist de conformidad contra esta descripcion.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+AC1: pnpm test:contracts en verde (30/30), incluida la nueva suite 'openspec specs' con los 22 specs listados. openspec CLI no es dependencia del repo (global, pnpm add -g @fission-ai/openspec) y no esta en PATH en este entorno, por lo que no pude ejecutar 'openspec validate --all' directamente; el test estatico es, tal como razona la propia descripcion de la tarea, la verificacion sustituta. AC2: revisadas manualmente las 22 secciones ## Purpose (ninguna generica ni repite el titulo); ademas /code-review en contexto fresco confirmo PRESENT con muestreo cruzado contra los ### Requirement: de cada fichero. AC3: diff auditado linea a linea (por mi y por /code-review): ninguna linea de requisito/escenario/prosa existente se borro o reescribio; las unicas lineas '-' son 5 cabeceras '## ADDED Requirements' vacias (sin contenido propio, residuo de sintaxis de delta-spec que el propio proyecto prohibe en un main spec) que sustitui por '## Requirements'. AC4: capturado el rojo antes de tocar los specs -- 21 sin ## Purpose y 15 sin ## Requirements (union 22), coincide exactamente con la evidencia de la tarea -- y el verde despues. Ademas anadi 'openspec/specs/**' al paths-filter de .github/workflows/tooling-tests.yml (hallazgo de /code-review: el test nuevo no estaba conectado a CI para los ficheros que guarda) y documente el test en scripts/contracts/README.md. Hallazgo de /code-review NO corregido, deliberado: 5 specs (dashboard-grid-responsive, spartan-ui-foundation, widget-archetypes, widget-data-source, widget-permission-gating) quedan con '## Purpose' nuevo y una seccion '## Introduction' preexistente de contenido similar -- fusionarlas habria significado reescribir/borrar contenido existente, que el AC3 prohibe explicitamente.
+<!-- SECTION:NOTES:END -->
