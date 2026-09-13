@@ -1,9 +1,10 @@
 ---
 id: T-73
 title: Maquetar el formulario de dispositivo desde el esquema
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-13 22:29'
+updated_date: '2026-09-13 22:30'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -17,7 +18,7 @@ references:
   - T-42
 priority: medium
 type: enhancement
-ordinal: 71000
+ordinal: 1000
 ---
 
 ## Description
