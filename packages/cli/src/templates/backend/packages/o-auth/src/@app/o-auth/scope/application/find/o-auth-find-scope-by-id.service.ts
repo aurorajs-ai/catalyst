@@ -16,9 +16,11 @@ export class OAuthFindScopeByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<OAuthScope> {
-    return await this.repository.findById(id, {
+    const scope = await this.repository.findById(id, {
       constraint,
       handlerMeta,
     });
+
+    return scope;
   }
 }

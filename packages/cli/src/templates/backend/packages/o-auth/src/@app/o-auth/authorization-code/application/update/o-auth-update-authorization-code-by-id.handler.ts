@@ -37,7 +37,6 @@ export class OAuthUpdateAuthorizationCodeByIdHandler {
     // data loss, reproduced twice in production) — see
     // cliter/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, authorizationCode);
-
     await this.updateByIdService.main(
       {
         ...dataToUpdate,

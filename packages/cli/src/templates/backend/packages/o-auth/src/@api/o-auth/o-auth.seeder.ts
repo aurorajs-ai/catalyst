@@ -24,13 +24,13 @@ export class OAuthSeeder implements OnApplicationBootstrap {
 
   async onApplicationBootstrap(): Promise<void> {
     await this.boundedContextSeeder.seedAll(boundedContexts, {
-      conflictUpdateFields: ['name', 'sort', 'isActive'],
       conflictTarget: ['root'],
+      conflictUpdateFields: ['name', 'sort', 'isActive'],
     });
 
     void this.permissionSeeder.seedAll(permissions, {
-      conflictUpdateFields: ['boundedContextId'],
       conflictTarget: ['name'],
+      conflictUpdateFields: ['boundedContextId'],
     });
 
     // F2 (security review, gate 12.2): seeds the impersonation deny-list config key so it exists

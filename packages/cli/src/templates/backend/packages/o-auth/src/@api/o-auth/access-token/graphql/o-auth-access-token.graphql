@@ -103,10 +103,7 @@ type Query {
     constraint: QueryStatementInput
   ): Pagination!
 
-  oAuthCountAccessToken(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): Int
+  oAuthCountAccessToken(query: QueryStatementInput, constraint: QueryStatementInput): Int
 }
 
 type Mutation {

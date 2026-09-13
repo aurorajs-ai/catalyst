@@ -44,7 +44,6 @@ export class HubUpdateAppAccountByIdHandler {
     // data loss, reproduced twice in production) — see
     // cliter/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, appAccount);
-
     await this.updateByIdService.main(
       {
         ...dataToUpdate,
