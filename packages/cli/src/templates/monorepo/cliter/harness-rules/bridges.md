@@ -1,7 +1,7 @@
 ---
 scope: project
 bounded_contexts: []
-last_updated: 2026-07-31
+last_updated: 2026-09-13
 keywords:
   - cross-bc
   - cross-bounded-context
@@ -12,8 +12,12 @@ keywords:
   - bridges
   - dependency inversion entre BCs
   - app no importa otro app
+  - crossBcRelations
+  - aurora-drizzle-schema
 paths:
   - backend/src/@bridges/**
+  - backend/src/@config/drizzle/aurora-drizzle-schema.ts
+  - backend/src/@app/**/domain/**/*.field-schema.ts
 ---
 
 # Cross-BC bridges (ports y adapters)
@@ -33,9 +37,9 @@ paths:
 
 | Campo     | Valor                                                                                                 |
 | --------- | ----------------------------------------------------------------------------------------------------- |
-| Estado    | `active`                                                                                              |
+| Estado    | `derogated`                                                                                           |
 | Severidad | `blocking`                                                                                            |
-| Origen    | spec `openspec/specs/cross-bc-ports/spec.md` (convención formalizada); supersede `feedback_cross_bc_adapter_location.md`, que toleraba adapters en `@app/` |
+| Origen    | spec `openspec/specs/cross-bc-ports/spec.md` (convención formalizada); supersede `feedback_cross_bc_adapter_location.md`, que toleraba adapters en `@app/`. Superseded by **HR-BRIDGES-002** (task T-19, see `### Derogación`). |
 
 ### Enunciado
 
@@ -86,3 +90,122 @@ Un futuro guard debe vigilar:
 
 - **HR-PORTS-001** — el patrón ports/adapters como default para deps cross-layer `@aurora ↔ app`;
   misma mecánica de dependency inversion, distinta frontera (framework↔app vs BC↔BC).
+- **HR-BRIDGES-002** — active replacement since 2026-09-13 (see `### Derogación`).
+
+### Derogación
+
+**2026-09-13** (task T-19): two statements of this rule are false against the code and could not be
+fixed by an in-place edit. First, "Toda dependencia cross-BC se materializa bajo `@bridges/`" is
+contradicted by the declarative cross-BC persistence relations the generator emits: 17 imports from
+`domain/*.field-schema.ts` into another BC's `domain/`, and the `crossBcRelations` block of
+`backend/src/@config/drizzle/aurora-drizzle-schema.ts` (the single, irreducible assembly point).
+Neither was governed by any rule; the `domain/` exemption lived only in an ESLint comment. Second,
+the claim that "ningún archivo bajo `@app/<bc>/` importa de otro `@app/<other-bc>/`" is linter
+enforceable did not hold: the linter only checked `application/` and `infrastructure/`. Replaced by
+**HR-BRIDGES-002**, which keeps the core unchanged, names both exceptions, and states exactly what
+the linter enforces and what it does not.
+
+---
+
+## HR-BRIDGES-002 — Cross-BC ports y adapters viven en @bridges/, con relaciones de persistencia nombradas
+
+| Campo     | Valor                                                                                                 |
+| --------- | ----------------------------------------------------------------------------------------------------- |
+| Estado    | `active`                                                                                              |
+| Severidad | `blocking`                                                                                            |
+| Origen    | Replaces **HR-BRIDGES-001** (`derogated` 2026-09-13, task T-19). Core convention from spec `openspec/specs/cross-bc-ports/spec.md`, unchanged. The two named exceptions come from code measured on 2026-09-13: the `crossBcRelations` assembly point and its rationale in `backend/src/@config/drizzle/aurora-drizzle-schema.ts`, and the generated `domain/*.field-schema.ts` relation targets. |
+
+### Enunciado
+
+Every cross-BC **behavioral** dependency — one BC reading data from, or invoking an operation of,
+another BC — lives under `backend/src/@bridges/<bc>/`, NEVER under `@app/<bc>/` or `@api/<bc>/`. The
+consumer declares a port and injects it by token; the supplier implements the adapter.
+`@bridges/<bc>/` is the external face of the BC (its cross-BC contracts); `@app/<bc>/` is the internal
+face (handlers, services, repositories). Aurora deliberately diverges from literal Evans/Vernon DDD
+here: cross-BC integration is a separable concern, materialized in `@bridges/`.
+
+**Named exceptions — declarative persistence relations.** Only two places may express a relation
+between two BCs without a port, and only in this form:
+
+- **E1 — generated field-schemas.** A `@app/<bc>/**/domain/**/*.field-schema.ts` may import the
+  `domain/` of another BC, and nothing else from it, to describe a relation target for the Query DSL
+  eager-load.
+- **E2 — the relations assembly point.** Only `backend/src/@config/drizzle/aurora-drizzle-schema.ts`
+  declares Drizzle relations between BCs (`crossBcRelations`), and from `@app` it imports only each
+  BC's `@app/<bc>/<bc>.relations`. Drizzle RQB resolves relations once against the merged schema, so
+  this single point cannot be split per BC.
+
+Both exceptions exist only because every BC shares ONE Postgres database behind ONE Drizzle engine. A
+change that moves a BC to its own datastore invalidates E1 and E2 for that BC and must revisit them.
+
+**Enforcement mecánico — exactly what `backend/eslint.config.mjs` checks, no more.** It checks only
+imports whose target is under `@app/**` and whose specifier is a string literal (`import`,
+`export … from`, `import()`, `require()`); TypeScript `import x = require()` and a non-literal
+`import()` are not seen. Layers are matched by folder name.
+
+- A file under a folder named `application/`, `infrastructure/` or `domain/` inside `@app/<bc>`
+  (other than an E1 field-schema) imports nothing from another `@app/<other-bc>`.
+- An E1 field-schema imports from another `@app/<other-bc>` only its `domain/`.
+- The E2 assembly point imports from `@app` only a BC-root `*.relations.ts` module (the generated
+  `<bc>.relations`).
+
+**Declared limit — not an exemption.** The linter does NOT check the other files of `@app/<bc>/`
+(for example `shared/` and `<bc>.relations.ts`), anything under `@api/**` (including generated DTOs
+and `graphql.ts`), any other source file outside `@app/**` except the E2 assembly point (for example
+`@bridges/**` and the other `@config/` files), or any import whose target is under `@api/**` or
+`@bridges/**`. The first
+paragraph of this statement still applies to them, and review is its only enforcement. This rule
+makes no claim that they comply: a clean lint run proves nothing about them.
+
+### Casos exhaustivos
+
+| #   | Situación                                                                                  | ¿Permitido? | Acción correcta                                                                                                       |
+| --- | ------------------------------------------------------------------------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------- |
+| 1   | Declare a port so a consumer BC can read data from another BC                               | SÍ          | `@bridges/<consumer-bc>/<feature>/ports/<thing>.port.ts` + `<thing>.token.ts` (co-located DI Symbol).                 |
+| 2   | Implement that port (adapter)                                                               | SÍ          | `@bridges/<supplier-bc>/<module>/adapters/<thing>.adapter.ts`, named with the **supplier** prefix, `@Injectable()`.   |
+| 3   | Put the port in `@app/<consumer>/shared/ports/` or the adapter in `@app/<supplier>/.../infrastructure/adapters/` | **NO**      | Move them to `@bridges/<bc>/<feature>/`.                                                                               |
+| 4   | A handler/module of `@app/<consumer>` imports directly from `@app/<supplier>`               | **NO**      | Inject the port by token (`@Inject(TOKEN)`); `BridgesModule` (`@Global`) serves the resolution.                      |
+| 5   | A generated `domain/*.field-schema.ts` imports another BC's `domain/` barrel to name a relation target (E1) | SÍ          | Keep it: it is the generator's relation description, reintroduced on every regen.                                     |
+| 6   | A field-schema imports another BC's handlers, services, `shared/` or root barrel; or a non-field-schema `domain/` file imports another BC | **NO**      | A relation target needs only the other BC's `domain/`; any behavior goes through a `@bridges/` port.                  |
+| 7   | Declare a relation between two BCs' tables in `crossBcRelations` of `aurora-drizzle-schema.ts` (E2) | SÍ          | Keep it there; the generator upserts entries, and hand edits are reconciled through `.origin` (HR-CODEGEN-001).       |
+| 8   | Declare a cross-BC Drizzle relation anywhere else (a `<bc>.relations.ts`, `@bridges/`, another `@config/` file), or import from `@app` anything other than `<bc>.relations` into the assembly point | **NO**      | Move the relation to E2's `crossBcRelations`; import other BCs' schemas only through `<bc>.relations`.                |
+
+> **Aclaración aditiva al caso 1, carried over unchanged from HR-BRIDGES-001:** when the reading BC is
+> a **platform-capability BC** (e.g. `tools`, not a peer domain BC like `iam` or `o-auth`) and the
+> contract is **consumer-agnostic** (every method discriminates the caller ONLY by a parameter such as
+> `entityType`, and the returned DTO is a minimal snapshot with no consumer-specific projection), the
+> port and its token MAY live in the **supplier's** territory (`@bridges/<supplier-bc>/<feature>/ports/`)
+> — open-host / published-language variant. Case 1 stays `SÍ`: the port is still under `@bridges/`,
+> with no `@app → @app` import. Precedents: `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR` (write port) and
+> `TOOLS_KEY_VALUE_CONFIG`; worked example: `TOOLS_CUSTOM_FIELD_DEFINITION_READER`
+> (`@bridges/tools/custom-field/ports/`). See skill `catalyst-cross-bounded-context-ports` (section
+> "Platform-capability read port") and `openspec/specs/cross-bc-ports/spec.md`.
+
+### Anchor patterns
+
+A guard must watch:
+
+- Any cross-BC `*.adapter.ts` or `*.port.ts` under `backend/src/@app/**/infrastructure/adapters/**` or
+  `backend/src/@app/**/ports/**`: wrong location, they belong in `@bridges/`.
+- An import in `backend/src/@app/**` or `backend/src/@api/**` that resolves to another BC's `@app/` or
+  `@api/` — linted only for `@app/` targets from the three layers above; review for the rest
+  (declared limit).
+- An import in `backend/src/@app/**/domain/**/*.field-schema.ts` that resolves to another BC outside
+  its `domain/`.
+- A relation between two BCs declared outside `backend/src/@config/drizzle/aurora-drizzle-schema.ts`.
+- A `bridges.module.ts` that exports adapter classes or concrete supplier services instead of only the
+  Symbols (tokens).
+
+### Implementa
+
+- `backend/eslint.config.mjs` — the `boundaries/element-types` block that implements the
+  "Enforcement mecánico" list, and nothing beyond it.
+- `backend/src/@config/drizzle/aurora-drizzle-schema.ts` — E2, the `crossBcRelations` assembly point.
+
+### Reglas relacionadas
+
+- **HR-BRIDGES-001** — derogated rule this one replaces; same core, without the named exceptions and
+  with an enforcement claim that did not hold (see its `### Derogación`).
+- **HR-PORTS-001** — ports/adapters as the default for cross-layer deps `@aurora ↔ app`; same
+  dependency-inversion mechanics, different boundary (framework↔app vs BC↔BC).
+- **HR-CODEGEN-001** — E1 and E2 are generator-owned; hand edits are reconciled through `.origin`.
