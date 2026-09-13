@@ -1,10 +1,10 @@
 ---
 id: T-73
 title: Maquetar el formulario de dispositivo desde el esquema
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-13 22:29'
-updated_date: '2026-09-13 23:16'
+updated_date: '2026-09-13 23:21'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -73,10 +73,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -168,5 +168,10 @@ Medido antes de reencolar, no deducido:
 - El checkout principal esta en 717fe1605, asi que la siguiente pasada del despachador carga el close.ts arreglado.
 
 El reintento parte de esa rama con el trabajo ya commiteado.
+---
+
+created: 2026-09-13 23:21
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/182
 ---
 <!-- COMMENTS:END -->
