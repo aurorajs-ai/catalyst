@@ -9,7 +9,7 @@ import {
   OAuthUpdateClientsInput,
 } from '@api/graphql';
 import { oAuthApplicationClientTable } from '@app/o-auth/application-client';
-import { oAuthClientTable } from '@app/o-auth/client';
+import { oAuthClientTable } from '@app/o-auth/client/infrastructure/drizzle/o-auth-drizzle-client.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

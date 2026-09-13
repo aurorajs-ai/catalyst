@@ -9,8 +9,8 @@ import {
   IamUpdateRolesInput,
 } from '@api/graphql';
 import { iamPermissionRoleTable } from '@app/iam/permission-role';
-import { iamRoleTable } from '@app/iam/role';
 import { iamRoleAccountTable } from '@app/iam/role-account';
+import { iamRoleTable } from '@app/iam/role/infrastructure/drizzle/iam-drizzle-role.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

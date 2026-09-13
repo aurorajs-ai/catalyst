@@ -3,7 +3,7 @@
  * @source cliter/hub/app.aurora.yaml
  */
 import { HubCreateAppInput } from '@api/graphql';
-import { HubDrizzleAppRepository } from '@app/hub/app';
+import { HubDrizzleAppRepository } from '@app/hub/app/infrastructure/drizzle/hub-drizzle-app.repository';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

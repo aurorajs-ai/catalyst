@@ -3,7 +3,7 @@
  * @source cliter/iam/permission-role.aurora.yaml
  */
 import { IamUpdatePermissionsRolesInput } from '@api/graphql';
-import { IamDrizzlePermissionRoleRepository } from '@app/iam/permission-role';
+import { IamDrizzlePermissionRoleRepository } from '@app/iam/permission-role/infrastructure/drizzle/iam-drizzle-permission-role.repository';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

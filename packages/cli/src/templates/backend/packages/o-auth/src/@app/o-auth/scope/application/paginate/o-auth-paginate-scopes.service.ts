@@ -3,7 +3,7 @@
  * @source cliter/o-auth/scope.aurora.yaml
  */
 import { OAuthScope } from '@api/graphql';
-import { OAuthDrizzleScopeRepository } from '@app/o-auth/scope';
+import { OAuthDrizzleScopeRepository } from '@app/o-auth/scope/infrastructure/drizzle/o-auth-drizzle-scope.repository';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
