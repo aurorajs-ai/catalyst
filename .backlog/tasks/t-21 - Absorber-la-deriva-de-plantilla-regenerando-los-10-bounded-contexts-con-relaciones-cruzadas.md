@@ -3,10 +3,10 @@ id: T-21
 title: >-
   Absorber la deriva de plantilla regenerando los 10 bounded contexts con
   relaciones cruzadas
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-09 06:50'
-updated_date: '2026-09-11 21:55'
+updated_date: '2026-09-13 11:42'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
