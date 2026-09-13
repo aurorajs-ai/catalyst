@@ -71,13 +71,22 @@ input OAuthUpdateApplicationsInput {
   clientIds: [ID!]
 }
 type Query {
-  oAuthFindApplication(query: QueryStatementInput, constraint: QueryStatementInput): OAuthApplication
+  oAuthFindApplication(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): OAuthApplication
 
   oAuthFindApplicationById(id: ID, constraint: QueryStatementInput): OAuthApplication
 
-  oAuthGetApplications(query: QueryStatementInput, constraint: QueryStatementInput): [OAuthApplication]!
+  oAuthGetApplications(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [OAuthApplication]!
 
-  oAuthPaginateApplications(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+  oAuthPaginateApplications(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
 }
 
 type Mutation {
