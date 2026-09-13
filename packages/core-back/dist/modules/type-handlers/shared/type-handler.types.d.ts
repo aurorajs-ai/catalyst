@@ -53,12 +53,34 @@ export interface FieldSchemaScalar {
      * client (non-editable-field-codegen). OPTIONAL and ADDITIVE: its absence
      * is exactly today's behavior, so every schema already emitted stays
      * valid. Only `sanitizeRecord` (the WRITE direction) consumes this flag —
-     * `formatRecordInPlace` (the READ direction) never gains a `readonly`
-     * branch, so a readonly property stays fully readable. A `relation` entry
+     * `formatRecordInPlace` (the READ direction) never gains a `readOnly`
+     * branch, so a read-only property stays fully readable. A `relation` entry
      * never carries this flag; relationship membership is governed by its own
      * write-key sibling entry and `rules`.
+     *
+     * Canonical spelling (add-create-only-property-semantics). The effective
+     * value is `readOnly ?? readonly` — see the deprecated alias below.
+     */
+    readOnly?: boolean;
+    /**
+     * @deprecated Use `readOnly` instead. Kept for the compatibility window
+     * (add-create-only-property-semantics, design D8): a project that upgrades
+     * `@aurorajs.dev/core-back` without regenerating still carries this key in
+     * its `*.field-schema.ts`, and `sanitizeRecord` must keep reading it or the
+     * write guard would stop firing with no error. Removed in the next MAJOR
+     * of this package (3.0.0).
      */
     readonly?: boolean;
+    /**
+     * Declares the property as instantiable by the client ONLY at creation:
+     * writable on a create, rejected on an update (add-create-only-property-
+     * semantics). OPTIONAL and ADDITIVE: its absence is exactly today's
+     * behavior. Mutually exclusive with `readOnly`/`readonly` on the same
+     * entry — the loader rejects the combination before generating anything,
+     * and the runtime treats a hand-authored conflict as the stricter
+     * `readOnly`. A `relation` entry never carries this flag.
+     */
+    createOnly?: boolean;
 }
 /**
  * Relation schema entry: triggers recursion over a target schema resolved via a thunk.
@@ -117,4 +139,13 @@ export declare function buildUnregisteredTypeErrorMessage(fieldName: string, typ
  * `cardinality: 'many'`) `sanitizeRecord` threads through `pathPrefix`.
  */
 export declare function buildReadonlyFieldRejectedMessage(fieldName: string): string;
+/**
+ * Builds the rejection message for a `createOnly: true` entry PRESENT in an
+ * UPDATE payload (add-create-only-property-semantics). Sibling of
+ * `buildReadonlyFieldRejectedMessage` and `buildUnregisteredTypeErrorMessage`
+ * — sharing this module keeps the pipeline's own error wording from drifting
+ * between call sites. The reason is deliberately distinct from the readonly
+ * one: the property IS writable, just not after creation.
+ */
+export declare function buildCreateOnlyFieldRejectedMessage(fieldName: string): string;
 //# sourceMappingURL=type-handler.types.d.ts.map

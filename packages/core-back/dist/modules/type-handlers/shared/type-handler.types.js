@@ -4,6 +4,7 @@ exports.isFieldSchemaRelation = isFieldSchemaRelation;
 exports.isStructuredHandlerError = isStructuredHandlerError;
 exports.buildUnregisteredTypeErrorMessage = buildUnregisteredTypeErrorMessage;
 exports.buildReadonlyFieldRejectedMessage = buildReadonlyFieldRejectedMessage;
+exports.buildCreateOnlyFieldRejectedMessage = buildCreateOnlyFieldRejectedMessage;
 /**
  * Type guard: narrows a FieldSchema to its relation variant.
  * Needed because `FieldSchemaScalar.type` is `string`, which syntactically
@@ -45,5 +46,16 @@ function buildUnregisteredTypeErrorMessage(fieldName, type, registeredTypes) {
  */
 function buildReadonlyFieldRejectedMessage(fieldName) {
     return `${fieldName}: property is readonly and cannot be written by a client.`;
+}
+/**
+ * Builds the rejection message for a `createOnly: true` entry PRESENT in an
+ * UPDATE payload (add-create-only-property-semantics). Sibling of
+ * `buildReadonlyFieldRejectedMessage` and `buildUnregisteredTypeErrorMessage`
+ * — sharing this module keeps the pipeline's own error wording from drifting
+ * between call sites. The reason is deliberately distinct from the readonly
+ * one: the property IS writable, just not after creation.
+ */
+function buildCreateOnlyFieldRejectedMessage(fieldName) {
+    return `${fieldName}: property is createOnly and cannot be modified after creation.`;
 }
 //# sourceMappingURL=type-handler.types.js.map

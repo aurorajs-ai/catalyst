@@ -159,5 +159,71 @@ describe('decorators with nested schemas (integration)', () => {
             }
         });
     });
+    describe('the operation option on ApplySchema/Sanitize (add-create-only-property-semantics)', () => {
+        const codeSchema = [
+            { name: 'name', type: 'varchar' },
+            { name: 'code', type: 'varchar', maxLength: 36, nullable: false, createOnly: true },
+        ];
+        it('array-form @ApplySchema(schema) behaves exactly as before (no operation, createOnly accepted)', async () => {
+            class CreateHandler {
+                main(payload) {
+                    return payload;
+                }
+            }
+            __decorate([
+                (0, apply_schema_decorator_1.ApplySchema)(codeSchema),
+                __metadata("design:type", Function),
+                __metadata("design:paramtypes", [Object]),
+                __metadata("design:returntype", Object)
+            ], CreateHandler.prototype, "main", null);
+            const handler = new CreateHandler();
+            const result = await handler.main({ name: 'x', code: 'C-1' });
+            expect(result.code).toBe('C-1');
+        });
+        it("object-form @ApplySchema({ schema, operation: 'update' }) rejects a createOnly key", async () => {
+            class UpdateHandler {
+                main(payload) {
+                    return payload;
+                }
+            }
+            __decorate([
+                (0, apply_schema_decorator_1.ApplySchema)({ schema: codeSchema, operation: 'update' }),
+                __metadata("design:type", Function),
+                __metadata("design:paramtypes", [Object]),
+                __metadata("design:returntype", Object)
+            ], UpdateHandler.prototype, "main", null);
+            const handler = new UpdateHandler();
+            expect.assertions(2);
+            try {
+                await handler.main({ name: 'x', code: 'C-1' });
+            }
+            catch (error) {
+                expect(error).toBeInstanceOf(common_1.BadRequestException);
+                const response = error.getResponse();
+                expect(response.message[0]).toMatch(/^code: /);
+            }
+        });
+        it("object-form @Sanitize({ schema, operation: 'update' }) rejects a createOnly key", async () => {
+            class UpdateHandler {
+                main(payload) {
+                    return payload;
+                }
+            }
+            __decorate([
+                (0, sanitize_decorator_1.Sanitize)({ schema: codeSchema, operation: 'update' }),
+                __metadata("design:type", Function),
+                __metadata("design:paramtypes", [Object]),
+                __metadata("design:returntype", Object)
+            ], UpdateHandler.prototype, "main", null);
+            const handler = new UpdateHandler();
+            expect.assertions(1);
+            try {
+                await handler.main({ name: 'x', code: 'C-1' });
+            }
+            catch (error) {
+                expect(error).toBeInstanceOf(common_1.BadRequestException);
+            }
+        });
+    });
 });
 //# sourceMappingURL=decorators.spec.js.map
