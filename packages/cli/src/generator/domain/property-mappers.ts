@@ -468,7 +468,7 @@ export function isAllowProperty(
   }
 
   if (property.autoIncrement && !allowAutoIncrement) return false;
-  if (property.readonly && !allowReadonly) return false;
+  if (property.readOnly && !allowReadonly) return false;
 
   if (property.relationship?.type === 'one-to-many') return allowOneToManyRelationShip;
   if (property.relationship?.type === 'many-to-many') return allowManyToManyRelationShip;
@@ -501,6 +501,9 @@ export type FieldSchemaEntry =
       maxLength?: number;
       name: string;
       nullable?: boolean;
+      // NOTE: still the pre-rename key name here — group 3
+      // (add-create-only-property-semantics) renames this to `readOnly` and
+      // adds `createOnly` alongside it, with its own failing tests first.
       readonly?: boolean;
       rules?: { minLength: number; translationKey?: string };
       type: string;
@@ -697,7 +700,10 @@ function makeScalarEntry(
   // compile-time-only exclusion from the write contract was MEASURED not to
   // stop a write (design.md, measurements 8-10). Emitted only when `true`,
   // so a property without the flag keeps its entry byte-for-byte identical.
-  if (prop.readonly) entry.readonly = true;
+  // `prop.readOnly` is the renamed Property field (the loader normalizes a
+  // deprecated `readonly:` YAML spelling into it); the EMITTED entry key
+  // itself is renamed to `readOnly` in group 3, with its own failing test.
+  if (prop.readOnly) entry.readonly = true;
 
   return entry;
 }

@@ -424,7 +424,7 @@ describe('property-mappers', () => {
     });
 
     it('filters readonly when not allowed', () => {
-      const prop = makeProperty({ name: 'code', readonly: true });
+      const prop = makeProperty({ name: 'code', readOnly: true });
       expect(isAllowProperty('user', prop, { allowReadonly: false })).to.be.false;
     });
 
@@ -478,7 +478,7 @@ describe('property-mappers', () => {
           enumOptions: ['PENDING', 'DONE'],
           name: 'status',
           nullable: false,
-          readonly: true,
+          readOnly: true,
           type: 'enum',
         }),
       ];
@@ -505,7 +505,7 @@ describe('property-mappers', () => {
 
     it('does NOT emit a readonly key when the property explicitly declares readonly: false', () => {
       const properties: Property[] = [
-        makeProperty({ maxLength: 128, name: 'email', nullable: true, readonly: false, type: 'varchar' }),
+        makeProperty({ maxLength: 128, name: 'email', nullable: true, readOnly: false, type: 'varchar' }),
       ];
       const entries = buildFieldSchemaEntries(properties);
       expect(entries[0]).to.not.have.property('readonly');
@@ -516,7 +516,7 @@ describe('property-mappers', () => {
         makeProperty({
           name: 'clientId',
           nullable: false,
-          readonly: true,
+          readOnly: true,
           relationship: {
             aggregateName: 'OAuthClient',
             avoidConstraint: true,

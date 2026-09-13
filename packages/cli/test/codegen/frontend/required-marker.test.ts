@@ -88,7 +88,7 @@ const REQUIRED_READONLY_VARCHAR: Property = {
   length: 36,
   name: 'code',
   nullable: false,
-  readonly: true,
+  readOnly: true,
   type: 'varchar',
 };
 
@@ -96,7 +96,7 @@ const REQUIRED_READONLY_ENUM: Property = {
   enumOptions: ['PENDING', 'DONE'],
   name: 'status',
   nullable: false,
-  readonly: true,
+  readOnly: true,
   type: 'enum',
 };
 

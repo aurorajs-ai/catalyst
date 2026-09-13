@@ -82,6 +82,7 @@ export function propertyToSheetRow(property: AuroraProperty): SheetPropertyRow {
       property.arrayOptions?.maxLength?.toString() || '',
     'arrayOptions.type': property.arrayOptions?.type || '',
     autoIncrement: boolToString(property.autoIncrement),
+    createOnly: boolToString(property.createOnly),
     decimals: formatDecimals(property.decimals),
     defaultValue: formatDefaultValue(property.defaultValue),
     description: cleanDescription(property.description),
@@ -98,7 +99,9 @@ export function propertyToSheetRow(property: AuroraProperty): SheetPropertyRow {
     name: property.name || '',
     nullable: boolToString(property.nullable),
     primaryKey: boolToString(property.primaryKey),
-    readonly: boolToString(property.readonly),
+    // Column header stays `readonly` (the existing sheet contract); the
+    // property field is the canonical `readOnly` (add-create-only-property-semantics).
+    readonly: boolToString(property.readOnly),
     'rel.aggregateName': property.relationship?.aggregateName || '',
     'rel.avoidConstraint': boolToString(property.relationship?.avoidConstraint),
     'rel.field': property.relationship?.field || '',
@@ -130,7 +133,8 @@ export function sheetRowToProperty(row: SheetPropertyRow): AuroraProperty {
   if (row.indexUsing) property.indexUsing = row.indexUsing;
   if (row.indexName) property.indexName = row.indexName;
   if (row.indexFields) property.indexFields = parseEnumOptions(row.indexFields);
-  if (parseBooleanValue(row.readonly)) property.readonly = true;
+  if (parseBooleanValue(row.readonly)) property.readOnly = true;
+  if (parseBooleanValue(row.createOnly)) property.createOnly = true;
   if (parseBooleanValue(row.unsigned)) property.unsigned = true;
 
   // `length` is the column; `maxLength/length` is its old name, still read from a

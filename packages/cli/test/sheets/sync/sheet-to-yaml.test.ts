@@ -26,7 +26,7 @@ describe('sheet-to-yaml', () => {
     const existing: AuroraProperty = {
       indexName: 'production_order_code_uq',
       name: 'code',
-      readonly: true,
+      readOnly: true,
       type: 'varchar',
       unsigned: true,
     };
@@ -37,7 +37,7 @@ describe('sheet-to-yaml', () => {
         fromSheet({ name: 'code', readonly: CHECKMARK, type: 'varchar' }),
         ['name', 'type', 'readonly'],
       );
-      expect(merged.readonly).to.equal(true);
+      expect(merged.readOnly).to.equal(true);
     });
 
     // Un-ticking a checkbox is an edit, not silence: if the column exists and the
@@ -49,7 +49,7 @@ describe('sheet-to-yaml', () => {
         fromSheet({ name: 'code', type: 'varchar' }),
         ['name', 'type', 'readonly', 'unsigned'],
       );
-      expect(merged.readonly).to.equal(undefined);
+      expect(merged.readOnly).to.equal(undefined);
       expect(merged.unsigned).to.equal(undefined);
     });
 
@@ -70,7 +70,7 @@ describe('sheet-to-yaml', () => {
         fromSheet({ name: 'code', type: 'varchar' }),
         ['name', 'type'],
       );
-      expect(merged.readonly).to.equal(true);
+      expect(merged.readOnly).to.equal(true);
       expect(merged.unsigned).to.equal(true);
       expect(merged.indexName).to.equal('production_order_code_uq');
     });

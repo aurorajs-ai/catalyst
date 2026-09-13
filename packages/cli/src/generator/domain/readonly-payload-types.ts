@@ -21,7 +21,7 @@ import type { ModuleDefinitionSchema, Property } from './model.js';
 
 import { toKebabCase, toPascalCase } from '../utils/string-utils.js';
 import { getDtoType, getPropertyName } from './property-mappers.js';
-import { isReadonly, isRelationship } from './property-predicates.js';
+import { isReadOnly, isRelationship } from './property-predicates.js';
 
 export type ReadonlyPayloadSchema = Pick<
   ModuleDefinitionSchema,
@@ -40,7 +40,7 @@ export type ReadonlyPayloadSchema = Pick<
  */
 export function getReadonlyProperties(properties: Property[] = []): Property[] {
   return properties.filter(
-    (property) => isReadonly(property) && !isRelationship(property),
+    (property) => isReadOnly(property) && !isRelationship(property),
   );
 }
 

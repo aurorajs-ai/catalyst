@@ -56,7 +56,7 @@ describe('field-schema .eta render', () => {
             enumOptions: ['PENDING', 'DONE'],
             name: 'status',
             nullable: false,
-            readonly: true,
+            readOnly: true,
             type: 'enum',
           },
         ],

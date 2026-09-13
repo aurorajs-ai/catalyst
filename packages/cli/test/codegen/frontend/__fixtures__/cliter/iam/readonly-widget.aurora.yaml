@@ -30,12 +30,12 @@ aggregateProperties:
   - name: status
     type: enum
     nullable: false
-    readonly: true
+    readOnly: true
     enumOptions:
       - PENDING
       - DONE
   - name: code
     type: varchar
     nullable: true
-    readonly: true
+    readOnly: true
     length: 36

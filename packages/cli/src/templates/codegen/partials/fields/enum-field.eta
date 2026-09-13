@@ -10,12 +10,14 @@
   const enumOptions = it.property.enumOptions ?? it.property.arrayOptions?.enumOptions ?? [];
   const enumKeyPrefix = it.bcKebab + '.' + it.modKebab + '.' + it.fmt.toPascalCase(it.property.name);
   /* Mirrors field-label.eta and property-validators.ts::getValidators
-     (non-editable-field-codegen): the !readonly term keeps this partial's
-     copy of the required predicate in lockstep with the validator and the
-     asterisk. It is the only aria-required emission site (of 11 total across
-     the form partials) that carries the term today -- the other 10 remain a
-     tracked gap (tasks.md section 10.6). */
-  const isRequired = it.property.nullable === false && it.property.type !== 'boolean' && !it.property.readonly;
+     (non-editable-field-codegen, renamed by add-create-only-property-semantics):
+     the !readOnly term keeps this partial's copy of the required predicate
+     in lockstep with the validator and the asterisk. Deliberately NOT
+     extended with createOnly — a createOnly property is genuinely required
+     at create time. It is the only aria-required emission site (of 11 total
+     across the form partials) that carries the term today -- the other 10
+     remain a tracked gap (tasks.md section 10.6). */
+  const isRequired = it.property.nullable === false && it.property.type !== 'boolean' && !it.property.readOnly;
 -%>
 <hlm-field class="<%= it.colSpan %>">
   <%~ include('/partials/form/field-label', it) %>

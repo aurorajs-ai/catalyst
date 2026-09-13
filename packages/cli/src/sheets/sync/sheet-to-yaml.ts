@@ -556,9 +556,10 @@ function toPascalCase(str: string): string {
  * a blank cell silently drop a description or a default value.
  */
 const CLEARABLE_PROPERTY_FIELDS = new Set<keyof AuroraProperty>([
+  'createOnly',
   'indexFields',
   'indexName',
-  'readonly',
+  'readOnly',
   'unsigned',
 ]);
 
@@ -581,6 +582,7 @@ const HEADER_TO_PROPERTY_FIELDS: Record<string, (keyof AuroraProperty)[]> = {
   'arrayOptions.maxLength': ['arrayOptions'],
   'arrayOptions.type': ['arrayOptions'],
   autoIncrement: ['autoIncrement'],
+  createOnly: ['createOnly'],
   decimals: ['decimals'],
   defaultValue: ['defaultValue'],
   description: ['description'],
@@ -598,7 +600,8 @@ const HEADER_TO_PROPERTY_FIELDS: Record<string, (keyof AuroraProperty)[]> = {
   name: ['name'],
   nullable: ['nullable'],
   primaryKey: ['primaryKey'],
-  readonly: ['readonly'],
+  // Column header stays `readonly`; the property field is the canonical `readOnly`.
+  readonly: ['readOnly'],
   'rel.aggregateName': ['relationship'],
   'rel.avoidConstraint': ['relationship'],
   'rel.field': ['relationship'],

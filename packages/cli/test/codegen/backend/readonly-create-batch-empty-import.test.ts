@@ -53,10 +53,10 @@ const READONLY_SCHEMA_PROPERTIES: Property[] = [
     enumOptions: ['PENDING', 'DONE'],
     name: 'status',
     nullable: false,
-    readonly: true,
+    readOnly: true,
     type: 'enum',
   },
-  { length: 36, name: 'code', nullable: true, readonly: true, type: 'varchar' },
+  { length: 36, name: 'code', nullable: true, readOnly: true, type: 'varchar' },
 ];
 
 // Non-i18n, readonly-declaring aggregate — the exact condition that collapses

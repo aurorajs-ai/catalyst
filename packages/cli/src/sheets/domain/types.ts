@@ -44,6 +44,8 @@ export interface AuroraWidget {
 export interface AuroraProperty {
   arrayOptions?: AuroraArrayOptions;
   autoIncrement?: boolean;
+  /** Client instantiates once, at creation — never after (add-create-only-property-semantics). */
+  createOnly?: boolean;
   decimals?: [number, number];
   defaultValue?: unknown;
   description?: string;
@@ -60,7 +62,8 @@ export interface AuroraProperty {
   name: string;
   nullable?: boolean;
   primaryKey?: boolean;
-  readonly?: boolean;
+  /** Canonical spelling (add-create-only-property-semantics). The sheet column keeps its existing header, `readonly`. */
+  readOnly?: boolean;
   relationship?: AuroraRelationship;
   type: string;
   /** Integer-only: unsigned column when true. */
@@ -112,6 +115,7 @@ export interface SheetPropertyRow {
   'arrayOptions.maxLength': string;
   'arrayOptions.type': string;
   autoIncrement: string;
+  createOnly: string;
   decimals: string;
   defaultValue: string;
   description: string;
@@ -192,6 +196,7 @@ export const PROPERTY_HEADERS: (keyof SheetPropertyRow)[] = [
   'unsigned',
   'autoIncrement',
   'readonly',
+  'createOnly',
   'index',
   'indexUsing',
   'indexName',
@@ -374,6 +379,7 @@ export function retiredHeaderIndexes(headers: string[]): number[] {
  */
 export const REQUIRED_PROPERTY_COLUMNS: readonly string[] = [
   'readonly',
+  'createOnly',
   'unsigned',
   'indexName',
   'indexFields',
@@ -438,6 +444,7 @@ export function sheetControlledHeaders(
  */
 const COLUMN_WIDTHS: Record<string, number> = {
   autoIncrement: 110,
+  createOnly: 95,
   defaultValue: 130,
   description: 520,
   example: 130,
