@@ -3,10 +3,10 @@ id: T-63
 title: >-
   Hacer que el generador deje de emitir imports de barrel raíz para relaciones
   de field-schema
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-11 11:12'
-updated_date: '2026-09-11 21:59'
+updated_date: '2026-09-13 00:39'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
