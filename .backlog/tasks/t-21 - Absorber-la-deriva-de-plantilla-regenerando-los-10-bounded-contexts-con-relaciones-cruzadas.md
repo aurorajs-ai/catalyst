@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-09 06:50'
-updated_date: '2026-09-13 13:44'
+updated_date: '2026-09-13 14:38'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -121,4 +121,16 @@ iam (commit 91484533b, 64 files): 7 modules EXIT 0, no partial emission, 214 .or
 o-auth (commit b155f60d9, 43 files): 7 modules EXIT 0, no partial, 74 .origin (22 identical). ADOPT: 20 service return shapes, 5 update-handler blank lines, barrel moves/provider order, controller order, Prettier, seeder key order, scope lock. KEEP: consumeCode (BR-OAUTH-AUTHCODE-001), impersonation deny-list key-value seeding, token issuance registrations, credential write-once typing and type-only import, client scopeOptions customization, secret description, repository error handling, non-identity row_id. Seed patch oAuth.applicationClient.* rejected. Idempotence: 17 recurring = rejected content files.
 
 Verification on o-auth tree: tests 255/2241; drizzle pin 37/37; tsc 6586 EXIT 0; graphql:types EXIT 0 graphql.ts unchanged; hr:lint-barrels EXIT 2 same 46 pre-existing (NOT green, pending); prettier clean; app.e2e 1/1. Fresh-context security reviews for iam and o-auth: no defects, no security-relevant change (iam review corrected a ledger miscount, fixed). Ledger: /tmp/t21-phase3-ledger.md; artifacts /tmp/t21-iam, /tmp/t21-oauth.
+
+2026-09-13 — Phase 4 (hub, production-planning, business-partner-portal; backend) on task/T-21, not pushed, no PR, no AC ticked.
+
+hub (c28e27064, 14 files): 40 .origin, 12 adopted (8 return shapes, pivot update blank line, 2 barrel moves, seeder key order) + Prettier-only parts (hub-app-account SDL, ts-morph patch of @app/hub/index.ts == prettier(HEAD)); 27 kept. AC4 verified before/after/idempotence: hub-app.graphql unchanged with credentials: HubAppCredentials, HubToggleFavoriteResult, HubSaveMyLaunchpadLayoutInput, HubAppPreference. Kept sanitizer, launchpad filter, principal-scoped preferences, provisioning, composite key, lazy pivot rows, redirectUri, non-identity row_id (hub_app is_identity=NO). test/acceptance/hub 65/65.
+
+production-planning (f00d14f8e, 38 files): 105 .origin (44 identical), 4 locks adopted; 27 return shapes + 5 blank lines + get-events service/handler aliased leaf specifier (same file as the relative path; comments kept). Kept provision/close/operator-accounts/processes contracts, principal-attributed events, operator DTO, business handlers, cycle comments. Seeder is an ignored file. test/acceptance/production-planning 2/2.
+
+business-partner-portal (32c812975, 45 files): 9 materialized modules only (partner-address, legal-entity not generated); 87 .origin (10 identical); 36 return shapes + 8 blank lines; payment-mode lock adopted. Silent json->jsonb overwrite of payment-mode meta reverted (live column and migration 20260707080202 are json); numeric default('0') kept; IAM provisioning, portal users, disabled upload transports, signed URLs, BR-BPP-SUPPLIER-DOCUMENT-001..004 kept. test/acceptance/business-partner-portal + app.e2e 28/28.
+
+Mirror: 82e8f6a25 regenerates packages/cli/src/templates/backend/packages/{hub 14, iam 62, o-auth 42}, byte-identical to backend sources; publish.mjs re-run: no drift; test:packager 220/220.
+
+Final tree verification (32c812975 + mirror): backend tests 255/2241; drizzle pin 37/37 (counts 14/18 unchanged); tsc 6586 files EXIT 0; graphql:types EXIT 0, graphql.ts unchanged; app.e2e 1/1; prettier clean on changed files; hr:lint-barrels EXIT 2 with the same 46 pre-existing findings (NOT green). Fresh-context reviews per BC: no defects. Branch: 10 commits ahead of origin/main, 3 behind (PR171 merge, frontend only); merge-tree reports no conflicts. Ledgers: /tmp/t21-pilot-dashboard-ledger.md, /tmp/t21-phase2-ledger.md, /tmp/t21-phase3-ledger.md, /tmp/t21-phase4-ledger.md.
 <!-- SECTION:NOTES:END -->

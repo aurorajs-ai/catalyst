@@ -4,7 +4,7 @@ title: El presupuesto de fallos del sondeo de billing-run no cuenta una lectura 
 status: Done
 assignee: []
 created_date: '2026-09-08 13:08'
-updated_date: '2026-09-13 14:07'
+updated_date: '2026-09-13 14:42'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -78,6 +78,8 @@ AC evidence:
 DoD: declared command pnpm --filter aurora-front test on Node v24.16.0 (CI NODE_VERSION 24): 169 files / 1930 tests passed (/tmp/t13/full-node24.log). On the shell default Node v26.8.1 the suite shows 86 failures in 7 unrelated files (localStorage undefined: apollo.factory, authentication adapter, session-recovery coordinator, token-store, theme-palette, site-header, login-form); with the fix reverted the failing set is identical (/tmp/t13/baseline-full.log) — environment, not this change. Prettier check on both files: pass; hr:lint-barrels on staged files: no violations; packager mirror: no drift. Fresh-context review (opus, read-only): no defects, AC1-AC3 present. Non-blocking observation outside Files to touch: getStages/getUnresolvedErrors map a GraphQL error to [] (billing-run-control.service.ts:117,139), the same budget blind spot for the sibling reads; no task created.
 
 2026-09-13 — PR opened to main: https://github.com/avvale/aurora-catalyst/pull/171 (head 6b67e9e3c, MERGEABLE, CI check in progress at open time). Merge is left to the supervisor in the browser; no CLI merge.
+
+2026-09-13 — Operational close. Board already Done at 14:07 by the native reconciler (board commit 8a816e48c "sync board state (T-13 -> Done)"; .backlog/.dispatch/T-13.log: "callback from a dispatcher-owned write (T-13 -> Done)"); not changed by hand. Merge evidence: PR #171 merged by the supervisor in the browser as a5f144971 ("Merge pull request #171 from avvale/task/T-13"), ancestor of origin/main; the fix 6b67e9e3c is in origin/main (use-billing-run-polling.ts:172 done(value !== null)); remote branch task/T-13 deleted automatically. Cleanup: shared main checkout synced with a non-fast-forward merge of origin/main (88e21f869; merge-tree clean; local-only commits were 13 .backlog board syncs; no reset/stash/force); worktree .claude/worktrees/T-13 removed without --force (0 modified/untracked files); local branch task/T-13 deleted with git branch -d (merged). Dispatcher slot dispatch-a left untouched (dispatcher-owned). OpenSpec change, spec sync and business-rules promotion: N/A (tier:minor, path:direct, no OpenSpec change and no business rule declared). No active writer for T-13.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
