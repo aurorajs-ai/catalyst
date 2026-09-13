@@ -844,7 +844,7 @@ describe('property-mappers', () => {
       });
     });
 
-    it('emits import with closest-to-root @app/<modulePath> (no /domain suffix)', () => {
+    it('emits import from the target module public domain sub-barrel (/domain suffix)', () => {
       const entries: ReturnType<typeof buildFieldSchemaEntries> = [
         {
           cardinality: 'one',
@@ -856,7 +856,7 @@ describe('property-mappers', () => {
       ];
       const imports = buildFieldSchemaImports(entries);
       expect(imports).to.deep.equal([
-        { items: ['IamAccountFieldSchema'], path: '@app/iam/account' },
+        { items: ['IamAccountFieldSchema'], path: '@app/iam/account/domain' },
       ]);
     });
 
@@ -879,7 +879,43 @@ describe('property-mappers', () => {
       ];
       const imports = buildFieldSchemaImports(entries);
       expect(imports).to.have.lengthOf(1);
-      expect(imports[0].path).to.equal('@app/iam/account');
+      expect(imports[0].path).to.equal('@app/iam/account/domain');
+    });
+
+    it('every emitted import path ends in /domain, never the bare module path', () => {
+      const entries: ReturnType<typeof buildFieldSchemaEntries> = [
+        {
+          cardinality: 'one',
+          kind: 'relation',
+          name: 'tenant',
+          targetAggregate: 'IamTenant',
+          targetModulePath: 'iam/tenant',
+        },
+        {
+          cardinality: 'one',
+          kind: 'relation',
+          name: 'client',
+          targetAggregate: 'OAuthClient',
+          targetModulePath: 'o-auth/client',
+        },
+        {
+          cardinality: 'one',
+          kind: 'relation',
+          name: 'device',
+          targetAggregate: 'BillerDevice',
+          targetModulePath: 'biller/device',
+        },
+      ];
+      const imports = buildFieldSchemaImports(entries);
+      expect(imports).to.have.lengthOf(3);
+      const targetModulePaths = entries
+        .filter((entry): entry is Extract<(typeof entries)[number], { kind: 'relation' }> => entry.kind === 'relation')
+        .map((entry) => entry.targetModulePath);
+      for (const targetModulePath of targetModulePaths) {
+        const matchingImport = imports.find((importEntry) => importEntry.path === `@app/${targetModulePath}/domain`);
+        expect(matchingImport, `expected an import for ${targetModulePath} ending in /domain`).to.exist;
+        expect(matchingImport?.path).to.not.equal(`@app/${targetModulePath}`);
+      }
     });
 
     it('emits single relation entry for shape 2 many-to-many with pivot ignored', () => {
