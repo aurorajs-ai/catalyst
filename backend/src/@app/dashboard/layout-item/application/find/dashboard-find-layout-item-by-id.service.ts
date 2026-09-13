@@ -16,9 +16,11 @@ export class DashboardFindLayoutItemByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<DashboardLayoutItem> {
-    return await this.repository.findById(id, {
+    const layoutItem = await this.repository.findById(id, {
       constraint,
       handlerMeta,
     });
+
+    return layoutItem;
   }
 }
