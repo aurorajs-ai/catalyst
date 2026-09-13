@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-09 13:18'
-updated_date: '2026-09-13 14:36'
+updated_date: '2026-09-13 18:01'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -64,16 +64,55 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Los siete items de la seccion 12 estan marcados en el tasks.md del change, cada uno con la evidencia observada
-- [ ] #2 El item 12.4 esta marcado citando la PR #119 en lugar de repetir la comprobacion
-- [ ] #3 Cada defecto encontrado tiene su propia tarea creada con --ref a esta, y ninguno se arregla dentro de esta tarea
-- [ ] #4 Si algun item resulta inejecutable o quedo obsoleto, esta escrito por que en lugar de marcarlo
+- [x] #1 Los siete items de la seccion 12 estan marcados en el tasks.md del change, cada uno con la evidencia observada
+- [x] #2 El item 12.4 esta marcado citando la PR #119 en lugar de repetir la comprobacion
+- [x] #3 Cada defecto encontrado tiene su propia tarea creada con --ref a esta, y ninguno se arregla dentro de esta tarea
+- [x] #4 Si algun item resulta inejecutable o quedo obsoleto, esta escrito por que en lugar de marcarlo
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Ejecutado el 2026-09-13 contra la aplicación levantada (frontend `localhost:4200`, backend `localhost:9080`, Postgres local). El ejecutor condujo Chrome directamente y observó cada resultado de primera mano.
+
+**Evidencia por criterio:**
+
+- **#1** — Los siete items están marcados en `openspec/changes/extend-iam-account-form-with-user-and-tooltips/tasks.md`, cada uno con la evidencia observada (commit de la rama `task/T-28`).
+- **#2** — 12.4 cita la PR #119 (merge `4b393c1fe099d22e5a946e1b4d94c46de05d3015`) para el control Tipo deshabilitado. Se volvió a observar igualmente: `#type` tiene `disabled === true`.
+- **#3** — No apareció ningún defecto, así que no se creó ninguna tarea de seguimiento. Los siete items pasaron.
+- **#4** — Ningún item resultó inejecutable. El único límite documentado está en 12.7: se verificó el contrato ARIA que produce el anuncio (`role="alert"`, `aria-invalid`, `aria-describedby` que resuelve), pero no se hizo una comprobación de audio con un lector de pantalla real.
+
+**Datos de prueba que quedan en la base local:** las cuentas `t28-smoke-service` (SERVICE) y `t28-smoke-user` (USER). No se borraron.
+
+**Verificación:** `pnpm --filter aurora-front test` → 169 ficheros, 1930 tests, todos pasan. El diff es un único fichero markdown, fuera del alcance de prettier y del lint de barrels.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Los siete items de la sección 12 quedan ejecutados y marcados con la evidencia observada. No apareció ningún defecto, así que no se creó ninguna tarea de seguimiento.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/176 (rama `task/T-28`).
+
+**Lo que cierra el hueco.** El item 12.4 describía el defecto de T-18 y nadie lo había ejecutado. Ahora los siete tienen evidencia concreta en `openspec/changes/extend-iam-account-form-with-user-and-tooltips/tasks.md`, no una marca a ciegas.
+
+**Las tres pruebas que dan más confianza:**
+
+1. *Password sin cambios (12.4).* Se capturó el payload real de `IamUpdateAccountById`: lleva `user = { id, name, surname, langId, isTwoFactorAuthenticationEnabled }` y ninguna clave `password`. Es evidencia directa del mecanismo, no una inferencia desde el resultado.
+2. *Etiquetas vacías (12.6).* Se forzó con un mock de red sobre `IamPaginateTags` (16 → 0) en vez de borrar datos. El selector desapareció. El mock se retiró después.
+3. *Autoselección de cliente (12.6).* Las dos altas salieron bien sin elegir cliente nunca, aunque `clientId` es obligatorio.
+
+**Límite declarado.** En 12.7 se verificó el contrato ARIA que produce el anuncio (`role="alert"`, `aria-invalid`, `aria-describedby` que resuelve), no el audio de un lector de pantalla real.
+
+**Residuo.** Quedan en la base local las cuentas de prueba `t28-smoke-service` y `t28-smoke-user`.
+
+**Verificación.** `pnpm --filter aurora-front test` → 169 ficheros, 1930 tests, todos pasan.
+<!-- SECTION:FINAL_SUMMARY:END -->
