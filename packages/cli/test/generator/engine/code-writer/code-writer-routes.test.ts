@@ -114,7 +114,7 @@ describe('CodeWriter.generateFrontRoutes', () => {
     sandbox.cleanup();
   });
 
-  it('view mode (default): emits 3 routes (list + /new + /edit/:id) with DetailResolver and NewResolver imports', async () => {
+  it('view mode (default): emits 3 routes (list + /new + /edit/:id) with DetailResolver and NewResolver imports, from the data-access sub-barrel, never the deep resolvers file', async () => {
     writeRoutesFile(sandbox.srcDir, 'iam');
 
     await makeCodeWriter(sandbox.srcDir).generateFrontRoutes();
@@ -127,6 +127,9 @@ describe('CodeWriter.generateFrontRoutes', () => {
     expect(out).to.contain('userNewResolver');
     expect(out).to.contain('userListResolver');
     expect(out).to.contain('user-detail.component');
+    // HR-BARRELS-004: the sub-barrel, never the deep resolvers file.
+    expect(out).to.contain("from './user/data-access';");
+    expect(out).not.to.contain('user.resolvers');
   });
 
   it('view mode (explicit): emits 3 routes identical to default', async () => {
@@ -477,28 +480,11 @@ export const iamRoutes: Routes = [
   // flags — a deep import into a folder that has its own `index.ts`. The
   // fix targets the sub-barrel (`./<module>/data-access`), never the
   // MODULE barrel (`./<module>`), which re-exports `./features` and would
-  // drag every feature component into the routes chunk.
+  // drag every feature component into the routes chunk. First-generation
+  // coverage lives in the "view mode (default)" test above; this block
+  // covers migrating an ALREADY-generated file off the deep path.
   describe('HR-BARRELS-004: data-access sub-barrel import', () => {
-    it('imports resolvers from the data-access sub-barrel, never the deep resolvers file, on first generation', async () => {
-      writeRoutesFile(sandbox.srcDir, 'iam');
-
-      await makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
-
-      const out = readRoutes(sandbox.srcDir, 'iam');
-      expect(out).to.contain("from './user/data-access';");
-      expect(out).not.to.contain('user.resolvers');
-      // loadComponent specifiers are untouched by the sub-barrel switch.
-      expect(out).to.contain("import('./user/features/user-list.component')");
-      expect(out).to.contain(
-        "import('./user/features/user-detail.component')",
-      );
-    });
-
-    it('migrates a pre-existing deep-path resolver import to the data-access sub-barrel on regeneration, keeping loadComponent specifiers byte-identical', async () => {
-      writeRawRoutesFile(
-        sandbox.srcDir,
-        'iam',
-        `import type { Routes } from '@angular/router';
+    const rawFixture = `import type { Routes } from '@angular/router';
 import {
   userDetailResolver,
   userListResolver,
@@ -524,20 +510,127 @@ export const iamRoutes: Routes = [
     resolve: { item: userDetailResolver },
   },
 ];
+`;
+
+    it('migrates a pre-existing deep-path resolver import to the data-access sub-barrel on regeneration, keeping loadComponent specifiers byte-identical', async () => {
+      writeRawRoutesFile(sandbox.srcDir, 'iam', rawFixture);
+
+      await makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).not.to.contain('user.resolvers');
+      // Exactly one declaration imports named specifiers from the
+      // sub-barrel — the migration must not leave a stray duplicate.
+      expect(
+        (out.match(/from '\.\/user\/data-access';/g) ?? []).length,
+      ).to.equal(1);
+      // The three `loadComponent` lines (AC2) must stay byte-identical to
+      // the fixture — compared literally, line by line, not with a loose
+      // `.contain`.
+      const outLines = out.split('\n').map((l) => l.trim());
+      const expectedLoadComponentLines = rawFixture
+        .split('\n')
+        .map((l) => l.trim())
+        .filter((l) => l.startsWith('loadComponent:'));
+      expect(expectedLoadComponentLines).to.have.lengthOf(3);
+      for (const line of expectedLoadComponentLines) {
+        expect(outLines).to.contain(line);
+      }
+
+      expect(
+        outLines.filter((l) => l.startsWith('loadComponent:')),
+      ).to.deep.equal(expectedLoadComponentLines);
+    });
+
+    it('both forms present: merges a legacy named import into the sub-barrel by LOCAL BINDING, keeping an aliased specifier bound even when its exported name collides with an existing plain import', async () => {
+      // Sub-barrel import already present (e.g. left by a partial prior
+      // run) with `userNewResolver` imported PLAIN. The legacy import
+      // re-imports the SAME export under an ALIAS (`wizardInit`) plus one
+      // more resolver — deduping by exported name would treat
+      // `userNewResolver as wizardInit` as "already imported" and drop it,
+      // stranding every `wizardInit` reference (TS2304).
+      writeRawRoutesFile(
+        sandbox.srcDir,
+        'iam',
+        `import type { Routes } from '@angular/router';
+import { userListResolver, userNewResolver } from './user/data-access';
+import {
+  userNewResolver as wizardInit,
+  userDetailResolver,
+} from './user/data-access/user.resolvers';
+
+export const iamRoutes: Routes = [
+  {
+    path: 'user',
+    loadComponent: () => import('./user/features/user-list.component'),
+    resolve: { pagination: userListResolver },
+  },
+  {
+    path: 'user/new',
+    loadComponent: () => import('./user/features/user-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: wizardInit },
+  },
+  {
+    path: 'user/edit/:id',
+    loadComponent: () => import('./user/features/user-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: userDetailResolver },
+  },
+];
 `,
       );
 
       await makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
 
       const out = readRoutes(sandbox.srcDir, 'iam');
-      expect(out).to.contain("from './user/data-access';");
       expect(out).not.to.contain('user.resolvers');
-      expect(out).to.contain("path: 'user'");
-      expect(out).to.contain("path: 'user/new'");
-      expect(out).to.contain("path: 'user/edit/:id'");
-      expect(out).to.contain("import('./user/features/user-list.component')");
+      // Merged into ONE declaration for the sub-barrel's named imports.
+      const namedImportLines = out
+        .split('\n')
+        .filter((l) => l.includes("from './user/data-access';"));
+      expect(namedImportLines.length).to.equal(1);
+      // Every referenced identifier is still bound: the alias survives...
+      expect(out).to.contain('userNewResolver as wizardInit');
+      expect(out).to.contain('resolve: { init: wizardInit }');
+      // ...alongside the plain import it does NOT collide with.
+      expect(out).to.contain('userDetailResolver');
+      expect(out).to.contain('resolve: { item: userDetailResolver }');
+    });
+
+    it('both forms present: a legacy namespace import is NOT deleted — its specifier is rewritten in place instead of being fused into the sub-barrel import', async () => {
+      // A namespace import has no named-import form to merge into; the fix
+      // must rewrite its OWN module specifier rather than calling
+      // `.remove()` on it (which would strand every `userResolvers.*` use).
+      // Dialog mode + a list-only fixture keeps this test isolated from the
+      // unrelated detail-route reconciliation (view mode would otherwise
+      // insert/import `user/new` and `user/edit/:id` on top of this fixture).
+      writeRawRoutesFile(
+        sandbox.srcDir,
+        'iam',
+        `import type { Routes } from '@angular/router';
+import { userListResolver } from './user/data-access';
+import * as userResolvers from './user/data-access/user.resolvers';
+
+export const iamRoutes: Routes = [
+  {
+    path: 'user',
+    loadComponent: () => import('./user/features/user-list.component'),
+    resolve: { pagination: userResolvers.userListResolver },
+  },
+];
+`,
+      );
+
+      await makeCodeWriter(sandbox.srcDir, 'dialog').generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).not.to.contain('user.resolvers');
       expect(out).to.contain(
-        "import('./user/features/user-detail.component')",
+        "import * as userResolvers from './user/data-access';",
+      );
+      expect(out).to.contain(
+        'resolve: { pagination: userResolvers.userListResolver }',
       );
     });
   });
