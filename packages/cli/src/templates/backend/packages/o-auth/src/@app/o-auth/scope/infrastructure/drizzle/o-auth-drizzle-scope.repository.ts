@@ -8,7 +8,7 @@ import {
   OAuthUpdateScopeByIdInput,
   OAuthUpdateScopesInput,
 } from '@api/graphql';
-import { oAuthScopeTable } from '@app/o-auth/scope';
+import { oAuthScopeTable } from '@app/o-auth/scope/infrastructure/drizzle/o-auth-drizzle-scope.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

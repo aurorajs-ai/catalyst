@@ -3,7 +3,7 @@
  * @source cliter/iam/bounded-context.aurora.yaml
  */
 import { Pagination } from '@api/graphql';
-import { IamPaginateBoundedContextsService } from '@app/iam/bounded-context';
+import { IamPaginateBoundedContextsService } from '@app/iam/bounded-context/application/paginate/iam-paginate-bounded-contexts.service';
 import { IamBoundedContextFieldSchema } from '@app/iam/bounded-context/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

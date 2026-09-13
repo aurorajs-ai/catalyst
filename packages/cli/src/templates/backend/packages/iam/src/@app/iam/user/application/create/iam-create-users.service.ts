@@ -3,7 +3,7 @@
  * @source cliter/iam/user.aurora.yaml
  */
 import { IamCreateUserInput } from '@api/graphql';
-import { IamDrizzleUserRepository } from '@app/iam/user';
+import { IamDrizzleUserRepository } from '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

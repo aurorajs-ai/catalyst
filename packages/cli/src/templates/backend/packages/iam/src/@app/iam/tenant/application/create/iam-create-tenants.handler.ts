@@ -3,7 +3,7 @@
  * @source cliter/iam/tenant.aurora.yaml
  */
 import { IamCreateTenantInput } from '@api/graphql';
-import { IamCreateTenantsService } from '@app/iam/tenant';
+import { IamCreateTenantsService } from '@app/iam/tenant/application/create/iam-create-tenants.service';
 import { IamTenantFieldSchema } from '@app/iam/tenant/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

@@ -3,7 +3,8 @@
  * @source cliter/iam/role.aurora.yaml
  */
 import { IamRole, IamUpdateRolesInput } from '@api/graphql';
-import { IamGetRolesService, IamUpdateRolesService } from '@app/iam/role';
+import { IamGetRolesService } from '@app/iam/role/application/get/iam-get-roles.service';
+import { IamUpdateRolesService } from '@app/iam/role/application/update/iam-update-roles.service';
 import { IamRoleFieldSchema } from '@app/iam/role/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
