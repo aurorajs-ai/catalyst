@@ -3,7 +3,7 @@
  * @source cliter/production-planning/issue-type.aurora.yaml
  */
 import { ProductionPlanningIssueType } from '@api/graphql';
-import { ProductionPlanningFindIssueTypeByIdService } from '@app/production-planning/issue-type';
+import { ProductionPlanningFindIssueTypeByIdService } from '@app/production-planning/issue-type/application/find/production-planning-find-issue-type-by-id.service';
 import { ProductionPlanningIssueTypeFieldSchema } from '@app/production-planning/issue-type/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

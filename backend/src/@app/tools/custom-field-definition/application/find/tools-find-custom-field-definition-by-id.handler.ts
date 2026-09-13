@@ -3,7 +3,7 @@
  * @source cliter/tools/custom-field-definition.aurora.yaml
  */
 import { ToolsCustomFieldDefinition } from '@api/graphql';
-import { ToolsFindCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition';
+import { ToolsFindCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/application/find/tools-find-custom-field-definition-by-id.service';
 import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

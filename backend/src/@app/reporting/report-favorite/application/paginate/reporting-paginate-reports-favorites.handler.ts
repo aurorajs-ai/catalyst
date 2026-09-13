@@ -12,7 +12,7 @@
  * own account. Mirrors the already-hardened get-list handler.
  */
 import { Pagination } from '@api/graphql';
-import { ReportingPaginateReportsFavoritesService } from '@app/reporting/report-favorite';
+import { ReportingPaginateReportsFavoritesService } from '@app/reporting/report-favorite/application/paginate/reporting-paginate-reports-favorites.service';
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, UnauthorizedException } from '@nestjs/common';

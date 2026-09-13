@@ -3,7 +3,7 @@
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
 import { BusinessPartnerPortalSupplierDocument } from '@api/graphql';
-import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document';
+import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain';
 import {
   businessPartnerPortalSignSupplierDocumentFileUrl,

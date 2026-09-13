@@ -18,10 +18,8 @@ import {
   BusinessPartnerPortalUpdatePartnerContactByIdInput,
   IamAccount,
 } from '@api/graphql';
-import {
-  BusinessPartnerPortalFindPartnerContactByIdService,
-  BusinessPartnerPortalUpdatePartnerContactByIdService,
-} from '@app/business-partner-portal/partner-contact';
+import { BusinessPartnerPortalFindPartnerContactByIdService } from '@app/business-partner-portal/partner-contact/application/find/business-partner-portal-find-partner-contact-by-id.service';
+import { BusinessPartnerPortalUpdatePartnerContactByIdService } from '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.service';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain';
 import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service';
 import {

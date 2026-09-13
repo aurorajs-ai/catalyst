@@ -3,11 +3,9 @@
  * @source cliter/iam/account.aurora.yaml
  */
 import { IamAccount, IamUpdateAccountsInput } from '@api/graphql';
-import {
-  IamCountAccountService,
-  IamGetAccountsService,
-  IamUpdateAccountsService,
-} from '@app/iam/account';
+import { IamCountAccountService } from '@app/iam/account/application/count/iam-count-account.service';
+import { IamGetAccountsService } from '@app/iam/account/application/get/iam-get-accounts.service';
+import { IamUpdateAccountsService } from '@app/iam/account/application/update/iam-update-accounts.service';
 import { IamAccountFieldSchema } from '@app/iam/account/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { ConflictException, Injectable } from '@nestjs/common';

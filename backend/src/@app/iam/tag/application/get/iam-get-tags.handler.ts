@@ -3,7 +3,7 @@
  * @source cliter/iam/tag.aurora.yaml
  */
 import { IamTag } from '@api/graphql';
-import { IamGetTagsService } from '@app/iam/tag';
+import { IamGetTagsService } from '@app/iam/tag/application/get/iam-get-tags.service';
 import { IamTagFieldSchema } from '@app/iam/tag/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

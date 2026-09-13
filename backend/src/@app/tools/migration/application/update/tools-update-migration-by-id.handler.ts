@@ -3,10 +3,8 @@
  * @source cliter/tools/migration.aurora.yaml
  */
 import { ToolsMigration, ToolsUpdateMigrationByIdInput } from '@api/graphql';
-import {
-  ToolsFindMigrationByIdService,
-  ToolsUpdateMigrationByIdService,
-} from '@app/tools/migration';
+import { ToolsFindMigrationByIdService } from '@app/tools/migration/application/find/tools-find-migration-by-id.service';
+import { ToolsUpdateMigrationByIdService } from '@app/tools/migration/application/update/tools-update-migration-by-id.service';
 import { ToolsMigrationFieldSchema } from '@app/tools/migration/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

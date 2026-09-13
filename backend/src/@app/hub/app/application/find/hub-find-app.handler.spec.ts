@@ -12,7 +12,7 @@
  */
 
 jest.mock('@api/graphql', () => ({}));
-jest.mock('@app/hub/app', () => ({
+jest.mock('@app/hub/app/application/find/hub-find-app.service', () => ({
   HubFindAppService: class HubFindAppService {},
 }));
 jest.mock('@app/hub/app/domain', () => ({}));
@@ -27,7 +27,7 @@ jest.mock('@aurorajs.dev/core-back', () => ({
   QueryStatement: class QueryStatement {},
 }));
 
-import { HubFindAppService } from '@app/hub/app';
+import { HubFindAppService } from '@app/hub/app/application/find/hub-find-app.service';
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HubFindAppHandler } from './hub-find-app.handler';
@@ -50,14 +50,22 @@ describe('HubFindAppHandler — include/relations-stripping security fix (ITEM 2
   });
 
   it('(sec-1) strips `include` from constraint before calling the service', async () => {
-    await handler.main(undefined, { include: [{ association: 'application' }] } as never, handlerMeta);
+    await handler.main(
+      undefined,
+      { include: [{ association: 'application' }] } as never,
+      handlerMeta,
+    );
 
     const [, receivedConstraint] = findService.main.mock.calls[0];
     expect(receivedConstraint).not.toHaveProperty('include');
   });
 
   it('(sec-2) strips `include` from queryStatement before calling the service', async () => {
-    await handler.main({ include: [{ association: 'application' }] } as never, undefined, handlerMeta);
+    await handler.main(
+      { include: [{ association: 'application' }] } as never,
+      undefined,
+      handlerMeta,
+    );
 
     const [receivedQuery] = findService.main.mock.calls[0];
     expect(receivedQuery).not.toHaveProperty('include');

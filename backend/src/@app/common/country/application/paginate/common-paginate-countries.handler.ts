@@ -3,7 +3,7 @@
  * @source cliter/common/country.aurora.yaml
  */
 import { Pagination } from '@api/graphql';
-import { CommonPaginateCountriesService } from '@app/common/country';
+import { CommonPaginateCountriesService } from '@app/common/country/application/paginate/common-paginate-countries.service';
 import { CommonCountryFieldSchema } from '@app/common/country/domain';
 import {
   CoreAddI18nConstraintService,

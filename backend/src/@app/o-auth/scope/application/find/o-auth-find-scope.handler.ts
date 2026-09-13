@@ -3,7 +3,7 @@
  * @source cliter/o-auth/scope.aurora.yaml
  */
 import { OAuthScope } from '@api/graphql';
-import { OAuthFindScopeService } from '@app/o-auth/scope';
+import { OAuthFindScopeService } from '@app/o-auth/scope/application/find/o-auth-find-scope.service';
 import { OAuthScopeFieldSchema } from '@app/o-auth/scope/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

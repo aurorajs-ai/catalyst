@@ -3,10 +3,8 @@
  * @source cliter/tools/custom-field-group.aurora.yaml
  */
 import { ToolsCustomFieldGroup, ToolsUpdateCustomFieldGroupByIdInput } from '@api/graphql';
-import {
-  ToolsFindCustomFieldGroupByIdService,
-  ToolsUpdateCustomFieldGroupByIdService,
-} from '@app/tools/custom-field-group';
+import { ToolsFindCustomFieldGroupByIdService } from '@app/tools/custom-field-group/application/find/tools-find-custom-field-group-by-id.service';
+import { ToolsUpdateCustomFieldGroupByIdService } from '@app/tools/custom-field-group/application/update/tools-update-custom-field-group-by-id.service';
 import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain';
 import {
   ApplySchema,

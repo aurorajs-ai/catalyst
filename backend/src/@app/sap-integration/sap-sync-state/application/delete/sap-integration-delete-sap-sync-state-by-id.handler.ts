@@ -3,10 +3,8 @@
  * @source cliter/sap-integration/sap-sync-state.aurora.yaml
  */
 import { SapIntegrationSapSyncState } from '@api/graphql';
-import {
-  SapIntegrationDeleteSapSyncStateByIdService,
-  SapIntegrationFindSapSyncStateByIdService,
-} from '@app/sap-integration/sap-sync-state';
+import { SapIntegrationDeleteSapSyncStateByIdService } from '@app/sap-integration/sap-sync-state/application/delete/sap-integration-delete-sap-sync-state-by-id.service';
+import { SapIntegrationFindSapSyncStateByIdService } from '@app/sap-integration/sap-sync-state/application/find/sap-integration-find-sap-sync-state-by-id.service';
 import { SapIntegrationSapSyncStateFieldSchema } from '@app/sap-integration/sap-sync-state/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

@@ -3,7 +3,8 @@
  * @source cliter/iam/permission.aurora.yaml
  */
 import { IamPermission, IamUpdatePermissionsInput } from '@api/graphql';
-import { IamGetPermissionsService, IamUpdatePermissionsService } from '@app/iam/permission';
+import { IamGetPermissionsService } from '@app/iam/permission/application/get/iam-get-permissions.service';
+import { IamUpdatePermissionsService } from '@app/iam/permission/application/update/iam-update-permissions.service';
 import { IamPermissionFieldSchema } from '@app/iam/permission/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

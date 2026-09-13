@@ -6,10 +6,8 @@ import {
   ToolsCustomFieldDefinition,
   ToolsUpdateCustomFieldDefinitionByIdInput,
 } from '@api/graphql';
-import {
-  ToolsFindCustomFieldDefinitionByIdService,
-  ToolsUpdateCustomFieldDefinitionByIdService,
-} from '@app/tools/custom-field-definition';
+import { ToolsFindCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/application/find/tools-find-custom-field-definition-by-id.service';
+import { ToolsUpdateCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/application/update/tools-update-custom-field-definition-by-id.service';
 import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain';
 import {
   ApplySchema,

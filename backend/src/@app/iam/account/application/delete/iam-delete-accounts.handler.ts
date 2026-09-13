@@ -3,7 +3,8 @@
  * @source cliter/iam/account.aurora.yaml
  */
 import { IamAccount } from '@api/graphql';
-import { IamDeleteAccountsService, IamGetAccountsService } from '@app/iam/account';
+import { IamDeleteAccountsService } from '@app/iam/account/application/delete/iam-delete-accounts.service';
+import { IamGetAccountsService } from '@app/iam/account/application/get/iam-get-accounts.service';
 import { IamAccountFieldSchema } from '@app/iam/account/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

@@ -3,7 +3,7 @@
  * @source cliter/tools/key-value.aurora.yaml
  */
 import { ToolsKeyValue } from '@api/graphql';
-import { ToolsGetKeyValuesService } from '@app/tools/key-value';
+import { ToolsGetKeyValuesService } from '@app/tools/key-value/application/get/tools-get-key-values.service';
 import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

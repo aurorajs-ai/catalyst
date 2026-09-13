@@ -3,7 +3,8 @@
  * @source cliter/tools/key-value.aurora.yaml
  */
 import { ToolsKeyValue, ToolsKeyValueTypeEnum, ToolsUpdateKeyValueByIdInput } from '@api/graphql';
-import { ToolsFindKeyValueByIdService, ToolsUpdateKeyValueByIdService } from '@app/tools/key-value';
+import { ToolsFindKeyValueByIdService } from '@app/tools/key-value/application/find/tools-find-key-value-by-id.service';
+import { ToolsUpdateKeyValueByIdService } from '@app/tools/key-value/application/update/tools-update-key-value-by-id.service';
 import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';

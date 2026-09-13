@@ -12,10 +12,8 @@
  * own account.
  */
 import { ReportingReportFavorite } from '@api/graphql';
-import {
-  ReportingDeleteReportsFavoritesService,
-  ReportingGetReportsFavoritesService,
-} from '@app/reporting/report-favorite';
+import { ReportingDeleteReportsFavoritesService } from '@app/reporting/report-favorite/application/delete/reporting-delete-reports-favorites.service';
+import { ReportingGetReportsFavoritesService } from '@app/reporting/report-favorite/application/get/reporting-get-reports-favorites.service';
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, UnauthorizedException } from '@nestjs/common';

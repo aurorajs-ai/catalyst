@@ -3,7 +3,7 @@
  * @source cliter/production-planning/product.aurora.yaml
  */
 import { ProductionPlanningProduct } from '@api/graphql';
-import { ProductionPlanningGetProductsService } from '@app/production-planning/product';
+import { ProductionPlanningGetProductsService } from '@app/production-planning/product/application/get/production-planning-get-products.service';
 import { ProductionPlanningProductFieldSchema } from '@app/production-planning/product/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

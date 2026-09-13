@@ -7,10 +7,8 @@ import {
   BillerCreateBillingPeriodService,
   BillerGetBillingPeriodsService,
 } from '@app/biller/billing-period';
-import {
-  BillerCreateBillingRunService,
-  BillerFindBillingRunByIdService,
-} from '@app/biller/billing-run';
+import { BillerCreateBillingRunService } from '@app/biller/billing-run/application/create/biller-create-billing-run.service';
+import { BillerFindBillingRunByIdService } from '@app/biller/billing-run/application/find/biller-find-billing-run-by-id.service';
 import { BillerBillingParameterReaderService } from '@app/biller/billing-run/shared';
 import { DRIZZLE_CONNECTION, HandlerMeta, uuid } from '@aurorajs.dev/core-back';
 import { BILLING_SYNC_QUEUE } from '@config/bullmq';

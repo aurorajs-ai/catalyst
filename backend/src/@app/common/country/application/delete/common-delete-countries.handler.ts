@@ -3,7 +3,8 @@
  * @source cliter/common/country.aurora.yaml
  */
 import { CommonCountry } from '@api/graphql';
-import { CommonDeleteCountriesService, CommonGetCountriesService } from '@app/common/country';
+import { CommonDeleteCountriesService } from '@app/common/country/application/delete/common-delete-countries.service';
+import { CommonGetCountriesService } from '@app/common/country/application/get/common-get-countries.service';
 import { CommonCountryFieldSchema } from '@app/common/country/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

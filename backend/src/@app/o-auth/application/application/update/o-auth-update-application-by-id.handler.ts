@@ -3,10 +3,8 @@
  * @source cliter/o-auth/application.aurora.yaml
  */
 import { OAuthApplication, OAuthUpdateApplicationByIdInput } from '@api/graphql';
-import {
-  OAuthFindApplicationByIdService,
-  OAuthUpdateApplicationByIdService,
-} from '@app/o-auth/application';
+import { OAuthFindApplicationByIdService } from '@app/o-auth/application/application/find/o-auth-find-application-by-id.service';
+import { OAuthUpdateApplicationByIdService } from '@app/o-auth/application/application/update/o-auth-update-application-by-id.service';
 import { OAuthApplicationFieldSchema } from '@app/o-auth/application/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

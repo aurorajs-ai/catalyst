@@ -30,10 +30,8 @@ import {
   BusinessPartnerPortalPartnerContact,
   IamAccount,
 } from '@api/graphql';
-import {
-  BusinessPartnerPortalCreatePartnerContactService,
-  BusinessPartnerPortalFindPartnerContactByIdService,
-} from '@app/business-partner-portal/partner-contact';
+import { BusinessPartnerPortalCreatePartnerContactService } from '@app/business-partner-portal/partner-contact/application/create/business-partner-portal-create-partner-contact.service';
+import { BusinessPartnerPortalFindPartnerContactByIdService } from '@app/business-partner-portal/partner-contact/application/find/business-partner-portal-find-partner-contact-by-id.service';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain';
 import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service';
 import { ApplySchema, DRIZZLE_CONNECTION, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';

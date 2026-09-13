@@ -3,10 +3,8 @@
  * @source cliter/dashboard/layout-item.aurora.yaml
  */
 import { DashboardCreateLayoutItemInput, DashboardLayoutItem } from '@api/graphql';
-import {
-  DashboardCreateLayoutItemService,
-  DashboardFindLayoutItemByIdService,
-} from '@app/dashboard/layout-item';
+import { DashboardCreateLayoutItemService } from '@app/dashboard/layout-item/application/create/dashboard-create-layout-item.service';
+import { DashboardFindLayoutItemByIdService } from '@app/dashboard/layout-item/application/find/dashboard-find-layout-item-by-id.service';
 import { DashboardLayoutItemFieldSchema } from '@app/dashboard/layout-item/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

@@ -3,12 +3,12 @@
  * @source cliter/biller/billing-run.aurora.yaml
  */
 import { BillerBillingRunStageStageEnum, BillerBillingRunStateEnum } from '@api/graphql';
-import { BillerFindBillingRunByIdService } from '@app/biller/billing-run';
 import {
   BillerGetBillingRunErrorsService,
   BillerUpdateBillingRunErrorsService,
 } from '@app/biller/billing-run-error';
 import { BillerUpdateAndIncrementBillingRunStagesService } from '@app/biller/billing-run-stage';
+import { BillerFindBillingRunByIdService } from '@app/biller/billing-run/application/find/biller-find-billing-run-by-id.service';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { BILLING_CUSTOMER_QUEUE } from '@config/bullmq';
 import { InjectQueue } from '@nestjs/bullmq';

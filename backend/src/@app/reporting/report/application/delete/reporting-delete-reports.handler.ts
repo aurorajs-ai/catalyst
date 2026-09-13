@@ -3,7 +3,8 @@
  * @source cliter/reporting/report.aurora.yaml
  */
 import { ReportingReport } from '@api/graphql';
-import { ReportingDeleteReportsService, ReportingGetReportsService } from '@app/reporting/report';
+import { ReportingDeleteReportsService } from '@app/reporting/report/application/delete/reporting-delete-reports.service';
+import { ReportingGetReportsService } from '@app/reporting/report/application/get/reporting-get-reports.service';
 import { ReportingReportFieldSchema } from '@app/reporting/report/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

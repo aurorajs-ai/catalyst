@@ -12,10 +12,8 @@
  * @CurrentAccount() wiring is required here.
  */
 import { BusinessPartnerPortalPartnerContact } from '@api/graphql';
-import {
-  BusinessPartnerPortalDeletePartnerContactByIdService,
-  BusinessPartnerPortalFindPartnerContactByIdService,
-} from '@app/business-partner-portal/partner-contact';
+import { BusinessPartnerPortalDeletePartnerContactByIdService } from '@app/business-partner-portal/partner-contact/application/delete/business-partner-portal-delete-partner-contact-by-id.service';
+import { BusinessPartnerPortalFindPartnerContactByIdService } from '@app/business-partner-portal/partner-contact/application/find/business-partner-portal-find-partner-contact-by-id.service';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain';
 import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service';
 import {

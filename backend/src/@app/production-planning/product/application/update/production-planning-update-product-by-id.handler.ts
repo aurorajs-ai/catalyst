@@ -3,10 +3,8 @@
  * @source cliter/production-planning/product.aurora.yaml
  */
 import { ProductionPlanningProduct, ProductionPlanningUpdateProductByIdInput } from '@api/graphql';
-import {
-  ProductionPlanningFindProductByIdService,
-  ProductionPlanningUpdateProductByIdService,
-} from '@app/production-planning/product';
+import { ProductionPlanningFindProductByIdService } from '@app/production-planning/product/application/find/production-planning-find-product-by-id.service';
+import { ProductionPlanningUpdateProductByIdService } from '@app/production-planning/product/application/update/production-planning-update-product-by-id.service';
 import { ProductionPlanningProductFieldSchema } from '@app/production-planning/product/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

@@ -4,10 +4,8 @@
  */
 import { BillerBillingRunStateEnum } from '@api/graphql';
 import { BillerDeleteBillingPeriodsService } from '@app/biller/billing-period';
-import {
-  BillerFindBillingRunByIdService,
-  BillerUpdateBillingRunByIdService,
-} from '@app/biller/billing-run';
+import { BillerFindBillingRunByIdService } from '@app/biller/billing-run/application/find/biller-find-billing-run-by-id.service';
+import { BillerUpdateBillingRunByIdService } from '@app/biller/billing-run/application/update/biller-update-billing-run-by-id.service';
 import { billerDerivePeriodBounds } from '@app/biller/billing-run/shared';
 import { BillerUpdateChargesService } from '@app/biller/charge';
 import { BillerDeleteInvoicesService, BillerGetInvoicesService } from '@app/biller/invoice';

@@ -3,10 +3,8 @@
  * @source cliter/tools/custom-field-option.aurora.yaml
  */
 import { ToolsCreateCustomFieldOptionInput, ToolsCustomFieldOption } from '@api/graphql';
-import {
-  ToolsCreateCustomFieldOptionService,
-  ToolsFindCustomFieldOptionByIdService,
-} from '@app/tools/custom-field-option';
+import { ToolsCreateCustomFieldOptionService } from '@app/tools/custom-field-option/application/create/tools-create-custom-field-option.service';
+import { ToolsFindCustomFieldOptionByIdService } from '@app/tools/custom-field-option/application/find/tools-find-custom-field-option-by-id.service';
 import { ToolsCustomFieldOptionFieldSchema } from '@app/tools/custom-field-option/domain';
 import {
   ApplySchema,
