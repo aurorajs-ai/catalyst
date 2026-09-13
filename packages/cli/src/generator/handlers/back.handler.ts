@@ -25,6 +25,7 @@ import { buildPivotSchema } from '../domain/model.js';
 import {
   getEnumProperties,
   getManyToManyRelationshipProperties,
+  getTenantProperty,
   getValueObjectsProperties,
   hasI18nProperties,
   isOperationExcluded,
@@ -122,6 +123,58 @@ export function validateMaskedPropertyNotEmbeddedI18n(
   );
 }
 
+/**
+ * add-tenant-scope-decorators, design D8: a `hasTenant: true` module whose
+ * schema declares no tenant property (`tenantId` or `tenantIds`, matched by
+ * {@link getTenantProperty}) would otherwise emit `@TenantConstraint()` /
+ * `@TenantPolicy()` with no column to scope by — a filter over a column the
+ * aggregate does not have, which is a runtime failure at best and a silently
+ * unscoped read at worst. Fail-fast, schema-first, same shape as
+ * `validateMaskedPropertyGetRawExclusion` above: a pure function over the
+ * schema, called FIRST in `generateBackModule`, so no file is written for an
+ * offending aggregate.
+ */
+export function validateTenantPropertyExists(
+  schema: import('../domain/model.js').ModuleDefinitionSchema,
+): void {
+  if (!schema.hasTenant) return;
+  if (getTenantProperty(schema.aggregateProperties ?? [])) return;
+
+  throw new Error(
+    `[tenant-property-missing ERROR] ${schema.boundedContextName}/${schema.moduleName} declares hasTenant: true but no tenant property was found (looked for 'tenantId' then 'tenantIds'). Add one of those properties to the aggregate, or set hasTenant: false, and regenerate.`,
+  );
+}
+
+/**
+ * add-tenant-scope-decorators, item A: `get-raw`'s generated signature is
+ * `(account?, sql, timezone)` — it carries NO `constraint` argument, so
+ * `@TenantConstraint()` has nothing to act on. Phase 6 therefore stripped the
+ * tenant plumbing from the get-raw resolver/controller/handler templates —
+ * correct, but it leaves a trap: a `hasTenant: true` module that does NOT
+ * exclude `getRaw` ships a completely unscoped raw-SQL read, silently.
+ *
+ * Mirrors `validateMaskedPropertyGetRawExclusion` exactly (same underlying
+ * defect class: `getRaw` bypasses a per-request enforcement mechanism that
+ * every other operation carries): a pure function over the schema, called
+ * FIRST in `generateBackModule`, so no file is written for an offending
+ * aggregate. Deliberately does NOT re-validate that the tenant property
+ * exists — {@link validateTenantPropertyExists} already aborts that case, and
+ * duplicating the check here would just produce two errors for one cause.
+ */
+export function validateTenantAwareGetRawExclusion(
+  schema: import('../domain/model.js').ModuleDefinitionSchema,
+): void {
+  if (!schema.hasTenant) return;
+
+  const tenantProperty = getTenantProperty(schema.aggregateProperties ?? []);
+  if (!tenantProperty) return;
+  if (isOperationExcluded(schema, 'getRaw')) return;
+
+  throw new Error(
+    `[tenant-get-raw ERROR] ${schema.boundedContextName}/${schema.moduleName} declares hasTenant: true (tenant column '${tenantProperty.name}') and does not exclude 'getRaw'. get-raw's generated signature carries no 'constraint' argument, so @TenantConstraint() has nothing to scope it with — the endpoint would execute caller-supplied SQL completely unscoped by tenant. Add 'getRaw' to the aggregate's excludedOperations in *.aurora.yaml, or drop hasTenant, and regenerate.`,
+  );
+}
+
 export async function generateBackModule(
   ctx: GenerationContext,
   options: { hasTestingFiles?: boolean } = {},
@@ -138,6 +191,17 @@ export async function generateBackModule(
   // strategy. Same hoisting rationale as 0 above.
   validateMaskedPropertyNotEmbeddedI18n(schema);
 
+  // 0a-2. add-tenant-scope-decorators, design D8: same hoisting rationale —
+  // a hasTenant: true module with no tenant property aborts before anything
+  // is written.
+  validateTenantPropertyExists(schema);
+
+  // 0a-3. add-tenant-scope-decorators, item A: same hoisting rationale — a
+  // hasTenant: true module that does not exclude getRaw aborts before
+  // anything is written (get-raw's signature has no constraint argument for
+  // @TenantConstraint() to scope).
+  validateTenantAwareGetRawExclusion(schema);
+
   // 0b. Judgment Day round 1 (SECURITY MEDIUM): the guards above only
   // checked `ctx.schema`. `generateAppPivotFiles`/`generateApiPivotFiles`
   // emit a FULL module from `buildPivotSchema(pivot)` — its own
@@ -152,6 +216,8 @@ export async function generateBackModule(
       const pivotSchema = buildPivotSchema(property.relationship.pivot);
       validateMaskedPropertyGetRawExclusion(pivotSchema);
       validateMaskedPropertyNotEmbeddedI18n(pivotSchema);
+      validateTenantPropertyExists(pivotSchema);
+      validateTenantAwareGetRawExclusion(pivotSchema);
     }
   }
 

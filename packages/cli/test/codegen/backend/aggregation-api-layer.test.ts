@@ -14,13 +14,26 @@
  */
 
 import { expect } from 'chai';
+import fs from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import type {
+  GenerationContext,
+  ModuleDefinitionSchema,
+} from '../../../src/generator/domain/model.js';
+
 import { PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../../../src/generator/domain/config.js';
+import { getTenantProperty } from '../../../src/generator/domain/property-filters.js';
 import {
   getTemplatesDir,
   render,
 } from '../../../src/generator/engine/template-engine.js';
+import {
+  generateBackModule,
+  validateTenantAwareGetRawExclusion,
+  validateTenantPropertyExists,
+} from '../../../src/generator/handlers/back.handler.js';
 
 const TEMPLATES_DIR = getTemplatesDir();
 
@@ -32,17 +45,33 @@ function templatePath(...segments: string[]): string {
   return path.join(TEMPLATES_DIR, ...segments);
 }
 
+// Mirrors the REAL shape of cliter/message/message.aurora.yaml (lines 36, 69):
+// two properties starting with 'tenant' — only `tenantIds` is the aggregate's
+// tenant column; `tenantRecipientIds` is unrelated (design D8, add-tenant-scope-decorators).
 const TENANT_SCHEMA = {
   aggregateName: 'MessageMessage',
   aggregateProperties: [
     { maxLength: 36, name: 'id', nullable: false, type: 'id' },
     { maxLength: 255, name: 'subject', nullable: false, type: 'varchar' },
+    { name: 'tenantIds', nullable: false, type: 'array' },
+    { name: 'tenantRecipientIds', nullable: false, type: 'array' },
   ],
   boundedContextName: 'message',
   hasOAuth: true,
   hasTenant: true,
   moduleName: 'message',
   moduleNames: 'messages',
+};
+
+// item B (add-tenant-scope-decorators): the REAL shape of
+// cliter/message/{inbox,message}.aurora.yaml — `tenantIds` is `nullable: true`.
+const NULLABLE_TENANT_SCHEMA = {
+  ...TENANT_SCHEMA,
+  aggregateProperties: [
+    { maxLength: 36, name: 'id', nullable: false, type: 'id' },
+    { maxLength: 255, name: 'subject', nullable: false, type: 'varchar' },
+    { name: 'tenantIds', nullable: true, type: 'array' },
+  ],
 };
 
 const NON_TENANT_SCHEMA = {
@@ -83,6 +112,50 @@ function assertOrder(text: string, firstToken: string, secondToken: string, cont
   expect(a, `${context}: '${firstToken}' must precede '${secondToken}'`).to.be.lessThan(b);
 }
 
+// --- fixtures for the validateTenantPropertyExists describe block (design D8) ---
+function makeTenantPropertyMissingSchema(
+  overrides: Partial<ModuleDefinitionSchema> = {},
+): ModuleDefinitionSchema {
+  return {
+    aggregateName: 'MessageMessage',
+    aggregateProperties: [
+      { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+      { maxLength: 255, name: 'subject', nullable: false, type: 'varchar' },
+    ],
+    boundedContextName: 'message',
+    excludedFiles: [],
+    excludedOperations: [],
+    hasAuditing: false,
+    hasOAuth: true,
+    hasTenant: true,
+    moduleName: 'message',
+    moduleNames: 'messages',
+    ...overrides,
+  };
+}
+
+function makeTenantPropertyMissingCtx(schema: ModuleDefinitionSchema): GenerationContext {
+  return {
+    baseDir: '',
+    flags: {},
+    lockFiles: [],
+    overwrittenFiles: [],
+    schema,
+    scope: 'back',
+  };
+}
+
+// --- fixture for the validateTenantAwareGetRawExclusion describe block (item A) ---
+function makeTenantSchemaWithGetRaw(excludedOperations: string[]): ModuleDefinitionSchema {
+  return makeTenantPropertyMissingSchema({
+    aggregateProperties: [
+      { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+      { name: 'tenantId', nullable: false, type: 'id' },
+    ],
+    excludedOperations,
+  });
+}
+
 describe('backend codegen — aggregation @api layer', () => {
   describe('count resolver', () => {
     it('injects the Count handler, exposes the Query, returns number', () => {
@@ -96,8 +169,26 @@ describe('backend codegen — aggregation @api layer', () => {
 
     it('threads tenant account into the dispatch (tenant module)', () => {
       const out = render(R_COUNT, { schema: TENANT_SCHEMA });
-      expect(out).to.contain('@TenantConstraint()');
-      expect(out).to.contain('@CurrentAccount() account: IamAccountResponse');
+      expect(out).to.contain(
+        "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+      );
+      expect(out).to.contain('@CurrentAccount() account: TenantScopedAccount');
+    });
+
+    it('imports the tenant decorator and the structural account type from the core package, never the broken paths', () => {
+      const out = render(R_COUNT, { schema: TENANT_SCHEMA });
+      expect(out).to.contain("'@aurorajs.dev/core-back'");
+      expect(out).to.not.contain('@api/iam/shared');
+      expect(out).to.not.contain('IamAccountResponse');
+    });
+
+    // item B: a nullable tenant column (the real message.aurora.yaml shape)
+    // must emit `nullable: true`, threaded through by getTenantProperty.
+    it('threads nullable: true for a nullable tenant column (the real message.aurora.yaml shape)', () => {
+      const out = render(R_COUNT, { schema: NULLABLE_TENANT_SCHEMA });
+      expect(out).to.contain(
+        "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: true })",
+      );
     });
 
     it('emits no account for a non-tenant module', () => {
@@ -105,6 +196,7 @@ describe('backend codegen — aggregation @api layer', () => {
       expect(out).to.not.contain('@CurrentAccount()');
       expect(out).to.not.contain('@TenantConstraint()');
       expect(out).to.not.contain('IamAccountResponse');
+      expect(out).to.not.contain('TenantScopedAccount');
     });
   });
 
@@ -121,6 +213,19 @@ describe('backend codegen — aggregation @api layer', () => {
       const out = render(R_SUM, { schema: TENANT_SCHEMA });
       assertOrder(out, 'field,', 'account,', 'sum tenant dispatch');
     });
+
+    it('carries accountIndex/constraintIndex shifted by the field argument — DIFFERENT from count', () => {
+      const out = render(R_SUM, { schema: TENANT_SCHEMA });
+      expect(out).to.contain(
+        "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+      );
+      // count's signature has no leading `field` arg, so its indices are NOT
+      // the same as sum's — pin both so a regression collapsing them to a
+      // single shared default would fail here.
+      const countOut = render(R_COUNT, { schema: TENANT_SCHEMA });
+      expect(countOut).to.contain('accountIndex: 0, constraintIndex: 2');
+      expect(out).to.not.contain('accountIndex: 0, constraintIndex: 2');
+    });
   });
 
   describe('controllers', () => {
@@ -130,11 +235,29 @@ describe('backend codegen — aggregation @api layer', () => {
       expect(out).to.contain('private readonly handler: IamCountTagHandler');
     });
 
+    it('tenant-aware count controller imports from the core package and carries the decorator arguments', () => {
+      const out = render(C_COUNT, { schema: TENANT_SCHEMA });
+      expect(out).to.contain("'@aurorajs.dev/core-back'");
+      expect(out).to.not.contain('@api/iam/shared');
+      expect(out).to.not.contain('IamAccountResponse');
+      expect(out).to.contain(
+        "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+      );
+      expect(out).to.contain('@CurrentAccount() account: TenantScopedAccount');
+    });
+
     it('sum controller takes a body field and dispatches it first', () => {
       const out = render(C_SUM, { schema: NON_TENANT_SCHEMA });
       expect(out).to.contain("@Controller('iam/tag/sum')");
       expect(out).to.contain("@Body('field') field: string");
       assertOrder(out, 'this.handler.main(', 'field,', 'sum controller dispatch');
+    });
+
+    it('tenant-aware sum controller carries indices shifted by field, DIFFERENT from count', () => {
+      const out = render(C_SUM, { schema: TENANT_SCHEMA });
+      expect(out).to.contain(
+        "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+      );
     });
   });
 
@@ -153,7 +276,8 @@ describe('backend codegen — aggregation @api layer', () => {
 
       it(`${label} handler adds account AFTER column for a tenant module`, () => {
         const out = render(tpl, { schema: TENANT_SCHEMA });
-        assertOrder(out, 'column: string,', 'account: IamAccountResponse', `${label} handler param order`);
+        assertOrder(out, 'column: string,', 'account: TenantScopedAccount', `${label} handler param order`);
+        expect(out).to.not.contain('IamAccountResponse');
         // account is NOT forwarded to the service
         expect(out).to.not.contain(`this.${svc.replace('Service', '')}Service.main(\n      column,\n      account`);
       });
@@ -194,6 +318,183 @@ describe('backend codegen — aggregation @api layer', () => {
       expect(out).to.not.contain('IamCountTagResolver');
       expect(out).to.not.contain('IamCountTagController');
       expect(out).to.contain('IamSumTagResolver');
+    });
+  });
+
+  // design D8 (add-tenant-scope-decorators): the generator resolves the
+  // aggregate's tenant column by EXACT name, never by prefix.
+  describe('getTenantProperty — tenant property resolution (design D8)', () => {
+    it('resolves a scalar tenantId (type: id) with the scalar shape', () => {
+      const result = getTenantProperty([
+        { name: 'id', nullable: false, type: 'id' },
+        { name: 'tenantId', nullable: false, type: 'id' },
+      ]);
+      expect(result).to.deep.equal({ isArray: false, name: 'tenantId', nullable: false });
+    });
+
+    it('resolves an array tenantIds (type: array) with the multi-valued shape', () => {
+      const result = getTenantProperty([
+        { name: 'id', nullable: false, type: 'id' },
+        { name: 'tenantIds', nullable: false, type: 'array' },
+      ]);
+      expect(result).to.deep.equal({ isArray: true, name: 'tenantIds', nullable: false });
+    });
+
+    it('resolves tenantIds, NOT tenantRecipientIds, when both are declared (the real message.aurora.yaml shape)', () => {
+      const result = getTenantProperty([
+        { name: 'id', nullable: false, type: 'id' },
+        { name: 'tenantIds', nullable: false, type: 'array' },
+        { name: 'tenantRecipientIds', nullable: false, type: 'array' },
+      ]);
+      expect(result).to.deep.equal({ isArray: true, name: 'tenantIds', nullable: false });
+    });
+
+    it('resolves to undefined when no tenant property is declared', () => {
+      const result = getTenantProperty([
+        { name: 'id', nullable: false, type: 'id' },
+        { name: 'name', nullable: false, type: 'varchar' },
+      ]);
+      expect(result).to.equal(undefined);
+    });
+
+    // item B: cliter/message/{inbox,message}.aurora.yaml both declare
+    // `tenantIds` as `nullable: true` — the real shape design.md D4 claimed
+    // did not exist. The generator must surface that flag, not silently drop it.
+    it('resolves nullable: true for a nullable tenant column (the real message/inbox.aurora.yaml shape)', () => {
+      const result = getTenantProperty([
+        { name: 'id', nullable: false, type: 'id' },
+        { name: 'tenantIds', nullable: true, type: 'array' },
+      ]);
+      expect(result).to.deep.equal({ isArray: true, name: 'tenantIds', nullable: true });
+    });
+
+    it('resolves nullable: false for a non-nullable scalar tenant column', () => {
+      const result = getTenantProperty([
+        { name: 'id', nullable: false, type: 'id' },
+        { name: 'tenantId', nullable: false, type: 'id' },
+      ]);
+      expect(result).to.deep.equal({ isArray: false, name: 'tenantId', nullable: false });
+    });
+  });
+
+  // design D8: the abort lives in the generation step that composes template
+  // data (back.handler.ts), NEVER inside property-filters.ts — a file of pure
+  // predicates must never throw mid-render.
+  describe('validateTenantPropertyExists — hasTenant with no tenant property aborts (design D8)', () => {
+    it('throws, naming the bounded context, module and expected property, when hasTenant is true and no tenant property is declared', () => {
+      const schema = makeTenantPropertyMissingSchema();
+      expect(() => validateTenantPropertyExists(schema)).to.throw(/message\/message/);
+      expect(() => validateTenantPropertyExists(schema)).to.throw(/tenantId/);
+    });
+
+    it('does NOT throw when hasTenant is true and tenantId is declared', () => {
+      const schema = makeTenantPropertyMissingSchema({
+        aggregateProperties: [
+          { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+          { name: 'tenantId', nullable: false, type: 'id' },
+        ],
+      });
+      expect(() => validateTenantPropertyExists(schema)).to.not.throw();
+    });
+
+    it('does NOT throw when hasTenant is false regardless of properties', () => {
+      const schema = makeTenantPropertyMissingSchema({ hasTenant: false });
+      expect(() => validateTenantPropertyExists(schema)).to.not.throw();
+    });
+
+    describe('generateBackModule — the abort runs BEFORE any file is written', () => {
+      let tempDir: string;
+      let originalCwd: string;
+
+      beforeEach(() => {
+        originalCwd = process.cwd();
+        tempDir = fs.mkdtempSync(path.join(tmpdir(), 'aurora-back-module-tenant-property-missing-'));
+        process.chdir(tempDir);
+      });
+
+      afterEach(() => {
+        process.chdir(originalCwd);
+        fs.rmSync(tempDir, { force: true, recursive: true });
+      });
+
+      it('throws AND writes no @app files for a hasTenant: true module with no tenant property', async () => {
+        const schema = makeTenantPropertyMissingSchema();
+
+        let thrown: Error | undefined;
+        try {
+          await generateBackModule(makeTenantPropertyMissingCtx(schema));
+        } catch (error) {
+          thrown = error as Error;
+        }
+
+        expect(thrown, 'generateBackModule must throw for hasTenant: true with no tenant property').to.exist;
+        expect(thrown!.message).to.match(/message\/message/);
+        expect(fs.existsSync(path.join('src', '@app'))).to.equal(false);
+      });
+    });
+  });
+
+  // add-tenant-scope-decorators, item A: get-raw's generated signature is
+  // `(account?, sql, timezone)` — no `constraint` argument — so phase 6
+  // stripped the tenant plumbing from the get-raw templates. A `hasTenant: true`
+  // module that does NOT exclude `getRaw` would therefore ship a completely
+  // unscoped raw-SQL read. Mirrors `validateMaskedPropertyGetRawExclusion`
+  // exactly: a pure function over the schema, called BEFORE any file is written.
+  describe('validateTenantAwareGetRawExclusion — hasTenant with getRaw not excluded aborts', () => {
+    it('throws, naming the bounded context, module and tenant column, when hasTenant is true, a tenant property is declared, and getRaw is NOT excluded', () => {
+      const schema = makeTenantSchemaWithGetRaw([]);
+      expect(() => validateTenantAwareGetRawExclusion(schema)).to.throw(/message\/message/);
+      expect(() => validateTenantAwareGetRawExclusion(schema)).to.throw(/tenantId/);
+      expect(() => validateTenantAwareGetRawExclusion(schema)).to.throw(/getRaw/);
+    });
+
+    it('does NOT throw when getRaw IS excluded', () => {
+      const schema = makeTenantSchemaWithGetRaw(['getRaw']);
+      expect(() => validateTenantAwareGetRawExclusion(schema)).to.not.throw();
+    });
+
+    it('does NOT throw when hasTenant is false regardless of getRaw exclusion', () => {
+      const schema = makeTenantPropertyMissingSchema({
+        excludedOperations: [],
+        hasTenant: false,
+      });
+      expect(() => validateTenantAwareGetRawExclusion(schema)).to.not.throw();
+    });
+
+    it('does NOT throw when hasTenant is true but no tenant property is declared (validateTenantPropertyExists already covers that abort)', () => {
+      const schema = makeTenantPropertyMissingSchema({ excludedOperations: [] });
+      expect(() => validateTenantAwareGetRawExclusion(schema)).to.not.throw();
+    });
+
+    describe('generateBackModule — the abort runs BEFORE any file is written', () => {
+      let tempDir: string;
+      let originalCwd: string;
+
+      beforeEach(() => {
+        originalCwd = process.cwd();
+        tempDir = fs.mkdtempSync(path.join(tmpdir(), 'aurora-back-module-tenant-getraw-'));
+        process.chdir(tempDir);
+      });
+
+      afterEach(() => {
+        process.chdir(originalCwd);
+        fs.rmSync(tempDir, { force: true, recursive: true });
+      });
+
+      it('throws AND writes no @app files for a hasTenant: true module with a tenant property that does not exclude getRaw', async () => {
+        const schema = makeTenantSchemaWithGetRaw([]);
+
+        let thrown: Error | undefined;
+        try {
+          await generateBackModule(makeTenantPropertyMissingCtx(schema));
+        } catch (error) {
+          thrown = error as Error;
+        }
+
+        expect(thrown, 'generateBackModule must throw for hasTenant: true with getRaw not excluded').to.exist;
+        expect(thrown!.message).to.match(/message\/message/);
+        expect(fs.existsSync(path.join('src', '@app'))).to.equal(false);
+      });
     });
   });
 });

@@ -216,6 +216,50 @@ export const getPrimaryKeyProperties = (props: Property[]): Property[] =>
     ?.filter((p) => p.primaryKey)
     .filter((p, i, arr) => arr.findIndex((o) => o.name === p.name) === i);
 
+/** The aggregate's tenant-scoping column, as resolved by {@link getTenantProperty}. */
+export interface TenantProperty {
+  /** Whether the column holds a SET of tenants (`overlap`) vs a single value (`in`). */
+  isArray: boolean;
+  /** The property's declared name — `tenantId` or `tenantIds`. */
+  name: string;
+  /** Whether the column is nullable (item B, add-tenant-scope-decorators). A NULL tenant
+   * value means "visible to all tenants" — `@TenantConstraint({ nullable: true })` emits the
+   * `isNull`-guarded disjunction instead of the bare predicate. */
+  nullable: boolean;
+}
+
+/**
+ * Resolves a `hasTenant: true` aggregate's tenant-scoping property (design D8,
+ * add-tenant-scope-decorators). Matches by EXACT name, `tenantId` checked
+ * BEFORE `tenantIds` — never by prefix: `cliter/message/message.aurora.yaml`
+ * declares both `tenantIds` and `tenantRecipientIds`, and a prefix match would
+ * resolve non-deterministically to whichever the schema happened to list
+ * first, silently scoping the whole aggregate by the wrong column.
+ *
+ * The shape (`isArray`) is read from the property's declared `type`, never
+ * guessed from its name — `type: 'array'` is the only signal.
+ *
+ * Returns `undefined` when neither name is declared; the CALLER (the
+ * generation step that composes template data, not this file) is responsible
+ * for aborting when a `hasTenant: true` module resolves nothing here — a file
+ * of pure predicates must never throw mid-render.
+ */
+export function getTenantProperty(props: Property[]): TenantProperty | undefined {
+  const byName = (name: string) => props?.find((p) => p.name === name);
+
+  const scalar = byName('tenantId');
+  if (scalar) {
+    return { isArray: scalar.type === 'array', name: scalar.name, nullable: Boolean(scalar.nullable) };
+  }
+
+  const multi = byName('tenantIds');
+  if (multi) {
+    return { isArray: multi.type === 'array', name: multi.name, nullable: Boolean(multi.nullable) };
+  }
+
+  return undefined;
+}
+
 export const getValueObjectsProperties = (props: Property[]): Property[] =>
   props
     ?.filter((p) => excludeOneToMany(p))

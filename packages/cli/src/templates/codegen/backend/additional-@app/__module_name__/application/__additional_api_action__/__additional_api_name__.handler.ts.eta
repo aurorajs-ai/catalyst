@@ -31,7 +31,7 @@
   }
 
   if (it.schema.hasTenant) {
-    importsArray.push({ items: 'IamAccountResponse', path: it.config.APP_CONTAINER + '/iam/account' });
+    importsArray.push({ items: 'TenantScopedAccount', path: it.config.AURORA_CORE_BACK });
   }
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
@@ -44,14 +44,14 @@ export class <%= apiClass %>Handler
   async main(
 <% if (isQuery) { -%>
 <% if (it.schema.hasTenant) { -%>
-    account: IamAccountResponse,
+    account: TenantScopedAccount,
 <% } -%>
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
 <% } else { -%>
     payload: <%= bcPascal %>Update<%= modPascal %>ByIdInput | <%= bcPascal %>Update<%= modPascal %>ByIdDto,
 <% if (it.schema.hasTenant) { -%>
-    account: IamAccountResponse,
+    account: TenantScopedAccount,
 <% } -%>
     constraint?: QueryStatement,
 <% } -%>

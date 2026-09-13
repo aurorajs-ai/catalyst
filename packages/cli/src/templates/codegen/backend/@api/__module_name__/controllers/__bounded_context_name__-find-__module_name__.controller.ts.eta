@@ -22,12 +22,11 @@
     },
   ];
 _%>
+<%_
+  const tenantProperty = it.schema.hasTenant ? it.filters.getTenantProperty(it.schema.aggregateProperties ?? []) : undefined;
+_%>
 <% if (it.schema.hasTenant) { -%>
-<%_ importsArray.push(
-  { items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` },
-  { items: 'TenantConstraint', path: `${it.config.API_CONTAINER}/iam/shared` },
-  { items: 'CurrentAccount', path: it.config.AURORA_CORE_BACK },
-); _%>
+<%_ importsArray.push({ items: ['CurrentAccount', 'TenantConstraint', 'TenantScopedAccount'], path: it.config.AURORA_CORE_BACK }); _%>
 <% } -%>
 <% if (it.schema.hasOAuth) { -%>
 <%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
@@ -51,11 +50,11 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.
   @ApiBody({ type: Object })
   @ApiQuery({ name: 'query', type: Object })
   <% if (it.schema.hasTenant) { -%>
-  @TenantConstraint()
+  @TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, nullable: <%= tenantProperty.nullable %> })
   <% } -%>
   async main(
     <% if (it.schema.hasTenant) { -%>
-    @CurrentAccount() account: IamAccountResponse,
+    @CurrentAccount() account: TenantScopedAccount,
     <% } -%>
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,

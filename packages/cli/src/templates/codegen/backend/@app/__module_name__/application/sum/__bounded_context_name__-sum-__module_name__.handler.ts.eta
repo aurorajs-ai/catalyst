@@ -13,7 +13,7 @@
   ];
 _%>
 <% if (it.schema.hasTenant) { -%>
-<%_ importsArray.push({ items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` }); _%>
+<%_ importsArray.push({ items: 'TenantScopedAccount', path: it.config.AURORA_CORE_BACK }); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
@@ -26,7 +26,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sum<%= it.f
   async main(
     column: string,
     <% if (it.schema.hasTenant) { -%>
-    account: IamAccountResponse,
+    account: TenantScopedAccount,
     <% } -%>
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,

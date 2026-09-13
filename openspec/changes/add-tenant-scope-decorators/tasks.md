@@ -61,6 +61,15 @@
 - [x] 2.4 Verify the mutation-sensitivity of the suite by hand: temporarily change the implementation to
       `_.merge` into the caller's constraint, confirm case (c) FAILS, then revert. A test that passes with
       the bug reinstated is TDD theater and must be fixed before moving on.
+- [x] 2.5 **RED → GREEN** — the nullable tenant column branch (item B, corrects D4's false "no
+      `hasTenant` aggregate has a nullable column" claim — `cliter/message/{inbox,message}.aurora.yaml`
+      both declare `tenantIds` with `nullable: true`). Add failing cases to
+      `tenant-constraint.decorator.spec.ts`: scalar nullable → `{ or: [{isNull:true},{in:dTenants}] }`;
+      multi-valued nullable → `{ or: [{isNull:true},{overlap:dTenants}] }`; non-nullable columns keep the
+      bare predicate (regression guard); the nullable branch composes under the outer AND, disjunction
+      included. SEE them fail, then add the `nullable` option (default `false`) to `TenantConstraint` and
+      implement the branch matching `ReportTenantScoper.buildPredicate`'s semantics (NULL = visible to all
+      tenants). Verify green with `pnpm --filter core-back test`.
 
 ## 3. `TenantPolicy` — red → green → refactor (→ AC 1)
 
@@ -93,7 +102,7 @@
 
 ## 5. Generator — tenant property resolution and the loud failure (→ AC 2)
 
-- [ ] 5.1 **RED** — Add failing tests under `packages/cli/test/codegen/backend/` for the new pure predicate
+- [x] 5.1 **RED** — Add failing tests under `packages/cli/test/codegen/backend/` for the new pure predicate
       in `packages/cli/src/generator/domain/property-filters.ts`: (a) a schema with `tenantId` of
       `type: id` resolves that property with the scalar shape; (b) a schema with `tenantIds` of
       `type: array` resolves it with the multi-valued shape; (c) **a schema with BOTH `tenantIds` and
@@ -101,42 +110,60 @@
       `cliter/message/message.aurora.yaml` (lines 36 and 69) and the case a prefix match gets wrong
       (design D8); (d) a schema with no tenant property resolves to nothing. SEE them fail with
       `pnpm cli:test`.
-- [ ] 5.2 **GREEN** — Implement the predicate as one more pure arrow export in `property-filters.ts`,
+- [x] 5.2 **GREEN** — Implement the predicate as one more pure arrow export in `property-filters.ts`,
       matching by EXACT name (`tenantId` then `tenantIds`) and reading the shape from the declared `type`.
       Verify 5.1 goes green.
-- [ ] 5.3 **RED** — Add a failing test that generating a `hasTenant: true` schema with NO tenant property
+- [x] 5.3 **RED** — Add a failing test that generating a `hasTenant: true` schema with NO tenant property
       ABORTS with an error naming the bounded context, the module and the expected property, and that no
       file is written. SEE it fail.
-- [ ] 5.4 **GREEN** — Implement the abort in the generation step that composes template data, BEFORE any
+- [x] 5.4 **GREEN** — Implement the abort in the generation step that composes template data, BEFORE any
       file is written — NOT inside `property-filters.ts`, which must stay a file of pure predicates
       (design D8). Verify 5.3 goes green and that 5.1's cases still pass.
-- [ ] 5.5 Verify the abort does not break the two schemas that declare the flag today: confirm
+- [x] 5.5 Verify the abort does not break the two schemas that declare the flag today: confirm
       `cliter/message/inbox.aurora.yaml` and `cliter/message/message.aurora.yaml` both resolve a tenant
       property under the new predicate (both declare `tenantIds`, `type: array`).
+- [x] 5.6 **RED → GREEN** (item A) — `getRaw`'s generated signature (`account?, sql, timezone`) carries no
+      `constraint` argument, so `@TenantConstraint()` has nothing to scope it with; a `hasTenant: true`
+      module that does not exclude `getRaw` would ship a completely unscoped raw-SQL read. Add a failing
+      test (mirroring `validateMaskedPropertyGetRawExclusion`) that generating such a schema ABORTS naming
+      the bounded context, module and tenant column, and writes no file; SEE it fail, then implement
+      `validateTenantAwareGetRawExclusion` in `back.handler.ts`, called both on the top-level schema and on
+      every many-to-many pivot. Verify green with `pnpm cli:test`. Measured: `cliter/message/inbox.aurora.yaml`,
+      `cliter/message/message.aurora.yaml` and `cliter/business-partner-portal/partner-contact.aurora.yaml`
+      (not yet `hasTenant: true`) already exclude `getRaw` — the guard is preventive, not corrective.
+      Added the matching ADDED requirement + scenarios to
+      `specs/backend-module-generator/spec.md`.
 
 ## 6. Generator — the 32 templates and the specifier assertion (→ AC 2)
 
-- [ ] 6.1 **RED** — In the EXISTING suite `packages/cli/test/codegen/backend/aggregation-api-layer.test.ts`,
+- [x] 6.1 **RED** — In the EXISTING suite `packages/cli/test/codegen/backend/aggregation-api-layer.test.ts`,
       add a plain string assertion that a `hasTenant: true` render's import specifier equals
       `'@aurorajs.dev/core-back'`, plus assertions that the render contains neither `@api/iam/shared` nor
       `IamAccountResponse`. SEE them fail. Do NOT introduce a new test file, category, runner, typecheck
       harness or module-resolution machinery — that would be a new architectural artifact and it does not
       have consent (design D9).
-- [ ] 6.2 **RED** — Add assertions that the emitted `@TenantConstraint(...)` and `@TenantPolicy(...)` carry
+- [x] 6.2 **RED** — Add assertions that the emitted `@TenantConstraint(...)` and `@TenantPolicy(...)` carry
       the measured arguments — the tenant property name, the shape, and the positional indices of the very
       signature emitted beside them — and that `count` and `sum` emit DIFFERENT indices, since their
       signatures differ. SEE them fail.
-- [ ] 6.3 **GREEN** — Edit all 32 `.eta` templates under
+- [x] 6.3 **GREEN** — Edit all 32 `.eta` templates under
       `packages/cli/src/templates/codegen/backend/@api/__module_name__/{resolvers,controllers}/`: point the
       three pushed imports at `${it.config.AURORA_CORE_BACK}`, replace the `IamAccountResponse` parameter
       type with the structural account type, and emit the decorator arguments from `it.filters` +
       `it.schema.aggregateProperties`. Verify 6.1 and 6.2 go green with `pnpm cli:test`.
-- [ ] 6.4 Verify EXHAUSTIVELY, not just over the endpoints the suite renders: grep the whole
+- [x] 6.4 Verify EXHAUSTIVELY, not just over the endpoints the suite renders: grep the whole
       `packages/cli/src/templates/` tree for `@api/iam/shared` and for `IamAccountResponse` and confirm
       ZERO matches. The suite covers the endpoints it renders; this covers all 32 files, and its absence is
       precisely how the defect survived (design "Risks").
-- [ ] 6.5 Run `pnpm cli:build` and verify the built binary is the one a later `catalyst generate` will use,
+- [x] 6.5 Run `pnpm cli:build` and verify the built binary is the one a later `catalyst generate` will use,
       so phase 7 regenerates with the fixed templates and not with a stale build.
+- [x] 6.6 (item B) Thread the nullable branch through the generator: `getTenantProperty` surfaces the
+      resolved property's `nullable` flag (`TenantProperty.nullable`), and all 22 `@TenantConstraint(...)`
+      call sites across the `.eta` templates (resolvers + controllers + the two `additional-@api`
+      templates) emit it as an explicit `nullable: <%= tenantProperty.nullable %>` argument —
+      `@TenantPolicy(...)` is untouched (it validates a write payload's tenant value, not a nullable read
+      column). Added assertions to the existing `aggregation-api-layer.test.ts` (no new test file).
+      Verified with `pnpm cli:test`, then rebuilt `pnpm --filter core-back build` and `pnpm cli:build`.
 
 ## 7. First consumer — flip `hasTenant`, regenerate, reconcile (→ AC 2)
 

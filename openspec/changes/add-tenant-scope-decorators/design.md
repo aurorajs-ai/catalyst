@@ -50,9 +50,9 @@ See `proposal.md` — Why, for the motivation. The design-relevant state:
 - `AccountConstraint` / `AccountPolicy`. They scope by `account.id`, not by tenant, and no template
   emits them. Deferred deliberately; the reason is that porting an unused decorator adds a surface
   nobody exercises, which is how the current defect stayed invisible for so long.
-- A nullable tenant column. Every tenant column in this repo is `notNull` except
-  `reporting/report.tenant_id`, and `reporting/report` is not `hasTenant`. Deferred with a named entry
-  point (D4).
+- ~~A nullable tenant column~~ — no longer a non-goal: `cliter/message/inbox.aurora.yaml` and
+  `cliter/message/message.aurora.yaml` both declare a nullable `tenantIds`, so the branch is now
+  IMPLEMENTED (see D4).
 - Enforcement below the transport layer (D6 — rejected, not deferred).
 - Typechecking the generated output in CI (D9 — deferred follow-up, explicitly not work in this change).
 - Any frontend, migration or Drizzle schema change.
@@ -131,13 +131,19 @@ same thing in one node, is what the DSL offers (`operator.ts`), and removes the 
 made D3's lodash bug possible in the first place. Removing the array does not make `_.merge` safe — D3
 stands on its own — but it does mean the emitted statement has no array for a future merge to corrupt.
 
-**Nullable tenant column — deliberately not handled.** The first consumer's column is `notNull`
-(`business-partner-portal-drizzle-partner-contact.schema.ts:22`), and no `hasTenant` aggregate has a
-nullable one. If one ever appears, the shape to express is `{ or: [ { prop: { isNull: true } },
-<tenant predicate> ] }` — the DSL has `isNull`, and `ReportTenantScoper.buildPredicate` shows the same
-three-case decision in SQL. Adding the branch now would be an untested path guarding a case that does
-not exist (HR-MODES-001's "por si acaso" smell, in the mode where the rule's advice is "fix it in the
-generator", which is what this whole change does).
+**Nullable tenant column — IMPLEMENTED.** The first consumer's column is `notNull`
+(`business-partner-portal-drizzle-partner-contact.schema.ts:22`), but two OTHER `hasTenant` aggregates
+already declare a nullable one: `cliter/message/inbox.aurora.yaml:36` and
+`cliter/message/message.aurora.yaml:40` both declare `tenantIds` with `nullable: true`. Without a branch,
+`NULL && ARRAY[...]` (and `NULL IN (...)`) evaluate to NULL in Postgres, not true, so every row with a
+NULL tenant column would become invisible to every caller — silent data hiding, not a leak, but wrong.
+`@TenantConstraint` therefore accepts a `nullable` option (default `false`, preserving the bare predicate
+for every non-nullable column) and, when set, emits `{ or: [ { prop: { isNull: true } }, <tenant
+predicate> ] }` — the same semantics `ReportTenantScoper.buildPredicate` already implements at
+`backend/src/@aurora/modules/report-engine/report-tenant.scoper.ts:93-98,110-112` (NULL means "visible to
+all tenants", a global record). `getTenantProperty` surfaces the column's `nullable` flag and every
+template that emits `@TenantConstraint(...)` passes it through as an explicit argument, matching D5's
+"the generator always emits explicitly" rule.
 
 ### D5 — Explicit positional indices, measured by the generator; the defaults are chosen from the real signatures
 

@@ -95,6 +95,34 @@ non-existent column is a runtime failure at best and a silently unscoped read at
 - **WHEN** generation runs
 - **THEN** generation SHALL complete and the emitted decorators SHALL name that property
 
+### Requirement: A tenant-scoped module that does not exclude `getRaw` fails generation loudly
+
+`getRaw`'s generated signature carries no `constraint` argument, so `@TenantConstraint()` has nothing
+to scope it with — the endpoint would execute caller-supplied SQL completely unscoped by tenant.
+Generation SHALL abort with a named error when a module declares `hasTenant: true`, resolves a tenant
+property, and does NOT list `getRaw` in its `excludedOperations`. The error SHALL identify the bounded
+context, the module, and the tenant column. Generation SHALL NOT emit the `getRaw` vertical unscoped,
+and SHALL NOT silently drop tenant scoping from it.
+
+This abort is independent of, and runs alongside, the "no tenant property" abort above: a module with
+no tenant property at all is caught by that requirement first; a module that resolves a tenant property
+but forgets to exclude `getRaw` is caught by this one.
+
+#### Scenario: hasTenant with getRaw not excluded aborts
+
+- **GIVEN** a module schema declaring `hasTenant: true`, a resolved tenant property, and an
+  `excludedOperations` list that does NOT contain `getRaw`
+- **WHEN** generation runs for that module
+- **THEN** generation SHALL abort with an error naming the bounded context, the module, and the tenant
+  column
+- **AND** no resolver, controller or handler file SHALL be written for that module
+
+#### Scenario: hasTenant with getRaw excluded proceeds
+
+- **GIVEN** the same module with `getRaw` listed in `excludedOperations`
+- **WHEN** generation runs
+- **THEN** generation SHALL complete and no `getRaw` vertical SHALL be emitted for that module
+
 ## MODIFIED Requirements
 
 ### Requirement: Tenant-aware write endpoints emit payload-first argument order
