@@ -21,5 +21,9 @@ __exportStar(require("./emit-event.decorator"), exports);
 __exportStar(require("./gql-headers.decorator"), exports);
 __exportStar(require("./gql-request.decorator"), exports);
 __exportStar(require("./permissions.decorator"), exports);
+__exportStar(require("./tenant-constraint.decorator"), exports);
+__exportStar(require("./tenant-policy.decorator"), exports);
+__exportStar(require("./tenant-scope-account"), exports);
+__exportStar(require("./tenant-scope.errors"), exports);
 __exportStar(require("./timezone.decorator"), exports);
 //# sourceMappingURL=index.js.map
