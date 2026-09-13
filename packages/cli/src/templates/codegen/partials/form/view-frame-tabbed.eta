@@ -126,6 +126,7 @@ _%>
 <% } -%>
 <% if (ccIsEmbeddedI18n) { -%>
         [editLang]="editLang()"
+        [transportMode]="effectiveMode()"
 <% } -%>
 <%_
   // Manager-pattern (grid-multi) widgets render OUTSIDE the form as their

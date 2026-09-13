@@ -94,12 +94,14 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
       });
     });
 
-    it('emits disabled() on the createOnly path, conditioned on edit mode', () => {
+    it('emits disabled() on the createOnly path, conditioned on the transport mode (falling back to route mode)', () => {
       withFixturesCwd(() => {
         const schema = loadSchema('iam', 'create-only-widget');
         const out = render(TEMPLATE_FORM, buildTemplateData(schema));
 
-        expect(out).to.include("disabled(path.code, { when: () => this.mode() === 'edit' });");
+        expect(out).to.include(
+          "disabled(path.code, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });",
+        );
       });
     });
 
@@ -118,10 +120,15 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
         const out = render(TEMPLATE_FORM, buildTemplateData(schema));
 
         // The emitted submit() destructures `code` out of the model and
-        // conditions its re-inclusion on the runtime mode — never sets it
-        // to null/undefined explicitly.
+        // conditions its re-inclusion on the transport mode (falling back
+        // to the route mode) — never sets it to null/undefined explicitly.
+        // Scoped to the payload branch itself (not a substring already
+        // proven elsewhere by the disabled() assertion above), so deleting
+        // this branch would fail the test even if disabled() still matched.
         expect(out).to.match(/const \{ code, \.\.\.\w+ \} = this\.model\(\);/);
-        expect(out).to.include("this.mode() === 'edit'");
+        expect(out).to.match(
+          /this\.save\.emit\(\(\(this\.transportMode\(\) \?\? this\.mode\(\)\) === 'edit' \? \w+ : this\.model\(\)\)/,
+        );
       });
     });
   });
@@ -132,9 +139,53 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
         const schema = loadSchema('iam', 'create-only-widget');
         const out = render(TEMPLATE_FORM_EMBED, buildTemplateData(schema));
 
-        expect(out).to.include("disabled(path.code, { when: () => this.mode() === 'edit' });");
+        expect(out).to.include(
+          "disabled(path.code, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });",
+        );
         expect(out).to.match(/const \{ code, \.\.\.\w+ \} = this\.model\(\);/);
-        expect(out).to.include("this.mode() === 'edit'");
+        expect(out).to.match(
+          /\.\.\.\(\(this\.transportMode\(\) \?\? this\.mode\(\)\) === 'edit' \? \w+ : this\.model\(\)\),/,
+        );
+      });
+    });
+  });
+
+  describe('embedded-i18n aggregate with a SEPARATE createOnly property — transport mode diverges from route mode', () => {
+    // Fixture: `iam/create-only-embedded-i18n` — embedded `isI18n` field
+    // (`name`) plus an unrelated non-i18n `createOnly` field (`code`).
+    // Creating the FIRST translation of an existing row travels as an
+    // UPDATE even though the route mode is 'new' (see
+    // __module_name__-detail.component.ts.eta's `effectiveMode` and
+    // view-frame.eta's `[transportMode]` binding) — the form must gate the
+    // createOnly omission on that transport signal, never on the route
+    // mode alone, or the update mutation receives a key its input no
+    // longer declares.
+    it('declares an optional transportMode input distinct from the required route mode', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'create-only-embedded-i18n');
+        const out = render(TEMPLATE_FORM, buildTemplateData(schema));
+
+        expect(out).to.include("readonly mode = input.required<'new' | 'edit'>();");
+        expect(out).to.include("readonly transportMode = input<'new' | 'edit'>();");
+      });
+    });
+
+    it('gates both the disabled() call and the payload omission on transportMode, falling back to mode()', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'create-only-embedded-i18n');
+        const out = render(TEMPLATE_FORM, buildTemplateData(schema));
+
+        expect(out).to.include(
+          "disabled(path.code, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });",
+        );
+        // The createOnly field is also NOT i18n itself, so its omission is
+        // decided on the createOnlyNonI18nFields branch (rest, not the
+        // model directly) — pin that branch specifically, since the
+        // embedded-i18n branch of submit() differs textually from the
+        // plain-aggregate branch asserted above.
+        expect(out).to.match(
+          /\.\.\.\(\(this\.transportMode\(\) \?\? this\.mode\(\)\) === 'edit' \? createOnlyRest : rest\),/,
+        );
       });
     });
   });

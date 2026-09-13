@@ -187,9 +187,13 @@ current major line, in both places the flag travels through:
   normalizes it to `readOnly` in memory and emits ONE deprecation warning naming the file and the
   property. Declaring BOTH spellings on one property is a load-time error.
 - **`core-back` runtime.** The emitted `*.field-schema.ts` may still carry the old key (an
-  un-regenerated project, or a hand-edited file). `sanitizeRecord` reads the effective value as
-  `field.readOnly ?? field.readonly`, and the first time the alias is used for a given field path it
-  emits ONE deduplicated `console.warn`.
+  un-regenerated project, or a hand-edited file). When only one spelling is present, `sanitizeRecord`
+  reads that one as the effective value, and the first time the alias is used ALONE for a given field
+  path it emits ONE deduplicated `console.warn`. When a hand-edited entry declares BOTH spellings
+  (the loader always rejects this — see above — so it can only happen outside the loader), the
+  runtime does NOT pick the canonical spelling unconditionally: it applies the STRICTER value
+  (`true` wins if either spelling says `true`), with its own separate one-per-field-path warning
+  naming the resolved value.
 
 `readonly` is removed in `core-back@3.0.0` and in the next CLI major — never in a minor or a patch.
 The removal target is recorded in three places: here, in

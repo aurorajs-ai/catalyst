@@ -309,6 +309,13 @@ export class <%= modPascal %>FormEmbedComponent {
   // inputs
   readonly initial = input<<%= aggregate %> | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
+  // createOnly (add-create-only-property-semantics): same rationale as the
+  // standalone form (see __module_name__-form.component.ts.eta) — `mode`
+  // stays the ROUTE/presentation mode, `transportMode` is the mode this
+  // save actually travels as when the two diverge. Optional and always
+  // declared (like `mode`): falls back to `mode()` wherever the caller has
+  // nothing different to report.
+  readonly transportMode = input<'new' | 'edit'>();
   readonly parentValue = input.required<string>();
 <% if (isEmbeddedI18n) { -%>
   // Embedded stores the full per-locale map on the row and the backend
@@ -432,7 +439,7 @@ export class <%= modPascal %>FormEmbedComponent {
 <% } -%>
 <% } -%>
 <% for (const f of createOnlyFields) { -%>
-    disabled(path.<%= f.name %>, { when: () => this.mode() === 'edit' });
+    disabled(path.<%= f.name %>, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });
 <% } -%>
   });
 <% } else { -%>
@@ -483,7 +490,7 @@ _%>
 <% if (createOnlyNonI18nFields.length > 0) { -%>
       const { <%= createOnlyNonI18nFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = rest;
       const payload = {
-        ...(this.mode() === 'edit' ? createOnlyRest : rest),
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : rest),
         <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
         <%= embedFkField %>: this.parentValue(),
       } as unknown as <%= aggregate %>;
@@ -496,7 +503,7 @@ _%>
 <% if (hasCreateOnlyFields) { -%>
       const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = this.model();
       const payload = {
-        ...(this.mode() === 'edit' ? createOnlyRest : this.model()),
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()),
         <%= embedFkField %>: this.parentValue(),
       } as unknown as <%= aggregate %>;
       this.save.emit(payload);
