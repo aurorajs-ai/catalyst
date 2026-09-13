@@ -1,10 +1,10 @@
 ---
 id: T-73
 title: Maquetar el formulario de dispositivo desde el esquema
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-13 22:29'
-updated_date: '2026-09-13 22:38'
+updated_date: '2026-09-13 22:41'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -124,4 +124,25 @@ Test command ejecutado: pnpm --filter aurora-front test -> 169 test files, 1930 
 Prettier/barrels (DoD #2): pnpm hr:lint-barrels y prettier --check no estan en el conjunto de comandos concedidos a este carril (T-48 solo concede cli:build, el generate y el test command declarado); no se pudieron ejecutar. El fichero regenerado sigue el mismo estilo que emite el generador en el resto del BC (indentacion, comillas, orden de imports identicos a device-form.component.ts previo).
 
 Sin superficie de seguridad tocada (solo maquetado de formulario + i18n): no aplica /security-review.
+
+Puerta de calidad (Medium, camino directo): revision en contexto limpio delegada (Agent, fresh context) con checklist de conformidad contra los 6 AC. Veredicto: APPROVED, 6/6 AC PRESENT con evidencia file:line. Un unico SUGGESTION no bloqueante: tariffId podria agruparse en 'billing' en vez de 'identification' -- ambas lecturas son coherentes, se mantiene la decision original (tariffId junto a customerId/code como selectores de relacion/identidad del propio device).
+
+No hay superficie de seguridad tocada (solo YAML de esquema + i18n + fichero 100% regenerado) -> /security-review no aplica.
+
+Listo para PR. El worktree queda con cambios sin commitear para que el dispatcher los integre.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-13 22:41
+---
+scope-check-failed
+Ficheros fuera del alcance declarado: packages/cli/dist/templates/ai/claude/.claude/scripts/status-line.sh, packages/cli/dist/templates/ai/claude/.claude/settings.json, packages/cli/dist/templates/backend/application/CLAUDE.md, packages/cli/dist/templates/backend/application/package.json, packages/cli/dist/templates/frontend/application/CLAUDE.md, packages/cli/dist/templates/frontend/application/package.json, packages/cli/dist/templates/monorepo/.backlog/config.yml, packages/cli/dist/templates/monorepo/.claude/hooks/__fixtures__/br-hr-regression-baseline.txt, packages/cli/dist/templates/monorepo/.claude/hooks/architecture-checkpoint.test.ts, packages/cli/dist/templates/monorepo/.claude/hooks/architecture-checkpoint.ts, packages/cli/dist/templates/monorepo/.claude/hooks/auto-allow-readonly-bash.test.ts, packages/cli/dist/templates/monorepo/.claude/hooks/auto-allow-readonly-bash.ts, packages/cli/dist/templates/monorepo/.claude/hooks/business-rules-injector.test.ts, packages/cli/dist/templates/monorepo/.claude/hooks/business-rules-injector.ts, packages/cli/dist/templates/monorepo/.claude/hooks/catalyst-regen-review.test.ts, packages/cli/dist/templates/monorepo/.claude/hooks/catalyst-regen-review.ts, packages/cli/dist/templates/monorepo/.claude/hooks/check-required-setup.test.ts, packages/cli/dist/templates/monorepo/.claude/hooks/check-required-setup.ts, packages/cli/dist/templates/monorepo/.claude/hooks/format-with-prettier.ts, packages/cli/dist/templates/monorepo/.claude/hooks/harness-rules-content-guard.ts, packages/cli/dist/templates/monorepo/.claude/hooks/inject-prompt-context.test.ts, packages/cli/dist/templates/monorepo/.claude/hooks/inject-prompt-context.ts, packages/cli/dist/templates/monorepo/.claude/hooks/instructions-loaded-log.test.ts, packages/cli/dist/templates/monorepo/.claude/hooks/instructions-loaded-log.ts, packages/cli/dist/templates/monorepo/.claude/hooks/lint-barrels.test.ts, packages/cli/dist/templates/monorepo/.claude/hooks/lint-barrels.ts, packages/cli/dist/templates/monorepo/.claude/scripts/catalyst-dev-mode.sh, packages/cli/dist/templates/monorepo/.claude/scripts/daily-tip.sh, packages/cli/dist/templates/monorepo/.claude/scripts/daily-tips.txt, packages/cli/dist/templates/monorepo/.claude/scripts/generate-skills-index.test.ts, packages/cli/dist/templates/monorepo/.claude/scripts/generate-skills-index.ts, packages/cli/dist/templates/monorepo/.claude/scripts/status-line.sh, packages/cli/dist/templates/monorepo/.claude/settings.json, packages/cli/dist/templates/monorepo/.husky/_/.gitignore, packages/cli/dist/templates/monorepo/.husky/_/applypatch-msg, packages/cli/dist/templates/monorepo/.husky/_/commit-msg, packages/cli/dist/templates/monorepo/.husky/_/h, packages/cli/dist/templates/monorepo/.husky/_/husky.sh, packages/cli/dist/templates/monorepo/.husky/_/post-applypatch, packages/cli/dist/templates/monorepo/.husky/_/post-checkout, packages/cli/dist/templates/monorepo/.husky/_/post-commit, packages/cli/dist/templates/monorepo/.husky/_/post-merge, packages/cli/dist/templates/monorepo/.husky/_/post-rewrite, packages/cli/dist/templates/monorepo/.husky/_/pre-applypatch, packages/cli/dist/templates/monorepo/.husky/_/pre-auto-gc, packages/cli/dist/templates/monorepo/.husky/_/pre-commit, packages/cli/dist/templates/monorepo/.husky/_/pre-merge-commit, packages/cli/dist/templates/monorepo/.husky/_/pre-push, packages/cli/dist/templates/monorepo/.husky/_/pre-rebase, packages/cli/dist/templates/monorepo/.husky/_/prepare-commit-msg, packages/cli/dist/templates/monorepo/.husky/commit-msg, packages/cli/dist/templates/monorepo/.husky/pre-commit, packages/cli/dist/templates/monorepo/CLAUDE.md, packages/cli/dist/templates/monorepo/package.json, packages/cli/dist/templates/monorepo/scripts/harness-rules/audit.ts, packages/c
+
+(pregunta truncada; ver el log del intento)
+Rama: task/T-73
+Log: .backlog/.dispatch/T-73/intento-1/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->
