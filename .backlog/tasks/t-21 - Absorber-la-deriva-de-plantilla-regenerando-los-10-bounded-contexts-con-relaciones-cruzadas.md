@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-09 06:50'
-updated_date: '2026-09-13 15:18'
+updated_date: '2026-09-13 16:33'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -18,6 +18,7 @@ dependencies:
   - T-63
 references:
   - openspec/changes/generate-cross-bc-drizzle-relations
+  - 'https://github.com/avvale/aurora-catalyst/pull/173'
 documentation:
   - >-
     .backlog/docs/t-21/doc-2 -
@@ -93,7 +94,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -158,6 +159,18 @@ AC1 ticked under the explicit interpretation agreed with the coordinators (text 
 DoD #2 ticked with diff evidence: base a5f144971b5b7cc52a6d9165be828a1916bccbf9 .. head 0c3296b86eb2e37e58223ce8dd0d5798bfb5855e, 356 changed files (0 deleted), 321 .ts files. Command: pnpm hr:lint-barrels $(git diff --name-only --diff-filter=ACMR <base> <head> | rg '\.ts$') — EXIT 0, 0 manual (blocking or informational) findings, 95 informational [generado] findings (generated files; they do not affect the exit code by design D7). Log: /tmp/t21-barrels-diff.log. Prettier: pass on every changed file (per bounded context). Separate row, not green: the global pnpm hr:lint-barrels still exits 2 with the same 46 pre-existing findings. DoD #3 ticked: every AC checked with evidence in these notes and the linked documents. DoD #4 NOT ticked: no PR (publication awaits explicit authorization).
 
 2026-09-13 — Final local integration (not pushed, no PR). task/T-21 head 3abaa2a010efdcd2ea9f3d7e3f0aff0fd580d72a = merge of origin/main 222b5ec15bc996eafdfef1e6abfb585840f8a7d8 (#172, T-19) into 10ecee3f0 (the four ledger documents doc-2..doc-5 added under .backlog/docs/t-21/, blobs identical to the board copies). merge-tree clean, no file shared with #172. Checks on the final head: backend ESLint with the integrated configuration over the full HR-BRIDGES-002 scope (src/@app/**/*.ts + @config/drizzle/aurora-drizzle-schema.ts, 2072 files) — 0 boundaries violations (in-memory cross-BC probe confirms the rule fires); 277 other pre-existing findings, the only one in a changed file is no-unnecessary-type-assertion at business-partner-portal-update-partner-contact-by-id.handler.ts:106 (line older than the branch, not fixed). Packager mirror: no drift; test:packager 220/220. hr:lint-barrels on the diff 222b5ec15..3abaa2a01 (321 .ts of 360 files): EXIT 0, 0 manual, 95 [generado]. Logs: /tmp/t21-eslint-boundaries-integrated.json, /tmp/t21-barrels-diff-integrated.log, /tmp/t21-test-packager-integrated.log. Backend and CLI suites not repeated (#172 changes no .ts file and no file of the sweep). task/T-22 (10ecee3f0) does not contain 3abaa2a01; it must integrate the final T-21 head, or main once T-21 merges. PR draft /tmp/t21-pr-draft.md, body /tmp/t21-pr-body.md.
+
+2026-09-13 — Publicación autorizada por el usuario en sesión. `main` integrada y PR abierta.
+
+Integración: merge `ff622f111fe15fc87804376728515e81f824ea70` de `origin/main` `3d46e56fe` (24 commits: sincronizaciones del tablero y el archivado de `emit-domain-sub-barrel-for-field-schema-relations`). merge-tree limpio, 0 conflictos, **0 ficheros `.ts`** en la entrada; los cuatro documentos `.backlog/docs/t-21/doc-2..doc-5` ya estaban en `main` con blobs idénticos a los de la rama. Árbol de trabajo limpio.
+
+Espejo del packager regenerado antes del push (`node scripts/packager/publish.mjs`, EXIT 0, 13 publicadores): sin deriva. Como la integración no trajo ningún `.ts`, las suites de backend y CLI no se repitieron.
+
+`hr:lint-barrels` re-medido sobre el rango final `3d46e56fe..ff622f111` (321 `.ts` de 356 ficheros, 0 borrados): EXIT 0, 0 hallazgos manuales, 95 informativos `[generado]` — mismas cifras que en el rango anterior.
+
+Push: `origin/task/T-21` = `ff622f111`. PR **#173** → `main`, abierta (no borrador), en español: https://github.com/avvale/aurora-catalyst/pull/173 — 356 ficheros, +2154/−1659, `mergeable: MERGEABLE`, `mergeStateStatus: UNSTABLE` (4 checks de CI en ejecución en el momento de abrirla). Cuerpo publicado: traducción al español del borrador, con las SHA, las cifras del diff y los enlaces de los documentos actualizados a la cabeza final; se corrigió la afirmación de que los ledgers formaban parte del diff (ya están en `main`).
+
+DoD #4 marcado. La tarea sigue `In Progress`: el merge de la PR es del humano. Seguimiento: `task/T-22` debe integrar `ff622f111` o `main` tras la fusión.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
