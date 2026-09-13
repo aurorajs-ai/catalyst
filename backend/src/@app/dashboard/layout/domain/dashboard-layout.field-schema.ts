@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/dashboard/layout.aurora.yaml
  */
-import { DashboardLayoutItemFieldSchema } from '@app/dashboard/layout-item';
-import { IamAccountFieldSchema } from '@app/iam/account';
-import { IamRoleFieldSchema } from '@app/iam/role';
+import { DashboardLayoutItemFieldSchema } from '@app/dashboard/layout-item/domain';
+import { IamAccountFieldSchema } from '@app/iam/account/domain';
+import { IamRoleFieldSchema } from '@app/iam/role/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

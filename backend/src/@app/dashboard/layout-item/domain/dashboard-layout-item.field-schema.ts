@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/dashboard/layout-item.aurora.yaml
  */
-import { DashboardLayoutFieldSchema } from '@app/dashboard/layout';
+import { DashboardLayoutFieldSchema } from '@app/dashboard/layout/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
