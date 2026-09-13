@@ -36,6 +36,30 @@ function warnDeprecatedReadonlyAliasOnce(fieldPath: string): void {
   );
 }
 
+const bothSpellingsWarned = new Set<string>();
+
+/**
+ * Both the canonical `readOnly` and the deprecated `readonly` are declared on
+ * the same entry (add-create-only-property-semantics, M1 fix). The effective
+ * value already resolves to the canonical spelling regardless of which value
+ * it holds (`field.readOnly ?? field.readonly` only falls back when
+ * `readOnly` is `undefined`) — but silently resolving without saying so would
+ * let a `readOnly: false` + `readonly: true` entry lose its write guard with
+ * no error anywhere, the exact failure mode this whole compatibility window
+ * exists to prevent. Names the field path and the winning value so the
+ * silent loss cannot hide.
+ */
+function warnBothSpellingsDeclaredOnce(fieldPath: string, canonicalValue: boolean): void {
+  if (bothSpellingsWarned.has(fieldPath)) return;
+  bothSpellingsWarned.add(fieldPath);
+  console.warn(
+    `${fieldPath}: field-schema entry declares BOTH "readOnly" and the deprecated "readonly". ` +
+      `The canonical "readOnly: ${canonicalValue}" wins; remove the deprecated "readonly" key. ` +
+      `This should never reach the runtime this way: the schema loader rejects the combination ` +
+      `at generation time.`,
+  );
+}
+
 const conflictingFlagsWarned = new Set<string>();
 
 function warnConflictingFlagsOnce(fieldPath: string): void {
@@ -124,8 +148,13 @@ export function sanitizeRecord(
     // D8): the canonical spelling wins when present; otherwise fall back to
     // the deprecated alias, which triggers one deduplicated warning per field
     // path. Absent from both ⇒ not readOnly.
+    const declaresBothSpellings = field.readOnly !== undefined && field.readonly !== undefined;
     const usesDeprecatedAlias = field.readOnly === undefined && field.readonly !== undefined;
-    if (usesDeprecatedAlias) warnDeprecatedReadonlyAliasOnce(fieldPath);
+    if (declaresBothSpellings) {
+      warnBothSpellingsDeclaredOnce(fieldPath, field.readOnly as boolean);
+    } else if (usesDeprecatedAlias) {
+      warnDeprecatedReadonlyAliasOnce(fieldPath);
+    }
     const effectiveReadOnly = field.readOnly ?? field.readonly;
 
     // Hand-authored conflict (design D5): a schema that never passed through
