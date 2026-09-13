@@ -11,7 +11,7 @@
 import { Pagination } from '@api/graphql';
 import { HubPaginateAppsService } from '@app/hub/app/application/paginate/hub-paginate-apps.service';
 import { HubAppFieldSchema } from '@app/hub/app/domain';
-import { hubSanitizeEagerLoads } from '@app/hub/app/shared';
+import { hubAssertNoAccountsReference, hubSanitizeEagerLoads } from '@app/hub/app/shared';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -25,6 +25,10 @@ export class HubPaginateAppsHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<Pagination> {
+    // Reject before sanitizing: a reference to `accounts` is an EXISTS oracle over IamAccount.
+    hubAssertNoAccountsReference(queryStatement);
+    hubAssertNoAccountsReference(constraint);
+
     return await this.paginateService.main(
       hubSanitizeEagerLoads(queryStatement),
       hubSanitizeEagerLoads(constraint),
