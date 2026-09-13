@@ -52,9 +52,14 @@ least one `createOnly` property, the update-by-id handler and the bulk update ha
 object form `@ApplySchema({ schema: <Aggregate>FieldSchema, operation: 'update' })`, because the
 write pipeline cannot otherwise tell an update from a create and would have to reject the property
 on both. Even in that form `payloadIndex` SHALL NOT be emitted: the payload stays at positional
-index 0 and the option's default remains correct. Every other handler of that aggregate — create,
-create-many, upsert and any additional API — SHALL keep the array form, and every handler of an
+index 0 and the option's default remains correct. Every other handler of that aggregate that declares
+a schema at all — create, create-many and upsert — SHALL keep the array form, and every handler of an
 aggregate with no `createOnly` property SHALL keep the array form on all operations.
+
+Additional-API handlers emit no `@ApplySchema` decorator of any form, so they declare no operation
+and the pipeline applies its `'create'` default to them. An additional API that must reject a
+create-only property therefore carries that guard by hand, exactly as it carries every other rule it
+needs; the generator makes no claim over a handler whose payload shape it does not own.
 
 #### Scenario: handler keeps array-form ApplySchema
 
@@ -72,7 +77,12 @@ aggregate with no `createOnly` property SHALL keep the array form on all operati
 - **THEN** each emits `@ApplySchema({ schema: <Aggregate>FieldSchema, operation: 'update' })`
 - **AND** neither contains a `payloadIndex` token
 
-#### Scenario: the other handlers of the same aggregate keep the array form
+#### Scenario: the other schema-declaring handlers of the same aggregate keep the array form
 
-- **WHEN** the create, create-many and additional-api handlers are generated for that same aggregate
+- **WHEN** the create, create-many and upsert handlers are generated for that same aggregate
 - **THEN** each emits `@ApplySchema(<Aggregate>FieldSchema)` in array form
+
+#### Scenario: an additional-API handler declares no operation
+
+- **WHEN** an additional-API handler is generated for that same aggregate
+- **THEN** it emits no `@ApplySchema` decorator in any form, so the pipeline applies its `'create'` default
