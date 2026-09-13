@@ -136,8 +136,13 @@ TDD with `pnpm --filter aurora-back test` scoped to `@app/hub/app/`:
 - [General cross-BC surface stays open for the other 17 relations, including `hubApp.application`]
   → Documented in `proposal.md` and PRD section 5 as an open risk without guarantee; a second
   demonstrated case reopens the general design.
-- [Update/delete HUB handlers accept a `constraint` that is not checked] → No demonstrated failure:
-  they are admin-permission mutations whose `constraint` only narrows the target row. Out of scope.
+- [Update/delete HUB handlers accept a `constraint` that is not checked] → Out of scope, but NOT
+  because there is no failure: the narrowing IS the oracle. Both handlers feed the client
+  `constraint` to `findByIdService` and branch on found/not-found before mutating, so a no-delta
+  update answers `404` vs `200` — the same EXISTS probe over `IamAccount.email`, priced at
+  `hub.app.update` / `hub.app.delete` (admin, `roleIds: []` in `hub.seed.ts`) instead of the
+  universal `hub.launchpad.access`. Narrower blast radius, same mechanism. Deferred to a follow-up
+  task; the fix is one call per handler.
 - [A future frontend column that filters HubApp by an account column would get a 403] → Intended:
   the bound is the decision. Such a column needs its own read path with its own authorization.
 - [No cross-side contract test pins `Errors.HubAppAccountsNotQueryable` to the i18n catalog]

@@ -19,7 +19,7 @@
 
 ## 5. Verification
 
-- [ ] 5.1 Run the declared suite `pnpm --filter aurora-back test`, Prettier on the changed files, and `pnpm hr:lint-barrels`; record totals and any pre-existing failure with proof
-- [ ] 5.2 SPEC CONFORMITY (FRESH context, read-only verifier, NOT the implementer): walk every requirement and scenario in `specs/hub-app-registry/spec.md`, classify each as implemented / partial / missing with file:line and covering test evidence; any partial or missing item returns to implementation before 5.3
-- [ ] 5.3 `/security-review` over the change's diff, run by the orchestrator in FRESH context (NOT the implementer); fix confirmed findings before 5.4
+- [x] 5.1 Run the declared suite `pnpm --filter aurora-back test`, Prettier on the changed files, and `pnpm hr:lint-barrels`; record totals and any pre-existing failure with proof
+- [x] 5.2 SPEC CONFORMITY (FRESH context, read-only verifier, NOT the implementer): walk every requirement and scenario in `specs/hub-app-registry/spec.md`, classify each as implemented / partial / missing with file:line and covering test evidence; any partial or missing item returns to implementation before 5.3
+- [x] 5.3 `/security-review` over the change's diff, run by the orchestrator in FRESH context (NOT the implementer); fix confirmed findings before 5.4
 - [ ] 5.4 `judgment-day` (blind dual review → fix → re-judge), run by the orchestrator in FRESH context (NOT the implementer)
