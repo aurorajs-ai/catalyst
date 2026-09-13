@@ -11,7 +11,10 @@ import {
   splitSheetRows,
 } from '../../../src/sheets/sync/sheet-to-yaml.js';
 import { createPivotSeparator } from '../../../src/sheets/transformers/pivot-transformer.js';
-import { sheetRowToProperty } from '../../../src/sheets/transformers/property-transformer.js';
+import {
+  normalizeDeprecatedReadonlyKey,
+  sheetRowToProperty,
+} from '../../../src/sheets/transformers/property-transformer.js';
 
 function fromSheet(cells: Record<string, string>): AuroraProperty {
   return sheetRowToProperty({
@@ -51,6 +54,33 @@ describe('sheet-to-yaml', () => {
       );
       expect(merged.readOnly).to.equal(undefined);
       expect(merged.unsigned).to.equal(undefined);
+    });
+
+    // PULL direction (add-create-only-property-semantics): `readModuleSheet`
+    // loads the existing YAML with `jsYaml.load` and never calls `loadSchema`
+    // — the one place that normalizes the deprecated `readonly` spelling.
+    // Without normalizing `existing` FIRST, a property that still carries the
+    // legacy key survives the `{ ...existing }` spread inside `mergeProperties`
+    // alongside a freshly written `readOnly`, so the merged property (and the
+    // YAML written from it) declares BOTH spellings — which the next
+    // `catalyst generate` rejects at load time.
+    it('pull composition: normalizing a legacy-spelled existing property before merge yields ONLY the canonical key, never both', () => {
+      const legacyExisting = {
+        name: 'code',
+        readonly: true,
+        type: 'varchar',
+      } as unknown as AuroraProperty;
+
+      normalizeDeprecatedReadonlyKey([legacyExisting]);
+
+      const merged = mergeProperties(
+        legacyExisting,
+        fromSheet({ name: 'code', readonly: CHECKMARK, type: 'varchar' }),
+        ['name', 'type', 'readonly'],
+      );
+
+      expect(merged.readOnly).to.equal(true);
+      expect((merged as unknown as Record<string, unknown>).readonly).to.equal(undefined);
     });
 
     it('drops an indexName the sheet cleared', () => {

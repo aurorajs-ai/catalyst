@@ -201,7 +201,20 @@
   // editable in `new` mode and is disabled in `edit` mode via the same
   // `disabled()` primitive i18n already uses — never a read-only marker,
   // which is silently dropped on non-native controls (design D7).
-  const hasCreateOnlyFormFields = it.filters.hasCreateOnlyProperties(formGroupFields);
+  // Gated over the SAME filtered set the emission loop below actually emits
+  // from (mirrors emittedFields's filter) — checking the wider
+  // `formGroupFields` would import `disabled` for a createOnly one-to-many
+  // or M2M-without-widget field the m2m gate later drops, leaving an
+  // unused import in the generated file.
+  const createOnlyEmittableFields = formGroupFields.filter((property) => {
+    const isM2m = property.relationship?.type === 'many-to-many';
+    const m2mGateOpen =
+      !isM2m ||
+      (Boolean(property.widget?.type) &&
+        property.widget?.type !== it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS);
+    return m2mGateOpen && it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: true });
+  });
+  const hasCreateOnlyFormFields = it.filters.hasCreateOnlyProperties(createOnlyEmittableFields);
   if (it.isI18n || hasCreateOnlyFormFields) signalsImports.push('disabled');
 
   const auroraImports = [];

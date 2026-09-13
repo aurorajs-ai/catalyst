@@ -531,9 +531,16 @@ async function generateAppPivotFiles(
     const pivotSchema = buildPivotSchema(pivot);
     const pivotOpts = buildOptions(pivotSchema, ctx);
     // hasCustomFields: pivot (many-to-many join) tables never opt in
-    // (buildPivotSchema never sets the flag — design.md D2 excludes pivots),
-    // so this is always an exclusion for pivot generation. Same reasoning
-    // for readonly (buildPivotSchema never declares the flag either).
+    // (buildPivotSchema never sets the MODULE-level flag — design.md D2
+    // excludes pivots), so this is always an exclusion for pivot generation.
+    // readonly is DIFFERENT: it is a PER-PROPERTY flag, and a pivot's own
+    // properties CAN declare it (add-create-only-property-semantics taught
+    // the loader to validate/normalize readOnly/createOnly inside a pivot's
+    // aggregateProperties too — schema-loader.ts's
+    // validateAndNormalizePropertyFlags recursion). So
+    // getReadonlyPayloadTypesExcludedFiles(pivotSchema) is NOT always an
+    // exclusion here — it reads pivotSchema.aggregateProperties itself and
+    // only excludes the file when none of them declare readOnly.
     pivotOpts.excludedFiles = [
       ...(pivotOpts.excludedFiles ?? []),
       ...getCustomFieldValueExcludedFiles(pivotSchema),
