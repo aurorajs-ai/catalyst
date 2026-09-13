@@ -1,5 +1,6 @@
 import { ToolsKeyValueTypeEnum } from '@api/graphql';
-import { ToolsFindKeyValueService, ToolsUpdateKeyValueByIdService } from '@app/tools/key-value';
+import { ToolsFindKeyValueService } from '@app/tools/key-value/application/find/tools-find-key-value.service';
+import { ToolsUpdateKeyValueByIdService } from '@app/tools/key-value/application/update/tools-update-key-value-by-id.service';
 import { Crypt } from '@aurorajs.dev/core-back';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable } from '@nestjs/common';
