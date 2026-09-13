@@ -1083,9 +1083,14 @@ export class CodeWriter {
     // HR-BARRELS-004: import from the module's data-access SUB-BARREL, never
     // the deep resolvers file, and NEVER the module barrel (`./${modKebab}`,
     // which re-exports `./features` and would drag every feature component
-    // into the routes chunk). The sub-barrel already re-exports the
-    // resolvers alongside detail-config/list-config/graphql, at no extra
-    // cost.
+    // into the routes chunk). This is NOT free: the sub-barrel also
+    // re-exports detail-config/list-config/graphql alongside the resolvers,
+    // plus whatever a hand-written `/* #region customizations */` block adds
+    // to it (measured: `production-order-header.derive.ts` pulls in
+    // `ProductionPlanningProductionOrderHeaderStatusEnum` from
+    // `aurora.types` at runtime). Still the right trade-off — those files
+    // are far smaller than a module's `./features` components — just not
+    // literally zero-cost.
     const resolversModulePath = `./${modKebab}/data-access`;
     const legacyResolversModulePath = `./${modKebab}/data-access/${modKebab}.resolvers`;
     const listResolverImport = `${modCamel}ListResolver`;
