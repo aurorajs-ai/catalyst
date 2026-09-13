@@ -3,7 +3,7 @@
  * @source cliter/sap-integration/sap-sync-state.aurora.yaml
  */
 import { SapIntegrationSapSyncState } from '@api/graphql';
-import { SapIntegrationDrizzleSapSyncStateRepository } from '@app/sap-integration/sap-sync-state';
+import { SapIntegrationDrizzleSapSyncStateRepository } from '@app/sap-integration/sap-sync-state/infrastructure/drizzle/sap-integration-drizzle-sap-sync-state.repository';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

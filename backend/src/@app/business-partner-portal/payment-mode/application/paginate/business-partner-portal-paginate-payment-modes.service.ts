@@ -3,7 +3,7 @@
  * @source cliter/business-partner-portal/payment-mode.aurora.yaml
  */
 import { BusinessPartnerPortalPaymentMode } from '@api/graphql';
-import { BusinessPartnerPortalDrizzlePaymentModeRepository } from '@app/business-partner-portal/payment-mode';
+import { BusinessPartnerPortalDrizzlePaymentModeRepository } from '@app/business-partner-portal/payment-mode/infrastructure/drizzle/business-partner-portal-drizzle-payment-mode.repository';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

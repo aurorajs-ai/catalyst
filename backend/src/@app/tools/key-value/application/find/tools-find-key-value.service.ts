@@ -3,7 +3,7 @@
  * @source cliter/tools/key-value.aurora.yaml
  */
 import { ToolsKeyValue } from '@api/graphql';
-import { ToolsDrizzleKeyValueRepository } from '@app/tools/key-value';
+import { ToolsDrizzleKeyValueRepository } from '@app/tools/key-value/infrastructure/drizzle/tools-drizzle-key-value.repository';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

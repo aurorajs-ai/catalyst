@@ -3,7 +3,7 @@
  * @source cliter/reporting/report.aurora.yaml
  */
 import { ReportingReport } from '@api/graphql';
-import { ReportingDrizzleReportRepository } from '@app/reporting/report';
+import { ReportingDrizzleReportRepository } from '@app/reporting/report/infrastructure/drizzle/reporting-drizzle-report.repository';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

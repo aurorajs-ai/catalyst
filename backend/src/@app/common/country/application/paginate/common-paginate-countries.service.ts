@@ -3,7 +3,7 @@
  * @source cliter/common/country.aurora.yaml
  */
 import { CommonCountry } from '@api/graphql';
-import { CommonDrizzleCountryRepository } from '@app/common/country';
+import { CommonDrizzleCountryRepository } from '@app/common/country/infrastructure/drizzle/common-drizzle-country.repository';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

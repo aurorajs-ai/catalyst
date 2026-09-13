@@ -8,7 +8,7 @@ import {
   ProductionPlanningUpdateProductionOrderHeaderByIdInput,
   ProductionPlanningUpdateProductionOrderHeadersInput,
 } from '@api/graphql';
-import { productionPlanningProductionOrderHeaderTable } from '@app/production-planning/production-order-header';
+import { productionPlanningProductionOrderHeaderTable } from '@app/production-planning/production-order-header/infrastructure/drizzle/production-planning-drizzle-production-order-header.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

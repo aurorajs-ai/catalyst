@@ -8,7 +8,7 @@ import {
   ProductionPlanningUpdateEquipmentProcessByIdInput,
   ProductionPlanningUpdateEquipmentsProcessesInput,
 } from '@api/graphql';
-import { productionPlanningEquipmentProcessTable } from '@app/production-planning/equipment-process';
+import { productionPlanningEquipmentProcessTable } from '@app/production-planning/equipment-process/infrastructure/drizzle/production-planning-drizzle-equipment-process.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

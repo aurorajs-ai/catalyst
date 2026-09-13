@@ -8,7 +8,7 @@ import {
   ToolsUpdateCustomFieldOptionByIdInput,
   ToolsUpdateCustomFieldOptionsInput,
 } from '@api/graphql';
-import { toolsCustomFieldOptionTable } from '@app/tools/custom-field-option';
+import { toolsCustomFieldOptionTable } from '@app/tools/custom-field-option/infrastructure/drizzle/tools-drizzle-custom-field-option.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

@@ -3,7 +3,7 @@
  * @source cliter/iam/tenant-account.aurora.yaml
  */
 import { IamTenantAccount } from '@api/graphql';
-import { IamDrizzleTenantAccountRepository } from '@app/iam/tenant-account';
+import { IamDrizzleTenantAccountRepository } from '@app/iam/tenant-account/infrastructure/drizzle/iam-drizzle-tenant-account.repository';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

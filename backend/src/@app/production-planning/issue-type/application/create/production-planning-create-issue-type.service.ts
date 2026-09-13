@@ -3,7 +3,7 @@
  * @source cliter/production-planning/issue-type.aurora.yaml
  */
 import { ProductionPlanningCreateIssueTypeInput } from '@api/graphql';
-import { ProductionPlanningDrizzleIssueTypeRepository } from '@app/production-planning/issue-type';
+import { ProductionPlanningDrizzleIssueTypeRepository } from '@app/production-planning/issue-type/infrastructure/drizzle/production-planning-drizzle-issue-type.repository';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

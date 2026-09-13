@@ -3,7 +3,7 @@
  * @source cliter/lacrem/shipment.aurora.yaml
  */
 import { LacremCreateShipmentInput } from '@api/graphql';
-import { LacremDrizzleShipmentRepository } from '@app/lacrem/shipment';
+import { LacremDrizzleShipmentRepository } from '@app/lacrem/shipment/infrastructure/drizzle/lacrem-drizzle-shipment.repository';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
