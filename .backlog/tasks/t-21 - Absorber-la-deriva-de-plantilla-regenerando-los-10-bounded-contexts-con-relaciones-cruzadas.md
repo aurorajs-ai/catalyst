@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-09 06:50'
-updated_date: '2026-09-13 11:42'
+updated_date: '2026-09-13 12:32'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -86,3 +86,19 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-09-13 — Pilot `dashboard` (backend) completed on branch task/T-21 (worktree .claude/worktrees/T-21, not pushed, no PR).
+
+Commits: 0b83f06c8 fix(cli) SDL guards — a module whose excludedFiles removes every resolver emitted an empty `type Query {}`, the formatter rejected it and the run aborted before the @api barrel, addReferences, postman and saveSchema (TDD: 5-case test, red on HEAD, mutation some->every killed; renders of non-affected schemas byte-identical; cli:test 2628). f8c2cbed5 refactor(dashboard) reconciliation (8 files).
+
+Reconciliation: 10 rejected layout proposals reconstructed deterministically and re-evaluated hunk by hunk; 4 previously applied hunks re-reviewed. ADOPT only equivalent template forms (3 services return shape, seeder key order, services array order, empty @api barrel sections) and the relations entry the aborted run never wrote (proved by stripping it and regenerating: re-emitted byte-identically). KEEP: principal-scoped my-layout/save-my-layout (IDOR, BR-DASHBOARD-LAYOUT-001), custom GraphQL inputs, partial unique index, security comments, non-identity row_id (read-only DB: is_identity=NO, baseline migration bigint NOT NULL; adopting would force a migration). saveSchema strips YAML comments: restored. Idempotence pass: tracked diff unchanged, 14 known recurring proposals, 0 .origin left.
+
+Verification vs baseline: backend tests 2241/2241 both; aurora-drizzle-schema.spec 37/37, pins unchanged (14/18, relation is intra-BC); tsc 6586 files EXIT 0; graphql:types EXIT 0 with no .origin, graphql.ts unchanged; hr:lint-barrels identical 46 pre-existing findings; prettier clean; app.e2e 1/1. Fresh-context review: no defects, conformity 10/10.
+
+Scope consensus (not a literal AC1 claim): inventory 10 BCs; regenerate the 8 materialized; support and whatsapp not applicable (no backend code, legacy lock format, owner gate in archived change tasks.md:138-145); BPP partner-address (phase 2, CONTEXT.md) and legal-entity (undocumented, relations to non-existent common/administrative-area-level-1..3) are not fabricated.
+
+Full English ledger: /tmp/t21-pilot-dashboard-ledger.md; diffs /tmp/t21-pilot-cli-fix.diff, /tmp/t21-pilot-dashboard.diff, /tmp/t21-rec/diffs, /tmp/t21-rec/final-diffs.
+<!-- SECTION:NOTES:END -->
