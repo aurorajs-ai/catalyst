@@ -17,6 +17,9 @@ jest.mock('@app/hub/app/application/find/hub-find-app.service', () => ({
 }));
 jest.mock('@app/hub/app/domain', () => ({}));
 jest.mock('@app/hub/app/shared', () => ({
+  hubAssertNoAccountsReference: jest.requireActual(
+    '@app/hub/app/shared/functions/hub-assert-no-accounts-reference.function',
+  ).hubAssertNoAccountsReference,
   hubSanitizeEagerLoads: jest.requireActual(
     '@app/hub/app/shared/functions/hub-sanitize-eager-loads.function',
   ).hubSanitizeEagerLoads,
@@ -25,10 +28,13 @@ jest.mock('@aurorajs.dev/core-back', () => ({
   Format: () => (_t: unknown, _k: unknown, d: unknown) => d,
   HandlerMeta: class {},
   QueryStatement: class QueryStatement {},
+  // The real DSL constants hubAssertNoAccountsReference walks with — re-exported, not copied.
+  DEFAULT_MAX_DEPTH: jest.requireActual('@aurorajs.dev/core-back').DEFAULT_MAX_DEPTH,
+  LOGICAL_OPERATOR: jest.requireActual('@aurorajs.dev/core-back').LOGICAL_OPERATOR,
 }));
 
 import { HubFindAppService } from '@app/hub/app/application/find/hub-find-app.service';
-import { NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HubFindAppHandler } from './hub-find-app.handler';
 
@@ -50,14 +56,22 @@ describe('HubFindAppHandler — include/relations-stripping security fix (ITEM 2
   });
 
   it('(sec-1) strips `include` from constraint before calling the service', async () => {
-    await handler.main(undefined, { include: [{ association: 'application' }] } as never, handlerMeta);
+    await handler.main(
+      undefined,
+      { include: [{ association: 'application' }] } as never,
+      handlerMeta,
+    );
 
     const [, receivedConstraint] = findService.main.mock.calls[0];
     expect(receivedConstraint).not.toHaveProperty('include');
   });
 
   it('(sec-2) strips `include` from queryStatement before calling the service', async () => {
-    await handler.main({ include: [{ association: 'application' }] } as never, undefined, handlerMeta);
+    await handler.main(
+      { include: [{ association: 'application' }] } as never,
+      undefined,
+      handlerMeta,
+    );
 
     const [receivedQuery] = findService.main.mock.calls[0];
     expect(receivedQuery).not.toHaveProperty('include');
@@ -106,5 +120,42 @@ describe('HubFindAppHandler — include/relations-stripping security fix (ITEM 2
     await expect(handler.main(undefined, undefined, handlerMeta)).rejects.toThrow(
       NotFoundException,
     );
+  });
+
+  // ── Security (close-hub-accounts-query-oracle): a reference to `accounts` is an
+  //    EXISTS oracle over IamAccount — rejected with a 403 before the service runs. ──
+
+  it('(oracle-1) rejects an accounts reference in queryStatement with 403 and never calls the service', async () => {
+    const rejection = await handler
+      .main(
+        { where: { or: [{ accounts: { user: { name: { eq: 'Jane' } } } }] } },
+        undefined,
+        handlerMeta,
+      )
+      .catch((error: unknown) => error);
+
+    expect(rejection).toBeInstanceOf(ForbiddenException);
+    expect((rejection as ForbiddenException).getResponse()).toMatchObject({
+      statusCode: 403,
+      params: { path: 'accounts.user.name', aggregate: 'HubApp' },
+    });
+    expect(findService.main).not.toHaveBeenCalled();
+  });
+
+  it('(oracle-2) rejects an accounts reference in constraint with 403 and never calls the service', async () => {
+    const rejection = await handler
+      .main(
+        { where: { isActive: { eq: true } } },
+        { where: { accounts: {} } } as never,
+        handlerMeta,
+      )
+      .catch((error: unknown) => error);
+
+    expect(rejection).toBeInstanceOf(ForbiddenException);
+    expect((rejection as ForbiddenException).getResponse()).toMatchObject({
+      statusCode: 403,
+      params: { path: 'accounts', aggregate: 'HubApp' },
+    });
+    expect(findService.main).not.toHaveBeenCalled();
   });
 });

@@ -17,6 +17,9 @@ jest.mock('@app/hub/app/application/paginate/hub-paginate-apps.service', () => (
 }));
 jest.mock('@app/hub/app/domain', () => ({}));
 jest.mock('@app/hub/app/shared', () => ({
+  hubAssertNoAccountsReference: jest.requireActual(
+    '@app/hub/app/shared/functions/hub-assert-no-accounts-reference.function',
+  ).hubAssertNoAccountsReference,
   hubSanitizeEagerLoads: jest.requireActual(
     '@app/hub/app/shared/functions/hub-sanitize-eager-loads.function',
   ).hubSanitizeEagerLoads,
@@ -25,9 +28,13 @@ jest.mock('@aurorajs.dev/core-back', () => ({
   Format: () => (_t: unknown, _k: unknown, d: unknown) => d,
   HandlerMeta: class {},
   QueryStatement: class QueryStatement {},
+  // The real DSL constants hubAssertNoAccountsReference walks with — re-exported, not copied.
+  DEFAULT_MAX_DEPTH: jest.requireActual('@aurorajs.dev/core-back').DEFAULT_MAX_DEPTH,
+  LOGICAL_OPERATOR: jest.requireActual('@aurorajs.dev/core-back').LOGICAL_OPERATOR,
 }));
 
 import { HubPaginateAppsService } from '@app/hub/app/application/paginate/hub-paginate-apps.service';
+import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HubPaginateAppsHandler } from './hub-paginate-apps.handler';
 
@@ -53,14 +60,22 @@ describe('HubPaginateAppsHandler — include/relations-stripping security fix (I
   });
 
   it('(sec-1) strips `include` from constraint before calling the service', async () => {
-    await handler.main(undefined, { include: [{ association: 'application' }] } as never, handlerMeta);
+    await handler.main(
+      undefined,
+      { include: [{ association: 'application' }] } as never,
+      handlerMeta,
+    );
 
     const [, receivedConstraint] = paginateService.main.mock.calls[0];
     expect(receivedConstraint).not.toHaveProperty('include');
   });
 
   it('(sec-2) strips `include` from queryStatement before calling the service', async () => {
-    await handler.main({ include: [{ association: 'application' }] } as never, undefined, handlerMeta);
+    await handler.main(
+      { include: [{ association: 'application' }] } as never,
+      undefined,
+      handlerMeta,
+    );
 
     const [receivedQuery] = paginateService.main.mock.calls[0];
     expect(receivedQuery).not.toHaveProperty('include');
@@ -112,5 +127,42 @@ describe('HubPaginateAppsHandler — include/relations-stripping security fix (I
   it('returns the pagination result from the service', async () => {
     const result = await handler.main(undefined, undefined, handlerMeta);
     expect(result).toEqual(fakePagination);
+  });
+
+  // ── Security (close-hub-accounts-query-oracle): a reference to `accounts` is an
+  //    EXISTS oracle over IamAccount — rejected with a 403 before the service runs. ──
+
+  it('(oracle-1) rejects an accounts reference in queryStatement with 403 and never calls the service', async () => {
+    const rejection = await handler
+      .main(
+        { aggregation: { fields: [{ fn: 'count', field: 'accounts.id' }] } },
+        undefined,
+        handlerMeta,
+      )
+      .catch((error: unknown) => error);
+
+    expect(rejection).toBeInstanceOf(ForbiddenException);
+    expect((rejection as ForbiddenException).getResponse()).toMatchObject({
+      statusCode: 403,
+      params: { path: 'accounts.id', aggregate: 'HubApp' },
+    });
+    expect(paginateService.main).not.toHaveBeenCalled();
+  });
+
+  it('(oracle-2) rejects an accounts reference in constraint with 403 and never calls the service', async () => {
+    const rejection = await handler
+      .main(
+        undefined,
+        { aggregation: { fields: [{ fn: 'count', field: 'id' }], groupBy: ['accounts.email'] } },
+        handlerMeta,
+      )
+      .catch((error: unknown) => error);
+
+    expect(rejection).toBeInstanceOf(ForbiddenException);
+    expect((rejection as ForbiddenException).getResponse()).toMatchObject({
+      statusCode: 403,
+      params: { path: 'accounts.email', aggregate: 'HubApp' },
+    });
+    expect(paginateService.main).not.toHaveBeenCalled();
   });
 });
