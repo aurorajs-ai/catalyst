@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-09 06:50'
-updated_date: '2026-09-13 14:56'
+updated_date: '2026-09-13 15:18'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -156,6 +156,8 @@ Local delivery state: task/T-21 merged locally with origin/main a5f144971 (merge
 AC1 ticked under the explicit interpretation agreed with the coordinators (text unchanged; catalyst-backlog section 11 allows notes and --check-ac while In Progress). The ORIGINAL LITERAL — "Los 10 bounded contexts que declaran una relacion cruzada quedan regenerados por bounded context completo" — is NOT realized and is not claimed: 10 bounded contexts are inventoried; 8 materialized bounded contexts are regenerated completely; support and whatsapp are not applicable (no backend code); in business-partner-portal only the 9 materialized modules exist and are regenerated, partner-address and legal-entity are absent and were not fabricated. See the AC1 clarification note above.
 
 DoD #2 ticked with diff evidence: base a5f144971b5b7cc52a6d9165be828a1916bccbf9 .. head 0c3296b86eb2e37e58223ce8dd0d5798bfb5855e, 356 changed files (0 deleted), 321 .ts files. Command: pnpm hr:lint-barrels $(git diff --name-only --diff-filter=ACMR <base> <head> | rg '\.ts$') — EXIT 0, 0 manual (blocking or informational) findings, 95 informational [generado] findings (generated files; they do not affect the exit code by design D7). Log: /tmp/t21-barrels-diff.log. Prettier: pass on every changed file (per bounded context). Separate row, not green: the global pnpm hr:lint-barrels still exits 2 with the same 46 pre-existing findings. DoD #3 ticked: every AC checked with evidence in these notes and the linked documents. DoD #4 NOT ticked: no PR (publication awaits explicit authorization).
+
+2026-09-13 — Final local integration (not pushed, no PR). task/T-21 head 3abaa2a010efdcd2ea9f3d7e3f0aff0fd580d72a = merge of origin/main 222b5ec15bc996eafdfef1e6abfb585840f8a7d8 (#172, T-19) into 10ecee3f0 (the four ledger documents doc-2..doc-5 added under .backlog/docs/t-21/, blobs identical to the board copies). merge-tree clean, no file shared with #172. Checks on the final head: backend ESLint with the integrated configuration over the full HR-BRIDGES-002 scope (src/@app/**/*.ts + @config/drizzle/aurora-drizzle-schema.ts, 2072 files) — 0 boundaries violations (in-memory cross-BC probe confirms the rule fires); 277 other pre-existing findings, the only one in a changed file is no-unnecessary-type-assertion at business-partner-portal-update-partner-contact-by-id.handler.ts:106 (line older than the branch, not fixed). Packager mirror: no drift; test:packager 220/220. hr:lint-barrels on the diff 222b5ec15..3abaa2a01 (321 .ts of 360 files): EXIT 0, 0 manual, 95 [generado]. Logs: /tmp/t21-eslint-boundaries-integrated.json, /tmp/t21-barrels-diff-integrated.log, /tmp/t21-test-packager-integrated.log. Backend and CLI suites not repeated (#172 changes no .ts file and no file of the sweep). task/T-22 (10ecee3f0) does not contain 3abaa2a01; it must integrate the final T-21 head, or main once T-21 merges. PR draft /tmp/t21-pr-draft.md, body /tmp/t21-pr-body.md.
 <!-- SECTION:NOTES:END -->
 
 ## Comments

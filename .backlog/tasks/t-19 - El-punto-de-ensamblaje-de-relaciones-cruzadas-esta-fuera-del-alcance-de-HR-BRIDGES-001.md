@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-09-08 16:35'
-updated_date: '2026-09-13 15:12'
+updated_date: '2026-09-13 15:15'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -91,3 +91,14 @@ created: 2026-09-13 15:12
 PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Cerrada tras el merge de la PR #172 (merge 222b5ec15 en main, head 7cd99eb74, 3 checks en verde).
+- HR-BRIDGES-001 derogada; HR-BRIDGES-002 activa en cliter/harness-rules/bridges.md, con E1 (field-schemas), E2 (aurora-drizzle-schema.ts) y el enforcement de ESLint alineado con un límite declarado (shared/, @api/**, @bridges/**, otros @config/).
+- Índices, fixture del hook y espejo del packager integrados en origin/main (espejo idéntico salvo generatedAt).
+- OpenSpec, archive y spec sync: no aplican (path:direct, sin change). Business-rules promote: no aplica.
+- Fuera de alcance, sin tarea por decisión del supervisor: 20 imports cruzados en shared/ y @api/** (16 DTO generados + 4 manuales).
+- Limpieza: worktree retirado sin --force tras guardar fuera un parche de los 2 ficheros dist regenerados por el prepare de pnpm install (sha256 82d30f2e…); rama remota borrada por GitHub y rama local borrada tras verificar 0 commits fuera de origin/main.
+<!-- SECTION:FINAL_SUMMARY:END -->
