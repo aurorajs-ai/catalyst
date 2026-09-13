@@ -117,7 +117,6 @@ export class BusinessPartnerPortalUpdatePartnerContactByIdHandler {
       // data loss, reproduced twice in production) — see
       // cliter/harness-rules/persistence-integrity.md.
       const dataToUpdate = Obj.diffAtomic(contactPayloadForDiff, partnerContact);
-
       await this.updateByIdService.main(
         {
           ...dataToUpdate,

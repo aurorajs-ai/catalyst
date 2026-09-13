@@ -16,10 +16,12 @@ export class BusinessPartnerPortalPaginatePaymentModesService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<Pagination<BusinessPartnerPortalPaymentMode>> {
-    return await this.repository.paginate({
+    const pagination = await this.repository.paginate({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return pagination;
   }
 }

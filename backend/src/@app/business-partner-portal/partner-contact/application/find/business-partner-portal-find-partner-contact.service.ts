@@ -16,10 +16,12 @@ export class BusinessPartnerPortalFindPartnerContactService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalPartnerContact> {
-    return await this.repository.find({
+    const partnerContact = await this.repository.find({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return partnerContact;
   }
 }

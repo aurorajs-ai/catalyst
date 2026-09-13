@@ -18,9 +18,11 @@ export class BusinessPartnerPortalFindPaymentCollectionModeByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalPaymentCollectionMode> {
-    return await this.repository.findById(id, {
+    const paymentCollectionMode = await this.repository.findById(id, {
       constraint,
       handlerMeta,
     });
+
+    return paymentCollectionMode;
   }
 }

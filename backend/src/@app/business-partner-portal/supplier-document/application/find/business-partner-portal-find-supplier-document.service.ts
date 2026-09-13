@@ -18,10 +18,12 @@ export class BusinessPartnerPortalFindSupplierDocumentService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalSupplierDocument> {
-    return await this.repository.find({
+    const supplierDocument = await this.repository.find({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return supplierDocument;
   }
 }

@@ -18,9 +18,11 @@ export class BusinessPartnerPortalFindSalesInvoiceHeaderByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalSalesInvoiceHeader> {
-    return await this.repository.findById(id, {
+    const salesInvoiceHeader = await this.repository.findById(id, {
       constraint,
       handlerMeta,
     });
+
+    return salesInvoiceHeader;
   }
 }
