@@ -1,10 +1,10 @@
 ---
 id: T-59
 title: Emitir el sub-barrel de data-access en la plantilla de rutas del CLI
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-10 22:44'
-updated_date: '2026-09-13 00:23'
+updated_date: '2026-09-13 00:36'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -76,3 +76,12 @@ Revision del tier aplicada. AC1: code-writer.ts generateFrontRoutes emite './<mo
 
 PR: https://github.com/avvale/aurora-catalyst/pull/168
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-13 00:36
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
