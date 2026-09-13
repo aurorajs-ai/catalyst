@@ -17,7 +17,7 @@ references:
   - T-9
 priority: medium
 type: enhancement
-ordinal: 27500
+ordinal: 10437.5
 ---
 
 ## Description
