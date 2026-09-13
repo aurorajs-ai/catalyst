@@ -3,9 +3,10 @@ id: T-66
 title: >-
   Cerrar el oráculo de pertenencia que queda abierto en el constraint de update
   y delete del HUB
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-13 17:29'
+updated_date: '2026-09-13 20:30'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
