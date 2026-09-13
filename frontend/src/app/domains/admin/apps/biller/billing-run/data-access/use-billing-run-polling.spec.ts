@@ -8,7 +8,7 @@ import {
   type BillerBillingRunError,
   type BillerBillingRunStage,
 } from '@src/src/app/aurora.types';
-import { of, throwError } from 'rxjs';
+import { of, throwError, type Observable } from 'rxjs';
 import { BillingRunControlService } from './billing-run-control.service';
 import {
   BILLING_RUN_CLOSING_GRACE_TICKS,
@@ -54,7 +54,8 @@ function makeError(): BillerBillingRunError {
 /** Stub of the module's Apollo service — no module mocking, the runner has `isolate: false`. */
 function makeService() {
   return {
-    findRun: vi.fn(() => of(makeRun(State.IN_PROGRESS))),
+    // typed like the real service: a read that carries a GraphQL error emits null
+    findRun: vi.fn((): Observable<BillerBillingRun | null> => of(makeRun(State.IN_PROGRESS))),
     getStages: vi.fn(() => of([makeStage()])),
     getUnresolvedErrors: vi.fn(() => of([makeError()])),
   };
@@ -335,6 +336,36 @@ describe('useBillingRunPolling', () => {
     const afterGivingUp = service.findRun.mock.calls.length;
     tick(3);
     expect(service.findRun).toHaveBeenCalledTimes(afterGivingUp);
+  });
+
+  // With `errorPolicy: 'all'` a GraphQL error reaches the service through `next` with `data: null`,
+  // so `findRun` emits `null` instead of erroring. That read failed just as a network error does,
+  // and the budget must see it, or a persistent error keeps the poll (and its toast) alive forever.
+  it('counts a run read that returns null as a failure and gives up after the budget', () => {
+    const polling = mount();
+
+    service.findRun.mockReturnValue(of(null));
+    tick(BILLING_RUN_POLLING_FAILURE_BUDGET);
+
+    expect(polling.failed()).toBe(true);
+    // a failed read must not blank the screen
+    expect(polling.run()?.state).toBe(State.IN_PROGRESS);
+
+    const afterGivingUp = service.findRun.mock.calls.length;
+    tick(3);
+    expect(service.findRun).toHaveBeenCalledTimes(afterGivingUp);
+  });
+
+  it('does not let a null run read reset the streak of consecutive failures', () => {
+    const polling = mount();
+
+    service.findRun
+      .mockReturnValueOnce(throwError(() => new Error('boom')))
+      .mockReturnValueOnce(of(null))
+      .mockReturnValueOnce(throwError(() => new Error('boom')));
+    tick(BILLING_RUN_POLLING_FAILURE_BUDGET);
+
+    expect(polling.failed()).toBe(true);
   });
 
   it('resets the failure budget when a read succeeds in between', () => {
