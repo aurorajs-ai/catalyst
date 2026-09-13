@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-09 06:50'
-updated_date: '2026-09-13 12:32'
+updated_date: '2026-09-13 12:52'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -101,4 +101,14 @@ Verification vs baseline: backend tests 2241/2241 both; aurora-drizzle-schema.sp
 Scope consensus (not a literal AC1 claim): inventory 10 BCs; regenerate the 8 materialized; support and whatsapp not applicable (no backend code, legacy lock format, owner gate in archived change tasks.md:138-145); BPP partner-address (phase 2, CONTEXT.md) and legal-entity (undocumented, relations to non-existent common/administrative-area-level-1..3) are not fabricated.
 
 Full English ledger: /tmp/t21-pilot-dashboard-ledger.md; diffs /tmp/t21-pilot-cli-fix.diff, /tmp/t21-pilot-dashboard.diff, /tmp/t21-rec/diffs, /tmp/t21-rec/final-diffs.
+
+2026-09-13 — Phase 2 (biller, reporting; backend) on task/T-21, not pushed, no PR, no AC ticked.
+
+biller (commit 22c8226ad, empty marker): 13 modules EXIT 0, no partial emission, 0 patches, no silent writes. 14 unique .origin, every hunk KEEP (control-plane permissions/payloads and launchedByAccountId from principal, key-value seeding, tariff delete guards BR-BILLER-007, billing-run handlers BR-BILLER-009/010/011/012, domain type re-exports). Tree identical to f8c2cbed5.
+
+reporting (commit c2d3a8886, 24 files): report-category + report (incl. pivot report-favorite) EXIT 0, 65 .origin. ADOPT only behaviour-equivalent forms (12 service return shapes, import/key order, barrel array position, Prettier line breaking verified by running backend Prettier); 18 files accepted whole, 6 mixed hand-applied. KEEP: BR-REPORT-FAVORITE-001 scoping in 9 controllers/9 resolvers/9 handlers, BR-REPORT-CATEGORY-001 colour checks, execute/catalog/toggle contracts, custom seeding, pivot column account_id (proposal writes favoriteId + rethrow), non-identity row_id (read-only DB is_identity=NO; baseline bigint NOT NULL). OPEN DECISION: generator patches reporting.seed.ts with 6 reporting.reportFavorite.* permissions that never existed although the registered pivot transports @Auth them since 2baab7166; reverted (IAM catalog = security surface), recurs every regen. Idempotence pass: tracked diff unchanged, 47 recurring = rejected set, 0 .origin.
+
+Verification (reporting tree vs baseline): tests 255/2241 both; drizzle pin 37/37; tsc 6586 files EXIT 0; graphql:types EXIT 0 graphql.ts unchanged; hr:lint-barrels EXIT 2 with the same 46 pre-existing findings (not green); prettier clean on changed files; app.e2e 1/1; packager mirror no drift. Fresh-context review: no defects, conformity confirmed.
+
+Ledger: /tmp/t21-phase2-ledger.md; diffs /tmp/t21-biller/diffs, /tmp/t21-reporting/diffs, /tmp/t21-reporting/final-diffs; logs /tmp/t21-{biller,reporting}/logs.
 <!-- SECTION:NOTES:END -->
