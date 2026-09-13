@@ -1,10 +1,10 @@
 ---
 id: T-13
 title: El presupuesto de fallos del sondeo de billing-run no cuenta una lectura nula
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-08 13:08'
-updated_date: '2026-09-13 12:55'
+updated_date: '2026-09-13 12:57'
 labels:
   - 'tier:minor'
   - 'lane:local'
