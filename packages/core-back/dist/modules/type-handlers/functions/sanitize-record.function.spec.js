@@ -515,12 +515,17 @@ describe('sanitizeRecord', () => {
             const deprecationWarnings = warnSpy.mock.calls.filter(([message]) => String(message).includes('legacyStatus'));
             expect(deprecationWarnings).toHaveLength(1);
         });
+        // Own field name, not reused from an earlier describe block: `status` is
+        // already pushed into the module-level `deprecatedAliasWarned` Set by the
+        // "readonly entries" block above (line ~495), which would dedup-swallow a
+        // real regression here and let this assertion pass for the wrong reason
+        // — same rationale as the sibling block at :670-673.
         it('emits no warning at all when the canonical readOnly key is used', () => {
             const schema = [
-                { name: 'status', type: 'enum', nullable: false, enumOptions: ['DONE'], readOnly: true },
+                { name: 'canonicalOnlyStatus', type: 'enum', nullable: false, enumOptions: ['DONE'], readOnly: true },
             ];
             try {
-                (0, sanitize_record_function_1.sanitizeRecord)({ status: 'DONE' }, schema);
+                (0, sanitize_record_function_1.sanitizeRecord)({ canonicalOnlyStatus: 'DONE' }, schema);
             }
             catch {
                 // rejection expected; only the absence of a warning matters here
@@ -666,6 +671,50 @@ describe('sanitizeRecord', () => {
             }
             const conflictWarnings = warnSpy.mock.calls.filter(([message]) => String(message).includes('code'));
             expect(conflictWarnings).toHaveLength(1);
+        });
+    });
+    describe('warning dedup keys by SCHEMA path, not by array occurrence (add-create-only-property-semantics, W1)', () => {
+        let warnSpy;
+        beforeEach(() => {
+            warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+        });
+        afterEach(() => {
+            warnSpy.mockRestore();
+        });
+        // `sanitizeRecord` builds the recursion path as `${fieldPath}[${index}]`
+        // (see the `field.cardinality === 'many'` branch) — a dedup Set keyed by
+        // that raw path would treat each array item as a DIFFERENT field, so a
+        // single write carrying N items would emit N identical warnings instead
+        // of one, growing the module-level Set by N entries with every request.
+        it('emits exactly ONE deprecation warning for N items of a cardinality: many relation, not one per array index', () => {
+            const positionSchema = [
+                { name: 'name', type: 'varchar' },
+                {
+                    name: 'legacyManyStatus',
+                    type: 'enum',
+                    nullable: false,
+                    enumOptions: ['DONE'],
+                    readonly: true,
+                },
+            ];
+            const headerSchema = [
+                { name: 'positions', type: 'relation', cardinality: 'many', target: () => positionSchema },
+            ];
+            try {
+                (0, sanitize_record_function_1.sanitizeRecord)({
+                    positions: [
+                        { name: 'a', legacyManyStatus: 'DONE' },
+                        { name: 'b', legacyManyStatus: 'DONE' },
+                        { name: 'c', legacyManyStatus: 'DONE' },
+                    ],
+                }, headerSchema);
+            }
+            catch {
+                // rejection is expected for every item (the readonly key is present
+                // on all three); only the warning count matters here
+            }
+            const deprecationWarnings = warnSpy.mock.calls.filter(([message]) => String(message).includes('legacyManyStatus'));
+            expect(deprecationWarnings).toHaveLength(1);
         });
     });
     describe('timezone propagation to nested levels', () => {
