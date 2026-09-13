@@ -1,9 +1,7 @@
 import { BillerBillingRunStageStageEnum, BillerBillingRunStateEnum } from '@api/graphql';
 import { BillerGetBillingPeriodsService } from '@app/biller/billing-period';
-import {
-  BillerFindBillingRunByIdService,
-  BillerUpdateBillingRunByIdService,
-} from '@app/biller/billing-run';
+import { BillerFindBillingRunByIdService } from '@app/biller/billing-run/application/find/biller-find-billing-run-by-id.service';
+import { BillerUpdateBillingRunByIdService } from '@app/biller/billing-run/application/update/biller-update-billing-run-by-id.service';
 import {
   BillerBillingRunRollupService,
   BillerBillingRunStageProgressService,

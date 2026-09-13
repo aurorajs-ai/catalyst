@@ -1,5 +1,5 @@
 import { ToolsCreateMigrationInput } from '@api/graphql';
-import { ToolsDrizzleMigrationRepository } from '@app/tools/migration';
+import { ToolsDrizzleMigrationRepository } from '@app/tools/migration/infrastructure/drizzle/tools-drizzle-migration.repository';
 import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
 import * as fs from 'node:fs';
 import * as path from 'node:path';

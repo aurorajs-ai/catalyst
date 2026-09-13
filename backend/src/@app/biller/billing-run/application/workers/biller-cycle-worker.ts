@@ -1,5 +1,5 @@
 import { BillerBillingRunStageStageEnum, BillerCustomer } from '@api/graphql';
-import { BillerFindBillingRunByIdService } from '@app/biller/billing-run';
+import { BillerFindBillingRunByIdService } from '@app/biller/billing-run/application/find/biller-find-billing-run-by-id.service';
 import {
   BillerBillingRunRollupService,
   BillerBillingRunStageProgressService,

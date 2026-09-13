@@ -1,4 +1,4 @@
-import { ToolsDrizzleMigrationRepository } from '@app/tools/migration';
+import { ToolsDrizzleMigrationRepository } from '@app/tools/migration/infrastructure/drizzle/tools-drizzle-migration.repository';
 import { Test } from '@nestjs/testing';
 import { ToolsLoadMigrationsService } from './tools-load-migrations.service';
 import fs = require('fs');
