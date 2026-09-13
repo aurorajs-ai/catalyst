@@ -16,10 +16,12 @@ export class BusinessPartnerPortalFindPaymentModeService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalPaymentMode> {
-    return await this.repository.find({
+    const paymentMode = await this.repository.find({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return paymentMode;
   }
 }

@@ -18,10 +18,12 @@ export class BusinessPartnerPortalGetPurchaseInvoiceHeadersService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalPurchaseInvoiceHeader[]> {
-    return await this.repository.get({
+    const rows = await this.repository.get({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return rows;
   }
 }

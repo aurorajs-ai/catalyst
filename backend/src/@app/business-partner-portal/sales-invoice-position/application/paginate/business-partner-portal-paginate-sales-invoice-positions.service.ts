@@ -18,10 +18,12 @@ export class BusinessPartnerPortalPaginateSalesInvoicePositionsService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<Pagination<BusinessPartnerPortalSalesInvoicePosition>> {
-    return await this.repository.paginate({
+    const pagination = await this.repository.paginate({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return pagination;
   }
 }
