@@ -65,7 +65,8 @@ function assertWhereClause(clause: unknown, depth: number): void {
       continue;
     }
     if (key === LOGICAL_OPERATOR.NOT) {
-      assertWhereClause(child, depth + 1);
+      const nestedClauses = Array.isArray(child) ? child : [child];
+      for (const nestedClause of nestedClauses) assertWhereClause(nestedClause, depth + 1);
       continue;
     }
     if (isAccountsPath(key)) rejectPath(describeReferencedPath(key, child, depth + 1));

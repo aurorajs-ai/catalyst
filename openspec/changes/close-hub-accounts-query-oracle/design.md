@@ -80,8 +80,14 @@ operators (`LOGICAL_OPERATOR` from core-back). A key named `accounts` under anot
 inside a relations node filters children, never parent rows, so it is no oracle.
 
 The named path descends the `accounts` subtree along its first entry: a key whose value is an
-object is a segment, a logical operator is transparent, and an operator key (scalar or array value)
-ends the path.
+object is a segment, a logical operator is transparent, and a key whose value is NOT an object ends
+the path. The descent tests the SHAPE of the value, not membership in `WHERE_OPERATOR`, so a
+well-formed clause (`{ email: { eq: 'x' } }` → `accounts.email`) names the column, while an
+operand that is itself an object (`{ email: { eq: { … } } }` → `accounts.email.eq`) leaks the
+operator key into the path. Measured, not inferred. The rejection still fires with its 403; only
+the reported path is less precise, and such an operand is invalid input that `QueryDslValidator`
+rejects on any statement that survives. Adding a `WHERE_OPERATOR` membership check would buy
+accuracy on input that never reaches SQL, so the shape test stays.
 
 ### D3 — Depth cap
 
