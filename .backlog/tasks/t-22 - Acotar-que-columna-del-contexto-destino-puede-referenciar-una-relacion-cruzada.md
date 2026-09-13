@@ -4,7 +4,7 @@ title: Acotar que columna del contexto destino puede referenciar una relacion cr
 status: In Progress
 assignee: []
 created_date: '2026-09-09 07:23'
-updated_date: '2026-09-13 15:13'
+updated_date: '2026-09-13 17:50'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -15,6 +15,7 @@ dependencies: []
 references:
   - openspec/changes/generate-cross-bc-drizzle-relations
   - .backlog/docs/PRD-RELACIONES-CRUZADAS.md
+  - 'https://github.com/avvale/aurora-catalyst/pull/175'
 priority: medium
 type: enhancement
 ordinal: 20968.75
@@ -67,19 +68,19 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Existe una decision escrita sobre si se acota que columna del destino se puede referenciar, y por que mecanismo
-- [ ] #2 Si se acota: una relacion cruzada declarada no permite referenciar una columna del destino fuera de lo permitido, y el rechazo nombra la columna
-- [ ] #3 El oraculo de existencia sobre el directorio de cuentas via hubGetApps queda cerrado o documentado como aceptado con su razon
-- [ ] #4 Cualquier concepto nuevo del contrato de consulta o de generacion pasa la puerta de artefacto arquitectonico con consentimiento humano explicito
-- [ ] #5 El apartado 5 del PRD de relaciones cruzadas queda actualizado con la resolucion
+- [x] #1 Existe una decision escrita sobre si se acota que columna del destino se puede referenciar, y por que mecanismo
+- [x] #2 Si se acota: una relacion cruzada declarada no permite referenciar una columna del destino fuera de lo permitido, y el rechazo nombra la columna
+- [x] #3 El oraculo de existencia sobre el directorio de cuentas via hubGetApps queda cerrado o documentado como aceptado con su razon
+- [x] #4 Cualquier concepto nuevo del contrato de consulta o de generacion pasa la puerta de artefacto arquitectonico con consentimiento humano explicito
+- [x] #5 El apartado 5 del PRD de relaciones cruzadas queda actualizado con la resolucion
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -108,4 +109,26 @@ Diagnosis 2026-09-13 (read-only, base origin/main a5f144971):
 Re-contrato 2026-09-13 (autorización delegada del supervisor, no consentimiento humano literal). Motivo: la sección 11 de catalyst-backlog congela la descripción en In Progress, y la evidencia del diagnóstico mueve el sitio del arreglo. El vector del oráculo de hubGetApps es `where` (relationsFilterToSQL), que nunca pasa por `resolveColumn`; un arreglo en packages/core-back no lo cerraría. Se vuelve a To Do SOLO para enmendar `Files to touch`; AC y DoD NO cambian. `Files to touch` original: packages/core-back/src/infrastructure/persistence/drizzle/ y packages/core-back/src/modules/type-handlers/masked-properties/. Mecanismo consensuado: A (frontera de lectura del HUB). No se encola; vuelve a In Progress en la misma sesión.
 
 Vuelve a In Progress tras enmendar solo `Files to touch` (ver descripcion). Base local: task/T-21 en 10ecee3f0 (verificado: 0c3296b86 es ancestro; el unico commit nuevo anade 4 documentos del tablero, sin codigo). Rama task/T-22 en worktree propio; sin push ni PR hasta coordinar la base final tras T-21.
+
+2026-09-13 — Cambio implementado, revisado y publicado. PR #175 → `main`: https://github.com/avvale/aurora-catalyst/pull/175 (cabeza `e50400d1ad39f7a0660a30428475dc14d138b704`, base `main` `79dcda00a`, 32 ficheros, +1473/−31).
+
+**Rescate.** La sesión anterior dejó las secciones 1 y 2 de `tasks.md` implementadas pero SIN commitear en el worktree (la función, su spec y los cuatro handlers). Se commitearon primero (`d2151589c`) y después se integró `main`; sin eso, el trabajo moría con el worktree.
+
+**Secciones 3–5 completadas.** i18n `Errors.HubAppAccountsNotQueryable` en en/es, espejo del CLI, PRD §5 y fila de T-22 en §10, y toda la verificación.
+
+**Calidad de los tests, medida y no afirmada.** No se puede demostrar de forma retroactiva que los tests heredados se escribieran en rojo primero. Sí se demostró que no son tautológicos con tres mutaciones: aserción inerte → 20 tests fallan en 5 suites; solo `accounts` exacto sin rutas con punto → 8 en 4 suites; rama lógica sin `not` → 3.
+
+**Cuatro revisiones en contexto fresco, ninguna del implementador.** Conformidad: los 14 requisitos y escenarios del delta spec implementados con evidencia fichero:línea. Seguridad: cero vulnerabilidades confirmadas, 29 formas de sentencia probadas. Judgment day (dos jueces ciegos, dos rondas): 0 CRITICAL, 0 severos confirmados por ambos, `JUDGMENT: APPROVED`.
+
+**Correcciones nacidas de las revisiones:** (1) fail-open real cerrado — `and`/`or` normalizaban un hijo no-array y `not` no, así que `{ not: [ { accounts: … } ] }` dejaba pasar el recorrido; reproducido antes de arreglar (`85c844610`). (2) Las tres ramas lógicas fusionadas en una, en el walker y en el descenso por ruta (`8ee509e94`, `50b290c9e`). (3) Dos afirmaciones falsas del `design.md` corregidas: el `constraint` de update/delete NO «solo acota la fila objetivo» (esa acotación ES el oráculo), y el contrato del descenso prueba la FORMA del valor, no la pertenencia a `WHERE_OPERATOR`. (4) Test nuevo que fija el acoplamiento de profundidad entre el walker y `QueryDslValidator`, la única suposición que sostenía el diseño sin vigilancia.
+
+**Verificación final:** `pnpm --filter aurora-back test` 256 suites / 2273 tests verdes (base 255/2241); `@app/hub/app` 14/177; `hr:lint-barrels` sobre los `.ts` de backend del diff EXIT 0 con 0 hallazgos; Prettier limpio; espejo del packager sin deriva; `pnpm test:packager` 220/220. El `hr:lint-barrels` global sigue en EXIT 2 con hallazgos preexistentes ajenos a este cambio — no se reporta como verde.
+
+**Lecturas honestas de los AC.** AC2 se cumple EN EL ALCANCE ACORDADO: se acota `hubApp.accounts` en los cuatro caminos de lectura, no las 17 relaciones cruzadas restantes; el riesgo general queda abierto y documentado sin garantía. AC4 se cumple POR NO HABER artefacto nuevo: el mecanismo es una aserción local del HUB, sin vocabulario nuevo en el DSL y sin tocar `packages/core-back` ni el generador, así que la puerta de artefacto arquitectónico no llegó a aplicarse.
+
+**Riesgo residual con tarea: T-66** — `hubUpdateAppById` y `hubDeleteAppById` siguen aceptando un `constraint` sin comprobar; misma sonda, al precio de un permiso de administración. Lo vieron las cuatro revisiones de forma independiente.
+
+**Abierto y sin tarea:** ningún test de transporte fija que el 403 llegue al cliente con `translation` y `params`, ni que la clave i18n exista en los dos catálogos; el precedente hermano `MaskedPropertyNotQueryable` sí tiene ambos.
+
+La tarea sigue `In Progress`: el merge de la PR es del humano.
 <!-- SECTION:NOTES:END -->

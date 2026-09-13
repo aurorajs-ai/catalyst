@@ -103,13 +103,46 @@
 
 ## 12. Smoke test manual
 
-- [ ] 12.1 Camino NEW SERVICE: tipo Servicio → username, code, cliente (si >1), email (con async), tenants (si >1), tags (si hay), scopes (si cliente seleccionado y hay), roles, isActive → Crear → verificar 200 y aparición en listado sin user.name
-- [ ] 12.2 Camino NEW USER: tipo Usuario → username, code, cliente (si >1), email (async), tenants, tags, scopes, roles, isActive, name, surname, langId, password (probar generador y toggle), repeatPassword (probar mismatch) → Crear → verificar 200 y aparición en listado con user.name
-- [ ] 12.3 Camino EDIT SERVICE: abrir cuenta SERVICE → tipo deshabilitado, sin bloque usuario, modificar email (async con avoidEmails), guardar → verificar 200
-- [ ] 12.4 Camino EDIT USER: abrir cuenta USER → tipo deshabilitado, bloque usuario visible con datos prellenados, dejar password vacío para no cambiar, modificar nombre, guardar → verificar 200 y password sin cambios
-- [ ] 12.5 Verificar tooltips en listado: hover sobre badges de tenants/tags/scopes muestra los nombres concatenados
-- [ ] 12.6 Verificar visibilidad condicional: forzar escenario de un solo cliente → cliente desaparece y se autoselecciona; forzar escenario de tags vacíos → selector de tags desaparece
-- [ ] 12.7 Verificar a11y: navegación con tab respeta el orden lógico, focus visible en todos los interactivos, mensajes de error anunciados por screen reader
+Executed on 2026-09-13 against the running application (frontend `localhost:4200`, backend
+`localhost:9080`, local Postgres). The executor drove Chrome directly and observed every result
+first-hand. No defect appeared, so no follow-up task was opened. Two test accounts stay in the local
+database: `t28-smoke-service` (SERVICE) and `t28-smoke-user` (USER).
+
+- [x] 12.1 Camino NEW SERVICE: tipo Servicio → username, code, cliente (si >1), email (con async), tenants (si >1), tags (si hay), scopes (si cliente seleccionado y hay), roles, isActive → Crear → verificar 200 y aparición en listado sin user.name
+  - Created `t28-smoke-service` (code `T28SVC`, email `t28-smoke-service@avvale.com`, tenant SYSCOVER2, tag TAG12, role Usuario, isActive on).
+  - Selecting Servicio removed the Cliente selector and added the Username field. The scopes selector stayed absent, because the auto-selected client exposes no scope options.
+  - Async email: `test@aurora.com` raised "Este email ya está en uso." with a red border; a free address cleared it.
+  - Crear → `POST /graphql` 200, toast "Creado correctamente", redirect to the list. The new row shows Código `T28SVC` and an empty Nombre column, so no `user.name`.
+- [x] 12.2 Camino NEW USER: tipo Usuario → username, code, cliente (si >1), email (async), tenants, tags, scopes, roles, isActive, name, surname, langId, password (probar generador y toggle), repeatPassword (probar mismatch) → Crear → verificar 200 y aparición en listado con user.name
+  - Created `t28-smoke-user` (code `T28USR`, email `t28-smoke-user@avvale.com`, tenants SYSCOVER2 + INDUSTRIAS GOMEZ, tags aa233 + tast38, role Usuario, name T28, surname "Smoke User", langId Español).
+  - Generator: one click filled both password fields and turned all five rules green (min length 8, digit, special character, lowercase, uppercase); the strength bar filled completely.
+  - Toggle: the eye button switches Contraseña between masked dots and plain text. Repetir contraseña stays masked, which is deliberate.
+  - Mismatch: deleting two characters from Repetir contraseña raised "Los valores no coinciden.".
+  - Crear → `POST /graphql` 200, toast "Creado correctamente". The new row shows Nombre "T28" and Apellidos "Smoke User", so `user.name` is present.
+- [x] 12.3 Camino EDIT SERVICE: abrir cuenta SERVICE → tipo deshabilitado, sin bloque usuario, modificar email (async con avoidEmails), guardar → verificar 200
+  - Opened the account created in 12.1. `#type` reads "Servicio" and carries the native `disabled` attribute (`disabled === true`).
+  - No user block: the DOM holds no `#name`, `#surname`, `#password` or `#langId`.
+  - All values prefilled (email, username, tenant SYSCOVER2, tag TAG12, role Usuario). This also shows the T-2 defect stays fixed.
+  - avoidEmails: re-entering the account's OWN email raised no error; entering `test@aurora.com` raised "Este email ya está en uso.".
+  - Saved with the email changed to `t28-smoke-service-edit@avvale.com` → `IamUpdateAccountById` 200, toast "Guardado correctamente", the list shows the new email.
+- [x] 12.4 Camino EDIT USER: abrir cuenta USER → tipo deshabilitado, bloque usuario visible con datos prellenados, dejar password vacío para no cambiar, modificar nombre, guardar → verificar 200 y password sin cambios
+  - "Tipo deshabilitado" is covered by PR #119 (T-18), merge commit `4b393c1fe099d22e5a946e1b4d94c46de05d3015` on main. Re-observed here anyway: `#type` reads "Usuario" with `disabled === true`.
+  - User block visible and prefilled: T28 / Smoke User / t28-smoke-user / Español.
+  - In edit mode the Contraseña label carries no required mark (it is required only on create) and both password fields render empty.
+  - Changed the name to "T28 Editado" and saved → `IamUpdateAccountById` 200, the list shows "T28 Editado".
+  - Password unchanged: the captured mutation payload carries `user = { id, name, surname, langId, isTwoFactorAuthenticationEnabled }` and no `password` key at any level. An empty field sends nothing to change.
+- [x] 12.5 Verificar tooltips en listado: hover sobre badges de tenants/tags/scopes muestra los nombres concatenados
+  - tags badge (2) → "aa233, tast38". tenants badge (2) → "INDUSTRIAS GOMEZ, SYSCOVER2". scopes badge of `john.doe@contoso.com` (1) → "read".
+  - Note: immediately after the create redirect the new row showed an empty tenants badge for a moment. A later fetch of the same row returned its tenants correctly (`tenantsLen` 1 and 2), and the badge then showed the count and the tooltip. The data is persisted; the empty badge is transient.
+- [x] 12.6 Verificar visibilidad condicional: forzar escenario de un solo cliente → cliente desaparece y se autoselecciona; forzar escenario de tags vacíos → selector de tags desaparece
+  - Single client: before a Type is chosen the Cliente selector is visible; after choosing Servicio or Usuario it disappears, because `showClientSelector = filteredClients().length > 1` and each grant type leaves one client.
+  - Auto-selection: both creates in 12.1 and 12.2 succeeded although `clientId` is required and no client was ever chosen. `onTypeChange` writes the id when the filter leaves exactly one.
+  - Empty tags: forced with a network mock that emptied the `IamPaginateTags` response (real total 16 → 0) without changing any data. The Etiquetas selector disappeared from the form, per `@if (tagOptions().length > 0)`. The mock was removed afterwards.
+- [x] 12.7 Verificar a11y: navegación con tab respeta el orden lógico, focus visible en todos los interactivos, mensajes de error anunciados por screen reader
+  - Tab order: the form declares no positive `tabindex`, so tab order follows the DOM, and DOM order matches the visual order (type, code, email, username, tenants, hasAddChildTenants, tags, roles, isActive). The chip-remove buttons carry `tabindex="-1"` on purpose.
+  - Focus visible: every interactive control paints a focus ring — on the control itself, or on the `hlm-combobox-chips` wrapper for the multi-selects.
+  - Error announcement: the message renders as `<hlm-field-error role="alert">`, and the input carries `aria-invalid="true"` plus an `aria-describedby` that resolves to that element. `role="alert"` is the mechanism that makes a screen reader announce it.
+  - Limit: the ARIA contract was verified in the accessibility tree. No audio check with a real screen reader was run.
 
 ## 13. Documentación y catálogo
 
