@@ -1,10 +1,10 @@
 ---
 id: T-27
 title: Llevar al esquema Aurora el concepto de campo editable solo en creacion
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-09 13:18'
-updated_date: '2026-09-13 15:22'
+updated_date: '2026-09-13 20:07'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
