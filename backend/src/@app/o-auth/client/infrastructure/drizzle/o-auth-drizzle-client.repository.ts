@@ -50,12 +50,14 @@ export class OAuthDrizzleClientRepository extends DrizzleCatalystRepository<
     if (Array.isArray(aggregate?.applicationIds) && aggregate.applicationIds.length > 0) {
       try {
         const connection = this.getConnection(createOptions);
-        await connection.insert(oAuthApplicationClientTable).values(
-          aggregate.applicationIds.map((applicationId: string) => ({
-            applicationId,
-            clientId: model.id,
-          })),
-        );
+        await connection
+          .insert(oAuthApplicationClientTable)
+          .values(
+            aggregate.applicationIds.map((applicationId: string) => ({
+              applicationId,
+              clientId: model.id,
+            })),
+          );
       } catch (error) {
         console.error('[Error] OAuthDrizzleClientRepository:', error);
       }

@@ -51,12 +51,14 @@ export class IamDrizzleRoleRepository extends DrizzleCatalystRepository<
     if (Array.isArray(aggregate?.permissionIds) && aggregate.permissionIds.length > 0) {
       try {
         const connection = this.getConnection(createOptions);
-        await connection.insert(iamPermissionRoleTable).values(
-          aggregate.permissionIds.map((permissionId: string) => ({
-            permissionId,
-            roleId: model.id,
-          })),
-        );
+        await connection
+          .insert(iamPermissionRoleTable)
+          .values(
+            aggregate.permissionIds.map((permissionId: string) => ({
+              permissionId,
+              roleId: model.id,
+            })),
+          );
       } catch (error) {
         console.error('[Error] IamDrizzleRoleRepository:', error);
       }

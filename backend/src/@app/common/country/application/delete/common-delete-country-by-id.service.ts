@@ -54,7 +54,8 @@ export class CommonDeleteCountryByIdService {
       // field (design.md D6: write-only, excluded from the @api/graphql contract), read
       // here through a narrow, honest widening of the aggregate type
       const country = (await this.repository.findById(id, { constraint, handlerMeta })) as
-        (CommonCountry & { translatedLocales?: string[] }) | null;
+        | (CommonCountry & { translatedLocales?: string[] })
+        | null;
 
       // the repository's own UpdateByIdInput generic already narrows to the base-row
       // shape (Omit the companion-only i18n fields, add translatedLocales), so this
