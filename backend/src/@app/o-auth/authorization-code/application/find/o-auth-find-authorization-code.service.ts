@@ -16,10 +16,12 @@ export class OAuthFindAuthorizationCodeService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<OAuthAuthorizationCode> {
-    return await this.repository.find({
+    const authorizationCode = await this.repository.find({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return authorizationCode;
   }
 }

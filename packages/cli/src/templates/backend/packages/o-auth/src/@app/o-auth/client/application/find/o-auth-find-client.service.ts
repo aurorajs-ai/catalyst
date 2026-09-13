@@ -16,10 +16,12 @@ export class OAuthFindClientService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<OAuthClient> {
-    return await this.repository.find({
+    const client = await this.repository.find({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return client;
   }
 }

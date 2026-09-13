@@ -16,9 +16,11 @@ export class ProductionPlanningFindProcessByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ProductionPlanningProcess> {
-    return await this.repository.findById(id, {
+    const process = await this.repository.findById(id, {
       constraint,
       handlerMeta,
     });
+
+    return process;
   }
 }

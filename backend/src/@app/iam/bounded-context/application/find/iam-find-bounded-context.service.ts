@@ -16,10 +16,12 @@ export class IamFindBoundedContextService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamBoundedContext> {
-    return await this.repository.find({
+    const boundedContext = await this.repository.find({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return boundedContext;
   }
 }

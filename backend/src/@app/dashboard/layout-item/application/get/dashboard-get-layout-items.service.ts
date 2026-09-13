@@ -16,10 +16,12 @@ export class DashboardGetLayoutItemsService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<DashboardLayoutItem[]> {
-    return await this.repository.get({
+    const rows = await this.repository.get({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return rows;
   }
 }

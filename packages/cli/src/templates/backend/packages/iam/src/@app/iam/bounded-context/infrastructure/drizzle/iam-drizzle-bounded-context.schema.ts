@@ -26,5 +26,8 @@ export const iamBoundedContextTable = pgTable(
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
   },
-  (table) => [uniqueIndex('iam_bounded_context_row_id').on(table.rowId), uniqueIndex('iam_bounded_context_root').on(table.root)],
+  (table) => [
+    uniqueIndex('iam_bounded_context_row_id').on(table.rowId),
+    uniqueIndex('iam_bounded_context_root').on(table.root),
+  ],
 );

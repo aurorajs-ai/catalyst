@@ -41,32 +41,6 @@ import { ReportingUpdateReportExecutionCacheHandler } from './application/update
 import { ReportingUpdateReportByIdHandler } from './application/update/reporting-update-report-by-id.handler';
 import { ReportingUpdateReportsHandler } from './application/update/reporting-update-reports.handler';
 
-export const ReportingReportHandlers = [
-  ReportingCreateReportHandler,
-  ReportingPaginateReportsHandler,
-  ReportingGetReportsHandler,
-  ReportingFindReportByIdHandler,
-  ReportingFindReportHandler,
-  ReportingUpdateReportByIdHandler,
-  ReportingUpdateReportsHandler,
-  ReportingDeleteReportByIdHandler,
-  ReportingDeleteReportsHandler,
-  ReportingExecuteReportReportHandler,
-  ReportingGetReportingCatalogReportHandler,
-  ReportingToggleReportFavoriteReportHandler,
-];
-
-export const ReportingReportServices = [
-  ReportingCreateReportService,
-  ReportingPaginateReportsService,
-  ReportingGetReportsService,
-  ReportingFindReportService,
-  ReportingFindReportByIdService,
-  ReportingUpdateReportByIdService,
-  ReportingUpdateReportsService,
-  ReportingDeleteReportByIdService,
-  ReportingDeleteReportsService,
-];
 // 5 - export services
 export {
   ReportingCreateReportService,
@@ -99,3 +73,29 @@ export {
   ToggleReportFavoriteInput,
 };
 
+export const ReportingReportHandlers = [
+  ReportingCreateReportHandler,
+  ReportingPaginateReportsHandler,
+  ReportingGetReportsHandler,
+  ReportingFindReportByIdHandler,
+  ReportingFindReportHandler,
+  ReportingUpdateReportByIdHandler,
+  ReportingUpdateReportsHandler,
+  ReportingDeleteReportByIdHandler,
+  ReportingDeleteReportsHandler,
+  ReportingExecuteReportReportHandler,
+  ReportingGetReportingCatalogReportHandler,
+  ReportingToggleReportFavoriteReportHandler,
+];
+
+export const ReportingReportServices = [
+  ReportingCreateReportService,
+  ReportingPaginateReportsService,
+  ReportingGetReportsService,
+  ReportingFindReportService,
+  ReportingFindReportByIdService,
+  ReportingUpdateReportByIdService,
+  ReportingUpdateReportsService,
+  ReportingDeleteReportByIdService,
+  ReportingDeleteReportsService,
+];

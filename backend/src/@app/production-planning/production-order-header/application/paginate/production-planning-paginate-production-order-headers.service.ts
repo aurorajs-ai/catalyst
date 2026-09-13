@@ -18,10 +18,12 @@ export class ProductionPlanningPaginateProductionOrderHeadersService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<Pagination<ProductionPlanningProductionOrderHeader>> {
-    return await this.repository.paginate({
+    const pagination = await this.repository.paginate({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return pagination;
   }
 }

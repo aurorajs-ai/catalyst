@@ -24,22 +24,6 @@ import { OAuthFindRefreshTokenHandler } from './application/find/o-auth-find-ref
 import { OAuthGetRefreshTokensHandler } from './application/get/o-auth-get-refresh-tokens.handler';
 import { OAuthPaginateRefreshTokensHandler } from './application/paginate/o-auth-paginate-refresh-tokens.handler';
 
-export const OAuthRefreshTokenHandlers = [
-  OAuthPaginateRefreshTokensHandler,
-  OAuthGetRefreshTokensHandler,
-  OAuthFindRefreshTokenByIdHandler,
-  OAuthFindRefreshTokenHandler,
-  OAuthDeleteRefreshTokenByIdHandler,
-];
-
-export const OAuthRefreshTokenServices = [
-  OAuthCreateRefreshTokenService,
-  OAuthPaginateRefreshTokensService,
-  OAuthGetRefreshTokensService,
-  OAuthFindRefreshTokenService,
-  OAuthFindRefreshTokenByIdService,
-  OAuthDeleteRefreshTokenByIdService,
-];
 // 5 - export services
 export {
   OAuthCreateRefreshTokenService,
@@ -59,3 +43,19 @@ export {
   OAuthPaginateRefreshTokensHandler,
 };
 
+export const OAuthRefreshTokenHandlers = [
+  OAuthPaginateRefreshTokensHandler,
+  OAuthGetRefreshTokensHandler,
+  OAuthFindRefreshTokenByIdHandler,
+  OAuthFindRefreshTokenHandler,
+  OAuthDeleteRefreshTokenByIdHandler,
+];
+
+export const OAuthRefreshTokenServices = [
+  OAuthCreateRefreshTokenService,
+  OAuthPaginateRefreshTokensService,
+  OAuthGetRefreshTokensService,
+  OAuthFindRefreshTokenService,
+  OAuthFindRefreshTokenByIdService,
+  OAuthDeleteRefreshTokenByIdService,
+];

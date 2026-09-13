@@ -245,7 +245,10 @@ type Query {
 
   reportingFindReportById(id: ID, constraint: QueryStatementInput): ReportingReport
 
-  reportingGetReports(query: QueryStatementInput, constraint: QueryStatementInput): [ReportingReport]!
+  reportingGetReports(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ReportingReport]!
 
   reportingPaginateReports(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 
@@ -272,12 +275,13 @@ type Mutation {
 
   reportingDeleteReportById(id: ID!, constraint: QueryStatementInput): ReportingReport
 
-  reportingDeleteReports(query: QueryStatementInput, constraint: QueryStatementInput): [ReportingReport]!
+  reportingDeleteReports(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ReportingReport]!
 
   # additionalApis
-  reportingExecuteReportReport(
-    payload: ReportingExecuteReportInput!
-  ): ReportingReportResult!
+  reportingExecuteReportReport(payload: ReportingExecuteReportInput!): ReportingReportResult!
 
   reportingToggleReportFavoriteReport(
     payload: ReportingUpdateReportByIdInput!

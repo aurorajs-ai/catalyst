@@ -46,18 +46,18 @@ import { OAuthPaginateAccessTokensResolver } from './resolvers/o-auth-paginate-a
 
 export const OAuthAccessTokenApiControllers = [
   OAuthPaginateAccessTokensController,
-  OAuthCountAccessTokenController,
   OAuthGetAccessTokensController,
   OAuthFindAccessTokenByIdController,
   OAuthFindAccessTokenController,
   OAuthDeleteAccessTokenByIdController,
+  OAuthCountAccessTokenController,
 ];
 
 export const OAuthAccessTokenApiResolvers = [
   OAuthPaginateAccessTokensResolver,
-  OAuthCountAccessTokenResolver,
   OAuthGetAccessTokensResolver,
   OAuthFindAccessTokenByIdResolver,
   OAuthFindAccessTokenResolver,
   OAuthDeleteAccessTokenByIdResolver,
+  OAuthCountAccessTokenResolver,
 ];

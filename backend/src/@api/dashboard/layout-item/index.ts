@@ -10,6 +10,16 @@
 // 1 - export DTOs
 export { DashboardLayoutItemDto } from './dto/dashboard-layout-item.dto';
 
+// 2 - export controllers
+export {};
+
+// 3 - export resolvers
+export {};
+
+// 4 - import controllers
+
+// 5 - import resolvers
+
 export const DashboardLayoutItemApiControllers = [];
 
 export const DashboardLayoutItemApiResolvers = [];

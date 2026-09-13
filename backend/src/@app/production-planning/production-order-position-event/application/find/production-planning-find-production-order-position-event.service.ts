@@ -18,10 +18,12 @@ export class ProductionPlanningFindProductionOrderPositionEventService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ProductionPlanningProductionOrderPositionEvent> {
-    return await this.repository.find({
+    const productionOrderPositionEvent = await this.repository.find({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return productionOrderPositionEvent;
   }
 }

@@ -33,31 +33,6 @@ import { IamPaginateBoundedContextsHandler } from './application/paginate/iam-pa
 import { IamUpdateBoundedContextByIdHandler } from './application/update/iam-update-bounded-context-by-id.handler';
 import { IamUpdateBoundedContextsHandler } from './application/update/iam-update-bounded-contexts.handler';
 
-export const IamBoundedContextHandlers = [
-  IamCreateBoundedContextHandler,
-  IamCreateBoundedContextsHandler,
-  IamPaginateBoundedContextsHandler,
-  IamGetBoundedContextsHandler,
-  IamFindBoundedContextByIdHandler,
-  IamFindBoundedContextHandler,
-  IamUpdateBoundedContextByIdHandler,
-  IamUpdateBoundedContextsHandler,
-  IamDeleteBoundedContextByIdHandler,
-  IamDeleteBoundedContextsHandler,
-];
-
-export const IamBoundedContextServices = [
-  IamCreateBoundedContextService,
-  IamCreateBoundedContextsService,
-  IamPaginateBoundedContextsService,
-  IamGetBoundedContextsService,
-  IamFindBoundedContextService,
-  IamFindBoundedContextByIdService,
-  IamUpdateBoundedContextByIdService,
-  IamUpdateBoundedContextsService,
-  IamDeleteBoundedContextByIdService,
-  IamDeleteBoundedContextsService,
-];
 // 5 - export services
 export {
   IamCreateBoundedContextService,
@@ -86,3 +61,28 @@ export {
   IamUpdateBoundedContextsHandler,
 };
 
+export const IamBoundedContextHandlers = [
+  IamCreateBoundedContextHandler,
+  IamCreateBoundedContextsHandler,
+  IamPaginateBoundedContextsHandler,
+  IamGetBoundedContextsHandler,
+  IamFindBoundedContextByIdHandler,
+  IamFindBoundedContextHandler,
+  IamUpdateBoundedContextByIdHandler,
+  IamUpdateBoundedContextsHandler,
+  IamDeleteBoundedContextByIdHandler,
+  IamDeleteBoundedContextsHandler,
+];
+
+export const IamBoundedContextServices = [
+  IamCreateBoundedContextService,
+  IamCreateBoundedContextsService,
+  IamPaginateBoundedContextsService,
+  IamGetBoundedContextsService,
+  IamFindBoundedContextService,
+  IamFindBoundedContextByIdService,
+  IamUpdateBoundedContextByIdService,
+  IamUpdateBoundedContextsService,
+  IamDeleteBoundedContextByIdService,
+  IamDeleteBoundedContextsService,
+];

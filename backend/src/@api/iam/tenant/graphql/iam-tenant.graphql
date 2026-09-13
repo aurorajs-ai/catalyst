@@ -90,15 +90,9 @@ type Query {
 
   iamFindTenantById(id: ID, constraint: QueryStatementInput): IamTenant
 
-  iamGetTenants(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [IamTenant]!
+  iamGetTenants(query: QueryStatementInput, constraint: QueryStatementInput): [IamTenant]!
 
-  iamPaginateTenants(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): Pagination!
+  iamPaginateTenants(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 
   # additionalApis
   iamGetWithTenantConstraintTenants(
@@ -130,8 +124,5 @@ type Mutation {
 
   iamDeleteTenantById(id: ID!, constraint: QueryStatementInput): IamTenant
 
-  iamDeleteTenants(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [IamTenant]!
+  iamDeleteTenants(query: QueryStatementInput, constraint: QueryStatementInput): [IamTenant]!
 }

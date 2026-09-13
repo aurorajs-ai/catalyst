@@ -91,10 +91,7 @@ type Query {
 
   iamGetRoles(query: QueryStatementInput, constraint: QueryStatementInput): [IamRole]!
 
-  iamPaginateRoles(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): Pagination!
+  iamPaginateRoles(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 }
 
 type Mutation {
@@ -102,10 +99,7 @@ type Mutation {
 
   iamCreateRoles(payload: [IamCreateRoleInput]!): Boolean!
 
-  iamUpdateRoleById(
-    payload: IamUpdateRoleByIdInput!
-    constraint: QueryStatementInput
-  ): IamRole
+  iamUpdateRoleById(payload: IamUpdateRoleByIdInput!, constraint: QueryStatementInput): IamRole
 
   iamUpdateRoles(
     payload: IamUpdateRolesInput!
@@ -115,10 +109,7 @@ type Mutation {
 
   iamDeleteRoleById(id: ID!, constraint: QueryStatementInput): IamRole
 
-  iamDeleteRoles(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): [IamRole]!
+  iamDeleteRoles(query: QueryStatementInput, constraint: QueryStatementInput): [IamRole]!
 
   # additionalApis
   iamInheritPermissionsRoleRole(

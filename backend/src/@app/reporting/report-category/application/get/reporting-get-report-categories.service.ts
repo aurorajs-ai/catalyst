@@ -16,10 +16,12 @@ export class ReportingGetReportCategoriesService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ReportingReportCategory[]> {
-    return await this.repository.get({
+    const rows = await this.repository.get({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return rows;
   }
 }

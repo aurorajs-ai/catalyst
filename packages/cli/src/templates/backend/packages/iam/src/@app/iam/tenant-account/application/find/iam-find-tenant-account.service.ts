@@ -16,10 +16,12 @@ export class IamFindTenantAccountService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamTenantAccount> {
-    return await this.repository.find({
+    const tenantAccount = await this.repository.find({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return tenantAccount;
   }
 }

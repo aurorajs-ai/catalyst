@@ -31,29 +31,6 @@ import { OAuthGetApplicationsClientsHandler } from './application/get/o-auth-get
 import { OAuthPaginateApplicationsClientsHandler } from './application/paginate/o-auth-paginate-applications-clients.handler';
 import { OAuthUpdateApplicationClientByIdHandler } from './application/update/o-auth-update-application-client-by-id.handler';
 
-export const OAuthApplicationClientHandlers = [
-  OAuthCreateApplicationClientHandler,
-  OAuthCreateApplicationsClientsHandler,
-  OAuthPaginateApplicationsClientsHandler,
-  OAuthGetApplicationsClientsHandler,
-  OAuthFindApplicationClientByIdHandler,
-  OAuthFindApplicationClientHandler,
-  OAuthUpdateApplicationClientByIdHandler,
-  OAuthDeleteApplicationClientByIdHandler,
-  OAuthDeleteApplicationsClientsHandler,
-];
-
-export const OAuthApplicationClientServices = [
-  OAuthCreateApplicationClientService,
-  OAuthCreateApplicationsClientsService,
-  OAuthPaginateApplicationsClientsService,
-  OAuthGetApplicationsClientsService,
-  OAuthFindApplicationClientService,
-  OAuthFindApplicationClientByIdService,
-  OAuthUpdateApplicationClientByIdService,
-  OAuthDeleteApplicationClientByIdService,
-  OAuthDeleteApplicationsClientsService,
-];
 // 5 - export services
 export {
   OAuthCreateApplicationClientService,
@@ -80,3 +57,26 @@ export {
   OAuthUpdateApplicationClientByIdHandler,
 };
 
+export const OAuthApplicationClientHandlers = [
+  OAuthCreateApplicationClientHandler,
+  OAuthCreateApplicationsClientsHandler,
+  OAuthPaginateApplicationsClientsHandler,
+  OAuthGetApplicationsClientsHandler,
+  OAuthFindApplicationClientByIdHandler,
+  OAuthFindApplicationClientHandler,
+  OAuthUpdateApplicationClientByIdHandler,
+  OAuthDeleteApplicationClientByIdHandler,
+  OAuthDeleteApplicationsClientsHandler,
+];
+
+export const OAuthApplicationClientServices = [
+  OAuthCreateApplicationClientService,
+  OAuthCreateApplicationsClientsService,
+  OAuthPaginateApplicationsClientsService,
+  OAuthGetApplicationsClientsService,
+  OAuthFindApplicationClientService,
+  OAuthFindApplicationClientByIdService,
+  OAuthUpdateApplicationClientByIdService,
+  OAuthDeleteApplicationClientByIdService,
+  OAuthDeleteApplicationsClientsService,
+];

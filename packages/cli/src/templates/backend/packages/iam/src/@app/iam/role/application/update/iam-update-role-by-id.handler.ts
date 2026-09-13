@@ -37,7 +37,6 @@ export class IamUpdateRoleByIdHandler {
     // data loss, reproduced twice in production) — see
     // cliter/harness-rules/persistence-integrity.md.
     const dataToUpdate = Obj.diffAtomic(payload, role);
-
     await this.updateByIdService.main(
       {
         ...dataToUpdate,

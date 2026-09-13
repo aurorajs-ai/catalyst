@@ -16,10 +16,12 @@ export class HubFindAppAccountService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<HubAppAccount> {
-    return await this.repository.find({
+    const appAccount = await this.repository.find({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return appAccount;
   }
 }

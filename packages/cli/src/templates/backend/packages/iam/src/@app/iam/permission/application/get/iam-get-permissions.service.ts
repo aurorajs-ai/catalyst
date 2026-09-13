@@ -16,10 +16,12 @@ export class IamGetPermissionsService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamPermission[]> {
-    return await this.repository.get({
+    const rows = await this.repository.get({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return rows;
   }
 }

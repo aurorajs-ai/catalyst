@@ -27,25 +27,6 @@ import { OAuthGetScopesHandler } from './application/get/o-auth-get-scopes.handl
 import { OAuthPaginateScopesHandler } from './application/paginate/o-auth-paginate-scopes.handler';
 import { OAuthUpdateScopeByIdHandler } from './application/update/o-auth-update-scope-by-id.handler';
 
-export const OAuthScopeHandlers = [
-  OAuthCreateScopeHandler,
-  OAuthPaginateScopesHandler,
-  OAuthGetScopesHandler,
-  OAuthFindScopeByIdHandler,
-  OAuthFindScopeHandler,
-  OAuthUpdateScopeByIdHandler,
-  OAuthDeleteScopeByIdHandler,
-];
-
-export const OAuthScopeServices = [
-  OAuthCreateScopeService,
-  OAuthPaginateScopesService,
-  OAuthGetScopesService,
-  OAuthFindScopeService,
-  OAuthFindScopeByIdService,
-  OAuthUpdateScopeByIdService,
-  OAuthDeleteScopeByIdService,
-];
 // 5 - export services
 export {
   OAuthCreateScopeService,
@@ -68,3 +49,22 @@ export {
   OAuthUpdateScopeByIdHandler,
 };
 
+export const OAuthScopeHandlers = [
+  OAuthCreateScopeHandler,
+  OAuthPaginateScopesHandler,
+  OAuthGetScopesHandler,
+  OAuthFindScopeByIdHandler,
+  OAuthFindScopeHandler,
+  OAuthUpdateScopeByIdHandler,
+  OAuthDeleteScopeByIdHandler,
+];
+
+export const OAuthScopeServices = [
+  OAuthCreateScopeService,
+  OAuthPaginateScopesService,
+  OAuthGetScopesService,
+  OAuthFindScopeService,
+  OAuthFindScopeByIdService,
+  OAuthUpdateScopeByIdService,
+  OAuthDeleteScopeByIdService,
+];

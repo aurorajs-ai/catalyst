@@ -22,20 +22,6 @@ import { OAuthFindCredentialHandler } from './application/find/o-auth-find-crede
 import { OAuthGetCredentialsHandler } from './application/get/o-auth-get-credentials.handler';
 import { OAuthPaginateCredentialsHandler } from './application/paginate/o-auth-paginate-credentials.handler';
 
-export const OAuthCredentialHandlers = [
-  OAuthPaginateCredentialsHandler,
-  OAuthGetCredentialsHandler,
-  OAuthFindCredentialByIdHandler,
-  OAuthFindCredentialHandler,
-];
-
-export const OAuthCredentialServices = [
-  OAuthCreateCredentialService,
-  OAuthPaginateCredentialsService,
-  OAuthGetCredentialsService,
-  OAuthFindCredentialService,
-  OAuthFindCredentialByIdService,
-];
 // 5 - export services
 export {
   OAuthCreateCredentialService,
@@ -53,3 +39,17 @@ export {
   OAuthPaginateCredentialsHandler,
 };
 
+export const OAuthCredentialHandlers = [
+  OAuthPaginateCredentialsHandler,
+  OAuthGetCredentialsHandler,
+  OAuthFindCredentialByIdHandler,
+  OAuthFindCredentialHandler,
+];
+
+export const OAuthCredentialServices = [
+  OAuthCreateCredentialService,
+  OAuthPaginateCredentialsService,
+  OAuthGetCredentialsService,
+  OAuthFindCredentialService,
+  OAuthFindCredentialByIdService,
+];

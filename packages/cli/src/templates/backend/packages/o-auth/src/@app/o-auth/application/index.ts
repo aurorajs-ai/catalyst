@@ -27,25 +27,6 @@ import { OAuthGetApplicationsHandler } from './application/get/o-auth-get-applic
 import { OAuthPaginateApplicationsHandler } from './application/paginate/o-auth-paginate-applications.handler';
 import { OAuthUpdateApplicationByIdHandler } from './application/update/o-auth-update-application-by-id.handler';
 
-export const OAuthApplicationHandlers = [
-  OAuthCreateApplicationHandler,
-  OAuthPaginateApplicationsHandler,
-  OAuthGetApplicationsHandler,
-  OAuthFindApplicationByIdHandler,
-  OAuthFindApplicationHandler,
-  OAuthUpdateApplicationByIdHandler,
-  OAuthDeleteApplicationByIdHandler,
-];
-
-export const OAuthApplicationServices = [
-  OAuthCreateApplicationService,
-  OAuthPaginateApplicationsService,
-  OAuthGetApplicationsService,
-  OAuthFindApplicationService,
-  OAuthFindApplicationByIdService,
-  OAuthUpdateApplicationByIdService,
-  OAuthDeleteApplicationByIdService,
-];
 // 5 - export services
 export {
   OAuthCreateApplicationService,
@@ -68,3 +49,22 @@ export {
   OAuthUpdateApplicationByIdHandler,
 };
 
+export const OAuthApplicationHandlers = [
+  OAuthCreateApplicationHandler,
+  OAuthPaginateApplicationsHandler,
+  OAuthGetApplicationsHandler,
+  OAuthFindApplicationByIdHandler,
+  OAuthFindApplicationHandler,
+  OAuthUpdateApplicationByIdHandler,
+  OAuthDeleteApplicationByIdHandler,
+];
+
+export const OAuthApplicationServices = [
+  OAuthCreateApplicationService,
+  OAuthPaginateApplicationsService,
+  OAuthGetApplicationsService,
+  OAuthFindApplicationService,
+  OAuthFindApplicationByIdService,
+  OAuthUpdateApplicationByIdService,
+  OAuthDeleteApplicationByIdService,
+];
