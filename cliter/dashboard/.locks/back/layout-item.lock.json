@@ -49,11 +49,11 @@
       "path": "backend/src/@api/dashboard/layout-item/dto/index.ts"
     },
     {
-      "integrity": "sha1:6d48674ef09b084baf2cf518edb02054ca57d0cf",
+      "integrity": "sha1:4e68368598f300e93495a0b5358138b4aabbfd2c",
       "path": "backend/src/@api/dashboard/layout-item/graphql/dashboard-layout-item.graphql"
     },
     {
-      "integrity": "sha1:99716f6c39aac38447f93974a4f9cdf99fc3de75",
+      "integrity": "sha1:d5958e44d76fa55c2a7df30f932231233dd7e83e",
       "path": "backend/src/@api/dashboard/layout-item/index.ts"
     },
     {
