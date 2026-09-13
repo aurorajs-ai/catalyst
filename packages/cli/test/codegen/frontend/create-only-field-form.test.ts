@@ -77,6 +77,23 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
       });
     });
 
+    it('renders the visual required marker and aria-required on the createOnly control (spec-conformity P5)', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'create-only-widget');
+        const out = render(TEMPLATE_FORM, buildTemplateData(schema));
+
+        // Split on every field's opening tag so the block under test is the
+        // ONE belonging to `code` — the fixture's other required field
+        // (`name`) also carries the same marker, so a naive substring/regex
+        // match against the whole output would pass even if `code` itself
+        // lacked it.
+        const codeFieldBlock = out.split('<hlm-field').find((block) => block.includes('id="code"'));
+        expect(codeFieldBlock, 'the code field block must be present').to.exist;
+        expect(codeFieldBlock).to.include('aria-required="true"');
+        expect(codeFieldBlock).to.match(/text-xs">\*<\/span>/);
+      });
+    });
+
     it('emits disabled() on the createOnly path, conditioned on edit mode', () => {
       withFixturesCwd(() => {
         const schema = loadSchema('iam', 'create-only-widget');
@@ -109,6 +126,15 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
         expect(out).to.not.include('code: undefined');
       });
     });
+
+    it('never emits a readonly() primitive standing in for disabled() (spec-conformity P6 — the primitive is silently dropped on non-native controls)', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'create-only-widget');
+        const out = render(TEMPLATE_FORM, buildTemplateData(schema));
+
+        expect(out).to.not.include('readonly(');
+      });
+    });
   });
 
   describe('__module_name__-form-embed.component.ts.eta (SPEC-15)', () => {
@@ -120,6 +146,15 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
         expect(out).to.include("disabled(path.code, { when: () => this.mode() === 'edit' });");
         expect(out).to.match(/const \{ code, \.\.\.\w+ \} = this\.model\(\);/);
         expect(out).to.include("this.mode() === 'edit'");
+      });
+    });
+
+    it('never emits a readonly() primitive standing in for disabled() (spec-conformity P6)', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'create-only-widget');
+        const out = render(TEMPLATE_FORM_EMBED, buildTemplateData(schema));
+
+        expect(out).to.not.include('readonly(');
       });
     });
   });
