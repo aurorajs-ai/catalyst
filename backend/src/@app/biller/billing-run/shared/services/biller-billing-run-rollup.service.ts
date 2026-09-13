@@ -3,16 +3,16 @@ import {
   BillerDeleteBillingPeriodsService,
   BillerUpdateBillingPeriodsService,
 } from '@app/biller/billing-period';
+import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error';
+import { BillerGetBillingRunStagesService } from '@app/biller/billing-run-stage';
 // Deep-path imports, NOT the `@app/biller/billing-run` barrel: it exports the generated
-// launch/cancel/retry handlers, which import back through `@app/biller/billing-run/shared` — the
-// barrel re-exporting THIS file — leaving `BillerBillingRunRollupService` `undefined` when
+// launch/cancel handlers, which import back through `@app/biller/billing-run/shared` — the barrel
+// re-exporting THIS file — leaving `BillerBillingRunRollupService` `undefined` when
 // `BillerBillingRunStageProgressService`'s `@Injectable()` bakes in `design:paramtypes`. The edge
 // predates this task; narrowing the field-schema specifier changed WHICH file primes the root
 // barrel first (on `main`, `billing-run-stage`'s field-schema did, via the root barrel it used to
 // import). Reproduced: `pnpm --filter aurora-back test
 // --testPathPatterns=biller-billing-run-stage-progress` fails "argument at index [5]" otherwise.
-import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error';
-import { BillerGetBillingRunStagesService } from '@app/biller/billing-run-stage';
 import { BillerFindBillingRunByIdService } from '@app/biller/billing-run/application/find/biller-find-billing-run-by-id.service';
 import { BillerUpdateBillingRunByIdService } from '@app/biller/billing-run/application/update/biller-update-billing-run-by-id.service';
 import { DRIZZLE_CONNECTION, HandlerMeta } from '@aurorajs.dev/core-back';
