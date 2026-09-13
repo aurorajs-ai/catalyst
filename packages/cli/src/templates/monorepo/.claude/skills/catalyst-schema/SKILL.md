@@ -328,34 +328,14 @@ heading with the list page's title text.
 
 ---
 
-### Property Flag — `readonly: true` (client cannot instantiate or modify)
+### Property Flags — `readOnly` and `createOnly` (client writability)
 
-`readonly: true` on a property declares that NO client (REST or GraphQL) can ever set or change
-that value. It is the single switch for the whole contract — no per-surface opt-out:
-
-| Surface | Effect |
-| ------- | ------ |
-| Generated form (render, model, default, validators) | Property is absent from all four — not rendered, no FormGroup entry, no default, no `required`/`maxLength`/etc. validator |
-| Create/update inputs (GraphQL SDL) and DTOs (REST) | Property excluded — not optional, ABSENT |
-| Generated `*.field-schema.ts` | Entry carries `readonly: true`; the backend's `sanitizeRecord` (`@ApplySchema`/`@Sanitize`) REJECTS a write that carries the key, with a `400` naming the field |
-| Read surfaces (output type, list column, fragment) | UNCHANGED — still selected, still returned, still visible in the list |
-| Persistence column (Drizzle) | UNCHANGED — governed only by `nullable`/`defaultValue`/`type`/`index`, exactly as without the flag |
-
-Only the database (a column default or a trigger/procedure) or the backend's own write services
-(handlers calling a service directly, bypassing `@ApplySchema`) may set the value going forward.
-Real example: `production-order-header.status` — the column default fixes it to `PENDING` on
-create, and only the `provision` action / backend cascades change it afterward.
-
-**Schema warning — do not combine `readonly: true` with `nullable: false` and no way to fill the
-column.** If the property is `readonly: true` + `nullable: false` and NOTHING else populates the
-column (no `defaultValue`, no database trigger, no procedure), the INSERT will fail: no client can
-supply the value, and nothing else will. The generator cannot see triggers/procedures declared
-outside the YAML, so it does not fail-fast on this — verify by hand that some other mechanism
-fills the column before shipping a `readonly: true` + `nullable: false` property.
-
-`readonly` is orthogonal to `widget.isDetailHidden` (which only hides the control from the
-detail form — the property still lives in the model/payload) and to `type: 'secret'` /
-`type: 'password'` (which mask a value on read, not block a write).
+See [Types & Varchar Standards — Property flags: readOnly and createOnly](types-reference.md#property-flags-readonly-and-createonly)
+for the full contract: the three writability states, what each one emits surface by surface
+(create/update inputs and DTOs, the generated form, the field schema, the runtime pipeline), what
+does NOT belong in `createOnly`, the three hand-written guards that coexist without migrating to
+it, the `createOnly` + `upsert` generation-time rule, and the `readOnly` + `nullable: false`
+warning.
 
 ---
 
