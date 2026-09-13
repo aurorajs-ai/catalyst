@@ -1,10 +1,10 @@
 ---
 id: T-75
 title: El scope check bloquea toda tarea que construya el CLI
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-13 22:57'
-updated_date: '2026-09-13 23:05'
+updated_date: '2026-09-13 23:17'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -73,5 +73,10 @@ Fix en classifyChangedPaths (close.ts): nueva excepción CLI_DIST_TEMPLATES_PREF
 created: 2026-09-13 23:05
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/181
+---
+
+created: 2026-09-13 23:17
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
