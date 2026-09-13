@@ -1,10 +1,10 @@
 ---
 id: T-22
 title: Acotar que columna del contexto destino puede referenciar una relacion cruzada
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-09 07:23'
-updated_date: '2026-09-09 09:22'
+updated_date: '2026-09-13 15:00'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -70,3 +70,27 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Phase 0 — diagnosis and proposal only (supervised session, Opus 5). No source edits until consensus with the supervisor.
+
+1. Diagnosis (read-only, evidence by code + existing tests) — DONE, see notes.
+2. Consensus with supervisor on: mechanism (A local HUB boundary vs B core-back per-call relation restriction vs C general cross-BC key-only rule), base branch (origin/main vs task/T-21 head), contract amendment of "Files to touch".
+3. OpenSpec lifecycle (path:sdd, tier:complex): /opsx:explore (this diagnosis) -> /opsx:propose (proposal, design, delta specs on masked-property-query-guard / hub-app-registry / aurora-query-dsl as applicable, tasks incl. fresh-context /security-review) -> /opsx:apply in worktree task/T-22 with TDD -> /security-review -> judgment-day -> PR -> /opsx:archive.
+4. AC4: if the chosen mechanism adds a query-contract concept, run the Architectural Artifact Gate; record supervisor consent as supervisor consent, never as literal human consent.
+5. AC5: update PRD-RELACIONES-CRUZADAS section 5 with the resolution.
+Out of scope: SDL `accounts` retirement, BR-HUB-APP-003 layer count, resolveColumn silent-undefined on unknown column, new tasks.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Diagnosis 2026-09-13 (read-only, base origin/main a5f144971):
+- Oracle HOLDS: hubGetApps (@Auth hub.launchpad.access, seeded for all users) sanitizes only include/relations (hub-sanitize-eager-loads.function.ts); `where: { accounts: { email } }` compiles through drizzle relationsFilterToSQL (drizzle.criteria.ts:341-358) as EXISTS through the HubAppAccount pivot. Masked guard only rejects secret/password; IamAccount.email/username and IamUser name/surname/avatar/mobile pass. Post-filter by per-app permission runs after the query (hub-get-apps.handler.ts:68-78).
+- Correction to the historical description: `resolveColumn` (drizzle.criteria.ts:541-556) serves only order/aggregation dot-paths, one hop, to-one only; hubApp.accounts is to-many, so order/aggregation through it is already rejected (assertJoinableRelations). The live vector for the HUB case is `where` (multi-hop, to-many), which never touches resolveColumn. assertKnownRelationsInWith covers only `with`; unknown where keys fail in drizzle with a 500.
+- Guard coverage: all 18 cross-BC registry entries have a matching FieldSchema relation; no guard bypass found.
+- Compatibility: 8 live admin columns filter/sort a non-key cross-BC column (billing-run launchedByAccount.email, report favorites.email, bpp tenant.name x3, partner-contact account.email, production-planning account(s).email). No frontend caller sends accounts/application.* on the 4 HUB reads. No runtime aggregate->BC map exists.
+- Only hub.launchpad.access is a universal read permission among the source aggregates; the rest are module .get permissions (reporting.report.get breadth UNVERIFIED).
+<!-- SECTION:NOTES:END -->
