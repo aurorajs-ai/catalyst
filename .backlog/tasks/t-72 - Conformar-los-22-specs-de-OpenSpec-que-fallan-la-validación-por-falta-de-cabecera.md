@@ -3,10 +3,10 @@ id: T-72
 title: >-
   Conformar los 22 specs de OpenSpec que fallan la validación por falta de
   cabecera
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-13 20:07'
-updated_date: '2026-09-13 20:24'
+updated_date: '2026-09-13 20:41'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -75,4 +75,15 @@ created: 2026-09-13 20:24
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/178
 ---
+
+created: 2026-09-13 20:41
+---
+PR #178 mergeada el 2026-09-13. Rama task/T-72 borrada en local y en el remoto.
+---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Los 22 specs de openspec/specs/ que fallaban la validación ya declaran ## Purpose y ## Requirements. openspec validate --all pasa los 168 items. Un test nuevo en scripts/contracts/ impide la regresión: falla si un spec carece de alguna de las dos secciones. PR #178 mergeada en main (157f2e554).
+<!-- SECTION:FINAL_SUMMARY:END -->
