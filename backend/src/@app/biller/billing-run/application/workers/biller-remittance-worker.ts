@@ -1,18 +1,13 @@
 import { BillerBillingRunStageStageEnum, BillerRemittanceStatusEnum } from '@api/graphql';
 import { BillerFindBillingRunByIdService } from '@app/biller/billing-run';
-// Deep-path imports, NOT the `@app/biller/billing-run-error`, `@app/biller/invoice` or `@app/biller/remittance`
-// barrels: `billing-run-error/domain/biller-billing-run-error.field-schema.ts:5`, `invoice/domain/biller-invoice.field-schema.ts:5`,
-// `remittance/domain/biller-remittance.field-schema.ts:5` import `@app/biller/billing-run` back —
-// reachability from billing-run's barrel unverified.
-import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error/application/get/biller-get-billing-run-errors.service';
+import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error';
 import {
   billerAddAmounts,
   BillerBillingRunRollupService,
   BillerBillingRunStageProgressService,
 } from '@app/biller/billing-run/shared';
-import { BillerGetInvoicesService } from '@app/biller/invoice/application/get/biller-get-invoices.service';
-import { BillerUpdateInvoicesService } from '@app/biller/invoice/application/update/biller-update-invoices.service';
-import { BillerCreateRemittanceService } from '@app/biller/remittance/application/create/biller-create-remittance.service';
+import { BillerGetInvoicesService, BillerUpdateInvoicesService } from '@app/biller/invoice';
+import { BillerCreateRemittanceService } from '@app/biller/remittance';
 import { uuid } from '@aurorajs.dev/core-back';
 import { BILLING_REMITTANCE_QUEUE } from '@config/bullmq';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';

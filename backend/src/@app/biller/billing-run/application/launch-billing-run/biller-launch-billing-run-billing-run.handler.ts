@@ -7,11 +7,10 @@ import {
   BillerCreateBillingRunService,
   BillerFindBillingRunByIdService,
 } from '@app/biller/billing-run';
-// Deep import, NOT the `@app/biller/billing-period` barrel: `billing-period/domain/biller-billing-period.field-schema.ts:5`
-// imports `@app/biller/billing-run` back — same DI-cycle boot-failure family, see
-// `biller-billing-run-rollup.service.ts`.
-import { BillerCreateBillingPeriodService } from '@app/biller/billing-period/application/create/biller-create-billing-period.service';
-import { BillerGetBillingPeriodsService } from '@app/biller/billing-period/application/get/biller-get-billing-periods.service';
+import {
+  BillerCreateBillingPeriodService,
+  BillerGetBillingPeriodsService,
+} from '@app/biller/billing-period';
 import { BillerBillingParameterReaderService } from '@app/biller/billing-run/shared';
 import { DRIZZLE_CONNECTION, HandlerMeta, uuid } from '@aurorajs.dev/core-back';
 import { BILLING_SYNC_QUEUE } from '@config/bullmq';

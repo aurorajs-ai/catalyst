@@ -8,10 +8,7 @@ import {
   BillerGetBillingRunErrorsService,
   BillerUpdateBillingRunErrorsService,
 } from '@app/biller/billing-run-error';
-// Deep import, NOT the `@app/biller/billing-run-stage` barrel: `billing-run-stage/domain/biller-billing-run-stage.field-schema.ts:5`
-// imports `@app/biller/billing-run` back — same DI-cycle boot-failure family, see
-// `biller-billing-run-rollup.service.ts`.
-import { BillerUpdateAndIncrementBillingRunStagesService } from '@app/biller/billing-run-stage/application/update/biller-update-and-increment-billing-run-stages.service';
+import { BillerUpdateAndIncrementBillingRunStagesService } from '@app/biller/billing-run-stage';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { BILLING_CUSTOMER_QUEUE } from '@config/bullmq';
 import { InjectQueue } from '@nestjs/bullmq';
