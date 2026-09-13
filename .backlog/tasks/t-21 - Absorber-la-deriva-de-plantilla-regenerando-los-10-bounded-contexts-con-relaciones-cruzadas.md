@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-09 06:50'
-updated_date: '2026-09-13 12:59'
+updated_date: '2026-09-13 13:44'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -113,4 +113,12 @@ Verification (reporting tree vs baseline): tests 255/2241 both; drizzle pin 37/3
 Ledger: /tmp/t21-phase2-ledger.md; diffs /tmp/t21-biller/diffs, /tmp/t21-reporting/diffs, /tmp/t21-reporting/final-diffs; logs /tmp/t21-{biller,reporting}/logs.
 
 2026-09-13 — Decision (coordinators): reporting.reportFavorite.* seed patch KEEP/rejected. Never seeded in history (git log -S empty); pivot transports @Auth them since 2baab7166 and stay fail-closed; approved flow is toggle-report-favorite (reporting.report.get, BR-REPORT-FAVORITE-001), the only one the frontend calls; toggle spec 7/7, suite 2241/2241, app.e2e 1/1 — no evidence of failure, no task. Measured recurrence of unseeded pivot permissions: iam (permissionRole/roleAccount/tenantAccount, 12), o-auth (applicationClient, 4); hub/production-planning/BPP none. Same KEEP rule applies. Details: /tmp/t21-phase2-ledger.md §3.
+
+2026-09-13 — Phase 3 (iam, o-auth; backend) on task/T-21, not pushed, no PR, no AC ticked.
+
+iam (commit 91484533b, 64 files): 7 modules EXIT 0, no partial emission, 214 .origin (115 identical, 8 whitespace-only). ADOPT: 36 service return shapes, barrel array moves, controller array order, Prettier line breaking, import order, blank line in 8 update handlers, role/tag lock integrities. KEEP: account auth/tenant customizations (@CurrentAccount forwarding, me/check-unique contracts, hasAddChildTenants, create/update handlers with @rule BR-IAM-ACCOUNT-003, bulk update windowing guard), hand-written registrations, repository error handling, curated descriptions, non-identity row_id (DB is_identity=NO), tenant field-schema self-import (generator observation). Seed patch iam.permissionRole/roleAccount/tenantAccount.* rejected. Idempotence: 44 recurring = rejected content files.
+
+o-auth (commit b155f60d9, 43 files): 7 modules EXIT 0, no partial, 74 .origin (22 identical). ADOPT: 20 service return shapes, 5 update-handler blank lines, barrel moves/provider order, controller order, Prettier, seeder key order, scope lock. KEEP: consumeCode (BR-OAUTH-AUTHCODE-001), impersonation deny-list key-value seeding, token issuance registrations, credential write-once typing and type-only import, client scopeOptions customization, secret description, repository error handling, non-identity row_id. Seed patch oAuth.applicationClient.* rejected. Idempotence: 17 recurring = rejected content files.
+
+Verification on o-auth tree: tests 255/2241; drizzle pin 37/37; tsc 6586 EXIT 0; graphql:types EXIT 0 graphql.ts unchanged; hr:lint-barrels EXIT 2 same 46 pre-existing (NOT green, pending); prettier clean; app.e2e 1/1. Fresh-context security reviews for iam and o-auth: no defects, no security-relevant change (iam review corrected a ledger miscount, fixed). Ledger: /tmp/t21-phase3-ledger.md; artifacts /tmp/t21-iam, /tmp/t21-oauth.
 <!-- SECTION:NOTES:END -->
