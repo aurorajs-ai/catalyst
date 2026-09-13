@@ -197,7 +197,12 @@
   const notI18nFieldNames = it.isI18n
     ? new Set(it.filters.getNotI18nProperties(formGroupFields).map((property) => it.fmt.toCamelCase(it.mappers.getPropertyName(property))))
     : new Set();
-  if (it.isI18n) signalsImports.push('disabled');
+  // createOnly (add-create-only-property-semantics): the control stays
+  // editable in `new` mode and is disabled in `edit` mode via the same
+  // `disabled()` primitive i18n already uses — never a read-only marker,
+  // which is silently dropped on non-native controls (design D7).
+  const hasCreateOnlyFormFields = it.filters.hasCreateOnlyProperties(formGroupFields);
+  if (it.isI18n || hasCreateOnlyFormFields) signalsImports.push('disabled');
 
   const auroraImports = [];
   if (hasNonBooleanField) auroraImports.push('ValidationMessagePipe');
@@ -393,6 +398,13 @@ export class <%= modPascal %>FormComponent {
     });
   const hasAnyValidator = emittedFields.some((f) => f.validators.length > 0);
 
+  // createOnly (add-create-only-property-semantics): the field stays in the
+  // model/initializer/validators in BOTH modes (unlike readOnly, which is
+  // filtered out upstream) — only the disabled state of the control and the
+  // emitted payload differ by mode.
+  const createOnlyFields = emittedFields.filter((f) => f.property.createOnly === true);
+  const hasCreateOnlyFields = createOnlyFields.length > 0;
+
   // Embedded i18n fields (design.md — this fix): the model keeps the SCALAR
   // control name (e.g. `label`) as the editable field, but its initial value
   // and its submit payload are sliced from / merged into the full per-locale
@@ -441,7 +453,7 @@ export class <%= modPascal %>FormComponent {
     };
   });
 
-<% if (hasAnyValidator || it.isI18n) { -%>
+<% if (hasAnyValidator || it.isI18n || hasCreateOnlyFields) { -%>
   readonly signalForm = form(this.model, (path) => {
 <% for (const f of emittedFields) { -%>
 <% for (const validator of f.validators) { -%>
@@ -454,6 +466,9 @@ export class <%= modPascal %>FormComponent {
     disabled(path.<%= f.name %>, { when: () => this.disableNotI18nFields() });
 <% } -%>
 <% } -%>
+<% } -%>
+<% for (const f of createOnlyFields) { -%>
+    disabled(path.<%= f.name %>, { when: () => this.mode() === 'edit' });
 <% } -%>
   });
 <% } else { -%>
@@ -494,9 +509,31 @@ export class <%= modPascal %>FormComponent {
       }
 <% } -%>
 <% } -%>
+
+<%_
+  // createOnly (add-create-only-property-semantics): the emitted payload
+  // must omit the key entirely in edit mode, never null/undefined it. A
+  // field that is ALSO embedded-i18n is already carved out of `rest` above
+  // by its own destructure, so it is excluded here to avoid a duplicate
+  // binding.
+  const createOnlyNonI18nFields = createOnlyFields.filter((f) => !embeddedI18nByName.has(f.name));
+_%>
+<% if (createOnlyNonI18nFields.length > 0) { -%>
+      const { <%= createOnlyNonI18nFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = rest;
+      this.save.emit({
+        ...(this.mode() === 'edit' ? createOnlyRest : rest),
+        <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
+      } as unknown as <%= aggregate %>);
+<% } else { -%>
       this.save.emit({ ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %> } as unknown as <%= aggregate %>);
+<% } -%>
+<% } else { -%>
+<% if (hasCreateOnlyFields) { -%>
+      const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = this.model();
+      this.save.emit((this.mode() === 'edit' ? createOnlyRest : this.model()) as unknown as <%= aggregate %>);
 <% } else { -%>
       this.save.emit(this.model() as unknown as <%= aggregate %>);
+<% } -%>
 <% } -%>
     });
 <% if (useFormTabs) { -%>
