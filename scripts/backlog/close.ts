@@ -118,6 +118,33 @@ function isMirrorOutput(file: string): boolean {
   return file.toLowerCase().startsWith(MIRROR_OUTPUT_PREFIX.toLowerCase());
 }
 
+/**
+ * `pnpm cli:build`'s BUILD output — distinct from `MIRROR_OUTPUT_PREFIX`
+ * (`packages/cli/src/templates/`, the packager's committed SOURCE mirror, checked above): this is
+ * `packages/cli/dist/templates/`, a gitignored COPY of that same scaffold that `tsc`/`esbuild`
+ * rewrite on every build. It is read only when a generated project is scaffolded — never executed
+ * inside the slot (T-75).
+ *
+ * Before this exemption, a file here reached `forbiddenPaths` by ACCIDENT: `matchesAnyPathPattern`
+ * and `matchesBasename` compare by substring/basename, so
+ * `packages/cli/dist/templates/monorepo/package.json` contains the hard entry `package.json`, and
+ * `packages/cli/dist/templates/monorepo/CLAUDE.md` matches `SLOT_EXECUTED_BASENAMES` — even though
+ * neither file is the repo's own `package.json` or `CLAUDE.md`. Measured incident: T-73's close
+ * failed `scope-check-failed` on ~55 such files despite a correct diff, 1930 green tests and an
+ * APPROVED review.
+ *
+ * Scoped to `templates/` alone, not to all of `packages/cli/dist/`: `packages/cli/bin/run.js` loads
+ * the REST of `dist/` (`IGNORED_SCAN_PATHS`'s doc comment, T-49), so that part must stay watched. A
+ * file under this prefix still falls through to the soft `packages/cli/` match
+ * (`HUMAN_REVIEW_PATHS`) below, same as any other `packages/cli/` file — exempted from the HARD list
+ * only, never dropped from the diff or from human review.
+ */
+const CLI_DIST_TEMPLATES_PREFIX = 'packages/cli/dist/templates/';
+
+function isCliDistTemplateOutput(file: string): boolean {
+  return file.toLowerCase().startsWith(CLI_DIST_TEMPLATES_PREFIX.toLowerCase());
+}
+
 /** The two kinds of path a changed-file set holds, each file in exactly ONE of them. */
 export interface PathClassification {
   /**
@@ -145,8 +172,9 @@ function forbiddenPathsFor(lane: Lane): readonly string[] {
 
 /**
  * Every file in `files` placed in exactly one bucket, in design.md decision 5's fixed order: the
- * mirror-output prefix first, then the lane's refused paths (plus `SLOT_EXECUTED_BASENAMES`, matched
- * by file name at any depth), then — only for what neither claimed — the soft list.
+ * mirror-output prefix first, then (T-75) the `packages/cli/dist/templates/` build-output
+ * exemption, then the lane's refused paths (plus `SLOT_EXECUTED_BASENAMES`, matched by file name at
+ * any depth), then — only for what neither claimed — the soft list.
  *
  * The ONE place that order lives, because two callers need the same answer for two different
  * purposes and round 3 shipped them as two independent readings that disagreed (T-31 round 4):
@@ -167,8 +195,8 @@ function classifyChangedPaths(
       continue;
     }
     if (
-      matchesAnyPathPattern(file, forbiddenPaths) ||
-      matchesBasename(file, SLOT_EXECUTED_BASENAMES)
+      !isCliDistTemplateOutput(file) &&
+      (matchesAnyPathPattern(file, forbiddenPaths) || matchesBasename(file, SLOT_EXECUTED_BASENAMES))
     ) {
       forbiddenFiles.push(file);
       continue;
