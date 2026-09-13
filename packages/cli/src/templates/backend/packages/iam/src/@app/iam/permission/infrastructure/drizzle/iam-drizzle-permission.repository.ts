@@ -8,8 +8,8 @@ import {
   IamUpdatePermissionByIdInput,
   IamUpdatePermissionsInput,
 } from '@api/graphql';
-import { iamPermissionTable } from '@app/iam/permission';
 import { iamPermissionRoleTable } from '@app/iam/permission-role';
+import { iamPermissionTable } from '@app/iam/permission/infrastructure/drizzle/iam-drizzle-permission.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

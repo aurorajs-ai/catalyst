@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/client.aurora.yaml
  */
-import { OAuthAccessTokenFieldSchema } from '@app/o-auth/access-token';
-import { OAuthApplicationFieldSchema } from '@app/o-auth/application';
+import { OAuthAccessTokenFieldSchema } from '@app/o-auth/access-token/domain';
+import { OAuthApplicationFieldSchema } from '@app/o-auth/application/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

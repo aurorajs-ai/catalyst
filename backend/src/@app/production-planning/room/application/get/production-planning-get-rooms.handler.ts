@@ -3,7 +3,7 @@
  * @source cliter/production-planning/room.aurora.yaml
  */
 import { ProductionPlanningRoom } from '@api/graphql';
-import { ProductionPlanningGetRoomsService } from '@app/production-planning/room';
+import { ProductionPlanningGetRoomsService } from '@app/production-planning/room/application/get/production-planning-get-rooms.service';
 import { ProductionPlanningRoomFieldSchema } from '@app/production-planning/room/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

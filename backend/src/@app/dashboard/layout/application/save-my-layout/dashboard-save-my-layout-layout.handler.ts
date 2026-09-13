@@ -21,12 +21,13 @@
  *    in this handler before any DB work, so a hostile payload is rejected up-front (DoS guard).
  */
 import { DashboardSaveMyLayoutInput, DashboardSaveMyLayoutItemInput } from '@api/graphql';
-import { DashboardCreateLayoutService, DashboardFindLayoutService } from '@app/dashboard/layout';
 import {
   DashboardCreateLayoutItemHandler,
   DashboardDeleteLayoutItemByIdService,
   DashboardGetLayoutItemsService,
 } from '@app/dashboard/layout-item';
+import { DashboardCreateLayoutService } from '@app/dashboard/layout/application/create/dashboard-create-layout.service';
+import { DashboardFindLayoutService } from '@app/dashboard/layout/application/find/dashboard-find-layout.service';
 import { HandlerMeta, uuid } from '@aurorajs.dev/core-back';
 import { BadRequestException, Injectable } from '@nestjs/common';
 

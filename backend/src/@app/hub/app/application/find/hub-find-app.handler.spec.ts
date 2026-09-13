@@ -12,7 +12,7 @@
  */
 
 jest.mock('@api/graphql', () => ({}));
-jest.mock('@app/hub/app', () => ({
+jest.mock('@app/hub/app/application/find/hub-find-app.service', () => ({
   HubFindAppService: class HubFindAppService {},
 }));
 jest.mock('@app/hub/app/domain', () => ({}));
@@ -27,7 +27,7 @@ jest.mock('@aurorajs.dev/core-back', () => ({
   QueryStatement: class QueryStatement {},
 }));
 
-import { HubFindAppService } from '@app/hub/app';
+import { HubFindAppService } from '@app/hub/app/application/find/hub-find-app.service';
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HubFindAppHandler } from './hub-find-app.handler';

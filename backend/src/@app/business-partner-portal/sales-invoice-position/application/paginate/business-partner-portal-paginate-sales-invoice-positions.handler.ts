@@ -3,7 +3,7 @@
  * @source cliter/business-partner-portal/sales-invoice-position.aurora.yaml
  */
 import { Pagination } from '@api/graphql';
-import { BusinessPartnerPortalPaginateSalesInvoicePositionsService } from '@app/business-partner-portal/sales-invoice-position';
+import { BusinessPartnerPortalPaginateSalesInvoicePositionsService } from '@app/business-partner-portal/sales-invoice-position/application/paginate/business-partner-portal-paginate-sales-invoice-positions.service';
 import { BusinessPartnerPortalSalesInvoicePositionFieldSchema } from '@app/business-partner-portal/sales-invoice-position/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

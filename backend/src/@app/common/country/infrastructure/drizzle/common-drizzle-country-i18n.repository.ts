@@ -3,7 +3,7 @@
  * @source cliter/common/country.aurora.yaml
  */
 
-import { commonCountryI18nTable } from '@app/common/country';
+import { commonCountryI18nTable } from '@app/common/country/infrastructure/drizzle/common-drizzle-country-i18n.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

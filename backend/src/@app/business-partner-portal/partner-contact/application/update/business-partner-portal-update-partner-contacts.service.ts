@@ -3,7 +3,7 @@
  * @source cliter/business-partner-portal/partner-contact.aurora.yaml
  */
 import { BusinessPartnerPortalUpdatePartnerContactsInput } from '@api/graphql';
-import { BusinessPartnerPortalDrizzlePartnerContactRepository } from '@app/business-partner-portal/partner-contact';
+import { BusinessPartnerPortalDrizzlePartnerContactRepository } from '@app/business-partner-portal/partner-contact/infrastructure/drizzle/business-partner-portal-drizzle-partner-contact.repository';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

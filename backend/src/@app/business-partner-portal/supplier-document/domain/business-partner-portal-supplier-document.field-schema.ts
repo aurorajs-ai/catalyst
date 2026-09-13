@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
-import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header';
-import { IamTenantFieldSchema } from '@app/iam/tenant';
+import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain';
+import { IamTenantFieldSchema } from '@app/iam/tenant/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

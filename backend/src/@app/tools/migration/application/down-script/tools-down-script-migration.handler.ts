@@ -4,7 +4,7 @@
  */
 import { ToolsUpdateMigrationByIdInput } from '@api/graphql';
 import { ToolsUpdateMigrationByIdDto } from '@api/tools/migration';
-import { ToolsFindMigrationByIdService } from '@app/tools/migration';
+import { ToolsFindMigrationByIdService } from '@app/tools/migration/application/find/tools-find-migration-by-id.service';
 import { ToolsExecuteMigrationService } from '@app/tools/migration/shared/services';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';

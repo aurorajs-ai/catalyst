@@ -1748,13 +1748,17 @@ export class CodeWriter {
    * field-schema registry `src/@config/drizzle/aurora-field-schemas.ts`
    * (harden-generator-emission-contract, Defect D) — the sibling mechanism of
    * `registerBcInDrizzleAggregation` for `masked-property-query-guard`'s own
-   * registry. Same location, same import discipline (module barrel, per
-   * HR-BARRELS-002/003), same placement rationale — but a DIFFERENT shape:
-   * this registry is keyed PER AGGREGATE (`registerBcInDrizzleAggregation`'s
+   * registry. Same location, same import discipline (the module's public
+   * `domain` sub-barrel, per HR-BARRELS-004 case 2 — this file is loaded
+   * from `app.module.ts` at boot and names EVERY aggregate in the
+   * application, so a root-barrel specifier here would reach every module's
+   * services, handlers and repository before any NestJS module is
+   * constructed), same placement rationale — but a DIFFERENT shape: this
+   * registry is keyed PER AGGREGATE (`registerBcInDrizzleAggregation`'s
    * sibling is keyed per bounded context), one NAMED property per module
    * (`<AggregateName>: <Bc><Mod>FieldSchema`), never a spread.
    *
-   * Adds the import `import { <Bc><Mod>FieldSchema } from '@app/<bc>/<mod>';`
+   * Adds the import `import { <Bc><Mod>FieldSchema } from '@app/<bc>/<mod>/domain';`
    * (only if absent) and appends the property (only if absent) — idempotent
    * by aggregate name. A missing registry file is a silent no-op (no throw),
    * like `registerBcInDrizzleAggregation`. Called from the same place the
@@ -1798,7 +1802,7 @@ export class CodeWriter {
 
     if (registryObj.getProperty(aggregateName)) return;
 
-    ImportDriver.createImportItems(sourceFile, `@app/${bcKebab}/${modKebab}`, [
+    ImportDriver.createImportItems(sourceFile, `@app/${bcKebab}/${modKebab}/domain`, [
       symbolName,
     ]);
 

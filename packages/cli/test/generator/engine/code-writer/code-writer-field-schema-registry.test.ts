@@ -108,8 +108,8 @@ const EMPTY_REGISTRY = `import { FieldSchema } from '@aurorajs.dev/core-back';
 export const auroraFieldSchemas: Record<string, FieldSchema[]> = {};
 `;
 
-const REGISTRY_WITH_UNRELATED_ENTRIES = `import { CommonCountryFieldSchema } from '@app/common/country';
-import { IamTagFieldSchema } from '@app/iam/tag';
+const REGISTRY_WITH_UNRELATED_ENTRIES = `import { CommonCountryFieldSchema } from '@app/common/country/domain';
+import { IamTagFieldSchema } from '@app/iam/tag/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
@@ -136,7 +136,7 @@ describe('CodeWriter.registerModuleInFieldSchemaRegistry', () => {
     await writer.registerModuleInFieldSchemaRegistry(makeSchema('iam', 'user', 'users', 'IamUser'));
 
     const written = readRegistryFile(sandbox.srcDir);
-    expect(written).to.match(/import \{ IamUserFieldSchema \} from '@app\/iam\/user';/);
+    expect(written).to.match(/import \{ IamUserFieldSchema \} from '@app\/iam\/user\/domain';/);
     expect(written).to.contain('IamUser: IamUserFieldSchema');
   });
 
@@ -164,8 +164,8 @@ describe('CodeWriter.registerModuleInFieldSchemaRegistry', () => {
     const written = readRegistryFile(sandbox.srcDir);
     expect(written).to.contain('CommonCountry: CommonCountryFieldSchema');
     expect(written).to.contain('IamTag: IamTagFieldSchema');
-    expect(written).to.contain("import { CommonCountryFieldSchema } from '@app/common/country';");
-    expect(written).to.contain("import { IamTagFieldSchema } from '@app/iam/tag';");
+    expect(written).to.contain("import { CommonCountryFieldSchema } from '@app/common/country/domain';");
+    expect(written).to.contain("import { IamTagFieldSchema } from '@app/iam/tag/domain';");
     // New entry appended, existing order preserved (CommonCountry before IamTag).
     const commonPos = written.indexOf('CommonCountry:');
     const tagPos = written.indexOf('IamTag:');

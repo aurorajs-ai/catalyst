@@ -6,10 +6,8 @@ import {
   BusinessPartnerPortalSalesInvoiceHeader,
   BusinessPartnerPortalUpdateSalesInvoiceHeaderByIdInput,
 } from '@api/graphql';
-import {
-  BusinessPartnerPortalFindSalesInvoiceHeaderByIdService,
-  BusinessPartnerPortalUpdateSalesInvoiceHeaderByIdService,
-} from '@app/business-partner-portal/sales-invoice-header';
+import { BusinessPartnerPortalFindSalesInvoiceHeaderByIdService } from '@app/business-partner-portal/sales-invoice-header/application/find/business-partner-portal-find-sales-invoice-header-by-id.service';
+import { BusinessPartnerPortalUpdateSalesInvoiceHeaderByIdService } from '@app/business-partner-portal/sales-invoice-header/application/update/business-partner-portal-update-sales-invoice-header-by-id.service';
 import { BusinessPartnerPortalSalesInvoiceHeaderFieldSchema } from '@app/business-partner-portal/sales-invoice-header/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

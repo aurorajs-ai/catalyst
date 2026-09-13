@@ -8,7 +8,7 @@ import {
   ToolsUpdateProcedureByIdInput,
   ToolsUpdateProceduresInput,
 } from '@api/graphql';
-import { toolsProcedureTable } from '@app/tools/procedure';
+import { toolsProcedureTable } from '@app/tools/procedure/infrastructure/drizzle/tools-drizzle-procedure.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

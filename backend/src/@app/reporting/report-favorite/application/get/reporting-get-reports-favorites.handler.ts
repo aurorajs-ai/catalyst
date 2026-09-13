@@ -12,7 +12,7 @@
  * Mirrors the already-hardened bulk-delete handler.
  */
 import { ReportingReportFavorite } from '@api/graphql';
-import { ReportingGetReportsFavoritesService } from '@app/reporting/report-favorite';
+import { ReportingGetReportsFavoritesService } from '@app/reporting/report-favorite/application/get/reporting-get-reports-favorites.service';
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, UnauthorizedException } from '@nestjs/common';

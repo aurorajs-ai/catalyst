@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/invoice.aurora.yaml
  */
-import { BillerBillingRunFieldSchema } from '@app/biller/billing-run';
-import { BillerCustomerFieldSchema } from '@app/biller/customer';
-import { BillerInvoiceLineFieldSchema } from '@app/biller/invoice-line';
-import { BillerRemittanceFieldSchema } from '@app/biller/remittance';
+import { BillerBillingRunFieldSchema } from '@app/biller/billing-run/domain';
+import { BillerCustomerFieldSchema } from '@app/biller/customer/domain';
+import { BillerInvoiceLineFieldSchema } from '@app/biller/invoice-line/domain';
+import { BillerRemittanceFieldSchema } from '@app/biller/remittance/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

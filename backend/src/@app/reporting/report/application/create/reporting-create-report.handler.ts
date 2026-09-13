@@ -3,10 +3,8 @@
  * @source cliter/reporting/report.aurora.yaml
  */
 import { ReportingCreateReportInput, ReportingReport } from '@api/graphql';
-import {
-  ReportingCreateReportService,
-  ReportingFindReportByIdService,
-} from '@app/reporting/report';
+import { ReportingCreateReportService } from '@app/reporting/report/application/create/reporting-create-report.service';
+import { ReportingFindReportByIdService } from '@app/reporting/report/application/find/reporting-find-report-by-id.service';
 import { ReportingReportFieldSchema } from '@app/reporting/report/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

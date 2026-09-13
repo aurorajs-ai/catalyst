@@ -3,10 +3,8 @@
  * @source cliter/sap-integration/sap-sync-state.aurora.yaml
  */
 import { SapIntegrationSapSyncState, SapIntegrationUpdateSapSyncStatesInput } from '@api/graphql';
-import {
-  SapIntegrationGetSapSyncStatesService,
-  SapIntegrationUpdateSapSyncStatesService,
-} from '@app/sap-integration/sap-sync-state';
+import { SapIntegrationGetSapSyncStatesService } from '@app/sap-integration/sap-sync-state/application/get/sap-integration-get-sap-sync-states.service';
+import { SapIntegrationUpdateSapSyncStatesService } from '@app/sap-integration/sap-sync-state/application/update/sap-integration-update-sap-sync-states.service';
 import { SapIntegrationSapSyncStateFieldSchema } from '@app/sap-integration/sap-sync-state/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

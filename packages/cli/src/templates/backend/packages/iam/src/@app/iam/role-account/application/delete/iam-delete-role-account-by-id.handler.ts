@@ -3,10 +3,8 @@
  * @source cliter/iam/role-account.aurora.yaml
  */
 import { IamRoleAccount } from '@api/graphql';
-import {
-  IamDeleteRoleAccountByIdService,
-  IamFindRoleAccountByIdService,
-} from '@app/iam/role-account';
+import { IamDeleteRoleAccountByIdService } from '@app/iam/role-account/application/delete/iam-delete-role-account-by-id.service';
+import { IamFindRoleAccountByIdService } from '@app/iam/role-account/application/find/iam-find-role-account-by-id.service';
 import { IamRoleAccountFieldSchema } from '@app/iam/role-account/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

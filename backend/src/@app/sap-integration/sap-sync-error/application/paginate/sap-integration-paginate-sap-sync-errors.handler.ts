@@ -3,7 +3,7 @@
  * @source cliter/sap-integration/sap-sync-error.aurora.yaml
  */
 import { Pagination } from '@api/graphql';
-import { SapIntegrationPaginateSapSyncErrorsService } from '@app/sap-integration/sap-sync-error';
+import { SapIntegrationPaginateSapSyncErrorsService } from '@app/sap-integration/sap-sync-error/application/paginate/sap-integration-paginate-sap-sync-errors.service';
 import { SapIntegrationSapSyncErrorFieldSchema } from '@app/sap-integration/sap-sync-error/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

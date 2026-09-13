@@ -6,10 +6,8 @@ import {
   BusinessPartnerPortalCreateSupplierDocumentInput,
   BusinessPartnerPortalSupplierDocument,
 } from '@api/graphql';
-import {
-  BusinessPartnerPortalCreateSupplierDocumentService,
-  BusinessPartnerPortalFindSupplierDocumentByIdService,
-} from '@app/business-partner-portal/supplier-document';
+import { BusinessPartnerPortalCreateSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.service';
+import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain';
 // #region customizations
 import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from '@app/business-partner-portal/supplier-document/shared';

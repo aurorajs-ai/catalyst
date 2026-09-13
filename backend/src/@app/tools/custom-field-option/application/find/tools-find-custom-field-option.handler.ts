@@ -3,7 +3,7 @@
  * @source cliter/tools/custom-field-option.aurora.yaml
  */
 import { ToolsCustomFieldOption } from '@api/graphql';
-import { ToolsFindCustomFieldOptionService } from '@app/tools/custom-field-option';
+import { ToolsFindCustomFieldOptionService } from '@app/tools/custom-field-option/application/find/tools-find-custom-field-option.service';
 import { ToolsCustomFieldOptionFieldSchema } from '@app/tools/custom-field-option/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

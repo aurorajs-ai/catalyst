@@ -3,10 +3,8 @@
  * @source cliter/sap-integration/sap-event-log.aurora.yaml
  */
 import { SapIntegrationSapEventLog, SapIntegrationUpdateSapEventLogByIdInput } from '@api/graphql';
-import {
-  SapIntegrationFindSapEventLogByIdService,
-  SapIntegrationUpdateSapEventLogByIdService,
-} from '@app/sap-integration/sap-event-log';
+import { SapIntegrationFindSapEventLogByIdService } from '@app/sap-integration/sap-event-log/application/find/sap-integration-find-sap-event-log-by-id.service';
+import { SapIntegrationUpdateSapEventLogByIdService } from '@app/sap-integration/sap-event-log/application/update/sap-integration-update-sap-event-log-by-id.service';
 import { SapIntegrationSapEventLogFieldSchema } from '@app/sap-integration/sap-event-log/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

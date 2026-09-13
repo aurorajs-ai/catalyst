@@ -3,7 +3,7 @@
  * @source cliter/tools/custom-field-entity.aurora.yaml
  */
 import { ToolsCreateCustomFieldEntityInput } from '@api/graphql';
-import { ToolsCreateCustomFieldEntitiesService } from '@app/tools/custom-field-entity';
+import { ToolsCreateCustomFieldEntitiesService } from '@app/tools/custom-field-entity/application/create/tools-create-custom-field-entities.service';
 import { ToolsCustomFieldEntityFieldSchema } from '@app/tools/custom-field-entity/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

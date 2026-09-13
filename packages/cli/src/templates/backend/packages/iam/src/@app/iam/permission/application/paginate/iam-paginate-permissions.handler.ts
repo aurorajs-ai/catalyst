@@ -3,7 +3,7 @@
  * @source cliter/iam/permission.aurora.yaml
  */
 import { Pagination } from '@api/graphql';
-import { IamPaginatePermissionsService } from '@app/iam/permission';
+import { IamPaginatePermissionsService } from '@app/iam/permission/application/paginate/iam-paginate-permissions.service';
 import { IamPermissionFieldSchema } from '@app/iam/permission/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

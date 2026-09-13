@@ -3,7 +3,8 @@
  * @source cliter/common/lang.aurora.yaml
  */
 import { CommonLang, CommonUpdateLangByIdInput } from '@api/graphql';
-import { CommonFindLangByIdService, CommonUpdateLangByIdService } from '@app/common/lang';
+import { CommonFindLangByIdService } from '@app/common/lang/application/find/common-find-lang-by-id.service';
+import { CommonUpdateLangByIdService } from '@app/common/lang/application/update/common-update-lang-by-id.service';
 import { CommonLangFieldSchema } from '@app/common/lang/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

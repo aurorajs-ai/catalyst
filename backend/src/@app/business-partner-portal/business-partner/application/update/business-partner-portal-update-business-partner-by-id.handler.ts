@@ -20,10 +20,8 @@ import {
   BusinessPartnerPortalBusinessPartner,
   BusinessPartnerPortalUpdateBusinessPartnerByIdInput,
 } from '@api/graphql';
-import {
-  BusinessPartnerPortalFindBusinessPartnerByIdService,
-  BusinessPartnerPortalUpdateBusinessPartnerByIdService,
-} from '@app/business-partner-portal/business-partner';
+import { BusinessPartnerPortalFindBusinessPartnerByIdService } from '@app/business-partner-portal/business-partner/application/find/business-partner-portal-find-business-partner-by-id.service';
+import { BusinessPartnerPortalUpdateBusinessPartnerByIdService } from '@app/business-partner-portal/business-partner/application/update/business-partner-portal-update-business-partner-by-id.service';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain';
 import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service';
 import {

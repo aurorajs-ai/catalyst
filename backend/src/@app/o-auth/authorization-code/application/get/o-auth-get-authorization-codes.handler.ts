@@ -3,7 +3,7 @@
  * @source cliter/o-auth/authorization-code.aurora.yaml
  */
 import { OAuthAuthorizationCode } from '@api/graphql';
-import { OAuthGetAuthorizationCodesService } from '@app/o-auth/authorization-code';
+import { OAuthGetAuthorizationCodesService } from '@app/o-auth/authorization-code/application/get/o-auth-get-authorization-codes.service';
 import { OAuthAuthorizationCodeFieldSchema } from '@app/o-auth/authorization-code/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

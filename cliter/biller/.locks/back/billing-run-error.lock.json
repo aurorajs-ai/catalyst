@@ -81,7 +81,7 @@
       "path": "backend/src/@app/biller/billing-run-error/application/update/biller-update-billing-run-errors.service.ts"
     },
     {
-      "integrity": "sha1:d150341ab74b754db5c3e144130beedd9783d0e9",
+      "integrity": "sha1:ff05c39e7268af57c8f1458067b6207aae52ad38",
       "path": "backend/src/@app/biller/billing-run-error/domain/biller-billing-run-error.field-schema.ts"
     },
     {

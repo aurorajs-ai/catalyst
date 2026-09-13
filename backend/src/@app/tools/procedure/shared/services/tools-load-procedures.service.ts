@@ -1,5 +1,5 @@
 import { ToolsCreateProcedureInput } from '@api/graphql';
-import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure';
+import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure/infrastructure/drizzle/tools-drizzle-procedure.repository';
 import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
 import * as fs from 'node:fs';
 import * as path from 'node:path';

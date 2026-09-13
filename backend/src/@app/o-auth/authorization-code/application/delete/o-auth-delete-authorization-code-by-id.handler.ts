@@ -3,10 +3,8 @@
  * @source cliter/o-auth/authorization-code.aurora.yaml
  */
 import { OAuthAuthorizationCode } from '@api/graphql';
-import {
-  OAuthDeleteAuthorizationCodeByIdService,
-  OAuthFindAuthorizationCodeByIdService,
-} from '@app/o-auth/authorization-code';
+import { OAuthDeleteAuthorizationCodeByIdService } from '@app/o-auth/authorization-code/application/delete/o-auth-delete-authorization-code-by-id.service';
+import { OAuthFindAuthorizationCodeByIdService } from '@app/o-auth/authorization-code/application/find/o-auth-find-authorization-code-by-id.service';
 import { OAuthAuthorizationCodeFieldSchema } from '@app/o-auth/authorization-code/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

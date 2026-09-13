@@ -1,30 +1,20 @@
 import { BillerBillingRunStateEnum } from '@api/graphql';
 import {
-  BillerFindBillingRunByIdService,
-  BillerUpdateBillingRunByIdService,
-} from '@app/biller/billing-run';
-// Deep import, NOT the `@app/biller/billing-run-error` barrel: billing-run-error's own field-schema
-// (`billing-run-error/domain/biller-billing-run-error.field-schema.ts:5`) imports
-// `@app/biller/billing-run` back, and this service is reachable from billing-run's own barrel graph
-// (via `.../cancel-billing-run/...handler.ts` → `@app/biller/billing-run/shared`) — same DI-cycle
-// boot-failure family as the billing-period deep import below.
-import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error/application/get/biller-get-billing-run-errors.service';
-// Deep import, NOT the `@app/biller/billing-run-stage` barrel: this service is reachable from
-// billing-run's own barrel graph (via `.../cancel-billing-run/...handler.ts` →
-// `@app/biller/billing-run/shared`), and
-// `billing-run-stage/domain/biller-billing-run-stage.field-schema.ts:5` imports
-// `@app/biller/billing-run` back — importing the billing-run-stage BARREL here would close that
-// cycle. Same DI-cycle boot-failure family as the billing-period deep import right below — see its
-// comment.
-import { BillerGetBillingRunStagesService } from '@app/biller/billing-run-stage/application/get/biller-get-billing-run-stages.service';
-// Deep imports, NOT the `@app/biller/billing-period` barrel:
-// `billing-period/domain/biller-billing-period.field-schema.ts:5` imports `@app/biller/billing-run`
-// back, so that barrel closes an import cycle through this module, and a cycle makes the
-// constructor's design:paramtypes metadata resolve to undefined at decoration time — Nest then
-// reports "argument at index [4] is not available" even though the provider IS registered.
-// `nest build` stays green; only booting the module finds it.
-import { BillerDeleteBillingPeriodsService } from '@app/biller/billing-period/application/delete/biller-delete-billing-periods.service';
-import { BillerUpdateBillingPeriodsService } from '@app/biller/billing-period/application/update/biller-update-billing-periods.service';
+  BillerDeleteBillingPeriodsService,
+  BillerUpdateBillingPeriodsService,
+} from '@app/biller/billing-period';
+import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error';
+import { BillerGetBillingRunStagesService } from '@app/biller/billing-run-stage';
+// Deep-path imports, NOT the `@app/biller/billing-run` barrel: it exports the generated
+// launch/cancel handlers, which import back through `@app/biller/billing-run/shared` — the barrel
+// re-exporting THIS file — leaving `BillerBillingRunRollupService` `undefined` when
+// `BillerBillingRunStageProgressService`'s `@Injectable()` bakes in `design:paramtypes`. The edge
+// predates this task; narrowing the field-schema specifier changed WHICH file primes the root
+// barrel first (on `main`, `billing-run-stage`'s field-schema did, via the root barrel it used to
+// import). Reproduced: `pnpm --filter aurora-back test
+// --testPathPatterns=biller-billing-run-stage-progress` fails "argument at index [5]" otherwise.
+import { BillerFindBillingRunByIdService } from '@app/biller/billing-run/application/find/biller-find-billing-run-by-id.service';
+import { BillerUpdateBillingRunByIdService } from '@app/biller/billing-run/application/update/biller-update-billing-run-by-id.service';
 import { DRIZZLE_CONNECTION, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
 

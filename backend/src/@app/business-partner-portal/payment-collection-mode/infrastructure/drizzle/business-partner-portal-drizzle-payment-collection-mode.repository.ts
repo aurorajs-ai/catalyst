@@ -8,7 +8,7 @@ import {
   BusinessPartnerPortalUpdatePaymentCollectionModeByIdInput,
   BusinessPartnerPortalUpdatePaymentCollectionModesInput,
 } from '@api/graphql';
-import { businessPartnerPortalPaymentCollectionModeTable } from '@app/business-partner-portal/payment-collection-mode';
+import { businessPartnerPortalPaymentCollectionModeTable } from '@app/business-partner-portal/payment-collection-mode/infrastructure/drizzle/business-partner-portal-drizzle-payment-collection-mode.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

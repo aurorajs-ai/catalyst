@@ -3,7 +3,7 @@
  * @source cliter/iam/account.aurora.yaml
  */
 import { Pagination } from '@api/graphql';
-import { IamPaginateAccountsService } from '@app/iam/account';
+import { IamPaginateAccountsService } from '@app/iam/account/application/paginate/iam-paginate-accounts.service';
 import { IamAccountFieldSchema } from '@app/iam/account/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

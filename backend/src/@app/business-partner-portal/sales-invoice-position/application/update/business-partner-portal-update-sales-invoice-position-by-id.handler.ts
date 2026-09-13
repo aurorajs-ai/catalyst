@@ -6,10 +6,8 @@ import {
   BusinessPartnerPortalSalesInvoicePosition,
   BusinessPartnerPortalUpdateSalesInvoicePositionByIdInput,
 } from '@api/graphql';
-import {
-  BusinessPartnerPortalFindSalesInvoicePositionByIdService,
-  BusinessPartnerPortalUpdateSalesInvoicePositionByIdService,
-} from '@app/business-partner-portal/sales-invoice-position';
+import { BusinessPartnerPortalFindSalesInvoicePositionByIdService } from '@app/business-partner-portal/sales-invoice-position/application/find/business-partner-portal-find-sales-invoice-position-by-id.service';
+import { BusinessPartnerPortalUpdateSalesInvoicePositionByIdService } from '@app/business-partner-portal/sales-invoice-position/application/update/business-partner-portal-update-sales-invoice-position-by-id.service';
 import { BusinessPartnerPortalSalesInvoicePositionFieldSchema } from '@app/business-partner-portal/sales-invoice-position/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

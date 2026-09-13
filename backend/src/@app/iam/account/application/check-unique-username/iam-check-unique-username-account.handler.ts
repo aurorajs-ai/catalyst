@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamGetAccountsService } from '@app/iam/account';
+import { IamGetAccountsService } from '@app/iam/account/application/get/iam-get-accounts.service';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

@@ -3,7 +3,7 @@
  * @source cliter/production-planning/room.aurora.yaml
  */
 import { ProductionPlanningCreateRoomInput } from '@api/graphql';
-import { ProductionPlanningDrizzleRoomRepository } from '@app/production-planning/room';
+import { ProductionPlanningDrizzleRoomRepository } from '@app/production-planning/room/infrastructure/drizzle/production-planning-drizzle-room.repository';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

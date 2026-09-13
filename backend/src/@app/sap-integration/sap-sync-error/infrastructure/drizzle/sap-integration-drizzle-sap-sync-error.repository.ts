@@ -8,7 +8,7 @@ import {
   SapIntegrationUpdateSapSyncErrorByIdInput,
   SapIntegrationUpdateSapSyncErrorsInput,
 } from '@api/graphql';
-import { sapIntegrationSapSyncErrorTable } from '@app/sap-integration/sap-sync-error';
+import { sapIntegrationSapSyncErrorTable } from '@app/sap-integration/sap-sync-error/infrastructure/drizzle/sap-integration-drizzle-sap-sync-error.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

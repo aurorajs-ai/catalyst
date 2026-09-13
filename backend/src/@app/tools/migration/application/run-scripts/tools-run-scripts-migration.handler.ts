@@ -4,7 +4,7 @@
  */
 import { ToolsUpdateMigrationByIdInput } from '@api/graphql';
 import { ToolsUpdateMigrationByIdDto } from '@api/tools/migration';
-import { ToolsGetMigrationsService } from '@app/tools/migration';
+import { ToolsGetMigrationsService } from '@app/tools/migration/application/get/tools-get-migrations.service';
 import { ToolsExecuteMigrationService } from '@app/tools/migration/shared/services';
 import { DrizzleRawSqlConnection } from '@app/tools/shared';
 import { DRIZZLE_CONNECTION, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

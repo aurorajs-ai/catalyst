@@ -14,10 +14,8 @@
  * GetReportingCatalog: tenantId IS NULL (global) OR tenantId IN account.dTenants.
  * If currentAccount is absent, the update is skipped (fire-and-forget — log only).
  */
-import {
-  ReportingFindReportService,
-  ReportingUpdateReportByIdService,
-} from '@app/reporting/report';
+import { ReportingFindReportService } from '@app/reporting/report/application/find/reporting-find-report.service';
+import { ReportingUpdateReportByIdService } from '@app/reporting/report/application/update/reporting-update-report-by-id.service';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 

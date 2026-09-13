@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/authorization-code.aurora.yaml
  */
-import { OAuthClientFieldSchema } from '@app/o-auth/client';
+import { OAuthClientFieldSchema } from '@app/o-auth/client/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

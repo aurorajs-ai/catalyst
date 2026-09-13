@@ -3,10 +3,8 @@
  * @source cliter/iam/bounded-context.aurora.yaml
  */
 import { IamBoundedContext } from '@api/graphql';
-import {
-  IamDeleteBoundedContextsService,
-  IamGetBoundedContextsService,
-} from '@app/iam/bounded-context';
+import { IamDeleteBoundedContextsService } from '@app/iam/bounded-context/application/delete/iam-delete-bounded-contexts.service';
+import { IamGetBoundedContextsService } from '@app/iam/bounded-context/application/get/iam-get-bounded-contexts.service';
 import { IamBoundedContextFieldSchema } from '@app/iam/bounded-context/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

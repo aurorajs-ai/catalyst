@@ -3,7 +3,7 @@
  * @source cliter/production-planning/equipment-process.aurora.yaml
  */
 import { ProductionPlanningCreateEquipmentProcessInput } from '@api/graphql';
-import { ProductionPlanningCreateEquipmentsProcessesService } from '@app/production-planning/equipment-process';
+import { ProductionPlanningCreateEquipmentsProcessesService } from '@app/production-planning/equipment-process/application/create/production-planning-create-equipments-processes.service';
 import { ProductionPlanningEquipmentProcessFieldSchema } from '@app/production-planning/equipment-process/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

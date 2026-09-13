@@ -6,10 +6,8 @@ import {
   SapIntegrationSapSyncState,
   SapIntegrationUpdateSapSyncStateByIdInput,
 } from '@api/graphql';
-import {
-  SapIntegrationFindSapSyncStateByIdService,
-  SapIntegrationUpdateSapSyncStateByIdService,
-} from '@app/sap-integration/sap-sync-state';
+import { SapIntegrationFindSapSyncStateByIdService } from '@app/sap-integration/sap-sync-state/application/find/sap-integration-find-sap-sync-state-by-id.service';
+import { SapIntegrationUpdateSapSyncStateByIdService } from '@app/sap-integration/sap-sync-state/application/update/sap-integration-update-sap-sync-state-by-id.service';
 import { SapIntegrationSapSyncStateFieldSchema } from '@app/sap-integration/sap-sync-state/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

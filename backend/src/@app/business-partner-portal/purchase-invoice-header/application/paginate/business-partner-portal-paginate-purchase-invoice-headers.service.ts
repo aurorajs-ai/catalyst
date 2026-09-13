@@ -3,7 +3,7 @@
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
 import { BusinessPartnerPortalPurchaseInvoiceHeader } from '@api/graphql';
-import { BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderRepository } from '@app/business-partner-portal/purchase-invoice-header';
+import { BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderRepository } from '@app/business-partner-portal/purchase-invoice-header/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-header.repository';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

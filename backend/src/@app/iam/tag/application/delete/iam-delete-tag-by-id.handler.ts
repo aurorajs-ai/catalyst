@@ -3,7 +3,8 @@
  * @source cliter/iam/tag.aurora.yaml
  */
 import { IamTag } from '@api/graphql';
-import { IamDeleteTagByIdService, IamFindTagByIdService } from '@app/iam/tag';
+import { IamDeleteTagByIdService } from '@app/iam/tag/application/delete/iam-delete-tag-by-id.service';
+import { IamFindTagByIdService } from '@app/iam/tag/application/find/iam-find-tag-by-id.service';
 import { IamTagFieldSchema } from '@app/iam/tag/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

@@ -3,10 +3,8 @@
  * @source cliter/reporting/report-category.aurora.yaml
  */
 import { ReportingReportCategory, ReportingUpdateReportCategoriesInput } from '@api/graphql';
-import {
-  ReportingGetReportCategoriesService,
-  ReportingUpdateReportCategoriesService,
-} from '@app/reporting/report-category';
+import { ReportingGetReportCategoriesService } from '@app/reporting/report-category/application/get/reporting-get-report-categories.service';
+import { ReportingUpdateReportCategoriesService } from '@app/reporting/report-category/application/update/reporting-update-report-categories.service';
 import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-category/domain';
 import { reportingAssertValidColor } from '@app/reporting/report-category/shared';
 import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

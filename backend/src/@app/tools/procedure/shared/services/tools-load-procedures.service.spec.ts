@@ -1,4 +1,4 @@
-import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure';
+import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure/infrastructure/drizzle/tools-drizzle-procedure.repository';
 import { Test } from '@nestjs/testing';
 import { ToolsLoadProceduresService } from './tools-load-procedures.service';
 import fs = require('fs');

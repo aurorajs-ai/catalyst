@@ -3,7 +3,7 @@
  * @source cliter/tools/custom-field-entity.aurora.yaml
  */
 import { ToolsCustomFieldEntity } from '@api/graphql';
-import { ToolsFindCustomFieldEntityService } from '@app/tools/custom-field-entity';
+import { ToolsFindCustomFieldEntityService } from '@app/tools/custom-field-entity/application/find/tools-find-custom-field-entity.service';
 import { ToolsCustomFieldEntityFieldSchema } from '@app/tools/custom-field-entity/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

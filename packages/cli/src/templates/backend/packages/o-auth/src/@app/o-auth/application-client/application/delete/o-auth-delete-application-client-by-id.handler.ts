@@ -3,10 +3,8 @@
  * @source cliter/o-auth/application-client.aurora.yaml
  */
 import { OAuthApplicationClient } from '@api/graphql';
-import {
-  OAuthDeleteApplicationClientByIdService,
-  OAuthFindApplicationClientByIdService,
-} from '@app/o-auth/application-client';
+import { OAuthDeleteApplicationClientByIdService } from '@app/o-auth/application-client/application/delete/o-auth-delete-application-client-by-id.service';
+import { OAuthFindApplicationClientByIdService } from '@app/o-auth/application-client/application/find/o-auth-find-application-client-by-id.service';
 import { OAuthApplicationClientFieldSchema } from '@app/o-auth/application-client/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

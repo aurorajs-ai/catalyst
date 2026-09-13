@@ -3,7 +3,7 @@
  * @source cliter/production-planning/equipment-format.aurora.yaml
  */
 import { ProductionPlanningEquipmentFormat } from '@api/graphql';
-import { ProductionPlanningFindEquipmentFormatService } from '@app/production-planning/equipment-format';
+import { ProductionPlanningFindEquipmentFormatService } from '@app/production-planning/equipment-format/application/find/production-planning-find-equipment-format.service';
 import { ProductionPlanningEquipmentFormatFieldSchema } from '@app/production-planning/equipment-format/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

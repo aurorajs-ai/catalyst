@@ -7,15 +7,7 @@
  * declarative documentation (the rule cited it, but nothing failed if the schema
  * regressed). This test pins the field type so a future edit that drops or changes
  * it fails loudly instead of silently reopening the plaintext-secret hole.
- *
- * The field-schema file also imports `@app/o-auth/client` (for the `clients`
- * relation's lazy `target`), whose barrel transitively loads handlers wrapped
- * in `@ApplySchema` — firing that decorator at class-definition time outside
- * any TestingModule context blows up. This test only needs the `secret` field
- * entry, so the client barrel is mocked out to an inert stub.
  */
-jest.mock('@app/o-auth/client', () => ({ OAuthClientFieldSchema: [] }));
-
 import { OAuthApplicationFieldSchema } from './o-auth-application.field-schema';
 
 describe('OAuthApplicationFieldSchema', () => {

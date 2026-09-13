@@ -3,7 +3,7 @@
  * @source cliter/hub/app.aurora.yaml
  */
 import { HubApp, HubCreateAppInput, HubUpdateAppByIdInput, HubUpdateAppsInput } from '@api/graphql';
-import { hubAppTable } from '@app/hub/app';
+import { hubAppTable } from '@app/hub/app/infrastructure/drizzle/hub-drizzle-app.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

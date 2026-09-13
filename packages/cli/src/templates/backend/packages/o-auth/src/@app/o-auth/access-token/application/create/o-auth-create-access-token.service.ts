@@ -3,7 +3,7 @@
  * @source cliter/o-auth/access-token.aurora.yaml
  */
 import { OAuthCreateAccessTokenInput } from '@api/graphql';
-import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token';
+import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/infrastructure/drizzle/o-auth-drizzle-access-token.repository';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

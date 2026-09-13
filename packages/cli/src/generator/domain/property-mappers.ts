@@ -706,7 +706,7 @@ export function buildFieldSchemaImports(entries: FieldSchemaEntry[]): ImportStat
   const byPath = new Map<string, string>();
   for (const entry of entries) {
     if (entry.kind !== 'relation') continue;
-    byPath.set(`@app/${entry.targetModulePath}`, `${entry.targetAggregate}FieldSchema`);
+    byPath.set(`@app/${entry.targetModulePath}/domain`, `${entry.targetAggregate}FieldSchema`);
   }
 
   return [...byPath.entries()].map(([path, identifier]) => ({

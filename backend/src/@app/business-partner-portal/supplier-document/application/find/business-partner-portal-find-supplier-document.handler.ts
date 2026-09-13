@@ -3,7 +3,7 @@
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
 import { BusinessPartnerPortalSupplierDocument } from '@api/graphql';
-import { BusinessPartnerPortalFindSupplierDocumentService } from '@app/business-partner-portal/supplier-document';
+import { BusinessPartnerPortalFindSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document.service';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

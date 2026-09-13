@@ -7,7 +7,7 @@
  * is silently ignored (mirrors the single create handler).
  */
 import { ReportingCreateReportFavoriteInput } from '@api/graphql';
-import { ReportingCreateReportsFavoritesService } from '@app/reporting/report-favorite';
+import { ReportingCreateReportsFavoritesService } from '@app/reporting/report-favorite/application/create/reporting-create-reports-favorites.service';
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable, UnauthorizedException } from '@nestjs/common';

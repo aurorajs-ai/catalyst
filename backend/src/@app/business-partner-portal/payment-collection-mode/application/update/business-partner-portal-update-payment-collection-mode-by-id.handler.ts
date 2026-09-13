@@ -6,10 +6,8 @@ import {
   BusinessPartnerPortalPaymentCollectionMode,
   BusinessPartnerPortalUpdatePaymentCollectionModeByIdInput,
 } from '@api/graphql';
-import {
-  BusinessPartnerPortalFindPaymentCollectionModeByIdService,
-  BusinessPartnerPortalUpdatePaymentCollectionModeByIdService,
-} from '@app/business-partner-portal/payment-collection-mode';
+import { BusinessPartnerPortalFindPaymentCollectionModeByIdService } from '@app/business-partner-portal/payment-collection-mode/application/find/business-partner-portal-find-payment-collection-mode-by-id.service';
+import { BusinessPartnerPortalUpdatePaymentCollectionModeByIdService } from '@app/business-partner-portal/payment-collection-mode/application/update/business-partner-portal-update-payment-collection-mode-by-id.service';
 import { BusinessPartnerPortalPaymentCollectionModeFieldSchema } from '@app/business-partner-portal/payment-collection-mode/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

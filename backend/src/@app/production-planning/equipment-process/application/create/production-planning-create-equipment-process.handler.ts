@@ -6,10 +6,8 @@ import {
   ProductionPlanningCreateEquipmentProcessInput,
   ProductionPlanningEquipmentProcess,
 } from '@api/graphql';
-import {
-  ProductionPlanningCreateEquipmentProcessService,
-  ProductionPlanningFindEquipmentProcessByIdService,
-} from '@app/production-planning/equipment-process';
+import { ProductionPlanningCreateEquipmentProcessService } from '@app/production-planning/equipment-process/application/create/production-planning-create-equipment-process.service';
+import { ProductionPlanningFindEquipmentProcessByIdService } from '@app/production-planning/equipment-process/application/find/production-planning-find-equipment-process-by-id.service';
 import { ProductionPlanningEquipmentProcessFieldSchema } from '@app/production-planning/equipment-process/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

@@ -6,10 +6,8 @@ import {
   ProductionPlanningCreateEquipmentFormatInput,
   ProductionPlanningEquipmentFormat,
 } from '@api/graphql';
-import {
-  ProductionPlanningCreateEquipmentFormatService,
-  ProductionPlanningFindEquipmentFormatByIdService,
-} from '@app/production-planning/equipment-format';
+import { ProductionPlanningCreateEquipmentFormatService } from '@app/production-planning/equipment-format/application/create/production-planning-create-equipment-format.service';
+import { ProductionPlanningFindEquipmentFormatByIdService } from '@app/production-planning/equipment-format/application/find/production-planning-find-equipment-format-by-id.service';
 import { ProductionPlanningEquipmentFormatFieldSchema } from '@app/production-planning/equipment-format/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

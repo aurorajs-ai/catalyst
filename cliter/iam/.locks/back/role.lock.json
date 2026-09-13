@@ -85,7 +85,7 @@
       "path": "backend/src/@app/iam/role/application/update/iam-update-roles.service.ts"
     },
     {
-      "integrity": "sha1:0cd7da5a309a22136899878ac2f49d381a93fc85",
+      "integrity": "sha1:cb2d73a3db8724c1d06b6710a9462f36a889b0bf",
       "path": "backend/src/@app/iam/role/domain/iam-role.field-schema.ts"
     },
     {

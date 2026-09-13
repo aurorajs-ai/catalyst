@@ -19,10 +19,8 @@
  * BPP-provisioned child.
  */
 import { BusinessPartnerPortalBusinessPartner } from '@api/graphql';
-import {
-  BusinessPartnerPortalDeleteBusinessPartnerByIdService,
-  BusinessPartnerPortalFindBusinessPartnerByIdService,
-} from '@app/business-partner-portal/business-partner';
+import { BusinessPartnerPortalDeleteBusinessPartnerByIdService } from '@app/business-partner-portal/business-partner/application/delete/business-partner-portal-delete-business-partner-by-id.service';
+import { BusinessPartnerPortalFindBusinessPartnerByIdService } from '@app/business-partner-portal/business-partner/application/find/business-partner-portal-find-business-partner-by-id.service';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain';
 import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service';
 import {

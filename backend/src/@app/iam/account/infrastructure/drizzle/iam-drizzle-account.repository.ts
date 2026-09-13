@@ -8,7 +8,7 @@ import {
   IamUpdateAccountByIdInput,
   IamUpdateAccountsInput,
 } from '@api/graphql';
-import { iamAccountTable } from '@app/iam/account';
+import { iamAccountTable } from '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema';
 import { iamRoleAccountTable } from '@app/iam/role-account';
 import { iamTenantAccountTable } from '@app/iam/tenant-account';
 import {

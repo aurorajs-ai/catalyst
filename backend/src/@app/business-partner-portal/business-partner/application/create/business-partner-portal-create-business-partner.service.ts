@@ -3,7 +3,7 @@
  * @source cliter/business-partner-portal/business-partner.aurora.yaml
  */
 import { BusinessPartnerPortalCreateBusinessPartnerInput } from '@api/graphql';
-import { BusinessPartnerPortalDrizzleBusinessPartnerRepository } from '@app/business-partner-portal/business-partner';
+import { BusinessPartnerPortalDrizzleBusinessPartnerRepository } from '@app/business-partner-portal/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.repository';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

@@ -3,7 +3,7 @@
  * @source cliter/tools/custom-field-definition.aurora.yaml
  */
 import { ToolsCustomFieldDefinition } from '@api/graphql';
-import { ToolsDrizzleCustomFieldDefinitionRepository } from '@app/tools/custom-field-definition';
+import { ToolsDrizzleCustomFieldDefinitionRepository } from '@app/tools/custom-field-definition/infrastructure/drizzle/tools-drizzle-custom-field-definition.repository';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

@@ -3,10 +3,8 @@
  * @source cliter/production-planning/production-center.aurora.yaml
  */
 import { ProductionPlanningProductionCenter } from '@api/graphql';
-import {
-  ProductionPlanningDeleteProductionCenterByIdService,
-  ProductionPlanningFindProductionCenterByIdService,
-} from '@app/production-planning/production-center';
+import { ProductionPlanningDeleteProductionCenterByIdService } from '@app/production-planning/production-center/application/delete/production-planning-delete-production-center-by-id.service';
+import { ProductionPlanningFindProductionCenterByIdService } from '@app/production-planning/production-center/application/find/production-planning-find-production-center-by-id.service';
 import { ProductionPlanningProductionCenterFieldSchema } from '@app/production-planning/production-center/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

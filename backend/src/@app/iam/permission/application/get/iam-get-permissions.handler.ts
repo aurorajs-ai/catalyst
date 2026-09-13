@@ -3,7 +3,7 @@
  * @source cliter/iam/permission.aurora.yaml
  */
 import { IamPermission } from '@api/graphql';
-import { IamGetPermissionsService } from '@app/iam/permission';
+import { IamGetPermissionsService } from '@app/iam/permission/application/get/iam-get-permissions.service';
 import { IamPermissionFieldSchema } from '@app/iam/permission/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

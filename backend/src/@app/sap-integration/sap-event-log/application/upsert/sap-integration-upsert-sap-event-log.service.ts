@@ -3,7 +3,7 @@
  * @source cliter/sap-integration/sap-event-log.aurora.yaml
  */
 import { SapIntegrationCreateSapEventLogInput } from '@api/graphql';
-import { SapIntegrationDrizzleSapEventLogRepository } from '@app/sap-integration/sap-event-log';
+import { SapIntegrationDrizzleSapEventLogRepository } from '@app/sap-integration/sap-event-log/infrastructure/drizzle/sap-integration-drizzle-sap-event-log.repository';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

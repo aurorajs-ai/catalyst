@@ -3,7 +3,7 @@
  * @source cliter/common/country.aurora.yaml
  */
 import { CommonCreateCountryInput } from '@api/graphql';
-import { CommonCreateCountriesService } from '@app/common/country';
+import { CommonCreateCountriesService } from '@app/common/country/application/create/common-create-countries.service';
 import { CommonCountryFieldSchema } from '@app/common/country/domain';
 import {
   ApplySchema,

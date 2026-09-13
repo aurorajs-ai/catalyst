@@ -3,7 +3,7 @@
  * @source cliter/tools/custom-field-group.aurora.yaml
  */
 import { ToolsCreateCustomFieldGroupInput } from '@api/graphql';
-import { ToolsCreateCustomFieldGroupsService } from '@app/tools/custom-field-group';
+import { ToolsCreateCustomFieldGroupsService } from '@app/tools/custom-field-group/application/create/tools-create-custom-field-groups.service';
 import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain';
 import {
   ApplySchema,

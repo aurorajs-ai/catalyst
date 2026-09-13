@@ -6,10 +6,8 @@ import {
   BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput,
   BusinessPartnerPortalPurchaseInvoiceHeader,
 } from '@api/graphql';
-import {
-  BusinessPartnerPortalCreatePurchaseInvoiceHeaderService,
-  BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
-} from '@app/business-partner-portal/purchase-invoice-header';
+import { BusinessPartnerPortalCreatePurchaseInvoiceHeaderService } from '@app/business-partner-portal/purchase-invoice-header/application/create/business-partner-portal-create-purchase-invoice-header.service';
+import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

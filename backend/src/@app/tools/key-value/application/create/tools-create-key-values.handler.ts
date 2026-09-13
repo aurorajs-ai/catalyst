@@ -3,7 +3,7 @@
  * @source cliter/tools/key-value.aurora.yaml
  */
 import { ToolsCreateKeyValueInput, ToolsKeyValueTypeEnum } from '@api/graphql';
-import { ToolsCreateKeyValuesService } from '@app/tools/key-value';
+import { ToolsCreateKeyValuesService } from '@app/tools/key-value/application/create/tools-create-key-values.service';
 import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';

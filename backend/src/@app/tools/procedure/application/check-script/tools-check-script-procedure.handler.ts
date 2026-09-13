@@ -4,7 +4,7 @@
  */
 import { ToolsProcedureTypeEnum, ToolsUpdateProcedureByIdInput } from '@api/graphql';
 import { ToolsUpdateProcedureByIdDto } from '@api/tools/procedure';
-import { ToolsFindProcedureByIdService } from '@app/tools/procedure';
+import { ToolsFindProcedureByIdService } from '@app/tools/procedure/application/find/tools-find-procedure-by-id.service';
 import { ToolsExecuteProcedureService } from '@app/tools/procedure/shared/services';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

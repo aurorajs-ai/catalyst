@@ -3,7 +3,7 @@
  * @source cliter/o-auth/application.aurora.yaml
  */
 import { OAuthUpdateApplicationByIdInput } from '@api/graphql';
-import { OAuthDrizzleApplicationRepository } from '@app/o-auth/application';
+import { OAuthDrizzleApplicationRepository } from '@app/o-auth/application/infrastructure/drizzle/o-auth-drizzle-application.repository';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
