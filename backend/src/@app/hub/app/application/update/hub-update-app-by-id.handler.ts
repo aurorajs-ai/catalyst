@@ -26,7 +26,7 @@ import { HubApp, HubUpdateAppByIdInput } from '@api/graphql';
 import { HubFindAppByIdService } from '@app/hub/app/application/find/hub-find-app-by-id.service';
 import { HubUpdateAppByIdService } from '@app/hub/app/application/update/hub-update-app-by-id.service';
 import { HubAppFieldSchema } from '@app/hub/app/domain';
-import { hubSanitizeEagerLoads } from '@app/hub/app/shared';
+import { hubAssertNoAccountsReference, hubSanitizeEagerLoads } from '@app/hub/app/shared';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -46,6 +46,9 @@ export class HubUpdateAppByIdHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<HubApp> {
+    // Reject before sanitizing: a reference to `accounts` is an EXISTS oracle over IamAccount.
+    hubAssertNoAccountsReference(constraint);
+
     const safeConstraint = hubSanitizeEagerLoads(constraint);
     const app = await this.findByIdService.main(payload.id, safeConstraint, handlerMeta);
 
