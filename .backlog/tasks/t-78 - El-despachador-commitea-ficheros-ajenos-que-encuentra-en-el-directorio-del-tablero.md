@@ -1,0 +1,68 @@
+---
+id: T-78
+title: >-
+  El despachador commitea ficheros ajenos que encuentra en el directorio del
+  tablero
+status: Queued
+assignee: []
+created_date: '2026-09-13 23:50'
+updated_date: '2026-09-13 23:51'
+labels:
+  - 'tier:medium'
+  - 'lane:frontier'
+  - 'path:direct'
+  - 'bc:harness'
+milestone: m-0
+dependencies: []
+priority: medium
+type: bug
+ordinal: 1000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: el despachador commitea el directorio del tablero entero, así que arrastra cualquier fichero sin versionar que encuentre bajo `.backlog`, lo haya producido el tablero o no. El commit resultante miente: su mensaje anuncia un cambio de estado y su contenido lleva ficheros que nadie relacionó con esa tarea.
+
+Evidencia — incidente real del 2026-09-14. Durante una sesión interactiva se dejaron dos ficheros sin versionar en `.backlog/docs/biller-dataset/` mientras se preparaba su propia rama. La siguiente pasada del despachador los absorbió:
+
+    4b836e4c5 chore(backlog): sync board state (T-74 -> Done)
+     .backlog/docs/biller-dataset/Excel_datos_anonimizado_avvale.xlsx | Bin 0 -> 180389 bytes
+     .backlog/docs/biller-dataset/README.md                           |  76 +++++++++
+     ...-servicio-a-dialog-y-componer-su-maquetado.md                 |   9 ++-
+
+Un binario de 180 KB entró en `main` dentro de un commit de sincronización del tablero. Quien audite el historial buscando cuándo se añadió ese fichero no lo encontrará jamás bajo ese mensaje. Esta vez el contenido era inocuo; el mecanismo no distingue.
+
+Causa medida: `scripts/backlog/dispatch.ts:738` ejecuta `run('git', ['add', '.backlog'], mainCheckoutPath)`. `git add <directorio>` incorpora todo lo que cuelgue de él, incluido lo que ninguna operación del tablero escribió. `scripts/backlog/maintenance.ts:208` documenta el mismo patrón (`git add .backlog && git commit`), de modo que el arreglo debe cubrir los dos puntos o el siguiente barrido reproduce el fallo.
+
+Restricción que el diseño debe respetar: NO basta con `git add -u`. El tablero crea ficheros legítimamente nuevos — una tarea nueva, un milestone nuevo — y dejar de commitearlos rompería el despachador de raíz. El criterio tiene que distinguir el fichero que el tablero produjo del que simplemente estaba ahí, no el fichero nuevo del ya rastreado.
+
+Decisión de diseño que debes TOMAR y justificar en la PR: qué hace el despachador cuando encuentra un fichero ajeno. Ignorarlo y registrarlo en el log deja el tablero avanzando y al humano informado. Fallar la pasada protege más, pero un fichero suelto pararía el tablero entero. Lo que NO es aceptable es la tercera vía actual: tragárselo en silencio. Elige una de las dos primeras y di por qué.
+
+Ojo con el alcance: `.backlog/` está en la lista DURA (`SLOT_EXECUTED_PATHS`), así que NO la declares en `Files to touch:` — guard 1c bloquearía la tarea en la cola. El trabajo vive en `scripts/backlog/`, que es lista blanda: la tarea se despacha con normalidad y su PR queda marcada `harness-review` para que una persona la lea antes de mergear. `lane:local` está descartado: el extra de `scripts/` lo rechaza en el cierre.
+
+Hecho cuando: un fichero sin versionar ajeno al tablero ya no puede entrar en un commit de sincronización, y los ficheros legítimos del tablero siguen entrando como hasta ahora.
+
+Test command: pnpm test:backlog
+
+Files to touch:
+- scripts/backlog/dispatch.ts
+- scripts/backlog/maintenance.ts
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Un fichero sin versionar bajo .backlog que ninguna operacion del tablero produjo no entra en el commit de sincronizacion
+- [ ] #2 No hay regresion: una tarea nueva, un milestone nuevo y un cambio de estado se siguen commiteando igual que hoy
+- [ ] #3 El comportamiento ante un fichero ajeno es explicito y queda registrado en el log; nunca se commitea en silencio, y la PR justifica si se ignora o se falla
+- [ ] #4 Existe un test que reproduce el incidente: con un fichero ajeno presente bajo .backlog, el commit generado no lo incluye
+- [ ] #5 maintenance.ts aplica el mismo criterio que dispatch.ts: no queda ningun 'git add .backlog' sin filtrar en scripts/backlog/
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
