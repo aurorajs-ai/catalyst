@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-08 16:35'
-updated_date: '2026-09-13 14:28'
+updated_date: '2026-09-13 14:58'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -43,17 +43,17 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Se decide, con razon escrita, si HR-BRIDGES-001 extiende su alcance al punto de ensamblaje o si hace falta una derogacion con identificador nuevo
-- [ ] #2 El fichero que declara las relaciones cruzadas queda cubierto por una regla activa, o su exencion queda declarada de forma explicita
-- [ ] #3 El enforcement de ESLint coincide con el enunciado de la regla; ninguno de los dos promete mas que el otro
+- [x] #1 Se decide, con razon escrita, si HR-BRIDGES-001 extiende su alcance al punto de ensamblaje o si hace falta una derogacion con identificador nuevo
+- [x] #2 El fichero que declara las relaciones cruzadas queda cubierto por una regla activa, o su exencion queda declarada de forma explicita
+- [x] #3 El enforcement de ESLint coincide con el enunciado de la regla; ninguno de los dos promete mas que el otro
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -67,3 +67,18 @@ Consenso con el supervisor (2026-09-13), opción B mínima:
 5. Medida de base: la variante A (shared/ + @api/) da 20 hallazgos (16 DTO generados + 4 manuales). Quedan fuera de alcance y se reportan tal cual, sin falsear verde.
 Prosa nueva de la regla en inglés; claves de metadata y encabezados en español.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia (2026-09-13, rama task/T-19, base a5f144971):
+- AC1: HR-BRIDGES-001 derogada con `### Derogación` (motivo: dos afirmaciones falsas frente al código — relaciones cruzadas de persistencia fuera de @bridges sin gobierno, y enforcement por linter que solo cubría application/ e infrastructure/). Sustituta: HR-BRIDGES-002.
+- AC2: `aurora-drizzle-schema.ts` queda como excepción E2 con nombre en HR-BRIDGES-002, en `paths` del frontmatter y en `### Implementa`; ESLint lo revisa (sonda P5b DISALLOW, P5a allow).
+- AC3: el párrafo "Enforcement mecánico" coincide con el bloque boundaries de backend/eslint.config.mjs y el "Declared limit" nombra lo no revisado (shared/, @api/**, @bridges/**, otros @config/, destinos @api/@bridges, especificadores no literales). Dos revisiones en contexto fresco; la segunda confirmó los 5 hallazgos resueltos y sus 2 cláusulas restantes se corrigieron.
+- Sondas antes: solo P1 DISALLOW. Después: P1, P2, P4, P5b, P8 (re-export), P9 (import dinámico) DISALLOW; P3, P5a, P6, P7, P10, P11 allow; src limpio.
+- Lint completo con la config real: 2072 ficheros, 0 hallazgos boundaries, 0 fatal.
+- Fuera de alcance, sin arreglar ni ocultar: la variante que revisa shared/ y @api/** da 20 hallazgos (16 DTO generados en @api/**/dto + 4 manuales).
+- pnpm test:catalog 112/112; hr:validate exit 0; audit exit 2 igual que la base (sin avisos nuevos; HR-BRIDGES-001 sale de zombis); inject-prompt-context.test.ts 33/33; Prettier OK en backend/eslint.config.mjs; hr:lint-barrels no aplica (diff sin .ts gobernados); espejo: 5 rutas idénticas salvo generatedAt, monorepo-mirror-artifacts.test.mjs 25/25.
+
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/172 (commit 7cd99eb74). La tarea sigue In Progress hasta el merge; el merge y la limpieza del worktree quedan pendientes de confirmación humana.
+<!-- SECTION:NOTES:END -->

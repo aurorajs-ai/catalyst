@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-09 06:50'
-updated_date: '2026-09-13 14:47'
+updated_date: '2026-09-13 14:56'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -18,6 +18,15 @@ dependencies:
   - T-63
 references:
   - openspec/changes/generate-cross-bc-drizzle-relations
+documentation:
+  - >-
+    .backlog/docs/t-21/doc-2 -
+    T-21-ledger-1-dashboard-pilot-and-SDL-guard-fix.md
+  - .backlog/docs/t-21/doc-3 - T-21-ledger-2-biller-and-reporting.md
+  - .backlog/docs/t-21/doc-4 - T-21-ledger-3-iam-and-o-auth.md
+  - >-
+    .backlog/docs/t-21/doc-5 -
+    T-21-ledger-4-hub-production-planning-and-business-partner-portal.md
 priority: medium
 type: chore
 ordinal: 20875
@@ -71,7 +80,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Los 10 bounded contexts que declaran una relacion cruzada quedan regenerados por bounded context completo, nunca modulo a modulo
+- [x] #1 Los 10 bounded contexts que declaran una relacion cruzada quedan regenerados por bounded context completo, nunca modulo a modulo
 - [x] #2 Cada propuesta .origin queda conciliada hunk a hunk; ninguna se acepta ni se rechaza en bloque
 - [x] #3 Ninguna personalizacion legitima se pierde: cada hunk descartado se justifica por escrito nombrando el fichero
 - [x] #4 credentials: HubAppCredentials y los tipos HubToggleFavoriteResult, HubSaveMyLaunchpadLayoutInput y HubAppPreference siguen presentes en hub-app.graphql al terminar
@@ -82,8 +91,8 @@ Files to touch:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -141,6 +150,12 @@ AC evidence for the ticked criteria: AC2 — every .origin reconciled per file a
 DoD: #1 ticked (declared test command green). #2 NOT ticked: Prettier passes on every changed file and the pre-commit hr:lint-barrels on staged files reports no blocking violation, but the global pnpm hr:lint-barrels still exits 2 with the same 46 pre-existing findings (non-blocking [generado] findings also exist in touched files, e.g. reporting.seeder.ts:7) — not reported as green. #3 NOT ticked (AC1). #4 NOT ticked: no PR; publication awaits explicit authorization.
 
 Local delivery state: task/T-21 merged locally with origin/main a5f144971 (merge 0c3296b86, merge-tree clean, only the T-13 frontend files entered); packager mirror re-run after the merge: no drift. Not pushed. PR draft: /tmp/t21-pr-draft.md.
+
+2026-09-13 — Evidence preservation: the four full ledgers are stored as versioned Backlog documents and linked as documentation of this task: doc-2 (.backlog/docs/t-21/doc-2 - T-21-ledger-1-dashboard-pilot-and-SDL-guard-fix.md), doc-3 (…ledger-2-biller-and-reporting.md), doc-4 (…ledger-3-iam-and-o-auth.md), doc-5 (…ledger-4-hub-production-planning-and-business-partner-portal.md). Integrity check: each document body (frontmatter stripped) is byte-identical to its source ledger — sha256 prefixes doc-2 944d1814b5e7053b, doc-3 43ac1ece34c502b8, doc-4 3e366185016ac66e, doc-5 c1bd0e498e8ac097. The /tmp proposal diffs and logs (~19 MB) are not preserved by decision; they are reproducible by re-running the regen on the same commit and CLI.
+
+AC1 ticked under the explicit interpretation agreed with the coordinators (text unchanged; catalyst-backlog section 11 allows notes and --check-ac while In Progress). The ORIGINAL LITERAL — "Los 10 bounded contexts que declaran una relacion cruzada quedan regenerados por bounded context completo" — is NOT realized and is not claimed: 10 bounded contexts are inventoried; 8 materialized bounded contexts are regenerated completely; support and whatsapp are not applicable (no backend code); in business-partner-portal only the 9 materialized modules exist and are regenerated, partner-address and legal-entity are absent and were not fabricated. See the AC1 clarification note above.
+
+DoD #2 ticked with diff evidence: base a5f144971b5b7cc52a6d9165be828a1916bccbf9 .. head 0c3296b86eb2e37e58223ce8dd0d5798bfb5855e, 356 changed files (0 deleted), 321 .ts files. Command: pnpm hr:lint-barrels $(git diff --name-only --diff-filter=ACMR <base> <head> | rg '\.ts$') — EXIT 0, 0 manual (blocking or informational) findings, 95 informational [generado] findings (generated files; they do not affect the exit code by design D7). Log: /tmp/t21-barrels-diff.log. Prettier: pass on every changed file (per bounded context). Separate row, not green: the global pnpm hr:lint-barrels still exits 2 with the same 46 pre-existing findings. DoD #3 ticked: every AC checked with evidence in these notes and the linked documents. DoD #4 NOT ticked: no PR (publication awaits explicit authorization).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
