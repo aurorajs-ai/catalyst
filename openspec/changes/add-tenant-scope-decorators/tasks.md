@@ -1,0 +1,270 @@
+> **TDD IS ACTIVE for this change.** Every phase below that writes hand-written code is sequenced
+> red → green → refactor per `superpowers:test-driven-development`: the failing test is written FIRST and
+> SEEN FAILING, and only then the implementation. A task that writes implementation before its paired
+> test task is done wrong, even if the end state passes.
+>
+> Runners — core package: `pnpm --filter core-back test`. CLI: `pnpm cli:test` from the repo root
+> (`packages/cli` is deliberately NOT a pnpm workspace member, so `pnpm --filter` over it matches nothing
+> and exits 0 having run nothing; run `pnpm --dir packages/cli install` once per worktree first). Backend
+> acceptance: the backend's own acceptance runner over `backend/test/acceptance/`.
+>
+> **The only TDD exemption** is CLI-generated output (`@aurora-catalyst-generated` header): never write a
+> test over a file the next `catalyst generate` overwrites. Test the `.eta` template instead — that is
+> what phase 6 does, and it is why phase 7 carries no test tasks of its own.
+>
+> Acceptance criteria of Backlog task T-65 are mapped at the end of each phase heading as `→ AC n`.
+
+## 1. Guardrails before any code
+
+- [x] 1.1 Confirm the worktree is on `task/T-65`, run `bash scripts/worktree-link.sh` from the worktree
+      root, then `pnpm install`, then `pnpm --dir packages/cli install`; verify by running
+      `pnpm --filter core-back test` and `pnpm cli:test` once to capture a GREEN baseline — any
+      pre-existing failure must be known before the first change, or it will be misread as a regression
+      later.
+- [x] 1.2 Record the exhaustive list of templates carrying the defect: grep
+      `packages/cli/src/templates/codegen/backend/@api/` for `@api/iam/shared` and `IamAccountResponse`
+      and save the file list (expected: 32 files, 16 controllers + 16 resolvers). Verify the count matches
+      before editing anything; a different count means the defect moved and the plan needs re-measuring.
+- [x] 1.3 Read `cliter/business-partner-portal/business-rules/partner-contact.md` and list the exact test
+      names BR-BPP-003 and BR-BPP-004 cite as their verification, plus their file paths. Verify by running
+      those suites now and confirming they pass — this is the baseline phase 7 must return to.
+
+## 2. `TenantConstraint` — red → green → refactor (→ AC 1)
+
+- [x] 2.1 **RED** — Write `packages/core-back/src/domain/decorators/tenant-constraint.decorator.spec.ts`
+      with the failing cases BEFORE any implementation, and SEE them fail with
+      `pnpm --filter core-back test`. The suite MUST assert the STATEMENT handed to the wrapped method,
+      never that a mock was called:
+      (a) scalar column with an empty caller constraint → the constraint argument becomes
+      `{ where: { <prop>: { in: <dTenants> } } }`;
+      (b) scalar column with a caller `where` → the result is `{ where: { and: [<caller>, <tenant>] } }`
+      and the caller's `where` is one operand, not the whole thing;
+      (c) **the disjunction case** — caller sends `where: { or: [{A},{B},{C}] }`; the result MUST place the
+      whole disjunction inside the AND, and MUST NOT distribute the tenant predicate into the first operand
+      only. This is the exact legacy `_.merge` bug (design D3) and this test is the one that must exist;
+      (d) multi-valued column → `{ <prop>: { overlap: <dTenants> } }`;
+      (e) the caller's `relations` / `order` / `limit` / `offset` survive unchanged;
+      (f) the object the caller passed in is NOT mutated (assert identity and contents of the original);
+      (g) no account at the declared `accountIndex` → throws, and the wrapped method is NEVER invoked;
+      (h) account present with an EMPTY `dTenants` → the emitted predicate matches nothing (fail closed),
+      and the wrapped method is not invoked unscoped;
+      (i) non-default indices (`accountIndex: 1, constraintIndex: 3` — the `sum`/`max`/`min` shape) are
+      honored.
+- [x] 2.2 **GREEN** — Implement `tenant-constraint.decorator.ts` per design D2/D3/D4/D5: structural
+      `{ dTenants: string[] }` account, explicit `accountIndex` / `constraintIndex` / `targetProperty` /
+      `isArray` options with the defaults from D5's table, bare DSL keys from
+      `packages/core-back/src/domain/persistence/query-dsl/operator.ts`, and a NEWLY BUILT constraint object
+      assigned into the slot. Verify every case of 2.1 goes green with `pnpm --filter core-back test`.
+- [x] 2.3 **REFACTOR** — Extract anything shared with `TenantPolicy` (account resolution from an index, the
+      structural account type) only if phase 3 actually needs it; verify the suite still passes. Do NOT
+      pre-extract: a helper with one caller is indirection, not design.
+- [x] 2.4 Verify the mutation-sensitivity of the suite by hand: temporarily change the implementation to
+      `_.merge` into the caller's constraint, confirm case (c) FAILS, then revert. A test that passes with
+      the bug reinstated is TDD theater and must be fixed before moving on.
+
+## 3. `TenantPolicy` — red → green → refactor (→ AC 1)
+
+- [x] 3.1 **RED** — Write `packages/core-back/src/domain/decorators/tenant-policy.decorator.spec.ts` and
+      SEE it fail: (a) scalar payload whose tenant value is inside the caller's scope → passes through and
+      the wrapped method runs; (b) scalar payload with a foreign tenant → throws an authorization error and
+      the wrapped method is NEVER invoked; (c) array payload where ONE of three items is foreign → the
+      whole call is rejected and the wrapped method is not invoked; (d) payload missing the tenant property
+      → throws a bad-request naming the property, never "no restriction"; (e) multi-valued column, payload
+      set not wholly contained in the caller's scope → rejected (`Arr.contained` semantics,
+      `packages/core-back/src/domain/shared/arr.ts:35`); (f) no account at `accountIndex` → throws,
+      method not invoked; (g) empty `dTenants` → rejected; (h) non-default indices honored; (i) the error
+      carries the translation key chosen in design D7 and does NOT carry the legacy `error.107`.
+- [x] 3.2 **GREEN** — Implement `tenant-policy.decorator.ts` per design D5/D7, with `payloadIndex: 0` and
+      `accountIndex: 1` as defaults (the payload-first reorder invalidated the legacy `payloadIndex: 1`),
+      reusing `Arr.contained`, and WITHOUT the legacy multipart `normalizePayload` helper (design D7).
+      Verify every case of 3.1 goes green.
+- [x] 3.3 **REFACTOR** — Share the account-resolution helper with `TenantConstraint` if both now need it;
+      verify both suites pass.
+
+## 4. Export surface (→ AC 1, AC 2)
+
+- [x] 4.1 Add both decorators and the structural account type to
+      `packages/core-back/src/domain/decorators/index.ts`; verify the barrel chain resolves by building the
+      package and confirming both symbols are reachable from the package root export
+      (`domain/decorators/index.ts` → `domain/index.ts` → `src/index.ts`).
+- [x] 4.2 Verify from the BACKEND side, not only from the package: add a scratch file importing both
+      symbols from `@aurorajs.dev/core-back`, confirm it typechecks, then delete it. A package that builds
+      but is not reachable under the specifier the templates emit fixes nothing.
+
+## 5. Generator — tenant property resolution and the loud failure (→ AC 2)
+
+- [ ] 5.1 **RED** — Add failing tests under `packages/cli/test/codegen/backend/` for the new pure predicate
+      in `packages/cli/src/generator/domain/property-filters.ts`: (a) a schema with `tenantId` of
+      `type: id` resolves that property with the scalar shape; (b) a schema with `tenantIds` of
+      `type: array` resolves it with the multi-valued shape; (c) **a schema with BOTH `tenantIds` and
+      `tenantRecipientIds` resolves `tenantIds`** — this is the real shape of
+      `cliter/message/message.aurora.yaml` (lines 36 and 69) and the case a prefix match gets wrong
+      (design D8); (d) a schema with no tenant property resolves to nothing. SEE them fail with
+      `pnpm cli:test`.
+- [ ] 5.2 **GREEN** — Implement the predicate as one more pure arrow export in `property-filters.ts`,
+      matching by EXACT name (`tenantId` then `tenantIds`) and reading the shape from the declared `type`.
+      Verify 5.1 goes green.
+- [ ] 5.3 **RED** — Add a failing test that generating a `hasTenant: true` schema with NO tenant property
+      ABORTS with an error naming the bounded context, the module and the expected property, and that no
+      file is written. SEE it fail.
+- [ ] 5.4 **GREEN** — Implement the abort in the generation step that composes template data, BEFORE any
+      file is written — NOT inside `property-filters.ts`, which must stay a file of pure predicates
+      (design D8). Verify 5.3 goes green and that 5.1's cases still pass.
+- [ ] 5.5 Verify the abort does not break the two schemas that declare the flag today: confirm
+      `cliter/message/inbox.aurora.yaml` and `cliter/message/message.aurora.yaml` both resolve a tenant
+      property under the new predicate (both declare `tenantIds`, `type: array`).
+
+## 6. Generator — the 32 templates and the specifier assertion (→ AC 2)
+
+- [ ] 6.1 **RED** — In the EXISTING suite `packages/cli/test/codegen/backend/aggregation-api-layer.test.ts`,
+      add a plain string assertion that a `hasTenant: true` render's import specifier equals
+      `'@aurorajs.dev/core-back'`, plus assertions that the render contains neither `@api/iam/shared` nor
+      `IamAccountResponse`. SEE them fail. Do NOT introduce a new test file, category, runner, typecheck
+      harness or module-resolution machinery — that would be a new architectural artifact and it does not
+      have consent (design D9).
+- [ ] 6.2 **RED** — Add assertions that the emitted `@TenantConstraint(...)` and `@TenantPolicy(...)` carry
+      the measured arguments — the tenant property name, the shape, and the positional indices of the very
+      signature emitted beside them — and that `count` and `sum` emit DIFFERENT indices, since their
+      signatures differ. SEE them fail.
+- [ ] 6.3 **GREEN** — Edit all 32 `.eta` templates under
+      `packages/cli/src/templates/codegen/backend/@api/__module_name__/{resolvers,controllers}/`: point the
+      three pushed imports at `${it.config.AURORA_CORE_BACK}`, replace the `IamAccountResponse` parameter
+      type with the structural account type, and emit the decorator arguments from `it.filters` +
+      `it.schema.aggregateProperties`. Verify 6.1 and 6.2 go green with `pnpm cli:test`.
+- [ ] 6.4 Verify EXHAUSTIVELY, not just over the endpoints the suite renders: grep the whole
+      `packages/cli/src/templates/` tree for `@api/iam/shared` and for `IamAccountResponse` and confirm
+      ZERO matches. The suite covers the endpoints it renders; this covers all 32 files, and its absence is
+      precisely how the defect survived (design "Risks").
+- [ ] 6.5 Run `pnpm cli:build` and verify the built binary is the one a later `catalyst generate` will use,
+      so phase 7 regenerates with the fixed templates and not with a stale build.
+
+## 7. First consumer — flip `hasTenant`, regenerate, reconcile (→ AC 2)
+
+> No TDD tasks in this phase by design: every file it touches carries the `@aurora-catalyst-generated`
+> header and is regenerable. The behavior is tested at the template level (phase 6) and end-to-end
+> (phase 8), never over the regenerable output.
+
+- [ ] 7.1 **Commit everything first.** Verify `git status` is clean in the worktree before regenerating —
+      an uncommitted edit that the regen overwrites cannot be recovered, and the `.origin` machinery will
+      not rescue it.
+- [ ] 7.2 Flip `hasTenant: false` → `true` at `cliter/business-partner-portal/partner-contact.aurora.yaml:7`
+      and verify no other field of that schema needs to change (the tenant column already exists at
+      lines 32-40, scalar, `nullable: false`, indexed).
+- [ ] 7.3 Regenerate the module with the CLI and verify which files changed and which `.origin` files were
+      produced. Expect `.origin` files for the five hand-written ones named in design D10 (three handlers,
+      two DTOs) and clean regeneration of the create / update-by-id resolvers and controllers. A different
+      set means the measurement is stale — stop and re-measure before reconciling.
+- [ ] 7.4 Reconcile each `.origin` by hand, weighing RELEVANCE first (is this hunk here BECAUSE of this
+      change?) and only then authorship, per `.claude/skills/catalyst-cli/origin-conciliation.md`. The
+      hand-written content that MUST survive: the provisioning and `assertPrincipalUniqueness` calls in the
+      create and update handlers (BR-BPP-003, BR-BPP-004), the deprovisioning call in the delete handler,
+      the `Obj.diffAtomic` delta in the update handler (HR-PERSISTENCE-001), and the transient `password`
+      field in both DTOs. Verify each file compiles after reconciliation.
+- [ ] 7.5 Delete every reconciled `.origin` file and verify none remains under the module.
+- [ ] 7.6 **Verification gate for this phase** — run the BR-BPP-003 and BR-BPP-004 suites captured in task
+      1.3 and confirm they pass. Eyeballing the diff is not the gate; those tests are. Also verify the
+      backend boots (the DI probe), because an argument-order change across a module's handlers is exactly
+      the kind of edit that breaks wiring silently.
+- [ ] 7.7 Verify the five `additionalApis` tenant endpoints still compile with their new signatures
+      (`…-partner-contact-tenant.*`); they are empty TODO scaffolds but they now receive the account
+      parameter.
+
+## 8. Prove the isolation end to end (→ AC 3)
+
+- [ ] 8.1 **RED** — Write a failing acceptance test under
+      `backend/test/acceptance/business-partner-portal/` (hand-written, NOT generated, so TDD applies) that
+      seeds two tenants and one `partner-contact` row per tenant, authenticates as an account scoped to
+      tenant A, and asserts: (a) `paginate` / `get` / `find` return only the A row; (b) `find-by-id` on the
+      B row is not-found; (c) `count` does not include the B row. SEE it fail against the pre-flip
+      behavior or against a deliberately disabled decorator.
+- [ ] 8.2 **RED** — Extend it with the write half: creating a row with tenant B, and updating the A row to
+      tenant B, are both rejected, and nothing is persisted. SEE it fail.
+- [ ] 8.3 **RED** — Extend it with **the override attempt**, which is the criterion's real subject: the
+      A-scoped caller supplies its OWN `constraint` naming tenant B, and separately supplies a
+      `queryStatement` with a disjunction of predicates, and in both cases the B row is still invisible.
+      SEE it fail. Cite `drizzle.criteria.ts:204-224` in the test's comment as the mechanism the assertion
+      depends on.
+- [ ] 8.4 **GREEN** — Make 8.1-8.3 pass. If any of them needs a production change beyond phases 2-7, that
+      change is a defect in those phases; fix it there and re-run their suites, do not patch it in the test.
+- [ ] 8.5 Verify the suite's sensitivity: disable the decorator on one endpoint, confirm the matching test
+      FAILS, restore. A test that passes with tenant scoping switched off proves nothing.
+
+## 9. Measure and write down the `hasTenant` inventory (→ AC 4)
+
+- [ ] 9.1 Measure, do not recall: enumerate every `*.aurora.yaml` under `cliter/` declaring
+      `hasTenant: true` after this change, and for each one record its bounded context, module, tenant
+      property name, declared type, and whether its generated Drizzle column is scalar or array and
+      nullable or not. Verify each column claim against the module's
+      `infrastructure/drizzle/*.schema.ts`, or record explicitly that the module is not generated into the
+      backend.
+- [ ] 9.2 Write the inventory where a reader will find it: the tenant section of
+      `backend/.claude/skills/catalyst-nestjs-primitives/SKILL.md` (phase 10). Verify every row cites a
+      path that resolves on disk — a table row pointing at a file that does not exist is the same class of
+      defect this whole change is fixing.
+
+## 10. Correct the documents that currently lie (→ AC 5)
+
+- [ ] 10.1 `backend/.claude/skills/catalyst-nestjs-primitives/SKILL.md` — move `@TenantPolicy` and
+      `@TenantConstraint` out of the upstream table (lines 95-96 today) into the catalyst-authored table,
+      pointing at `packages/core-back/src/domain/decorators/`, and add the tenant section required by the
+      `catalyst-nestjs-primitives` delta spec (arguments, structural account, fail-closed, transport-layer
+      boundary, pointer to the `tenant-scope-decorators` capability, plus the phase-9 inventory). Verify by
+      checking every source path cited in BOTH tables resolves on disk.
+- [ ] 10.2 `backend/.claude/skills/catalyst-field-schema/references/query-statement.md` — rewrite the
+      `queryStatement` vs `constraint` section (line 35 today) to state that the constraint is
+      CALLER-supplied on a generated endpoint (`@Args('constraint')`), and that `@TenantConstraint()` is
+      what turns it into a server-side scope. Keep the existing statement about the AND merge intact — the
+      tenant predicate depends on it. Verify the claim against a real generated resolver before writing it.
+- [ ] 10.3 Apply the IDENTICAL edit to the verbatim copy at
+      `packages/cli/src/templates/backend/application/.claude/skills/catalyst-field-schema/references/query-statement.md`
+      and verify with a `diff` that the two files are byte-identical. A generated project that inherits the
+      stale copy inherits the false claim.
+- [ ] 10.4 `openspec/specs/backend-module-generator/spec.md` is updated at ARCHIVE time from this change's
+      delta spec, not by hand — verify only that the delta at
+      `openspec/changes/add-tenant-scope-decorators/specs/backend-module-generator/spec.md` covers every
+      tenant-aware scenario that currently describes a bare `@TenantConstraint()` or an
+      `IamAccountResponse` parameter type (Requirements around lines 6-90 and 237-254 of the main spec).
+- [ ] 10.5 Because a `SKILL.md` changed, invoke `.claude/skills/catalyst-update-skill-registry/SKILL.md` to
+      regenerate `.claude/skills/REGISTRY.md`, and verify the regenerated file is consistent with the real
+      `SKILL.md` files on disk. Do not hand-edit it.
+
+## 11. Spec conformity — FRESH context, read-only verifier, NOT the implementer
+
+- [ ] 11.1 Hand the four delta specs under
+      `openspec/changes/add-tenant-scope-decorators/specs/` to a READ-ONLY verifier (Read / Grep / Glob,
+      plus Bash only to run scoped tests; it never edits code) in FRESH context. It walks EVERY requirement
+      and EVERY scenario in all four and classifies each as implemented, partial, or missing, citing
+      evidence as `file:line` plus the covering test. Checked boxes in this file are self-reported and do
+      NOT count as evidence. Any partial or missing requirement goes back to implementation BEFORE phase 12
+      runs — completeness first, then defect review.
+
+## 12. Security review — FRESH context, NOT the implementer
+
+- [ ] 12.1 Run `/security-review` over the change's full diff in FRESH context. The surface is squarely in
+      scope: this change IS an authorization mechanism, it touches `iam`-adjacent wiring, and its failure
+      mode is cross-tenant data disclosure. Direct the reviewer specifically at the override paths — can a
+      caller widen the scope through `queryStatement`, through `constraint`, through a disjunction, through
+      a nested relation filter, or by omitting the tenant property from a write payload? Fix every
+      confirmed finding BEFORE phase 13.
+
+## 13. Final verification — `judgment-day`, FRESH context, NOT the implementer
+
+- [ ] 13.1 Run `judgment-day` (blind dual review → fix → re-judge, max two scoped rounds) over the whole
+      diff. This is a Complex change: generator + core package + a regenerated module + four spec deltas.
+      The judges must assess TEST QUALITY, not test presence — for each new test, "would this FAIL if I
+      broke the logic it covers?". The disjunction test (2.1c) and the override test (8.3) are the two the
+      review must confirm are genuinely sensitive.
+
+## 14. Close out
+
+- [ ] 14.1 Tick every acceptance criterion of Backlog task T-65 with its evidence (AC 1 → phases 2-4;
+      AC 2 → phases 5-7; AC 3 → phase 8; AC 4 → phase 9; AC 5 → phase 10) BEFORE opening the PR, and verify
+      each tick cites a path or a test name rather than a claim.
+- [ ] 14.2 Open the PR to `main` from `task/T-65` following
+      `superpowers:finishing-a-development-branch`. Title, body, acceptance criteria and notes in Spanish;
+      no AI attribution in the commit messages.
+- [ ] 14.3 After `/opsx:archive`, run `/business-rules:promote` to crystallize the rule declared in the
+      proposal's `Nuevas` subsection (the payload `tenantId` validated against the caller's scope before
+      the service forces it from the parent partner). Verify the promote report names the new rule as
+      needing a hand-written body — the script scaffolds it `proposed` with `[VERIFICAR]` markers; it does
+      not write the statement.
