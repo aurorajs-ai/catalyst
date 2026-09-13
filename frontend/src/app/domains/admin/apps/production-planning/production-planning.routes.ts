@@ -4,11 +4,8 @@
  */
 import type { Routes } from '@angular/router';
 // #region AI customizations — hand-written screens (no aggregate YAML, not CLI-owned)
-// Deep imports here are correct, not the HR-BARRELS-004 violation: neither
-// `planner/` nor `production-dashboard/` has a `data-access/index.ts` (no
-// aggregate YAML means no CLI-generated sub-barrel to import from).
-import { plannerResolver } from './planner/data-access/planner.resolvers';
-import { productionDashboardResolver } from './production-dashboard/data-access/production-dashboard.resolvers';
+import { plannerResolver } from './planner/data-access';
+import { productionDashboardResolver } from './production-dashboard/data-access';
 // #endregion
 import { equipmentFormatListResolver } from './equipment-format/data-access';
 import {
