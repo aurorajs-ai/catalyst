@@ -3,10 +3,10 @@ id: T-19
 title: >-
   El punto de ensamblaje de relaciones cruzadas esta fuera del alcance de
   HR-BRIDGES-001
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-08 16:35'
-updated_date: '2026-09-13 14:58'
+updated_date: '2026-09-13 15:12'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -82,3 +82,12 @@ Evidencia (2026-09-13, rama task/T-19, base a5f144971):
 
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/172 (commit 7cd99eb74). La tarea sigue In Progress hasta el merge; el merge y la limpieza del worktree quedan pendientes de confirmación humana.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-13 15:12
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
