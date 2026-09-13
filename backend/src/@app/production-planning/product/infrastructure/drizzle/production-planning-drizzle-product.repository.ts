@@ -8,7 +8,7 @@ import {
   ProductionPlanningUpdateProductByIdInput,
   ProductionPlanningUpdateProductsInput,
 } from '@api/graphql';
-import { productionPlanningProductTable } from '@app/production-planning/product';
+import { productionPlanningProductTable } from '@app/production-planning/product/infrastructure/drizzle/production-planning-drizzle-product.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

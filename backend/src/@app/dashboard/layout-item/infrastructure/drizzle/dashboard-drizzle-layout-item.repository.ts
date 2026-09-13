@@ -8,7 +8,7 @@ import {
   DashboardUpdateLayoutItemByIdInput,
   DashboardUpdateLayoutItemsInput,
 } from '@api/graphql';
-import { dashboardLayoutItemTable } from '@app/dashboard/layout-item';
+import { dashboardLayoutItemTable } from '@app/dashboard/layout-item/infrastructure/drizzle/dashboard-drizzle-layout-item.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

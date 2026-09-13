@@ -9,8 +9,8 @@ import {
   IamUpdateRolesInput,
 } from '@api/graphql';
 import { iamPermissionRoleTable } from '@app/iam/permission-role';
-import { iamRoleTable } from '@app/iam/role';
 import { iamRoleAccountTable } from '@app/iam/role-account';
+import { iamRoleTable } from '@app/iam/role/infrastructure/drizzle/iam-drizzle-role.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,
@@ -51,14 +51,12 @@ export class IamDrizzleRoleRepository extends DrizzleCatalystRepository<
     if (Array.isArray(aggregate?.permissionIds) && aggregate.permissionIds.length > 0) {
       try {
         const connection = this.getConnection(createOptions);
-        await connection
-          .insert(iamPermissionRoleTable)
-          .values(
-            aggregate.permissionIds.map((permissionId: string) => ({
-              permissionId,
-              roleId: model.id,
-            })),
-          );
+        await connection.insert(iamPermissionRoleTable).values(
+          aggregate.permissionIds.map((permissionId: string) => ({
+            permissionId,
+            roleId: model.id,
+          })),
+        );
       } catch (error) {
         console.error('[Error] IamDrizzleRoleRepository:', error);
       }

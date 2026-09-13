@@ -3,7 +3,7 @@
  * @source cliter/sap-integration/sap-sync-error.aurora.yaml
  */
 import { SapIntegrationUpdateSapSyncErrorByIdInput } from '@api/graphql';
-import { SapIntegrationDrizzleSapSyncErrorRepository } from '@app/sap-integration/sap-sync-error';
+import { SapIntegrationDrizzleSapSyncErrorRepository } from '@app/sap-integration/sap-sync-error/infrastructure/drizzle/sap-integration-drizzle-sap-sync-error.repository';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

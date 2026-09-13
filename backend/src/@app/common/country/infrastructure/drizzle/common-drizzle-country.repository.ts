@@ -8,7 +8,7 @@ import {
   CommonUpdateCountriesInput,
   CommonUpdateCountryByIdInput,
 } from '@api/graphql';
-import { commonCountryTable } from '@app/common/country';
+import { commonCountryTable } from '@app/common/country/infrastructure/drizzle/common-drizzle-country.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

@@ -8,7 +8,7 @@ import {
   BusinessPartnerPortalUpdateSalesInvoiceHeaderByIdInput,
   BusinessPartnerPortalUpdateSalesInvoiceHeadersInput,
 } from '@api/graphql';
-import { businessPartnerPortalSalesInvoiceHeaderTable } from '@app/business-partner-portal/sales-invoice-header';
+import { businessPartnerPortalSalesInvoiceHeaderTable } from '@app/business-partner-portal/sales-invoice-header/infrastructure/drizzle/business-partner-portal-drizzle-sales-invoice-header.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

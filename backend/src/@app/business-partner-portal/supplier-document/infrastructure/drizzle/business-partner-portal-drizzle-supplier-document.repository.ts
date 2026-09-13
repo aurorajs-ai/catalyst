@@ -8,7 +8,7 @@ import {
   BusinessPartnerPortalUpdateSupplierDocumentByIdInput,
   BusinessPartnerPortalUpdateSupplierDocumentsInput,
 } from '@api/graphql';
-import { businessPartnerPortalSupplierDocumentTable } from '@app/business-partner-portal/supplier-document';
+import { businessPartnerPortalSupplierDocumentTable } from '@app/business-partner-portal/supplier-document/infrastructure/drizzle/business-partner-portal-drizzle-supplier-document.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

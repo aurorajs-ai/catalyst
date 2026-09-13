@@ -3,7 +3,7 @@
  * @source cliter/production-planning/product.aurora.yaml
  */
 import { ProductionPlanningProduct } from '@api/graphql';
-import { ProductionPlanningDrizzleProductRepository } from '@app/production-planning/product';
+import { ProductionPlanningDrizzleProductRepository } from '@app/production-planning/product/infrastructure/drizzle/production-planning-drizzle-product.repository';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

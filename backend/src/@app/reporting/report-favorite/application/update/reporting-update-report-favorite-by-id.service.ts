@@ -3,7 +3,7 @@
  * @source cliter/reporting/report-favorite.aurora.yaml
  */
 import { ReportingUpdateReportFavoriteByIdInput } from '@api/graphql';
-import { ReportingDrizzleReportFavoriteRepository } from '@app/reporting/report-favorite';
+import { ReportingDrizzleReportFavoriteRepository } from '@app/reporting/report-favorite/infrastructure/drizzle/reporting-drizzle-report-favorite.repository';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

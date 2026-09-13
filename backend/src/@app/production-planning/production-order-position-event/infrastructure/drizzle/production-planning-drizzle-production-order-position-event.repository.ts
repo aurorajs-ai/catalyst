@@ -8,7 +8,7 @@ import {
   ProductionPlanningUpdateProductionOrderPositionEventByIdInput,
   ProductionPlanningUpdateProductionOrderPositionEventsInput,
 } from '@api/graphql';
-import { productionPlanningProductionOrderPositionEventTable } from '@app/production-planning/production-order-position-event';
+import { productionPlanningProductionOrderPositionEventTable } from '@app/production-planning/production-order-position-event/infrastructure/drizzle/production-planning-drizzle-production-order-position-event.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

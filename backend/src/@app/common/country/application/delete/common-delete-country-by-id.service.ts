@@ -3,10 +3,8 @@
  * @source cliter/common/country.aurora.yaml
  */
 import { CommonCountry } from '@api/graphql';
-import {
-  CommonDrizzleCountryI18nRepository,
-  CommonDrizzleCountryRepository,
-} from '@app/common/country';
+import { CommonDrizzleCountryI18nRepository } from '@app/common/country/infrastructure/drizzle/common-drizzle-country-i18n.repository';
+import { CommonDrizzleCountryRepository } from '@app/common/country/infrastructure/drizzle/common-drizzle-country.repository';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -56,8 +54,7 @@ export class CommonDeleteCountryByIdService {
       // field (design.md D6: write-only, excluded from the @api/graphql contract), read
       // here through a narrow, honest widening of the aggregate type
       const country = (await this.repository.findById(id, { constraint, handlerMeta })) as
-        | (CommonCountry & { translatedLocales?: string[] })
-        | null;
+        (CommonCountry & { translatedLocales?: string[] }) | null;
 
       // the repository's own UpdateByIdInput generic already narrows to the base-row
       // shape (Omit the companion-only i18n fields, add translatedLocales), so this
