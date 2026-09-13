@@ -78,6 +78,13 @@ describe('hubAssertNoAccountsReference', () => {
       );
     });
 
+    it('under an array-valued not INSIDE the accounts subtree, still naming the column', () => {
+      expectRejectionNaming(
+        { where: { accounts: { not: [{ email: { eq: 'user@example.test' } }] } } } as never,
+        'accounts.email',
+      );
+    });
+
     it('inside logical operators nested several levels deep', () => {
       expectRejectionNaming(
         {
