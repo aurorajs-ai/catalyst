@@ -149,4 +149,63 @@ describe('decorators with nested schemas (integration)', () => {
       }
     });
   });
+
+  describe('the operation option on ApplySchema/Sanitize (add-create-only-property-semantics)', () => {
+    const codeSchema: FieldSchema[] = [
+      { name: 'name', type: 'varchar' },
+      { name: 'code', type: 'varchar', maxLength: 36, nullable: false, createOnly: true },
+    ];
+
+    it('array-form @ApplySchema(schema) behaves exactly as before (no operation, createOnly accepted)', async () => {
+      class CreateHandler {
+        @ApplySchema(codeSchema)
+        main(payload: Record<string, unknown>): Record<string, unknown> {
+          return payload;
+        }
+      }
+
+      const handler = new CreateHandler();
+      const result = await handler.main({ name: 'x', code: 'C-1' });
+
+      expect(result.code).toBe('C-1');
+    });
+
+    it("object-form @ApplySchema({ schema, operation: 'update' }) rejects a createOnly key", async () => {
+      class UpdateHandler {
+        @ApplySchema({ schema: codeSchema, operation: 'update' })
+        main(payload: Record<string, unknown>): Record<string, unknown> {
+          return payload;
+        }
+      }
+
+      const handler = new UpdateHandler();
+
+      expect.assertions(2);
+      try {
+        await handler.main({ name: 'x', code: 'C-1' });
+      } catch (error) {
+        expect(error).toBeInstanceOf(BadRequestException);
+        const response = (error as BadRequestException).getResponse() as { message: string[] };
+        expect(response.message[0]).toMatch(/^code: /);
+      }
+    });
+
+    it("object-form @Sanitize({ schema, operation: 'update' }) rejects a createOnly key", async () => {
+      class UpdateHandler {
+        @Sanitize({ schema: codeSchema, operation: 'update' })
+        main(payload: Record<string, unknown>): Record<string, unknown> {
+          return payload;
+        }
+      }
+
+      const handler = new UpdateHandler();
+
+      expect.assertions(1);
+      try {
+        await handler.main({ name: 'x', code: 'C-1' });
+      } catch (error) {
+        expect(error).toBeInstanceOf(BadRequestException);
+      }
+    });
+  });
 });

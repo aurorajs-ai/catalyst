@@ -400,4 +400,40 @@ describe('formatRecord', () => {
       );
     });
   });
+
+  describe('readOnly / createOnly flags do not affect the read direction (add-create-only-property-semantics)', () => {
+    it('formats a readOnly entry exactly like the same entry without the flag', () => {
+      const schema: FieldSchema[] = [
+        {
+          name: 'status',
+          type: 'enum',
+          nullable: false,
+          enumOptions: ['PENDING', 'DONE'],
+          readOnly: true,
+        },
+      ];
+      const plainSchema: FieldSchema[] = [
+        { name: 'status', type: 'enum', nullable: false, enumOptions: ['PENDING', 'DONE'] },
+      ];
+
+      const withFlag = formatRecord({ status: 'DONE' }, schema);
+      const withoutFlag = formatRecord({ status: 'DONE' }, plainSchema);
+
+      expect(withFlag).toEqual(withoutFlag);
+    });
+
+    it('formats a createOnly entry exactly like the same entry without the flag', () => {
+      const schema: FieldSchema[] = [
+        { name: 'code', type: 'varchar', maxLength: 36, nullable: false, createOnly: true },
+      ];
+      const plainSchema: FieldSchema[] = [
+        { name: 'code', type: 'varchar', maxLength: 36, nullable: false },
+      ];
+
+      const withFlag = formatRecord({ code: 'C-1' }, schema);
+      const withoutFlag = formatRecord({ code: 'C-1' }, plainSchema);
+
+      expect(withFlag).toEqual(withoutFlag);
+    });
+  });
 });
