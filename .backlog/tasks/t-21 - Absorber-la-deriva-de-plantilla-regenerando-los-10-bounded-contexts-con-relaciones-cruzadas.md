@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-09 06:50'
-updated_date: '2026-09-13 14:38'
+updated_date: '2026-09-13 14:47'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -72,16 +72,16 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Los 10 bounded contexts que declaran una relacion cruzada quedan regenerados por bounded context completo, nunca modulo a modulo
-- [ ] #2 Cada propuesta .origin queda conciliada hunk a hunk; ninguna se acepta ni se rechaza en bloque
-- [ ] #3 Ninguna personalizacion legitima se pierde: cada hunk descartado se justifica por escrito nombrando el fichero
-- [ ] #4 credentials: HubAppCredentials y los tipos HubToggleFavoriteResult, HubSaveMyLaunchpadLayoutInput y HubAppPreference siguen presentes en hub-app.graphql al terminar
-- [ ] #5 El pin de aurora-drizzle-schema.spec.ts sigue verde, y su cuenta de entradas se actualiza solo despues de mirar por que cambio
-- [ ] #6 pnpm --filter aurora-back test queda verde sobre el arbol regenerado
+- [x] #2 Cada propuesta .origin queda conciliada hunk a hunk; ninguna se acepta ni se rechaza en bloque
+- [x] #3 Ninguna personalizacion legitima se pierde: cada hunk descartado se justifica por escrito nombrando el fichero
+- [x] #4 credentials: HubAppCredentials y los tipos HubToggleFavoriteResult, HubSaveMyLaunchpadLayoutInput y HubAppPreference siguen presentes en hub-app.graphql al terminar
+- [x] #5 El pin de aurora-drizzle-schema.spec.ts sigue verde, y su cuenta de entradas se actualiza solo despues de mirar por que cambio
+- [x] #6 pnpm --filter aurora-back test queda verde sobre el arbol regenerado
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
+- [x] #1 Scoped tests pass with the command declared in the task
 - [ ] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
@@ -133,4 +133,21 @@ business-partner-portal (32c812975, 45 files): 9 materialized modules only (part
 Mirror: 82e8f6a25 regenerates packages/cli/src/templates/backend/packages/{hub 14, iam 62, o-auth 42}, byte-identical to backend sources; publish.mjs re-run: no drift; test:packager 220/220.
 
 Final tree verification (32c812975 + mirror): backend tests 255/2241; drizzle pin 37/37 (counts 14/18 unchanged); tsc 6586 files EXIT 0; graphql:types EXIT 0, graphql.ts unchanged; app.e2e 1/1; prettier clean on changed files; hr:lint-barrels EXIT 2 with the same 46 pre-existing findings (NOT green). Fresh-context reviews per BC: no defects. Branch: 10 commits ahead of origin/main, 3 behind (PR171 merge, frontend only); merge-tree reports no conflicts. Ledgers: /tmp/t21-pilot-dashboard-ledger.md, /tmp/t21-phase2-ledger.md, /tmp/t21-phase3-ledger.md, /tmp/t21-phase4-ledger.md.
+
+2026-09-13 — AC1 clarification (scope agreement with the coordinators; AC text left unchanged because AC edits are frozen while In Progress, catalyst-backlog section 11). Literal AC1 as written: "Los 10 bounded contexts que declaran una relacion cruzada quedan regenerados por bounded context completo, nunca modulo a modulo". Agreed reading: the inventory keeps all 10 BCs that declare a cross-BC relation; the 8 materialized in backend/src/@app are regenerated as complete bounded contexts (dashboard, biller, reporting, iam, o-auth, hub, production-planning, business-partner-portal); support and whatsapp are NOT APPLICABLE (no backend/src/@app/support or whatsapp; legacy <module>-lock.json format never read by loadLockFiles; owner gate recorded in openspec/changes/archive/2026-09-09-generate-cross-bc-drizzle-relations/tasks.md:138-145); in business-partner-portal the 9 materialized modules are regenerated and partner-address (phase 2, cliter/business-partner-portal/CONTEXT.md:25,82-87,94-96) and legal-entity (no lock, no code, relations to absent common/administrative-area-level-1..3) are not fabricated. AC1 is therefore NOT ticked: the literal 10 is not met and no absent module was generated.
+
+AC evidence for the ticked criteria: AC2 — every .origin reconciled per file and per hunk (origin accept only when all hunks were adopted; identical proposals recorded as 0 hunks), ledgers /tmp/t21-pilot-dashboard-ledger.md, /tmp/t21-phase2-ledger.md, /tmp/t21-phase3-ledger.md, /tmp/t21-phase4-ledger.md. AC3 — each rejected hunk justified with its file (KEEP tables in the same ledgers). AC4 — backend/src/@api/hub/app/graphql/hub-app.graphql unchanged, one match each for credentials: HubAppCredentials, HubToggleFavoriteResult, HubSaveMyLaunchpadLayoutInput, HubAppPreference (checked before regen, after reconciliation and after the idempotence pass). AC5 — aurora-drizzle-schema.spec.ts 37/37 on every BC tree; pins 14/18 unchanged, so no count update was needed (the only relation added, dashboardLayoutItem.layout, is intra-BC). AC6 — pnpm --filter aurora-back test 255 suites / 2241 tests on the final tree.
+
+DoD: #1 ticked (declared test command green). #2 NOT ticked: Prettier passes on every changed file and the pre-commit hr:lint-barrels on staged files reports no blocking violation, but the global pnpm hr:lint-barrels still exits 2 with the same 46 pre-existing findings (non-blocking [generado] findings also exist in touched files, e.g. reporting.seeder.ts:7) — not reported as green. #3 NOT ticked (AC1). #4 NOT ticked: no PR; publication awaits explicit authorization.
+
+Local delivery state: task/T-21 merged locally with origin/main a5f144971 (merge 0c3296b86, merge-tree clean, only the T-13 frontend files entered); packager mirror re-run after the merge: no drift. Not pushed. PR draft: /tmp/t21-pr-draft.md.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-13 14:47
+---
+AC1 aclarado en notas (2026-09-13): inventario de 10 BC; regenerados completos los 8 materializados; support y whatsapp no aplican; en business-partner-portal no se generan partner-address ni legal-entity. AC1 no se marca: el literal de 10 no se cumple.
+---
+<!-- COMMENTS:END -->
