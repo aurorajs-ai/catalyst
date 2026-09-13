@@ -22,7 +22,8 @@
   "Edit": "Edit",
   "Errors": {
     "UniqueConstraint": "A record with {{field}}: '{{value}}' already exists.",
-    "MaskedPropertyNotQueryable": "The \"{{property}}\" field of {{aggregate}} cannot be used to filter, sort, or aggregate."
+    "MaskedPropertyNotQueryable": "The \"{{property}}\" field of {{aggregate}} cannot be used to filter, sort, or aggregate.",
+    "HubAppAccountsNotQueryable": "The \"{{path}}\" relation of {{aggregate}} cannot be used to filter, sort, or aggregate."
   },
   "DownloadCSV": "Download CSV",
   "DownloadExcel": "Download Excel",

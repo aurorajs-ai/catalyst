@@ -1,21 +1,21 @@
 ## 1. Assertion function (test-first)
 
-- [ ] 1.1 Write the FAILING spec `backend/src/@app/hub/app/shared/functions/hub-assert-no-accounts-reference.function.spec.ts`: one rejection per design D2 row (403 + path in `message` and `params`), negative controls that do not throw and leave the input deep-equal to a pre-call clone, and `undefined`; verify it fails with `pnpm --filter aurora-back test '@app/hub/app/shared/functions/hub-assert-no-accounts-reference'`
-- [ ] 1.2 Implement `hubAssertNoAccountsReference` in `hub-assert-no-accounts-reference.function.ts` and export it from `shared/functions/index.ts`; verify the spec from 1.1 passes with a non-zero test count
+- [x] 1.1 Write the FAILING spec `backend/src/@app/hub/app/shared/functions/hub-assert-no-accounts-reference.function.spec.ts`: one rejection per design D2 row (403 + path in `message` and `params`), negative controls that do not throw and leave the input deep-equal to a pre-call clone, and `undefined`; verify it fails with `pnpm --filter aurora-back test '@app/hub/app/shared/functions/hub-assert-no-accounts-reference'`
+- [x] 1.2 Implement `hubAssertNoAccountsReference` in `hub-assert-no-accounts-reference.function.ts` and export it from `shared/functions/index.ts`; verify the spec from 1.1 passes with a non-zero test count
 
 ## 2. Read handlers (test-first)
 
-- [ ] 2.1 Add FAILING cases to the four handler specs (`hub-get-apps`, `hub-find-app`, `hub-find-app-by-id`, `hub-paginate-apps`): a statement referencing `accounts` rejects with 403 and the service mock is not called, for `query` and for `constraint` where the handler takes both; verify they fail
-- [ ] 2.2 Call `hubAssertNoAccountsReference` on every client statement argument in the four handlers, before `hubSanitizeEagerLoads` and the service call; verify all `@app/hub/app/` specs pass (including the existing sanitize, per-app filter, and `hub-sanitize-eager-loads-vs-relation-order` specs)
+- [x] 2.1 Add FAILING cases to the four handler specs (`hub-get-apps`, `hub-find-app`, `hub-find-app-by-id`, `hub-paginate-apps`): a statement referencing `accounts` rejects with 403 and the service mock is not called, for `query` and for `constraint` where the handler takes both; verify they fail
+- [x] 2.2 Call `hubAssertNoAccountsReference` on every client statement argument in the four handlers, before `hubSanitizeEagerLoads` and the service call; verify all `@app/hub/app/` specs pass (including the existing sanitize, per-app filter, and `hub-sanitize-eager-loads-vs-relation-order` specs)
 
 ## 3. Translations and mirror
 
-- [ ] 3.1 Add `Errors.HubAppAccountsNotQueryable` to `frontend/public/i18n/en.json` and `es.json` next to `MaskedPropertyNotQueryable`; verify both files parse as JSON and the key resolves to a string in each
-- [ ] 3.2 Regenerate the CLI mirror (`node scripts/packager/backend/hub.mjs`, and the frontend i18n counterparts) and verify `git status` under `packages/cli/src/templates` shows only counterparts of files changed in this change
+- [x] 3.1 Add `Errors.HubAppAccountsNotQueryable` to `frontend/public/i18n/en.json` and `es.json` next to `MaskedPropertyNotQueryable`; verify both files parse as JSON and the key resolves to a string in each
+- [x] 3.2 Regenerate the CLI mirror (`node scripts/packager/backend/hub.mjs`, and the frontend i18n counterparts) and verify `git status` under `packages/cli/src/templates` shows only counterparts of files changed in this change
 
 ## 4. Documentation
 
-- [ ] 4.1 Update `.backlog/docs/PRD-RELACIONES-CRUZADAS.md` section 5 (HUB read boundary rejects `accounts`; general surface open without guarantee; `where` → `relationsFilterToSQL`, `order`/`aggregation` → `resolveColumn`; pointer to this change) and the T-22 row of section 10; verify by reading both sections
+- [x] 4.1 Update `.backlog/docs/PRD-RELACIONES-CRUZADAS.md` section 5 (HUB read boundary rejects `accounts`; general surface open without guarantee; `where` → `relationsFilterToSQL`, `order`/`aggregation` → `resolveColumn`; pointer to this change) and the T-22 row of section 10; verify by reading both sections
 
 ## 5. Verification
 

@@ -92,8 +92,36 @@ el generador emitiéndolas, **declarar un `relationship` con un `modulePath` de 
 la superficie de consulta a través de una frontera**, en silencio. Tenlo presente al escribir el
 YAML, no al depurar.
 
-Acotarlo es la tarea **T-22**, en el propio framework (`packages/core-back`): el sitio donde se
-arregla no es este generador.
+### Resolución T-22 (cerrado)
+
+T-22 medía originalmente el arreglo en `packages/core-back` (`resolveColumn` y el guardián de
+propiedades enmascaradas). La medición dijo otra cosa: el vector real de fuga es `where`, que
+compila a través de `relationsFilterToSQL` (Drizzle) hacia un `EXISTS` sobre el pivote, y ese camino
+nunca pasa por `resolveColumn`. `order` y `aggregation` sí resuelven a través de
+`DrizzleCriteria.resolveColumn`, pero solo a un salto y solo sobre relaciones *to-one*; `hubApp.accounts`
+es *to-many*, así que un `order`/`aggregation` por esa vía ya fallaba antes con un 500
+(`assertJoinableRelations`), no con una fuga silenciosa. Un arreglo en `resolveColumn` no habría
+cerrado el caso.
+
+Por eso el cierre se hizo en la frontera de lectura de HUB, no en el framework: los cuatro handlers
+de lectura de `HubApp` (`hubGetApps`, `hubFindApp`, `hubFindAppById`, `hubPaginateApps`) rechazan con
+403 cualquier referencia del cliente a la relación `accounts` desde `where` (raíz, o anidada bajo
+`and`/`or`/`not` a cualquier profundidad, multi-salto, forma de existencia, o clave literal con
+punto), desde `order[].field` o desde `aggregation.fields[].field` / `aggregation.groupBy[]`, antes
+de sanear los eager-loads y antes de llamar al servicio. Es una función pura nueva en
+`@app/hub/app/shared/functions/` (`hubAssertNoAccountsReference`), no un mecanismo nuevo del
+framework ni un cambio de contrato de generación.
+
+La superficie general que este apartado describe — las demás relaciones cruzadas registradas,
+incluida `hubApp.application` — **sigue abierta y sin acotar**. Se documenta sin garantía, no se
+cierra: no hay un segundo caso demostrado, y el diseño general (limitar a la columna clave, o un
+mapa agregado→contexto en tiempo de ejecución) rompería ocho columnas admin vivas que hoy filtran u
+ordenan por una columna cruzada no clave. Un módulo `.get` y la visibilidad del frontend no prueban
+que quien llama esté autorizado a sondear las columnas del contexto destino.
+
+Detalle completo, alternativas descartadas (incluida la B — restricción de relaciones por llamada en
+`core-back`, y la C — regla general de solo-clave) y las specs de aceptación:
+`openspec/changes/close-hub-accounts-query-oracle/`.
 
 ## 6. Alcance real, medido
 
@@ -197,7 +225,7 @@ Dicho para que nadie lo dé por hecho:
 | **T-4.4** | Decidir si el validador del esquema debe rechazar algún `modulePath` cruzado |
 | **T-17** | La causa real de la columna Tenant en blanco de `supplier-document` |
 | **T-19** | `HR-BRIDGES-001` no alcanza el punto de ensamblaje: sus rutas no lo cubren |
-| **T-22** | Acotar en `packages/core-back` qué columna del destino se puede referenciar (apartado 5). La superficie queda ACEPTADA y documentada aquí; acotarla es trabajo de esa tarea |
+| **T-22** | Cerrado. La frontera de lectura de HUB rechaza `accounts` en `where`/`order`/`aggregation` de los cuatro handlers de lectura de `HubApp` (apartado 5, "Resolución T-22"). La superficie general de las demás relaciones cruzadas sigue abierta y sin acotar, documentada sin garantía; un segundo caso demostrado reabre el diseño general. Detalle: `openspec/changes/close-hub-accounts-query-oracle/` |
 | — | `BR-HUB-APP-003` enumera tres capas de defensa; la revisión de seguridad midió que son **cuatro**: falta el guardián de propiedades enmascaradas, que es el que cierra la vía de `aggregation` |
 | — | La deriva acumulada de plantillas en los módulos ya generados, ajena a este cambio |
 | — | `billing-run.cross-context.spec.ts` vigila que el módulo no pida ninguna relación cruzada. Sigue pasando, pero defiende un apaño que este cambio dejó sin motivo: esa relación ahora resuelve, y la columna Cuenta se podría restituir |
