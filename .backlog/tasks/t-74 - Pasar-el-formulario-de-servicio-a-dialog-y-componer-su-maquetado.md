@@ -4,7 +4,7 @@ title: Pasar el formulario de servicio a dialog y componer su maquetado
 status: In Progress
 assignee: []
 created_date: '2026-09-13 22:36'
-updated_date: '2026-09-13 23:29'
+updated_date: '2026-09-13 23:33'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -88,10 +88,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -111,6 +111,8 @@ BLOQUEO en AC#6 (needs-guidance): frontend/src/app/domains/admin/apps/biller/ser
 Reintento (intento-2): working tree limpio, commit previo 40056f4 ya contiene YAML+regen+rutas+i18n (AC#1,2,3,4,5,7,8 siguen validos, sin cambios necesarios). service-detail.component.ts SIGUE en disco (huerfano, ya sin export en features/index.ts ni rutas en biller.routes.ts). Confirmado de nuevo: este carril no tiene ninguna via para borrar un fichero. Ademas de 'rm'/'git rm' (denegados en el intento-1), probe 'find <ruta> -delete' pese a que Bash(find:*) esta en la allowlist: tambien denegado por el permission-system, señal de que el bloqueo es a nivel de accion destructiva, no de prefijo de comando. No hay ninguna combinacion de Read/Edit/Write/Glob/Grep/Bash en este carril capaz de eliminar un fichero del disco sin contenido. AC#6 sigue bloqueado por falta de herramienta, no por trabajo pendiente.
 
 Cierre a mano (2026-09-14, sesion interactiva): AC#6 resuelto por el orquestador, que si tiene permiso de borrado. Worktree .claude/worktrees/task+T-74 sobre la rama task/T-74 existente. 'git rm frontend/src/app/domains/admin/apps/biller/service/features/service-detail.component.ts'. Verificacion posterior: 'grep -rn "ServiceDetailComponent|service-detail" frontend/src' no devuelve ninguna linea. El barrel features/index.ts ya no lo exportaba (lo retiro el code-writer en la regeneracion) y biller.routes.ts ya no lo cargaba. Diagnostico del worker confirmado: el bloqueo era de herramienta, no de trabajo pendiente.
+
+Verificacion del cierre a mano: 'pnpm --filter aurora-front test' -> 169 ficheros, 1930 tests, 0 fallos (los avisos de HTMLCanvasElement.getContext son ruido conocido de jsdom, sin relacion). 'pnpm hr:lint-barrels' sobre los 4 .ts de la rama -> sin violaciones. 'pnpm exec prettier --check' sobre los mismos 4 ficheros desde frontend/ -> All matched files use Prettier code style (exit 0). Ojo: el pre-commit de husky filtra con --diff-filter=ACMR, que EXCLUYE los borrados, asi que un commit que solo borra no dispara ni el lint de barrels ni nada; hubo que correr ambos a mano sobre el diff completo de la rama. PR #183: https://github.com/avvale/aurora-catalyst/pull/183
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -152,3 +154,17 @@ Log: .backlog/.dispatch/T-74/intento-2/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+El modulo biller/service opera en modo dialog, con el maquetado declarado en cliter/biller/service.aurora.yaml y derivado por regeneracion.
+
+Composicion: layout plano de 3 filas exactas de 12 columnas (requestId 6 + customerId 6; deviceCode 6 + serviceType 3 + occurredAt 3; amount 6 + discountAmount 6), de modo que applyAutoExpand no ensancha ningun campo. front.dialogWidth: lg (w-[min(92vw,56rem)]). Sin groups y sin tab, siguiendo el precedente medido de cliter/biller/tariff.aurora.yaml, que ya opera en dialog con 7 campos.
+
+Cambio estructural: la regeneracion retiro el export del barrel features/index.ts y las rutas service/new y service/edit/:id de biller.routes.ts, junto con los imports de serviceNewResolver y serviceDetailResolver. service-detail.component.ts se borro del disco a mano (146 lineas); no queda ninguna referencia en frontend/src. La capa data-access no se toco.
+
+Cierre: los dos intentos headless dejaron todo hecho salvo el borrado del fichero, porque el carril frontier no concede ninguna herramienta capaz de borrar (rm, git rm y find -delete denegados; el bloqueo es sobre la accion destructiva, no sobre el prefijo del comando). El borrado se aplico a mano en la rama task/T-74.
+
+PR #183: https://github.com/avvale/aurora-catalyst/pull/183
+<!-- SECTION:FINAL_SUMMARY:END -->
