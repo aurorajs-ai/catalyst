@@ -73,7 +73,7 @@
       "path": "backend/src/@app/iam/user/application/update/iam-update-users.service.ts"
     },
     {
-      "integrity": "sha1:2180bc41d6452134aec3ac60254519cbbd5deb5f",
+      "integrity": "sha1:d18749661e4e0897a0aaf3aadac919b7f5c2c64a",
       "path": "backend/src/@app/iam/user/domain/iam-user.field-schema.ts"
     },
     {
