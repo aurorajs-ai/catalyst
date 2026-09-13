@@ -1,10 +1,10 @@
 ---
 id: T-74
 title: Pasar el formulario de servicio a dialog y componer su maquetado
-status: Blocked
+status: Queued
 assignee: []
 created_date: '2026-09-13 22:36'
-updated_date: '2026-09-13 22:50'
+updated_date: '2026-09-13 23:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
