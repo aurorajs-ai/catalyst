@@ -3,10 +3,10 @@ id: T-63
 title: >-
   Hacer que el generador deje de emitir imports de barrel raíz para relaciones
   de field-schema
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-11 11:12'
-updated_date: '2026-09-13 09:39'
+updated_date: '2026-09-13 10:22'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -87,3 +87,12 @@ AC #4: `pnpm cli:test` 2623 en verde (2622 base + el test de invariante). Diff d
 
 Verificación: conformidad de spec (opus, solo lectura) + judgment-day (dos jueces, una ronda de corrección F1–F7, rejuicio acotado en verde). Espejo del packager regenerado (339 ficheros).
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-13 10:22
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
