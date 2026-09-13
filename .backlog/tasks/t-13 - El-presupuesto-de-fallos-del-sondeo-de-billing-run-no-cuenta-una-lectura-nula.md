@@ -4,7 +4,7 @@ title: El presupuesto de fallos del sondeo de billing-run no cuenta una lectura 
 status: In Progress
 assignee: []
 created_date: '2026-09-08 13:08'
-updated_date: '2026-09-13 13:46'
+updated_date: '2026-09-13 13:57'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -44,17 +44,17 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una lectura que devuelve null consume presupuesto de fallo igual que un error de red
-- [ ] #2 Tras agotar el presupuesto el sondeo se detiene y deja de emitir avisos
-- [ ] #3 Existe un test que falla si una lectura nula vuelve a resetear el contador de fallos
+- [x] #1 Una lectura que devuelve null consume presupuesto de fallo igual que un error de red
+- [x] #2 Tras agotar el presupuesto el sondeo se detiene y deja de emitir avisos
+- [x] #3 Existe un test que falla si una lectura nula vuelve a resetear el contador de fallos
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -65,6 +65,19 @@ Files to touch:
 Evidence: tool outputs were small (largest 8985 chars, the polling file read); per-turn input 7-10K tokens under the lane cap CLAUDE_CODE_MAX_CONTEXT_TOKENS=48896; 73 compaction-related system events; 12-14 min between turns; after compaction the worker searched its own session transcript for "Allowed files" and use-billing-run-polling.spec.ts (two such Bash calls denied by dontAsk). Causal limit: LM Studio reports output_tokens=0, so the generated-token volume that filled the context cannot be measured; the most probable cause is long local generation filling the context window, not the task scope. The sibling spec is permitted by scripts/backlog/close.ts:94-107 (isDeclared, SIBLING_TEST_SUFFIX at line 82).
 
 Verified before resuming: no worker/reconciler process, no per-task lock, all slots free, task Blocked. Decision (coordinators): not re-queued on lane:local, no harness/effort/context/model change; the task is executed in a supervised Opus 5 session on the same branch task/T-13 in an isolated worktree.
+
+2026-09-13 — Supervised Opus 5 execution on task/T-13 (worktree .claude/worktrees/T-13), commit 6b67e9e3c pushed on top of the empty WIP b1626f91d.
+
+Fix: use-billing-run-polling.ts findRun next handler calls done(value !== null) instead of done(true). BillingRunControlService.findRun maps r.data?.object ?? null (billing-run-control.service.ts:103) under errorPolicy 'all', so null is the only empty value; run.set and the terminal-state short-circuit stay inside if (value), so the snapshot is not blanked.
+
+AC evidence:
+- AC1: use-billing-run-polling.ts:172 done(value !== null); spec 'counts a run read that returns null as a failure and gives up after the budget'.
+- AC2: same spec asserts failed() === true after BILLING_RUN_POLLING_FAILURE_BUDGET null ticks and no further findRun call over 3 more ticks (settle() sets armed = false).
+- AC3: specs 'counts a run read that returns null...' and 'does not let a null run read reset the streak of consecutive failures' (error, null, error with sibling reads succeeding). Red with the fix reverted (Node 24): 2 failed / 23 passed (/tmp/t13/red-node24.log); green: 25/25 (/tmp/t13/green-node24.log).
+
+DoD: declared command pnpm --filter aurora-front test on Node v24.16.0 (CI NODE_VERSION 24): 169 files / 1930 tests passed (/tmp/t13/full-node24.log). On the shell default Node v26.8.1 the suite shows 86 failures in 7 unrelated files (localStorage undefined: apollo.factory, authentication adapter, session-recovery coordinator, token-store, theme-palette, site-header, login-form); with the fix reverted the failing set is identical (/tmp/t13/baseline-full.log) — environment, not this change. Prettier check on both files: pass; hr:lint-barrels on staged files: no violations; packager mirror: no drift. Fresh-context review (opus, read-only): no defects, AC1-AC3 present. Non-blocking observation outside Files to touch: getStages/getUnresolvedErrors map a GraphQL error to [] (billing-run-control.service.ts:117,139), the same budget blind spot for the sibling reads; no task created.
+
+2026-09-13 — PR opened to main: https://github.com/avvale/aurora-catalyst/pull/171 (head 6b67e9e3c, MERGEABLE, CI check in progress at open time). Merge is left to the supervisor in the browser; no CLI merge.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
