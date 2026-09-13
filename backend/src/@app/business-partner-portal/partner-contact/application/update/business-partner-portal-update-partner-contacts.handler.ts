@@ -6,10 +6,8 @@ import {
   BusinessPartnerPortalPartnerContact,
   BusinessPartnerPortalUpdatePartnerContactsInput,
 } from '@api/graphql';
-import {
-  BusinessPartnerPortalGetPartnerContactsService,
-  BusinessPartnerPortalUpdatePartnerContactsService,
-} from '@app/business-partner-portal/partner-contact';
+import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/application/get/business-partner-portal-get-partner-contacts.service';
+import { BusinessPartnerPortalUpdatePartnerContactsService } from '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.service';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

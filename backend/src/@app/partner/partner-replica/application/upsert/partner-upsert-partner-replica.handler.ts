@@ -7,10 +7,8 @@ import {
   PartnerPartnerReplica,
   PartnerUpdatePartnerReplicaByIdInput,
 } from '@api/graphql';
-import {
-  PartnerFindPartnerReplicaByIdService,
-  PartnerUpsertPartnerReplicaService,
-} from '@app/partner/partner-replica';
+import { PartnerFindPartnerReplicaByIdService } from '@app/partner/partner-replica/application/find/partner-find-partner-replica-by-id.service';
+import { PartnerUpsertPartnerReplicaService } from '@app/partner/partner-replica/application/upsert/partner-upsert-partner-replica.service';
 import { PartnerPartnerReplicaFieldSchema } from '@app/partner/partner-replica/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

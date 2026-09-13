@@ -3,10 +3,8 @@
  * @source cliter/tools/custom-field-entity.aurora.yaml
  */
 import { ToolsCustomFieldEntity, ToolsUpdateCustomFieldEntityByIdInput } from '@api/graphql';
-import {
-  ToolsFindCustomFieldEntityByIdService,
-  ToolsUpdateCustomFieldEntityByIdService,
-} from '@app/tools/custom-field-entity';
+import { ToolsFindCustomFieldEntityByIdService } from '@app/tools/custom-field-entity/application/find/tools-find-custom-field-entity-by-id.service';
+import { ToolsUpdateCustomFieldEntityByIdService } from '@app/tools/custom-field-entity/application/update/tools-update-custom-field-entity-by-id.service';
 import { ToolsCustomFieldEntityFieldSchema } from '@app/tools/custom-field-entity/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

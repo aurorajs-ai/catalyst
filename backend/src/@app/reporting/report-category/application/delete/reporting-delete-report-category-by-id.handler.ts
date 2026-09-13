@@ -3,10 +3,8 @@
  * @source cliter/reporting/report-category.aurora.yaml
  */
 import { ReportingReportCategory } from '@api/graphql';
-import {
-  ReportingDeleteReportCategoryByIdService,
-  ReportingFindReportCategoryByIdService,
-} from '@app/reporting/report-category';
+import { ReportingDeleteReportCategoryByIdService } from '@app/reporting/report-category/application/delete/reporting-delete-report-category-by-id.service';
+import { ReportingFindReportCategoryByIdService } from '@app/reporting/report-category/application/find/reporting-find-report-category-by-id.service';
 import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-category/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

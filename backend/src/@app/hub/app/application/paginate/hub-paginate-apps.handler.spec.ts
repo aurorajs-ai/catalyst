@@ -12,7 +12,7 @@
  */
 
 jest.mock('@api/graphql', () => ({}));
-jest.mock('@app/hub/app', () => ({
+jest.mock('@app/hub/app/application/paginate/hub-paginate-apps.service', () => ({
   HubPaginateAppsService: class HubPaginateAppsService {},
 }));
 jest.mock('@app/hub/app/domain', () => ({}));
@@ -27,7 +27,7 @@ jest.mock('@aurorajs.dev/core-back', () => ({
   QueryStatement: class QueryStatement {},
 }));
 
-import { HubPaginateAppsService } from '@app/hub/app';
+import { HubPaginateAppsService } from '@app/hub/app/application/paginate/hub-paginate-apps.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HubPaginateAppsHandler } from './hub-paginate-apps.handler';
 
@@ -53,14 +53,22 @@ describe('HubPaginateAppsHandler — include/relations-stripping security fix (I
   });
 
   it('(sec-1) strips `include` from constraint before calling the service', async () => {
-    await handler.main(undefined, { include: [{ association: 'application' }] } as never, handlerMeta);
+    await handler.main(
+      undefined,
+      { include: [{ association: 'application' }] } as never,
+      handlerMeta,
+    );
 
     const [, receivedConstraint] = paginateService.main.mock.calls[0];
     expect(receivedConstraint).not.toHaveProperty('include');
   });
 
   it('(sec-2) strips `include` from queryStatement before calling the service', async () => {
-    await handler.main({ include: [{ association: 'application' }] } as never, undefined, handlerMeta);
+    await handler.main(
+      { include: [{ association: 'application' }] } as never,
+      undefined,
+      handlerMeta,
+    );
 
     const [receivedQuery] = paginateService.main.mock.calls[0];
     expect(receivedQuery).not.toHaveProperty('include');

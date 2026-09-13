@@ -3,7 +3,7 @@
  * @source cliter/tools/custom-field-definition.aurora.yaml
  */
 import { ToolsCreateCustomFieldDefinitionInput } from '@api/graphql';
-import { ToolsCreateCustomFieldDefinitionsService } from '@app/tools/custom-field-definition';
+import { ToolsCreateCustomFieldDefinitionsService } from '@app/tools/custom-field-definition/application/create/tools-create-custom-field-definitions.service';
 import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain';
 import {
   ApplySchema,

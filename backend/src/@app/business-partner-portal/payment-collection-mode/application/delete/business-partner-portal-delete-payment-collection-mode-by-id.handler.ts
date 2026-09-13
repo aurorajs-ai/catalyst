@@ -3,10 +3,8 @@
  * @source cliter/business-partner-portal/payment-collection-mode.aurora.yaml
  */
 import { BusinessPartnerPortalPaymentCollectionMode } from '@api/graphql';
-import {
-  BusinessPartnerPortalDeletePaymentCollectionModeByIdService,
-  BusinessPartnerPortalFindPaymentCollectionModeByIdService,
-} from '@app/business-partner-portal/payment-collection-mode';
+import { BusinessPartnerPortalDeletePaymentCollectionModeByIdService } from '@app/business-partner-portal/payment-collection-mode/application/delete/business-partner-portal-delete-payment-collection-mode-by-id.service';
+import { BusinessPartnerPortalFindPaymentCollectionModeByIdService } from '@app/business-partner-portal/payment-collection-mode/application/find/business-partner-portal-find-payment-collection-mode-by-id.service';
 import { BusinessPartnerPortalPaymentCollectionModeFieldSchema } from '@app/business-partner-portal/payment-collection-mode/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

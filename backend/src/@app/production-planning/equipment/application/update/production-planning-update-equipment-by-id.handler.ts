@@ -6,10 +6,8 @@ import {
   ProductionPlanningEquipment,
   ProductionPlanningUpdateEquipmentByIdInput,
 } from '@api/graphql';
-import {
-  ProductionPlanningFindEquipmentByIdService,
-  ProductionPlanningUpdateEquipmentByIdService,
-} from '@app/production-planning/equipment';
+import { ProductionPlanningFindEquipmentByIdService } from '@app/production-planning/equipment/application/find/production-planning-find-equipment-by-id.service';
+import { ProductionPlanningUpdateEquipmentByIdService } from '@app/production-planning/equipment/application/update/production-planning-update-equipment-by-id.service';
 import { ProductionPlanningEquipmentFieldSchema } from '@app/production-planning/equipment/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

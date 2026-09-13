@@ -3,10 +3,8 @@
  * @source cliter/production-planning/room.aurora.yaml
  */
 import { ProductionPlanningRoom, ProductionPlanningUpdateRoomByIdInput } from '@api/graphql';
-import {
-  ProductionPlanningFindRoomByIdService,
-  ProductionPlanningUpdateRoomByIdService,
-} from '@app/production-planning/room';
+import { ProductionPlanningFindRoomByIdService } from '@app/production-planning/room/application/find/production-planning-find-room-by-id.service';
+import { ProductionPlanningUpdateRoomByIdService } from '@app/production-planning/room/application/update/production-planning-update-room-by-id.service';
 import { ProductionPlanningRoomFieldSchema } from '@app/production-planning/room/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

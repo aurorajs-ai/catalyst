@@ -3,10 +3,8 @@
  * @source cliter/tools/custom-field-definition.aurora.yaml
  */
 import { ToolsCustomFieldDefinition } from '@api/graphql';
-import {
-  ToolsDeleteCustomFieldDefinitionByIdService,
-  ToolsFindCustomFieldDefinitionByIdService,
-} from '@app/tools/custom-field-definition';
+import { ToolsDeleteCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/application/delete/tools-delete-custom-field-definition-by-id.service';
+import { ToolsFindCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/application/find/tools-find-custom-field-definition-by-id.service';
 import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

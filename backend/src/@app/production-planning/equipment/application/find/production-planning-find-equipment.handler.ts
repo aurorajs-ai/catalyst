@@ -3,7 +3,7 @@
  * @source cliter/production-planning/equipment.aurora.yaml
  */
 import { ProductionPlanningEquipment } from '@api/graphql';
-import { ProductionPlanningFindEquipmentService } from '@app/production-planning/equipment';
+import { ProductionPlanningFindEquipmentService } from '@app/production-planning/equipment/application/find/production-planning-find-equipment.service';
 import { ProductionPlanningEquipmentFieldSchema } from '@app/production-planning/equipment/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

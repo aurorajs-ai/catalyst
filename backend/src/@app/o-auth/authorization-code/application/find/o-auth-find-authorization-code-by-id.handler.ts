@@ -3,7 +3,7 @@
  * @source cliter/o-auth/authorization-code.aurora.yaml
  */
 import { OAuthAuthorizationCode } from '@api/graphql';
-import { OAuthFindAuthorizationCodeByIdService } from '@app/o-auth/authorization-code';
+import { OAuthFindAuthorizationCodeByIdService } from '@app/o-auth/authorization-code/application/find/o-auth-find-authorization-code-by-id.service';
 import { OAuthAuthorizationCodeFieldSchema } from '@app/o-auth/authorization-code/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

@@ -3,10 +3,8 @@
  * @source cliter/production-planning/equipment.aurora.yaml
  */
 import { ProductionPlanningEquipment } from '@api/graphql';
-import {
-  ProductionPlanningDeleteEquipmentByIdService,
-  ProductionPlanningFindEquipmentByIdService,
-} from '@app/production-planning/equipment';
+import { ProductionPlanningDeleteEquipmentByIdService } from '@app/production-planning/equipment/application/delete/production-planning-delete-equipment-by-id.service';
+import { ProductionPlanningFindEquipmentByIdService } from '@app/production-planning/equipment/application/find/production-planning-find-equipment-by-id.service';
 import { ProductionPlanningEquipmentFieldSchema } from '@app/production-planning/equipment/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

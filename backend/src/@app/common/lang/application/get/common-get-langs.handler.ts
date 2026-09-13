@@ -3,7 +3,7 @@
  * @source cliter/common/lang.aurora.yaml
  */
 import { CommonLang } from '@api/graphql';
-import { CommonGetLangsService } from '@app/common/lang';
+import { CommonGetLangsService } from '@app/common/lang/application/get/common-get-langs.service';
 import { CommonLangFieldSchema } from '@app/common/lang/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

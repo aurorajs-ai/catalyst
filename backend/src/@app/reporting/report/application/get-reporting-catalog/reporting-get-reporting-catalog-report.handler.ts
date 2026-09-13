@@ -24,8 +24,8 @@
  *       is required.
  */
 import { ReportingReport } from '@api/graphql';
-import { ReportingGetReportsService } from '@app/reporting/report';
 import { ReportingGetReportsFavoritesService } from '@app/reporting/report-favorite';
+import { ReportingGetReportsService } from '@app/reporting/report/application/get/reporting-get-reports.service';
 import { ReportRegistry } from '@aurora/modules';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';

@@ -3,7 +3,7 @@
  * @source cliter/production-planning/issue-type.aurora.yaml
  */
 import { Pagination } from '@api/graphql';
-import { ProductionPlanningPaginateIssueTypesService } from '@app/production-planning/issue-type';
+import { ProductionPlanningPaginateIssueTypesService } from '@app/production-planning/issue-type/application/paginate/production-planning-paginate-issue-types.service';
 import { ProductionPlanningIssueTypeFieldSchema } from '@app/production-planning/issue-type/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

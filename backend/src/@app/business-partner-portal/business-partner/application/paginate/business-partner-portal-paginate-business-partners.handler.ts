@@ -3,7 +3,7 @@
  * @source cliter/business-partner-portal/business-partner.aurora.yaml
  */
 import { Pagination } from '@api/graphql';
-import { BusinessPartnerPortalPaginateBusinessPartnersService } from '@app/business-partner-portal/business-partner';
+import { BusinessPartnerPortalPaginateBusinessPartnersService } from '@app/business-partner-portal/business-partner/application/paginate/business-partner-portal-paginate-business-partners.service';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

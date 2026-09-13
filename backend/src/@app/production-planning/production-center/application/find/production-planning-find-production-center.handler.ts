@@ -3,7 +3,7 @@
  * @source cliter/production-planning/production-center.aurora.yaml
  */
 import { ProductionPlanningProductionCenter } from '@api/graphql';
-import { ProductionPlanningFindProductionCenterService } from '@app/production-planning/production-center';
+import { ProductionPlanningFindProductionCenterService } from '@app/production-planning/production-center/application/find/production-planning-find-production-center.service';
 import { ProductionPlanningProductionCenterFieldSchema } from '@app/production-planning/production-center/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

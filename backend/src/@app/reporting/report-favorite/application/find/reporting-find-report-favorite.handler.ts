@@ -12,7 +12,7 @@
  * Mirrors the already-hardened get-list handler.
  */
 import { ReportingReportFavorite } from '@api/graphql';
-import { ReportingFindReportFavoriteService } from '@app/reporting/report-favorite';
+import { ReportingFindReportFavoriteService } from '@app/reporting/report-favorite/application/find/reporting-find-report-favorite.service';
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';

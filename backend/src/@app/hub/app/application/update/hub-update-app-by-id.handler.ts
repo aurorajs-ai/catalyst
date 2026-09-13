@@ -23,7 +23,8 @@
  * the catalog after /opsx:archive of change add-hub-app-edit.)
  */
 import { HubApp, HubUpdateAppByIdInput } from '@api/graphql';
-import { HubFindAppByIdService, HubUpdateAppByIdService } from '@app/hub/app';
+import { HubFindAppByIdService } from '@app/hub/app/application/find/hub-find-app-by-id.service';
+import { HubUpdateAppByIdService } from '@app/hub/app/application/update/hub-update-app-by-id.service';
 import { HubAppFieldSchema } from '@app/hub/app/domain';
 import { hubSanitizeEagerLoads } from '@app/hub/app/shared';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';

@@ -3,10 +3,8 @@
  * @source cliter/iam/permission-role.aurora.yaml
  */
 import { IamPermissionRole } from '@api/graphql';
-import {
-  IamDeletePermissionRoleByIdService,
-  IamFindPermissionRoleByIdService,
-} from '@app/iam/permission-role';
+import { IamDeletePermissionRoleByIdService } from '@app/iam/permission-role/application/delete/iam-delete-permission-role-by-id.service';
+import { IamFindPermissionRoleByIdService } from '@app/iam/permission-role/application/find/iam-find-permission-role-by-id.service';
 import { IamPermissionRoleFieldSchema } from '@app/iam/permission-role/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

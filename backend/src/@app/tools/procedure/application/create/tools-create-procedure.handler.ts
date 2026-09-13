@@ -3,7 +3,8 @@
  * @source cliter/tools/procedure.aurora.yaml
  */
 import { ToolsCreateProcedureInput, ToolsProcedure } from '@api/graphql';
-import { ToolsCreateProcedureService, ToolsFindProcedureByIdService } from '@app/tools/procedure';
+import { ToolsCreateProcedureService } from '@app/tools/procedure/application/create/tools-create-procedure.service';
+import { ToolsFindProcedureByIdService } from '@app/tools/procedure/application/find/tools-find-procedure-by-id.service';
 import { ToolsProcedureFieldSchema } from '@app/tools/procedure/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

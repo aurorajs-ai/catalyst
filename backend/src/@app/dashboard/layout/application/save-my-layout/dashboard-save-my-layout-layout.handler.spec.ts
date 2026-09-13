@@ -26,8 +26,10 @@
 
 jest.mock('@api/graphql', () => ({}));
 jest.mock('@api/dashboard/layout', () => ({}));
-jest.mock('@app/dashboard/layout', () => ({
+jest.mock('@app/dashboard/layout/application/find/dashboard-find-layout.service', () => ({
   DashboardFindLayoutService: class DashboardFindLayoutService {},
+}));
+jest.mock('@app/dashboard/layout/application/create/dashboard-create-layout.service', () => ({
   DashboardCreateLayoutService: class DashboardCreateLayoutService {},
 }));
 jest.mock('@app/dashboard/layout-item', () => ({
@@ -46,12 +48,13 @@ jest.mock('@aurorajs.dev/core-back', () => ({
   uuid: () => 'server-generated-uuid',
 }));
 
-import { DashboardCreateLayoutService, DashboardFindLayoutService } from '@app/dashboard/layout';
 import {
   DashboardCreateLayoutItemHandler,
   DashboardDeleteLayoutItemByIdService,
   DashboardGetLayoutItemsService,
 } from '@app/dashboard/layout-item';
+import { DashboardCreateLayoutService } from '@app/dashboard/layout/application/create/dashboard-create-layout.service';
+import { DashboardFindLayoutService } from '@app/dashboard/layout/application/find/dashboard-find-layout.service';
 import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';

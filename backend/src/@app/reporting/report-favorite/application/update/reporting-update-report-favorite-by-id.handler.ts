@@ -7,10 +7,8 @@
  * (composite key reportId+accountId) and the write use currentAccount.id.
  */
 import { ReportingReportFavorite, ReportingUpdateReportFavoriteByIdInput } from '@api/graphql';
-import {
-  ReportingFindReportFavoriteByIdService,
-  ReportingUpdateReportFavoriteByIdService,
-} from '@app/reporting/report-favorite';
+import { ReportingFindReportFavoriteByIdService } from '@app/reporting/report-favorite/application/find/reporting-find-report-favorite-by-id.service';
+import { ReportingUpdateReportFavoriteByIdService } from '@app/reporting/report-favorite/application/update/reporting-update-report-favorite-by-id.service';
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';

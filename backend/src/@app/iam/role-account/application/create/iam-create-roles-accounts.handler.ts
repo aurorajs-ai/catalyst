@@ -3,7 +3,7 @@
  * @source cliter/iam/role-account.aurora.yaml
  */
 import { IamCreateRoleAccountInput } from '@api/graphql';
-import { IamCreateRolesAccountsService } from '@app/iam/role-account';
+import { IamCreateRolesAccountsService } from '@app/iam/role-account/application/create/iam-create-roles-accounts.service';
 import { IamRoleAccountFieldSchema } from '@app/iam/role-account/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

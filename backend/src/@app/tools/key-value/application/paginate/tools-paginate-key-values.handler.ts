@@ -3,7 +3,7 @@
  * @source cliter/tools/key-value.aurora.yaml
  */
 import { Pagination } from '@api/graphql';
-import { ToolsPaginateKeyValuesService } from '@app/tools/key-value';
+import { ToolsPaginateKeyValuesService } from '@app/tools/key-value/application/paginate/tools-paginate-key-values.service';
 import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

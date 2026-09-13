@@ -3,10 +3,8 @@
  * @source cliter/iam/permission-role.aurora.yaml
  */
 import { IamCreatePermissionRoleInput, IamPermissionRole } from '@api/graphql';
-import {
-  IamCreatePermissionRoleService,
-  IamFindPermissionRoleByIdService,
-} from '@app/iam/permission-role';
+import { IamCreatePermissionRoleService } from '@app/iam/permission-role/application/create/iam-create-permission-role.service';
+import { IamFindPermissionRoleByIdService } from '@app/iam/permission-role/application/find/iam-find-permission-role-by-id.service';
 import { IamPermissionRoleFieldSchema } from '@app/iam/permission-role/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

@@ -3,10 +3,8 @@
  * @source cliter/sap-integration/sap-sync-error.aurora.yaml
  */
 import { SapIntegrationCreateSapSyncErrorInput, SapIntegrationSapSyncError } from '@api/graphql';
-import {
-  SapIntegrationCreateSapSyncErrorService,
-  SapIntegrationFindSapSyncErrorByIdService,
-} from '@app/sap-integration/sap-sync-error';
+import { SapIntegrationCreateSapSyncErrorService } from '@app/sap-integration/sap-sync-error/application/create/sap-integration-create-sap-sync-error.service';
+import { SapIntegrationFindSapSyncErrorByIdService } from '@app/sap-integration/sap-sync-error/application/find/sap-integration-find-sap-sync-error-by-id.service';
 import { SapIntegrationSapSyncErrorFieldSchema } from '@app/sap-integration/sap-sync-error/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

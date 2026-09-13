@@ -7,10 +7,8 @@
  * comment on ReportingCreateReportFavoriteDto and the toggle-favorite handler).
  */
 import { ReportingCreateReportFavoriteInput, ReportingReportFavorite } from '@api/graphql';
-import {
-  ReportingCreateReportFavoriteService,
-  ReportingFindReportFavoriteByIdService,
-} from '@app/reporting/report-favorite';
+import { ReportingCreateReportFavoriteService } from '@app/reporting/report-favorite/application/create/reporting-create-report-favorite.service';
+import { ReportingFindReportFavoriteByIdService } from '@app/reporting/report-favorite/application/find/reporting-find-report-favorite-by-id.service';
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable, UnauthorizedException } from '@nestjs/common';

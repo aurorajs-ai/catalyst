@@ -3,7 +3,7 @@
  * @source cliter/reporting/report.aurora.yaml
  */
 import { ReportingReport } from '@api/graphql';
-import { ReportingFindReportService } from '@app/reporting/report';
+import { ReportingFindReportService } from '@app/reporting/report/application/find/reporting-find-report.service';
 import { ReportingReportFieldSchema } from '@app/reporting/report/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

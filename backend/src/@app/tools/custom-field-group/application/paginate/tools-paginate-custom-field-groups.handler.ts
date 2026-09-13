@@ -3,7 +3,7 @@
  * @source cliter/tools/custom-field-group.aurora.yaml
  */
 import { Pagination } from '@api/graphql';
-import { ToolsPaginateCustomFieldGroupsService } from '@app/tools/custom-field-group';
+import { ToolsPaginateCustomFieldGroupsService } from '@app/tools/custom-field-group/application/paginate/tools-paginate-custom-field-groups.service';
 import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

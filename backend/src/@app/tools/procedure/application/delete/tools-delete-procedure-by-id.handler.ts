@@ -3,10 +3,8 @@
  * @source cliter/tools/procedure.aurora.yaml
  */
 import { ToolsProcedure } from '@api/graphql';
-import {
-  ToolsDeleteProcedureByIdService,
-  ToolsFindProcedureByIdService,
-} from '@app/tools/procedure';
+import { ToolsDeleteProcedureByIdService } from '@app/tools/procedure/application/delete/tools-delete-procedure-by-id.service';
+import { ToolsFindProcedureByIdService } from '@app/tools/procedure/application/find/tools-find-procedure-by-id.service';
 import { ToolsProcedureFieldSchema } from '@app/tools/procedure/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

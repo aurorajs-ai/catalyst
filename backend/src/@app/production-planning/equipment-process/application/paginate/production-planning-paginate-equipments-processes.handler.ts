@@ -3,7 +3,7 @@
  * @source cliter/production-planning/equipment-process.aurora.yaml
  */
 import { Pagination } from '@api/graphql';
-import { ProductionPlanningPaginateEquipmentsProcessesService } from '@app/production-planning/equipment-process';
+import { ProductionPlanningPaginateEquipmentsProcessesService } from '@app/production-planning/equipment-process/application/paginate/production-planning-paginate-equipments-processes.service';
 import { ProductionPlanningEquipmentProcessFieldSchema } from '@app/production-planning/equipment-process/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

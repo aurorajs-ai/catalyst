@@ -4,7 +4,7 @@
  */
 import { ToolsProcedureTypeEnum, ToolsUpdateProcedureByIdInput } from '@api/graphql';
 import { ToolsUpdateProcedureByIdDto } from '@api/tools/procedure';
-import { ToolsGetProceduresService } from '@app/tools/procedure';
+import { ToolsGetProceduresService } from '@app/tools/procedure/application/get/tools-get-procedures.service';
 import { ToolsExecuteProcedureService } from '@app/tools/procedure/shared/services';
 import { DrizzleRawSqlConnection } from '@app/tools/shared';
 import { DRIZZLE_CONNECTION, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

@@ -13,7 +13,7 @@
 
 jest.mock('@api/graphql', () => ({}));
 jest.mock('@api/dashboard/layout', () => ({}));
-jest.mock('@app/dashboard/layout', () => ({
+jest.mock('@app/dashboard/layout/application/find/dashboard-find-layout.service', () => ({
   DashboardFindLayoutService: class DashboardFindLayoutService {},
 }));
 jest.mock('@aurorajs.dev/core-back', () => ({
@@ -24,7 +24,7 @@ jest.mock('@aurorajs.dev/core-back', () => ({
   CurrentAccount: () => (_t: unknown, _k: unknown) => {},
 }));
 
-import { DashboardFindLayoutService } from '@app/dashboard/layout';
+import { DashboardFindLayoutService } from '@app/dashboard/layout/application/find/dashboard-find-layout.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { DashboardMyLayoutLayoutHandler } from './dashboard-my-layout-layout.handler';

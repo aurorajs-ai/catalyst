@@ -3,7 +3,7 @@
  * @source cliter/reporting/report.aurora.yaml
  */
 import { Pagination } from '@api/graphql';
-import { ReportingPaginateReportsService } from '@app/reporting/report';
+import { ReportingPaginateReportsService } from '@app/reporting/report/application/paginate/reporting-paginate-reports.service';
 import { ReportingReportFieldSchema } from '@app/reporting/report/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
