@@ -50,6 +50,11 @@ on:
       # `node --test` with no database and no build, so the cost of the wider trigger is seconds.
       - 'backend/src/**/*.ts'
       - 'packages/core-back/src/modules/type-handlers/masked-properties/**'
+      # openspec-spec-headers.test.ts: every openspec/specs/<capability>/spec.md carries the
+      # ## Purpose and ## Requirements sections the openspec CLI's validator requires. Filtered to
+      # the whole specs tree, not individual files, so a spec that DROPS one of the two headers
+      # trips this on the very PR that drops it.
+      - 'openspec/specs/**'
 
 env:
   NODE_VERSION: 24

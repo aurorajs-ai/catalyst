@@ -1,3 +1,16 @@
+## Purpose
+
+This capability is the administrative catalog of satellite applications registered in the HUB: the
+CRUD module generated from `cliter/hub/app.aurora.yaml` that lets an operator register, list, edit,
+and delete the `HubApp` records driving the dashboard launcher. It owns the metadata lifecycle (code,
+name, url, icon, color, sort, isActive) and the immutability rules that protect the linked OAuth
+identity (`code` and `applicationId` can never be edited after creation, `redirectUri` only exists at
+registration time). The actual OAuth provisioning and deprovisioning transactions that registration
+and deletion trigger are specified separately in `hub-oauth-provisioning` and `hub-app-deprovisioning`,
+so this capability stays scoped to the catalog itself.
+
+## Requirements
+
 ### Requirement: HubApp registry module generated from schema
 
 The system SHALL generate the `hub/app` CRUD module from `cliter/hub/app.aurora.yaml` via the
