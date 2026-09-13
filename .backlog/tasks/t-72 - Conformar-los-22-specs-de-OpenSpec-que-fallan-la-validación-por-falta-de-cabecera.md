@@ -3,10 +3,10 @@ id: T-72
 title: >-
   Conformar los 22 specs de OpenSpec que fallan la validación por falta de
   cabecera
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-13 20:07'
-updated_date: '2026-09-13 20:08'
+updated_date: '2026-09-13 20:12'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -55,3 +55,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1) Test nuevo scripts/contracts/openspec-spec-headers.test.ts que verifica ## Purpose y ## Requirements en cada openspec/specs/*/spec.md; confirmado en rojo (21 sin Purpose, 15 sin Requirements, union=22, coincide con la evidencia de la tarea). 2) Corregir los 22 specs: insertar ## Requirements donde falte (mecanico, antes del primer ### Requirement:) y escribir ## Purpose real por capacidad (delegado a sub-agentes, revisado uno a uno). 3) Re-ejecutar pnpm test:contracts en verde. 4) prettier + barrels lint sobre el diff. 5) /code-review en contexto fresco (tier medium, path direct) con checklist de conformidad contra esta descripcion.
+<!-- SECTION:PLAN:END -->
