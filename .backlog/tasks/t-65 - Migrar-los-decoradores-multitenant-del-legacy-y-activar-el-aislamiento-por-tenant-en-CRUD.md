@@ -3,10 +3,10 @@ id: T-65
 title: >-
   Migrar los decoradores multitenant del legacy y activar el aislamiento por
   tenant en CRUD
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-12 11:23'
-updated_date: '2026-09-12 11:23'
+updated_date: '2026-09-13 20:59'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
