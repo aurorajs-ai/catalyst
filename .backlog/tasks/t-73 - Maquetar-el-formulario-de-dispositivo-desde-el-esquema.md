@@ -1,10 +1,10 @@
 ---
 id: T-73
 title: Maquetar el formulario de dispositivo desde el esquema
-status: Blocked
+status: Queued
 assignee: []
 created_date: '2026-09-13 22:29'
-updated_date: '2026-09-13 22:58'
+updated_date: '2026-09-13 23:16'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -154,5 +154,19 @@ Diagnostico: el bloqueo NO es un fallo del trabajo. Los 6 AC estan marcados, 193
 Causa: la tarea ordena `pnpm cli:build`, que escribe packages/cli/dist/templates/. Ese arbol es una copia del andamiaje del repo, y matchesAnyPathPattern compara por subcadena (guards.ts:283-286), asi que dist/templates/monorepo/package.json casa con el patron duro package.json. En lane:frontier el allowlist de Files to touch ni siquiera se consulta (close.ts:211-216), asi que declarar esas rutas NO desbloquea; ademas la guarda 1c bloquearia la tarea en la cola por declarar una ruta de la lista dura. Regresion introducida por T-49.
 
 Accion: se arregla la raiz en T-75. T-73 se movera a Queued cuando la PR de T-75 este mergeada en main: el despachador corre desde el checkout principal, asi que el arreglo no surte efecto en el slot hasta ese merge. El reintento reutiliza la rama task/T-73 con el trabajo ya commiteado.
+---
+
+created: 2026-09-13 23:16
+---
+Desbloqueada. T-75 mergeada en main (PR 181, commit 717fe1605): classifyChangedPaths exime ahora packages/cli/dist/templates/ de la lista dura, y esos ficheros siguen cayendo en la lista blanda para revision humana.
+
+Medido antes de reencolar, no deducido:
+- El conjunto exacto de ficheros que bloqueo el intento 1 pasa checkScope en lane:frontier: 0 violaciones, 10 ficheros marcados para revision humana.
+- T-49 no queda revertida: un fichero bajo packages/cli/dist/ fuera de templates/ sigue prohibido.
+- La lista dura sigue bloqueando el package.json real del repo y de los workspaces, backend/CLAUDE.md y .claude/hooks/.
+- La rama task/T-73 (4a674ef15, local y remota iguales) lleva solo los 5 ficheros del alcance frente al main nuevo; ninguna ruta prohibida ni blanda que limpiar antes del reintento.
+- El checkout principal esta en 717fe1605, asi que la siguiente pasada del despachador carga el close.ts arreglado.
+
+El reintento parte de esa rama con el trabajo ya commiteado.
 ---
 <!-- COMMENTS:END -->
