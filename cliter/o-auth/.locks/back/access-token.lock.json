@@ -49,7 +49,7 @@
       "path": "backend/src/@app/o-auth/access-token/application/paginate/o-auth-paginate-access-tokens.service.ts"
     },
     {
-      "integrity": "sha1:eb4cd8e34d2309f3ab0e42815c38aa81334bf162",
+      "integrity": "sha1:83385227059a9b41899b81d125c573c8496c2a31",
       "path": "backend/src/@app/o-auth/access-token/domain/o-auth-access-token.field-schema.ts"
     },
     {
