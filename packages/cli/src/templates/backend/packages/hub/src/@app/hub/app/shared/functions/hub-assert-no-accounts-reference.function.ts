@@ -39,11 +39,14 @@ function describeReferencedPath(path: string, node: unknown, depth: number): str
   if (!firstEntry) return path;
 
   const [key, child] = firstEntry;
-  if (key === LOGICAL_OPERATOR.AND || key === LOGICAL_OPERATOR.OR) {
+  if (
+    key === LOGICAL_OPERATOR.AND ||
+    key === LOGICAL_OPERATOR.OR ||
+    key === LOGICAL_OPERATOR.NOT
+  ) {
     const firstClause = Array.isArray(child) ? child[0] : child;
     return describeReferencedPath(path, firstClause, depth + 1);
   }
-  if (key === LOGICAL_OPERATOR.NOT) return describeReferencedPath(path, child, depth + 1);
   if (!isClauseNode(child)) return path;
 
   return describeReferencedPath(`${path}.${key}`, child, depth + 1);
