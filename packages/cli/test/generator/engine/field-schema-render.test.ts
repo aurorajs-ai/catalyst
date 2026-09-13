@@ -83,7 +83,7 @@ describe('field-schema .eta render', () => {
     expect(output).to.not.include('readonly:');
   });
 
-  it('emits dual entries for shape 1 many-to-one with @app closest-to-root import', () => {
+  it('emits dual entries for shape 1 many-to-one with the target module domain sub-barrel import', () => {
     const output = render(TEMPLATE, {
       schema: {
         aggregateName: 'OAuthAccessToken',
@@ -108,9 +108,9 @@ describe('field-schema .eta render', () => {
     });
 
     expect(output).to.include(
-      "import { OAuthClientFieldSchema } from '@app/o-auth/client';",
+      "import { OAuthClientFieldSchema } from '@app/o-auth/client/domain';",
     );
-    expect(output).to.not.include("from '@app/o-auth/client/domain'");
+    expect(output).to.not.include("from '@app/o-auth/client';");
     expect(output).to.include("name: 'clientId'");
     expect(output).to.include("name: 'client'");
     expect(output).to.include("type: 'relation'");
@@ -142,7 +142,7 @@ describe('field-schema .eta render', () => {
     });
 
     expect(output).to.include(
-      "import { IamAccountFieldSchema } from '@app/iam/account';",
+      "import { IamAccountFieldSchema } from '@app/iam/account/domain';",
     );
     expect(output).to.include("name: 'accountId'");
     expect(output).to.include("name: 'account'");
@@ -194,10 +194,10 @@ describe('field-schema .eta render', () => {
     });
 
     expect(output).to.include(
-      "import { IamRoleFieldSchema } from '@app/iam/role';",
+      "import { IamRoleFieldSchema } from '@app/iam/role/domain';",
     );
     expect(output).to.include(
-      "import { IamTenantFieldSchema } from '@app/iam/tenant';",
+      "import { IamTenantFieldSchema } from '@app/iam/tenant/domain';",
     );
     expect(output).to.not.include('IamRoleAccountFieldSchema');
     expect(output).to.include("name: 'roles'");
