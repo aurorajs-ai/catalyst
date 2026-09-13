@@ -1,10 +1,10 @@
 ---
 id: T-74
 title: Pasar el formulario de servicio a dialog y componer su maquetado
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-13 22:36'
-updated_date: '2026-09-13 23:33'
+updated_date: '2026-09-13 23:37'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -152,6 +152,11 @@ Dejo la tarea en este punto para revisión humana. No modifico el estado del tab
 Rama: task/T-74
 Log: .backlog/.dispatch/T-74/intento-2/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-13 23:37
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
 
