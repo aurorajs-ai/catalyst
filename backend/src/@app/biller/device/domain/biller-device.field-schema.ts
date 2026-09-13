@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/device.aurora.yaml
  */
-import { BillerCustomerFieldSchema } from '@app/biller/customer';
-import { BillerTariffFieldSchema } from '@app/biller/tariff';
-import { BillerTransitFieldSchema } from '@app/biller/transit';
+import { BillerCustomerFieldSchema } from '@app/biller/customer/domain';
+import { BillerTariffFieldSchema } from '@app/biller/tariff/domain';
+import { BillerTransitFieldSchema } from '@app/biller/transit/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

@@ -85,7 +85,7 @@
       "path": "backend/src/@app/biller/device/application/update/biller-update-devices.service.ts"
     },
     {
-      "integrity": "sha1:faae75c89b3c3ab8bef47b101b013f4940a95b96",
+      "integrity": "sha1:756a801556b1967f24a32f7c0d688c4d1017c552",
       "path": "backend/src/@app/biller/device/domain/biller-device.field-schema.ts"
     },
     {

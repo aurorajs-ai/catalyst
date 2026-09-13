@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/invoice-line.aurora.yaml
  */
-import { BillerDeviceFieldSchema } from '@app/biller/device';
-import { BillerInvoiceFieldSchema } from '@app/biller/invoice';
+import { BillerDeviceFieldSchema } from '@app/biller/device/domain';
+import { BillerInvoiceFieldSchema } from '@app/biller/invoice/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

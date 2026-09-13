@@ -85,7 +85,7 @@
       "path": "backend/src/@app/biller/tariff/application/update/biller-update-tariffs.service.ts"
     },
     {
-      "integrity": "sha1:5e089876af92092be4b77a73b63742ff52371baf",
+      "integrity": "sha1:027e7eccbcb28b6787d1eae0a76c1ca0b567d076",
       "path": "backend/src/@app/biller/tariff/domain/biller-tariff.field-schema.ts"
     },
     {
