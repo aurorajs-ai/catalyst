@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-11 11:12'
-updated_date: '2026-09-13 00:39'
+updated_date: '2026-09-13 09:38'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -57,10 +57,10 @@ RESTO DE T-54. Un comentario todavía cita el HR-BARRELS-003 derogado: `backend/
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 buildFieldSchemaImports ya no emite un barrel raíz de módulo para un destino de relación; el especificador elegido está justificado frente a los dos diseños rechazados
-- [ ] #2 El diseño se verifica contra los 73 ficheros de field-schema, no solo contra los que motivaron la tarea; cualquier módulo que no pueda satisfacerlo se nombra junto con su razón
-- [ ] #3 Tras una regeneración completa, ningún import de field-schema generado abre una arista barrel-a-barrel entre dos módulos que se relacionan entre sí (verificado con grep sobre la salida regenerada)
-- [ ] #4 pnpm cli:test pasa, y el diff de la regeneración sobre backend/src se revisa fichero por fichero antes de la PR
+- [x] #1 buildFieldSchemaImports ya no emite un barrel raíz de módulo para un destino de relación; el especificador elegido está justificado frente a los dos diseños rechazados
+- [x] #2 El diseño se verifica contra los 73 ficheros de field-schema, no solo contra los que motivaron la tarea; cualquier módulo que no pueda satisfacerlo se nombra junto con su razón
+- [x] #3 Tras una regeneración completa, ningún import de field-schema generado abre una arista barrel-a-barrel entre dos módulos que se relacionan entre sí (verificado con grep sobre la salida regenerada)
+- [x] #4 pnpm cli:test pasa, y el diff de la regeneración sobre backend/src se revisa fichero por fichero antes de la PR
 <!-- AC:END -->
 
 ## Definition of Done
@@ -70,3 +70,19 @@ RESTO DE T-54. Un comentario todavía cita el HR-BARRELS-003 derogado: `backend/
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los AC (2026-09-13, sesión interactiva, rama task/T-63):
+
+AC #1: `packages/cli/src/generator/domain/property-mappers.ts:709` emite `@app/<modulePath>/domain`; `code-writer.ts:1803` (registro masked-property) emite el mismo especificador. Justificación frente a los diseños rechazados (deep path del field-schema = forma que reporta HR-BARRELS-004; reubicar los field schemas = artefacto nuevo) en `openspec/changes/emit-domain-sub-barrel-for-field-schema-relations/design.md` D1.
+
+AC #2: 76 `domain/index.ts` bajo backend/src/@app, 73 exportan su field-schema, ninguno importa fuera de `./`; los 47 destinos de relación en uso lo cumplen. Medido por el verificador de conformidad en contexto fresco. Ningún módulo queda fuera. Excepciones que permanecen (mecanismo distinto, ciclo de repositorio de business-partner-portal): 3 hallazgos HR-BARRELS-004 en `business-partner-portal-iam-provisioning.service*` (2 previos + 1 nuevo, comentado).
+
+AC #3: `grep -rn "FieldSchema } from '@app/" backend/src --include='*.field-schema.ts' | grep -v "/domain'" | wc -l` = 0; con `/domain` = 111 (54 ficheros). `pnpm hr:lint-barrels`: hallazgos a mano en backend 22 → 3; los 8 generados de billing-run desaparecen; 0 hallazgos nuevos.
+
+AC #4: `pnpm cli:test` 2623 en verde (2622 base + el test de invariante). Diff de regeneración revisado fichero a fichero: `git diff --numstat origin/main -- 'backend/src/@app/**/*.field-schema.ts'` = 54 filas con adiciones = eliminaciones; único hunk no-import declarado (`business-partner meta: json → jsonb`, coincide con el YAML). Backend 2241/2241, contratos 27/27, sonda de arranque `app.e2e` en verde tras migrar 951 ficheros a la forma hoja intra-módulo que el generador emite desde 41d54a9b5 (design D7).
+
+Verificación: conformidad de spec (opus, solo lectura) + judgment-day (dos jueces, una ronda de corrección F1–F7, rejuicio acotado en verde). Espejo del packager regenerado (339 ficheros).
+<!-- SECTION:NOTES:END -->
