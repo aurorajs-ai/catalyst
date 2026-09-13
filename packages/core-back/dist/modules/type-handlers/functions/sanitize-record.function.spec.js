@@ -528,6 +528,54 @@ describe('sanitizeRecord', () => {
             expect(warnSpy).not.toHaveBeenCalled();
         });
     });
+    describe('both spellings declared on one entry (add-create-only-property-semantics, M1)', () => {
+        let warnSpy;
+        beforeEach(() => {
+            warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+        });
+        afterEach(() => {
+            warnSpy.mockRestore();
+        });
+        // Each test uses its OWN field name: `warnBothSpellingsDeclaredOnce`
+        // dedupes per field path in a module-level Set that persists for the
+        // whole test-file run, so a shared name would let an earlier test's
+        // warning silently suppress a later test's assertion.
+        it('the canonical value wins over the deprecated one — readOnly: false beats readonly: true, so the write is accepted', () => {
+            const schema = [
+                { name: 'legacyBothA', type: 'varchar', readOnly: false, readonly: true },
+            ];
+            const result = (0, sanitize_record_function_1.sanitizeRecord)({ legacyBothA: 'value' }, schema);
+            expect(result.legacyBothA).toBe('value');
+        });
+        it('the canonical value wins the other way too — readOnly: true beats readonly: false, so the write is rejected', () => {
+            const schema = [
+                { name: 'legacyBothB', type: 'varchar', readOnly: true, readonly: false },
+            ];
+            expect(() => (0, sanitize_record_function_1.sanitizeRecord)({ legacyBothB: 'value' }, schema)).toThrow(common_1.BadRequestException);
+        });
+        it('emits exactly ONE "both spellings declared" warning across many consecutive writes, naming the field and the winning spelling', () => {
+            const schema = [
+                { name: 'legacyBothC', type: 'varchar', readOnly: false, readonly: true },
+            ];
+            for (let i = 0; i < 5; i++) {
+                (0, sanitize_record_function_1.sanitizeRecord)({ legacyBothC: 'value' }, schema);
+            }
+            const bothSpellingsWarnings = warnSpy.mock.calls.filter(([message]) => String(message).includes('legacyBothC'));
+            expect(bothSpellingsWarnings).toHaveLength(1);
+            const [message] = bothSpellingsWarnings[0];
+            expect(message).toMatch(/both/i);
+            expect(message).toContain('readOnly');
+            expect(message).toContain('false');
+        });
+        it('emits no "deprecated alias" warning when both spellings are declared (that warning is for the alias-ONLY case)', () => {
+            const schema = [
+                { name: 'legacyBothD', type: 'varchar', readOnly: false, readonly: true },
+            ];
+            (0, sanitize_record_function_1.sanitizeRecord)({ legacyBothD: 'value' }, schema);
+            const deprecatedAliasOnlyWarnings = warnSpy.mock.calls.filter(([message]) => String(message).includes('Regenerate this'));
+            expect(deprecatedAliasOnlyWarnings).toHaveLength(0);
+        });
+    });
     describe('operation-aware createOnly gate (add-create-only-property-semantics)', () => {
         const codeSchema = [
             { name: 'name', type: 'varchar' },
@@ -592,6 +640,32 @@ describe('sanitizeRecord', () => {
                 expect(validateSpy).not.toHaveBeenCalled();
             }
             validateSpy.mockRestore();
+        });
+    });
+    describe('readOnly + createOnly conflict on the same entry (add-create-only-property-semantics, P1)', () => {
+        let warnSpy;
+        beforeEach(() => {
+            warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+        });
+        afterEach(() => {
+            warnSpy.mockRestore();
+        });
+        it('the stricter readOnly rule wins on a CREATE — an operation where createOnly alone would have accepted the key — rejecting with a 400 and warning once', () => {
+            const schema = [
+                { name: 'code', type: 'varchar', maxLength: 36, readOnly: true, createOnly: true },
+            ];
+            expect.assertions(4);
+            try {
+                (0, sanitize_record_function_1.sanitizeRecord)({ code: 'C-1' }, schema, undefined, '', [], 'create');
+            }
+            catch (error) {
+                expect(error).toBeInstanceOf(common_1.BadRequestException);
+                const response = error.getResponse();
+                expect(response.message).toHaveLength(1);
+                expect(response.message[0]).toMatch(/^code: /);
+            }
+            const conflictWarnings = warnSpy.mock.calls.filter(([message]) => String(message).includes('code'));
+            expect(conflictWarnings).toHaveLength(1);
         });
     });
     describe('timezone propagation to nested levels', () => {
