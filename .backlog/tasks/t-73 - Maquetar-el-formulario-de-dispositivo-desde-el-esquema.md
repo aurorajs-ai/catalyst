@@ -4,14 +4,15 @@ title: Maquetar el formulario de dispositivo desde el esquema
 status: Blocked
 assignee: []
 created_date: '2026-09-13 22:29'
-updated_date: '2026-09-13 22:41'
+updated_date: '2026-09-13 22:58'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
   - 'path:direct'
   - 'bc:biller'
 milestone: m-5
-dependencies: []
+dependencies:
+  - T-75
 references:
   - T-39
   - T-51
@@ -144,5 +145,14 @@ Ficheros fuera del alcance declarado: packages/cli/dist/templates/ai/claude/.cla
 Rama: task/T-73
 Log: .backlog/.dispatch/T-73/intento-1/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-13 22:58
+---
+Diagnostico: el bloqueo NO es un fallo del trabajo. Los 6 AC estan marcados, 1930 tests en verde y la revision en contexto limpio salio APPROVED; los 5 ficheros correctos estan commiteados en task/T-73 (4a674ef15).
+
+Causa: la tarea ordena `pnpm cli:build`, que escribe packages/cli/dist/templates/. Ese arbol es una copia del andamiaje del repo, y matchesAnyPathPattern compara por subcadena (guards.ts:283-286), asi que dist/templates/monorepo/package.json casa con el patron duro package.json. En lane:frontier el allowlist de Files to touch ni siquiera se consulta (close.ts:211-216), asi que declarar esas rutas NO desbloquea; ademas la guarda 1c bloquearia la tarea en la cola por declarar una ruta de la lista dura. Regresion introducida por T-49.
+
+Accion: se arregla la raiz en T-75. T-73 se movera a Queued cuando la PR de T-75 este mergeada en main: el despachador corre desde el checkout principal, asi que el arreglo no surte efecto en el slot hasta ese merge. El reintento reutiliza la rama task/T-73 con el trabajo ya commiteado.
 ---
 <!-- COMMENTS:END -->
