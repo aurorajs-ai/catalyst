@@ -81,3 +81,117 @@ These lengths are optimized for PostgreSQL byte storage efficiency:
 | Long description   | 1022               |
 | URL/Link           | 2046               |
 | Slug               | 2046               |
+
+---
+
+## Property flags: readOnly and createOnly
+
+A property in `*.aurora.yaml` can declare one of three writability states. `readOnly` and
+`createOnly` are mutually exclusive on the same property — declaring both is a load-time error
+(`catalyst generate` fails naming the file and the property, and writes nothing).
+
+### The three writability states
+
+| State | Who supplies the value, and when | Declared as |
+| ----- | --------------------------------- | ----------- |
+| Normal (default) | The client, on create AND on every update | no flag |
+| `createOnly: true` | The client, ONLY at creation — frozen forever after | `createOnly: true` |
+| `readOnly: true` | Never the client — a column default, a database trigger/procedure, or an internal backend flow (a lifecycle `status`, a cascade write) | `readOnly: true` |
+
+Concrete example already in this repo: `production-order-header.status` is `readOnly: true` — its
+column default fixes it to `PENDING` on create, and only the `provision` action / backend cascades
+change it afterward, never the client. A hypothetical external reference code chosen by the client
+once, at creation, and never editable afterward would be `createOnly: true`.
+
+### What each state emits, surface by surface
+
+| Surface | Normal | `createOnly: true` | `readOnly: true` |
+| ------- | ------ | ------------------- | ------------------ |
+| Create input (GraphQL) + create DTO, create-many input + DTO | present | **present** | excluded |
+| Update-by-id input (GraphQL) + DTO, update-many input + DTO | present | **excluded** | excluded |
+| Generated form, `new` mode — render / model / validators | rendered, validated | **rendered, validated** | absent everywhere |
+| Generated form, `edit` mode — render | editable | **rendered, `disabled()`** | absent |
+| Generated form, `edit` mode — emitted `save` payload | key present | **key OMITTED** (never emitted as `null`/`undefined`) | (already absent) |
+| Generated `*.field-schema.ts` entry | no entry | `createOnly: true` | `readOnly: true` |
+| Runtime write pipeline (`sanitizeRecord`, via `@ApplySchema`/`@Sanitize`) | accepted | key present on an **update** → `400`; on a **create** → accepted and written | key present, **any** operation → `400` |
+| Read surfaces (output type, list column, fragment) | unchanged | unchanged | unchanged |
+| Persistence column (Drizzle) | unchanged | unchanged | unchanged |
+
+The runtime distinction is operation-awareness: `readOnly` rejects a present key unconditionally;
+`createOnly` rejects it only when the write is an `update`. This is carried by an additive
+`operation?: 'create' | 'update'` option on `@Sanitize` / `@ApplySchema` (default `'create'`, so
+every schema that declares no `createOnly` property behaves exactly as before). The generator sets
+`operation: 'update'` only on the two update handlers (by-id and bulk) of an aggregate that declares
+at least one `createOnly` property; every other handler — create, create-many, upsert, any handler
+of an aggregate with no `createOnly` property — keeps the plain array-form `@ApplySchema(schema)`.
+
+### What does NOT belong in `createOnly`
+
+Three needs look similar but are a different mechanism — do not reach for `createOnly` for any of
+them:
+
+- **A UI-only lock.** Making the control look non-interactive on screen while the value is still
+  writable through the API (REST or GraphQL directly) is a form concern, not a schema flag — use
+  `widget` configuration. `createOnly` changes the WIRE contract itself (the key disappears from
+  the update input entirely); a UI lock never does.
+- **A system-computed value.** A value the client never supplies, in ANY operation, is `readOnly:
+  true`, not `createOnly`. `createOnly` requires the opposite: the client MUST be able to supply the
+  value once, at creation.
+- **A freeze conditioned on the record's state or a state machine.** For example, "immutable once
+  the record reaches an ACTIVE state" or "immutable only after the first related document is
+  issued." `createOnly` is unconditional — frozen from the moment the record exists, forever, with
+  no state check. A conditional freeze is hand-written logic in the handler, not a schema flag.
+
+### Coexistence: three hand-written guards are NOT migrated to `createOnly`
+
+`iam/account`, `hub/app`, and `tools/custom-field-definition` / `custom-field-option` each already
+freeze a field by hand, and none of them adopts `createOnly` — this is a deliberate decision, not a
+gap:
+
+| Site | Behavior today | Why it stays hand-written |
+| ---- | --------------- | -------------------------- |
+| `iam/account` (update-by-id handler) | `409 ConflictException` with a translated message; also covers the bulk update; compares against the PERSISTED value, so echoing back the SAME value is accepted | `createOnly` answers `400` on the key's mere presence — adopting it would change a documented public error code and would start rejecting an unchanged echoed value the current rule accepts |
+| `hub/app` (update-by-id handler) | Silently strips the frozen keys (`code`, `applicationId`) from the payload | `createOnly` rejects with `400` instead — a real behavior change for existing clients, which needs its own change |
+| `tools/custom-field-definition` / `custom-field-option` | `400 BadRequestException` naming the field | Already the same shape `createOnly` would produce, but migrating is a code change for zero behavioral gain — not done here |
+
+`createOnly` is the declarative mechanism for NEW fields going forward. None of these three existing
+guards is replaced by it.
+
+### The `createOnly` + `upsert` rule
+
+The generated `upsert` handler types its payload as the UPDATE input, and `createOnly` fields are
+excluded from that input by design. So an aggregate that declares `createOnly` and does NOT list
+`upsert` in `excludedOperations` fails `catalyst generate` at load time — naming the aggregate, the
+property, and the remedy (add `upsert` to `excludedOperations`, or drop the `createOnly` flag) —
+before any file is written. The same aggregate WITH `upsert` excluded generates normally.
+
+### `readOnly` + `nullable: false` warning
+
+**Do not combine `readOnly: true` with `nullable: false` and no way to fill the column.** If the
+property is `readOnly: true` + `nullable: false` and NOTHING else populates the column (no
+`defaultValue`, no database trigger, no procedure), the INSERT will fail: no client can supply the
+value, and nothing else will. The generator cannot see triggers/procedures declared outside the
+YAML, so it does not fail-fast on this — verify by hand that some other mechanism fills the column
+before shipping a `readOnly: true` + `nullable: false` property.
+
+`readOnly` is orthogonal to `widget.isDetailHidden` (which only hides the control from the detail
+form — the property still lives in the model/payload) and to `type: 'secret'` / `type: 'password'`
+(which mask a value on read, not block a write).
+
+### Compatibility window: `readonly` → `readOnly`
+
+`readOnly` is the canonical spelling. The old spelling, `readonly`, is still accepted for the whole
+current major line, in both places the flag travels through:
+
+- **YAML / CLI loader.** A property declaring `readonly: true` loads normally: the loader
+  normalizes it to `readOnly` in memory and emits ONE deprecation warning naming the file and the
+  property. Declaring BOTH spellings on one property is a load-time error.
+- **`core-back` runtime.** The emitted `*.field-schema.ts` may still carry the old key (an
+  un-regenerated project, or a hand-edited file). `sanitizeRecord` reads the effective value as
+  `field.readOnly ?? field.readonly`, and the first time the alias is used for a given field path it
+  emits ONE deduplicated `console.warn`.
+
+`readonly` is removed in `core-back@3.0.0` and in the next CLI major — never in a minor or a patch.
+The removal target is recorded in three places: here, in
+`packages/core-back/src/modules/type-handlers/TYPE-HANDLERS.md`, and in the two key descriptions of
+`aurora-2.0.json` (in the separate `aurora-json-schema` repository).
