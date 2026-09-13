@@ -3,10 +3,10 @@ id: T-19
 title: >-
   El punto de ensamblaje de relaciones cruzadas esta fuera del alcance de
   HR-BRIDGES-001
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-08 16:35'
-updated_date: '2026-09-09 09:22'
+updated_date: '2026-09-13 14:12'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
