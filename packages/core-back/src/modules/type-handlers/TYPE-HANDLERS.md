@@ -516,17 +516,27 @@ permissive while GraphQL stays strict.
 ### The compatibility window for the deprecated `readonly` alias
 
 `readOnly` is the canonical spelling. The old spelling, `readonly?: boolean`, is KEPT on
-`FieldSchemaScalar`, marked `@deprecated` in the type itself, and still fully honored: the effective
-value `sanitizeRecord` reads is `field.readOnly ?? field.readonly`. This is the LOAD-BEARING half of
+`FieldSchemaScalar`, marked `@deprecated` in the type itself, and still fully honored. When only ONE
+of the two spellings is present, that one is the effective value. This is the LOAD-BEARING half of
 the rename — the key travels past the YAML into every generated `*.field-schema.ts`, and a project
 that upgrades this package without regenerating still carries `readonly: true` on disk. Reading only
 the canonical key would leave that project's write guard **silently switched off, with no error
 anywhere** — the exact failure this window exists to prevent.
 
-The first time the deprecated alias is used for a given field path, `sanitizeRecord` emits ONE
-`console.warn` naming the field; every later write to that same field path is silent. The window is
-open for the whole current `@aurorajs.dev/core-back@2.x` line and closes — the alias is REMOVED — in
-`core-back@3.0.0`. The same removal target is recorded in
+When BOTH spellings are present on the same entry (a hand-authored or un-regenerated schema — the
+CLI loader always rejects this combination, see below), `sanitizeRecord` does **not** pick the
+canonical spelling unconditionally. It applies the STRICTER value: effective `readOnly` is `true` if
+EITHER spelling says `true`, and `false` only when both agree on `false`. Picking the canonical
+spelling regardless of agreement would let a `readOnly: false` + `readonly: true` entry silently
+become writable — a `console.warn` is not a guard, and this compatibility window exists precisely
+for the population (hand-authored/un-regenerated schemas) where such a disagreement can reach the
+runtime at all.
+
+The first time the deprecated alias is used ALONE for a given field path, `sanitizeRecord` emits ONE
+`console.warn` naming the field; every later write to that same field path is silent. Declaring BOTH
+spellings on the same entry emits its OWN, separate ONE-per-field-path warning naming the resolved
+(stricter) value. The window is open for the whole current `@aurorajs.dev/core-back@2.x` line and
+closes — the alias is REMOVED — in `core-back@3.0.0`. The same removal target is recorded in
 `.claude/skills/catalyst-schema/types-reference.md` and in the official grammar's key description
 (`aurora-2.0.json`), so a reader finds it without archaeology through a changelog.
 

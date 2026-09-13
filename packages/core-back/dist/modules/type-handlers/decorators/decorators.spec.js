@@ -224,6 +224,81 @@ describe('decorators with nested schemas (integration)', () => {
                 expect(error).toBeInstanceOf(common_1.BadRequestException);
             }
         });
+        // Round 2 test-quality fix: `operation` had zero coverage together with a
+        // non-zero `payloadIndex` — a regression that swapped which positional
+        // argument `operation` gets threaded through (or that dropped it for any
+        // index but 0) would have passed every existing test above.
+        it("operation together with a non-zero payloadIndex rejects the createOnly key at the correct argument position", async () => {
+            class UpdateHandler {
+                main(_account, payload) {
+                    return payload;
+                }
+            }
+            __decorate([
+                (0, sanitize_decorator_1.Sanitize)({ schema: codeSchema, payloadIndex: 1, operation: 'update' }),
+                __metadata("design:type", Function),
+                __metadata("design:paramtypes", [Object, Object]),
+                __metadata("design:returntype", Object)
+            ], UpdateHandler.prototype, "main", null);
+            const handler = new UpdateHandler();
+            expect.assertions(2);
+            try {
+                await handler.main({ id: 'acc-1' }, { name: 'x', code: 'C-1' });
+            }
+            catch (error) {
+                expect(error).toBeInstanceOf(common_1.BadRequestException);
+                const response = error.getResponse();
+                expect(response.message[0]).toMatch(/^code: /);
+            }
+        });
+        // Round 2 test-quality fix: the `Array.isArray(payload)` bulk branch
+        // (sanitize.decorator.ts) forwards `operation` per item via `.map(...)` —
+        // untested before this. A regression that forgot to forward `operation`
+        // into the per-item `sanitizeRecord` call (defaulting every item to
+        // 'create') would have passed every existing test above, since none of
+        // them exercise the array shape at all.
+        it('the Array.isArray bulk branch forwards operation to EVERY item — a createOnly key in ANY item is rejected', async () => {
+            class BulkUpdateHandler {
+                main(payload) {
+                    return payload;
+                }
+            }
+            __decorate([
+                (0, sanitize_decorator_1.Sanitize)({ schema: codeSchema, operation: 'update' }),
+                __metadata("design:type", Function),
+                __metadata("design:paramtypes", [Array]),
+                __metadata("design:returntype", Array)
+            ], BulkUpdateHandler.prototype, "main", null);
+            const handler = new BulkUpdateHandler();
+            expect.assertions(2);
+            try {
+                await handler.main([{ name: 'a' }, { name: 'b', code: 'C-2' }]);
+            }
+            catch (error) {
+                expect(error).toBeInstanceOf(common_1.BadRequestException);
+                const response = error.getResponse();
+                expect(response.message[0]).toMatch(/^code: /);
+            }
+        });
+        it('the Array.isArray bulk branch accepts createOnly keys with no operation (create, the default) — non-regression', async () => {
+            class BulkCreateHandler {
+                main(payload) {
+                    return payload;
+                }
+            }
+            __decorate([
+                (0, sanitize_decorator_1.Sanitize)(codeSchema),
+                __metadata("design:type", Function),
+                __metadata("design:paramtypes", [Array]),
+                __metadata("design:returntype", Array)
+            ], BulkCreateHandler.prototype, "main", null);
+            const handler = new BulkCreateHandler();
+            const result = await handler.main([
+                { name: 'a', code: 'C-1' },
+                { name: 'b', code: 'C-2' },
+            ]);
+            expect(result.map((item) => item.code)).toEqual(['C-1', 'C-2']);
+        });
     });
 });
 //# sourceMappingURL=decorators.spec.js.map

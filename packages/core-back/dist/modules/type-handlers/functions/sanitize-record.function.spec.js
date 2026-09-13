@@ -545,40 +545,63 @@ describe('sanitizeRecord', () => {
         // dedupes per field path in a module-level Set that persists for the
         // whole test-file run, so a shared name would let an earlier test's
         // warning silently suppress a later test's assertion.
-        it('the canonical value wins over the deprecated one — readOnly: false beats readonly: true, so the write is accepted', () => {
+        it('fails CLOSED on disagreement — readOnly: false + readonly: true rejects the write (round 2: was previously accepted, the bug)', () => {
             const schema = [
                 { name: 'legacyBothA', type: 'varchar', readOnly: false, readonly: true },
             ];
-            const result = (0, sanitize_record_function_1.sanitizeRecord)({ legacyBothA: 'value' }, schema);
-            expect(result.legacyBothA).toBe('value');
+            // Before the round-2 fix, `field.readOnly ?? field.readonly` picked the
+            // canonical `false` unconditionally and this write was silently
+            // accepted — a `readOnly: false` + `readonly: true` entry lost its
+            // write guard with only a `console.warn` (routinely swallowed in
+            // production) as the sole signal. The stricter value now wins.
+            expect(() => (0, sanitize_record_function_1.sanitizeRecord)({ legacyBothA: 'value' }, schema)).toThrow(common_1.BadRequestException);
         });
-        it('the canonical value wins the other way too — readOnly: true beats readonly: false, so the write is rejected', () => {
+        it('the stricter value wins the other way too — readOnly: true beats readonly: false, so the write is rejected', () => {
             const schema = [
                 { name: 'legacyBothB', type: 'varchar', readOnly: true, readonly: false },
             ];
             expect(() => (0, sanitize_record_function_1.sanitizeRecord)({ legacyBothB: 'value' }, schema)).toThrow(common_1.BadRequestException);
         });
-        it('emits exactly ONE "both spellings declared" warning across many consecutive writes, naming the field and the winning spelling', () => {
+        it('both spellings agreeing on false still accepts the write (not every co-declaration is a conflict)', () => {
+            const schema = [
+                { name: 'legacyBothAgree', type: 'varchar', readOnly: false, readonly: false },
+            ];
+            const result = (0, sanitize_record_function_1.sanitizeRecord)({ legacyBothAgree: 'value' }, schema);
+            expect(result.legacyBothAgree).toBe('value');
+        });
+        it('emits exactly ONE "both spellings declared" warning across many consecutive writes, naming the field and the winning (stricter) value', () => {
             const schema = [
                 { name: 'legacyBothC', type: 'varchar', readOnly: false, readonly: true },
             ];
             for (let i = 0; i < 5; i++) {
-                (0, sanitize_record_function_1.sanitizeRecord)({ legacyBothC: 'value' }, schema);
+                // The write is rejected on every call now (fails closed) — only the
+                // warning's dedup behavior is under test here.
+                expect(() => (0, sanitize_record_function_1.sanitizeRecord)({ legacyBothC: 'value' }, schema)).toThrow(common_1.BadRequestException);
             }
             const bothSpellingsWarnings = warnSpy.mock.calls.filter(([message]) => String(message).includes('legacyBothC'));
             expect(bothSpellingsWarnings).toHaveLength(1);
             const [message] = bothSpellingsWarnings[0];
             expect(message).toMatch(/both/i);
             expect(message).toContain('readOnly');
-            expect(message).toContain('false');
+            expect(message).toContain('true');
         });
-        it('emits no "deprecated alias" warning when both spellings are declared (that warning is for the alias-ONLY case)', () => {
+        it('emits exactly the "both spellings" warning and never the "deprecated alias" warning too, for the same field', () => {
+            // The previous version of this test asserted the ABSENCE of one
+            // particular substring ("Regenerate this") — trivially true for this
+            // fixture regardless of the source's control flow, since
+            // `usesDeprecatedAlias` requires `readOnly === undefined`, which a
+            // `readOnly: false` fixture can never satisfy: no implementation
+            // (buggy or not) could make that assertion fail on this input.
+            // Asserting the exact WARNING COUNT for this field path is falsifiable
+            // against a real regression: if the `if`/`else if` guarding the two
+            // warning functions were ever split into two independent `if`s, both
+            // would fire and this count would go to 2.
             const schema = [
                 { name: 'legacyBothD', type: 'varchar', readOnly: false, readonly: true },
             ];
-            (0, sanitize_record_function_1.sanitizeRecord)({ legacyBothD: 'value' }, schema);
-            const deprecatedAliasOnlyWarnings = warnSpy.mock.calls.filter(([message]) => String(message).includes('Regenerate this'));
-            expect(deprecatedAliasOnlyWarnings).toHaveLength(0);
+            expect(() => (0, sanitize_record_function_1.sanitizeRecord)({ legacyBothD: 'value' }, schema)).toThrow(common_1.BadRequestException);
+            const warningsForField = warnSpy.mock.calls.filter(([message]) => String(message).includes('legacyBothD'));
+            expect(warningsForField).toHaveLength(1);
         });
     });
     describe('operation-aware createOnly gate (add-create-only-property-semantics)', () => {
