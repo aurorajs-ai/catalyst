@@ -89,5 +89,5 @@
 ## 11. Close
 
 - [x] 11.1 Regenerate the packager mirror: `node scripts/packager/publish.mjs`. Verify the mirrored `packages/cli/src/templates/` output reflects the change and that the mirror step, not a hand edit, is what produced it.
-- [ ] 11.2 Tick every acceptance criterion on Backlog task T-63 with its evidence (the commands and outputs from group 9) BEFORE opening the PR — no gate enforces this on the interactive path.
-- [ ] 11.3 Open the PR to `main` from `task/T-63` following `superpowers:finishing-a-development-branch`, with a body that states the measured before/after of `pnpm hr:lint-barrels` and names the 2 backend findings deliberately left standing. `/security-review` is NOT run: the diff touches no authentication, authorization, secret, endpoint, upload, raw query or token path.
+- [x] 11.2 Tick every acceptance criterion on Backlog task T-63 with its evidence (the commands and outputs from group 9) BEFORE opening the PR — no gate enforces this on the interactive path. AC/DoD ticked on T-63 with evidence, 2026-09-13.
+- [x] 11.3 Open the PR to `main` from `task/T-63` following `superpowers:finishing-a-development-branch`, with a body that states the measured before/after of `pnpm hr:lint-barrels` and names the 2 backend findings deliberately left standing. `/security-review` is NOT run: the diff touches no authentication, authorization, secret, endpoint, upload, raw query or token path. PR #169 merged into main.
