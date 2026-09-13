@@ -35,7 +35,8 @@ export class CommonCreateCountryService {
     // @api/graphql contract) — the base row's real Drizzle column is read here through a
     // narrow, honest widening of the aggregate type, never `as any`/`as unknown as`.
     const country = (await this.repository.findById(payload.id, { handlerMeta })) as
-      (CommonCountry & { translatedLocales?: string[] }) | null;
+      | (CommonCountry & { translatedLocales?: string[] })
+      | null;
 
     if (country) {
       if ((country.translatedLocales ?? []).includes(lang.iso6392))

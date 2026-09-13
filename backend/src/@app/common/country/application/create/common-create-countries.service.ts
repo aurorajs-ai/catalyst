@@ -35,7 +35,8 @@ export class CommonCreateCountriesService {
 
       // check if the base row already exists to decide create-base vs add-translation
       const country = (await this.repository.findById(item.id, { handlerMeta })) as
-        (CommonCountry & { translatedLocales?: string[] }) | null;
+        | (CommonCountry & { translatedLocales?: string[] })
+        | null;
 
       if (country) {
         if ((country.translatedLocales ?? []).includes(lang.iso6392))
