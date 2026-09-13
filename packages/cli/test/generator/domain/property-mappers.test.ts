@@ -911,10 +911,13 @@ describe('property-mappers', () => {
       const targetModulePaths = entries
         .filter((entry): entry is Extract<(typeof entries)[number], { kind: 'relation' }> => entry.kind === 'relation')
         .map((entry) => entry.targetModulePath);
+      const importPaths = imports.map((importEntry) => importEntry.path);
+      for (const importPath of importPaths) {
+        expect(importPath.endsWith('/domain'), `expected ${importPath} to end in /domain`).to.be.true;
+      }
+
       for (const targetModulePath of targetModulePaths) {
-        const matchingImport = imports.find((importEntry) => importEntry.path === `@app/${targetModulePath}/domain`);
-        expect(matchingImport, `expected an import for ${targetModulePath} ending in /domain`).to.exist;
-        expect(matchingImport?.path).to.not.equal(`@app/${targetModulePath}`);
+        expect(importPaths).to.not.include(`@app/${targetModulePath}`);
       }
     });
 
