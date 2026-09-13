@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-09 06:50'
-updated_date: '2026-09-13 12:52'
+updated_date: '2026-09-13 12:59'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -111,4 +111,6 @@ reporting (commit c2d3a8886, 24 files): report-category + report (incl. pivot re
 Verification (reporting tree vs baseline): tests 255/2241 both; drizzle pin 37/37; tsc 6586 files EXIT 0; graphql:types EXIT 0 graphql.ts unchanged; hr:lint-barrels EXIT 2 with the same 46 pre-existing findings (not green); prettier clean on changed files; app.e2e 1/1; packager mirror no drift. Fresh-context review: no defects, conformity confirmed.
 
 Ledger: /tmp/t21-phase2-ledger.md; diffs /tmp/t21-biller/diffs, /tmp/t21-reporting/diffs, /tmp/t21-reporting/final-diffs; logs /tmp/t21-{biller,reporting}/logs.
+
+2026-09-13 — Decision (coordinators): reporting.reportFavorite.* seed patch KEEP/rejected. Never seeded in history (git log -S empty); pivot transports @Auth them since 2baab7166 and stay fail-closed; approved flow is toggle-report-favorite (reporting.report.get, BR-REPORT-FAVORITE-001), the only one the frontend calls; toggle spec 7/7, suite 2241/2241, app.e2e 1/1 — no evidence of failure, no task. Measured recurrence of unseeded pivot permissions: iam (permissionRole/roleAccount/tenantAccount, 12), o-auth (applicationClient, 4); hub/production-planning/BPP none. Same KEEP rule applies. Details: /tmp/t21-phase2-ledger.md §3.
 <!-- SECTION:NOTES:END -->
