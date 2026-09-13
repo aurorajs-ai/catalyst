@@ -100,7 +100,13 @@ import {
 // the generated service's `main()` does) sidesteps the cycle entirely.
 // Confirmed via business-partner-portal-iam-provisioning.e2e-spec.ts Scenario 7.
 import { BusinessPartnerPortalDrizzleBusinessPartnerRepository } from '@app/business-partner-portal/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.repository';
-import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact';
+// Deep import, NOT the '@app/business-partner-portal/partner-contact' barrel: that
+// barrel's own create/update/delete handlers deep-import
+// BusinessPartnerPortalIamProvisioningService (this file) — the same
+// self-referencing cycle as the business-partner case above. Entering the
+// barrel from here leaves this class `undefined` in those handlers'
+// constructor metadata at real AppModule boot.
+import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/application/get/business-partner-portal-get-partner-contacts.service';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads
 // the authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot
 // parse (mirrors @app/o-auth/flows/.../o-auth-create-token-password.service.ts).
