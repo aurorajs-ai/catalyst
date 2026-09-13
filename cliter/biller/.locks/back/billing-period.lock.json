@@ -81,7 +81,7 @@
       "path": "backend/src/@app/biller/billing-period/application/update/biller-update-billing-periods.service.ts"
     },
     {
-      "integrity": "sha1:4aa463e653e9219fec410b0ecff0273568ba62ab",
+      "integrity": "sha1:1d0d07bf176be4b7b8bd6a7954d919aaa6c51559",
       "path": "backend/src/@app/biller/billing-period/domain/biller-billing-period.field-schema.ts"
     },
     {

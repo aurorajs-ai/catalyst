@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/billing-run.aurora.yaml
  */
-import { BillerBillingRunStageFieldSchema } from '@app/biller/billing-run-stage';
-import { IamAccountFieldSchema } from '@app/iam/account';
+import { BillerBillingRunStageFieldSchema } from '@app/biller/billing-run-stage/domain';
+import { IamAccountFieldSchema } from '@app/iam/account/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

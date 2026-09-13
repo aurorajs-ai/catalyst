@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/customer.aurora.yaml
  */
-import { BillerChargeFieldSchema } from '@app/biller/charge';
-import { BillerDeviceFieldSchema } from '@app/biller/device';
-import { BillerServiceFieldSchema } from '@app/biller/service';
-import { BillerTransitFieldSchema } from '@app/biller/transit';
+import { BillerChargeFieldSchema } from '@app/biller/charge/domain';
+import { BillerDeviceFieldSchema } from '@app/biller/device/domain';
+import { BillerServiceFieldSchema } from '@app/biller/service/domain';
+import { BillerTransitFieldSchema } from '@app/biller/transit/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

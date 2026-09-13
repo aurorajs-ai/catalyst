@@ -81,7 +81,7 @@
       "path": "backend/src/@app/biller/invoice-line/application/update/biller-update-invoice-lines.service.ts"
     },
     {
-      "integrity": "sha1:dfb11b43bc97b2e8edc7c51ea9fe58d842eac367",
+      "integrity": "sha1:3787f876e6e7cf2666ea17a9d657bc64ac39516a",
       "path": "backend/src/@app/biller/invoice-line/domain/biller-invoice-line.field-schema.ts"
     },
     {

@@ -85,7 +85,7 @@
       "path": "backend/src/@app/biller/transit/application/update/biller-update-transits.service.ts"
     },
     {
-      "integrity": "sha1:c1b44b2b57326d6925e6ef240d89e96fd5bd79b7",
+      "integrity": "sha1:2bb6fd6c08578e55b895f2e262af86205b755252",
       "path": "backend/src/@app/biller/transit/domain/biller-transit.field-schema.ts"
     },
     {

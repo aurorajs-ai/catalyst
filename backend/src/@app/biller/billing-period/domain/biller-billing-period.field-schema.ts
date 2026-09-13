@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/billing-period.aurora.yaml
  */
-import { BillerBillingRunFieldSchema } from '@app/biller/billing-run';
+import { BillerBillingRunFieldSchema } from '@app/biller/billing-run/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

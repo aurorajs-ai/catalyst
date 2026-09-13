@@ -85,7 +85,7 @@
       "path": "backend/src/@app/biller/customer/application/update/biller-update-customers.service.ts"
     },
     {
-      "integrity": "sha1:610e3c0d458ee191f9957c6c959fc0e366781475",
+      "integrity": "sha1:bd5b7ef3d84a21cb80062c25e7d49ba15312527d",
       "path": "backend/src/@app/biller/customer/domain/biller-customer.field-schema.ts"
     },
     {
