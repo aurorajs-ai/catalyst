@@ -12,7 +12,7 @@
  * (frontend)").
  */
 import type { Routes } from '@angular/router';
-import { shipmentListResolver } from './shipment/data-access/shipment.resolvers';
+import { shipmentListResolver } from './shipment/data-access';
 
 export const lacremRoutes: Routes = [
   {

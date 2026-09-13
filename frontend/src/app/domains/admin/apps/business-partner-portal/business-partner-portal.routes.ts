@@ -7,32 +7,32 @@ import {
   businessPartnerDetailResolver,
   businessPartnerListResolver,
   businessPartnerNewResolver,
-} from './business-partner/data-access/business-partner.resolvers';
+} from './business-partner/data-access';
 import {
   paymentCollectionModeDetailResolver,
   paymentCollectionModeListResolver,
   paymentCollectionModeNewResolver,
-} from './payment-collection-mode/data-access/payment-collection-mode.resolvers';
+} from './payment-collection-mode/data-access';
 import {
   paymentModeDetailResolver,
   paymentModeListResolver,
   paymentModeNewResolver,
-} from './payment-mode/data-access/payment-mode.resolvers';
+} from './payment-mode/data-access';
 import {
   purchaseInvoiceHeaderDetailResolver,
   purchaseInvoiceHeaderListResolver,
   purchaseInvoiceHeaderNewResolver,
-} from './purchase-invoice-header/data-access/purchase-invoice-header.resolvers';
+} from './purchase-invoice-header/data-access';
 import {
   salesInvoiceHeaderDetailResolver,
   salesInvoiceHeaderListResolver,
   salesInvoiceHeaderNewResolver,
-} from './sales-invoice-header/data-access/sales-invoice-header.resolvers';
+} from './sales-invoice-header/data-access';
 import {
   supplierDocumentDetailResolver,
   supplierDocumentListResolver,
   supplierDocumentNewResolver,
-} from './supplier-document/data-access/supplier-document.resolvers';
+} from './supplier-document/data-access';
 
 export const businessPartnerPortalRoutes: Routes = [
   {

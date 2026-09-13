@@ -1080,10 +1080,83 @@ export class CodeWriter {
     const routesArray = getInitializer(routesDecl) as ArrayLiteralExpression;
     if (!routesArray) return;
 
-    const resolversModulePath = `./${modKebab}/data-access/${modKebab}.resolvers`;
+    // HR-BARRELS-004: import from the module's data-access SUB-BARREL, never
+    // the deep resolvers file, and NEVER the module barrel (`./${modKebab}`,
+    // which re-exports `./features` and would drag every feature component
+    // into the routes chunk). This is NOT free: the sub-barrel also
+    // re-exports detail-config/list-config/graphql alongside the resolvers,
+    // plus whatever a hand-written `/* #region customizations */` block adds
+    // to it (measured: `production-order-header.derive.ts` pulls in
+    // `ProductionPlanningProductionOrderHeaderStatusEnum` from
+    // `aurora.types` at runtime). Still the right trade-off — those files
+    // are far smaller than a module's `./features` components — just not
+    // literally zero-cost.
+    const resolversModulePath = `./${modKebab}/data-access`;
+    const legacyResolversModulePath = `./${modKebab}/data-access/${modKebab}.resolvers`;
     const listResolverImport = `${modCamel}ListResolver`;
     const newResolverImport = `${modCamel}NewResolver`;
     const detailResolverImport = `${modCamel}DetailResolver`;
+
+    // Migrate a resolver import still pointing at the deep file (pre-fix
+    // codegen output, or a previously-generated file predating this fix) to
+    // the sub-barrel in place. `ImportDriver` matches declarations by exact
+    // module-specifier text, so without this rewrite an already-generated
+    // file would keep its deep import forever — the create/remove loop below
+    // only ever looks at `resolversModulePath`.
+    const legacyImportDecl = sourceFile.getImportDeclaration(
+      legacyResolversModulePath,
+    );
+    if (legacyImportDecl) {
+      const subBarrelImportDecl = sourceFile.getImportDeclaration(
+        resolversModulePath,
+      );
+      // `addNamedImports` can only fuse NAMED specifiers into another
+      // declaration — a namespace (`import * as x`) or default import has no
+      // named-import counterpart to merge into, so removing the legacy
+      // declaration below would drop that binding entirely.
+      const legacyHasNamespaceOrDefault =
+        legacyImportDecl.getNamespaceImport() !== undefined ||
+        legacyImportDecl.getDefaultImport() !== undefined;
+
+      if (subBarrelImportDecl && !legacyHasNamespaceOrDefault) {
+        // Both forms present (unexpected, but handle it): merge the legacy
+        // named specifiers into the sub-barrel import, then drop the legacy
+        // declaration. Dedupe by LOCAL BINDING (`alias ?? name`), never by
+        // exported name: `{ userNewResolver as wizardInit }` and a plain
+        // `{ userNewResolver }` already in the sub-barrel import are TWO
+        // distinct bindings, not a duplicate — deduping by exported name
+        // dropped the aliased specifier and then `.remove()` deleted its
+        // only binding, leaving every reference to `wizardInit` unresolved
+        // (TS2304).
+        const existingLocalNames = new Set(
+          subBarrelImportDecl
+            .getNamedImports()
+            .map((ni) => ni.getAliasNode()?.getText() ?? ni.getName()),
+        );
+        const toAdd = legacyImportDecl
+          .getNamedImports()
+          .filter(
+            (ni) =>
+              !existingLocalNames.has(
+                ni.getAliasNode()?.getText() ?? ni.getName(),
+              ),
+          )
+          .map((ni) => ({
+            alias: ni.getAliasNode()?.getText(),
+            name: ni.getName(),
+          }));
+        if (toAdd.length > 0) subBarrelImportDecl.addNamedImports(toAdd);
+        legacyImportDecl.remove();
+      } else {
+        // No sub-barrel import yet, OR the legacy declaration carries a
+        // namespace/default import `addNamedImports` cannot fuse — rewrite
+        // its specifier in place instead of deleting it. When a sub-barrel
+        // import already exists too, this leaves two declarations sharing
+        // the sub-barrel specifier (legal JS/TS — they merge at binding
+        // time), each keeping the import kind it started with.
+        legacyImportDecl.setModuleSpecifier(resolversModulePath);
+      }
+    }
 
     // ── path/element helpers ────────────────────────────────────────────
     // Non-object elements (e.g. a `...sharedRoutes` spread) are skipped, never
