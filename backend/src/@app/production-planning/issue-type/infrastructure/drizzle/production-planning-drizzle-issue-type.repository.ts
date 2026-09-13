@@ -8,7 +8,7 @@ import {
   ProductionPlanningUpdateIssueTypeByIdInput,
   ProductionPlanningUpdateIssueTypesInput,
 } from '@api/graphql';
-import { productionPlanningIssueTypeTable } from '@app/production-planning/issue-type';
+import { productionPlanningIssueTypeTable } from '@app/production-planning/issue-type/infrastructure/drizzle/production-planning-drizzle-issue-type.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

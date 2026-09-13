@@ -7,10 +7,8 @@ import {
   BusinessPartnerPortalSupplierDocumentStatusEnum,
   BusinessPartnerPortalUpdateSupplierDocumentByIdInput,
 } from '@api/graphql';
-import {
-  BusinessPartnerPortalFindSupplierDocumentByIdService,
-  BusinessPartnerPortalUpdateSupplierDocumentByIdService,
-} from '@app/business-partner-portal/supplier-document';
+import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service';
+import { BusinessPartnerPortalUpdateSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.service';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 

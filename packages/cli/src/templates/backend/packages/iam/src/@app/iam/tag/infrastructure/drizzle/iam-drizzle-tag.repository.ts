@@ -3,7 +3,7 @@
  * @source cliter/iam/tag.aurora.yaml
  */
 import { IamCreateTagInput, IamTag, IamUpdateTagByIdInput, IamUpdateTagsInput } from '@api/graphql';
-import { iamTagTable } from '@app/iam/tag';
+import { iamTagTable } from '@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

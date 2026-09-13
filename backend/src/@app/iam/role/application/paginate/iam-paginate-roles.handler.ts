@@ -3,7 +3,7 @@
  * @source cliter/iam/role.aurora.yaml
  */
 import { Pagination } from '@api/graphql';
-import { IamPaginateRolesService } from '@app/iam/role';
+import { IamPaginateRolesService } from '@app/iam/role/application/paginate/iam-paginate-roles.service';
 import { IamRoleFieldSchema } from '@app/iam/role/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

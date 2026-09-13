@@ -9,7 +9,7 @@
  * (F3 security review, ITEM 2).
  */
 import { Pagination } from '@api/graphql';
-import { HubPaginateAppsService } from '@app/hub/app';
+import { HubPaginateAppsService } from '@app/hub/app/application/paginate/hub-paginate-apps.service';
 import { HubAppFieldSchema } from '@app/hub/app/domain';
 import { hubSanitizeEagerLoads } from '@app/hub/app/shared';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

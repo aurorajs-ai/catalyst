@@ -5,15 +5,15 @@
       "path": "backend/src/@app/dashboard/dashboard.seed.ts"
     },
     {
-      "integrity": "sha1:cc536404041957e5ae7f9dbc2db79f6b078fc7d7",
+      "integrity": "sha1:43a91cfc3c7078b8ce17926691beac7bbe1ad577",
       "path": "backend/src/@app/dashboard/layout/application/create/dashboard-create-layout.service.ts"
     },
     {
-      "integrity": "sha1:85bb0b2031186ae2c55407efcb55216ff3168f63",
+      "integrity": "sha1:648da43e477b7112328c48cc85630817aa5bf1d8",
       "path": "backend/src/@app/dashboard/layout/application/find/dashboard-find-layout.service.ts"
     },
     {
-      "integrity": "sha1:db1d194f4816ff12603bd634c44d6822fd748325",
+      "integrity": "sha1:84e139f12080eb3ecb75dc135d84392c83495f9d",
       "path": "backend/src/@app/dashboard/layout/domain/dashboard-layout.field-schema.ts"
     },
     {
@@ -21,19 +21,19 @@
       "path": "backend/src/@app/dashboard/layout/domain/index.ts"
     },
     {
-      "integrity": "sha1:1d515392b5562941cd4bce0669db4105574e5927",
+      "integrity": "sha1:f3e655990b9c33c795bdb13a3da53e489ef2ebcd",
       "path": "backend/src/@app/dashboard/layout/index.ts"
     },
     {
-      "integrity": "sha1:9a7de4ee026aa395109362898c147c7f3db543f6",
+      "integrity": "sha1:5653cf7864548535a1755e3c670a6fde72ca0c30",
       "path": "backend/src/@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.repository.ts"
     },
     {
-      "integrity": "sha1:394b46b47db104c950e49ec911c153637ce6e7d0",
+      "integrity": "sha1:10fb4224cd8f5421d7942da35f7d6aaedd247157",
       "path": "backend/src/@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.schema.ts"
     },
     {
-      "integrity": "sha1:844fcd057b29e443e1c30e0af1af4b6851b20889",
+      "integrity": "sha1:3ecaba8959304ce8e48d4e308e50f376d77eba9d",
       "path": "backend/src/@api/dashboard/dashboard.seeder.ts"
     },
     {
@@ -45,7 +45,7 @@
       "path": "backend/src/@api/dashboard/layout/dto/index.ts"
     },
     {
-      "integrity": "sha1:465eea75277ae7aea2551d895a99ae3084ccf342",
+      "integrity": "sha1:ac8b5fecef8b15d8eeac1296796b828f5fae8d2e",
       "path": "backend/src/@api/dashboard/layout/graphql/dashboard-layout.graphql"
     },
     {
@@ -53,11 +53,11 @@
       "path": "backend/src/@api/dashboard/layout/index.ts"
     },
     {
-      "integrity": "sha1:42fa21973f8598f1af6a25fb9fda9a0ba5476b0f",
+      "integrity": "sha1:0314d9076364d2843823679bea049818c5c8fe61",
       "path": "backend/src/@api/dashboard/layout/controllers/dashboard-my-layout-layout.controller.ts"
     },
     {
-      "integrity": "sha1:e6f4ecd8c84f596d9b6ebe65ae9c81ea676e838e",
+      "integrity": "sha1:6deb4a2d6e4b1081ff045970221a05024a01bdd4",
       "path": "backend/src/@api/dashboard/layout/resolvers/dashboard-my-layout-layout.resolver.ts"
     },
     {
@@ -65,11 +65,11 @@
       "path": "backend/src/@app/dashboard/layout/application/my-layout/dashboard-my-layout-layout.handler.ts"
     },
     {
-      "integrity": "sha1:e9e7d9d3cd097b5bf96411c221c1680a0be2a241",
+      "integrity": "sha1:295957fbf867db0ed26a079184b5f6e0604e57c6",
       "path": "backend/src/@api/dashboard/layout/controllers/dashboard-save-my-layout-layout.controller.ts"
     },
     {
-      "integrity": "sha1:4d8232fd412efa1f45d27677ac8ac37e90790709",
+      "integrity": "sha1:9ebe21a204dee3762ff315f086017e9c4d3673d9",
       "path": "backend/src/@api/dashboard/layout/resolvers/dashboard-save-my-layout-layout.resolver.ts"
     },
     {

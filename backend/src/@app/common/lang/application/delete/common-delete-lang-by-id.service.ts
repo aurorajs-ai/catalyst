@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/common/lang.aurora.yaml
  */
-import { CommonDrizzleLangRepository } from '@app/common/lang';
+import { CommonDrizzleLangRepository } from '@app/common/lang/infrastructure/drizzle/common-drizzle-lang.repository';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

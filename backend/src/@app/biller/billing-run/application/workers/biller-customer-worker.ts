@@ -1,14 +1,12 @@
 import { BillerBillingRunStageStageEnum } from '@api/graphql';
 import {
-  BillerFindBillingRunByIdService,
-  BillerUpdateAndIncrementBillingRunsService,
-} from '@app/biller/billing-run';
-// Deep-path imports, NOT the `@app/biller/billing-run-error` barrel: `billing-run-error/domain/biller-billing-run-error.field-schema.ts:5`
-// imports `@app/biller/billing-run` back — reachability from billing-run's barrel unverified.
-import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error/application/get/biller-get-billing-run-errors.service';
-import { BillerUpdateBillingRunErrorsService } from '@app/biller/billing-run-error/application/update/biller-update-billing-run-errors.service';
+  BillerGetBillingRunErrorsService,
+  BillerUpdateBillingRunErrorsService,
+} from '@app/biller/billing-run-error';
 import { BillerCalculateInvoiceService } from '@app/biller/billing-run/application/calculate';
 import { BillerBillingInvoiceComposerService } from '@app/biller/billing-run/application/compose';
+import { BillerFindBillingRunByIdService } from '@app/biller/billing-run/application/find/biller-find-billing-run-by-id.service';
+import { BillerUpdateAndIncrementBillingRunsService } from '@app/biller/billing-run/application/update/biller-update-and-increment-billing-runs.service';
 import type { BillerBillingInput } from '@app/biller/billing-run/domain';
 import {
   BillerBillingRunRemittanceSettlementService,

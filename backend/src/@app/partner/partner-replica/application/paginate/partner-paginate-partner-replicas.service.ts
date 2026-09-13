@@ -3,7 +3,7 @@
  * @source cliter/partner/partner-replica.aurora.yaml
  */
 import { PartnerPartnerReplica } from '@api/graphql';
-import { PartnerDrizzlePartnerReplicaRepository } from '@app/partner/partner-replica';
+import { PartnerDrizzlePartnerReplicaRepository } from '@app/partner/partner-replica/infrastructure/drizzle/partner-drizzle-partner-replica.repository';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

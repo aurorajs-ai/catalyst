@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/refresh-token.aurora.yaml
  */
-import { OAuthAccessTokenFieldSchema } from '@app/o-auth/access-token';
+import { OAuthAccessTokenFieldSchema } from '@app/o-auth/access-token/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

@@ -3,10 +3,8 @@
  * @source cliter/o-auth/access-token.aurora.yaml
  */
 import { OAuthAccessToken, OAuthCreateAccessTokenInput } from '@api/graphql';
-import {
-  OAuthCreateAccessTokenService,
-  OAuthFindAccessTokenByIdService,
-} from '@app/o-auth/access-token';
+import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/application/create/o-auth-create-access-token.service';
+import { OAuthFindAccessTokenByIdService } from '@app/o-auth/access-token/application/find/o-auth-find-access-token-by-id.service';
 import { OAuthAccessTokenFieldSchema } from '@app/o-auth/access-token/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

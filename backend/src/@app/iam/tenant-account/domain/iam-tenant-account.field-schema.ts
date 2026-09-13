@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant-account.aurora.yaml
  */
-import { IamAccountFieldSchema } from '@app/iam/account';
-import { IamTenantFieldSchema } from '@app/iam/tenant';
+import { IamAccountFieldSchema } from '@app/iam/account/domain';
+import { IamTenantFieldSchema } from '@app/iam/tenant/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

@@ -8,7 +8,7 @@ import {
   ToolsUpdateCustomFieldDefinitionByIdInput,
   ToolsUpdateCustomFieldDefinitionsInput,
 } from '@api/graphql';
-import { toolsCustomFieldDefinitionTable } from '@app/tools/custom-field-definition';
+import { toolsCustomFieldDefinitionTable } from '@app/tools/custom-field-definition/infrastructure/drizzle/tools-drizzle-custom-field-definition.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

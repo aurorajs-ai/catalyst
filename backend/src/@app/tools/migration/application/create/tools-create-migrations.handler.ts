@@ -3,7 +3,7 @@
  * @source cliter/tools/migration.aurora.yaml
  */
 import { ToolsCreateMigrationInput } from '@api/graphql';
-import { ToolsCreateMigrationsService } from '@app/tools/migration';
+import { ToolsCreateMigrationsService } from '@app/tools/migration/application/create/tools-create-migrations.service';
 import { ToolsMigrationFieldSchema } from '@app/tools/migration/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

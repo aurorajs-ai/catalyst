@@ -9,7 +9,7 @@
  * the already-hardened delete-by-id handler.
  */
 import { ReportingReportFavorite } from '@api/graphql';
-import { ReportingFindReportFavoriteByIdService } from '@app/reporting/report-favorite';
+import { ReportingFindReportFavoriteByIdService } from '@app/reporting/report-favorite/application/find/reporting-find-report-favorite-by-id.service';
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';

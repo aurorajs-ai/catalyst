@@ -49,7 +49,7 @@
       "path": "backend/src/@app/o-auth/refresh-token/application/paginate/o-auth-paginate-refresh-tokens.service.ts"
     },
     {
-      "integrity": "sha1:be6016ed8e422fc65b8300860204d0a19a92b6ae",
+      "integrity": "sha1:f797b6d2736385a440b9be60f56ba32fad5a43b6",
       "path": "backend/src/@app/o-auth/refresh-token/domain/o-auth-refresh-token.field-schema.ts"
     },
     {

@@ -3,7 +3,8 @@
  * @source cliter/hub/app-account.aurora.yaml
  */
 import { HubAppAccount } from '@api/graphql';
-import { HubDeleteAppsAccountsService, HubGetAppsAccountsService } from '@app/hub/app-account';
+import { HubDeleteAppsAccountsService } from '@app/hub/app-account/application/delete/hub-delete-apps-accounts.service';
+import { HubGetAppsAccountsService } from '@app/hub/app-account/application/get/hub-get-apps-accounts.service';
 import { HubAppAccountFieldSchema } from '@app/hub/app-account/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

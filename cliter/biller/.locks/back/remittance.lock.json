@@ -81,7 +81,7 @@
       "path": "backend/src/@app/biller/remittance/application/update/biller-update-remittances.service.ts"
     },
     {
-      "integrity": "sha1:51bfdc17f39b78c2234ff9035f03162dd2489a88",
+      "integrity": "sha1:574faf175cfc061670203697477c1924dc4c95ce",
       "path": "backend/src/@app/biller/remittance/domain/biller-remittance.field-schema.ts"
     },
     {

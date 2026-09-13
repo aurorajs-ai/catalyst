@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report-favorite.aurora.yaml
  */
-import { IamAccountFieldSchema } from '@app/iam/account';
-import { ReportingReportFieldSchema } from '@app/reporting/report';
+import { IamAccountFieldSchema } from '@app/iam/account/domain';
+import { ReportingReportFieldSchema } from '@app/reporting/report/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

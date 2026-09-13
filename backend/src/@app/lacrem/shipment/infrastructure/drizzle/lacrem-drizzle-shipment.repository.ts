@@ -8,7 +8,7 @@ import {
   LacremUpdateShipmentByIdInput,
   LacremUpdateShipmentsInput,
 } from '@api/graphql';
-import { lacremShipmentTable } from '@app/lacrem/shipment';
+import { lacremShipmentTable } from '@app/lacrem/shipment/infrastructure/drizzle/lacrem-drizzle-shipment.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

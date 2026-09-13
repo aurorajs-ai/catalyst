@@ -3,10 +3,8 @@
  * @source cliter/common/country.aurora.yaml
  */
 import { CommonCountry, CommonCreateCountryInput } from '@api/graphql';
-import {
-  CommonDrizzleCountryI18nRepository,
-  CommonDrizzleCountryRepository,
-} from '@app/common/country';
+import { CommonDrizzleCountryI18nRepository } from '@app/common/country/infrastructure/drizzle/common-drizzle-country-i18n.repository';
+import { CommonDrizzleCountryRepository } from '@app/common/country/infrastructure/drizzle/common-drizzle-country.repository';
 import { HandlerMeta, Uuid } from '@aurorajs.dev/core-back';
 import { ConflictException, Injectable } from '@nestjs/common';
 

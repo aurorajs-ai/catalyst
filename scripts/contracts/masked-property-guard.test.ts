@@ -414,8 +414,9 @@ describe('masked-property query guard — exemption call-site allowlist (design 
  * Jest suite.
  *
  * So this block actually imports the map. It does so in a CHILD PROCESS with `cwd: backend/`,
- * because the map reaches 60 module barrels through the `@app/*` path aliases declared in
- * `backend/tsconfig.json`, and this suite runs from the repository root where those do not resolve.
+ * because the map reaches 73 `domain` sub-barrels (no NestJS module barrel) through the `@app/*`
+ * path aliases declared in `backend/tsconfig.json`, and this suite runs from the repository root
+ * where those do not resolve.
  */
 interface FieldSchemaProbeResult {
   keys: string[];
@@ -439,7 +440,7 @@ function runFieldSchemaProbe(): FieldSchemaProbeResult {
     { cwd: path.join(REPO_ROOT, 'backend'), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
   );
 
-  // Sliced between sentinels, never parsed raw: the probe imports 60 NestJS module barrels, and a
+  // Sliced between sentinels, never parsed raw: the probe imports 73 `domain` sub-barrels, and a
   // single module-level banner or deprecation notice on stdout would otherwise make `JSON.parse`
   // throw an opaque `SyntaxError` that reads like a broken contract instead of a noisy import.
   const begin = stdout.indexOf(VERDICT_BEGIN);

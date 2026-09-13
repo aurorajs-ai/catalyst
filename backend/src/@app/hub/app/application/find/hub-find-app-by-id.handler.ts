@@ -9,7 +9,7 @@
  * (F3 security review, ITEM 2).
  */
 import { HubApp } from '@api/graphql';
-import { HubFindAppByIdService } from '@app/hub/app';
+import { HubFindAppByIdService } from '@app/hub/app/application/find/hub-find-app-by-id.service';
 import { HubAppFieldSchema } from '@app/hub/app/domain';
 import { hubSanitizeEagerLoads } from '@app/hub/app/shared';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';

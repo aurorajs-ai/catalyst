@@ -3,7 +3,7 @@
  * @source cliter/tools/migration.aurora.yaml
  */
 import { ToolsCreateMigrationInput } from '@api/graphql';
-import { ToolsDrizzleMigrationRepository } from '@app/tools/migration';
+import { ToolsDrizzleMigrationRepository } from '@app/tools/migration/infrastructure/drizzle/tools-drizzle-migration.repository';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

@@ -3,10 +3,8 @@
  * @source cliter/tools/custom-field-group.aurora.yaml
  */
 import { ToolsCustomFieldGroup } from '@api/graphql';
-import {
-  ToolsDeleteCustomFieldGroupsService,
-  ToolsGetCustomFieldGroupsService,
-} from '@app/tools/custom-field-group';
+import { ToolsDeleteCustomFieldGroupsService } from '@app/tools/custom-field-group/application/delete/tools-delete-custom-field-groups.service';
+import { ToolsGetCustomFieldGroupsService } from '@app/tools/custom-field-group/application/get/tools-get-custom-field-groups.service';
 import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

@@ -10,10 +10,8 @@
  * toggle-favorite handler in @app/reporting/report.
  */
 import { ReportingReportFavorite } from '@api/graphql';
-import {
-  ReportingDeleteReportFavoriteByIdService,
-  ReportingFindReportFavoriteByIdService,
-} from '@app/reporting/report-favorite';
+import { ReportingDeleteReportFavoriteByIdService } from '@app/reporting/report-favorite/application/delete/reporting-delete-report-favorite-by-id.service';
+import { ReportingFindReportFavoriteByIdService } from '@app/reporting/report-favorite/application/find/reporting-find-report-favorite-by-id.service';
 import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';

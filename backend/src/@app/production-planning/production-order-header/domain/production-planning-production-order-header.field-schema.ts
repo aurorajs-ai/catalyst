@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-header.aurora.yaml
  */
-import { ProductionPlanningProductFieldSchema } from '@app/production-planning/product';
-import { ProductionPlanningProductionCenterFieldSchema } from '@app/production-planning/production-center';
-import { ProductionPlanningProductionOrderPositionFieldSchema } from '@app/production-planning/production-order-position';
+import { ProductionPlanningProductFieldSchema } from '@app/production-planning/product/domain';
+import { ProductionPlanningProductionCenterFieldSchema } from '@app/production-planning/production-center/domain';
+import { ProductionPlanningProductionOrderPositionFieldSchema } from '@app/production-planning/production-order-position/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

@@ -3,7 +3,8 @@
  * @source cliter/hub/app-account.aurora.yaml
  */
 import { HubAppAccount, HubUpdateAppAccountByIdInput } from '@api/graphql';
-import { HubFindAppAccountByIdService, HubUpdateAppAccountByIdService } from '@app/hub/app-account';
+import { HubFindAppAccountByIdService } from '@app/hub/app-account/application/find/hub-find-app-account-by-id.service';
+import { HubUpdateAppAccountByIdService } from '@app/hub/app-account/application/update/hub-update-app-account-by-id.service';
 import { HubAppAccountFieldSchema } from '@app/hub/app-account/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

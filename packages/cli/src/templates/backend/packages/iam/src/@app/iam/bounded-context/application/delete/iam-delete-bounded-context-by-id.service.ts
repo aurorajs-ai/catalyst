@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/bounded-context.aurora.yaml
  */
-import { IamDrizzleBoundedContextRepository } from '@app/iam/bounded-context';
+import { IamDrizzleBoundedContextRepository } from '@app/iam/bounded-context/infrastructure/drizzle/iam-drizzle-bounded-context.repository';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

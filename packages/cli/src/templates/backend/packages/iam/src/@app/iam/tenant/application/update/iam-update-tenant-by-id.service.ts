@@ -3,7 +3,7 @@
  * @source cliter/iam/tenant.aurora.yaml
  */
 import { IamUpdateTenantByIdInput } from '@api/graphql';
-import { IamDrizzleTenantRepository } from '@app/iam/tenant';
+import { IamDrizzleTenantRepository } from '@app/iam/tenant/infrastructure/drizzle/iam-drizzle-tenant.repository';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

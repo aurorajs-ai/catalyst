@@ -3,7 +3,7 @@
  * @source cliter/lacrem/shipment.aurora.yaml
  */
 import { LacremShipment } from '@api/graphql';
-import { LacremFindShipmentByIdService } from '@app/lacrem/shipment';
+import { LacremFindShipmentByIdService } from '@app/lacrem/shipment/application/find/lacrem-find-shipment-by-id.service';
 import { LacremShipmentFieldSchema } from '@app/lacrem/shipment/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

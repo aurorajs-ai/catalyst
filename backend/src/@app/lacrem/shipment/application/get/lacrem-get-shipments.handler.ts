@@ -3,7 +3,7 @@
  * @source cliter/lacrem/shipment.aurora.yaml
  */
 import { LacremShipment } from '@api/graphql';
-import { LacremGetShipmentsService } from '@app/lacrem/shipment';
+import { LacremGetShipmentsService } from '@app/lacrem/shipment/application/get/lacrem-get-shipments.service';
 import { LacremShipmentFieldSchema } from '@app/lacrem/shipment/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

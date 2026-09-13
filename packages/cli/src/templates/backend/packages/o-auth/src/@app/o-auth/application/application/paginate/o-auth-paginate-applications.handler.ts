@@ -3,7 +3,7 @@
  * @source cliter/o-auth/application.aurora.yaml
  */
 import { Pagination } from '@api/graphql';
-import { OAuthPaginateApplicationsService } from '@app/o-auth/application';
+import { OAuthPaginateApplicationsService } from '@app/o-auth/application/application/paginate/o-auth-paginate-applications.service';
 import { OAuthApplicationFieldSchema } from '@app/o-auth/application/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

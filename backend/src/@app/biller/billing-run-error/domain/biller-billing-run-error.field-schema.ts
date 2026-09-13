@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/billing-run-error.aurora.yaml
  */
-import { BillerBillingRunFieldSchema } from '@app/biller/billing-run';
-import { BillerCustomerFieldSchema } from '@app/biller/customer';
+import { BillerBillingRunFieldSchema } from '@app/biller/billing-run/domain';
+import { BillerCustomerFieldSchema } from '@app/biller/customer/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

@@ -3,7 +3,7 @@
  * @source cliter/production-planning/room.aurora.yaml
  */
 import { Pagination } from '@api/graphql';
-import { ProductionPlanningPaginateRoomsService } from '@app/production-planning/room';
+import { ProductionPlanningPaginateRoomsService } from '@app/production-planning/room/application/paginate/production-planning-paginate-rooms.service';
 import { ProductionPlanningRoomFieldSchema } from '@app/production-planning/room/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

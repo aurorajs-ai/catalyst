@@ -3,10 +3,8 @@
  * @source cliter/partner/partner-replica.aurora.yaml
  */
 import { PartnerPartnerReplica } from '@api/graphql';
-import {
-  PartnerDeletePartnerReplicasService,
-  PartnerGetPartnerReplicasService,
-} from '@app/partner/partner-replica';
+import { PartnerDeletePartnerReplicasService } from '@app/partner/partner-replica/application/delete/partner-delete-partner-replicas.service';
+import { PartnerGetPartnerReplicasService } from '@app/partner/partner-replica/application/get/partner-get-partner-replicas.service';
 import { PartnerPartnerReplicaFieldSchema } from '@app/partner/partner-replica/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

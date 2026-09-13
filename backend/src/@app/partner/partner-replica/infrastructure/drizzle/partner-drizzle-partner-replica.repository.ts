@@ -8,7 +8,7 @@ import {
   PartnerUpdatePartnerReplicaByIdInput,
   PartnerUpdatePartnerReplicasInput,
 } from '@api/graphql';
-import { partnerPartnerReplicaTable } from '@app/partner/partner-replica';
+import { partnerPartnerReplicaTable } from '@app/partner/partner-replica/infrastructure/drizzle/partner-drizzle-partner-replica.schema';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

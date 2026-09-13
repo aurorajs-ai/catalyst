@@ -3,7 +3,7 @@
  * @source cliter/tools/custom-field-entity.aurora.yaml
  */
 import { ToolsUpdateCustomFieldEntityByIdInput } from '@api/graphql';
-import { ToolsDrizzleCustomFieldEntityRepository } from '@app/tools/custom-field-entity';
+import { ToolsDrizzleCustomFieldEntityRepository } from '@app/tools/custom-field-entity/infrastructure/drizzle/tools-drizzle-custom-field-entity.repository';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

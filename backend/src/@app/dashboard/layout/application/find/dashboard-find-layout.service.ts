@@ -3,7 +3,7 @@
  * @source cliter/dashboard/layout.aurora.yaml
  */
 import { DashboardLayout } from '@api/graphql';
-import { DashboardDrizzleLayoutRepository } from '@app/dashboard/layout';
+import { DashboardDrizzleLayoutRepository } from '@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.repository';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

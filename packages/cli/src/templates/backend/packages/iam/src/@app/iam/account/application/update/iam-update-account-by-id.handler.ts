@@ -8,12 +8,10 @@ import {
   IamUpdateAccountByIdInput,
   IamUpdateUserByIdInput,
 } from '@api/graphql';
-import {
-  IamFindAccountByIdService,
-  IamGetAccountsService,
-  IamUpdateAccountByIdPayload,
-  IamUpdateAccountByIdService,
-} from '@app/iam/account';
+import { IamFindAccountByIdService } from '@app/iam/account/application/find/iam-find-account-by-id.service';
+import { IamGetAccountsService } from '@app/iam/account/application/get/iam-get-accounts.service';
+import { IamUpdateAccountByIdPayload } from '@app/iam/account/application/iam-account.payload-types';
+import { IamUpdateAccountByIdService } from '@app/iam/account/application/update/iam-update-account-by-id.service';
 import { IamAccountFieldSchema } from '@app/iam/account/domain';
 import { IamGetRolesService } from '@app/iam/role';
 import { AccountPermissions, iamCreatePermissionsFromRoles, IamPermissions } from '@app/iam/shared';

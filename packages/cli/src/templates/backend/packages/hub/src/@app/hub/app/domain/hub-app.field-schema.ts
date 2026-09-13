@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/hub/app.aurora.yaml
  */
-import { IamAccountFieldSchema } from '@app/iam/account';
-import { OAuthApplicationFieldSchema } from '@app/o-auth/application';
+import { IamAccountFieldSchema } from '@app/iam/account/domain';
+import { OAuthApplicationFieldSchema } from '@app/o-auth/application/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

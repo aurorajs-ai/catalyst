@@ -1,5 +1,5 @@
 import { CoreLang } from '@api/graphql';
-import { CommonDrizzleLangRepository } from '@app/common/lang';
+import { CommonDrizzleLangRepository } from '@app/common/lang/infrastructure/drizzle/common-drizzle-lang.repository';
 import { commonMapLangRowToCoreLang } from '@app/common/lang/shared';
 import { CoreGetLangsService } from '@aurorajs.dev/core-back';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';

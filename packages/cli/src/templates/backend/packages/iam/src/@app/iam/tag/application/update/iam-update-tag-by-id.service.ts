@@ -3,7 +3,7 @@
  * @source cliter/iam/tag.aurora.yaml
  */
 import { IamUpdateTagByIdInput } from '@api/graphql';
-import { IamDrizzleTagRepository } from '@app/iam/tag';
+import { IamDrizzleTagRepository } from '@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.repository';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

@@ -3,7 +3,7 @@
  * @source cliter/o-auth/client.aurora.yaml
  */
 import { OAuthClient } from '@api/graphql';
-import { OAuthGetClientsService } from '@app/o-auth/client';
+import { OAuthGetClientsService } from '@app/o-auth/client/application/get/o-auth-get-clients.service';
 import { OAuthClientFieldSchema } from '@app/o-auth/client/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

@@ -3,7 +3,7 @@
  * @source cliter/iam/bounded-context.aurora.yaml
  */
 import { IamCreateBoundedContextInput } from '@api/graphql';
-import { IamCreateBoundedContextsService } from '@app/iam/bounded-context';
+import { IamCreateBoundedContextsService } from '@app/iam/bounded-context/application/create/iam-create-bounded-contexts.service';
 import { IamBoundedContextFieldSchema } from '@app/iam/bounded-context/domain';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

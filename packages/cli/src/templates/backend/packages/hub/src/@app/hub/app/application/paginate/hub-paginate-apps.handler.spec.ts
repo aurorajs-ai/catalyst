@@ -12,7 +12,7 @@
  */
 
 jest.mock('@api/graphql', () => ({}));
-jest.mock('@app/hub/app', () => ({
+jest.mock('@app/hub/app/application/paginate/hub-paginate-apps.service', () => ({
   HubPaginateAppsService: class HubPaginateAppsService {},
 }));
 jest.mock('@app/hub/app/domain', () => ({}));
@@ -27,7 +27,7 @@ jest.mock('@aurorajs.dev/core-back', () => ({
   QueryStatement: class QueryStatement {},
 }));
 
-import { HubPaginateAppsService } from '@app/hub/app';
+import { HubPaginateAppsService } from '@app/hub/app/application/paginate/hub-paginate-apps.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HubPaginateAppsHandler } from './hub-paginate-apps.handler';
 

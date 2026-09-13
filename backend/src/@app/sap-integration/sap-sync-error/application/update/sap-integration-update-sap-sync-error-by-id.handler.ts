@@ -6,10 +6,8 @@ import {
   SapIntegrationSapSyncError,
   SapIntegrationUpdateSapSyncErrorByIdInput,
 } from '@api/graphql';
-import {
-  SapIntegrationFindSapSyncErrorByIdService,
-  SapIntegrationUpdateSapSyncErrorByIdService,
-} from '@app/sap-integration/sap-sync-error';
+import { SapIntegrationFindSapSyncErrorByIdService } from '@app/sap-integration/sap-sync-error/application/find/sap-integration-find-sap-sync-error-by-id.service';
+import { SapIntegrationUpdateSapSyncErrorByIdService } from '@app/sap-integration/sap-sync-error/application/update/sap-integration-update-sap-sync-error-by-id.service';
 import { SapIntegrationSapSyncErrorFieldSchema } from '@app/sap-integration/sap-sync-error/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

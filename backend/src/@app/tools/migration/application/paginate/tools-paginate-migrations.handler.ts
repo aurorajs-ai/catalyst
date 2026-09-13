@@ -3,7 +3,7 @@
  * @source cliter/tools/migration.aurora.yaml
  */
 import { Pagination } from '@api/graphql';
-import { ToolsPaginateMigrationsService } from '@app/tools/migration';
+import { ToolsPaginateMigrationsService } from '@app/tools/migration/application/paginate/tools-paginate-migrations.service';
 import { ToolsMigrationFieldSchema } from '@app/tools/migration/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';

@@ -7,10 +7,8 @@ import {
   BusinessPartnerPortalSupplierDocumentDocumentTypeEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
 } from '@api/graphql';
-import {
-  BusinessPartnerPortalCreateSupplierDocumentService,
-  BusinessPartnerPortalFindSupplierDocumentByIdService,
-} from '@app/business-partner-portal/supplier-document';
+import { BusinessPartnerPortalCreateSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.service';
+import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import {
   IStorageAccountFileManager,

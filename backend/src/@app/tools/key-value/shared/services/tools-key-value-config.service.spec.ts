@@ -1,5 +1,6 @@
 import { ToolsKeyValue, ToolsKeyValueTypeEnum } from '@api/graphql';
-import { ToolsFindKeyValueService, ToolsUpdateKeyValueByIdService } from '@app/tools/key-value';
+import { ToolsFindKeyValueService } from '@app/tools/key-value/application/find/tools-find-key-value.service';
+import { ToolsUpdateKeyValueByIdService } from '@app/tools/key-value/application/update/tools-update-key-value-by-id.service';
 import { QueryDslValidator } from '@aurorajs.dev/core-back';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Test, TestingModule } from '@nestjs/testing';

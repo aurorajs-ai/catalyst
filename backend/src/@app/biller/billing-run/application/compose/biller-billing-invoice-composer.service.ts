@@ -1,11 +1,6 @@
 import type { BillerInvoiceDraft } from '@app/biller/billing-run/domain';
-// Deep import: `invoice-line/domain/biller-invoice-line.field-schema.ts:6` →
-// `invoice/domain/biller-invoice.field-schema.ts:5` → `@app/biller/billing-run` back.
-import { BillerCreateInvoiceLinesService } from '@app/biller/invoice-line/application/create/biller-create-invoice-lines.service';
-// Deep import, NOT the `@app/biller/invoice` barrel: `invoice/domain/biller-invoice.field-schema.ts:5`
-// imports `@app/biller/billing-run` back — reachability from billing-run's barrel unverified.
-import { BillerCreateInvoiceService } from '@app/biller/invoice/application/create/biller-create-invoice.service';
-import { BillerFindInvoiceService } from '@app/biller/invoice/application/find/biller-find-invoice.service';
+import { BillerCreateInvoiceService, BillerFindInvoiceService } from '@app/biller/invoice';
+import { BillerCreateInvoiceLinesService } from '@app/biller/invoice-line';
 import { HandlerMeta, uuid } from '@aurorajs.dev/core-back';
 import { ConflictException, Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';

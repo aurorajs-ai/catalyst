@@ -3,7 +3,8 @@
  * @source cliter/tools/key-value.aurora.yaml
  */
 import { ToolsKeyValue } from '@api/graphql';
-import { ToolsDeleteKeyValueByIdService, ToolsFindKeyValueByIdService } from '@app/tools/key-value';
+import { ToolsDeleteKeyValueByIdService } from '@app/tools/key-value/application/delete/tools-delete-key-value-by-id.service';
+import { ToolsFindKeyValueByIdService } from '@app/tools/key-value/application/find/tools-find-key-value-by-id.service';
 import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';

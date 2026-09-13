@@ -3,7 +3,7 @@
  * @source cliter/iam/role.aurora.yaml
  */
 import { IamRole } from '@api/graphql';
-import { IamFindRoleService } from '@app/iam/role';
+import { IamFindRoleService } from '@app/iam/role/application/find/iam-find-role.service';
 import { IamRoleFieldSchema } from '@app/iam/role/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
