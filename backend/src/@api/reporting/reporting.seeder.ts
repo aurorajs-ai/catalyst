@@ -27,13 +27,13 @@ export class ReportingSeeder implements OnApplicationBootstrap {
 
   async onApplicationBootstrap(): Promise<void> {
     await this.boundedContextSeeder.seedAll(boundedContexts, {
-      conflictUpdateFields: ['name', 'sort', 'isActive'],
       conflictTarget: ['root'],
+      conflictUpdateFields: ['name', 'sort', 'isActive'],
     });
 
     void this.permissionSeeder.seedAll(permissions, {
-      conflictUpdateFields: ['boundedContextId'],
       conflictTarget: ['name'],
+      conflictUpdateFields: ['boundedContextId'],
     });
 
     /* #region customizations */
