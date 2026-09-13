@@ -20,6 +20,27 @@ function warnDeprecatedReadonlyAliasOnce(fieldPath) {
         `module (or hand-edit the *.field-schema.ts) to the canonical "readOnly" spelling — ` +
         `"readonly" is removed in @aurorajs.dev/core-back@3.0.0.`);
 }
+const bothSpellingsWarned = new Set();
+/**
+ * Both the canonical `readOnly` and the deprecated `readonly` are declared on
+ * the same entry (add-create-only-property-semantics, M1 fix). The effective
+ * value already resolves to the canonical spelling regardless of which value
+ * it holds (`field.readOnly ?? field.readonly` only falls back when
+ * `readOnly` is `undefined`) — but silently resolving without saying so would
+ * let a `readOnly: false` + `readonly: true` entry lose its write guard with
+ * no error anywhere, the exact failure mode this whole compatibility window
+ * exists to prevent. Names the field path and the winning value so the
+ * silent loss cannot hide.
+ */
+function warnBothSpellingsDeclaredOnce(fieldPath, canonicalValue) {
+    if (bothSpellingsWarned.has(fieldPath))
+        return;
+    bothSpellingsWarned.add(fieldPath);
+    console.warn(`${fieldPath}: field-schema entry declares BOTH "readOnly" and the deprecated "readonly". ` +
+        `The canonical "readOnly: ${canonicalValue}" wins; remove the deprecated "readonly" key. ` +
+        `This should never reach the runtime this way: the schema loader rejects the combination ` +
+        `at generation time.`);
+}
 const conflictingFlagsWarned = new Set();
 function warnConflictingFlagsOnce(fieldPath) {
     if (conflictingFlagsWarned.has(fieldPath))
@@ -77,9 +98,14 @@ function sanitizeRecord(payload, schema, timezone, pathPrefix = '', errorSink = 
         // D8): the canonical spelling wins when present; otherwise fall back to
         // the deprecated alias, which triggers one deduplicated warning per field
         // path. Absent from both ⇒ not readOnly.
+        const declaresBothSpellings = field.readOnly !== undefined && field.readonly !== undefined;
         const usesDeprecatedAlias = field.readOnly === undefined && field.readonly !== undefined;
-        if (usesDeprecatedAlias)
+        if (declaresBothSpellings) {
+            warnBothSpellingsDeclaredOnce(fieldPath, field.readOnly);
+        }
+        else if (usesDeprecatedAlias) {
             warnDeprecatedReadonlyAliasOnce(fieldPath);
+        }
         const effectiveReadOnly = field.readOnly ?? field.readonly;
         // Hand-authored conflict (design D5): a schema that never passed through
         // the CLI loader could declare both flags on the same entry. The loader
