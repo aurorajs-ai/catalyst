@@ -11,7 +11,10 @@ import {
   isPivotSeparator,
   parsePivotMetadataRows,
 } from '../transformers/pivot-transformer.js';
-import { sheetRowToProperty } from '../transformers/property-transformer.js';
+import {
+  normalizeDeprecatedReadonlyKey,
+  sheetRowToProperty,
+} from '../transformers/property-transformer.js';
 
 // Sheets to exclude from module processing (system sheets)
 const EXCLUDED_SHEETS = new Set(['DATA', 'MODULES', 'TEMPLATE']);
@@ -100,6 +103,14 @@ export async function pullBoundedContext(
         if (existsSync(existingFilePath)) {
           existingYamlContent = readFileSync(existingFilePath, 'utf8');
           existingSchema = jsYaml.load(existingYamlContent) as AuroraSchema;
+          // The sheets sync reads YAML directly and never calls `loadSchema`
+          // — the one place that normalizes the deprecated `readonly`
+          // spelling. Without this, a property still declared
+          // `readonly: true` survives the `{ ...existing }` spread inside
+          // `mergeProperties` alongside a freshly written `readOnly`, so the
+          // pulled YAML ends up declaring BOTH spellings — which the next
+          // `catalyst generate` rejects at load time.
+          normalizeDeprecatedReadonlyKey(existingSchema.aggregateProperties);
         }
 
         const schema = await readModuleSheet(

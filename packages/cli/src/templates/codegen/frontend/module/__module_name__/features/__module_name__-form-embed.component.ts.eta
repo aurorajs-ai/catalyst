@@ -189,8 +189,14 @@
   const signalsImports = ['form', 'FormField', 'submit', ...signalFormValidatorNames];
   // createOnly (add-create-only-property-semantics): same rationale as the
   // standalone form — disable the control in edit mode via disabled(),
-  // never a read-only marker.
-  const hasCreateOnlyFormFields = it.filters.hasCreateOnlyProperties(formGroupFields);
+  // never a read-only marker. Gated over the SAME filtered set emittedFields
+  // uses below (the embed never carries m2m controls) — checking the wider
+  // `formGroupFields` would import `disabled` for a field the allow gate
+  // later drops, leaving an unused import in the generated file.
+  const createOnlyEmittableFields = formGroupFields.filter((property) =>
+    it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false }),
+  );
+  const hasCreateOnlyFormFields = it.filters.hasCreateOnlyProperties(createOnlyEmittableFields);
   if (hasCreateOnlyFormFields) signalsImports.push('disabled');
 
   const auroraImports = [];

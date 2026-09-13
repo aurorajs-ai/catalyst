@@ -16,6 +16,22 @@ const TEMPLATE = path.join(
   '__bounded_context_name__-__module_name__.field-schema.ts.eta',
 );
 
+/**
+ * Slices exactly ONE field-schema entry by name, from its opening `{` to its
+ * closing `},` — never `[\s\S]*?` against the WHOLE rendered file, which
+ * crosses entry boundaries and only "passes" because the fixture happens to
+ * put the property under test last (a real defect that dropped the flag on
+ * every entry BUT the last one would slip through undetected).
+ */
+function extractFieldSchemaEntry(output: string, name: string): string {
+  const match = output.match(new RegExp(`\\{\\n\\s*name: '${name}',[\\s\\S]*?\\n\\s*\\},`));
+  if (!match) {
+    throw new Error(`Field schema entry "${name}" not found in rendered output`);
+  }
+
+  return match[0];
+}
+
 describe('field-schema .eta render', () => {
   it('emits scalar-only output for an aggregate without relationships', () => {
     const output = render(TEMPLATE, {
@@ -98,7 +114,8 @@ describe('field-schema .eta render', () => {
       },
     });
 
-    expect(output).to.match(/name: 'code',[\s\S]*?createOnly: true,/);
+    const codeEntry = extractFieldSchemaEntry(output, 'code');
+    expect(codeEntry).to.include('createOnly: true,');
   });
 
   it('does not emit a createOnly key for a property without the flag', () => {
@@ -141,7 +158,8 @@ describe('field-schema .eta render', () => {
       },
     });
 
-    expect(output).to.match(/name: 'clientId',[\s\S]*?createOnly: true,/);
+    const clientIdEntry = extractFieldSchemaEntry(output, 'clientId');
+    expect(clientIdEntry).to.include('createOnly: true,');
     const relationEntryMatch = output.match(/name: 'client',[\s\S]*?\},/);
     expect(relationEntryMatch, 'relation entry must be present').to.not.be.null;
     expect(relationEntryMatch![0]).to.not.include('createOnly');

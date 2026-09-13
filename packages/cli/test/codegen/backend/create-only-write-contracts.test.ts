@@ -62,6 +62,38 @@ const NO_FLAG_SCHEMA: ModuleDefinitionSchema = {
   excludedOperations: [],
 };
 
+// Differential baseline for the REST-DTO assertions below: the SAME `code`
+// property, WITHOUT `createOnly`, so the negative assertions on
+// CREATE_ONLY_SCHEMA have something to differ from. Without this, "code" is
+// absent from every control fixture and a negative assertion can never fail
+// for the right reason (it would pass even if the generator stopped
+// filtering createOnly properties at all).
+const CODE_NO_FLAG_PROPERTIES: Property[] = [
+  { maxLength: 36, name: 'id', nullable: false, primaryKey: true, type: 'id' },
+  { length: 120, name: 'name', nullable: false, type: 'varchar' },
+  { length: 36, name: 'code', nullable: false, type: 'varchar' },
+];
+
+const CODE_NO_FLAG_SCHEMA: ModuleDefinitionSchema = {
+  ...CREATE_ONLY_SCHEMA,
+  aggregateProperties: CODE_NO_FLAG_PROPERTIES,
+  excludedOperations: [],
+};
+
+/**
+ * Scopes an assertion to one DTO class's member list — never the whole file
+ * (which also carries the `@source cliter/...` header, where `code` appears
+ * as a substring of the file path for every fixture, flag or not).
+ */
+function extractDtoBody(rendered: string, className: string): string {
+  const match = rendered.match(new RegExp(`class ${className}\\s*\\{([\\s\\S]*)\\}\\s*$`));
+  if (!match) {
+    throw new Error(`DTO class "${className}" not found in rendered output`);
+  }
+
+  return match[1];
+}
+
 describe('backend codegen — createOnly write-contract asymmetry (add-create-only-property-semantics)', () => {
   describe('GraphQL SDL', () => {
     let sdl: string;
@@ -92,17 +124,31 @@ describe('backend codegen — createOnly write-contract asymmetry (add-create-on
   describe('REST DTOs', () => {
     it('declares the createOnly field in the create DTO', () => {
       const out = render(TEMPLATE_CREATE_DTO, buildTemplateData(CREATE_ONLY_SCHEMA));
-      expect(out).to.include('code');
+      const body = extractDtoBody(out, 'ProductionPlanningCreateProductionOrderHeaderDto');
+      expect(body).to.match(/\bcode\??\s*:\s*string;/);
     });
 
     it('omits the createOnly field from the update-by-id DTO', () => {
       const out = render(TEMPLATE_UPDATE_BY_ID_DTO, buildTemplateData(CREATE_ONLY_SCHEMA));
-      expect(out).to.not.include('code');
+      const body = extractDtoBody(out, 'ProductionPlanningUpdateProductionOrderHeaderByIdDto');
+      expect(body).to.not.match(/\bcode\b/);
     });
 
     it('omits the createOnly field from the bulk update DTO', () => {
       const out = render(TEMPLATE_UPDATE_MANY_DTO, buildTemplateData(CREATE_ONLY_SCHEMA));
-      expect(out).to.not.include('code');
+      const body = extractDtoBody(out, 'ProductionPlanningUpdateProductionOrderHeadersDto');
+      expect(body).to.not.match(/\bcode\b/);
+    });
+
+    it('baseline: WITHOUT the createOnly flag, the same "code" property DOES appear in both update DTOs', () => {
+      const updateByIdOut = render(TEMPLATE_UPDATE_BY_ID_DTO, buildTemplateData(CODE_NO_FLAG_SCHEMA));
+      const updateManyOut = render(TEMPLATE_UPDATE_MANY_DTO, buildTemplateData(CODE_NO_FLAG_SCHEMA));
+
+      const updateByIdBody = extractDtoBody(updateByIdOut, 'ProductionPlanningUpdateProductionOrderHeaderByIdDto');
+      const updateManyBody = extractDtoBody(updateManyOut, 'ProductionPlanningUpdateProductionOrderHeadersDto');
+
+      expect(updateByIdBody).to.match(/\bcode\??\s*:\s*string;/);
+      expect(updateManyBody).to.match(/\bcode\??\s*:\s*string;/);
     });
   });
 

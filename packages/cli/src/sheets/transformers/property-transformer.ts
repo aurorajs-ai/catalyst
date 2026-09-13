@@ -73,6 +73,46 @@ function getLengthValue(property: AuroraProperty): string {
   return '';
 }
 
+/**
+ * Normalizes the deprecated `readonly` YAML key to the canonical `readOnly`,
+ * in place, on every property — the sheets-sync equivalent of what
+ * `schema-loader.ts`'s `validateAndNormalizePropertyFlags` does for
+ * `catalyst generate` (add-create-only-property-semantics, design D8). The
+ * sheets sync parses YAML directly with `jsYaml.load` and never calls
+ * `loadSchema`, so without this normalization it is the one consumer surface
+ * where the deprecated spelling silently stops working:
+ *
+ * - **push** — `propertyToSheetRow` only reads `property.readOnly`, so a
+ *   property still declared `readonly: true` renders an EMPTY cell, reporting
+ *   a read-only field as writable with no warning;
+ * - **pull** — a property spread from a YAML that still carries `readonly`
+ *   survives `mergeProperties`'s `{ ...existing }` spread alongside a freshly
+ *   written `readOnly`, so the property ends up declaring BOTH spellings —
+ *   which the next `catalyst generate` rejects at load time.
+ *
+ * Deliberately permissive where the CLI loader is strict: if BOTH spellings
+ * are already present, the canonical one wins and the legacy key is dropped
+ * silently — this is a sync convenience, not the load-time contract gate
+ * (that gate already runs, and rejects the combination, the next time
+ * `catalyst generate` loads the YAML).
+ */
+export function normalizeDeprecatedReadonlyKey(
+  properties?: AuroraProperty[],
+): void {
+  if (!Array.isArray(properties)) return;
+
+  for (const property of properties) {
+    const raw = property as unknown as Record<string, unknown>;
+    if (raw.readonly === undefined) continue;
+
+    if (raw.readOnly === undefined) {
+      property.readOnly = raw.readonly as boolean;
+    }
+
+    delete raw.readonly;
+  }
+}
+
 export function propertyToSheetRow(property: AuroraProperty): SheetPropertyRow {
   return {
     'arrayOptions.enumOptions': formatEnumOptions(

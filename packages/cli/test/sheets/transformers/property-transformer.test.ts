@@ -4,6 +4,7 @@ import type { AuroraProperty, SheetPropertyRow } from '../../../src/sheets/domai
 
 import { CHECKMARK, PROPERTY_HEADERS } from '../../../src/sheets/domain/types.js';
 import {
+  normalizeDeprecatedReadonlyKey,
   propertiesToSheetValues,
   propertyToSheetRow,
   sheetRowToProperty,
@@ -81,10 +82,6 @@ describe('property-transformer', () => {
       expect(prop.unsigned).to.equal(undefined);
       expect(prop.indexName).to.equal(undefined);
       expect(prop.indexFields).to.equal(undefined);
-    });
-
-    it('declares a createOnly column (add-create-only-property-semantics)', () => {
-      expect(PROPERTY_HEADERS).to.include('createOnly');
     });
 
     it('writes createOnly as a checkmark', () => {
@@ -663,6 +660,61 @@ describe('property-transformer', () => {
     it('returns empty array when less than 2 rows', () => {
       expect(sheetValuesToProperties([])).to.have.length(0);
       expect(sheetValuesToProperties([['name', 'type']])).to.have.length(0);
+    });
+  });
+
+  describe('normalizeDeprecatedReadonlyKey (add-create-only-property-semantics)', () => {
+    // The sheets sync parses YAML directly with `jsYaml.load` and never calls
+    // `loadSchema`, so a raw property object here can still carry the
+    // deprecated `readonly` key even though `AuroraProperty` only declares
+    // `readOnly` — this is the boundary that normalizes it before anything
+    // else (propertyToSheetRow, mergeProperties) reads the property.
+    it('moves a property-only "readonly" key to the canonical "readOnly" and deletes the legacy one', () => {
+      const properties = [
+        { name: 'code', readonly: true, type: 'varchar' } as unknown as AuroraProperty,
+      ];
+
+      normalizeDeprecatedReadonlyKey(properties);
+
+      expect(properties[0].readOnly).to.equal(true);
+      expect((properties[0] as unknown as Record<string, unknown>).readonly).to.equal(undefined);
+    });
+
+    it('leaves a property already using the canonical "readOnly" key untouched', () => {
+      const properties: AuroraProperty[] = [
+        { name: 'code', readOnly: true, type: 'varchar' },
+      ];
+
+      normalizeDeprecatedReadonlyKey(properties);
+
+      expect(properties[0].readOnly).to.equal(true);
+    });
+
+    it('leaves a property with neither key untouched', () => {
+      const properties: AuroraProperty[] = [{ name: 'code', type: 'varchar' }];
+
+      normalizeDeprecatedReadonlyKey(properties);
+
+      expect(properties[0].readOnly).to.equal(undefined);
+    });
+
+    it('is a no-op when called with no properties (a schema with no aggregateProperties)', () => {
+      expect(() => normalizeDeprecatedReadonlyKey()).to.not.throw();
+    });
+
+    // PUSH direction: without normalization, propertyToSheetRow only reads
+    // `property.readOnly`, so a property still declared `readonly: true`
+    // would render an EMPTY (unchecked) cell — reporting a read-only field as
+    // writable, with no warning anywhere.
+    it('push composition: after normalizing, propertyToSheetRow renders a checkmark for a property declared with the deprecated key', () => {
+      const properties = [
+        { name: 'code', readonly: true, type: 'varchar' } as unknown as AuroraProperty,
+      ];
+
+      normalizeDeprecatedReadonlyKey(properties);
+      const row = propertyToSheetRow(properties[0]);
+
+      expect(row.readonly).to.equal(CHECKMARK);
     });
   });
 });

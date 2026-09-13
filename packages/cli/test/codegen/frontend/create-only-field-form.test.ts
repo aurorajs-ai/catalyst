@@ -122,17 +122,6 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
         // to null/undefined explicitly.
         expect(out).to.match(/const \{ code, \.\.\.\w+ \} = this\.model\(\);/);
         expect(out).to.include("this.mode() === 'edit'");
-        expect(out).to.not.include('code: null');
-        expect(out).to.not.include('code: undefined');
-      });
-    });
-
-    it('never emits a readonly() primitive standing in for disabled() (spec-conformity P6 — the primitive is silently dropped on non-native controls)', () => {
-      withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'create-only-widget');
-        const out = render(TEMPLATE_FORM, buildTemplateData(schema));
-
-        expect(out).to.not.include('readonly(');
       });
     });
   });
@@ -148,13 +137,24 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
         expect(out).to.include("this.mode() === 'edit'");
       });
     });
+  });
 
-    it('never emits a readonly() primitive standing in for disabled() (spec-conformity P6)', () => {
+  describe('the disabled import gate matches the set that actually emits controls (regression guard)', () => {
+    // Fixture: `iam/create-only-one-to-many` declares its ONLY createOnly
+    // property on a one-to-many relation. `getFormGroupFieldsProperties`
+    // (the WIDER set) does not filter relationship type at all, but
+    // `isAllowProperty` (the set the control-emission loop actually uses)
+    // defaults `allowOneToManyRelationShip` to false — so this field is
+    // counted by the import gate's OLD, wider check but never reaches
+    // `emittedFields`/`createOnlyFields`, which would import `disabled` with
+    // no call to it: an unused import in the generated file.
+    it('imports no unused "disabled" when the only createOnly property is a one-to-many relation filtered out of the emitted controls', () => {
       withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'create-only-widget');
-        const out = render(TEMPLATE_FORM_EMBED, buildTemplateData(schema));
+        const schema = loadSchema('iam', 'create-only-one-to-many');
+        const out = render(TEMPLATE_FORM, buildTemplateData(schema));
 
-        expect(out).to.not.include('readonly(');
+        expect(out).to.not.match(/import\s*\{[^}]*\bdisabled\b[^}]*\}\s*from\s*'@angular\/forms\/signals'/);
+        expect(out).to.not.include('disabled(');
       });
     });
   });

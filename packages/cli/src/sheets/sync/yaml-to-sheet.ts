@@ -17,7 +17,10 @@ import {
   retiredHeaderIndexes,
   toA1Column,
 } from '../domain/types.js';
-import { propertyToSheetRow } from '../transformers/property-transformer.js';
+import {
+  normalizeDeprecatedReadonlyKey,
+  propertyToSheetRow,
+} from '../transformers/property-transformer.js';
 import { createPropertyWithoutPivot } from '../transformers/relationship-transformer.js';
 import {
   formatValidationResult,
@@ -83,6 +86,11 @@ export async function pushBoundedContext(
       const filePath = join(bcPath, file);
       const content = readFileSync(filePath, 'utf8');
       const schema = jsYaml.load(content) as AuroraSchema;
+      // The sheets sync reads YAML directly and never calls `loadSchema` — the
+      // one place that normalizes the deprecated `readonly` spelling. Without
+      // this, a property still declared `readonly: true` renders an empty
+      // (unchecked) cell in the pushed sheet.
+      normalizeDeprecatedReadonlyKey(schema.aggregateProperties);
 
       const validation = validateSchema(schema);
       if (!validation.isValid) {

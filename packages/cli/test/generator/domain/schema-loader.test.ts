@@ -1102,5 +1102,135 @@ describe('schema-loader', () => {
 
       expect(result.excludedOperations).to.deep.equal([]);
     });
+
+    it('fails to load when a property declares BOTH "isI18n" and "createOnly" under the default (embedded) i18n strategy, naming the aggregate and the property', () => {
+      try {
+        writeAndLoad(
+          [
+            {
+              createOnly: true,
+              isI18n: true,
+              maxLength: 255,
+              name: 'label',
+              nullable: true,
+              type: 'varchar',
+            },
+          ],
+          { excludedOperations: ['upsert'] },
+        );
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('user.aurora.yaml');
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('label');
+        expect(message).to.include('isI18n');
+        expect(message).to.include('createOnly');
+      }
+    });
+
+    it('fails to load for the same isI18n + createOnly combination when "i18nStrategy" is explicitly "embedded"', () => {
+      try {
+        writeAndLoad(
+          [
+            {
+              createOnly: true,
+              isI18n: true,
+              maxLength: 255,
+              name: 'label',
+              nullable: true,
+              type: 'varchar',
+            },
+          ],
+          { excludedOperations: ['upsert'], i18nStrategy: 'embedded' },
+        );
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        expect((error as Error).message).to.include('label');
+      }
+    });
+
+    it('loads fine for isI18n + createOnly on the SAME property when "i18nStrategy" is "table" — the combination is measurably safe there', () => {
+      const result = writeAndLoad(
+        [
+          {
+            createOnly: true,
+            isI18n: true,
+            maxLength: 255,
+            name: 'label',
+            nullable: true,
+            type: 'varchar',
+          },
+        ],
+        { excludedOperations: ['upsert'], i18nStrategy: 'table' },
+      );
+
+      const label = result.aggregateProperties[0] as unknown as Record<string, unknown>;
+      expect(label.isI18n).to.equal(true);
+      expect(label.createOnly).to.equal(true);
+    });
+
+    it('is unaffected when isI18n and createOnly are declared on DIFFERENT properties', () => {
+      const result = writeAndLoad(
+        [
+          { isI18n: true, name: 'label', nullable: true, type: 'varchar' },
+          { createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' },
+        ],
+        { excludedOperations: ['upsert'] },
+      );
+
+      expect((result.aggregateProperties[0] as unknown as Record<string, unknown>).isI18n).to.equal(true);
+      expect((result.aggregateProperties[1] as unknown as Record<string, unknown>).createOnly).to.equal(true);
+    });
+
+    // A pivot never declares its own `i18nStrategy` (RelationshipPivot carries
+    // no such field), so its properties are always rendered under the
+    // embedded default downstream — the rejection applies unconditionally to
+    // a pivot property, through the same recursion used for readOnly/createOnly.
+    it('fails to load when a PIVOT property declares BOTH "isI18n" and "createOnly", even when the owning module sets "i18nStrategy: table"', () => {
+      try {
+        writeAndLoad(
+          [
+            {
+              name: 'tags',
+              relationship: {
+                aggregateName: 'Tag',
+                field: 'id',
+                modulePath: 'common/tag',
+                pivot: {
+                  aggregateName: 'IamUserTag',
+                  aggregateProperties: [
+                    { name: 'id', type: 'id' },
+                    { name: 'userId', type: 'id' },
+                    { name: 'tagId', type: 'id' },
+                    {
+                      createOnly: true,
+                      isI18n: true,
+                      maxLength: 255,
+                      name: 'label',
+                      nullable: true,
+                      type: 'varchar',
+                    },
+                  ],
+                  boundedContextName: 'iam',
+                  excludedOperations: ['upsert'],
+                  moduleName: 'userTag',
+                  moduleNames: 'usersTag',
+                },
+                type: 'many-to-many',
+              },
+              type: 'relationship',
+            },
+          ],
+          { i18nStrategy: 'table' },
+        );
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('label');
+        expect(message).to.include('isI18n');
+        expect(message).to.include('createOnly');
+      }
+    });
   });
 });

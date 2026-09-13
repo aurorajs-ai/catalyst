@@ -26,9 +26,25 @@ export type SanitizeOperation = 'create' | 'update';
  */
 const deprecatedAliasWarned = new Set<string>();
 
+/**
+ * Dedup key for the three warning `Set`s in this module: the SCHEMA path with
+ * every array index stripped (`tags[0]` -> `tags`, `tags[3]` -> `tags`), not
+ * the per-occurrence path. `sanitizeRecord` recurses into a `cardinality:
+ * 'many'` relation with `` `${fieldPath}[${index}]` `` (see the
+ * `field.cardinality === 'many'` branch below), so keying dedup by the raw
+ * path let a single write carrying N nested items emit N identical warnings
+ * and grow the module-level `Set` by N entries — unbounded, since N comes
+ * from the request payload, not the schema. The warning MESSAGE still names
+ * the real occurrence path; only the dedup key is normalized.
+ */
+function toSchemaDedupKey(fieldPath: string): string {
+  return fieldPath.replaceAll(/\[\d+\]/g, '');
+}
+
 function warnDeprecatedReadonlyAliasOnce(fieldPath: string): void {
-  if (deprecatedAliasWarned.has(fieldPath)) return;
-  deprecatedAliasWarned.add(fieldPath);
+  const dedupKey = toSchemaDedupKey(fieldPath);
+  if (deprecatedAliasWarned.has(dedupKey)) return;
+  deprecatedAliasWarned.add(dedupKey);
   console.warn(
     `${fieldPath}: field-schema entry uses the deprecated "readonly" key. Regenerate this ` +
       `module (or hand-edit the *.field-schema.ts) to the canonical "readOnly" spelling — ` +
@@ -50,8 +66,9 @@ const bothSpellingsWarned = new Set<string>();
  * silent loss cannot hide.
  */
 function warnBothSpellingsDeclaredOnce(fieldPath: string, canonicalValue: boolean): void {
-  if (bothSpellingsWarned.has(fieldPath)) return;
-  bothSpellingsWarned.add(fieldPath);
+  const dedupKey = toSchemaDedupKey(fieldPath);
+  if (bothSpellingsWarned.has(dedupKey)) return;
+  bothSpellingsWarned.add(dedupKey);
   console.warn(
     `${fieldPath}: field-schema entry declares BOTH "readOnly" and the deprecated "readonly". ` +
       `The canonical "readOnly: ${canonicalValue}" wins; remove the deprecated "readonly" key. ` +
@@ -63,8 +80,9 @@ function warnBothSpellingsDeclaredOnce(fieldPath: string, canonicalValue: boolea
 const conflictingFlagsWarned = new Set<string>();
 
 function warnConflictingFlagsOnce(fieldPath: string): void {
-  if (conflictingFlagsWarned.has(fieldPath)) return;
-  conflictingFlagsWarned.add(fieldPath);
+  const dedupKey = toSchemaDedupKey(fieldPath);
+  if (conflictingFlagsWarned.has(dedupKey)) return;
+  conflictingFlagsWarned.add(dedupKey);
   console.warn(
     `${fieldPath}: field-schema entry declares both "readOnly" (or its deprecated alias) and ` +
       `"createOnly". They are mutually exclusive — applying the stricter "readOnly" rejection. ` +
