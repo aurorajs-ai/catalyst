@@ -1,10 +1,10 @@
 ---
 id: T-22
 title: Acotar que columna del contexto destino puede referenciar una relacion cruzada
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-09 07:23'
-updated_date: '2026-09-13 17:50'
+updated_date: '2026-09-13 18:27'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -132,3 +132,12 @@ Vuelve a In Progress tras enmendar solo `Files to touch` (ver descripcion). Base
 
 La tarea sigue `In Progress`: el merge de la PR es del humano.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-13 18:27
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

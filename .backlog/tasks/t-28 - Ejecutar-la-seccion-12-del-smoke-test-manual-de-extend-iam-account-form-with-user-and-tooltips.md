@@ -3,10 +3,10 @@ id: T-28
 title: >-
   Ejecutar la seccion 12 del smoke test manual de
   extend-iam-account-form-with-user-and-tooltips
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-09 13:18'
-updated_date: '2026-09-13 18:01'
+updated_date: '2026-09-13 18:27'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -94,6 +94,15 @@ Ejecutado el 2026-09-13 contra la aplicación levantada (frontend `localhost:420
 
 **Verificación:** `pnpm --filter aurora-front test` → 169 ficheros, 1930 tests, todos pasan. El diff es un único fichero markdown, fuera del alcance de prettier y del lint de barrels.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-13 18:27
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
 
 ## Final Summary
 
