@@ -50,10 +50,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -67,3 +67,12 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 AC1: pnpm test:contracts en verde (30/30), incluida la nueva suite 'openspec specs' con los 22 specs listados. openspec CLI no es dependencia del repo (global, pnpm add -g @fission-ai/openspec) y no esta en PATH en este entorno, por lo que no pude ejecutar 'openspec validate --all' directamente; el test estatico es, tal como razona la propia descripcion de la tarea, la verificacion sustituta. AC2: revisadas manualmente las 22 secciones ## Purpose (ninguna generica ni repite el titulo); ademas /code-review en contexto fresco confirmo PRESENT con muestreo cruzado contra los ### Requirement: de cada fichero. AC3: diff auditado linea a linea (por mi y por /code-review): ninguna linea de requisito/escenario/prosa existente se borro o reescribio; las unicas lineas '-' son 5 cabeceras '## ADDED Requirements' vacias (sin contenido propio, residuo de sintaxis de delta-spec que el propio proyecto prohibe en un main spec) que sustitui por '## Requirements'. AC4: capturado el rojo antes de tocar los specs -- 21 sin ## Purpose y 15 sin ## Requirements (union 22), coincide exactamente con la evidencia de la tarea -- y el verde despues. Ademas anadi 'openspec/specs/**' al paths-filter de .github/workflows/tooling-tests.yml (hallazgo de /code-review: el test nuevo no estaba conectado a CI para los ficheros que guarda) y documente el test en scripts/contracts/README.md. Hallazgo de /code-review NO corregido, deliberado: 5 specs (dashboard-grid-responsive, spartan-ui-foundation, widget-archetypes, widget-data-source, widget-permission-gating) quedan con '## Purpose' nuevo y una seccion '## Introduction' preexistente de contenido similar -- fusionarlas habria significado reescribir/borrar contenido existente, que el AC3 prohibe explicitamente.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-13 20:24
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/178
+---
+<!-- COMMENTS:END -->
