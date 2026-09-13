@@ -16,9 +16,11 @@ export class IamFindPermissionByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamPermission> {
-    return await this.repository.findById(id, {
+    const permission = await this.repository.findById(id, {
       constraint,
       handlerMeta,
     });
+
+    return permission;
   }
 }

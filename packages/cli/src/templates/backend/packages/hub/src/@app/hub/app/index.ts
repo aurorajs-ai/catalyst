@@ -30,28 +30,6 @@ import { HubSaveMyLaunchpadLayoutAppHandler } from './application/save-my-launch
 import { HubToggleFavoriteAppHandler } from './application/toggle-favorite/hub-toggle-favorite-app.handler';
 import { HubUpdateAppByIdHandler } from './application/update/hub-update-app-by-id.handler';
 
-export const HubAppHandlers = [
-  HubCreateAppHandler,
-  HubPaginateAppsHandler,
-  HubGetAppsHandler,
-  HubFindAppByIdHandler,
-  HubFindAppHandler,
-  HubUpdateAppByIdHandler,
-  HubDeleteAppByIdHandler,
-  HubToggleFavoriteAppHandler,
-  HubSaveMyLaunchpadLayoutAppHandler,
-  HubMyPreferencesAppHandler,
-];
-
-export const HubAppServices = [
-  HubCreateAppService,
-  HubPaginateAppsService,
-  HubGetAppsService,
-  HubFindAppService,
-  HubFindAppByIdService,
-  HubUpdateAppByIdService,
-  HubDeleteAppByIdService,
-];
 // 5 - export services
 export {
   HubCreateAppService,
@@ -77,3 +55,25 @@ export {
   HubUpdateAppByIdHandler,
 };
 
+export const HubAppHandlers = [
+  HubCreateAppHandler,
+  HubPaginateAppsHandler,
+  HubGetAppsHandler,
+  HubFindAppByIdHandler,
+  HubFindAppHandler,
+  HubUpdateAppByIdHandler,
+  HubDeleteAppByIdHandler,
+  HubToggleFavoriteAppHandler,
+  HubSaveMyLaunchpadLayoutAppHandler,
+  HubMyPreferencesAppHandler,
+];
+
+export const HubAppServices = [
+  HubCreateAppService,
+  HubPaginateAppsService,
+  HubGetAppsService,
+  HubFindAppService,
+  HubFindAppByIdService,
+  HubUpdateAppByIdService,
+  HubDeleteAppByIdService,
+];

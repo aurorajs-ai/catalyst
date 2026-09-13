@@ -4,7 +4,7 @@
  */
 import { ReportingPaginateReportCategoriesHandler } from '@app/reporting/report-category';
 import { Auth } from '@aurora/decorators';
-import { QueryStatement, Pagination, Timezone } from '@aurorajs.dev/core-back';
+import { Pagination, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 

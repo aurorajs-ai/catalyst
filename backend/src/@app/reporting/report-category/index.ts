@@ -31,29 +31,6 @@ import { ReportingPaginateReportCategoriesHandler } from './application/paginate
 import { ReportingUpdateReportCategoriesHandler } from './application/update/reporting-update-report-categories.handler';
 import { ReportingUpdateReportCategoryByIdHandler } from './application/update/reporting-update-report-category-by-id.handler';
 
-export const ReportingReportCategoryHandlers = [
-  ReportingCreateReportCategoryHandler,
-  ReportingPaginateReportCategoriesHandler,
-  ReportingGetReportCategoriesHandler,
-  ReportingFindReportCategoryByIdHandler,
-  ReportingFindReportCategoryHandler,
-  ReportingUpdateReportCategoryByIdHandler,
-  ReportingUpdateReportCategoriesHandler,
-  ReportingDeleteReportCategoryByIdHandler,
-  ReportingDeleteReportCategoriesHandler,
-];
-
-export const ReportingReportCategoryServices = [
-  ReportingCreateReportCategoryService,
-  ReportingPaginateReportCategoriesService,
-  ReportingGetReportCategoriesService,
-  ReportingFindReportCategoryService,
-  ReportingFindReportCategoryByIdService,
-  ReportingUpdateReportCategoryByIdService,
-  ReportingUpdateReportCategoriesService,
-  ReportingDeleteReportCategoryByIdService,
-  ReportingDeleteReportCategoriesService,
-];
 // 5 - export services
 export {
   ReportingCreateReportCategoryService,
@@ -80,3 +57,26 @@ export {
   ReportingUpdateReportCategoryByIdHandler,
 };
 
+export const ReportingReportCategoryHandlers = [
+  ReportingCreateReportCategoryHandler,
+  ReportingPaginateReportCategoriesHandler,
+  ReportingGetReportCategoriesHandler,
+  ReportingFindReportCategoryByIdHandler,
+  ReportingFindReportCategoryHandler,
+  ReportingUpdateReportCategoryByIdHandler,
+  ReportingUpdateReportCategoriesHandler,
+  ReportingDeleteReportCategoryByIdHandler,
+  ReportingDeleteReportCategoriesHandler,
+];
+
+export const ReportingReportCategoryServices = [
+  ReportingCreateReportCategoryService,
+  ReportingPaginateReportCategoriesService,
+  ReportingGetReportCategoriesService,
+  ReportingFindReportCategoryService,
+  ReportingFindReportCategoryByIdService,
+  ReportingUpdateReportCategoryByIdService,
+  ReportingUpdateReportCategoriesService,
+  ReportingDeleteReportCategoryByIdService,
+  ReportingDeleteReportCategoriesService,
+];

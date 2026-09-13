@@ -31,29 +31,6 @@ import { ReportingGetReportsFavoritesHandler } from './application/get/reporting
 import { ReportingPaginateReportsFavoritesHandler } from './application/paginate/reporting-paginate-reports-favorites.handler';
 import { ReportingUpdateReportFavoriteByIdHandler } from './application/update/reporting-update-report-favorite-by-id.handler';
 
-export const ReportingReportFavoriteHandlers = [
-  ReportingCreateReportFavoriteHandler,
-  ReportingCreateReportsFavoritesHandler,
-  ReportingPaginateReportsFavoritesHandler,
-  ReportingGetReportsFavoritesHandler,
-  ReportingFindReportFavoriteByIdHandler,
-  ReportingFindReportFavoriteHandler,
-  ReportingUpdateReportFavoriteByIdHandler,
-  ReportingDeleteReportFavoriteByIdHandler,
-  ReportingDeleteReportsFavoritesHandler,
-];
-
-export const ReportingReportFavoriteServices = [
-  ReportingCreateReportFavoriteService,
-  ReportingCreateReportsFavoritesService,
-  ReportingPaginateReportsFavoritesService,
-  ReportingGetReportsFavoritesService,
-  ReportingFindReportFavoriteService,
-  ReportingFindReportFavoriteByIdService,
-  ReportingUpdateReportFavoriteByIdService,
-  ReportingDeleteReportFavoriteByIdService,
-  ReportingDeleteReportsFavoritesService,
-];
 // 5 - export services
 export {
   ReportingCreateReportFavoriteService,
@@ -80,3 +57,26 @@ export {
   ReportingUpdateReportFavoriteByIdHandler,
 };
 
+export const ReportingReportFavoriteHandlers = [
+  ReportingCreateReportFavoriteHandler,
+  ReportingCreateReportsFavoritesHandler,
+  ReportingPaginateReportsFavoritesHandler,
+  ReportingGetReportsFavoritesHandler,
+  ReportingFindReportFavoriteByIdHandler,
+  ReportingFindReportFavoriteHandler,
+  ReportingUpdateReportFavoriteByIdHandler,
+  ReportingDeleteReportFavoriteByIdHandler,
+  ReportingDeleteReportsFavoritesHandler,
+];
+
+export const ReportingReportFavoriteServices = [
+  ReportingCreateReportFavoriteService,
+  ReportingCreateReportsFavoritesService,
+  ReportingPaginateReportsFavoritesService,
+  ReportingGetReportsFavoritesService,
+  ReportingFindReportFavoriteService,
+  ReportingFindReportFavoriteByIdService,
+  ReportingUpdateReportFavoriteByIdService,
+  ReportingDeleteReportFavoriteByIdService,
+  ReportingDeleteReportsFavoritesService,
+];

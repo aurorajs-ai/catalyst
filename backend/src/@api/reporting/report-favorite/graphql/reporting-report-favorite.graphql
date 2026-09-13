@@ -51,7 +51,10 @@ type Query {
     constraint: QueryStatementInput
   ): [ReportingReportFavorite]!
 
-  reportingPaginateReportsFavorites(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
+  reportingPaginateReportsFavorites(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
 }
 
 type Mutation {

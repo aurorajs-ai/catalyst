@@ -12,9 +12,11 @@ export class HubFindAppByIdService {
   constructor(private readonly repository: HubDrizzleAppRepository) {}
 
   async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<HubApp> {
-    return await this.repository.findById(id, {
+    const app = await this.repository.findById(id, {
       constraint,
       handlerMeta,
     });
+
+    return app;
   }
 }

@@ -18,10 +18,12 @@ export class BusinessPartnerPortalFindSalesInvoicePositionService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalSalesInvoicePosition> {
-    return await this.repository.find({
+    const salesInvoicePosition = await this.repository.find({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return salesInvoicePosition;
   }
 }

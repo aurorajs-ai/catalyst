@@ -1,8 +1,4 @@
-import {
-  HubAppHandlers,
-  HubAppServices,
-  HubDrizzleAppRepository,
-} from './app';
+import { HubAppHandlers, HubAppServices, HubDrizzleAppRepository } from './app';
 import {
   HubAppAccountHandlers,
   HubAppAccountServices,
@@ -15,7 +11,4 @@ import {
  */
 export const HubHandlers = [...HubAppHandlers, ...HubAppAccountHandlers];
 export const HubServices = [...HubAppServices, ...HubAppAccountServices];
-export const HubRepositories = [
-  HubDrizzleAppRepository,
-  HubDrizzleAppAccountRepository,
-];
+export const HubRepositories = [HubDrizzleAppRepository, HubDrizzleAppAccountRepository];

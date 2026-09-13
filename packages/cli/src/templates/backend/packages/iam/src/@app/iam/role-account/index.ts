@@ -33,31 +33,6 @@ import { IamPaginateRolesAccountsHandler } from './application/paginate/iam-pagi
 import { IamUpdateRoleAccountByIdHandler } from './application/update/iam-update-role-account-by-id.handler';
 import { IamUpdateRolesAccountsHandler } from './application/update/iam-update-roles-accounts.handler';
 
-export const IamRoleAccountHandlers = [
-  IamCreateRoleAccountHandler,
-  IamCreateRolesAccountsHandler,
-  IamPaginateRolesAccountsHandler,
-  IamGetRolesAccountsHandler,
-  IamFindRoleAccountByIdHandler,
-  IamFindRoleAccountHandler,
-  IamUpdateRoleAccountByIdHandler,
-  IamUpdateRolesAccountsHandler,
-  IamDeleteRoleAccountByIdHandler,
-  IamDeleteRolesAccountsHandler,
-];
-
-export const IamRoleAccountServices = [
-  IamCreateRoleAccountService,
-  IamCreateRolesAccountsService,
-  IamPaginateRolesAccountsService,
-  IamGetRolesAccountsService,
-  IamFindRoleAccountService,
-  IamFindRoleAccountByIdService,
-  IamUpdateRoleAccountByIdService,
-  IamUpdateRolesAccountsService,
-  IamDeleteRoleAccountByIdService,
-  IamDeleteRolesAccountsService,
-];
 // 5 - export services
 export {
   IamCreateRoleAccountService,
@@ -86,3 +61,28 @@ export {
   IamUpdateRolesAccountsHandler,
 };
 
+export const IamRoleAccountHandlers = [
+  IamCreateRoleAccountHandler,
+  IamCreateRolesAccountsHandler,
+  IamPaginateRolesAccountsHandler,
+  IamGetRolesAccountsHandler,
+  IamFindRoleAccountByIdHandler,
+  IamFindRoleAccountHandler,
+  IamUpdateRoleAccountByIdHandler,
+  IamUpdateRolesAccountsHandler,
+  IamDeleteRoleAccountByIdHandler,
+  IamDeleteRolesAccountsHandler,
+];
+
+export const IamRoleAccountServices = [
+  IamCreateRoleAccountService,
+  IamCreateRolesAccountsService,
+  IamPaginateRolesAccountsService,
+  IamGetRolesAccountsService,
+  IamFindRoleAccountService,
+  IamFindRoleAccountByIdService,
+  IamUpdateRoleAccountByIdService,
+  IamUpdateRolesAccountsService,
+  IamDeleteRoleAccountByIdService,
+  IamDeleteRolesAccountsService,
+];

@@ -42,7 +42,7 @@ export const DashboardLayoutItemHandlers = [DashboardCreateLayoutItemHandler];
 
 export const DashboardLayoutItemServices = [
   DashboardCreateLayoutItemService,
-  DashboardDeleteLayoutItemByIdService,
-  DashboardFindLayoutItemByIdService,
   DashboardGetLayoutItemsService,
+  DashboardFindLayoutItemByIdService,
+  DashboardDeleteLayoutItemByIdService,
 ];

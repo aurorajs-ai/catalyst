@@ -33,31 +33,6 @@ import { IamPaginateTenantsAccountsHandler } from './application/paginate/iam-pa
 import { IamUpdateTenantAccountByIdHandler } from './application/update/iam-update-tenant-account-by-id.handler';
 import { IamUpdateTenantsAccountsHandler } from './application/update/iam-update-tenants-accounts.handler';
 
-export const IamTenantAccountHandlers = [
-  IamCreateTenantAccountHandler,
-  IamCreateTenantsAccountsHandler,
-  IamPaginateTenantsAccountsHandler,
-  IamGetTenantsAccountsHandler,
-  IamFindTenantAccountByIdHandler,
-  IamFindTenantAccountHandler,
-  IamUpdateTenantAccountByIdHandler,
-  IamUpdateTenantsAccountsHandler,
-  IamDeleteTenantAccountByIdHandler,
-  IamDeleteTenantsAccountsHandler,
-];
-
-export const IamTenantAccountServices = [
-  IamCreateTenantAccountService,
-  IamCreateTenantsAccountsService,
-  IamPaginateTenantsAccountsService,
-  IamGetTenantsAccountsService,
-  IamFindTenantAccountService,
-  IamFindTenantAccountByIdService,
-  IamUpdateTenantAccountByIdService,
-  IamUpdateTenantsAccountsService,
-  IamDeleteTenantAccountByIdService,
-  IamDeleteTenantsAccountsService,
-];
 // 5 - export services
 export {
   IamCreateTenantAccountService,
@@ -86,3 +61,28 @@ export {
   IamUpdateTenantsAccountsHandler,
 };
 
+export const IamTenantAccountHandlers = [
+  IamCreateTenantAccountHandler,
+  IamCreateTenantsAccountsHandler,
+  IamPaginateTenantsAccountsHandler,
+  IamGetTenantsAccountsHandler,
+  IamFindTenantAccountByIdHandler,
+  IamFindTenantAccountHandler,
+  IamUpdateTenantAccountByIdHandler,
+  IamUpdateTenantsAccountsHandler,
+  IamDeleteTenantAccountByIdHandler,
+  IamDeleteTenantsAccountsHandler,
+];
+
+export const IamTenantAccountServices = [
+  IamCreateTenantAccountService,
+  IamCreateTenantsAccountsService,
+  IamPaginateTenantsAccountsService,
+  IamGetTenantsAccountsService,
+  IamFindTenantAccountService,
+  IamFindTenantAccountByIdService,
+  IamUpdateTenantAccountByIdService,
+  IamUpdateTenantsAccountsService,
+  IamDeleteTenantAccountByIdService,
+  IamDeleteTenantsAccountsService,
+];

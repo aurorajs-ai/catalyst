@@ -16,9 +16,11 @@ export class IamFindTenantByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamTenant> {
-    return await this.repository.findById(id, {
+    const tenant = await this.repository.findById(id, {
       constraint,
       handlerMeta,
     });
+
+    return tenant;
   }
 }

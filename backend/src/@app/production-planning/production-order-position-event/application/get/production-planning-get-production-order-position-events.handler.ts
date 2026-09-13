@@ -7,7 +7,7 @@ import { ProductionPlanningProductionOrderPositionEvent } from '@api/graphql';
 // get-events-by-account handler, which depends on THIS handler — importing the service via the
 // barrel here would close a load-time cycle (see project convention: "barrel cycle metatype
 // crash", fix = import deep to the leaf file).
-import { ProductionPlanningGetProductionOrderPositionEventsService } from '../get/production-planning-get-production-order-position-events.service';
+import { ProductionPlanningGetProductionOrderPositionEventsService } from '@app/production-planning/production-order-position-event/application/get/production-planning-get-production-order-position-events.service';
 import { ProductionPlanningProductionOrderPositionEventFieldSchema } from '@app/production-planning/production-order-position-event/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
