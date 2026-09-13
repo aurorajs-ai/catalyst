@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-13 17:29'
-updated_date: '2026-09-13 20:30'
+updated_date: '2026-09-13 20:50'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -17,6 +17,7 @@ dependencies: []
 references:
   - openspec/changes/close-hub-accounts-query-oracle/design.md
   - .backlog/docs/PRD-RELACIONES-CRUZADAS.md
+  - 'https://github.com/avvale/aurora-catalyst/pull/179'
 priority: medium
 type: bug
 ordinal: 65000
@@ -42,17 +43,41 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 hubUpdateAppById rechaza con 403 un constraint que referencia accounts en where, order o aggregation, antes de leer nada
-- [ ] #2 hubDeleteAppById rechaza con 403 en las mismas condiciones
-- [ ] #3 El rechazo reutiliza hubAssertNoAccountsReference; no se duplica la logica de recorrido
-- [ ] #4 Un test por handler demuestra que el servicio de lectura NO se invoca cuando el constraint referencia accounts
-- [ ] #5 El espejo del CLI queda regenerado y byte a byte identico a las fuentes de backend
+- [x] #1 hubUpdateAppById rechaza con 403 un constraint que referencia accounts en where, order o aggregation, antes de leer nada
+- [x] #2 hubDeleteAppById rechaza con 403 en las mismas condiciones
+- [x] #3 El rechazo reutiliza hubAssertNoAccountsReference; no se duplica la logica de recorrido
+- [x] #4 Un test por handler demuestra que el servicio de lectura NO se invoca cuando el constraint referencia accounts
+- [x] #5 El espejo del CLI queda regenerado y byte a byte identico a las fuentes de backend
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-09-13 — Implementada, revisada y publicada. PR **#179** → `main`: https://github.com/avvale/aurora-catalyst/pull/179 (cabeza `66822bfd45a719ec4b38eff125a3bf670582a34c`, base `main` `157f2e554`, 8 ficheros, +120/−14).
+
+**El arreglo.** `hubAssertNoAccountsReference(constraint)` como primera sentencia de `main()` en los dos handlers, antes de `hubSanitizeEagerLoads` y de cualquier servicio. En el borrado queda 33 líneas por encima de `db.transaction`, así que un rechazo no abre transacción ni deja efecto. No se duplica la lógica de recorrido (AC3).
+
+**Calidad de los tests, medida tres veces por tres partes distintas.** Mutar la llamada en AMBOS handlers hace fallar exactamente 2 tests, uno por cada uno: lo midió quien implementó, lo repetí yo neutralizando los dos a la vez, y lo rehizo el revisor en contexto fresco con un `moduleNameMapper` a un stub sin tocar ficheros. Los tests vigilan además el ORDEN: mover la aserción detrás de la lectura haría fallar `findByIdService.main not.toHaveBeenCalled` y `mockDb.transaction not.toHaveBeenCalled`.
+
+**Dos puertas en contexto fresco.** Seguridad (primero, por tocar autorización): vector cerrado, cero hallazgos bloqueantes; verificó los decoradores leyendo su fuente — `@EmitEvent` espera al await antes de emitir, `@Format` formatea después, `@Sanitize` solo reescribe el payload y nunca el `constraint`; enumeró las 10 operaciones del SDL y las 6 que aceptan sentencia están cubiertas. Código + conformidad: sin defectos bloqueantes, los 5 AC PRESENTES con evidencia fichero:línea.
+
+**Dos nits corregidos:** (1) `as never` innecesario — medido con `tsc` que la clave con punto compila limpia porque `FieldWhere` indexa por string; quitados los dos que añadía este cambio, `tsc --noEmit` EXIT 0. (2) comentario del handler de borrado cuya segunda mitad repetía el bloque `SECURITY DIVERGENCE` de abajo; reescrito para dejar solo lo no obvio.
+
+**Inconsistencia NO corregida a propósito:** los dos handlers importan la función de forma distinta (barril vs ruta profunda). El de borrado lleva un comentario propio explicando que los imports profundos evitan un ciclo bajo el orden de módulos de los e2e del HUB, y su línea vecina ya era profunda. Cada fichero sigue su convención local documentada.
+
+**Incidente del ejecutor, corregido por mí:** durante su comprobación de mutación, un `git checkout --` le revirtió también su propio arreglo y tuvo que reaplicarlo; eso invalida su evidencia, así que rehíce la mutación sobre los dos handlers. Además dos ficheros `packages/core-back/dist/**` aparecían modificados — salida del `prepare` del `pnpm install`, no de la tarea — y los restauré antes de commitear.
+
+**Verificación final:** suite completa 256 suites / 2275 tests verdes (base 2273); `@app/hub/app` 14/179; `tsc --noEmit` EXIT 0; `hr:lint-barrels` sobre los `.ts` de backend del diff EXIT 0 con 0 hallazgos (los 2 del espejo son líneas preexistentes desplazadas, verificado por contenido); Prettier limpio; espejo del packager sin deriva; `test:packager` 220/220.
+
+**Riesgo residual conocido, NO introducido aquí y sin tarea por decisión:** con `accounts` cerrado sigue alcanzándose `application → clients → accessTokens`, y `OAuthAccessToken.accountId` es `type: 'id'`, sin enmascarar; un `where` por esa cadena responde 200/404 a «¿esta cuenta tuvo algún token de un cliente de esta app?». Exige el UUID por adelantado y devuelve un bit. Es preexistente, afecta igual a los cuatro caminos de lectura, y el revisor avisa de que lo RAZONÓ leyendo esquemas, no lo ejecutó contra una base de datos. Es una instancia concreta del riesgo general que el apartado 5 del PRD ya documenta como aceptado sin garantía; crear tarea por cada instancia de un riesgo aceptado multiplica el tablero sin cerrar nada.
+
+La tarea sigue `In Progress`: el merge de la PR es del humano.
+<!-- SECTION:NOTES:END -->
