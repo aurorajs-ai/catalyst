@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { assertSchemaCoverage } from '../shared/assert-schema-coverage.function';
 import { typeHandlers } from '../shared/type-handler.mapper';
 import {
+  buildCreateOnlyFieldRejectedMessage,
   buildReadonlyFieldRejectedMessage,
   FieldSchema,
   isFieldSchemaRelation,
@@ -9,6 +10,44 @@ import {
   StructuredHandlerError,
   TypeHandlerOptions,
 } from '../shared/type-handler.types';
+
+/**
+ * The write operation `sanitizeRecord` is enforcing against. Absent ⇒
+ * `'create'`, which is byte-for-byte the behavior of every schema generated
+ * before this option existed (add-create-only-property-semantics, design D3).
+ */
+export type SanitizeOperation = 'create' | 'update';
+
+/**
+ * Field paths for which the deprecated `readonly` alias has already produced
+ * one deprecation warning (add-create-only-property-semantics, design D8).
+ * Module-level so the warning is deduplicated across every call in the
+ * process, not per invocation — `sanitizeRecord` runs on every write.
+ */
+const deprecatedAliasWarned = new Set<string>();
+
+function warnDeprecatedReadonlyAliasOnce(fieldPath: string): void {
+  if (deprecatedAliasWarned.has(fieldPath)) return;
+  deprecatedAliasWarned.add(fieldPath);
+  console.warn(
+    `${fieldPath}: field-schema entry uses the deprecated "readonly" key. Regenerate this ` +
+      `module (or hand-edit the *.field-schema.ts) to the canonical "readOnly" spelling — ` +
+      `"readonly" is removed in @aurorajs.dev/core-back@3.0.0.`,
+  );
+}
+
+const conflictingFlagsWarned = new Set<string>();
+
+function warnConflictingFlagsOnce(fieldPath: string): void {
+  if (conflictingFlagsWarned.has(fieldPath)) return;
+  conflictingFlagsWarned.add(fieldPath);
+  console.warn(
+    `${fieldPath}: field-schema entry declares both "readOnly" (or its deprecated alias) and ` +
+      `"createOnly". They are mutually exclusive — applying the stricter "readOnly" rejection. ` +
+      `This entry should never have reached the runtime this way: the schema loader rejects the ` +
+      `combination at generation time.`,
+  );
+}
 
 /**
  * Pure function: validate + sanitize a record against a field schema.
@@ -39,6 +78,7 @@ export function sanitizeRecord(
   timezone?: string,
   pathPrefix: string = '',
   errorSink: (string | StructuredHandlerError)[] = [],
+  operation: SanitizeOperation = 'create',
 ): Record<string, unknown> {
   assertSchemaCoverage(schema, pathPrefix);
 
@@ -62,6 +102,7 @@ export function sanitizeRecord(
           timezone,
           fieldPath,
           errorSink,
+          operation,
         );
       } else if (field.cardinality === 'many' && Array.isArray(value)) {
         result[field.name] = value.map((item, index) =>
@@ -71,6 +112,7 @@ export function sanitizeRecord(
             timezone,
             `${fieldPath}[${index}]`,
             errorSink,
+            operation,
           ),
         );
       }
@@ -78,13 +120,39 @@ export function sanitizeRecord(
       continue;
     }
 
+    // Effective readOnly value (add-create-only-property-semantics, design
+    // D8): the canonical spelling wins when present; otherwise fall back to
+    // the deprecated alias, which triggers one deduplicated warning per field
+    // path. Absent from both ⇒ not readOnly.
+    const usesDeprecatedAlias = field.readOnly === undefined && field.readonly !== undefined;
+    if (usesDeprecatedAlias) warnDeprecatedReadonlyAliasOnce(fieldPath);
+    const effectiveReadOnly = field.readOnly ?? field.readonly;
+
+    // Hand-authored conflict (design D5): a schema that never passed through
+    // the CLI loader could declare both flags on the same entry. The loader
+    // rejects this at generation time; the runtime keeps a defensive
+    // fallback — apply the stricter readOnly rejection and warn, never
+    // silently pick a winner without saying so.
+    if (effectiveReadOnly === true && field.createOnly === true) {
+      warnConflictingFlagsOnce(fieldPath);
+    }
+
     // readonly (non-editable-field-codegen): the key is PRESENT (the `continue`
     // above already skipped absent keys), so reject instead of validating or
     // sanitizing. Runs BEFORE the type handler lookup — a readonly field with
     // an otherwise-invalid value must surface the readonly error, not a type
     // error.
-    if (field.readonly === true) {
+    if (effectiveReadOnly === true) {
       errorSink.push(buildReadonlyFieldRejectedMessage(fieldPath));
+      continue;
+    }
+
+    // createOnly (add-create-only-property-semantics): the key is PRESENT
+    // and the operation is 'update' — reject, same as readonly, before the
+    // type handler lookup. On 'create' (the default) the field behaves as if
+    // it carried no flag at all.
+    if (field.createOnly === true && operation === 'update') {
+      errorSink.push(buildCreateOnlyFieldRejectedMessage(fieldPath));
       continue;
     }
 

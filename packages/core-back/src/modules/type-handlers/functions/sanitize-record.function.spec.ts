@@ -565,6 +565,185 @@ describe('sanitizeRecord', () => {
     });
   });
 
+  describe('effective readOnly value: canonical vs deprecated alias (add-create-only-property-semantics)', () => {
+    it('rejects the write when only the CANONICAL readOnly key is declared', () => {
+      const schema: FieldSchema[] = [
+        { name: 'name', type: 'varchar' },
+        {
+          name: 'status',
+          type: 'enum',
+          nullable: false,
+          enumOptions: ['PENDING', 'DONE'],
+          readOnly: true,
+        },
+      ];
+
+      expect.assertions(2);
+      try {
+        sanitizeRecord({ name: 'x', status: 'DONE' }, schema);
+      } catch (error) {
+        expect(error).toBeInstanceOf(BadRequestException);
+        const response = (error as BadRequestException).getResponse() as { message: string[] };
+        expect(response.message[0]).toMatch(/^status: /);
+      }
+    });
+
+    it('rejects the write IDENTICALLY when only the DEPRECATED readonly alias is declared', () => {
+      const schema: FieldSchema[] = [
+        { name: 'name', type: 'varchar' },
+        {
+          name: 'status',
+          type: 'enum',
+          nullable: false,
+          enumOptions: ['PENDING', 'DONE'],
+          readonly: true,
+        },
+      ];
+
+      expect.assertions(2);
+      try {
+        sanitizeRecord({ name: 'x', status: 'DONE' }, schema);
+      } catch (error) {
+        expect(error).toBeInstanceOf(BadRequestException);
+        const response = (error as BadRequestException).getResponse() as { message: string[] };
+        expect(response.message[0]).toMatch(/^status: /);
+      }
+    });
+  });
+
+  describe('deduplicated deprecation warning for the readonly alias (add-create-only-property-semantics)', () => {
+    let warnSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      warnSpy.mockRestore();
+    });
+
+    it('emits exactly ONE warning across many consecutive writes to the same field path', () => {
+      const schema: FieldSchema[] = [
+        { name: 'legacyStatus', type: 'enum', nullable: false, enumOptions: ['DONE'], readonly: true },
+      ];
+
+      for (let i = 0; i < 5; i++) {
+        try {
+          sanitizeRecord({ legacyStatus: 'DONE' }, schema);
+        } catch {
+          // rejection is expected on every call; only the warning count matters here
+        }
+      }
+
+      const deprecationWarnings = warnSpy.mock.calls.filter(([message]) =>
+        String(message).includes('legacyStatus'),
+      );
+      expect(deprecationWarnings).toHaveLength(1);
+    });
+
+    it('emits no warning at all when the canonical readOnly key is used', () => {
+      const schema: FieldSchema[] = [
+        { name: 'status', type: 'enum', nullable: false, enumOptions: ['DONE'], readOnly: true },
+      ];
+
+      try {
+        sanitizeRecord({ status: 'DONE' }, schema);
+      } catch {
+        // rejection expected; only the absence of a warning matters here
+      }
+
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('operation-aware createOnly gate (add-create-only-property-semantics)', () => {
+    const codeSchema: FieldSchema[] = [
+      { name: 'name', type: 'varchar' },
+      { name: 'code', type: 'varchar', maxLength: 36, nullable: false, createOnly: true },
+    ];
+
+    it('rejects a createOnly key present in an UPDATE payload, naming the field', () => {
+      expect.assertions(3);
+      try {
+        sanitizeRecord({ name: 'x', code: 'C-2' }, codeSchema, undefined, '', [], 'update');
+      } catch (error) {
+        expect(error).toBeInstanceOf(BadRequestException);
+        const response = (error as BadRequestException).getResponse() as { message: string[] };
+        expect(response.message).toHaveLength(1);
+        expect(response.message[0]).toMatch(/^code: /);
+      }
+    });
+
+    it('accepts a createOnly key on a CREATE payload and keeps it in the result', () => {
+      const result = sanitizeRecord(
+        { name: 'x', code: 'C-2' },
+        codeSchema,
+        undefined,
+        '',
+        [],
+        'create',
+      );
+
+      expect(result.code).toBe('C-2');
+    });
+
+    it('accepts a createOnly key when the operation is OMITTED (defaults to create)', () => {
+      const result = sanitizeRecord({ name: 'x', code: 'C-2' }, codeSchema);
+
+      expect(result.code).toBe('C-2');
+    });
+
+    it('reports the nested dot-path with array index for a createOnly field inside a many relation, under an update operation', () => {
+      const positionSchema: FieldSchema[] = [
+        { name: 'name', type: 'varchar' },
+        { name: 'code', type: 'varchar', maxLength: 36, nullable: false, createOnly: true },
+      ];
+      const headerSchema: FieldSchema[] = [
+        { name: 'positions', type: 'relation', cardinality: 'many', target: () => positionSchema },
+      ];
+
+      expect.assertions(2);
+      try {
+        sanitizeRecord(
+          { positions: [{ name: 'a' }, { name: 'b', code: 'C-9' }] },
+          headerSchema,
+          undefined,
+          '',
+          [],
+          'update',
+        );
+      } catch (error) {
+        const response = (error as BadRequestException).getResponse() as { message: string[] };
+        expect(response.message).toHaveLength(1);
+        expect(response.message[0]).toMatch(/^positions\[1\]\.code: /);
+      }
+    });
+
+    it('runs the createOnly rejection INSTEAD OF handler.validate on an update — an out-of-enumOptions value surfaces the createOnly error, not a type error', () => {
+      const enumCodeSchema: FieldSchema[] = [
+        {
+          name: 'kind',
+          type: 'enum',
+          nullable: false,
+          enumOptions: ['A', 'B'],
+          createOnly: true,
+        },
+      ];
+      const validateSpy = jest.spyOn(typeHandlers.enum, 'validate' as never);
+
+      expect.assertions(2);
+      try {
+        sanitizeRecord({ kind: 'NOT-AN-OPTION' }, enumCodeSchema, undefined, '', [], 'update');
+      } catch (error) {
+        const response = (error as BadRequestException).getResponse() as { message: string[] };
+        expect(response.message[0]).toMatch(/^kind: /);
+        expect(validateSpy).not.toHaveBeenCalled();
+      }
+
+      validateSpy.mockRestore();
+    });
+  });
+
   describe('timezone propagation to nested levels', () => {
     const TIMEZONE_PROBE_KEY = '__test_timezone_probe__';
     const probe: TypeHandler = {

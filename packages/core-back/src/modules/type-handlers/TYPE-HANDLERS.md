@@ -147,7 +147,9 @@ Each field can have:
 | `enumOptions` | `string[]`          | Valid values for enum type                               |
 | `decimals`    | `[number, number]`  | [precision, scale] for decimal type                      |
 | `rules`       | `Record<string, ?>` | Additional rules (minLength, etc.)                       |
-| `readonly`    | `boolean`           | Client cannot write it — see "The `readonly` flag" below |
+| `readOnly`    | `boolean`           | Client cannot write it, ever — see "The `readOnly` and `createOnly` flags" below |
+| `readonly`    | `boolean`           | **Deprecated** alias of `readOnly` — see the compatibility window below |
+| `createOnly`  | `boolean`           | Client writes it once, at creation, never after — see "The `readOnly` and `createOnly` flags" below |
 
 ### TypeHandler
 
@@ -322,6 +324,21 @@ export class IamUpdateTagByIdHandler {
 }
 ```
 
+An UPDATE handler on a schema that declares at least one `createOnly` property must say so, or the
+pipeline has no way to tell an update from a create and would accept the field on both:
+
+```typescript
+@Injectable()
+export class IamUpdateTagByIdHandler {
+  constructor(...) {}
+
+  @ApplySchema({ schema: IamTagFieldSchema, operation: 'update' })
+  async main(payload, constraint?, meta?: HandlerMeta): Promise<IamTag> {
+    // a createOnly key present here is rejected with a 400
+  }
+}
+```
+
 ### Non-standard payload position
 
 If the payload is not the first argument, specify it with `payloadIndex`:
@@ -424,12 +441,16 @@ starts applying recursion automatically the moment `IamAccountFieldSchema` gains
   breaks circular references before the loop begins. `sanitizeRecord` receives HTTP-deserialized
   payloads, which cannot contain cycles by construction.
 
-## The `readonly` flag: a client cannot write it, but it is always readable
+## The `readOnly` and `createOnly` flags: two writability states, one enforcement point
 
-`FieldSchemaScalar` has an optional `readonly?: boolean` (non-editable-field-codegen). It declares a
-property the client neither instantiates nor modifies — its value comes from a column default, a
-database trigger/procedure, or an internal backend flow (a lifecycle `status`, a trigger-generated
-`code`).
+`FieldSchemaScalar` has two optional, mutually exclusive flags
+(non-editable-field-codegen / add-create-only-property-semantics):
+
+- **`readOnly?: boolean`** — the client neither instantiates nor modifies the property, in ANY
+  operation, create included. Its value comes from a column default, a database trigger/procedure,
+  or an internal backend flow (a lifecycle `status`, a trigger-generated `code`).
+- **`createOnly?: boolean`** — the client CHOOSES the value at creation and can never change it
+  afterwards. Writable on a `create`, rejected on an `update`.
 
 ```typescript
 export const ProductionPlanningProductionOrderHeaderFieldSchema: FieldSchema[] = [
@@ -439,43 +460,84 @@ export const ProductionPlanningProductionOrderHeaderFieldSchema: FieldSchema[] =
     type: 'enum',
     nullable: false,
     enumOptions: ['PENDING', 'PROVISIONED', 'IN_PROGRESS', 'DONE'],
-    readonly: true,
+    readOnly: true,
   },
+  { name: 'code', type: 'varchar', maxLength: 36, nullable: false, createOnly: true },
 ];
 ```
 
-Only `FieldSchemaScalar` entries carry the flag — a `relation` entry never does; relationship
-membership is governed by its own write-key sibling entry and `rules`.
+Only `FieldSchemaScalar` entries carry either flag — a `relation` entry never does; relationship
+membership is governed by its own write-key sibling entry and `rules`. The two flags are mutually
+exclusive on one entry: the CLI schema loader rejects the combination before generating anything
+(see `create-only-property-semantics` capability), and the runtime keeps a defensive fallback for a
+hand-authored schema that never passed through the loader — apply the stricter `readOnly` rejection
+and emit a warning, never silently pick a winner.
 
-### Enforcement is confined to `sanitizeRecord` (the WRITE direction)
+### Enforcement is operation-aware and confined to `sanitizeRecord` (the WRITE direction)
 
-When `sanitizeRecord` finds an entry with `readonly: true` whose `name` is **PRESENT** in the
-payload, it pushes an error into the same `errorSink` the type handlers already use and **skips**
-that entry's `handler.validate` / `handler.sanitize` — the readonly rejection runs BEFORE the type
-handler lookup, so a readonly field with an otherwise-invalid value surfaces the readonly error, not
-a type error. The accumulated errors surface through the single `BadRequestException` (400) the
-pipeline already throws at the root call, in the established `{"message":["<field>: <reason>"], …}`
-shape. The message is built by `buildReadonlyFieldRejectedMessage`, a sibling of
-`buildUnregisteredTypeErrorMessage` declared in the same module, so the wording of the pipeline's
-own errors never drifts between call sites.
+`@Sanitize` / `@ApplySchema` accept an additive, optional `operation?: 'create' | 'update'` in their
+object form (`{ schema, operation: 'update' }`), threaded into `sanitizeRecord` and propagated
+through the recursion. **Absent ⇒ `'create'`** — byte-for-byte the behavior of every schema
+generated before this option existed, and of every array-form `@ApplySchema(schema)` /
+`@Sanitize(schema)` call, which never carries the option at all. `@Format` does NOT accept it: the
+read direction knows no operations.
+
+When `sanitizeRecord` finds an entry whose effective `readOnly` value (the canonical key when
+present, otherwise the deprecated `readonly` alias — see the compatibility window below) is `true`
+and whose `name` is **PRESENT** in the payload, it rejects UNCONDITIONALLY, in every operation. When
+it finds a `createOnly: true` entry present in the payload, it rejects ONLY when `operation` is
+`'update'` — on `'create'` (or when the operation is omitted) the key is accepted and written,
+identically to an entry with neither flag.
+
+Either rejection pushes an error into the same `errorSink` the type handlers already use and
+**skips** that entry's `handler.validate` / `handler.sanitize` — both run BEFORE the type handler
+lookup, so a rejected field with an otherwise-invalid value surfaces the flag's own error, not a type
+error. The accumulated errors surface through the single `BadRequestException` (400) the pipeline
+already throws at the root call, in the established `{"message":["<field>: <reason>"], …}` shape —
+the dot-path includes the array index for a `cardinality: 'many'` relation (`positions[1].code`).
+The message is built by `buildReadonlyFieldRejectedMessage` for the `readOnly` case and
+`buildCreateOnlyFieldRejectedMessage` for the `createOnly` case, both declared beside
+`buildUnregisteredTypeErrorMessage` in the same module so the wording of the pipeline's own errors
+never drifts between call sites — the two reasons are deliberately distinct: one field is not
+writable at all, the other is writable only once.
 
 An entry whose `name` is **ABSENT** from the payload is untouched — exactly as if the flag were not
-declared. This is what lets a `create` omit the field and let the database default apply; the
-frontend form generator relies on this by never emitting a control, model entry, or validator for a
-readonly property (never `null` — an explicit `null` counts as PRESENT and is rejected).
+declared. This is what lets a `create` omit a `readOnly` field and let the database default apply;
+the frontend form generator relies on this by never emitting a control, model entry, or validator
+for a `readOnly` property (never `null` — an explicit `null` counts as PRESENT and is rejected). A
+`createOnly` property, in contrast, DOES get a control, model entry and validator in `new` mode —
+only `edit` mode disables it and omits it from the emitted payload.
 
-Rejecting — never silently dropping the key — is deliberate: GraphQL already refuses such a field
-(it does not exist in the generated input type, so sending it is an unknown-field validation error);
-silently dropping it on REST would leave REST permissive while GraphQL stays strict.
+Rejecting — never silently dropping the key — is deliberate for both flags: GraphQL already refuses
+the field on the operation where it does not belong (absent from the generated input type, so
+sending it is an unknown-field validation error); silently dropping it on REST would leave REST
+permissive while GraphQL stays strict.
+
+### The compatibility window for the deprecated `readonly` alias
+
+`readOnly` is the canonical spelling. The old spelling, `readonly?: boolean`, is KEPT on
+`FieldSchemaScalar`, marked `@deprecated` in the type itself, and still fully honored: the effective
+value `sanitizeRecord` reads is `field.readOnly ?? field.readonly`. This is the LOAD-BEARING half of
+the rename — the key travels past the YAML into every generated `*.field-schema.ts`, and a project
+that upgrades this package without regenerating still carries `readonly: true` on disk. Reading only
+the canonical key would leave that project's write guard **silently switched off, with no error
+anywhere** — the exact failure this window exists to prevent.
+
+The first time the deprecated alias is used for a given field path, `sanitizeRecord` emits ONE
+`console.warn` naming the field; every later write to that same field path is silent. The window is
+open for the whole current `@aurorajs.dev/core-back@2.x` line and closes — the alias is REMOVED — in
+`core-back@3.0.0`. The same removal target is recorded in
+`.claude/skills/catalyst-schema/types-reference.md` and in the official grammar's key description
+(`aurora-2.0.json`), so a reader finds it without archaeology through a changelog.
 
 ### Two exemptions, both verified, neither incidental
 
 - **The READ direction is untouched.** `formatRecordInPlace` (`format-record.functions.ts`) has NO
-  `readonly` branch at all — its only consumer is `@Format` (and `@ApplySchema`, which composes it).
-  A `readonly` entry is formatted and returned on every read surface (detail, list, and the entity a
-  write operation returns) exactly like the same entry without the flag. `readonly` does NOT mask
-  the value — masking is what `type: 'secret'` and `type: 'password'` already do; `readonly` is
-  orthogonal to it.
+  `readOnly` / `readonly` / `createOnly` branch at all — its only consumer is `@Format` (and
+  `@ApplySchema`, which composes it). An entry carrying either flag is formatted and returned on
+  every read surface (detail, list, and the entity a write operation returns) exactly like the same
+  entry without the flag. Neither flag masks the value — masking is what `type: 'secret'` and
+  `type: 'password'` already do; both flags are orthogonal to it.
 - **A write the backend performs through a generated SERVICE is untouched.** `sanitizeRecord` is
   only reachable through the `@Sanitize` decorator (and `@ApplySchema`, which composes it) and its
   own recursion. `@ApplySchema` / `@Sanitize` decorate **handlers**, never services — the backend's
@@ -485,8 +547,10 @@ silently dropping it on REST would leave REST permissive while GraphQL stays str
 
 **Do not decorate a generated service with `@ApplySchema` or `@Sanitize` "to make it consistent".**
 That would route every internal cascade write through the same rejection a client payload hits,
-turning every lifecycle transition into a `400`. The boundary this flag defends is the HANDLER —
-where an outside payload enters — not the aggregate.
+turning every lifecycle transition into a `400`. The boundary these flags defend is the HANDLER —
+where an outside payload enters — not the aggregate. Neither flag introduces payload whitelisting:
+an unknown key absent from every schema entry still survives the shallow clone `sanitizeRecord`
+returns, exactly as before.
 
 ## How catalyst-cli generates these
 
