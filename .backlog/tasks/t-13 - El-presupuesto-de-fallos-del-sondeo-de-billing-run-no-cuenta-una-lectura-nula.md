@@ -1,10 +1,10 @@
 ---
 id: T-13
 title: El presupuesto de fallos del sondeo de billing-run no cuenta una lectura nula
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-09-08 13:08'
-updated_date: '2026-09-13 13:40'
+updated_date: '2026-09-13 13:46'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -56,6 +56,16 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-09-13 — Dispatch attempt 1 incident (lane:local, slot dispatch-a, model qwen/qwen3.8-27b). The worker session ended with a native Claude Code abort: terminal result event subtype "success" but is_error: true, result text "Autocompact is thrashing: the context refilled to the limit within 3 turns of the previous compact, 3 times in a row". 12 turns, 2528.9 s, no file written (WIP auto-save commit b1626f91d on origin/task/T-13 is empty). The Blocked comment reads "success" only because it reproduces the result subtype: it does NOT mean the attempt succeeded.
+
+Evidence: tool outputs were small (largest 8985 chars, the polling file read); per-turn input 7-10K tokens under the lane cap CLAUDE_CODE_MAX_CONTEXT_TOKENS=48896; 73 compaction-related system events; 12-14 min between turns; after compaction the worker searched its own session transcript for "Allowed files" and use-billing-run-polling.spec.ts (two such Bash calls denied by dontAsk). Causal limit: LM Studio reports output_tokens=0, so the generated-token volume that filled the context cannot be measured; the most probable cause is long local generation filling the context window, not the task scope. The sibling spec is permitted by scripts/backlog/close.ts:94-107 (isDeclared, SIBLING_TEST_SUFFIX at line 82).
+
+Verified before resuming: no worker/reconciler process, no per-task lock, all slots free, task Blocked. Decision (coordinators): not re-queued on lane:local, no harness/effort/context/model change; the task is executed in a supervised Opus 5 session on the same branch task/T-13 in an isolated worktree.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
