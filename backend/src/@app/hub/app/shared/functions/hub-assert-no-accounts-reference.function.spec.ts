@@ -71,6 +71,13 @@ describe('hubAssertNoAccountsReference', () => {
       );
     });
 
+    it('inside an array-valued not', () => {
+      expectRejectionNaming(
+        { where: { not: [{ accounts: { email: { eq: 'user@example.test' } } }] } } as never,
+        'accounts.email',
+      );
+    });
+
     it('inside logical operators nested several levels deep', () => {
       expectRejectionNaming(
         {
@@ -195,6 +202,10 @@ describe('hubAssertNoAccountsReference', () => {
       [
         'a column whose name only starts with the relation name',
         { where: { accountsCount: { gt: 1 } }, order: [{ field: 'accountsCount', dir: 'asc' }] },
+      ],
+      [
+        'an array-valued not with no accounts reference',
+        { where: { not: [{ isActive: { eq: true } }] } } as never,
       ],
     ];
 
