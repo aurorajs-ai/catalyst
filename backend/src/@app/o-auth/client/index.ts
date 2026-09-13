@@ -27,25 +27,6 @@ import { OAuthGetClientsHandler } from './application/get/o-auth-get-clients.han
 import { OAuthPaginateClientsHandler } from './application/paginate/o-auth-paginate-clients.handler';
 import { OAuthUpdateClientByIdHandler } from './application/update/o-auth-update-client-by-id.handler';
 
-export const OAuthClientHandlers = [
-  OAuthCreateClientHandler,
-  OAuthPaginateClientsHandler,
-  OAuthGetClientsHandler,
-  OAuthFindClientByIdHandler,
-  OAuthFindClientHandler,
-  OAuthUpdateClientByIdHandler,
-  OAuthDeleteClientByIdHandler,
-];
-
-export const OAuthClientServices = [
-  OAuthCreateClientService,
-  OAuthPaginateClientsService,
-  OAuthGetClientsService,
-  OAuthFindClientService,
-  OAuthFindClientByIdService,
-  OAuthUpdateClientByIdService,
-  OAuthDeleteClientByIdService,
-];
 // 5 - export services
 export {
   OAuthCreateClientService,
@@ -68,3 +49,22 @@ export {
   OAuthUpdateClientByIdHandler,
 };
 
+export const OAuthClientHandlers = [
+  OAuthCreateClientHandler,
+  OAuthPaginateClientsHandler,
+  OAuthGetClientsHandler,
+  OAuthFindClientByIdHandler,
+  OAuthFindClientHandler,
+  OAuthUpdateClientByIdHandler,
+  OAuthDeleteClientByIdHandler,
+];
+
+export const OAuthClientServices = [
+  OAuthCreateClientService,
+  OAuthPaginateClientsService,
+  OAuthGetClientsService,
+  OAuthFindClientService,
+  OAuthFindClientByIdService,
+  OAuthUpdateClientByIdService,
+  OAuthDeleteClientByIdService,
+];

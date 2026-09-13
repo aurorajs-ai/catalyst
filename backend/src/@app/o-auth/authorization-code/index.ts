@@ -29,27 +29,6 @@ import { OAuthGetAuthorizationCodesHandler } from './application/get/o-auth-get-
 import { OAuthPaginateAuthorizationCodesHandler } from './application/paginate/o-auth-paginate-authorization-codes.handler';
 import { OAuthUpdateAuthorizationCodeByIdHandler } from './application/update/o-auth-update-authorization-code-by-id.handler';
 
-export const OAuthAuthorizationCodeHandlers = [
-  OAuthCreateAuthorizationCodeHandler,
-  OAuthPaginateAuthorizationCodesHandler,
-  OAuthGetAuthorizationCodesHandler,
-  OAuthFindAuthorizationCodeByIdHandler,
-  OAuthFindAuthorizationCodeHandler,
-  OAuthUpdateAuthorizationCodeByIdHandler,
-  OAuthDeleteAuthorizationCodeByIdHandler,
-  OAuthDeleteAuthorizationCodesHandler,
-];
-
-export const OAuthAuthorizationCodeServices = [
-  OAuthCreateAuthorizationCodeService,
-  OAuthPaginateAuthorizationCodesService,
-  OAuthGetAuthorizationCodesService,
-  OAuthFindAuthorizationCodeService,
-  OAuthFindAuthorizationCodeByIdService,
-  OAuthUpdateAuthorizationCodeByIdService,
-  OAuthDeleteAuthorizationCodeByIdService,
-  OAuthDeleteAuthorizationCodesService,
-];
 // 5 - export services
 export {
   OAuthCreateAuthorizationCodeService,
@@ -74,3 +53,24 @@ export {
   OAuthUpdateAuthorizationCodeByIdHandler,
 };
 
+export const OAuthAuthorizationCodeHandlers = [
+  OAuthCreateAuthorizationCodeHandler,
+  OAuthPaginateAuthorizationCodesHandler,
+  OAuthGetAuthorizationCodesHandler,
+  OAuthFindAuthorizationCodeByIdHandler,
+  OAuthFindAuthorizationCodeHandler,
+  OAuthUpdateAuthorizationCodeByIdHandler,
+  OAuthDeleteAuthorizationCodeByIdHandler,
+  OAuthDeleteAuthorizationCodesHandler,
+];
+
+export const OAuthAuthorizationCodeServices = [
+  OAuthCreateAuthorizationCodeService,
+  OAuthPaginateAuthorizationCodesService,
+  OAuthGetAuthorizationCodesService,
+  OAuthFindAuthorizationCodeService,
+  OAuthFindAuthorizationCodeByIdService,
+  OAuthUpdateAuthorizationCodeByIdService,
+  OAuthDeleteAuthorizationCodeByIdService,
+  OAuthDeleteAuthorizationCodesService,
+];
