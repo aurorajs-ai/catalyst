@@ -4,7 +4,7 @@ title: Acotar que columna del contexto destino puede referenciar una relacion cr
 status: Done
 assignee: []
 created_date: '2026-09-09 07:23'
-updated_date: '2026-09-13 18:27'
+updated_date: '2026-09-13 18:31'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -16,6 +16,7 @@ references:
   - openspec/changes/generate-cross-bc-drizzle-relations
   - .backlog/docs/PRD-RELACIONES-CRUZADAS.md
   - 'https://github.com/avvale/aurora-catalyst/pull/175'
+  - 'https://github.com/avvale/aurora-catalyst/pull/177'
 priority: medium
 type: enhancement
 ordinal: 20968.75
@@ -131,6 +132,16 @@ Vuelve a In Progress tras enmendar solo `Files to touch` (ver descripcion). Base
 **Abierto y sin tarea:** ningún test de transporte fija que el 403 llegue al cliente con `translation` y `params`, ni que la clave i18n exista en los dos catálogos; el precedente hermano `MaskedPropertyNotQueryable` sí tiene ambos.
 
 La tarea sigue `In Progress`: el merge de la PR es del humano.
+
+2026-09-13 — Cierre del ciclo SDD. PR #175 fusionada (commit `8e794d640`); el reconciliador puso la tarea en `Done` y el worktree se retiró a mano (el barrido no lo toca).
+
+`/opsx:archive` ejecutado en un worktree propio sobre `docs/archive-close-hub-accounts-query-oracle` — PR **#177**: https://github.com/avvale/aurora-catalyst/pull/177 (6 ficheros, +45, `MERGEABLE/CLEAN`). Sincroniza el requisito y sus 8 escenarios al spec principal `openspec/specs/hub-app-registry/spec.md` (7 → 8 requisitos), colocado junto a «Query registered applications», y mueve el cambio a `openspec/changes/archive/2026-09-13-close-hub-accounts-query-oracle/`.
+
+Verificado antes de archivar: artefactos los cuatro `done`, `isComplete: true`; 11/11 tareas; los 8 escenarios del delta presentes literalmente en el spec principal; `openspec validate change/close-hub-accounts-query-oracle` ✓.
+
+`openspec validate --all` reporta `✗ spec/hub-app-registry`, pero es PREEXISTENTE: restaurando el spec de `origin/main` los totales son idénticos (146 pasan, 22 fallan). Afecta a 22 specs del repo, a los que les falta la cabecera `## Purpose` / `## Requirements`. No se toca aquí: es una decisión de convención sobre todos esos ficheros.
+
+`/business-rules:promote` NO aplica: la propuesta declara que ninguna regla se crea, extiende ni deroga; `BR-HUB-APP-003` y `BR-HUB-APP-016` se citan como contexto y quedan intactas.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
