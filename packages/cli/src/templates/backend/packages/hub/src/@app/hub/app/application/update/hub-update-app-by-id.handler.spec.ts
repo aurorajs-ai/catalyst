@@ -1,5 +1,6 @@
 // SYNTHESIZED — first test for HubUpdateAppByIdHandler.
 // Reconcile when additional real handler tests land in catalyst.
+import { ForbiddenException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 
@@ -72,11 +73,9 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
   it('(sec-2) strips legacy `include` from constraint on every service call', async () => {
     findByIdService.main.mockResolvedValue({ id: APP_ID, code: 'c', name: 'n' });
 
-    await handler.main(
-      { id: APP_ID, name: 'Updated' },
-      { include: ['accounts'] } as never,
-      { timezone: 'UTC' },
-    );
+    await handler.main({ id: APP_ID, name: 'Updated' }, { include: ['accounts'] } as never, {
+      timezone: 'UTC',
+    });
 
     const constraints = constraintsPassedToEveryService();
     expect(constraints).toHaveLength(3);
@@ -213,6 +212,26 @@ describe('HubUpdateAppByIdHandler — immutability strip', () => {
     // Response returns the persisted record (code/applicationId from DB, not from payload)
     expect(result.code).toBe('my-satellite');
     expect(result.applicationId).toBe(OAUTH_APP_ID);
+  });
+
+  // ── Security (close-hub-accounts-query-oracle): a reference to `accounts` is an
+  //    EXISTS oracle over IamAccount — rejected with a 403 before ANYTHING is read or written. ──
+  it('(oracle-1) rejects an accounts reference in constraint with 403 and calls no service', async () => {
+    const rejection = await handler
+      .main(
+        { id: APP_ID, name: 'Updated' },
+        { where: { 'accounts.email': { eq: 'user@example.test' } } } as never,
+        { timezone: 'UTC' },
+      )
+      .catch((error: unknown) => error);
+
+    expect(rejection).toBeInstanceOf(ForbiddenException);
+    expect((rejection as ForbiddenException).getResponse()).toMatchObject({
+      statusCode: 403,
+      params: { path: 'accounts.email', aggregate: 'HubApp' },
+    });
+    expect(findByIdService.main).not.toHaveBeenCalled();
+    expect(updateByIdService.main).not.toHaveBeenCalled();
   });
 
   it('lets other mutable fields pass through Obj.diff and reach the update service', async () => {
