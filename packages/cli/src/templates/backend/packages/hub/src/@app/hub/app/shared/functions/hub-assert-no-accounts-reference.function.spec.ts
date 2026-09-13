@@ -1,6 +1,14 @@
-import { QueryStatement } from '@aurorajs.dev/core-back';
+import {
+  DEFAULT_MAX_DEPTH,
+  LOGICAL_OPERATOR,
+  QueryDslError,
+  QueryDslValidator,
+  QueryStatement,
+} from '@aurorajs.dev/core-back';
 import { ForbiddenException } from '@nestjs/common';
 import { hubAssertNoAccountsReference } from './hub-assert-no-accounts-reference.function';
+
+type WhereClause = NonNullable<QueryStatement['where']>;
 
 /**
  * Coverage rows of design D2 (`close-hub-accounts-query-oracle`): every client reference to the
@@ -135,6 +143,42 @@ describe('hubAssertNoAccountsReference', () => {
         },
         'accounts.email',
       );
+    });
+  });
+
+  describe("depth-cap coupling with QueryDslValidator (the walker's one unguarded assumption)", () => {
+    /**
+     * Wraps `leaf` in `depth` nested `and` clauses. The innermost object — where `leaf`'s keys are
+     * actually walked/validated — lands at nesting depth `1 + depth` (root `where` starts at depth
+     * 1, matching `QueryDslValidator`'s own count in `query-dsl-validator.js`).
+     */
+    function nestAnd(leaf: WhereClause, depth: number): WhereClause {
+      return depth <= 0 ? leaf : { [LOGICAL_OPERATOR.AND]: [nestAnd(leaf, depth - 1)] };
+    }
+
+    // One `accounts` reference nested exactly DEFAULT_MAX_DEPTH `and` wrappers below the root: the
+    // innermost object is walked/validated at depth `1 + DEFAULT_MAX_DEPTH`, one past the cap both
+    // sides share.
+    const statement: QueryStatement = {
+      where: nestAnd(
+        { accounts: { email: { eq: 'past-the-cap@example.test' } } },
+        DEFAULT_MAX_DEPTH,
+      ),
+    };
+
+    it('does NOT throw from hubAssertNoAccountsReference — the walker gives up past its own depth cap', () => {
+      // Honest documentation of `assertWhereClause`'s early return: this is not a bug fixed here,
+      // it is the exact hole the next test proves is closed on the other side.
+      expect(() => hubAssertNoAccountsReference(structuredClone(statement))).not.toThrow();
+    });
+
+    it('IS rejected by the real QueryDslValidator — the assumption that makes the early return safe', () => {
+      // `DrizzleCriteria.implements()` calls `QueryDslValidator.validate(queryStatement ?? {})`
+      // with no `options`, so every request path validates against this same DEFAULT_MAX_DEPTH.
+      // If that default ever drifts from the walker's own cap, this statement would reach SQL
+      // translation with its `accounts` reference unrejected by either side, and no test would
+      // fail — this pins the coupling so one would.
+      expect(() => QueryDslValidator.validate(structuredClone(statement))).toThrow(QueryDslError);
     });
   });
 
