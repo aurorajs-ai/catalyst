@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-08 16:35'
-updated_date: '2026-09-13 14:12'
+updated_date: '2026-09-13 14:28'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -55,3 +55,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Consenso con el supervisor (2026-09-13), opción B mínima:
+1. Derogar HR-BRIDGES-001 y crear HR-BRIDGES-002 en cliter/harness-rules/bridges.md. Se conserva el núcleo (casos 1-4 y la aclaración de tools).
+2. Excepciones con nombre: E1 (un *.field-schema.ts de domain/ importa solo el domain/ de otro BC) y E2 (solo @config/drizzle/aurora-drizzle-schema.ts declara relaciones cruzadas e importa solo <bc>.relations). Supuesto: una sola base de datos.
+3. Sección de enforcement alineada 1:1 con backend/eslint.config.mjs: application/, infrastructure/ y domain/ (fuera de E1) + E1 + E2. Límite explícito: @app/<bc>/shared/** y @api/** no los revisa ESLint; no son exención y la regla no afirma que cumplan.
+4. Ciclo de vida mínimo: índices generados, fixture del hook afectado y las 5 rutas del espejo del packager. Sin punteros en otras 3 reglas, sin traducir la 001, sin tareas extra.
+5. Medida de base: la variante A (shared/ + @api/) da 20 hallazgos (16 DTO generados + 4 manuales). Quedan fuera de alcance y se reportan tal cual, sin falsear verde.
+Prosa nueva de la regla en inglés; claves de metadata y encabezados en español.
+<!-- SECTION:PLAN:END -->
