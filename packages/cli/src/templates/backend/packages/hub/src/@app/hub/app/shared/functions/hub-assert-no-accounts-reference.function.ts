@@ -29,8 +29,11 @@ function rejectPath(path: string): never {
 
 /**
  * Extends `path` along the first entry of a where subtree so the rejection names a column, not
- * just the relation: an object value is a segment, a logical operator is transparent, and an
- * operator key (scalar or array value) ends the path.
+ * just the relation: an object value is a segment, a logical operator is transparent, and any
+ * other value ends the path. The test is the SHAPE of the value, not membership in
+ * `WHERE_OPERATOR`, so an operand that is itself an object leaks its operator key into the
+ * reported path (`accounts.email.eq`). That operand is invalid input `QueryDslValidator` rejects,
+ * and the 403 fires either way, so the accuracy is not worth a second vocabulary here.
  */
 function describeReferencedPath(path: string, node: unknown, depth: number): string {
   if (depth > DEFAULT_MAX_DEPTH || !isClauseNode(node)) return path;
@@ -39,11 +42,7 @@ function describeReferencedPath(path: string, node: unknown, depth: number): str
   if (!firstEntry) return path;
 
   const [key, child] = firstEntry;
-  if (
-    key === LOGICAL_OPERATOR.AND ||
-    key === LOGICAL_OPERATOR.OR ||
-    key === LOGICAL_OPERATOR.NOT
-  ) {
+  if (key === LOGICAL_OPERATOR.AND || key === LOGICAL_OPERATOR.OR || key === LOGICAL_OPERATOR.NOT) {
     const firstClause = Array.isArray(child) ? child[0] : child;
     return describeReferencedPath(path, firstClause, depth + 1);
   }
@@ -62,12 +61,11 @@ function assertWhereClause(clause: unknown, depth: number): void {
   if (depth > DEFAULT_MAX_DEPTH || !isClauseNode(clause)) return;
 
   for (const [key, child] of Object.entries(clause)) {
-    if (key === LOGICAL_OPERATOR.AND || key === LOGICAL_OPERATOR.OR) {
-      const nestedClauses = Array.isArray(child) ? child : [child];
-      for (const nestedClause of nestedClauses) assertWhereClause(nestedClause, depth + 1);
-      continue;
-    }
-    if (key === LOGICAL_OPERATOR.NOT) {
+    if (
+      key === LOGICAL_OPERATOR.AND ||
+      key === LOGICAL_OPERATOR.OR ||
+      key === LOGICAL_OPERATOR.NOT
+    ) {
       const nestedClauses = Array.isArray(child) ? child : [child];
       for (const nestedClause of nestedClauses) assertWhereClause(nestedClause, depth + 1);
       continue;
