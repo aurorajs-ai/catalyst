@@ -1,10 +1,10 @@
 ---
 id: T-73
 title: Maquetar el formulario de dispositivo desde el esquema
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-13 22:29'
-updated_date: '2026-09-13 23:21'
+updated_date: '2026-09-13 23:27'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -173,5 +173,10 @@ El reintento parte de esa rama con el trabajo ya commiteado.
 created: 2026-09-13 23:21
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/182
+---
+
+created: 2026-09-13 23:27
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
