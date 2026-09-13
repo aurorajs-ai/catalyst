@@ -16,9 +16,11 @@ export class ProductionPlanningFindProductionCenterByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ProductionPlanningProductionCenter> {
-    return await this.repository.findById(id, {
+    const productionCenter = await this.repository.findById(id, {
       constraint,
       handlerMeta,
     });
+
+    return productionCenter;
   }
 }

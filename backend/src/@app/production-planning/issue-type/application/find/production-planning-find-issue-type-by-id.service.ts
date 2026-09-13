@@ -16,9 +16,11 @@ export class ProductionPlanningFindIssueTypeByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ProductionPlanningIssueType> {
-    return await this.repository.findById(id, {
+    const issueType = await this.repository.findById(id, {
       constraint,
       handlerMeta,
     });
+
+    return issueType;
   }
 }
