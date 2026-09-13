@@ -31,29 +31,6 @@ import { HubGetAppsAccountsHandler } from './application/get/hub-get-apps-accoun
 import { HubPaginateAppsAccountsHandler } from './application/paginate/hub-paginate-apps-accounts.handler';
 import { HubUpdateAppAccountByIdHandler } from './application/update/hub-update-app-account-by-id.handler';
 
-export const HubAppAccountHandlers = [
-  HubCreateAppAccountHandler,
-  HubCreateAppsAccountsHandler,
-  HubPaginateAppsAccountsHandler,
-  HubGetAppsAccountsHandler,
-  HubFindAppAccountByIdHandler,
-  HubFindAppAccountHandler,
-  HubUpdateAppAccountByIdHandler,
-  HubDeleteAppAccountByIdHandler,
-  HubDeleteAppsAccountsHandler,
-];
-
-export const HubAppAccountServices = [
-  HubCreateAppAccountService,
-  HubCreateAppsAccountsService,
-  HubPaginateAppsAccountsService,
-  HubGetAppsAccountsService,
-  HubFindAppAccountService,
-  HubFindAppAccountByIdService,
-  HubUpdateAppAccountByIdService,
-  HubDeleteAppAccountByIdService,
-  HubDeleteAppsAccountsService,
-];
 // 5 - export services
 export {
   HubCreateAppAccountService,
@@ -80,3 +57,26 @@ export {
   HubUpdateAppAccountByIdHandler,
 };
 
+export const HubAppAccountHandlers = [
+  HubCreateAppAccountHandler,
+  HubCreateAppsAccountsHandler,
+  HubPaginateAppsAccountsHandler,
+  HubGetAppsAccountsHandler,
+  HubFindAppAccountByIdHandler,
+  HubFindAppAccountHandler,
+  HubUpdateAppAccountByIdHandler,
+  HubDeleteAppAccountByIdHandler,
+  HubDeleteAppsAccountsHandler,
+];
+
+export const HubAppAccountServices = [
+  HubCreateAppAccountService,
+  HubCreateAppsAccountsService,
+  HubPaginateAppsAccountsService,
+  HubGetAppsAccountsService,
+  HubFindAppAccountService,
+  HubFindAppAccountByIdService,
+  HubUpdateAppAccountByIdService,
+  HubDeleteAppAccountByIdService,
+  HubDeleteAppsAccountsService,
+];

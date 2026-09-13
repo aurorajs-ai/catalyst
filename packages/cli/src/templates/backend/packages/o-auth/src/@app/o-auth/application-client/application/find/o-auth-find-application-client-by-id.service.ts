@@ -17,7 +17,7 @@ export class OAuthFindApplicationClientByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<OAuthApplicationClient> {
-    return await this.repository.findById(undefined, {
+    const applicationClient = await this.repository.findById(undefined, {
       constraint,
       handlerMeta,
       findArguments: {
@@ -25,5 +25,7 @@ export class OAuthFindApplicationClientByIdService {
         clientId: clientId,
       },
     });
+
+    return applicationClient;
   }
 }

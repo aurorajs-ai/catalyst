@@ -17,7 +17,7 @@ export class HubFindAppAccountByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<HubAppAccount> {
-    return await this.repository.findById(undefined, {
+    const appAccount = await this.repository.findById(undefined, {
       constraint,
       handlerMeta,
       findArguments: {
@@ -25,5 +25,7 @@ export class HubFindAppAccountByIdService {
         accountId: accountId,
       },
     });
+
+    return appAccount;
   }
 }

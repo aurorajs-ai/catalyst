@@ -35,33 +35,6 @@ import { IamPaginateTenantsHandler } from './application/paginate/iam-paginate-t
 import { IamUpdateTenantByIdHandler } from './application/update/iam-update-tenant-by-id.handler';
 import { IamUpdateTenantsHandler } from './application/update/iam-update-tenants.handler';
 
-export const IamTenantHandlers = [
-  IamCreateTenantHandler,
-  IamCreateTenantsHandler,
-  IamPaginateTenantsHandler,
-  IamGetTenantsHandler,
-  IamFindTenantByIdHandler,
-  IamFindTenantHandler,
-  IamUpdateTenantByIdHandler,
-  IamUpdateTenantsHandler,
-  IamDeleteTenantByIdHandler,
-  IamDeleteTenantsHandler,
-  IamGetWithTenantConstraintTenantsHandler,
-  IamPaginateWithTenantConstraintTenantsHandler,
-];
-
-export const IamTenantServices = [
-  IamCreateTenantService,
-  IamCreateTenantsService,
-  IamPaginateTenantsService,
-  IamGetTenantsService,
-  IamFindTenantService,
-  IamFindTenantByIdService,
-  IamUpdateTenantByIdService,
-  IamUpdateTenantsService,
-  IamDeleteTenantByIdService,
-  IamDeleteTenantsService,
-];
 // 5 - export services
 export {
   IamCreateTenantService,
@@ -92,3 +65,30 @@ export {
   IamUpdateTenantsHandler,
 };
 
+export const IamTenantHandlers = [
+  IamCreateTenantHandler,
+  IamCreateTenantsHandler,
+  IamPaginateTenantsHandler,
+  IamGetTenantsHandler,
+  IamFindTenantByIdHandler,
+  IamFindTenantHandler,
+  IamUpdateTenantByIdHandler,
+  IamUpdateTenantsHandler,
+  IamDeleteTenantByIdHandler,
+  IamDeleteTenantsHandler,
+  IamGetWithTenantConstraintTenantsHandler,
+  IamPaginateWithTenantConstraintTenantsHandler,
+];
+
+export const IamTenantServices = [
+  IamCreateTenantService,
+  IamCreateTenantsService,
+  IamPaginateTenantsService,
+  IamGetTenantsService,
+  IamFindTenantService,
+  IamFindTenantByIdService,
+  IamUpdateTenantByIdService,
+  IamUpdateTenantsService,
+  IamDeleteTenantByIdService,
+  IamDeleteTenantsService,
+];

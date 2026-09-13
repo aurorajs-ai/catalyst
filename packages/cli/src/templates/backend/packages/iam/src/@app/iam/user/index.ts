@@ -39,37 +39,6 @@ import { IamResetPasswordUserHandler } from './application/reset-password/iam-re
 import { IamUpdateUserByIdHandler } from './application/update/iam-update-user-by-id.handler';
 import { IamUpdateUsersHandler } from './application/update/iam-update-users.handler';
 
-export const IamUserHandlers = [
-  IamCreateUserHandler,
-  IamCountUserHandler,
-  IamPaginateUsersHandler,
-  IamGetUsersHandler,
-  IamFindUserByIdHandler,
-  IamFindUserHandler,
-  IamUpdateUserByIdHandler,
-  IamUpdateUsersHandler,
-  IamDeleteUserByIdHandler,
-  IamDeleteUsersHandler,
-  IamForgotPasswordUserHandler,
-  IamResetPasswordUserHandler,
-];
-
-export const IamUserServices = [
-  IamCreateUserService,
-  IamCreateUsersService,
-  IamPaginateUsersService,
-  IamGetUsersService,
-  IamFindUserService,
-  IamFindUserByIdService,
-  /* #region customizations */
-  IamFindUserByUsernamePasswordService,
-  /* #endregion customizations */
-  IamCountUserService,
-  IamUpdateUserByIdService,
-  IamUpdateUsersService,
-  IamDeleteUserByIdService,
-  IamDeleteUsersService,
-];
 // 5 - export services
 export {
   IamCountUserService,
@@ -105,3 +74,34 @@ export {
   IamUpdateUsersHandler,
 };
 
+export const IamUserHandlers = [
+  IamCreateUserHandler,
+  IamCountUserHandler,
+  IamPaginateUsersHandler,
+  IamGetUsersHandler,
+  IamFindUserByIdHandler,
+  IamFindUserHandler,
+  IamUpdateUserByIdHandler,
+  IamUpdateUsersHandler,
+  IamDeleteUserByIdHandler,
+  IamDeleteUsersHandler,
+  IamForgotPasswordUserHandler,
+  IamResetPasswordUserHandler,
+];
+
+export const IamUserServices = [
+  IamCreateUserService,
+  IamCreateUsersService,
+  IamPaginateUsersService,
+  IamGetUsersService,
+  IamFindUserService,
+  IamFindUserByIdService,
+  /* #region customizations */
+  IamFindUserByUsernamePasswordService,
+  /* #endregion customizations */
+  IamCountUserService,
+  IamUpdateUserByIdService,
+  IamUpdateUsersService,
+  IamDeleteUserByIdService,
+  IamDeleteUsersService,
+];

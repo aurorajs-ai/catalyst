@@ -29,26 +29,16 @@ input IamUpdateRolesAccountsInput {
   accountId: ID
 }
 type Query {
-  iamFindRoleAccount(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): IamRoleAccount
+  iamFindRoleAccount(query: QueryStatementInput, constraint: QueryStatementInput): IamRoleAccount
 
-  iamFindRoleAccountById(
-    roleId: ID
-    accountId: ID
-    constraint: QueryStatementInput
-  ): IamRoleAccount
+  iamFindRoleAccountById(roleId: ID, accountId: ID, constraint: QueryStatementInput): IamRoleAccount
 
   iamGetRolesAccounts(
     query: QueryStatementInput
     constraint: QueryStatementInput
   ): [IamRoleAccount]!
 
-  iamPaginateRolesAccounts(
-    query: QueryStatementInput
-    constraint: QueryStatementInput
-  ): Pagination!
+  iamPaginateRolesAccounts(query: QueryStatementInput, constraint: QueryStatementInput): Pagination!
 }
 
 type Mutation {

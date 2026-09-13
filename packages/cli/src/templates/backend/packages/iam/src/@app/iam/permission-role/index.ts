@@ -33,31 +33,6 @@ import { IamPaginatePermissionsRolesHandler } from './application/paginate/iam-p
 import { IamUpdatePermissionRoleByIdHandler } from './application/update/iam-update-permission-role-by-id.handler';
 import { IamUpdatePermissionsRolesHandler } from './application/update/iam-update-permissions-roles.handler';
 
-export const IamPermissionRoleHandlers = [
-  IamCreatePermissionRoleHandler,
-  IamCreatePermissionsRolesHandler,
-  IamPaginatePermissionsRolesHandler,
-  IamGetPermissionsRolesHandler,
-  IamFindPermissionRoleByIdHandler,
-  IamFindPermissionRoleHandler,
-  IamUpdatePermissionRoleByIdHandler,
-  IamUpdatePermissionsRolesHandler,
-  IamDeletePermissionRoleByIdHandler,
-  IamDeletePermissionsRolesHandler,
-];
-
-export const IamPermissionRoleServices = [
-  IamCreatePermissionRoleService,
-  IamCreatePermissionsRolesService,
-  IamPaginatePermissionsRolesService,
-  IamGetPermissionsRolesService,
-  IamFindPermissionRoleService,
-  IamFindPermissionRoleByIdService,
-  IamUpdatePermissionRoleByIdService,
-  IamUpdatePermissionsRolesService,
-  IamDeletePermissionRoleByIdService,
-  IamDeletePermissionsRolesService,
-];
 // 5 - export services
 export {
   IamCreatePermissionRoleService,
@@ -86,3 +61,28 @@ export {
   IamUpdatePermissionsRolesHandler,
 };
 
+export const IamPermissionRoleHandlers = [
+  IamCreatePermissionRoleHandler,
+  IamCreatePermissionsRolesHandler,
+  IamPaginatePermissionsRolesHandler,
+  IamGetPermissionsRolesHandler,
+  IamFindPermissionRoleByIdHandler,
+  IamFindPermissionRoleHandler,
+  IamUpdatePermissionRoleByIdHandler,
+  IamUpdatePermissionsRolesHandler,
+  IamDeletePermissionRoleByIdHandler,
+  IamDeletePermissionsRolesHandler,
+];
+
+export const IamPermissionRoleServices = [
+  IamCreatePermissionRoleService,
+  IamCreatePermissionsRolesService,
+  IamPaginatePermissionsRolesService,
+  IamGetPermissionsRolesService,
+  IamFindPermissionRoleService,
+  IamFindPermissionRoleByIdService,
+  IamUpdatePermissionRoleByIdService,
+  IamUpdatePermissionsRolesService,
+  IamDeletePermissionRoleByIdService,
+  IamDeletePermissionsRolesService,
+];
