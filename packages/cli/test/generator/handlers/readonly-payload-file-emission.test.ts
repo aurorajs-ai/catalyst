@@ -95,7 +95,7 @@ describe('non-editable-field-codegen — payload-types file-tree emission gate (
           enumOptions: ['PENDING', 'DONE'],
           name: 'status',
           nullable: false,
-          readonly: true,
+          readOnly: true,
           type: 'enum',
         },
       ],

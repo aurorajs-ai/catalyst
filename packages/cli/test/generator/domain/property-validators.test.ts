@@ -27,14 +27,22 @@ describe('property-validators', () => {
       expect(getValidators(prop)).to.deep.equal([]);
     });
 
-    it('returns empty array for a readonly non-nullable property (defense in depth, non-editable-field-codegen)', () => {
-      const prop = makeProperty({ nullable: false, readonly: true });
+    it('returns empty array for a readOnly non-nullable property (defense in depth, non-editable-field-codegen)', () => {
+      const prop = makeProperty({ nullable: false, readOnly: true });
       expect(getValidators(prop)).to.deep.equal([]);
     });
 
-    it('returns empty array for a readonly property with maxLength (defense in depth)', () => {
-      const prop = makeProperty({ maxLength: 36, nullable: false, readonly: true, type: 'varchar' });
+    it('returns empty array for a readOnly property with maxLength (defense in depth)', () => {
+      const prop = makeProperty({ maxLength: 36, nullable: false, readOnly: true, type: 'varchar' });
       expect(getValidators(prop)).to.deep.equal([]);
+    });
+
+    it('returns the FULL validator list for a createOnly non-nullable property (add-create-only-property-semantics)', () => {
+      const prop = makeProperty({ createOnly: true, maxLength: 36, nullable: false, type: 'varchar' });
+      expect(getValidators(prop)).to.deep.equal([
+        'Validators.required',
+        'Validators.maxLength(36)',
+      ]);
     });
 
     it('adds Validators.required for non-nullable non-boolean property', () => {
@@ -180,14 +188,22 @@ describe('property-validators', () => {
       expect(getSignalFormValidators(prop)).to.deep.equal([]);
     });
 
-    it('returns empty array for a readonly non-nullable property (defense in depth, non-editable-field-codegen)', () => {
-      const prop = makeProperty({ nullable: false, readonly: true });
+    it('returns empty array for a readOnly non-nullable property (defense in depth, non-editable-field-codegen)', () => {
+      const prop = makeProperty({ nullable: false, readOnly: true });
       expect(getSignalFormValidators(prop)).to.deep.equal([]);
     });
 
-    it('returns empty array for a readonly property with maxLength (defense in depth)', () => {
-      const prop = makeProperty({ maxLength: 36, nullable: false, readonly: true, type: 'varchar' });
+    it('returns empty array for a readOnly property with maxLength (defense in depth)', () => {
+      const prop = makeProperty({ maxLength: 36, nullable: false, readOnly: true, type: 'varchar' });
       expect(getSignalFormValidators(prop)).to.deep.equal([]);
+    });
+
+    it('returns the FULL validator list for a createOnly non-nullable property (add-create-only-property-semantics)', () => {
+      const prop = makeProperty({ createOnly: true, maxLength: 36, nullable: false, type: 'varchar' });
+      expect(getSignalFormValidators(prop)).to.deep.equal([
+        'required(path)',
+        'maxLength(path, 36)',
+      ]);
     });
 
     it('emits required(path) for non-nullable non-boolean property', () => {

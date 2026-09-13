@@ -39,7 +39,7 @@ export function loadSchema(
   const raw = fs.readFileSync(yamlPath, 'utf8');
   const parsed = YAML.parse(raw) as Record<string, unknown>;
 
-  validateSchema(parsed);
+  validateSchema(parsed, yamlPath);
 
   return addDefaults(parsed as unknown as ModuleDefinitionSchema);
 }
@@ -80,7 +80,7 @@ export function parseBoundedContextModule(input: string): {
   return { boundedContextName, moduleName };
 }
 
-function validateSchema(obj: Record<string, unknown>): void {
+function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
   const required: Array<[string, string]> = [
     ['boundedContextName', 'string'],
     ['moduleName', 'string'],
@@ -105,6 +105,101 @@ function validateSchema(obj: Record<string, unknown>): void {
     obj.boundedContextName as string,
     obj.moduleName as string,
   );
+  validateAndNormalizePropertyFlags(
+    obj.aggregateProperties as Record<string, unknown>[] | undefined,
+    obj.aggregateName as string,
+    obj.boundedContextName as string,
+    obj.moduleName as string,
+    obj.excludedOperations,
+    yamlPath,
+  );
+}
+
+/**
+ * Validates and NORMALIZES the `readOnly` / `createOnly` property flags
+ * in-place on the raw parsed YAML object, before it is cast to
+ * `ModuleDefinitionSchema` (add-create-only-property-semantics):
+ *
+ * - a property declaring the deprecated `readonly` spelling and not the
+ *   canonical `readOnly` is normalized to `readOnly` in-memory, and emits
+ *   exactly ONE deprecation warning naming the file, the property and the
+ *   remedy — downstream of this function nothing reads `readonly`;
+ * - a property declaring BOTH spellings, or both `readOnly` and `createOnly`,
+ *   fails the load naming the file and the property (guessing a winner would
+ *   silently change the author's declared contract — design D5);
+ * - a property declaring `createOnly` on an aggregate that does not exclude
+ *   `upsert` fails the load naming the aggregate, the property and the
+ *   remedy (design D6): the generated upsert handler types its payload with
+ *   the update-by-id input, which no longer carries the field.
+ *
+ * Recurses into a many-to-many property's pivot `aggregateProperties`,
+ * carrying the PIVOT's own identity (aggregateName/boundedContextName/
+ * moduleName/excludedOperations) — a pivot is its own generated module, so
+ * its `createOnly` + `upsert` check is against its own exclusions, not the
+ * owning aggregate's.
+ */
+function validateAndNormalizePropertyFlags(
+  properties: Record<string, unknown>[] | undefined,
+  aggregateName: string,
+  boundedContextName: string,
+  moduleName: string,
+  excludedOperations: unknown,
+  yamlPath: string,
+): void {
+  if (!Array.isArray(properties)) return;
+
+  const excluded = Array.isArray(excludedOperations) ? (excludedOperations as string[]) : [];
+
+  for (const raw of properties) {
+    const propertyPath = `${boundedContextName}/${moduleName}.${String(raw.name)}`;
+
+    const hasCanonicalReadOnly = raw.readOnly !== undefined;
+    const hasDeprecatedReadonly = raw.readonly !== undefined;
+
+    if (hasCanonicalReadOnly && hasDeprecatedReadonly) {
+      throw new Error(
+        `YAML schema error in "${yamlPath}": property "${propertyPath}" declares BOTH "readOnly" and the deprecated "readonly". Declare only "readOnly".`,
+      );
+    }
+
+    if (hasDeprecatedReadonly && !hasCanonicalReadOnly) {
+      raw.readOnly = raw.readonly;
+      delete raw.readonly;
+      console.warn(
+        `${yamlPath}: property "${propertyPath}" uses the deprecated "readonly" key — rename it to ` +
+          `"readOnly" in the YAML. "readonly" is removed in the next major of @aurorajs.dev/catalyst.`,
+      );
+    }
+
+    if (raw.readOnly === true && raw.createOnly === true) {
+      throw new Error(
+        `YAML schema error in "${yamlPath}": property "${propertyPath}" declares BOTH "readOnly" and ` +
+          `"createOnly". They are mutually exclusive — declare only one.`,
+      );
+    }
+
+    if (raw.createOnly === true && !excluded.includes('upsert')) {
+      throw new Error(
+        `YAML schema error in "${yamlPath}": aggregate "${aggregateName}" property "${propertyPath}" ` +
+          `declares "createOnly" but does not exclude "upsert" in "excludedOperations". The generated ` +
+          `upsert handler cannot populate this field once it is removed from the update-by-id input. ` +
+          `Remedy: add "upsert" to excludedOperations, or drop the createOnly flag.`,
+      );
+    }
+
+    const relationship = raw.relationship as Record<string, unknown> | undefined;
+    const pivot = relationship?.pivot as Record<string, unknown> | undefined;
+    if (Array.isArray(pivot?.aggregateProperties)) {
+      validateAndNormalizePropertyFlags(
+        pivot.aggregateProperties as Record<string, unknown>[],
+        String(pivot.aggregateName ?? aggregateName),
+        String(pivot.boundedContextName ?? boundedContextName),
+        String(pivot.moduleName ?? moduleName),
+        pivot.excludedOperations,
+        yamlPath,
+      );
+    }
+  }
 }
 
 /** Actionable, load-time rejection of an unrecognized `type` value — see `VALID_PROPERTY_TYPES`. */

@@ -338,47 +338,69 @@ describe('property-filters', () => {
       });
     });
 
-    describe('getFormDetailFieldsProperties — readonly exclusion (non-editable-field-codegen)', () => {
-      it('excludes a readonly property from the RENDER pass', () => {
+    describe('getFormDetailFieldsProperties — readOnly exclusion (non-editable-field-codegen)', () => {
+      it('excludes a readOnly property from the RENDER pass', () => {
         const props: Property[] = [
           makeProperty({ name: 'name', nullable: false, type: 'varchar' }),
           makeProperty({
             enumOptions: ['PENDING', 'DONE'],
             name: 'status',
             nullable: false,
-            readonly: true,
+            readOnly: true,
             type: 'enum',
           }),
         ];
         expect(getFormDetailFieldsProperties(props).map((p) => p.name)).to.deep.equal(['name']);
       });
 
-      it('computes a visible field count of 4 for 7 form-eligible properties of which 3 are readonly', () => {
+      it('computes a visible field count of 4 for 7 form-eligible properties of which 3 are readOnly', () => {
         const props: Property[] = [
           makeProperty({ name: 'a', type: 'varchar' }),
           makeProperty({ name: 'b', type: 'varchar' }),
           makeProperty({ name: 'c', type: 'varchar' }),
           makeProperty({ name: 'd', type: 'varchar' }),
-          makeProperty({ name: 'e', readonly: true, type: 'varchar' }),
-          makeProperty({ name: 'f', readonly: true, type: 'varchar' }),
-          makeProperty({ name: 'g', readonly: true, type: 'varchar' }),
+          makeProperty({ name: 'e', readOnly: true, type: 'varchar' }),
+          makeProperty({ name: 'f', readOnly: true, type: 'varchar' }),
+          makeProperty({ name: 'g', readOnly: true, type: 'varchar' }),
         ];
         expect(getFormDetailFieldsProperties(props)).to.have.lengthOf(4);
       });
+
+      it('does NOT exclude a createOnly property from the RENDER pass (add-create-only-property-semantics)', () => {
+        const props: Property[] = [
+          makeProperty({ name: 'name', nullable: false, type: 'varchar' }),
+          makeProperty({
+            createOnly: true,
+            length: 36,
+            name: 'code',
+            nullable: false,
+            type: 'varchar',
+          }),
+        ];
+        expect(getFormDetailFieldsProperties(props).map((p) => p.name)).to.deep.equal(['name', 'code']);
+      });
     });
 
-    describe('getFormGroupFieldsProperties — readonly exclusion (non-editable-field-codegen)', () => {
-      it('excludes a readonly property from the MODEL pass (type, default and validators all derive from this list)', () => {
+    describe('getFormGroupFieldsProperties — readOnly exclusion (non-editable-field-codegen)', () => {
+      it('excludes a readOnly property from the MODEL pass (type, default and validators all derive from this list)', () => {
         const props: Property[] = [
-          makeProperty({ length: 36, name: 'code', nullable: false, readonly: true, type: 'varchar' }),
+          makeProperty({ length: 36, name: 'code', nullable: false, readOnly: true, type: 'varchar' }),
           makeProperty({ name: 'name', nullable: false, type: 'varchar' }),
         ];
         expect(getFormGroupFieldsProperties(props).map((p) => p.name)).to.deep.equal(['name']);
       });
 
-      it('keeps a non-readonly property in the MODEL pass', () => {
+      it('keeps a non-readOnly property in the MODEL pass', () => {
         const props: Property[] = [makeProperty({ name: 'name', nullable: false, type: 'varchar' })];
         expect(getFormGroupFieldsProperties(props).map((p) => p.name)).to.deep.equal(['name']);
+      });
+
+      it('does NOT exclude a createOnly property from the MODEL pass (add-create-only-property-semantics)', () => {
+        const props: Property[] = [
+          makeProperty({ createOnly: true, length: 36, name: 'code', nullable: false, type: 'varchar' }),
+          makeProperty({ name: 'name', nullable: false, type: 'varchar' }),
+        ];
+        expect(getFormGroupFieldsProperties(props).map((p) => p.name)).to.deep.equal(['code', 'name']);
       });
     });
 

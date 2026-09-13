@@ -968,4 +968,139 @@ describe('schema-loader', () => {
       }
     });
   });
+
+  describe('readOnly / createOnly property flags (add-create-only-property-semantics)', () => {
+    let tempDir: string;
+    let originalWarn: typeof console.warn;
+    let warnCalls: unknown[][];
+
+    beforeEach(() => {
+      tempDir = join(tmpdir(), `aurora-schema-${Date.now()}-${Math.random()}`);
+      mkdirSync(tempDir, { recursive: true });
+      originalWarn = console.warn;
+      warnCalls = [];
+      console.warn = (...args: unknown[]) => {
+        warnCalls.push(args);
+      };
+    });
+
+    afterEach(() => {
+      rmSync(tempDir, { force: true, recursive: true });
+      console.warn = originalWarn;
+    });
+
+    function writeAndLoad(
+      properties: unknown[],
+      overrides: Record<string, unknown> = {},
+    ): ModuleDefinitionSchema {
+      const schemaDir = join(tempDir, 'cliter', 'iam');
+      mkdirSync(schemaDir, { recursive: true });
+      writeFileSync(
+        join(schemaDir, 'user.aurora.yaml'),
+        YAML.stringify({
+          ...validSchema,
+          ...overrides,
+          aggregateProperties: properties,
+        }),
+        'utf8',
+      );
+      return loadSchema('iam', 'user', tempDir);
+    }
+
+    it('normalizes a deprecated "readonly: true" property to "readOnly" and warns once naming file and property', () => {
+      const result = writeAndLoad([
+        { name: 'status', nullable: false, readonly: true, type: 'varchar' },
+      ]);
+
+      const status = result.aggregateProperties[0] as unknown as Record<string, unknown>;
+      expect(status.readOnly).to.equal(true);
+      expect(status.readonly).to.be.undefined;
+      expect(warnCalls).to.have.lengthOf(1);
+      const [message] = warnCalls[0] as [string];
+      expect(message).to.include('user.aurora.yaml');
+      expect(message).to.include('status');
+      expect(message).to.include('readOnly');
+    });
+
+    it('loads a "readOnly: true" property with no warning at all', () => {
+      writeAndLoad([{ name: 'status', nullable: false, readOnly: true, type: 'varchar' }]);
+
+      expect(warnCalls).to.have.lengthOf(0);
+    });
+
+    it('fails to load when a property declares BOTH "readOnly" and "readonly", naming file and property, writing nothing', () => {
+      try {
+        writeAndLoad([
+          { name: 'status', nullable: false, readOnly: true, readonly: true, type: 'varchar' },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        expect((error as Error).message).to.include('user.aurora.yaml');
+        expect((error as Error).message).to.include('status');
+      }
+    });
+
+    it('fails to load when a property declares BOTH "readOnly" and "createOnly", naming file and property, writing nothing', () => {
+      try {
+        writeAndLoad([
+          {
+            createOnly: true,
+            name: 'code',
+            nullable: false,
+            readOnly: true,
+            type: 'varchar',
+          },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        expect((error as Error).message).to.include('user.aurora.yaml');
+        expect((error as Error).message).to.include('code');
+      }
+    });
+
+    it('loads fine when "readOnly" and "createOnly" are declared on DIFFERENT properties', () => {
+      const result = writeAndLoad(
+        [
+          { name: 'status', nullable: false, readOnly: true, type: 'varchar' },
+          { createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' },
+        ],
+        { excludedOperations: ['upsert'] },
+      );
+
+      expect((result.aggregateProperties[0] as unknown as Record<string, unknown>).readOnly).to.equal(true);
+      expect((result.aggregateProperties[1] as unknown as Record<string, unknown>).createOnly).to.equal(true);
+    });
+
+    it('refuses generation when an aggregate declares createOnly and does not exclude upsert, naming the aggregate, the property and the remedy', () => {
+      try {
+        writeAndLoad([
+          { createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('code');
+        expect(message).to.include('excludedOperations');
+        expect(message).to.include('upsert');
+      }
+    });
+
+    it('generates normally when the same aggregate excludes upsert', () => {
+      const result = writeAndLoad(
+        [{ createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' }],
+        { excludedOperations: ['upsert'] },
+      );
+
+      expect(
+        (result.aggregateProperties[0] as unknown as Record<string, unknown>).createOnly,
+      ).to.equal(true);
+    });
+
+    it('is unaffected when the aggregate declares no createOnly property and does not exclude upsert', () => {
+      const result = writeAndLoad([{ name: 'name', nullable: true, type: 'varchar' }]);
+
+      expect(result.excludedOperations).to.deep.equal([]);
+    });
+  });
 });

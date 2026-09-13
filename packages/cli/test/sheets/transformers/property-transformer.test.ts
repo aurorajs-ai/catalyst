@@ -29,10 +29,10 @@ describe('property-transformer', () => {
       }
     });
 
-    it('writes readonly and unsigned as checkmarks', () => {
+    it('writes readOnly and unsigned as checkmarks', () => {
       const row = propertyToSheetRow({
         name: 'code',
-        readonly: true,
+        readOnly: true,
         type: 'varchar',
         unsigned: true,
       });
@@ -69,7 +69,7 @@ describe('property-transformer', () => {
           unsigned: CHECKMARK,
         }),
       );
-      expect(prop.readonly).to.equal(true);
+      expect(prop.readOnly).to.equal(true);
       expect(prop.unsigned).to.equal(true);
       expect(prop.indexName).to.equal('production_order_code_uq');
       expect(prop.indexFields).to.deep.equal(['tenantId', 'code']);
@@ -77,10 +77,36 @@ describe('property-transformer', () => {
 
     it('omits the four keys when the cells are empty', () => {
       const prop = sheetRowToProperty(makeRow({ name: 'code', type: 'varchar' }));
-      expect(prop.readonly).to.equal(undefined);
+      expect(prop.readOnly).to.equal(undefined);
       expect(prop.unsigned).to.equal(undefined);
       expect(prop.indexName).to.equal(undefined);
       expect(prop.indexFields).to.equal(undefined);
+    });
+
+    it('declares a createOnly column (add-create-only-property-semantics)', () => {
+      expect(PROPERTY_HEADERS).to.include('createOnly');
+    });
+
+    it('writes createOnly as a checkmark', () => {
+      const row = propertyToSheetRow({ createOnly: true, name: 'code', type: 'varchar' });
+      expect(row.createOnly).to.equal(CHECKMARK);
+    });
+
+    it('leaves createOnly empty when absent', () => {
+      const row = propertyToSheetRow({ name: 'code', type: 'varchar' });
+      expect(row.createOnly).to.equal('');
+    });
+
+    it('reads createOnly back from a row', () => {
+      const prop = sheetRowToProperty(
+        makeRow({ createOnly: CHECKMARK, name: 'code', type: 'varchar' }),
+      );
+      expect(prop.createOnly).to.equal(true);
+    });
+
+    it('omits createOnly when the cell is empty', () => {
+      const prop = sheetRowToProperty(makeRow({ name: 'code', type: 'varchar' }));
+      expect(prop.createOnly).to.equal(undefined);
     });
 
     // An array of enums needs no column of its own: `type` says array, `subtype`
@@ -301,12 +327,12 @@ describe('property-transformer', () => {
         indexName: 'production_order_code_uq',
         name: 'code',
         nullable: false,
-        readonly: true,
+        readOnly: true,
         type: 'varchar',
         unsigned: true,
       };
       const back = sheetRowToProperty(propertyToSheetRow(prop));
-      expect(back.readonly).to.equal(true);
+      expect(back.readOnly).to.equal(true);
       expect(back.unsigned).to.equal(true);
       expect(back.indexName).to.equal(prop.indexName);
       expect(back.indexFields).to.deep.equal(prop.indexFields);

@@ -28,8 +28,11 @@ export const isNullable = (p: Property): boolean =>
 export const isAutoIncrement = (p: Property): boolean =>
   Boolean(p.autoIncrement);
 
-export const isReadonly = (p: Property): boolean =>
-  Boolean(p.readonly);
+export const isReadOnly = (p: Property): boolean =>
+  Boolean(p.readOnly);
+
+export const isCreateOnly = (p: Property): boolean =>
+  Boolean(p.createOnly);
 
 export const isI18n = (p: Property): boolean =>
   Boolean(p.isI18n);
