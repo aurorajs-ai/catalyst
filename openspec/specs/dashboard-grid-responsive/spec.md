@@ -1,3 +1,12 @@
+## Purpose
+
+This capability defines how the widget dashboard grid (Gridstack-driven) behaves as the viewport
+narrows: it reduces its column count at fixed breakpoints (12 columns at desktop, 6 at tablet, 1 at
+phone) instead of shrinking a fixed 12-column layout into unusable slivers. It measures those
+breakpoints against the grid's own rendered width rather than the browser window, so the reflow stays
+correct regardless of surrounding chrome such as an expanded sidebar, and it disables layout editing
+below desktop width so the persisted layout is always authored and saved in 12-column terms.
+
 ## Introduction
 
 The widget dashboard grid (Gridstack-driven) reflows responsively by reducing its column count at width breakpoints rather than shrinking a fixed 12-column layout into uselessness. This spec defines the breakpoint behavior (12 / 6 / 1 columns), the rule that breakpoints are measured against the grid's own width, and the gating of layout editing to desktop width so the persisted layout is always authored in 12-column terms.

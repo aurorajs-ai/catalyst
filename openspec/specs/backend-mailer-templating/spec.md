@@ -1,4 +1,16 @@
-## ADDED Requirements
+## Purpose
+
+This capability defines how the backend mailer renders transactional email templates: MJML markup
+compiled through NestJS's `MjmlAdapter`, using Handlebars only as the wrapped data-injection engine,
+with CSS inlining delegated entirely to MJML's own compiler. It exists to replace a standalone
+Handlebars template pipeline — which pulled in the abandoned, security-deprecated `handlebars-helpers`
+package for a rarely-used generic helper set — with a smaller, purpose-built pipeline that keeps the
+project's single custom i18n helper (`t`) and adds only the `mjml` dependency the adapter actually
+requires. The scope covers the adapter wiring in `@aurora/modules/mailer/`, the removal of the legacy
+dependency, and the presence of a base layout plus sample template so the pipeline is demonstrably
+exercised, while leaving the mailer's default-disabled boot behavior untouched.
+
+## Requirements
 
 ### Requirement: Mailer uses the MJML template adapter wrapping Handlebars
 

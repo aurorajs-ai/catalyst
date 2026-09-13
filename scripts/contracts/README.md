@@ -61,6 +61,11 @@ almost always belongs to one of the two sides it spans.
   `frontend/public/i18n/navigation/{en,es}.json`. Checks both directions: every thrown key resolves
   in both catalogs, and every catalog key is thrown by some class (an orphan key is dead copy). The
   count is pinned at seven on all three sides, so an eighth error without its copy fails.
+- `openspec-spec-headers.test.ts` — every `openspec/specs/<capability>/spec.md` carries the two
+  top-level sections the `openspec validate` CLI requires, `## Purpose` and `## Requirements`. The
+  `openspec` CLI is a global install (`pnpm add -g @fission-ai/openspec`), not a project dependency,
+  so no workflow here can run `openspec validate --all` itself — this static header check is the
+  only automated guard against a spec regressing on either section.
 
 ## CI path filter — read this before adding a test
 

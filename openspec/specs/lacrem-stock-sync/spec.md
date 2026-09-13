@@ -1,4 +1,14 @@
-## ADDED Requirements
+## Purpose
+
+Esta capability implementa la sincronización programada de cantidades de stock desde SAP hacia
+Lacrem: un cron configurable extrae los datos de stock de la vista analítica de SAP (autenticando
+con un token OAuth2 `client_credentials` cacheado), los transforma y agrega por centro y material,
+y los envía a la API de Lacrem mediante HTTP Basic. Cubre además las garantías operativas
+necesarias para ejecutarlo con seguridad en producción — reintentos con espera ante fallos, un
+advisory lock de PostgreSQL para que solo una instancia ejecute por disparo en despliegues
+multi-instancia, y la persistencia de cada intento a través de la capability `lacrem-shipment-log`.
+
+## Requirements
 
 ### Requirement: Sincronización programada de stock
 

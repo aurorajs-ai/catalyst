@@ -1,3 +1,17 @@
+## Purpose
+
+This capability lets each authenticated user personalize their own HUB dashboard by starring favorite
+applications and dragging cards into a personal order, independent of any administrative
+configuration. It is backed by a lazily-created `hub/app-account` pivot keyed by (`appId`, `accountId`)
+that the user's own `toggle-favorite`, `reorder-apps`, and `my-preferences` endpoints read and write
+exclusively for the caller's own account (resolved from `@CurrentAccount()`, never client-supplied),
+keeping this self-service surface fully separate from the permission-gated admin CRUD over the same
+pivot table. It exists as its own capability because per-user preference is a different concern from
+the HUB catalog itself: any authenticated user may use it regardless of whether they hold `hub.app.*`
+administrative permissions.
+
+## Requirements
+
 ### Requirement: Per-user app preference pivot
 
 The system SHALL persist per-user dashboard preferences as a `hub/app-account` pivot aggregate linking a `HubApp` to an `IamAccount`, with a composite primary key (`appId` + `accountId`), an `isFavorite` boolean (`nullable: false`, `defaultValue: false`), a nullable `sort` smallint holding the account's personal ordering, and `avoidConstraint: true` because `IamAccount` belongs to a different bounded context. A pivot row is created lazily on the account's first interaction (starring OR reordering) and represents that account's preference for that app.

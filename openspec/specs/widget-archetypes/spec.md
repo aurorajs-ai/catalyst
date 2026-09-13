@@ -1,3 +1,13 @@
+## Purpose
+
+Widget archetypes are the reusable rendering primitives (Stat, Chart, Table) that dashboard authors
+compose to display data without writing bespoke UI for each widget: every instance differs only by
+the configuration and data source it is given, never by a new component. This capability defines
+the contract those archetypes share — parameterization via config inputs, typed factories for
+compile-time-safe authoring, optional drill-down links to a source route, and a uniform refresh
+capability — so that adding a new dashboard widget is a matter of configuring an existing archetype
+rather than building a new one.
+
 ## Introduction
 
 Widget archetypes are reusable components that render different visualization types (Stat, Chart, Table) driven entirely by configuration and a pluggable data source. This spec defines the archetype system, how they are parameterized, how they render drill-down links, and how they support refresh.
