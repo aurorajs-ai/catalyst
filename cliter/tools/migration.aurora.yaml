@@ -49,13 +49,13 @@ aggregateProperties:
   - name: upScript
     type: text
     nullable: true
-    readonly: true
+    readOnly: true
     description: |
       SQL or script content for applying the migration (forward). NULL if not yet defined. Contains the commands to upgrade the database schema or data. Unlimited length for complex migrations. Seeder-only: not writable via the CRUD API (security hardening SR-1.1).
   - name: downScript
     type: text
     nullable: true
-    readonly: true
+    readOnly: true
     description: |
       SQL or script content for reverting the migration (rollback). NULL if not yet defined. Contains the commands to rollback changes made by upScript. Essential for safe migration rollbacks. Seeder-only: not writable via the CRUD API (security hardening SR-1.1).
   - name: executionOrder

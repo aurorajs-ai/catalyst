@@ -75,14 +75,14 @@ aggregateProperties:
     type: varchar
     maxLength: 64
     index: unique
-    readonly: true
+    readOnly: true
     nullable: false
     description: "Invoice number composed of the prefix, a zero-padded ten-digit sequential value and the month and year of the billed period. Read-only: assigned by the backend from a sequence, no client can supply or change it."
   - name: idempotencyKey
     type: varchar
     maxLength: 128
     index: unique
-    readonly: true
+    readOnly: true
     nullable: false
     description: "Synthetic key computed as the run id, the customer id and the period joined together, enforcing at most one invoice per that combination so a relaunch of the same customer job never duplicates it. Read-only: computed by the backend alone."
   - name: netTotal
@@ -91,7 +91,7 @@ aggregateProperties:
       - 12
       - 2
     nullable: false
-    readonly: true
+    readOnly: true
     description: "Sum of the invoice's lines before tax. Read-only: computed and written by the backend from the calculator's draft."
   - name: taxTotal
     type: decimal
@@ -99,7 +99,7 @@ aggregateProperties:
       - 12
       - 2
     nullable: false
-    readonly: true
+    readOnly: true
     description: "Total tax amount of the invoice. Read-only: computed and written by the backend from the calculator's draft."
   - name: grossTotal
     type: decimal
@@ -107,13 +107,13 @@ aggregateProperties:
       - 12
       - 2
     nullable: false
-    readonly: true
+    readOnly: true
     description: "Total amount of the invoice including tax. Read-only: computed and written by the backend from the calculator's draft."
   - name: toRefund
     type: boolean
     nullable: false
     defaultValue: false
-    readonly: true
+    readOnly: true
     description: "Set when the invoice's total is negative. A refund-flagged invoice keeps its series and number but is excluded from its run's remittance. Read-only: set by the backend from the calculator's draft."
   - name: remittanceId
     type: id

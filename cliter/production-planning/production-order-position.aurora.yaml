@@ -53,7 +53,7 @@ aggregateProperties:
     nullable: false
     defaultValue: PENDING
     index: index
-    readonly: true
+    readOnly: true
     description: |
       Current workflow status of the production order position. PENDING: Initial state, awaiting resource allocation. IN_PROGRESS: Currently being manufactured. ON_HOLD: Temporarily paused due to issues or resource constraints. DONE: Production completed for this batch. Note: Position status is a subset of header status; provisioning and cancellation are managed at parent order level.
   - name: code
@@ -61,7 +61,7 @@ aggregateProperties:
     maxLength: 36
     nullable: true
     index: unique
-    readonly: true
+    readOnly: true
     description: |
       Unique alphanumeric code identifying the production order position. Business-level identifier for tracking individual batches within an order. Example: PO-2026-001234-001
   - name: batch
@@ -126,21 +126,21 @@ aggregateProperties:
     type: int
     nullable: true
     unsigned: true
-    readonly: true
+    readOnly: true
     description: |
       Actual total weight produced for this position in the smallest unit (e.g., grams). NULL indicates production has not been completed or weighed. Updated upon completion or during production progress tracking.
   - name: totalProcessedWeight
     type: int
     nullable: true
     unsigned: true
-    readonly: true
+    readOnly: true
     description: |
       Total weight processed for this position in the smallest unit (e.g., grams). NULL indicates processing has not been completed or measured. Used for calculating processing efficiency and yield rates.
   - name: totalDuration
     type: int
     nullable: true
     unsigned: true
-    readonly: true
+    readOnly: true
     description: |
       Total duration of the production process for this position in seconds. NULL indicates not yet calculated or production not started. Calculated as difference between endAt and startAt at finalize time, accumulated across events. Used for performance analysis and future batch planning.
   - name: accounts

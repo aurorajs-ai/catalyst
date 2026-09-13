@@ -75,19 +75,19 @@ export const IamAccountFieldSchema: FieldSchema[] = [
     name: 'dApplicationCodes',
     type: 'array',
     nullable: false,
-    readonly: true,
+    readOnly: true,
   },
   {
     name: 'dPermissions',
     type: 'jsonb',
     nullable: false,
-    readonly: true,
+    readOnly: true,
   },
   {
     name: 'dTenants',
     type: 'array',
     nullable: false,
-    readonly: true,
+    readOnly: true,
   },
   {
     name: 'meta',

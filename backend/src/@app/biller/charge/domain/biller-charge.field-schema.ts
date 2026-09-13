@@ -63,7 +63,7 @@ export const BillerChargeFieldSchema: FieldSchema[] = [
     name: 'billedAt',
     type: 'dateTime',
     nullable: true,
-    readonly: true,
+    readOnly: true,
   },
   {
     name: 'createdAt',
