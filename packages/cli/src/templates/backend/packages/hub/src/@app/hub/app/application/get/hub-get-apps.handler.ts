@@ -31,7 +31,7 @@ import { HubApp, IamAccount } from '@api/graphql';
 // specs' deep-import-first module order (undefined entry in HubAppHandlers).
 import { HubGetAppsService } from '@app/hub/app/application/get/hub-get-apps.service';
 import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
-import { hubSanitizeEagerLoads } from '@app/hub/app/shared';
+import { hubAssertNoAccountsReference, hubSanitizeEagerLoads } from '@app/hub/app/shared';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -59,6 +59,10 @@ export class HubGetAppsHandler {
     // ─────────────────────────────────────────────────────────────────────────
     currentAccount?: LaunchpadCaller,
   ): Promise<HubApp[]> {
+    // Reject before sanitizing: a reference to `accounts` is an EXISTS oracle over IamAccount.
+    hubAssertNoAccountsReference(queryStatement);
+    hubAssertNoAccountsReference(constraint);
+
     const apps = await this.getService.main(
       hubSanitizeEagerLoads(queryStatement),
       hubSanitizeEagerLoads(constraint),

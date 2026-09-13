@@ -17,6 +17,9 @@ jest.mock('@app/hub/app/application/find/hub-find-app-by-id.service', () => ({
 }));
 jest.mock('@app/hub/app/domain', () => ({}));
 jest.mock('@app/hub/app/shared', () => ({
+  hubAssertNoAccountsReference: jest.requireActual(
+    '@app/hub/app/shared/functions/hub-assert-no-accounts-reference.function',
+  ).hubAssertNoAccountsReference,
   hubSanitizeEagerLoads: jest.requireActual(
     '@app/hub/app/shared/functions/hub-sanitize-eager-loads.function',
   ).hubSanitizeEagerLoads,
@@ -25,10 +28,13 @@ jest.mock('@aurorajs.dev/core-back', () => ({
   Format: () => (_t: unknown, _k: unknown, d: unknown) => d,
   HandlerMeta: class {},
   QueryStatement: class QueryStatement {},
+  // The real DSL constants hubAssertNoAccountsReference walks with — re-exported, not copied.
+  DEFAULT_MAX_DEPTH: jest.requireActual('@aurorajs.dev/core-back').DEFAULT_MAX_DEPTH,
+  LOGICAL_OPERATOR: jest.requireActual('@aurorajs.dev/core-back').LOGICAL_OPERATOR,
 }));
 
 import { HubFindAppByIdService } from '@app/hub/app/application/find/hub-find-app-by-id.service';
-import { NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HubFindAppByIdHandler } from './hub-find-app-by-id.handler';
 
@@ -95,5 +101,21 @@ describe('HubFindAppByIdHandler — include/relations-stripping security fix (IT
     await expect(handler.main('missing', undefined, handlerMeta)).rejects.toThrow(
       NotFoundException,
     );
+  });
+
+  // ── Security (close-hub-accounts-query-oracle): a reference to `accounts` is an
+  //    EXISTS oracle over IamAccount — rejected with a 403 before the service runs. ──
+
+  it('(oracle-1) rejects an accounts reference in constraint with 403 and never calls the service', async () => {
+    const rejection = await handler
+      .main('1', { where: { 'accounts.email': { eq: 'user@example.test' } } }, handlerMeta)
+      .catch((error: unknown) => error);
+
+    expect(rejection).toBeInstanceOf(ForbiddenException);
+    expect((rejection as ForbiddenException).getResponse()).toMatchObject({
+      statusCode: 403,
+      params: { path: 'accounts.email', aggregate: 'HubApp' },
+    });
+    expect(findByIdService.main).not.toHaveBeenCalled();
   });
 });
