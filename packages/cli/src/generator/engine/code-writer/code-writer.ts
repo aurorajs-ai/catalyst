@@ -1105,16 +1105,37 @@ export class CodeWriter {
       const subBarrelImportDecl = sourceFile.getImportDeclaration(
         resolversModulePath,
       );
-      if (subBarrelImportDecl) {
+      // `addNamedImports` can only fuse NAMED specifiers into another
+      // declaration — a namespace (`import * as x`) or default import has no
+      // named-import counterpart to merge into, so removing the legacy
+      // declaration below would drop that binding entirely.
+      const legacyHasNamespaceOrDefault =
+        legacyImportDecl.getNamespaceImport() !== undefined ||
+        legacyImportDecl.getDefaultImport() !== undefined;
+
+      if (subBarrelImportDecl && !legacyHasNamespaceOrDefault) {
         // Both forms present (unexpected, but handle it): merge the legacy
-        // specifiers into the sub-barrel import (preserving aliases), then
-        // drop the legacy declaration.
-        const existingNames = new Set(
-          subBarrelImportDecl.getNamedImports().map((ni) => ni.getName()),
+        // named specifiers into the sub-barrel import, then drop the legacy
+        // declaration. Dedupe by LOCAL BINDING (`alias ?? name`), never by
+        // exported name: `{ userNewResolver as wizardInit }` and a plain
+        // `{ userNewResolver }` already in the sub-barrel import are TWO
+        // distinct bindings, not a duplicate — deduping by exported name
+        // dropped the aliased specifier and then `.remove()` deleted its
+        // only binding, leaving every reference to `wizardInit` unresolved
+        // (TS2304).
+        const existingLocalNames = new Set(
+          subBarrelImportDecl
+            .getNamedImports()
+            .map((ni) => ni.getAliasNode()?.getText() ?? ni.getName()),
         );
         const toAdd = legacyImportDecl
           .getNamedImports()
-          .filter((ni) => !existingNames.has(ni.getName()))
+          .filter(
+            (ni) =>
+              !existingLocalNames.has(
+                ni.getAliasNode()?.getText() ?? ni.getName(),
+              ),
+          )
           .map((ni) => ({
             alias: ni.getAliasNode()?.getText(),
             name: ni.getName(),
@@ -1122,6 +1143,12 @@ export class CodeWriter {
         if (toAdd.length > 0) subBarrelImportDecl.addNamedImports(toAdd);
         legacyImportDecl.remove();
       } else {
+        // No sub-barrel import yet, OR the legacy declaration carries a
+        // namespace/default import `addNamedImports` cannot fuse — rewrite
+        // its specifier in place instead of deleting it. When a sub-barrel
+        // import already exists too, this leaves two declarations sharing
+        // the sub-barrel specifier (legal JS/TS — they merge at binding
+        // time), each keeping the import kind it started with.
         legacyImportDecl.setModuleSpecifier(resolversModulePath);
       }
     }
