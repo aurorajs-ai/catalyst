@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-11 11:12'
-updated_date: '2026-09-13 09:38'
+updated_date: '2026-09-13 09:39'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -16,6 +16,7 @@ milestone: m-1
 dependencies: []
 references:
   - T-54
+  - 'https://github.com/avvale/aurora-catalyst/pull/169'
 priority: medium
 type: chore
 ordinal: 20750
@@ -65,10 +66,10 @@ RESTO DE T-54. Un comentario todavía cita el HR-BARRELS-003 derogado: `backend/
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
