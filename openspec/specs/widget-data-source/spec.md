@@ -1,3 +1,13 @@
+## Purpose
+
+A widget data source is the pluggable contract that supplies a widget archetype with the data it
+renders, without the archetype ever importing bounded-context code to obtain it. This capability
+defines the two supported source kinds — a declarative GraphQL source whose operation is visible
+and auditable at the definition site, and a raw Observable escape hatch for cases a single GraphQL
+operation cannot express — plus the constraint that sources return small, server-aggregated results
+rather than raw rows, and the normalized loading/value/error state the runner exposes so every
+archetype renders those states consistently.
+
 ## Introduction
 
 Widget data sources are the pluggable contracts that supply data to archetypes. This spec defines how data sources are declared, the types of sources supported (GraphQL and Observable), and how the framework exposes normalized state (loading, value, error) to ensure consistent rendering across all archetypes.

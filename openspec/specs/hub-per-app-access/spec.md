@@ -1,3 +1,15 @@
+## Purpose
+
+This capability turns each registered satellite `HubApp` into a first-class IAM bounded context
+with its own deterministic permission (`hub.app.<code>.access`), so per-app visibility on the
+launchpad dashboard is enforced by ordinary permission checks instead of a hardcoded app list. It
+governs the full lifecycle — collision-guarded creation, attachment to the bootstrap Administrator
+role, cleanup at deprovisioning, and reconciliation of apps registered before this mechanism
+existed — so satellite apps compose with Aurora's existing permission model rather than requiring
+a parallel authorization path.
+
+## Requirements
+
 ### Requirement: Per-app bounded context and deterministic permission name
 
 Each registered satellite `HubApp` SHALL enter the central platform's permission namespace as a
