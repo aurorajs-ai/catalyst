@@ -4,7 +4,7 @@ title: El scope check bloquea toda tarea que construya el CLI
 status: In Progress
 assignee: []
 created_date: '2026-09-13 22:57'
-updated_date: '2026-09-13 23:04'
+updated_date: '2026-09-13 23:05'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -51,8 +51,8 @@ Files to touch:
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -66,3 +66,12 @@ Añadir en close.ts una excepción de prefijo packages/cli/dist/templates/ (para
 <!-- SECTION:NOTES:BEGIN -->
 Fix en classifyChangedPaths (close.ts): nueva excepción CLI_DIST_TEMPLATES_PREFIX ('packages/cli/dist/templates/') evaluada antes del chequeo de la lista dura, en ambos carriles. Fuera de templates/, dist/ sigue vigilado (T-49 intacto) y el fichero sigue cayendo en el soft-list packages/cli/ (HUMAN_REVIEW_PATHS). Tests nuevos en close.test.ts (describe 'checkScope — packages/cli/dist/templates/ is inert build output, not a hard violation'): rutas reales del incidente T-73 (packages/cli/dist/templates/monorepo/package.json y .../CLAUDE.md) pasan en ambos carriles; packages/cli/dist/commands/package.json (fuera de templates/) sigue bloqueando; package.json/backend/package.json/CLAUDE.md/backend/CLAUDE.md fuera del prefijo siguen bloqueando. pnpm test:backlog: 1366 tests, 1366 pass, 0 fail (verificado tras el fix).
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-13 23:05
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/181
+---
+<!-- COMMENTS:END -->
