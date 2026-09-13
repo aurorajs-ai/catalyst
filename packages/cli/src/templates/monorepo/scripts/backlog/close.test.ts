@@ -1902,6 +1902,53 @@ describe('runScopeCheck', () => {
   });
 });
 
+// T-75: `pnpm cli:build` writes `packages/cli/dist/templates/`, a gitignored COPY of the packager's
+// scaffold (distinct from `MIRROR_OUTPUT_PREFIX`, `packages/cli/src/templates/`, the committed
+// SOURCE mirror). Before this fix, `matchesAnyPathPattern`/`matchesBasename` compared by
+// substring/basename, so `packages/cli/dist/templates/monorepo/package.json` matched the hard
+// `package.json` entry and `.../CLAUDE.md` matched `SLOT_EXECUTED_BASENAMES` — even though neither
+// file is the repo's own `package.json` or `CLAUDE.md`, and `templates/` is never executed inside the
+// slot. Measured incident: T-73's close failed `scope-check-failed` on ~55 such files despite a
+// correct diff, 1930 green tests and an APPROVED review.
+describe('checkScope — packages/cli/dist/templates/ is inert build output, not a hard violation', () => {
+  for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
+    it(`${lane}: a package.json under packages/cli/dist/templates/ is admitted, not a hard violation`, () => {
+      const file = 'packages/cli/dist/templates/monorepo/package.json';
+      const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
+      assert.equal(result.ok, true, 'a scaffold copy is not the repo\'s own package.json');
+      assert.deepEqual(result.violatingFiles, []);
+      assert.deepEqual(result.humanReviewFiles, [file], 'still a packages/cli/ soft-list file');
+    });
+
+    it(`${lane}: a CLAUDE.md under packages/cli/dist/templates/ is admitted, not a hard violation`, () => {
+      const file = 'packages/cli/dist/templates/monorepo/CLAUDE.md';
+      const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
+      assert.equal(result.ok, true, 'a scaffold copy is not the repo\'s own instruction file');
+      assert.deepEqual(result.violatingFiles, []);
+      assert.deepEqual(result.humanReviewFiles, [file], 'still a packages/cli/ soft-list file');
+    });
+
+    // AC #2: the exemption is scoped to `templates/` alone — `packages/cli/bin/run.js` loads the
+    // REST of `dist/` (T-49), so a hard-list name reappearing there must still be caught.
+    it(`${lane}: a package.json under packages/cli/dist/ OUTSIDE templates/ still hard-violates`, () => {
+      const file = 'packages/cli/dist/commands/package.json';
+      const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
+      assert.equal(result.ok, false, 'only templates/ is exempted, not the rest of dist/');
+      assert.deepEqual(result.violatingFiles, [file]);
+    });
+  }
+
+  // AC #4: the hard list still blocks the repo's own package.json/CLAUDE.md, root or workspace,
+  // anywhere OUTSIDE the exempted prefix.
+  for (const file of ['package.json', 'backend/package.json', 'CLAUDE.md', 'backend/CLAUDE.md']) {
+    it(`frontier: ${file} outside packages/cli/dist/templates/ still hard-violates`, () => {
+      const result = checkScope({ lane: LANE.FRONTIER, changedFiles: [file], declaredFiles: [file] });
+      assert.equal(result.ok, false);
+      assert.deepEqual(result.violatingFiles, [file]);
+    });
+  }
+});
+
 // ── collectLeftoverFiles (T-31 round 4) ───────────────────────────────────────
 //
 // The record the FAILURE path leaves when no scope check ever ran. Round 3 filtered the leftover
