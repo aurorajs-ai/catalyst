@@ -1,10 +1,10 @@
 ---
 id: T-75
 title: El scope check bloquea toda tarea que construya el CLI
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-13 22:57'
-updated_date: '2026-09-13 22:58'
+updated_date: '2026-09-13 23:04'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -40,17 +40,29 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un fichero bajo packages/cli/dist/templates/ deja de contar como ruta prohibida en el scope check, en ambos carriles
-- [ ] #2 El resto de packages/cli/dist/ sigue vigilado: un fichero escrito ahi fuera de templates/ sigue siendo recogido por collectChangedFiles, de modo que T-49 no queda revertida
-- [ ] #3 Existe un test en close.test.ts que falla con el codigo actual y pasa con el arreglo, usando rutas reales del incidente de T-73 (packages/cli/dist/templates/monorepo/package.json y packages/cli/dist/templates/monorepo/CLAUDE.md)
-- [ ] #4 La lista dura sigue bloqueando el package.json real del repo y el de cualquier workspace, y sigue bloqueando cualquier CLAUDE.md fuera de packages/cli/dist/templates/
-- [ ] #5 pnpm test:backlog pasa en verde
+- [x] #1 Un fichero bajo packages/cli/dist/templates/ deja de contar como ruta prohibida en el scope check, en ambos carriles
+- [x] #2 El resto de packages/cli/dist/ sigue vigilado: un fichero escrito ahi fuera de templates/ sigue siendo recogido por collectChangedFiles, de modo que T-49 no queda revertida
+- [x] #3 Existe un test en close.test.ts que falla con el codigo actual y pasa con el arreglo, usando rutas reales del incidente de T-73 (packages/cli/dist/templates/monorepo/package.json y packages/cli/dist/templates/monorepo/CLAUDE.md)
+- [x] #4 La lista dura sigue bloqueando el package.json real del repo y el de cualquier workspace, y sigue bloqueando cualquier CLAUDE.md fuera de packages/cli/dist/templates/
+- [x] #5 pnpm test:backlog pasa en verde
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Añadir en close.ts una excepción de prefijo packages/cli/dist/templates/ (paralela a isMirrorOutput) que se evalúa ANTES del chequeo de la lista dura en classifyChangedPaths. Un fichero bajo ese prefijo deja de contar como forbiddenFiles por SLOT_EXECUTED_PATHS/SLOT_EXECUTED_BASENAMES, pero sigue cayendo en el chequeo soft de HUMAN_REVIEW_PATHS (packages/cli/). Fuera de templates/, dist/ sigue vigilado sin cambios. Fix en classifyChangedPaths (no en collectChangedFiles), porque la alimentan tanto checkScope como collectLeftoverFiles y así ambos quedan consistentes por construcción. TDD: tests nuevos en close.test.ts con las rutas reales del incidente T-73 (packages/cli/dist/templates/monorepo/package.json y .../CLAUDE.md) más una ruta de control fuera de templates/ que debe seguir bloqueando. Verificar con pnpm test:backlog.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Fix en classifyChangedPaths (close.ts): nueva excepción CLI_DIST_TEMPLATES_PREFIX ('packages/cli/dist/templates/') evaluada antes del chequeo de la lista dura, en ambos carriles. Fuera de templates/, dist/ sigue vigilado (T-49 intacto) y el fichero sigue cayendo en el soft-list packages/cli/ (HUMAN_REVIEW_PATHS). Tests nuevos en close.test.ts (describe 'checkScope — packages/cli/dist/templates/ is inert build output, not a hard violation'): rutas reales del incidente T-73 (packages/cli/dist/templates/monorepo/package.json y .../CLAUDE.md) pasan en ambos carriles; packages/cli/dist/commands/package.json (fuera de templates/) sigue bloqueando; package.json/backend/package.json/CLAUDE.md/backend/CLAUDE.md fuera del prefijo siguen bloqueando. pnpm test:backlog: 1366 tests, 1366 pass, 0 fail (verificado tras el fix).
+<!-- SECTION:NOTES:END -->
