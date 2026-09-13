@@ -13,6 +13,7 @@ import { isPathAllowedByExclusions } from '../utils/path-allowed.js';
 import { toCamelCase, toKebabCase } from '../utils/string-utils.js';
 import { DELETED_AT_FIELD, DETAIL_MODE, TIMESTAMP_FIELDS } from './config.js';
 import {
+  isCreateOnly,
   isDrizzleColumn,
   isDrizzleManyRelation,
   isDrizzleManyToManyRelation,
@@ -110,6 +111,16 @@ export const hasI18nProperties = (props: Property[]): boolean =>
 
 export const hasEnumProperties = (props: Property[]): boolean =>
   props?.some((p) => p.type === 'enum');
+
+/**
+ * Whether the aggregate declares at least one `createOnly: true` property
+ * (add-create-only-property-semantics). Drives whether the generated
+ * update-by-id and bulk update handlers emit the object-form `@ApplySchema`
+ * with `operation: 'update'` instead of the array form — the runtime cannot
+ * otherwise tell an update from a create (design D3/D4).
+ */
+export const hasCreateOnlyProperties = (props: Property[]): boolean =>
+  Boolean(props?.some((p) => isCreateOnly(p)));
 
 export const hasBooleanProperties = (props: Property[]): boolean =>
   props?.some((p) => p.type === 'boolean');

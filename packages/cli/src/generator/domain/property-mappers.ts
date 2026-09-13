@@ -441,6 +441,7 @@ export function isAllowProperty(
   property: Property,
   options: {
     allowAutoIncrement?: boolean;
+    allowCreateOnly?: boolean;
     allowManyToManyRelationShip?: boolean;
     allowOneToManyRelationShip?: boolean;
     allowReadonly?: boolean;
@@ -449,6 +450,7 @@ export function isAllowProperty(
 ): boolean {
   const {
     allowAutoIncrement = true,
+    allowCreateOnly = true,
     allowManyToManyRelationShip = true,
     allowOneToManyRelationShip = false,
     allowReadonly = true,
@@ -469,6 +471,7 @@ export function isAllowProperty(
 
   if (property.autoIncrement && !allowAutoIncrement) return false;
   if (property.readOnly && !allowReadonly) return false;
+  if (property.createOnly && !allowCreateOnly) return false;
 
   if (property.relationship?.type === 'one-to-many') return allowOneToManyRelationShip;
   if (property.relationship?.type === 'many-to-many') return allowManyToManyRelationShip;
@@ -495,16 +498,14 @@ export type FieldSchemaEntry =
       targetModulePath: string;
     }
   | {
+      createOnly?: boolean;
       decimals?: [number, number];
       enumOptions?: string[];
       kind: 'scalar';
       maxLength?: number;
       name: string;
       nullable?: boolean;
-      // NOTE: still the pre-rename key name here — group 3
-      // (add-create-only-property-semantics) renames this to `readOnly` and
-      // adds `createOnly` alongside it, with its own failing tests first.
-      readonly?: boolean;
+      readOnly?: boolean;
       rules?: { minLength: number; translationKey?: string };
       type: string;
     };
@@ -700,10 +701,14 @@ function makeScalarEntry(
   // compile-time-only exclusion from the write contract was MEASURED not to
   // stop a write (design.md, measurements 8-10). Emitted only when `true`,
   // so a property without the flag keeps its entry byte-for-byte identical.
-  // `prop.readOnly` is the renamed Property field (the loader normalizes a
-  // deprecated `readonly:` YAML spelling into it); the EMITTED entry key
-  // itself is renamed to `readOnly` in group 3, with its own failing test.
-  if (prop.readOnly) entry.readonly = true;
+  // Canonical key ONLY (add-create-only-property-semantics): the loader
+  // already normalized a deprecated `readonly:` YAML spelling into
+  // `prop.readOnly`, so newly generated code never emits the old key.
+  if (prop.readOnly) entry.readOnly = true;
+  // createOnly (add-create-only-property-semantics): same rationale as
+  // readOnly above — the flag must reach the FieldSchema for the
+  // operation-aware runtime rejection to exist.
+  if (prop.createOnly) entry.createOnly = true;
 
   return entry;
 }
