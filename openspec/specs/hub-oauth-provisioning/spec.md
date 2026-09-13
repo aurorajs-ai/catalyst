@@ -1,3 +1,19 @@
+## Purpose
+
+This capability defines what happens, transactionally, when an operator registers a new `HubApp`: the
+atomic provisioning of its complete OAuth and IAM identity — an `OAuthApplication`, an
+`AUTHORIZATION_CODE` `OAuthClient`, the client pivot, a per-app IAM bounded context and permission, and
+its attachment to the `Administrator` role — as seven writes committed or rolled back together,
+guarded by an explicit pre-write namespace-collision check since neither the bounded-context name nor
+the permission name carries a database unique index. It exists as its own capability, mirrored by
+`hub-app-deprovisioning` on the deletion side, because registering a satellite application is
+inseparable from giving it a working OAuth client and IAM identity on day one: the generated secret is
+returned exactly once in plaintext while only its bcrypt hash is persisted, the client is born with
+empty scopes for the operator to configure later, and the HUB `create-app` use case is the single,
+exclusive owner of that provisioning path.
+
+## Requirements
+
 ### Requirement: Atomic OAuth provisioning on app registration
 
 Registering a `HubApp` SHALL provision its `o-auth` identity AND its per-app IAM bounded context and

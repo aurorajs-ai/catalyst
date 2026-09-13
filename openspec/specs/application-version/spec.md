@@ -1,3 +1,15 @@
+## Purpose
+
+Esta capacidad asegura que el monorepo tenga una única fuente de verdad para la versión de la
+aplicación, evitando que frontend y backend queden con números distintos tras un release. Un comando
+de bump (`pnpm release`) sincroniza atómicamente los tres `package.json` (raíz, frontend, backend),
+valida el argumento de versión o incremento SemVer, y crea el commit y el tag de Conventional Commits
+correspondientes. El frontend, a su vez, muestra en el footer del sidebar la versión reportada en
+caliente por el backend desplegado, no un valor horneado en el bundle, de modo que un operador siempre
+ve la versión real en producción sin necesidad de recompilar el frontend.
+
+## Requirements
+
 ### Requirement: Fuente de la verdad única para la versión
 
 El `package.json` raíz del monorepo SHALL ser la única fuente de la verdad para
