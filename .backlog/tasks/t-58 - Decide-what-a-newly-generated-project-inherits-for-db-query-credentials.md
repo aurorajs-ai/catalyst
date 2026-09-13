@@ -3,10 +3,10 @@ id: T-58
 title: >-
   Decidir qué hereda un proyecto recién generado para las credenciales de
   db:query
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-10 22:34'
-updated_date: '2026-09-13 14:20'
+updated_date: '2026-09-13 14:36'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -55,3 +55,32 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: claude-opus-5 (sesión supervisada 2b6cba40-ddb2-4771-8835-bb4d8b50adb5)
+created: 2026-09-13 14:36
+---
+**Bloqueada por un permiso existente, antes de cualquier cambio de fuente.**
+
+**Causa.** La ruta objetivo es `/Users/carlos/Projects/aurora/aurora-catalyst/.claude/worktrees/T-58/packages/cli/src/templates/backend/env/.env`. Git la sigue en `origin/main` a5f144971. La regla de denegación está en `~/.claude/settings.json` → `permissions.deny`: `Read(.env)`, `Read(.env.*)`, `Edit(.env)` y `Edit(.env.*)`. Solo consulté las entradas de `permissions.deny` que contienen `env`. En `.claude/settings.json` del proyecto no hay ninguna. No revisé `settings.local.json` ni la configuración gestionada. Ni leí ni modifiqué el contenido del fichero.
+
+**Denegación registrada.** El comando `cd packages/cli/src/templates/backend/env && ls -la && sed -E '<máscara de valores>' .env` falló con este mensaje: `sed to '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/worktrees/T-58/.env' was blocked by a deny rule.` El comando no se ejecutó, tampoco el `ls`.
+
+**Discrepancia de ruta (inferencia, no demostrada desde el código del harness).** El mensaje nombra `.env` en la raíz del worktree y no la plantilla. En ese momento el cwd de la sesión era la raíz del worktree, porque EnterWorktree acababa de fijarlo. El comando empezaba con un `cd` relativo. La ruta del mensaje es exactamente cwd + `.env`. Esto es compatible con una resolución estática del argumento relativo de `sed` contra el cwd, sin aplicar el `cd` anterior. No tengo acceso al código del verificador de permisos, así que no puedo demostrarlo. En ningún caso el fichero real de la raíz era el objetivo.
+
+**Decisión técnica tomada con autoridad de supervisión delegada (NO es el consentimiento humano final del AC #3).**
+- Alternativa A aceptada: la plantilla declara `DATABASE_QUERY_USER=` y `DATABASE_QUERY_PASSWORD=` vacías, cada una en su propia línea. Un comentario previo exige un rol sin bit de superusuario y sin pertenencia a `pg_read_server_files` / `pg_write_server_files` / `pg_execute_server_program`, y apunta a `.claude/skills/catalyst-schema-migrations/SKILL.md`. Se añade un test de contrato en la suite existente de `packages/cli`.
+- AC #2: el fragmento `CREATE ROLE` NO se duplica en `README.md`. Razón: ya viaja en el scaffold (`packages/cli/src/templates/backend/application/.claude/skills/catalyst-schema-migrations/SKILL.md:146`). `copyDirRecursive` copia `.claude/` porque solo excluye `coverage`, `dist` y `node_modules`. El mensaje de error de `query.ts:122` ya apunta a ese skill. `templates/backend/application/README.md` es salida del espejo del packager, y una segunda copia del SQL se desincroniza.
+- Descartadas: B (duplicar en README), C (aprovisionar el rol automáticamente) y D (valores por defecto con una contraseña conocida).
+- Hallazgo del código, sin ejecución: un comentario en la misma línea (`DATABASE_QUERY_USER= # x`) no se elimina en `loadEnvFile` (`query.ts:55-90`) y deja un usuario no vacío `# x`.
+- El fallo cerrado se mantiene: una cadena vacía cae en el rechazo de `resolveQueryCredentials` y no hay fallback a `DATABASE_USER`.
+
+**AC sin marcar.** #1 no está aplicado. #2 tiene la decisión registrada aquí, pero se marca junto al cambio. #3 no tiene consentimiento humano final.
+
+**El supervisor NO autoriza:** añadir con `>>`, leer el contenido con `git show` o `git diff`, rutas alternativas, cambios de permisos o de configuración, ni otra forma de sortear la regla. La regla de denegación tiene precedencia sobre allow, según la lectura del supervisor de la documentación, que no verifiqué. Por eso un `--allowedTools` acotado no la vence.
+
+**Acción concreta para liberar.** El propietario de `~/.claude/settings.json` resuelve de forma autorizada cómo se aplica la regla a la plantilla. Otra opción: una persona aplica el bloque de la alternativa A. Después se reanuda en el worktree `.claude/worktrees/T-58`, rama `task/T-58` (base a5f144971, sin commits ni cambios), con TDD, `pnpm cli:test` coordinado con T-21 y la PR a `main`.
+---
+<!-- COMMENTS:END -->
