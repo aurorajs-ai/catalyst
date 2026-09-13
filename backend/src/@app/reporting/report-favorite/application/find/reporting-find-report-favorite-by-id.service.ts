@@ -17,7 +17,7 @@ export class ReportingFindReportFavoriteByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ReportingReportFavorite> {
-    return await this.repository.findById(undefined, {
+    const reportFavorite = await this.repository.findById(undefined, {
       constraint,
       handlerMeta,
       findArguments: {
@@ -25,5 +25,7 @@ export class ReportingFindReportFavoriteByIdService {
         accountId: accountId,
       },
     });
+
+    return reportFavorite;
   }
 }

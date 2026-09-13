@@ -16,10 +16,12 @@ export class ReportingFindReportService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<ReportingReport> {
-    return await this.repository.find({
+    const report = await this.repository.find({
       queryStatement,
       constraint,
       handlerMeta,
     });
+
+    return report;
   }
 }

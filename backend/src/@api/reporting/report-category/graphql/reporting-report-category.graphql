@@ -59,10 +59,7 @@ type Query {
     constraint: QueryStatementInput
   ): ReportingReportCategory
 
-  reportingFindReportCategoryById(
-    id: ID
-    constraint: QueryStatementInput
-  ): ReportingReportCategory
+  reportingFindReportCategoryById(id: ID, constraint: QueryStatementInput): ReportingReportCategory
 
   reportingGetReportCategories(
     query: QueryStatementInput
