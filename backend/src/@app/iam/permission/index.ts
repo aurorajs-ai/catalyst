@@ -34,32 +34,6 @@ import { IamPaginatePermissionsHandler } from './application/paginate/iam-pagina
 import { IamUpdatePermissionByIdHandler } from './application/update/iam-update-permission-by-id.handler';
 import { IamUpdatePermissionsHandler } from './application/update/iam-update-permissions.handler';
 
-export const IamPermissionHandlers = [
-  IamCreatePermissionHandler,
-  IamCreatePermissionsHandler,
-  IamPaginatePermissionsHandler,
-  IamGetPermissionsHandler,
-  IamGetPermissionsWithoutRoleHandler,
-  IamFindPermissionByIdHandler,
-  IamFindPermissionHandler,
-  IamUpdatePermissionByIdHandler,
-  IamUpdatePermissionsHandler,
-  IamDeletePermissionByIdHandler,
-  IamDeletePermissionsHandler,
-];
-
-export const IamPermissionServices = [
-  IamCreatePermissionService,
-  IamCreatePermissionsService,
-  IamPaginatePermissionsService,
-  IamGetPermissionsService,
-  IamFindPermissionService,
-  IamFindPermissionByIdService,
-  IamUpdatePermissionByIdService,
-  IamUpdatePermissionsService,
-  IamDeletePermissionByIdService,
-  IamDeletePermissionsService,
-];
 // 5 - export services
 export {
   IamCreatePermissionService,
@@ -88,3 +62,30 @@ export {
   IamUpdatePermissionByIdHandler,
   IamUpdatePermissionsHandler,
 };
+
+export const IamPermissionHandlers = [
+  IamCreatePermissionHandler,
+  IamCreatePermissionsHandler,
+  IamPaginatePermissionsHandler,
+  IamGetPermissionsHandler,
+  IamGetPermissionsWithoutRoleHandler,
+  IamFindPermissionByIdHandler,
+  IamFindPermissionHandler,
+  IamUpdatePermissionByIdHandler,
+  IamUpdatePermissionsHandler,
+  IamDeletePermissionByIdHandler,
+  IamDeletePermissionsHandler,
+];
+
+export const IamPermissionServices = [
+  IamCreatePermissionService,
+  IamCreatePermissionsService,
+  IamPaginatePermissionsService,
+  IamGetPermissionsService,
+  IamFindPermissionService,
+  IamFindPermissionByIdService,
+  IamUpdatePermissionByIdService,
+  IamUpdatePermissionsService,
+  IamDeletePermissionByIdService,
+  IamDeletePermissionsService,
+];

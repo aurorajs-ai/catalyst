@@ -17,7 +17,7 @@ export class IamFindPermissionRoleByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamPermissionRole> {
-    return await this.repository.findById(undefined, {
+    const permissionRole = await this.repository.findById(undefined, {
       constraint,
       handlerMeta,
       findArguments: {
@@ -25,5 +25,7 @@ export class IamFindPermissionRoleByIdService {
         roleId: roleId,
       },
     });
+
+    return permissionRole;
   }
 }

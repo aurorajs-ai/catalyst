@@ -16,9 +16,11 @@ export class IamFindAccountByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamAccount> {
-    return await this.repository.findById(id, {
+    const account = await this.repository.findById(id, {
       constraint,
       handlerMeta,
     });
+
+    return account;
   }
 }

@@ -34,32 +34,6 @@ import { IamPaginateRolesHandler } from './application/paginate/iam-paginate-rol
 import { IamUpdateRoleByIdHandler } from './application/update/iam-update-role-by-id.handler';
 import { IamUpdateRolesHandler } from './application/update/iam-update-roles.handler';
 
-export const IamRoleHandlers = [
-  IamCreateRoleHandler,
-  IamCreateRolesHandler,
-  IamPaginateRolesHandler,
-  IamGetRolesHandler,
-  IamFindRoleByIdHandler,
-  IamFindRoleHandler,
-  IamUpdateRoleByIdHandler,
-  IamUpdateRolesHandler,
-  IamDeleteRoleByIdHandler,
-  IamDeleteRolesHandler,
-  IamInheritPermissionsRoleRoleHandler,
-];
-
-export const IamRoleServices = [
-  IamCreateRoleService,
-  IamCreateRolesService,
-  IamPaginateRolesService,
-  IamGetRolesService,
-  IamFindRoleService,
-  IamFindRoleByIdService,
-  IamUpdateRoleByIdService,
-  IamUpdateRolesService,
-  IamDeleteRoleByIdService,
-  IamDeleteRolesService,
-];
 // 5 - export services
 export {
   IamCreateRoleService,
@@ -89,3 +63,29 @@ export {
   IamUpdateRolesHandler,
 };
 
+export const IamRoleHandlers = [
+  IamCreateRoleHandler,
+  IamCreateRolesHandler,
+  IamPaginateRolesHandler,
+  IamGetRolesHandler,
+  IamFindRoleByIdHandler,
+  IamFindRoleHandler,
+  IamUpdateRoleByIdHandler,
+  IamUpdateRolesHandler,
+  IamDeleteRoleByIdHandler,
+  IamDeleteRolesHandler,
+  IamInheritPermissionsRoleRoleHandler,
+];
+
+export const IamRoleServices = [
+  IamCreateRoleService,
+  IamCreateRolesService,
+  IamPaginateRolesService,
+  IamGetRolesService,
+  IamFindRoleService,
+  IamFindRoleByIdService,
+  IamUpdateRoleByIdService,
+  IamUpdateRolesService,
+  IamDeleteRoleByIdService,
+  IamDeleteRolesService,
+];

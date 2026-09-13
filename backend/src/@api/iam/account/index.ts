@@ -87,7 +87,6 @@ import { IamUpdateMeAccountResolver } from './resolvers/iam-update-me-account.re
 export const IamAccountApiControllers = [
   IamCreateAccountController,
   IamPaginateAccountsController,
-  IamCountAccountController,
   IamGetAccountsController,
   IamFindAccountByIdController,
   IamFindAccountController,
@@ -95,6 +94,7 @@ export const IamAccountApiControllers = [
   IamUpdateAccountsController,
   IamDeleteAccountByIdController,
   IamDeleteAccountsController,
+  IamCountAccountController,
   IamMeAccountController,
   IamUpdateMeAccountController,
   IamCheckPasswordMeAccountController,
@@ -106,7 +106,6 @@ export const IamAccountApiControllers = [
 export const IamAccountApiResolvers = [
   IamCreateAccountResolver,
   IamPaginateAccountsResolver,
-  IamCountAccountResolver,
   IamGetAccountsResolver,
   IamFindAccountByIdResolver,
   IamFindAccountResolver,
@@ -114,6 +113,7 @@ export const IamAccountApiResolvers = [
   IamUpdateAccountsResolver,
   IamDeleteAccountByIdResolver,
   IamDeleteAccountsResolver,
+  IamCountAccountResolver,
   IamMeAccountResolver,
   IamUpdateMeAccountResolver,
   IamCheckPasswordMeAccountResolver,

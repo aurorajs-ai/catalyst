@@ -12,9 +12,11 @@ export class IamFindUserByIdService {
   constructor(private readonly repository: IamDrizzleUserRepository) {}
 
   async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): Promise<IamUser> {
-    return await this.repository.findById(id, {
+    const user = await this.repository.findById(id, {
       constraint,
       handlerMeta,
     });
+
+    return user;
   }
 }

@@ -17,7 +17,7 @@ export class IamFindTenantAccountByIdService {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamTenantAccount> {
-    return await this.repository.findById(undefined, {
+    const tenantAccount = await this.repository.findById(undefined, {
       constraint,
       handlerMeta,
       findArguments: {
@@ -25,5 +25,7 @@ export class IamFindTenantAccountByIdService {
         accountId: accountId,
       },
     });
+
+    return tenantAccount;
   }
 }
