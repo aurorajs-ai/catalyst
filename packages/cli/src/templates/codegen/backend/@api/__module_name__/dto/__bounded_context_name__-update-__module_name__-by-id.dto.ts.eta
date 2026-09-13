@@ -27,7 +27,7 @@ _%>
 export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdDto
 {
 <% for (const prop of it.filters.getDtoInputProperties(it.schema.aggregateProperties)) { -%>
-<% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowAutoIncrement: false, allowReadonly: false, i18nStrategy: it.i18nStrategy })) { -%>
+<% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowAutoIncrement: false, allowReadonly: false, allowCreateOnly: false, i18nStrategy: it.i18nStrategy })) { -%>
 <% if (prop.isI18n && it.i18nStrategy !== 'table') { -%>
 <% /* isI18n + embedded (design.md D6/D7): key + type follow the derived i18n jsonb map, never the declared scalar type. Under 'table' this branch is skipped — the field falls through below as its plain scalar column. */ -%>
   @ApiProperty({

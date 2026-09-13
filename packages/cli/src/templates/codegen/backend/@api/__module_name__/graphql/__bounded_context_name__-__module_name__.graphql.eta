@@ -162,7 +162,7 @@ input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.t
 
 input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput {
 <% for (const prop of it.filters.getGraphqlInputProperties(it.schema.aggregateProperties)) { -%>
-<% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowOneToManyRelationShip: true, allowAutoIncrement: false, allowReadonly: false, i18nStrategy: it.i18nStrategy })) { -%>
+<% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowOneToManyRelationShip: true, allowAutoIncrement: false, allowReadonly: false, allowCreateOnly: false, i18nStrategy: it.i18nStrategy })) { -%>
 <% if (prop.isI18n && it.i18nStrategy !== 'table') { -%>
   <%= it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name).i18nName %>: <%= it.mappers.getGraphqlTypeProperty({ ...prop, type: 'jsonb' }, it.config) %>
 <% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_ONE) { -%>
@@ -187,7 +187,7 @@ input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.t
 
 input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Input {
 <% for (const prop of it.filters.getGraphqlInputProperties(it.schema.aggregateProperties)) { -%>
-<% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowOneToManyRelationShip: true, allowAutoIncrement: false, allowReadonly: false, i18nStrategy: it.i18nStrategy })) { -%>
+<% if (it.filters.isAllowProperty(it.schema.moduleName, prop, { allowOneToManyRelationShip: true, allowAutoIncrement: false, allowReadonly: false, allowCreateOnly: false, i18nStrategy: it.i18nStrategy })) { -%>
 <% if (prop.isI18n && it.i18nStrategy !== 'table') { -%>
   <%= it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name).i18nName %>: <%= it.mappers.getGraphqlTypeProperty({ ...prop, type: 'jsonb' }, it.config) %>
 <% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_ONE) { -%>
