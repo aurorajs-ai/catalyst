@@ -3,10 +3,10 @@ id: T-78
 title: >-
   El despachador commitea ficheros ajenos que encuentra en el directorio del
   tablero
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-13 23:50'
-updated_date: '2026-09-13 23:51'
+updated_date: '2026-09-13 23:53'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
