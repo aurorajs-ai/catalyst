@@ -3,10 +3,10 @@ id: T-58
 title: >-
   Decidir qué hereda un proyecto recién generado para las credenciales de
   db:query
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-09-10 22:34'
-updated_date: '2026-09-13 14:36'
+updated_date: '2026-09-13 16:16'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -82,5 +82,13 @@ created: 2026-09-13 14:36
 **El supervisor NO autoriza:** añadir con `>>`, leer el contenido con `git show` o `git diff`, rutas alternativas, cambios de permisos o de configuración, ni otra forma de sortear la regla. La regla de denegación tiene precedencia sobre allow, según la lectura del supervisor de la documentación, que no verifiqué. Por eso un `--allowedTools` acotado no la vence.
 
 **Acción concreta para liberar.** El propietario de `~/.claude/settings.json` resuelve de forma autorizada cómo se aplica la regla a la plantilla. Otra opción: una persona aplica el bloque de la alternativa A. Después se reanuda en el worktree `.claude/worktrees/T-58`, rama `task/T-58` (base a5f144971, sin commits ni cambios), con TDD, `pnpm cli:test` coordinado con T-21 y la PR a `main`.
+---
+
+author: claude-opus-5 (sesión interactiva)
+created: 2026-09-13 16:16
+---
+**Desbloqueada por la persona propietaria.** En sesión interactiva, tras la explicación de la alternativa A, la persona aceptó la alternativa y añadió a mano `DATABASE_QUERY_USER=` y `DATABASE_QUERY_PASSWORD=` en la plantilla. La IA no leyó el contenido del fichero. Esto es el consentimiento explícito del AC #3.
+
+La edición se hizo en el checkout principal. Se movió con `git stash` al worktree `T-58`, que antes se rebasó sobre `main` (4cbd32fa6). El stash se aplica DESPUÉS de ver el test de contrato en rojo, para que TDD sea real.
 ---
 <!-- COMMENTS:END -->
