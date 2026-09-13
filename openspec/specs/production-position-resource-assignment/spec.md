@@ -5,7 +5,7 @@ producción desde el diálogo de la campaña: qué opciones se ofrecen en cada m
 al cambiar la selección y qué snapshot queda persistido para que el catálogo de procesos del operario
 pueda componerse después.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Oferta de salas acotada al centro de producción de la campaña
 

@@ -1,3 +1,17 @@
+## Purpose
+
+This capability is the HUB's landing screen: a responsive grid of app-launcher cards for every active
+registered application, letting any authenticated user open a satellite application, see their
+favorited apps floated to the top, and reorder them — merging the catalog (`hubGetApps`) with the
+caller's own preferences (`my-preferences`) client-side, with optimistic favorite/reorder updates that
+revert on failure. It exists separately from `hub-app-registry` (the admin catalog) and
+`hub-app-favorites` (the preference pivot) because it is the composition layer: the read path that any
+authenticated user can reach (gated by `hub.launchpad.access` plus a per-app visibility filter), not
+an administrative surface, and the UI that actually renders and merges those two other capabilities'
+data.
+
+## Requirements
+
 ### Requirement: HUB dashboard app launcher
 
 The system SHALL present a HUB dashboard that renders the active registered applications as a

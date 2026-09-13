@@ -1,3 +1,12 @@
+## Purpose
+
+Widget permission gating lets dashboard authors declare which session permissions a widget requires
+to appear, so a catalog or dashboard never shows a widget whose data the current user cannot read.
+This capability defines the require-all semantics for single or multiple permissions, establishes
+that this gating is a client-side visibility filter only — never a substitute for the server-side
+`@Auth` check that actually protects the data — and documents the convention that a widget's
+declared permission mirrors the permission(s) guarding the operations its data source consumes.
+
 ## Introduction
 
 Widget permission gating allows dashboard authors to control which widgets appear for users based on their session permissions. This spec defines the permission model, the semantics of visibility (all-required), and the convention that widget permissions match the operations they consume for consistency.

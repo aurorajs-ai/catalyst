@@ -1,4 +1,15 @@
-## ADDED Requirements
+## Purpose
+
+This capability introduces `report-category` as a first-class, admin-managed aggregate (name +
+color) and replaces the report's previous free-text `category` string with a foreign key to it, so
+categories can be created, renamed, and recolored without touching code. The category's color is
+threaded through the catalog query response and drives each report's icon tint and catalog dot on
+the frontend, replacing a hardcoded color map with domain data that reflects administrator changes
+immediately. It exists as a capability separate from `report-catalog` because it owns its own
+lifecycle — CRUD, seeding, and idempotent boot reconciliation of the handoff palette — independent
+of how reports are browsed.
+
+## Requirements
 
 ### Requirement: Report category aggregate with name and color
 

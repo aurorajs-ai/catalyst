@@ -1,3 +1,15 @@
+## Purpose
+
+This capability defines a daily cron that purges OAuth data that has outlived its usefulness —
+expired access and refresh tokens, and credential audit rows past their retention window — so the
+o-auth tables do not grow unbounded with security-sensitive data nobody needs any more. It lives
+inside the `o-auth` bounded context as ordinary application code (no port/adapter abstraction),
+respects configurable per-table retention windows, and guards against duplicate execution in
+multi-instance deployments via a PostgreSQL advisory lock, deleting across all three tables
+atomically.
+
+## Requirements
+
 ### Requirement: Token retention cron resides in the o-auth bounded context
 
 The service MUST live inside the `o-auth` bounded context and MUST NOT introduce an `@aurora → @app`
