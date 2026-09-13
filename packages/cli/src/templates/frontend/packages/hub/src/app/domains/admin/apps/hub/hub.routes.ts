@@ -12,7 +12,7 @@
  */
 import type { Routes } from '@angular/router';
 import { permissionGuard } from '@aurora';
-import { appListResolver } from './app/data-access/app.resolvers';
+import { appListResolver } from './app/data-access';
 
 export const hubRoutes: Routes = [
   // Default HUB landing: the app-launcher launchpad (H0 decision: launchpad = post-login landing).

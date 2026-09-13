@@ -8,20 +8,16 @@ import {
   accountDetailResolver,
   accountListResolver,
   accountNewResolver,
-} from './account/data-access/account.resolvers';
+} from './account/data-access';
 import {
   boundedContextDetailResolver,
   boundedContextListResolver,
   boundedContextNewResolver,
-} from './bounded-context/data-access/bounded-context.resolvers';
-import { permissionListResolver } from './permission/data-access/permission.resolvers';
-import {
-  roleDetailResolver,
-  roleListResolver,
-  roleNewResolver,
-} from './role/data-access/role.resolvers';
-import { tagListResolver } from './tag/data-access/tag.resolvers';
-import { tenantListResolver } from './tenant/data-access/tenant.resolvers';
+} from './bounded-context/data-access';
+import { permissionListResolver } from './permission/data-access';
+import { roleDetailResolver, roleListResolver, roleNewResolver } from './role/data-access';
+import { tagListResolver } from './tag/data-access';
+import { tenantListResolver } from './tenant/data-access';
 // iam/user UI standalone retired — see `openspec/specs/iam-account-management-ui/spec.md`.
 // The user lifecycle is now managed via the combined account+user form in `iam/account`.
 // The aggregate's backend APIs remain intact for programmatic use.

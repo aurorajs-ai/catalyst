@@ -7,59 +7,55 @@ import {
   billingPeriodDetailResolver,
   billingPeriodListResolver,
   billingPeriodNewResolver,
-} from './billing-period/data-access/billing-period.resolvers';
+} from './billing-period/data-access';
 import {
   billingRunErrorDetailResolver,
   billingRunErrorListResolver,
   billingRunErrorNewResolver,
-} from './billing-run-error/data-access/billing-run-error.resolvers';
+} from './billing-run-error/data-access';
 import {
   billingRunStageDetailResolver,
   billingRunStageListResolver,
   billingRunStageNewResolver,
-} from './billing-run-stage/data-access/billing-run-stage.resolvers';
+} from './billing-run-stage/data-access';
 import {
   billingRunDetailResolver,
   billingRunListResolver,
   billingRunNewResolver,
-} from './billing-run/data-access/billing-run.resolvers';
-import { chargeListResolver } from './charge/data-access/charge.resolvers';
+} from './billing-run/data-access';
+import { chargeListResolver } from './charge/data-access';
 import {
   customerDetailResolver,
   customerListResolver,
   customerNewResolver,
-} from './customer/data-access/customer.resolvers';
-import {
-  deviceDetailResolver,
-  deviceListResolver,
-  deviceNewResolver,
-} from './device/data-access/device.resolvers';
+} from './customer/data-access';
+import { deviceDetailResolver, deviceListResolver, deviceNewResolver } from './device/data-access';
 import {
   invoiceLineDetailResolver,
   invoiceLineListResolver,
   invoiceLineNewResolver,
-} from './invoice-line/data-access/invoice-line.resolvers';
+} from './invoice-line/data-access';
 import {
   invoiceDetailResolver,
   invoiceListResolver,
   invoiceNewResolver,
-} from './invoice/data-access/invoice.resolvers';
+} from './invoice/data-access';
 import {
   remittanceDetailResolver,
   remittanceListResolver,
   remittanceNewResolver,
-} from './remittance/data-access/remittance.resolvers';
+} from './remittance/data-access';
 import {
   serviceDetailResolver,
   serviceListResolver,
   serviceNewResolver,
-} from './service/data-access/service.resolvers';
-import { tariffListResolver } from './tariff/data-access/tariff.resolvers';
+} from './service/data-access';
+import { tariffListResolver } from './tariff/data-access';
 import {
   transitDetailResolver,
   transitListResolver,
   transitNewResolver,
-} from './transit/data-access/transit.resolvers';
+} from './transit/data-access';
 
 export const billerRoutes: Routes = [
   {
