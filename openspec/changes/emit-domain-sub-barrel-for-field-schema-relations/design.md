@@ -60,14 +60,15 @@ The reason that is not a new violation is that `backend/eslint.config.mjs:41-53`
 
 The registry's public contract is untouched: same keys, same per-aggregate shape, same idempotency, same additive-only guarantee. `scripts/contracts/masked-property-guard.test.ts` parses the object literal's KEYS (`:202-205`), not the import specifiers, so the contract test constrains nothing here — but it is a gate to run, because its probe actually imports the map.
 
-### D4: the two remaining hand-written findings stay, and are named
+### D4: three remaining hand-written findings stay, and are named
 
-After the regeneration and the retirement of the 20 field-schema exceptions, `pnpm hr:lint-barrels` should report exactly 2 hand-written backend findings:
+After the regeneration and the retirement of the 20 field-schema exceptions, `pnpm hr:lint-barrels` reports exactly 3 hand-written backend findings, all in the same file:
 
-- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:102`
-- its spec, `…/business-partner-portal-iam-provisioning.service.spec.ts:41`
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:102` — deep-imports `…/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.repository`. An `@Injectable()` repository cycle between a BC-shared service and one of its own modules — a different mechanism with a different fix, untouched by anything here.
+- its spec, `…/business-partner-portal-iam-provisioning.service.spec.ts:41` — same repository, same reason.
+- `…/business-partner-portal-iam-provisioning.service.ts:109` (line number as of this change) — deep-imports `…/partner-contact/application/get/business-partner-portal-get-partner-contacts.service`. Added by D7's fix below: `partner-contact`'s own create/update/delete handlers deep-import THIS file back, so entering `partner-contact`'s root barrel from here closed a self-reference, measured at real `AppModule` boot (see D7).
 
-Both deep-import `…/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.repository`. That is an `@Injectable()` repository cycle between a BC-shared service and one of its own modules — a different mechanism with a different fix, untouched by anything here. Leaving them and saying why is the honest outcome; silently folding them into this change's "before/after" numbers would misreport the result. The 3 frontend findings are likewise out of scope.
+Leaving all three and saying why is the honest outcome; silently folding them into this change's "before/after" numbers would misreport the result. The 3 frontend findings are likewise out of scope.
 
 ### D5: regeneration procedure — relevance decides every hunk, and the field schema is the only file whose OUTPUT changes
 
@@ -95,6 +96,12 @@ Procedure, in order:
 | The retired exceptions | `pnpm --filter aurora-back test` + `pnpm hr:lint-barrels` | Behaviour-neutral edits; the suite proves no boot-time cycle came back, the linter proves the findings are gone. A green `tsc` proves nothing here — the 2026-08-24 incident compiled clean and died at boot. |
 
 `pnpm --dir packages/cli install` is needed once per worktree before any of the CLI runners: the root `pnpm install` deliberately skips `packages/cli`.
+
+### D7: narrowing the field-schema specifier changes which file primes an own-module root barrel first, and this change adopts the generator's already-current fix for that
+
+Measured after the 54-file regeneration: `pnpm test:e2e --testPathPatterns=app.e2e-spec` failed to boot with two independent breaks — `ProductionPlanningModule.providers[173]` (`ProductionPlanningGetProductionOrderPositionEventsService`, 12 dependent constructor paramtypes) and 3 constructor paramtypes in `business-partner-portal` (`partner-contact` handlers entered from `business-partner-portal-iam-provisioning.service.ts`). Both trace to the SAME mechanism: a hand-written or generated file imports its OWN module's root barrel (`@app/<bc>/<mod>`) for an intra-module symbol (a repository's own table, a service's own repository, a handler's own sibling services). That barrel also exports the module's OTHER handlers/services, which are themselves still mid-definition when a DIFFERENT module's deep import enters the same module first — Node hands back the half-initialized barrel, and `@Injectable()` bakes the resulting `undefined` into `design:paramtypes` permanently.
+
+This is not new: commit `41d54a9b5` (2026-08-25) already fixed the generator's OWN templates to emit the leaf-file form instead, precisely for this reason. What changed on this branch is WHICH file enters a given module's root barrel first — narrowing a field-schema specifier to `/domain` removes that file from the set of things that used to prime the barrel early, so a different, not-yet-migrated file (still on the pre-`41d54a9b5` own-barrel form) becomes the first entrant instead, and now fails. The fix is not to narrow anything back: it is to finish adopting `41d54a9b5`'s already-decided form everywhere it had not yet been applied — 56 repositories, 438 services and 444 handlers under `backend/src/@app/**` still imported their own module's root barrel. Migrated mechanically (script resolves each symbol to its actual exporting file; nothing else touched); verified against three modules regenerated from different BCs, whose `.origin` proposals contain no import hunk for their services/repository any more. One hand-written file could not be mechanically resolved this way (its own-barrel import crosses into a DIFFERENT module, `partner-contact`, not its own) and was fixed by hand — see D4's third finding.
 
 ## Risks / Trade-offs
 
