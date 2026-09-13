@@ -3,10 +3,10 @@ id: T-58
 title: >-
   Decidir qué hereda un proyecto recién generado para las credenciales de
   db:query
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-10 22:34'
-updated_date: '2026-09-11 21:58'
+updated_date: '2026-09-13 14:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
