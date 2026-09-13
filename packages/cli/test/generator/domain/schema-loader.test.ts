@@ -1150,24 +1150,28 @@ describe('schema-loader', () => {
       }
     });
 
-    it('loads fine for isI18n + createOnly on the SAME property when "i18nStrategy" is "table" — the combination is measurably safe there', () => {
-      const result = writeAndLoad(
-        [
-          {
-            createOnly: true,
-            isI18n: true,
-            maxLength: 255,
-            name: 'label',
-            nullable: true,
-            type: 'varchar',
-          },
-        ],
-        { excludedOperations: ['upsert'], i18nStrategy: 'table' },
-      );
-
-      const label = result.aggregateProperties[0] as unknown as Record<string, unknown>;
-      expect(label.isI18n).to.equal(true);
-      expect(label.createOnly).to.equal(true);
+    it('fails to load for the same isI18n + createOnly combination even when "i18nStrategy" is "table" — the update-by-id service still destructures the field unconditionally', () => {
+      try {
+        writeAndLoad(
+          [
+            {
+              createOnly: true,
+              isI18n: true,
+              maxLength: 255,
+              name: 'label',
+              nullable: true,
+              type: 'varchar',
+            },
+          ],
+          { excludedOperations: ['upsert'], i18nStrategy: 'table' },
+        );
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('label');
+        expect(message).to.include('isI18n');
+        expect(message).to.include('createOnly');
+      }
     });
 
     it('is unaffected when isI18n and createOnly are declared on DIFFERENT properties', () => {

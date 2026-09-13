@@ -166,9 +166,16 @@ describe('backend codegen — createOnly write-contract asymmetry (add-create-on
       expect(createInputMatch![1]).to.include('name:');
       expect(updateByIdInputMatch![1]).to.include('name:');
       expect(updateManyInputMatch![1]).to.include('name:');
-      expect(createDto).to.include('name');
-      expect(updateByIdDto).to.include('name');
-      expect(updateManyDto).to.include('name');
+      // Scoped to each DTO's own member list (extractDtoBody), never a
+      // substring check against the WHOLE rendered file — the file's own
+      // `@source cliter/production-planning/production-order-header.aurora.yaml`
+      // header and generated class names already contain "name" as a
+      // substring (moduleName, aggregateName, "ProductionOrderHeader" has no
+      // "name" but other fixtures could), which would make the assertion
+      // pass even if the generator stopped emitting the property at all.
+      expect(extractDtoBody(createDto, 'ProductionPlanningCreateProductionOrderHeaderDto')).to.match(/\bname\??\s*:\s*string;/);
+      expect(extractDtoBody(updateByIdDto, 'ProductionPlanningUpdateProductionOrderHeaderByIdDto')).to.match(/\bname\??\s*:\s*string;/);
+      expect(extractDtoBody(updateManyDto, 'ProductionPlanningUpdateProductionOrderHeadersDto')).to.match(/\bname\??\s*:\s*string;/);
     });
   });
 
@@ -185,6 +192,42 @@ describe('backend codegen — createOnly write-contract asymmetry (add-create-on
       const sdl = render(TEMPLATE_GRAPHQL, buildTemplateData(READONLY_SCHEMA));
       const match = sdl.match(/input ProductionPlanningCreateProductionOrderHeaderInput\s*\{([\s\S]*?)\}/);
       expect(match![1]).to.not.include('status:');
+    });
+
+    // Previously this describe block asserted ONLY the GraphQL create input
+    // (one of six write-contract artifacts) — a readOnly regression in the
+    // update-by-id input, the bulk update input, or any of the three REST
+    // DTOs would have passed unnoticed. Cover the remaining five here.
+    it('the readOnly property is absent from the update-by-id GraphQL input', () => {
+      const sdl = render(TEMPLATE_GRAPHQL, buildTemplateData(READONLY_SCHEMA));
+      const match = sdl.match(/input ProductionPlanningUpdateProductionOrderHeaderByIdInput\s*\{([\s\S]*?)\}/);
+      expect(match, 'update-by-id input must be present').to.not.be.null;
+      expect(match![1]).to.not.include('status:');
+    });
+
+    it('the readOnly property is absent from the bulk update GraphQL input', () => {
+      const sdl = render(TEMPLATE_GRAPHQL, buildTemplateData(READONLY_SCHEMA));
+      const match = sdl.match(/input ProductionPlanningUpdateProductionOrderHeadersInput\s*\{([\s\S]*?)\}/);
+      expect(match, 'bulk update input must be present').to.not.be.null;
+      expect(match![1]).to.not.include('status:');
+    });
+
+    it('the readOnly property is absent from the create REST DTO', () => {
+      const out = render(TEMPLATE_CREATE_DTO, buildTemplateData(READONLY_SCHEMA));
+      const body = extractDtoBody(out, 'ProductionPlanningCreateProductionOrderHeaderDto');
+      expect(body).to.not.match(/\bstatus\b/);
+    });
+
+    it('the readOnly property is absent from the update-by-id REST DTO', () => {
+      const out = render(TEMPLATE_UPDATE_BY_ID_DTO, buildTemplateData(READONLY_SCHEMA));
+      const body = extractDtoBody(out, 'ProductionPlanningUpdateProductionOrderHeaderByIdDto');
+      expect(body).to.not.match(/\bstatus\b/);
+    });
+
+    it('the readOnly property is absent from the bulk update REST DTO', () => {
+      const out = render(TEMPLATE_UPDATE_MANY_DTO, buildTemplateData(READONLY_SCHEMA));
+      const body = extractDtoBody(out, 'ProductionPlanningUpdateProductionOrderHeadersDto');
+      expect(body).to.not.match(/\bstatus\b/);
     });
   });
 });

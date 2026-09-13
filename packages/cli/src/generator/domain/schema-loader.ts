@@ -112,9 +112,6 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
     obj.moduleName as string,
     obj.excludedOperations,
     yamlPath,
-    // Mirrors `schema.i18nStrategy ?? 'embedded'` (handler-utils.ts, back.handler.ts) —
-    // the same default every codegen consumer of this field applies.
-    (obj.i18nStrategy as 'embedded' | 'table' | undefined) ?? 'embedded',
   );
 }
 
@@ -135,35 +132,35 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
  *   remedy (design D6): the generated upsert handler types its payload with
  *   the update-by-id input, which no longer carries the field;
  * - a property declaring BOTH `isI18n: true` and `createOnly: true` fails
- *   the load naming the aggregate and the property, EXCEPT when the owning
- *   module's `i18nStrategy` is `'table'`. Measured cause: `isAllowProperty`
- *   (`property-mappers.ts`) returns early on the
+ *   the load naming the aggregate and the property, UNCONDITIONALLY —
+ *   whatever the owning module's `i18nStrategy`. Measured cause:
+ *   `isAllowProperty` (`property-mappers.ts`) returns early on the
  *   `property.isI18n && i18nStrategy !== 'table'` branch, BEFORE it ever
- *   reaches the `createOnly` gate — so the key stays in every update
- *   input/DTO while `makeScalarEntry` still emits `createOnly: true` on the
- *   generated field-schema entry and the update handlers still emit
- *   `operation: 'update'`. The runtime then rejects a key the public
- *   contract still advertises as writable: every edit of the aggregate
- *   returns a 400. Conditioned on `i18nStrategy`, not rejected
- *   unconditionally, because under `'table'` the SAME combination measurably
- *   falls through to the generic checks and behaves correctly (no bug to
- *   guard against there) — `i18nStrategy` is a plain top-level YAML field
- *   read here exactly the way every codegen consumer defaults it
- *   (`schema.i18nStrategy ?? 'embedded'`), so it is reliably known at this
- *   point, not guessed. Support for the isI18n+createOnly combination under
- *   the embedded strategy is a deliberate non-goal (design.md); the remedy
- *   is to drop one of the two flags, or declare `i18nStrategy: 'table'`.
+ *   reaches the `createOnly` gate — so under the embedded strategy the key
+ *   stays in every update input/DTO while `makeScalarEntry` still emits
+ *   `createOnly: true` on the generated field-schema entry, and the runtime
+ *   rejects a key the public contract still advertises as writable: every
+ *   edit of the aggregate returns a 400. A round 1 fix narrowed this
+ *   rejection to fire only when `i18nStrategy !== 'table'`, on the belief
+ *   that the combination is safe under the table strategy — that belief is
+ *   FALSE and the carve-out was reverted: under `'table'` the property IS
+ *   correctly dropped from the update-by-id input/DTO, but the update-by-id
+ *   service template still destructures every `getI18nProperties()` field
+ *   name (with no `createOnly` filter) out of that same payload type, so the
+ *   emitted TypeScript fails to compile (`TS2339`). Even fixing the
+ *   generator's destructuring would not rescue the combination: under
+ *   `'table'` the update-by-id route is the ONLY way to author a
+ *   translation for a non-base locale, so a `createOnly` i18n field could
+ *   never be written for a second language. The remedy is unchanged: drop
+ *   one of the two flags.
  *
  * Recurses into a many-to-many property's pivot `aggregateProperties`,
  * carrying the PIVOT's own identity (aggregateName/boundedContextName/
  * moduleName/excludedOperations) — a pivot is its own generated module, so
  * its `createOnly` + `upsert` check is against its own exclusions, not the
  * owning aggregate's. The `isI18n` + `createOnly` rejection above applies to
- * a pivot's own properties the same way, through this same recursion — always
- * under the EMBEDDED strategy: `RelationshipPivot`/`buildPivotSchema` never
- * carry an `i18nStrategy` of their own, so a pivot's properties are always
- * rendered under the embedded default downstream, regardless of what the
- * owning aggregate declares.
+ * a pivot's own properties the same way, through this same recursion,
+ * unconditionally.
  */
 function validateAndNormalizePropertyFlags(
   properties: Record<string, unknown>[] | undefined,
@@ -172,7 +169,6 @@ function validateAndNormalizePropertyFlags(
   moduleName: string,
   excludedOperations: unknown,
   yamlPath: string,
-  i18nStrategy: 'embedded' | 'table',
 ): void {
   if (!Array.isArray(properties)) return;
 
@@ -215,13 +211,13 @@ function validateAndNormalizePropertyFlags(
       );
     }
 
-    if (raw.isI18n === true && raw.createOnly === true && i18nStrategy !== 'table') {
+    if (raw.isI18n === true && raw.createOnly === true) {
       throw new Error(
         `YAML schema error in "${yamlPath}": aggregate "${aggregateName}" property "${propertyPath}" ` +
-          `declares BOTH "isI18n" and "createOnly" under the embedded i18n strategy — the generated ` +
-          `update inputs keep accepting this key while the runtime rejects it, so every edit of this ` +
-          `aggregate returns a 400. Remedy: drop one of the two flags, or declare "i18nStrategy: table" ` +
-          `on the module, where this combination is not affected.`,
+          `declares BOTH "isI18n" and "createOnly" — the generated update-by-id service still ` +
+          `destructures this field out of the update input regardless of "i18nStrategy", and under ` +
+          `the "table" strategy the update-by-id route would be the only way to write a translation ` +
+          `for a non-base locale, which "createOnly" forbids. Remedy: drop one of the two flags.`,
       );
     }
 
@@ -235,11 +231,6 @@ function validateAndNormalizePropertyFlags(
         String(pivot.moduleName ?? moduleName),
         pivot.excludedOperations,
         yamlPath,
-        // A pivot never carries its own `i18nStrategy` (RelationshipPivot has
-        // no such field — see buildPivotSchema in model.ts), so its properties
-        // are always rendered under the embedded default downstream,
-        // regardless of what the owning aggregate declares above.
-        'embedded',
       );
     }
   }
