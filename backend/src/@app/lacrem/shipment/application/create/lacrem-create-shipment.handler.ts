@@ -19,7 +19,7 @@ export class LacremCreateShipmentHandler {
   ) {}
 
   @EmitEvent('lacrem.shipment.created')
-  @ApplySchema(LacremShipmentFieldSchema)
+  @ApplySchema({ schema: LacremShipmentFieldSchema, operation: 'create' })
   async main(
     payload: LacremCreateShipmentInput,
     handlerMeta?: HandlerMeta,

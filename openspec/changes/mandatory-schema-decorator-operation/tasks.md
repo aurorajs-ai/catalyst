@@ -344,17 +344,49 @@ guarantees an `.origin` pair for it on every future regen (design.md D5).
       regenerated files. `grep -c "as unknown as"` over the same diff → 0. No `Obj.diffAtomic` call
       site line changed (none appear in the diff at all). No import specifier changed (none appear in
       the diff at all — the only lines touched are the decorator itself). 9 sites did NOT get
-      regenerated at all (see report: generator-excluded create operations) and are unchanged,
-      still array-form — recorded as a finding, not silently left.
+      regenerated at all: `lacrem/shipment`, `o-auth/access-token`, `o-auth/refresh-token` create
+      handlers, `iam/user` create + create-users, `tools/migration` create + create-migrations,
+      `tools/procedure` create + create-procedures — all `create` operations permanently excluded
+      via `excludedOperations` in their YAML (`[EXCLUDED] ... excluded` in `--verbose` output), so
+      the generator will never touch them for this operation regardless of `--force`. This
+      contradicts `design.md`/`proposal.md`'s premise that all 211 sites are generator-produced.
+      **Escalated as needs-guidance; resolved by explicit orchestrator instruction: hand-edit the 9
+      files directly to `operation: 'create'`** (unambiguous — all 9 are create handlers), because
+      D5's stated rationale for the hand-edit ban (a hand edit diverges the lockfile hash and
+      guarantees a future `.origin` conflict) does not hold here: `excludedOperations` means the
+      generator will never re-propose these files for this operation, so there is no lockfile to
+      diverge and no future conflict to create. Done — all 9 edited (comments preserved verbatim),
+      diffs confirmed 1-line each. `grep -rn '^\s*@ApplySchema([A-Za-z]' backend/src` → 0 matches.
 - [x] 5.6 Backend gate: the backend type-checks and boots. `tsc` alone is not enough — it compiles a
       require cycle clean — so run the app-boot probe. This is where the "repository does not
       compile" window opened in group 3 closes.
-      **Result:** `pnpm exec tsc --noEmit -p tsconfig.json` clean after every single BC commit (13
-      runs, all exit 0). `pnpm db:check` (offline drizzle-kit diff against the snapshot, no DB
+      **Process trap — the first 13 `tsc` runs below were checked against a STALE `core-back` build.**
+      `backend` resolves `@aurorajs.dev/core-back` by `types: ./dist/index.d.ts`, not by `src/`. This
+      worktree's `dist/` was produced by the `pnpm install` at worktree setup, BEFORE stage 1's
+      decorator signature change landed, so it still declared the OLD, permissive union type
+      (`FieldSchema[] | ApplySchemaOptions`, `operation` optional). Every `pnpm exec tsc --noEmit`
+      run during the per-BC sweep therefore compiled clean REGARDLESS of whether a handler's
+      `operation` was present — the check was vacuous for the one thing this whole change makes
+      mandatory. It did not produce a false PASS on anything that was actually wrong (the 9
+      generator-excluded sites were caught by grep, not by tsc), but it could not have caught a
+      missing `operation` anywhere else either, and it did not. **Lesson for the next reader:** when
+      a change touches a workspace package's published TYPES, `pnpm --filter <package> build` (or
+      the monorepo-root equivalent) must run BEFORE trusting a downstream consumer's `tsc`/`build` —
+      a workspace `dist/` does not rebuild itself on `pnpm install` and does not track `src/` changes
+      made after the last install. Re-verified for real: `pnpm core:build` (rebuilds
+      `packages/core-back/dist`, confirmed the new signature in the emitted `.d.ts`), then
+      `pnpm --filter aurora-back build` (the actual `nest build`, not `tsc --noEmit` alone, run
+      without a pipe so its own exit code is checked) → **EXIT=0**, no errors. Before the rebuild,
+      the same command surfaced exactly 9 `TS2345` errors, one per the 9 sites this stage had left
+      array-form (see escalation resolution below) — confirming the type system is the enforcement
+      mechanism this whole change is built on, once it is actually consulted.
+      **Result:** `pnpm db:check` (offline drizzle-kit diff against the snapshot, no DB
       connection) → "Sin drift: *.schema.ts está alineado con el snapshot" — confirms 5.5's
-      "no *.schema.ts changed" and that no migration would be generated. App-boot probe:
-      `pnpm exec jest --config test/jest-e2e.json app.e2e-spec.ts` → `Test Suites: 1 passed, 1 total`,
-      `Tests: 1 passed, 1 total`, exit 0. The full app module graph compiled and booted — every BC's
+      "no *.schema.ts changed" and that no migration would be generated. App-boot probe, run TWICE —
+      once per dist state: `pnpm exec jest --config test/jest-e2e.json app.e2e-spec.ts` →
+      `Test Suites: 1 passed, 1 total`, `Tests: 1 passed, 1 total`, exit 0 both times (the DI graph
+      itself never depended on the stale-dist gap, since it resolves at runtime against the compiled
+      decorator behavior, not the `.d.ts`). The full app module graph compiled and booted — every BC's
       `.module.ts`, every regenerated handler, and every DI wiring resolved with no cycle. This is the
       check that would have caught the barrel-drop drift class found and reverted during 5.3 had it
       slipped through.

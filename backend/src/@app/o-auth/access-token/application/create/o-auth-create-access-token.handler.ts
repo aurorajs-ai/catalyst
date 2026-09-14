@@ -19,7 +19,7 @@ export class OAuthCreateAccessTokenHandler {
   ) {}
 
   @EmitEvent('oAuth.accessToken.created')
-  @ApplySchema(OAuthAccessTokenFieldSchema)
+  @ApplySchema({ schema: OAuthAccessTokenFieldSchema, operation: 'create' })
   async main(
     payload: OAuthCreateAccessTokenInput,
     handlerMeta?: HandlerMeta,

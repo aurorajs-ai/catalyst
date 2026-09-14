@@ -5,22 +5,25 @@ export interface ApplySchemaOptions {
     payloadIndex?: number;
     /**
      * Which write operation the decorated handler performs
-     * (add-create-only-property-semantics). ADDITIVE and optional — omitting
-     * it is indistinguishable from `'create'`. `@Format` does not accept it:
-     * the read direction knows no operations.
+     * (add-create-only-property-semantics; mandatory since
+     * mandatory-schema-decorator-operation). REQUIRED: the array form that
+     * used to leave this undefined — and silently resolve to `'create'` — is
+     * gone, because that silence is exactly what let a `createOnly` field
+     * reach an update handler unrejected. `@Format` does not accept it: the
+     * read direction knows no operations.
      */
-    operation?: SanitizeOperation;
+    operation: SanitizeOperation;
 }
 /**
  * Applies schema rules on input (sanitize) and output (format).
  * Use for write operations (create, update) that both receive and return data.
  *
  * @example
- * @ApplySchema(IamTagFieldSchema)
+ * @ApplySchema({ schema: IamTagFieldSchema, operation: 'create' })
  * async main(payload, constraint?, meta?) { }
  *
- * @ApplySchema({ schema: IamTagFieldSchema, payloadIndex: 1 })
+ * @ApplySchema({ schema: IamTagFieldSchema, payloadIndex: 1, operation: 'update' })
  * async main(otherArg, payload, meta?) { }
  */
-export declare function ApplySchema(schemaOrOptions: FieldSchema[] | ApplySchemaOptions): MethodDecorator;
+export declare function ApplySchema(options: ApplySchemaOptions): MethodDecorator;
 //# sourceMappingURL=apply-schema.decorator.d.ts.map
