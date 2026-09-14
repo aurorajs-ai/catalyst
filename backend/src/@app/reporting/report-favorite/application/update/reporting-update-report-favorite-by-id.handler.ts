@@ -23,7 +23,7 @@ export class ReportingUpdateReportFavoriteByIdHandler {
   ) {}
 
   @EmitEvent('reporting.reportFavorite.updated')
-  @ApplySchema(ReportingReportFavoriteFieldSchema)
+  @ApplySchema({ schema: ReportingReportFavoriteFieldSchema, operation: 'update' })
   async main(
     payload: ReportingUpdateReportFavoriteByIdInput,
     constraint?: QueryStatement,

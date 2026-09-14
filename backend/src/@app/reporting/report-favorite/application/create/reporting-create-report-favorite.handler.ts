@@ -23,7 +23,7 @@ export class ReportingCreateReportFavoriteHandler {
   ) {}
 
   @EmitEvent('reporting.reportFavorite.created')
-  @ApplySchema(ReportingReportFavoriteFieldSchema)
+  @ApplySchema({ schema: ReportingReportFavoriteFieldSchema, operation: 'create' })
   async main(
     payload: ReportingCreateReportFavoriteInput,
     handlerMeta?: HandlerMeta & { currentAccount?: any },
