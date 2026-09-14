@@ -47,9 +47,10 @@
 
   if (it.schema.hasTenant) {
     importsArray.push({
-      items: ['CurrentAccount', isQuery ? 'TenantConstraint' : 'TenantPolicy', 'TenantScopedAccount'],
+      items: ['CurrentAccount', isQuery ? 'TenantConstraint' : 'TenantPolicy'],
       path: it.config.AURORA_CORE_BACK,
     });
+    importsArray.push({ items: 'IamAccount', path: '@api/graphql' });
   }
 
   const tenantProperty = it.schema.hasTenant ? it.filters.getTenantProperty(it.schema.aggregateProperties ?? []) : undefined;
@@ -74,14 +75,14 @@ export class <%= apiClass %>Resolver
   async main(
 <% if (isQuery) { -%>
 <% if (it.schema.hasTenant) { -%>
-    @CurrentAccount() account: TenantScopedAccount,
+    @CurrentAccount() account: IamAccount,
 <% } -%>
     @Args('query') queryStatement?: QueryStatement,
     @Args('constraint') constraint?: QueryStatement,
 <% } else { -%>
     @Args('payload') payload: <%= bcPascal %>Update<%= modPascal %>ByIdInput,
 <% if (it.schema.hasTenant) { -%>
-    @CurrentAccount() account: TenantScopedAccount,
+    @CurrentAccount() account: IamAccount,
 <% } -%>
     @Args('constraint') constraint?: QueryStatement,
 <% } -%>

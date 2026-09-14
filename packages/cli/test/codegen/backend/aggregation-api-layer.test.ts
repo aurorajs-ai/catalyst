@@ -172,7 +172,7 @@ describe('backend codegen — aggregation @api layer', () => {
       expect(out).to.contain(
         "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
       );
-      expect(out).to.contain('@CurrentAccount() account: TenantScopedAccount');
+      expect(out).to.contain('@CurrentAccount() account: IamAccount');
     });
 
     it('imports the tenant decorator and the structural account type from the core package, never the broken paths', () => {
@@ -196,7 +196,7 @@ describe('backend codegen — aggregation @api layer', () => {
       expect(out).to.not.contain('@CurrentAccount()');
       expect(out).to.not.contain('@TenantConstraint()');
       expect(out).to.not.contain('IamAccountResponse');
-      expect(out).to.not.contain('TenantScopedAccount');
+      expect(out).to.not.contain('IamAccount');
     });
   });
 
@@ -243,7 +243,7 @@ describe('backend codegen — aggregation @api layer', () => {
       expect(out).to.contain(
         "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
       );
-      expect(out).to.contain('@CurrentAccount() account: TenantScopedAccount');
+      expect(out).to.contain('@CurrentAccount() account: IamAccount');
     });
 
     it('sum controller takes a body field and dispatches it first', () => {
@@ -276,7 +276,7 @@ describe('backend codegen — aggregation @api layer', () => {
 
       it(`${label} handler adds account AFTER column for a tenant module`, () => {
         const out = render(tpl, { schema: TENANT_SCHEMA });
-        assertOrder(out, 'column: string,', 'account: TenantScopedAccount', `${label} handler param order`);
+        assertOrder(out, 'column: string,', 'account: IamAccount', `${label} handler param order`);
         expect(out).to.not.contain('IamAccountResponse');
         // account is NOT forwarded to the service
         expect(out).to.not.contain(`this.${svc.replace('Service', '')}Service.main(\n      column,\n      account`);

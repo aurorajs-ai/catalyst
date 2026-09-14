@@ -27,7 +27,8 @@ _%>
   const tenantProperty = it.schema.hasTenant ? it.filters.getTenantProperty(it.schema.aggregateProperties ?? []) : undefined;
 _%>
 <% if (it.schema.hasTenant) { -%>
-<%_ importsArray.push({ items: ['CurrentAccount', 'TenantPolicy', 'TenantScopedAccount'], path: it.config.AURORA_CORE_BACK }); _%>
+<%_ importsArray.push({ items: ['CurrentAccount', 'TenantPolicy'], path: it.config.AURORA_CORE_BACK }); _%>
+<%_ importsArray.push({ items: 'IamAccount', path: '@api/graphql' }); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Resolver()
@@ -47,7 +48,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
   async main(
     @Args('payload') payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput,
     <% if (it.schema.hasTenant) { -%>
-    @CurrentAccount() account: TenantScopedAccount,
+    @CurrentAccount() account: IamAccount,
     <% } -%>
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,

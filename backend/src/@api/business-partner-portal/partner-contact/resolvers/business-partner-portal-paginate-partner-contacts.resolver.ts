@@ -2,10 +2,15 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/partner-contact.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
+import { IamAccount, Pagination } from '@api/graphql';
 import { BusinessPartnerPortalPaginatePartnerContactsHandler } from '@app/business-partner-portal/partner-contact';
 import { Auth } from '@aurora/decorators';
-import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import {
+  CurrentAccount,
+  QueryStatement,
+  TenantConstraint,
+  Timezone,
+} from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -14,12 +19,20 @@ export class BusinessPartnerPortalPaginatePartnerContactsResolver {
   constructor(private readonly handler: BusinessPartnerPortalPaginatePartnerContactsHandler) {}
 
   @Query('businessPartnerPortalPaginatePartnerContacts')
+  @TenantConstraint({
+    accountIndex: 0,
+    constraintIndex: 2,
+    targetProperty: 'tenantId',
+    isArray: false,
+    nullable: false,
+  })
   async main(
+    @CurrentAccount() account: IamAccount,
     @Args('query') queryStatement?: QueryStatement,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
   ): Promise<Pagination> {
-    return await this.handler.main(queryStatement, constraint, {
+    return await this.handler.main(account, queryStatement, constraint, {
       timezone,
     });
   }

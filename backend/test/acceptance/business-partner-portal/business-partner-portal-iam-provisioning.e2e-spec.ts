@@ -476,7 +476,8 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           password: 'S3cur3-E2E-Passw0rd!',
           notes: null,
         },
-        { ...baseHandlerMeta, currentAccount },
+        currentAccount,
+        baseHandlerMeta,
       );
 
       if (result.accountId) provisionedAccountIds.push(result.accountId);
@@ -562,7 +563,8 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           password: 'An0ther-E2E-Passw0rd!',
           notes: null,
         },
-        { ...baseHandlerMeta, currentAccount },
+        currentAccount,
+        baseHandlerMeta,
       );
       provisionedAccountId = created.accountId as string;
       // NOT pushed to provisionedAccountIds — this scenario deprovisions it
@@ -582,6 +584,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
     it('handler resolves and clears accountId when isUser flips to false', async () => {
       const result = await updatePartnerContactByIdHandler.main(
         { id: S3_CONTACT_ID, isUser: false },
+        currentAccount,
         undefined,
         baseHandlerMeta,
       );
@@ -651,7 +654,8 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           password: 'Cascade-E2E-Passw0rd!',
           notes: null,
         },
-        { ...baseHandlerMeta, currentAccount },
+        currentAccount,
+        baseHandlerMeta,
       );
       provisionedAccountId = createdContact.accountId as string;
       // Added defensively — if the delete assertion below fails, afterAll
@@ -819,6 +823,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           isUser: false,
           notes: null,
         },
+        currentAccount,
         baseHandlerMeta,
       );
     });
@@ -846,6 +851,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
             isUser: false,
             notes: null,
           },
+          currentAccount,
           baseHandlerMeta,
         ),
       ).rejects.toThrow();
@@ -918,7 +924,8 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           password: 'S7-E2E-Passw0rd!',
           notes: null,
         },
-        { ...baseHandlerMeta, currentAccount },
+        currentAccount,
+        baseHandlerMeta,
       );
       provisionedAccountId = created.accountId as string;
       provisionedAccountIds.push(provisionedAccountId);
@@ -932,8 +939,9 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           lastName: 'Hopper-Murray',
           email: newEmail,
         },
+        currentAccount,
         undefined,
-        { ...baseHandlerMeta, currentAccount },
+        baseHandlerMeta,
       );
 
       expect(result.accountId).toBe(provisionedAccountId);

@@ -32,7 +32,8 @@ _%>
   const tenantProperty = it.schema.hasTenant ? it.filters.getTenantProperty(it.schema.aggregateProperties ?? []) : undefined;
 _%>
 <% if (it.schema.hasTenant) { -%>
-<%_ importsArray.push({ items: ['CurrentAccount', 'TenantPolicy', 'TenantScopedAccount'], path: it.config.AURORA_CORE_BACK }); _%>
+<%_ importsArray.push({ items: ['CurrentAccount', 'TenantPolicy'], path: it.config.AURORA_CORE_BACK }); _%>
+<%_ importsArray.push({ items: 'IamAccount', path: '@api/graphql' }); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @ApiTags('[<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>] <%= it.fmt.toKebabCase(it.schema.moduleName) %>')
@@ -55,7 +56,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= i
   async main(
     @Body() payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdDto,
     <% if (it.schema.hasTenant) { -%>
-    @CurrentAccount() account: TenantScopedAccount,
+    @CurrentAccount() account: IamAccount,
     <% } -%>
     @Timezone() timezone?: string,
     <% if (it.schema.hasAuditing) { -%>

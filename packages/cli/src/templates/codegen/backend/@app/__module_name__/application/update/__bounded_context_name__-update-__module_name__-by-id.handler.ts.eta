@@ -36,7 +36,7 @@
   ];
 _%>
 <% if (it.schema.hasTenant) { -%>
-<%_ importsArray.push({ items: 'TenantScopedAccount', path: it.config.AURORA_CORE_BACK }); _%>
+<%_ importsArray.push({ items: 'IamAccount', path: '@api/graphql' }); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
@@ -60,7 +60,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
   async main(
     payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput,
     <% if (it.schema.hasTenant) { -%>
-    account: TenantScopedAccount,
+    account: IamAccount,
     <% } -%>
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
