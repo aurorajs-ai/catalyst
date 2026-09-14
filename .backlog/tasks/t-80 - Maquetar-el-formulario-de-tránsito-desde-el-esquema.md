@@ -1,10 +1,10 @@
 ---
 id: T-80
 title: Maquetar el formulario de tránsito desde el esquema
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-14 08:37'
-updated_date: '2026-09-14 11:02'
+updated_date: '2026-09-14 11:14'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -98,6 +98,17 @@ AC5: `pnpm --filter aurora-front exec prettier --check` pasa sobre transit-form.
 Test: pnpm --filter aurora-front test → 169 test files, 1930 tests, todos en verde.
 Revisión fresh-context (Agent general-purpose, dual verdict conformidad+defectos): 5/5 AC PRESENTE, 0 hallazgos.
 git status tras la regeneración: solo transit.aurora.yaml, es/en.json, transit-form.component.ts y el lock; biller-icons.providers.ts y biller.navigation.ts sin cambios. catalyst origin list: sin ficheros .origin.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-80/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -106,5 +117,10 @@ git status tras la regeneración: solo transit.aurora.yaml, es/en.json, transit-
 created: 2026-09-14 11:02
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/190
+---
+
+created: 2026-09-14 11:14
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->

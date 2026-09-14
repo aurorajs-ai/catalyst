@@ -1,0 +1,54 @@
+---
+id: T-83
+title: El clasificador del stream nombra «success» como causa de un intento fallido
+status: To Do
+assignee: []
+created_date: '2026-09-14 11:16'
+updated_date: '2026-09-14 11:16'
+labels:
+  - 'tier:minor'
+  - 'lane:frontier'
+  - 'path:direct'
+  - 'bc:harness'
+milestone: m-7
+dependencies: []
+references:
+  - T-69
+priority: medium
+type: bug
+ordinal: 76000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: cuando el evento `result` terminal de un intento trae `is_error: true` con `subtype: 'success'`, `classifyStreamOutcome` (`scripts/backlog/render.ts`) lo trata como fallo —correcto— pero devuelve el propio subtype como causa. El cierre y el reconciliador escriben entonces «Blocked (success)»: una causa que dice lo contrario de lo que pasó. Eso contamina el campo «Resultado del intento 1» del «Registro de ejecución», que la fase 0 del supervisor agrega por causa.
+
+Evidencia (medido el 2026-09-14, durante T-69): el intento 1 de T-13 terminó por autocompact thrashing (`.backlog/.dispatch/T-13/intento-1/run.log`: «Autocompact is thrashing…»). Su `stream.jsonl` cierra con `is_error: true` y `subtype: 'success'`, y su registro retroactivo lee `Blocked (success)`. El comportamiento no es accidental: `scripts/backlog/render.test.ts` («treats is_error:true as a failure even when the subtype says success») fija hoy el valor `'success'` como resultado esperado.
+
+Qué cambia: un fallo que el CLI no nombra con un subtype de error sale con un nombre de fallo, nunca con `success`. El test existente se reescribe para exigir eso; la clasificación como fallo se mantiene. La elección del nombre (una constante existente de `STREAM_OUTCOME` o una nueva) se decide al implementar y se justifica en la PR.
+
+Fuera de alcance: corregir el bloque ya escrito en T-13 (el tablero no se edita desde un slot) y distinguir el autocompact thrashing como fallo de entorno.
+
+Test command: pnpm test:backlog
+
+Files to touch:
+- scripts/backlog/render.ts
+- scripts/backlog/close.ts
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Un result terminal con is_error: true y subtype 'success' se clasifica como fallo con un nombre que no es 'success'
+- [ ] #2 El test de render.test.ts que hoy fija 'success' exige el nuevo nombre y falla contra el código actual
+- [ ] #3 Los subtypes de error con nombre propio (error_max_turns, error_max_budget_usd) conservan su clasificación actual
+- [ ] #4 El bloque «Registro de ejecución» y el comentario de Blocked muestran el nuevo nombre como causa, cubierto por un test del cierre
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
