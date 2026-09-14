@@ -1,10 +1,10 @@
 ---
 id: T-84
 title: Maquetar el formulario de cargo puntual desde el esquema
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-14 11:37'
-updated_date: '2026-09-14 11:52'
+updated_date: '2026-09-14 12:03'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -65,3 +65,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1) Leer skill catalyst-form-composer-auditor y un ejemplo previo de la serie (T-80/T-73) para el patrón de widget.group/span/detailSort. 2) Declarar el maquetado en cliter/biller/charge.aurora.yaml: grupo cliente+dispositivo, grupo concepto+importe+fecha, filas a 12. 3) pnpm cli:build + generate front module biller/charge --force. 4) Revisar git status (icons/navigation providers) y catalyst origin list. 5) Traducir títulos de grupo en i18n es/en sin colisión. 6) Test pnpm --filter aurora-front test. 7) Code-review con checklist de conformidad (path:direct, Medium) en contexto fresco. 8) Marcar los 6 AC con evidencia.
+<!-- SECTION:PLAN:END -->
