@@ -293,13 +293,25 @@ the create/update-by-id resolvers and controllers do NOT regenerate cleanly. Eac
 hand-maintained `@CurrentAccount()` parameter, added because `IamCreateAccountHandler`'s
 permission-escalation guard needs the caller's `IamAccount` and there was no other way to thread it
 into the handler — forwarded via `handlerMeta.currentAccount`, with a `MANUALLY MAINTAINED — re-apply
-after regen` banner as the only record of the workaround. This change removes the need for it: the
-generator now emits `@CurrentAccount() account: IamAccount` as a native, structural parameter of every
-tenant-scoped endpoint (positional on the handler, not stashed in `handlerMeta`), so the same account
-the hand-maintained code needed is threaded automatically. Reconciling these four files means ACCEPTING
-the generated shape and deleting the banner — the workaround is retired, not ported forward. The five
+after regen` banner as the only record of the workaround. The generator's fix removes the need for it:
+it emits `@CurrentAccount() account: IamAccount` as a native, structural parameter of every
+tenant-scoped endpoint (positional on the handler, not stashed in `handlerMeta`) — but that parameter
+only reaches the handler if the handler's OWN `#region customizations` are re-pointed to read it.
+Reconciling the four transport files means ACCEPTING the generated shape and deleting the banner there;
+reconciling the THREE HANDLERS additionally means editing their `#region customizations` to read the
+new positional `account` parameter instead of `handlerMeta?.currentAccount` — the workaround is retired
+on BOTH sides, not just the transport, or the account is never threaded at all. The five
 `additionalApis` handlers (`…-partner-contact-tenant.handler.ts`) are empty TODO scaffolds and have
 nothing to lose, but they too gain the account parameter.
+
+**This step is not optional and is currently UNDONE on this branch.** Activation was reverted (D11),
+which restored the three handlers to their pre-activation state — `#region customizations` reading
+`handlerMeta?.currentAccount` (cast `as IamAccount`), exactly the workaround described above. When
+Backlog task T-82 regenerates `partner-contact` again, accepting the regenerated controllers/resolvers
+ALONE is not enough: their native positional `account` parameter stops populating `handlerMeta`, so a
+handler still reading `handlerMeta?.currentAccount` silently loses the account and BR-BPP-003's
+provisioning breaks. T-82 MUST also re-point the three handlers' `#region customizations` to the
+positional `account` parameter, the same edit phase 7.4 made the first time.
 
 Sequence, non-negotiable: **commit before regenerating** (an uncommitted edit that the regen overwrites
 is unrecoverable), regenerate, reconcile each `.origin` by hand weighing relevance first (is this hunk
@@ -410,20 +422,25 @@ than forgotten findings. None blocked merge; none had a concrete request to expa
 - **Many-to-many pivots default to `hasTenant: false`**, unconditionally, regardless of the parent
   aggregate's own `hasTenant` (`packages/cli/src/generator/domain/model.ts:387` — `hasTenant:
   pivot.hasTenant ?? false`). So a `hasTenant: true` aggregate with a many-to-many relationship emits a
-  fully unscoped CRUD surface over its own join table: every tenant-scoping guarantee this change adds to
-  the parent's own endpoints stops at the pivot boundary. This default predates this change (D8 does not
-  touch `model.ts`'s pivot defaults) — this change is what makes the gap CONSEQUENTIAL, because it is the
-  first time an aggregate's OWN endpoints are actually tenant-scoped, throwing the pivot's lack of
-  scoping into relief by contrast.
-- **e2e coverage gaps**, measured against the acceptance suite this change ships
-  (`partner-contact-tenant-scoping.e2e-spec.ts`): `delete-by-id` has zero test coverage (only
-  `update-by-id`/bulk `update` are exercised for the row-takeover case); the REST controller transport
-  has zero coverage (0 of 13 write/read controllers — the suite drives GraphQL exclusively, per its own
-  header note that both transports share the identical decorator implementation, verified only at the
-  template-assertion level in phase 6, never end-to-end); and none of the five `-tenant` additionalApis
-  endpoints (`business-partner-portal-{create,update-by-id,delete-by-id,find,paginate}-partner-contact-
-  tenant.*`) is exercised by any e2e test, despite three of them now carrying the VULN2 fix's
-  `@TenantConstraint`.
+  fully unscoped CRUD surface over its own join table: every tenant-scoping guarantee the mechanism adds
+  to the parent's own endpoints stops at the pivot boundary. This default predates this change (D8 does
+  not touch `model.ts`'s pivot defaults). While `partner-contact`'s activation stood, this change made
+  the gap CONSEQUENTIAL for the first time — an aggregate's OWN endpoints were actually tenant-scoped,
+  throwing the pivot's lack of scoping into relief by contrast. Activation is withdrawn today (D11), so
+  no aggregate runs `hasTenant: true`, and the gap is latent again — it becomes consequential once more
+  the moment Backlog task T-82 (or any future activation) flips one.
+- **e2e coverage gaps**, measured at commit `b2c6bc081` while `partner-contact`'s activation stood
+  (design.md D11) against the acceptance suite that proved isolation there
+  (`partner-contact-tenant-scoping.e2e-spec.ts`) — that suite is not on this branch; it is recoverable at
+  that commit: `delete-by-id` had zero test coverage (only `update-by-id`/bulk `update` were exercised
+  for the row-takeover case); the REST controller transport had zero coverage (0 of 13 write/read
+  controllers — the suite drove GraphQL exclusively, per its own header note that both transports share
+  the identical decorator implementation, verified only at the template-assertion level in phase 6,
+  never end-to-end); and none of the five `-tenant` additionalApis endpoints
+  (`business-partner-portal-{create,update-by-id,delete-by-id,find,paginate}-partner-contact-tenant.*`)
+  was exercised by any e2e test, despite three of them having carried the VULN2 fix's `@TenantConstraint`
+  at that time. These gaps apply again once Backlog task T-82 restores the suite and re-activates the
+  module.
 
 If closing any of these turns out to be trivial while already in the file, it was flagged to the
 orchestrator to decide rather than expanded on this task's own initiative — none of the three fixes
@@ -431,7 +448,11 @@ above required touching `constraintIndex` validation, pivot defaults, or new e2e
 
 ## Migration Plan
 
-No data migration, no schema change, no deployment step. The change is source-only. Rollback of the
-behavior change is reverting `hasTenant` to `false` in
-`cliter/business-partner-portal/partner-contact.aurora.yaml` and regenerating; rollback of the mechanism
-is reverting the branch, since nothing else consumes the decorators yet.
+No data migration, no schema change, no deployment step. The change is source-only.
+`business-partner-portal/partner-contact` carries no behavior change today — activation was measured
+and withdrawn (D11), and the module is byte-identical to `main` — so there is nothing to roll back on
+it. Rollback of the mechanism this change ships (the two decorators, the generator's emission in the
+`.eta` templates, the generation-time validators) is reverting the branch, since nothing else consumes
+them yet. When Backlog task T-82 re-activates `partner-contact`, its own rollback path is reverting
+`hasTenant` to `false` in `cliter/business-partner-portal/partner-contact.aurora.yaml` and
+regenerating — the same procedure D11 already executed once.

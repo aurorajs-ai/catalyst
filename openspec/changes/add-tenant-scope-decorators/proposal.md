@@ -116,42 +116,40 @@ closing it under a tenant-leak incident.
 - **BR-IAM-ACCOUNT-003** — `mantiene`. `dTenants` stays client-read-only. Both decorators only READ
   `account.dTenants` server-side, from the authenticated principal; neither adds it to any public write
   contract. No tension.
-- **BR-BPP-003** — `mantiene`. The `isUser` lifecycle lives in the three partner-contact handlers that
-  the regeneration overwrites (create, update-by-id, delete-by-id). Nothing about the rule's semantics
-  changes; the reconcile phase must preserve the hand-written provisioning calls, and the rule's own
-  tests are the verification.
-- **BR-BPP-004** — `mantiene`. Same files, same reason: `assertPrincipalUniqueness` is invoked from the
-  create and update handlers and must survive the regen unchanged.
+- **BR-BPP-003** — `mantiene`. The `isUser` lifecycle lives in the three partner-contact handlers.
+  Activation of `hasTenant: true` on that module was measured and withdrawn (design.md D11); the module
+  is byte-identical to `main`, so this change does not touch the handlers that carry the rule's
+  provisioning calls. No tension.
+- **BR-BPP-004** — `mantiene`. Same files, same reason: `assertPrincipalUniqueness` remains untouched —
+  this change never regenerated `partner-contact` for good; the regeneration D11 measured was reverted.
 - **BR-BPP-001** / **BR-BPP-002** — `mantiene`. They provision and deprovision the `IamTenant` whose id
-  BR-BPP-003 forces onto every partner-contact. Referenced because the new write check reads exactly
-  that column, but neither rule's statement changes.
+  BR-BPP-003 forces onto every partner-contact. Referenced because the write check this change adds will
+  read exactly that column once T-82 activates the module; this change itself does not touch it.
 
 ### Nuevas
 
-- BR-BPP en `business-partner-portal/partner-contact` — El `tenantId` del payload se valida contra el
-  alcance de la cuenta ANTES de que el servicio lo fuerce desde el partner padre
-
-  *Why this is a genuinely new invariant, not a restatement:* `@TenantPolicy()` sits on the resolver /
-  controller `main()`, so it runs BEFORE the handler. BR-BPP-003 forces `payload.tenantId` from the
-  parent business-partner INSIDE the provisioning service
-  (`backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:296`),
-  i.e. AFTER. The two now compose in a fixed order, and that order is observable: a caller must supply a
-  `tenantId` within its own `dTenants` to get past the transport, even though the value it supplies is
-  subsequently overwritten. The rule records that ordering and what it rejects.
+None. Activation on `business-partner-portal/partner-contact` was measured and withdrawn (design.md
+D11) before archive — no module runs with `hasTenant: true` today, so the transport-order invariant
+(`@TenantPolicy()` running before BR-BPP-003's service-level overwrite) is not enforced anywhere.
+Declaring it here would promote an unenforced rule into the catalog. It is deferred to Backlog task
+**T-82**, which will declare it in its own proposal once activation lands for good.
 
 ## Harness rules applicable
 
-- **HR-CODEGEN-001** (`blocking`) — **COMPLY**. The regeneration of `partner-contact` edits the
-  generated module IN PLACE and reconciles the `.origin` files the regen leaves behind. No file is
-  forked to dodge the header.
+- **HR-CODEGEN-001** (`blocking`) — **COMPLY**. This change does not regenerate `partner-contact` —
+  activation was measured and withdrawn (design.md D11); the module is byte-identical to `main`. The
+  parts of this change that DO ship (the two decorators in `packages/core-back/`, the generator's
+  emission in the `.eta` templates) touch no generated file directly.
 - **HR-MODULES-001** (`blocking`) — **COMPLY**. No parallel module is created. The tenant behavior lands
   in the existing generated module and in the existing core-back decorators folder.
 - **HR-FLOWS-001** (`blocking`) — **COMPLY**. No hand-written protocol flow is added. The five existing
   `additionalApis` (`cliter/business-partner-portal/partner-contact.aurora.yaml:186-201`) keep their
-  Cliter-convention structure; only their generated signatures change.
+  Cliter-convention structure; this change does not regenerate `partner-contact`, so their generated
+  signatures are unchanged — they will change when Backlog task T-82 activates the module.
 - **HR-PERSISTENCE-001** (`blocking`) — **COMPLY**. The update handler's `Obj.diffAtomic` call is
-  untouched; the tenant check is a transport-level guard and computes no persistence delta. The reconcile
-  phase must verify the call survived the regen, since the template is what emits it.
+  untouched — this change does not regenerate `partner-contact`, so no reconcile happens here. When
+  Backlog task T-82 activates the module, its reconcile phase must verify the call survives the regen,
+  since the template is what emits it.
 - **HR-ACL-001** (`blocking`, content-blocked via `detect`) — **COMPLY**. The structural account type is
   a declared parameter type on the decorator's own options, not an `as unknown as` narrowing of an
   aggregate. No double cast is introduced anywhere.
