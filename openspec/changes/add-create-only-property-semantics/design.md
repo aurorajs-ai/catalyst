@@ -209,7 +209,7 @@ So:
 | Layer | Canonical | Deprecated alias | On the alias |
 | ----- | --------- | ---------------- | ------------ |
 | YAML → CLI loader | `readOnly` | `readonly` accepted | normalized in memory; ONE warning naming file + property + remedy |
-| `FieldSchemaScalar` → `sanitizeRecord` | `readOnly?` | `readonly?` kept, marked `@deprecated` | effective value `readOnly ?? readonly`; ONE deduplicated warning per field path |
+| `FieldSchemaScalar` → `sanitizeRecord` | `readOnly?` | `readonly?` kept, marked `@deprecated` | effective value: the canonical key alone, or the deprecated key alone; when BOTH are declared and DISAGREE, the STRICTER value wins (`true` if either says `true`) — never the canonical spelling unconditionally, which would let a `readOnly: false` + `readonly: true` entry silently become writable; ONE deduplicated warning per field path either way |
 | Emitted `*.field-schema.ts` | `readOnly` only | never emitted | — |
 
 **Who warns**: the CLI at generate time for the author, and the runtime at first use for the
@@ -349,6 +349,60 @@ new keys as errors. Publishing the updated grammar to SchemaStore is a further, 
   constraint: the frontier lane's settings do not grant edits under `.claude/`. The documentation
   task is marked in `tasks.md` as local-lane / interactive only, so a headless attempt does not end
   in `needs-guidance`.
+
+## Deferred Follow-ups
+
+Gaps surfaced by adversarial review, kept out of this change's scope and either tracked as their own
+Backlog task or accepted as pre-existing, unfixed behavior.
+
+- **T-76 — the `operation` gate does not follow relation recursion.** An aggregate with no
+  `createOnly` property of its own, but with a relation to an aggregate that does, emits its own
+  update handlers in array form (`operation` stays at its `'create'` default). `sanitizeRecord`
+  (`sanitize-record.function.ts`) already threads `operation` correctly through the RUNTIME
+  recursion into a nested relation; the gap is at the GENERATOR, which never decides that a parent's
+  update handler should declare `operation: 'update'` because a RELATED schema carries `createOnly`.
+  The nested aggregate's `createOnly` key is therefore accepted when written through the parent's
+  update, even though the nested aggregate's OWN update handler rejects the same key directly — an
+  asymmetry against the recursion the runtime actually performs. Deciding the correct scope (mirror
+  the relation graph vs. keep the guarantee aggregate-local) changes the SHAPE of a generation-time
+  guarantee, so it is gated behind the Architectural Artifact Gate and needs explicit human consent
+  before implementation. Tracked as T-76.
+- **T-77 — `readOnly` + embedded `isI18n` is not rejected at load time.** `isAllowProperty`
+  (`property-mappers.ts`) returns early on the `property.isI18n && i18nStrategy !== 'table'` branch,
+  BEFORE it ever reaches the `readOnly` gate, so a property declaring both stays in the create input,
+  both update inputs and all three DTOs, while `makeScalarEntry` still emits `readOnly: true` on the
+  field-schema entry — every write is then rejected by the runtime with a `400` on a key the public
+  contract advertises as writable. Both `judgment-day` judges reviewing this change flagged the
+  combination as PRE-EXISTING: this change adds the equivalent load-time rejection for `createOnly` +
+  `isI18n` (task 2.x, `schema-loader.ts`), but the sibling `readOnly` + `isI18n` gap was never gated
+  and is not closed here. Tracked as T-77.
+- **`readOnly` + `autoIncrement` is inert — pre-existing, not fixed here.**
+  `buildFieldSchemaEntries` (`property-mappers.ts:550`) skips every `autoIncrement` property before
+  it reaches `makeScalarEntry` unconditionally — the same skip this change relies on to justify
+  refusing `createOnly` + `autoIncrement` at load time also silently strips `readOnly` from an
+  `autoIncrement` property's emitted entry, with no equivalent load-time rejection. This predates the
+  change; it is not introduced by it, and is left unfixed because an `autoIncrement` column is never
+  client-supplied in the first place, which makes the combination low-value to guard against.
+- **No generation-time `core-back` version check.** Nothing in the CLI verifies that the target
+  project's installed `@aurorajs.dev/core-back` actually supports the `operation` option before
+  emitting the object-form `@ApplySchema`/`@Sanitize`. A project generating against an older
+  `core-back` receives a decorator option the runtime silently ignores — additive, so it does not
+  error, it simply fails to enforce. Accepted per D10: publishing `core-back@2.4.0` is the user's
+  release step, not a generation-time guarantee this change makes.
+- **The sheets pull discards pivot-row edits when a pivot already exists — pre-existing, not
+  introduced here.** `sheet-to-yaml.ts:281-284`: `mergePivotsIntoProperties` silently drops edits to
+  a pivot sheet row whenever the owning many-to-many property already carries a `relationship.pivot`
+  block in the YAML being merged into. `validatePropertyFlags`'s recursion into pivot
+  `aggregateProperties` (task 2.7 / round 7) validates whatever ends up written to disk, so a
+  discarded pivot edit is simply never seen by the `createOnly`/`readOnly` rules — a pre-existing gap
+  in the pull merge, unrelated to this change.
+- **"The persisted row carries the value" is verified only at the pipeline level.** The
+  `create-only-property-semantics` spec's "Creating a record supplies the value" and "Create-only
+  field is accepted on a create" scenarios are covered by `sanitizeRecord` unit tests asserting the
+  sanitized payload keeps the key — there is no end-to-end test that a real repository write actually
+  persists it. Consistent with the rest of the `FieldSchema` pipeline (persistence is the Drizzle
+  column's own concern, unrelated to this flag), but it means the "persisted row" language in that
+  spec is proven only up to the boundary `sanitizeRecord` itself owns.
 
 ## Migration Plan
 

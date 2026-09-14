@@ -8,7 +8,7 @@ El pipeline SHALL exponer `FieldSchema` como unión discriminada de dos variante
 
 Los tres campos SHALL ser OPCIONALES y su ausencia SHALL significar exactamente el comportamiento actual, de modo que todo schema ya emitido siga siendo válido sin cambio alguno (aditivo y retrocompatible). Sólo `FieldSchemaScalar` los declara: una entry `relation` no los lleva, porque la pertenencia a una relación se gobierna por su entry hermana de escritura y sus `rules`. Los campos son DECLARATIVOS —describen qué puede escribir un cliente y cuándo— y su único consumidor de runtime SHALL ser la dirección de ESCRITURA (`sanitizeRecord`), nunca la de lectura.
 
-`readonly?` SHALL estar marcado como deprecado en el propio tipo, SHALL significar exactamente lo mismo que `readOnly?` mientras la ventana esté abierta, y SHALL desaparecer en la siguiente MAJOR del paquete. El valor efectivo del flag SHALL resolverse como la grafía canónica cuando está presente y, si no, el alias deprecado; un schema que declare AMBAS con valores distintos NO SHALL resolverse por adivinación, sino que SHALL tratarse como si declarase la canónica y SHALL emitir un aviso.
+`readonly?` SHALL estar marcado como deprecado en el propio tipo, SHALL significar exactamente lo mismo que `readOnly?` mientras la ventana esté abierta, y SHALL desaparecer en la siguiente MAJOR del paquete. El valor efectivo del flag SHALL resolverse como la grafía CANÓNICA cuando SÓLO ella está presente, o como el alias DEPRECADO cuando SÓLO él está presente; un schema que declare AMBAS grafías con valores distintos NO SHALL resolverse por adivinación ni por preferencia de grafía, sino que SHALL aplicar el valor MÁS ESTRICTO (`true` si CUALQUIERA de las dos grafías vale `true`) y SHALL emitir un aviso nombrando el campo y el valor resuelto. Preferir la grafía canónica sin mirar el valor del alias dejaría una entry `readOnly: false` + `readonly: true` convertirse silenciosamente en escribible.
 
 Declarar `readOnly` (o su alias) y `createOnly` a la vez sobre la misma entry es una contradicción de contrato; el generador la rechaza en tiempo de carga y el runtime SHALL, si aun así la recibe, aplicar el rechazo más restrictivo (`readOnly`) y emitir un aviso, nunca escribir el valor.
 
@@ -48,6 +48,12 @@ Declarar `readOnly` (o su alias) y `createOnly` a la vez sobre la misma entry es
 
 - **WHEN** un `FieldSchema` ya existente no declara `readOnly`, `readonly` ni `createOnly` en ninguna entry
 - **THEN** el pipeline SHALL comportarse exactamente igual que antes de introducir los campos, tanto en lectura como en escritura
+
+#### Scenario: Both spellings present and disagreeing fail closed
+
+- **WHEN** un `FieldSchema` contiene `{ name: 'code', type: 'varchar', nullable: true, readOnly: false, readonly: true }`
+- **THEN** el valor efectivo de `readOnly` SHALL ser `true` (el más estricto de los dos), nunca el de la grafía canónica tomado sin mirar el alias
+- **AND** SHALL emitirse un aviso deduplicado por campo nombrando el valor resuelto
 
 ### Requirement: Una entry `readonly` presente en el payload de escritura es rechazada
 
