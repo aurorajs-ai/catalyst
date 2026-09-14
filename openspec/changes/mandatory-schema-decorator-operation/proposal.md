@@ -98,6 +98,14 @@ None.
   `payloadIndex`` is renamed and inverted. The requirement `Tenant-aware write endpoints emit
   payload-first argument order` keeps its contract but one of its scenarios asserts the array form
   verbatim; that scenario is corrected.
+- `iam-account-create-orchestration`: the requirement `Decoradores y eventos preservados` asserted
+  the array form (`@ApplySchema(IamAccountFieldSchema)`) on both `IamCreateAccountHandler` and
+  `IamUpdateAccountByIdHandler`. Corrected to the object form with the operation each handler
+  performs; the event-emission guarantee the requirement exists for is unchanged.
+- `oauth-application-secret-hashing`: the requirement ``OAuthApplication.secret` is stored as a
+  bcrypt hash` described the hashing mechanism as running "through any handler decorated with
+  `@ApplySchema(OAuthApplicationFieldSchema)`". Corrected to the object form; the hashing guarantee
+  the requirement exists for is unchanged.
 
 ## Business rules affected
 
@@ -153,8 +161,8 @@ pattern in `cliter/harness-rules-index.json` matches `packages/core-back/**`, `p
   specifier changes and no barrel surface changes. The regeneration must NOT adopt intra-module
   barrel-import drift: on 2026-08-24 that drift closed a require cycle and broke NestJS DI at boot
   while `tsc` stayed green.
-- **HR-MODULES-001** (blocking) — **COMPLY**. `--force` rewrites `@api/<bc>/<bc>.module.ts`; the
-  barrel-and-spread registration is preserved as emitted, and no shadow module is introduced.
+- **HR-MODULES-001** (blocking) — **COMPLY**. No `.module.ts` file appears in the diff at all; the
+  barrel-and-spread registration this rule governs is untouched, and no shadow module is introduced.
 - **HR-PERSISTENCE-001** (blocking) — **COMPLY**. No update handler's delta computation is touched;
   `Obj.diffAtomic` call sites are re-emitted identically and verified as such during `.origin`
   triage.
@@ -162,9 +170,9 @@ pattern in `cliter/harness-rules-index.json` matches `packages/core-back/**`, `p
   touched; only the decorator line of generated CRUD handlers changes.
 - **HR-ACL-001** (blocking, content-blocked on `as unknown as`) — **COMPLY**. No cast of any kind is
   introduced; the decorators' parameter type narrows rather than widens.
-- **HR-BRIDGES-002** (blocking) — **COMPLY**. The regeneration rewrites
-  `@app/**/domain/**/*.field-schema.ts`, but with identical content: no cross-BC surface, no
-  relation target, and no port changes.
+- **HR-BRIDGES-002** (blocking) — **COMPLY**. The only governed file this change touches is
+  `backend/src/@bridges/o-auth/application/adapters/o-auth-application-provisioner.adapter.ts`,
+  comment-only: no cross-BC surface, no relation target, and no port changes.
 
 No rule is VIOLATED and none is DEROGATED, so proposal generation does not halt.
 
