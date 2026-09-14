@@ -162,11 +162,25 @@ guards is replaced by it.
 The generated `upsert` handler types its payload as the UPDATE input, and `createOnly` fields are
 excluded from that input by design. So an aggregate that declares `createOnly` while its upsert
 handler is still actually generated fails `catalyst generate` at load time — naming the aggregate,
-the property, and the remedy — before any file is written. The rule checks whether the upsert
-handler's generated file is suppressed through EITHER exclusion mechanism, not just one: listing
-`upsert` in `excludedOperations`, or excluding the handler's file (its exact generated path, or the
-blanket `src/@app/**` glob) via `excludedFiles`. The same aggregate with either form of suppression
-generates normally.
+the property, and the remedy — before any file is written. The rule is keyed EXCLUSIVELY on
+`excludedOperations` — declare `upsert` there and the same aggregate generates normally.
+`excludedFiles` is deliberately NOT a suppression path for this rule (reverted, round 6): excluding
+only the upsert handler's own path still leaves the upsert RESOLVER generated, importing and
+injecting the handler class regardless, so the emitted backend does not compile; excluding the
+whole `src/@app/**` tree also removes every `*.field-schema.ts` file, so the runtime `createOnly`
+guard is never emitted at all while the still-generated `@api` contracts drop the key — a
+contract-only enforcement already measured insufficient to stop a write. Either shape leaves the
+module broken independent of `createOnly`, so use `excludedOperations` — the only mechanism that
+declares an operation coherently absent.
+
+### The `createOnly` + `autoIncrement` rule
+
+`buildFieldSchemaEntries` (property-mappers.ts) skips every `autoIncrement` property before it ever
+reaches `makeScalarEntry` — the only place that copies `createOnly` onto a generated
+`*.field-schema.ts` entry. So `createOnly` on an `autoIncrement` property has no runtime guard to
+attach to; the flag would silently do nothing. `catalyst generate` fails at load time naming the
+aggregate and the property. A database-generated auto-increment value is already never writable by
+the client, so the remedy is simply to drop `createOnly`.
 
 ### Known limitation: `update-and-increment` is hand-written, not generator-aware
 

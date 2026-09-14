@@ -352,6 +352,76 @@ describe('sheet-to-yaml', () => {
 
       expect(schema?.aggregateProperties?.[0].createOnly).to.equal(true);
     });
+
+    // Round 6: a many-to-many PIVOT block goes through the SAME
+    // `sheetRowToProperty` transformer as the module's own rows, and the
+    // generator's own `validateAndNormalizePropertyFlags` recurses into a
+    // pivot's `aggregateProperties` — so an illegal combination ticked on a
+    // PIVOT row must be caught here too, before it is written to the YAML.
+    it('rejects a pull where a PIVOT row ticks BOTH "readonly" and "createOnly"', async () => {
+      const rows = [
+        ['name', 'type'],
+        ['code', 'varchar'],
+        createPivotSeparator('permission-role'),
+        ['Bounded Context', 'iam'],
+        ['Module Name', 'permission-role'],
+        ['Aggregate Name', 'IamPermissionRole'],
+        ['name', 'type', 'readonly', 'createOnly'],
+        ['sort', 'int', CHECKMARK, CHECKMARK],
+      ];
+
+      try {
+        await readModuleSheet(fakeApi(rows), 'sheet-id', 'widget');
+        expect.fail('expected readModuleSheet to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('widget');
+        expect(message).to.include('createOnly');
+        expect(message).to.include('readOnly');
+      }
+    });
+
+    it('rejects a pull where a PIVOT row\'s "createOnly" is the primary key', async () => {
+      const rows = [
+        ['name', 'type'],
+        ['code', 'varchar'],
+        createPivotSeparator('permission-role'),
+        ['Bounded Context', 'iam'],
+        ['Module Name', 'permission-role'],
+        ['Aggregate Name', 'IamPermissionRole'],
+        ['name', 'type', 'primaryKey', 'createOnly'],
+        ['id', 'id', CHECKMARK, CHECKMARK],
+      ];
+
+      try {
+        await readModuleSheet(fakeApi(rows), 'sheet-id', 'widget');
+        expect.fail('expected readModuleSheet to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('primary key');
+      }
+    });
+
+    it('rejects a pull where a PIVOT row\'s "createOnly" is on a relationship type', async () => {
+      const rows = [
+        ['name', 'type'],
+        ['code', 'varchar'],
+        createPivotSeparator('permission-role'),
+        ['Bounded Context', 'iam'],
+        ['Module Name', 'permission-role'],
+        ['Aggregate Name', 'IamPermissionRole'],
+        ['name', 'type', 'createOnly'],
+        ['role', 'relationship', CHECKMARK],
+      ];
+
+      try {
+        await readModuleSheet(fakeApi(rows), 'sheet-id', 'widget');
+        expect.fail('expected readModuleSheet to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('relationship');
+      }
+    });
   });
 
   describe('splitSheetRows', () => {
