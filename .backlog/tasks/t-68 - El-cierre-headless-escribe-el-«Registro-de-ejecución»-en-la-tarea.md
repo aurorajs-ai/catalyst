@@ -4,7 +4,7 @@ title: El cierre headless escribe el «Registro de ejecución» en la tarea
 status: Done
 assignee: []
 created_date: '2026-09-13 20:06'
-updated_date: '2026-09-14 10:20'
+updated_date: '2026-09-14 10:23'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -77,16 +77,18 @@ Decisión de diseño: un fallo al escribir el bloque nunca bloquea el paso a Don
 
 PR: https://github.com/avvale/aurora-catalyst/pull/188 (commits bdfb0ab0f y 0d1600ca3, este último con el espejo del packager).
 
+Incidente tras el merge: el mantenimiento de las 10:20 escribió en esta tarea un bloque falso (`Modo: headless`, `Intervenciones humanas: 0 — tipo: ninguna`, `Fuente: sin evidencia`), porque trata como headless toda tarea sin intentos. Se sustituyó a mano por el bloque de abajo. El arreglo está en la PR #189.
+
 ## Registro de ejecución
 
-- **Modo:** headless — lane:frontier
-- **Resultado del intento 1:** desconocido
-- **Rondas de corrección:** desconocido — revisor: desconocido
-- **Arreglos posteriores al merge:** ninguno conocido al cierre
-- **Intervenciones humanas:** 0 — tipo: ninguna
-- **Fallos de entorno:** desconocido
+- **Modo:** supervisada — el usuario la trabajó en sesión interactiva («trabajamos la task 68»)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: code-review
+- **Arreglos posteriores al merge:** PR #189
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** cuota
 - **Tiempo de ciclo:** desconocido
-- **Fuente:** sin evidencia
+- **Fuente:** PR #188
 <!-- SECTION:NOTES:END -->
 
 ## Comments
