@@ -72,8 +72,8 @@ Files to touch:
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -99,3 +99,12 @@ Test: pnpm --filter aurora-front test → 169 test files, 1930 tests, todos en v
 Revisión fresh-context (Agent general-purpose, dual verdict conformidad+defectos): 5/5 AC PRESENTE, 0 hallazgos.
 git status tras la regeneración: solo transit.aurora.yaml, es/en.json, transit-form.component.ts y el lock; biller-icons.providers.ts y biller.navigation.ts sin cambios. catalyst origin list: sin ficheros .origin.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-14 11:02
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/190
+---
+<!-- COMMENTS:END -->
