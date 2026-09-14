@@ -1,9 +1,10 @@
 ---
 id: T-84
 title: Maquetar el formulario de cargo puntual desde el esquema
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-14 11:37'
+updated_date: '2026-09-14 11:52'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -20,7 +21,7 @@ references:
   - 'http://localhost:4200/biller/charge'
 priority: medium
 type: enhancement
-ordinal: 76000
+ordinal: 1000
 ---
 
 ## Description
