@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-14 10:16'
-updated_date: '2026-09-14 22:19'
+updated_date: '2026-09-14 22:27'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -119,4 +119,14 @@ HALLAZGO QUE CONDICIONA EL CRITERIO 4. El carril deniega pnpm --filter aurora-ba
 Consecuencia. El criterio 4 pide que el test de aislamiento recuperado de b2c6bc081 PASE, y ningún runner de este slot puede ejecutarlo. La suite se restaura igualmente, porque el siguiente intento o una persona sí pueden correrla. Pero para que el criterio tenga alguna evidencia, las garantías que esa suite demuestra tienen que ser demostrables además con el comando declarado.
 
 Vía adoptada. TenantConstraint y TenantPolicy son decoradores de método: envuelven descriptor.value, así que se disparan en una llamada directa al método igual que a través de HTTP. Es la misma propiedad que catalyst-backend-testing documenta para ApplySchema, Format y EmitEvent. Se añade por tanto un spec de aislamiento a nivel unitario bajo backend/src, que el comando declarado sí descubre, invocando directamente los métodos del resolver generado y cubriendo las cuatro garantías: lectura sin filtro propio queda acotada, escritura a tenant ajeno rechazada, constraint del llamante que estrecha y nunca cancela incluida la disyunción or, y dTenants vacío que no casa con nada. No sustituye al e2e sobre transportes reales y el informe final lo dirá así.
+
+Fase 2, incidente de regeneración resuelto sin escalar.
+
+Medido. Añadir UNA propiedad escalar al YAML de iam/account y regenerar produce 24 ficheros .origin, más 3 reescritos en silencio sin .origin: iam-account.dto.ts, iam-update-accounts.dto.ts e iam.seed.ts. Solo un puñado de hunks pertenecen al cambio. El resto es deriva acumulada, y parte de ella es destructiva: las propuestas de los seis ficheros de create y update-by-id borran la guarda de escalada de privilegios, la validación de unicidad, el chequeo de inmutabilidad de tipo y el parámetro currentAccount. Otros nueve ficheros de additionalApis se reescriben a la firma genérica queryStatement y constraint. El schema Drizzle cuela un rowId generatedByDefaultAsIdentity. iam.seed.ts gana 12 permisos de los pivotes roleAccount y tenantAccount.
+
+Diagnóstico. No es deriva nueva de plantilla. iam/account es hasTenant false, así que el generador nunca emite el parámetro CurrentAccount para ese módulo. El CurrentAccount que hoy lleva su cadena de create y update es el workaround MANUALLY MAINTAINED que el diseño archivado ya documenta en su D10. El .origin que lo quita es el generador acertando sobre su propia salida. No hay decisión arquitectónica que consultar, así que el orquestador resuelve y no escala.
+
+Resolución. Regla de rechazo por defecto en vez de 24 juicios sueltos: restaurar a HEAD todo lo que tocó el regen y aplicar a mano solo la propiedad nueva. Un worker despachado no puede hacer git checkout, así que la restauración se hace leyendo con git show HEAD y reescribiendo con Write. Se rechaza también el hunk del repositorio que añade throw error tras console.error: la skill de catalyst-cli lo cita como mejora genuina, pero cambia la propagación de errores del repositorio de cuentas dentro de un cambio sobre alcance por tenant, y eso pide su propio cambio con sus propios tests.
+
+Criterio de aceptación de la reconciliación, mecánico y verificable: toda línea añadida o quitada del diff de iam/account debe mencionar hasAddChildTenants o has_add_child_tenants, con el lock del módulo y la migración generada como únicas excepciones. Cualquier hunk que no la mencione es deriva que sobrevivió.
 <!-- SECTION:NOTES:END -->
