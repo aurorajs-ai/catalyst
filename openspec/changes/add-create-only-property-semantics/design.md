@@ -69,7 +69,7 @@ line numbers are from that base.
   (`sanitize-record.function.ts` shallow-clones the payload); that is a separate change, unchanged
   here.
 - Regenerating any module in this repo. See D11.
-- Publishing `@aurorajs.dev/core-back@2.4.0` or the SchemaStore entry. Both are user release steps.
+- Publishing `@aurorajs.dev/core-back@2.5.0` or the SchemaStore entry. Both are user release steps.
 
 ## Decisions
 
@@ -178,8 +178,8 @@ Two separate emissions, both needed:
 
 - **`disabled(path.<field>, { when: () => (this.transportMode() ?? this.mode()) === 'edit' })`**
   inside the `form()` schema callback, beside the conditional `disabled()` the generator already
-  emits at `:454`. `transportMode` is the optional create/update transport input described in the
-  `create-only-property-semantics` frontend spec, falling back to `mode()` when unbound. A read-only
+  emits at `:490`. `transportMode` is the optional create/update transport input described in
+  `specs/frontend-module-generator/spec.md`, falling back to `mode()` when unbound. A read-only
   marker is NOT used: it was measured in this project that the read-only marker is silently dropped
   on non-native controls, which would leave the field editable with no error at all.
 - **Key removal from the emitted payload in edit mode.** The template emits the whole model
@@ -254,9 +254,9 @@ plus a sharper one for `hub/app`: `BR-HUB-APP-013` mandates a SILENT strip, and 
 would turn it into a `400` — a real behavior change for its clients, which needs that rule derogated
 and replaced in a change of its own.
 
-### D10: `core-back` is a published shared library — additive surface, `2.4.0`, published by the user
+### D10: `core-back` is a published shared library — additive surface, `2.5.0`, published by the user
 
-Per **D17**. Current version `2.3.0` (`packages/core-back/package.json`). The change is a MINOR:
+Per **D17**. Current version `2.4.0` (`packages/core-back/package.json`). The change is a MINOR:
 
 - Type change: additive and backward compatible (`readOnly?`, `createOnly?` are optional; `readonly?`
   is retained).
@@ -265,11 +265,11 @@ Per **D17**. Current version `2.3.0` (`packages/core-back/package.json`). The ch
 
 Consumers inventoried: `backend/package.json` uses `workspace:*` and sees the bump immediately; the
 CLI scaffold template (`packages/cli/src/templates/backend/application/package.json:32`) declares
-`^2.3.0` and is raised to `^2.4.0`, because a project scaffolded on `^2.3.0` could resolve a runtime
+`^2.4.0` and is raised to `^2.5.0`, because a project scaffolded on `^2.4.0` could resolve a runtime
 that lacks the `operation` option while its generated handlers pass it; external consumers cannot be
 inventoried, which is the case this decision states explicitly rather than assuming "only this app".
 
-**Publishing `2.4.0` is a release step for the user, not for this change.** Raising the scaffold floor
+**Publishing `2.5.0` is a release step for the user, not for this change.** Raising the scaffold floor
 is only a valid contract once the version is actually on the registry; until then a freshly
 scaffolded project cannot install. Flagged as blocking in `tasks.md`.
 
@@ -387,9 +387,9 @@ pre-existing, unfixed behavior.
 - **No generation-time `core-back` version check.** Nothing in the CLI verifies that the target
   project's installed `@aurorajs.dev/core-back` actually supports the `operation` option before
   emitting the object-form `@ApplySchema`/`@Sanitize`. Measured with TypeScript 5.9.3: a type-checked
-  build against a `core-back` older than 2.4.0 fails with TS2353 on the object-form
+  build against a `core-back` older than 2.5.0 fails with TS2353 on the object-form
   `@ApplySchema({ schema, operation: 'update' })`; only a transpile-only build ignores the option
-  silently. Accepted per D10: publishing `core-back@2.4.0` is the user's release step, not a
+  silently. Accepted per D10: publishing `core-back@2.5.0` is the user's release step, not a
   generation-time guarantee this change makes.
 - **The sheets pull discards pivot-row edits when a pivot already exists — pre-existing, not
   introduced here.** `sheet-to-yaml.ts:281-284`: `mergePivotsIntoProperties` silently drops edits to
