@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:07f326d466da671498d995158a1a0d6a0b9072d8",
+      "integrity": "sha1:59a21f29118afb3afc6b1ee91122e5e38bc95b01",
       "path": "backend/src/@app/iam/tag/application/create/iam-create-tag.handler.ts"
     },
     {
@@ -49,7 +49,7 @@
       "path": "backend/src/@app/iam/tag/application/paginate/iam-paginate-tags.service.ts"
     },
     {
-      "integrity": "sha1:59fb846580b4879cc7c4c6464bbe08f3cf60fdc7",
+      "integrity": "sha1:a9178a409fb26bbfee6a6b6ba043777f6d7dc5e3",
       "path": "backend/src/@app/iam/tag/application/update/iam-update-tag-by-id.handler.ts"
     },
     {
