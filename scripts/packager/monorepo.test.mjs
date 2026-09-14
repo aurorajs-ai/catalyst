@@ -132,6 +132,15 @@ describe('the package.json the packager emits into the CLI template', () => {
     assert.match(packageJson.scripts.dev, /front:dev/);
   });
 
+  it('strips the worktree link step from dev, whose script does not ship', async () => {
+    // `dev` is rewritten by literal string replacement, so a reworded root `dev` would no-op the
+    // edit in silence and emit a `dev` that dies on a missing file. Driven in isolation here, so
+    // the break shows up without regenerating the committed mirror first.
+    const { packageJson } = await emitTemplate();
+
+    assert.doesNotMatch(packageJson.scripts.dev, /worktree-link/);
+  });
+
   it('keeps the harness scripts, whose subtrees now ship', async () => {
     // Asserted here as well as on the committed mirror, because this drives the editors in
     // isolation: the delete-list cannot re-drop them silently without regenerating the mirror.
