@@ -112,20 +112,26 @@ Lo que la fase 0 debe responder: qué señales del registro predicen un cierre h
 
 ## 6. Bloque de cierre «Registro de ejecución»
 
-Un bloque de campos **fijos**, idéntico para headless y supervisada, añadido a las notas de la tarea al pasar a `Done` (`--append-notes`). En headless lo escribe el cierre del despachador; en supervisada lo escribe la persona (fase 0) o el supervisor (fases 1+). La forma final la fija la pieza correspondiente de la fase 0 en la skill `catalyst-backlog`; campos previstos:
+Un bloque de campos **fijos**, idéntico para headless y supervisada, añadido a las notas de la tarea al pasar a `Done` (`--append-notes`). En headless lo escribe el cierre del despachador; en supervisada lo escribe la persona (fase 0) o el supervisor (fases 1+). La forma final la fija la skill `catalyst-backlog`, sección 12; esta plantilla es su copia literal y las dos no deben divergir.
 
-| Campo | Valores |
-| --- | --- |
-| Modo | `headless` \| `supervisada`, y el motivo de la elección |
-| Resultado del intento 1 | `Done` \| `reintento` \| `Blocked` (causa) |
-| Rondas de corrección tras revisión | número, y de qué revisor |
-| Arreglos posteriores al merge | PRs que referencian la tarea después de su merge |
-| Intervenciones humanas | número y tipo: `respuesta a Blocked` \| `corrección de triaje` \| `rescate de rama` \| `otra` |
-| Fallos de entorno | `cuota` \| `LM Studio` \| `red` \| `ninguno` — **separados** de la idoneidad de la tarea |
-| Tiempo de ciclo | `Queued` → `Done`, cuando ambos sellos existen |
-| Fuente | ruta de `.backlog/.dispatch/<id>/intento-N`, PR, o `sin evidencia` |
+```markdown
+## Registro de ejecución
 
-Un campo sin dato se escribe como `desconocido`, nunca se omite ni se estima.
+- **Modo:** headless | supervisada — <motivo de la elección>
+- **Resultado del intento 1:** Done | reintento | Blocked (<causa>)
+- **Rondas de corrección:** <número> — revisor: code-review | judgment-day | supervisor | humano | ninguno
+- **Arreglos posteriores al merge:** <PR que referencian la tarea tras su merge> | ninguno conocido al cierre
+- **Intervenciones humanas:** <número> — tipo: respuesta a Blocked | corrección de triaje | rescate de rama | otra | ninguna
+- **Fallos de entorno:** cuota | LM Studio | red | ninguno
+- **Tiempo de ciclo:** <Queued → Done, p. ej. 4h 12m (2026-09-13 20:06 → 2026-09-14 00:18)>
+- **Fuente:** <.backlog/.dispatch/T-nn/intento-N | PR #nnn | sin evidencia>
+```
+
+Los ocho campos se escriben siempre, en este orden y uno por línea sin envolver: la agregación que los lee es un parser de una línea. Los tres valores «vacíos» no son intercambiables — `ninguno` es una medida («no ocurrió»), `desconocido` es la ausencia de dato, y `sin evidencia` es exclusivo de `Fuente`. Ningún campo se estima.
+
+Dos campos tienen un límite conocido en el momento del cierre. `Arreglos posteriores al merge` son PRs que aún no existen: al cerrar se escribe `ninguno conocido al cierre`. `Tiempo de ciclo` necesita dos sellos y hoy nada registra las transiciones de estado — `onStatusChange` recibe `OLD_STATUS` y `NEW_STATUS`, pero ningún fichero los conserva, y la portada de la tarea solo lleva `created_date` y `updated_date`; el campo queda `desconocido` salvo que el directorio del intento feche ambos extremos.
+
+`Fallos de entorno` se mantiene separado de la idoneidad de la tarea: una cuota agotada, un fallo de salud de LM Studio o una caída de red no dicen nada sobre si la tarea encajaba en el carril. Mezclar las dos cosas es justo lo que hace ambigua la decisión headless/supervisada.
 
 ## 7. Modos de fallo observados del proceso manual
 
