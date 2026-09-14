@@ -1,17 +1,18 @@
 ---
 id: T-76
-title: La puerta de operation no cubre la recursion por relaciones de sanitizeRecord
-status: Blocked
+title: >-
+  Unificar @ApplySchema en forma objeto con operation obligatorio y retirar la
+  forma array
+status: In Progress
 assignee: []
 created_date: '2026-09-13 23:33'
-updated_date: '2026-09-14 13:34'
+updated_date: '2026-09-14 18:10'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
   - 'path:sdd'
   - 'bc:cli'
   - 'kind:architecture'
-  - 'needs:human-consent'
 milestone: m-8
 dependencies: []
 references:
@@ -25,28 +26,39 @@ ordinal: 1000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: un agregado sin propiedades `createOnly` propias, pero con una relacion hacia otro agregado que si las tiene, emite sus handlers de update con la forma de array de `@ApplySchema`. Esa forma deja `operation` en su valor por defecto `create`, y `sanitizeRecord` propaga ese mismo valor a la recursion por relaciones. La clave congelada del agregado anidado se acepta en un update a traves del padre, aunque el update propio de ese agregado si la rechaza. La garantia es asimetrica respecto a la recursion que el runtime realmente hace.
+Problema: la forma array de `@ApplySchema` no declara la operación, y ese silencio se resuelve como `create`. Un handler de update o de upsert queda declarado como create sin que nada lo señale: ni el generador, ni el compilador, ni el fichero al leerlo. De ahí salen dos huecos de la misma clase: `sanitizeRecord` baja ese `create` a la recursión por relaciones, y el handler de upsert emite hoy la forma array.
 
-Evidencia: los dos jueces de `judgment-day` sobre T-27 (rondas 1 y 2). `property-filters.ts:122` recorre solo `aggregateProperties` del propio agregado; `sanitize-record.function.ts:134-163` pasa `operation` a cada recursion; `graphql.eta:176-177` emite un `Update<Mod>ByIdInput` anidado como parte del contrato publico de update.
+Evidencia: medido el 2026-09-14. `apply-schema.decorator.ts:31-32` fija `operation: undefined` en la forma array y el valor por defecto de `sanitize-record.function.ts:150` lo resuelve a `create`; la línea 238 es el ÚNICO punto del runtime que lee `operation`. En el repo hay 278 sitios en forma array frente a 2 en forma objeto, y un solo sitio con `payloadIndex` distinto de 0 (`production-planning-create-production-order-position-event.handler.ts:62`). El hueco de las relaciones lo abrieron los dos jueces de `judgment-day` sobre T-27 (rondas 1 y 2).
 
-Hecho cuando: la puerta que decide si un handler de update declara `operation: 'update'` abarca el mismo alcance que la recursion del runtime.
+Hecho cuando: `operation` es obligatorio en el tipo, la unión con la forma array ya no existe en `core-back`, y ningún handler puede omitir su operación sin que el compilador lo rechace.
 
-ATENCION: cambia el ALCANCE de una garantia del contrato de generacion, asi que es un artefacto arquitectonico segun la puerta CUARTA del CLAUDE.md raiz. Quien la trabaje presenta primero los cinco pasos y PARA a esperar respuesta humana.
+Consentimiento de la puerta CUARTA: CONCEDIDO el 2026-09-14 por el propietario del tablero. Alcance nivel 3 (forma objeto siempre, `operation` obligatorio, unión con el array retirada de `core-back`), asumiendo que no hay consumidores externos de `@aurorajs.dev/core-back`, y con republicación del paquete. El detalle está en el comentario de la tarea.
+
+Decisión de diseño ABIERTA que este cambio debe cerrar: qué operación declara el handler de upsert. `SanitizeOperation` solo tiene `create` y `update`, y un upsert es los dos: con `update`, un alta nueva perdería su clave congelada; con `create`, una actualización la deja mutable.
 
 Test command: pnpm cli:test
 
 Files to touch:
+- packages/core-back/src/modules/type-handlers/
 - packages/cli/src/generator/domain/property-filters.ts
-- packages/cli/src/templates/codegen/backend/@app/__module_name__/application/update/
-- packages/core-back/src/modules/type-handlers/functions/sanitize-record.function.ts
+- packages/cli/src/templates/codegen/backend/@app/__module_name__/application/
+- packages/cli/src/templates/backend/packages/
+- packages/cli/test/codegen/backend/
+- openspec/specs/backend-module-generator/spec.md
+- backend/src/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Los cinco pasos de la puerta CUARTA estan presentados y hay consentimiento humano explicito registrado ANTES de tocar codigo
-- [x] #2 Esta escrito si el alcance correcto es recorrer los esquemas relacionados en generacion, o acotar la garantia al agregado propio, con el porque
-- [ ] #3 Un agregado cuya relacion declara una propiedad createOnly produce el comportamiento decidido, cubierto por un test que falla si se rompe
-- [ ] #4 Esta documentado el alcance de la garantia donde el proximo lector lo busca
+- [ ] #1 operation es obligatorio en ApplySchemaOptions y SanitizeOptions, y ninguno de los dos decoradores acepta ya la forma array: una llamada sin operation no compila
+- [ ] #2 Esta decidida y justificada por escrito la operacion que declara el handler de upsert, con su efecto sobre las claves congeladas en alta y en actualizacion
+- [ ] #3 Las plantillas .eta de create, create-many, update-by-id, update-many y upsert emiten la forma objeto con su operacion explicita, y hasCreateOnlyProperties ya no decide esa forma
+- [ ] #4 Un agregado sin createOnly propio, con una relacion hacia otro que si la declara, protege la clave congelada del hijo en un update a traves del padre, cubierto por un test que falla si se rompe
+- [ ] #5 Los ficheros hand-authored de packages/cli/src/templates/backend/packages/ y el unico sitio con payloadIndex 1 estan migrados a la forma objeto
+- [ ] #6 El requirement "Array-form @ApplySchema is preserved without payloadIndex" de openspec/specs/backend-module-generator/spec.md esta reescrito por delta de OpenSpec
+- [ ] #7 Los dos ficheros de test que fijaban la forma array estan reescritos para fijar la nueva forma, no borrados
+- [ ] #8 pnpm --filter @aurorajs.dev/core-back test pasa, ademas del comando declarado en la tarea
+- [ ] #9 El alcance de la garantia esta documentado en TYPE-HANDLERS.md y en el comentario de la bandera de type-handler.types.ts
 <!-- AC:END -->
 
 ## Definition of Done
@@ -157,5 +169,30 @@ Espero el informe del investigador para redactar los cinco pasos.
 Rama: task/T-76
 Log: .backlog/.dispatch/T-76/intento-1/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+author: carlos
+created: 2026-09-14 18:10
+---
+Puerta CUARTA cerrada: consentimiento humano CONCEDIDO, y el alcance de la tarea cambia.
+
+Los cinco pasos se presentaron en sesión interactiva el 2026-09-14, sobre la medición del código (no sobre la declaración original de la tarea). El propietario del tablero eligió un alcance MÁS AMPLIO que la opción C que proponían las notas del intento-1.
+
+Alcance concedido, nivel 3:
+1. La forma objeto de `@ApplySchema` / `@Sanitize` pasa a ser la única.
+2. `operation` pasa a ser OBLIGATORIO en `ApplySchemaOptions` y `SanitizeOptions`. Esto es la garantía: la forma objeto es el vehículo, la obligatoriedad es lo que hace imposible escribir el fallo.
+3. La unión con `FieldSchema[]` se retira de `core-back`.
+
+Premisas que el propietario fijó explícitamente: no hay consumidores externos de `@aurorajs.dev/core-back`, no hay nada en producción, y el paquete se republica tras el cambio.
+
+Por qué el alcance crece en lugar de aplicar la opción C: el hueco de T-76 no nace de una puerta mal escrita en el generador, nace de que una forma sintáctica lleva una semántica implícita. Mientras la forma array exista, sigue siendo la puerta de escape que resuelve `operation` a `create` en silencio. La opción C dejaba ese mecanismo en pie y solo tapaba una de sus dos salidas.
+
+La medición destapó la segunda salida: el handler de upsert emite hoy la forma array, así que declara `create` para una operación que también actualiza. Es el mismo fallo en otro sitio, y hace falta decidir qué operación declara. Esa decisión es la única pregunta de diseño que queda abierta, y se cierra dentro del cambio.
+
+Correcciones al registro anterior de la tarea, ambas medidas:
+- La descripción original decía que el contrato público acepta la clave congelada anidada. Las notas del intento-1 ya lo corrigieron: el SDL y los DTO omiten la clave. La exposición real es más estrecha (REST sin validación en runtime, y llamantes internos del handler).
+- El intento-1 concluyó que la tarea declaraba una ruta de salida del espejo. Es al revés: `packages/cli/src/templates/codegen/` es fuente escrita a mano — lo dice `.github/workflows/cli-template-drift-check.yml:8-12`, que excluye ese directorio del chequeo de deriva a propósito. Quien se equivoca es `close.ts:608`, cuyo `MIRROR_OUTPUT_PREFIX` cubre `templates/` entero con un `startsWith` plano. Es un defecto del harness, pendiente de tarea propia, y no afecta a esta ejecución porque va asistida en sesión.
+
+Ejecución: asistida en sesión interactiva, no por despacho. El AC del consentimiento exige una persona por definición, y el alcance abarca tres paquetes.
 ---
 <!-- COMMENTS:END -->
