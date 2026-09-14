@@ -1,11 +1,10 @@
 ---
 id: T-81
-title: >-
-  El pull de Sheets rechaza createOnly en modulos nuevos sin un remedio
-  aplicable desde el Sheet
+title: 'Desde el Sheet, un modulo nuevo no puede conservar createOnly'
 status: To Do
 assignee: []
 created_date: '2026-09-14 10:06'
+updated_date: '2026-09-14 11:16'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -52,3 +51,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Precision medida: el mensaje de rechazo ofrece dos remedios, anadir upsert a excludedOperations o quitar el flag. Desde el Sheet solo se puede quitar el flag; conservar createOnly en un modulo nuevo, o en un pivot que solo existe en el Sheet, exige editar un YAML. La descripcion dice que el remedio no se puede aplicar desde el Sheet: vale solo para la primera opcion.
+<!-- SECTION:NOTES:END -->
