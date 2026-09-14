@@ -3,10 +3,10 @@ id: T-82
 title: >-
   Recalcular dTenants al emitir token y activar el aislamiento por tenant en
   partner-contact
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-14 10:16'
-updated_date: '2026-09-14 22:27'
+updated_date: '2026-09-14 22:30'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -53,8 +53,8 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
@@ -130,3 +130,23 @@ Resolución. Regla de rechazo por defecto en vez de 24 juicios sueltos: restaura
 
 Criterio de aceptación de la reconciliación, mecánico y verificable: toda línea añadida o quitada del diff de iam/account debe mencionar hasAddChildTenants o has_add_child_tenants, con el lock del módulo y la migración generada como únicas excepciones. Cualquier hunk que no la mencione es deriva que sobrevivió.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-14 22:30
+---
+ac-check-failed
+Quedan criterios sin marcar con evidencia:
+- AC #1: hasAddChildTenants se persiste en IamAccount (YAML y migración) y create y update lo guardan
+- AC #2: La emisión de token (password, refresh y authorization-code) recalcula dTenants desde los tenants directos de la cuenta más sus descendientes actuales si hasAddChildTenants; persiste solo si cambia y es tolerante a fallos, igual que dPermissions
+- AC #3: Un test demuestra que una cuenta con hasAddChildTenants ve un tenant hijo creado después de su último guardado tras emitir un token nuevo, y que una cuenta sin el flag no lo ve
+- AC #4: partner-contact vuelve a hasTenant: true y el test de aislamiento recuperado de task/T-65 (commit b2c6bc081) pasa, incluidos los casos de businessPartnerId ajeno en create y update
+- AC #5: Se reincorpora la guarda de provisión que compara el tenant del partner con dTenants, y un test demuestra que un administrador crea un contacto en un partner creado después de su login previo tras renovar el token
+- AC #6: Un update de partner-contact rechaza cambiar businessPartnerId a un partner fuera del alcance del llamante (hoy re-cuelga el contacto bajo otro tenant y el borrado de ese partner desaprovisiona la cuenta ajena)
+Rama: task/T-82
+Log: .backlog/.dispatch/T-82/intento-1/run.log
+Rutas de la lista blanda tocadas por el intento (requieren lectura humana): packages/cli/dist/ai/adapters/base.adapter.d.ts, packages/cli/dist/ai/adapters/base.adapter.js, packages/cli/dist/ai/adapters/claude.adapter.d.ts, packages/cli/dist/ai/adapters/claude.adapter.js, packages/cli/dist/ai/adapters/codex.adapter.d.ts, packages/cli/dist/ai/adapters/codex.adapter.js, packages/cli/dist/ai/adapters/copilot.adapter.d.ts, packages/cli/dist/ai/adapters/copilot.adapter.js, packages/cli/dist/ai/adapters/gemini.adapter.d.ts, packages/cli/dist/ai/adapters/gemini.adapter.js, packages/cli/dist/ai/adapters/inquirer-prompt.adapter.d.ts, packages/cli/dist/ai/adapters/inquirer-prompt.adapter.js, packages/cli/dist/ai/adapters/opencode.adapter.d.ts, packages/cli/dist/ai/adapters/opencode.adapter.js, packages/cli/dist/ai/domain/composer.d.ts, packages/cli/dist/ai/domain/composer.js, packages/cli/dist/ai/domain/reader.d.ts, packages/cli/dist/ai/domain/reader.js, packages/cli/dist/ai/domain/skills-indexer.d.ts, packages/cli/dist/ai/domain/skills-indexer.js, packages/cli/dist/ai/domain/skills-scanner.d.ts, packages/cli/dist/ai/domain/skills-scanner.js, packages/cli/dist/ai/domain/templates.d.ts, packages/cli/dist/ai/domain/templates.js, packages/cli/dist/ai/domain/types.d.ts, packages/cli/dist/ai/domain/types.js, packages/cli/dist/ai/factories/provider.factory.d.ts, packages/cli/dist/ai/factories/provider.factory.js, packages/cli/dist/ai/ports/generator.port.d.ts, packages/cli/dist/ai/ports/generator.port.js, packages/cli/dist/ai/ports/prompt.port.d.ts, packages/cli/dist/ai/ports/prompt.port.js, packages/cli/dist/ai/services/ai-setup.service.d.ts, packages/cli/dist/ai/services/ai-setup.service.js, packages/cli/dist/commands/add/index.d.ts, packages/cli/dist/commands/add/index.js, packages/cli/dist/commands/ai/setup.d.ts, packages/cli/dist/commands/ai/setup.js, packages/cli/dist/commands/deploy/index.d.ts, packages/cli/dist/commands/deploy/index.js (y 3172 más)
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->
