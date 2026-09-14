@@ -332,6 +332,45 @@ reconciled; no parallel module is created to avoid touching it.
   generated into the backend today, so the abort cannot break an existing build; it can only stop a
   future generation that was going to emit broken code anyway.
 
+## Security-review residuals (measured, not fixed)
+
+Three lower-severity observations from the `/security-review` pass (phase 12) that were deliberately
+NOT fixed as part of closing VULN1/VULN2/VULN3 — recorded here so they are measured residuals rather
+than forgotten findings. None blocked merge; none had a concrete request to expand scope for.
+
+- **`constraintIndex` has no runtime sanity check, unlike `accountIndex`.** `resolveTenantScopedAccount`
+  (`tenant-scope-account.ts`) validates the account it reads at `accountIndex` and fails closed
+  (`TenantScopeMisconfiguredError`) if it is missing or malformed. `constraintIndex` has no equivalent
+  check — `@TenantConstraint` reads `args[constraintIndex]`, defaults to `{}` if `undefined`, and
+  proceeds; a wrong index would silently scope the wrong positional argument instead of failing loudly.
+  Mitigated today by measurement, not code: every emitted index (across all read templates, the 4 core
+  write operations, and the 2 `additionalApis` branches) was verified correct under every schema-option
+  combination (scalar/array, nullable/non-nullable, the `sum`/`max`/`min` field-shifted signature) via
+  the CLI's `render()`-based template tests. This is defence-in-depth the decorator does not have, not a
+  live hole — the generator never emits a wrong index today, but nothing stops a future hand-authored
+  template from doing so silently.
+- **Many-to-many pivots default to `hasTenant: false`**, unconditionally, regardless of the parent
+  aggregate's own `hasTenant` (`packages/cli/src/generator/domain/model.ts:387` — `hasTenant:
+  pivot.hasTenant ?? false`). So a `hasTenant: true` aggregate with a many-to-many relationship emits a
+  fully unscoped CRUD surface over its own join table: every tenant-scoping guarantee this change adds to
+  the parent's own endpoints stops at the pivot boundary. This default predates this change (D8 does not
+  touch `model.ts`'s pivot defaults) — this change is what makes the gap CONSEQUENTIAL, because it is the
+  first time an aggregate's OWN endpoints are actually tenant-scoped, throwing the pivot's lack of
+  scoping into relief by contrast.
+- **e2e coverage gaps**, measured against the acceptance suite this change ships
+  (`partner-contact-tenant-scoping.e2e-spec.ts`): `delete-by-id` has zero test coverage (only
+  `update-by-id`/bulk `update` are exercised for the row-takeover case); the REST controller transport
+  has zero coverage (0 of 13 write/read controllers — the suite drives GraphQL exclusively, per its own
+  header note that both transports share the identical decorator implementation, verified only at the
+  template-assertion level in phase 6, never end-to-end); and none of the five `-tenant` additionalApis
+  endpoints (`business-partner-portal-{create,update-by-id,delete-by-id,find,paginate}-partner-contact-
+  tenant.*`) is exercised by any e2e test, despite three of them now carrying the VULN2 fix's
+  `@TenantConstraint`.
+
+If closing any of these turns out to be trivial while already in the file, it was flagged to the
+orchestrator to decide rather than expanded on this task's own initiative — none of the three fixes
+above required touching `constraintIndex` validation, pivot defaults, or new e2e coverage.
+
 ## Migration Plan
 
 No data migration, no schema change, no deployment step. The change is source-only. Rollback of the

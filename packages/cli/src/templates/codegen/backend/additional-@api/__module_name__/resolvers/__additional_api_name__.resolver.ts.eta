@@ -47,7 +47,9 @@
 
   if (it.schema.hasTenant) {
     importsArray.push({
-      items: ['CurrentAccount', isQuery ? 'TenantConstraint' : 'TenantPolicy'],
+      items: isQuery
+        ? ['CurrentAccount', 'TenantConstraint']
+        : ['CurrentAccount', 'TenantConstraint', 'TenantPolicy'],
       path: it.config.AURORA_CORE_BACK,
     });
     importsArray.push({ items: 'IamAccount', path: '@api/graphql' });
@@ -71,6 +73,12 @@ export class <%= apiClass %>Resolver
   @TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, nullable: <%= tenantProperty.nullable %> })
 <% } else if (it.schema.hasTenant) { -%>
   @TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %> })
+  <%_ /* Row-level guard alongside the payload-value check (VULN2): this mutation forwards
+       `constraint` to the handler unscoped otherwise — this branch is shaped identically to
+       core update-by-id (payload, account, constraint), so it gets the SAME pairing.
+       nullable: false is HARDCODED (VULN1's reasoning applies here too: this constraint becomes
+       the literal WHERE of the row the mutation selects/updates). */ _%>
+  @TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, nullable: false })
 <% } -%>
   async main(
 <% if (isQuery) { -%>

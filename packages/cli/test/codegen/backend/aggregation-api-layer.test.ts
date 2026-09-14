@@ -252,11 +252,17 @@ describe('backend codegen — aggregation @api layer', () => {
       );
     });
 
-    it('resolver: threads nullable: true for a nullable tenant column', () => {
+    // VULN1 (security review, add-tenant-scope-decorators): a write's row-selection constraint
+    // becomes the LITERAL WHERE of the update/delete itself, so nullable widening must NEVER
+    // apply here — unlike a read, where `nullable: true` correctly makes a NULL-tenant row
+    // visible to everyone. update-by-id hardcodes `nullable: false` regardless of the column's
+    // declared nullability.
+    it('resolver: hardcodes nullable: false even for a nullable tenant column (never widens a write)', () => {
       const out = render(R_UPDATE_BY_ID, { schema: NULLABLE_TENANT_SCHEMA });
       expect(out).to.contain(
-        "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: true })",
+        "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
       );
+      expect(out).to.not.contain('nullable: true');
     });
 
     it('resolver: emits neither decorator for a non-tenant module', () => {

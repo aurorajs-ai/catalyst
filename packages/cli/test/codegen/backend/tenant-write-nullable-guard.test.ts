@@ -1,0 +1,191 @@
+/**
+ * Backend codegen — VULN1/VULN2 security-review fix: a nullable tenant column must NEVER widen
+ * a WRITE operation's row selection.
+ *
+ * `@TenantConstraint({ nullable: true })` emits `{ or: [{ isNull: true }, <tenant predicate>] }`
+ * — correct for READS (a NULL-tenant row is a global record, visible to everyone), but on a
+ * WRITE the SAME constraint object becomes the literal `WHERE` of the actual UPDATE/DELETE SQL
+ * (`drizzle.repository.ts` reuses the merged `findStatement` for both the existence check and the
+ * translated write). Widening it means "visible to everyone" silently becomes "writable/deletable
+ * by everyone" for every globally-visible row — and there is no soft delete in this project, so a
+ * wrongly-scoped `deleteById` is unrecoverable.
+ *
+ * Fix: the four core write operations that carry `@TenantConstraint` for row-level scoping
+ * (delete-by-id, delete bulk, update-by-id, update bulk — resolver AND controller, 8 files) and
+ * the additional-api mutation branch (VULN2's fix, 2 more files) hardcode `nullable: false`,
+ * NEVER pass-through the schema's actual `tenantProperty.nullable`. Read operations are
+ * unaffected and keep passing the real value through — proven by the negative case below, so a
+ * future author cannot "fix" a write template by copying a read template's line verbatim.
+ */
+
+import { expect } from 'chai';
+import path from 'node:path';
+
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+
+const TEMPLATES_DIR = getTemplatesDir();
+
+function templatePath(...segments: string[]): string {
+  return path.join(TEMPLATES_DIR, ...segments);
+}
+
+// A schema whose tenant column IS nullable — the only case that distinguishes "hardcoded false"
+// from "pass-through of the schema value". `partner-contact.tenantId` is notNull, so testing
+// against it would pass either way; this fixture is deliberately shaped like
+// `cliter/message/message.aurora.yaml`'s nullable `tenantIds`.
+const NULLABLE_TENANT_SCHEMA = {
+  aggregateName: 'MessageMessage',
+  aggregateProperties: [
+    { maxLength: 36, name: 'id', nullable: false, type: 'id' },
+    { maxLength: 255, name: 'subject', nullable: false, type: 'varchar' },
+    { name: 'tenantId', nullable: true, type: 'id' },
+  ],
+  boundedContextName: 'message',
+  hasTenant: true,
+  moduleName: 'message',
+  moduleNames: 'messages',
+};
+
+// --- Write templates (8): delete-by-id, delete-bulk, update-by-id, update-bulk × resolver+controller ---
+const WRITE_TEMPLATES: Array<{ label: string; tpl: string }> = [
+  {
+    label: 'delete-by-id resolver',
+    tpl: templatePath(
+      'backend', '@api', '__module_name__', 'resolvers',
+      '__bounded_context_name__-delete-__module_name__-by-id.resolver.ts.eta',
+    ),
+  },
+  {
+    label: 'delete-by-id controller',
+    tpl: templatePath(
+      'backend', '@api', '__module_name__', 'controllers',
+      '__bounded_context_name__-delete-__module_name__-by-id.controller.ts.eta',
+    ),
+  },
+  {
+    label: 'delete-bulk resolver',
+    tpl: templatePath(
+      'backend', '@api', '__module_name__', 'resolvers',
+      '__bounded_context_name__-delete-__module_names__.resolver.ts.eta',
+    ),
+  },
+  {
+    label: 'delete-bulk controller',
+    tpl: templatePath(
+      'backend', '@api', '__module_name__', 'controllers',
+      '__bounded_context_name__-delete-__module_names__.controller.ts.eta',
+    ),
+  },
+  {
+    label: 'update-by-id resolver',
+    tpl: templatePath(
+      'backend', '@api', '__module_name__', 'resolvers',
+      '__bounded_context_name__-update-__module_name__-by-id.resolver.ts.eta',
+    ),
+  },
+  {
+    label: 'update-by-id controller',
+    tpl: templatePath(
+      'backend', '@api', '__module_name__', 'controllers',
+      '__bounded_context_name__-update-__module_name__-by-id.controller.ts.eta',
+    ),
+  },
+  {
+    label: 'update-bulk resolver',
+    tpl: templatePath(
+      'backend', '@api', '__module_name__', 'resolvers',
+      '__bounded_context_name__-update-__module_names__.resolver.ts.eta',
+    ),
+  },
+  {
+    label: 'update-bulk controller',
+    tpl: templatePath(
+      'backend', '@api', '__module_name__', 'controllers',
+      '__bounded_context_name__-update-__module_names__.controller.ts.eta',
+    ),
+  },
+];
+
+// --- Additional-api mutation branch (VULN2): resolver + controller ---
+const AA_RESOLVER = templatePath(
+  'backend', 'additional-@api', '__module_name__', 'resolvers',
+  '__additional_api_name__.resolver.ts.eta',
+);
+const AA_CONTROLLER = templatePath(
+  'backend', 'additional-@api', '__module_name__', 'controllers',
+  '__additional_api_name__.controller.ts.eta',
+);
+const MUTATION_API = {
+  httpMethod: 'post',
+  path: '/message/message/process/single',
+  resolverType: 'mutation',
+} as const;
+
+// --- Read templates: prove the negative — read paths still pass the real nullable value through ---
+const READ_TEMPLATES: Array<{ label: string; tpl: string }> = [
+  {
+    label: 'paginate resolver',
+    tpl: templatePath(
+      'backend', '@api', '__module_name__', 'resolvers',
+      '__bounded_context_name__-paginate-__module_names__.resolver.ts.eta',
+    ),
+  },
+  {
+    label: 'find-by-id resolver',
+    tpl: templatePath(
+      'backend', '@api', '__module_name__', 'resolvers',
+      '__bounded_context_name__-find-__module_name__-by-id.resolver.ts.eta',
+    ),
+  },
+  {
+    label: 'get resolver',
+    tpl: templatePath(
+      'backend', '@api', '__module_name__', 'resolvers',
+      '__bounded_context_name__-get-__module_names__.resolver.ts.eta',
+    ),
+  },
+];
+
+describe('backend codegen — tenant write operations never widen via nullable (VULN1/VULN2)', () => {
+  describe('write templates hardcode nullable: false, regardless of the schema', () => {
+    for (const { label, tpl } of WRITE_TEMPLATES) {
+      it(`${label}: emits @TenantConstraint(..., nullable: false, ...) even for a NULLABLE tenant column`, () => {
+        const out = render(tpl, { schema: NULLABLE_TENANT_SCHEMA });
+        expect(out, `${label} must carry @TenantConstraint`).to.include('@TenantConstraint(');
+        expect(out, `${label} must NEVER emit nullable: true`).to.not.include('nullable: true');
+        expect(out, `${label} must hardcode nullable: false`).to.include('nullable: false');
+      });
+    }
+
+    it('additional-api mutation resolver: @TenantConstraint alongside @TenantPolicy, nullable: false', () => {
+      const out = render(AA_RESOLVER, {
+        currentAdditionalApi: MUTATION_API,
+        schema: NULLABLE_TENANT_SCHEMA,
+      });
+      expect(out).to.include('@TenantPolicy(');
+      expect(out).to.include('@TenantConstraint(');
+      expect(out).to.not.include('nullable: true');
+      expect(out).to.include('nullable: false');
+    });
+
+    it('additional-api mutation controller: @TenantConstraint alongside @TenantPolicy, nullable: false', () => {
+      const out = render(AA_CONTROLLER, {
+        currentAdditionalApi: MUTATION_API,
+        schema: NULLABLE_TENANT_SCHEMA,
+      });
+      expect(out).to.include('@TenantPolicy(');
+      expect(out).to.include('@TenantConstraint(');
+      expect(out).to.not.include('nullable: true');
+      expect(out).to.include('nullable: false');
+    });
+  });
+
+  describe('read templates keep passing the schema\'s real nullable value through (negative control)', () => {
+    for (const { label, tpl } of READ_TEMPLATES) {
+      it(`${label}: emits nullable: true for a NULLABLE tenant column (widening intact on reads)`, () => {
+        const out = render(tpl, { schema: NULLABLE_TENANT_SCHEMA });
+        expect(out, `${label} must still widen on reads`).to.include('nullable: true');
+      });
+    }
+  });
+});
