@@ -2025,13 +2025,16 @@ function environmentFailures(outcomes: readonly (string | null)[]): string {
 }
 
 /**
- * `attempts === 0` means the dispatcher never launched a single attempt for this task — it is not
- * a headless task that happened to run zero times, it is a task closed by step 3/`recomputeParent`
- * with no dispatch behind it at all. The root `CLAUDE.md`'s Worktree Gate forces EVERY task onto a
- * `task/T-nn` branch, supervisada (interactive) sessions included, precisely so the reconciler can
- * close them the same way — so a merged `task/T-nn` PR with zero attempts is a supervisada task,
- * measured, not guessed. Its own motivo (why the person chose an interactive session) is recorded
- * nowhere the dispatcher can read, hence `desconocido`.
+ * `attempts === 0` is read as "the dispatcher never launched this task": the root `CLAUDE.md`'s
+ * Worktree Gate puts supervisada (interactive) sessions on `task/T-nn` branches too, precisely so
+ * the reconciler closes them the same way. Its motivo is recorded nowhere the dispatcher can read,
+ * hence `desconocido`.
+ *
+ * Not an exact equivalence: `entry.ts` sets `In Progress` and writes the lock BEFORE
+ * `beginAttempt` creates `intento-1`, so a crash in that window leaves a dispatched task at zero
+ * attempts (documented beside `countAttempts` in `attempt.ts`). Step 1's PID-based dead-lock sweep
+ * blocks such a task before step 3 can close it, which is what keeps this reading safe — not the
+ * count itself.
  */
 function neverDispatched(attempts: number): boolean {
   return attempts === 0;
