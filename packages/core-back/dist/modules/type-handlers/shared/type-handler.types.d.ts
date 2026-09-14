@@ -79,6 +79,24 @@ export interface FieldSchemaScalar {
      * entry — the loader rejects the combination before generating anything,
      * and the runtime treats a hand-authored conflict as the stricter
      * `readOnly`. A `relation` entry never carries this flag.
+     *
+     * ASYMMETRY with `readOnly` (measured, round 6): `readOnly` is enforced by
+     * `sanitizeRecord` regardless of which `@ApplySchema`/`@Sanitize` decorator
+     * FORM the handler uses — the array form `@ApplySchema(schema)` and the
+     * object form `@ApplySchema({ schema, operation })` both check it the same
+     * way. `createOnly`'s operation-awareness depends entirely on the object
+     * form actually being present with `operation: 'update'` — and the CLI
+     * only emits that object form on the two update handlers (by-id and bulk)
+     * of an aggregate that declares `createOnly` at GENERATION time. A
+     * hand-edited, vendored, or un-regenerated `*.field-schema.ts` that carries
+     * `createOnly: true` on this entry, next to an update handler still using
+     * the plain array form, silently defaults to `operation: 'create'` and
+     * ACCEPTS the frozen key on an update — no error, no warning. Same
+     * population `readOnly`'s doc above names (hand-authored / vendored /
+     * un-regenerated schemas): `createOnly`'s guard is only as good as the
+     * regenerated handler it is paired with. Not addressed here — see the
+     * `hasCreateOnlyProperties` vs. runtime relation-recursion gap tracked
+     * separately (T-76).
      */
     createOnly?: boolean;
 }

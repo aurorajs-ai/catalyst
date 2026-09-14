@@ -1179,36 +1179,51 @@ describe('schema-loader', () => {
       expect(result.excludedOperations).to.deep.equal([]);
     });
 
-    // The rule was keyed exclusively on `excludedOperations`, but a module can
-    // also suppress the whole upsert vertical (no handler emitted at all)
-    // through `excludedFiles` — either the exact generated path, or the
-    // blanket `src/@app/**` glob `isFilePathAllowed` supports. Such a module
-    // never gets an upsert handler, so the rejection's own stated reason ("the
-    // generated upsert handler cannot populate this field") does not apply.
-    it('generates normally when the aggregate excludes the upsert handler via its EXACT excludedFiles path, without excludedOperations', () => {
-      const result = writeAndLoad(
-        [{ createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' }],
-        {
-          excludedFiles: [
-            'src/@app/iam/user/application/upsert/iam-upsert-user.handler.ts',
-          ],
-        },
-      );
-
-      expect(
-        (result.aggregateProperties[0] as unknown as Record<string, unknown>).createOnly,
-      ).to.equal(true);
+    // Round 6: `excludedFiles` is NOT a suppression path for this gate, even
+    // when it happens to cover the upsert handler's exact generated path —
+    // reverted after measuring two holes. (1) Excluding only the upsert
+    // HANDLER leaves the upsert RESOLVER generated, and the resolver still
+    // imports and injects the handler class regardless (`generateApiFiles`
+    // is gated on `src/@api/**`, never on an `@app` exclusion) — `catalyst
+    // generate` would report success and emit a backend that does not
+    // compile. (2) Excluding the whole `src/@app/**` tree also removes every
+    // `*.field-schema.ts` file, so the runtime `createOnly` guard this whole
+    // change exists to provide is never emitted at all, while the `@api`
+    // contracts (still generated) drop the key — contract-only enforcement,
+    // already measured insufficient to stop a write. Only
+    // `excludedOperations` names an operation as coherently absent.
+    it('still refuses when the aggregate excludes the upsert handler via its EXACT excludedFiles path, without excludedOperations', () => {
+      try {
+        writeAndLoad(
+          [{ createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' }],
+          {
+            excludedFiles: [
+              'src/@app/iam/user/application/upsert/iam-upsert-user.handler.ts',
+            ],
+          },
+        );
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('code');
+        expect(message).to.include('excludedOperations');
+        expect(message).to.include('upsert');
+      }
     });
 
-    it('generates normally when the aggregate excludes the whole @app tree via the "src/@app/**" excludedFiles glob', () => {
-      const result = writeAndLoad(
-        [{ createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' }],
-        { excludedFiles: ['src/@app/**'] },
-      );
-
-      expect(
-        (result.aggregateProperties[0] as unknown as Record<string, unknown>).createOnly,
-      ).to.equal(true);
+    it('still refuses when the aggregate excludes the whole @app tree via the "src/@app/**" excludedFiles glob', () => {
+      try {
+        writeAndLoad(
+          [{ createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' }],
+          { excludedFiles: ['src/@app/**'] },
+        );
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('code');
+        expect(message).to.include('excludedOperations');
+        expect(message).to.include('upsert');
+      }
     });
 
     it('still refuses when excludedFiles is present but does not cover the upsert handler', () => {
@@ -1488,6 +1503,41 @@ describe('schema-loader', () => {
         expect(message).to.include('id');
         expect(message).to.include('primary key');
       }
+    });
+
+    // Round 6: `buildFieldSchemaEntries` (property-mappers.ts) skips every
+    // `autoIncrement` property before it ever reaches `makeScalarEntry` — the
+    // only place that copies "createOnly" onto a field-schema entry — so the
+    // flag would silently do nothing. Refuse it at load time instead, same
+    // shape as the primaryKey gate above.
+    it('fails to load when an "autoIncrement" property declares "createOnly", naming the aggregate and the property', () => {
+      try {
+        writeAndLoad([
+          {
+            autoIncrement: true,
+            createOnly: true,
+            name: 'rowId',
+            type: 'bigint',
+          },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('rowId');
+        expect(message).to.include('autoIncrement');
+      }
+    });
+
+    it('loads fine when createOnly is declared on a plain scalar without autoIncrement', () => {
+      const result = writeAndLoad(
+        [{ createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' }],
+        { excludedOperations: ['upsert'] },
+      );
+
+      expect(
+        (result.aggregateProperties[0] as unknown as Record<string, unknown>).createOnly,
+      ).to.equal(true);
     });
 
     // A pivot never declares its own `i18nStrategy` (RelationshipPivot carries

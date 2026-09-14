@@ -6,8 +6,6 @@ import YAML from 'yaml';
 
 import type { ModuleDefinitionSchema, Property } from './model.js';
 
-import { isFilePathAllowed } from '../utils/path-allowed.js';
-import { toKebabCase } from '../utils/string-utils.js';
 import {
   DETAIL_MODE,
   DIALOG_WIDTH,
@@ -136,9 +134,7 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
     obj.aggregateName as string,
     obj.boundedContextName as string,
     obj.moduleName as string,
-    obj.moduleNames as string,
     obj.excludedOperations,
-    obj.excludedFiles,
     yamlPath,
   );
 }
@@ -188,6 +184,13 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
  *   `upsert` fails the load naming the aggregate, the property and the
  *   remedy (design D6): the generated upsert handler types its payload with
  *   the update-by-id input, which no longer carries the field;
+ * - a property declaring `createOnly` on an `autoIncrement` property fails
+ *   the load naming the aggregate and the property (round 6): the same class
+ *   of "silently does nothing" this whole rule set exists to catch —
+ *   `buildFieldSchemaEntries` (`property-mappers.ts`) skips every
+ *   `autoIncrement` property before it reaches `makeScalarEntry`, the only
+ *   place that copies the flag onto a field-schema entry, so no runtime
+ *   guard is ever emitted;
  * - a property declaring BOTH `isI18n: true` and `createOnly: true` fails
  *   the load naming the aggregate and the property, UNCONDITIONALLY —
  *   whatever the owning module's `i18nStrategy`. Measured cause:
@@ -220,27 +223,12 @@ function validateAndNormalizePropertyFlags(
   aggregateName: string,
   boundedContextName: string,
   moduleName: string,
-  moduleNames: string,
   excludedOperations: unknown,
-  excludedFiles: unknown,
   yamlPath: string,
 ): void {
   if (!Array.isArray(properties)) return;
 
   const excluded = Array.isArray(excludedOperations) ? (excludedOperations as string[]) : [];
-  const excludedFilesList = Array.isArray(excludedFiles) ? (excludedFiles as string[]) : [];
-  // The upsert handler's own generated path — this is the ONLY file whose
-  // absence means "no upsert handler was emitted", so it is what decides
-  // whether the createOnly+upsert rejection below actually applies.
-  const upsertHandlerPath = `src/@app/${toKebabCase(boundedContextName)}/${toKebabCase(moduleName)}/application/upsert/${toKebabCase(boundedContextName)}-upsert-${toKebabCase(moduleName)}.handler.ts`;
-  const upsertVerticalSuppressed = !isFilePathAllowed(
-    upsertHandlerPath,
-    excludedFilesList,
-    excluded,
-    boundedContextName,
-    moduleName,
-    moduleNames,
-  );
 
   for (const raw of properties) {
     const propertyPath = `${boundedContextName}/${moduleName}.${String(raw.name)}`;
@@ -326,21 +314,37 @@ function validateAndNormalizePropertyFlags(
       );
     }
 
-    // Keyed on whether the upsert handler is ACTUALLY generated, not merely
-    // on `excludedOperations` — a module can also suppress the whole upsert
-    // vertical (and every other file that operation would emit) through
-    // `excludedFiles`, either the handler's exact path or the blanket
-    // `src/@app/**` glob `isFilePathAllowed` supports. Such a module never
-    // gets an upsert handler, so the message below is only shown when it
-    // would actually be true.
-    if (raw.createOnly === true && !upsertVerticalSuppressed) {
+    // `autoIncrement` gets the same treatment as `primaryKey` above: no
+    // strict type gate (pre-existing key, possible non-boolean values in the
+    // wild), so this rejection matches on truthiness instead of `=== true`.
+    if (raw.createOnly === true && raw.autoIncrement) {
       throw new Error(
         `YAML schema error in "${yamlPath}": aggregate "${aggregateName}" property "${propertyPath}" ` +
-          `declares "createOnly" but the generated upsert handler is not suppressed (neither ` +
-          `"excludedOperations" nor "excludedFiles" excludes it). That handler cannot populate this ` +
-          `field once it is removed from the update-by-id input. Remedy: add "upsert" to ` +
-          `excludedOperations (or exclude its generated files via excludedFiles), or drop the ` +
-          `createOnly flag.`,
+          `declares "createOnly" on an "autoIncrement" property. "buildFieldSchemaEntries" ` +
+          `(property-mappers.ts) skips every autoIncrement property before it ever reaches ` +
+          `"makeScalarEntry" — the only place that copies the "createOnly" flag onto a field-schema ` +
+          `entry — so no runtime guard is ever emitted for it. The flag would silently do nothing. ` +
+          `Remedy: drop "createOnly" — a database-generated auto-increment value is already never ` +
+          `writable by the client, so freezing it adds nothing.`,
+      );
+    }
+
+    // `excludedOperations` is the ONLY mechanism this gate honors. A module
+    // can also suppress individual generated files via `excludedFiles`, but
+    // that is per-file surgery, not a coherent "this operation does not
+    // exist" declaration: it never removes the upsert RESOLVER (only its own
+    // exact path or a matching glob is suppressed, and the resolver still
+    // imports and injects the upsert handler regardless), and excluding the
+    // whole `src/@app/**` tree to reach the handler also removes every
+    // `*.field-schema.ts` file — the runtime `createOnly` guard along with
+    // it. Either shape leaves the module broken independent of `createOnly`,
+    // so this gate does not try to detect it.
+    if (raw.createOnly === true && !excluded.includes('upsert')) {
+      throw new Error(
+        `YAML schema error in "${yamlPath}": aggregate "${aggregateName}" property "${propertyPath}" ` +
+          `declares "createOnly" but does not exclude "upsert" in "excludedOperations". The generated ` +
+          `upsert handler cannot populate this field once it is removed from the update-by-id input. ` +
+          `Remedy: add "upsert" to excludedOperations, or drop the createOnly flag.`,
       );
     }
 
@@ -350,9 +354,12 @@ function validateAndNormalizePropertyFlags(
     if (raw.isI18n && raw.createOnly === true) {
       throw new Error(
         `YAML schema error in "${yamlPath}": aggregate "${aggregateName}" property "${propertyPath}" ` +
-          `declares BOTH "isI18n" and "createOnly" — the generated update-by-id service still ` +
-          `destructures this field out of the update input regardless of "i18nStrategy", so the ` +
-          `emitted TypeScript does not compile. Remedy: drop one of the two flags.`,
+          `declares BOTH "isI18n" and "createOnly". Under "i18nStrategy: 'table'" the update-by-id ` +
+          `service still destructures this field out of a payload type that no longer carries it, so ` +
+          `the emitted TypeScript does not compile; under the default "i18nStrategy: 'embedded'" the ` +
+          `field stays in the update contract ("isAllowProperty" never reaches the "createOnly" check ` +
+          `for an isI18n property) while the field-schema entry still marks it "createOnly", so every ` +
+          `edit that includes it is rejected at runtime with a 400. Remedy: drop one of the two flags.`,
       );
     }
 
@@ -364,9 +371,7 @@ function validateAndNormalizePropertyFlags(
         String(pivot.aggregateName ?? aggregateName),
         String(pivot.boundedContextName ?? boundedContextName),
         String(pivot.moduleName ?? moduleName),
-        String(pivot.moduleNames ?? moduleNames),
         pivot.excludedOperations,
-        pivot.excludedFiles,
         yamlPath,
       );
     }

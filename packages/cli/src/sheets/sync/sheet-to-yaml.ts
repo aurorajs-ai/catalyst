@@ -254,8 +254,21 @@ export async function readModuleSheet(
   // combination (e.g. both `readonly` and `createOnly`) is normal sheet use,
   // not an edge case. See `validateCreateOnlyRowCombination` for exactly
   // which of the loader's six rules this covers.
-  const rowCombinationErrors = properties.flatMap((prop) =>
-    validateCreateOnlyRowCombination(prop),
+  //
+  // Pivot rows go through the SAME `sheetRowToProperty` transformer and get
+  // `readOnly`/`createOnly` set the same way a module's own row does, and the
+  // generator's own `validateAndNormalizePropertyFlags` recurses into a
+  // pivot's `aggregateProperties` — so a pivot row ticking an illegal
+  // combination must be checked here too, or it is written to the YAML and
+  // then refused forever by the next `catalyst generate`. Checked from
+  // `pivots` (parsed by `splitSheetRows` above), not from
+  // `schema.aggregateProperties` after `mergePivotsIntoProperties` below —
+  // the pivot's OWN rows are already fully known at this point.
+  const pivotProperties = [...pivots.values()].flatMap(
+    (pivot) => pivot.aggregateProperties ?? [],
+  );
+  const rowCombinationErrors = [...properties, ...pivotProperties].flatMap(
+    (prop) => validateCreateOnlyRowCombination(prop),
   );
   if (rowCombinationErrors.length > 0) {
     throw new Error(
