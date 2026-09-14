@@ -3,10 +3,10 @@ id: T-87
 title: >-
   Modelar el ciclo de facturación como maestro y eliminar el registro de
   periodos
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-14 18:00'
-updated_date: '2026-09-14 19:22'
+updated_date: '2026-09-14 19:31'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
