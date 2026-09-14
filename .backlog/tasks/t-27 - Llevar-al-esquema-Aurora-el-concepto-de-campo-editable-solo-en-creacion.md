@@ -4,7 +4,7 @@ title: Llevar al esquema Aurora el concepto de campo editable solo en creacion
 status: In Progress
 assignee: []
 created_date: '2026-09-09 13:18'
-updated_date: '2026-09-14 11:17'
+updated_date: '2026-09-14 11:20'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -15,9 +15,7 @@ labels:
 milestone: m-2
 dependencies: []
 references:
-  - T-18
-  - 'https://github.com/avvale/aurora-catalyst/pull/119'
-  - cliter/iam/business-rules/account.md
+  - 'https://github.com/avvale/aurora-catalyst/pull/191'
 priority: low
 type: enhancement
 ordinal: 34000
@@ -89,7 +87,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -183,4 +181,6 @@ Ruido de búsqueda que justifica el rename: 705 declaraciones del modificador `r
 **Definition of Done:** `pnpm cli:test` 2728 en verde y `pnpm core:test` 933 en verde sobre el arbol fusionado con main; Prettier y `pnpm hr:lint-barrels` limpios sobre el diff. Queda el DoD #4 (PR).
 
 **Version publicada:** `@aurorajs.dev/core-back@2.4.0` ya se publico desde main (commit `1ff0c7be5`) sin esta funcionalidad, y npm no permite republicar. La funcionalidad sale como `core-back@2.5.0`; publicarla es un paso de release del usuario.
+
+PR abierta: avvale/aurora-catalyst#191 (rama task/T-27). La tarea queda en In Progress hasta el merge: el barrido de PRs mergeadas del reconciliador la cierra por el nombre de la rama. No marcar Done a mano.
 <!-- SECTION:NOTES:END -->

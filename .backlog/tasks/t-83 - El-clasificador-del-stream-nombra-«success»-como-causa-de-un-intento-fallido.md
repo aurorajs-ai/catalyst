@@ -1,10 +1,10 @@
 ---
 id: T-83
 title: El clasificador del stream nombra «success» como causa de un intento fallido
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-09-14 11:16'
-updated_date: '2026-09-14 11:17'
+updated_date: '2026-09-14 11:23'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -52,3 +52,16 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-14 11:23
+---
+crash
+Rama: task/T-83
+Log: .backlog/.dispatch/T-83/intento-1/run.log
+Rutas de la lista blanda tocadas por el intento (requieren lectura humana): scripts/backlog/close.test.ts, scripts/backlog/render.test.ts, scripts/backlog/render.ts
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->
