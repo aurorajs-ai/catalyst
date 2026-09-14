@@ -90,11 +90,18 @@ function getLengthValue(property: AuroraProperty): string {
  *   written `readOnly`, so the property ends up declaring BOTH spellings —
  *   which the next `catalyst generate` rejects at load time.
  *
- * Deliberately permissive where the CLI loader is strict: if BOTH spellings
- * are already present, the canonical one wins and the legacy key is dropped
- * silently — this is a sync convenience, not the load-time contract gate
- * (that gate already runs, and rejects the combination, the next time
- * `catalyst generate` loads the YAML).
+ * Fails CLOSED where both spellings are present and disagree (round 4,
+ * mirroring the runtime's own `sanitizeRecord`, `sanitize-record.function.ts`
+ * "Effective readOnly value"): the STRICTER value wins — `true` if EITHER
+ * spelling says `true` — never the canonical spelling unconditionally. That
+ * used to let the canonical key win even when it was the more permissive
+ * `false`, silently dropping the write guard the author declared under the
+ * deprecated spelling. The permissive "canonical wins" shape used to be
+ * justified by "the load-time contract gate rejects the combination the
+ * next time `catalyst generate` loads the YAML" — that stops being true on
+ * the PULL path: `sheet-to-yaml.ts` writes the normalized schema back to the
+ * YAML file, so after a pull the deprecated key is already gone from disk
+ * and that gate has nothing left to catch.
  *
  * Recurses into a many-to-many property's pivot `aggregateProperties` — a
  * pivot is its own generated module and carries the deprecated spelling the
@@ -115,9 +122,13 @@ export function normalizeDeprecatedReadonlyKey(
   for (const property of properties) {
     const raw = property as unknown as Record<string, unknown>;
     if (raw.readonly !== undefined) {
-      if (raw.readOnly === undefined) {
-        property.readOnly = raw.readonly as boolean;
-      }
+      // Both present and disagreeing: the STRICTER value wins (true if
+      // EITHER says true) — see the fail-closed rationale in the function
+      // doc above. Only "readonly" present: adopt it as-is.
+      property.readOnly =
+        raw.readOnly === undefined
+          ? (raw.readonly as boolean)
+          : raw.readOnly === true || raw.readonly === true;
 
       delete raw.readonly;
     }

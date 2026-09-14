@@ -702,6 +702,43 @@ describe('property-transformer', () => {
       expect(() => normalizeDeprecatedReadonlyKey()).to.not.throw();
     });
 
+    // Round 4: a property declaring BOTH spellings with disagreeing values
+    // must fail CLOSED — the STRICTER (true) value wins, same as the
+    // runtime's own `sanitizeRecord` ("Effective readOnly value" comment,
+    // `sanitize-record.function.ts`). Letting the canonical key win
+    // unconditionally (the round-3 shape) silently drops a write guard the
+    // author declared under the deprecated spelling.
+    it('fails closed when BOTH spellings disagree: "readOnly: false" + "readonly: true" resolves to true (the stricter value)', () => {
+      const properties = [
+        {
+          name: 'code',
+          readOnly: false,
+          readonly: true,
+          type: 'varchar',
+        } as unknown as AuroraProperty,
+      ];
+
+      normalizeDeprecatedReadonlyKey(properties);
+
+      expect(properties[0].readOnly).to.equal(true);
+      expect((properties[0] as unknown as Record<string, unknown>).readonly).to.equal(undefined);
+    });
+
+    it('fails closed the other way too: "readOnly: true" + "readonly: false" still resolves to true', () => {
+      const properties = [
+        {
+          name: 'code',
+          readOnly: true,
+          readonly: false,
+          type: 'varchar',
+        } as unknown as AuroraProperty,
+      ];
+
+      normalizeDeprecatedReadonlyKey(properties);
+
+      expect(properties[0].readOnly).to.equal(true);
+    });
+
     // PUSH direction: without normalization, propertyToSheetRow only reads
     // `property.readOnly`, so a property still declared `readonly: true`
     // would render an EMPTY (unchecked) cell — reporting a read-only field as
