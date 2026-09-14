@@ -4,7 +4,7 @@ title: Redactar la regla headless/supervisada y comprobar el cierre de la fase 0
 status: To Do
 assignee: []
 created_date: '2026-09-13 20:06'
-updated_date: '2026-09-14 07:09'
+updated_date: '2026-09-14 08:16'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -25,11 +25,15 @@ ordinal: 70000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: la decisión headless/supervisada es hoy un juicio sin datos; la fase 0 existe para convertirla en una regla escrita, y la fase no puede cerrarse sin comprobar su criterio de salida.
+Problema: la fase 0 debe dejar escrita la regla headless/supervisada. La premisa inicial era derivarla agregando registros de ejecución, y esa premisa no se sostiene: el modo ya es determinista.
 
-Evidencia: PRD doc-6 §5 y criterio de salida de la fase 0.
+Evidencia (medido el 2026-09-14): solo 5 de 79 tareas declaran su modo, y las cuatro que dan motivo lo justifican por PERMISOS, no por historial — «toca `.claude/`, que ningún carril del despachador puede escribir», «edita muchas tareas del tablero, algo que un worker no puede». La regla sale de leer lo que cada carril concede (`scripts/backlog/lanes.json` y los settings de cada carril), no de agregar cierres pasados.
 
-Hecho cuando: el §5 del PRD contiene la regla, cada cláusula cita registros, y el criterio de salida de la fase 0 está comprobado punto por punto.
+Qué cambia: la regla se REDACTA desde los permisos y se CONTRASTA con los registros. Una tarea cuyo registro contradiga la regla mecánica — despachable por permisos pero cara en intervención humana — es el hallazgo que justifica la fase, no un dato más.
+
+La segunda pregunta, que los registros SÍ responden y los permisos no: ¿compensa despachar? Los tres campos de juicio del bloque (rondas de corrección, intervenciones humanas, arreglos posteriores al merge) miden el coste humano de un despacho, que no está en ningún log. T-67 es el caso de manual: cerró al primer intento y aun así consumió una ronda de corrección humana.
+
+Hecho cuando: el §5 del PRD contiene la regla derivada de los permisos, contrastada contra los registros de T-69, y el criterio de salida de la fase 0 está comprobado punto por punto.
 
 Modo: supervisada. Análisis de los registros y escritura en el PRD; la propuesta del milestone de la fase 1 se presenta a la persona, no se crea.
 
@@ -41,9 +45,12 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El §5 del PRD contiene la regla de decisión y cada cláusula cita al menos un registro de ejecución por su id de tarea
-- [ ] #2 Los cuatro puntos del criterio de salida de la fase 0 están comprobados con cifras y rutas en el PRD
-- [ ] #3 La propuesta de descomposición y de criterio de salida de la fase 1 está redactada en el PRD para revisión de la persona, sin crear milestone ni tareas
+- [ ] #1 El §5 del PRD contiene la regla de decisión derivada de lo que cada carril concede, citando el fichero de permisos y no una agregación
+- [ ] #2 Cada cláusula de la regla está contrastada contra los registros de T-69: se nombran las tareas que la confirman y, si las hay, las que la contradicen
+- [ ] #3 El PRD responde por separado si compensa despachar, con las cifras de coste humano de los tres campos de juicio
+- [ ] #4 Los cuatro puntos del criterio de salida de la fase 0 están comprobados con cifras y rutas en el PRD
+- [ ] #5 La lista de casos fuera de enumeración que deje T-69 se resuelve aquí: cada uno se descarta con su motivo o se propone como cambio del contrato de la sección 12
+- [ ] #6 La propuesta de descomposición y de criterio de salida de la fase 1 está redactada en el PRD para revisión de la persona, sin crear milestone ni tareas
 <!-- AC:END -->
 
 ## Definition of Done
