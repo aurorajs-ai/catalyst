@@ -968,4 +968,680 @@ describe('schema-loader', () => {
       }
     });
   });
+
+  describe('readOnly / createOnly property flags (add-create-only-property-semantics)', () => {
+    let tempDir: string;
+    let originalWarn: typeof console.warn;
+    let warnCalls: unknown[][];
+
+    beforeEach(() => {
+      tempDir = join(tmpdir(), `aurora-schema-${Date.now()}-${Math.random()}`);
+      mkdirSync(tempDir, { recursive: true });
+      originalWarn = console.warn;
+      warnCalls = [];
+      console.warn = (...args: unknown[]) => {
+        warnCalls.push(args);
+      };
+    });
+
+    afterEach(() => {
+      rmSync(tempDir, { force: true, recursive: true });
+      console.warn = originalWarn;
+    });
+
+    function writeAndLoad(
+      properties: unknown[],
+      overrides: Record<string, unknown> = {},
+    ): ModuleDefinitionSchema {
+      const schemaDir = join(tempDir, 'cliter', 'iam');
+      mkdirSync(schemaDir, { recursive: true });
+      writeFileSync(
+        join(schemaDir, 'user.aurora.yaml'),
+        YAML.stringify({
+          ...validSchema,
+          ...overrides,
+          aggregateProperties: properties,
+        }),
+        'utf8',
+      );
+      return loadSchema('iam', 'user', tempDir);
+    }
+
+    it('normalizes a deprecated "readonly: true" property to "readOnly" and warns once naming file and property', () => {
+      const result = writeAndLoad([
+        { name: 'status', nullable: false, readonly: true, type: 'varchar' },
+      ]);
+
+      const status = result.aggregateProperties[0] as unknown as Record<string, unknown>;
+      expect(status.readOnly).to.equal(true);
+      expect(status.readonly).to.be.undefined;
+      expect(warnCalls).to.have.lengthOf(1);
+      const [message] = warnCalls[0] as [string];
+      expect(message).to.include('user.aurora.yaml');
+      expect(message).to.include('status');
+      expect(message).to.include('readOnly');
+    });
+
+    it('loads a "readOnly: true" property with no warning at all', () => {
+      writeAndLoad([{ name: 'status', nullable: false, readOnly: true, type: 'varchar' }]);
+
+      expect(warnCalls).to.have.lengthOf(0);
+    });
+
+    // `loadSchema` runs repeatedly for the same module during one `catalyst
+    // generate` invocation (cross-schema resolution re-reads related
+    // modules) — without dedup, a single run prints the identical migration
+    // line once per re-read.
+    it('warns only ONCE for the same file+property across repeated loadSchema calls', () => {
+      const schemaDir = join(tempDir, 'cliter', 'iam');
+      mkdirSync(schemaDir, { recursive: true });
+      writeFileSync(
+        join(schemaDir, 'user.aurora.yaml'),
+        YAML.stringify({
+          ...validSchema,
+          aggregateProperties: [
+            { name: 'status', nullable: false, readonly: true, type: 'varchar' },
+          ],
+        }),
+        'utf8',
+      );
+
+      loadSchema('iam', 'user', tempDir);
+      loadSchema('iam', 'user', tempDir);
+      loadSchema('iam', 'user', tempDir);
+
+      expect(warnCalls).to.have.lengthOf(1);
+    });
+
+    // YAML 1.1 habit: `createOnly: yes` parses under the `yaml` package's
+    // default 1.2 core schema as the STRING 'yes', not the boolean `true` —
+    // every downstream consumer tests truthiness ('yes' is truthy), so a
+    // typo silently bypasses every combination gate below while still
+    // taking effect at codegen. Refuse it at the type level, before any
+    // combination gate runs.
+    it('fails to load when "createOnly" is declared with a non-boolean value, naming the aggregate, the property and the value found', () => {
+      try {
+        writeAndLoad([
+          { createOnly: 'yes', name: 'code', nullable: false, type: 'varchar' },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('code');
+        expect(message).to.include('createOnly');
+        expect(message).to.include('yes');
+      }
+    });
+
+    it('fails to load when "readOnly" is declared with a non-boolean value, naming the aggregate, the property and the value found', () => {
+      try {
+        writeAndLoad([
+          { name: 'status', nullable: false, readOnly: 'yes', type: 'varchar' },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('status');
+        expect(message).to.include('readOnly');
+        expect(message).to.include('yes');
+      }
+    });
+
+    it('fails to load when the deprecated "readonly" is declared with a non-boolean value, naming the aggregate, the property and the value found', () => {
+      try {
+        writeAndLoad([
+          { name: 'status', nullable: false, readonly: 'yes', type: 'varchar' },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('status');
+        expect(message).to.include('readonly');
+        expect(message).to.include('yes');
+      }
+    });
+
+    it('fails to load when a property declares BOTH "readOnly" and "readonly", naming file and property, writing nothing', () => {
+      try {
+        writeAndLoad([
+          { name: 'status', nullable: false, readOnly: true, readonly: true, type: 'varchar' },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        expect((error as Error).message).to.include('user.aurora.yaml');
+        expect((error as Error).message).to.include('status');
+      }
+    });
+
+    it('fails to load when a property declares BOTH "readOnly" and "createOnly", naming file and property, writing nothing', () => {
+      try {
+        writeAndLoad([
+          {
+            createOnly: true,
+            name: 'code',
+            nullable: false,
+            readOnly: true,
+            type: 'varchar',
+          },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        expect((error as Error).message).to.include('user.aurora.yaml');
+        expect((error as Error).message).to.include('code');
+      }
+    });
+
+    it('loads fine when "readOnly" and "createOnly" are declared on DIFFERENT properties', () => {
+      const result = writeAndLoad(
+        [
+          { name: 'status', nullable: false, readOnly: true, type: 'varchar' },
+          { createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' },
+        ],
+        { excludedOperations: ['upsert'] },
+      );
+
+      expect((result.aggregateProperties[0] as unknown as Record<string, unknown>).readOnly).to.equal(true);
+      expect((result.aggregateProperties[1] as unknown as Record<string, unknown>).createOnly).to.equal(true);
+    });
+
+    it('refuses generation when an aggregate declares createOnly and does not exclude upsert, naming the aggregate, the property and the remedy', () => {
+      try {
+        writeAndLoad([
+          { createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('code');
+        expect(message).to.include('excludedOperations');
+        expect(message).to.include('upsert');
+      }
+    });
+
+    it('generates normally when the same aggregate excludes upsert', () => {
+      const result = writeAndLoad(
+        [{ createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' }],
+        { excludedOperations: ['upsert'] },
+      );
+
+      expect(
+        (result.aggregateProperties[0] as unknown as Record<string, unknown>).createOnly,
+      ).to.equal(true);
+    });
+
+    it('is unaffected when the aggregate declares no createOnly property and does not exclude upsert', () => {
+      const result = writeAndLoad([{ name: 'name', nullable: true, type: 'varchar' }]);
+
+      expect(result.excludedOperations).to.deep.equal([]);
+    });
+
+    // `excludedFiles` is NOT a suppression path for this gate, even
+    // when it happens to cover the upsert handler's exact generated path —
+    // reverted after measuring two holes. (1) Excluding only the upsert
+    // HANDLER leaves the upsert RESOLVER generated, and the resolver still
+    // imports and injects the handler class regardless (`generateApiFiles`
+    // is gated on `src/@api/**`, never on an `@app` exclusion) — `catalyst
+    // generate` would report success and emit a backend that does not
+    // compile. (2) Excluding the whole `src/@app/**` tree also removes every
+    // `*.field-schema.ts` file, so the runtime `createOnly` guard this whole
+    // change exists to provide is never emitted at all, while the `@api`
+    // contracts (still generated) drop the key — contract-only enforcement,
+    // already measured insufficient to stop a write. Only
+    // `excludedOperations` names an operation as coherently absent.
+    it('still refuses when the aggregate excludes the upsert handler via its EXACT excludedFiles path, without excludedOperations', () => {
+      try {
+        writeAndLoad(
+          [{ createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' }],
+          {
+            excludedFiles: [
+              'src/@app/iam/user/application/upsert/iam-upsert-user.handler.ts',
+            ],
+          },
+        );
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('code');
+        expect(message).to.include('excludedOperations');
+        expect(message).to.include('upsert');
+      }
+    });
+
+    it('still refuses when the aggregate excludes the whole @app tree via the "src/@app/**" excludedFiles glob', () => {
+      try {
+        writeAndLoad(
+          [{ createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' }],
+          { excludedFiles: ['src/@app/**'] },
+        );
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('code');
+        expect(message).to.include('excludedOperations');
+        expect(message).to.include('upsert');
+      }
+    });
+
+    it('still refuses when excludedFiles is present but does not cover the upsert handler', () => {
+      try {
+        writeAndLoad(
+          [{ createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' }],
+          { excludedFiles: ['src/@app/iam/user/application/create/iam-create-user.handler.ts'] },
+        );
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('upsert');
+      }
+    });
+
+    it('fails to load when a property declares BOTH "isI18n" and "createOnly" under the default (embedded) i18n strategy, naming the aggregate and the property', () => {
+      try {
+        writeAndLoad(
+          [
+            {
+              createOnly: true,
+              isI18n: true,
+              maxLength: 255,
+              name: 'label',
+              nullable: true,
+              type: 'varchar',
+            },
+          ],
+          { excludedOperations: ['upsert'] },
+        );
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('user.aurora.yaml');
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('label');
+        expect(message).to.include('isI18n');
+        expect(message).to.include('createOnly');
+      }
+    });
+
+    it('fails to load for the same isI18n + createOnly combination when "i18nStrategy" is explicitly "embedded"', () => {
+      try {
+        writeAndLoad(
+          [
+            {
+              createOnly: true,
+              isI18n: true,
+              maxLength: 255,
+              name: 'label',
+              nullable: true,
+              type: 'varchar',
+            },
+          ],
+          { excludedOperations: ['upsert'], i18nStrategy: 'embedded' },
+        );
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        expect((error as Error).message).to.include('label');
+      }
+    });
+
+    it('fails to load for the same isI18n + createOnly combination even when "i18nStrategy" is "table" — the update-by-id service still destructures the field unconditionally', () => {
+      try {
+        writeAndLoad(
+          [
+            {
+              createOnly: true,
+              isI18n: true,
+              maxLength: 255,
+              name: 'label',
+              nullable: true,
+              type: 'varchar',
+            },
+          ],
+          { excludedOperations: ['upsert'], i18nStrategy: 'table' },
+        );
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('label');
+        expect(message).to.include('isI18n');
+        expect(message).to.include('createOnly');
+      }
+    });
+
+    // `isI18n` has no load-time type gate (the existing gate covers only
+    // createOnly/readOnly/readonly), so a YAML-1.1 "yes" habit parses as the
+    // STRING 'yes' under the `yaml` package's 1.2 core schema, not `true`.
+    // The rejection compared `=== true`, so it silently did not fire while
+    // every downstream consumer (including `property-mappers.ts`) reads
+    // `isI18n` by truthiness and treats the field as i18n-embedded anyway —
+    // the exact non-compiling emitted TypeScript this rule exists to block.
+    it('fails to load when "isI18n" is declared truthy via a YAML-1.1 "yes" string and "createOnly" is set', () => {
+      try {
+        writeAndLoad(
+          [
+            {
+              createOnly: true,
+              isI18n: 'yes',
+              maxLength: 255,
+              name: 'label',
+              nullable: true,
+              type: 'varchar',
+            },
+          ],
+          { excludedOperations: ['upsert'] },
+        );
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('label');
+        expect(message).to.include('isI18n');
+        expect(message).to.include('createOnly');
+      }
+    });
+
+    it('is unaffected when isI18n and createOnly are declared on DIFFERENT properties', () => {
+      const result = writeAndLoad(
+        [
+          { isI18n: true, name: 'label', nullable: true, type: 'varchar' },
+          { createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' },
+        ],
+        { excludedOperations: ['upsert'] },
+      );
+
+      expect((result.aggregateProperties[0] as unknown as Record<string, unknown>).isI18n).to.equal(true);
+      expect((result.aggregateProperties[1] as unknown as Record<string, unknown>).createOnly).to.equal(true);
+    });
+
+    it('fails to load when a MANY-TO-MANY relationship property declares "createOnly", naming the aggregate and the property', () => {
+      try {
+        writeAndLoad([
+          {
+            createOnly: true,
+            name: 'tags',
+            nullable: false,
+            relationship: {
+              aggregateName: 'Tag',
+              field: 'id',
+              modulePath: 'common/tag',
+              pivot: {
+                aggregateName: 'IamUserTag',
+                aggregateProperties: [
+                  { name: 'id', type: 'id' },
+                  { name: 'userId', type: 'id' },
+                  { name: 'tagId', type: 'id' },
+                ],
+                boundedContextName: 'iam',
+                moduleName: 'userTag',
+                moduleNames: 'usersTag',
+              },
+              type: 'many-to-many',
+            },
+            type: 'relationship',
+          },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('tags');
+        expect(message).to.include('relationship');
+      }
+    });
+
+    it('loads fine when a MANY-TO-ONE FK property (type: "id" + relationship block) declares "createOnly" — it carries a scalar field-schema entry the flag attaches to', () => {
+      const result = writeAndLoad(
+        [
+          {
+            createOnly: true,
+            length: 36,
+            name: 'roleId',
+            nullable: false,
+            relationship: {
+              aggregateName: 'Role',
+              field: 'role',
+              modulePath: 'iam/role',
+              type: 'many-to-one',
+            },
+            type: 'id',
+          },
+        ],
+        { excludedOperations: ['upsert'] },
+      );
+
+      expect(
+        (result.aggregateProperties[0] as unknown as Record<string, unknown>).createOnly,
+      ).to.equal(true);
+    });
+
+    it('fails to load when the PRIMARY KEY declares "createOnly", naming the aggregate and the property', () => {
+      try {
+        writeAndLoad([
+          {
+            createOnly: true,
+            name: 'id',
+            primaryKey: true,
+            type: 'id',
+          },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('id');
+        expect(message).to.include('primary key');
+      }
+    });
+
+    it('fails to load when a PIVOT property declares "createOnly" on its own primary key', () => {
+      try {
+        writeAndLoad([
+          {
+            name: 'tags',
+            relationship: {
+              aggregateName: 'Tag',
+              field: 'id',
+              modulePath: 'common/tag',
+              pivot: {
+                aggregateName: 'IamUserTag',
+                aggregateProperties: [
+                  { createOnly: true, name: 'id', primaryKey: true, type: 'id' },
+                  { name: 'userId', type: 'id' },
+                  { name: 'tagId', type: 'id' },
+                ],
+                boundedContextName: 'iam',
+                moduleName: 'userTag',
+                moduleNames: 'usersTag',
+              },
+              type: 'many-to-many',
+            },
+            type: 'relationship',
+          },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('IamUserTag');
+        expect(message).to.include('id');
+        expect(message).to.include('primary key');
+      }
+    });
+
+    it('loads fine when createOnly is declared on a plain scalar, non-primary-key property', () => {
+      const result = writeAndLoad(
+        [{ createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' }],
+        { excludedOperations: ['upsert'] },
+      );
+
+      expect(
+        (result.aggregateProperties[0] as unknown as Record<string, unknown>).createOnly,
+      ).to.equal(true);
+    });
+
+    // `primaryKey` is a pre-existing key with no load-time type gate (round
+    // 4's gate covers only createOnly/readOnly/readonly). A YAML-1.1 author
+    // writing `primaryKey: yes` gets the STRING 'yes' from the `yaml`
+    // package's 1.2 core schema, not the boolean `true`. The rejection above
+    // used `=== true`, which that string fails, so the primary-key/createOnly
+    // combination — non-compiling emitted TypeScript — silently loaded.
+    // Truthiness matches what every downstream consumer already does.
+    it('fails to load when the PRIMARY KEY is declared truthy via a YAML-1.1 "yes" string and "createOnly" is set', () => {
+      try {
+        writeAndLoad([
+          {
+            createOnly: true,
+            name: 'id',
+            primaryKey: 'yes',
+            type: 'id',
+          },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('id');
+        expect(message).to.include('primary key');
+      }
+    });
+
+    // `buildFieldSchemaEntries` (property-mappers.ts) skips every
+    // `autoIncrement` property before it ever reaches `makeScalarEntry` — the
+    // only place that copies "createOnly" onto a field-schema entry — so the
+    // flag would silently do nothing. Refuse it at load time instead, same
+    // shape as the primaryKey gate above.
+    it('fails to load when an "autoIncrement" property declares "createOnly", naming the aggregate and the property', () => {
+      try {
+        writeAndLoad([
+          {
+            autoIncrement: true,
+            createOnly: true,
+            name: 'rowId',
+            type: 'bigint',
+          },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('rowId');
+        expect(message).to.include('autoIncrement');
+      }
+    });
+
+    // `autoIncrement` is a pre-existing key with no load-time type gate
+    // (same reasoning as the primaryKey "yes" case above): a YAML-1.1 author
+    // writing `autoIncrement: yes` gets the STRING 'yes', not the boolean
+    // `true`. The rejection matches every downstream consumer (truthiness),
+    // so the string still triggers it.
+    it('fails to load when "autoIncrement" is declared truthy via a YAML-1.1 "yes" string and "createOnly" is set', () => {
+      try {
+        writeAndLoad([
+          {
+            autoIncrement: 'yes',
+            createOnly: true,
+            name: 'rowId',
+            type: 'bigint',
+          },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('rowId');
+        expect(message).to.include('autoIncrement');
+      }
+    });
+
+    // Reaches the rule through a pivot's OWN `aggregateProperties`, same
+    // shape as the pivot primary-key case above. The pivot declares its own
+    // `excludedOperations: ['upsert']` so the ONLY rule that can possibly
+    // throw here is the autoIncrement one under test — without it, a broken
+    // (missing) autoIncrement check would still throw on the
+    // `createOnly` + `upsert`-exclusion rule instead, and a looser assertion
+    // could mistake that for this rule passing by sheer rule order.
+    it('fails to load when a PIVOT property declares "createOnly" on its own "autoIncrement" property', () => {
+      try {
+        writeAndLoad([
+          {
+            name: 'tags',
+            relationship: {
+              aggregateName: 'Tag',
+              field: 'id',
+              modulePath: 'common/tag',
+              pivot: {
+                aggregateName: 'IamUserTag',
+                aggregateProperties: [
+                  { name: 'id', primaryKey: true, type: 'id' },
+                  { autoIncrement: true, createOnly: true, name: 'sort', type: 'bigint' },
+                ],
+                boundedContextName: 'iam',
+                excludedOperations: ['upsert'],
+                moduleName: 'userTag',
+                moduleNames: 'usersTag',
+              },
+              type: 'many-to-many',
+            },
+            type: 'relationship',
+          },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('IamUserTag');
+        expect(message).to.include('sort');
+        expect(message).to.include('autoIncrement');
+      }
+    });
+
+    // A pivot never declares its own `i18nStrategy` (RelationshipPivot carries
+    // no such field), so its properties are always rendered under the
+    // embedded default downstream — the rejection applies unconditionally to
+    // a pivot property, through the same recursion used for readOnly/createOnly.
+    it('fails to load when a PIVOT property declares BOTH "isI18n" and "createOnly", even when the owning module sets "i18nStrategy: table"', () => {
+      try {
+        writeAndLoad(
+          [
+            {
+              name: 'tags',
+              relationship: {
+                aggregateName: 'Tag',
+                field: 'id',
+                modulePath: 'common/tag',
+                pivot: {
+                  aggregateName: 'IamUserTag',
+                  aggregateProperties: [
+                    { name: 'id', type: 'id' },
+                    { name: 'userId', type: 'id' },
+                    { name: 'tagId', type: 'id' },
+                    {
+                      createOnly: true,
+                      isI18n: true,
+                      maxLength: 255,
+                      name: 'label',
+                      nullable: true,
+                      type: 'varchar',
+                    },
+                  ],
+                  boundedContextName: 'iam',
+                  excludedOperations: ['upsert'],
+                  moduleName: 'userTag',
+                  moduleNames: 'usersTag',
+                },
+                type: 'many-to-many',
+              },
+              type: 'relationship',
+            },
+          ],
+          { i18nStrategy: 'table' },
+        );
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('label');
+        expect(message).to.include('isI18n');
+        expect(message).to.include('createOnly');
+      }
+    });
+  });
 });

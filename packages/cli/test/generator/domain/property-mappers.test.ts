@@ -424,7 +424,7 @@ describe('property-mappers', () => {
     });
 
     it('filters readonly when not allowed', () => {
-      const prop = makeProperty({ name: 'code', readonly: true });
+      const prop = makeProperty({ name: 'code', readOnly: true });
       expect(isAllowProperty('user', prop, { allowReadonly: false })).to.be.false;
     });
 
@@ -472,13 +472,13 @@ describe('property-mappers', () => {
       ]);
     });
 
-    it('emits readonly: true on the scalar entry of a property declaring the flag (non-editable-field-codegen)', () => {
+    it('emits readOnly: true on the scalar entry of a property declaring the flag (non-editable-field-codegen, canonical spelling since add-create-only-property-semantics)', () => {
       const properties: Property[] = [
         makeProperty({
           enumOptions: ['PENDING', 'DONE'],
           name: 'status',
           nullable: false,
-          readonly: true,
+          readOnly: true,
           type: 'enum',
         }),
       ];
@@ -489,34 +489,34 @@ describe('property-mappers', () => {
           kind: 'scalar',
           name: 'status',
           nullable: false,
-          readonly: true,
+          readOnly: true,
           type: 'enum',
         },
       ]);
     });
 
-    it('does NOT emit a readonly key for a property without the flag — entry stays byte-identical to today', () => {
+    it('does NOT emit a readOnly key for a property without the flag — entry stays byte-identical to today', () => {
       const properties: Property[] = [
         makeProperty({ maxLength: 128, name: 'email', nullable: true, type: 'varchar' }),
       ];
       const entries = buildFieldSchemaEntries(properties);
-      expect(entries[0]).to.not.have.property('readonly');
+      expect(entries[0]).to.not.have.property('readOnly');
     });
 
-    it('does NOT emit a readonly key when the property explicitly declares readonly: false', () => {
+    it('does NOT emit a readOnly key when the property explicitly declares readOnly: false', () => {
       const properties: Property[] = [
-        makeProperty({ maxLength: 128, name: 'email', nullable: true, readonly: false, type: 'varchar' }),
+        makeProperty({ maxLength: 128, name: 'email', nullable: true, readOnly: false, type: 'varchar' }),
       ];
       const entries = buildFieldSchemaEntries(properties);
-      expect(entries[0]).to.not.have.property('readonly');
+      expect(entries[0]).to.not.have.property('readOnly');
     });
 
-    it('emits readonly: true on the scalar FK entry (shape 1) but NEVER on its sibling relation entry', () => {
+    it('emits readOnly: true on the scalar FK entry (shape 1) but NEVER on its sibling relation entry', () => {
       const properties: Property[] = [
         makeProperty({
           name: 'clientId',
           nullable: false,
-          readonly: true,
+          readOnly: true,
           relationship: {
             aggregateName: 'OAuthClient',
             avoidConstraint: true,
@@ -529,7 +529,62 @@ describe('property-mappers', () => {
       ];
       const entries = buildFieldSchemaEntries(properties);
       expect(entries).to.deep.equal([
-        { kind: 'scalar', name: 'clientId', nullable: false, readonly: true, type: 'id' },
+        { kind: 'scalar', name: 'clientId', nullable: false, readOnly: true, type: 'id' },
+        {
+          cardinality: 'one',
+          kind: 'relation',
+          name: 'client',
+          targetAggregate: 'OAuthClient',
+          targetModulePath: 'o-auth/client',
+        },
+      ]);
+    });
+
+    it('emits createOnly: true on the scalar entry of a property declaring the flag (add-create-only-property-semantics)', () => {
+      const properties: Property[] = [
+        makeProperty({ createOnly: true, length: 36, name: 'code', nullable: false, type: 'varchar' }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      expect(entries).to.deep.equal([
+        {
+          createOnly: true,
+          kind: 'scalar',
+          maxLength: 36,
+          name: 'code',
+          nullable: false,
+          rules: { minLength: 1 },
+          type: 'varchar',
+        },
+      ]);
+    });
+
+    it('does NOT emit a createOnly key for a property without the flag', () => {
+      const properties: Property[] = [
+        makeProperty({ maxLength: 128, name: 'email', nullable: true, type: 'varchar' }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      expect(entries[0]).to.not.have.property('createOnly');
+    });
+
+    it('emits createOnly: true on the scalar FK entry (shape 1) but NEVER on its sibling relation entry', () => {
+      const properties: Property[] = [
+        makeProperty({
+          createOnly: true,
+          name: 'clientId',
+          nullable: false,
+          relationship: {
+            aggregateName: 'OAuthClient',
+            avoidConstraint: true,
+            field: 'client',
+            modulePath: 'o-auth/client',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        }),
+      ];
+      const entries = buildFieldSchemaEntries(properties);
+      expect(entries).to.deep.equal([
+        { createOnly: true, kind: 'scalar', name: 'clientId', nullable: false, type: 'id' },
         {
           cardinality: 'one',
           kind: 'relation',

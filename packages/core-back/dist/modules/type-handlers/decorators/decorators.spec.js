@@ -159,5 +159,146 @@ describe('decorators with nested schemas (integration)', () => {
             }
         });
     });
+    describe('the operation option on ApplySchema/Sanitize (add-create-only-property-semantics)', () => {
+        const codeSchema = [
+            { name: 'name', type: 'varchar' },
+            { name: 'code', type: 'varchar', maxLength: 36, nullable: false, createOnly: true },
+        ];
+        it('array-form @ApplySchema(schema) behaves exactly as before (no operation, createOnly accepted)', async () => {
+            class CreateHandler {
+                main(payload) {
+                    return payload;
+                }
+            }
+            __decorate([
+                (0, apply_schema_decorator_1.ApplySchema)(codeSchema),
+                __metadata("design:type", Function),
+                __metadata("design:paramtypes", [Object]),
+                __metadata("design:returntype", Object)
+            ], CreateHandler.prototype, "main", null);
+            const handler = new CreateHandler();
+            const result = await handler.main({ name: 'x', code: 'C-1' });
+            expect(result.code).toBe('C-1');
+        });
+        it("object-form @ApplySchema({ schema, operation: 'update' }) rejects a createOnly key", async () => {
+            class UpdateHandler {
+                main(payload) {
+                    return payload;
+                }
+            }
+            __decorate([
+                (0, apply_schema_decorator_1.ApplySchema)({ schema: codeSchema, operation: 'update' }),
+                __metadata("design:type", Function),
+                __metadata("design:paramtypes", [Object]),
+                __metadata("design:returntype", Object)
+            ], UpdateHandler.prototype, "main", null);
+            const handler = new UpdateHandler();
+            expect.assertions(2);
+            try {
+                await handler.main({ name: 'x', code: 'C-1' });
+            }
+            catch (error) {
+                expect(error).toBeInstanceOf(common_1.BadRequestException);
+                const response = error.getResponse();
+                expect(response.message[0]).toMatch(/^code: /);
+            }
+        });
+        it("object-form @Sanitize({ schema, operation: 'update' }) rejects a createOnly key", async () => {
+            class UpdateHandler {
+                main(payload) {
+                    return payload;
+                }
+            }
+            __decorate([
+                (0, sanitize_decorator_1.Sanitize)({ schema: codeSchema, operation: 'update' }),
+                __metadata("design:type", Function),
+                __metadata("design:paramtypes", [Object]),
+                __metadata("design:returntype", Object)
+            ], UpdateHandler.prototype, "main", null);
+            const handler = new UpdateHandler();
+            expect.assertions(1);
+            try {
+                await handler.main({ name: 'x', code: 'C-1' });
+            }
+            catch (error) {
+                expect(error).toBeInstanceOf(common_1.BadRequestException);
+            }
+        });
+        // A regression that swapped which positional argument `operation`
+        // gets threaded through (or that dropped it for any index but 0) would
+        // have passed every existing test above — this test exercises `operation`
+        // together with a non-zero `payloadIndex`.
+        it('operation together with a non-zero payloadIndex rejects the createOnly key at the correct argument position', async () => {
+            class UpdateHandler {
+                main(_account, payload) {
+                    return payload;
+                }
+            }
+            __decorate([
+                (0, sanitize_decorator_1.Sanitize)({ schema: codeSchema, payloadIndex: 1, operation: 'update' }),
+                __metadata("design:type", Function),
+                __metadata("design:paramtypes", [Object, Object]),
+                __metadata("design:returntype", Object)
+            ], UpdateHandler.prototype, "main", null);
+            const handler = new UpdateHandler();
+            expect.assertions(2);
+            try {
+                await handler.main({ id: 'acc-1' }, { name: 'x', code: 'C-1' });
+            }
+            catch (error) {
+                expect(error).toBeInstanceOf(common_1.BadRequestException);
+                const response = error.getResponse();
+                expect(response.message[0]).toMatch(/^code: /);
+            }
+        });
+        // The `Array.isArray(payload)` bulk branch (sanitize.decorator.ts)
+        // forwards `operation` per item via `.map(...)`.
+        // A regression that forgot to forward `operation`
+        // into the per-item `sanitizeRecord` call (defaulting every item to
+        // 'create') would have passed every existing test above, since none of
+        // them exercise the array shape at all.
+        it('the Array.isArray bulk branch forwards operation to EVERY item — a createOnly key in ANY item is rejected', async () => {
+            class BulkUpdateHandler {
+                main(payload) {
+                    return payload;
+                }
+            }
+            __decorate([
+                (0, sanitize_decorator_1.Sanitize)({ schema: codeSchema, operation: 'update' }),
+                __metadata("design:type", Function),
+                __metadata("design:paramtypes", [Array]),
+                __metadata("design:returntype", Array)
+            ], BulkUpdateHandler.prototype, "main", null);
+            const handler = new BulkUpdateHandler();
+            expect.assertions(2);
+            try {
+                await handler.main([{ name: 'a' }, { name: 'b', code: 'C-2' }]);
+            }
+            catch (error) {
+                expect(error).toBeInstanceOf(common_1.BadRequestException);
+                const response = error.getResponse();
+                expect(response.message[0]).toMatch(/^code: /);
+            }
+        });
+        it('the Array.isArray bulk branch accepts createOnly keys with no operation (create, the default) — non-regression', async () => {
+            class BulkCreateHandler {
+                main(payload) {
+                    return payload;
+                }
+            }
+            __decorate([
+                (0, sanitize_decorator_1.Sanitize)(codeSchema),
+                __metadata("design:type", Function),
+                __metadata("design:paramtypes", [Array]),
+                __metadata("design:returntype", Array)
+            ], BulkCreateHandler.prototype, "main", null);
+            const handler = new BulkCreateHandler();
+            const result = await handler.main([
+                { name: 'a', code: 'C-1' },
+                { name: 'b', code: 'C-2' },
+            ]);
+            expect(result.map((item) => item.code)).toEqual(['C-1', 'C-2']);
+        });
+    });
 });
 //# sourceMappingURL=decorators.spec.js.map

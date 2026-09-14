@@ -5,13 +5,17 @@ import { join } from 'node:path';
 
 import type { AuroraPivot, AuroraProperty, AuroraSchema, SheetPropertyRow } from '../domain/types.js';
 
+import { validatePropertyFlags } from '../../generator/domain/schema-loader.js';
 import { sheetControlledHeaders } from '../domain/types.js';
 import {
   extractPivotNameFromSeparator,
   isPivotSeparator,
   parsePivotMetadataRows,
 } from '../transformers/pivot-transformer.js';
-import { sheetRowToProperty } from '../transformers/property-transformer.js';
+import {
+  normalizeDeprecatedReadonlyKey,
+  sheetRowToProperty,
+} from '../transformers/property-transformer.js';
 
 // Sheets to exclude from module processing (system sheets)
 const EXCLUDED_SHEETS = new Set(['DATA', 'MODULES', 'TEMPLATE']);
@@ -100,6 +104,14 @@ export async function pullBoundedContext(
         if (existsSync(existingFilePath)) {
           existingYamlContent = readFileSync(existingFilePath, 'utf8');
           existingSchema = jsYaml.load(existingYamlContent) as AuroraSchema;
+          // The sheets sync reads YAML directly and never calls `loadSchema`
+          // — the one place that normalizes the deprecated `readonly`
+          // spelling. Without this, a property still declared
+          // `readonly: true` survives the `{ ...existing }` spread inside
+          // `mergeProperties` alongside a freshly written `readOnly`, so the
+          // pulled YAML ends up declaring BOTH spellings — which the next
+          // `catalyst generate` rejects at load time.
+          normalizeDeprecatedReadonlyKey(existingSchema.aggregateProperties);
         }
 
         const schema = await readModuleSheet(
@@ -174,7 +186,7 @@ export async function pullBoundedContext(
   return result;
 }
 
-async function readModuleSheet(
+export async function readModuleSheet(
   api: sheets_v4.Sheets,
   spreadsheetId: string,
   sheetName: string,
@@ -259,6 +271,44 @@ async function readModuleSheet(
   }
 
   mergePivotsIntoProperties(schema.aggregateProperties, pivots);
+
+  // Fail loudly here rather than writing a YAML `catalyst generate` refuses
+  // forever, by reusing the LOADER'S OWN validation
+  // (`generator/domain/schema-loader.ts`'s `validatePropertyFlags`) instead
+  // of a hand-maintained copy of its rules (add-create-only-property-semantics).
+  // Runs on `schema.aggregateProperties` AFTER `mergePivotsIntoProperties`
+  // above, so it validates exactly what gets written to disk: a pivot row
+  // whose edits are discarded because the many-to-many already has a pivot
+  // (see `mergePivotsIntoProperties`) is never checked, and a pivot row that
+  // DOES get written is checked with its real `relationship.pivot` shape —
+  // the loader recurses into it the same way `catalyst generate` will.
+  // `excludedOperations` comes from `existingSchema`, the only place the
+  // sheets sync ever gets it from (no sheet column carries it), so the
+  // `createOnly` + `upsert`-exclusion rule now runs on every pull.
+  try {
+    // The cast below widens, it does not lie: `validatePropertyFlags`
+    // deliberately types its `properties` parameter as `Record<string,
+    // unknown>[]` (it validates raw parsed-YAML bags too, from
+    // `catalyst generate`'s own load path), and TypeScript's structural
+    // typing refuses that widening implicitly for a NAMED interface without
+    // its own index signature — `AuroraProperty` carries every field the
+    // function reads (`readOnly`, `createOnly`, `type`, `primaryKey`,
+    // `autoIncrement`, `isI18n`, `relationship.pivot.aggregateProperties`),
+    // so nothing is hidden, only the interface's name.
+    validatePropertyFlags(
+      schema.aggregateProperties as unknown as Record<string, unknown>[],
+      schema.aggregateName,
+      schema.boundedContextName,
+      schema.moduleName,
+      existingSchema?.excludedOperations,
+      sheetName,
+    );
+  } catch (error) {
+    const err = error as Error;
+    throw new Error(
+      `Sheet "${sheetName}" cannot be pulled — it would write a YAML that "catalyst generate" refuses to load: ${err.message}`,
+    );
+  }
 
   return schema;
 }
@@ -556,9 +606,10 @@ function toPascalCase(str: string): string {
  * a blank cell silently drop a description or a default value.
  */
 const CLEARABLE_PROPERTY_FIELDS = new Set<keyof AuroraProperty>([
+  'createOnly',
   'indexFields',
   'indexName',
-  'readonly',
+  'readOnly',
   'unsigned',
 ]);
 
@@ -581,6 +632,7 @@ const HEADER_TO_PROPERTY_FIELDS: Record<string, (keyof AuroraProperty)[]> = {
   'arrayOptions.maxLength': ['arrayOptions'],
   'arrayOptions.type': ['arrayOptions'],
   autoIncrement: ['autoIncrement'],
+  createOnly: ['createOnly'],
   decimals: ['decimals'],
   defaultValue: ['defaultValue'],
   description: ['description'],
@@ -598,7 +650,8 @@ const HEADER_TO_PROPERTY_FIELDS: Record<string, (keyof AuroraProperty)[]> = {
   name: ['name'],
   nullable: ['nullable'],
   primaryKey: ['primaryKey'],
-  readonly: ['readonly'],
+  // Column header stays `readonly`; the property field is the canonical `readOnly`.
+  readonly: ['readOnly'],
   'rel.aggregateName': ['relationship'],
   'rel.avoidConstraint': ['relationship'],
   'rel.field': ['relationship'],

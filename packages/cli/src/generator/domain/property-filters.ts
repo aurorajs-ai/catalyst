@@ -13,13 +13,14 @@ import { isPathAllowedByExclusions } from '../utils/path-allowed.js';
 import { toCamelCase, toKebabCase } from '../utils/string-utils.js';
 import { DELETED_AT_FIELD, DETAIL_MODE, TIMESTAMP_FIELDS } from './config.js';
 import {
+  isCreateOnly,
   isDrizzleColumn,
   isDrizzleManyRelation,
   isDrizzleManyToManyRelation,
   isDrizzleOneRelationInverse,
   isDrizzleOneRelationOwner,
   isPivot,
-  isReadonly,
+  isReadOnly,
   isSecretProperty,
 } from './property-predicates.js';
 import { WidgetType } from './widget-type.js';
@@ -110,6 +111,16 @@ export const hasI18nProperties = (props: Property[]): boolean =>
 
 export const hasEnumProperties = (props: Property[]): boolean =>
   props?.some((p) => p.type === 'enum');
+
+/**
+ * Whether the aggregate declares at least one `createOnly: true` property
+ * (add-create-only-property-semantics). Drives whether the generated
+ * update-by-id and bulk update handlers emit the object-form `@ApplySchema`
+ * with `operation: 'update'` instead of the array form — the runtime cannot
+ * otherwise tell an update from a create (design D3/D4).
+ */
+export const hasCreateOnlyProperties = (props: Property[]): boolean =>
+  Boolean(props?.some((p) => isCreateOnly(p)));
 
 export const hasBooleanProperties = (props: Property[]): boolean =>
   props?.some((p) => p.type === 'boolean');
@@ -430,7 +441,7 @@ export const getFormDetailFieldsProperties = (props: Property[]): Property[] =>
     .filter((p) => p.name !== 'rowId')
     .filter((p) => !p.widget?.isDetailHidden)
     .filter((p) => !isSecretProperty(p))
-    .filter((p) => !isReadonly(p))
+    .filter((p) => !isReadOnly(p))
     .sort((a, b) => {
       const va = a.widget?.detailSort ?? Number.POSITIVE_INFINITY;
       const vb = b.widget?.detailSort ?? Number.POSITIVE_INFINITY;
@@ -485,7 +496,7 @@ export const getFormGroupFieldsProperties = (props: Property[]): Property[] =>
         p.name !== 'availableLangs' && p.name !== 'rowId' && p.name !== 'meta',
     )
     .filter((p) => !isSecretProperty(p))
-    .filter((p) => !isReadonly(p));
+    .filter((p) => !isReadOnly(p));
 
 export const getFormGroupFieldsIsNotI18nProperties = (
   props: Property[],

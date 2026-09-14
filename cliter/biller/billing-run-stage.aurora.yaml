@@ -50,25 +50,25 @@ aggregateProperties:
     type: int
     nullable: false
     defaultValue: 0
-    readonly: true
+    readOnly: true
     description: "Number of jobs this stage expects to process. Read-only: only the backend's own workers set this value, before the first job of the stage runs."
   - name: jobsCompleted
     type: int
     nullable: false
     defaultValue: 0
-    readonly: true
+    readOnly: true
     description: "Number of this stage's jobs that completed successfully. Read-only: incremented atomically by the backend's own workers, never read then written."
   - name: jobsFailed
     type: int
     nullable: false
     defaultValue: 0
-    readonly: true
+    readOnly: true
     description: "Number of this stage's jobs that exhausted every retry and were recorded as errors. Read-only: incremented atomically by the backend's own workers, never read then written."
   - name: jobsPending
     type: int
     nullable: false
     defaultValue: 0
-    readonly: true
+    readOnly: true
     description: "Number of this stage's jobs still awaiting an outcome. Read-only: adjusted atomically by the backend's own workers alongside jobsCompleted or jobsFailed."
   - name: startedAt
     type: dateTime

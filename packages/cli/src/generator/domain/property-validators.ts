@@ -27,10 +27,14 @@ export function getValidators(property: Property): string[] {
   if (property.type === 'id' && !property.widget) return [];
 
   // Defense in depth (non-editable-field-codegen, design.md D2): the form
-  // filters already drop a `readonly: true` property before it reaches a
+  // filters already drop a `readOnly: true` property before it reaches a
   // control, so this never fires in the generated form today — but any other
   // caller of this helper must not emit a validator no control can satisfy.
-  if (property.readonly) return [];
+  // NOTE: createOnly is deliberately NOT checked here — it gets full
+  // validators in BOTH modes (add-create-only-property-semantics); only the
+  // generated form's edit-mode `disabled()` restricts it, never a dropped
+  // validator.
+  if (property.readOnly) return [];
 
   // Many-to-many relationship — FormControl holds `string[]` of FK ids.
   // Non-nullable means "at least one selection"; Angular's built-in
@@ -80,8 +84,9 @@ export function getSignalFormValidators(property: Property, pathVar = 'path'): s
   if (property.type === 'id' && !property.widget) return [];
 
   // Defense in depth (non-editable-field-codegen, design.md D2) — see the
-  // matching guard in `getValidators` above.
-  if (property.readonly) return [];
+  // matching guard in `getValidators` above. createOnly is deliberately NOT
+  // checked here — see the note there.
+  if (property.readOnly) return [];
 
   if (property.relationship?.type === 'many-to-many') {
     return property.nullable ? [] : [`required(${pathVar})`, `minLength(${pathVar}, 1)`];

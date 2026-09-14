@@ -5,6 +5,7 @@ import type { Property } from '../../../src/generator/domain/model.js';
 import {
   isAutoIncrement,
   isBinary,
+  isCreateOnly,
   isDrizzleColumn,
   isDrizzleManyRelation,
   isDrizzleManyToManyRelation,
@@ -19,7 +20,7 @@ import {
   isOneToOne,
   isPivot,
   isPrimaryKey,
-  isReadonly,
+  isReadOnly,
   isRelationship,
   isTimezone,
 } from '../../../src/generator/domain/property-predicates.js';
@@ -129,13 +130,23 @@ describe('property-predicates', () => {
     });
   });
 
-  describe('isReadonly', () => {
-    it('returns true when readonly is true', () => {
-      expect(isReadonly(makeProperty({ readonly: true }))).to.be.true;
+  describe('isReadOnly', () => {
+    it('returns true when readOnly is true', () => {
+      expect(isReadOnly(makeProperty({ readOnly: true }))).to.be.true;
     });
 
-    it('returns false when readonly is undefined', () => {
-      expect(isReadonly(makeProperty())).to.be.false;
+    it('returns false when readOnly is undefined', () => {
+      expect(isReadOnly(makeProperty())).to.be.false;
+    });
+  });
+
+  describe('isCreateOnly (add-create-only-property-semantics)', () => {
+    it('returns true when createOnly is true', () => {
+      expect(isCreateOnly(makeProperty({ createOnly: true }))).to.be.true;
+    });
+
+    it('returns false when createOnly is undefined', () => {
+      expect(isCreateOnly(makeProperty())).to.be.false;
     });
   });
 

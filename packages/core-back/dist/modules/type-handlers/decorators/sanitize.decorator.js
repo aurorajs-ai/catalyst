@@ -20,11 +20,12 @@ const sanitize_record_function_1 = require("../functions/sanitize-record.functio
  * async main(otherArg, payload, meta?) { }
  */
 function Sanitize(schemaOrOptions) {
-    const { schema, payloadIndex } = Array.isArray(schemaOrOptions)
-        ? { schema: schemaOrOptions, payloadIndex: 0 }
+    const { schema, payloadIndex, operation } = Array.isArray(schemaOrOptions)
+        ? { schema: schemaOrOptions, payloadIndex: 0, operation: undefined }
         : {
             schema: schemaOrOptions.schema,
             payloadIndex: schemaOrOptions.payloadIndex ?? 0,
+            operation: schemaOrOptions.operation,
         };
     return function (_target, _propertyKey, descriptor) {
         const originalMethod = descriptor.value;
@@ -40,10 +41,10 @@ function Sanitize(schemaOrOptions) {
             // the array into `{ '0': {...}, '1': {...} }`, which then broke the
             // downstream repository's `aggregates.map(...)`.
             if (Array.isArray(payload)) {
-                args[payloadIndex] = payload.map((item) => (0, sanitize_record_function_1.sanitizeRecord)(item, schema, meta?.timezone));
+                args[payloadIndex] = payload.map((item) => (0, sanitize_record_function_1.sanitizeRecord)(item, schema, meta?.timezone, undefined, undefined, operation));
             }
             else {
-                args[payloadIndex] = (0, sanitize_record_function_1.sanitizeRecord)(payload, schema, meta?.timezone);
+                args[payloadIndex] = (0, sanitize_record_function_1.sanitizeRecord)(payload, schema, meta?.timezone, undefined, undefined, operation);
             }
             return originalMethod.apply(this, args);
         };

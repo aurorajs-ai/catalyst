@@ -64,30 +64,30 @@ aggregateProperties:
     type: int
     nullable: false
     defaultValue: 0
-    readonly: true
+    readOnly: true
     description: "Count of customers selected by the run's cycle stage. Read-only: only the backend's own workers advance this value as the run progresses."
   - name: customersOk
     type: int
     nullable: false
     defaultValue: 0
-    readonly: true
+    readOnly: true
     description: "Count of customers the run has finished processing without error, whether or not each one produced an invoice. Read-only: only the backend's own workers advance this value."
   - name: customersFailed
     type: int
     nullable: false
     defaultValue: 0
-    readonly: true
+    readOnly: true
     description: "Count of customers whose job exhausted every retry and was recorded as an error. Read-only: only the backend's own workers advance this value."
   - name: invoicesCreated
     type: int
     nullable: false
     defaultValue: 0
-    readonly: true
+    readOnly: true
     description: "Count of invoices the run has produced so far, distinct from customersOk because a customer with nothing to bill is processed without ever producing an invoice. Read-only: only the backend's own workers advance this value."
   - name: parameters
     type: jsonb
     nullable: false
-    readonly: true
+    readOnly: true
     description: "Snapshot of the billing parameters read from runtime configuration at launch, frozen for the lifetime of the run so every customer computes under the same rules even if an operator edits a parameter mid-run. Read-only: only the launch handler ever writes it, once, at creation."
   - name: failureReason
     type: text

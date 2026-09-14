@@ -34,7 +34,7 @@ const STATUS_ENUM = makeProperty({
   enumOptions: ['PENDING', 'DONE'],
   name: 'status',
   nullable: false,
-  readonly: true,
+  readOnly: true,
   type: 'enum',
 });
 
@@ -42,7 +42,7 @@ const CODE_VARCHAR = makeProperty({
   length: 36,
   name: 'code',
   nullable: true,
-  readonly: true,
+  readOnly: true,
   type: 'varchar',
 });
 
@@ -56,7 +56,7 @@ const NAME_VARCHAR = makeProperty({ name: 'name', nullable: false, type: 'varcha
 // scalar), so it is filtered out of the readonly intersection entirely.
 const APPLICATIONS_RELATIONSHIP = makeProperty({
   name: 'applications',
-  readonly: true,
+  readOnly: true,
   relationship: {
     aggregateName: 'IamApplication',
     avoidConstraint: false,

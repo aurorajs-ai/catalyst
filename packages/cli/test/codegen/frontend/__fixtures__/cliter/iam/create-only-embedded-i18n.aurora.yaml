@@ -1,0 +1,26 @@
+boundedContextName: iam
+moduleName: create-only-embedded-i18n
+moduleNames: create-only-embedded-i18ns
+aggregateName: IamCreateOnlyEmbeddedI18n
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+excludedOperations:
+  - upsert
+front:
+  displayField: name
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+    isI18n: true
+  - name: code
+    type: varchar
+    nullable: false
+    createOnly: true
+    length: 36

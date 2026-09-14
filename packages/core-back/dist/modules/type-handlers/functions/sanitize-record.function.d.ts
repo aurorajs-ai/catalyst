@@ -1,5 +1,15 @@
 import { FieldSchema, StructuredHandlerError } from '../shared/type-handler.types';
 /**
+ * The write operation `sanitizeRecord` is enforcing against. Absent ⇒
+ * `'create'`, which is byte-for-byte the behavior of every schema generated
+ * before this option existed (add-create-only-property-semantics, design D3).
+ */
+export declare const SANITIZE_OPERATION: {
+    readonly CREATE: "create";
+    readonly UPDATE: "update";
+};
+export type SanitizeOperation = (typeof SANITIZE_OPERATION)[keyof typeof SANITIZE_OPERATION];
+/**
  * Pure function: validate + sanitize a record against a field schema.
  * Used by @Sanitize decorator.
  *
@@ -22,5 +32,5 @@ import { FieldSchema, StructuredHandlerError } from '../shared/type-handler.type
  * per-record `BadRequestException` (400) validation failures below
  * (retire-encrypted-type-and-fail-fast-unknown-types).
  */
-export declare function sanitizeRecord(payload: Record<string, unknown>, schema: FieldSchema[], timezone?: string, pathPrefix?: string, errorSink?: (string | StructuredHandlerError)[]): Record<string, unknown>;
+export declare function sanitizeRecord(payload: Record<string, unknown>, schema: FieldSchema[], timezone?: string, pathPrefix?: string, errorSink?: (string | StructuredHandlerError)[], operation?: SanitizeOperation): Record<string, unknown>;
 //# sourceMappingURL=sanitize-record.function.d.ts.map

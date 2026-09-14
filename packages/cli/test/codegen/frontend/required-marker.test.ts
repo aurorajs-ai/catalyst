@@ -6,13 +6,13 @@
  * placeholder-driven Aurora wrappers).
  *
  * Predicate under test (mirrors `property-validators.ts::getValidators`):
- *   property.nullable === false && property.type !== 'boolean' && !property.readonly
+ *   property.nullable === false && property.type !== 'boolean' && !property.readOnly
  *
- * The `!property.readonly` term was added by non-editable-field-codegen: a
- * readonly property never reaches the form (filtered out upstream), but the
- * predicate carries the term anyway so it cannot silently drift from the
- * validator. Coverage note: of the 11 partials that emit `aria-required`,
- * only `enum-field.eta` carries the `!readonly` term today — the other 10
+ * The `!property.readOnly` term was added by non-editable-field-codegen (spelling
+ * renamed by add-create-only-property-semantics): a readOnly property never reaches
+ * the form (filtered out upstream), but the predicate carries the term anyway so it
+ * cannot silently drift from the validator. Coverage note: of the 11 partials that
+ * emit `aria-required`, only `enum-field.eta` carries the `!readOnly` term today — the other 10
  * (`number-field.eta`, `text-field.eta`, `varchar-field.eta` and the 7
  * relationship partials) do not yet; tracked as a follow-up in `tasks.md`
  * §10.6 rather than assumed fixed here. See design.md D1/D2 and the
@@ -88,7 +88,7 @@ const REQUIRED_READONLY_VARCHAR: Property = {
   length: 36,
   name: 'code',
   nullable: false,
-  readonly: true,
+  readOnly: true,
   type: 'varchar',
 };
 
@@ -96,7 +96,7 @@ const REQUIRED_READONLY_ENUM: Property = {
   enumOptions: ['PENDING', 'DONE'],
   name: 'status',
   nullable: false,
-  readonly: true,
+  readOnly: true,
   type: 'enum',
 };
 

@@ -565,6 +565,380 @@ describe('sanitizeRecord', () => {
     });
   });
 
+  describe('effective readOnly value: canonical vs deprecated alias (add-create-only-property-semantics)', () => {
+    it('rejects the write when only the CANONICAL readOnly key is declared', () => {
+      const schema: FieldSchema[] = [
+        { name: 'name', type: 'varchar' },
+        {
+          name: 'status',
+          type: 'enum',
+          nullable: false,
+          enumOptions: ['PENDING', 'DONE'],
+          readOnly: true,
+        },
+      ];
+
+      expect.assertions(2);
+      try {
+        sanitizeRecord({ name: 'x', status: 'DONE' }, schema);
+      } catch (error) {
+        expect(error).toBeInstanceOf(BadRequestException);
+        const response = (error as BadRequestException).getResponse() as { message: string[] };
+        expect(response.message[0]).toMatch(/^status: /);
+      }
+    });
+
+    it('rejects the write IDENTICALLY when only the DEPRECATED readonly alias is declared', () => {
+      const schema: FieldSchema[] = [
+        { name: 'name', type: 'varchar' },
+        {
+          name: 'status',
+          type: 'enum',
+          nullable: false,
+          enumOptions: ['PENDING', 'DONE'],
+          readonly: true,
+        },
+      ];
+
+      expect.assertions(2);
+      try {
+        sanitizeRecord({ name: 'x', status: 'DONE' }, schema);
+      } catch (error) {
+        expect(error).toBeInstanceOf(BadRequestException);
+        const response = (error as BadRequestException).getResponse() as { message: string[] };
+        expect(response.message[0]).toMatch(/^status: /);
+      }
+    });
+  });
+
+  describe('deduplicated deprecation warning for the readonly alias (add-create-only-property-semantics)', () => {
+    let warnSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      warnSpy.mockRestore();
+    });
+
+    it('emits exactly ONE warning across many consecutive writes to the same field path', () => {
+      const schema: FieldSchema[] = [
+        {
+          name: 'legacyStatus',
+          type: 'enum',
+          nullable: false,
+          enumOptions: ['DONE'],
+          readonly: true,
+        },
+      ];
+
+      for (let i = 0; i < 5; i++) {
+        try {
+          sanitizeRecord({ legacyStatus: 'DONE' }, schema);
+        } catch {
+          // rejection is expected on every call; only the warning count matters here
+        }
+      }
+
+      const deprecationWarnings = warnSpy.mock.calls.filter(([message]) =>
+        String(message).includes('legacyStatus'),
+      );
+      expect(deprecationWarnings).toHaveLength(1);
+    });
+
+    // Own field name, not reused from an earlier describe block: `status` is
+    // already pushed into the module-level `deprecatedAliasWarned` Set by the
+    // "readonly entries" block above (line ~495), which would dedup-swallow a
+    // real regression here and let this assertion pass for the wrong reason
+    // — same rationale as the sibling block at :670-673.
+    it('emits no warning at all when the canonical readOnly key is used', () => {
+      const schema: FieldSchema[] = [
+        {
+          name: 'canonicalOnlyStatus',
+          type: 'enum',
+          nullable: false,
+          enumOptions: ['DONE'],
+          readOnly: true,
+        },
+      ];
+
+      try {
+        sanitizeRecord({ canonicalOnlyStatus: 'DONE' }, schema);
+      } catch {
+        // rejection expected; only the absence of a warning matters here
+      }
+
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('both spellings declared on one entry (add-create-only-property-semantics)', () => {
+    let warnSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      warnSpy.mockRestore();
+    });
+
+    // Each test uses its OWN field name: `warnBothSpellingsDeclaredOnce`
+    // dedupes per field path in a module-level Set that persists for the
+    // whole test-file run, so a shared name would let an earlier test's
+    // warning silently suppress a later test's assertion.
+    it('fails CLOSED on disagreement — readOnly: false + readonly: true rejects the write', () => {
+      const schema: FieldSchema[] = [
+        { name: 'legacyBothA', type: 'varchar', readOnly: false, readonly: true },
+      ];
+
+      // Picking the canonical `field.readOnly ?? field.readonly` value
+      // unconditionally would silently accept this write — a `readOnly:
+      // false` + `readonly: true` entry would lose its write guard with only
+      // a `console.warn` (routinely swallowed in production) as the sole
+      // signal. The stricter value wins instead.
+      expect(() => sanitizeRecord({ legacyBothA: 'value' }, schema)).toThrow(BadRequestException);
+    });
+
+    it('the stricter value wins the other way too — readOnly: true beats readonly: false, so the write is rejected', () => {
+      const schema: FieldSchema[] = [
+        { name: 'legacyBothB', type: 'varchar', readOnly: true, readonly: false },
+      ];
+
+      expect(() => sanitizeRecord({ legacyBothB: 'value' }, schema)).toThrow(BadRequestException);
+    });
+
+    it('both spellings agreeing on false still accepts the write (not every co-declaration is a conflict)', () => {
+      const schema: FieldSchema[] = [
+        { name: 'legacyBothAgree', type: 'varchar', readOnly: false, readonly: false },
+      ];
+
+      const result = sanitizeRecord({ legacyBothAgree: 'value' }, schema);
+
+      expect(result.legacyBothAgree).toBe('value');
+    });
+
+    it('emits exactly ONE "both spellings declared" warning across many consecutive writes, naming the field and the winning (stricter) value', () => {
+      const schema: FieldSchema[] = [
+        { name: 'legacyBothC', type: 'varchar', readOnly: false, readonly: true },
+      ];
+
+      for (let i = 0; i < 5; i++) {
+        // The write is rejected on every call now (fails closed) — only the
+        // warning's dedup behavior is under test here.
+        expect(() => sanitizeRecord({ legacyBothC: 'value' }, schema)).toThrow(BadRequestException);
+      }
+
+      const bothSpellingsWarnings = warnSpy.mock.calls.filter(([message]) =>
+        String(message).includes('legacyBothC'),
+      );
+      expect(bothSpellingsWarnings).toHaveLength(1);
+      const [message] = bothSpellingsWarnings[0] as [string];
+      expect(message).toMatch(/both/i);
+      expect(message).toContain('readOnly');
+      expect(message).toContain('true');
+    });
+
+    it('emits exactly the "both spellings" warning and never the "deprecated alias" warning too, for the same field', () => {
+      // The previous version of this test asserted the ABSENCE of one
+      // particular substring ("Regenerate this") — trivially true for this
+      // fixture regardless of the source's control flow, since
+      // `usesDeprecatedAlias` requires `readOnly === undefined`, which a
+      // `readOnly: false` fixture can never satisfy: no implementation
+      // (buggy or not) could make that assertion fail on this input.
+      // Asserting the exact WARNING COUNT for this field path is falsifiable
+      // against a real regression: if the `if`/`else if` guarding the two
+      // warning functions were ever split into two independent `if`s, both
+      // would fire and this count would go to 2.
+      const schema: FieldSchema[] = [
+        { name: 'legacyBothD', type: 'varchar', readOnly: false, readonly: true },
+      ];
+
+      expect(() => sanitizeRecord({ legacyBothD: 'value' }, schema)).toThrow(BadRequestException);
+
+      const warningsForField = warnSpy.mock.calls.filter(([message]) =>
+        String(message).includes('legacyBothD'),
+      );
+      expect(warningsForField).toHaveLength(1);
+    });
+  });
+
+  describe('operation-aware createOnly gate (add-create-only-property-semantics)', () => {
+    const codeSchema: FieldSchema[] = [
+      { name: 'name', type: 'varchar' },
+      { name: 'code', type: 'varchar', maxLength: 36, nullable: false, createOnly: true },
+    ];
+
+    it('rejects a createOnly key present in an UPDATE payload, naming the field', () => {
+      expect.assertions(3);
+      try {
+        sanitizeRecord({ name: 'x', code: 'C-2' }, codeSchema, undefined, '', [], 'update');
+      } catch (error) {
+        expect(error).toBeInstanceOf(BadRequestException);
+        const response = (error as BadRequestException).getResponse() as { message: string[] };
+        expect(response.message).toHaveLength(1);
+        expect(response.message[0]).toMatch(/^code: /);
+      }
+    });
+
+    it('accepts a createOnly key on a CREATE payload and keeps it in the result', () => {
+      const result = sanitizeRecord(
+        { name: 'x', code: 'C-2' },
+        codeSchema,
+        undefined,
+        '',
+        [],
+        'create',
+      );
+
+      expect(result.code).toBe('C-2');
+    });
+
+    it('accepts a createOnly key when the operation is OMITTED (defaults to create)', () => {
+      const result = sanitizeRecord({ name: 'x', code: 'C-2' }, codeSchema);
+
+      expect(result.code).toBe('C-2');
+    });
+
+    it('reports the nested dot-path with array index for a createOnly field inside a many relation, under an update operation', () => {
+      const positionSchema: FieldSchema[] = [
+        { name: 'name', type: 'varchar' },
+        { name: 'code', type: 'varchar', maxLength: 36, nullable: false, createOnly: true },
+      ];
+      const headerSchema: FieldSchema[] = [
+        { name: 'positions', type: 'relation', cardinality: 'many', target: () => positionSchema },
+      ];
+
+      expect.assertions(2);
+      try {
+        sanitizeRecord(
+          { positions: [{ name: 'a' }, { name: 'b', code: 'C-9' }] },
+          headerSchema,
+          undefined,
+          '',
+          [],
+          'update',
+        );
+      } catch (error) {
+        const response = (error as BadRequestException).getResponse() as { message: string[] };
+        expect(response.message).toHaveLength(1);
+        expect(response.message[0]).toMatch(/^positions\[1\]\.code: /);
+      }
+    });
+
+    it('runs the createOnly rejection INSTEAD OF handler.validate on an update — an out-of-enumOptions value surfaces the createOnly error, not a type error', () => {
+      const enumCodeSchema: FieldSchema[] = [
+        {
+          name: 'kind',
+          type: 'enum',
+          nullable: false,
+          enumOptions: ['A', 'B'],
+          createOnly: true,
+        },
+      ];
+      const validateSpy = jest.spyOn(typeHandlers.enum, 'validate' as never);
+
+      expect.assertions(2);
+      try {
+        sanitizeRecord({ kind: 'NOT-AN-OPTION' }, enumCodeSchema, undefined, '', [], 'update');
+      } catch (error) {
+        const response = (error as BadRequestException).getResponse() as { message: string[] };
+        expect(response.message[0]).toMatch(/^kind: /);
+        expect(validateSpy).not.toHaveBeenCalled();
+      }
+
+      validateSpy.mockRestore();
+    });
+  });
+
+  describe('readOnly + createOnly conflict on the same entry (add-create-only-property-semantics)', () => {
+    let warnSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      warnSpy.mockRestore();
+    });
+
+    it('the stricter readOnly rule wins on a CREATE — an operation where createOnly alone would have accepted the key — rejecting with a 400 and warning once', () => {
+      const schema: FieldSchema[] = [
+        { name: 'code', type: 'varchar', maxLength: 36, readOnly: true, createOnly: true },
+      ];
+
+      expect.assertions(4);
+      try {
+        sanitizeRecord({ code: 'C-1' }, schema, undefined, '', [], 'create');
+      } catch (error) {
+        expect(error).toBeInstanceOf(BadRequestException);
+        const response = (error as BadRequestException).getResponse() as { message: string[] };
+        expect(response.message).toHaveLength(1);
+        expect(response.message[0]).toMatch(/^code: /);
+      }
+
+      const conflictWarnings = warnSpy.mock.calls.filter(([message]) =>
+        String(message).includes('code'),
+      );
+      expect(conflictWarnings).toHaveLength(1);
+    });
+  });
+
+  describe('warning dedup keys by SCHEMA path, not by array occurrence (add-create-only-property-semantics)', () => {
+    let warnSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      warnSpy.mockRestore();
+    });
+
+    // `sanitizeRecord` builds the recursion path as `${fieldPath}[${index}]`
+    // (see the `field.cardinality === 'many'` branch) — a dedup Set keyed by
+    // that raw path would treat each array item as a DIFFERENT field, so a
+    // single write carrying N items would emit N identical warnings instead
+    // of one, growing the module-level Set by N entries with every request.
+    it('emits exactly ONE deprecation warning for N items of a cardinality: many relation, not one per array index', () => {
+      const positionSchema: FieldSchema[] = [
+        { name: 'name', type: 'varchar' },
+        {
+          name: 'legacyManyStatus',
+          type: 'enum',
+          nullable: false,
+          enumOptions: ['DONE'],
+          readonly: true,
+        },
+      ];
+      const headerSchema: FieldSchema[] = [
+        { name: 'positions', type: 'relation', cardinality: 'many', target: () => positionSchema },
+      ];
+
+      try {
+        sanitizeRecord(
+          {
+            positions: [
+              { name: 'a', legacyManyStatus: 'DONE' },
+              { name: 'b', legacyManyStatus: 'DONE' },
+              { name: 'c', legacyManyStatus: 'DONE' },
+            ],
+          },
+          headerSchema,
+        );
+      } catch {
+        // rejection is expected for every item (the readonly key is present
+        // on all three); only the warning count matters here
+      }
+
+      const deprecationWarnings = warnSpy.mock.calls.filter(([message]) =>
+        String(message).includes('legacyManyStatus'),
+      );
+      expect(deprecationWarnings).toHaveLength(1);
+    });
+  });
+
   describe('timezone propagation to nested levels', () => {
     const TIMEZONE_PROBE_KEY = '__test_timezone_probe__';
     const probe: TypeHandler = {

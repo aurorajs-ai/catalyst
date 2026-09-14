@@ -204,6 +204,13 @@ export interface Property {
   arrayOptions?: PropertyArrayOptions;
   /** SQL `AUTO_INCREMENT` for numeric primary keys. */
   autoIncrement?: boolean;
+  /**
+   * The client instantiates this property ONLY at creation — writable on a
+   * create, rejected on an update (add-create-only-property-semantics).
+   * Mutually exclusive with `readOnly` on the same property: the loader
+   * rejects declaring both at load time.
+   */
+  createOnly?: boolean;
   /** Two-element tuple `[precision, scale]` for `decimal` types. */
   decimals?: number[];
   /** Literal default value emitted in the DTO / column definition. */
@@ -233,7 +240,14 @@ export interface Property {
   name: string;
   nullable?: boolean;
   primaryKey?: boolean;
-  readonly?: boolean;
+  /**
+   * No client ever writes this property, in any operation
+   * (non-editable-field-codegen). Canonical spelling
+   * (add-create-only-property-semantics) — the loader normalizes the
+   * deprecated `readonly:` YAML key to this before any other code reads it,
+   * so downstream of `loadSchema` only `readOnly` exists on `Property`.
+   */
+  readOnly?: boolean;
   /** Relationship metadata when `type` is `relationship`. */
   relationship?: PropertyRelationship;
   type: PropertyType;
