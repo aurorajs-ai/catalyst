@@ -2,10 +2,17 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/partner-contact.aurora.yaml
  */
-import { BusinessPartnerPortalUpdatePartnerContactByIdInput } from '@api/graphql';
+import { BusinessPartnerPortalUpdatePartnerContactByIdInput, IamAccount } from '@api/graphql';
 import { BusinessPartnerPortalCreatePartnerContactTenantHandler } from '@app/business-partner-portal/partner-contact';
 import { Auth } from '@aurora/decorators';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import {
+  Auditing,
+  AuditingMeta,
+  CurrentAccount,
+  QueryStatement,
+  TenantPolicy,
+  Timezone,
+} from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -14,13 +21,15 @@ export class BusinessPartnerPortalCreatePartnerContactTenantResolver {
   constructor(private readonly handler: BusinessPartnerPortalCreatePartnerContactTenantHandler) {}
 
   @Mutation('businessPartnerPortalCreatePartnerContactTenant')
+  @TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantId', isArray: false })
   async main(
     @Args('payload') payload: BusinessPartnerPortalUpdatePartnerContactByIdInput,
+    @CurrentAccount() account: IamAccount,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ): Promise<boolean> {
-    return await this.handler.main(payload, constraint, {
+    return await this.handler.main(payload, account, constraint, {
       timezone,
       repositoryOptions: { auditing },
     });

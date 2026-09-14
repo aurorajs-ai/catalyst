@@ -4,7 +4,7 @@ moduleName: partner-contact
 moduleNames: partner-contacts
 aggregateName: BusinessPartnerPortalPartnerContact
 hasOAuth: true
-hasTenant: false
+hasTenant: true
 hasAuditing: true
 front:
   outlineIcon: lucideContact

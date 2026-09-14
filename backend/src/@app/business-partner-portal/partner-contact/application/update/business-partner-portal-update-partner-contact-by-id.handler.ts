@@ -10,8 +10,13 @@
  *  1. D7 guard (assertPrincipalUniqueness) runs FIRST — rejects before any write.
  *  2. D6 account sync (syncAccountForPartnerContactUpdate) runs SECOND — it
  *     MUTATES `payload.accountId` AND `payload.tenantId` in place (F1/F2), so...
- *  3. F3 strips the transient `password`, THEN Obj.diff runs — capturing the
- *     mutated accountId/tenantId in the update while never diffing password.
+ *  3. F3 strips the transient `password`, THEN Obj.diffAtomic runs — capturing
+ *     the mutated accountId/tenantId in the update while never diffing password.
+ *
+ * As of add-tenant-scope-decorators, the caller's IamAccount arrives via the
+ * generator's own `account` parameter (positional, `@TenantPolicy`-validated
+ * by the resolver/controller's native `@CurrentAccount()`) — the previous
+ * hand-maintained `handlerMeta.currentAccount` forwarding is retired.
  */
 import {
   BusinessPartnerPortalPartnerContact,
@@ -30,7 +35,7 @@ import {
   Obj,
   QueryStatement,
 } from '@aurorajs.dev/core-back';
-import { Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 interface BppTransactionalConnection {
@@ -54,8 +59,9 @@ export class BusinessPartnerPortalUpdatePartnerContactByIdHandler {
   @ApplySchema(BusinessPartnerPortalPartnerContactFieldSchema)
   async main(
     payload: BusinessPartnerPortalUpdatePartnerContactByIdInput,
+    account: IamAccount,
     constraint?: QueryStatement,
-    handlerMeta?: HandlerMeta & { currentAccount?: IamAccount },
+    handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalPartnerContact> {
     const partnerContact = await this.findByIdService.main(payload.id, constraint, handlerMeta);
 
@@ -66,16 +72,7 @@ export class BusinessPartnerPortalUpdatePartnerContactByIdHandler {
     }
 
     /* #region customizations */
-    const currentAccount = handlerMeta?.currentAccount;
     const password = payload.password;
-
-    const wasUser = Boolean(partnerContact.isUser);
-    const willBeUser = payload.isUser ?? wasUser;
-    if (!wasUser && willBeUser && !currentAccount) {
-      throw new UnauthorizedException(
-        '[BusinessPartnerPortalUpdatePartnerContact] Authenticated account is required to provision portal access. Ensure the endpoint carries @CurrentAccount().',
-      );
-    }
 
     await this.db.transaction(async (t) => {
       const txMeta: HandlerMeta = {
@@ -103,7 +100,7 @@ export class BusinessPartnerPortalUpdatePartnerContactByIdHandler {
         payload,
         partnerContact,
         password,
-        currentAccount as IamAccount,
+        account,
         txOptions,
       );
 

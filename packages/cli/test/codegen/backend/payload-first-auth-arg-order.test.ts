@@ -319,10 +319,10 @@ describe('backend codegen — payload-first auth arg order', () => {
     ];
 
     for (const { label, tpl } of handlerTemplates) {
-      it(`${label}: payload precedes account: TenantScopedAccount in main() signature`, () => {
+      it(`${label}: payload precedes account: IamAccount in main() signature`, () => {
         const out = render(tpl, { schema: TENANT_SCHEMA });
         assertPayloadBeforeAccount(
-          out, 'payload:', 'account: TenantScopedAccount',
+          out, 'payload:', 'account: IamAccount',
           `${label} — main() signature`,
         );
       });
@@ -345,7 +345,7 @@ describe('backend codegen — payload-first auth arg order', () => {
       // The payload param should be Input[] and come before account
       expect(out).to.match(/payload:.*Input\[\]/);
       assertPayloadBeforeAccount(
-        out, 'payload:', 'account: TenantScopedAccount',
+        out, 'payload:', 'account: IamAccount',
         'create-bulk handler — main() signature (bulk array first)',
       );
     });
@@ -377,7 +377,7 @@ describe('backend codegen — payload-first auth arg order', () => {
     for (const { label, tpl } of allTemplates) {
       it(`${label}: no 'account' param when hasTenant: false`, () => {
         const out = render(tpl, { schema: NON_TENANT_SCHEMA });
-        expect(out, `${label} must not emit 'account: TenantScopedAccount'`).to.not.include('account: TenantScopedAccount');
+        expect(out, `${label} must not emit 'account: IamAccount'`).to.not.include('account: IamAccount');
         expect(out, `${label} must not emit '@CurrentAccount()'`).to.not.include('@CurrentAccount()');
       });
     }
@@ -417,13 +417,13 @@ describe('backend codegen — payload-first auth arg order', () => {
 
   describe('task 1.7: additional-api mutation branch is payload-first; query branch keeps account first', () => {
     describe('mutation branch — handler', () => {
-      it('payload precedes account: TenantScopedAccount in main() signature', () => {
+      it('payload precedes account: IamAccount in main() signature', () => {
         const out = render(AA_HANDLER, {
           currentAdditionalApi: MUTATION_API,
           schema: TENANT_SCHEMA,
         });
         assertPayloadBeforeAccount(
-          out, 'payload:', 'account: TenantScopedAccount',
+          out, 'payload:', 'account: IamAccount',
           'additional-api mutation handler — main() signature',
         );
       });
@@ -478,14 +478,14 @@ describe('backend codegen — payload-first auth arg order', () => {
     });
 
     describe('query branch — account must remain first (no payload, no @ApplySchema)', () => {
-      it('query handler: account: TenantScopedAccount is first arg, no payload param', () => {
+      it('query handler: account: IamAccount is first arg, no payload param', () => {
         const out = render(AA_HANDLER, {
           currentAdditionalApi: QUERY_API,
           schema: TENANT_SCHEMA,
         });
-        expect(out).to.include('account: TenantScopedAccount');
+        expect(out).to.include('account: IamAccount');
         // queryStatement follows account; payload is never emitted in the query branch
-        const accountIdx = out.indexOf('account: TenantScopedAccount');
+        const accountIdx = out.indexOf('account: IamAccount');
         const queryIdx   = out.indexOf('queryStatement');
         expect(accountIdx).to.be.greaterThan(-1);
         expect(queryIdx).to.be.greaterThan(-1);
@@ -560,7 +560,7 @@ describe('backend codegen — payload-first auth arg order', () => {
       const out = render(H_CREATE, { schema: REALISTIC_TENANT_SCHEMA });
       // The full signature line: payload before account
       assertPayloadBeforeAccount(
-        out, 'payload:', 'account: TenantScopedAccount',
+        out, 'payload:', 'account: IamAccount',
         'realistic hasTenant create handler — main() signature',
       );
       // @ApplySchema in array form

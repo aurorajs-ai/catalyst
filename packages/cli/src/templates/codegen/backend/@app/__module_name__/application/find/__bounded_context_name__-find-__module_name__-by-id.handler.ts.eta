@@ -25,7 +25,7 @@
   ];
 _%>
 <% if (it.schema.hasTenant) { -%>
-<%_ importsArray.push({ items: 'TenantScopedAccount', path: it.config.AURORA_CORE_BACK }); _%>
+<%_ importsArray.push({ items: 'IamAccount', path: '@api/graphql' }); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
@@ -41,7 +41,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.
   @Format(<%= it.schema.aggregateName %>FieldSchema)
   async main(
     <% if (it.schema.hasTenant) { -%>
-    account: TenantScopedAccount,
+    account: IamAccount,
     <% } -%>
     <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
     <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: <%= it.mappers.getPropertyJavascriptType(prop, it.config) %>,

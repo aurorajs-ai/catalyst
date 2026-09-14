@@ -268,7 +268,7 @@ ever taken up: `packages/cli/test/codegen/backend/`.
 ### D10 — The regeneration is its own phase, with a reconcile step and a verification step
 
 Flipping `hasTenant` changes the argument order of every write endpoint of
-`business-partner-portal/partner-contact`. Five files in that module carry hand-written content the regen
+`business-partner-portal/partner-contact`. Nine files in that module carry hand-written content the regen
 will overwrite, and the module has NO `.origin` files today, so every one produced is new:
 
 | File                                                                 | What it carries                                              |
@@ -278,11 +278,23 @@ will overwrite, and the module has NO `.origin` files today, so every one produc
 | `…/application/delete/…-delete-partner-contact-by-id.handler.ts`      | deprovisioning (BR-BPP-003)                                    |
 | `…/dto/…-create-partner-contact.dto.ts`                               | transient `password` field in `#region customizations`         |
 | `…/dto/…-update-partner-contact-by-id.dto.ts`                         | same                                                           |
+| `…/controllers/…-create-partner-contact.controller.ts`                | `@CurrentAccount()` forwarding `currentAccount` to `handlerMeta`, hand-added and flagged `MANUALLY MAINTAINED — re-apply after regen` (no `#region`) |
+| `…/controllers/…-update-partner-contact-by-id.controller.ts`          | same                                                           |
+| `…/resolvers/…-create-partner-contact.resolver.ts`                    | same                                                           |
+| `…/resolvers/…-update-partner-contact-by-id.resolver.ts`              | same                                                           |
 
-The create / update-by-id resolvers and controllers carry NO customizations (40-52 lines each) and
-regenerate cleanly — their signatures change, which is the point. The five `additionalApis` handlers
-(`…-partner-contact-tenant.handler.ts`) are empty TODO scaffolds and have nothing to lose, but they too
-gain the account parameter.
+**Correction (measured during phase 7, superseding the original "NO customizations" claim below):**
+the create/update-by-id resolvers and controllers do NOT regenerate cleanly. Each carries a
+hand-maintained `@CurrentAccount()` parameter, added because `IamCreateAccountHandler`'s
+permission-escalation guard needs the caller's `IamAccount` and there was no other way to thread it
+into the handler — forwarded via `handlerMeta.currentAccount`, with a `MANUALLY MAINTAINED — re-apply
+after regen` banner as the only record of the workaround. This change removes the need for it: the
+generator now emits `@CurrentAccount() account: IamAccount` as a native, structural parameter of every
+tenant-scoped endpoint (positional on the handler, not stashed in `handlerMeta`), so the same account
+the hand-maintained code needed is threaded automatically. Reconciling these four files means ACCEPTING
+the generated shape and deleting the banner — the workaround is retired, not ported forward. The five
+`additionalApis` handlers (`…-partner-contact-tenant.handler.ts`) are empty TODO scaffolds and have
+nothing to lose, but they too gain the account parameter.
 
 Sequence, non-negotiable: **commit before regenerating** (an uncommitted edit that the regen overwrites
 is unrecoverable), regenerate, reconcile each `.origin` by hand weighing relevance first (is this hunk

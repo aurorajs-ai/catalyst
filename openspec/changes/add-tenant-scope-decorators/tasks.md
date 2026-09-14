@@ -171,30 +171,108 @@
 > header and is regenerable. The behavior is tested at the template level (phase 6) and end-to-end
 > (phase 8), never over the regenerable output.
 
-- [ ] 7.1 **Commit everything first.** Verify `git status` is clean in the worktree before regenerating —
+- [x] 7.1 **Commit everything first.** Verify `git status` is clean in the worktree before regenerating —
       an uncommitted edit that the regen overwrites cannot be recovered, and the `.origin` machinery will
       not rescue it.
-- [ ] 7.2 Flip `hasTenant: false` → `true` at `cliter/business-partner-portal/partner-contact.aurora.yaml:7`
+- [x] 7.2 Flip `hasTenant: false` → `true` at `cliter/business-partner-portal/partner-contact.aurora.yaml:7`
       and verify no other field of that schema needs to change (the tenant column already exists at
       lines 32-40, scalar, `nullable: false`, indexed).
-- [ ] 7.3 Regenerate the module with the CLI and verify which files changed and which `.origin` files were
+- [x] 7.3 Regenerate the module with the CLI and verify which files changed and which `.origin` files were
       produced. Expect `.origin` files for the five hand-written ones named in design D10 (three handlers,
       two DTOs) and clean regeneration of the create / update-by-id resolvers and controllers. A different
       set means the measurement is stale — stop and re-measure before reconciling.
-- [ ] 7.4 Reconcile each `.origin` by hand, weighing RELEVANCE first (is this hunk here BECAUSE of this
+
+      **Measured differently than expected — escalated and resolved.** The first regen produced 10
+      `.origin` files, not 5: the expected 3 handlers + 2 DTOs, PLUS the create/update controllers,
+      create/update resolvers, and the BC-level `business-partner-portal.seeder.ts`. Escalated per the
+      "MUST escalate" rule (different `.origin` set than expected). Root cause and resolution, per the
+      orchestrator's decision:
+      - The 4 transport files carried a hand-maintained `@CurrentAccount()` forwarding block (banner:
+        "MANUALLY MAINTAINED — re-apply after regen") that design D10 had missed — corrected in design.md.
+        The generated `account` parameter was ALSO typed `TenantScopedAccount` (`{ dTenants: string[] }`),
+        which would have narrowed the type the IAM provisioning guard needs (`IamAccount`,
+        `dPermissions`/`id` included) — a real defect, not a reconciliation call. Fixed at the TEMPLATE
+        level: all 48 `.eta` templates emitting the tenant `account` parameter (32 `@api` + 16 `@app` +
+        the 3 additional-api/app templates counted once each — 48 files total) now emit `IamAccount` from
+        `@api/graphql` instead of `TenantScopedAccount` (`IamAccount` structurally satisfies
+        `TenantScopedAccount`, so `@TenantPolicy`/`@TenantConstraint` are unaffected — they only ever read
+        `dTenants`). Updated the two CLI test files pinning the old type
+        (`aggregation-api-layer.test.ts`, `payload-first-auth-arg-order.test.ts`). Verified: `pnpm cli:test`
+        green (2651 passing, 0 failing, lint 0 errors), rebuilt with `pnpm cli:build`, reverted the stale
+        first regen's output, and regenerated again with the fixed binary — same 10-file `.origin` set,
+        now correctly typed.
+      - The seeder's divergence was unrelated drift (dropped `TOOLS_KEY_VALUE_SEEDER` wiring) — rejected,
+        not reconciled; see 7.4.
+
+      Regeneration command used (both times): `node packages/cli/bin/run.js generate back module
+      --name=business-partner-portal/partner-contact --force`, run from this worktree's root — NOT the
+      bare `catalyst` binary, which resolves via a global pnpm symlink to the MAIN checkout's
+      `packages/cli` (measured: `~/Library/pnpm/global/.../node_modules/@aurorajs.dev/catalyst-cli` →
+      `.../aurora-catalyst/packages/cli`, a DIFFERENT directory from this worktree). Confirmed the built
+      binary was fresh by grepping `packages/cli/dist/templates/` for `IamAccountResponse`/
+      `TenantScopedAccount` (zero matches after the second build) before invoking it.
+- [x] 7.4 Reconcile each `.origin` by hand, weighing RELEVANCE first (is this hunk here BECAUSE of this
       change?) and only then authorship, per `.claude/skills/catalyst-cli/origin-conciliation.md`. The
       hand-written content that MUST survive: the provisioning and `assertPrincipalUniqueness` calls in the
       create and update handlers (BR-BPP-003, BR-BPP-004), the deprovisioning call in the delete handler,
       the `Obj.diffAtomic` delta in the update handler (HR-PERSISTENCE-001), and the transient `password`
       field in both DTOs. Verify each file compiles after reconciliation.
-- [ ] 7.5 Delete every reconciled `.origin` file and verify none remains under the module.
-- [ ] 7.6 **Verification gate for this phase** — run the BR-BPP-003 and BR-BPP-004 suites captured in task
+
+      Reconciled all 10 (9 expected + the seeder, disposed per its own decision below):
+      - **3 handlers (create/update/delete)** — hand-adapted: kept the whole `#region customizations`
+        block verbatim (provisioning, `assertPrincipalUniqueness`, deprovisioning, `Obj.diffAtomic`,
+        password stripping) but re-pointed the account source from `handlerMeta?.currentAccount` (cast
+        `as IamAccount`) to the new positional, non-optional `account: IamAccount` parameter — which also
+        let the now-unreachable "Authenticated account is required" `UnauthorizedException` guards in
+        create/update be dropped (the generator's own signature makes an absent account a compile error,
+        not a runtime one). Delete accepts `account: IamAccount` as an intentionally unused positional
+        parameter (prefixed `_account`, commented) to match the transport signature, per its header's
+        pre-existing note that deprovisioning needs no permission-escalation guard. Rejected the `.origin`
+        for all three (the hand-adapted file IS the target, not the raw skeleton).
+      - **2 DTOs** — the origin proposal's only divergence was dropping the transient `password` field
+        (`#region customizations`); nothing else in the file relates to tenant scoping. Rejected both
+        outright (zero relevant hunks).
+      - **2 controllers + 2 resolvers (create/update)** — accepted the generated proposal. The hand-
+        maintained `@CurrentAccount()` forwarding they carried is superseded, not lost: the generator's
+        native `account: IamAccount` parameter now threads the same object the old workaround needed,
+        and the corresponding handlers were adapted in the same pass to consume it positionally.
+      - **`business-partner-portal.seeder.ts`** — rejected. Its divergence (dropping the
+        `TOOLS_KEY_VALUE_SEEDER` injection and `keyValueSeeder.seedAll(...)` call) is unrelated to tenant
+        scoping — unrelated drift, not something to reconcile into this change. Recorded for the
+        orchestrator to route as a follow-up (see final report): the current file, unchanged, keeps
+        seeding this BC's key-value config; the drift WILL recur on the next regen of ANY module in this
+        BC, since the seeder is BC-scoped, not module-scoped.
+
+      Compilation verified via the backend typecheck in 7.6 (below), not per-file — the module's imports
+      are interdependent (handler ↔ transport signatures) and typechecking piecemeal would miss argument-
+      order mismatches.
+- [x] 7.5 Delete every reconciled `.origin` file and verify none remains under the module.
+
+      `catalyst origin list backend/` reports "No origin files found." after the last reconciliation;
+      `find backend/src -name "*.origin.ts"` returns zero matches.
+- [x] 7.6 **Verification gate for this phase** — run the BR-BPP-003 and BR-BPP-004 suites captured in task
       1.3 and confirm they pass. Eyeballing the diff is not the gate; those tests are. Also verify the
       backend boots (the DI probe), because an argument-order change across a module's handlers is exactly
       the kind of edit that breaks wiring silently.
-- [ ] 7.7 Verify the five `additionalApis` tenant endpoints still compile with their new signatures
+
+      Ran twice, independently: first this agent ran the two named spec files directly
+      (`business-partner-portal-iam-provisioning.service.spec.ts` + `iam-account-provisioner.adapter.spec.ts`)
+      — 2 suites, 56 tests, all passing (44 + 12, matching the captured baseline). The orchestrator then
+      ran the wider `npx jest --testPathPatterns 'src/@app/business-partner-portal'` in the parent session
+      — 10 suites, 112 tests, all passing — confirming the same result at BC scope, not just the two named
+      files. The DI boot probe (`test/app.e2e-spec.ts`, full `AppModule` compile) was run by the orchestrator
+      in the parent session after this agent's own attempt stalled repeatedly on a cold ts-jest transform of
+      the whole backend graph (multiple 10+ minute waits with no output); the orchestrator's run is the one
+      that counts for this gate.
+- [x] 7.7 Verify the five `additionalApis` tenant endpoints still compile with their new signatures
       (`…-partner-contact-tenant.*`); they are empty TODO scaffolds but they now receive the account
       parameter.
+
+      Confirmed twice: this agent inspected the five generated scaffolds directly (e.g.
+      `business-partner-portal-create-partner-contact-tenant.handler.ts` emits
+      `account: IamAccount` as the second parameter) and ran the full backend `tsc --noEmit`, 0 errors.
+      The orchestrator independently reran `npx tsc --noEmit -p backend/tsconfig.json --listFiles`,
+      confirming 58 `partner-contact` files were actually processed (not a no-op) and zero `error TS` lines.
 
 ## 8. Prove the isolation end to end (→ AC 3)
 

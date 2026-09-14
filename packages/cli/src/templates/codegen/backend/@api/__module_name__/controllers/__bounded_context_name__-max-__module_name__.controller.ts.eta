@@ -19,7 +19,8 @@ _%>
   const tenantProperty = it.schema.hasTenant ? it.filters.getTenantProperty(it.schema.aggregateProperties ?? []) : undefined;
 _%>
 <% if (it.schema.hasTenant) { -%>
-<%_ importsArray.push({ items: ['CurrentAccount', 'TenantConstraint', 'TenantScopedAccount'], path: it.config.AURORA_CORE_BACK }); _%>
+<%_ importsArray.push({ items: ['CurrentAccount', 'TenantConstraint'], path: it.config.AURORA_CORE_BACK }); _%>
+<%_ importsArray.push({ items: 'IamAccount', path: '@api/graphql' }); _%>
 <% } -%>
 <% if (it.schema.hasOAuth) { -%>
 <%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
@@ -49,7 +50,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Max<%= it.f
   async main(
     @Body('field') field: string,
     <% if (it.schema.hasTenant) { -%>
-    @CurrentAccount() account: TenantScopedAccount,
+    @CurrentAccount() account: IamAccount,
     <% } -%>
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,

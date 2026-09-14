@@ -6,9 +6,17 @@ import {
   BusinessPartnerPortalPartnerContactDto,
   BusinessPartnerPortalUpdatePartnerContactsDto,
 } from '@api/business-partner-portal/partner-contact';
+import { IamAccount } from '@api/graphql';
 import { BusinessPartnerPortalUpdatePartnerContactsHandler } from '@app/business-partner-portal/partner-contact';
 import { Auth } from '@aurora/decorators';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import {
+  Auditing,
+  AuditingMeta,
+  CurrentAccount,
+  QueryStatement,
+  TenantPolicy,
+  Timezone,
+} from '@aurorajs.dev/core-back';
 import { Body, Controller, Put } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -24,14 +32,16 @@ export class BusinessPartnerPortalUpdatePartnerContactsController {
     description: 'The record has been successfully updated.',
     type: BusinessPartnerPortalPartnerContactDto,
   })
+  @TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantId', isArray: false })
   async main(
     @Body('payload') payload: BusinessPartnerPortalUpdatePartnerContactsDto,
+    @CurrentAccount() account: IamAccount,
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ) {
-    return await this.handler.main(payload, queryStatement, constraint, {
+    return await this.handler.main(payload, account, queryStatement, constraint, {
       timezone,
       repositoryOptions: { auditing },
     });

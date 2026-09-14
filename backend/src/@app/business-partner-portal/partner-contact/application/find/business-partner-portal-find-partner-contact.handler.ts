@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/partner-contact.aurora.yaml
  */
-import { BusinessPartnerPortalPartnerContact } from '@api/graphql';
+import { BusinessPartnerPortalPartnerContact, IamAccount } from '@api/graphql';
 import { BusinessPartnerPortalFindPartnerContactService } from '@app/business-partner-portal/partner-contact/application/find/business-partner-portal-find-partner-contact.service';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
@@ -14,6 +14,7 @@ export class BusinessPartnerPortalFindPartnerContactHandler {
 
   @Format(BusinessPartnerPortalPartnerContactFieldSchema)
   async main(
+    account: IamAccount,
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
