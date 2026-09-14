@@ -3,10 +3,10 @@ id: T-78
 title: >-
   El despachador commitea ficheros ajenos que encuentra en el directorio del
   tablero
-status: Blocked
+status: Queued
 assignee: []
 created_date: '2026-09-13 23:50'
-updated_date: '2026-09-14 00:32'
+updated_date: '2026-09-14 07:12'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -89,5 +89,25 @@ Rama: task/T-78
 Log: .backlog/.dispatch/T-78/intento-1/run.log
 Rutas de la lista blanda tocadas por el intento (requieren lectura humana): scripts/backlog/dispatch.test.ts, scripts/backlog/dispatch.ts, scripts/backlog/maintenance.ts, scripts/backlog/tmp-café-scratch.md
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-14 07:12
+---
+Desbloqueada para reintento en la misma rama.
+
+Causa del bloqueo: fallo de entorno, no defecto de diseño. El intento 1 agotó el límite de sesión en mitad de la re-verificación del revisor, así que no llegó a marcar ningún criterio de aceptación y `evaluateAcceptanceGate` rechazó abrir la PR.
+
+Residuos eliminados de `task/T-78` (commit 5426008a8): el intento creó cuatro ficheros de prueba para verificar el formato `git status --porcelain -z` y no pudo borrarlos — el sandbox le denegó el `rm` justo antes de quedarse sin sesión. La rama los arrastraba y el reintento los habría restaurado en el slot:
+
+- scripts/backlog/tmp-café-scratch.md
+- packages/cli/src/templates/monorepo/scripts/backlog/tmp-café-scratch.md
+- tmp-t78-porcelain-test/café.md
+- tmp-t78-porcelain-test/newdir/inner.md
+
+Verificado antes de borrar: ningún código los referencia (solo un comentario en dispatch.test.ts cita un nombre parecido). El espejo del packager queda consistente con `scripts/backlog/` en los tres ficheros reales.
+
+Base del reintento: `task/T-78` a 5426008a8, con la implementación del intento 1 intacta (dispatch.ts, maintenance.ts, dispatch.test.ts; 848 líneas). El propio intento midió `pnpm test:backlog` en 1390/1390 tras el rediseño; no se ha vuelto a ejecutar la suite en esta limpieza, y el cierre la ejecuta de todos modos.
+
+Pendiente para el reintento: marcar los 5 criterios de aceptación con evidencia y justificar en la PR la decisión de diseño (ignorar+loguear frente a fallar el pase).
 ---
 <!-- COMMENTS:END -->
