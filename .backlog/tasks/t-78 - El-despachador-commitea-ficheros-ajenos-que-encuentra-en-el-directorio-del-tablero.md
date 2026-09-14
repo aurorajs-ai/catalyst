@@ -3,10 +3,10 @@ id: T-78
 title: >-
   El despachador commitea ficheros ajenos que encuentra en el directorio del
   tablero
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-13 23:50'
-updated_date: '2026-09-13 23:59'
+updated_date: '2026-09-14 00:32'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -61,8 +61,8 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
@@ -72,3 +72,22 @@ Files to touch:
 <!-- SECTION:PLAN:BEGIN -->
 Filtrar el commit de sincronizacion del tablero: capturar en dispatch.ts:runPass, ANTES de cualquier mutacion del pase, el listado de paths bajo .backlog ya sucios via 'git status --porcelain -- .backlog' (nueva funcion exportada parseBacklogStatusPorcelain + readBacklogStatusPorcelain, reutilizada tambien por hasPendingBacklogChanges). Ese listado se pasa como preExistingBacklogPaths a realGit(). commitBacklogChanges compara el estado ACTUAL (tras las mutaciones del pase) contra esa base: los paths nuevos se anaden con 'git add -- <paths>' y se commitean; los paths ya sucios antes del pase (ajenos) se EXCLUYEN, se loguean por consola (nunca en silencio) y si no queda ningun path propio no se ejecuta git add/commit. Decision de diseno: ignorar+loguear, no fallar el pase, porque un fichero suelto no debe parar el tablero completo. maintenance.ts no cambia codigo (su unico 'git add .backlog' es el mismo realGit compartido); solo se actualiza su JSDoc para reflejar el nuevo comportamiento filtrado. TDD: nuevo test en dispatch.test.ts que reproduce el incidente (fichero ajeno presente -> excluido del commit) y test de no-regresion (fichero nuevo del tablero -> se sigue commiteando). Gate: pnpm test:backlog + code-review con checklist de conformidad contra la peticion original.
 <!-- SECTION:PLAN:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-14 00:32
+---
+ac-check-failed
+Quedan criterios sin marcar con evidencia:
+- AC #1: Un fichero sin versionar bajo .backlog que ninguna operacion del tablero produjo no entra en el commit de sincronizacion
+- AC #2: No hay regresion: una tarea nueva, un milestone nuevo y un cambio de estado se siguen commiteando igual que hoy
+- AC #3: El comportamiento ante un fichero ajeno es explicito y queda registrado en el log; nunca se commitea en silencio, y la PR justifica si se ignora o se falla
+- AC #4: Existe un test que reproduce el incidente: con un fichero ajeno presente bajo .backlog, el commit generado no lo incluye
+- AC #5: maintenance.ts aplica el mismo criterio que dispatch.ts: no queda ningun 'git add .backlog' sin filtrar en scripts/backlog/
+Rama: task/T-78
+Log: .backlog/.dispatch/T-78/intento-1/run.log
+Rutas de la lista blanda tocadas por el intento (requieren lectura humana): scripts/backlog/dispatch.test.ts, scripts/backlog/dispatch.ts, scripts/backlog/maintenance.ts, scripts/backlog/tmp-café-scratch.md
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->
