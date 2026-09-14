@@ -19,7 +19,7 @@ export class OAuthCreateRefreshTokenHandler {
   ) {}
 
   @EmitEvent('oAuth.refreshToken.created')
-  @ApplySchema(OAuthRefreshTokenFieldSchema)
+  @ApplySchema({ schema: OAuthRefreshTokenFieldSchema, operation: 'create' })
   async main(
     payload: OAuthCreateRefreshTokenInput,
     handlerMeta?: HandlerMeta,

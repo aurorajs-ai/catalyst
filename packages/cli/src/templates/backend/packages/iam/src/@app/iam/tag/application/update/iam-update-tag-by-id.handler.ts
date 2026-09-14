@@ -19,7 +19,7 @@ export class IamUpdateTagByIdHandler {
   ) {}
 
   @EmitEvent('iam.tag.updated')
-  @ApplySchema(IamTagFieldSchema)
+  @ApplySchema({ schema: IamTagFieldSchema, operation: 'update' })
   async main(
     payload: IamUpdateTagByIdInput,
     constraint?: QueryStatement,
