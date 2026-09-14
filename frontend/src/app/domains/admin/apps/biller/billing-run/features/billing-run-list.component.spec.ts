@@ -33,8 +33,8 @@ const control = {
   launch: vi.fn(),
   cancel: vi.fn(),
   retryCustomer: vi.fn(),
-  findPeriodRegistry: vi.fn(),
-  getCustomerCycles: vi.fn(),
+  findReservingRun: vi.fn(),
+  getActiveCycles: vi.fn(),
 };
 
 const apollo = { query: vi.fn(), mutate: vi.fn() };
@@ -44,7 +44,10 @@ const permissionsLoaded = signal(true);
 const granted = signal<string[]>(['biller.billingRun.launch', 'biller.billingRun.cancel']);
 
 function build(
-  options: { seededRunState?: State; cycles?: Observable<string[]> } = {},
+  options: {
+    seededRunState?: State;
+    cycles?: Observable<{ id: string; code: string }[]>;
+  } = {},
 ): BillingRunListComponent {
   const rows = options.seededRunState
     ? [{ __typename: 'BillerBillingRun', id: 'run-1', rowId: 1, state: options.seededRunState }]
@@ -52,8 +55,8 @@ function build(
 
   control.launch.mockReturnValue(of({ id: 'run-9' }));
   control.cancel.mockReturnValue(of(true));
-  control.findPeriodRegistry.mockReturnValue(of(null));
-  control.getCustomerCycles.mockReturnValue(options.cycles ?? of(['C01']));
+  control.findReservingRun.mockReturnValue(of(null));
+  control.getActiveCycles.mockReturnValue(options.cycles ?? of([{ id: 'cycle-1', code: 'C01' }]));
   apollo.query.mockReturnValue(of({ data: { pagination: { total: 0, count: 0, rows: [] } } }));
 
   TestBed.configureTestingModule({
@@ -160,23 +163,34 @@ describe('BillingRunListComponent control plane', () => {
       // Flush while the account is STILL unsettled: without this the effect has simply not run
       // yet, and the assertion below would hold for any effect body at all.
       TestBed.tick();
-      expect(control.getCustomerCycles).not.toHaveBeenCalled();
+      expect(control.getActiveCycles).not.toHaveBeenCalled();
       expect(component['cycles']()).toBeNull();
 
       permissionsLoaded.set(true);
       TestBed.tick();
 
-      expect(control.getCustomerCycles).toHaveBeenCalledOnce();
+      expect(control.getActiveCycles).toHaveBeenCalledOnce();
       expect(component['cycles']()).toEqual(['C01']);
     });
 
-    it('reads nothing for an operator who cannot launch, once the account has settled', () => {
+    it('reads nothing for an operator who can neither launch nor delete, once the account has settled', () => {
       granted.set(['biller.billingRun.get']);
       const component = build();
       TestBed.tick();
 
-      expect(control.getCustomerCycles).not.toHaveBeenCalled();
+      expect(control.getActiveCycles).not.toHaveBeenCalled();
       expect(component['cycles']()).toBeNull();
+    });
+
+    // Deleting also resolves through a cycle now, so a cancel-only operator needs the master read
+    // too — the old gate (launch permission alone) would have left them with no cycle to pick.
+    it('reads the master for an operator who can only delete, not launch', () => {
+      granted.set(['biller.billingRun.cancel']);
+      const component = build();
+      TestBed.tick();
+
+      expect(control.getActiveCycles).toHaveBeenCalledOnce();
+      expect(component['cycles']()).toEqual(['C01']);
     });
 
     // The failure leaves the master UNKNOWN, never "empty": the panel must not claim a fact about
@@ -273,43 +287,47 @@ describe('BillingRunListComponent control plane', () => {
   });
 
   describe('deleting a month', () => {
-    it('opens the confirmation for the run the registry resolves, sending nothing yet', async () => {
+    it('resolves the pair through the reserving run, naming both, sending nothing yet', async () => {
       const component = build();
-      control.findPeriodRegistry.mockReturnValue(of({ currentBillingRunId: 'run-7' }));
+      control.findReservingRun.mockReturnValue(of({ id: 'run-7' }));
 
-      await component.onRequestDeleteMonth({ period: '202607' });
+      await component.onRequestDeleteMonth({ period: '202607', cycle: 'C01' });
 
+      expect(control.findReservingRun).toHaveBeenCalledExactlyOnceWith('202607', 'C01');
       expect(component['periodToDelete']()).toBe('202607');
+      expect(component['cycleToDelete']()).toBe('C01');
       expect(component['runToCancel']()).toBe('run-7');
       expect(control.cancel).not.toHaveBeenCalled();
     });
 
-    it('sends NO mutation for a period that was never billed', async () => {
+    it('sends NO mutation for a pair that was never billed', async () => {
       const component = build();
-      control.findPeriodRegistry.mockReturnValue(of(null));
+      control.findReservingRun.mockReturnValue(of(null));
 
-      await component.onRequestDeleteMonth({ period: '202612' });
+      await component.onRequestDeleteMonth({ period: '202612', cycle: 'C01' });
 
       expect(component['periodToDelete']()).toBeNull();
+      expect(component['cycleToDelete']()).toBeNull();
       expect(component['runToCancel']()).toBeNull();
       expect(control.cancel).not.toHaveBeenCalled();
     });
 
     it('sends nothing when the operator dismisses the confirmation', async () => {
       const component = build();
-      control.findPeriodRegistry.mockReturnValue(of({ currentBillingRunId: 'run-7' }));
-      await component.onRequestDeleteMonth({ period: '202607' });
+      control.findReservingRun.mockReturnValue(of({ id: 'run-7' }));
+      await component.onRequestDeleteMonth({ period: '202607', cycle: 'C01' });
 
       component.onDismissDeleteMonth();
 
       expect(component['periodToDelete']()).toBeNull();
+      expect(component['cycleToDelete']()).toBeNull();
       expect(control.cancel).not.toHaveBeenCalled();
     });
 
     it('cancels the resolved run once, and only after the operator confirms', async () => {
       const component = build();
-      control.findPeriodRegistry.mockReturnValue(of({ currentBillingRunId: 'run-7' }));
-      await component.onRequestDeleteMonth({ period: '202607' });
+      control.findReservingRun.mockReturnValue(of({ id: 'run-7' }));
+      await component.onRequestDeleteMonth({ period: '202607', cycle: 'C01' });
 
       await component.onConfirmDeleteMonth();
 
@@ -327,8 +345,8 @@ describe('BillingRunListComponent control plane', () => {
 
     it('clears the pending run even when the cancellation is refused', async () => {
       const component = build();
-      control.findPeriodRegistry.mockReturnValue(of({ currentBillingRunId: 'run-7' }));
-      await component.onRequestDeleteMonth({ period: '202607' });
+      control.findReservingRun.mockReturnValue(of({ id: 'run-7' }));
+      await component.onRequestDeleteMonth({ period: '202607', cycle: 'C01' });
       control.cancel.mockReturnValue(throwError(() => new Error('boom')));
 
       await component.onConfirmDeleteMonth();

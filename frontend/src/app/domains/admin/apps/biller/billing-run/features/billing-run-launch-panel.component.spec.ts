@@ -127,21 +127,47 @@ describe('BillingRunLaunchPanelComponent', () => {
     expect(byTestId('no-cycle-message')).toBeNull();
   });
 
-  it('emits the delete request for the period the controls hold', () => {
-    setup();
+  it('emits the delete request for the period and cycle the controls hold', () => {
+    setup({ cycles: ['C01'] });
     const emitted: unknown[] = [];
     fixture.componentInstance.deleteMonth.subscribe((value) => emitted.push(value));
 
     typeMonth('2026-07');
     byTestId<HTMLButtonElement>('delete-month-button')!.click();
 
-    expect(emitted).toEqual([{ period: '202607' }]);
+    expect(emitted).toEqual([{ period: '202607', cycle: 'C01' }]);
+  });
+
+  it('emits the cycle the operator picked when several are offered', () => {
+    setup({ cycles: ['C01', 'C02'] });
+    const emitted: unknown[] = [];
+    fixture.componentInstance.deleteMonth.subscribe((value) => emitted.push(value));
+
+    typeMonth('2026-07');
+    fixture.componentInstance.cycle.set('C02');
+    fixture.detectChanges();
+    byTestId<HTMLButtonElement>('delete-month-button')!.click();
+
+    expect(emitted).toEqual([{ period: '202607', cycle: 'C02' }]);
   });
 
   it('disables the delete action while the period is empty', () => {
     setup();
 
     expect(byTestId<HTMLButtonElement>('delete-month-button')!.disabled).toBe(true);
+  });
+
+  it('disables the delete action while several cycles are offered and none is picked', () => {
+    setup({ cycles: ['C01', 'C02'] });
+    typeMonth('2026-07');
+
+    expect(byTestId<HTMLButtonElement>('delete-month-button')!.disabled).toBe(true);
+  });
+
+  it('offers the cycle control to an operator who can only delete, not launch', () => {
+    setup({ permissions: [CANCEL], cycles: ['C01', 'C02'] });
+
+    expect(byTestId('launch-cycle')).not.toBeNull();
   });
 
   // Three states, not two, and the third splits again. "No cycle to bill: no customer carries a

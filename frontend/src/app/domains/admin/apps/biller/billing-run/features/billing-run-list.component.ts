@@ -180,15 +180,25 @@ import { isPollingActive, resolveRunToCancel } from '../data-access/billing-run.
       </hlm-alert-dialog>
 
       <!-- #region customizations -->
-      <!-- Month-deletion confirmation: names the period and states the deletion is physical -->
+      <!-- Month-deletion confirmation: names the period and cycle and states the deletion is physical -->
       <hlm-alert-dialog #deleteMonthDialog>
         <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>
-              {{ t('biller.billing-run.DeleteMonthTitle', { period: periodToDelete() }) }}
+              {{
+                t('biller.billing-run.DeleteMonthTitle', {
+                  period: periodToDelete(),
+                  cycle: cycleToDelete(),
+                })
+              }}
             </h2>
             <p hlmAlertDialogDescription>
-              {{ t('biller.billing-run.DeleteMonthConfirmation', { period: periodToDelete() }) }}
+              {{
+                t('biller.billing-run.DeleteMonthConfirmation', {
+                  period: periodToDelete(),
+                  cycle: cycleToDelete(),
+                })
+              }}
             </p>
           </hlm-alert-dialog-header>
           <hlm-alert-dialog-footer>
@@ -233,17 +243,21 @@ export default class BillingRunListComponent {
   private readonly deleteMonthDialog = viewChild<HlmAlertDialog>('deleteMonthDialog');
 
   /**
-   * Distinct cycles in the customer master; the launch panel's dropdown is filled from these.
-   * `null` until the master is actually read, so the panel can tell an EMPTY master from an
-   * unread one and never claim the first when it means the second.
+   * The active cycles of the cycle master, raw (id + code): the launch mutation needs the id, the
+   * panel and the confirmation dialog need the code. `null` until the master is actually read, so
+   * the panel can tell an EMPTY master from an unread one and never claim the first when it means
+   * the second.
    */
-  protected readonly cycles = signal<string[] | null>(null);
+  private readonly cycleOptions = signal<{ id: string; code: string }[] | null>(null);
+  /** The codes the launch panel's dropdown is filled from — see `cycleOptions` above. */
+  protected readonly cycles = computed(() => this.cycleOptions()?.map((o) => o.code) ?? null);
   /** True once the cycles read was refused; the panel says so instead of blaming the master. */
   protected readonly cyclesFailed = signal(false);
   /** True while a launch awaits its answer, so a second press cannot double-launch. */
   protected readonly launching = signal(false);
-  /** The period the confirmation dialog is naming, and the run the registry resolved it to. */
+  /** The period and cycle the confirmation dialog is naming, and the run they resolved to. */
   protected readonly periodToDelete = signal<string | null>(null);
+  protected readonly cycleToDelete = signal<string | null>(null);
   private readonly runToCancel = signal<string | null>(null);
   // #endregion
 
@@ -299,8 +313,9 @@ export default class BillingRunListComponent {
     if (seed) this.paginated.seed(seed);
 
     // #region customizations
-    // The cycle list is only read for an operator who can actually launch — a control that would
-    // fail is not offered, and neither is the request that fills it.
+    // The cycle master is only read for an operator who can actually act on it — launch OR delete,
+    // both now resolve through a cycle — a control that would fail is not offered, and neither is
+    // the request that fills it.
     //
     // The permission has to be WAITED FOR, not merely asked. `hasPermission` answers false until
     // the account load settles, that load is fired asynchronously and this route carries no
@@ -316,17 +331,19 @@ export default class BillingRunListComponent {
       // run, and every signal read after the destroy re-registers the dead node as a live consumer
       // of the account service — which is app-scoped, so it would retain this component, its view
       // and its DOM for the rest of the session, one per visit.
-      const mayLaunch = this.account.hasPermission('biller.billingRun.launch');
+      const mayActOnCycle =
+        this.account.hasPermission('biller.billingRun.launch') ||
+        this.account.hasPermission('biller.billingRun.cancel');
       awaitPermissions.destroy();
-      if (!mayLaunch) return;
+      if (!mayActOnCycle) return;
 
       this.control
-        .getCustomerCycles()
+        .getActiveCycles()
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           // An empty list is a read master with no cycle; a failure leaves `cycles` UNKNOWN, so the
           // screen cannot claim the master is empty when it never managed to read it.
-          next: (cycles) => this.cycles.set(cycles),
+          next: (cycles) => this.cycleOptions.set(cycles),
           error: () => {
             // The message itself is the shared pipeline's. What matters here is that the panel can
             // tell a REFUSED read from one still in flight, and claim neither as an empty master.
@@ -391,15 +408,20 @@ export default class BillingRunListComponent {
 
   // #region customizations
   /**
-   * Launches exactly the period and cycle the controls hold. A refusal (the period is already
-   * billed, or a run is already in progress for it) reaches the operator through the shared error
-   * pipeline; this screen adds no second message and leaves the controls as the operator set them.
+   * Launches exactly the period and cycle the controls hold. The panel offers the cycle's CODE
+   * (the operator's vocabulary); the mutation itself takes the cycle's id, resolved here from the
+   * same read that filled the panel. A refusal (the period is already billed, or a run is already
+   * in progress for it) reaches the operator through the shared error pipeline; this screen adds no
+   * second message and leaves the controls as the operator set them.
    */
   async onLaunch(request: { period: string; cycle: string }): Promise<void> {
     this.launching.set(true);
 
+    const cycleId =
+      this.cycleOptions()?.find((option) => option.code === request.cycle)?.id ?? request.cycle;
+
     try {
-      await lastValueFrom(this.control.launch(request.period, request.cycle));
+      await lastValueFrom(this.control.launch(request.period, cycleId));
       toast.success(this.transloco.translate('biller.billing-run.LaunchRequested'));
       await this.paginated.refetch();
     } catch {
@@ -410,28 +432,33 @@ export default class BillingRunListComponent {
   }
 
   /**
-   * Reads the period registry BEFORE asking anything, and lets `resolveRunToCancel` decide what
-   * that entry means (design D2 — the decision is pure and tested; this method only renders it).
-   * Nothing to delete means nothing is sent.
+   * Resolves the pair through the run that holds its reservation BEFORE asking anything, and lets
+   * `resolveRunToCancel` decide what that run means (design D8 — the decision is pure and tested;
+   * this method only renders it). Nothing to delete means nothing is sent.
    */
-  async onRequestDeleteMonth(request: { period: string }): Promise<void> {
+  async onRequestDeleteMonth(request: { period: string; cycle: string }): Promise<void> {
     this.periodToDelete.set(null);
+    this.cycleToDelete.set(null);
     this.runToCancel.set(null);
 
     try {
-      const registry = await lastValueFrom(this.control.findPeriodRegistry(request.period));
-      const runId = resolveRunToCancel(registry);
+      const run = await lastValueFrom(
+        this.control.findReservingRun(request.period, request.cycle),
+      );
+      const runId = resolveRunToCancel(run);
 
       if (!runId) {
         toast.info(
           this.transloco.translate('biller.billing-run.NothingToDelete', {
             period: request.period,
+            cycle: request.cycle,
           }),
         );
         return;
       }
 
       this.periodToDelete.set(request.period);
+      this.cycleToDelete.set(request.cycle);
       this.runToCancel.set(runId);
       this.deleteMonthDialog()?.open();
     } catch {
@@ -441,6 +468,7 @@ export default class BillingRunListComponent {
 
   onDismissDeleteMonth(): void {
     this.periodToDelete.set(null);
+    this.cycleToDelete.set(null);
     this.runToCancel.set(null);
   }
 
@@ -456,6 +484,7 @@ export default class BillingRunListComponent {
       // error displayed by GRAPHQL_ERROR_HANDLER
     } finally {
       this.periodToDelete.set(null);
+      this.cycleToDelete.set(null);
       this.runToCancel.set(null);
     }
   }

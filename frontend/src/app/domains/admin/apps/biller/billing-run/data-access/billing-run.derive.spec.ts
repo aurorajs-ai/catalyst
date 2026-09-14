@@ -2,14 +2,11 @@ import '@angular/compiler';
 import {
   BillerBillingRunStageStageEnum as Stage,
   BillerBillingRunStateEnum as State,
-  type BillerBillingCycle,
   type BillerBillingRunStage,
-  type BillerCustomer,
 } from '@src/src/app/aurora.types';
 import {
   BILLING_RUN_STAGE_ORDER,
   isPollingActive,
-  resolveDistinctCycles,
   resolveRunToCancel,
   resolveStageSteps,
   toPeriod,
@@ -36,32 +33,6 @@ function makeStage(overrides: Partial<BillerBillingRunStage> = {}): BillerBillin
     finishedAt: null,
     ...overrides,
   } as BillerBillingRunStage;
-}
-
-/** Minimal cycle-master row, for the tests that only ever read `.code` off it. */
-function makeCycle(code: string): BillerBillingCycle {
-  return {
-    __typename: 'BillerBillingCycle',
-    id: `cycle-${code}`,
-    rowId: 1,
-    code,
-    name: code,
-    isActive: true,
-  } as BillerBillingCycle;
-}
-
-function makeCustomer(overrides: Partial<BillerCustomer> = {}): BillerCustomer {
-  return {
-    __typename: 'BillerCustomer',
-    id: 'customer-1',
-    rowId: 1,
-    code: 'C1',
-    name: 'Ana',
-    surname: 'García',
-    billingCycle: makeCycle('C01'),
-    isBillingFailureSimulated: false,
-    ...overrides,
-  } as BillerCustomer;
 }
 
 describe('resolveStageSteps', () => {
@@ -227,60 +198,18 @@ describe('resolveStageSteps', () => {
   });
 });
 
-describe('resolveDistinctCycles', () => {
-  it('de-duplicates, drops null and blank, and sorts', () => {
-    const cycles = resolveDistinctCycles([
-      makeCustomer({ id: 'c1', billingCycle: makeCycle('C02') }),
-      makeCustomer({ id: 'c2', billingCycle: makeCycle('C01') }),
-      makeCustomer({ id: 'c3', billingCycle: makeCycle('C02') }),
-      makeCustomer({ id: 'c4', billingCycle: null }),
-      makeCustomer({ id: 'c5', billingCycle: makeCycle('   ') }),
-      makeCustomer({ id: 'c6', billingCycle: makeCycle('') }),
-    ]);
-
-    expect(cycles).toEqual(['C01', 'C02']);
-  });
-
-  it('trims surrounding whitespace before de-duplicating', () => {
-    expect(
-      resolveDistinctCycles([
-        makeCustomer({ id: 'c1', billingCycle: makeCycle(' C01') }),
-        makeCustomer({ id: 'c2', billingCycle: makeCycle('C01 ') }),
-      ]),
-    ).toEqual(['C01']);
-  });
-
-  it('returns an empty list for an empty, null or all-blank customer master', () => {
-    expect(resolveDistinctCycles([])).toEqual([]);
-    expect(resolveDistinctCycles(null)).toEqual([]);
-    expect(resolveDistinctCycles(undefined)).toEqual([]);
-    expect(resolveDistinctCycles([makeCustomer({ billingCycle: null })])).toEqual([]);
-  });
-});
-
 describe('resolveRunToCancel', () => {
-  const registry = (currentBillingRunId: string | null) =>
-    ({
-      __typename: 'BillerBillingPeriod',
-      id: 'p1',
-      period: '202607',
-      currentBillingRunId,
-    }) as never;
+  const run = (id: string | null) => (id ? ({ __typename: 'BillerBillingRun', id } as never) : null);
 
-  it('resolves the period to the ONE run its registry entry carries', () => {
-    expect(resolveRunToCancel(registry('run-7'))).toBe('run-7');
+  it('resolves the pair to the ONE run that holds its reservation', () => {
+    expect(resolveRunToCancel(run('run-7'))).toBe('run-7');
   });
 
-  it('resolves a period with no registry entry to nothing to delete', () => {
+  // The deletion this gates is PHYSICAL and irreversible, so no run holding the pair must never
+  // fall back to the most recent run of that period — the history keeps every cancelled attempt.
+  it('resolves nothing to delete when no run holds the pair', () => {
     expect(resolveRunToCancel(null)).toBeNull();
     expect(resolveRunToCancel(undefined)).toBeNull();
-  });
-
-  // The deletion this gates is PHYSICAL and irreversible, so an entry whose run is gone must never
-  // fall back to the most recent run of that period — the history keeps every cancelled attempt.
-  it('resolves an entry with no run to nothing to delete rather than guessing', () => {
-    expect(resolveRunToCancel(registry(null))).toBeNull();
-    expect(resolveRunToCancel(registry(''))).toBeNull();
   });
 });
 

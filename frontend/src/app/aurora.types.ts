@@ -43,27 +43,6 @@ export type BillerBillingCycle = {
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
-export type BillerBillingPeriod = {
-  __typename?: 'BillerBillingPeriod';
-  /** Null while the run for this period is still in progress; set once that run reaches a completed outcome. A launch against a period whose billedAt is set is refused as already billed. */
-  billedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Timestamp when the period registry row was created. Set automatically by the system. */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  currentBillingRun?: Maybe<BillerBillingRun>;
-  /** The run that currently holds this period, whether still in progress or already completed. */
-  currentBillingRunId: Scalars['ID']['output'];
-  /** Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Unique identifier for the period registry row. UUID v4 format, generated automatically on creation. */
-  id: Scalars['ID']['output'];
-  /** The period this row registers, in AAAAMM format. Unique: this is also the concurrency control that stops two simultaneous launches from both taking the same period. */
-  period: Scalars['GraphQLString']['output'];
-  /** Sequential numeric identifier for the period registry row, used for human-readable references and ordering. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Timestamp of the last update to the period registry row. Set automatically by the system. */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
 export type BillerBillingRun = {
   __typename?: 'BillerBillingRun';
   billingCycle?: Maybe<BillerBillingCycle>;
@@ -236,13 +215,6 @@ export type BillerCreateBillingCycleInput = {
   id: Scalars['ID']['input'];
   isActive: Scalars['GraphQLBoolean']['input'];
   name: Scalars['GraphQLString']['input'];
-};
-
-export type BillerCreateBillingPeriodInput = {
-  billedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  currentBillingRunId: Scalars['ID']['input'];
-  id: Scalars['ID']['input'];
-  period: Scalars['GraphQLString']['input'];
 };
 
 export type BillerCreateBillingRunErrorInput = {
@@ -761,20 +733,6 @@ export type BillerUpdateBillingCyclesInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
   isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type BillerUpdateBillingPeriodByIdInput = {
-  billedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  currentBillingRunId?: InputMaybe<Scalars['ID']['input']>;
-  id: Scalars['ID']['input'];
-  period?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type BillerUpdateBillingPeriodsInput = {
-  billedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  currentBillingRunId?: InputMaybe<Scalars['ID']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-  period?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type BillerUpdateBillingRunByIdInput = {
@@ -3284,8 +3242,6 @@ export type Mutation = {
   billerCancelBillingRunBillingRun: Scalars['Boolean']['output'];
   billerCreateBillingCycle?: Maybe<BillerBillingCycle>;
   billerCreateBillingCycles: Scalars['Boolean']['output'];
-  billerCreateBillingPeriod?: Maybe<BillerBillingPeriod>;
-  billerCreateBillingPeriods: Scalars['Boolean']['output'];
   billerCreateBillingRun?: Maybe<BillerBillingRun>;
   billerCreateBillingRunError?: Maybe<BillerBillingRunError>;
   billerCreateBillingRunErrors: Scalars['Boolean']['output'];
@@ -3312,8 +3268,6 @@ export type Mutation = {
   billerCreateTransits: Scalars['Boolean']['output'];
   billerDeleteBillingCycleById?: Maybe<BillerBillingCycle>;
   billerDeleteBillingCycles: Array<Maybe<BillerBillingCycle>>;
-  billerDeleteBillingPeriodById?: Maybe<BillerBillingPeriod>;
-  billerDeleteBillingPeriods: Array<Maybe<BillerBillingPeriod>>;
   billerDeleteBillingRunById?: Maybe<BillerBillingRun>;
   billerDeleteBillingRunErrorById?: Maybe<BillerBillingRunError>;
   billerDeleteBillingRunErrors: Array<Maybe<BillerBillingRunError>>;
@@ -3342,8 +3296,6 @@ export type Mutation = {
   billerRetryBillingRunCustomerBillingRun: Scalars['Boolean']['output'];
   billerUpdateBillingCycleById?: Maybe<BillerBillingCycle>;
   billerUpdateBillingCycles: Array<Maybe<BillerBillingCycle>>;
-  billerUpdateBillingPeriodById?: Maybe<BillerBillingPeriod>;
-  billerUpdateBillingPeriods: Array<Maybe<BillerBillingPeriod>>;
   billerUpdateBillingRunById?: Maybe<BillerBillingRun>;
   billerUpdateBillingRunErrorById?: Maybe<BillerBillingRunError>;
   billerUpdateBillingRunErrors: Array<Maybe<BillerBillingRunError>>;
@@ -3688,16 +3640,6 @@ export type MutationBillerCreateBillingCyclesArgs = {
 };
 
 
-export type MutationBillerCreateBillingPeriodArgs = {
-  payload: BillerCreateBillingPeriodInput;
-};
-
-
-export type MutationBillerCreateBillingPeriodsArgs = {
-  payload: Array<InputMaybe<BillerCreateBillingPeriodInput>>;
-};
-
-
 export type MutationBillerCreateBillingRunArgs = {
   payload: BillerCreateBillingRunInput;
 };
@@ -3825,18 +3767,6 @@ export type MutationBillerDeleteBillingCycleByIdArgs = {
 
 
 export type MutationBillerDeleteBillingCyclesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type MutationBillerDeleteBillingPeriodByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationBillerDeleteBillingPeriodsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -4007,19 +3937,6 @@ export type MutationBillerUpdateBillingCycleByIdArgs = {
 export type MutationBillerUpdateBillingCyclesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BillerUpdateBillingCyclesInput;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type MutationBillerUpdateBillingPeriodByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BillerUpdateBillingPeriodByIdInput;
-};
-
-
-export type MutationBillerUpdateBillingPeriodsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BillerUpdateBillingPeriodsInput;
   query?: InputMaybe<QueryStatementInput>;
 };
 
@@ -7000,8 +6917,6 @@ export type Query = {
   __typename?: 'Query';
   billerFindBillingCycle?: Maybe<BillerBillingCycle>;
   billerFindBillingCycleById?: Maybe<BillerBillingCycle>;
-  billerFindBillingPeriod?: Maybe<BillerBillingPeriod>;
-  billerFindBillingPeriodById?: Maybe<BillerBillingPeriod>;
   billerFindBillingRun?: Maybe<BillerBillingRun>;
   billerFindBillingRunById?: Maybe<BillerBillingRun>;
   billerFindBillingRunError?: Maybe<BillerBillingRunError>;
@@ -7027,7 +6942,6 @@ export type Query = {
   billerFindTransit?: Maybe<BillerTransit>;
   billerFindTransitById?: Maybe<BillerTransit>;
   billerGetBillingCycles: Array<Maybe<BillerBillingCycle>>;
-  billerGetBillingPeriods: Array<Maybe<BillerBillingPeriod>>;
   billerGetBillingRunErrors: Array<Maybe<BillerBillingRunError>>;
   billerGetBillingRunStages: Array<Maybe<BillerBillingRunStage>>;
   billerGetBillingRuns: Array<Maybe<BillerBillingRun>>;
@@ -7041,7 +6955,6 @@ export type Query = {
   billerGetTariffs: Array<Maybe<BillerTariff>>;
   billerGetTransits: Array<Maybe<BillerTransit>>;
   billerPaginateBillingCycles: Pagination;
-  billerPaginateBillingPeriods: Pagination;
   billerPaginateBillingRunErrors: Pagination;
   billerPaginateBillingRunStages: Pagination;
   billerPaginateBillingRuns: Pagination;
@@ -7335,18 +7248,6 @@ export type QueryBillerFindBillingCycleByIdArgs = {
 };
 
 
-export type QueryBillerFindBillingPeriodArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryBillerFindBillingPeriodByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-
 export type QueryBillerFindBillingRunArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -7497,12 +7398,6 @@ export type QueryBillerGetBillingCyclesArgs = {
 };
 
 
-export type QueryBillerGetBillingPeriodsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
 export type QueryBillerGetBillingRunErrorsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -7576,12 +7471,6 @@ export type QueryBillerGetTransitsArgs = {
 
 
 export type QueryBillerPaginateBillingCyclesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryBillerPaginateBillingPeriodsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -10657,87 +10546,6 @@ export type BillerDeleteBillingCyclesMutationVariables = Exact<{
 
 
 export type BillerDeleteBillingCyclesMutation = { __typename?: 'Mutation', billerDeleteBillingCycles: Array<{ __typename?: 'BillerBillingCycle', rowId: number, code: string, name: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
-
-export type BillerBillingPeriodFieldsFragment = { __typename?: 'BillerBillingPeriod', rowId: number, period: string, currentBillingRunId: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, currentBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null };
-
-export type BillerPaginateBillingPeriodsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BillerPaginateBillingPeriodsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
-
-export type BillerGetBillingPeriodsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BillerGetBillingPeriodsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerBillingPeriod', id: string, rowId: number, period: string, currentBillingRunId: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, currentBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
-
-export type BillerFindBillingPeriodByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BillerFindBillingPeriodByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerBillingPeriod', id: string, rowId: number, period: string, currentBillingRunId: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, currentBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
-
-export type BillerFindBillingPeriodQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BillerFindBillingPeriodQuery = { __typename?: 'Query', object?: { __typename?: 'BillerBillingPeriod', id: string, rowId: number, period: string, currentBillingRunId: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, currentBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
-
-export type BillerCreateBillingPeriodMutationVariables = Exact<{
-  payload: BillerCreateBillingPeriodInput;
-}>;
-
-
-export type BillerCreateBillingPeriodMutation = { __typename?: 'Mutation', billerCreateBillingPeriod?: { __typename?: 'BillerBillingPeriod', rowId: number, period: string, currentBillingRunId: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, currentBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
-
-export type BillerCreateBillingPeriodsMutationVariables = Exact<{
-  payload: Array<InputMaybe<BillerCreateBillingPeriodInput>> | InputMaybe<BillerCreateBillingPeriodInput>;
-}>;
-
-
-export type BillerCreateBillingPeriodsMutation = { __typename?: 'Mutation', billerCreateBillingPeriods: boolean };
-
-export type BillerUpdateBillingPeriodByIdMutationVariables = Exact<{
-  payload: BillerUpdateBillingPeriodByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BillerUpdateBillingPeriodByIdMutation = { __typename?: 'Mutation', billerUpdateBillingPeriodById?: { __typename?: 'BillerBillingPeriod', rowId: number, period: string, currentBillingRunId: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, currentBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
-
-export type BillerUpdateBillingPeriodsMutationVariables = Exact<{
-  payload: BillerUpdateBillingPeriodsInput;
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BillerUpdateBillingPeriodsMutation = { __typename?: 'Mutation', billerUpdateBillingPeriods: Array<{ __typename?: 'BillerBillingPeriod', rowId: number, period: string, currentBillingRunId: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, currentBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
-
-export type BillerDeleteBillingPeriodByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BillerDeleteBillingPeriodByIdMutation = { __typename?: 'Mutation', billerDeleteBillingPeriodById?: { __typename?: 'BillerBillingPeriod', rowId: number, period: string, currentBillingRunId: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, currentBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
-
-export type BillerDeleteBillingPeriodsMutationVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BillerDeleteBillingPeriodsMutation = { __typename?: 'Mutation', billerDeleteBillingPeriods: Array<{ __typename?: 'BillerBillingPeriod', rowId: number, period: string, currentBillingRunId: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, currentBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
 
 export type BillerBillingRunErrorFieldsFragment = { __typename?: 'BillerBillingRunError', rowId: number, billingRunId: string, stage: BillerBillingRunErrorStageEnum, customerId?: string | null, jobId: string, attempts: number, error: string, recordedAt: string, retriedAt?: string | null, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null };
 

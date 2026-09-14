@@ -3,7 +3,6 @@
  * @source cliter/biller/billing-run.aurora.yaml
  */
 import { BillerBillingRunStateEnum } from '@api/graphql';
-import { BillerDeleteBillingPeriodsService } from '@app/biller/billing-period';
 import { BillerFindBillingRunByIdService } from '@app/biller/billing-run/application/find/biller-find-billing-run-by-id.service';
 import { BillerUpdateBillingRunByIdService } from '@app/biller/billing-run/application/update/biller-update-billing-run-by-id.service';
 import { billerDerivePeriodBounds } from '@app/biller/billing-run/shared';
@@ -29,9 +28,14 @@ const CANCELLABLE_STATES = [
  * Physically reverts a billed month (design D8, task 9.6). Order matters because
  * `avoidConstraint: true` means no `ON DELETE CASCADE` does it for us: invoice lines by run id,
  * then invoices by run id, then the remittance by run id, then `billedAt` cleared on the charges
- * the run consumed, then the run set to `CANCELLED`, then the period-registry row removed. A
+ * the run consumed, then the run set to `CANCELLED` with its own `reservedPeriod` emptied. A
  * throw anywhere rolls the whole transaction back — deletion is all or nothing. The run row
  * itself is kept as the history entry the panel shows greyed out.
+ *
+ * The reservation is released on THIS run alone (design D1/D5): a sibling cycle's run for the
+ * same period is a different row with its own `reservedPeriod` and is never touched here — unlike
+ * the period-registry's old `delete … where period = run.period`, which released every cycle's
+ * reservation for that month at once.
  */
 @Injectable()
 export class BillerCancelBillingRunBillingRunHandler {
@@ -43,7 +47,6 @@ export class BillerCancelBillingRunBillingRunHandler {
     private readonly deleteRemittancesService: BillerDeleteRemittancesService,
     private readonly updateChargesService: BillerUpdateChargesService,
     private readonly updateRunService: BillerUpdateBillingRunByIdService,
-    private readonly deleteBillingPeriodsService: BillerDeleteBillingPeriodsService,
     @Inject(DRIZZLE_CONNECTION) private readonly db: BillerBillingRunTransactionalConnection,
   ) {}
 
@@ -112,13 +115,8 @@ export class BillerCancelBillingRunBillingRunHandler {
           id: payload.runId,
           state: BillerBillingRunStateEnum.CANCELLED,
           cancelledAt: new Date().toISOString(),
+          reservedPeriod: null,
         },
-        undefined,
-        txMeta,
-      );
-
-      await this.deleteBillingPeriodsService.main(
-        { where: { period: { eq: run.period } } },
         undefined,
         txMeta,
       );

@@ -58,13 +58,6 @@ export const billerNavigation: NavItem[] = [
         permission: 'biller.billingRun.access',
       },
       {
-        title: 'BillingPeriods',
-        translation: 'navigation.BillingPeriods',
-        url: '/biller/billing-period',
-        icon: 'lucideCalendarCheck',
-        permission: 'biller.billingPeriod.access',
-      },
-      {
         title: 'Invoices',
         translation: 'navigation.Invoices',
         url: '/biller/invoice',

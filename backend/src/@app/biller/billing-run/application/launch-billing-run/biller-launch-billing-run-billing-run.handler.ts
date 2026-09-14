@@ -3,12 +3,9 @@
  * @source cliter/biller/billing-run.aurora.yaml
  */
 import { BillerBillingRun, BillerBillingRunStateEnum } from '@api/graphql';
-import {
-  BillerCreateBillingPeriodService,
-  BillerGetBillingPeriodsService,
-} from '@app/biller/billing-period';
 import { BillerCreateBillingRunService } from '@app/biller/billing-run/application/create/biller-create-billing-run.service';
 import { BillerFindBillingRunByIdService } from '@app/biller/billing-run/application/find/biller-find-billing-run-by-id.service';
+import { BillerGetBillingRunsService } from '@app/biller/billing-run/application/get/biller-get-billing-runs.service';
 import { BillerBillingParameterReaderService } from '@app/biller/billing-run/shared';
 import { DRIZZLE_CONNECTION, HandlerMeta, uuid } from '@aurorajs.dev/core-back';
 import { BILLING_SYNC_QUEUE } from '@config/bullmq';
@@ -22,19 +19,28 @@ interface BillerBillingRunTransactionalConnection {
   transaction<T>(callback: (tx: unknown) => Promise<T>): Promise<T>;
 }
 
+/** A reserving run in one of these states reads as "already billed" rather than "in progress"
+ * (design D4). `FAILED` and `CANCELLED` never appear here: both empty their own `reservedPeriod`
+ * on the way in, so the lookup below never matches them for this pair. */
+const ALREADY_BILLED_STATES = [
+  BillerBillingRunStateEnum.COMPLETED,
+  BillerBillingRunStateEnum.COMPLETED_WITH_ERRORS,
+];
+
 /**
- * Launches the billing of a period (design D7/D12/D13, tasks 9.1/9.2). Validates the runtime
- * parameters (a missing key fails the launch loudly — D12), refuses a period already taken by the
- * period registry with ONE of two distinct messages (D7), and — for a free period — creates the
- * run and its period-registry row in ONE transaction before enqueuing the `sync` job.
+ * Launches the billing of a period and cycle pair (design D1/D4, tasks 5.1/5.2). Validates the
+ * runtime parameters (a missing key fails the launch loudly), resolves the pair through the run
+ * that currently holds it — the one whose own `reservedPeriod`/`billingCycleId` columns match,
+ * never through a separate registry — and refuses with ONE of two distinct messages read from
+ * that run's state (D4). For a free pair, creates the run and writes its `reservedPeriod` in ONE
+ * transaction, before enqueuing the `sync` job.
  */
 @Injectable()
 export class BillerLaunchBillingRunBillingRunHandler {
   constructor(
     private readonly parameterReader: BillerBillingParameterReaderService,
-    private readonly getBillingPeriodsService: BillerGetBillingPeriodsService,
+    private readonly getBillingRunsService: BillerGetBillingRunsService,
     private readonly createRunService: BillerCreateBillingRunService,
-    private readonly createBillingPeriodService: BillerCreateBillingPeriodService,
     private readonly findRunByIdService: BillerFindBillingRunByIdService,
     @Inject(DRIZZLE_CONNECTION) private readonly db: BillerBillingRunTransactionalConnection,
     @InjectQueue(BILLING_SYNC_QUEUE) private readonly syncQueue: Queue,
@@ -51,19 +57,21 @@ export class BillerLaunchBillingRunBillingRunHandler {
       throw new BadRequestException((error as Error).message);
     }
 
-    const registryRows = await this.getBillingPeriodsService.main({
-      where: { period: { eq: payload.period } },
+    const reservingRuns = await this.getBillingRunsService.main({
+      where: {
+        and: [{ billingCycleId: { eq: payload.cycle } }, { reservedPeriod: { eq: payload.period } }],
+      },
     });
-    const registryRow = registryRows[0];
+    const reservingRun = reservingRuns[0];
 
-    if (registryRow !== undefined) {
-      if (registryRow.billedAt === null) {
+    if (reservingRun !== undefined) {
+      if (ALREADY_BILLED_STATES.includes(reservingRun.state)) {
         throw new ConflictException(
-          `A billing run is already in progress for period "${payload.period}".`,
+          `Period "${payload.period}" and cycle "${payload.cycle}" are already billed; delete the billing run before relaunching.`,
         );
       }
       throw new ConflictException(
-        `Period "${payload.period}" is already billed; delete it before relaunching.`,
+        `A billing run ("${reservingRun.id}") is already in progress for period "${payload.period}" and cycle "${payload.cycle}".`,
       );
     }
 
@@ -79,7 +87,8 @@ export class BillerLaunchBillingRunBillingRunHandler {
         {
           id: runId,
           period: payload.period,
-          cycle: payload.cycle,
+          billingCycleId: payload.cycle,
+          reservedPeriod: payload.period,
           state: BillerBillingRunStateEnum.CREATED,
           launchedByAccountId: payload.launchedByAccountId,
           customersTotal: 0,
@@ -88,16 +97,6 @@ export class BillerLaunchBillingRunBillingRunHandler {
           invoicesCreated: 0,
           parameters,
           startedAt: new Date().toISOString(),
-        },
-        txMeta,
-      );
-
-      await this.createBillingPeriodService.main(
-        {
-          id: uuid(),
-          period: payload.period,
-          currentBillingRunId: runId,
-          billedAt: null,
         },
         txMeta,
       );

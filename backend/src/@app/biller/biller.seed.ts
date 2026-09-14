@@ -394,45 +394,6 @@ export const permissions = [
   },
   /* #endregion biller.billingRunError */
 
-  /* #region biller.billingPeriod */
-  {
-    id: 'ad4cf3b8-0833-5523-9bfb-90a036bf0854',
-    name: 'biller.billingPeriod.access',
-    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
-    roleIds: [],
-  },
-  {
-    id: 'b59dec28-fcd6-5c6b-aaa8-29820f00d48f',
-    name: 'biller.billingPeriod.get',
-    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
-    roleIds: [],
-  },
-  {
-    id: 'abdc933c-dedf-5cfc-9ce6-16aa5980075e',
-    name: 'biller.billingPeriod.create',
-    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
-    roleIds: [],
-  },
-  {
-    id: '08e931cf-4db2-58d2-8f70-4e7ec1a48a49',
-    name: 'biller.billingPeriod.update',
-    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
-    roleIds: [],
-  },
-  {
-    id: '50ad2309-e526-5f11-bb78-80f19fafb063',
-    name: 'biller.billingPeriod.upsert',
-    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
-    roleIds: [],
-  },
-  {
-    id: '2d4ce484-d974-5e64-89cc-2af7605a8620',
-    name: 'biller.billingPeriod.delete',
-    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
-    roleIds: [],
-  },
-  /* #endregion biller.billingPeriod */
-
   /* #region biller.invoice */
   {
     id: '0477be13-73ea-5fd2-8301-91e6de061ab6',

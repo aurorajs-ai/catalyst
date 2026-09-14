@@ -5,11 +5,6 @@
 import type { Routes } from '@angular/router';
 import { billingCycleListResolver } from './billing-cycle/data-access/billing-cycle.resolvers';
 import {
-  billingPeriodDetailResolver,
-  billingPeriodListResolver,
-  billingPeriodNewResolver,
-} from './billing-period/data-access';
-import {
   billingRunErrorDetailResolver,
   billingRunErrorListResolver,
   billingRunErrorNewResolver,
@@ -171,23 +166,6 @@ export const billerRoutes: Routes = [
     loadComponent: () => import('./billing-run-error/features/billing-run-error-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: billingRunErrorDetailResolver },
-  },
-  {
-    path: 'billing-period',
-    loadComponent: () => import('./billing-period/features/billing-period-list.component'),
-    resolve: { pagination: billingPeriodListResolver },
-  },
-  {
-    path: 'billing-period/new',
-    loadComponent: () => import('./billing-period/features/billing-period-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: billingPeriodNewResolver },
-  },
-  {
-    path: 'billing-period/edit/:id',
-    loadComponent: () => import('./billing-period/features/billing-period-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: billingPeriodDetailResolver },
   },
   {
     path: 'invoice',

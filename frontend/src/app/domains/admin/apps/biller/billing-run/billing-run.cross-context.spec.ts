@@ -36,7 +36,9 @@ describe('the billing-run module asks for the launchedByAccount relation it now 
     const column = columns.find((c) => c.id === 'launchedByAccount.email');
 
     expect(column?.relation).toEqual({ association: 'launchedByAccount' });
-    expect(getRelationsNode(columns)).toEqual({ launchedByAccount: true });
+    // The list also renders the run's cycle code, so its relation is requested too. The point of
+    // this assertion is that the set stays EXHAUSTIVE: a relation nobody renders must not appear.
+    expect(getRelationsNode(columns)).toEqual({ launchedByAccount: true, billingCycle: true });
   });
 
   it('selects EXACTLY id, email, username under launchedByAccount — never the permission snapshot', () => {
