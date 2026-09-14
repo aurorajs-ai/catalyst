@@ -4,7 +4,7 @@ title: Una propiedad readOnly con isI18n embebida rompe create y update
 status: In Progress
 assignee: []
 created_date: '2026-09-13 23:33'
-updated_date: '2026-09-14 21:16'
+updated_date: '2026-09-14 21:44'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -37,10 +37,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un esquema con una propiedad readOnly e isI18n bajo la estrategia embebida falla al cargar, con un mensaje que nombra el agregado, la propiedad y el motivo
-- [ ] #2 El rechazo alcanza tambien las propiedades de un pivot many-to-many, por la misma recursion que ya usa el rechazo de createOnly
-- [ ] #3 Existe un test que falla si se quita el rechazo
-- [ ] #4 Esta decidido y escrito que pasa bajo i18nStrategy table, medido sobre la plantilla del service de update-by-id y no por deduccion
+- [x] #1 Un esquema con una propiedad readOnly e isI18n bajo la estrategia embebida falla al cargar, con un mensaje que nombra el agregado, la propiedad y el motivo
+- [x] #2 El rechazo alcanza tambien las propiedades de un pivot many-to-many, por la misma recursion que ya usa el rechazo de createOnly
+- [x] #3 Existe un test que falla si se quita el rechazo
+- [x] #4 Esta decidido y escrito que pasa bajo i18nStrategy table, medido sobre la plantilla del service de update-by-id y no por deduccion
 <!-- AC:END -->
 
 ## Definition of Done
