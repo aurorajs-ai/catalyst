@@ -1,10 +1,10 @@
 ---
 id: T-68
 title: El cierre headless escribe el «Registro de ejecución» en la tarea
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-13 20:06'
-updated_date: '2026-09-13 20:06'
+updated_date: '2026-09-14 08:23'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
