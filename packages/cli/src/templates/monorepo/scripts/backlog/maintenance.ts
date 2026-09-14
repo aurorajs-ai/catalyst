@@ -39,6 +39,11 @@
  * files in a working tree a dispatched worker may have just written, and running them here would
  * execute that code as the dispatcher.
  */
+import {
+  buildExecutionRecordBlock,
+  hasExecutionRecordBlock,
+  sanitizeCommentBody,
+} from './close.js';
 import { taskBaseBranch } from './guards.js';
 import { deriveParentStatus, effectiveStatus, type ParentDerivationNode } from './parent.js';
 import { isLockAlive, releaseSlotEntries } from './slots.js';
@@ -100,6 +105,23 @@ export interface MaintenanceFs {
   hasCloseAttemptBeenEnqueued(taskId: string): boolean;
   /** Marks it. See `hasCloseAttemptBeenEnqueued`'s own JSDoc. */
   markCloseAttemptEnqueued(taskId: string): void;
+  /**
+   * The classified terminal outcome of one attempt's `stream.jsonl` (`render.ts`'s
+   * `classifyStreamOutcome`) — T-68's ONE structurally-detectable environment failure (a budget
+   * cutoff, `STREAM_OUTCOME.BUDGET`, feeds the «Registro de ejecución» block's "Fallos de entorno").
+   * `null` when the attempt directory or its stream file does not exist — never thrown, since a
+   * missing attempt is a legitimate "no data" answer for the close-record composer, not a fault.
+   */
+  attemptStreamOutcome(taskId: string, attempt: number): string | null;
+  /**
+   * One attempt's `review.md` verdict (`reviewer.ts`'s `parseReviewerVerdict`, reused rather than
+   * reimplemented) — feeds the «Registro de ejecución» block's "Rondas de corrección"/"revisor"
+   * (T-68 fix 2: a retry count alone cannot tell a correction round from a quota-cutoff retry, and
+   * the lane label cannot tell "the reviewer ran and passed" from "this lane has no reviewer at
+   * all"). `null` when the attempt has no `review.md` — never thrown: only the local lane's close
+   * ever writes one, so `null` is the ordinary answer for every frontier-lane attempt.
+   */
+  attemptReviewVerdict(taskId: string, attempt: number): string | null;
 }
 
 export interface MaintenanceGh {
@@ -196,6 +218,22 @@ export interface MaintenanceBacklog {
   setStatus(taskId: string, status: TaskStatus, comment?: string): void;
   /** Records a comment WITHOUT moving the task — for news a person needs but that decides nothing. */
   comment(taskId: string, comment: string): void;
+  /**
+   * Appends to the task's notes (`backlog task edit --append-notes`) — the one field the `Queued`
+   * scope freeze (`catalyst-backlog/SKILL.md` §11) leaves open on a `Queued`/`In Progress`/`Done`
+   * task. T-68's only writer: the «Registro de ejecución» block (§12), appended once at the `Done`
+   * transition step 3 makes.
+   */
+  appendNotes(taskId: string, notes: string): void;
+  /**
+   * The task's current notes text, or `null` when it could not be read. T-68's ONLY reader: §12.3's
+   * idempotence check, which only needs to know whether `close.ts`'s `EXECUTION_RECORD_HEADING`
+   * occurs anywhere in it — the full `backlog task view --plain` output is fine to pass through
+   * as-is. `null` reads as "not yet written": a pass that cannot confirm the block is already there
+   * appends it rather than silently skipping, so the heading itself stays the durable guard, never
+   * this read.
+   */
+  readNotes(taskId: string): string | null;
 }
 
 export interface SaveWipResult {
@@ -459,16 +497,32 @@ export interface RecomputeParentInput {
    * see is a WIRED collaborator's honest answer to a real `gh` outage, never an omitted function.
    */
   gh: Pick<MaintenanceGh, 'isPrMerged' | 'mergedState'>;
-  /** Only `setStatus` is used: a derivation either moves the parent or does nothing at all. */
-  backlog: Pick<MaintenanceBacklog, 'setStatus'>;
+  /**
+   * `setStatus` moves the parent; `appendNotes`/`readNotes` are T-68's addition — a parent that
+   * reaches `Done` THROUGH this derivation (every child Done, own PR merged) carries the «Registro
+   * de ejecución» block exactly like a leaf task does (§12: "every task"), and this is the only
+   * place that transition is written, so it is the only place that can write it. `comment` is what
+   * a FAILED write falls back to (`writeExecutionRecordOnce` never blocks the transition) — the
+   * same port every other Blocked cause already posts through.
+   */
+  backlog: Pick<MaintenanceBacklog, 'setStatus' | 'appendNotes' | 'readNotes' | 'comment'>;
   /**
    * The durable "has rule 4 already fired for this parent, ever" signal (T-8 defect 3) — see
    * `MaintenanceFs.hasCloseAttemptBeenEnqueued`'s own JSDoc. Required for the same reason
    * `mergedState` now is: there is no safe "unwired" default here — defaulting to `false` would
    * silently resurrect the bug this signal exists to close (every caller re-deriving `Queued`
    * forever for a parent that already ran once).
+   *
+   * `attemptStreamOutcome`/`attemptReviewVerdict` are T-68 fix 3's addition, read only when this
+   * derivation is about to write `Done` — see `backlog`'s own JSDoc just above.
    */
-  fs: Pick<MaintenanceFs, 'hasCloseAttemptBeenEnqueued' | 'markCloseAttemptEnqueued'>;
+  fs: Pick<
+    MaintenanceFs,
+    | 'hasCloseAttemptBeenEnqueued'
+    | 'markCloseAttemptEnqueued'
+    | 'attemptStreamOutcome'
+    | 'attemptReviewVerdict'
+  >;
 }
 
 /**
@@ -534,6 +588,17 @@ export function recomputeParent(input: RecomputeParentInput): RecomputedParent |
 
   if (newStatus === null || newStatus === parentTask.status) {
     return null;
+  }
+
+  // T-68: a parent that reaches `Done` through THIS derivation gets the same «Registro de
+  // ejecución» block a leaf task gets from step 3 — before the transition, same as there. Also same
+  // as there: a failed write never blocks it (`writeExecutionRecordOnce`'s own JSDoc) — a parent
+  // withheld from `Done` here would re-derive the SAME "all children Done, PR merged" state every
+  // later pass with no way to fix it (this function's own no-op-on-no-change guard just above means
+  // a genuine retry never even reaches this line again), so the write is best-effort and the
+  // transition proceeds regardless.
+  if (newStatus === TASK_STATUS.DONE) {
+    writeExecutionRecordOnce(input, parentTask);
   }
 
   input.backlog.setStatus(input.parentId, newStatus);
@@ -737,6 +802,86 @@ export function buildBoardCommitMessage(transitions: readonly string[]): string 
     '',
     ...transitions,
   ].join('\n');
+}
+
+/** The narrow slice `writeExecutionRecordOnce` needs — satisfied by a full `MaintenanceContext`, and by `RecomputeParentInput`'s own narrowed `backlog`/`fs` once widened below. */
+interface ExecutionRecordDeps {
+  backlog: Pick<MaintenanceBacklog, 'appendNotes' | 'readNotes' | 'comment'>;
+  fs: Pick<MaintenanceFs, 'attemptStreamOutcome' | 'attemptReviewVerdict'>;
+}
+
+/**
+ * The `Blocked`-comment-style message a person reads on the task when the record itself could not
+ * be written — the ONE signal a failed write leaves on the board. Names the skill's
+ * own manual template (§12) so the person filling it in by hand does not have to go hunting for it.
+ */
+const executionRecordWriteFailureComment = (message: string): string =>
+  `No se pudo escribir el «Registro de ejecución» al pasar a Done: ${message}. Añádelo a mano con ` +
+  'la plantilla de la sección 12 de .claude/skills/catalyst-backlog/SKILL.md.';
+
+/**
+ * Writes the «Registro de ejecución» block (`close.ts`'s `buildExecutionRecordBlock`) once, BEFORE
+ * the caller's `setStatus(..., DONE, ...)` — so a SUCCESSFUL write lands on the board before the
+ * transition does. But this function NEVER throws, and a failed write never blocks the transition.
+ * Skipping the transition to retry later is a silent, permanent stall: `appendNotes` already retries
+ * through `withBoardWriteRetry` (6 tries, backoff), so a throw here is not transient, and a task kept
+ * out of `Done` keeps its attempt directory (the orphan sweep ignores it) and never reaches
+ * `cleanupBranchOnDone`. A confirmed merge is never held hostage to bookkeeping.
+ *
+ * On failure: logs, then posts EXACTLY ONE board comment through the same `comment`
+ * port every other Blocked cause already uses — sanitized through `close.ts`'s
+ * `sanitizeCommentBody` so a long error cannot blow the comment up — naming the gap and pointing at
+ * the skill's own manual template. If `comment` ITSELF throws, that is caught and logged too: this
+ * function's whole contract is "never throw", not "never fail".
+ *
+ * Reads the task's current notes first (§12.3's sentinel, enforced here via
+ * `hasExecutionRecordBlock` over `task-view.ts`'s `notesRegion`-scoped text) so a task an earlier
+ * pass already recorded — or this same task, were this ever called twice — is left untouched:
+ * idempotence lives in the heading itself, not in a second, parallel marker file. A task the write
+ * failed for is never revisited either, but for a DIFFERENT reason: it already left `In Progress`
+ * in the SAME pass (the caller proceeds to `setStatus` regardless), so step 3's own `status ===
+ * IN_PROGRESS` guard is what keeps the next pass from trying again — not anything in here.
+ */
+function writeExecutionRecordOnce(deps: ExecutionRecordDeps, task: Task): void {
+  try {
+    if (hasExecutionRecordBlock(deps.backlog.readNotes(task.id))) {
+      return;
+    }
+    const attemptOutcomes: Array<string | null> = [];
+    const reviewVerdicts: Array<string | null> = [];
+    for (let attempt = 1; attempt <= task.attempts; attempt += 1) {
+      attemptOutcomes.push(deps.fs.attemptStreamOutcome(task.id, attempt));
+      reviewVerdicts.push(deps.fs.attemptReviewVerdict(task.id, attempt));
+    }
+    const sourcePath =
+      task.attempts > 0 ? `.backlog/.dispatch/${task.id}/intento-${task.attempts}` : null;
+    deps.backlog.appendNotes(
+      task.id,
+      buildExecutionRecordBlock({
+        lane: task.lane,
+        attempts: task.attempts,
+        attemptOutcomes,
+        reviewVerdicts,
+        sourcePath,
+      }),
+    );
+  } catch (error) {
+    console.error(
+      `maintenance.ts: could not write the «Registro de ejecución» block for ${task.id}; the transition proceeds anyway, and a board comment records the gap:`,
+      error,
+    );
+    try {
+      deps.backlog.comment(
+        task.id,
+        sanitizeCommentBody(executionRecordWriteFailureComment(String(error))),
+      );
+    } catch (commentError) {
+      console.error(
+        `maintenance.ts: could not even POST the «Registro de ejecución» failure comment for ${task.id}:`,
+        commentError,
+      );
+    }
+  }
 }
 
 /**
@@ -968,6 +1113,13 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
       continue;
     }
     if (task.status === TASK_STATUS.IN_PROGRESS && gh.isPrMerged(branchFor(task.id))) {
+      // T-68: the record is written BEFORE the transition, so a successful block is on the board
+      // before `Done` is — but the write NEVER blocks the transition itself (see
+      // `writeExecutionRecordOnce`'s own JSDoc): a merged PR is a confirmed fact, and a task
+      // withheld here would leave `In Progress` forever, invisible to the orphan sweep and to
+      // `cleanupBranchOnDone` below. A failed write instead leaves ONE board comment and the pass
+      // proceeds exactly as it would on a clean write.
+      writeExecutionRecordOnce(ctx, task);
       ctx.backlog.setStatus(task.id, TASK_STATUS.DONE, 'PR mergeado: tarea completada.');
       movedToDone.push(task.id);
       transitions.push(`${task.id} -> ${TASK_STATUS.DONE}`);
