@@ -5,9 +5,10 @@
  * — same rule as the single create handler, applied per array item.
  *
  * accountId/reportId fixtures use real UUIDs: the handler is decorated with
- * @ApplySchema(ReportingReportFavoriteFieldSchema), whose `id` type handler
- * validates the UUID format via @Sanitize BEFORE main() runs (decorator-fires-
- * in-TestingModule gotcha — see catalyst-backend-testing skill).
+ * @ApplySchema({ schema: ReportingReportFavoriteFieldSchema, operation: 'create' }),
+ * whose `id` type handler validates the UUID format via @Sanitize BEFORE
+ * main() runs (decorator-fires-in-TestingModule gotcha — see
+ * catalyst-backend-testing skill).
  */
 import { UnauthorizedException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
