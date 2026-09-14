@@ -3,10 +3,10 @@ id: T-78
 title: >-
   El despachador commitea ficheros ajenos que encuentra en el directorio del
   tablero
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-09-13 23:50'
-updated_date: '2026-09-14 07:12'
+updated_date: '2026-09-14 07:21'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -52,11 +52,11 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un fichero sin versionar bajo .backlog que ninguna operacion del tablero produjo no entra en el commit de sincronizacion
-- [ ] #2 No hay regresion: una tarea nueva, un milestone nuevo y un cambio de estado se siguen commiteando igual que hoy
-- [ ] #3 El comportamiento ante un fichero ajeno es explicito y queda registrado en el log; nunca se commitea en silencio, y la PR justifica si se ignora o se falla
-- [ ] #4 Existe un test que reproduce el incidente: con un fichero ajeno presente bajo .backlog, el commit generado no lo incluye
-- [ ] #5 maintenance.ts aplica el mismo criterio que dispatch.ts: no queda ningun 'git add .backlog' sin filtrar en scripts/backlog/
+- [x] #1 Un fichero sin versionar bajo .backlog que ninguna operacion del tablero produjo no entra en el commit de sincronizacion
+- [x] #2 No hay regresion: una tarea nueva, un milestone nuevo y un cambio de estado se siguen commiteando igual que hoy
+- [x] #3 El comportamiento ante un fichero ajeno es explicito y queda registrado en el log; nunca se commitea en silencio, y la PR justifica si se ignora o se falla
+- [x] #4 Existe un test que reproduce el incidente: con un fichero ajeno presente bajo .backlog, el commit generado no lo incluye
+- [x] #5 maintenance.ts aplica el mismo criterio que dispatch.ts: no queda ningun 'git add .backlog' sin filtrar en scripts/backlog/
 <!-- AC:END -->
 
 ## Definition of Done
@@ -72,6 +72,24 @@ Files to touch:
 <!-- SECTION:PLAN:BEGIN -->
 Filtrar el commit de sincronizacion del tablero: capturar en dispatch.ts:runPass, ANTES de cualquier mutacion del pase, el listado de paths bajo .backlog ya sucios via 'git status --porcelain -- .backlog' (nueva funcion exportada parseBacklogStatusPorcelain + readBacklogStatusPorcelain, reutilizada tambien por hasPendingBacklogChanges). Ese listado se pasa como preExistingBacklogPaths a realGit(). commitBacklogChanges compara el estado ACTUAL (tras las mutaciones del pase) contra esa base: los paths nuevos se anaden con 'git add -- <paths>' y se commitean; los paths ya sucios antes del pase (ajenos) se EXCLUYEN, se loguean por consola (nunca en silencio) y si no queda ningun path propio no se ejecuta git add/commit. Decision de diseno: ignorar+loguear, no fallar el pase, porque un fichero suelto no debe parar el tablero completo. maintenance.ts no cambia codigo (su unico 'git add .backlog' es el mismo realGit compartido); solo se actualiza su JSDoc para reflejar el nuevo comportamiento filtrado. TDD: nuevo test en dispatch.test.ts que reproduce el incidente (fichero ajeno presente -> excluido del commit) y test de no-regresion (fichero nuevo del tablero -> se sigue commiteando). Gate: pnpm test:backlog + code-review con checklist de conformidad contra la peticion original.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Reintento (intento 2), implementación heredada intacta del intento 1. pnpm test:backlog: 1390/1390 pass, 0 fail.
+
+AC#1 (fichero ajeno excluido del commit): dispatch.ts commitBacklogChanges() (líneas 837-871) filtra current.filter(p => !isBoardManagedBacklogPath(p)) antes de construir addTargets; solo dirtyStructural + dirtyOwnDocs entran en git add/commit. Test: dispatch.test.ts:2138 'excludes a docs/ folder with no ID prefix, keeping only the board's own output' y :2197 (directorio no rastreado colapsado en una línea, D3) y :2222 'never calls run at all when every dirty path is foreign'.
+
+AC#2 (sin regresión): dispatch.test.ts:2120 'still commits every structural entry that is dirty, with no foreign path involved' (tarea+milestone nuevos) y :2175 'adds ID-prefixed docs/ entries (doc-N and t-N) while excluding an unprefixed one'.
+
+AC#3 (explícito, nunca silencioso): dispatch.ts:844-848 console.error con el conteo y la lista de paths excluidos, ANTES de decidir si hay algo propio que commitear. Test: dispatch.test.ts:2234 'logs the excluded foreign path(s) via console.error'. Decisión de diseño (ya en el plan y en el comentario del código): ignorar+loguear, nunca fallar el pase — un fichero suelto bajo .backlog no debe parar el tablero entero; fallar convertiría cualquier residuo ajeno en un incidente que bloquea todo despacho.
+
+AC#4 (reproduce el incidente real): dispatch.test.ts:2138-2170 reconstruye el incidente del 2026-09-14 exacto — README.md + Excel_datos_anonimizado_avvale.xlsx bajo .backlog/docs/biller-dataset/ (sin prefijo de ID) junto a un M .backlog/tasks/t-74.md legítimo; el test comprueba que ningún argumento de ninguna llamada a git contiene los paths ajenos.
+
+AC#5 (maintenance.ts sin duplicar el patrón): grep sobre scripts/backlog/ confirma que 'git add .backlog' sin filtrar solo aparece en un texto de error simulado (dispatch.test.ts:3027), nunca en código real. maintenance.ts no ejecuta git add propio: consume MaintenanceGit.commitBacklogChanges (interfaz en maintenance.ts:205-214, JSDoc actualizado con la referencia a T-78) implementada una sola vez en dispatch.ts:realGit(). El espejo del generador (packages/cli/src/templates/monorepo/scripts/backlog/{dispatch,maintenance}.ts) es idéntico byte a byte al original (diff vacío) — no requiere resync.
+
+Decisión de diseño global: el filtro es ESTRUCTURAL (isBoardManagedBacklogPath juzga qué ES un path por su forma: tasks/milestones/archive/completed/config.yml o docs/ con prefijo doc-N|t-N|m-N), no TEMPORAL (nunca compara contra el estado sucio antes del pase). Un primer diseño temporal se descartó porque .backlog/config.yml tiene auto_commit:false, así que una escritura legítima interactiva/MCP queda sucia hasta un pase POSTERIOR del despachador, y un filtro temporal la habría excluido para siempre en silencio (ver comentario en dispatch.test.ts:2087-2092).
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
@@ -109,5 +127,14 @@ Verificado antes de borrar: ningún código los referencia (solo un comentario e
 Base del reintento: `task/T-78` a 5426008a8, con la implementación del intento 1 intacta (dispatch.ts, maintenance.ts, dispatch.test.ts; 848 líneas). El propio intento midió `pnpm test:backlog` en 1390/1390 tras el rediseño; no se ha vuelto a ejecutar la suite en esta limpieza, y el cierre la ejecuta de todos modos.
 
 Pendiente para el reintento: marcar los 5 criterios de aceptación con evidencia y justificar en la PR la decisión de diseño (ignorar+loguear frente a fallar el pase).
+---
+
+created: 2026-09-14 07:21
+---
+scope-check-failed
+Ficheros fuera del alcance declarado: packages/cli/src/templates/monorepo/scripts/backlog/dispatch.test.ts, packages/cli/src/templates/monorepo/scripts/backlog/dispatch.ts, packages/cli/src/templates/monorepo/scripts/backlog/maintenance.ts
+Rama: task/T-78
+Log: .backlog/.dispatch/T-78/intento-2/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 ---
 <!-- COMMENTS:END -->
