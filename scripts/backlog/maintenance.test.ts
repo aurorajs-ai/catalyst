@@ -114,6 +114,8 @@ function makeCollaborators(input: {
   isPrMerged?: (branch: string) => boolean;
   prState?: (branch: string) => string | null;
   mergedState?: (branch: string) => 'merged' | 'not-merged' | 'unknown';
+  /** T-68 latest: `taskId`'s branch -> its PR number, for the «Registro de ejecución» block's `Fuente` on a never-dispatched (`attempts: 0`) task. Defaults to unwired (`undefined`), which reads as a failed read. */
+  prNumber?: (branch: string) => number | null;
   hasPendingBacklogChanges?: boolean;
   saveWipAndPush?: (branch: string) => { pushSucceeded: boolean };
   commitBacklogChanges?: (message: string) => void;
@@ -194,6 +196,7 @@ function makeCollaborators(input: {
       // (T-20 point 4, 2026-09-11), so every real `gh` collaborator answers it; a test silent on
       // this feature should see a normal answer rather than have to think about it.
       mergedState: input.mergedState ?? (() => 'not-merged'),
+      prNumber: input.prNumber,
     },
     backlog: {
       setStatus: (id, status, comment) => {
@@ -593,6 +596,48 @@ describe('runMaintenance — the «Registro de ejecución» block at the Done tr
     // would wrongly say 1: a needs-guidance retry is not a correction round).
     assert.match(notes, /\*\*Rondas de corrección:\*\* 0 — revisor: code-review/);
     assert.match(notes, /\*\*Intervenciones humanas:\*\* 1 — tipo: respuesta a Blocked/);
+  });
+
+  // ── T-68 latest: a merged-PR task never dispatched at all (attempts: 0) is a SUPERVISADA task —
+  // the Worktree Gate forces even an interactive session onto `task/T-nn`, so step 3 closes it out
+  // exactly like a headless one the instant its PR merges. ────────────────────────────────────────
+
+  it('a never-dispatched (attempts: 0) merged-PR task gets the supervisada block, with its PR number as Fuente', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS, attempts: 0 })],
+      isPrMerged: (branch) => branch === 'task/T-3',
+      prNumber: (branch) => (branch === 'task/T-3' ? 188 : null),
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.movedToDone, ['T-3']);
+    const notes = collaborators.notesFor('T-3') ?? '';
+    assert.match(notes, /\*\*Modo:\*\* supervisada — desconocido/);
+    assert.match(notes, /\*\*Intervenciones humanas:\*\* desconocido — tipo: desconocido/);
+    assert.match(notes, /\*\*Fuente:\*\* PR #188/);
+  });
+
+  it('a never-dispatched task whose notes ALREADY carry the heading (orchestrator-written) gets no append', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS, attempts: 0 })],
+      isPrMerged: (branch) => branch === 'task/T-3',
+      prNumber: () => 188,
+      // The orchestrator (a person, in the supervisada session itself) already appended its OWN
+      // block by hand before the reconciler's next pass ever sees the merged PR.
+      notesBefore: {
+        'T-3': 'Some earlier note.\n\n## Registro de ejecución\n\n- **Modo:** supervisada — el humano lo escribió',
+      },
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.movedToDone, ['T-3'], 'the task still reaches Done on its own merit');
+    assert.deepEqual(collaborators.appendedNotes(), []);
   });
 
   it('never appends the block for step 3b\'s revert — that moves a task AWAY from Done', () => {
