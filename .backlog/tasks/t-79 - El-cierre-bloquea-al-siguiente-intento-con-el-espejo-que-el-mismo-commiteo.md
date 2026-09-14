@@ -1,10 +1,10 @@
 ---
 id: T-79
 title: El cierre bloquea al siguiente intento con el espejo que el mismo commiteo
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-14 07:41'
-updated_date: '2026-09-14 07:43'
+updated_date: '2026-09-14 08:17'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -71,3 +71,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-14 08:17
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
