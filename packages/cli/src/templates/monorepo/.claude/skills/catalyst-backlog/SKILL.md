@@ -6,7 +6,8 @@ description: >
   field mapping from a triage decision to `backlog` CLI flags, the PRD planning loop, subtask
   rules, and how to release a `Blocked`
   task. Trigger: creating a task for a Medium/Complex request, queueing or releasing a task,
-  planning a PRD, or ANY mention of backlog, Queued, Blocked, dispatcher, encolar, PRD, subtarea,
+  planning a PRD, writing the «Registro de ejecución» block when a task moves to `Done`, or ANY
+  mention of backlog, Queued, Blocked, dispatcher, encolar, PRD, subtarea,
   milestone, `tier:` or `lane:` — even if the user only says "encola esto" or "por qué está bloqueada T-12".
   The bare words "task"/"tarea" are deliberately NOT triggers: they appear in almost every prompt in
   this repo, so a trigger on them fires always and therefore says nothing.
@@ -35,6 +36,7 @@ metadata:
     - milestone
     - 'tier:'
     - 'lane:'
+    - Registro de ejecución
 ---
 
 ## When to Use
@@ -45,6 +47,7 @@ metadata:
 - Planning a PRD: a request larger than one change, decomposed into pieces.
 - Creating subtasks under a decomposed Complex task.
 - Releasing a `Blocked` task after answering its question.
+- Closing a task: the «Registro de ejecución» block goes into its notes at the `Done` transition.
 
 Two worker-facing files live beside this one, both passed by the dispatcher via
 `--append-system-prompt-file`, and neither is for the orchestrator that creates tasks:
@@ -583,6 +586,75 @@ dispatcher snapshots the board at launch, and the close's `board-check` step re-
 compares it against that snapshot before trusting anything else — a mismatch diverts the attempt
 (`board-check-failed`) rather than letting it proceed against a contract the worker never saw.
 
+## 12. The «Registro de ejecución» block at close
+
+Every task carries, in its notes, a fixed-field record of HOW its execution went, appended when it
+moves to `Done`. The purpose is not narrative. Phase 0 of the supervisor PRD (`.backlog/docs/doc-6`)
+AGGREGATES these records to derive the headless/supervisada rule, so every field is written to be
+counted, not to be read.
+
+The block is IDENTICAL on both paths — only the author changes:
+
+| Path | Who writes it | Where the data comes from |
+| --- | --- | --- |
+| headless | the dispatcher's close (`scripts/backlog/close.ts`) | `.backlog/.dispatch/<id>/intento-N` and the PR |
+| supervisada | the orchestrator, at the `Done` transition | the session itself and the PR |
+
+### 12.1 The template
+
+Prose in this skill is English; the block itself is **Spanish**, like every task and PR on this
+board. Copy it verbatim — the PRD's §6 holds the same template, and the two must not drift.
+
+```markdown
+## Registro de ejecución
+
+- **Modo:** headless | supervisada — <motivo de la elección>
+- **Resultado del intento 1:** Done | reintento | Blocked (<causa>)
+- **Rondas de corrección:** <número> — revisor: code-review | judgment-day | supervisor | humano | ninguno
+- **Arreglos posteriores al merge:** <PR que referencian la tarea tras su merge> | ninguno conocido al cierre
+- **Intervenciones humanas:** <número> — tipo: respuesta a Blocked | corrección de triaje | rescate de rama | otra | ninguna
+- **Fallos de entorno:** cuota | LM Studio | red | ninguno
+- **Tiempo de ciclo:** <Queued → Done, p. ej. 4h 12m (2026-09-13 20:06 → 2026-09-14 00:18)>
+- **Fuente:** <.backlog/.dispatch/T-nn/intento-N | PR #nnn | sin evidencia>
+```
+
+### 12.2 Five rules that make it countable
+
+1. **Eight fields, always all eight, always in this order.** A missing line is a parse failure, not
+   an empty value. A reader that has to guess whether a field is absent or zero cannot aggregate.
+2. **One field per LINE, never wrapped.** The aggregation that reads these is a one-line parser, and
+   a wrapped value hides everything after the first line from it — the same constraint that already
+   bites the OpenSpec and business-rules parsers.
+3. **The three "empty" values are NOT interchangeable.** This is the rule that protects the
+   aggregate; confusing them manufactures data that was never measured:
+
+   | Value | Meaning | Example |
+   | --- | --- | --- |
+   | `ninguno` / `ninguna` | Measured. It did not happen. | `**Fallos de entorno:** ninguno` |
+   | `desconocido` | No data exists. Never estimate one. | `**Tiempo de ciclo:** desconocido` |
+   | `sin evidencia` | `Fuente` only: no attempt directory and no PR. | `**Fuente:** sin evidencia` |
+
+4. **Two fields have a known limit at close time. Do not let them invent a value.**
+   - `Arreglos posteriores al merge` cannot be known when the task closes: those PRs do not exist
+     yet. Write `ninguno conocido al cierre`. A later PR that references the task updates the line.
+   - `Tiempo de ciclo` needs two stamps, and today nothing records a status transition. Backlog.md's
+     `onStatusChange` does receive `OLD_STATUS` and `NEW_STATUS` (`.backlog/config.yml` routes that
+     event to the dispatcher, and `scripts/backlog/entry.ts` acts only on `→ Queued`), but no stamp
+     file survives it, and the task front matter carries only `created_date` and `updated_date`. So
+     the field is `desconocido` unless the attempt directory dates both ends.
+5. **`Fallos de entorno` stays separate from the task's own fitness.** A quota cut, an LM Studio
+   health failure or a network drop says nothing about whether the task suited the lane. Merging the
+   two is what makes the headless/supervisada decision ambiguous in the first place.
+
+### 12.3 How it is written
+
+The block goes in with `--append-notes` at the `Done` transition — notes stay open after the scope
+freeze of section 11, so this is the one field the close may still write.
+
+The `## Registro de ejecución` heading is the sentinel: it is written ONCE per task. A maintenance
+pass that finds the heading already present leaves the notes alone rather than appending a second
+copy.
+
 ## Commands
 
 ```bash
@@ -638,4 +710,20 @@ for f in .backlog/tasks/*.md; do grep -q '^milestone:' "$f" || grep -m1 '^id:' "
 # Release a Blocked task: read the comment, answer it, then re-queue on the same branch
 backlog task view T-42 --plain
 backlog task edit T-42 --comment "Corrected tier to Medium per the worker's proposal." -s Queued
+
+# Close a task: append the «Registro de ejecución» block (section 12) in the SAME edit that
+# moves it to Done, so no close can forget it. Quoted heredoc: the block has backticks and «».
+backlog task edit T-42 -s Done --append-notes "$(cat <<'REGISTRO'
+## Registro de ejecución
+
+- **Modo:** supervisada — toca `.claude/`, que ningún carril del despachador puede escribir
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: ninguno
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #181
+REGISTRO
+)"
 ```
