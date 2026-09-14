@@ -1,10 +1,10 @@
 ---
 id: T-84
 title: Maquetar el formulario de cargo puntual desde el esquema
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-14 11:37'
-updated_date: '2026-09-14 12:18'
+updated_date: '2026-09-14 12:33'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -92,6 +92,17 @@ AC6: reconciliación .origin siguiendo catalyst-cli/references/origin-conciliati
 Verificación: pnpm --filter aurora-front test -> 169 archivos, 1930 tests, todos en verde (dos ejecuciones, antes y después del segundo regen). Revisión en contexto limpio con checklist de conformidad: 6/6 criterios CUMPLE, 0 defectos. No se toca superficie de seguridad (sin auth/iam/secrets/endpoints/uploads/queries/crypto) -> no aplica /security-review.
 
 Nota fuera de alcance (no bloqueante, no tocado: Solution mode no toca packages/cli/): cliter/biller/.locks/front/charge.lock.json guarda el hash de integridad de la propuesta fresca del generador (incluyendo el hunk `transportMode` rechazado), no el del fichero final tras la reconciliación a mano. Es un comportamiento existente del generador (actualiza el lock aunque escriba en .origin en vez de sobre el fichero), no algo introducido por esta tarea. Efecto: el próximo regen de este módulo volverá a proponer un .origin con los mismos hunks (b) y (c) ya vistos, que se rechazan de nuevo con el mismo criterio.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-84/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -100,5 +111,10 @@ Nota fuera de alcance (no bloqueante, no tocado: Solution mode no toca packages/
 created: 2026-09-14 12:18
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/197
+---
+
+created: 2026-09-14 12:33
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
