@@ -25,6 +25,7 @@ import { buildPivotSchema } from '../domain/model.js';
 import {
   getEnumProperties,
   getManyToManyRelationshipProperties,
+  getTenantProperty,
   getValueObjectsProperties,
   hasI18nProperties,
   isOperationExcluded,
@@ -122,6 +123,98 @@ export function validateMaskedPropertyNotEmbeddedI18n(
   );
 }
 
+/**
+ * add-tenant-scope-decorators, design D8: a `hasTenant: true` module whose
+ * schema declares no tenant property (`tenantId` or `tenantIds`, matched by
+ * {@link getTenantProperty}) would otherwise emit `@TenantConstraint()` /
+ * `@TenantPolicy()` with no column to scope by — a filter over a column the
+ * aggregate does not have, which is a runtime failure at best and a silently
+ * unscoped read at worst. Fail-fast, schema-first, same shape as
+ * `validateMaskedPropertyGetRawExclusion` above: a pure function over the
+ * schema, called FIRST in `generateBackModule`, so no file is written for an
+ * offending aggregate.
+ */
+export function validateTenantPropertyExists(
+  schema: import('../domain/model.js').ModuleDefinitionSchema,
+): void {
+  if (!schema.hasTenant) return;
+  if (getTenantProperty(schema.aggregateProperties ?? [])) return;
+
+  throw new Error(
+    `[tenant-property-missing ERROR] ${schema.boundedContextName}/${schema.moduleName} declares hasTenant: true but no tenant property was found (looked for 'tenantId' then 'tenantIds'). Add one of those properties to the aggregate, or set hasTenant: false, and regenerate.`,
+  );
+}
+
+/**
+ * add-tenant-scope-decorators, item A (extended by the upsert follow-up):
+ * some operations have NO `constraint` argument in their generated signature,
+ * so `@TenantConstraint()` has nothing to act on. `get-raw`'s signature is
+ * `(account?, sql, timezone)` — phase 6 stripped its tenant plumbing entirely,
+ * leaving a completely unscoped raw-SQL read. `upsert`'s signature carries
+ * `@TenantPolicy()` over the incoming payload but no `constraint` slot for
+ * the row the payload's key resolves to — a payload with a correct tenant
+ * value can still take over an existing row that belongs to another tenant,
+ * because nothing scopes the lookup itself. Both are silently unscoped in a
+ * `hasTenant: true` module that forgets to exclude them.
+ *
+ * {@link TENANT_OPERATIONS_WITHOUT_CONSTRAINT} is the complete list of such
+ * operations — the underlying reason ("no `constraint` argument to attach
+ * `@TenantConstraint()` to") is what puts an operation on it, not the two
+ * names themselves. A future operation with the same shape is one more entry
+ * here, not a new validator.
+ *
+ * Mirrors `validateMaskedPropertyGetRawExclusion` exactly (same underlying
+ * defect class: an operation bypasses a per-request enforcement mechanism
+ * that every other operation carries): a pure function over the schema,
+ * called FIRST in `generateBackModule`, so no file is written for an
+ * offending aggregate. Deliberately does NOT re-validate that the tenant
+ * property exists — {@link validateTenantPropertyExists} already aborts that
+ * case, and duplicating the check here would just produce two errors for one
+ * cause.
+ */
+const TENANT_OPERATIONS_WITHOUT_CONSTRAINT = ['getRaw', 'upsert'] as const;
+
+export function validateTenantAwareNoConstraintOperationsExclusion(
+  schema: import('../domain/model.js').ModuleDefinitionSchema,
+): void {
+  if (!schema.hasTenant) return;
+
+  const tenantProperty = getTenantProperty(schema.aggregateProperties ?? []);
+  if (!tenantProperty) return;
+
+  for (const operation of TENANT_OPERATIONS_WITHOUT_CONSTRAINT) {
+    if (isOperationExcluded(schema, operation)) continue;
+
+    throw new Error(
+      `[tenant-no-constraint-operation ERROR] ${schema.boundedContextName}/${schema.moduleName} declares hasTenant: true (tenant column '${tenantProperty.name}') and does not exclude '${operation}'. '${operation}'s generated signature carries no 'constraint' argument, so @TenantConstraint() has nothing to scope it with — the endpoint would operate completely unscoped by tenant. Add '${operation}' to the aggregate's excludedOperations in *.aurora.yaml, or drop hasTenant, and regenerate.`,
+    );
+  }
+}
+
+/**
+ * Judgment-day round 1 (WARNING, both judges agreed): `hasTenant: true` unconditionally emits
+ * `@CurrentAccount() account: IamAccount` on every write/read vertical (see the create resolver
+ * template) with no `@Auth(...)` guard to populate `request.user` when `hasOAuth: false` — there
+ * is no global `APP_GUARD` in `backend/src` to fall back on. Every request to every endpoint of
+ * such a module then hits `resolveTenantScopedAccount`'s "no principal" branch and throws
+ * `TenantScopeMisconfiguredError` (500), unconditionally: the module is generated cleanly but is
+ * unusable end to end.
+ *
+ * Mirrors `validateTenantPropertyExists` exactly (same underlying defect class: `hasTenant: true`
+ * declared without a precondition the mechanism actually needs): a pure function over the schema,
+ * called FIRST in `generateBackModule`, so no file is written for an offending aggregate.
+ */
+export function validateTenantRequiresOAuth(
+  schema: import('../domain/model.js').ModuleDefinitionSchema,
+): void {
+  if (!schema.hasTenant) return;
+  if (schema.hasOAuth) return;
+
+  throw new Error(
+    `[tenant-requires-oauth ERROR] ${schema.boundedContextName}/${schema.moduleName} declares hasTenant: true but hasOAuth: false. Every tenant-scoped endpoint emits @CurrentAccount() with no @Auth(...) guard to populate it when hasOAuth is false, and this project wires no global APP_GUARD — every request would throw TenantScopeMisconfiguredError (500). Set hasOAuth: true, or drop hasTenant, and regenerate.`,
+  );
+}
+
 export async function generateBackModule(
   ctx: GenerationContext,
   options: { hasTestingFiles?: boolean } = {},
@@ -138,6 +231,23 @@ export async function generateBackModule(
   // strategy. Same hoisting rationale as 0 above.
   validateMaskedPropertyNotEmbeddedI18n(schema);
 
+  // 0a-2. add-tenant-scope-decorators, design D8: same hoisting rationale —
+  // a hasTenant: true module with no tenant property aborts before anything
+  // is written.
+  validateTenantPropertyExists(schema);
+
+  // 0a-3. add-tenant-scope-decorators, item A (extended for upsert): same
+  // hoisting rationale — a hasTenant: true module that does not exclude one
+  // of TENANT_OPERATIONS_WITHOUT_CONSTRAINT (getRaw, upsert) aborts before
+  // anything is written (neither operation's signature has a constraint
+  // argument for @TenantConstraint() to scope).
+  validateTenantAwareNoConstraintOperationsExclusion(schema);
+
+  // 0a-4. Judgment-day round 1 (WARNING, both judges): a hasTenant: true
+  // module with hasOAuth: false emits @CurrentAccount() with no @Auth(...)
+  // guard to populate it — every request would 500. Same hoisting rationale.
+  validateTenantRequiresOAuth(schema);
+
   // 0b. Judgment Day round 1 (SECURITY MEDIUM): the guards above only
   // checked `ctx.schema`. `generateAppPivotFiles`/`generateApiPivotFiles`
   // emit a FULL module from `buildPivotSchema(pivot)` — its own
@@ -152,6 +262,9 @@ export async function generateBackModule(
       const pivotSchema = buildPivotSchema(property.relationship.pivot);
       validateMaskedPropertyGetRawExclusion(pivotSchema);
       validateMaskedPropertyNotEmbeddedI18n(pivotSchema);
+      validateTenantPropertyExists(pivotSchema);
+      validateTenantAwareNoConstraintOperationsExclusion(pivotSchema);
+      validateTenantRequiresOAuth(pivotSchema);
     }
   }
 

@@ -41,9 +41,10 @@ method. The guesses are conservative but frequently wrong for the real operation
 
 Tenancy and auditing branches the CLI also emits conditionally:
 
-- `hasTenant: true` → the handler, resolver, and controller receive `account: IamAccountResponse` as
-  the first argument; the resolver/controller carry `@TenantPolicy()` (mutation) or
-  `@TenantConstraint()` (query).
+- `hasTenant: true` → the handler, resolver, and controller receive `account: IamAccount` (from
+  `@api/graphql`), positioned per the decorator's own signature: first for a query (`@TenantConstraint()`
+  puts `account` before `queryStatement`/`constraint`), after the payload for a mutation
+  (`@TenantPolicy()` is payload-first); the resolver/controller carry the matching decorator.
 - `hasAuditing: true` and mutation → the resolver/controller add
   `@Auditing() auditing?: AuditingMeta` and forward it as `repositoryOptions: { auditing }` into the
   handler meta.

@@ -29,7 +29,7 @@
   ];
 _%>
 <% if (it.schema.hasTenant) { -%>
-<%_ importsArray.push({ items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` }); _%>
+<%_ importsArray.push({ items: 'IamAccount', path: '@api/graphql' }); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
@@ -45,7 +45,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
   @Format(<%= it.schema.aggregateName %>FieldSchema)
   async main(
     <% if (it.schema.hasTenant) { -%>
-    account: IamAccountResponse,
+    account: IamAccount,
     <% } -%>
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
