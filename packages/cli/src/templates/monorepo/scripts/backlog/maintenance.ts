@@ -205,12 +205,7 @@ export interface SaveWipResult {
 export interface MaintenanceGit {
   /** `git status --porcelain -- .backlog` in the main checkout, collapsed to a boolean. */
   hasPendingBacklogChanges(): boolean;
-  /**
-   * `git add` of only the `.backlog` paths that belong to Backlog.md's own managed schema
-   * (tasks/milestones/archive/completed/config.yml, or an ID-prefixed `docs/` entry), then `git
-   * commit` — a dirty path outside that schema is excluded and logged (T-78), never silently
-   * swallowed nor blindly included alongside the board's own output.
-   */
+  /** `git add .backlog && git commit -m <message>` in the main checkout. */
   commitBacklogChanges(message: string): void;
   /** WIP-commits and pushes the worker's current changes on `branch` (manual-cancellation save). */
   saveWipAndPush(branch: string): SaveWipResult;
