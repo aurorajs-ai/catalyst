@@ -29,7 +29,7 @@
     "@anthropic-ai/sdk": "^0.111.0",
     "@apollo/server": "^5.4.0",
     "@as-integrations/express5": "^1.1.2",
-    "@aurorajs.dev/core-back": "^2.4.0",
+    "@aurorajs.dev/core-back": "^2.5.0",
     "@azure/storage-blob": "^12.27.0",
     "@nestjs-modules/mailer": "^2.3.7",
     "@nestjs/apollo": "^13.2.4",

@@ -81,11 +81,11 @@ async function editPackageJson() {
   // package, so this must name the first MINOR that carries every core-back symbol
   // the copied sources reference. Raised per feature, at its source.
   //
-  // 2.4.0 — the createOnly + operation-aware sanitizeRecord option
+  // 2.5.0 — the createOnly + operation-aware sanitizeRecord option
   // (add-create-only-property-semantics, design D10). A generated update handler on an
   // aggregate declaring `createOnly` emits `@ApplySchema({ schema, operation: 'update' })`,
-  // an option that does not exist before 2.4.0, so a scaffold on the previous floor installed
-  // a core-back that could not type-check it.
+  // an option that does not exist before 2.5.0: 2.4.0 was published without this feature, so a
+  // floor of ^2.4.0 would install a runtime that cannot type-check the generated update handlers.
   // (2.3.0 was the previous floor: the masked-property query guard
   // (guard-masked-properties-in-query-dsl). The mirrored `app.module.ts` passes
   // `maskedPropertySchemas` to `CoreModule.forRoot()` and the mirrored o-auth revoke/refresh
@@ -94,7 +94,7 @@ async function editPackageJson() {
   // 2.2.0 was the floor before that: the first release whose FieldSchema accepts `readonly`,
   // which every generated *.field-schema.ts emits. Still satisfied — a caret floor only moves
   // forward.)
-  pkg.dependencies['@aurorajs.dev/core-back'] = '^2.4.0';
+  pkg.dependencies['@aurorajs.dev/core-back'] = '^2.5.0';
 
   // remove auth-related dependencies
   delete pkg.dependencies['@bull-board/api'];

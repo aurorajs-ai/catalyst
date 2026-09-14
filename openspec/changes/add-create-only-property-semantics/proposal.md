@@ -255,16 +255,16 @@ No `blocking` rule is VIOLATED — no halt.
     `createOnly` field is genuinely required at create time).
   - Tests: `packages/cli/test/codegen/{backend,frontend}/` and `test/generator/domain/`. Runner
     `pnpm cli:test`. TDD mandatory.
-- **`packages/core-back` (published as `@aurorajs.dev/core-back`, currently `2.3.0` → `2.4.0`).**
+- **`packages/core-back` (published as `@aurorajs.dev/core-back`, currently `2.4.0` → `2.5.0`).**
   Public surface, additive: `shared/type-handler.types.ts` (`FieldSchemaScalar.readOnly?`,
   `.createOnly?`, `readonly?` kept as `@deprecated`, plus the rejection-message helper for the
   update case), `functions/sanitize-record.function.ts:86` (effective-value read + operation gate),
   `decorators/sanitize.decorator.ts` and `decorators/apply-schema.decorator.ts` (the `operation`
   option), and `modules/type-handlers/TYPE-HANDLERS.md`. Runner `pnpm core:test`.
   `packages/cli/src/templates/backend/application/package.json:32` raises its declared floor from
-  `^2.3.0` to `^2.4.0`.
+  `^2.4.0` to `^2.5.0`.
   **RELEASE ACTION FOR THE USER, NOT FOR THIS CHANGE**: raising that floor is only a valid contract
-  once `@aurorajs.dev/core-back@2.4.0` is actually published. Until then a freshly scaffolded
+  once `@aurorajs.dev/core-back@2.5.0` is actually published. Until then a freshly scaffolded
   project cannot resolve the dependency.
 - **This repo's schemas**: 33 `readonly:` occurrences across `cliter/**/*.aurora.yaml` renamed to
   `readOnly:`.
