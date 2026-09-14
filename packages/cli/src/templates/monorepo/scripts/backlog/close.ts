@@ -35,6 +35,10 @@ import {
   SLOT_EXECUTED_PATHS,
   taskBaseBranch,
 } from './guards.js';
+import { STREAM_OUTCOME } from './render.js';
+// Type-only on `reviewer.ts`'s own side (`import type { MechanicalStepResult } from './close.js'`),
+// so this value import creates no runtime cycle — see this section's own header comment.
+import { REVIEWER_VERDICT } from './reviewer.js';
 import {
   ACCEPTANCE_CRITERIA_HEADING,
   DEFINITION_OF_DONE_HEADING,
@@ -1883,6 +1887,140 @@ export function formatBlockComment(details: BlockDetails): string {
     : '';
 
   return sanitizeCommentBody([head, question, pointers, forbidden, softList, action].join(''));
+}
+
+// ── The «Registro de ejecución» block (T-68; `catalyst-backlog/SKILL.md` §12) ────────────────
+//
+// Every task carries, once, an eight-field record of how its headless dispatch went, appended to
+// its notes at the `Done` transition. `close.ts`'s own `planClose`/`executeClose` never set `Done`
+// (this module never does) — `maintenance.ts` does, from TWO places: step 3 (a leaf task, merged PR
+// -> `Done`) and `recomputeParent` (a parent whose children are all `Done` and whose own PR merged —
+// §12 says "every task", a parent included). Both gather the raw facts (`Task.attempts`, each
+// attempt's classified stream outcome, each attempt's `review.md` verdict, the current notes text
+// scoped to the notes section for the idempotence check) and hand them here. Composing the block
+// from those facts is PURE, exactly like `planClose` above — `close.test.ts` asserts it directly,
+// with no filesystem or `backlog` CLI involved.
+//
+// §12.2 rule 3's three "empty" values are NOT interchangeable, and this is where that distinction
+// is enforced: `desconocido` marks a field this function had no real signal for; `ninguno`/`ninguna`
+// is reserved for a field it actually measured and found absent. An LM Studio or network failure is
+// real but structurally untraceable by the time this runs — `entry.ts`'s `onLocalModelMissing`
+// writes only a `Blocked` COMMENT (never a file under `.backlog/.dispatch/`), and that comment is
+// routinely overwritten by every later transition — so "Fallos de entorno" can positively detect
+// only a budget cutoff (`STREAM_OUTCOME.BUDGET`) and reads `desconocido`, never `ninguno`, when it
+// finds none: this measures ONE of three possible causes, not all three.
+
+export const EXECUTION_RECORD_HEADING = '## Registro de ejecución';
+
+/**
+ * A WHOLE LINE, not a substring: `notes.includes(EXECUTION_RECORD_HEADING)` also matched a report
+ * that merely MENTIONS the heading in prose ("texto ## Registro de ejecución aquí"), which is real
+ * text a worker's own notes can legitimately contain. `EXECUTION_RECORD_HEADING` carries no regex
+ * metacharacter (`#` and letters only), so it is safe to anchor directly.
+ */
+const EXECUTION_RECORD_HEADING_LINE = new RegExp(`^${EXECUTION_RECORD_HEADING}$`, 'm');
+
+/**
+ * §12.3's sentinel: `true` once `notes` already carries the heading on its OWN line — the
+ * maintenance pass's own idempotence check. `notes` must already be scoped to the notes SECTION
+ * (`task-view.ts`'s `notesRegion`) by the caller: this function has no way to tell a heading
+ * legitimately written in the notes apart from one that merely appears in the description or a
+ * comment the CLI's `--plain` view happens to also carry.
+ */
+export function hasExecutionRecordBlock(notes: string | null | undefined): boolean {
+  return typeof notes === 'string' && EXECUTION_RECORD_HEADING_LINE.test(notes);
+}
+
+const UNKNOWN_FIELD = 'desconocido';
+const POST_MERGE_FIXES_AT_CLOSE = 'ninguno conocido al cierre';
+// §12.2 rule 4: no status-transition timestamp survives anywhere today (the task front matter
+// keeps only `created_date`/`updated_date`, and Backlog.md's `onStatusChange` payload is gone the
+// instant the callback returns) — `desconocido` unconditionally, rather than an attempt directory's
+// own mtime, which shifts every time ANY file inside it is written and would silently misreport the
+// exact window it claims to measure.
+const CYCLE_TIME_UNKNOWN = UNKNOWN_FIELD;
+
+export interface ExecutionRecordInput {
+  /** The task's `lane:` label at close time — decides the "Modo" motivo. */
+  lane: Lane | undefined;
+  /** `Task.attempts` — the number of `intento-N` directories this task's dispatch record holds. */
+  attempts: number;
+  /**
+   * Each attempt's classified terminal outcome (`render.ts`'s `StreamOutcome`), attempt 1 first,
+   * `null` where the stream could not be read. Shorter than `attempts` — or entirely empty — when
+   * the caller could not read every attempt; a missing entry reads as "unknown", never as success.
+   */
+  attemptOutcomes: readonly (string | null)[];
+  /**
+   * Each attempt's `review.md` verdict (`reviewer.ts`'s `ReviewerVerdict`, parsed by
+   * `parseReviewerVerdict` — reused, never reimplemented), attempt 1 first, `null` where the
+   * attempt has no `review.md` at all. Only the local lane's close ever runs the reviewer, so this
+   * is empty (or all-`null`) for every frontier-lane task — its own worker runs whatever gates it
+   * runs, invisible to the dispatcher, and "Rondas de corrección"/"revisor" must say so honestly
+   * (`desconocido`) rather than guess from the lane label, which a quota cutoff or a crash makes
+   * wrong (a retry with no review at all is not a correction ROUND).
+   */
+  reviewVerdicts: readonly (string | null)[];
+  /** `.backlog/.dispatch/<id>/intento-<N>` of the LAST attempt, or `null` with no attempt at all. */
+  sourcePath: string | null;
+}
+
+/**
+ * "Rondas de corrección" + its "revisor", from MEASURED `review.md` data only (§12.2 rule 3) — never
+ * from the retry count (a quota cutoff or a crash retries with no review at all) or from the lane
+ * label (the frontier lane's close never runs a reviewer the dispatcher can see). `desconocido` for
+ * BOTH halves when no attempt has a `review.md` at all — there is nothing to count.
+ */
+function correctionRounds(verdicts: readonly (string | null)[]): { rounds: string; revisor: string } {
+  if (!verdicts.some((verdict) => verdict !== null)) {
+    return { rounds: UNKNOWN_FIELD, revisor: UNKNOWN_FIELD };
+  }
+  const failCount = verdicts.filter((verdict) => verdict === REVIEWER_VERDICT.FAIL).length;
+  return { rounds: String(failCount), revisor: 'code-review' };
+}
+
+/**
+ * "Resultado del intento 1": the first attempt's OWN outcome when it is known — carrying its real
+ * cause into the record (AC1's "Blocked cause if there was one") — degrading to the template's
+ * cause-free `reintento` when only the retry COUNT is known (a later, close-level failure that
+ * never touched the stream, e.g. a scope violation), and to `desconocido` with no attempt at all.
+ */
+function firstAttemptResult(attempts: number, firstOutcome: string | null): string {
+  if (attempts <= 0) {
+    return UNKNOWN_FIELD;
+  }
+  if (firstOutcome !== null && firstOutcome !== STREAM_OUTCOME.COMPLETED) {
+    return `Blocked (${firstOutcome})`;
+  }
+  return attempts === 1 ? 'Done' : 'reintento';
+}
+
+/** See this section's own header comment for why absence here is `desconocido`, never `ninguno`. */
+function environmentFailures(outcomes: readonly (string | null)[]): string {
+  return outcomes.includes(STREAM_OUTCOME.BUDGET) ? 'cuota' : UNKNOWN_FIELD;
+}
+
+/** Composes the eight-field block (§12.1's template), fixed order, one field per line (§12.2 rule 2). */
+export function buildExecutionRecordBlock(input: ExecutionRecordInput): string {
+  // Deliberately its OWN count, never shared with "Rondas de corrección": every retry passes
+  // through `Blocked`, which only a human releases (§10) — measured and certain — while a
+  // correction ROUND is only as real as the `review.md` this task's own attempts left behind.
+  const humanInterventions = Math.max(0, input.attempts - 1);
+  const mode = input.lane ? `headless — lane:${input.lane}` : `headless — ${UNKNOWN_FIELD}`;
+  const humanInterventionType = humanInterventions > 0 ? 'respuesta a Blocked' : 'ninguna';
+  const { rounds, revisor } = correctionRounds(input.reviewVerdicts);
+  return [
+    EXECUTION_RECORD_HEADING,
+    '',
+    `- **Modo:** ${mode}`,
+    `- **Resultado del intento 1:** ${firstAttemptResult(input.attempts, input.attemptOutcomes[0] ?? null)}`,
+    `- **Rondas de corrección:** ${rounds} — revisor: ${revisor}`,
+    `- **Arreglos posteriores al merge:** ${POST_MERGE_FIXES_AT_CLOSE}`,
+    `- **Intervenciones humanas:** ${humanInterventions} — tipo: ${humanInterventionType}`,
+    `- **Fallos de entorno:** ${environmentFailures(input.attemptOutcomes)}`,
+    `- **Tiempo de ciclo:** ${CYCLE_TIME_UNKNOWN}`,
+    `- **Fuente:** ${input.sourcePath ?? 'sin evidencia'}`,
+  ].join('\n');
 }
 
 export interface PlanCloseSuccessInput {
