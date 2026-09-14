@@ -6,8 +6,8 @@ import {
   BillerBillingRunStateEnum as State,
   type BillerBillingRunStage,
 } from '@src/src/app/aurora.types';
-import { BillingRunStepperComponent } from './billing-run-stepper.component';
 import { resolveStageSteps } from '../data-access/billing-run.derive';
+import { BillingRunStepperComponent } from './billing-run-stepper.component';
 
 function makeStage(overrides: Partial<BillerBillingRunStage>): BillerBillingRunStage {
   return {
@@ -57,10 +57,43 @@ describe('BillingRunStepperComponent', () => {
     return row(stage).querySelector(`[data-testid="stage-${name}"]`)!.textContent!.trim();
   }
 
+  function timestamp(stage: Stage, name: 'started-at' | 'finished-at'): string | null {
+    return row(stage).querySelector(`[data-testid="stage-${name}"]`)?.textContent?.trim() ?? null;
+  }
+
+  /**
+   * The local `DD-MM-YYYY HH:mm` rendering of a UTC instant, derived from `Date` getters rather
+   * than from the formatter under test, so the expectation holds under any TZ the suite runs in.
+   */
+  function localDateTime(iso: string): string {
+    const date = new Date(iso);
+    const pad = (value: number) => String(value).padStart(2, '0');
+    return `${pad(date.getDate())}-${pad(date.getMonth() + 1)}-${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+
   const inFlight = [
-    makeStage({ stage: Stage.SYNC, startedAt: '2026-07-01T10:00:00Z', finishedAt: '2026-07-01T10:00:05Z', jobsTotal: 1, jobsCompleted: 1 }),
-    makeStage({ stage: Stage.CYCLE, startedAt: '2026-07-01T10:00:05Z', finishedAt: '2026-07-01T10:00:06Z', jobsTotal: 1, jobsCompleted: 1 }),
-    makeStage({ stage: Stage.CUSTOMER, startedAt: '2026-07-01T10:00:06Z', jobsTotal: 7, jobsCompleted: 5, jobsFailed: 1, jobsPending: 1 }),
+    makeStage({
+      stage: Stage.SYNC,
+      startedAt: '2026-07-01T10:00:00Z',
+      finishedAt: '2026-07-01T10:00:05Z',
+      jobsTotal: 1,
+      jobsCompleted: 1,
+    }),
+    makeStage({
+      stage: Stage.CYCLE,
+      startedAt: '2026-07-01T10:00:05Z',
+      finishedAt: '2026-07-01T10:00:06Z',
+      jobsTotal: 1,
+      jobsCompleted: 1,
+    }),
+    makeStage({
+      stage: Stage.CUSTOMER,
+      startedAt: '2026-07-01T10:00:06Z',
+      jobsTotal: 7,
+      jobsCompleted: 5,
+      jobsFailed: 1,
+      jobsPending: 1,
+    }),
   ];
 
   it('renders six stage rows for a three-row input', () => {
@@ -97,6 +130,27 @@ describe('BillingRunStepperComponent', () => {
     expect(counter(Stage.CUSTOMER, 'pending')).toBe('1');
   });
 
+  it('renders both stage timestamps in the local frame', () => {
+    setup(inFlight, State.IN_PROGRESS);
+
+    expect(timestamp(Stage.SYNC, 'started-at')).toBe(localDateTime('2026-07-01T10:00:00Z'));
+    expect(timestamp(Stage.SYNC, 'finished-at')).toBe(localDateTime('2026-07-01T10:00:05Z'));
+  });
+
+  it('omits the end timestamp of a stage that is still running', () => {
+    setup(inFlight, State.IN_PROGRESS);
+
+    expect(timestamp(Stage.CUSTOMER, 'started-at')).toBe(localDateTime('2026-07-01T10:00:06Z'));
+    expect(timestamp(Stage.CUSTOMER, 'finished-at')).toBeNull();
+  });
+
+  it('omits both timestamps of a stage the engine has not reached', () => {
+    setup(inFlight, State.IN_PROGRESS);
+
+    expect(timestamp(Stage.PDF, 'started-at')).toBeNull();
+    expect(timestamp(Stage.PDF, 'finished-at')).toBeNull();
+  });
+
   it('renders the six stages for a run that has no stage row at all', () => {
     setup([], State.CREATED);
 
@@ -104,20 +158,21 @@ describe('BillingRunStepperComponent', () => {
     expect(rows().every((el) => el.dataset['status'] === 'pending')).toBe(true);
     // "Never an empty area between the launch and the first counter": every row carries its four
     // counters at zero, so the operator reads six waiting stages rather than blank space.
-    expect(rows().every((el) => el.querySelectorAll('[data-testid^="stage-"]').length === 4)).toBe(
-      true,
-    );
+    expect(
+      rows().every((el) =>
+        ['total', 'completed', 'failed', 'pending'].every(
+          (name) => el.querySelector(`[data-testid="stage-${name}"]`) !== null,
+        ),
+      ),
+    ).toBe(true);
     expect(counter(Stage.SYNC, 'total')).toBe('0');
   });
 
-  it.each([State.CREATED, State.VALIDATING])(
-    'says the run is starting while it is %s',
-    (state) => {
-      setup([], state);
+  it.each([State.CREATED, State.VALIDATING])('says the run is starting while it is %s', (state) => {
+    setup([], state);
 
-      expect(fixture.nativeElement.querySelector('[data-testid="stepper-starting"]')).not.toBeNull();
-    },
-  );
+    expect(fixture.nativeElement.querySelector('[data-testid="stepper-starting"]')).not.toBeNull();
+  });
 
   it('stops saying the run is starting once it is IN_PROGRESS', () => {
     setup(inFlight, State.IN_PROGRESS);
