@@ -1,9 +1,10 @@
 ---
 id: T-80
 title: Maquetar el formulario de tránsito desde el esquema
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-14 08:37'
+updated_date: '2026-09-14 10:46'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -19,7 +20,7 @@ references:
   - 'http://localhost:4200/biller/transit/new'
 priority: medium
 type: enhancement
-ordinal: 74000
+ordinal: 2000
 ---
 
 ## Description
