@@ -357,6 +357,15 @@ guarantees an `.origin` pair for it on every future regen (design.md D5).
       generator will never re-propose these files for this operation, so there is no lockfile to
       diverge and no future conflict to create. Done — all 9 edited (comments preserved verbatim),
       diffs confirmed 1-line each. `grep -rn '^\s*@ApplySchema([A-Za-z]' backend/src` → 0 matches.
+      **Correction (measured after the fact):** "no lockfile to diverge" is FALSE for 2 of the 9 —
+      `o-auth/access-token` and `lacrem/shipment` DO have lock entries for their hand-edited create
+      handlers (`cliter/o-auth/.locks/back/access-token.lock.json:157`,
+      `cliter/lacrem/.locks/back/shipment.lock.json:9`), and neither entry's `integrity` hash was
+      updated to match the edit. The consequence is benign, not silent: `mergeLockFiles` preserves
+      the stale entry as-is, and `excludedOperations` means `handleExistingFile` never compares it
+      for this operation, so no regen is affected today. If the exclusion were ever lifted, the
+      divergence would surface as an `.origin` file for review, exactly like any other hand edit —
+      it would not be silently overwritten.
 - [x] 5.6 Backend gate: the backend type-checks and boots. `tsc` alone is not enough — it compiles a
       require cycle clean — so run the app-boot probe. This is where the "repository does not
       compile" window opened in group 3 closes.
