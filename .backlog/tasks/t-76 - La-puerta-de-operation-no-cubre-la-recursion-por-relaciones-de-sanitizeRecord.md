@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-13 23:33'
-updated_date: '2026-09-14 18:42'
+updated_date: '2026-09-14 19:02'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -54,11 +54,11 @@ Files to touch:
 - [ ] #2 Esta decidida y justificada por escrito la operacion que declara el handler de upsert, con su efecto sobre las claves congeladas en alta y en actualizacion
 - [ ] #3 Las plantillas .eta de create, create-many, update-by-id, update-many y upsert emiten la forma objeto con su operacion explicita, y hasCreateOnlyProperties ya no decide esa forma
 - [ ] #4 Un agregado sin createOnly propio, con una relacion hacia otro que si la declara, protege la clave congelada del hijo en un update a traves del padre, cubierto por un test que falla si se rompe
-- [ ] #5 Los ficheros hand-authored de packages/cli/src/templates/backend/packages/ y el unico sitio con payloadIndex 1 estan migrados a la forma objeto
-- [ ] #6 El requirement "Array-form @ApplySchema is preserved without payloadIndex" de openspec/specs/backend-module-generator/spec.md esta reescrito por delta de OpenSpec
-- [ ] #7 Los dos ficheros de test que fijaban la forma array estan reescritos para fijar la nueva forma, no borrados
-- [ ] #8 pnpm --filter @aurorajs.dev/core-back test pasa, ademas del comando declarado en la tarea
-- [ ] #9 El alcance de la garantia esta documentado en TYPE-HANDLERS.md y en el comentario de la bandera de type-handler.types.ts
+- [ ] #5 El requirement "Array-form @ApplySchema is preserved without payloadIndex" de openspec/specs/backend-module-generator/spec.md esta reescrito por delta de OpenSpec
+- [ ] #6 Los dos ficheros de test que fijaban la forma array estan reescritos para fijar la nueva forma, no borrados
+- [ ] #7 pnpm --filter @aurorajs.dev/core-back test pasa, ademas del comando declarado en la tarea
+- [ ] #8 El alcance de la garantia esta documentado en TYPE-HANDLERS.md y en el comentario de la bandera de type-handler.types.ts
+- [ ] #9 Los ficheros espejo de packages/cli/src/templates/backend/packages/{iam,o-auth,hub} estan refrescados ejecutando los tres scripts del packager tras la regeneracion, sin edicion a mano, y el unico sitio con payloadIndex 1 esta migrado a la forma objeto
 <!-- AC:END -->
 
 ## Definition of Done
@@ -211,5 +211,17 @@ Decidida por el propietario del tablero el 2026-09-14, sobre esta evidencia medi
 Límite que hay que documentar: una clave congelada no se fija por la vía del upsert, sino por un create. No es una restricción nueva — el tipo de entrada del upsert ya la omitía; el cambio hace que el runtime sea coherente con ese tipo.
 
 Opción descartada, con motivo: llevar la decisión al repositorio, donde sí se sabe si la fila existe, es arquitectónicamente más puro, pero excede el alcance consentido y toca la capa de persistencia. Queda como posible tarea propia si algún día el upsert debe poder fijar una clave congelada.
+---
+
+author: carlos
+created: 2026-09-14 19:02
+---
+Corrección del criterio 5, por premisa falsa.
+
+El criterio decía que los 55 sitios de `packages/cli/src/templates/backend/packages/` eran ficheros escritos a mano, a migrar uno por uno. No lo son: ese directorio es ESPEJO del packager, byte a byte idéntico a `backend/src`, producido por `scripts/packager/backend/{iam,o-auth,hub}.mjs`. Verificado con `diff` sobre `iam-update-tag-by-id.handler.ts`: idéntico.
+
+Sus 55 sitios (iam 37 + o-auth 13 + hub 5) son un SUBCONJUNTO de los 211 de `backend/src`, no una población aparte. Se refrescan ejecutando el packager tras la regeneración, nunca a mano — que es exactamente lo que el `MIRROR_OUTPUT_PREFIX` de `close.ts` impide, y aquí acierta.
+
+El reparto real de `packages/cli/src/templates/`: `codegen/` es fuente escrita a mano (el workflow `cli-template-drift-check.yml` lo excluye a propósito), y `backend/`, `frontend/` y `monorepo/` son salida del packager. El error anterior fue confundir los dos.
 ---
 <!-- COMMENTS:END -->
