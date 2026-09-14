@@ -5,7 +5,7 @@
       "path": "backend/src/@app/o-auth/o-auth.seed.ts"
     },
     {
-      "integrity": "sha1:c688d41fcea8dd32dc27579b6cf94dea39d85374",
+      "integrity": "sha1:48773b01f7234e7acf6f9ccdb556f31882c3b62e",
       "path": "backend/src/@app/o-auth/scope/application/create/o-auth-create-scope.handler.ts"
     },
     {
@@ -53,7 +53,7 @@
       "path": "backend/src/@app/o-auth/scope/application/paginate/o-auth-paginate-scopes.service.ts"
     },
     {
-      "integrity": "sha1:50aadb621bcc349416e6a5ca9e47c420557d84b6",
+      "integrity": "sha1:8a00017b839a4759bbf4e5ff7652d58d642d3410",
       "path": "backend/src/@app/o-auth/scope/application/update/o-auth-update-scope-by-id.handler.ts"
     },
     {
