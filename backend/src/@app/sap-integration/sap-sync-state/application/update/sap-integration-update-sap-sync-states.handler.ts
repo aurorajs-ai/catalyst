@@ -19,7 +19,7 @@ export class SapIntegrationUpdateSapSyncStatesHandler {
   ) {}
 
   @EmitEvent('sapIntegration.sapSyncState.updated')
-  @ApplySchema(SapIntegrationSapSyncStateFieldSchema)
+  @ApplySchema({ schema: SapIntegrationSapSyncStateFieldSchema, operation: 'update' })
   async main(
     payload: SapIntegrationUpdateSapSyncStatesInput,
     queryStatement?: QueryStatement,
