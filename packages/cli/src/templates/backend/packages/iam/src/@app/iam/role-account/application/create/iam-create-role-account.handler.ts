@@ -19,7 +19,7 @@ export class IamCreateRoleAccountHandler {
   ) {}
 
   @EmitEvent('iam.roleAccount.created')
-  @ApplySchema(IamRoleAccountFieldSchema)
+  @ApplySchema({ schema: IamRoleAccountFieldSchema, operation: 'create' })
   async main(
     payload: IamCreateRoleAccountInput,
     handlerMeta?: HandlerMeta,
