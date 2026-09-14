@@ -421,10 +421,12 @@ fields:
 All errors across the entire recursive tree accumulate into the same sink and are thrown as a single
 `BadRequestException` at the root call.
 
-### Decorator surface (unchanged)
+### Recursion is transparent to the call site
 
-`@Format`, `@Sanitize`, and `@ApplySchema` keep their original signatures — the recursion is
-transparent to handler code. A handler that already uses
+`@Format` keeps its original signature, a bare `FieldSchema[]`. `@Sanitize` and `@ApplySchema` do
+NOT keep theirs: both now require the options-object form with a mandatory `operation`, and the
+array form no longer compiles. What stays unchanged is the recursion itself — it is transparent to
+handler code regardless of which decorator form applies it. A handler that already uses
 `@ApplySchema({ schema: IamAccountFieldSchema, operation: 'update' })` starts applying recursion
 automatically the moment `IamAccountFieldSchema` gains `relation` entries (typically emitted by
 catalyst-cli from the YAML), and the SAME declared `operation` governs the whole recursive tree —
