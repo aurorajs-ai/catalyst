@@ -1,10 +1,10 @@
 ---
 id: T-83
 title: El clasificador del stream nombra «success» como causa de un intento fallido
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-14 11:16'
-updated_date: '2026-09-14 11:16'
+updated_date: '2026-09-14 11:17'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -16,7 +16,7 @@ references:
   - T-69
 priority: medium
 type: bug
-ordinal: 76000
+ordinal: 1000
 ---
 
 ## Description
