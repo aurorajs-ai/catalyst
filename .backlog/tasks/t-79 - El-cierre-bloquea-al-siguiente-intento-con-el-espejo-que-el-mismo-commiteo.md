@@ -1,10 +1,10 @@
 ---
 id: T-79
 title: El cierre bloquea al siguiente intento con el espejo que el mismo commiteo
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-14 07:41'
-updated_date: '2026-09-14 07:42'
+updated_date: '2026-09-14 07:43'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
