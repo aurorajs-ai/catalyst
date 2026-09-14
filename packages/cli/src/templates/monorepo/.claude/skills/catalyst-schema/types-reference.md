@@ -179,8 +179,7 @@ declares an operation coherently absent.
 reaches `makeScalarEntry` — the only place that copies `createOnly` onto a generated
 `*.field-schema.ts` entry. So `createOnly` on an `autoIncrement` property has no runtime guard to
 attach to; the flag would silently do nothing. `catalyst generate` fails at load time naming the
-aggregate and the property. A database-generated auto-increment value is already never writable by
-the client, so the remedy is simply to drop `createOnly`.
+aggregate and the property, and the remedy is simply to drop `createOnly`.
 
 ### Known limitation: `update-and-increment` is hand-written, not generator-aware
 

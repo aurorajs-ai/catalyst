@@ -258,58 +258,6 @@ export function validateProperty(
   return errors;
 }
 
-/**
- * Refuses the `createOnly` combinations that a SINGLE sheet row can express
- * by itself — `readonly`/`createOnly`/`primaryKey`/`type` are all plain
- * checkbox-or-text columns on the same row, so ticking two of them is one
- * click, not a cross-row edit. Mirrors three of the six load-time rules in
- * `schema-loader.ts`'s `validateAndNormalizePropertyFlags`, scoped to what a
- * row alone can produce:
- *
- * - `readOnly` + `createOnly` together (mutually exclusive);
- * - `createOnly` on a `type: "relationship"` property (many-to-many, or a
- *   one-to-many/one-to-one navigation property — a many-to-one FK is
- *   `type: "id"` and is unaffected);
- * - `createOnly` on the primary key.
- *
- * Deliberately NOT covered here (left to the load-time gate, i.e. the next
- * `catalyst generate`): `isI18n` + `createOnly` — also single-row-expressible,
- * but out of this round's scope, and the `createOnly` + `upsert`-exclusion
- * rule, which needs the MODULE-level `excludedOperations` and can never be
- * decided from one property row.
- */
-export function validateCreateOnlyRowCombination(
-  prop: AuroraProperty,
-): ValidationError[] {
-  const errors: ValidationError[] = [];
-
-  if (prop.createOnly && prop.readOnly) {
-    errors.push({
-      field: `property.${prop.name}`,
-      message: `Property "${prop.name}" declares BOTH "readOnly" and "createOnly" — they are mutually exclusive, declare only one.`,
-      severity: 'error',
-    });
-  }
-
-  if (prop.createOnly && prop.type === 'relationship') {
-    errors.push({
-      field: `property.${prop.name}.createOnly`,
-      message: `Property "${prop.name}" declares "createOnly" on a "relationship"-typed property (many-to-many, or a one-to-many/one-to-one navigation) — "createOnly" has no enforcement point there. Drop "createOnly", or use it on a many-to-one FK (type: "id" with a relationship block) instead.`,
-      severity: 'error',
-    });
-  }
-
-  if (prop.createOnly && prop.primaryKey) {
-    errors.push({
-      field: `property.${prop.name}.createOnly`,
-      message: `Property "${prop.name}" declares "createOnly" on the primary key — it is never writable through the update-by-id route by construction, so drop "createOnly".`,
-      severity: 'error',
-    });
-  }
-
-  return errors;
-}
-
 export function validateSheetData(data: ModuleSheetData): ValidationResult {
   const errors: ValidationError[] = [];
   const warnings: ValidationError[] = [];

@@ -1529,15 +1529,69 @@ describe('schema-loader', () => {
       }
     });
 
-    it('loads fine when createOnly is declared on a plain scalar without autoIncrement', () => {
-      const result = writeAndLoad(
-        [{ createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' }],
-        { excludedOperations: ['upsert'] },
-      );
+    // `autoIncrement` is a pre-existing key with no load-time type gate
+    // (same reasoning as the primaryKey "yes" case above): a YAML-1.1 author
+    // writing `autoIncrement: yes` gets the STRING 'yes', not the boolean
+    // `true`. The rejection matches every downstream consumer (truthiness),
+    // so the string still triggers it.
+    it('fails to load when "autoIncrement" is declared truthy via a YAML-1.1 "yes" string and "createOnly" is set', () => {
+      try {
+        writeAndLoad([
+          {
+            autoIncrement: 'yes',
+            createOnly: true,
+            name: 'rowId',
+            type: 'bigint',
+          },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('rowId');
+        expect(message).to.include('autoIncrement');
+      }
+    });
 
-      expect(
-        (result.aggregateProperties[0] as unknown as Record<string, unknown>).createOnly,
-      ).to.equal(true);
+    // Reaches the rule through a pivot's OWN `aggregateProperties`, same
+    // shape as the pivot primary-key case above. The pivot declares its own
+    // `excludedOperations: ['upsert']` so the ONLY rule that can possibly
+    // throw here is the autoIncrement one under test — without it, a broken
+    // (missing) autoIncrement check would still throw on the
+    // `createOnly` + `upsert`-exclusion rule instead, and a looser assertion
+    // could mistake that for this rule passing by sheer rule order.
+    it('fails to load when a PIVOT property declares "createOnly" on its own "autoIncrement" property', () => {
+      try {
+        writeAndLoad([
+          {
+            name: 'tags',
+            relationship: {
+              aggregateName: 'Tag',
+              field: 'id',
+              modulePath: 'common/tag',
+              pivot: {
+                aggregateName: 'IamUserTag',
+                aggregateProperties: [
+                  { name: 'id', primaryKey: true, type: 'id' },
+                  { autoIncrement: true, createOnly: true, name: 'sort', type: 'bigint' },
+                ],
+                boundedContextName: 'iam',
+                excludedOperations: ['upsert'],
+                moduleName: 'userTag',
+                moduleNames: 'usersTag',
+              },
+              type: 'many-to-many',
+            },
+            type: 'relationship',
+          },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('IamUserTag');
+        expect(message).to.include('sort');
+        expect(message).to.include('autoIncrement');
+      }
     });
 
     // A pivot never declares its own `i18nStrategy` (RelationshipPivot carries
