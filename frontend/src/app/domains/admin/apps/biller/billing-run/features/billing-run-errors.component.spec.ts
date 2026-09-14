@@ -86,7 +86,11 @@ describe('BillingRunErrorsComponent', () => {
   it('emits retry with the customer id of the row pressed, and only that one', () => {
     setup([
       makeError({ id: 'err-1', customerId: 'customer-1' }),
-      makeError({ id: 'err-2', customerId: 'customer-2', customer: makeCustomer({ id: 'customer-2', code: 'C2' }) }),
+      makeError({
+        id: 'err-2',
+        customerId: 'customer-2',
+        customer: makeCustomer({ id: 'customer-2', code: 'C2' }),
+      }),
     ]);
     const emitted: unknown[] = [];
     fixture.componentInstance.retry.subscribe((value) => emitted.push(value));
@@ -120,7 +124,29 @@ describe('BillingRunErrorsComponent', () => {
     expect(rows()[0].querySelector('[data-testid="error-simulated"]')).toBeNull();
   });
 
-  it('states explicitly that there is no unresolved error', () => {
+  it('marks a resolved error as resolved', () => {
+    setup([makeError({ isResolved: true })]);
+
+    expect(rows()[0].querySelector('[data-testid="error-resolved"]')).not.toBeNull();
+  });
+
+  it('carries no resolved marker on an error still open', () => {
+    setup([makeError({ isResolved: false })]);
+
+    expect(rows()[0].querySelector('[data-testid="error-resolved"]')).toBeNull();
+  });
+
+  it('lists the errors still open before the resolved ones, whatever order they arrive in', () => {
+    // The operator acts on what is still failing; the resolved rows are history below it.
+    setup([
+      makeError({ id: 'err-resolved', isResolved: true }),
+      makeError({ id: 'err-open', isResolved: false }),
+    ]);
+
+    expect(rows().map((el) => el.dataset['resolved'])).toEqual(['false', 'true']);
+  });
+
+  it('states explicitly that the run has no error at all', () => {
     setup([]);
 
     expect(rows()).toHaveLength(0);

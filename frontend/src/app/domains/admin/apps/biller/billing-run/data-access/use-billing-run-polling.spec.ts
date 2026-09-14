@@ -40,7 +40,7 @@ function settledStage(): BillerBillingRunStage {
   return makeStage({ jobsFailed: 1, jobsPending: 0 });
 }
 
-function makeError(): BillerBillingRunError {
+function makeError(overrides: Partial<BillerBillingRunError> = {}): BillerBillingRunError {
   return {
     __typename: 'BillerBillingRunError',
     id: 'err-1',
@@ -48,6 +48,7 @@ function makeError(): BillerBillingRunError {
     attempts: 3,
     error: 'SimulatedFailureError',
     isResolved: false,
+    ...overrides,
   } as BillerBillingRunError;
 }
 
@@ -57,7 +58,7 @@ function makeService() {
     // typed like the real service: a read that carries a GraphQL error emits null
     findRun: vi.fn((): Observable<BillerBillingRun | null> => of(makeRun(State.IN_PROGRESS))),
     getStages: vi.fn(() => of([makeStage()])),
-    getUnresolvedErrors: vi.fn(() => of([makeError()])),
+    getErrors: vi.fn(() => of([makeError()])),
   };
 }
 
@@ -112,7 +113,7 @@ describe('useBillingRunPolling', () => {
 
     expect(service.findRun).toHaveBeenCalledTimes(1);
     expect(service.getStages).toHaveBeenCalledTimes(1);
-    expect(service.getUnresolvedErrors).toHaveBeenCalledTimes(1);
+    expect(service.getErrors).toHaveBeenCalledTimes(1);
     expect(service.findRun).toHaveBeenCalledWith('run-1');
     expect(polling.run()?.state).toBe(State.IN_PROGRESS);
     expect(polling.stages()).toHaveLength(1);
@@ -125,7 +126,7 @@ describe('useBillingRunPolling', () => {
 
     expect(service.findRun).toHaveBeenCalledTimes(3);
     expect(service.getStages).toHaveBeenCalledTimes(3);
-    expect(service.getUnresolvedErrors).toHaveBeenCalledTimes(3);
+    expect(service.getErrors).toHaveBeenCalledTimes(3);
   });
 
   it.each([State.COMPLETED, State.FAILED, State.CANCELLED])(
@@ -163,7 +164,7 @@ describe('useBillingRunPolling', () => {
   // "progress unreadable" banner beside a stepper that is showing perfectly correct stages.
   it('stops a terminal run on the first read, even if a sibling read keeps failing', () => {
     service.findRun.mockReturnValue(of(makeRun(State.COMPLETED)));
-    service.getUnresolvedErrors.mockReturnValue(throwError(() => new Error('403')));
+    service.getErrors.mockReturnValue(throwError(() => new Error('403')));
     const polling = mount();
     const afterLoad = service.findRun.mock.calls.length;
 
@@ -179,7 +180,7 @@ describe('useBillingRunPolling', () => {
   it('waits a bounded number of ticks for the close, then rests', () => {
     service.findRun.mockReturnValue(of(makeRun(State.COMPLETED_WITH_ERRORS)));
     service.getStages.mockReturnValue(of([settledStage()]));
-    service.getUnresolvedErrors.mockReturnValue(of([]));
+    service.getErrors.mockReturnValue(of([]));
     mount();
     const afterLoad = service.findRun.mock.calls.length;
 
@@ -234,13 +235,50 @@ describe('useBillingRunPolling', () => {
   it('keeps reading a COMPLETED_WITH_ERRORS run that has no unresolved error left', () => {
     service.findRun.mockReturnValue(of(makeRun(State.COMPLETED_WITH_ERRORS)));
     service.getStages.mockReturnValue(of([settledStage()]));
-    service.getUnresolvedErrors.mockReturnValue(of([]));
+    service.getErrors.mockReturnValue(of([]));
     mount();
     const afterLoad = service.findRun.mock.calls.length;
 
     tick(2);
 
     expect(service.findRun).toHaveBeenCalledTimes(afterLoad + 2);
+  });
+
+  // The panel is now the only place the resolved history is visible, so the read carries resolved
+  // rows too. What must NOT change is what "at rest" means.
+  it('exposes the resolved errors the read returns', () => {
+    service.getErrors.mockReturnValue(of([makeError({ id: 'err-done', isResolved: true })]));
+    const polling = mount();
+
+    expect(polling.errors().map((error) => error.id)).toEqual(['err-done']);
+  });
+
+  it('keeps reading a COMPLETED_WITH_ERRORS run whose only errors are already resolved', () => {
+    service.findRun.mockReturnValue(of(makeRun(State.COMPLETED_WITH_ERRORS)));
+    service.getStages.mockReturnValue(of([settledStage()]));
+    service.getErrors.mockReturnValue(of([makeError({ isResolved: true })]));
+    mount();
+    const afterLoad = service.findRun.mock.calls.length;
+
+    tick(2);
+
+    expect(service.findRun).toHaveBeenCalledTimes(afterLoad + 2);
+  });
+
+  it('rests on a run that carries a resolved error beside the one still open', () => {
+    // The mixed list is the shape the panel really shows after one retry of two failures. Resting
+    // must key on the OPEN one, so a resolved row sitting beside it changes nothing.
+    service.findRun.mockReturnValue(of(makeRun(State.COMPLETED_WITH_ERRORS)));
+    service.getStages.mockReturnValue(of([settledStage()]));
+    service.getErrors.mockReturnValue(
+      of([makeError({ id: 'err-done', isResolved: true }), makeError({ id: 'err-open' })]),
+    );
+    mount();
+    const atRest = service.findRun.mock.calls.length;
+
+    tick(3);
+
+    expect(service.findRun).toHaveBeenCalledTimes(atRest);
   });
 
   it('restart() reads immediately and re-arms whatever it read last time', () => {
@@ -310,7 +348,7 @@ describe('useBillingRunPolling', () => {
 
     service.findRun.mockReturnValueOnce(throwError(() => new Error('boom')));
     service.getStages.mockReturnValueOnce(throwError(() => new Error('boom')));
-    service.getUnresolvedErrors.mockReturnValueOnce(throwError(() => new Error('boom')));
+    service.getErrors.mockReturnValueOnce(throwError(() => new Error('boom')));
     tick(1);
 
     expect(polling.run()?.state).toBe(State.IN_PROGRESS);
@@ -328,7 +366,7 @@ describe('useBillingRunPolling', () => {
 
     service.findRun.mockReturnValue(throwError(() => new Error('boom')));
     service.getStages.mockReturnValue(throwError(() => new Error('boom')));
-    service.getUnresolvedErrors.mockReturnValue(throwError(() => new Error('boom')));
+    service.getErrors.mockReturnValue(throwError(() => new Error('boom')));
 
     tick(BILLING_RUN_POLLING_FAILURE_BUDGET);
     expect(polling.failed()).toBe(true);
@@ -374,7 +412,7 @@ describe('useBillingRunPolling', () => {
     for (let i = 0; i < BILLING_RUN_POLLING_FAILURE_BUDGET * 2; i++) {
       service.findRun.mockReturnValueOnce(throwError(() => new Error('boom')));
       service.getStages.mockReturnValueOnce(throwError(() => new Error('boom')));
-      service.getUnresolvedErrors.mockReturnValueOnce(throwError(() => new Error('boom')));
+      service.getErrors.mockReturnValueOnce(throwError(() => new Error('boom')));
       tick(1); // fails
       tick(1); // succeeds, clearing the streak
     }
@@ -387,13 +425,13 @@ describe('useBillingRunPolling', () => {
 
     service.findRun.mockReturnValue(throwError(() => new Error('boom')));
     service.getStages.mockReturnValue(throwError(() => new Error('boom')));
-    service.getUnresolvedErrors.mockReturnValue(throwError(() => new Error('boom')));
+    service.getErrors.mockReturnValue(throwError(() => new Error('boom')));
     tick(BILLING_RUN_POLLING_FAILURE_BUDGET);
     expect(polling.failed()).toBe(true);
 
     service.findRun.mockReturnValue(of(makeRun(State.IN_PROGRESS)));
     service.getStages.mockReturnValue(of([makeStage()]));
-    service.getUnresolvedErrors.mockReturnValue(of([makeError()]));
+    service.getErrors.mockReturnValue(of([makeError()]));
 
     polling.restart();
     expect(polling.failed()).toBe(false);
