@@ -48,7 +48,7 @@ describe('decorators with nested schemas (integration)', () => {
     class AccountHandler {
       public received?: Record<string, unknown>;
 
-      @ApplySchema(accountSchema)
+      @ApplySchema({ schema: accountSchema, operation: 'create' })
       main(payload: Record<string, unknown>): Record<string, unknown> {
         this.received = payload;
         return {
@@ -90,7 +90,7 @@ describe('decorators with nested schemas (integration)', () => {
     ];
 
     class AccountHandler {
-      @Sanitize(accountSchema)
+      @Sanitize({ schema: accountSchema, operation: 'create' })
       main(payload: Record<string, unknown>): Record<string, unknown> {
         return payload;
       }
@@ -130,7 +130,7 @@ describe('decorators with nested schemas (integration)', () => {
 
     class UpdateByIdHandler {
       // Mirrors the generated HANDLER a client's REST/GraphQL request reaches.
-      @ApplySchema(statusSchema)
+      @ApplySchema({ schema: statusSchema, operation: 'create' })
       main(payload: Record<string, unknown>): Record<string, unknown> {
         return payload;
       }
@@ -156,9 +156,9 @@ describe('decorators with nested schemas (integration)', () => {
       { name: 'code', type: 'varchar', maxLength: 36, nullable: false, createOnly: true },
     ];
 
-    it('array-form @ApplySchema(schema) behaves exactly as before (no operation, createOnly accepted)', async () => {
+    it("object-form @ApplySchema({ schema, operation: 'create' }) accepts a createOnly key", async () => {
       class CreateHandler {
-        @ApplySchema(codeSchema)
+        @ApplySchema({ schema: codeSchema, operation: 'create' })
         main(payload: Record<string, unknown>): Record<string, unknown> {
           return payload;
         }
@@ -258,9 +258,9 @@ describe('decorators with nested schemas (integration)', () => {
       }
     });
 
-    it('the Array.isArray bulk branch accepts createOnly keys with no operation (create, the default) — non-regression', async () => {
+    it("the Array.isArray bulk branch accepts createOnly keys when operation is explicitly 'create'", async () => {
       class BulkCreateHandler {
-        @Sanitize(codeSchema)
+        @Sanitize({ schema: codeSchema, operation: 'create' })
         main(payload: Record<string, unknown>[]): Record<string, unknown>[] {
           return payload;
         }
@@ -273,6 +273,130 @@ describe('decorators with nested schemas (integration)', () => {
       ]);
 
       expect(result.map((item) => item.code)).toEqual(['C-1', 'C-2']);
+    });
+  });
+
+  describe('the object form is mandatory and `operation` is required (add-create-only-property-semantics, design D1/D2)', () => {
+    const codeSchema: FieldSchema[] = [
+      { name: 'name', type: 'varchar' },
+      { name: 'code', type: 'varchar', maxLength: 36, nullable: false, createOnly: true },
+    ];
+
+    // Compile-time-only assertions: no runtime check can express "this must
+    // NOT compile". Each `@ts-expect-error` FAILS the type-check when the
+    // guarded line still compiles — that is the only way to pin these two
+    // requirements (design.md D8). The class bodies never execute; only
+    // `tsc` (via ts-jest) evaluates them.
+    it('rejects the array form and an omitted `operation` at compile time', () => {
+      class ArrayFormApplySchemaHandler {
+        // @ts-expect-error — the array form was removed from ApplySchema; only the options object compiles.
+        @ApplySchema(codeSchema)
+        main(payload: Record<string, unknown>): Record<string, unknown> {
+          return payload;
+        }
+      }
+
+      class ArrayFormSanitizeHandler {
+        // @ts-expect-error — the array form was removed from Sanitize; only the options object compiles.
+        @Sanitize(codeSchema)
+        main(payload: Record<string, unknown>): Record<string, unknown> {
+          return payload;
+        }
+      }
+
+      class MissingOperationApplySchemaHandler {
+        // @ts-expect-error — `operation` is mandatory in ApplySchemaOptions.
+        @ApplySchema({ schema: codeSchema })
+        main(payload: Record<string, unknown>): Record<string, unknown> {
+          return payload;
+        }
+      }
+
+      class MissingOperationSanitizeHandler {
+        // @ts-expect-error — `operation` is mandatory in SanitizeOptions.
+        @Sanitize({ schema: codeSchema, payloadIndex: 1 })
+        main(_account: unknown, payload: Record<string, unknown>): Record<string, unknown> {
+          return payload;
+        }
+      }
+
+      // Reached only if the four classes above type-checked; the assertions
+      // themselves are the four @ts-expect-error lines.
+      expect(ArrayFormApplySchemaHandler).toBeDefined();
+      expect(ArrayFormSanitizeHandler).toBeDefined();
+      expect(MissingOperationApplySchemaHandler).toBeDefined();
+      expect(MissingOperationSanitizeHandler).toBeDefined();
+    });
+  });
+
+  describe('a createOnly key reached through a relation is rejected on an update through the parent (acceptance criterion #4)', () => {
+    // The parent declares NO createOnly property of its own — the runtime
+    // recursion (sanitize-record.function.ts:174/:184) forwards the SAME
+    // `operation` scalar into the relation, at every depth, without
+    // recomputing it. This is the defect this change exists for: the old
+    // generation-time gate (`hasCreateOnlyProperties`) only inspected the
+    // aggregate's OWN properties and would have emitted the array form here,
+    // silently defaulting to 'create' and accepting the child's frozen key.
+    const childSchema: FieldSchema[] = [
+      { name: 'name', type: 'varchar' },
+      { name: 'code', type: 'varchar', maxLength: 36, nullable: false, createOnly: true },
+    ];
+
+    describe('cardinality: "one"', () => {
+      const parentSchema: FieldSchema[] = [
+        { name: 'label', type: 'varchar' },
+        { name: 'child', type: 'relation', cardinality: 'one', target: () => childSchema },
+      ];
+
+      class ParentHandler {
+        @ApplySchema({ schema: parentSchema, operation: 'update' })
+        main(payload: Record<string, unknown>): Record<string, unknown> {
+          return payload;
+        }
+      }
+
+      it("rejects the nested child's createOnly key, dot-pathed under the relation name", async () => {
+        const handler = new ParentHandler();
+
+        expect.assertions(2);
+        try {
+          await handler.main({ label: 'x', child: { name: 'a', code: 'C-1' } });
+        } catch (error) {
+          expect(error).toBeInstanceOf(BadRequestException);
+          const response = (error as BadRequestException).getResponse() as { message: string[] };
+          expect(response.message[0]).toMatch(/^child\.code: /);
+        }
+      });
+    });
+
+    describe('cardinality: "many"', () => {
+      const parentSchema: FieldSchema[] = [
+        { name: 'label', type: 'varchar' },
+        { name: 'children', type: 'relation', cardinality: 'many', target: () => childSchema },
+      ];
+
+      class ParentHandler {
+        @ApplySchema({ schema: parentSchema, operation: 'update' })
+        main(payload: Record<string, unknown>): Record<string, unknown> {
+          return payload;
+        }
+      }
+
+      it('rejects a createOnly key on any item, with the array index in the dot-path', async () => {
+        const handler = new ParentHandler();
+
+        expect.assertions(2);
+        try {
+          await handler.main({
+            label: 'x',
+            children: [{ name: 'a' }, { name: 'b', code: 'C-2' }],
+          });
+        } catch (error) {
+          expect(error).toBeInstanceOf(BadRequestException);
+          const response = (error as BadRequestException).getResponse() as { message: string[] };
+          expect(response.message[0]).toMatch(/^children\[1\]\.code: /);
+        }
+      });
     });
   });
 });
