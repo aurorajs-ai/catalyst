@@ -692,6 +692,100 @@ export interface RealGitDeps {
   slotPathFor?: (taskId: string) => string | null;
   /** Injected by tests so no `git` ever runs; the default is a real, output-silenced `execFileSync`. */
   run?: (command: string, args: string[], cwd: string) => void;
+  /**
+   * Injected by tests so no real `git status` runs when reading the `.backlog` dirt. Returns the
+   * SAME raw text `readBacklogStatusPorcelainZ` would (NUL-terminated records, `git status
+   * --porcelain=v1 -z` shape) — a test builds it with literal `\0` characters.
+   */
+  readBacklogStatus?: (cwd: string) => string;
+}
+
+/**
+ * The closed set of top-level `.backlog` entries Backlog.md's own CLI manages outright (verified
+ * against a real `.backlog/` tree, T-78): every task, milestone, archived/completed record, and
+ * the tool's own config file. A path under one of these is the board's own output BY WHAT IT IS,
+ * never by when it appeared — see `isBoardManagedBacklogPath`.
+ */
+const STRUCTURAL_BACKLOG_ENTRIES = [
+  '.backlog/tasks',
+  '.backlog/milestones',
+  '.backlog/archive',
+  '.backlog/completed',
+  '.backlog/config.yml',
+] as const;
+
+/**
+ * `backlog doc create` (see `.claude/skills/catalyst-backlog/SKILL.md`) names its own output
+ * `doc-<N> - <title>.md` directly under `.backlog/docs/`; a task also gets a `.backlog/docs/t-<N>/`
+ * support folder, and likewise for a milestone's `m-<N>`. Matched against the FIRST path segment
+ * inside `docs/` only — a `docs/` entry with no such prefix (the 2026-09-14 incident's
+ * `biller-dataset/` folder, hand-created, no ID) is never the board's.
+ */
+const BACKLOG_DOC_ID_PATTERN = /^(doc|t|m)-\d+/;
+
+/**
+ * True for a `.backlog` path Backlog.md's own schema produces — the closed set of entity
+ * directories it manages outright, plus a `docs/` entry named like the tool's own `doc-N`/`t-N`/
+ * `m-N` convention. Anything else under `.backlog` is content a human or another process put
+ * there, not the board — see T-78. Deliberately STRUCTURAL, not temporal: unlike a "was this dirty
+ * before the pass started" check, this never mistakes a board write left uncommitted by an earlier
+ * pass (`.backlog/config.yml` has `auto_commit: false`, so an interactive/MCP write routinely sits
+ * dirty until a LATER dispatcher pass sweeps it up) for something foreign.
+ */
+export function isBoardManagedBacklogPath(relPath: string): boolean {
+  if (
+    STRUCTURAL_BACKLOG_ENTRIES.some(
+      (entry) => relPath === entry || relPath.startsWith(`${entry}/`),
+    )
+  ) {
+    return true;
+  }
+  const docsMatch = relPath.match(/^\.backlog\/docs\/([^/]+)/);
+  return docsMatch !== null && BACKLOG_DOC_ID_PATTERN.test(docsMatch[1]);
+}
+
+/**
+ * Parses `git status --porcelain=v1 -z -- .backlog` output (NUL-terminated records) into the paths
+ * it reports dirty. `-z` is not a cosmetic choice: the default (newline) format double-quotes and
+ * octal-escapes any non-ASCII byte in a path (measured against a real accented filename in this
+ * repo, T-78 D2) — several real task files here carry accents or an em-dash, and a later `git add`
+ * of a hand-reconstructed escaped path fails with "pathspec did not match any files", losing the
+ * WHOLE commit, not just that one file. `-z` prints raw, unescaped UTF-8 bytes instead.
+ *
+ * A rename or copy record (status code containing `R`/`C`) emits TWO consecutive NUL-terminated
+ * fields — the current path, then the original path it was renamed/copied from — instead of the
+ * `OLD -> NEW` arrow syntax the newline format uses. The second field carries no `XY ` status
+ * prefix of its own; it is discarded here since only the current path is ever a target for `git
+ * add`.
+ */
+export function parseBacklogStatusPorcelainZ(porcelain: string): string[] {
+  const fields = porcelain.split('\0').filter((field) => field.length > 0);
+  const paths: string[] = [];
+  for (let i = 0; i < fields.length; i++) {
+    const field = fields[i];
+    const statusCode = field.slice(0, 2);
+    paths.push(field.slice(3));
+    if (/[RC]/.test(statusCode)) {
+      i++; // consume and discard the ORIG_PATH field a rename/copy record appends.
+    }
+  }
+  return paths;
+}
+
+/**
+ * Real `git status --porcelain=v1 -z -- .backlog` in `cwd` — safe on a non-git directory (returns
+ * '').
+ */
+export function readBacklogStatusPorcelainZ(cwd: string): string {
+  try {
+    return execFileSync('git', ['status', '--porcelain=v1', '-z', '--', '.backlog'], {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+  } catch {
+    return '';
+  }
 }
 
 /**
@@ -720,26 +814,61 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
         );
       }
     });
+  // Shared by `hasPendingBacklogChanges` and `commitBacklogChanges` (D7): the two are only ever
+  // called back-to-back, immediately, for the SAME pass's single board-commit step (see
+  // `maintenance.ts` step 6) — nothing mutates `.backlog` between them — so caching the one read
+  // for this `realGit()` instance's lifetime removes a redundant `git status` without risking
+  // staleness. A fresh instance (and therefore a fresh cache) is built once per pass.
+  let cachedStatus: string | null = null;
+  const readStatus = (): string => {
+    if (cachedStatus === null) {
+      cachedStatus = (deps.readBacklogStatus ?? readBacklogStatusPorcelainZ)(mainCheckoutPath);
+    }
+    return cachedStatus;
+  };
 
   return {
     hasPendingBacklogChanges: (): boolean => {
-      try {
-        const output = execFileSync('git', ['status', '--porcelain', '--', '.backlog'], {
-          cwd: mainCheckoutPath,
-          encoding: 'utf8',
-          stdio: ['ignore', 'pipe', 'ignore'], // a non-git BACKLOG_CWD (e.g. an isolated test project) fails loudly on stderr otherwise, even though the catch below already handles it silently.
-        });
-        return output.trim().length > 0;
-      } catch {
-        return false; // not a git repo (e.g. a scratch smoke-test project) — nothing to commit.
-      }
+      // A cheap gate, deliberately unfiltered: "something is dirty under .backlog, ours or
+      // foreign" is all this answers. The filtering that tells the two apart lives only in
+      // `commitBacklogChanges` below, which is the one place that actually stages and commits.
+      return readStatus().trim().length > 0;
     },
     commitBacklogChanges: (message: string): void => {
-      run('git', ['add', '.backlog'], mainCheckoutPath);
-      // The trailing pathspec, not the `add`, is what bounds this commit: staging adds to the index
-      // but does not narrow what a commit takes, so a person's own already-staged work in the main
-      // checkout would otherwise ride along inside an unattended machine commit.
-      run('git', ['commit', '-m', message, '--no-verify', '--', '.backlog'], mainCheckoutPath);
+      const current = parseBacklogStatusPorcelainZ(readStatus());
+      const foreignPaths = current.filter((p) => !isBoardManagedBacklogPath(p));
+      if (foreignPaths.length > 0) {
+        // Design decision (T-78): ignore + log, never fail the pass — a stray file under .backlog
+        // must not park the whole board. Never silent either: this is the one place that decides,
+        // and it always says so.
+        console.error(
+          `dispatch.ts: ${foreignPaths.length} file(s) under .backlog are not part of the board's ` +
+            `own schema (tasks/milestones/archive/completed/config.yml, or an ID-prefixed docs/ ` +
+            `entry); excluding them from the sync commit: ${foreignPaths.join(', ')}`,
+        );
+      }
+      // Structural entries are added WHOLE (by directory/file, never a reconstructed individual
+      // filename): git resolves the pathspec itself, so a name with an accent or an em-dash never
+      // has to survive a round trip through our own parsing (T-78 D2), and an entirely-untracked
+      // directory — which `git status` collapses to ONE line for the whole directory, never one
+      // per file inside it (T-78 D3) — is still named correctly by its directory entry.
+      const dirtyStructural = STRUCTURAL_BACKLOG_ENTRIES.filter((entry) =>
+        current.some((p) => p === entry || p.startsWith(`${entry}/`)),
+      );
+      // `docs/` is not added wholesale — real board docs and foreign content share that directory
+      // (T-78), so only the individual ID-prefixed entries dirty right now are named.
+      const dirtyOwnDocs = current.filter(
+        (p) => p.startsWith('.backlog/docs/') && isBoardManagedBacklogPath(p),
+      );
+      const addTargets = [...dirtyStructural, ...dirtyOwnDocs];
+      if (addTargets.length === 0) {
+        return; // nothing the board's own schema produced — a foreign file alone never triggers a commit.
+      }
+      run('git', ['add', '--', ...addTargets], mainCheckoutPath);
+      // The trailing pathspec bounds the commit to exactly what was just staged above, so nothing
+      // a person had ALREADY staged in the main checkout (this runs unattended, in a shared
+      // checkout) rides along inside this machine-built commit.
+      run('git', ['commit', '-m', message, '--no-verify', '--', ...addTargets], mainCheckoutPath);
     },
     saveWipAndPush: (branch: string) => {
       const cwd = resolveSlotPath(branch);
