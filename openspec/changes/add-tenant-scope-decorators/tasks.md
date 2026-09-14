@@ -569,12 +569,69 @@
 
 ## 12. Security review — FRESH context, NOT the implementer
 
-- [ ] 12.1 Run `/security-review` over the change's full diff in FRESH context. The surface is squarely in
+- [x] 12.1 Run `/security-review` over the change's full diff in FRESH context. The surface is squarely in
       scope: this change IS an authorization mechanism, it touches `iam`-adjacent wiring, and its failure
       mode is cross-tenant data disclosure. Direct the reviewer specifically at the override paths — can a
       caller widen the scope through `queryStatement`, through `constraint`, through a disjunction, through
       a nested relation filter, or by omitting the tenant property from a write payload? Fix every
       confirmed finding BEFORE phase 13.
+
+      Found three vulnerabilities, two merge-blocking. Fixed all three (12.2-12.4 below).
+- [x] 12.2 **VULN1 (HIGH, merge-blocking) — the nullable widening was applied to WRITES, not only reads.**
+      `@TenantConstraint({ nullable: true })`'s `{ or: [{ isNull: true }, <predicate>] }` is correct for a
+      READ (a NULL-tenant row is a global record, visible to everyone) but the SAME constraint becomes the
+      literal `WHERE` of `updateById`/`update`/`deleteById`/`delete` (`drizzle.repository.ts` reuses the
+      merged find statement for the existence check AND the executed SQL) — so on a write, "visible to
+      everyone" silently became "writable/deletable by everyone" for every globally-visible row, with no
+      soft delete to recover from an unscoped `deleteById`. Live on `cliter/message/{inbox,message}.aurora.yaml`
+      (`tenantIds` nullable, none of `delete`/`deleteById`/`update` excluded).
+
+      **Decision:** the 8 core write templates (`delete-by-id`, `delete` bulk, `update-by-id`, `update`
+      bulk × resolver + controller) now HARDCODE `nullable: false`, never pass through
+      `tenantProperty.nullable` — simpler than a second decorator option, and the decorator itself needs
+      no change (its `nullable` flag already does the right thing for whichever value it is given; the
+      defect was entirely in what the templates chose to pass). A CLI test
+      (`packages/cli/test/codegen/backend/tenant-write-nullable-guard.test.ts`) pins all 8 templates to
+      NEVER emit `nullable: true` even against a nullable-tenant fixture, and a negative control proves the
+      3 read templates checked (`paginate`, `find-by-id`, `get`) still widen correctly — so a future author
+      cannot "fix" a write template by copying a read template's line. Added a new requirement + 2 scenarios
+      to `specs/tenant-scope-decorators/spec.md` ("A nullable tenant column's widening applies ONLY to
+      reads"). Updated the one existing test (`aggregation-api-layer.test.ts`, update-by-id vertical) that
+      asserted the OLD (vulnerable) `nullable: true` pass-through.
+- [x] 12.3 **VULN2 (merge-blocking) — `additionalApis` mutations were value-checked but row-unscoped.**
+      The additional-api resolver/controller templates chose ONE decorator from `resolverType`: a query got
+      `@TenantConstraint`, a mutation got `@TenantPolicy` ALONE — but the mutation signature already carries
+      a `constraint` argument (forwarded to the handler unscoped), because every mutation-shaped
+      additionalApi is modeled on the Update-By-Id shape (`payload, account, constraint, meta` — confirmed
+      by the templates hardcoding `UpdateByIdInput`/`UpdateByIdDto` for every mutation branch, never a
+      distinct "create" shape, so there is no create/select ambiguity to resolve here). Same defect class
+      commit `c974e6c78` closed on the core update templates, still present here.
+
+      Fixed by emitting `@TenantConstraint({ accountIndex: 1, constraintIndex: 2, ..., nullable: false })`
+      ALONGSIDE `@TenantPolicy` on the mutation branch (both resolver and controller) — the identical
+      pairing the core update-by-id templates use, `nullable: false` hardcoded per 12.2's reasoning (this
+      is also a row-selecting write). Regenerated `business-partner-portal/partner-contact` with this
+      worktree's build; all 6 `.origin` files produced were pre-existing unrelated hand-written
+      customizations (BR-BPP provisioning, `Obj.diffAtomic`, transient `password`, BC-level key-value
+      seeder) — rejected all 6, none touched the fix. The 6 real `-tenant.{resolver,controller}.ts` files
+      now carry both decorators (verified via `git diff`). CLI test extended in the same
+      `tenant-write-nullable-guard.test.ts` file.
+- [x] 12.4 **VULN3 (fold into VULN1) — an empty tenant array vacuously passed `@TenantPolicy` for ANY
+      caller.** `isInScope`'s array branch delegated straight to `Arr.contained(value, dTenants)`, which is
+      vacuously `true` for an empty first argument (`Arr.contained([], anything) === true`) — so a payload
+      carrying `tenantIds: []` passed the policy regardless of the caller's own scope, contradicting the
+      decorator's own docstring. Compounded with VULN1 this could make a bulk update select every
+      globally-visible row (via the nullable `isNull` branch) and write `tenant_ids = '{}'` — invisible to
+      every tenant through every generated endpoint, unrecoverable without direct DB access.
+
+      Fixed in `tenant-policy.decorator.ts`'s `isInScope`: an empty array now short-circuits to `false`
+      BEFORE `Arr.contained` runs (never editing `Arr.contained` itself — general-purpose helper, correct
+      set-theoretic behavior, other callers depend on it). Corrected the docstring to state the guarded
+      behavior and to note `report-tenant.scoper.ts` already treats an empty scope as reject-never-
+      unrestricted, so the two mechanisms don't disagree about what "empty" means. TDD: 2 new spec cases
+      in `tenant-policy.decorator.spec.ts` (empty payload array vs. non-empty caller scope; empty vs.
+      empty) — both RED against the unguarded code, GREEN after the fix. Full `packages/core-back` suite:
+      933/933 passing.
 
 ## 13. Final verification — `judgment-day`, FRESH context, NOT the implementer
 

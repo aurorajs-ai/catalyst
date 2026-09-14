@@ -10,6 +10,7 @@ import {
   AuditingMeta,
   CurrentAccount,
   QueryStatement,
+  TenantConstraint,
   TenantPolicy,
   Timezone,
 } from '@aurorajs.dev/core-back';
@@ -24,6 +25,13 @@ export class BusinessPartnerPortalDeleteByIdPartnerContactTenantResolver {
 
   @Mutation('businessPartnerPortalDeleteByIdPartnerContactTenant')
   @TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantId', isArray: false })
+  @TenantConstraint({
+    accountIndex: 1,
+    constraintIndex: 2,
+    targetProperty: 'tenantId',
+    isArray: false,
+    nullable: false,
+  })
   async main(
     @Args('payload') payload: BusinessPartnerPortalUpdatePartnerContactByIdInput,
     @CurrentAccount() account: IamAccount,

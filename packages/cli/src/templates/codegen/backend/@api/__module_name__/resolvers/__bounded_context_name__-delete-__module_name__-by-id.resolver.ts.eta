@@ -40,7 +40,10 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
 
   @Mutation('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ById')
   <% if (it.schema.hasTenant) { -%>
-  @TenantConstraint({ accountIndex: 0, constraintIndex: <%= 1 + it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length %>, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, nullable: <%= tenantProperty.nullable %> })
+  <%_ /* nullable: false is HARDCODED, never tenantProperty.nullable — this constraint becomes
+       the literal WHERE of the delete itself, so widening it for a nullable column would make
+       every globally-visible (NULL-tenant) row deletable by any caller. See design VULN1. */ _%>
+  @TenantConstraint({ accountIndex: 0, constraintIndex: <%= 1 + it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length %>, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, nullable: false })
   <% } -%>
   async main(
     <% if (it.schema.hasTenant) { -%>

@@ -273,6 +273,37 @@ with no `NULL` branch and no widening.
 - **THEN** no `NULL`-branch predicate SHALL be emitted, and the bare membership/containment check
   applies exactly as described above
 
+### Requirement: A nullable tenant column's widening applies ONLY to reads — a write never selects a NULL-tenant row through it
+
+The read-side widening above (a `NULL` tenant value is visible to every caller) SHALL NOT extend to
+any write operation that selects an existing row before acting on it — `update-by-id`, `update` bulk,
+`delete-by-id`, and `delete` bulk. For these operations the row-selection predicate SHALL always be
+the bare membership/containment check, exactly as if the column were non-nullable, regardless of the
+column's declared nullability.
+
+This is deliberate and distinct from the read requirement above: the SAME predicate that scopes which
+rows a write operation may select is also translated into the literal `WHERE` of the write's own SQL
+statement (`deleteById`/`updateById` reuse the merged find statement for both the existence check and
+the executed `DELETE`/`UPDATE`). Widening that predicate for a `NULL` tenant value would not just make
+a global record visible — it would make it writable and deletable by every caller, and this project
+has no soft delete, so an unscoped `delete-by-id` is unrecoverable.
+
+#### Scenario: A NULL-tenant row is not reachable by update-by-id or delete-by-id, even on a nullable column
+
+- **GIVEN** an aggregate whose tenant column is nullable, and a row whose tenant value is `NULL`
+- **WHEN** any caller issues `update-by-id` or `delete-by-id` naming that row's id
+- **THEN** the operation SHALL yield the same not-found outcome a read of a foreign-tenant row would
+  yield
+- **AND** the row SHALL be unchanged
+
+#### Scenario: A bulk update or delete whose query would otherwise resolve a NULL-tenant row matches nothing
+
+- **GIVEN** the same aggregate and a bulk `update` or `delete` whose query/constraint would otherwise
+  resolve to a row whose tenant value is `NULL`
+- **WHEN** any caller submits the request
+- **THEN** the response SHALL contain no error and the `NULL`-tenant row SHALL NOT be among the
+  affected rows
+
 ### Requirement: The enforcement boundary is the transport layer, and the spec says so
 
 Tenant scoping SHALL be enforced at the operation's entry point — the generated resolver and controller

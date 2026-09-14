@@ -95,6 +95,30 @@ describe('TenantPolicy', () => {
     expect(target.handlerSpy).toHaveBeenCalledWith(payload, account);
   });
 
+  it('(e-empty) multi-valued column: an EMPTY payload tenant array is rejected, even for a caller with a non-empty scope', () => {
+    // Arr.contained([], anything) is vacuously true (every element of the empty set is
+    // trivially "contained"), so without an explicit guard an empty tenantIds array would pass
+    // isInScope for ANY caller — including one whose OWN dTenants is empty. This is the security
+    // review's VULN3: a payload naming NO tenant must never be treated as "in scope everywhere".
+    const target = new ArrayColumnTarget();
+    const account = { dTenants: ['T1', 'T2'] };
+    const payload = { id: 'c1', tenantIds: [] as string[] };
+
+    expect(() => target.main(payload, account)).toThrow();
+    expect(target.handlerSpy).not.toHaveBeenCalled();
+  });
+
+  it('(e-empty-and-empty-scope) multi-valued column: an EMPTY payload array is rejected even when the caller scope is ALSO empty', () => {
+    // The most dangerous compounded case (VULN3 + Vuln1's write-side row takeover): both sides
+    // empty must still reject, never "vacuously match".
+    const target = new ArrayColumnTarget();
+    const account = { dTenants: [] as string[] };
+    const payload = { id: 'c1', tenantIds: [] as string[] };
+
+    expect(() => target.main(payload, account)).toThrow();
+    expect(target.handlerSpy).not.toHaveBeenCalled();
+  });
+
   it('(f) no account at the declared accountIndex throws, method not invoked', () => {
     const target = new ScalarTarget();
     const payload = { id: 'c1', tenantId: 'T1' };

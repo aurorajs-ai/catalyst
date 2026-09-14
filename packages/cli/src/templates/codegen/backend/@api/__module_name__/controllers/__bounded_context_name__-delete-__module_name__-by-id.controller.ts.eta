@@ -50,7 +50,9 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= i
   @ApiOperation({ summary: 'Delete <%= it.fmt.toKebabCase(it.schema.moduleName) %> by id' })
   @ApiOkResponse({ description: 'The record has been deleted successfully.', type: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto })
   <% if (it.schema.hasTenant) { -%>
-  @TenantConstraint({ accountIndex: 0, constraintIndex: <%= 1 + it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length %>, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, nullable: <%= tenantProperty.nullable %> })
+  <%_ /* nullable: false is HARDCODED, never tenantProperty.nullable — see the resolver sibling
+       for why (this constraint becomes the literal WHERE of the delete itself). VULN1. */ _%>
+  @TenantConstraint({ accountIndex: 0, constraintIndex: <%= 1 + it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).length %>, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, nullable: false })
   <% } -%>
   async main(
     <% if (it.schema.hasTenant) { -%>
