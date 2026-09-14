@@ -19,7 +19,7 @@ export class SapIntegrationCreateSapSyncErrorHandler {
   ) {}
 
   @EmitEvent('sapIntegration.sapSyncError.created')
-  @ApplySchema(SapIntegrationSapSyncErrorFieldSchema)
+  @ApplySchema({ schema: SapIntegrationSapSyncErrorFieldSchema, operation: 'create' })
   async main(
     payload: SapIntegrationCreateSapSyncErrorInput,
     handlerMeta?: HandlerMeta,

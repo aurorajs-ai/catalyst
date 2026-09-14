@@ -19,7 +19,7 @@ export class SapIntegrationUpdateSapEventLogsHandler {
   ) {}
 
   @EmitEvent('sapIntegration.sapEventLog.updated')
-  @ApplySchema(SapIntegrationSapEventLogFieldSchema)
+  @ApplySchema({ schema: SapIntegrationSapEventLogFieldSchema, operation: 'update' })
   async main(
     payload: SapIntegrationUpdateSapEventLogsInput,
     queryStatement?: QueryStatement,
