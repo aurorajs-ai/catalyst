@@ -43,7 +43,10 @@ import {
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
-        <hlm-field class="col-span-12 md:col-span-6">
+        <h4 class="col-span-full text-sm font-semibold">
+          {{ t('biller.transit.Identification') }}
+        </h4>
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('biller.transit.ExternalId') }}
             <span
@@ -115,6 +118,10 @@ import {
           }
         </hlm-field>
 
+        <hlm-field-separator class="col-span-full" />
+        <h4 class="col-span-full text-sm font-semibold">
+          {{ t('biller.transit.Classification') }}
+        </h4>
         <hlm-field class="col-span-12 md:col-span-3">
           <label hlmFieldLabel>
             {{ t('biller.transit.EventType') }}
@@ -195,7 +202,7 @@ import {
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('biller.transit.OccurredAt') }}
             <span
@@ -216,6 +223,8 @@ import {
           }
         </hlm-field>
 
+        <hlm-field-separator class="col-span-full" />
+        <h4 class="col-span-full text-sm font-semibold">{{ t('biller.transit.Details') }}</h4>
         <hlm-field class="col-span-12 md:col-span-12">
           <label hlmFieldLabel>
             {{ t('biller.transit.Description') }}
@@ -231,6 +240,38 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('biller.transit.Entry') }}
+          </label>
+          <input
+            id="entry"
+            [formField]="signalForm.entry"
+            hlmInput
+          />
+          @for (error of signalForm.entry().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('biller.transit.Route') }}
+          </label>
+          <input
+            id="route"
+            [formField]="signalForm.route"
+            hlmInput
+          />
+          @for (error of signalForm.route().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field-separator class="col-span-full" />
+        <h4 class="col-span-full text-sm font-semibold">{{ t('biller.transit.Amounts') }}</h4>
         <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('biller.transit.BaseAmount') }}
@@ -303,7 +344,7 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('biller.transit.NetAmount') }}
             <span
@@ -327,7 +368,7 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('biller.transit.GrossAmount') }}
             <span
@@ -346,36 +387,6 @@ import {
             hlmInput
           />
           @for (error of signalForm.grossAmount().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
-          <label hlmFieldLabel>
-            {{ t('biller.transit.Entry') }}
-          </label>
-          <input
-            id="entry"
-            [formField]="signalForm.entry"
-            hlmInput
-          />
-          @for (error of signalForm.entry().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
-          <label hlmFieldLabel>
-            {{ t('biller.transit.Route') }}
-          </label>
-          <input
-            id="route"
-            [formField]="signalForm.route"
-            hlmInput
-          />
-          @for (error of signalForm.route().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
