@@ -45,11 +45,7 @@ import {
   remittanceListResolver,
   remittanceNewResolver,
 } from './remittance/data-access';
-import {
-  serviceDetailResolver,
-  serviceListResolver,
-  serviceNewResolver,
-} from './service/data-access';
+import { serviceListResolver } from './service/data-access';
 import { tariffListResolver } from './tariff/data-access';
 import {
   transitDetailResolver,
@@ -118,18 +114,6 @@ export const billerRoutes: Routes = [
     path: 'service',
     loadComponent: () => import('./service/features/service-list.component'),
     resolve: { pagination: serviceListResolver },
-  },
-  {
-    path: 'service/new',
-    loadComponent: () => import('./service/features/service-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: serviceNewResolver },
-  },
-  {
-    path: 'service/edit/:id',
-    loadComponent: () => import('./service/features/service-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: serviceDetailResolver },
   },
   {
     path: 'charge',

@@ -43,6 +43,7 @@ import {
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
+        <h4 class="col-span-full text-sm font-semibold">{{ t('biller.device.Identification') }}</h4>
         <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('biller.device.CustomerId') }}
@@ -68,7 +69,7 @@ import {
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('biller.device.Code') }}
             <span
@@ -115,7 +116,9 @@ import {
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field-separator class="col-span-full" />
+        <h4 class="col-span-full text-sm font-semibold">{{ t('biller.device.Billing') }}</h4>
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('biller.device.FeeMode') }}
             <span
@@ -155,6 +158,38 @@ import {
           }
         </hlm-field>
 
+        <hlm-field class="col-span-12 md:col-span-3">
+          <label hlmFieldLabel>
+            {{ t('biller.device.PayPerUseFrom') }}
+          </label>
+          <au-date-picker
+            [formField]="signalForm.payPerUseFrom"
+            inputId="payPerUseFrom"
+          />
+          @for (error of signalForm.payPerUseFrom().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-3">
+          <label hlmFieldLabel>
+            {{ t('biller.device.PayPerUseTo') }}
+          </label>
+          <au-date-picker
+            [formField]="signalForm.payPerUseTo"
+            inputId="payPerUseTo"
+          />
+          @for (error of signalForm.payPerUseTo().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
+        <hlm-field-separator class="col-span-full" />
+        <h4 class="col-span-full text-sm font-semibold">{{ t('biller.device.Hardware') }}</h4>
         <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('biller.device.SerialNumber') }}
@@ -170,7 +205,7 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('biller.device.LicensePlate') }}
           </label>
@@ -185,7 +220,9 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field-separator class="col-span-full" />
+        <h4 class="col-span-full text-sm font-semibold">{{ t('biller.device.Lifecycle') }}</h4>
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('biller.device.Status') }}
             <span
@@ -225,7 +262,7 @@ import {
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('biller.device.DeliveredAt') }}
             <span
@@ -246,7 +283,7 @@ import {
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('biller.device.DeregisteredAt') }}
           </label>
@@ -255,36 +292,6 @@ import {
             inputId="deregisteredAt"
           />
           @for (error of signalForm.deregisteredAt().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-
-        <hlm-field class="col-span-12 md:col-span-3">
-          <label hlmFieldLabel>
-            {{ t('biller.device.PayPerUseFrom') }}
-          </label>
-          <au-date-picker
-            [formField]="signalForm.payPerUseFrom"
-            inputId="payPerUseFrom"
-          />
-          @for (error of signalForm.payPerUseFrom().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-
-        <hlm-field class="col-span-12 md:col-span-12">
-          <label hlmFieldLabel>
-            {{ t('biller.device.PayPerUseTo') }}
-          </label>
-          <au-date-picker
-            [formField]="signalForm.payPerUseTo"
-            inputId="payPerUseTo"
-          />
-          @for (error of signalForm.payPerUseTo().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>

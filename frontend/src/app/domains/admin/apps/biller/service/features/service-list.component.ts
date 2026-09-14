@@ -3,7 +3,7 @@
  * @source cliter/biller/service.aurora.yaml
  */
 import { Component, inject, signal, viewChild } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
   DataTable,
@@ -20,8 +20,8 @@ import {
   TableFilters,
   TablePagination,
   TableSearch,
+  useAggregateShell,
   useBreadcrumbs,
-  useGraphqlList,
   usePaginatedDataTable,
   type DataTableColumnDef,
   type DataTableData,
@@ -32,16 +32,19 @@ import { lucidePlus, lucideSquareParking } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { type BillerCustomer, type BillerService } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { SERVICE_DETAIL_CONFIG } from '../data-access/service.detail-config';
 import { SERVICE_LIST_CONFIG } from '../data-access/service.list-config';
 import { getServiceStandaloneColumns } from '../service.columns';
+import { ServiceFormComponent } from './service-form.component';
 import { ServiceListActionsCell } from './service-list-actions-cell.component';
 
 @Component({
   imports: [
-    RouterLink,
     TranslocoDirective,
     NgIcon,
     ColumnToggle,
@@ -52,6 +55,9 @@ import { ServiceListActionsCell } from './service-list-actions-cell.component';
     TableSearch,
     HlmAlertDialogImports,
     HlmButtonImports,
+    HlmDialogImports,
+    HlmSpinnerImports,
+    ServiceFormComponent,
   ],
   providers: [provideIcons({ lucidePlus, lucideSquareParking }), provideTranslocoScope('biller')],
   host: { class: 'block' },
@@ -78,17 +84,17 @@ import { ServiceListActionsCell } from './service-list-actions-cell.component';
           (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
-          <a
+          <button
             hlmBtn
             size="sm"
-            routerLink="new"
+            (click)="onNew()"
           >
             <ng-icon
               name="lucidePlus"
               class="sm:mr-1"
             />
             <span class="hidden sm:inline">{{ t('New.M') }} {{ t('biller.service.Service') }}</span>
-          </a>
+          </button>
           <au-table-filters
             [columns]="filterableColumns()"
             (filtersChange)="paginated.setFilters($event)"
@@ -114,6 +120,56 @@ import { ServiceListActionsCell } from './service-list-actions-cell.component';
 
       <!-- Pagination -->
       <au-table-pagination [table]="paginated.table" />
+
+      <!-- Create / edit dialog -->
+      <hlm-dialog
+        [state]="dialogOpen() ? 'open' : 'closed'"
+        (closed)="dialogOpen.set(false)"
+      >
+        <hlm-dialog-content
+          *hlmDialogPortal="let ctx"
+          class="max-h-[90vh] w-[min(92vw,56rem)] overflow-y-auto sm:max-w-none"
+        >
+          <hlm-dialog-header>
+            <h3 hlmDialogTitle>
+              {{ dialogMode() === 'new' ? t('Create') : t('Edit') }}
+              {{ t('biller.service.Service') }}
+            </h3>
+            <p hlmDialogDescription>{{ t('biller.service.ServiceDetailsDescription') }}</p>
+          </hlm-dialog-header>
+          <au-service-form
+            #form
+            [initial]="dialogInitial()"
+            [mode]="dialogMode()"
+            [customerOptions]="customerOptions()"
+            (save)="onDialogSave($event)"
+            (cancel)="ctx.close()"
+          />
+          <hlm-dialog-footer>
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              type="submit"
+              [disabled]="
+                form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+              "
+              form="service-form"
+              hlmBtn
+            >
+              @if (shell.loading()) {
+                <hlm-spinner class="text-sm" />
+              }
+              {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
+            </button>
+          </hlm-dialog-footer>
+        </hlm-dialog-content>
+      </hlm-dialog>
 
       <!-- Delete confirmation dialog -->
       <hlm-alert-dialog>
@@ -146,7 +202,6 @@ import { ServiceListActionsCell } from './service-list-actions-cell.component';
 export default class ServiceListComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
 
   // widgets
@@ -163,6 +218,10 @@ export default class ServiceListComponent {
       }
     | undefined;
   readonly serviceToDelete = signal<BillerService | null>(null);
+  readonly dialogOpen = signal(false);
+  readonly dialogMode = signal<'new' | 'edit'>('new');
+  readonly dialogInitial = signal<BillerService | null>(null);
+  readonly customerOptions = signal<BillerCustomer[]>(this.dataResolved?.customerOptions ?? []);
 
   // columns
   private readonly baseColumns = getServiceStandaloneColumns({ translator: this.transloco });
@@ -201,9 +260,12 @@ export default class ServiceListComponent {
 
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Services' }]);
-  private readonly list = useGraphqlList<BillerService>(SERVICE_LIST_CONFIG);
+  readonly shell = useAggregateShell<BillerService>({
+    listConfig: SERVICE_LIST_CONFIG,
+    detailConfig: SERVICE_DETAIL_CONFIG,
+  });
   protected readonly paginated = usePaginatedDataTable<BillerService>({
-    paginate: (input) => this.list.paginate(input),
+    paginate: (input) => this.shell.list.paginate(input),
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
@@ -218,8 +280,31 @@ export default class ServiceListComponent {
 
   // ─── methods ────────────────────────────────────────────────
 
-  onEdit(service: BillerService) {
-    this.router.navigate(['/biller/service/edit', service.id]);
+  onNew() {
+    this.dialogMode.set('new');
+    this.dialogInitial.set(null);
+    this.dialogOpen.set(true);
+  }
+
+  async onEdit(service: BillerService) {
+    const obj = await this.shell.fetchForEdit(service.id);
+    this.dialogInitial.set(obj);
+    this.dialogMode.set('edit');
+    this.dialogOpen.set(true);
+  }
+
+  async onDialogSave(value: BillerService) {
+    try {
+      await this.shell.save(value, this.dialogMode());
+      const verb = this.dialogMode() === 'new' ? 'Created.M' : 'Saved.M';
+      toast.success(
+        `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
+      );
+      this.dialogOpen.set(false);
+      await this.paginated.refetch();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    }
   }
 
   onDelete(service: BillerService) {
@@ -232,7 +317,7 @@ export default class ServiceListComponent {
     if (!service) return;
 
     try {
-      await lastValueFrom(this.list.deleteById!(service.id));
+      await lastValueFrom(this.shell.list.deleteById!(service.id));
       toast.success(
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );

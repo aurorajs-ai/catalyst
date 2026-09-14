@@ -1699,13 +1699,19 @@ describe('runScopeCheck', () => {
   // ADMITTED and merely marked, exactly inverting the mirror-first precedence design.md decision 5
   // makes load-bearing. `-z` is what actually turns quoting off for the whole class, and
   // `--name-only` DOES accept it (measured; the note this replaces claimed otherwise) — the same
-  // fix the `status` half already carries. Reachable on a retry, whose `<base>...HEAD` carries the
-  // previous attempt's WIP commit.
+  // fix the `status` half already carries.
+  //
+  // The file is reported DIRTY here (the plain `status` call), not only committed: T-79 stopped
+  // treating a mirror path found ONLY in `<base>...HEAD` as this attempt's violation — that shape is
+  // indistinguishable from a PRIOR close's own `mirror-regen` output, already sitting in the
+  // branch's history (see the `describe` block below). A worker's hand-write is still caught because
+  // it is dirty on the very attempt that made it, before any close ever commits it — so the quoting
+  // defect this test guards against is exercised on the dirty half, the one still live for a worker.
   for (const mirrorPath of [
     'packages/cli/src/templates/monorepo/backend/src/café.ts',
     'packages/cli/src/templates/monorepo/backend/src/we"ird.ts',
   ]) {
-    it(`reads paths verbatim with -z, so ${mirrorPath} stays a violation`, () => {
+    it(`reads paths verbatim with -z, so a hand-written ${mirrorPath} stays a violation`, () => {
       const calls: string[][] = [];
       const result = runScopeCheck({
         lane: LANE.FRONTIER,
@@ -1713,19 +1719,73 @@ describe('runScopeCheck', () => {
         base: 'main',
         runGit: (args) => {
           calls.push(args);
-          return args[0] === 'diff' ? `${mirrorPath}\0` : '';
+          if (args[0] === 'diff') return '';
+          if (args.includes('--ignored')) return '';
+          return `?? ${mirrorPath}\0`;
         },
       });
 
       assert.deepEqual(
         calls[0],
         ['diff', '--name-only', '-z', 'main...HEAD'],
-        'the diff must be asked with -z, or a quoted path stops matching the mirror prefix',
+        'the diff must still be asked with -z',
       );
-      assert.equal(result.ok, false, 'a mirror path is a violation, never a soft mark');
+      assert.equal(result.ok, false, 'a dirty mirror path is a violation, never a soft mark');
       assert.deepEqual(result.humanReviewFiles, []);
     });
   }
+
+  // T-79: the incident this closes. Attempt 1 touched a mirrored root, so its close's `mirror-regen`
+  // step committed the scaffold mirror into the branch (it can only have arrived there THROUGH a
+  // close — the executor is forbidden from running `git` at all). Attempt 2 resumes on that same
+  // branch and writes nothing new; its own `scope-check` must not re-litigate the previous close's
+  // own output as if the worker had just written it by hand.
+  it('T-79: a mirror file committed by a PRIOR close is not this attempt\'s violation', () => {
+    const priorMirrorFile = 'packages/cli/src/templates/monorepo/scripts/backlog/dispatch.ts';
+    // Acceptance criterion #3's exact shape: the branch carries the previous close's own commit
+    // (the regenerated mirror) PLUS this attempt's own new work — this attempt only marked
+    // acceptance criteria and ran the suite, no code, so its "own work" is a task-view edit left
+    // dirty in the slot (`.backlog/` is not scope-checked, so any dirty leftover file stands in for
+    // it here), never anything under the mirror prefix.
+    const currentAttemptFile = 'backend/src/@app/some-bc/x.service.ts';
+    const result = runScopeCheck({
+      lane: LANE.FRONTIER,
+      declaredFiles: [],
+      base: 'main',
+      runGit: (args) => {
+        // Committed by attempt 1's close: present in the cumulative diff, absent from the working
+        // tree — attempt 2 never touched it.
+        if (args[0] === 'diff') return `${priorMirrorFile}\0`;
+        if (args.includes('--ignored')) return '';
+        // This attempt's own, still-uncommitted change.
+        return `?? ${currentAttemptFile}\0`;
+      },
+    });
+
+    assert.equal(result.ok, true, "a retry must not be blocked by its own close's prior output");
+    assert.deepEqual(result.humanReviewFiles, []);
+  });
+
+  // The complement: a mirror file the CURRENT attempt commits nothing about but leaves DIRTY (a
+  // worker writing to it by hand, undeclared and unauthorised on every lane) is still rejected —
+  // T-79's acceptance criterion #2. Committed history is what earns the exemption, not mere presence.
+  it('T-79: a mirror file the CURRENT attempt writes by hand (dirty) is still rejected', () => {
+    const handWritten = 'packages/cli/src/templates/monorepo/scripts/backlog/rogue.ts';
+    const result = runScopeCheck({
+      lane: LANE.FRONTIER,
+      declaredFiles: [],
+      base: 'main',
+      runGit: (args) => {
+        if (args[0] === 'diff') return '';
+        if (args.includes('--ignored')) return '';
+        return `?? ${handWritten}\0`;
+      },
+    });
+
+    assert.equal(result.ok, false, 'a dirty mirror write is always a violation, on every lane');
+    assert.equal(result.reason, 'scope-check-failed');
+    assert.match(result.question ?? '', new RegExp(handWritten.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  });
 
   it("diffs against the parent branch for a subtask, so the parent's own commits are not the child's diff", () => {
     const calls: string[][] = [];
@@ -1902,6 +1962,53 @@ describe('runScopeCheck', () => {
   });
 });
 
+// T-75: `pnpm cli:build` writes `packages/cli/dist/templates/`, a gitignored COPY of the packager's
+// scaffold (distinct from `MIRROR_OUTPUT_PREFIX`, `packages/cli/src/templates/`, the committed
+// SOURCE mirror). Before this fix, `matchesAnyPathPattern`/`matchesBasename` compared by
+// substring/basename, so `packages/cli/dist/templates/monorepo/package.json` matched the hard
+// `package.json` entry and `.../CLAUDE.md` matched `SLOT_EXECUTED_BASENAMES` — even though neither
+// file is the repo's own `package.json` or `CLAUDE.md`, and `templates/` is never executed inside the
+// slot. Measured incident: T-73's close failed `scope-check-failed` on ~55 such files despite a
+// correct diff, 1930 green tests and an APPROVED review.
+describe('checkScope — packages/cli/dist/templates/ is inert build output, not a hard violation', () => {
+  for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
+    it(`${lane}: a package.json under packages/cli/dist/templates/ is admitted, not a hard violation`, () => {
+      const file = 'packages/cli/dist/templates/monorepo/package.json';
+      const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
+      assert.equal(result.ok, true, 'a scaffold copy is not the repo\'s own package.json');
+      assert.deepEqual(result.violatingFiles, []);
+      assert.deepEqual(result.humanReviewFiles, [file], 'still a packages/cli/ soft-list file');
+    });
+
+    it(`${lane}: a CLAUDE.md under packages/cli/dist/templates/ is admitted, not a hard violation`, () => {
+      const file = 'packages/cli/dist/templates/monorepo/CLAUDE.md';
+      const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
+      assert.equal(result.ok, true, 'a scaffold copy is not the repo\'s own instruction file');
+      assert.deepEqual(result.violatingFiles, []);
+      assert.deepEqual(result.humanReviewFiles, [file], 'still a packages/cli/ soft-list file');
+    });
+
+    // AC #2: the exemption is scoped to `templates/` alone — `packages/cli/bin/run.js` loads the
+    // REST of `dist/` (T-49), so a hard-list name reappearing there must still be caught.
+    it(`${lane}: a package.json under packages/cli/dist/ OUTSIDE templates/ still hard-violates`, () => {
+      const file = 'packages/cli/dist/commands/package.json';
+      const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
+      assert.equal(result.ok, false, 'only templates/ is exempted, not the rest of dist/');
+      assert.deepEqual(result.violatingFiles, [file]);
+    });
+  }
+
+  // AC #4: the hard list still blocks the repo's own package.json/CLAUDE.md, root or workspace,
+  // anywhere OUTSIDE the exempted prefix.
+  for (const file of ['package.json', 'backend/package.json', 'CLAUDE.md', 'backend/CLAUDE.md']) {
+    it(`frontier: ${file} outside packages/cli/dist/templates/ still hard-violates`, () => {
+      const result = checkScope({ lane: LANE.FRONTIER, changedFiles: [file], declaredFiles: [file] });
+      assert.equal(result.ok, false);
+      assert.deepEqual(result.violatingFiles, [file]);
+    });
+  }
+});
+
 // ── collectLeftoverFiles (T-31 round 4) ───────────────────────────────────────
 //
 // The record the FAILURE path leaves when no scope check ever ran. Round 3 filtered the leftover
@@ -1912,8 +2019,17 @@ describe('runScopeCheck', () => {
 // same function, so the two cannot disagree by construction.
 
 describe('collectLeftoverFiles', () => {
+  // Reports every file as DIRTY (untracked), not merely committed: `collectLeftoverFiles` runs on
+  // paths that reach a session-level failure or `board-check` BEFORE this attempt's close has ever
+  // committed anything, so its own leftovers are realistically uncommitted — and (T-79) only a
+  // DIRTY mirror path is this attempt's own doing; one found solely in `<base>...HEAD` is a prior
+  // close's own `mirror-regen` output, which `runGit` here never produces on its own.
   const gitAnswering = (changed: readonly string[]) => (args: string[]) =>
-    args[0] === 'diff' ? `${changed.join('\0')}\0` : '';
+    args[0] === 'diff'
+      ? `${changed.join('\0')}\0`
+      : args.includes('--ignored')
+        ? ''
+        : `${changed.map((file) => `?? ${file}`).join('\0')}\0`;
 
   const MIRROR_PATH = 'packages/cli/src/templates/monorepo/scripts/backlog/close.ts';
 
@@ -1925,6 +2041,21 @@ describe('collectLeftoverFiles', () => {
     });
 
     assert.deepEqual(record.forbiddenFiles, [MIRROR_PATH]);
+    assert.deepEqual(record.humanReviewFiles, []);
+  });
+
+  // T-79: the record must agree with the check's own exemption — a mirror file that is ONLY in the
+  // committed diff, never dirty, is a prior close's own output, not something this attempt left
+  // behind. Naming it as a leftover to clean up would be exactly as wrong as `scope-check` failing
+  // the retry over it.
+  it('T-79: does not report a mirror file committed by a PRIOR close as a leftover', () => {
+    const record = collectLeftoverFiles({
+      lane: LANE.FRONTIER,
+      base: 'origin/main',
+      runGit: (args) => (args[0] === 'diff' ? `${MIRROR_PATH}\0` : ''),
+    });
+
+    assert.deepEqual(record.forbiddenFiles, []);
     assert.deepEqual(record.humanReviewFiles, []);
   });
 

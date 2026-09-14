@@ -1,5 +1,7 @@
 # catalyst-data-layer-skill
 
+## Purpose
+
 Defines the AI-facing skill that teaches how to wire components, router resolvers, and ad-hoc code to the `@aurora/modules/graphql/` data-access layer (fetchers + composables). Covers the skill's location, metadata, internal structure (discovery protocol), the five canonical patterns (list, detail, resolver, escape hatch, anti-patterns), the anchored real-code examples in `references/known-patterns.md`, and the registration points that make Claude Code auto-invoke it.
 
 ## Requirements

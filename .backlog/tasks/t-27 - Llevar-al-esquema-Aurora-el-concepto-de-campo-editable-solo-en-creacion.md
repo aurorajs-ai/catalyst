@@ -1,10 +1,10 @@
 ---
 id: T-27
 title: Llevar al esquema Aurora el concepto de campo editable solo en creacion
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-09 13:18'
-updated_date: '2026-09-13 15:22'
+updated_date: '2026-09-13 20:27'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -76,7 +76,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Los cinco pasos de la puerta CUARTA estan presentados por escrito y hay consentimiento humano explicito registrado ANTES de tocar codigo
+- [x] #1 Los cinco pasos de la puerta CUARTA estan presentados por escrito y hay consentimiento humano explicito registrado ANTES de tocar codigo
 - [ ] #2 Esta evaluado y escrito si algun mecanismo existente ya cubre la necesidad, mecanismo por mecanismo
 - [ ] #3 El esquema Aurora expresa 'editable solo en creacion' de forma declarativa
 - [ ] #4 Un modulo generado con esa propiedad produce el bloqueo en formulario Y la guarda en el handler de update, sin codigo escrito a mano
@@ -139,4 +139,36 @@ El change archivado `non-editable-field-codegen` no estudió ni aplazó la varia
 - **Por qué no la cabeza de T-21:** T-27 no depende de T-21, y esa base arrastraría a esta PR su regeneración sin mergear.
 - **Solape real con T-21 (`0c3296b86`/`3abaa2a01`) y T-22 (sin commits propios después de `0c3296b86`):** solo `packages/cli/src/templates/codegen/backend/@api/__module_name__/graphql/__bounded_context_name__-__module_name__.graphql.eta`. T-21 cambia hunks desde la línea 212 (bloques Query/Mutation). T-27 cambia los inputs en las líneas 140, 165 y 190. Son hunks distintos, pero el segundo merge debe rebasar.
 - Sin solape con `core-back`, `sanitize-record`, las plantillas del formulario ni los handlers de update de iam/account. T-21 toca solo los services find/get/paginate de iam/account.
+
+## Consentimiento humano registrado (2026-09-13, sesión 82542d98-4ecf-4268-b286-53577a0a9398, claude-opus-5)
+
+Los cinco pasos de la puerta CUARTA se presentaron por escrito en el hilo del orquestador. El usuario pidió primero la casuística ('¿cuándo necesitas crear un campo por API que es readonly?') y la aceptó tras ver los tres casos medidos en código (`IamAccount.type`, `ToolsCustomFieldDefinition.key`, `HubApp.code`).
+
+**Citas literales del usuario:**
+1. «si, pero createonly, para que se mantenga la estructura rexpecto a readonly, o cambiamo readonly a readOnly?» — acepta la casuística y abre la cuestión del nombre.
+2. «ok! pues hay que renombrar los readonly a readOnly de los yaml, json schame y logica del campo para que acepte readOnly» — consentimiento explícito al rename, respondiendo a la pregunta «¿Entra el rename en T-27, con ventana de compatibilidad en el loader?».
+3. «automático» — modo de ejecución SDD.
+
+**Qué autoriza:** (A) la clave nueva `createOnly` con la semántica A ya diagnosticada; (B) el rename `readonly` → `readOnly` en YAML, gramática JSON Schema y lógica, con ventana de compatibilidad.
+
+### Hallazgo nuevo de esta sesión: la ventana de compatibilidad va en DOS sitios
+
+La ventana solo en el loader del CLI NO basta. La clave viaja más lejos que el YAML: el CLI emite `readonly: true` dentro de cada `*.field-schema.ts`, y el runtime de `core-back` lee `field.readonly` (`sanitize-record.function.ts:86`). Si `core-back` leyera solo `readOnly`, todo proyecto sin regenerar conserva `readonly: true` en sus ficheros y la guarda deja de dispararse SIN ERROR: el campo se vuelve escribible en silencio. Por eso la ventana debe existir en el loader del CLI Y en el runtime de `core-back`. En este repo son 7 `*.field-schema.ts` generados; fuera, todos.
+
+### Superficie medida del rename
+
+| Superficie | Ocurrencias |
+| --- | --- |
+| CLI, accesos a la propiedad (`.readonly`) | 9 |
+| core-back, runtime (`field.readonly`) | 1 |
+| YAMLs de este repo | 33 |
+| `*.field-schema.ts` ya generados en backend | 7 |
+
+Ruido de búsqueda que justifica el rename: 705 declaraciones del modificador `readonly` de TypeScript en el CLI contra 9 accesos reales a la propiedad.
+
+### Razones del rename a `readOnly`
+
+1. `aurora-2.0.json` es un JSON Schema, y JSON Schema define la palabra clave como `readOnly` (igual que OpenAPI y el DOM). La grafía actual es la excepción contra el estándar.
+2. Toda clave multipalabra de la gramática es camelCase: `maxLength`, `autoIncrement`, `defaultValue`, `primaryKey`.
+3. Higiene de búsqueda (ver ruido arriba).
 <!-- SECTION:NOTES:END -->

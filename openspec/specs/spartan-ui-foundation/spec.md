@@ -1,3 +1,12 @@
+## Purpose
+
+Esta capability garantiza que la capa de primitivos de UI del frontend (`helm`, en
+`frontend/libs/ui/`) se sostiene sobre la versión estable v1 de Spartan en lugar de una pre-release,
+para que el equipo deje de depender de una API que puede cambiar sin aviso. Cubre la migración
+completa: el pin de versión, la regeneración de los 54 primitivos como salida stock sin clon
+customizado, el wiring del preset CSS, y la paridad funcional y de build que garantiza que ningún
+consumidor existente se rompe al adoptar la nueva API.
+
 ## Introduction
 
 Esta capability define el contrato de la capa de primitivos de UI del frontend basada en Spartan estable v1: `@spartan-ng/brain`/`@spartan-ng/cli` en `1.0.1`, la capa `helm` como salida stock regenerada (sin clon customizado), el wiring del preset CSS, y los criterios de paridad funcional/visual tras la migración desde la pre-release `0.0.1-alpha.711`.

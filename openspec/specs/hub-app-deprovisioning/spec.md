@@ -1,3 +1,18 @@
+## Purpose
+
+This capability defines what happens, transactionally, when an operator deletes a registered
+`HubApp`: the complete teardown of everything that registration provisioned — the `OAuthApplication`,
+its `OAuthClient`(s), the client pivot, the app's refresh tokens, and the per-app IAM permission and
+bounded context — as a single all-or-nothing operation with no partial or pending state. It exists as
+a capability distinct from `hub-oauth-provisioning` because deletion has its own failure modes and
+ordering constraints (leaf-first removal of permission attachments before the permission and bounded
+context, refresh tokens revoked while access tokens are deliberately left to expire) that deserve
+independent specification. It also documents the deliberate consequence of hard-deleting the OAuth
+identity: the app's `code` becomes reusable, and a surviving historical `HubApp` record may carry a
+dangling `applicationId` without raising a foreign-key error.
+
+## Requirements
+
 ### Requirement: Atomic OAuth deprovisioning on app deletion
 
 Deleting a `HubApp` SHALL deprovision its `o-auth` identity AND remove its per-app IAM permission and
