@@ -3,9 +3,10 @@ id: T-67
 title: >-
   Definir el bloque de cierre «Registro de ejecución» en la skill
   catalyst-backlog
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-13 20:06'
+updated_date: '2026-09-14 06:05'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
