@@ -139,7 +139,7 @@
   "Transits": "Tránsitos",
   "Services": "Servicios",
   "Charges": "Cargos puntuales",
-  "BillingRuns": "BillingRuns",
+  "BillingRuns": "Procesos de facturación",
   "BillingRunStages": "BillingRunStages",
   "BillingRunErrors": "BillingRunErrors",
   "BillingPeriods": "BillingPeriods",
