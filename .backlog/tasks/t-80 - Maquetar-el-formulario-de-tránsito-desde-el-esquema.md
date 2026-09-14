@@ -4,7 +4,7 @@ title: Maquetar el formulario de tránsito desde el esquema
 status: In Progress
 assignee: []
 created_date: '2026-09-14 08:37'
-updated_date: '2026-09-14 10:54'
+updated_date: '2026-09-14 11:02'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -61,17 +61,17 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 transit.aurora.yaml declara widget.group, detailSort y span en cada campo visible del formulario, y ninguna propiedad de maquetado queda escrita a mano en el componente
-- [ ] #2 Cada fila del formulario regenerado cierra en 12 exactos: applyAutoExpand no ensancha ningún campo respecto a lo declarado (hoy las filas resuelven a 10, 10, 3 y 8)
-- [ ] #3 Los cinco importes (baseAmount, discountAmount, taxRate, netAmount, grossAmount) forman su propio grupo titulado, coherente con BR-BILLER-003
-- [ ] #4 Los títulos de grupo están traducidos en frontend/public/i18n/biller/es.json y en.json, y ninguno colisiona con la etiqueta de un campo del módulo
-- [ ] #5 Una regeneración limpia reproduce el maquetado byte a byte: no queda ninguna edición a mano en transit-form.component.ts
+- [x] #1 transit.aurora.yaml declara widget.group, detailSort y span en cada campo visible del formulario, y ninguna propiedad de maquetado queda escrita a mano en el componente
+- [x] #2 Cada fila del formulario regenerado cierra en 12 exactos: applyAutoExpand no ensancha ningún campo respecto a lo declarado (hoy las filas resuelven a 10, 10, 3 y 8)
+- [x] #3 Los cinco importes (baseAmount, discountAmount, taxRate, netAmount, grossAmount) forman su propio grupo titulado, coherente con BR-BILLER-003
+- [x] #4 Los títulos de grupo están traducidos en frontend/public/i18n/biller/es.json y en.json, y ninguno colisiona con la etiqueta de un campo del módulo
+- [x] #5 Una regeneración limpia reproduce el maquetado byte a byte: no queda ninguna edición a mano en transit-form.component.ts
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
@@ -86,3 +86,16 @@ Grupos (4), cada fila cierra en 12 exacto (spans explícitos, sin depender de ap
 - amounts (baseAmount=4, discountAmount=4, taxRate=4 | netAmount=6, grossAmount=6) BR-BILLER-003, dos filas de 12
 detailSort global contiguo por grupo (10..140). Editar YAML, añadir traducciones es/en, pnpm cli:build + generate --force, revisar git status (icons/navigation), catalyst origin list, test, code-review con checklist de conformidad (Medium direct).
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+AC1: los 14 campos visibles declaran widget.group/detailSort/span en cliter/biller/transit.aurora.yaml (externalId L32-35 ... route L179-182). Componente regenerado sin edición a mano (header @aurora-catalyst-generated intacto).
+AC2: filas exactas a 12 por grupo — identification 4+4+4; classification 3+3+6; details 12/12/12 (filas propias); amounts 4+4+4 y 6+6. Verificado con re-generación limpia (segundo `generate --force`): git status idéntico, sin diff adicional → applyAutoExpand no ensanchó nada.
+AC3: baseAmount/discountAmount/taxRate/netAmount/grossAmount comparten group: amounts, sección titulada única (BR-BILLER-003).
+AC4: claves Identification/Classification/Details/Amounts añadidas en es.json y en.json bajo "transit", sin colisión con las 14 claves de campo del mismo namespace.
+AC5: `pnpm --filter aurora-front exec prettier --check` pasa sobre transit-form.component.ts; diff del componente es 100% markup regenerado (grupos/separadores/spans), sin tocar imports/model/validators/submit.
+Test: pnpm --filter aurora-front test → 169 test files, 1930 tests, todos en verde.
+Revisión fresh-context (Agent general-purpose, dual verdict conformidad+defectos): 5/5 AC PRESENTE, 0 hallazgos.
+git status tras la regeneración: solo transit.aurora.yaml, es/en.json, transit-form.component.ts y el lock; biller-icons.providers.ts y biller.navigation.ts sin cambios. catalyst origin list: sin ficheros .origin.
+<!-- SECTION:NOTES:END -->
