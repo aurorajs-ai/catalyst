@@ -3,18 +3,9 @@
  * @source cliter/business-partner-portal/partner-contact.aurora.yaml
  */
 import { BusinessPartnerPortalUpdatePartnerContactByIdDto } from '@api/business-partner-portal/partner-contact';
-import { IamAccount } from '@api/graphql';
 import { BusinessPartnerPortalCreatePartnerContactTenantHandler } from '@app/business-partner-portal/partner-contact';
 import { Auth } from '@aurora/decorators';
-import {
-  Auditing,
-  AuditingMeta,
-  CurrentAccount,
-  QueryStatement,
-  TenantConstraint,
-  TenantPolicy,
-  Timezone,
-} from '@aurorajs.dev/core-back';
+import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -30,22 +21,13 @@ export class BusinessPartnerPortalCreatePartnerContactTenantController {
     description: 'The operation has been successfully executed.',
     type: Boolean,
   })
-  @TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantId', isArray: false })
-  @TenantConstraint({
-    accountIndex: 1,
-    constraintIndex: 2,
-    targetProperty: 'tenantId',
-    isArray: false,
-    nullable: false,
-  })
   async main(
     @Body() payload: BusinessPartnerPortalUpdatePartnerContactByIdDto,
-    @CurrentAccount() account: IamAccount,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ) {
-    return await this.handler.main(payload, account, constraint, {
+    return await this.handler.main(payload, constraint, {
       timezone,
       repositoryOptions: { auditing },
     });

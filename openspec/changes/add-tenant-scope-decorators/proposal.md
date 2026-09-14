@@ -55,12 +55,15 @@ closing it under a tenant-leak incident.
   account type exported from the same package.
 - **The generator fails loudly.** A module declaring `hasTenant: true` with NO tenant property aborts
   generation with a named error, instead of emitting a filter over a column that does not exist.
-- **First real consumer.** `cliter/business-partner-portal/partner-contact.aurora.yaml:7` flips
-  `hasTenant: false` → `true`, and the module is regenerated. Its tenant column is scalar and `notNull`
-  (`backend/src/@app/business-partner-portal/partner-contact/infrastructure/drizzle/business-partner-portal-drizzle-partner-contact.schema.ts:22`),
-  so the emitted filter needs no `isNull` branch. **BREAKING** for that module's write endpoints: the
-  flag changes their argument order to payload-first per
-  `openspec/specs/backend-module-generator/spec.md`.
+- **No activated consumer (revised, design.md D11).** `business-partner-portal/partner-contact` was
+  activated (`hasTenant: false` → `true`, regenerated) and MEASURED against the dev database: 0 of the 3
+  accounts holding `businessPartnerPortal.partnerContact.create` had the child tenant of either seeded
+  business partner in their `dTenants` — `dTenants` is refreshed only on account create/update, never by
+  the token-issuance recompute path, and every business partner creates a brand-new child tenant, so no
+  existing account could ever pass the check. Activation was withdrawn; `partner-contact.aurora.yaml`
+  is back to `hasTenant: false` and the module is byte-identical to its pre-activation state. The
+  mechanism (decorators, generator emission, generation-time validators) ships unchanged and correct.
+  Re-activation moves to Backlog task **T-82**, gated on making `dTenants` fresh.
 - **One new CLI test, minimal shape**: a plain string assertion inside the EXISTING suite that the
   emitted import specifier equals `'@aurorajs.dev/core-back'`. No new test category, runner, or
   module-resolution machinery.
@@ -179,26 +182,24 @@ No `blocking` rule is VIOLATED, so proposal generation does not halt.
 - `packages/cli/src/templates/codegen/backend/@api/__module_name__/{resolvers,controllers}/*.eta` — 32
   files: import specifiers and decorator arguments.
 - `packages/cli/test/codegen/backend/aggregation-api-layer.test.ts` — the import-specifier assertion.
-- `cliter/business-partner-portal/partner-contact.aurora.yaml:7` — `hasTenant` flips to `true`.
-- `backend/src/@{app,api}/business-partner-portal/partner-contact/**` — regenerated. Five files carry
-  hand-written content that the regen will overwrite and leave `.origin` files for: the three handlers
-  (create, update-by-id, delete-by-id — each with a `#region customizations` block and a
-  `BusinessPartnerPortalIamProvisioningService` import) and two DTOs (create, update-by-id — each with a
-  transient `password` field inside `#region customizations`). No `.origin` file exists in that module
-  today, so every one produced is new. The create / update-by-id resolvers and controllers carry NO
-  customizations (40-52 lines, plain generated) and regenerate cleanly — but their signatures change,
-  which is the point of the phase. The five `additionalApis` handlers are empty TODO scaffolds
-  (`.../application/paginate/business-partner-portal-paginate-partner-contact-tenant.handler.ts`), so
-  they have nothing to lose but will also gain the `account` parameter.
+- `cliter/business-partner-portal/partner-contact.aurora.yaml` — **unchanged**, `hasTenant: false`.
+  Activation was attempted, measured, and withdrawn (design.md D11); this file is byte-identical to
+  `main`.
+- `backend/src/@{app,api}/business-partner-portal/partner-contact/**` — **unchanged**, byte-identical to
+  `main`. Activation's regeneration touched this tree, produced `.origin` files for five hand-written
+  files (three handlers with `#region customizations` and a `BusinessPartnerPortalIamProvisioningService`
+  import, two DTOs with a transient `password` field) and changed the create/update-by-id
+  resolver/controller signatures; all of it was reverted once the measurement in D11 withdrew activation.
+  The acceptance suite that proved isolation while activation stood
+  (`partner-contact-tenant-scoping.e2e-spec.ts`) is removed from this branch, recoverable at commit
+  `b2c6bc081`.
 
 **APIs**
 
-- Every write endpoint of `business-partner-portal/partner-contact` changes its argument order to
-  payload-first and gains an `account` parameter. The GraphQL / REST wire shape is unchanged; the
-  in-process handler signature is not.
-- Reads on that module become tenant-scoped. A caller whose `dTenants` do not include the row's
-  `tenant_id` stops seeing it. This is the intended behavior and it is a behavior change for any
-  existing caller relying on cross-tenant visibility.
+- No API of `business-partner-portal/partner-contact` changes as part of this change — activation was
+  withdrawn (D11). When Backlog task T-82 re-activates it, every write endpoint gains an `account`
+  parameter and payload-first argument order, and reads become tenant-scoped, exactly as this change had
+  drafted and then measured out.
 
 **Documents corrected**
 

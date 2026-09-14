@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/partner-contact.aurora.yaml
  */
-import { BusinessPartnerPortalPartnerContact, IamAccount } from '@api/graphql';
+import { BusinessPartnerPortalPartnerContact } from '@api/graphql';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -12,7 +12,6 @@ export class BusinessPartnerPortalPaginatePartnerContactTenantHandler {
   constructor() {}
 
   async main(
-    account: IamAccount,
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,

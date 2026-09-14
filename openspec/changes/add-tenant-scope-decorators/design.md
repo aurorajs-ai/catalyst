@@ -42,8 +42,11 @@ See `proposal.md` — Why, for the motivation. The design-relevant state:
   generator already has.
 - The predicate a caller supplies can narrow the server's tenant predicate and never widen it, on both
   query inputs, including through a disjunction.
-- The first real consumer (`business-partner-portal/partner-contact`) ends the change green, with its
-  hand-written BR-BPP logic intact.
+- ~~The first real consumer (`business-partner-portal/partner-contact`) ends the change green, with its
+  hand-written BR-BPP logic intact.~~ — **Withdrawn, see D11.** Activation was attempted, measured, and
+  reverted: the mechanism is correct, but `dTenants` freshness (a premise this goal never stated
+  explicitly) is not, for this module, today. The change now ends green with the mechanism READY and
+  UNACTIVATED; activation moves to Backlog task T-82.
 
 **Non-Goals:**
 
@@ -131,8 +134,10 @@ same thing in one node, is what the DSL offers (`operator.ts`), and removes the 
 made D3's lodash bug possible in the first place. Removing the array does not make `_.merge` safe — D3
 stands on its own — but it does mean the emitted statement has no array for a future merge to corrupt.
 
-**Nullable tenant column — IMPLEMENTED.** The first consumer's column is `notNull`
-(`business-partner-portal-drizzle-partner-contact.schema.ts:22`), but two OTHER `hasTenant` aggregates
+**Nullable tenant column — IMPLEMENTED.** `business-partner-portal/partner-contact`'s column is `notNull`
+(`business-partner-portal-drizzle-partner-contact.schema.ts:22`) — the module is not activated (see
+D11), but the column shape is unaffected by that and remains the reference for the non-nullable branch.
+Two OTHER `hasTenant` aggregates
 already declare a nullable one: `cliter/message/inbox.aurora.yaml:36` and
 `cliter/message/message.aurora.yaml:40` both declare `tenantIds` with `nullable: true`. Without a branch,
 `NULL && ARRAY[...]` (and `NULL IN (...)`) evaluate to NULL in Postgres, not true, so every row with a
@@ -306,6 +311,58 @@ another task.
 **HR-CODEGEN-001 COMPLY / HR-MODULES-001 COMPLY**: the generated module is edited in place and
 reconciled; no parallel module is created to avoid touching it.
 
+**Correction (round 2, judgment-day): this phase's regeneration was reverted — see D11.** The
+activation this phase describes was carried out, measured against the dev database, and found to lock
+out every account that could otherwise reach the module. `partner-contact` is back to its
+pre-activation, `hasTenant: false` state, byte-identical to commit `9bd3832f0`. This section remains
+as the accurate record of HOW to regenerate the module when T-82 re-activates it — the reconcile table,
+the sequence, and the `@CurrentAccount()` correction are still the right procedure; only the outcome
+("ends the change green, activated") no longer describes the present state.
+
+### D11 — Activation on `business-partner-portal/partner-contact` was measured and withdrawn (round 2)
+
+Measured with `pnpm db:query` against the dev database, after D10's regeneration flipped `hasTenant:
+true` live: **0 of the 3 accounts** holding permission `businessPartnerPortal.partnerContact.create` had
+the child tenant of either of the 2 seeded business partners in their `dTenants`.
+
+**Root cause.** `dTenants` is written only when an account is CREATED or UPDATED. The token-issuance
+recompute path (`backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts`, the
+`refreshPermissions` option) recomputes `dPermissions` only, never `dTenants`. Every business partner
+CREATES a brand-new child tenant (BR-BPP-001), so the tenant a partner-contact needs to be visible under
+is, by construction, newer than every existing account's cached `dTenants` — no account can ever satisfy
+the scope without a `dTenants` recompute the system does not perform anywhere.
+
+This is the LOAD-BEARING premise the whole activation assumed and never verified: `@TenantConstraint` /
+`@TenantPolicy` are correct exactly to the extent `account.dTenants` is fresh at request time. For this
+module, today, it is not — the mechanism did its job correctly (deny access to a caller outside its
+tenant scope); the data feeding it was stale for every caller, including the ones who should have had
+access.
+
+**Decision: revert activation, keep the mechanism.** `cliter/business-partner-portal/partner-contact.aurora.yaml`
+reverts to `hasTenant: false`; `backend/src/@{app,api}/business-partner-portal/partner-contact/**` and
+`backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts`
+(plus its `.spec.ts`) restore byte-identical to their pre-activation state (commit `9bd3832f0`); the
+acceptance suite proving tenant isolation (`partner-contact-tenant-scoping.e2e-spec.ts`) is removed from
+this branch — it remains recoverable at commit `b2c6bc081`. The provisioning guard added alongside
+activation (`assertPartnerTenantInCallerScope`) is reverted too: it compared the partner's tenant against
+that SAME stale `dTenants`, so it would reject the very administrators it was meant to allow, activation
+or not.
+
+The decorators (`packages/core-back/src/domain/decorators/tenant-*.decorator.ts`), the generator's
+emission of them, and the generation-time validators (D8, `validateTenantRequiresOAuth`,
+`validateTenantAwareNoConstraintOperationsExclusion`) are UNCHANGED and correct — the defect was never in
+the mechanism; it was in treating `dTenants` freshness as a solved problem. Follow-up tracked as Backlog
+task **T-82**: keep `dTenants` fresh (candidate: extend the token-issuance recompute path in
+`iam-account-loader.adapter.ts` to also recompute `dTenants`, or write it eagerly wherever a tenant gains
+a member), then re-flip `partner-contact` to `hasTenant: true` and restore the acceptance suite from
+`b2c6bc081`.
+
+*Alternative considered:* ship activation anyway, since the mechanism itself is correct and the gap is
+"just" data freshness. Rejected — a security control that structurally cannot be satisfied by any
+account today is worse than no control: it looks like coverage in the spec and the skill inventory while
+silently locking every business-partner-portal administrator out of their own partner's contacts, which
+is the kind of gap that gets rediscovered as a production incident, not a code review.
+
 ## Risks / Trade-offs
 
 - **A silent tenant leak through the caller's disjunction** → the exact failure the legacy `_.merge`
@@ -317,7 +374,8 @@ reconciled; no parallel module is created to avoid touching it.
 - **The `hasTenant` flip changes behavior for existing callers** of `business-partner-portal/partner-contact`:
   a caller whose tenant scope does not include a row's tenant stops seeing it. That is the intent, but it
   is a behavior change, not a refactor. Mitigated by making it the last phase, after the mechanism is
-  proven by its own tests, so a rollback is a one-line YAML revert plus a regen.
+  proven by its own tests, so a rollback is a one-line YAML revert plus a regen. **This risk materialized**
+  — measured as ZERO callers in scope, not some — and the stated mitigation is exactly what D11 executed.
 - **The coverage gap below the transport layer** → an internal caller is not scoped (D6). Mitigated by
   stating the limitation in the capability spec and in the skill, so no future reader mistakes it for a
   database-level guarantee. Not mitigated in code, deliberately.

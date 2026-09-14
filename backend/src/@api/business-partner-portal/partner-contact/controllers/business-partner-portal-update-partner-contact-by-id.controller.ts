@@ -14,13 +14,16 @@ import {
   AuditingMeta,
   CurrentAccount,
   QueryStatement,
-  TenantConstraint,
-  TenantPolicy,
   Timezone,
 } from '@aurorajs.dev/core-back';
 import { Body, Controller, Put } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+/**
+ * MANUALLY MAINTAINED — re-apply after regen:
+ *  - @CurrentAccount() param decorator — forwarded to handlerMeta.currentAccount.
+ *    See the sibling resolver's header comment.
+ */
 @ApiTags('[business-partner-portal] partner-contact')
 @Controller('business-partner-portal/partner-contact/update')
 @Auth('businessPartnerPortal.partnerContact.update')
@@ -33,28 +36,15 @@ export class BusinessPartnerPortalUpdatePartnerContactByIdController {
     description: 'The record has been successfully updated.',
     type: BusinessPartnerPortalPartnerContactDto,
   })
-  @TenantPolicy({
-    payloadIndex: 0,
-    accountIndex: 1,
-    targetProperty: 'tenantId',
-    isArray: false,
-    requireProperty: false,
-  })
-  @TenantConstraint({
-    accountIndex: 1,
-    constraintIndex: 2,
-    targetProperty: 'tenantId',
-    isArray: false,
-    nullable: false,
-  })
   async main(
+    @CurrentAccount() currentAccount: IamAccount,
     @Body() payload: BusinessPartnerPortalUpdatePartnerContactByIdDto,
-    @CurrentAccount() account: IamAccount,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ) {
-    return await this.handler.main(payload, account, constraint, {
+    return await this.handler.main(payload, constraint, {
+      currentAccount,
       timezone,
       repositoryOptions: { auditing },
     });

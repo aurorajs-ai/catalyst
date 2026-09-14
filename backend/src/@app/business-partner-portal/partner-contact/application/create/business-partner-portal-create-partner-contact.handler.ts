@@ -13,12 +13,10 @@
  * rejected the same way an update would be.
  *
  * `IamCreateAccountHandler`'s permission-escalation guard (invoked via
- * IIamAccountProvisioner.provision) requires the CALLER's IamAccount. As of
- * add-tenant-scope-decorators, this is the generator's own `account` parameter
- * (positional, `@TenantPolicy`-validated by the resolver/controller's native
- * `@CurrentAccount()`) — the previous hand-maintained `handlerMeta.currentAccount`
- * forwarding is retired; the tenant machinery now threads the same account
- * structurally.
+ * IIamAccountProvisioner.provision) requires the CALLER's IamAccount, threaded
+ * here via `handlerMeta.currentAccount` — set by the resolver/controller's
+ * `@CurrentAccount()` param (mirrors
+ * @app/reporting/report-favorite/application/create/reporting-create-report-favorite.handler.ts).
  *
  * Security-gate follow-up (F1/F2/F3): `provisionAccountForPartnerContactCreate`
  * now ALWAYS runs (not gated by `payload.isUser`) — it owns `payload.tenantId`
@@ -37,7 +35,7 @@ import { BusinessPartnerPortalFindPartnerContactByIdService } from '@app/busines
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain';
 import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service';
 import { ApplySchema, DRIZZLE_CONNECTION, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 interface BppTransactionalConnection {
@@ -61,11 +59,17 @@ export class BusinessPartnerPortalCreatePartnerContactHandler {
   @ApplySchema(BusinessPartnerPortalPartnerContactFieldSchema)
   async main(
     payload: BusinessPartnerPortalCreatePartnerContactInput,
-    account: IamAccount,
-    handlerMeta?: HandlerMeta,
+    handlerMeta?: HandlerMeta & { currentAccount?: IamAccount },
   ): Promise<BusinessPartnerPortalPartnerContact> {
     /* #region customizations */
+    const currentAccount = handlerMeta?.currentAccount;
     const password = payload.password;
+
+    if (payload.isUser && !currentAccount) {
+      throw new UnauthorizedException(
+        '[BusinessPartnerPortalCreatePartnerContact] Authenticated account is required to provision portal access. Ensure the endpoint carries @CurrentAccount().',
+      );
+    }
 
     await this.db.transaction(async (t) => {
       const txMeta: HandlerMeta = {
@@ -92,7 +96,7 @@ export class BusinessPartnerPortalCreatePartnerContactHandler {
       await this.provisioning.provisionAccountForPartnerContactCreate(
         payload,
         password,
-        account,
+        currentAccount as IamAccount,
         txMeta.repositoryOptions ?? {},
       );
 

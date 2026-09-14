@@ -111,7 +111,7 @@ import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-pa
 // the authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot
 // parse (mirrors @app/o-auth/flows/.../o-auth-create-token-password.service.ts).
 import { ACCOUNT_LOADER, type IAccountLoader } from '@aurora/modules/authentication/domain/ports';
-import { TenantScopeViolationError, type RepositoryOptions } from '@aurorajs.dev/core-back';
+import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 import { IAM_ACCOUNT_PROVISIONER, type IIamAccountProvisioner } from '@bridges/iam/account';
 import { IAM_TENANT_WRITER, type IIamTenantWriter } from '@bridges/iam/tenant';
 import { TOOLS_KEY_VALUE_CONFIG, type IToolsKeyValueConfig } from '@bridges/tools/key-value';
@@ -318,7 +318,6 @@ export class BusinessPartnerPortalIamProvisioningService {
     options: RepositoryOptions,
   ): Promise<void> {
     const partnerTenantId = await this.resolvePartnerTenantId(payload.businessPartnerId, options);
-    this.assertPartnerTenantInCallerScope(partnerTenantId, currentAccount);
     payload.tenantId = partnerTenantId;
 
     if (!payload.isUser) {
@@ -363,7 +362,6 @@ export class BusinessPartnerPortalIamProvisioningService {
       previousContact.businessPartnerId,
       options,
     );
-    this.assertPartnerTenantInCallerScope(partnerTenantId, currentAccount);
     payload.tenantId = partnerTenantId;
 
     const wasUser = Boolean(previousContact.isUser);
@@ -618,30 +616,6 @@ export class BusinessPartnerPortalIamProvisioningService {
     }
 
     return businessPartner.tenantId;
-  }
-
-  /**
-   * FIX 1 (security, judgment-day round 1): the caller's own `@TenantPolicy`
-   * check validates `payload.tenantId` BEFORE this service ever runs — but
-   * `resolvePartnerTenantId` above then OVERWRITES that value with the
-   * business-partner's ACTUAL tenant, which a low-privileged caller can name
-   * via `businessPartnerId` without it ever being checked against their
-   * scope. Without this guard, a caller in tenant A could send
-   * `{ tenantId: A, businessPartnerId: <a tenant-B partner>, isUser: true,
-   * password: '…' }`: the resolver's `@TenantPolicy` sees `tenantId: A` (in
-   * scope) and passes, then this service silently re-targets the write at
-   * tenant B. This is the guard the capability spec's "no row SHALL be
-   * persisted" promise depends on — reuses `@TenantPolicy`'s own error
-   * (`TenantScopeViolationError`, a 403) so a foreign-tenant business partner
-   * fails the SAME way an out-of-scope `tenantId` would have.
-   */
-  private assertPartnerTenantInCallerScope(
-    partnerTenantId: string,
-    currentAccount: IamAccount,
-  ): void {
-    if (!currentAccount.dTenants.includes(partnerTenantId)) {
-      throw new TenantScopeViolationError({ property: 'businessPartnerId' });
-    }
   }
 
   private async resolveRequiredConfig(key: string): Promise<string> {

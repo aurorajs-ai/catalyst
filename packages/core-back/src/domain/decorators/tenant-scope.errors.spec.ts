@@ -1,3 +1,5 @@
+import { Logger } from '@nestjs/common';
+
 import {
   TenantScopeMisconfiguredError,
   TenantScopeMissingPropertyError,
@@ -23,14 +25,34 @@ describe('TenantScopeMisconfiguredError', () => {
     expect(response.translation).toBe('Errors.TenantScopeMisconfigured');
   });
 
-  it('(FIX 8) error.message — read by server-side logging, never serialized by getResponse() — still carries the full diagnostic', () => {
+  // FIX (judgment-day round 2): `@nestjs/apollo` builds `new GraphQLError(exception.message)`, so
+  // a GraphQL caller reads `.message` directly — NOT `getResponse()`. Unlike round 1's assumption,
+  // `.message` is therefore also client-visible and MUST stay generic. This test would FAIL if the
+  // decorator name or the argument index reappeared in `.message`.
+  it('(FIX round 2) error.message — read directly by the GraphQL driver — stays generic, no wiring detail', () => {
     const error = new TenantScopeMisconfiguredError({
       accountIndex: 2,
       decorator: 'TenantConstraint',
     });
 
-    expect(error.message).toContain('TenantConstraint');
-    expect(error.message).toContain('2');
+    expect(error.message).not.toContain('TenantConstraint');
+    expect(error.message).not.toContain('2');
+    expect(error.message).toBe(
+      'A tenant-scoping decorator is misconfigured. See the server log for detail.',
+    );
+  });
+
+  it('(FIX round 2) logs the full diagnostic via Logger.error at construction time', () => {
+    const errorSpy = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+
+    new TenantScopeMisconfiguredError({ accountIndex: 3, decorator: 'TenantPolicy' });
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining('TenantPolicy is misconfigured'),
+    );
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('index 3'));
+
+    errorSpy.mockRestore();
   });
 });
 

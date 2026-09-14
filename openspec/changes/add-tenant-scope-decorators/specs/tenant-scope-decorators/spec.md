@@ -91,8 +91,12 @@ capability cannot back.
 A bulk payload SHALL be rejected in full when ANY of its items is out of scope; partial acceptance is
 not permitted.
 
-For `business-partner-portal/partner-contact` this check runs BEFORE the parent-derived tenant is
-forced onto the payload by **BR-BPP-003**; the two compose in that fixed order.
+When a tenant-scoped module also forces a tenant value onto the payload via a business rule downstream
+of the transport layer, this check SHALL still run BEFORE that forcing logic — the two compose in that
+fixed order, never the reverse. (`business-partner-portal/partner-contact`'s BR-BPP-003 is the module
+this ordering was designed against; it is not currently `hasTenant: true` — see this change's design.md
+D11 and Backlog task T-82 — so today no generated module exercises this composition, but the ordering
+requirement holds for whichever module does.)
 
 #### Scenario: Creating a row in a foreign tenant is refused
 

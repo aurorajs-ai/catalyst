@@ -130,11 +130,17 @@ skill you are reading:
   neither resolves, search `openspec/` for the `tenant-scope-decorators` capability.
 - **A scaffolded project (`catalyst init`)** — this file is a packager-generated mirror
   (`scripts/packager/`) and ships with NO `openspec/` directory at all, so neither path above will
-  EVER resolve there. The authoritative contract in that copy is the decorators' own source —
-  `tenant-policy.decorator.ts` and `tenant-constraint.decorator.ts` in
-  `node_modules/@aurorajs.dev/core-back` (its published `.d.ts` output preserves the JSDoc) —
-  which documents fail-closed behavior, the `requireProperty`/`nullable` options, and the
-  authorization-outcome shapes directly on the decorators themselves.
+  EVER resolve there. **As of this writing, no PUBLISHED `@aurorajs.dev/core-back` release contains
+  these decorators** — the scaffold's `package.json` pins `^2.3.0`
+  (`packages/cli/src/templates/backend/application/package.json`), and the newest published version
+  that range resolves to (`2.4.0`, verified via `npm pack @aurorajs.dev/core-back@2.4.0` and
+  inspecting the tarball) ships no `tenant-policy.decorator.ts` / `tenant-constraint.decorator.ts`
+  at all. A scaffolded project's `node_modules/@aurorajs.dev/core-back` is therefore NOT an
+  authoritative source for this contract yet — pointing there leads nowhere. Until a future
+  core-back release publishes the decorators, treat `@TenantConstraint`/`@TenantPolicy` as
+  UNAVAILABLE in a scaffolded project and consult the monorepo source directly instead —
+  `packages/core-back/src/domain/decorators/tenant-policy.decorator.ts` and
+  `tenant-constraint.decorator.ts` — as the interim reference.
 
 **Arguments.** Both decorators take the tenant property name, the column shape, and the positional
 indices of the arguments they operate on. A generated module receives every one of these filled in
@@ -144,7 +150,7 @@ hand-written call site:
 | Decorator            | Options                                                                          | Defaults (hand-written call site only)          |
 | --------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------- |
 | `@TenantConstraint()` | `accountIndex`, `constraintIndex`, `targetProperty`, `isArray`, `nullable`        | `accountIndex: 0`, `constraintIndex: 2`, `targetProperty: 'tenantId'`, `isArray: false`, `nullable: false` — matches `main(account, queryStatement, constraint, meta)` |
-| `@TenantPolicy()`     | `payloadIndex`, `accountIndex`, `targetProperty`, `isArray`                       | `payloadIndex: 0`, `accountIndex: 1`, `targetProperty: 'tenantId'`, `isArray: false` — matches the payload-first `main(payload, account, meta?)` |
+| `@TenantPolicy()`     | `payloadIndex`, `accountIndex`, `targetProperty`, `isArray`, `requireProperty`    | `payloadIndex: 0`, `accountIndex: 1`, `targetProperty: 'tenantId'`, `isArray: false`, `requireProperty: true` — matches the payload-first `main(payload, account, meta?)`. `requireProperty: false` opts out of `TenantScopeMissingPropertyError` for a payload that omits the tenant property — the generator uses it on UPDATE (the row is already scoped by its existing tenant value), never on CREATE. |
 
 The generator emits different indices where the signature differs — `sum`/`max`/`min` put `field`
 at index 0, so their `@TenantConstraint(...)` carries `accountIndex: 1, constraintIndex: 3`.
@@ -175,12 +181,27 @@ next reader into trusting an internal call path these decorators never touch.
 ### Inventory — every `hasTenant: true` module in this repository
 
 Measured directly against `cliter/*/*.aurora.yaml` and, where generated, the module's own
-`infrastructure/drizzle/*.schema.ts` — not recalled from memory. Three modules declare the flag
-today:
+`infrastructure/drizzle/*.schema.ts` — not recalled from memory.
+
+**No generated module runs with `hasTenant: true` today.** `business-partner-portal/partner-contact`
+was activated and measured in `add-tenant-scope-decorators`, then withdrawn: with `hasTenant: true`
+on that module, 0 of the 3 accounts holding `businessPartnerPortal.partnerContact.create` had the
+child tenant of either seeded business partner in their `dTenants` — every business partner creates
+a NEW child tenant, and `dTenants` is populated only when an account is created or updated, never by
+the token-issuance recompute path
+(`backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts`, the
+`refreshPermissions` option, which recomputes `dPermissions` only). So no existing account could
+ever see a business partner's own contacts. Activation is blocked on that `dTenants`-freshness gap,
+tracked as Backlog task **T-82**. `business-partner-portal/partner-contact.aurora.yaml` is back to
+`hasTenant: false`. The decorators, the generator's emission of them, and the generation-time
+validators are unaffected — they are the mechanism, ready for T-82 to flip the switch once
+`dTenants` is kept fresh.
+
+Two more modules declare the flag but are not generated into the backend at all, so the decorators
+never run for them either:
 
 | Bounded context          | Module          | Tenant property | YAML type                          | Drizzle column                                              | Generated into backend? |
 | ------------------------ | --------------- | ---------------- | ------------------------------------ | -------------------------------------------------------------- | -------------------------- |
-| `business-partner-portal` | `partner-contact` | `tenantId`      | `id` (scalar)                       | `uuid('tenant_id').notNull()` — scalar, NOT NULL, indexed        | Yes — `backend/src/@app/business-partner-portal/partner-contact/infrastructure/drizzle/business-partner-portal-drizzle-partner-contact.schema.ts:22` |
 | `message`                | `inbox`          | `tenantIds`     | `array` (`arrayOptions.type: id`), `nullable: true` | — (not generated)                                              | No — `backend/src/@app/message` does not exist |
 | `message`                | `message`        | `tenantIds`     | `array` (`arrayOptions.type: id`), `nullable: true` | — (not generated)                                              | No — `backend/src/@app/message` does not exist |
 

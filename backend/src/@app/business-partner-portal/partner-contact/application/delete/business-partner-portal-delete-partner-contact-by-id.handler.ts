@@ -8,13 +8,10 @@
  * NotFound); inside the transaction its IamAccount+IamUser (if any) is
  * deprovisioned leaf-first, THEN the PartnerContact itself is deleted.
  * `deprovisionAccountForPartnerContactDelete` does not need the caller's
- * IamAccount (no permission-escalation guard on delete). As of
- * add-tenant-scope-decorators the generator emits `account` as a structural,
- * positional parameter on every tenant-scoped endpoint regardless — accepted
- * here (unused) to match the resolver/controller signature, never forwarded
- * to the provisioning service.
+ * IamAccount (no permission-escalation guard on delete), so no
+ * @CurrentAccount() wiring is required here.
  */
-import { BusinessPartnerPortalPartnerContact, IamAccount } from '@api/graphql';
+import { BusinessPartnerPortalPartnerContact } from '@api/graphql';
 import { BusinessPartnerPortalDeletePartnerContactByIdService } from '@app/business-partner-portal/partner-contact/application/delete/business-partner-portal-delete-partner-contact-by-id.service';
 import { BusinessPartnerPortalFindPartnerContactByIdService } from '@app/business-partner-portal/partner-contact/application/find/business-partner-portal-find-partner-contact-by-id.service';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain';
@@ -49,11 +46,6 @@ export class BusinessPartnerPortalDeletePartnerContactByIdHandler {
   @EmitEvent('businessPartnerPortal.partnerContact.deleted')
   @Format(BusinessPartnerPortalPartnerContactFieldSchema)
   async main(
-    // Unused: deprovisionAccountForPartnerContactDelete needs no permission-
-    // escalation guard on delete (see header comment). Kept because the
-    // generator now emits `account` as a structural, positional parameter on
-    // every tenant-scoped endpoint.
-    _account: IamAccount,
     id: string,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
