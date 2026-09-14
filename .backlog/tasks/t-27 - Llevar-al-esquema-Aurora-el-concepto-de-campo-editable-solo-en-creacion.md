@@ -1,10 +1,10 @@
 ---
 id: T-27
 title: Llevar al esquema Aurora el concepto de campo editable solo en creacion
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-09 13:18'
-updated_date: '2026-09-14 11:20'
+updated_date: '2026-09-14 11:30'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -183,4 +183,24 @@ Ruido de búsqueda que justifica el rename: 705 declaraciones del modificador `r
 **Version publicada:** `@aurorajs.dev/core-back@2.4.0` ya se publico desde main (commit `1ff0c7be5`) sin esta funcionalidad, y npm no permite republicar. La funcionalidad sale como `core-back@2.5.0`; publicarla es un paso de release del usuario.
 
 PR abierta: avvale/aurora-catalyst#191 (rama task/T-27). La tarea queda en In Progress hasta el merge: el barrido de PRs mergeadas del reconciliador la cierra por el nombre de la rama. No marcar Done a mano.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #191
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-14 11:30
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
