@@ -20,6 +20,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import {
   buildAttemptCommitMessage,
+  buildExecutionRecordBlock,
   buildPrCreateArgs,
   buildPrLabelArgs,
   buildPrReviewerArgs,
@@ -32,11 +33,13 @@ import {
   collectChangedFiles,
   collectLeftoverFiles,
   composePrBody,
+  EXECUTION_RECORD_HEADING,
   evaluateAcceptanceGate,
   evaluateMechanicalCheckResult,
   executeClose,
   findOpenPrUrl,
   formatBlockComment,
+  hasExecutionRecordBlock,
   HUMAN_REVIEW_SECTION_END,
   HUMAN_REVIEW_SECTION_START,
   needsGuidanceQuestion,
@@ -51,6 +54,7 @@ import {
   touchesMirroredRoot,
   upsertHumanReviewSection,
   type CloseRunners,
+  type ExecutionRecordInput,
 } from './close.js';
 import { HUMAN_REVIEW_PATHS } from './guards.js';
 import { resolveBranch } from './slots.js';
@@ -3615,5 +3619,174 @@ describe('buildAttemptCommitMessage', () => {
   it('scopes the commit with the task id in the SAME casing the WIP auto-save uses', () => {
     assert.equal(buildAttemptCommitMessage('T-12', 3), 'feat(t-12): dispatched attempt 3');
     assert.match(buildWipCommitMessage('T-12'), /^chore\(t-12\)/);
+  });
+});
+
+// ── T-68: the «Registro de ejecución» block (`catalyst-backlog/SKILL.md` §12) ────────────────
+
+describe('hasExecutionRecordBlock', () => {
+  it('is true once the notes carry the heading on its own line', () => {
+    assert.ok(hasExecutionRecordBlock(`Some earlier note.\n\n${EXECUTION_RECORD_HEADING}\n\n- **Modo:** headless`));
+  });
+
+  it('is false for notes with no heading, empty notes, and no notes at all', () => {
+    assert.ok(!hasExecutionRecordBlock('Just a regular progress note.'));
+    assert.ok(!hasExecutionRecordBlock(''));
+    assert.ok(!hasExecutionRecordBlock(null));
+    assert.ok(!hasExecutionRecordBlock(undefined));
+  });
+
+  // Fix 4: the heading must be a WHOLE LINE, never a substring — a worker's own progress note can
+  // legitimately mention it in prose without that being the block itself.
+  it('is false when the heading appears only as part of a longer line, never on its own', () => {
+    assert.ok(!hasExecutionRecordBlock(`texto ${EXECUTION_RECORD_HEADING} aquí, no es el bloque real`));
+    assert.ok(!hasExecutionRecordBlock(`${EXECUTION_RECORD_HEADING} — nota al margen`));
+  });
+});
+
+describe('buildExecutionRecordBlock', () => {
+  const baseInput: ExecutionRecordInput = {
+    lane: LANE.LOCAL,
+    attempts: 1,
+    attemptOutcomes: ['completed'],
+    reviewVerdicts: ['pass'],
+    sourcePath: '.backlog/.dispatch/T-12/intento-1',
+  };
+
+  it('writes the heading first, then all eight fields in the fixed §12.1 order', () => {
+    const block = buildExecutionRecordBlock(baseInput);
+    const lines = block.split('\n');
+    assert.equal(lines[0], EXECUTION_RECORD_HEADING);
+    assert.deepEqual(
+      lines.filter((line) => line.startsWith('- **')).map((line) => line.match(/^- \*\*([^*]+):\*\*/)?.[1]),
+      [
+        'Modo',
+        'Resultado del intento 1',
+        'Rondas de corrección',
+        'Arreglos posteriores al merge',
+        'Intervenciones humanas',
+        'Fallos de entorno',
+        'Tiempo de ciclo',
+        'Fuente',
+      ],
+    );
+  });
+
+  it('a single completed, PASSED-review attempt on the local lane: Done, zero rounds, no interventions', () => {
+    const block = buildExecutionRecordBlock(baseInput);
+    assert.match(block, /\*\*Modo:\*\* headless — lane:local/);
+    assert.match(block, /\*\*Resultado del intento 1:\*\* Done/);
+    assert.match(block, /\*\*Rondas de corrección:\*\* 0 — revisor: code-review/);
+    assert.match(block, /\*\*Intervenciones humanas:\*\* 0 — tipo: ninguna/);
+    assert.match(block, /\*\*Fuente:\*\* \.backlog\/\.dispatch\/T-12\/intento-1/);
+  });
+
+  it('a retried task (3 attempts) with an unknown first-attempt outcome reads "reintento", never an invented cause', () => {
+    const block = buildExecutionRecordBlock({
+      ...baseInput,
+      attempts: 3,
+      attemptOutcomes: [],
+      reviewVerdicts: ['fail', 'fail', 'pass'],
+      sourcePath: '.backlog/.dispatch/T-12/intento-3',
+    });
+    assert.match(block, /\*\*Resultado del intento 1:\*\* reintento/);
+    // "Intervenciones humanas" is its OWN count (attempts - 1 = 2, every retry passes through a
+    // human-released Blocked, §10) — deliberately independent of the review-verdict count below.
+    assert.match(block, /\*\*Intervenciones humanas:\*\* 2 — tipo: respuesta a Blocked/);
+  });
+
+  it('a KNOWN first-attempt failure carries its real cause, not just the retry count', () => {
+    const block = buildExecutionRecordBlock({
+      ...baseInput,
+      attempts: 2,
+      attemptOutcomes: ['needs-guidance', 'completed'],
+      reviewVerdicts: [null, 'pass'],
+      sourcePath: '.backlog/.dispatch/T-12/intento-2',
+    });
+    assert.match(block, /\*\*Resultado del intento 1:\*\* Blocked \(needs-guidance\)/);
+  });
+
+  it('a budget cutoff on any attempt is reported as "cuota"', () => {
+    const block = buildExecutionRecordBlock({
+      ...baseInput,
+      attempts: 2,
+      attemptOutcomes: ['budget', 'completed'],
+      reviewVerdicts: [null, 'pass'],
+      sourcePath: '.backlog/.dispatch/T-12/intento-2',
+    });
+    assert.match(block, /\*\*Resultado del intento 1:\*\* Blocked \(budget\)/);
+    assert.match(block, /\*\*Fallos de entorno:\*\* cuota/);
+  });
+
+  it('rule 3 (§12.2): a field with no measured data reads "desconocido", never a guessed "ninguno"', () => {
+    const block = buildExecutionRecordBlock(baseInput);
+    // No budget outcome was ever observed, but LM Studio/network failures are untraceable after
+    // the fact — the field must not claim "ninguno" (measured: it did not happen) for a cause this
+    // module never actually checked.
+    assert.match(block, /\*\*Fallos de entorno:\*\* desconocido/);
+    // §12.2 rule 4: no status-transition timestamp is recorded anywhere today.
+    assert.match(block, /\*\*Tiempo de ciclo:\*\* desconocido/);
+  });
+
+  it('no attempt at all: the attempt-derived fields and the source all read "desconocido"/"sin evidencia"', () => {
+    const block = buildExecutionRecordBlock({
+      lane: LANE.FRONTIER,
+      attempts: 0,
+      attemptOutcomes: [],
+      reviewVerdicts: [],
+      sourcePath: null,
+    });
+    assert.match(block, /\*\*Resultado del intento 1:\*\* desconocido/);
+    assert.match(block, /\*\*Rondas de corrección:\*\* desconocido — revisor: desconocido/);
+    assert.match(block, /\*\*Fuente:\*\* sin evidencia/);
+  });
+
+  it('§12.2 rule 4: "Arreglos posteriores al merge" is always the fixed at-close value', () => {
+    const block = buildExecutionRecordBlock(baseInput);
+    assert.match(block, /\*\*Arreglos posteriores al merge:\*\* ninguno conocido al cierre/);
+  });
+
+  it('an unknown lane degrades ONLY the Modo field to "desconocido" — revisor no longer reads the lane', () => {
+    const block = buildExecutionRecordBlock({ ...baseInput, lane: undefined });
+    assert.match(block, /\*\*Modo:\*\* headless — desconocido/);
+    assert.match(block, /\*\*Rondas de corrección:\*\* 0 — revisor: code-review/);
+  });
+
+  // ── Fix 2: "Rondas de corrección"/"revisor" come from MEASURED review.md data, never a guess ──
+
+  it('a quota-only retry (no review.md on the cut-off attempt, PASS on the real one) reads 0 rounds, not 1', () => {
+    const block = buildExecutionRecordBlock({
+      lane: LANE.LOCAL,
+      attempts: 2,
+      attemptOutcomes: ['budget', 'completed'],
+      // Attempt 1 hit the budget cap before the close's reviewer step ever ran — no review.md.
+      // Attempt 2 completed and passed review. The OLD `attempts - 1` logic would have reported
+      // this as "1 correction round" — a round that never happened.
+      reviewVerdicts: [null, 'pass'],
+      sourcePath: '.backlog/.dispatch/T-12/intento-2',
+    });
+    assert.match(block, /\*\*Rondas de corrección:\*\* 0 — revisor: code-review/);
+  });
+
+  it('one FAIL review.md then a PASS: exactly one correction round, revisor code-review', () => {
+    const block = buildExecutionRecordBlock({
+      lane: LANE.LOCAL,
+      attempts: 2,
+      attemptOutcomes: ['completed', 'completed'],
+      reviewVerdicts: ['fail', 'pass'],
+      sourcePath: '.backlog/.dispatch/T-12/intento-2',
+    });
+    assert.match(block, /\*\*Rondas de corrección:\*\* 1 — revisor: code-review/);
+  });
+
+  it('no review.md at all (typical frontier-lane task): both halves read "desconocido"', () => {
+    const block = buildExecutionRecordBlock({
+      lane: LANE.FRONTIER,
+      attempts: 2,
+      attemptOutcomes: ['completed', 'completed'],
+      reviewVerdicts: [null, null],
+      sourcePath: '.backlog/.dispatch/T-12/intento-2',
+    });
+    assert.match(block, /\*\*Rondas de corrección:\*\* desconocido — revisor: desconocido/);
   });
 });

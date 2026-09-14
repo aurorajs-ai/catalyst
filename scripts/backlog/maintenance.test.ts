@@ -89,6 +89,10 @@ interface FakeCollaborators {
   lockRemovals: () => string[];
   statusEdits: () => Array<{ id: string; status: string }>;
   comments: () => Array<{ id: string; comment: string }>;
+  /** T-68: every `--append-notes` call this pass made, in call order. */
+  appendedNotes: () => Array<{ id: string; notes: string }>;
+  /** T-68: the CURRENT notes text for one task, after every write this pass made. */
+  notesFor: (taskId: string) => string | null;
   boardCommits: () => string[];
   detachedSlots: () => string[];
   notifications: () => Array<{ title: string; body: string }>;
@@ -126,10 +130,22 @@ function makeCollaborators(input: {
   orphanInProgressThresholdMs?: number;
   /** Task ids whose close-attempt marker (T-8 defect 3) already exists before this pass runs. */
   closeAttemptAlreadyEnqueued?: string[];
+  /** T-68: `taskId` + `attempt` -> the classified stream outcome. Defaults to `null` (unread). */
+  attemptStreamOutcome?: (taskId: string, attempt: number) => string | null;
+  /** T-68 fix 2: `taskId` + `attempt` -> the `review.md` verdict. Defaults to `null` (no review.md). */
+  attemptReviewVerdict?: (taskId: string, attempt: number) => string | null;
+  /** T-68: a task's notes BEFORE this pass runs — the §12.3 idempotence check reads these first. */
+  notesBefore?: Record<string, string>;
+  /** T-68 fix 1: `appendNotes` throws for a task id this returns `true` for — simulates a board write failure. */
+  appendNotesShouldThrow?: (taskId: string) => boolean;
+  /** T-68: `comment` throws for a task id this returns `true` for — simulates a SECOND board write failure, on top of `appendNotesShouldThrow`. */
+  commentShouldThrow?: (taskId: string) => boolean;
 }): FakeCollaborators {
   const calls: string[] = [];
   let slots: SlotInfo[] = input.slots;
   const closeAttemptEnqueued = new Set<string>(input.closeAttemptAlreadyEnqueued ?? []);
+  const notes: Record<string, string> = { ...(input.notesBefore ?? {}) };
+  const appendedNotes: Array<{ id: string; notes: string }> = [];
   const removedLocks: string[] = [];
   const detachedSlots: string[] = [];
   const notifications: Array<{ title: string; body: string }> = [];
@@ -168,6 +184,8 @@ function makeCollaborators(input: {
         closeAttemptEnqueued.add(taskId);
         calls.push(`markCloseAttemptEnqueued(${taskId})`);
       },
+      attemptStreamOutcome: (taskId, attempt) => input.attemptStreamOutcome?.(taskId, attempt) ?? null,
+      attemptReviewVerdict: (taskId, attempt) => input.attemptReviewVerdict?.(taskId, attempt) ?? null,
     },
     gh: {
       isPrMerged: input.isPrMerged ?? (() => false),
@@ -190,9 +208,23 @@ function makeCollaborators(input: {
         }
       },
       comment: (id, comment) => {
+        if (input.commentShouldThrow?.(id)) {
+          calls.push(`comment(${id}) THREW`);
+          throw new Error(`simulated comment failure for ${id}`);
+        }
         comments.push({ id, comment });
         calls.push(`comment(${id})`);
       },
+      appendNotes: (id, appended) => {
+        if (input.appendNotesShouldThrow?.(id)) {
+          calls.push(`appendNotes(${id}) THREW`);
+          throw new Error(`simulated appendNotes failure for ${id}`);
+        }
+        notes[id] = `${notes[id] ?? ''}\n\n${appended}`;
+        appendedNotes.push({ id, notes: appended });
+        calls.push(`appendNotes(${id})`);
+      },
+      readNotes: (id) => notes[id] ?? null,
     },
     git: {
       hasPendingBacklogChanges: () => input.hasPendingBacklogChanges ?? false,
@@ -241,6 +273,8 @@ function makeCollaborators(input: {
     lockRemovals: () => removedLocks,
     statusEdits: () => statusEdits,
     comments: () => comments,
+    appendedNotes: () => appendedNotes,
+    notesFor: (taskId) => notes[taskId] ?? null,
     boardCommits: () => boardCommits,
     detachedSlots: () => detachedSlots,
     notifications: () => notifications,
@@ -391,6 +425,189 @@ describe('runMaintenance — merged PR moves a task to Done', () => {
     const result = runMaintenance(collaborators.ctx);
 
     assert.deepEqual(result.movedToDone, []);
+  });
+});
+
+// ── T-68: the «Registro de ejecución» block, written at the SAME Done transition ────────────
+
+describe('runMaintenance — the «Registro de ejecución» block at the Done transition', () => {
+  it('appends the block once the task reaches Done, built from its own attempts data', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [
+        makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS, lane: LANE.LOCAL, attempts: 1 }),
+      ],
+      isPrMerged: (branch) => branch === 'task/T-3',
+      attemptStreamOutcome: (taskId, attempt) =>
+        taskId === 'T-3' && attempt === 1 ? 'completed' : null,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.movedToDone, ['T-3']);
+    const appended = collaborators.appendedNotes();
+    assert.equal(appended.length, 1, 'the block is appended exactly once for this task');
+    assert.equal(appended[0]?.id, 'T-3');
+    assert.match(appended[0]?.notes ?? '', /^## Registro de ejecución/);
+    assert.match(appended[0]?.notes ?? '', /\*\*Resultado del intento 1:\*\* Done/);
+    assert.match(appended[0]?.notes ?? '', /\*\*Fuente:\*\* \.backlog\/\.dispatch\/T-3\/intento-1/);
+  });
+
+  it('does not duplicate the block on a pass that finds the heading already in the notes (§12.3)', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS, attempts: 1 })],
+      isPrMerged: (branch) => branch === 'task/T-3',
+      // Simulates a task whose record was already written (by an earlier pass, or this same one
+      // re-entering step 3 before its own board snapshot caught up) — the sentinel must stop a
+      // second append regardless of how the notes got there.
+      notesBefore: { 'T-3': 'Some earlier note.\n\n## Registro de ejecución\n\n- **Modo:** headless' },
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.movedToDone, ['T-3'], 'the task still reaches Done on its own merit');
+    assert.deepEqual(collaborators.appendedNotes(), []);
+  });
+
+  // ── T-68: the record write is attempted BEFORE the transition, but a failed write NEVER blocks
+  // it — a merged PR is a confirmed fact. A task kept out of `Done` would be invisible to the orphan
+  // sweep AND to `cleanupBranchOnDone`, and no later pass would revisit it.
+
+  it('appendNotes throws: the task still reaches Done in the SAME pass, branch cleanup still runs, one comment', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [
+        makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS, lane: LANE.LOCAL, attempts: 1 }),
+      ],
+      isPrMerged: (branch) => branch === 'task/T-3',
+      attemptStreamOutcome: (taskId, attempt) =>
+        taskId === 'T-3' && attempt === 1 ? 'completed' : null,
+      appendNotesShouldThrow: (taskId) => taskId === 'T-3',
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(
+      result.movedToDone,
+      ['T-3'],
+      'a failed record write must never hold the merged-PR transition hostage',
+    );
+    assert.deepEqual(
+      result.cleanedUpBranches,
+      ['T-3'],
+      'the transition proceeded for real — branch cleanup ran exactly as it would on a clean write',
+    );
+    assert.deepEqual(collaborators.statusEdits(), [{ id: 'T-3', status: TASK_STATUS.DONE }]);
+    assert.deepEqual(collaborators.appendedNotes(), [], 'the block itself never landed on the board');
+    // `collaborators.comments()` also carries the ORDINARY "PR mergeado" comment `setStatus` posts
+    // on every Done transition (fixture design: both kinds land in one list) — filtering by content
+    // isolates the ONE comment this failure itself produced, apart from that unrelated one.
+    const failureComments = collaborators
+      .comments()
+      .filter((entry) => entry.id === 'T-3' && entry.comment.includes('Registro de ejecución'));
+    assert.equal(failureComments.length, 1, 'exactly one comment records the gap');
+
+    // Item 4: "no spam" — proved, not assumed. A FRESH pass whose board read already shows this
+    // task `Done` (the real shape a later `loadBoard` would report, now that `setStatus` landed for
+    // real above) must never revisit it: step 3's own `status === IN_PROGRESS` guard is what stops
+    // a second appendNotes/comment attempt, not any bookkeeping this write introduces.
+    const nextPassCollaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.DONE, lane: LANE.LOCAL, attempts: 1 })],
+      isPrMerged: (branch) => branch === 'task/T-3',
+      appendNotesShouldThrow: (taskId) => taskId === 'T-3',
+    });
+    const nextPass = runMaintenance(nextPassCollaborators.ctx);
+    assert.deepEqual(nextPass.movedToDone, []);
+    assert.deepEqual(nextPassCollaborators.comments(), [], 'a Done task is never revisited at all');
+  });
+
+  it('comment ALSO throws: the pass itself never throws, and the task still reaches Done', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [
+        makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS, lane: LANE.LOCAL, attempts: 1 }),
+      ],
+      isPrMerged: (branch) => branch === 'task/T-3',
+      appendNotesShouldThrow: (taskId) => taskId === 'T-3',
+      commentShouldThrow: (taskId) => taskId === 'T-3',
+    });
+
+    let result: ReturnType<typeof runMaintenance> | undefined;
+    assert.doesNotThrow(() => {
+      result = runMaintenance(collaborators.ctx);
+    });
+    assert.deepEqual(result?.movedToDone, ['T-3']);
+    assert.deepEqual(collaborators.statusEdits(), [{ id: 'T-3', status: TASK_STATUS.DONE }]);
+  });
+
+  it('a field the attempts hold no data for is written as desconocido, never guessed (AC3)', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS, lane: LANE.FRONTIER, attempts: 1 })],
+      isPrMerged: (branch) => branch === 'task/T-3',
+      // No fake wired for `attemptStreamOutcome` at all — every attempt reads as unknown, exactly
+      // the "no attempt data" case AC3 exercises.
+    });
+
+    runMaintenance(collaborators.ctx);
+
+    const notes = collaborators.notesFor('T-3') ?? '';
+    assert.match(notes, /\*\*Fallos de entorno:\*\* desconocido/);
+    assert.match(notes, /\*\*Tiempo de ciclo:\*\* desconocido/);
+  });
+
+  it('carries a real Blocked cause from a retried attempt into the record, not just the retry count', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [
+        makeTask({ id: 'T-3', status: TASK_STATUS.IN_PROGRESS, lane: LANE.LOCAL, attempts: 2 }),
+      ],
+      isPrMerged: (branch) => branch === 'task/T-3',
+      attemptStreamOutcome: (taskId, attempt) => {
+        if (taskId !== 'T-3') return null;
+        return attempt === 1 ? 'needs-guidance' : attempt === 2 ? 'completed' : null;
+      },
+      // Attempt 1 never reached the reviewer step (it hit `needs-guidance` before the close's own
+      // steps ran) — no `review.md`. Attempt 2 completed and its close reviewer passed it.
+      attemptReviewVerdict: (taskId, attempt) => {
+        if (taskId !== 'T-3') return null;
+        return attempt === 2 ? 'pass' : null;
+      },
+    });
+
+    runMaintenance(collaborators.ctx);
+
+    const notes = collaborators.notesFor('T-3') ?? '';
+    assert.match(notes, /\*\*Resultado del intento 1:\*\* Blocked \(needs-guidance\)/);
+    // Fix 2: "Rondas de corrección" comes from `review.md` FAIL verdicts, not the retry count — one
+    // review.md exists (attempt 2, PASS), zero FAILs, so 0 rounds, never `attempts - 1` (which
+    // would wrongly say 1: a needs-guidance retry is not a correction round).
+    assert.match(notes, /\*\*Rondas de corrección:\*\* 0 — revisor: code-review/);
+    assert.match(notes, /\*\*Intervenciones humanas:\*\* 1 — tipo: respuesta a Blocked/);
+  });
+
+  it('never appends the block for step 3b\'s revert — that moves a task AWAY from Done', () => {
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks: [makeTask({ id: 'T-3', status: TASK_STATUS.DONE, attempts: 1 })],
+      branchExists: (branch) => branch === 'task/T-3',
+      mergedState: () => 'not-merged',
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.revertedHandwrittenDone, ['T-3']);
+    assert.deepEqual(collaborators.appendedNotes(), []);
   });
 });
 
@@ -1179,12 +1396,34 @@ describe('runMaintenance — board commit', () => {
 // ── recomputeParent, called directly by the close ─────────────────────────────
 
 describe('recomputeParent', () => {
-  /** A bare `hasCloseAttemptBeenEnqueued`/`markCloseAttemptEnqueued` pair, Set-backed. */
+  /**
+   * A bare `hasCloseAttemptBeenEnqueued`/`markCloseAttemptEnqueued` pair, Set-backed, plus T-68's
+   * two read-only attempt probes — both default to "no data", the ordinary answer every fixture in
+   * THIS describe block needs: it asserts the DERIVED STATUS, never the execution record's own
+   * content (that is `runMaintenance — the «Registro de ejecución» block...`, above).
+   */
   function fakeCloseAttemptFs(alreadyEnqueued: string[] = []) {
     const enqueued = new Set(alreadyEnqueued);
     return {
       hasCloseAttemptBeenEnqueued: (taskId: string) => enqueued.has(taskId),
       markCloseAttemptEnqueued: (taskId: string) => enqueued.add(taskId),
+      attemptStreamOutcome: (): string | null => null,
+      attemptReviewVerdict: (): string | null => null,
+    };
+  }
+
+  /**
+   * A `setStatus` recorder (into the caller's own `edits` array, when given one) plus T-68's
+   * `appendNotes`/`readNotes`/`comment` no-ops — a parent this suite derives to `Done` still goes
+   * through `writeExecutionRecordOnce`, and a silent no-op is the right default for a suite that is
+   * not asserting the record's content.
+   */
+  function fakeParentBacklog(edits: Array<[string, string]> = []) {
+    return {
+      setStatus: (id: string, status: string) => edits.push([id, status]),
+      appendNotes: (): void => {},
+      readNotes: (): string | null => null,
+      comment: (): void => {},
     };
   }
 
@@ -1202,7 +1441,7 @@ describe('recomputeParent', () => {
       parentId: 'T-10',
       tasksById: parentAndChild(TASK_STATUS.BLOCKED),
       gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
-      backlog: { setStatus: (id, status) => edits.push([id, status]) },
+      backlog: fakeParentBacklog(edits),
       fs: fakeCloseAttemptFs(),
     });
 
@@ -1220,7 +1459,7 @@ describe('recomputeParent', () => {
       parentId: 'T-10',
       tasksById: parentAndChild(TASK_STATUS.IN_PROGRESS),
       gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
-      backlog: { setStatus: (id, status) => edits.push([id, status]) },
+      backlog: fakeParentBacklog(edits),
       fs: fakeCloseAttemptFs(),
     });
 
@@ -1234,19 +1473,106 @@ describe('recomputeParent', () => {
       parentId: 'T-10',
       tasksById,
       gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
-      backlog: { setStatus: () => {} },
+      backlog: fakeParentBacklog(),
       fs: fakeCloseAttemptFs(),
     });
     const merged = recomputeParent({
       parentId: 'T-10',
       tasksById,
       gh: { isPrMerged: () => true, mergedState: () => 'merged' },
-      backlog: { setStatus: () => {} },
+      backlog: fakeParentBacklog(),
       fs: fakeCloseAttemptFs(),
     });
 
     assert.equal(unmerged, null, 'children Done but the parent PR unmerged stays In Progress');
     assert.deepEqual(merged, { id: 'T-10', from: TASK_STATUS.IN_PROGRESS, to: TASK_STATUS.DONE });
+  });
+
+  // ── T-68 fix 3: a parent reaching Done through THIS derivation gets the block too (§12: "every
+  // task") — `runMaintenance`'s step 3 is not the only place `Done` is written. ──────────────────
+
+  it('a parent that reaches Done through this derivation gets its OWN «Registro de ejecución» block', () => {
+    const tasksById = parentAndChild(TASK_STATUS.DONE);
+    const appended: Array<{ id: string; notes: string }> = [];
+    const edits: Array<[string, string]> = [];
+    const result = recomputeParent({
+      parentId: 'T-10',
+      tasksById,
+      gh: { isPrMerged: () => true, mergedState: () => 'merged' },
+      backlog: {
+        setStatus: (id, status) => edits.push([id, status]),
+        appendNotes: (id, notes) => appended.push({ id, notes }),
+        readNotes: () => null,
+        comment: () => {},
+      },
+      fs: fakeCloseAttemptFs(),
+    });
+
+    assert.deepEqual(result, { id: 'T-10', from: TASK_STATUS.IN_PROGRESS, to: TASK_STATUS.DONE });
+    assert.equal(appended.length, 1, 'the parent gets its own record, exactly once');
+    assert.equal(appended[0]?.id, 'T-10');
+    assert.match(appended[0]?.notes ?? '', /^## Registro de ejecución/);
+    // Written BEFORE `setStatus` — the same ordering fix 1 established for a leaf task, and for the
+    // identical reason: a `Done` parent never re-enters this derivation with a status to correct.
+    assert.deepEqual(edits, [['T-10', TASK_STATUS.DONE]]);
+  });
+
+  it('appendNotes throws: the parent still moves to Done, with exactly one comment', () => {
+    const tasksById = parentAndChild(TASK_STATUS.DONE);
+    const edits: Array<[string, string]> = [];
+    const appended: Array<{ id: string; notes: string }> = [];
+    const comments: Array<{ id: string; comment: string }> = [];
+    const result = recomputeParent({
+      parentId: 'T-10',
+      tasksById,
+      gh: { isPrMerged: () => true, mergedState: () => 'merged' },
+      backlog: {
+        setStatus: (id, status) => edits.push([id, status]),
+        appendNotes: (id, notes) => {
+          appended.push({ id, notes });
+          throw new Error('simulated appendNotes failure');
+        },
+        readNotes: () => null,
+        comment: (id, comment) => comments.push({ id, comment }),
+      },
+      fs: fakeCloseAttemptFs(),
+    });
+
+    assert.deepEqual(
+      result,
+      { id: 'T-10', from: TASK_STATUS.IN_PROGRESS, to: TASK_STATUS.DONE },
+      'a failed record write must never hold the parent Done transition hostage',
+    );
+    assert.deepEqual(edits, [['T-10', TASK_STATUS.DONE]]);
+    assert.equal(comments.length, 1, 'exactly one comment records the gap');
+    assert.match(comments[0]?.comment ?? '', /Registro de ejecución/);
+  });
+
+  it('comment ALSO throws: recomputeParent itself never throws, and the parent still moves to Done', () => {
+    const tasksById = parentAndChild(TASK_STATUS.DONE);
+    const edits: Array<[string, string]> = [];
+    let result: ReturnType<typeof recomputeParent> | undefined;
+    assert.doesNotThrow(() => {
+      result = recomputeParent({
+        parentId: 'T-10',
+        tasksById,
+        gh: { isPrMerged: () => true, mergedState: () => 'merged' },
+        backlog: {
+          setStatus: (id, status) => edits.push([id, status]),
+          appendNotes: () => {
+            throw new Error('simulated appendNotes failure');
+          },
+          readNotes: () => null,
+          comment: () => {
+            throw new Error('simulated comment failure too');
+          },
+        },
+        fs: fakeCloseAttemptFs(),
+      });
+    });
+
+    assert.deepEqual(result, { id: 'T-10', from: TASK_STATUS.IN_PROGRESS, to: TASK_STATUS.DONE });
+    assert.deepEqual(edits, [['T-10', TASK_STATUS.DONE]]);
   });
 
   // F1 [BLOCKER] (2026-09-08): `isPrMerged` collapses "confirmed not merged" and "gh outage" into
@@ -1261,7 +1587,7 @@ describe('recomputeParent', () => {
       parentId: 'T-10',
       tasksById: parentAndChild(TASK_STATUS.DONE, TASK_STATUS.DONE),
       gh: { isPrMerged: () => false, mergedState: () => 'unknown' },
-      backlog: { setStatus: (id, status) => edits.push([id, status]) },
+      backlog: fakeParentBacklog(edits),
       fs: fakeCloseAttemptFs(),
     });
 
@@ -1274,7 +1600,7 @@ describe('recomputeParent', () => {
       parentId: 'T-10',
       tasksById: { 'T-10': makeTask({ id: 'T-10', status: TASK_STATUS.IN_PROGRESS }) },
       gh: { isPrMerged: () => true, mergedState: () => 'merged' },
-      backlog: { setStatus: () => {} },
+      backlog: fakeParentBacklog(),
       fs: fakeCloseAttemptFs(),
     });
     assert.equal(result, null);
@@ -1285,7 +1611,7 @@ describe('recomputeParent', () => {
       parentId: 'T-99',
       tasksById: parentAndChild(TASK_STATUS.BLOCKED),
       gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
-      backlog: { setStatus: () => {} },
+      backlog: fakeParentBacklog(),
       fs: fakeCloseAttemptFs(),
     });
     assert.equal(result, null);
@@ -1310,7 +1636,7 @@ describe('recomputeParent', () => {
         parentId: 'T-10',
         tasksById: complexParentAndChild(TASK_STATUS.IN_PROGRESS),
         gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
-        backlog: { setStatus: (id, status) => edits.push([id, status]) },
+        backlog: fakeParentBacklog(edits),
         fs,
       });
 
@@ -1333,7 +1659,7 @@ describe('recomputeParent', () => {
         parentId: 'T-10',
         tasksById: complexParentAndChild(TASK_STATUS.IN_PROGRESS),
         gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
-        backlog: { setStatus: (id, status) => edits.push([id, status]) },
+        backlog: fakeParentBacklog(edits),
         fs: fakeCloseAttemptFs(['T-10']),
       });
 
@@ -1347,7 +1673,7 @@ describe('recomputeParent', () => {
         parentId: 'T-10',
         tasksById: complexParentAndChild(TASK_STATUS.BLOCKED),
         gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
-        backlog: { setStatus: (id, status) => edits.push([id, status]) },
+        backlog: fakeParentBacklog(edits),
         fs: fakeCloseAttemptFs(['T-10']),
       });
 
@@ -1360,7 +1686,7 @@ describe('recomputeParent', () => {
         parentId: 'T-10',
         tasksById: complexParentAndChild(TASK_STATUS.IN_PROGRESS),
         gh: { isPrMerged: () => true, mergedState: () => 'merged' },
-        backlog: { setStatus: () => {} },
+        backlog: fakeParentBacklog(),
         fs: fakeCloseAttemptFs(['T-10']),
       });
 
@@ -1384,7 +1710,7 @@ describe('recomputeParent', () => {
         parentId: 'T-10',
         tasksById: { 'T-10': parent(TASK_STATUS.IN_PROGRESS), 'T-11': child },
         gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
-        backlog: { setStatus: () => {} },
+        backlog: fakeParentBacklog(),
         fs,
       });
       assert.deepEqual(firstPass, {
@@ -1399,7 +1725,7 @@ describe('recomputeParent', () => {
         parentId: 'T-10',
         tasksById: { 'T-10': parent(TASK_STATUS.BLOCKED), 'T-11': child },
         gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
-        backlog: { setStatus: () => {} },
+        backlog: fakeParentBacklog(),
         fs,
       });
       assert.equal(
@@ -1420,7 +1746,7 @@ describe('recomputeParent', () => {
         parentId: 'T-10',
         tasksById: complexParentAndChild(TASK_STATUS.IN_PROGRESS),
         gh: { isPrMerged: () => false, mergedState: () => 'unknown' },
-        backlog: { setStatus: (id, status) => edits.push([id, status]) },
+        backlog: fakeParentBacklog(edits),
         fs,
       });
 
@@ -1446,7 +1772,7 @@ describe('recomputeParent', () => {
         parentId: 'T-10',
         tasksById: complexParentAndChild(TASK_STATUS.QUEUED),
         gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
-        backlog: { setStatus: (id, status) => edits.push([id, status]) },
+        backlog: fakeParentBacklog(edits),
         fs,
       });
 
