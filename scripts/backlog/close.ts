@@ -1909,6 +1909,18 @@ export function formatBlockComment(details: BlockDetails): string {
 // routinely overwritten by every later transition — so "Fallos de entorno" can positively detect
 // only a budget cutoff (`STREAM_OUTCOME.BUDGET`) and reads `desconocido`, never `ninguno`, when it
 // finds none: this measures ONE of three possible causes, not all three.
+//
+// `attempts === 0` means the dispatcher never launched a single attempt for this task — the root
+// `CLAUDE.md`'s Worktree Gate forces EVERY task onto a `task/T-nn` branch, supervisada (interactive)
+// sessions included, so step 3/`recomputeParent` close such a task the moment its PR merges, exactly
+// like a headless one. That absence of any attempt IS a measurement, not a headless task with zero
+// attempts: this composer records it as `Modo: supervisada`, `Intervenciones humanas: desconocido`
+// (the dispatcher has no visibility into a supervisada session's own human steps), and points
+// `Fuente` at the merged PR — the only trace left with no attempt directory to point at instead.
+//
+// The idempotence sentinel (`hasExecutionRecordBlock`, below) applies identically to a supervisada
+// task: if a person already appended their own block to its notes by hand, this composer never
+// runs at all — the caller's `readNotes`/`hasExecutionRecordBlock` check short-circuits first.
 
 export const EXECUTION_RECORD_HEADING = '## Registro de ejecución';
 
@@ -1963,6 +1975,18 @@ export interface ExecutionRecordInput {
   reviewVerdicts: readonly (string | null)[];
   /** `.backlog/.dispatch/<id>/intento-<N>` of the LAST attempt, or `null` with no attempt at all. */
   sourcePath: string | null;
+  /**
+   * Only consulted when `attempts === 0` (`sourceLine`'s own JSDoc) — Fuente's PR-based fallback
+   * for a task the dispatcher never launched. Three states, matched to §12.2 rule 3's own three
+   * "empty" values:
+   *  - a `number`: the PR is known — `Fuente` reads `PR #<n>`.
+   *  - `'read-failed'`: the caller already confirmed a PR exists (step 3/`recomputeParent` only
+   *    ever reach this with a CONFIRMED merged PR) but could not read its number — `Fuente` reads
+   *    `desconocido`, never `sin evidencia`: the PR is real, only the read failed.
+   *  - `null` (default): no PR is known to exist at all — `Fuente` reads `sin evidencia`, rule 3's
+   *    OWN definition ("no attempt directory AND no PR").
+   */
+  prNumber?: number | 'read-failed' | null;
 }
 
 /**
@@ -2000,26 +2024,77 @@ function environmentFailures(outcomes: readonly (string | null)[]): string {
   return outcomes.includes(STREAM_OUTCOME.BUDGET) ? 'cuota' : UNKNOWN_FIELD;
 }
 
+/**
+ * `attempts === 0` means the dispatcher never launched a single attempt for this task — it is not
+ * a headless task that happened to run zero times, it is a task closed by step 3/`recomputeParent`
+ * with no dispatch behind it at all. The root `CLAUDE.md`'s Worktree Gate forces EVERY task onto a
+ * `task/T-nn` branch, supervisada (interactive) sessions included, precisely so the reconciler can
+ * close them the same way — so a merged `task/T-nn` PR with zero attempts is a supervisada task,
+ * measured, not guessed. Its own motivo (why the person chose an interactive session) is recorded
+ * nowhere the dispatcher can read, hence `desconocido`.
+ */
+function neverDispatched(attempts: number): boolean {
+  return attempts === 0;
+}
+
+/** "Modo": `supervisada` once `neverDispatched`, `headless — lane:<lane>` otherwise (unchanged). */
+function modeLine(attempts: number, lane: Lane | undefined): string {
+  if (neverDispatched(attempts)) {
+    return `supervisada — ${UNKNOWN_FIELD}`;
+  }
+  return lane ? `headless — lane:${lane}` : `headless — ${UNKNOWN_FIELD}`;
+}
+
+/**
+ * "Intervenciones humanas": `attempts - 1` retries, each measured through a human-released `Blocked`
+ * (§10) — unchanged for a dispatched task. `desconocido` once `neverDispatched`: the dispatcher has
+ * no visibility at all into a supervisada session's own human interventions (§12.2 rule 3 — this is
+ * "no data", never a measured "ninguna" nobody actually measured).
+ */
+function humanInterventionsLine(attempts: number): string {
+  if (neverDispatched(attempts)) {
+    return `${UNKNOWN_FIELD} — tipo: ${UNKNOWN_FIELD}`;
+  }
+  const rounds = Math.max(0, attempts - 1);
+  return `${rounds} — tipo: ${rounds > 0 ? 'respuesta a Blocked' : 'ninguna'}`;
+}
+
+/**
+ * "Fuente": the last attempt directory for a dispatched task (unchanged). For a `neverDispatched`
+ * task the attempt directory never existed, so the PR is the only trace left — see
+ * `ExecutionRecordInput.prNumber`'s own JSDoc for the three states this reads.
+ */
+function sourceLine(
+  attempts: number,
+  sourcePath: string | null,
+  prNumber: number | 'read-failed' | null | undefined,
+): string {
+  if (!neverDispatched(attempts)) {
+    return sourcePath ?? 'sin evidencia';
+  }
+  if (typeof prNumber === 'number') {
+    return `PR #${prNumber}`;
+  }
+  if (prNumber === 'read-failed') {
+    return UNKNOWN_FIELD;
+  }
+  return 'sin evidencia';
+}
+
 /** Composes the eight-field block (§12.1's template), fixed order, one field per line (§12.2 rule 2). */
 export function buildExecutionRecordBlock(input: ExecutionRecordInput): string {
-  // Deliberately its OWN count, never shared with "Rondas de corrección": every retry passes
-  // through `Blocked`, which only a human releases (§10) — measured and certain — while a
-  // correction ROUND is only as real as the `review.md` this task's own attempts left behind.
-  const humanInterventions = Math.max(0, input.attempts - 1);
-  const mode = input.lane ? `headless — lane:${input.lane}` : `headless — ${UNKNOWN_FIELD}`;
-  const humanInterventionType = humanInterventions > 0 ? 'respuesta a Blocked' : 'ninguna';
   const { rounds, revisor } = correctionRounds(input.reviewVerdicts);
   return [
     EXECUTION_RECORD_HEADING,
     '',
-    `- **Modo:** ${mode}`,
+    `- **Modo:** ${modeLine(input.attempts, input.lane)}`,
     `- **Resultado del intento 1:** ${firstAttemptResult(input.attempts, input.attemptOutcomes[0] ?? null)}`,
     `- **Rondas de corrección:** ${rounds} — revisor: ${revisor}`,
     `- **Arreglos posteriores al merge:** ${POST_MERGE_FIXES_AT_CLOSE}`,
-    `- **Intervenciones humanas:** ${humanInterventions} — tipo: ${humanInterventionType}`,
+    `- **Intervenciones humanas:** ${humanInterventionsLine(input.attempts)}`,
     `- **Fallos de entorno:** ${environmentFailures(input.attemptOutcomes)}`,
     `- **Tiempo de ciclo:** ${CYCLE_TIME_UNKNOWN}`,
-    `- **Fuente:** ${input.sourcePath ?? 'sin evidencia'}`,
+    `- **Fuente:** ${sourceLine(input.attempts, input.sourcePath, input.prNumber)}`,
   ].join('\n');
 }
 
