@@ -3,10 +3,10 @@ id: T-78
 title: >-
   El despachador commitea ficheros ajenos que encuentra en el directorio del
   tablero
-status: Blocked
+status: Queued
 assignee: []
 created_date: '2026-09-13 23:50'
-updated_date: '2026-09-14 07:21'
+updated_date: '2026-09-14 07:41'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -136,5 +136,22 @@ Ficheros fuera del alcance declarado: packages/cli/src/templates/monorepo/script
 Rama: task/T-78
 Log: .backlog/.dispatch/T-78/intento-2/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-14 07:41
+---
+Desbloqueada para el intento 3. La causa NO fue del intento 2.
+
+El intento 2 verificó la implementación, ejecutó la suite y marcó los 5 criterios de aceptación con evidencia en 109 segundos, sin escribir código: la implementación ya estaba completa desde el intento 1. Su cierre lo bloqueó en el primer paso, `scope-check`, por tres ficheros que nunca tocó, bajo `packages/cli/src/templates/monorepo/scripts/backlog/`.
+
+Esos ficheros los commiteó el cierre del INTENTO 1, en su paso `mirror-regen` (commit 2b3cecddf). El paso `scope-check` lee la rama entera (`git diff --name-only <base>...HEAD`, close.ts:338) y rechaza el prefijo del espejo en cualquier carril (close.ts:118), así que el cierre de un intento bloquea al siguiente con su propia salida. Defecto del harness registrado como T-79.
+
+Arreglo aplicado en la rama (commit 65d0381c1): el espejo vuelve al estado de `main`, con lo que desaparece del diff. NO se borraron los ficheros: una supresión también aparece en `git diff --name-only`, así que borrarlos no habría evitado el rechazo y además habría dejado el espejo desincronizado respecto a `main`. El paso `mirror-regen` los regenera solo, después de `scope-check`, y `scripts/backlog/**` está en el filtro de la comprobación de deriva, así que el paso dispara seguro.
+
+Estado de la rama `task/T-78` a 65d0381c1: el diff contra `main` es exactamente `scripts/backlog/dispatch.ts`, `maintenance.ts` y `dispatch.test.ts`. Los dos primeros están declarados en `Files to touch:`; el tercero entra por la regla del test hermano.
+
+Estado del trabajo: los 5 criterios de aceptación ya están marcados con evidencia. Solo faltan los dos ítems de la Definition of Done que marca el propio cierre.
+
+Aviso para el intento 3: si el cierre vuelve a fallar en cualquier paso posterior a `mirror-regen`, su auto-save volverá a commitear el espejo y el intento 4 se bloqueará igual. Este arreglo es un escape de un solo uso mientras T-79 no se mergee.
 ---
 <!-- COMMENTS:END -->
