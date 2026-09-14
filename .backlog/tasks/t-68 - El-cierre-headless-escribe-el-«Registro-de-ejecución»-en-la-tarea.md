@@ -1,10 +1,10 @@
 ---
 id: T-68
 title: El cierre headless escribe el «Registro de ejecución» en la tarea
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-13 20:06'
-updated_date: '2026-09-14 10:10'
+updated_date: '2026-09-14 10:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -76,4 +76,24 @@ Desviación sobre «Files to touch»: el paso a Done no ocurre en `close.ts` sin
 Decisión de diseño: un fallo al escribir el bloque nunca bloquea el paso a Done. Deja un único comentario en la tarea. Bloquear la transición dejaba la tarea `In Progress` para siempre y sin señal en el tablero.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/188 (commits bdfb0ab0f y 0d1600ca3, este último con el espejo del packager).
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** sin evidencia
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-14 10:20
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
