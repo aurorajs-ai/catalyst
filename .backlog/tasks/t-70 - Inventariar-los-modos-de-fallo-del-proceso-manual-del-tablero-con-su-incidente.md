@@ -1,9 +1,10 @@
 ---
 id: T-70
 title: Inventariar los modos de fallo del proceso manual del tablero con su incidente
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-13 20:06'
+updated_date: '2026-09-14 11:55'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -15,7 +16,7 @@ documentation:
   - .backlog/docs/doc-6 - PRD-—-Agente-supervisor-aurora-supervisor.md
 priority: medium
 type: spike
-ordinal: 69000
+ordinal: 500
 ---
 
 ## Description
