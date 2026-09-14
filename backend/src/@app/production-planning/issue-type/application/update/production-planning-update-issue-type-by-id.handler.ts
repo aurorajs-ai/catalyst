@@ -22,7 +22,7 @@ export class ProductionPlanningUpdateIssueTypeByIdHandler {
   ) {}
 
   @EmitEvent('productionPlanning.issueType.updated')
-  @ApplySchema(ProductionPlanningIssueTypeFieldSchema)
+  @ApplySchema({ schema: ProductionPlanningIssueTypeFieldSchema, operation: 'update' })
   async main(
     payload: ProductionPlanningUpdateIssueTypeByIdInput,
     constraint?: QueryStatement,

@@ -49,7 +49,10 @@ export class ProductionPlanningCreateProductionOrderPositionHandler {
    * @rule BR-PROD-HEADER-006 — Re-apertura del header al crear position sobre campaña DONE + guard CANCELLED en creación.
    */
   @EmitEvent('productionPlanning.productionOrderPosition.created')
-  @ApplySchema(ProductionPlanningProductionOrderPositionFieldSchema)
+  @ApplySchema({
+    schema: ProductionPlanningProductionOrderPositionFieldSchema,
+    operation: 'create',
+  })
   async main(
     payload: ProductionPlanningCreateProductionOrderPositionInput,
     handlerMeta?: HandlerMeta,
