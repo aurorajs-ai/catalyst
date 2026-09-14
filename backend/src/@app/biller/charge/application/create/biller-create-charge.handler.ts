@@ -19,7 +19,7 @@ export class BillerCreateChargeHandler {
   ) {}
 
   @EmitEvent('biller.charge.created')
-  @ApplySchema(BillerChargeFieldSchema)
+  @ApplySchema({ schema: BillerChargeFieldSchema, operation: 'create' })
   async main(payload: BillerCreateChargeInput, handlerMeta?: HandlerMeta): Promise<BillerCharge> {
     await this.createService.main(payload, handlerMeta);
 

@@ -19,7 +19,7 @@ export class BillerCreateBillingPeriodHandler {
   ) {}
 
   @EmitEvent('biller.billingPeriod.created')
-  @ApplySchema(BillerBillingPeriodFieldSchema)
+  @ApplySchema({ schema: BillerBillingPeriodFieldSchema, operation: 'create' })
   async main(
     payload: BillerCreateBillingPeriodInput,
     handlerMeta?: HandlerMeta,

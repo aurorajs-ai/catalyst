@@ -19,7 +19,7 @@ export class BillerUpdateRemittancesHandler {
   ) {}
 
   @EmitEvent('biller.remittance.updated')
-  @ApplySchema(BillerRemittanceFieldSchema)
+  @ApplySchema({ schema: BillerRemittanceFieldSchema, operation: 'update' })
   async main(
     payload: BillerUpdateRemittancesInput,
     queryStatement?: QueryStatement,
