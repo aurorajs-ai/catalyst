@@ -19,7 +19,7 @@ export class PartnerUpdatePartnerReplicaByIdHandler {
   ) {}
 
   @EmitEvent('partner.partnerReplica.updated')
-  @ApplySchema(PartnerPartnerReplicaFieldSchema)
+  @ApplySchema({ schema: PartnerPartnerReplicaFieldSchema, operation: 'update' })
   async main(
     payload: PartnerUpdatePartnerReplicaByIdInput,
     constraint?: QueryStatement,
