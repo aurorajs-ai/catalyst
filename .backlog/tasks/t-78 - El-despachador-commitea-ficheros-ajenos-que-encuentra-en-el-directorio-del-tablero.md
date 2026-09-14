@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-13 23:50'
-updated_date: '2026-09-13 23:53'
+updated_date: '2026-09-13 23:59'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -66,3 +66,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Filtrar el commit de sincronizacion del tablero: capturar en dispatch.ts:runPass, ANTES de cualquier mutacion del pase, el listado de paths bajo .backlog ya sucios via 'git status --porcelain -- .backlog' (nueva funcion exportada parseBacklogStatusPorcelain + readBacklogStatusPorcelain, reutilizada tambien por hasPendingBacklogChanges). Ese listado se pasa como preExistingBacklogPaths a realGit(). commitBacklogChanges compara el estado ACTUAL (tras las mutaciones del pase) contra esa base: los paths nuevos se anaden con 'git add -- <paths>' y se commitean; los paths ya sucios antes del pase (ajenos) se EXCLUYEN, se loguean por consola (nunca en silencio) y si no queda ningun path propio no se ejecuta git add/commit. Decision de diseno: ignorar+loguear, no fallar el pase, porque un fichero suelto no debe parar el tablero completo. maintenance.ts no cambia codigo (su unico 'git add .backlog' es el mismo realGit compartido); solo se actualiza su JSDoc para reflejar el nuevo comportamiento filtrado. TDD: nuevo test en dispatch.test.ts que reproduce el incidente (fichero ajeno presente -> excluido del commit) y test de no-regresion (fichero nuevo del tablero -> se sigue commiteando). Gate: pnpm test:backlog + code-review con checklist de conformidad contra la peticion original.
+<!-- SECTION:PLAN:END -->
