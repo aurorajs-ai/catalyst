@@ -33,7 +33,7 @@ _%>
   const tenantProperty = it.schema.hasTenant ? it.filters.getTenantProperty(it.schema.aggregateProperties ?? []) : undefined;
 _%>
 <% if (it.schema.hasTenant) { -%>
-<%_ importsArray.push({ items: ['CurrentAccount', 'TenantPolicy'], path: it.config.AURORA_CORE_BACK }); _%>
+<%_ importsArray.push({ items: ['CurrentAccount', 'TenantConstraint', 'TenantPolicy'], path: it.config.AURORA_CORE_BACK }); _%>
 <%_ importsArray.push({ items: 'IamAccount', path: '@api/graphql' }); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
@@ -53,6 +53,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
   @ApiOkResponse({ description: 'The record has been successfully updated.', type: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto })
   <% if (it.schema.hasTenant) { -%>
   @TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %> })
+  @TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, nullable: <%= tenantProperty.nullable %> })
   <% } -%>
   async main(
     @Body() payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdDto,

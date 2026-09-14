@@ -146,33 +146,49 @@ export function validateTenantPropertyExists(
 }
 
 /**
- * add-tenant-scope-decorators, item A: `get-raw`'s generated signature is
- * `(account?, sql, timezone)` — it carries NO `constraint` argument, so
- * `@TenantConstraint()` has nothing to act on. Phase 6 therefore stripped the
- * tenant plumbing from the get-raw resolver/controller/handler templates —
- * correct, but it leaves a trap: a `hasTenant: true` module that does NOT
- * exclude `getRaw` ships a completely unscoped raw-SQL read, silently.
+ * add-tenant-scope-decorators, item A (extended by the upsert follow-up):
+ * some operations have NO `constraint` argument in their generated signature,
+ * so `@TenantConstraint()` has nothing to act on. `get-raw`'s signature is
+ * `(account?, sql, timezone)` — phase 6 stripped its tenant plumbing entirely,
+ * leaving a completely unscoped raw-SQL read. `upsert`'s signature carries
+ * `@TenantPolicy()` over the incoming payload but no `constraint` slot for
+ * the row the payload's key resolves to — a payload with a correct tenant
+ * value can still take over an existing row that belongs to another tenant,
+ * because nothing scopes the lookup itself. Both are silently unscoped in a
+ * `hasTenant: true` module that forgets to exclude them.
+ *
+ * {@link TENANT_OPERATIONS_WITHOUT_CONSTRAINT} is the complete list of such
+ * operations — the underlying reason ("no `constraint` argument to attach
+ * `@TenantConstraint()` to") is what puts an operation on it, not the two
+ * names themselves. A future operation with the same shape is one more entry
+ * here, not a new validator.
  *
  * Mirrors `validateMaskedPropertyGetRawExclusion` exactly (same underlying
- * defect class: `getRaw` bypasses a per-request enforcement mechanism that
- * every other operation carries): a pure function over the schema, called
- * FIRST in `generateBackModule`, so no file is written for an offending
- * aggregate. Deliberately does NOT re-validate that the tenant property
- * exists — {@link validateTenantPropertyExists} already aborts that case, and
- * duplicating the check here would just produce two errors for one cause.
+ * defect class: an operation bypasses a per-request enforcement mechanism
+ * that every other operation carries): a pure function over the schema,
+ * called FIRST in `generateBackModule`, so no file is written for an
+ * offending aggregate. Deliberately does NOT re-validate that the tenant
+ * property exists — {@link validateTenantPropertyExists} already aborts that
+ * case, and duplicating the check here would just produce two errors for one
+ * cause.
  */
-export function validateTenantAwareGetRawExclusion(
+const TENANT_OPERATIONS_WITHOUT_CONSTRAINT = ['getRaw', 'upsert'] as const;
+
+export function validateTenantAwareNoConstraintOperationsExclusion(
   schema: import('../domain/model.js').ModuleDefinitionSchema,
 ): void {
   if (!schema.hasTenant) return;
 
   const tenantProperty = getTenantProperty(schema.aggregateProperties ?? []);
   if (!tenantProperty) return;
-  if (isOperationExcluded(schema, 'getRaw')) return;
 
-  throw new Error(
-    `[tenant-get-raw ERROR] ${schema.boundedContextName}/${schema.moduleName} declares hasTenant: true (tenant column '${tenantProperty.name}') and does not exclude 'getRaw'. get-raw's generated signature carries no 'constraint' argument, so @TenantConstraint() has nothing to scope it with — the endpoint would execute caller-supplied SQL completely unscoped by tenant. Add 'getRaw' to the aggregate's excludedOperations in *.aurora.yaml, or drop hasTenant, and regenerate.`,
-  );
+  for (const operation of TENANT_OPERATIONS_WITHOUT_CONSTRAINT) {
+    if (isOperationExcluded(schema, operation)) continue;
+
+    throw new Error(
+      `[tenant-no-constraint-operation ERROR] ${schema.boundedContextName}/${schema.moduleName} declares hasTenant: true (tenant column '${tenantProperty.name}') and does not exclude '${operation}'. '${operation}'s generated signature carries no 'constraint' argument, so @TenantConstraint() has nothing to scope it with — the endpoint would operate completely unscoped by tenant. Add '${operation}' to the aggregate's excludedOperations in *.aurora.yaml, or drop hasTenant, and regenerate.`,
+    );
+  }
 }
 
 export async function generateBackModule(
@@ -196,11 +212,12 @@ export async function generateBackModule(
   // is written.
   validateTenantPropertyExists(schema);
 
-  // 0a-3. add-tenant-scope-decorators, item A: same hoisting rationale — a
-  // hasTenant: true module that does not exclude getRaw aborts before
-  // anything is written (get-raw's signature has no constraint argument for
-  // @TenantConstraint() to scope).
-  validateTenantAwareGetRawExclusion(schema);
+  // 0a-3. add-tenant-scope-decorators, item A (extended for upsert): same
+  // hoisting rationale — a hasTenant: true module that does not exclude one
+  // of TENANT_OPERATIONS_WITHOUT_CONSTRAINT (getRaw, upsert) aborts before
+  // anything is written (neither operation's signature has a constraint
+  // argument for @TenantConstraint() to scope).
+  validateTenantAwareNoConstraintOperationsExclusion(schema);
 
   // 0b. Judgment Day round 1 (SECURITY MEDIUM): the guards above only
   // checked `ctx.schema`. `generateAppPivotFiles`/`generateApiPivotFiles`
@@ -217,7 +234,7 @@ export async function generateBackModule(
       validateMaskedPropertyGetRawExclusion(pivotSchema);
       validateMaskedPropertyNotEmbeddedI18n(pivotSchema);
       validateTenantPropertyExists(pivotSchema);
-      validateTenantAwareGetRawExclusion(pivotSchema);
+      validateTenantAwareNoConstraintOperationsExclusion(pivotSchema);
     }
   }
 

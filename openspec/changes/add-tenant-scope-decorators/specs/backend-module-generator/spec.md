@@ -8,9 +8,13 @@ specifier `@aurorajs.dev/core-back`. The generator SHALL NOT emit an import of `
 `IamAccountResponse` from `@app/iam/account`: neither path resolves in a generated project, so the
 emitted module does not compile.
 
-The generated account parameter SHALL be typed by the structural account type the core package exports
-for this purpose — a shape carrying the caller's derived tenant list — not by an IAM aggregate type. A
-generated module therefore compiles without the `iam` bounded context being present.
+The generated account parameter SHALL be typed `IamAccount`, imported from `@api/graphql` — never
+`IamAccountResponse`, a class of the legacy code base that resolves in no Catalyst project.
+`IamAccount` carries `dTenants: string[]` non-optionally, so it satisfies `TenantScopedAccount` — the
+structural contract the core package exports and the decorators declare their parameter against — and
+it also carries `dPermissions` and `id`, which hand-written logic inside a generated handler may
+legitimately need. `TenantScopedAccount` stays a core-package export with no consumer outside the
+package; the generator never emits it as a parameter type.
 
 The generator's own test suite SHALL assert the emitted import SPECIFIER, not only the emitted decorator
 text. An assertion that the rendered output contains `@TenantConstraint()` passes while the import beside
@@ -95,33 +99,51 @@ non-existent column is a runtime failure at best and a silently unscoped read at
 - **WHEN** generation runs
 - **THEN** generation SHALL complete and the emitted decorators SHALL name that property
 
-### Requirement: A tenant-scoped module that does not exclude `getRaw` fails generation loudly
+### Requirement: A tenant-scoped module that does not exclude an operation with no `constraint` argument fails generation loudly
 
-`getRaw`'s generated signature carries no `constraint` argument, so `@TenantConstraint()` has nothing
-to scope it with — the endpoint would execute caller-supplied SQL completely unscoped by tenant.
+Some generated operations carry no `constraint` argument in their signature, so `@TenantConstraint()`
+has nothing to scope them with. `getRaw` executes caller-supplied SQL with a signature of
+`(account?, sql, timezone)`; `upsert` resolves an existing row by its own key and writes over it with a
+signature that carries `@TenantPolicy()` over the incoming payload but no `constraint` slot for the row
+the key resolves to — a payload whose tenant value is in scope can still take over a row that belongs to
+a different tenant, because nothing scopes the lookup itself. Both are members of the same guarded set:
+**any operation that writes or reads rows but takes no `constraint` argument**, not an arbitrary pair of
+names — a future operation with that same shape joins the set the same way these two did.
+
 Generation SHALL abort with a named error when a module declares `hasTenant: true`, resolves a tenant
-property, and does NOT list `getRaw` in its `excludedOperations`. The error SHALL identify the bounded
-context, the module, and the tenant column. Generation SHALL NOT emit the `getRaw` vertical unscoped,
-and SHALL NOT silently drop tenant scoping from it.
+property, and does NOT list one of these operations in its `excludedOperations`. The error SHALL
+identify the bounded context, the module, the tenant column, and the specific offending operation — not
+a generic list — so the reader knows exactly what to exclude. Generation SHALL NOT emit the offending
+vertical unscoped, and SHALL NOT silently drop tenant scoping from it.
 
 This abort is independent of, and runs alongside, the "no tenant property" abort above: a module with
 no tenant property at all is caught by that requirement first; a module that resolves a tenant property
-but forgets to exclude `getRaw` is caught by this one.
+but forgets to exclude one of these operations is caught by this one.
 
 #### Scenario: hasTenant with getRaw not excluded aborts
 
 - **GIVEN** a module schema declaring `hasTenant: true`, a resolved tenant property, and an
   `excludedOperations` list that does NOT contain `getRaw`
 - **WHEN** generation runs for that module
-- **THEN** generation SHALL abort with an error naming the bounded context, the module, and the tenant
-  column
+- **THEN** generation SHALL abort with an error naming the bounded context, the module, the tenant
+  column, and `getRaw`
 - **AND** no resolver, controller or handler file SHALL be written for that module
 
-#### Scenario: hasTenant with getRaw excluded proceeds
+#### Scenario: hasTenant with upsert not excluded aborts
 
-- **GIVEN** the same module with `getRaw` listed in `excludedOperations`
+- **GIVEN** a module schema declaring `hasTenant: true`, a resolved tenant property, `getRaw` listed in
+  `excludedOperations`, and `upsert` NOT listed there
+- **WHEN** generation runs for that module
+- **THEN** generation SHALL abort with an error naming the bounded context, the module, the tenant
+  column, and `upsert`
+- **AND** no resolver, controller or handler file SHALL be written for that module
+
+#### Scenario: hasTenant with both getRaw and upsert excluded proceeds
+
+- **GIVEN** the same module with both `getRaw` and `upsert` listed in `excludedOperations`
 - **WHEN** generation runs
-- **THEN** generation SHALL complete and no `getRaw` vertical SHALL be emitted for that module
+- **THEN** generation SHALL complete and neither the `getRaw` nor the `upsert` vertical SHALL be emitted
+  for that module
 
 ## MODIFIED Requirements
 
@@ -138,14 +160,16 @@ parameter BEFORE the `@CurrentAccount() account` parameter, and call
 lists `payload` before `account`. The ordering is gated by the module's
 `hasTenant` flag; non-tenant modules emit no `account` parameter.
 
-The `account` parameter SHALL be typed by the structural account type exported from
-`@aurorajs.dev/core-back`, not by `IamAccountResponse` — a type that resolves in no generated project.
+The `account` parameter SHALL be typed `IamAccount`, imported from `@api/graphql` — never
+`IamAccountResponse`, a type that resolves in no generated project. `IamAccount` satisfies
+`TenantScopedAccount`, the structural contract the core package's decorators declare their own
+parameter against (see the `backend-module-generator` core-package import requirement).
 
 #### Scenario: create handler emits payload before account
 
 - **WHEN** a `hasTenant: true` module generates its create handler
-- **THEN** the `main()` signature lists `payload` before the account parameter, typed by the structural
-  account type from `@aurorajs.dev/core-back`, and the handler retains `@ApplySchema(<Aggregate>FieldSchema)` in array form
+- **THEN** the `main()` signature lists `payload` before the account parameter, typed `IamAccount`
+  from `@api/graphql`, and the handler retains `@ApplySchema(<Aggregate>FieldSchema)` in array form
 
 #### Scenario: create resolver passes payload first to the handler
 
@@ -190,14 +214,14 @@ A bare `@TenantPolicy()` would depend on the legacy positional defaults, which t
 
 ### Requirement: Tenant-aware aggregation endpoints thread the account
 
-When the module's `hasTenant` flag is set, each aggregation resolver and controller SHALL emit the same tenant plumbing as `paginate`: the resolver applies `@TenantConstraint()` with the aggregate's measured tenant arguments and a `@CurrentAccount() account` parameter typed by the structural account type from `@aurorajs.dev/core-back`, and the dispatch passes `account` to `handler.main(...)`. For `count` the dispatch is `handler.main(account, query, constraint, meta)`; for `sum`/`max`/`min` it is `handler.main(field, account, query, constraint, meta)` — `field` stays at index 0. Non-tenant modules emit no `account` parameter and no `@TenantConstraint()`/`@CurrentAccount()`.
+When the module's `hasTenant` flag is set, each aggregation resolver and controller SHALL emit the same tenant plumbing as `paginate`: the resolver applies `@TenantConstraint()` with the aggregate's measured tenant arguments and a `@CurrentAccount() account: IamAccount` parameter (imported from `@api/graphql`, satisfying the core package's `TenantScopedAccount` structural contract), and the dispatch passes `account` to `handler.main(...)`. For `count` the dispatch is `handler.main(account, query, constraint, meta)`; for `sum`/`max`/`min` it is `handler.main(field, account, query, constraint, meta)` — `field` stays at index 0. Non-tenant modules emit no `account` parameter and no `@TenantConstraint()`/`@CurrentAccount()`.
 
 Because the constraint argument sits at a different positional index in `count` than in `sum`/`max`/`min`, the emitted `@TenantConstraint()` SHALL declare the constraint index and the account index of the signature it is attached to, rather than relying on a single default that cannot be right for both.
 
 #### Scenario: tenant count resolver passes account
 
 - **WHEN** a `hasTenant` aggregate generates the count resolver
-- **THEN** the resolver carries `@TenantConstraint()` with the aggregate's tenant arguments and a `@CurrentAccount() account` parameter typed by the structural account type, and dispatches `this.handler.main(account, queryStatement, constraint, {...})`
+- **THEN** the resolver carries `@TenantConstraint()` with the aggregate's tenant arguments and a `@CurrentAccount() account: IamAccount` parameter, and dispatches `this.handler.main(account, queryStatement, constraint, {...})`
 
 #### Scenario: tenant sum resolver passes field before account
 

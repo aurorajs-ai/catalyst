@@ -412,6 +412,75 @@ describe('business-partner-portal/partner-contact — tenant isolation end to en
       expect(rows).toHaveLength(1);
       expect(rows[0]['tenant_id']).toBe(TENANT_A_ID);
     });
+
+    // ────────────────────────────────────────────────────────────────────────────────────────
+    // The ROW-TAKEOVER case: the inverse of the test above. There the caller's PAYLOAD named a
+    // foreign tenant and @TenantPolicy alone was enough to catch it. Here the payload's tenantId
+    // is the caller's OWN tenant A — @TenantPolicy's value-level check passes — but the id being
+    // targeted belongs to tenant B, a row the caller does not own. Without a row-level guard
+    // (@TenantConstraint) the update reaches the B row unfiltered by tenant and moves it into A:
+    // a cross-tenant write plus row takeover. This is AC3 of Backlog task T-65 ("no lee ni
+    // ESCRIBE la fila"), asserted at the ROW, not the payload VALUE.
+    //
+    // @TenantConstraint SCOPES the query rather than throwing a distinguishable authorization
+    // error (that is @TenantPolicy's job, for the payload-value case above) — so the observable
+    // outcome here is "no such row reachable", the same not-found shape 8.1 already asserts for
+    // reads, never disclosing that a same-id row exists in another tenant.
+    // ────────────────────────────────────────────────────────────────────────────────────────
+    it('updateById: targeting the foreign B row with an in-scope payload tenantId yields not-found, and the B row is byte-unchanged', async () => {
+      const MUTATION = `mutation ($payload: BusinessPartnerPortalUpdatePartnerContactByIdInput!) {
+        businessPartnerPortalUpdatePartnerContactById(payload: $payload) { id }
+      }`;
+
+      const res = await graphql({
+        query: MUTATION,
+        // tenantId is TENANT_A_ID — inside the caller's OWN scope. Only the TARGET id (B's row)
+        // is foreign. @TenantPolicy sees nothing wrong with this payload on its own.
+        variables: { payload: { id: CONTACT_B_ID, tenantId: TENANT_A_ID } },
+      });
+
+      expect(res.body.data?.businessPartnerPortalUpdatePartnerContactById ?? null).toBeNull();
+      expect(res.body.errors?.[0]?.message).toContain('not found');
+
+      const rows = await selectRows(
+        db,
+        sql`SELECT tenant_id, last_name FROM business_partner_portal_partner_contact WHERE id = ${CONTACT_B_ID}`,
+      );
+      expect(rows).toHaveLength(1);
+      expect(rows[0]['tenant_id']).toBe(TENANT_B_ID);
+      expect(rows[0]['last_name']).toBe('B-Contact');
+    });
+
+    it('update (bulk): a query naming the foreign B row with an in-scope payload tenantId matches nothing, and the B row is byte-unchanged', async () => {
+      const MUTATION = `mutation (
+        $payload: BusinessPartnerPortalUpdatePartnerContactsInput!
+        $query: QueryStatementInput
+      ) {
+        businessPartnerPortalUpdatePartnerContacts(payload: $payload, query: $query) { id }
+      }`;
+
+      const res = await graphql({
+        query: MUTATION,
+        variables: {
+          payload: { tenantId: TENANT_A_ID, lastName: 'Hijacked' },
+          query: { where: { id: { eq: CONTACT_B_ID } } },
+        },
+      });
+
+      // The tenant predicate ANDs with the caller's query — a query that ONLY resolves to a
+      // foreign row is narrowed to nothing. No error: an empty bulk update is not a caller
+      // mistake, it is the tenant-scoped query correctly matching zero rows.
+      expect(res.body.errors).toBeUndefined();
+      expect(res.body.data.businessPartnerPortalUpdatePartnerContacts).toEqual([]);
+
+      const rows = await selectRows(
+        db,
+        sql`SELECT tenant_id, last_name FROM business_partner_portal_partner_contact WHERE id = ${CONTACT_B_ID}`,
+      );
+      expect(rows).toHaveLength(1);
+      expect(rows[0]['tenant_id']).toBe(TENANT_B_ID);
+      expect(rows[0]['last_name']).toBe('B-Contact');
+    });
   });
 
   // ──────────────────────────────────────────────────────────────────────────────────────────

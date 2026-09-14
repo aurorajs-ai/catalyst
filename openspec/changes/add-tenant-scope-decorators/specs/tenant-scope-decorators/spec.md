@@ -114,6 +114,65 @@ forced onto the payload by **BR-BPP-003**; the two compose in that fixed order.
 - **THEN** the request SHALL be rejected as a bad request naming the missing property
 - **AND** the rejection SHALL NOT be silently treated as "no tenant restriction"
 
+### Requirement: A write targeting a row outside the caller's tenant scope reaches no such row, independently of the payload's own tenant value
+
+Validating the payload's tenant VALUE (the requirement above) is necessary but not sufficient: it says
+nothing about the tenant of the ROW the write TARGETS. Every write operation of a tenant-scoped
+aggregate that selects an existing row by id or by query — `update-by-id`, `update` bulk, `upsert`, and
+`delete` (by id and bulk) — SHALL be scoped by the caller's tenant predicate on the ROW it selects, so
+that a row whose tenant property lies outside the caller's tenant scope is never read, persisted, or
+returned by the operation — even when the payload's own tenant value is one the caller is otherwise
+allowed to write.
+
+Without this, a caller scoped to tenant A could send `updateById(id: <a tenant B row>, payload: {
+tenantId: A, … })`: the payload-value check alone passes, because `A` is in the caller's scope, and the
+B row is updated AND moved into A — a cross-tenant write that also takes over a row the caller never
+owned. The row-level check closes exactly that gap; it composes with, and does not replace, the
+payload-value check.
+
+The two checks are independent and both must pass: a request may name an in-scope payload tenant while
+targeting an out-of-scope row (this requirement's scoping applies), or an out-of-scope payload tenant
+while targeting an in-scope row (the previous requirement rejects it explicitly).
+
+Unlike the payload-value check, the row-level check is NOT a distinct authorization outcome the
+operation raises — it is the tenant predicate applied to the SAME row-selection query the operation
+already runs (by id, or by the caller's query/constraint), the same way a read is scoped. The observable
+result follows from that: an operation that looks up a single row before acting on it (`update-by-id`,
+`upsert`, `delete-by-id`) finds nothing and yields the SAME not-found outcome as a read of a foreign row
+— it SHALL NOT disclose that a same-id row exists in another tenant. An operation that acts on however
+many rows a query resolves to (`update` bulk, `delete` bulk) simply matches zero rows when every match
+would have been foreign — the request SHALL NOT error, and SHALL persist no change.
+
+#### Scenario: update-by-id targeting a foreign row yields not-found, even with an in-scope payload tenant
+
+- **GIVEN** a caller whose tenant scope is `{T1}` and a row it cannot read, whose tenant property is `T2`
+- **WHEN** the caller issues `update-by-id` naming that row's id, with a payload tenant value of `T1`
+- **THEN** the response SHALL be the same not-found outcome a read of that row would yield
+- **AND** the targeted row SHALL be unchanged in every field, tenant property included
+
+#### Scenario: A bulk update whose query resolves only to foreign rows persists nothing and does not error
+
+- **GIVEN** the same caller and a bulk `update` whose query/constraint would otherwise resolve to rows
+  including one whose tenant property is `T2`
+- **WHEN** the caller submits the payload
+- **THEN** the response SHALL contain no error and no `T2` row in its result
+- **AND** no row outside `{T1}` SHALL be persisted with any change
+
+#### Scenario: delete-by-id on a foreign row yields not-found
+
+- **GIVEN** the same caller and a row whose tenant property is `T2`
+- **WHEN** the caller issues `delete-by-id` naming that row's id
+- **THEN** the response SHALL be the same not-found outcome a read of that row would yield
+- **AND** the row SHALL still exist afterward, unchanged
+
+#### Scenario: A bulk delete whose query resolves only to foreign rows deletes nothing and does not error
+
+- **GIVEN** the same caller and a bulk `delete` whose query/constraint would otherwise resolve to a row
+  whose tenant property is `T2`
+- **WHEN** the caller submits the request
+- **THEN** the response SHALL contain no error
+- **AND** the `T2` row SHALL still exist afterward, unchanged
+
 ### Requirement: Tenant scoping fails closed
 
 When the caller's tenant scope cannot be established, the operation SHALL fail rather than proceed
@@ -176,6 +235,43 @@ repository today outside the ungenerated `message` bounded context.
 - **GIVEN** the same aggregate and a caller whose scope is `{T1}`
 - **WHEN** the caller writes a payload whose tenant set is `{T1, T3}`
 - **THEN** the request SHALL be rejected, because `T3` is outside the caller's scope
+
+### Requirement: A NULL tenant column is a global record, visible to every caller
+
+A tenant column MAY be declared nullable. When it is, a row whose tenant value is `NULL` SHALL be
+readable by every caller regardless of that caller's tenant scope — `NULL` means "this row has no
+owning tenant", not "this row belongs to no one's scope". This is a WIDENING of the read predicate
+relative to the non-nullable case, and it is deliberate: without it, every row with a `NULL` tenant
+column would become invisible to every caller, because `NULL && ARRAY[...]` and `NULL IN (...)` both
+evaluate to `NULL` (neither true nor false) rather than to a match.
+
+This mirrors the semantics `report-tenant.scoper.ts` already implements for report cubes (a NULL
+tenant makes a row globally visible), so a nullable tenant column behaves identically whether the
+reader is a generated resolver/controller or a report cube.
+
+The default is non-nullable: a tenant column that is NOT declared nullable keeps the bare predicate,
+with no `NULL` branch and no widening.
+
+#### Scenario: Scalar nullable column — a NULL row is visible to every caller
+
+- **GIVEN** an aggregate whose tenant column is nullable and holds a single tenant, a caller whose
+  scope is `{T1}`, and a row whose tenant value is `NULL`
+- **WHEN** the caller reads
+- **THEN** the `NULL`-tenant row SHALL be returned, alongside any row whose tenant value is `T1`
+
+#### Scenario: Multi-valued nullable column — a NULL row is visible to every caller
+
+- **GIVEN** an aggregate whose tenant column is nullable and holds a set of tenants, a caller whose
+  scope is `{T1}`, and a row whose tenant column is `NULL`
+- **WHEN** the caller reads
+- **THEN** the `NULL`-tenant row SHALL be returned, alongside any row whose set intersects `{T1}`
+
+#### Scenario: A non-nullable tenant column never widens
+
+- **GIVEN** an aggregate whose tenant column is NOT declared nullable
+- **WHEN** any read or write scenario in this capability is exercised
+- **THEN** no `NULL`-branch predicate SHALL be emitted, and the bare membership/containment check
+  applies exactly as described above
 
 ### Requirement: The enforcement boundary is the transport layer, and the spec says so
 

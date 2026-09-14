@@ -164,6 +164,39 @@
       `@TenantPolicy(...)` is untouched (it validates a write payload's tenant value, not a nullable read
       column). Added assertions to the existing `aggregation-api-layer.test.ts` (no new test file).
       Verified with `pnpm cli:test`, then rebuilt `pnpm --filter core-back build` and `pnpm cli:build`.
+- [x] 6.7 **Conformity-review fix.** A read-only conformity verifier found that `@TenantPolicy` alone on
+      `update-by-id` and `update` (bulk) validates the PAYLOAD's tenant value but never scopes the ROW the
+      write targets — an in-scope payload `tenantId` naming an out-of-scope row's id/query passes the
+      policy check and reaches (and can move) that row. `@TenantConstraint` was missing from both verticals'
+      `.eta` templates while present on `delete`. **RED**: extended
+      `partner-contact-tenant-scoping.e2e-spec.ts` (8.6 below) with the inverse case; SAW it succeed in
+      moving the foreign row (confirmed via `--forceExit` run, DB re-`SELECT`). **GREEN**: added
+      `@TenantConstraint({ accountIndex: 1, constraintIndex: <2|3>, ... })` alongside the existing
+      `@TenantPolicy(...)` on all four update-vertical templates (resolver + controller ×
+      update-by-id + update-bulk); `upsert` has no `constraint` argument in its emitted signature at all
+      (same gap class as `getRaw`) and is excluded for this module (`excludedOperations`), so it is
+      untouched here — flagged as a follow-up, not fixed, per the escalation rule (no upsert+hasTenant
+      combination exists in this repo today: only `message/{inbox,message}` and `partner-contact` declare
+      `hasTenant: true`, and `message` is not generated). Added pinning assertions to the EXISTING
+      `aggregation-api-layer.test.ts` (no new test file). Verified with `pnpm cli:test` (2658 passing) and
+      `pnpm --dir packages/cli run lint` (0 errors, pre-existing warnings only).
+- [x] 6.8 **Close the `upsert` follow-up flagged by 6.7.** `upsert` has the same shape as `getRaw` — no
+      `constraint` argument in its generated signature, so `@TenantConstraint()` has nothing to scope the
+      row it resolves by key. **RED**: added a case to the EXISTING
+      `validateTenantAwareGetRawExclusion` describe block in `aggregation-api-layer.test.ts` asserting the
+      validator throws naming `upsert` when a `hasTenant: true` module excludes `getRaw` but not `upsert`;
+      confirmed it FAILS against the unmodified validator (it only ever checked `getRaw`). **GREEN**:
+      extended (not duplicated) the validator in `back.handler.ts` — renamed
+      `validateTenantAwareGetRawExclusion` to `validateTenantAwareNoConstraintOperationsExclusion`,
+      generalized its body to loop over a `TENANT_OPERATIONS_WITHOUT_CONSTRAINT = ['getRaw', 'upsert']`
+      list, and updated both call sites (top-level schema + many-to-many pivot loop) and the JSDoc. Also
+      added the positive-case assertion (both operations excluded → no throw) and an integration-level
+      `generateBackModule` case (excludes `getRaw` but not `upsert` → aborts before any file is written).
+      Verified `pnpm cli:test` stays green and `pnpm cli:build` succeeds. Measured the three
+      `hasTenant: true` schemas (`business-partner-portal/partner-contact`, `message/inbox`,
+      `message/message`) already exclude BOTH `getRaw` and `upsert` — no schema needed a change. Updated
+      the matching requirement in `specs/backend-module-generator/spec.md` to cover both operations under
+      one guarded set ("any operation that writes or reads rows but takes no `constraint` argument").
 
 ## 7. First consumer — flip `hasTenant`, regenerate, reconcile (→ AC 2)
 
@@ -273,6 +306,17 @@
       `account: IamAccount` as the second parameter) and ran the full backend `tsc --noEmit`, 0 errors.
       The orchestrator independently reran `npx tsc --noEmit -p backend/tsconfig.json --listFiles`,
       confirming 58 `partner-contact` files were actually processed (not a no-op) and zero `error TS` lines.
+- [x] 7.8 **Conformity-review fix — second regen.** Committed working tree (clean per git status),
+      regenerated `business-partner-portal/partner-contact` with this worktree's own build
+      (`node packages/cli/bin/run.js generate back module --name=business-partner-portal/partner-contact
+      --force`) to pick up 6.7's template fix. Produced 6 `.origin` files: the 3 handlers + 2 DTOs (same
+      unrelated hand-written business logic as 7.4 — rejected again, same reasoning) plus, again, the
+      BC-level `business-partner-portal.seeder.ts` (same unrelated `TOOLS_KEY_VALUE_SEEDER` drift as
+      7.4 — rejected again). The create/update-by-id resolvers and controllers regenerated CLEANLY this
+      time (no `.origin`): the `@CurrentAccount()` native parameter 7.4 already accepted absorbed the new
+      `@TenantConstraint()` line with no hand-written divergence left to reconcile. Verified the emitted
+      resolvers/controllers carry both decorators with the correct indices (`accountIndex: 1,
+      constraintIndex: 2` for update-by-id, `constraintIndex: 3` for update-bulk).
 
 ## 8. Prove the isolation end to end (→ AC 3)
 
@@ -350,6 +394,25 @@
       against the unmodified phases 2-7 implementation, is 10/10 green. Nothing in `packages/core-back`,
       the CLI templates, or the regenerated `business-partner-portal/partner-contact` module needed a
       change to make 8.1-8.3 pass.
+- [x] 8.6 **Conformity-review fix — the row-takeover hole (AC 3's actual subject: "no lee ni ESCRIBE la
+      fila").** A read-only conformity verifier measured that `…-update-partner-contact-by-id.resolver.ts`
+      carried `@TenantPolicy` alone: a caller scoped to tenant A could send `updateById(id: <a tenant B
+      row>, payload: { tenantId: A, … })` — the payload-value check passes (A is in scope) and the B row
+      is updated and moved into A. **RED**: extended the suite with the inverse of 8.2's case for
+      `update-by-id` AND for bulk `update` (payload's `tenantId` in-scope, but the id/query targets the
+      foreign B row); ran, SAW both persist the row into tenant A (bulk case also renamed `lastName` to
+      'Hijacked'), which even cascaded into corrupting 8.3's disjunction assertion downstream in the same
+      run — concrete proof the hole was live, not theoretical. `upsert` is excluded for this module
+      (`excludedOperations`), so no upsert case was added (see 6.7). **GREEN**: after 6.7/7.8's template
+      fix + regen, re-ran: both new cases now correctly keep the B row byte-unchanged. The OBSERVABLE
+      outcome differs from 8.2's payload-value rejection (a distinct 403 `Errors.TenantScopeViolation`):
+      `@TenantConstraint` scopes the row-selection QUERY rather than raising a separate authorization
+      error, so `update-by-id` (which looks up the row by id-scoped-by-constraint before acting, same as
+      the repository's generic `updateById`) surfaces the SAME not-found outcome a foreign-tenant read
+      already yields, and bulk `update` (which just runs the scoped WHERE) matches zero rows with no
+      error at all. Both are asserted directly, plus a `SELECT` re-confirming the B row untouched. Full
+      suite: 12/12 passing (`npx jest --config ./test/jest-e2e.json --testPathPatterns
+      'partner-contact-tenant-scoping' --forceExit`).
 
 ## 9. Measure and write down the `hasTenant` inventory (→ AC 4)
 
@@ -450,6 +513,49 @@
 - [x] 10.5 Because a `SKILL.md` changed, invoke `.claude/skills/catalyst-update-skill-registry/SKILL.md` to
       regenerate `.claude/skills/REGISTRY.md`, and verify the regenerated file is consistent with the real
       `SKILL.md` files on disk. Do not hand-edit it.
+- [x] 10.6 **Conformity-review fix.** The scaffold mirror
+      `packages/cli/src/templates/backend/application/.claude/skills/catalyst-nestjs-primitives/SKILL.md`
+      was never regenerated after 10.1: it still said "the three catalyst-authored primitives", still
+      listed `@TenantPolicy`/`@TenantConstraint` in the UPSTREAM table (the exact drift this change
+      exists to correct), still cited the dead `@app/authorization-code/guards/` paths, and had no
+      tenant section — `.github/workflows/cli-template-drift-check.yml` would have failed this PR. Fixed
+      by running the packager (`node scripts/packager/publish.mjs`), never by hand. `git status --porcelain`
+      scoped to the three packager-owned directories now shows exactly 3 files: the SKILL.md mirror
+      (now matching the source verbatim), `packages/cli/src/templates/monorepo/.claude/skills/REGISTRY.md`
+      (10.5's row, not yet mirrored), and
+      `.../catalyst-cli/references/origin-conciliation.md` (a phase-7 addition on the seeder BC-scope
+      hazard, also not yet mirrored) — all pre-existing drift the packager run closed, none introduced by
+      this fix. `node --test "scripts/packager/**/*.test.mjs"` — 220/220 passing.
+- [x] 10.7 **Conformity-review fix.** `specs/catalyst-nestjs-primitives/spec.md` cited
+      `backend/src/@app/authorization-code/guards/` for the two guards — that directory does not exist;
+      the guards live at `backend/src/@aurora/modules/authentication/infrastructure/guards/` (verified:
+      both files exist there). Corrected the one cross-reference line.
+- [x] 10.8 **Conformity-review fix.** `packages/core-back/src/domain/decorators/tenant-constraint.decorator.ts`
+      implements a `nullable` branch (`{ or: [{ prop: { isNull: true } }, <predicate>] }`, matching
+      `report-tenant.scoper.ts`) that the generator emits from the schema, but the word `nullable` never
+      appeared in any of the four delta specs — only in `design.md` (D4). Added a new requirement to
+      `specs/tenant-scope-decorators/spec.md` ("A NULL tenant column is a global record, visible to every
+      caller") with scalar, multi-valued, and non-nullable-baseline scenarios.
+- [x] 10.9 **Conformity-review fix.** Neither the read requirement (find-by-id/find/get/paginate/
+      count/sum/max/min) nor the write requirement (create/create-bulk/update-by-id/update-bulk/upsert)
+      in `specs/tenant-scope-decorators/spec.md` mentioned `delete`, even though `@TenantConstraint` is
+      emitted on both `delete-by-id` and bulk `delete`. Folded into the SAME new requirement 6.7/8.6 added
+      ("A write targeting a row outside the caller's tenant scope reaches no such row, independently of
+      the payload's own tenant value") — covers update-by-id, update-bulk, and delete (by id and bulk),
+      with the not-found / zero-match outcome each actually produces (measured in 8.6, not assumed).
+- [x] 10.10 **Conformity-review fix.** Three requirement bodies in `specs/backend-module-generator/spec.md`
+      said the emitted `@CurrentAccount()` parameter is typed by "the structural account type the core
+      package exports", and one claimed a generated module "compiles without the `iam` bounded context
+      being present" — both false: the generator emits `IamAccount` from `@api/graphql` in every template
+      (measured, phase 7.3), and the sum/max/min requirement (line 228 of the same file) already demands
+      exactly that. Corrected all three bodies to state the emitted type is `IamAccount` from
+      `@api/graphql`, that `TenantScopedAccount` is the core package's structural contract `IamAccount`
+      satisfies (never emitted as a parameter type itself), and removed the never-true "compiles without
+      iam" claim. Also retitled the misleading CLI test at
+      `packages/cli/test/codegen/backend/aggregation-api-layer.test.ts:184` (was: "imports the tenant
+      decorator and the structural account type from the core package…" — it asserts neither the account
+      type nor anything about it) to "imports the tenant decorator from the core package, never the
+      broken legacy paths", matching what it actually checks.
 
 ## 11. Spec conformity — FRESH context, read-only verifier, NOT the implementer
 

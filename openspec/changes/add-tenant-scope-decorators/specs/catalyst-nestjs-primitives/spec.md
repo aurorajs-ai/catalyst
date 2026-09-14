@@ -64,7 +64,8 @@ source path does not exist is a defect, not a forward declaration.
 - **WHEN** the AI reads `SKILL.md` to enumerate the available primitives
 - **THEN** both inventory tables are visible
 - **AND** catalyst-authored rows link to the exact file paths in `backend/src/@aurora/decorators/`,
-  `backend/src/@app/authorization-code/guards/` and `packages/core-back/src/domain/decorators/`
+  `backend/src/@aurora/modules/authentication/infrastructure/guards/` and
+  `packages/core-back/src/domain/decorators/`
 - **AND** upstream rows carry the caveat that their semantics may evolve and the canonical reference is
   the source package
 

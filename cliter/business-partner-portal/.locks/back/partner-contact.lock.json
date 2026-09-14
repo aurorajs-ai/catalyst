@@ -113,11 +113,11 @@
       "path": "backend/src/@api/business-partner-portal/partner-contact/controllers/business-partner-portal-paginate-partner-contacts.controller.ts"
     },
     {
-      "integrity": "sha1:8e58b31bac5659c08b2c4d0b40f28e1e782ebe1c",
+      "integrity": "sha1:6c5b847f3ab92bb3d5353fea28e5351a7c14bfa7",
       "path": "backend/src/@api/business-partner-portal/partner-contact/controllers/business-partner-portal-update-partner-contact-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:22e3d8ea2c7b413b33d96e8cbbaeb3526c210fbd",
+      "integrity": "sha1:56cab77c36be1747581ce760a839476ec55b425f",
       "path": "backend/src/@api/business-partner-portal/partner-contact/controllers/business-partner-portal-update-partner-contacts.controller.ts"
     },
     {
@@ -173,11 +173,11 @@
       "path": "backend/src/@api/business-partner-portal/partner-contact/resolvers/business-partner-portal-paginate-partner-contacts.resolver.ts"
     },
     {
-      "integrity": "sha1:a1d95e023a24515f120039e84eea50acf2497c79",
+      "integrity": "sha1:f44c92a8a5170cc0ce73543d121aa0b8387a29e4",
       "path": "backend/src/@api/business-partner-portal/partner-contact/resolvers/business-partner-portal-update-partner-contact-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:a2762d923e5ce16fff167754abed3adcb05bcb6f",
+      "integrity": "sha1:7b51cc67e555ebcb33f53dfdee3eefcf74b8c7eb",
       "path": "backend/src/@api/business-partner-portal/partner-contact/resolvers/business-partner-portal-update-partner-contacts.resolver.ts"
     },
     {
