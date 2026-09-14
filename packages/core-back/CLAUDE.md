@@ -59,7 +59,9 @@ pnpm run lint
   side-effect enums
 - `shared/` — `AggregateBase`, `Mapper` interface, `Pagination`, `KeysetPagination`, `Crypt`
   (RSA+AES hybrid encryption, bcrypt hashing)
-- `decorators/` — `@Auditing`, `@Permissions`, `@CurrentAccount`, `@ContentLanguage`, `@Timezone`
+- `decorators/` — `@Auditing`, `@Permissions`, `@CurrentAccount`, `@ContentLanguage`, `@Timezone`,
+  and the tenant-scoping method decorators `@TenantConstraint` / `@TenantPolicy` (account typed
+  structurally as `TenantScopedAccount`, never an IAM type)
 - `services/`, `mailer/` — Domain service interfaces
 
 **`infrastructure/`** — Framework-specific implementations:

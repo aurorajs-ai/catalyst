@@ -9,16 +9,25 @@ import {
  * declared `accountIndex` — a MISCONFIGURATION of the emitted code, never a caller mistake (design
  * D7). A 500, not a 403/400: the caller did nothing wrong, the endpoint was wired without the
  * account argument tenant scoping depends on.
+ *
+ * FIX 8 (judgment-day round 1): unlike its siblings below — which disclose only a PROPERTY NAME,
+ * never a tenant id, to a caller who can act on that information (fix the request) — `decorator`
+ * and `accountIndex` are internal wiring facts about OUR generated code, not something the caller
+ * did or can fix. They stay out of the client-visible response body; `this.message` (read by
+ * NestJS's own exception logging, NOT by `getResponse()`) still carries the full detail for
+ * whoever reads the server log.
  */
 export class TenantScopeMisconfiguredError extends InternalServerErrorException {
   constructor(params: { decorator: 'TenantConstraint' | 'TenantPolicy'; accountIndex: number }) {
     super({
       statusCode: 500,
       error: 'Internal Server Error',
-      message: `${params.decorator} is misconfigured: no principal was supplied at argument index ${params.accountIndex}.`,
+      message: 'A tenant-scoping decorator is misconfigured. See the server log for detail.',
       translation: 'Errors.TenantScopeMisconfigured',
-      params,
     });
+    // Overrides ONLY the Error's own `.message` (used by loggers/stack traces) — `getResponse()`
+    // still returns the generic object passed to `super()` above, verbatim, to the client.
+    this.message = `${params.decorator} is misconfigured: no principal was supplied at argument index ${params.accountIndex}.`;
   }
 }
 

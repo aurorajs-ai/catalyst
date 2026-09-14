@@ -31,14 +31,17 @@ function templatePath(...segments: string[]): string {
 
 // A schema whose tenant column IS nullable — the only case that distinguishes "hardcoded false"
 // from "pass-through of the schema value". `partner-contact.tenantId` is notNull, so testing
-// against it would pass either way; this fixture is deliberately shaped like
-// `cliter/message/message.aurora.yaml`'s nullable `tenantIds`.
+// against it would pass either way; this fixture mirrors `cliter/message/message.aurora.yaml`'s
+// nullable `tenantIds` EXACTLY (FIX 9, judgment-day round 1: a scalar `tenantId`/`type: 'id'`
+// fixture here previously claimed the same thing in its comment but declared a SCALAR — so
+// `getTenantProperty` resolved `isArray: false` and the multi-valued write path (`Arr.contained`
+// over `@TenantConstraint`'s `isArray: true` branch) was never actually rendered by this suite).
 const NULLABLE_TENANT_SCHEMA = {
   aggregateName: 'MessageMessage',
   aggregateProperties: [
     { maxLength: 36, name: 'id', nullable: false, type: 'id' },
     { maxLength: 255, name: 'subject', nullable: false, type: 'varchar' },
-    { name: 'tenantId', nullable: true, type: 'id' },
+    { name: 'tenantIds', nullable: true, type: 'array' },
   ],
   boundedContextName: 'message',
   hasTenant: true,
@@ -149,32 +152,36 @@ const READ_TEMPLATES: Array<{ label: string; tpl: string }> = [
 describe('backend codegen — tenant write operations never widen via nullable (VULN1/VULN2)', () => {
   describe('write templates hardcode nullable: false, regardless of the schema', () => {
     for (const { label, tpl } of WRITE_TEMPLATES) {
-      it(`${label}: emits @TenantConstraint(..., nullable: false, ...) even for a NULLABLE tenant column`, () => {
+      it(`${label}: emits @TenantConstraint(..., isArray: true, nullable: false, ...) even for a NULLABLE, multi-valued tenant column`, () => {
         const out = render(tpl, { schema: NULLABLE_TENANT_SCHEMA });
         expect(out, `${label} must carry @TenantConstraint`).to.include('@TenantConstraint(');
+        // FIX 9: prove the ARRAY path actually rendered, not just that SOME @TenantConstraint did.
+        expect(out, `${label} must resolve the multi-valued shape`).to.include('isArray: true');
         expect(out, `${label} must NEVER emit nullable: true`).to.not.include('nullable: true');
         expect(out, `${label} must hardcode nullable: false`).to.include('nullable: false');
       });
     }
 
-    it('additional-api mutation resolver: @TenantConstraint alongside @TenantPolicy, nullable: false', () => {
+    it('additional-api mutation resolver: @TenantConstraint alongside @TenantPolicy, isArray: true, nullable: false', () => {
       const out = render(AA_RESOLVER, {
         currentAdditionalApi: MUTATION_API,
         schema: NULLABLE_TENANT_SCHEMA,
       });
       expect(out).to.include('@TenantPolicy(');
       expect(out).to.include('@TenantConstraint(');
+      expect(out).to.include('isArray: true');
       expect(out).to.not.include('nullable: true');
       expect(out).to.include('nullable: false');
     });
 
-    it('additional-api mutation controller: @TenantConstraint alongside @TenantPolicy, nullable: false', () => {
+    it('additional-api mutation controller: @TenantConstraint alongside @TenantPolicy, isArray: true, nullable: false', () => {
       const out = render(AA_CONTROLLER, {
         currentAdditionalApi: MUTATION_API,
         schema: NULLABLE_TENANT_SCHEMA,
       });
       expect(out).to.include('@TenantPolicy(');
       expect(out).to.include('@TenantConstraint(');
+      expect(out).to.include('isArray: true');
       expect(out).to.not.include('nullable: true');
       expect(out).to.include('nullable: false');
     });
@@ -182,8 +189,9 @@ describe('backend codegen — tenant write operations never widen via nullable (
 
   describe('read templates keep passing the schema\'s real nullable value through (negative control)', () => {
     for (const { label, tpl } of READ_TEMPLATES) {
-      it(`${label}: emits nullable: true for a NULLABLE tenant column (widening intact on reads)`, () => {
+      it(`${label}: emits isArray: true and nullable: true for a NULLABLE, multi-valued tenant column (widening intact on reads)`, () => {
         const out = render(tpl, { schema: NULLABLE_TENANT_SCHEMA });
+        expect(out, `${label} must resolve the multi-valued shape`).to.include('isArray: true');
         expect(out, `${label} must still widen on reads`).to.include('nullable: true');
       });
     }

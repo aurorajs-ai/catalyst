@@ -31,6 +31,7 @@ import { TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value';
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
@@ -59,7 +60,11 @@ const FOREIGN_CLIENT_ID = 'client-uuid-some-other-bc';
 const FAKE_TX = Symbol('tx') as any;
 const txOptions = { transaction: FAKE_TX, auditing: null };
 
-const currentAccount = { id: 'caller-uuid', dPermissions: { all: ['sudo'] } } as any;
+const currentAccount = {
+  id: 'caller-uuid',
+  dPermissions: { all: ['sudo'] },
+  dTenants: [TENANT_ID],
+} as any;
 
 const buildContact = (overrides: Record<string, unknown> = {}) => ({
   id: CONTACT_ID,
@@ -555,6 +560,48 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
         ),
       ).rejects.toThrow(NotFoundException);
     });
+
+    // ── security (FIX 1): the parent partner's tenant must be in the caller's scope ──
+
+    it('rejects — and persists nothing — when the resolved parent tenant is OUTSIDE the caller tenant scope, even with isUser=false', async () => {
+      // The partner named by businessPartnerId actually belongs to a tenant
+      // the caller has no dTenants membership in.
+      businessPartnerRepository.findById.mockResolvedValue({
+        id: PARTNER_ID,
+        tenantId: ATTACKER_TENANT_ID,
+      });
+      const payload: any = buildContact({ isUser: false });
+
+      await expect(
+        service.provisionAccountForPartnerContactCreate(
+          payload,
+          undefined,
+          currentAccount,
+          txOptions,
+        ),
+      ).rejects.toThrow(ForbiddenException);
+
+      expect(accountProvisioner.provision).not.toHaveBeenCalled();
+    });
+
+    it('rejects — and provisions no IamAccount — when isUser=true and the resolved parent tenant is outside the caller tenant scope', async () => {
+      businessPartnerRepository.findById.mockResolvedValue({
+        id: PARTNER_ID,
+        tenantId: ATTACKER_TENANT_ID,
+      });
+      const payload: any = buildContact({ isUser: true });
+
+      await expect(
+        service.provisionAccountForPartnerContactCreate(
+          payload,
+          'hunter2',
+          currentAccount,
+          txOptions,
+        ),
+      ).rejects.toThrow(ForbiddenException);
+
+      expect(accountProvisioner.provision).not.toHaveBeenCalled();
+    });
   });
 
   describe('syncAccountForPartnerContactUpdate', () => {
@@ -575,6 +622,34 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
         expect.objectContaining({ handlerMeta: { repositoryOptions: txOptions } }),
       );
       expect(payload.tenantId).toBe(TENANT_ID);
+    });
+
+    // ── security (FIX 1): the parent partner's tenant must be in the caller's scope ──
+
+    it('rejects — and syncs/deprovisions nothing — when the resolved parent tenant is OUTSIDE the caller tenant scope', async () => {
+      const previous = buildContact({
+        isUser: true,
+        accountId: ACCOUNT_ID,
+        businessPartnerId: PARTNER_ID,
+      });
+      businessPartnerRepository.findById.mockResolvedValue({
+        id: PARTNER_ID,
+        tenantId: ATTACKER_TENANT_ID,
+      });
+      const payload: any = { id: CONTACT_ID, isUser: false };
+
+      await expect(
+        service.syncAccountForPartnerContactUpdate(
+          payload,
+          previous as any,
+          undefined,
+          currentAccount,
+          txOptions,
+        ),
+      ).rejects.toThrow(ForbiddenException);
+
+      expect(accountProvisioner.deprovision).not.toHaveBeenCalled();
+      expect(accountProvisioner.provision).not.toHaveBeenCalled();
     });
 
     it('false→true: provisions a new account when isUser turns on and requires a password', async () => {

@@ -15,6 +15,15 @@ export interface TenantPolicyOptions {
    * treats the empty set as vacuously contained in anything, which is the wrong answer for a
    * security guard); `false` for a single tenant value (membership check). */
   isArray?: boolean;
+  /** `true` (default) rejects a payload that OMITS `targetProperty` — the safe behaviour, and the
+   * only correct one for a CREATE (the tenant value decides where the row is BORN, so its absence
+   * is never harmless). Generated UPDATE templates pass `false`: on an update the row is already
+   * scoped by `@TenantConstraint` (WHICH row is touched), so an absent tenant property means "do
+   * not touch it" — Obj.diffAtomic drops an `undefined` key — and demanding a value would reject
+   * an ordinary partial update (e.g. "change the phone number") that never meant to move the row.
+   * A PRESENT value that is out of scope is still rejected on both create and update — this
+   * option only changes what happens when the property is missing entirely. */
+  requireProperty?: boolean;
 }
 
 function isInScope(value: unknown, dTenants: string[], isArray: boolean): boolean {
@@ -33,8 +42,13 @@ function isInScope(value: unknown, dTenants: string[], isArray: boolean): boolea
 /**
  * Method decorator that rejects a WRITE whose payload targets a tenant outside the caller's
  * tenant scope, BEFORE the wrapped method (and therefore any persistence) runs. A bulk payload
- * (an array) is rejected in full the moment ANY item is out of scope or missing the tenant
- * property — no partial acceptance.
+ * (an array) is rejected in full the moment ANY item is out of scope — no partial acceptance.
+ *
+ * A payload that OMITS the tenant property is rejected as a bad request by default
+ * (`requireProperty: true`, the safe behaviour for CREATE, where the tenant value decides where
+ * the row is born). Generated UPDATE templates pass `requireProperty: false`: there the row is
+ * already scoped by `@TenantConstraint`, so an absent tenant property means "leave it as is", not
+ * "unrestricted" — a PRESENT value is still checked against the caller's scope either way.
  *
  * Fails closed the same way `@TenantConstraint` does: no principal at `accountIndex` throws
  * {@link TenantScopeMisconfiguredError} (a misconfiguration of the emitted code); an account
@@ -60,6 +74,7 @@ export function TenantPolicy(options?: TenantPolicyOptions): MethodDecorator {
     accountIndex = 1,
     targetProperty = 'tenantId',
     isArray = false,
+    requireProperty = true,
   } = options ?? {};
 
   return function (_target: object, _propertyKey: string | symbol, descriptor: PropertyDescriptor) {
@@ -74,6 +89,9 @@ export function TenantPolicy(options?: TenantPolicyOptions): MethodDecorator {
       for (const item of items) {
         const value = (item as Record<string, unknown> | null | undefined)?.[targetProperty];
         if (value === undefined) {
+          // An UPDATE opts out via `requireProperty: false` — the row is already scoped by
+          // `@TenantConstraint`, so "not sent" means "do not touch it", not "unrestricted".
+          if (!requireProperty) continue;
           throw new TenantScopeMissingPropertyError({ property: targetProperty });
         }
         if (!isInScope(value, account.dTenants, isArray)) {

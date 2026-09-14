@@ -388,24 +388,41 @@ describe('backend codegen — payload-first auth arg order', () => {
   // ---------------------------------------------------------------------------
 
   describe('task 1.6: @TenantPolicy() still present on write resolvers/controllers', () => {
-    const writeTransports: Array<{ label: string; tpl: string }> = [
+    // CREATE/upsert keep the safe default (requireProperty omitted → true): the tenant value
+    // decides where the row is BORN, so its absence is never harmless.
+    const createStyleTransports: Array<{ label: string; tpl: string }> = [
       { label: 'create resolver',        tpl: R_CREATE },
       { label: 'create-bulk resolver',   tpl: R_CREATE_BULK },
-      { label: 'update-by-id resolver',  tpl: R_UPDATE_BY_ID },
-      { label: 'update-bulk resolver',   tpl: R_UPDATE_BULK },
       { label: 'upsert resolver',        tpl: R_UPSERT },
       { label: 'create controller',      tpl: C_CREATE },
       { label: 'create-bulk controller', tpl: C_CREATE_BULK },
-      { label: 'update-by-id ctrl',      tpl: C_UPDATE_BY_ID },
-      { label: 'update-bulk controller', tpl: C_UPDATE_BULK },
       { label: 'upsert controller',      tpl: C_UPSERT },
     ];
 
-    for (const { label, tpl } of writeTransports) {
+    for (const { label, tpl } of createStyleTransports) {
       it(`${label}: @TenantPolicy(...) emitted for hasTenant: true, carrying explicit indices (design D5)`, () => {
         const out = render(tpl, { schema: TENANT_SCHEMA });
         expect(out, `${label} must emit @TenantPolicy(...)`).to.include(
           "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantId', isArray: false })",
+        );
+      });
+    }
+
+    // UPDATE (by-id and bulk) additionally emit `requireProperty: false` (FIX 2, judgment-day
+    // round 1): the row is already scoped by @TenantConstraint, so an update that omits the
+    // tenant property means "do not touch it" rather than "reject as a bad request".
+    const updateStyleTransports: Array<{ label: string; tpl: string }> = [
+      { label: 'update-by-id resolver',  tpl: R_UPDATE_BY_ID },
+      { label: 'update-bulk resolver',   tpl: R_UPDATE_BULK },
+      { label: 'update-by-id ctrl',      tpl: C_UPDATE_BY_ID },
+      { label: 'update-bulk controller', tpl: C_UPDATE_BULK },
+    ];
+
+    for (const { label, tpl } of updateStyleTransports) {
+      it(`${label}: @TenantPolicy(...) emitted with requireProperty: false (an absent tenant property is a no-op, not a rejection)`, () => {
+        const out = render(tpl, { schema: TENANT_SCHEMA });
+        expect(out, `${label} must emit @TenantPolicy(..., requireProperty: false)`).to.include(
+          "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantId', isArray: false, requireProperty: false })",
         );
       });
     }

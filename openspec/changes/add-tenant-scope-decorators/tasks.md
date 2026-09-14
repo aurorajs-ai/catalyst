@@ -640,6 +640,80 @@
       The judges must assess TEST QUALITY, not test presence — for each new test, "would this FAIL if I
       broke the logic it covers?". The disjunction test (2.1c) and the override test (8.3) are the two the
       review must confirm are genuinely sensitive.
+  - [x] 13.1.1 **Round 1, FIX 1 (CRITICAL, both judges)** — `resolvePartnerTenantId` overwrote the
+        already-`@TenantPolicy`-validated `payload.tenantId` with the parent business-partner's tenant,
+        unchecked against the caller's own scope, on BOTH `provisionAccountForPartnerContactCreate` and
+        `syncAccountForPartnerContactUpdate`. Added `assertPartnerTenantInCallerScope` (throws the SAME
+        `TenantScopeViolationError` `@TenantPolicy` throws) right after `resolvePartnerTenantId`, before
+        any mutation/provisioning. `currentAccount` is always populated here (both call sites are the
+        generated create/update handlers, behind `@Auth` + `@CurrentAccount()`; no other caller exists —
+        confirmed by grep). TDD: 3 new unit cases in
+        `business-partner-portal-iam-provisioning.service.spec.ts` (RED: 3 failed / 44 passed → GREEN: 47/47),
+        plus a `dTenants` field added to the shared `currentAccount` mock (previously absent). 2 new e2e
+        cases in `partner-contact-tenant-scoping.e2e-spec.ts` (describe 8.4: create + update-by-id exploits
+        with an IN-SCOPE payload `tenantId` but a FOREIGN `businessPartnerId`) — 14/14 passing. Regression
+        found and fixed: `business-partner-portal-iam-provisioning.e2e-spec.ts`'s shared `currentAccount`
+        fixture had no `dTenants` (predates tenant scoping, calls handlers directly bypassing the
+        resolver) — added the 6 scenario tenant ids it needed; not a legitimate no-principal path (the
+        handler's ONLY production callers are the resolver/controller, always behind a real
+        `@CurrentAccount()`), so fixed rather than escalated. 27/27 passing after.
+  - [x] 13.1.2 **Round 1, FIX 2 (WARNING, both judges)** — `@TenantPolicy` rejected an UPDATE payload
+        omitting `tenantId` (400), but the generated update inputs declare it optional, so an ordinary
+        partial update failed. Added `requireProperty` option (default `true`, the CREATE-safe behaviour);
+        the four update-by-id/update-bulk resolver+controller `.eta` templates now pass
+        `requireProperty: false` — a present-but-out-of-scope value is still rejected either way. TDD: 4
+        new cases in `tenant-policy.decorator.spec.ts` (16/16 passing). Regenerated
+        `business-partner-portal/partner-contact`; 6 `.origin` files produced were pre-existing unrelated
+        hand customizations — rejected all 6. Updated codegen assertions
+        (`payload-first-auth-arg-order.test.ts`, `aggregation-api-layer.test.ts`) to the new emitted
+        string. Documented Judge B's bulk-update consequence (a present tenant value still writes onto
+        EVERY matched row) in both the `.eta` templates and the capability spec.
+  - [x] 13.1.3 **Round 1, FIX 3 (WARNING, both judges)** — `specs/tenant-scope-decorators/spec.md`
+        described `upsert` as a tenant-checked, tenant-scoped write, contradicting
+        `specs/backend-module-generator/spec.md` and the actual generator, which ABORTS generation unless
+        `upsert` is excluded on a `hasTenant: true` module. Removed every `upsert` mention from the
+        tenant-scope-decorators delta's write/row-scoping requirements and added an explanatory paragraph
+        in each: `upsert` is excluded at generation time, so it never reaches this capability for a
+        tenant-scoped aggregate.
+  - [x] 13.1.4 **Round 1, FIX 4 (WARNING, both judges)** — `hasTenant: true` + `hasOAuth: false` generated
+        cleanly and then threw `TenantScopeMisconfiguredError` (500) on every request (no `@Auth(...)` to
+        populate `@CurrentAccount()`, no global `APP_GUARD`). Added `validateTenantRequiresOAuth`
+        alongside the two existing tenant validators in `back.handler.ts`, wired into `generateBackModule`
+        (aggregate + pivot loop) at the same hoisted, before-any-file-write spot. TDD: 4 new cases in
+        `aggregation-api-layer.test.ts` (50/50 passing). Added the scenario to
+        `specs/backend-module-generator/spec.md` (delta).
+  - [x] 13.1.5 **Round 1, FIX 5 (SUGGESTION, both judges)** — an explicit `tenantId: null` passes the
+        missing-property branch and then fails `isInScope` (403, not 400); no generated write endpoint can
+        ever produce a NULL-tenant row. Behaviour unchanged — documented it as a new requirement + scenario
+        in `specs/tenant-scope-decorators/spec.md`, appended to the existing nullable-column requirement.
+  - [x] 13.1.6 **Round 1, FIX 6 (Judge A)** — `packages/cli/CLAUDE.md:259` documented the aggregation
+        tenant parameter as `account: IamAccountResponse`; the generator actually emits `IamAccount` from
+        `@api/graphql` (confirmed by reading the `count`/`sum`/`max`/`min` resolver templates). Corrected.
+  - [x] 13.1.7 **Round 1, FIX 7 (Judge A)** — `catalyst-nestjs-primitives/SKILL.md` pointed unconditionally
+        at `openspec/specs/tenant-scope-decorators/spec.md`, which never resolves pre-archive in this repo
+        and NEVER resolves in the packaged scaffold mirror (no `openspec/` ships there). Rewrote the
+        pointer to branch by which copy is being read: this monorepo (pre/post-archive path) vs. a
+        scaffolded project (falls back to the decorators' own JSDoc in `@aurorajs.dev/core-back`).
+        Regenerated the scaffold mirror via `scripts/packager/backend/application.mjs` (never by hand) —
+        only the touched `SKILL.md` mirror file changed. Frontmatter (`name`/`description`/`trigger`)
+        unchanged, so `.claude/skills/REGISTRY.md` needs no regeneration (verified: its existing path/name
+        entry still matches).
+  - [x] 13.1.8 **Round 1, FIX 8 (Judge B)** — `TenantScopeMisconfiguredError` put `params: { decorator,
+        accountIndex }` — internal wiring facts about the GENERATED code, not something the caller can act
+        on — into the client-visible 500 body, unlike its sibling errors (which disclose only a property
+        name). Removed `params` from the object passed to `super()`; the rich detail now lives ONLY in
+        `this.message` (read by server-side logging, never by `getResponse()`, which is what
+        `BaseExceptionFilter` actually serializes to the client). New spec file
+        `tenant-scope.errors.spec.ts` (4 cases, all passing) proves the client body excludes
+        decorator/accountIndex while `.message` still carries them, and that the two sibling errors are
+        unaffected.
+  - [x] 13.1.9 **Round 1, FIX 9 (Judge B)** — `tenant-write-nullable-guard.test.ts`'s `NULLABLE_TENANT_SCHEMA`
+        fixture claimed (in its own comment) to mirror `cliter/message/message.aurora.yaml`'s nullable
+        `tenantIds`, but declared a SCALAR `tenantId`/`type: 'id'` — `getTenantProperty` resolved
+        `isArray: false`, so the multi-valued write path was never actually rendered by this suite. Made
+        the fixture match the comment (`tenantIds`/`type: 'array'`) and added `isArray: true` assertions to
+        every affected test (13/13 passing) so the array path is now genuinely proven, not just rendered
+        incidentally.
 
 ## 14. Close out
 

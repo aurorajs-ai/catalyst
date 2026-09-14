@@ -191,6 +191,30 @@ export function validateTenantAwareNoConstraintOperationsExclusion(
   }
 }
 
+/**
+ * Judgment-day round 1 (WARNING, both judges agreed): `hasTenant: true` unconditionally emits
+ * `@CurrentAccount() account: IamAccount` on every write/read vertical (see the create resolver
+ * template) with no `@Auth(...)` guard to populate `request.user` when `hasOAuth: false` — there
+ * is no global `APP_GUARD` in `backend/src` to fall back on. Every request to every endpoint of
+ * such a module then hits `resolveTenantScopedAccount`'s "no principal" branch and throws
+ * `TenantScopeMisconfiguredError` (500), unconditionally: the module is generated cleanly but is
+ * unusable end to end.
+ *
+ * Mirrors `validateTenantPropertyExists` exactly (same underlying defect class: `hasTenant: true`
+ * declared without a precondition the mechanism actually needs): a pure function over the schema,
+ * called FIRST in `generateBackModule`, so no file is written for an offending aggregate.
+ */
+export function validateTenantRequiresOAuth(
+  schema: import('../domain/model.js').ModuleDefinitionSchema,
+): void {
+  if (!schema.hasTenant) return;
+  if (schema.hasOAuth) return;
+
+  throw new Error(
+    `[tenant-requires-oauth ERROR] ${schema.boundedContextName}/${schema.moduleName} declares hasTenant: true but hasOAuth: false. Every tenant-scoped endpoint emits @CurrentAccount() with no @Auth(...) guard to populate it when hasOAuth is false, and this project wires no global APP_GUARD — every request would throw TenantScopeMisconfiguredError (500). Set hasOAuth: true, or drop hasTenant, and regenerate.`,
+  );
+}
+
 export async function generateBackModule(
   ctx: GenerationContext,
   options: { hasTestingFiles?: boolean } = {},
@@ -219,6 +243,11 @@ export async function generateBackModule(
   // argument for @TenantConstraint() to scope).
   validateTenantAwareNoConstraintOperationsExclusion(schema);
 
+  // 0a-4. Judgment-day round 1 (WARNING, both judges): a hasTenant: true
+  // module with hasOAuth: false emits @CurrentAccount() with no @Auth(...)
+  // guard to populate it — every request would 500. Same hoisting rationale.
+  validateTenantRequiresOAuth(schema);
+
   // 0b. Judgment Day round 1 (SECURITY MEDIUM): the guards above only
   // checked `ctx.schema`. `generateAppPivotFiles`/`generateApiPivotFiles`
   // emit a FULL module from `buildPivotSchema(pivot)` — its own
@@ -235,6 +264,7 @@ export async function generateBackModule(
       validateMaskedPropertyNotEmbeddedI18n(pivotSchema);
       validateTenantPropertyExists(pivotSchema);
       validateTenantAwareNoConstraintOperationsExclusion(pivotSchema);
+      validateTenantRequiresOAuth(pivotSchema);
     }
   }
 

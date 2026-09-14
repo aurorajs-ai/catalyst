@@ -33,7 +33,13 @@ export class BusinessPartnerPortalUpdatePartnerContactsController {
     description: 'The record has been successfully updated.',
     type: BusinessPartnerPortalPartnerContactDto,
   })
-  @TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantId', isArray: false })
+  @TenantPolicy({
+    payloadIndex: 0,
+    accountIndex: 1,
+    targetProperty: 'tenantId',
+    isArray: false,
+    requireProperty: false,
+  })
   @TenantConstraint({
     accountIndex: 1,
     constraintIndex: 3,
