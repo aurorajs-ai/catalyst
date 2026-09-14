@@ -1,10 +1,10 @@
 ---
 id: T-81
 title: 'Desde el Sheet, un modulo nuevo no puede conservar createOnly'
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-14 10:06'
-updated_date: '2026-09-14 22:13'
+updated_date: '2026-09-14 22:31'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -46,8 +46,8 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
@@ -79,3 +79,21 @@ Sin cambios en schema-loader.ts: sus 7 reglas y el clon ya son correctos, solo n
 <!-- SECTION:NOTES:BEGIN -->
 Precision medida: el mensaje de rechazo ofrece dos remedios, anadir upsert a excludedOperations o quitar el flag. Desde el Sheet solo se puede quitar el flag; conservar createOnly en un modulo nuevo, o en un pivot que solo existe en el Sheet, exige editar un YAML. La descripcion dice que el remedio no se puede aplicar desde el Sheet: vale solo para la primera opcion.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-14 22:31
+---
+ac-check-failed
+Quedan criterios sin marcar con evidencia:
+- AC #1: Un pull de modulo nuevo, o de un pivot que solo existe en el Sheet, con una fila createOnly, termina con un mensaje cuyo remedio el autor puede aplicar, o se acepta si se decide que el pull no debe aplicar esa regla; la decision queda escrita con su motivo
+- AC #2: El mensaje de rechazo del pull no presenta el nombre del Sheet como fichero ni muestra una ruta con el contexto acotado vacio
+- AC #3: Hay tests que fallan si se rompen estos comportamientos: las filas de pivot descartadas no bloquean el pull, se respeta el excludedOperations de un pivot existente y validatePropertyFlags no muta el esquema
+- AC #4: Los comentarios de sheet-to-yaml.test.ts sobre la forma que produce un push y sobre el reemplazo del pivot dicen solo cosas ciertas
+Rama: task/T-81
+Log: .backlog/.dispatch/T-81/intento-1/run.log
+Rutas de la lista blanda tocadas por el intento (requieren lectura humana): packages/cli/src/sheets/sync/sheet-to-yaml.ts, packages/cli/test/sheets/sync/sheet-to-yaml.test.ts
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->
