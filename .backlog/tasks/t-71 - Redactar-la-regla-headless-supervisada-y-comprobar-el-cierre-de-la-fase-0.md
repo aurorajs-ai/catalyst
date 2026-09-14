@@ -1,10 +1,10 @@
 ---
 id: T-71
 title: Redactar la regla headless/supervisada y comprobar el cierre de la fase 0
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-13 20:06'
-updated_date: '2026-09-14 12:35'
+updated_date: '2026-09-14 12:36'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
