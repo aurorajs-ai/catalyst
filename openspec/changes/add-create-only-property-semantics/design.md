@@ -382,8 +382,7 @@ pre-existing, unfixed behavior.
   it reaches `makeScalarEntry` unconditionally — the same skip this change relies on to justify
   refusing `createOnly` + `autoIncrement` at load time also silently strips `readOnly` from an
   `autoIncrement` property's emitted entry, with no equivalent load-time rejection. This predates the
-  change; it is not introduced by it, and is left unfixed because an `autoIncrement` column is never
-  client-supplied in the first place, which makes the combination low-value to guard against.
+  change; it is not introduced by it, and it is not fixed in this change.
 - **No generation-time `core-back` version check.** Nothing in the CLI verifies that the target
   project's installed `@aurorajs.dev/core-back` actually supports the `operation` option before
   emitting the object-form `@ApplySchema`/`@Sanitize`. Measured with TypeScript 5.9.3: a type-checked
@@ -398,6 +397,13 @@ pre-existing, unfixed behavior.
   `aggregateProperties` validates whatever ends up written to disk, so a discarded pivot edit is
   simply never seen by the `createOnly`/`readOnly` rules — a pre-existing gap in the pull merge,
   unrelated to this change.
+- **T-81 — from the sheet alone, a new module cannot keep `createOnly`.** `readModuleSheet` validates
+  the final schema with `validatePropertyFlags` and takes `excludedOperations` only from the existing
+  YAML (`existingSchema?.excludedOperations`). A new module has no existing YAML, and a pivot that
+  exists only in the sheet has no `excludedOperations` either; the sheet has no column for that key.
+  So any `createOnly` row there is refused under the `createOnly` + `upsert` rule. The printed remedy
+  offers two options: add `upsert` to `excludedOperations`, or drop the flag. Only dropping the flag
+  can be done from the sheet; keeping `createOnly` requires editing a YAML file. Tracked as T-81.
 - **"The persisted row carries the value" is verified only at the pipeline level.** The
   `create-only-property-semantics` spec's "Creating a record supplies the value" and "Create-only
   field is accepted on a create" scenarios are covered by `sanitizeRecord` unit tests asserting the
