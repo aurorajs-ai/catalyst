@@ -22,12 +22,12 @@ _%>
 <% if (it.schema.hasAuditing) { -%>
 <%_ importsArray.push({ items: ['Auditing', 'AuditingMeta', 'AuditingMeta'], path: it.config.AURORA_CORE_BACK }); _%>
 <% } -%>
+<%_
+  const tenantProperty = it.schema.hasTenant ? it.filters.getTenantProperty(it.schema.aggregateProperties ?? []) : undefined;
+_%>
 <% if (it.schema.hasTenant) { -%>
-<%_ importsArray.push(
-  { items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` },
-  { items: 'TenantPolicy', path: `${it.config.API_CONTAINER}/iam/shared` },
-  { items: 'CurrentAccount', path: it.config.AURORA_CORE_BACK },
-); _%>
+<%_ importsArray.push({ items: ['CurrentAccount', 'TenantConstraint', 'TenantPolicy'], path: it.config.AURORA_CORE_BACK }); _%>
+<%_ importsArray.push({ items: 'IamAccount', path: '@api/graphql' }); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Resolver()
@@ -42,12 +42,22 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
 
   @Mutation('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>')
   <% if (it.schema.hasTenant) { -%>
-  @TenantPolicy()
+  <%_ /* requireProperty: false — an update omitting the tenant property means "do not touch it"
+       on every row it matches (the row SET is already scoped by @TenantConstraint below); a
+       PRESENT out-of-scope value is still rejected either way. A PRESENT in-scope value is still
+       written onto EVERY matched row — this bulk update has no per-row diff — so a caller that
+       wants to leave tenantId untouched MUST omit it, not merely echo the current value; that is
+       now possible precisely because of requireProperty: false. See tenant-policy.decorator.ts. */ _%>
+  @TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, requireProperty: false })
+  <%_ /* nullable: false is HARDCODED, never tenantProperty.nullable — this constraint becomes
+       the literal WHERE of the bulk update itself, so widening it for a nullable column would
+       make every globally-visible (NULL-tenant) row writable by any caller. VULN1. */ _%>
+  @TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, nullable: false })
   <% } -%>
   async main(
     @Args('payload') payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Input,
     <% if (it.schema.hasTenant) { -%>
-    @CurrentAccount() account: IamAccountResponse,
+    @CurrentAccount() account: IamAccount,
     <% } -%>
     @Args('query') queryStatement?: QueryStatement,
     @Args('constraint') constraint?: QueryStatement,

@@ -156,6 +156,21 @@ resolve it. Triage it once, into one of three destinations:
 | Actively harmful (e.g. the own-barrel imports that broke NestJS DI at boot — fixed in the templates on 2026-08-25) | That is a **template bug**, not a reconciliation problem. Rejecting it here cures this module only — the next `generate` emits it again, in every module. File it against `packages/cli` (framework mode owns the fix). |
 | Unclear | Reject and move on, knowing the `.origin` will recur. Recurrence is the cost of an unresolved divergence, not a malfunction. |
 
+**A fourth case the table above does not fit: a BC-scoped file re-proposing on EVERY module's
+regen, not just this one's.** Measured during `add-tenant-scope-decorators` (2026-09):
+regenerating `business-partner-portal/partner-contact` produced an `.origin` for
+`business-partner-portal.seeder.ts` proposing to drop its `TOOLS_KEY_VALUE_SEEDER` injection and
+`keyValueSeeder.seedAll(...)` call — content with nothing to do with tenant scoping. Rejected, and
+correctly so: seeding that BC's key-value config is real, wanted behavior. But this file lives at
+the BOUNDED-CONTEXT root (`<bc>.seeder.ts`), not under a module subdirectory — the generator
+regenerates it as a side effect of regenerating ANY module in the BC, so **the identical `.origin`
+will reappear the next time ANY OTHER module in `business-partner-portal` regenerates**, forever,
+regardless of what that regen is actually about. The "tell" that distinguishes this from ordinary
+per-module drift: check whether the diverging file sits at the BC root (`<bc>.seeder.ts`,
+`<bc>.module.ts`, `<bc>.relations.ts`) rather than under `<bc>/<module>/`. If it does, do not read
+its recurrence as a sign the reconciliation was wrong the first time — reject it again, every time,
+until the seeder's own content changes for a real reason.
+
 ---
 
 ## Session-aware merge — when YOU wrote some of the divergence

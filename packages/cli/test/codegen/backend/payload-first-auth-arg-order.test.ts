@@ -37,6 +37,7 @@ const TENANT_SCHEMA = {
   aggregateProperties: [
     { maxLength: 36, name: 'id', nullable: false, type: 'id' },
     { maxLength: 255, name: 'subject', nullable: false, type: 'varchar' },
+    { name: 'tenantId', nullable: false, type: 'id' },
   ],
   boundedContextName: 'message',
   hasTenant: true,
@@ -318,10 +319,10 @@ describe('backend codegen — payload-first auth arg order', () => {
     ];
 
     for (const { label, tpl } of handlerTemplates) {
-      it(`${label}: payload precedes account: IamAccountResponse in main() signature`, () => {
+      it(`${label}: payload precedes account: IamAccount in main() signature`, () => {
         const out = render(tpl, { schema: TENANT_SCHEMA });
         assertPayloadBeforeAccount(
-          out, 'payload:', 'account: IamAccountResponse',
+          out, 'payload:', 'account: IamAccount',
           `${label} — main() signature`,
         );
       });
@@ -344,7 +345,7 @@ describe('backend codegen — payload-first auth arg order', () => {
       // The payload param should be Input[] and come before account
       expect(out).to.match(/payload:.*Input\[\]/);
       assertPayloadBeforeAccount(
-        out, 'payload:', 'account: IamAccountResponse',
+        out, 'payload:', 'account: IamAccount',
         'create-bulk handler — main() signature (bulk array first)',
       );
     });
@@ -376,7 +377,7 @@ describe('backend codegen — payload-first auth arg order', () => {
     for (const { label, tpl } of allTemplates) {
       it(`${label}: no 'account' param when hasTenant: false`, () => {
         const out = render(tpl, { schema: NON_TENANT_SCHEMA });
-        expect(out, `${label} must not emit 'account: IamAccountResponse'`).to.not.include('account: IamAccountResponse');
+        expect(out, `${label} must not emit 'account: IamAccount'`).to.not.include('account: IamAccount');
         expect(out, `${label} must not emit '@CurrentAccount()'`).to.not.include('@CurrentAccount()');
       });
     }
@@ -387,23 +388,42 @@ describe('backend codegen — payload-first auth arg order', () => {
   // ---------------------------------------------------------------------------
 
   describe('task 1.6: @TenantPolicy() still present on write resolvers/controllers', () => {
-    const writeTransports: Array<{ label: string; tpl: string }> = [
+    // CREATE/upsert keep the safe default (requireProperty omitted → true): the tenant value
+    // decides where the row is BORN, so its absence is never harmless.
+    const createStyleTransports: Array<{ label: string; tpl: string }> = [
       { label: 'create resolver',        tpl: R_CREATE },
       { label: 'create-bulk resolver',   tpl: R_CREATE_BULK },
-      { label: 'update-by-id resolver',  tpl: R_UPDATE_BY_ID },
-      { label: 'update-bulk resolver',   tpl: R_UPDATE_BULK },
       { label: 'upsert resolver',        tpl: R_UPSERT },
       { label: 'create controller',      tpl: C_CREATE },
       { label: 'create-bulk controller', tpl: C_CREATE_BULK },
-      { label: 'update-by-id ctrl',      tpl: C_UPDATE_BY_ID },
-      { label: 'update-bulk controller', tpl: C_UPDATE_BULK },
       { label: 'upsert controller',      tpl: C_UPSERT },
     ];
 
-    for (const { label, tpl } of writeTransports) {
-      it(`${label}: @TenantPolicy() emitted for hasTenant: true`, () => {
+    for (const { label, tpl } of createStyleTransports) {
+      it(`${label}: @TenantPolicy(...) emitted for hasTenant: true, carrying explicit indices (design D5)`, () => {
         const out = render(tpl, { schema: TENANT_SCHEMA });
-        expect(out, `${label} must emit @TenantPolicy()`).to.include('@TenantPolicy()');
+        expect(out, `${label} must emit @TenantPolicy(...)`).to.include(
+          "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantId', isArray: false })",
+        );
+      });
+    }
+
+    // UPDATE (by-id and bulk) additionally emit `requireProperty: false` (FIX 2, judgment-day
+    // round 1): the row is already scoped by @TenantConstraint, so an update that omits the
+    // tenant property means "do not touch it" rather than "reject as a bad request".
+    const updateStyleTransports: Array<{ label: string; tpl: string }> = [
+      { label: 'update-by-id resolver',  tpl: R_UPDATE_BY_ID },
+      { label: 'update-bulk resolver',   tpl: R_UPDATE_BULK },
+      { label: 'update-by-id ctrl',      tpl: C_UPDATE_BY_ID },
+      { label: 'update-bulk controller', tpl: C_UPDATE_BULK },
+    ];
+
+    for (const { label, tpl } of updateStyleTransports) {
+      it(`${label}: @TenantPolicy(...) emitted with requireProperty: false (an absent tenant property is a no-op, not a rejection)`, () => {
+        const out = render(tpl, { schema: TENANT_SCHEMA });
+        expect(out, `${label} must emit @TenantPolicy(..., requireProperty: false)`).to.include(
+          "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantId', isArray: false, requireProperty: false })",
+        );
       });
     }
   });
@@ -414,13 +434,13 @@ describe('backend codegen — payload-first auth arg order', () => {
 
   describe('task 1.7: additional-api mutation branch is payload-first; query branch keeps account first', () => {
     describe('mutation branch — handler', () => {
-      it('payload precedes account: IamAccountResponse in main() signature', () => {
+      it('payload precedes account: IamAccount in main() signature', () => {
         const out = render(AA_HANDLER, {
           currentAdditionalApi: MUTATION_API,
           schema: TENANT_SCHEMA,
         });
         assertPayloadBeforeAccount(
-          out, 'payload:', 'account: IamAccountResponse',
+          out, 'payload:', 'account: IamAccount',
           'additional-api mutation handler — main() signature',
         );
       });
@@ -475,14 +495,14 @@ describe('backend codegen — payload-first auth arg order', () => {
     });
 
     describe('query branch — account must remain first (no payload, no @ApplySchema)', () => {
-      it('query handler: account: IamAccountResponse is first arg, no payload param', () => {
+      it('query handler: account: IamAccount is first arg, no payload param', () => {
         const out = render(AA_HANDLER, {
           currentAdditionalApi: QUERY_API,
           schema: TENANT_SCHEMA,
         });
-        expect(out).to.include('account: IamAccountResponse');
+        expect(out).to.include('account: IamAccount');
         // queryStatement follows account; payload is never emitted in the query branch
-        const accountIdx = out.indexOf('account: IamAccountResponse');
+        const accountIdx = out.indexOf('account: IamAccount');
         const queryIdx   = out.indexOf('queryStatement');
         expect(accountIdx).to.be.greaterThan(-1);
         expect(queryIdx).to.be.greaterThan(-1);
@@ -557,7 +577,7 @@ describe('backend codegen — payload-first auth arg order', () => {
       const out = render(H_CREATE, { schema: REALISTIC_TENANT_SCHEMA });
       // The full signature line: payload before account
       assertPayloadBeforeAccount(
-        out, 'payload:', 'account: IamAccountResponse',
+        out, 'payload:', 'account: IamAccount',
         'realistic hasTenant create handler — main() signature',
       );
       // @ApplySchema in array form

@@ -2,18 +2,18 @@
 name: catalyst-nestjs-primitives
 description: >
   Catalog and guide for NestJS primitives in the Aurora Catalyst backend: custom decorators, guards,
-  interceptors, pipes, filters. Documents the three catalyst-authored primitives (`@Auth` composite
-  decorator, `AuthenticationJwtGuard`, `AuthorizationPermissionsGuard`), references upstream
-  primitives from `@aurorajs.dev/core-back` (`@Timezone`, `@Auditing`, `@CurrentAccount`,
-  `@ContentLanguage`, `@TenantPolicy`, `@TenantConstraint`, `Permissions`), the dual REST/GraphQL
+  interceptors, pipes, filters. Documents the five catalyst-authored primitives (`@Auth` composite
+  decorator, `AuthenticationJwtGuard`, `AuthorizationPermissionsGuard`, `@TenantConstraint`,
+  `@TenantPolicy`), references upstream primitives from `@aurorajs.dev/core-back` (`@Timezone`,
+  `@Auditing`, `@CurrentAccount`, `@ContentLanguage`, `Permissions`), the dual REST/GraphQL
   context pattern via `Api.getRequestFromExecutionContext()`, and the `dPermissions.all` convention
   on IamAccount. Trigger: writing or reasoning about a guard, interceptor, pipe, filter, or custom
   decorator; protecting an endpoint with auth and permission checks; composing a custom composite
-  decorator with `applyDecorators`; understanding why every catalyst guard overrides `getRequest`;
-  understanding how `user.dPermissions.all` is read at guard time; deciding between `@Auth` and a
-  custom guard. Fires even if the user says only "add auth to this endpoint" or "I need a guard for
-  X". Does NOT apply to field-level validation (use `catalyst-field-schema`) and does NOT replace
-  full-module audits (use `catalyst-review-module`).
+  decorator with `applyDecorators`; scoping a module by tenant; understanding why every catalyst
+  guard overrides `getRequest`; understanding how `user.dPermissions.all` is read at guard time;
+  deciding between `@Auth` and a custom guard. Fires even if the user says only "add auth to this
+  endpoint" or "I need a guard for X". Does NOT apply to field-level validation (use
+  `catalyst-field-schema`) and does NOT replace full-module audits (use `catalyst-review-module`).
 license: MIT
 metadata:
   author: aurora
@@ -33,9 +33,11 @@ Route every primitive task through one of these four branches.
 ```
 Need a NestJS primitive?
   │
-  ├── Does `@aurorajs.dev/core-back` already export it?   ───→ USE UPSTREAM
-  │   (@Timezone, @Auditing, @CurrentAccount,
-  │    @ContentLanguage, @TenantPolicy, @TenantConstraint, …)
+  ├── Does `@aurorajs.dev/core-back` already export it?   ───→ REUSE IT
+  │   (@Timezone, @Auditing, @CurrentAccount, @ContentLanguage — genuinely
+  │    upstream; @TenantConstraint, @TenantPolicy also resolve from this
+  │    specifier but are catalyst-authored, see the tables below — the
+  │    specifier is not proof of origin)
   │
   ├── Is the task "protect an endpoint with auth +       ───→ USE @Auth('<pkg>.<mod>.<op>')
   │   permission checks"?                                    (composite: Permissions +
@@ -73,13 +75,23 @@ reuse-first gate, and provides templates only as a last resort.
 | Primitive                       | Type                | Purpose                                                                                                                                                                                                                                                                                                 | Path                                                                            |
 | ------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | `@Auth(...permissions)`         | Composite decorator | Protects an endpoint via `Permissions(...)` metadata + `UseGuards(AuthenticationJwtGuard, AuthorizationPermissionsGuard)`. Canonical endpoint-protection decorator used on every resolver / controller.                                                                                                 | `backend/src/@aurora/decorators/auth.decorator.ts`                              |
-| `AuthenticationJwtGuard`        | Guard               | Extends passport's `AuthGuard('jwt')`. Overrides `getRequest()` via `Api.getRequestFromExecutionContext(context)` so it works in both REST (HTTP context) and GraphQL (execution context). Throws `UnauthorizedException` with `statusCode: 401` when the JWT is missing or invalid.                    | `backend/src/@app/authorization-code/guards/authentication-jwt.guard.ts`        |
-| `AuthorizationPermissionsGuard` | Guard               | Reads the `permissions` reflection metadata set by `Permissions(...)` (i.e., by `@Auth(...)`) and checks if the authenticated user's `dPermissions.all` intersects the required set via `Arr.intersects`. Same dual-context pattern. Throws `UnauthorizedException` with `statusCode: 403` on mismatch. | `backend/src/@app/authorization-code/guards/authorization-permissions.guard.ts` |
+| `AuthenticationJwtGuard`        | Guard               | Extends passport's `AuthGuard('jwt')`. Overrides `getRequest()` via `Api.getRequestFromExecutionContext(context)` so it works in both REST (HTTP context) and GraphQL (execution context). Throws `UnauthorizedException` with `statusCode: 401` when the JWT is missing or invalid.                    | `backend/src/@aurora/modules/authentication/infrastructure/guards/authentication-jwt.guard.ts`        |
+| `AuthorizationPermissionsGuard` | Guard               | Reads the `permissions` reflection metadata set by `Permissions(...)` (i.e., by `@Auth(...)`) and checks if the authenticated user's `dPermissions.all` intersects the required set via `Arr.intersects`. Same dual-context pattern. Throws `UnauthorizedException` with `statusCode: 403` on mismatch. | `backend/src/@aurora/modules/authentication/infrastructure/guards/authorization-permissions.guard.ts` |
+| `@TenantConstraint(...)`        | Method decorator    | Scopes a READ operation to the caller's tenant list: replaces the caller-supplied `constraint` argument with a server-composed one, AND-combined with whatever the caller sent. Fails closed. See "Tenant scoping" below.                                                                              | `packages/core-back/src/domain/decorators/tenant-constraint.decorator.ts`      |
+| `@TenantPolicy(...)`            | Method decorator    | Rejects a WRITE whose payload targets a tenant outside the caller's scope, before the wrapped method runs. Fails closed. See "Tenant scoping" below.                                                                                                                                                   | `packages/core-back/src/domain/decorators/tenant-policy.decorator.ts`         |
 
-That is the entire catalyst-authored primitive surface on disk today: one composite decorator and
-two guards. No custom pipes, interceptors, filters, or middleware exist in the repo. If a new
-pattern needs expressing, it is more likely a FieldSchema concern or belongs behind `@Auth` than a
-fresh primitive.
+That is the entire catalyst-authored primitive surface on disk today: one composite decorator, two
+guards, and two tenant-scoping decorators. No custom pipes, interceptors, filters, or middleware
+exist in the repo. If a new pattern needs expressing, it is more likely a FieldSchema concern or
+belongs behind `@Auth` than a fresh primitive.
+
+**`@TenantConstraint`/`@TenantPolicy` reach consumers through the `@aurorajs.dev/core-back`
+specifier, exactly like the upstream primitives below — but they are NOT upstream.** That specifier
+resolves to the workspace package `packages/core-back` (`backend/package.json`'s dependency is
+`workspace:*`), and these two decorators are catalyst's own addition to that package. Being
+reachable under an `@aurorajs.dev` import path does not make a primitive upstream; only the source
+directory does, which is why both rows above point at `packages/core-back/src/domain/decorators/`,
+never at an upstream release note.
 
 ## Inventory — Upstream primitives (`@aurorajs.dev/core-back`)
 
@@ -93,13 +105,123 @@ fresh primitive.
 | `@Auditing()`           | Param decorator — extracts auditing metadata (user id, timestamp, correlation id).                                                                                                   | `@aurorajs.dev/core-back` (`decorators`) |
 | `@CurrentAccount()`     | Param decorator — extracts the authenticated account object from the request.                                                                                                        | `@aurorajs.dev/core-back` (`decorators`) |
 | `@ContentLanguage()`    | Param decorator — extracts the content-language preference from the request.                                                                                                         | `@aurorajs.dev/core-back` (`decorators`) |
-| `@TenantPolicy()`       | Method / class decorator — enforces tenant write scope (use on mutations).                                                                                                           | `@aurorajs.dev/core-back` (`decorators`) |
-| `@TenantConstraint()`   | Method / class decorator — enforces tenant read scope (use on queries).                                                                                                              | `@aurorajs.dev/core-back` (`decorators`) |
 | `Permissions(...names)` | Metadata decorator — sets the `permissions` reflection key read by `AuthorizationPermissionsGuard`. Rarely used directly; prefer `@Auth(...)` composite which wires it consistently. | `@aurorajs.dev/core-back` (`decorators`) |
+
+`@TenantPolicy` and `@TenantConstraint` do NOT belong in this table: they do not exist in the
+upstream `@aurorajs.dev/core-back` release, only in this monorepo's own `packages/core-back` — see
+the catalyst-authored table above and the "Tenant scoping" section below.
 
 Everything not listed here that a catalyst resolver / controller uses (`@Args`, `@Body`,
 `@Mutation`, `@Query`, `@Resolver`, `@Controller`, `@Post`, `@Get`, `@Put`, `@Delete`, …) is
 standard NestJS and covered by the NestJS documentation. Do not duplicate NestJS docs here.
+
+## Tenant scoping — `@TenantConstraint` and `@TenantPolicy`
+
+Two method decorators in `packages/core-back/src/domain/decorators/` scope a generated module's
+reads and writes to the authenticated caller's tenant list. This section states the contract a
+consumer needs; the full behavioral contract (narrow-never-widen, the disjunction case, bulk-write
+rejection, both column shapes) is the `tenant-scope-decorators` capability spec — read it there, it
+is not restated here. That spec's path is state-dependent, so resolve it by which copy of this
+skill you are reading:
+
+- **This monorepo** — before the `add-tenant-scope-decorators` change archives, it lives at
+  `openspec/changes/add-tenant-scope-decorators/specs/tenant-scope-decorators/spec.md`; after
+  archive, the same capability moves to `openspec/specs/tenant-scope-decorators/spec.md`. If
+  neither resolves, search `openspec/` for the `tenant-scope-decorators` capability.
+- **A scaffolded project (`catalyst init`)** — this file is a packager-generated mirror
+  (`scripts/packager/`) and ships with NO `openspec/` directory at all, so neither path above will
+  EVER resolve there. **As of this writing, no PUBLISHED `@aurorajs.dev/core-back` release contains
+  these decorators** — the scaffold's `package.json` pins `^2.3.0`
+  (`packages/cli/src/templates/backend/application/package.json`), and the newest published version
+  that range resolves to (`2.4.0`, verified via `npm pack @aurorajs.dev/core-back@2.4.0` and
+  inspecting the tarball) ships no `tenant-policy.decorator.ts` / `tenant-constraint.decorator.ts`
+  at all. A scaffolded project's `node_modules/@aurorajs.dev/core-back` is therefore NOT an
+  authoritative source for this contract yet — pointing there leads nowhere. Until a future
+  core-back release publishes the decorators, treat `@TenantConstraint`/`@TenantPolicy` as
+  UNAVAILABLE in a scaffolded project and consult the monorepo source directly instead —
+  `packages/core-back/src/domain/decorators/tenant-policy.decorator.ts` and
+  `tenant-constraint.decorator.ts` — as the interim reference.
+
+**Arguments.** Both decorators take the tenant property name, the column shape, and the positional
+indices of the arguments they operate on. A generated module receives every one of these filled in
+explicitly by the generator — never relying on the defaults below, which exist only for a
+hand-written call site:
+
+| Decorator            | Options                                                                          | Defaults (hand-written call site only)          |
+| --------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `@TenantConstraint()` | `accountIndex`, `constraintIndex`, `targetProperty`, `isArray`, `nullable`        | `accountIndex: 0`, `constraintIndex: 2`, `targetProperty: 'tenantId'`, `isArray: false`, `nullable: false` — matches `main(account, queryStatement, constraint, meta)` |
+| `@TenantPolicy()`     | `payloadIndex`, `accountIndex`, `targetProperty`, `isArray`, `requireProperty`    | `payloadIndex: 0`, `accountIndex: 1`, `targetProperty: 'tenantId'`, `isArray: false`, `requireProperty: true` — matches the payload-first `main(payload, account, meta?)`. `requireProperty: false` opts out of `TenantScopeMissingPropertyError` for a payload that omits the tenant property — the generator uses it on UPDATE (the row is already scoped by its existing tenant value), never on CREATE. |
+
+The generator emits different indices where the signature differs — `sum`/`max`/`min` put `field`
+at index 0, so their `@TenantConstraint(...)` carries `accountIndex: 1, constraintIndex: 3`.
+
+**The account is typed structurally.** Both decorators accept `{ dTenants: string[] }`
+(`TenantScopedAccount`, exported from `packages/core-back/src/domain/decorators/tenant-scope-account.ts`),
+never an IAM type. `packages/core-back` MUST NOT import IAM (HR-PORTS-001) — any object shaped like
+`{ dTenants: string[] }` satisfies the decorator, whatever the concrete account class the consuming
+backend actually passes (in this repo, `IamAccount` from `@api/graphql`).
+
+**Both fail closed.**
+
+- No principal at the declared `accountIndex` → an error naming the misconfiguration; the wrapped
+  method is NEVER invoked. This is a bug in the emitted code, not a caller mistake.
+- An account present with an EMPTY `dTenants` → NOT treated as "unrestricted". A read's predicate
+  matches no row (`in: []` / `overlap: []`); a write is rejected the same as any out-of-scope
+  payload.
+
+**The enforcement boundary is the transport layer, not the persistence layer.** Both decorators
+wrap a resolver/controller method — an internal caller that reaches the aggregate's application
+service or repository by another route (a cross-BC port, a hand-written flow that skips the
+generated endpoint) is **NOT** scoped by them. This is a deliberate design choice (design D6 of
+`add-tenant-scope-decorators`): tenant scoping is caller-DEPENDENT authorization, and the
+persistence layer has no caller to authorize. **Do not describe this mechanism as a persistence- or
+database-level guarantee** — it is not one, and documentation that implies otherwise misleads the
+next reader into trusting an internal call path these decorators never touch.
+
+### Inventory — every `hasTenant: true` module in this repository
+
+Measured directly against `cliter/*/*.aurora.yaml` and, where generated, the module's own
+`infrastructure/drizzle/*.schema.ts` — not recalled from memory.
+
+**No generated module runs with `hasTenant: true` today.** `business-partner-portal/partner-contact`
+was activated and measured in `add-tenant-scope-decorators`, then withdrawn: with `hasTenant: true`
+on that module, 0 of the 3 accounts holding `businessPartnerPortal.partnerContact.create` had the
+child tenant of either seeded business partner in their `dTenants` — every business partner creates
+a NEW child tenant, and `dTenants` is populated only when an account is created or updated, never by
+the token-issuance recompute path
+(`backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts`, the
+`refreshPermissions` option, which recomputes `dPermissions` only). So no existing account could
+ever see a business partner's own contacts. Activation is blocked on that `dTenants`-freshness gap,
+tracked as Backlog task **T-82**. `business-partner-portal/partner-contact.aurora.yaml` is back to
+`hasTenant: false`. The decorators, the generator's emission of them, and the generation-time
+validators are unaffected — they are the mechanism, ready for T-82 to flip the switch once
+`dTenants` is kept fresh.
+
+Two more modules declare the flag but are not generated into the backend at all, so the decorators
+never run for them either:
+
+| Bounded context          | Module          | Tenant property | YAML type                          | Drizzle column                                              | Generated into backend? |
+| ------------------------ | --------------- | ---------------- | ------------------------------------ | -------------------------------------------------------------- | -------------------------- |
+| `message`                | `inbox`          | `tenantIds`     | `array` (`arrayOptions.type: id`), `nullable: true` | — (not generated)                                              | No — `backend/src/@app/message` does not exist |
+| `message`                | `message`        | `tenantIds`     | `array` (`arrayOptions.type: id`), `nullable: true` | — (not generated)                                              | No — `backend/src/@app/message` does not exist |
+
+**A tenant COLUMN and the `hasTenant` SWITCH are independent — do not conflate them.** Several
+aggregates carry a tenant-shaped column while declaring `hasTenant: false`, so `@TenantConstraint`/
+`@TenantPolicy` are NOT applied to them even though the column exists:
+
+| Bounded context          | Module              | Tenant column                        | Generated into backend?                                                                                  |
+| ------------------------ | -------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `reporting`              | `report`             | `tenantId`, nullable                   | Yes — `backend/src/@app/reporting/report/infrastructure/drizzle/reporting-drizzle-report.schema.ts:34` (`uuid('tenant_id')`, nullable) |
+| `business-partner-portal` | `business-partner`   | `tenantId`, NOT NULL                   | Yes — `backend/src/@app/business-partner-portal/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.schema.ts:20` (`uuid('tenant_id').notNull()`) |
+| `business-partner-portal` | `supplier-document`  | `tenantId`, NOT NULL                   | Yes — `backend/src/@app/business-partner-portal/supplier-document/infrastructure/drizzle/business-partner-portal-drizzle-supplier-document.schema.ts:26` (`uuid('tenant_id').notNull()`) |
+| `business-partner-portal` | `partner-contact`    | `tenantId`, NOT NULL                   | Yes — `backend/src/@app/business-partner-portal/partner-contact/infrastructure/drizzle/business-partner-portal-drizzle-partner-contact.schema.ts:22` (`uuid('tenant_id').notNull()`) |
+| `business-partner-portal` | `partner-address`    | `tenantId`, NOT NULL                   | No — `backend/src/@app/business-partner-portal/partner-address` does not exist                              |
+
+A schema in this second table is not scoped by these decorators at all — its column is plain data,
+filtered (if at all) by hand-written application logic, not by the generator's tenant mechanism.
+Flipping one of these to `hasTenant: true` requires its tenant property to resolve under the
+generator's exact-name predicate (`tenantId` then `tenantIds` — see D8 of
+`add-tenant-scope-decorators`), and regenerating the module.
 
 ## Dual REST/GraphQL Context Pattern (Catalyst-specific)
 
@@ -116,7 +238,7 @@ Api.getRequestFromExecutionContext(context: ExecutionContext): Request
 
 It inspects the context type and returns the correct request object for either REST or GraphQL.
 Every catalyst guard overrides `getRequest()` to call it. The real shape, from
-`backend/src/@app/authorization-code/guards/authentication-jwt.guard.ts`:
+`backend/src/@aurora/modules/authentication/infrastructure/guards/authentication-jwt.guard.ts`:
 
 ```typescript
 import { Api } from '@aurorajs.dev/core-back';

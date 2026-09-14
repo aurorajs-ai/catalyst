@@ -24,13 +24,6 @@ _%>
 <% if (it.schema.hasOAuth) { -%>
 <%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
 <% } -%>
-<% if (it.schema.hasTenant) { -%>
-<%_ importsArray.push(
-  { items: 'IamAccountResponse', path: `${it.config.APP_CONTAINER}/iam/account` },
-  { items: 'TenantConstraint', path: `${it.config.API_CONTAINER}/iam/shared` },
-  { items: 'CurrentAccount', path: it.config.AURORA_CORE_BACK },
-); _%>
-<% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @ApiTags('[<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>] <%= it.fmt.toKebabCase(it.schema.moduleName) %>')
 @Controller('<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleNames) %>/get-raw')
@@ -49,21 +42,12 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>GetRaw<%= i
   @ApiOkResponse({ description: 'The records has been found successfully.', type: [<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto]})
   @ApiBody({ type: String })
   @ApiQuery({ name: 'query', type: String })
-  <% if (it.schema.hasTenant) { -%>
-  @TenantConstraint()
-  <% } -%>
   async main(
-    <% if (it.schema.hasTenant) { -%>
-    @CurrentAccount() account: IamAccountResponse,
-    <% } -%>
     @Body('sql') sql?: string,
     @Timezone() timezone?: string,
   )
   {
     return await this.handler.main(
-      <% if (it.schema.hasTenant) { -%>
-      account,
-      <% } -%>
       sql,
       {
         timezone,

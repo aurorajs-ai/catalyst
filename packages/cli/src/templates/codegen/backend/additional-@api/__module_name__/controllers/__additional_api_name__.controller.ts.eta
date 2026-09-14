@@ -48,12 +48,16 @@
   }
 
   if (it.schema.hasTenant) {
-    importsArray.push(
-      { items: 'IamAccountResponse', path: it.config.APP_CONTAINER + '/iam/account' },
-      { items: isQuery ? 'TenantConstraint' : 'TenantPolicy', path: it.config.API_CONTAINER + '/iam/shared' },
-      { items: 'CurrentAccount', path: it.config.AURORA_CORE_BACK },
-    );
+    importsArray.push({
+      items: isQuery
+        ? ['CurrentAccount', 'TenantConstraint']
+        : ['CurrentAccount', 'TenantConstraint', 'TenantPolicy'],
+      path: it.config.AURORA_CORE_BACK,
+    });
+    importsArray.push({ items: 'IamAccount', path: '@api/graphql' });
   }
+
+  const tenantProperty = it.schema.hasTenant ? it.filters.getTenantProperty(it.schema.aggregateProperties ?? []) : undefined;
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @ApiTags('[<%= bcKebab %>] <%= modKebab %>')
@@ -77,20 +81,25 @@ export class <%= apiClass %>Controller
 <% } else { -%>
   @ApiCreatedResponse({ description: 'The operation has been successfully executed.', type: Boolean })
 <% } -%>
-<% if (it.schema.hasTenant) { -%>
-  @<%= isQuery ? 'TenantConstraint' : 'TenantPolicy' %>()
+<% if (it.schema.hasTenant && isQuery) { -%>
+  @TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, nullable: <%= tenantProperty.nullable %> })
+<% } else if (it.schema.hasTenant) { -%>
+  @TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %> })
+  <%_ /* Row-level guard alongside the payload-value check (VULN2): see the resolver sibling.
+       nullable: false is HARDCODED — VULN1's reasoning applies here too. */ _%>
+  @TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, nullable: false })
 <% } -%>
   async main(
 <% if (isQuery) { -%>
 <% if (it.schema.hasTenant) { -%>
-    @CurrentAccount() account: IamAccountResponse,
+    @CurrentAccount() account: IamAccount,
 <% } -%>
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,
 <% } else { -%>
     @Body() payload: <%= bcPascal %>Update<%= modPascal %>ByIdDto,
 <% if (it.schema.hasTenant) { -%>
-    @CurrentAccount() account: IamAccountResponse,
+    @CurrentAccount() account: IamAccount,
 <% } -%>
     @Body('constraint') constraint?: QueryStatement,
 <% } -%>
