@@ -2,6 +2,7 @@ import { expect } from 'chai';
 
 import type { AuroraProperty } from '../../../src/sheets/domain/types.js';
 
+import { validatePropertyFlags } from '../../../src/generator/domain/schema-loader.js';
 import {
   CHECKMARK,
   sheetControlledHeaders,
@@ -132,13 +133,18 @@ describe('sheet-to-yaml', () => {
       expect((merged as unknown as Record<string, unknown>).readonly).to.equal(undefined);
     });
 
-    // PULL direction, PIVOT property: `mergePivotsIntoProperties` replaces
-    // `relationship.pivot` wholesale with sheet-parsed output that never
-    // passed through this normalization. Without recursing into
-    // `relationship.pivot.aggregateProperties` here, an existing pivot
-    // property still carrying the legacy `readonly` key would survive the
-    // spread alongside a freshly written `readOnly`, ending up with BOTH
-    // spellings in the pulled YAML.
+    // PULL direction, PIVOT property: `normalizeDeprecatedReadonlyKey` runs
+    // on `existingSchema.aggregateProperties` BEFORE `mergePivotsIntoProperties`
+    // ever runs (`sheet-to-yaml.ts` ~line 114) — and `mergePivotsIntoProperties`
+    // itself only ASSIGNS `relationship.pivot` when the property does not
+    // already carry one (it never replaces an existing pivot; see the
+    // `mergeProperties` pivot-preservation tests above). So this recursion
+    // into `relationship.pivot.aggregateProperties` is the ONLY place an
+    // existing pivot's own properties get normalized before the pull writes
+    // them back out. Without it, an existing pivot property still carrying
+    // the legacy `readonly` key would survive untouched, ending up with BOTH
+    // spellings in the pulled YAML once `mergeProperties`'s spread carries it
+    // forward.
     it('pull composition: normalizing recurses into an existing many-to-many pivot property', () => {
       const legacyExisting = {
         name: 'tags',
@@ -347,11 +353,68 @@ describe('sheet-to-yaml', () => {
     // the exact gap that let a pull write a YAML `catalyst generate` refuses
     // forever. The pull reuses the loader's own `validatePropertyFlags`
     // (single source of truth for all seven rules), so this rule runs on
-    // every pull too.
-    it('rejects a pull that declares createOnly without excluding "upsert"', async () => {
+    // every pull too. `existingSchema` is REQUIRED for this rejection to
+    // fire: it is what makes `excludedOperations` a real, checkable value
+    // (`[]` here, deliberately missing `'upsert'`) instead of an
+    // indeterminate one — see the very next test for the brand-new-module
+    // case, where no such value exists yet and the pull defers instead of
+    // rejecting.
+    it('rejects a pull that declares createOnly without excluding "upsert", for a module that already exists on disk', async () => {
       const rows = [
         ['name', 'type', 'createOnly'],
         ['code', 'varchar', CHECKMARK],
+      ];
+
+      const existingSchema = {
+        aggregateName: 'Widget',
+        aggregateProperties: [{ createOnly: false, name: 'code', type: 'varchar' }],
+        boundedContextName: 'shop',
+        excludedOperations: [],
+        moduleName: 'widget',
+        moduleNames: 'widgets',
+        version: '0.0.1',
+      };
+
+      try {
+        await readModuleSheet(fakeApi(rows), 'sheet-id', 'widget', existingSchema);
+        expect.fail('expected readModuleSheet to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('widget');
+        expect(message).to.include('upsert');
+      }
+    });
+
+    // The bug this task fixes (add-create-only-property-semantics-follow-up):
+    // for a BRAND-NEW module (no `existingSchema`) there is no YAML on disk
+    // yet where the author could have declared `excludedOperations`, and no
+    // sheet column carries it either — so treating the absence as "the
+    // author didn't exclude upsert on purpose" (and rejecting forever, with
+    // a remedy that cannot be applied from the Sheet) is wrong. The pull now
+    // writes the YAML exactly as declared and defers this ONE rule to the
+    // next `catalyst generate`, which runs against a real, editable file.
+    it('accepts a pull for a brand-new module where createOnly has no excludedOperations to check yet (deferred to the next catalyst generate)', async () => {
+      const rows = [
+        ['name', 'type', 'createOnly'],
+        ['code', 'varchar', CHECKMARK],
+      ];
+
+      const schema = await readModuleSheet(fakeApi(rows), 'sheet-id', 'widget');
+
+      expect(schema?.aggregateProperties?.[0].createOnly).to.equal(true);
+      // The pull never fabricates `excludedOperations` — only the next
+      // `catalyst generate` decides whether this is acceptable.
+      expect(schema?.excludedOperations).to.equal(undefined);
+    });
+
+    // The other six rules `validatePropertyFlags` enforces do NOT depend on
+    // `excludedOperations`, so a brand-new module gets no free pass on them —
+    // only the createOnly+upsert rule is ever deferred. Reuses the existing
+    // "primary key" fixture above, without `existingSchema`, to prove this.
+    it('still rejects createOnly on a primary key for a brand-new module (unrelated to the deferred rule)', async () => {
+      const rows = [
+        ['name', 'type', 'primaryKey', 'createOnly'],
+        ['id', 'id', CHECKMARK, CHECKMARK],
       ];
 
       try {
@@ -359,8 +422,27 @@ describe('sheet-to-yaml', () => {
         expect.fail('expected readModuleSheet to throw');
       } catch (error) {
         const { message } = error as Error;
-        expect(message).to.include('widget');
-        expect(message).to.include('upsert');
+        expect(message).to.include('primary key');
+      }
+    });
+
+    // `boundedContextName` threads through to a brand-new module's schema
+    // (previously hardcoded to `''`), so a rejection message names the real
+    // bounded context instead of an empty segment before the slash — and the
+    // YAML is cited by its actual file name, not the bare Sheet tab name.
+    it('threads boundedContextName into a new-module violation instead of an empty context segment', async () => {
+      const rows = [
+        ['name', 'type', 'primaryKey', 'createOnly'],
+        ['id', 'id', CHECKMARK, CHECKMARK],
+      ];
+
+      try {
+        await readModuleSheet(fakeApi(rows), 'sheet-id', 'widget', undefined, 'shop');
+        expect.fail('expected readModuleSheet to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('"shop/widget.id"');
+        expect(message).to.include('widget.aurora.yaml');
       }
     });
 
@@ -390,11 +472,18 @@ describe('sheet-to-yaml', () => {
       expect(schema?.aggregateProperties?.[0].createOnly).to.equal(true);
     });
 
-    // Pivot case, using a sheet shape a real push actually produces: a
-    // many-to-many property (`tags`) on the module's own row, wired to a
-    // pivot block whose separator name follows the push's own
-    // `<property>-<aggregateName.toLowerCase()>` convention — NOT a
-    // fabricated column `PROPERTY_HEADERS` has no room for. This is what
+    // Pivot case, using the separator name `mergePivotsIntoProperties` falls
+    // back to guessing when there is NO `existingSchema` to read the pivot's
+    // real `moduleName` from — a brand-new module, exactly like this test.
+    // A real push (`pivot-transformer.ts`'s `pivotToSheetRows`, via
+    // `createPivotSeparator(pivot.moduleName)`) writes the separator from
+    // the pivot's OWN `moduleName` verbatim, NEVER `<property>-<aggregateName
+    // .toLowerCase()>` — that shape is only one of the two guessing
+    // heuristics `mergePivotsIntoProperties` tries (`sheet-to-yaml.ts`
+    // ~line 907) for the new-module case, where no existing YAML pivot is
+    // available to name it precisely. This test deliberately calls
+    // `readModuleSheet` WITHOUT `existingSchema` to exercise that guess, not
+    // to mirror what a real push produces. This is what
     // `mergePivotsIntoProperties` needs to actually attach the pivot to
     // `tags.relationship.pivot` before validation runs — an unattached pivot
     // is never written to the YAML (see "Explicitly NOT in scope" — pivot
@@ -422,6 +511,248 @@ describe('sheet-to-yaml', () => {
         expect(message).to.include('widget');
         expect(message).to.include('autoIncrement');
       }
+    });
+
+    // Same "no real excludedOperations to check yet" gap as the brand-new
+    // MODULE case above, but at the PIVOT scope: `mergePivotsIntoProperties`
+    // just attached this pivot from the sheet's own pivot block — it never
+    // existed in `existingSchema`, so nothing on disk could have declared its
+    // `excludedOperations` either. The pull accepts it (deferred to the next
+    // `catalyst generate`) and writes back exactly what the sheet declared —
+    // no fabricated `excludedOperations` on the pivot it writes to disk.
+    it('accepts a pull for a many-to-many pivot newly attached from the Sheet, where a createOnly property has no excludedOperations to check yet', async () => {
+      const rows = [
+        ['name', 'type', 'rel.type', 'rel.aggregateName', 'rel.modulePath'],
+        ['tags', 'relationship', 'N:N', 'Tag', 'common/tag'],
+        createPivotSeparator('tags-tag'),
+        ['Bounded Context', 'iam'],
+        ['Module Name', 'user-tag'],
+        ['Aggregate Name', 'IamUserTag'],
+        ['name', 'type', 'createOnly'],
+        ['assignedBy', 'varchar', CHECKMARK],
+      ];
+
+      const existingSchema = {
+        aggregateName: 'Widget',
+        aggregateProperties: [],
+        boundedContextName: 'shop',
+        moduleName: 'widget',
+        moduleNames: 'widgets',
+        version: '0.0.1',
+      };
+
+      const schema = await readModuleSheet(
+        fakeApi(rows),
+        'sheet-id',
+        'widget',
+        existingSchema,
+      );
+
+      const tagsProperty = schema?.aggregateProperties.find(
+        (p) => p.name === 'tags',
+      );
+      const pivotProperty = tagsProperty?.relationship?.pivot?.aggregateProperties.find(
+        (p) => p.name === 'assignedBy',
+      );
+
+      expect(pivotProperty?.createOnly).to.equal(true);
+      // The pull never fabricates `excludedOperations` on the pivot it
+      // writes to disk — only the next `catalyst generate` decides.
+      expect(tagsProperty?.relationship?.pivot?.excludedOperations).to.equal(
+        undefined,
+      );
+    });
+
+    // A DISCARDED pivot block (one `mergePivotsIntoProperties` never attaches,
+    // because the many-to-many already has a pivot from `existingSchema`)
+    // must never block the pull, however badly it would violate the rules if
+    // it WERE used — it never reaches `validatePropertyFlags` at all. The
+    // sheet's pivot block here (`sort` with BOTH `autoIncrement` and
+    // `createOnly`) would fail the loader's own rule if attached; proving the
+    // pull still succeeds proves it was genuinely discarded, not silently
+    // tolerated.
+    it('does not block a pull when a Sheet pivot block is discarded because the many-to-many already has an existing pivot', async () => {
+      const rows = [
+        ['name', 'type', 'rel.type', 'rel.aggregateName', 'rel.modulePath'],
+        ['tags', 'relationship', 'N:N', 'Tag', 'common/tag'],
+        createPivotSeparator('tags-tag'),
+        ['Bounded Context', 'iam'],
+        ['Module Name', 'user-tag'],
+        ['Aggregate Name', 'IamUserTag'],
+        ['name', 'type', 'autoIncrement', 'createOnly'],
+        ['sort', 'int', CHECKMARK, CHECKMARK],
+      ];
+
+      const existingSchema = {
+        aggregateName: 'Widget',
+        aggregateProperties: [
+          {
+            name: 'tags',
+            relationship: {
+              aggregateName: 'Tag',
+              modulePath: 'common/tag',
+              pivot: {
+                aggregateName: 'IamUserTag',
+                aggregateProperties: [],
+                boundedContextName: 'iam',
+                excludedOperations: ['upsert'],
+                moduleName: 'userTag',
+                moduleNames: 'usersTag',
+              },
+              type: 'many-to-many' as const,
+            },
+            type: 'relationship',
+          },
+        ],
+        boundedContextName: 'shop',
+        moduleName: 'widget',
+        moduleNames: 'widgets',
+        version: '0.0.1',
+      };
+
+      const schema = await readModuleSheet(
+        fakeApi(rows),
+        'sheet-id',
+        'widget',
+        existingSchema,
+      );
+
+      const tagsProperty = schema?.aggregateProperties.find(
+        (p) => p.name === 'tags',
+      );
+      // The existing (empty) pivot survives untouched — the Sheet's
+      // violating `sort` pivot property never merged in.
+      expect(tagsProperty?.relationship?.pivot?.aggregateProperties).to.deep.equal(
+        [],
+      );
+    });
+
+    // Positive counterpart of the negative test below: an EXISTING pivot
+    // (one already in `existingSchema`, never touched by
+    // `mergePivotsIntoProperties`) that already declares `excludedOperations:
+    // ['upsert']` satisfies the rule as-is — proving the deferral above
+    // applies ONLY to a pivot newly attached from the Sheet, not to every
+    // pivot indiscriminately.
+    it('accepts a pull for an EXISTING pivot whose excludedOperations already excludes "upsert"', async () => {
+      const rows = [
+        ['name', 'type', 'rel.type', 'rel.aggregateName', 'rel.modulePath'],
+        ['tags', 'relationship', 'N:N', 'Tag', 'common/tag'],
+      ];
+
+      const existingSchema = {
+        aggregateName: 'Widget',
+        aggregateProperties: [
+          {
+            name: 'tags',
+            relationship: {
+              aggregateName: 'Tag',
+              modulePath: 'common/tag',
+              pivot: {
+                aggregateName: 'IamUserTag',
+                aggregateProperties: [
+                  { createOnly: true, name: 'assignedBy', type: 'varchar' },
+                ],
+                boundedContextName: 'iam',
+                excludedOperations: ['upsert'],
+                moduleName: 'userTag',
+                moduleNames: 'usersTag',
+              },
+              type: 'many-to-many' as const,
+            },
+            type: 'relationship',
+          },
+        ],
+        boundedContextName: 'shop',
+        moduleName: 'widget',
+        moduleNames: 'widgets',
+        version: '0.0.1',
+      };
+
+      const schema = await readModuleSheet(
+        fakeApi(rows),
+        'sheet-id',
+        'widget',
+        existingSchema,
+      );
+
+      const tagsProperty = schema?.aggregateProperties.find(
+        (p) => p.name === 'tags',
+      );
+      expect(
+        tagsProperty?.relationship?.pivot?.aggregateProperties[0].createOnly,
+      ).to.equal(true);
+    });
+
+    // Negative counterpart: an EXISTING pivot that does NOT exclude "upsert"
+    // still rejects, same as before this fix — the deferral never applies to
+    // a pivot the YAML already declares, only to one the Sheet just attached.
+    it('rejects a pull for an EXISTING pivot whose excludedOperations does NOT exclude "upsert"', async () => {
+      const rows = [
+        ['name', 'type', 'rel.type', 'rel.aggregateName', 'rel.modulePath'],
+        ['tags', 'relationship', 'N:N', 'Tag', 'common/tag'],
+      ];
+
+      const existingSchema = {
+        aggregateName: 'Widget',
+        aggregateProperties: [
+          {
+            name: 'tags',
+            relationship: {
+              aggregateName: 'Tag',
+              modulePath: 'common/tag',
+              pivot: {
+                aggregateName: 'IamUserTag',
+                aggregateProperties: [
+                  { createOnly: true, name: 'assignedBy', type: 'varchar' },
+                ],
+                boundedContextName: 'iam',
+                moduleName: 'userTag',
+                moduleNames: 'usersTag',
+              },
+              type: 'many-to-many' as const,
+            },
+            type: 'relationship',
+          },
+        ],
+        boundedContextName: 'shop',
+        moduleName: 'widget',
+        moduleNames: 'widgets',
+        version: '0.0.1',
+      };
+
+      try {
+        await readModuleSheet(fakeApi(rows), 'sheet-id', 'widget', existingSchema);
+        expect.fail('expected readModuleSheet to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('upsert');
+      }
+    });
+
+    // `validatePropertyFlags` IS `validateAndNormalizePropertyFlags` run
+    // against a `structuredClone` of its input (schema-loader.ts ~line 456),
+    // specifically so a consumer like this pull can check a schema without
+    // mutating the caller's own array/objects in place. A property with the
+    // deprecated `readonly` key (and no other violation) exercises the
+    // function's own normalization step; asserting the ORIGINAL object still
+    // carries `readonly` afterwards proves the clone, not just that the
+    // function returns without throwing.
+    it('does not mutate the properties it validates (clones before normalizing)', () => {
+      const properties = [
+        { name: 'code', readonly: true, type: 'varchar' },
+      ] as unknown as Record<string, unknown>[];
+
+      validatePropertyFlags(
+        properties,
+        'Widget',
+        'shop',
+        'widget',
+        [],
+        'widget.aurora.yaml',
+      );
+
+      expect(properties[0].readonly).to.equal(true);
+      expect(properties[0].readOnly).to.equal(undefined);
     });
   });
 
