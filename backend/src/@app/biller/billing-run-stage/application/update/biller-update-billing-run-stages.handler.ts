@@ -19,7 +19,7 @@ export class BillerUpdateBillingRunStagesHandler {
   ) {}
 
   @EmitEvent('biller.billingRunStage.updated')
-  @ApplySchema(BillerBillingRunStageFieldSchema)
+  @ApplySchema({ schema: BillerBillingRunStageFieldSchema, operation: 'update' })
   async main(
     payload: BillerUpdateBillingRunStagesInput,
     queryStatement?: QueryStatement,
