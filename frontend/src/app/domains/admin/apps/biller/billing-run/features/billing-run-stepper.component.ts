@@ -1,8 +1,9 @@
 import { Component, computed, input } from '@angular/core';
 import { StatusBadge, type StatusColorMap } from '@aurora';
+import { formatIsoDateTime } from '@aurora/lib';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-import { BillerBillingRunStateEnum } from '@src/src/app/aurora.types';
 import { HlmProgressImports } from '@spartan-ng/helm/progress';
+import { BillerBillingRunStateEnum } from '@src/src/app/aurora.types';
 import { type StageStep } from '../data-access/billing-run.derive';
 
 /** Which colour each run state takes. The module owns the policy; `@aurora` only paints the token. */
@@ -37,8 +38,8 @@ export const BILLING_RUN_STATE_COLORS: StatusColorMap = {
       <div class="flex items-center justify-between gap-4">
         <h3 class="text-base font-semibold">{{ t('biller.billing-run.Progress') }}</h3>
         <div
-          class="flex items-center gap-2"
           data-testid="stepper-state"
+          class="flex items-center gap-2"
         >
           <au-status-badge
             [status]="state()"
@@ -50,8 +51,8 @@ export const BILLING_RUN_STATE_COLORS: StatusColorMap = {
 
       @if (starting()) {
         <p
-          class="text-muted-foreground text-sm"
           data-testid="stepper-starting"
+          class="text-muted-foreground text-sm"
         >
           {{ t('biller.billing-run.Starting') }}
         </p>
@@ -60,8 +61,8 @@ export const BILLING_RUN_STATE_COLORS: StatusColorMap = {
       <ol class="space-y-2">
         @for (step of steps(); track step.stage) {
           <li
-            class="rounded-md border p-3"
             data-testid="stage-row"
+            class="rounded-md border p-3"
             [attr.data-stage]="step.stage"
             [attr.data-status]="step.status"
             [class.border-primary]="step.status === 'current'"
@@ -90,36 +91,67 @@ export const BILLING_RUN_STATE_COLORS: StatusColorMap = {
               <span>
                 {{ t('biller.billing-run-stage.JobsTotal') }}:
                 <span
-                  class="text-foreground font-medium"
                   data-testid="stage-total"
-                  >{{ step.jobsTotal }}</span
+                  class="text-foreground font-medium"
                 >
+                  {{ step.jobsTotal }}
+                </span>
               </span>
               <span>
                 {{ t('biller.billing-run-stage.JobsCompleted') }}:
                 <span
-                  class="text-foreground font-medium"
                   data-testid="stage-completed"
-                  >{{ step.jobsCompleted }}</span
+                  class="text-foreground font-medium"
                 >
+                  {{ step.jobsCompleted }}
+                </span>
               </span>
               <span>
                 {{ t('biller.billing-run-stage.JobsFailed') }}:
                 <span
-                  class="text-foreground font-medium"
                   data-testid="stage-failed"
-                  >{{ step.jobsFailed }}</span
+                  class="text-foreground font-medium"
                 >
+                  {{ step.jobsFailed }}
+                </span>
               </span>
               <span>
                 {{ t('biller.billing-run-stage.JobsPending') }}:
                 <span
-                  class="text-foreground font-medium"
                   data-testid="stage-pending"
-                  >{{ step.jobsPending }}</span
+                  class="text-foreground font-medium"
                 >
+                  {{ step.jobsPending }}
+                </span>
               </span>
             </div>
+
+            @if (step.startedAt || step.finishedAt) {
+              <div class="text-muted-foreground mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                @if (step.startedAt) {
+                  <span>
+                    {{ t('biller.billing-run-stage.StartedAt') }}:
+                    <span
+                      data-testid="stage-started-at"
+                      class="text-foreground font-medium tabular-nums"
+                    >
+                      {{ formatDateTime(step.startedAt) }}
+                    </span>
+                  </span>
+                }
+                @if (step.finishedAt) {
+                  <span>
+                    {{ t('biller.billing-run-stage.FinishedAt') }}:
+                    <span
+                      data-testid="stage-finished-at"
+                      class="text-foreground font-medium tabular-nums"
+                    >
+                      {{ formatDateTime(step.finishedAt) }}
+                    </span>
+                  </span>
+                }
+              </div>
+            }
           </li>
         }
       </ol>
@@ -131,6 +163,13 @@ export class BillingRunStepperComponent {
   readonly state = input<BillerBillingRunStateEnum | null>(null);
 
   protected readonly stateColors = BILLING_RUN_STATE_COLORS;
+
+  /**
+   * A stage timestamp is an INSTANT, so it is shown in the viewer's own timezone — the same
+   * frame the stage list gives it through `DateCell`, and `@aurora/lib`'s own guidance for
+   * formatting a date outside a table.
+   */
+  protected readonly formatDateTime = formatIsoDateTime;
 
   /** Between the launch and the first counter the screen says the run is starting, never "no data". */
   protected readonly starting = computed(
