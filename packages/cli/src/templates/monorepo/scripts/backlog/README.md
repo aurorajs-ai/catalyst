@@ -425,6 +425,21 @@ corrección"): every retry passes through a human-released `Blocked` (§10), whi
 certain, independent of whether that retry's attempt ever produced a `review.md`. "Tiempo de ciclo" is
 `desconocido` unconditionally — no status-transition timestamp survives anywhere today (§12.2 rule 4).
 
+**`attempts === 0` means the dispatcher never launched this task at all.** The root `CLAUDE.md`'s
+Worktree Gate forces EVERY task onto a `task/T-nn` branch, a supervisada (interactive) session
+included, so step 3/`recomputeParent` close such a task the moment its `task/T-nn` PR merges — the
+exact same path a headless task takes. That absence of any attempt IS a measurement, so the block
+records `Modo: supervisada — desconocido` (the motivo of an interactive session is recorded nowhere
+the dispatcher can read), `Intervenciones humanas: desconocido — tipo: desconocido` (the dispatcher
+has no visibility into a supervisada session's own human steps — a measured `ninguna` would be a
+number nobody actually counted), and `Fuente` points at the merged PR instead of an attempt
+directory that never existed: `PR #<n>` when `MaintenanceGh.prNumber` reads its number, `desconocido`
+when the PR is confirmed to exist (both real call sites only ever reach this with a CONFIRMED merged
+PR) but its number could not be read, `sin evidencia` only for the pure composer's own generic
+"neither an attempt nor a PR" case. If a person already appended their own block to a supervisada
+task's notes by hand, the §12.3 sentinel applies exactly as it does to any other task: the reconciler
+never touches it.
+
 ### Releasing a `Blocked` task
 
 1. Read the comment — it always carries the cause and the open question.

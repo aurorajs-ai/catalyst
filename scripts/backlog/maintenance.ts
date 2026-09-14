@@ -177,6 +177,20 @@ export interface MaintenanceGh {
    * itself — that is the legitimate use of the third state, not an excuse to omit the function.
    */
   mergedState(branch: string): PrMergeState;
+  /**
+   * The branch's PR number, or `null` when `gh` reports no PR at all (or is unavailable/
+   * unauthenticated — the same fail-closed reading `prState`/`isPrMerged` give). T-68's «Registro de
+   * ejecución» block reads this for a task with `attempts === 0` (never dispatched — a supervisada
+   * session closed by step 3/`recomputeParent`, whose Worktree Gate forces it onto the same
+   * `task/T-nn` branch): with no attempt directory to point `Fuente` at, the merged PR is the only
+   * trace left.
+   *
+   * OPTIONAL, same as `prState` — until `dispatch.ts`'s real `gh` collaborator wires it, an unwired
+   * caller here reads exactly like a failed read (see the call site's own handling): the PR is
+   * confirmed to exist (both call sites only ever reach this with a CONFIRMED merged PR), only its
+   * number could not be obtained.
+   */
+  prNumber?(branch: string): number | null;
 }
 
 /**
@@ -496,7 +510,8 @@ export interface RecomputeParentInput {
    * with no way to answer it no longer type-checks, so the only `unknown` this function can ever
    * see is a WIRED collaborator's honest answer to a real `gh` outage, never an omitted function.
    */
-  gh: Pick<MaintenanceGh, 'isPrMerged' | 'mergedState'>;
+  /** `prNumber` (optional, like on `MaintenanceGh` itself) is T-68's addition — see `backlog`'s own JSDoc just below for why. */
+  gh: Pick<MaintenanceGh, 'isPrMerged' | 'mergedState' | 'prNumber'>;
   /**
    * `setStatus` moves the parent; `appendNotes`/`readNotes` are T-68's addition — a parent that
    * reaches `Done` THROUGH this derivation (every child Done, own PR merged) carries the «Registro
@@ -804,10 +819,11 @@ export function buildBoardCommitMessage(transitions: readonly string[]): string 
   ].join('\n');
 }
 
-/** The narrow slice `writeExecutionRecordOnce` needs — satisfied by a full `MaintenanceContext`, and by `RecomputeParentInput`'s own narrowed `backlog`/`fs` once widened below. */
+/** The narrow slice `writeExecutionRecordOnce` needs — satisfied by a full `MaintenanceContext`, and by `RecomputeParentInput`'s own narrowed `backlog`/`fs`/`gh` once widened below. */
 interface ExecutionRecordDeps {
   backlog: Pick<MaintenanceBacklog, 'appendNotes' | 'readNotes' | 'comment'>;
   fs: Pick<MaintenanceFs, 'attemptStreamOutcome' | 'attemptReviewVerdict'>;
+  gh: Pick<MaintenanceGh, 'prNumber'>;
 }
 
 /**
@@ -855,6 +871,17 @@ function writeExecutionRecordOnce(deps: ExecutionRecordDeps, task: Task): void {
     }
     const sourcePath =
       task.attempts > 0 ? `.backlog/.dispatch/${task.id}/intento-${task.attempts}` : null;
+    // Only asked when `attempts === 0` (never dispatched — a supervisada task closed by the SAME
+    // merged-PR path a headless one is) — an ordinary dispatched close has no use for it, so this
+    // skips the extra `gh` round-trip entirely for the common case. Both real call sites (step 3,
+    // `recomputeParent`) only ever reach this with a CONFIRMED merged PR, so a non-number answer
+    // here means "exists, but its number could not be read" — `'read-failed'`, never `null`
+    // (`close.ts`'s own `sourceLine` reads that as `desconocido`, not `sin evidencia`).
+    let prNumber: number | 'read-failed' | undefined;
+    if (task.attempts === 0) {
+      const prNumberResult = deps.gh.prNumber?.(branchFor(task.id)) ?? null;
+      prNumber = typeof prNumberResult === 'number' ? prNumberResult : 'read-failed';
+    }
     deps.backlog.appendNotes(
       task.id,
       buildExecutionRecordBlock({
@@ -863,6 +890,7 @@ function writeExecutionRecordOnce(deps: ExecutionRecordDeps, task: Task): void {
         attemptOutcomes,
         reviewVerdicts,
         sourcePath,
+        prNumber,
       }),
     );
   } catch (error) {
@@ -942,7 +970,7 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
   // already asked it for the SAME branch this same pass.
   const prMergedCache = new Map<string, boolean>();
   const mergeStateCache = new Map<string, PrMergeState>();
-  const gh: Pick<MaintenanceGh, 'isPrMerged' | 'mergedState'> = {
+  const gh: Pick<MaintenanceGh, 'isPrMerged' | 'mergedState' | 'prNumber'> = {
     isPrMerged: (branch) => {
       const cached = prMergedCache.get(branch);
       if (cached !== undefined) {
@@ -961,6 +989,10 @@ export function runMaintenance(ctx: MaintenanceContext): MaintenanceResult {
       mergeStateCache.set(branch, state);
       return state;
     },
+    // Uncached, unlike the two above: `writeExecutionRecordOnce` is the ONLY caller, at most once
+    // per parent per pass (a supervisada parent, `attempts === 0`), so memoizing it would add a map
+    // this pass almost never fills.
+    prNumber: (branch) => ctx.gh.prNumber?.(branch) ?? null,
   };
 
   const tasksById: Record<string, Task> = Object.fromEntries(

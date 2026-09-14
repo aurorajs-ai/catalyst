@@ -47,7 +47,8 @@ metadata:
 - Planning a PRD: a request larger than one change, decomposed into pieces.
 - Creating subtasks under a decomposed Complex task.
 - Releasing a `Blocked` task after answering its question.
-- Closing a task: the «Registro de ejecución» block goes into its notes at the `Done` transition.
+- Closing a task: the «Registro de ejecución» block goes into its notes — written by the orchestrator
+  when it opens the PR (supervisada), or by the reconciler when the PR merges (headless). Section 12.
 
 Two worker-facing files live beside this one, both passed by the dispatcher via
 `--append-system-prompt-file`, and neither is for the orchestrator that creates tasks:
@@ -588,8 +589,8 @@ compares it against that snapshot before trusting anything else — a mismatch d
 
 ## 12. The «Registro de ejecución» block at close
 
-Every task carries, in its notes, a fixed-field record of HOW its execution went, appended when it
-moves to `Done`. The purpose is not narrative. Phase 0 of the supervisor PRD (`.backlog/docs/doc-6`)
+Every task carries, in its notes, a fixed-field record of HOW its execution went, present by the time
+it moves to `Done`. The purpose is not narrative. Phase 0 of the supervisor PRD (`.backlog/docs/doc-6`)
 AGGREGATES these records to derive the headless/supervisada rule, so every field is written to be
 counted, not to be read.
 
@@ -597,8 +598,8 @@ The block is IDENTICAL on both paths — only the author changes:
 
 | Path | Who writes it | Where the data comes from |
 | --- | --- | --- |
-| headless | the dispatcher's close (`scripts/backlog/close.ts`) | `.backlog/.dispatch/<id>/intento-N` and the PR |
-| supervisada | the orchestrator, at the `Done` transition | the session itself and the PR |
+| headless | the reconciler's maintenance pass (`scripts/backlog/maintenance.ts`), at the `Done` transition it makes when the PR merges | `.backlog/.dispatch/<id>/intento-N` and the PR |
+| supervisada | the orchestrator, when it opens the PR — before the merge | the session itself and the PR |
 
 ### 12.1 The template
 
@@ -648,12 +649,34 @@ board. Copy it verbatim — the PRD's §6 holds the same template, and the two m
 
 ### 12.3 How it is written
 
-The block goes in with `--append-notes` at the `Done` transition — notes stay open after the scope
-freeze of section 11, so this is the one field the close may still write.
+The block goes in with `--append-notes` — notes stay open after the scope freeze of section 11, so
+this is the one field a task may still receive while `Queued`, `In Progress` or `Done`.
 
-The `## Registro de ejecución` heading is the sentinel: it is written ONCE per task. A maintenance
-pass that finds the heading already present leaves the notes alone rather than appending a second
-copy.
+**Nobody moves a task to `Done` by hand.** On BOTH paths the reconciler makes that transition when
+the `task/T-nn` PR merges (`maintenance.ts` step 3; `recomputeParent` for a parent). That decides
+when each author writes:
+
+- **headless** — the reconciler composes the block from the attempt directories and appends it
+  immediately BEFORE the `Done` transition. A failed write never blocks the transition; it leaves one
+  comment on the task instead, and a person fills the block in by hand from the template above.
+- **supervisada** — the orchestrator appends the block when it opens the PR, the last moment it still
+  owns the task, and updates the `Arreglos posteriores al merge` line if a later PR references the
+  task. Do NOT pass `-s Done`: the merge moves the task.
+
+The `## Registro de ejecución` heading, on a line of its own inside the notes section, is the
+sentinel: the block is written ONCE per task. A pass that finds the heading leaves the notes alone,
+so an orchestrator's block always wins over the reconciler's.
+
+**The reconciler's fallback for a supervisada task.** If the orchestrator's block is missing at
+merge, the reconciler writes one anyway. It measures one fact: `attempts === 0`, meaning the
+dispatcher never launched the task. That block reads `Modo: supervisada — desconocido`,
+`Intervenciones humanas: desconocido — tipo: desconocido`, `Fuente: PR #nnn`, and `desconocido` in
+every field only the session could know. It is countable but nearly empty — Phase 0 needs the
+orchestrator's own block, so write it.
+
+**Known limit.** A task dispatched at least once and then finished in session has `attempts > 0`,
+so the reconciler's fallback records it as `headless`. The orchestrator that finishes it MUST write
+its own block, which the sentinel then preserves.
 
 ## Commands
 
@@ -711,9 +734,10 @@ for f in .backlog/tasks/*.md; do grep -q '^milestone:' "$f" || grep -m1 '^id:' "
 backlog task view T-42 --plain
 backlog task edit T-42 --comment "Corrected tier to Medium per the worker's proposal." -s Queued
 
-# Close a task: append the «Registro de ejecución» block (section 12) in the SAME edit that
-# moves it to Done, so no close can forget it. Quoted heredoc: the block has backticks and «».
-backlog task edit T-42 -s Done --append-notes "$(cat <<'REGISTRO'
+# Supervisada close: append the «Registro de ejecución» block (section 12) when the PR opens.
+# No -s Done: the reconciler moves the task when the PR merges. Quoted heredoc: the block has
+# backticks and «».
+backlog task edit T-42 --append-notes "$(cat <<'REGISTRO'
 ## Registro de ejecución
 
 - **Modo:** supervisada — toca `.claude/`, que ningún carril del despachador puede escribir
