@@ -146,7 +146,9 @@
     "Charge": "Charge",
     "ChargeDetails": "Charge details",
     "ChargeDetailsDescription": "Fill in the charge information.",
-    "NoChargesFound": "No charges found."
+    "NoChargesFound": "No charges found.",
+    "Identification": "Identification",
+    "Detail": "Detail"
   },
   "billing-run": {
     "RowId": "Row ID",

@@ -41,7 +41,8 @@ import {
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
-        <hlm-field class="col-span-12 md:col-span-4">
+        <h4 class="col-span-full text-sm font-semibold">{{ t('biller.charge.Identification') }}</h4>
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('biller.charge.CustomerId') }}
             <span
@@ -66,7 +67,7 @@ import {
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('biller.charge.DeviceId') }}
           </label>
@@ -84,6 +85,8 @@ import {
           }
         </hlm-field>
 
+        <hlm-field-separator class="col-span-full" />
+        <h4 class="col-span-full text-sm font-semibold">{{ t('biller.charge.Detail') }}</h4>
         <hlm-field class="col-span-12 md:col-span-12">
           <label hlmFieldLabel>
             {{ t('biller.charge.Concept') }}
@@ -106,7 +109,7 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('biller.charge.Amount') }}
             <span
@@ -130,7 +133,7 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-8">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('biller.charge.ChargedAt') }}
             <span
