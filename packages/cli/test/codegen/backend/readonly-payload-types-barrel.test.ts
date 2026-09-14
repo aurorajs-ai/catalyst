@@ -33,7 +33,7 @@ const READONLY_SCHEMA: ModuleDefinitionSchema = {
       enumOptions: ['PENDING', 'DONE'],
       name: 'status',
       nullable: false,
-      readonly: true,
+      readOnly: true,
       type: 'enum',
     },
   ],

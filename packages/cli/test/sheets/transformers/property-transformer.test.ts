@@ -4,6 +4,7 @@ import type { AuroraProperty, SheetPropertyRow } from '../../../src/sheets/domai
 
 import { CHECKMARK, PROPERTY_HEADERS } from '../../../src/sheets/domain/types.js';
 import {
+  normalizeDeprecatedReadonlyKey,
   propertiesToSheetValues,
   propertyToSheetRow,
   sheetRowToProperty,
@@ -29,10 +30,10 @@ describe('property-transformer', () => {
       }
     });
 
-    it('writes readonly and unsigned as checkmarks', () => {
+    it('writes readOnly and unsigned as checkmarks', () => {
       const row = propertyToSheetRow({
         name: 'code',
-        readonly: true,
+        readOnly: true,
         type: 'varchar',
         unsigned: true,
       });
@@ -69,7 +70,7 @@ describe('property-transformer', () => {
           unsigned: CHECKMARK,
         }),
       );
-      expect(prop.readonly).to.equal(true);
+      expect(prop.readOnly).to.equal(true);
       expect(prop.unsigned).to.equal(true);
       expect(prop.indexName).to.equal('production_order_code_uq');
       expect(prop.indexFields).to.deep.equal(['tenantId', 'code']);
@@ -77,10 +78,32 @@ describe('property-transformer', () => {
 
     it('omits the four keys when the cells are empty', () => {
       const prop = sheetRowToProperty(makeRow({ name: 'code', type: 'varchar' }));
-      expect(prop.readonly).to.equal(undefined);
+      expect(prop.readOnly).to.equal(undefined);
       expect(prop.unsigned).to.equal(undefined);
       expect(prop.indexName).to.equal(undefined);
       expect(prop.indexFields).to.equal(undefined);
+    });
+
+    it('writes createOnly as a checkmark', () => {
+      const row = propertyToSheetRow({ createOnly: true, name: 'code', type: 'varchar' });
+      expect(row.createOnly).to.equal(CHECKMARK);
+    });
+
+    it('leaves createOnly empty when absent', () => {
+      const row = propertyToSheetRow({ name: 'code', type: 'varchar' });
+      expect(row.createOnly).to.equal('');
+    });
+
+    it('reads createOnly back from a row', () => {
+      const prop = sheetRowToProperty(
+        makeRow({ createOnly: CHECKMARK, name: 'code', type: 'varchar' }),
+      );
+      expect(prop.createOnly).to.equal(true);
+    });
+
+    it('omits createOnly when the cell is empty', () => {
+      const prop = sheetRowToProperty(makeRow({ name: 'code', type: 'varchar' }));
+      expect(prop.createOnly).to.equal(undefined);
     });
 
     // An array of enums needs no column of its own: `type` says array, `subtype`
@@ -301,12 +324,12 @@ describe('property-transformer', () => {
         indexName: 'production_order_code_uq',
         name: 'code',
         nullable: false,
-        readonly: true,
+        readOnly: true,
         type: 'varchar',
         unsigned: true,
       };
       const back = sheetRowToProperty(propertyToSheetRow(prop));
-      expect(back.readonly).to.equal(true);
+      expect(back.readOnly).to.equal(true);
       expect(back.unsigned).to.equal(true);
       expect(back.indexName).to.equal(prop.indexName);
       expect(back.indexFields).to.deep.equal(prop.indexFields);
@@ -637,6 +660,142 @@ describe('property-transformer', () => {
     it('returns empty array when less than 2 rows', () => {
       expect(sheetValuesToProperties([])).to.have.length(0);
       expect(sheetValuesToProperties([['name', 'type']])).to.have.length(0);
+    });
+  });
+
+  describe('normalizeDeprecatedReadonlyKey (add-create-only-property-semantics)', () => {
+    // The sheets sync parses YAML directly with `jsYaml.load` and never calls
+    // `loadSchema`, so a raw property object here can still carry the
+    // deprecated `readonly` key even though `AuroraProperty` only declares
+    // `readOnly` — this is the boundary that normalizes it before anything
+    // else (propertyToSheetRow, mergeProperties) reads the property.
+    it('moves a property-only "readonly" key to the canonical "readOnly" and deletes the legacy one', () => {
+      const properties = [
+        { name: 'code', readonly: true, type: 'varchar' } as unknown as AuroraProperty,
+      ];
+
+      normalizeDeprecatedReadonlyKey(properties);
+
+      expect(properties[0].readOnly).to.equal(true);
+      expect((properties[0] as unknown as Record<string, unknown>).readonly).to.equal(undefined);
+    });
+
+    it('leaves a property already using the canonical "readOnly" key untouched', () => {
+      const properties: AuroraProperty[] = [
+        { name: 'code', readOnly: true, type: 'varchar' },
+      ];
+
+      normalizeDeprecatedReadonlyKey(properties);
+
+      expect(properties[0].readOnly).to.equal(true);
+    });
+
+    it('leaves a property with neither key untouched', () => {
+      const properties: AuroraProperty[] = [{ name: 'code', type: 'varchar' }];
+
+      normalizeDeprecatedReadonlyKey(properties);
+
+      expect(properties[0].readOnly).to.equal(undefined);
+    });
+
+    it('is a no-op when called with no properties (a schema with no aggregateProperties)', () => {
+      expect(() => normalizeDeprecatedReadonlyKey()).to.not.throw();
+    });
+
+    // A property declaring BOTH spellings with disagreeing values
+    // must fail CLOSED — the STRICTER (true) value wins, same as the
+    // runtime's own `sanitizeRecord` ("Effective readOnly value" comment,
+    // `sanitize-record.function.ts`). Letting the canonical key win
+    // unconditionally would silently drop a write guard the
+    // author declared under the deprecated spelling.
+    it('fails closed when BOTH spellings disagree: "readOnly: false" + "readonly: true" resolves to true (the stricter value)', () => {
+      const properties = [
+        {
+          name: 'code',
+          readOnly: false,
+          readonly: true,
+          type: 'varchar',
+        } as unknown as AuroraProperty,
+      ];
+
+      normalizeDeprecatedReadonlyKey(properties);
+
+      expect(properties[0].readOnly).to.equal(true);
+      expect((properties[0] as unknown as Record<string, unknown>).readonly).to.equal(undefined);
+    });
+
+    it('fails closed the other way too: "readOnly: true" + "readonly: false" still resolves to true', () => {
+      const properties = [
+        {
+          name: 'code',
+          readOnly: true,
+          readonly: false,
+          type: 'varchar',
+        } as unknown as AuroraProperty,
+      ];
+
+      normalizeDeprecatedReadonlyKey(properties);
+
+      expect(properties[0].readOnly).to.equal(true);
+    });
+
+    // PUSH direction: without normalization, propertyToSheetRow only reads
+    // `property.readOnly`, so a property still declared `readonly: true`
+    // would render an EMPTY (unchecked) cell — reporting a read-only field as
+    // writable, with no warning anywhere.
+    it('push composition: after normalizing, propertyToSheetRow renders a checkmark for a property declared with the deprecated key', () => {
+      const properties = [
+        { name: 'code', readonly: true, type: 'varchar' } as unknown as AuroraProperty,
+      ];
+
+      normalizeDeprecatedReadonlyKey(properties);
+      const row = propertyToSheetRow(properties[0]);
+
+      expect(row.readonly).to.equal(CHECKMARK);
+    });
+
+    // PUSH direction, PIVOT property: a many-to-many property's pivot is its
+    // own generated module — without recursing into
+    // `relationship.pivot.aggregateProperties`, a pivot property still
+    // spelled `readonly: true` renders an EMPTY (unchecked) cell, reporting a
+    // frozen pivot column as writable.
+    it('recurses into a many-to-many pivot and normalizes a legacy-spelled pivot property', () => {
+      const properties = [
+        {
+          name: 'tags',
+          relationship: {
+            aggregateName: 'Tag',
+            modulePath: 'common/tag',
+            pivot: {
+              aggregateName: 'IamUserTag',
+              aggregateProperties: [
+                { name: 'id', type: 'id' },
+                {
+                  name: 'assignedBy',
+                  readonly: true,
+                  type: 'varchar',
+                } as unknown as AuroraProperty,
+              ],
+              boundedContextName: 'iam',
+              moduleName: 'userTag',
+              moduleNames: 'usersTag',
+            },
+            type: 'many-to-many',
+          },
+          type: 'relationship',
+        } as unknown as AuroraProperty,
+      ];
+
+      normalizeDeprecatedReadonlyKey(properties);
+
+      const pivotProperty = properties[0].relationship!.pivot!.aggregateProperties[1];
+      expect(pivotProperty.readOnly).to.equal(true);
+      expect((pivotProperty as unknown as Record<string, unknown>).readonly).to.equal(
+        undefined,
+      );
+
+      const row = propertyToSheetRow(pivotProperty);
+      expect(row.readonly).to.equal(CHECKMARK);
     });
   });
 });

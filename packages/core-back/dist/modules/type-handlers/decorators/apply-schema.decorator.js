@@ -16,9 +16,13 @@ const sanitize_decorator_1 = require("./sanitize.decorator");
  * async main(otherArg, payload, meta?) { }
  */
 function ApplySchema(schemaOrOptions) {
-    const { schema, payloadIndex } = Array.isArray(schemaOrOptions)
-        ? { schema: schemaOrOptions, payloadIndex: 0 }
-        : { schema: schemaOrOptions.schema, payloadIndex: schemaOrOptions.payloadIndex ?? 0 };
-    return (0, common_1.applyDecorators)((0, format_decorator_1.Format)(schema), (0, sanitize_decorator_1.Sanitize)({ schema, payloadIndex }));
+    const { schema, payloadIndex, operation } = Array.isArray(schemaOrOptions)
+        ? { schema: schemaOrOptions, payloadIndex: 0, operation: undefined }
+        : {
+            schema: schemaOrOptions.schema,
+            payloadIndex: schemaOrOptions.payloadIndex ?? 0,
+            operation: schemaOrOptions.operation,
+        };
+    return (0, common_1.applyDecorators)((0, format_decorator_1.Format)(schema), (0, sanitize_decorator_1.Sanitize)({ schema, payloadIndex, operation }));
 }
 //# sourceMappingURL=apply-schema.decorator.js.map

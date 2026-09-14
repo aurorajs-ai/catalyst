@@ -48,6 +48,7 @@ function makeEmptySheetRow(overrides?: Partial<SheetPropertyRow>): SheetProperty
     'arrayOptions.maxLength': '',
     'arrayOptions.type': '',
     autoIncrement: '',
+    createOnly: '',
     decimals: '',
     defaultValue: '',
     description: '',

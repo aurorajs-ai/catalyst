@@ -233,6 +233,13 @@ describe('frontend codegen — i18n-aware detail shell (increment 2, point 2)', 
         'protected readonly editLang = computed<string>(() => this.translationLangIso6392() ?? environment.lang.base);',
       );
       expect(out).to.include('[editLang]="editLang()"');
+      // view-frame.eta (non-tabbed) forwards effectiveMode as [transportMode]
+      // to the dumb form leaf, so the createOnly payload-omission gate inside
+      // the form uses the TRANSPORT mode, not the route mode — the only
+      // assertion in the suite that reads the FRAME's output rather than the
+      // form component's own source (nothing previously
+      // guarded this binding, so deleting it would stay green).
+      expect(out).to.include('[transportMode]="effectiveMode()"');
     });
 
     /* new/:id/:langId (create the translation of an EXISTING row) must UPDATE
@@ -243,19 +250,26 @@ describe('frontend codegen — i18n-aware detail shell (increment 2, point 2)', 
        user's point of view, even though it travels over the wire as an
        update. Keying the verb off effectiveMode was itself a bug (adversarial
        review finding 3): it toasted "Saved" instead of "Created" for the
-       very first translation. */
+       very first translation.
+
+       `effectiveMode` is now a class-level computed signal
+       (add-create-only-property-semantics) instead of a local const inside
+       onSave: it is also forwarded to the form as `[transportMode]` (see
+       view-frame.eta), so the createOnly payload-omission gate inside the
+       form travels correctly even when the ROUTE mode ('new') diverges from
+       the TRANSPORT mode ('edit') on this exact route. */
     it('routes a new-translation-of-an-existing-row save through UPDATE (effectiveMode), but keys the toast verb off mode()', () => {
       const out = render(TEMPLATE_DETAIL, buildTemplateData(I18N_SCHEMA));
 
       expect(out).to.include(
-        "const effectiveMode = this.mode() === 'new' && this.translationLangIso6392() !== null ? 'edit' : this.mode();",
+        "protected readonly effectiveMode = computed<'new' | 'edit'>(() =>\n    this.mode() === 'new' && this.translationLangIso6392() !== null ? 'edit' : this.mode(),\n  );",
       );
-      expect(out).to.include('await this.shell.save(value, effectiveMode);');
+      expect(out).to.include('await this.shell.save(value, this.effectiveMode());');
       // The verb reads this.mode(), NEVER effectiveMode.
       expect(out).to.include(
         "const verb = this.mode() === 'new' ? 'Created.M' : 'Saved.M';",
       );
-      expect(out).to.not.include("effectiveMode === 'new'");
+      expect(out).to.not.include("effectiveMode() === 'new'");
 
       const diagnostics = typecheckRenderedFrontend({
         fileName: '/features/label-detail.component.ts',

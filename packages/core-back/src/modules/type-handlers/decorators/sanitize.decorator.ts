@@ -1,10 +1,17 @@
 import { HandlerMeta } from '../../../domain';
-import { sanitizeRecord } from '../functions/sanitize-record.function';
+import { SanitizeOperation, sanitizeRecord } from '../functions/sanitize-record.function';
 import { FieldSchema } from '../shared/type-handler.types';
 
 export interface SanitizeOptions {
   schema: FieldSchema[];
   payloadIndex?: number;
+  /**
+   * Which write operation the decorated handler performs
+   * (add-create-only-property-semantics). ADDITIVE and optional — omitting
+   * it is indistinguishable from `'create'`, so no already-generated module
+   * changes behavior. Only the object form accepts it.
+   */
+  operation?: SanitizeOperation;
 }
 
 /**
@@ -25,11 +32,12 @@ export interface SanitizeOptions {
  * async main(otherArg, payload, meta?) { }
  */
 export function Sanitize(schemaOrOptions: FieldSchema[] | SanitizeOptions): MethodDecorator {
-  const { schema, payloadIndex } = Array.isArray(schemaOrOptions)
-    ? { schema: schemaOrOptions, payloadIndex: 0 }
+  const { schema, payloadIndex, operation } = Array.isArray(schemaOrOptions)
+    ? { schema: schemaOrOptions, payloadIndex: 0, operation: undefined }
     : {
         schema: schemaOrOptions.schema,
         payloadIndex: schemaOrOptions.payloadIndex ?? 0,
+        operation: schemaOrOptions.operation,
       };
 
   return function (_target: object, _propertyKey: string | symbol, descriptor: PropertyDescriptor) {
@@ -50,13 +58,23 @@ export function Sanitize(schemaOrOptions: FieldSchema[] | SanitizeOptions): Meth
       // downstream repository's `aggregates.map(...)`.
       if (Array.isArray(payload)) {
         args[payloadIndex] = payload.map((item) =>
-          sanitizeRecord(item as Record<string, unknown>, schema, meta?.timezone),
+          sanitizeRecord(
+            item as Record<string, unknown>,
+            schema,
+            meta?.timezone,
+            undefined,
+            undefined,
+            operation,
+          ),
         );
       } else {
         args[payloadIndex] = sanitizeRecord(
           payload as Record<string, unknown>,
           schema,
           meta?.timezone,
+          undefined,
+          undefined,
+          operation,
         );
       }
 

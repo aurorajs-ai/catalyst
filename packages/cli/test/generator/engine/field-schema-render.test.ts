@@ -16,6 +16,22 @@ const TEMPLATE = path.join(
   '__bounded_context_name__-__module_name__.field-schema.ts.eta',
 );
 
+/**
+ * Slices exactly ONE field-schema entry by name, from its opening `{` to its
+ * closing `},` — never `[\s\S]*?` against the WHOLE rendered file, which
+ * crosses entry boundaries and only "passes" because the fixture happens to
+ * put the property under test last (a real defect that dropped the flag on
+ * every entry BUT the last one would slip through undetected).
+ */
+function extractFieldSchemaEntry(output: string, name: string): string {
+  const match = output.match(new RegExp(`\\{\\n\\s*name: '${name}',[\\s\\S]*?\\n\\s*\\},`));
+  if (!match) {
+    throw new Error(`Field schema entry "${name}" not found in rendered output`);
+  }
+
+  return match[0];
+}
+
 describe('field-schema .eta render', () => {
   it('emits scalar-only output for an aggregate without relationships', () => {
     const output = render(TEMPLATE, {
@@ -46,7 +62,7 @@ describe('field-schema .eta render', () => {
     expect(output).to.not.include("type: 'relation'");
   });
 
-  it('emits readonly: true in the entry of a property declaring the flag (non-editable-field-codegen)', () => {
+  it('emits readOnly: true in the entry of a property declaring the flag (non-editable-field-codegen, canonical spelling since add-create-only-property-semantics)', () => {
     const output = render(TEMPLATE, {
       schema: {
         aggregateName: 'ProductionPlanningProductionOrderHeader',
@@ -56,7 +72,7 @@ describe('field-schema .eta render', () => {
             enumOptions: ['PENDING', 'DONE'],
             name: 'status',
             nullable: false,
-            readonly: true,
+            readOnly: true,
             type: 'enum',
           },
         ],
@@ -65,10 +81,11 @@ describe('field-schema .eta render', () => {
       },
     });
 
-    expect(output).to.match(/name: 'status',[\s\S]*?readonly: true,/);
+    expect(output).to.match(/name: 'status',[\s\S]*?readOnly: true,/);
+    expect(output).to.not.include('readonly:');
   });
 
-  it('does not emit a readonly key for a property without the flag', () => {
+  it('does not emit a readOnly key for a property without the flag', () => {
     const output = render(TEMPLATE, {
       schema: {
         aggregateName: 'IamTag',
@@ -80,7 +97,73 @@ describe('field-schema .eta render', () => {
       },
     });
 
+    expect(output).to.not.include('readOnly:');
     expect(output).to.not.include('readonly:');
+  });
+
+  it('emits createOnly: true in the entry of a property declaring the flag (add-create-only-property-semantics)', () => {
+    const output = render(TEMPLATE, {
+      schema: {
+        aggregateName: 'ProductionPlanningProductionOrderHeader',
+        aggregateProperties: [
+          { maxLength: 36, name: 'id', nullable: false, type: 'id' },
+          { createOnly: true, length: 36, name: 'code', nullable: false, type: 'varchar' },
+        ],
+        boundedContextName: 'production-planning',
+        moduleName: 'production-order-header',
+      },
+    });
+
+    const codeEntry = extractFieldSchemaEntry(output, 'code');
+    expect(codeEntry).to.include('createOnly: true,');
+  });
+
+  it('does not emit a createOnly key for a property without the flag', () => {
+    const output = render(TEMPLATE, {
+      schema: {
+        aggregateName: 'IamTag',
+        aggregateProperties: [
+          { maxLength: 64, name: 'name', nullable: false, type: 'varchar' },
+        ],
+        boundedContextName: 'iam',
+        moduleName: 'tag',
+      },
+    });
+
+    expect(output).to.not.include('createOnly:');
+  });
+
+  it('emits createOnly: true on the scalar FK entry (shape 1) but never on its sibling relation entry', () => {
+    const output = render(TEMPLATE, {
+      schema: {
+        aggregateName: 'OAuthAccessToken',
+        aggregateProperties: [
+          { maxLength: 36, name: 'id', nullable: false, type: 'id' },
+          {
+            createOnly: true,
+            name: 'clientId',
+            nullable: false,
+            relationship: {
+              aggregateName: 'OAuthClient',
+              avoidConstraint: true,
+              field: 'client',
+              modulePath: 'o-auth/client',
+              type: 'many-to-one',
+            },
+            type: 'id',
+          },
+        ],
+        boundedContextName: 'o-auth',
+        moduleName: 'access-token',
+      },
+    });
+
+    const clientIdEntry = extractFieldSchemaEntry(output, 'clientId');
+    expect(clientIdEntry).to.include('createOnly: true,');
+    const relationEntryMatch = output.match(/name: 'client',[\s\S]*?\},/);
+    expect(relationEntryMatch, 'relation entry must be present').to.not.be.null;
+    expect(relationEntryMatch![0]).to.not.include('createOnly');
+    expect(relationEntryMatch![0]).to.not.include('readOnly');
   });
 
   it('emits dual entries for shape 1 many-to-one with the target module domain sub-barrel import', () => {

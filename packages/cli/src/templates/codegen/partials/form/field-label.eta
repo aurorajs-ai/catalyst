@@ -2,12 +2,15 @@
   // Centralized label emission for Family A form-field partials.
   //
   // Required-field rule (mirrors property-validators.ts::getValidators):
-  //   property.nullable === false && property.type !== 'boolean' && !property.readonly
+  //   property.nullable === false && property.type !== 'boolean' && !property.readOnly
   //   -> the label receives a styled asterisk suffix.
   //
-  // The readonly term (non-editable-field-codegen): a readonly property is
-  // filtered out of the form field set upstream and never reaches this
-  // partial in practice. The predicate is also replicated in
+  // The readOnly term (non-editable-field-codegen, renamed by
+  // add-create-only-property-semantics): a readOnly property is filtered out
+  // of the form field set upstream and never reaches this partial in
+  // practice. A createOnly property, in contrast, DOES reach this partial —
+  // it is genuinely required at create time, so the predicate is
+  // deliberately NOT extended with it. The predicate is also replicated in
   // property-validators.ts and in each partial that emits aria-required (11
   // sites total); as of this change only the aria-required copy in
   // enum-field.eta carries the term -- the other 10 do not yet (tracked
@@ -26,7 +29,7 @@
   //
   // Boolean fields (rendered as <hlm-switch>) are exempt — boolean-field.eta
   // keeps its own label and does NOT include this partial.
-  const isRequired = it.property.nullable === false && it.property.type !== 'boolean' && !it.property.readonly;
+  const isRequired = it.property.nullable === false && it.property.type !== 'boolean' && !it.property.readOnly;
 -%>
 <label hlmFieldLabel>
   {{ t('<%= it.propLabel %>') }}<% if (isRequired) { %><span aria-hidden="true" class="text-muted-foreground/70 align-top text-xs">*</span><% } %>

@@ -34,6 +34,12 @@
     );
   }
   const embedFkField = ownFkProp.name;
+  // createOnly (add-create-only-property-semantics): the parent FK
+  // is injected into the payload below in every mode. A `createOnly` FK must
+  // NOT be sent on an update transport — same "omit the key entirely" rule
+  // every other createOnly field follows. Decided at codegen time so a
+  // module whose FK is not createOnly emits the exact same code as before.
+  const embedFkIsCreateOnly = ownFkProp.createOnly === true;
   // Modified schema-view for downstream filters and form-body inclusion:
   // exclude the FK property so it never renders or enters the FormGroup.
   const embedAggregateProperties = (it.schema.aggregateProperties || []).filter(
@@ -187,6 +193,16 @@
       .flatMap((property) => it.validators.getSignalFormValidatorNames(property))
   )].sort();
   const signalsImports = ['form', 'FormField', 'submit', ...signalFormValidatorNames];
+  // createOnly (add-create-only-property-semantics): same rationale as the
+  // standalone form — disable the control in edit mode via disabled(),
+  // never a read-only marker. Checking the plain `formGroupFields` (not the
+  // isAllowProperty-filtered set `emittedFields` computes below) is safe
+  // here: the loader refuses `createOnly` on every `type: 'relationship'`
+  // property (`schema-loader.ts`), so a createOnly field can only
+  // be a plain scalar or a many-to-one FK's scalar entry, and the allow
+  // gate never excludes either of those — it has nothing left to filter out.
+  const hasCreateOnlyFormFields = it.filters.hasCreateOnlyProperties(formGroupFields);
+  if (hasCreateOnlyFormFields) signalsImports.push('disabled');
 
   const auroraImports = [];
   if (hasNonBooleanField) auroraImports.push('ValidationMessagePipe');
@@ -298,6 +314,13 @@ export class <%= modPascal %>FormEmbedComponent {
   // inputs
   readonly initial = input<<%= aggregate %> | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
+  // createOnly (add-create-only-property-semantics): same rationale as the
+  // standalone form (see __module_name__-form.component.ts.eta) — `mode`
+  // stays the ROUTE/presentation mode, `transportMode` is the mode this
+  // save actually travels as when the two diverge. Optional and always
+  // declared (like `mode`): falls back to `mode()` wherever the caller has
+  // nothing different to report.
+  readonly transportMode = input<'new' | 'edit'>();
   readonly parentValue = input.required<string>();
 <% if (isEmbeddedI18n) { -%>
   // Embedded stores the full per-locale map on the row and the backend
@@ -361,6 +384,12 @@ export class <%= modPascal %>FormEmbedComponent {
     });
   const hasAnyValidator = emittedFields.some((f) => f.validators.length > 0);
 
+  // createOnly (add-create-only-property-semantics): stays in the model in
+  // BOTH modes; only the disabled state of the control and the emitted
+  // payload differ by mode.
+  const createOnlyFields = emittedFields.filter((f) => f.property.createOnly === true);
+  const hasCreateOnlyFields = createOnlyFields.length > 0;
+
   // Embedded i18n fields — same rationale as the main form template: the
   // model keeps the SCALAR control name as the editable field, but its
   // initial value and its submit payload are sliced from / merged into the
@@ -407,12 +436,15 @@ export class <%= modPascal %>FormEmbedComponent {
     };
   });
 
-<% if (hasAnyValidator) { -%>
+<% if (hasAnyValidator || hasCreateOnlyFields) { -%>
   readonly signalForm = form(this.model, (path) => {
 <% for (const f of emittedFields) { -%>
 <% for (const validator of f.validators) { -%>
     <%= validator %>;
 <% } -%>
+<% } -%>
+<% for (const f of createOnlyFields) { -%>
+    disabled(path.<%= f.name %>, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });
 <% } -%>
   });
 <% } else { -%>
@@ -453,11 +485,55 @@ export class <%= modPascal %>FormEmbedComponent {
       }
 <% } -%>
 <% } -%>
-      const payload = { ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>, <%= embedFkField %>: this.parentValue() } as unknown as <%= aggregate %>;
+
+<%_
+  // createOnly (add-create-only-property-semantics): omit the key entirely
+  // in edit mode, never null/undefined it. Never ALSO embedded-i18n: the
+  // loader refuses `isI18n` + `createOnly` unconditionally (schema-loader.ts),
+  // so `createOnlyFields` and `embeddedI18nFields` are disjoint by
+  // construction — no separate "non-i18n" filter is needed to avoid a
+  // duplicate binding against `rest`.
+_%>
+<% if (hasCreateOnlyFields) { -%>
+      const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = rest;
+      const payload = {
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : rest),
+        <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
+<% if (embedFkIsCreateOnly) { -%>
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }),
+<% } else { -%>
+        <%= embedFkField %>: this.parentValue(),
+<% } -%>
+      } as unknown as <%= aggregate %>;
       this.save.emit(payload);
 <% } else { -%>
-      const payload = { ...this.model(), <%= embedFkField %>: this.parentValue() } as unknown as <%= aggregate %>;
+<% if (embedFkIsCreateOnly) { -%>
+      const payload = { ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>, ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }) } as unknown as <%= aggregate %>;
+<% } else { -%>
+      const payload = { ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>, <%= embedFkField %>: this.parentValue() } as unknown as <%= aggregate %>;
+<% } -%>
       this.save.emit(payload);
+<% } -%>
+<% } else { -%>
+<% if (hasCreateOnlyFields) { -%>
+      const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = this.model();
+      const payload = {
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()),
+<% if (embedFkIsCreateOnly) { -%>
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }),
+<% } else { -%>
+        <%= embedFkField %>: this.parentValue(),
+<% } -%>
+      } as unknown as <%= aggregate %>;
+      this.save.emit(payload);
+<% } else { -%>
+<% if (embedFkIsCreateOnly) { -%>
+      const payload = { ...this.model(), ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }) } as unknown as <%= aggregate %>;
+<% } else { -%>
+      const payload = { ...this.model(), <%= embedFkField %>: this.parentValue() } as unknown as <%= aggregate %>;
+<% } -%>
+      this.save.emit(payload);
+<% } -%>
 <% } -%>
     });
 <% if (useFormTabs) { -%>
