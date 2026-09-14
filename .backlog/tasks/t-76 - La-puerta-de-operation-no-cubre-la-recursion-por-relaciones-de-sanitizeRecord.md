@@ -1,10 +1,10 @@
 ---
 id: T-76
 title: La puerta de operation no cubre la recursion por relaciones de sanitizeRecord
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-13 23:33'
-updated_date: '2026-09-14 13:32'
+updated_date: '2026-09-14 13:34'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -44,7 +44,7 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Los cinco pasos de la puerta CUARTA estan presentados y hay consentimiento humano explicito registrado ANTES de tocar codigo
-- [ ] #2 Esta escrito si el alcance correcto es recorrer los esquemas relacionados en generacion, o acotar la garantia al agregado propio, con el porque
+- [x] #2 Esta escrito si el alcance correcto es recorrer los esquemas relacionados en generacion, o acotar la garantia al agregado propio, con el porque
 - [ ] #3 Un agregado cuya relacion declara una propiedad createOnly produce el comportamiento decidido, cubierto por un test que falla si se rompe
 - [ ] #4 Esta documentado el alcance de la garantia donde el proximo lector lo busca
 <!-- AC:END -->
@@ -110,4 +110,52 @@ OPCION A - Recorrer los esquemas relacionados en generacion. hasCreateOnlyProper
 OPCION B - Acotar la garantia al agregado propio. No se toca codigo; se documenta que la garantia es local. Deja el hueco abierto en REST y en los llamantes internos. Barato, pero la garantia sigue sin casar con lo que el runtime hace.
 
 OPCION C (RECOMENDADA) - Emitir operation 'update' SIEMPRE en los dos handlers de update, y borrar la puerta. El razonamiento decisivo esta medido: operation tiene exactamente UN efecto en todo el runtime, la comprobacion de sanitize-record.function.ts:238; las lineas :174 y :184 solo lo reenvian.
+
+Por tanto, para cualquier esquema sin ningun createOnly a ninguna profundidad, declarar operation 'update' es identico en comportamiento. Y para cualquier esquema con createOnly a cualquier profundidad, es exactamente correcto. No hace falta carga cruzada de esquemas, no hay ciclos que cortar, no hay deriva, y el alcance de la puerta pasa a coincidir con el de la recursion por construccion, no por imitacion.
+
+El unico coste de C es ruido de regeneracion: los modulos ya generados sin createOnly verian cambiar la forma de su @ApplySchema, de array a objeto. Es un cambio de forma, no de comportamiento. Eso es justo lo que compraba la condicionalidad actual (el spec presume dejar byte-for-byte inalterado cada modulo ya generado), y es un argumento de ruido, no de correccion.
+
+Lo que C constrine desde entonces: operation queda como declaracion de intencion del handler, no como optimizacion condicional. Si algun dia operation gobernara algo mas que createOnly, habria que revisar esta decision. Por eso el paso 4 la documenta.
+
+### Paso 4 - Donde se documenta el alcance
+
+- El comentario de la bandera en type-handler.types.ts:80-106 ya nombra este hueco (:104-105); ahi se actualiza el alcance resultante.
+
+- El requisito del spec de generacion que obliga a declarar la operacion de update solo en los dos handlers de update se reescribe via delta OpenSpec si se elige C.
+- El comentario de hasCreateOnlyProperties en property-filters.ts, o su retirada si la funcion desaparece.
+
+### Paso 5 - Consentimiento: PENDIENTE. No se ha tocado codigo.
+
+## SEGUNDO bloqueo, independiente del consentimiento
+
+La tarea no es ejecutable por un worker despachado tal como esta declarada.
+
+Su segundo fichero declarado vive bajo el directorio de plantillas del CLI, que close.ts:608 fija entero como MIRROR_OUTPUT_PREFIX.
+
+checkScope comprueba ese prefijo ANTES que las dos listas de rutas (close.ts:604), y una escritura a mano del worker ahi es violacion dura que bloquea el intento (close.ts:153-156).
+
+El prefijo cubre ese directorio entero, pero solo tres de sus seis subdirectorios son espejo generado. Los otros tres (codegen, ai, pipeline) son fuente escrita a mano y quedan atrapados por exceso. Hasta que ese guarda distinga ambos casos, cualquier tarea que edite una plantilla .eta de codegen fallara el cierre.
+
+Dos apuntes menores mas, a resolver antes de ejecutar: la sesion arranca en Solution mode, que tiene prohibido tocar el generador (hace falta /catalyst-dev-mode framework), y el CLI de openspec no esta en el PATH, que la etiqueta path:sdd exige (pnpm add -g @fission-ai/openspec).
+
+AC #2 CUMPLIDO: el Paso 3 de estas notas escribe las tres opciones de alcance con su porque, y recomienda la C (declarar siempre la operacion de update en los dos handlers de update). Es una recomendacion medida, pendiente del consentimiento del AC #1. Los AC #1, #3 y #4 quedan sin marcar: ninguno se puede cumplir sin persona.
+
+NOTA DE HIGIENE: las dos lineas de 'Prueba' al principio de estas notas son residuo. El guarda de permisos rechazaba los bloques largos y hubo que acotar el tamano de cada anexion con dos sondas. Solo se puede anexar al final, asi que no se pueden borrar desde aqui; ignoralas.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-14 13:34
+---
+needs-guidance
+Evidencia mecánica ya confirmada por mi parte, mientras el investigador termina el mapa del mecanismo:
+
+**El segundo fichero declarado por la tarea está en una ruta que el cierre rechaza.** `close.ts:608` define `MIRROR_OUTPUT_PREFIX = 'packages/cli/src/templates/'`. `checkScope` comprueba ese prefijo **antes** que las dos listas de rutas (`close.ts:604`), y una escritura a mano del worker bajo ese prefijo es una violación dura que bloquea el intento (`isMirrorViolation`, `close.ts:153-156`). La ruta declarada `packages/cli/src/templates/codegen/backend/@app/__module_name__/application/update/` empieza por ese prefijo.
+
+Espero el informe del investigador para redactar los cinco pasos.
+Rama: task/T-76
+Log: .backlog/.dispatch/T-76/intento-1/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->
