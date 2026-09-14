@@ -146,7 +146,9 @@
     "Charge": "Cargo puntual",
     "ChargeDetails": "Detalles del cargo",
     "ChargeDetailsDescription": "Completa la información del cargo.",
-    "NoChargesFound": "No se encontraron cargos."
+    "NoChargesFound": "No se encontraron cargos.",
+    "Identification": "Identificación",
+    "Detail": "Detalle"
   },
   "billing-run": {
     "RowId": "ID de fila",
