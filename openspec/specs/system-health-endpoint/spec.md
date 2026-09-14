@@ -1,3 +1,14 @@
+## Purpose
+
+Esta capability expone un endpoint de health check público (`GET /api/health`) que permite a
+sistemas de monitorización y orquestadores verificar que el backend está operativo, sin requerir
+autenticación. Además de un estado básico, reporta la versión del artefacto efectivamente
+desplegado (leída una sola vez al arrancar) y protege el endpoint público con rate limiting,
+dejando un contrato de respuesta extensible para añadir checks de salud adicionales (por ejemplo,
+conectividad a base de datos) sin romper a los consumidores existentes.
+
+## Requirements
+
 ### Requirement: Endpoint de health público
 
 El backend SHALL exponer `GET /api/health` (respetando el prefijo global `api`)

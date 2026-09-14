@@ -49,7 +49,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/service/features/service-detail.component.ts"
     },
     {
-      "integrity": "sha1:0f8e91e73a105e32a14689d1d55f636f5386b1f9",
+      "integrity": "sha1:362c4d792b8cbcc0b2e6a11891d1f99fd608ab35",
       "path": "frontend/src/app/domains/admin/apps/biller/service/features/service-form.component.ts"
     },
     {
@@ -57,11 +57,11 @@
       "path": "frontend/src/app/domains/admin/apps/biller/service/features/service-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:e34a817c95715fcb0263a4056f5cae8e8195d1cc",
+      "integrity": "sha1:07e8993d81cd90cbacbf74016e133f29f6cbfd78",
       "path": "frontend/src/app/domains/admin/apps/biller/service/features/service-list.component.ts"
     },
     {
-      "integrity": "sha1:74ed4d4139ccfbb6061c218c0c454fe3486135c5",
+      "integrity": "sha1:dcb585d255d7d34f2dc9b4f131cd378263892229",
       "path": "frontend/src/app/domains/admin/apps/biller/service/features/index.ts"
     },
     {

@@ -61,7 +61,7 @@ import { type BillerCustomer, type BillerService } from '@src/src/app/aurora.typ
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('biller.service.CustomerId') }}
             <span
@@ -165,7 +165,7 @@ import { type BillerCustomer, type BillerService } from '@src/src/app/aurora.typ
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('biller.service.Amount') }}
             <span
@@ -189,7 +189,7 @@ import { type BillerCustomer, type BillerService } from '@src/src/app/aurora.typ
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-8">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('biller.service.DiscountAmount') }}
           </label>

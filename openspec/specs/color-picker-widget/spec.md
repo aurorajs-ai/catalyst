@@ -1,3 +1,16 @@
+## Purpose
+
+This capability adds `color-picker` as a first-class Aurora YAML widget type, wiring it end-to-end
+from schema validation through code generation. It lets a schema author declare
+`widget: { type: color-picker }` on a varchar/char property and have the generated Angular form render
+the `<au-color-picker>` component bound to the Signal Form, instead of the default plain text input,
+without any hand-written follow-up. The capability exists as its own unit because adding a widget
+requires coordinated, in-lockstep changes across three layers — the JSON schema's `widget.type` enum,
+the generator's shared `WidgetType` vocabulary, and the front-module form template — and each of those
+changes is meaningless without the other two.
+
+## Requirements
+
 ### Requirement: Schema accepts the `color-picker` widget type
 
 The Aurora YAML schema SHALL accept `color-picker` as a valid value of `widget.type` for a property, so that a field declaring `widget: { type: color-picker }` passes schema validation without error.
