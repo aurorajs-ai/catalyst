@@ -80,6 +80,19 @@ export function parseBoundedContextModule(input: string): {
   return { boundedContextName, moduleName };
 }
 
+/**
+ * Field paths for which the deprecated `readonly` -> `readOnly` migration
+ * warning has already been printed once (add-create-only-property-semantics,
+ * round 3). `loadSchema` runs repeatedly for the same module during one
+ * `catalyst generate` invocation (cross-schema resolution re-reads related
+ * modules), so without this dedup a single run prints the identical
+ * migration line once per re-read — the same shape of fix already applied on
+ * the runtime side (`sanitize-record.function.ts`'s `deprecatedAliasWarned`).
+ * Keyed by `${yamlPath}:${propertyPath}`, so two different files declaring a
+ * property with the same name still warn independently.
+ */
+const deprecatedReadonlyWarned = new Set<string>();
+
 function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
   const required: Array<[string, string]> = [
     ['boundedContextName', 'string'],
@@ -127,6 +140,25 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
  * - a property declaring BOTH spellings, or both `readOnly` and `createOnly`,
  *   fails the load naming the file and the property (guessing a winner would
  *   silently change the author's declared contract — design D5);
+ * - a property declaring `createOnly` on a RELATIONSHIP property (any
+ *   property carrying `relationship` metadata — many-to-many, a many-to-one
+ *   FK, or a one-to-many/one-to-one navigation property) fails the load
+ *   naming the aggregate and the property. `createOnly` has no reliable
+ *   enforcement point there: a many-to-many property's write-side
+ *   "<singular>Ids" sibling entry is built independently of this property's
+ *   own field-schema entry (`property-mappers.ts` builds it inline and never
+ *   reaches `makeScalarEntry`, the only place that copies the flag), a
+ *   many-to-one FK is injected into the frontend embed-form payload
+ *   unconditionally in every mode
+ *   (`__module_name__-form-embed.component.ts.eta`, `ownFkProp` is excluded
+ *   from the embedded model and can never be gated by the createOnly
+ *   filter), and a navigation-only property carries no scalar field-schema
+ *   entry at all;
+ * - a property declaring `createOnly` on the PRIMARY KEY fails the load
+ *   naming the aggregate and the property. The generated update-by-id
+ *   handler still reads `payload.<primaryKey>` to identify the record after
+ *   the field is stripped from the update-by-id input/DTO, which does not
+ *   compile;
  * - a property declaring `createOnly` on an aggregate that does not exclude
  *   `upsert` fails the load naming the aggregate, the property and the
  *   remedy (design D6): the generated upsert handler types its payload with
@@ -147,12 +179,8 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
  *   correctly dropped from the update-by-id input/DTO, but the update-by-id
  *   service template still destructures every `getI18nProperties()` field
  *   name (with no `createOnly` filter) out of that same payload type, so the
- *   emitted TypeScript fails to compile (`TS2339`). Even fixing the
- *   generator's destructuring would not rescue the combination: under
- *   `'table'` the update-by-id route is the ONLY way to author a
- *   translation for a non-base locale, so a `createOnly` i18n field could
- *   never be written for a second language. The remedy is unchanged: drop
- *   one of the two flags.
+ *   emitted TypeScript fails to compile (`TS2339`) — this alone is the
+ *   rejection's reason. The remedy is unchanged: drop one of the two flags.
  *
  * Recurses into a many-to-many property's pivot `aggregateProperties`,
  * carrying the PIVOT's own identity (aggregateName/boundedContextName/
@@ -189,16 +217,43 @@ function validateAndNormalizePropertyFlags(
     if (hasDeprecatedReadonly && !hasCanonicalReadOnly) {
       raw.readOnly = raw.readonly;
       delete raw.readonly;
-      console.warn(
-        `${yamlPath}: property "${propertyPath}" uses the deprecated "readonly" key — rename it to ` +
-          `"readOnly" in the YAML. "readonly" is removed in the next major of @aurorajs.dev/catalyst.`,
-      );
+
+      const dedupKey = `${yamlPath}:${propertyPath}`;
+      if (!deprecatedReadonlyWarned.has(dedupKey)) {
+        deprecatedReadonlyWarned.add(dedupKey);
+        console.warn(
+          `${yamlPath}: property "${propertyPath}" uses the deprecated "readonly" key — rename it to ` +
+            `"readOnly" in the YAML. "readonly" is removed in the next major of @aurorajs.dev/catalyst.`,
+        );
+      }
     }
 
     if (raw.readOnly === true && raw.createOnly === true) {
       throw new Error(
         `YAML schema error in "${yamlPath}": property "${propertyPath}" declares BOTH "readOnly" and ` +
           `"createOnly". They are mutually exclusive — declare only one.`,
+      );
+    }
+
+    if (raw.createOnly === true && raw.relationship !== undefined) {
+      throw new Error(
+        `YAML schema error in "${yamlPath}": aggregate "${aggregateName}" property "${propertyPath}" ` +
+          `declares "createOnly" on a relationship property. "createOnly" only has an enforcement point ` +
+          `on a plain scalar property: a many-to-many property's write-side "<singular>Ids" sibling entry ` +
+          `is built independently of this property's own field-schema entry, a many-to-one FK is injected ` +
+          `into the embed-form payload unconditionally in every mode, and a navigation-only property ` +
+          `carries no scalar field-schema entry at all for the flag to attach to. Remedy: drop ` +
+          `"createOnly" from this property — a relationship cannot be frozen at creation through this flag.`,
+      );
+    }
+
+    if (raw.createOnly === true && raw.primaryKey === true) {
+      throw new Error(
+        `YAML schema error in "${yamlPath}": aggregate "${aggregateName}" property "${propertyPath}" ` +
+          `declares "createOnly" on the primary key. The generated update-by-id handler still reads ` +
+          `"payload.${String(raw.name)}" to identify the record after the field is stripped from the ` +
+          `update-by-id input/DTO, which does not compile. Remedy: drop "createOnly" — the primary key ` +
+          `is never writable through the update-by-id route by construction, so freezing it adds nothing.`,
       );
     }
 
@@ -215,9 +270,8 @@ function validateAndNormalizePropertyFlags(
       throw new Error(
         `YAML schema error in "${yamlPath}": aggregate "${aggregateName}" property "${propertyPath}" ` +
           `declares BOTH "isI18n" and "createOnly" — the generated update-by-id service still ` +
-          `destructures this field out of the update input regardless of "i18nStrategy", and under ` +
-          `the "table" strategy the update-by-id route would be the only way to write a translation ` +
-          `for a non-base locale, which "createOnly" forbids. Remedy: drop one of the two flags.`,
+          `destructures this field out of the update input regardless of "i18nStrategy", so the ` +
+          `emitted TypeScript does not compile. Remedy: drop one of the two flags.`,
       );
     }
 

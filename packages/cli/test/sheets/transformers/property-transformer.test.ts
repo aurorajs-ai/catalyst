@@ -716,5 +716,49 @@ describe('property-transformer', () => {
 
       expect(row.readonly).to.equal(CHECKMARK);
     });
+
+    // PUSH direction, PIVOT property: a many-to-many property's pivot is its
+    // own generated module — without recursing into
+    // `relationship.pivot.aggregateProperties`, a pivot property still
+    // spelled `readonly: true` renders an EMPTY (unchecked) cell, reporting a
+    // frozen pivot column as writable.
+    it('recurses into a many-to-many pivot and normalizes a legacy-spelled pivot property', () => {
+      const properties = [
+        {
+          name: 'tags',
+          relationship: {
+            aggregateName: 'Tag',
+            modulePath: 'common/tag',
+            pivot: {
+              aggregateName: 'IamUserTag',
+              aggregateProperties: [
+                { name: 'id', type: 'id' },
+                {
+                  name: 'assignedBy',
+                  readonly: true,
+                  type: 'varchar',
+                } as unknown as AuroraProperty,
+              ],
+              boundedContextName: 'iam',
+              moduleName: 'userTag',
+              moduleNames: 'usersTag',
+            },
+            type: 'many-to-many',
+          },
+          type: 'relationship',
+        } as unknown as AuroraProperty,
+      ];
+
+      normalizeDeprecatedReadonlyKey(properties);
+
+      const pivotProperty = properties[0].relationship!.pivot!.aggregateProperties[1];
+      expect(pivotProperty.readOnly).to.equal(true);
+      expect((pivotProperty as unknown as Record<string, unknown>).readonly).to.equal(
+        undefined,
+      );
+
+      const row = propertyToSheetRow(pivotProperty);
+      expect(row.readonly).to.equal(CHECKMARK);
+    });
   });
 });

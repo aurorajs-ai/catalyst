@@ -16,7 +16,12 @@ import {
  * `'create'`, which is byte-for-byte the behavior of every schema generated
  * before this option existed (add-create-only-property-semantics, design D3).
  */
-export type SanitizeOperation = 'create' | 'update';
+export const SANITIZE_OPERATION = {
+  CREATE: 'create',
+  UPDATE: 'update',
+} as const;
+
+export type SanitizeOperation = (typeof SANITIZE_OPERATION)[keyof typeof SANITIZE_OPERATION];
 
 /**
  * Field paths for which the deprecated `readonly` alias has already produced
@@ -93,8 +98,8 @@ function warnBothSpellingsDeclaredOnce(fieldPath: string, effectiveValue: boolea
   if (bothSpellingsWarned.has(dedupKey)) return;
   bothSpellingsWarned.add(dedupKey);
   console.warn(
-    `${fieldPath}: field-schema entry declares BOTH "readOnly" and the deprecated "readonly". ` +
-      `When they disagree, the STRICTER value wins — effective "readOnly: ${effectiveValue}". ` +
+    `${fieldPath}: field-schema entry declares BOTH "readOnly" and the deprecated "readonly" — ` +
+      `effective "readOnly: ${effectiveValue}" (if the two disagree, the STRICTER value wins). ` +
       `Remove the deprecated "readonly" key; declare only "readOnly". This should never reach the ` +
       `runtime this way: the schema loader rejects the combination at generation time.`,
   );
@@ -143,7 +148,7 @@ export function sanitizeRecord(
   timezone?: string,
   pathPrefix: string = '',
   errorSink: (string | StructuredHandlerError)[] = [],
-  operation: SanitizeOperation = 'create',
+  operation: SanitizeOperation = SANITIZE_OPERATION.CREATE,
 ): Record<string, unknown> {
   assertSchemaCoverage(schema, pathPrefix);
 
@@ -231,7 +236,7 @@ export function sanitizeRecord(
     // and the operation is 'update' — reject, same as readonly, before the
     // type handler lookup. On 'create' (the default) the field behaves as if
     // it carried no flag at all.
-    if (field.createOnly === true && operation === 'update') {
+    if (field.createOnly === true && operation === SANITIZE_OPERATION.UPDATE) {
       errorSink.push(buildCreateOnlyFieldRejectedMessage(fieldPath));
       continue;
     }

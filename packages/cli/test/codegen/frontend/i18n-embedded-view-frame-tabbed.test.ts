@@ -90,6 +90,12 @@ describe('frontend codegen — [editLang] binding on the TABBED detail frame (re
     expect(out).to.include(
       'protected readonly editLang = computed<string>(() => this.translationLangIso6392() ?? environment.lang.base);',
     );
+    // view-frame-tabbed.eta duplicates the [transportMode] binding that
+    // view-frame.eta carries (see i18n-detail-lang-guide.test.ts) — asserted
+    // here too since the two partials are NOT DRY by design (see the
+    // "parked-refactor" comment in both files) and nothing previously
+    // guarded either emission site (round 3 finding).
+    expect(out).to.include('[transportMode]="effectiveMode()"');
 
     const diagnostics = typecheckRenderedFrontend({
       fileName: '/features/label-detail.component.ts',

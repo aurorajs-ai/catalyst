@@ -1,10 +1,20 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.SANITIZE_OPERATION = void 0;
 exports.sanitizeRecord = sanitizeRecord;
 const common_1 = require("@nestjs/common");
 const assert_schema_coverage_function_1 = require("../shared/assert-schema-coverage.function");
 const type_handler_mapper_1 = require("../shared/type-handler.mapper");
 const type_handler_types_1 = require("../shared/type-handler.types");
+/**
+ * The write operation `sanitizeRecord` is enforcing against. Absent ⇒
+ * `'create'`, which is byte-for-byte the behavior of every schema generated
+ * before this option existed (add-create-only-property-semantics, design D3).
+ */
+exports.SANITIZE_OPERATION = {
+    CREATE: 'create',
+    UPDATE: 'update',
+};
 /**
  * Field paths for which the deprecated `readonly` alias has already produced
  * one deprecation warning (add-create-only-property-semantics, design D8).
@@ -75,8 +85,8 @@ function warnBothSpellingsDeclaredOnce(fieldPath, effectiveValue) {
     if (bothSpellingsWarned.has(dedupKey))
         return;
     bothSpellingsWarned.add(dedupKey);
-    console.warn(`${fieldPath}: field-schema entry declares BOTH "readOnly" and the deprecated "readonly". ` +
-        `When they disagree, the STRICTER value wins — effective "readOnly: ${effectiveValue}". ` +
+    console.warn(`${fieldPath}: field-schema entry declares BOTH "readOnly" and the deprecated "readonly" — ` +
+        `effective "readOnly: ${effectiveValue}" (if the two disagree, the STRICTER value wins). ` +
         `Remove the deprecated "readonly" key; declare only "readOnly". This should never reach the ` +
         `runtime this way: the schema loader rejects the combination at generation time.`);
 }
@@ -114,7 +124,7 @@ function warnConflictingFlagsOnce(fieldPath) {
  * per-record `BadRequestException` (400) validation failures below
  * (retire-encrypted-type-and-fail-fast-unknown-types).
  */
-function sanitizeRecord(payload, schema, timezone, pathPrefix = '', errorSink = [], operation = 'create') {
+function sanitizeRecord(payload, schema, timezone, pathPrefix = '', errorSink = [], operation = exports.SANITIZE_OPERATION.CREATE) {
     (0, assert_schema_coverage_function_1.assertSchemaCoverage)(schema, pathPrefix);
     const result = { ...payload };
     for (const field of schema) {
@@ -178,7 +188,7 @@ function sanitizeRecord(payload, schema, timezone, pathPrefix = '', errorSink = 
         // and the operation is 'update' — reject, same as readonly, before the
         // type handler lookup. On 'create' (the default) the field behaves as if
         // it carried no flag at all.
-        if (field.createOnly === true && operation === 'update') {
+        if (field.createOnly === true && operation === exports.SANITIZE_OPERATION.UPDATE) {
             errorSink.push((0, type_handler_types_1.buildCreateOnlyFieldRejectedMessage)(fieldPath));
             continue;
         }

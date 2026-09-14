@@ -233,6 +233,13 @@ describe('frontend codegen — i18n-aware detail shell (increment 2, point 2)', 
         'protected readonly editLang = computed<string>(() => this.translationLangIso6392() ?? environment.lang.base);',
       );
       expect(out).to.include('[editLang]="editLang()"');
+      // view-frame.eta (non-tabbed) forwards effectiveMode as [transportMode]
+      // to the dumb form leaf, so the createOnly payload-omission gate inside
+      // the form uses the TRANSPORT mode, not the route mode — the only
+      // assertion in the suite that reads the FRAME's output rather than the
+      // form component's own source (round 3 finding: nothing previously
+      // guarded this binding, so deleting it would stay green).
+      expect(out).to.include('[transportMode]="effectiveMode()"');
     });
 
     /* new/:id/:langId (create the translation of an EXISTING row) must UPDATE
