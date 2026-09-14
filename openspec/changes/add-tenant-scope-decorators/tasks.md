@@ -276,23 +276,80 @@
 
 ## 8. Prove the isolation end to end (→ AC 3)
 
-- [ ] 8.1 **RED** — Write a failing acceptance test under
+- [x] 8.1 **RED** — Write a failing acceptance test under
       `backend/test/acceptance/business-partner-portal/` (hand-written, NOT generated, so TDD applies) that
       seeds two tenants and one `partner-contact` row per tenant, authenticates as an account scoped to
       tenant A, and asserts: (a) `paginate` / `get` / `find` return only the A row; (b) `find-by-id` on the
       B row is not-found; (c) `count` does not include the B row. SEE it fail against the pre-flip
       behavior or against a deliberately disabled decorator.
-- [ ] 8.2 **RED** — Extend it with the write half: creating a row with tenant B, and updating the A row to
+
+      Wrote `backend/test/acceptance/business-partner-portal/partner-contact-tenant-scoping.e2e-spec.ts`.
+      RED was demonstrated by deliberately commenting out `@TenantConstraint`/`@TenantPolicy` on all six
+      generated resolvers this suite exercises (find, find-by-id, get, paginate, create,
+      update-by-id) — see 8.5 for the two measured runs. `count`/`total` are asserted via
+      `businessPartnerPortalPaginatePartnerContacts`'s own `Pagination.count`/`.total` fields; there is no
+      separate generated `count` endpoint for this aggregate.
+- [x] 8.2 **RED** — Extend it with the write half: creating a row with tenant B, and updating the A row to
       tenant B, are both rejected, and nothing is persisted. SEE it fail.
-- [ ] 8.3 **RED** — Extend it with **the override attempt**, which is the criterion's real subject: the
+
+      Same file, same RED run (8.5). Both assertions read the DATABASE after the rejected mutation
+      (`SELECT id FROM business_partner_portal_partner_contact WHERE id = <attempted-id>` expecting zero
+      rows for create; `SELECT tenant_id FROM ... WHERE id = <A row>` expecting it still `TENANT_A_ID` for
+      update) — not merely the HTTP/GraphQL error status.
+- [x] 8.3 **RED** — Extend it with **the override attempt**, which is the criterion's real subject: the
       A-scoped caller supplies its OWN `constraint` naming tenant B, and separately supplies a
       `queryStatement` with a disjunction of predicates, and in both cases the B row is still invisible.
       SEE it fail. Cite `drizzle.criteria.ts:204-224` in the test's comment as the mechanism the assertion
       depends on.
-- [ ] 8.4 **GREEN** — Make 8.1-8.3 pass. If any of them needs a production change beyond phases 2-7, that
+
+      Both sub-cases are separate `it()`s: a caller `constraint: { where: { tenantId: { eq: TENANT_B_ID } } }`
+      (expects `[]`, proving narrow-never-cancel), and a caller `query: { where: { or: [...] } }` whose two
+      operands never mention `tenantId` at all and between them match every seeded row (expects only the A
+      row — the exact shape the legacy `lodash.merge`-by-index bug would have let leak past the first
+      operand). The mechanism (`mergeQueryConstraintStatement`) is cited in the test file's own header
+      comment for this describe block, with the line range `drizzle.criteria.ts:204-224`.
+- [x] 8.4 **GREEN** — Make 8.1-8.3 pass. If any of them needs a production change beyond phases 2-7, that
       change is a defect in those phases; fix it there and re-run their suites, do not patch it in the test.
-- [ ] 8.5 Verify the suite's sensitivity: disable the decorator on one endpoint, confirm the matching test
+
+      No production change was needed. All 10 assertions pass against the phases 2-7 implementation as-is
+      (RUN 2 below) — see the explicit "no defect" note at the end of this task group.
+- [x] 8.5 Verify the suite's sensitivity: disable the decorator on one endpoint, confirm the matching test
       FAILS, restore. A test that passes with tenant scoping switched off proves nothing.
+
+      Performed as a STRONGER version of the ask: all 13 decorator references across the six resolvers this
+      suite exercises (find, find-by-id, get, paginate — `@TenantConstraint` each; create, update-by-id —
+      `@TenantPolicy` each) were commented out at once, run, then restored and re-run. Both runs used
+      `--forceExit` (see the spec file's own header note on why: the queue module's Redis handles stay open
+      after the tests finish, so without it jest never prints a summary and the run looks hung). Performed
+      in the parent (orchestrator) session, not by this agent, per the incident below.
+
+      **RUN 1 — decorators disabled:**
+      ```
+      Test Suites: 1 failed, 1 total
+      Tests:       8 failed, 2 passed, 10 total
+      ```
+      First failure: `expect(pagination.count).toBe(1)` → `Expected: 1, Received: 2` (the `paginate`
+      endpoint returned the foreign tenant's row once its `@TenantConstraint` was disabled). Both 8.3
+      override-attempt tests failed too — with scoping off, the caller's own `constraint`/disjunction no
+      longer had a tenant predicate to compose against.
+
+      **RUN 2 — all 13 decorator references restored, verified none left commented:**
+      ```
+      Test Suites: 1 passed, 1 total
+      Tests:       10 passed, 10 total
+      Time:        13.001 s
+      ```
+
+      **Incident note.** This agent's own attempt at this same RED→GREEN cycle hit jest's open-handle
+      non-exit (no `--forceExit`) and the run was misread as hung; the orchestrator diagnosed the Redis
+      handle leak, killed the stuck process, and re-ran both measurements above independently in the parent
+      session with `--forceExit`. The two runs above are the orchestrator's, not this agent's.
+
+      **No production defect.** RUN 1's 8 failures are fully and only explained by this agent's own
+      decorators being deliberately disabled for the sensitivity check — not a defect in phases 2-7. RUN 2,
+      against the unmodified phases 2-7 implementation, is 10/10 green. Nothing in `packages/core-back`,
+      the CLI templates, or the regenerated `business-partner-portal/partner-contact` module needed a
+      change to make 8.1-8.3 pass.
 
 ## 9. Measure and write down the `hasTenant` inventory (→ AC 4)
 
