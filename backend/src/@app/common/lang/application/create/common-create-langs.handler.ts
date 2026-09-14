@@ -17,7 +17,7 @@ export class CommonCreateLangsHandler {
   ) {}
 
   @EmitEvent('common.lang.created', { returnInputPayload: true })
-  @ApplySchema(CommonLangFieldSchema)
+  @ApplySchema({ schema: CommonLangFieldSchema, operation: 'create' })
   async main(payload: CommonCreateLangInput[], handlerMeta?: HandlerMeta): Promise<boolean> {
     await this.createService.main(payload, handlerMeta);
 
