@@ -224,10 +224,10 @@ describe('decorators with nested schemas (integration)', () => {
                 expect(error).toBeInstanceOf(common_1.BadRequestException);
             }
         });
-        // `operation` had zero coverage together with a non-zero `payloadIndex`
-        // — a regression that swapped which positional argument `operation`
+        // A regression that swapped which positional argument `operation`
         // gets threaded through (or that dropped it for any index but 0) would
-        // have passed every existing test above.
+        // have passed every existing test above — this test exercises `operation`
+        // together with a non-zero `payloadIndex`.
         it('operation together with a non-zero payloadIndex rejects the createOnly key at the correct argument position', async () => {
             class UpdateHandler {
                 main(_account, payload) {
@@ -252,7 +252,7 @@ describe('decorators with nested schemas (integration)', () => {
             }
         });
         // The `Array.isArray(payload)` bulk branch (sanitize.decorator.ts)
-        // forwards `operation` per item via `.map(...)` — untested before this.
+        // forwards `operation` per item via `.map(...)`.
         // A regression that forgot to forward `operation`
         // into the per-item `sanitizeRecord` call (defaulting every item to
         // 'create') would have passed every existing test above, since none of

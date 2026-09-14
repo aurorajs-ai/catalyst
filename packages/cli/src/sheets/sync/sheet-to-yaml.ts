@@ -275,8 +275,7 @@ export async function readModuleSheet(
   // Fail loudly here rather than writing a YAML `catalyst generate` refuses
   // forever, by reusing the LOADER'S OWN validation
   // (`generator/domain/schema-loader.ts`'s `validatePropertyFlags`) instead
-  // of a hand-maintained copy of its rules — a hand-written copy drifted out
-  // of date for three rounds straight (add-create-only-property-semantics).
+  // of a hand-maintained copy of its rules (add-create-only-property-semantics).
   // Runs on `schema.aggregateProperties` AFTER `mergePivotsIntoProperties`
   // above, so it validates exactly what gets written to disk: a pivot row
   // whose edits are discarded because the many-to-many already has a pivot
@@ -285,8 +284,7 @@ export async function readModuleSheet(
   // the loader recurses into it the same way `catalyst generate` will.
   // `excludedOperations` comes from `existingSchema`, the only place the
   // sheets sync ever gets it from (no sheet column carries it), so the
-  // `createOnly` + `upsert`-exclusion rule — the one rule the old row-only
-  // gate could never check — now runs on every pull.
+  // `createOnly` + `upsert`-exclusion rule now runs on every pull.
   try {
     // The cast below widens, it does not lie: `validatePropertyFlags`
     // deliberately types its `properties` parameter as `Record<string,

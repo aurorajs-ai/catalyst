@@ -237,7 +237,7 @@ describe('frontend codegen — i18n-aware detail shell (increment 2, point 2)', 
       // to the dumb form leaf, so the createOnly payload-omission gate inside
       // the form uses the TRANSPORT mode, not the route mode — the only
       // assertion in the suite that reads the FRAME's output rather than the
-      // form component's own source (round 3 finding: nothing previously
+      // form component's own source (nothing previously
       // guarded this binding, so deleting it would stay green).
       expect(out).to.include('[transportMode]="effectiveMode()"');
     });
@@ -252,8 +252,8 @@ describe('frontend codegen — i18n-aware detail shell (increment 2, point 2)', 
        review finding 3): it toasted "Saved" instead of "Created" for the
        very first translation.
 
-       `effectiveMode` is now a class-level computed signal (round 2 fix,
-       add-create-only-property-semantics) instead of a local const inside
+       `effectiveMode` is now a class-level computed signal
+       (add-create-only-property-semantics) instead of a local const inside
        onSave: it is also forwarded to the form as `[transportMode]` (see
        view-frame.eta), so the createOnly payload-omission gate inside the
        form travels correctly even when the ROUTE mode ('new') diverges from

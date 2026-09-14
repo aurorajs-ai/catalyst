@@ -93,15 +93,14 @@ function getLengthValue(property: AuroraProperty): string {
  * Fails CLOSED where both spellings are present and disagree (mirroring the
  * runtime's own `sanitizeRecord`, `sanitize-record.function.ts`
  * "Effective readOnly value"): the STRICTER value wins — `true` if EITHER
- * spelling says `true` — never the canonical spelling unconditionally. That
- * used to let the canonical key win even when it was the more permissive
+ * spelling says `true` — never the canonical spelling unconditionally, which
+ * would let the canonical key win even when it is the more permissive
  * `false`, silently dropping the write guard the author declared under the
- * deprecated spelling. The permissive "canonical wins" shape used to be
- * justified by "the load-time contract gate rejects the combination the
- * next time `catalyst generate` loads the YAML" — that stops being true on
- * the PULL path: `sheet-to-yaml.ts` writes the normalized schema back to the
- * YAML file, so after a pull the deprecated key is already gone from disk
- * and that gate has nothing left to catch.
+ * deprecated spelling. Relying instead on "the load-time contract gate
+ * rejects the combination the next time `catalyst generate` loads the YAML"
+ * does not hold on the PULL path: `sheet-to-yaml.ts` writes the normalized
+ * schema back to the YAML file, so after a pull the deprecated key is
+ * already gone from disk and that gate has nothing left to catch.
  *
  * Recurses into a many-to-many property's pivot `aggregateProperties` — a
  * pivot is its own generated module and carries the deprecated spelling the

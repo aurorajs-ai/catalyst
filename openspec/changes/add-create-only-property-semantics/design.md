@@ -176,8 +176,10 @@ Three options were weighed:
 
 Two separate emissions, both needed:
 
-- **`disabled(path.<field>, { when: () => this.mode() === 'edit' })`** inside the `form()` schema
-  callback, beside the conditional `disabled()` the generator already emits at `:454`. A read-only
+- **`disabled(path.<field>, { when: () => (this.transportMode() ?? this.mode()) === 'edit' })`**
+  inside the `form()` schema callback, beside the conditional `disabled()` the generator already
+  emits at `:454`. `transportMode` is the optional create/update transport input described in the
+  `create-only-property-semantics` frontend spec, falling back to `mode()` when unbound. A read-only
   marker is NOT used: it was measured in this project that the read-only marker is silently dropped
   on non-native controls, which would leave the field editable with no error at all.
 - **Key removal from the emitted payload in edit mode.** The template emits the whole model
@@ -233,7 +235,7 @@ the warning needs.
 ### D9: `iam/account` COEXISTS — no migration, no follow-up task (T-27 AC #5)
 
 `BR-IAM-ACCOUNT-002` and the `409 ConflictException` at
-`backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:71` stay exactly
+`backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:72` stay exactly
 as they are. Three reasons, in order of weight:
 
 1. **The error codes differ on purpose.** `createOnly` answers `400 BadRequest` through the pipeline;
@@ -350,10 +352,10 @@ new keys as errors. Publishing the updated grammar to SchemaStore is a further, 
   task is marked in `tasks.md` as local-lane / interactive only, so a headless attempt does not end
   in `needs-guidance`.
 
-## Deferred Follow-ups
+## Known limitations and deferred work
 
-Gaps surfaced by adversarial review, kept out of this change's scope and either tracked as their own
-Backlog task or accepted as pre-existing, unfixed behavior.
+Gaps kept out of this change's scope, either tracked as their own Backlog task or accepted as
+pre-existing, unfixed behavior.
 
 - **T-76 — the `operation` gate does not follow relation recursion.** An aggregate with no
   `createOnly` property of its own, but with a relation to an aggregate that does, emits its own
@@ -372,10 +374,9 @@ Backlog task or accepted as pre-existing, unfixed behavior.
   BEFORE it ever reaches the `readOnly` gate, so a property declaring both stays in the create input,
   both update inputs and all three DTOs, while `makeScalarEntry` still emits `readOnly: true` on the
   field-schema entry — every write is then rejected by the runtime with a `400` on a key the public
-  contract advertises as writable. Both `judgment-day` judges reviewing this change flagged the
-  combination as PRE-EXISTING: this change adds the equivalent load-time rejection for `createOnly` +
-  `isI18n` (task 2.x, `schema-loader.ts`), but the sibling `readOnly` + `isI18n` gap was never gated
-  and is not closed here. Tracked as T-77.
+  contract advertises as writable. This is PRE-EXISTING: this change adds the equivalent load-time
+  rejection for `createOnly` + `isI18n` (`schema-loader.ts`), but the sibling `readOnly` + `isI18n`
+  gap was never gated and is not closed here. Tracked as T-77.
 - **`readOnly` + `autoIncrement` is inert — pre-existing, not fixed here.**
   `buildFieldSchemaEntries` (`property-mappers.ts:550`) skips every `autoIncrement` property before
   it reaches `makeScalarEntry` unconditionally — the same skip this change relies on to justify
@@ -385,17 +386,18 @@ Backlog task or accepted as pre-existing, unfixed behavior.
   client-supplied in the first place, which makes the combination low-value to guard against.
 - **No generation-time `core-back` version check.** Nothing in the CLI verifies that the target
   project's installed `@aurorajs.dev/core-back` actually supports the `operation` option before
-  emitting the object-form `@ApplySchema`/`@Sanitize`. A project generating against an older
-  `core-back` receives a decorator option the runtime silently ignores — additive, so it does not
-  error, it simply fails to enforce. Accepted per D10: publishing `core-back@2.4.0` is the user's
-  release step, not a generation-time guarantee this change makes.
+  emitting the object-form `@ApplySchema`/`@Sanitize`. Measured with TypeScript 5.9.3: a type-checked
+  build against a `core-back` older than 2.4.0 fails with TS2353 on the object-form
+  `@ApplySchema({ schema, operation: 'update' })`; only a transpile-only build ignores the option
+  silently. Accepted per D10: publishing `core-back@2.4.0` is the user's release step, not a
+  generation-time guarantee this change makes.
 - **The sheets pull discards pivot-row edits when a pivot already exists — pre-existing, not
   introduced here.** `sheet-to-yaml.ts:281-284`: `mergePivotsIntoProperties` silently drops edits to
   a pivot sheet row whenever the owning many-to-many property already carries a `relationship.pivot`
   block in the YAML being merged into. `validatePropertyFlags`'s recursion into pivot
-  `aggregateProperties` (task 2.7 / round 7) validates whatever ends up written to disk, so a
-  discarded pivot edit is simply never seen by the `createOnly`/`readOnly` rules — a pre-existing gap
-  in the pull merge, unrelated to this change.
+  `aggregateProperties` validates whatever ends up written to disk, so a discarded pivot edit is
+  simply never seen by the `createOnly`/`readOnly` rules — a pre-existing gap in the pull merge,
+  unrelated to this change.
 - **"The persisted row carries the value" is verified only at the pipeline level.** The
   `create-only-property-semantics` spec's "Creating a record supplies the value" and "Create-only
   field is accepted on a create" scenarios are covered by `sanitizeRecord` unit tests asserting the

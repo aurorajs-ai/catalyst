@@ -97,7 +97,7 @@ describe('sheet-to-yaml', () => {
       expect((merged as unknown as Record<string, unknown>).readonly).to.equal(undefined);
     });
 
-    // PULL direction, DISAGREEING spellings (round 4): a hand-authored
+    // PULL direction, DISAGREEING spellings: a hand-authored
     // property declaring BOTH `readOnly: false` and the deprecated
     // `readonly: true` must not silently lose its write guard. Before this
     // fix the canonical (here, more permissive) key won unconditionally —
@@ -342,12 +342,12 @@ describe('sheet-to-yaml', () => {
       }
     });
 
-    // Round 7: the row-only gate that used to run here could never check
-    // this rule at all (it needs the MODULE-level `excludedOperations`, not
-    // available from one property row) — this is the exact gap that let a
-    // pull write a YAML `catalyst generate` refuses forever. Now the pull
-    // reuses the loader's own `validatePropertyFlags` (single source of
-    // truth for all seven rules), so this rule runs on every pull too.
+    // A row-only gate cannot check this rule (it needs the MODULE-level
+    // `excludedOperations`, not available from one property row) — this is
+    // the exact gap that let a pull write a YAML `catalyst generate` refuses
+    // forever. The pull reuses the loader's own `validatePropertyFlags`
+    // (single source of truth for all seven rules), so this rule runs on
+    // every pull too.
     it('rejects a pull that declares createOnly without excluding "upsert"', async () => {
       const rows = [
         ['name', 'type', 'createOnly'],
@@ -399,10 +399,9 @@ describe('sheet-to-yaml', () => {
     // `tags.relationship.pivot` before validation runs — an unattached pivot
     // is never written to the YAML (see "Explicitly NOT in scope" — pivot
     // rows are only validated once they are part of what gets written).
-    // `autoIncrement` + `createOnly` is a rule the OLD row-only gate never
-    // had at all (round 6 added it to the loader only) — proving it fires
-    // through the pivot recursion proves the pull now runs every rule, not a
-    // partial copy of them.
+    // `autoIncrement` + `createOnly` is a rule only the loader enforces —
+    // proving it fires through the pivot recursion proves the pull now runs
+    // every rule, not a partial copy of them.
     it('rejects a pull where a PIVOT property violates the loader\'s createOnly+autoIncrement rule', async () => {
       const rows = [
         ['name', 'type', 'rel.type', 'rel.aggregateName', 'rel.modulePath'],

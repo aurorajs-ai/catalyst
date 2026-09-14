@@ -702,11 +702,11 @@ describe('property-transformer', () => {
       expect(() => normalizeDeprecatedReadonlyKey()).to.not.throw();
     });
 
-    // Round 4: a property declaring BOTH spellings with disagreeing values
+    // A property declaring BOTH spellings with disagreeing values
     // must fail CLOSED — the STRICTER (true) value wins, same as the
     // runtime's own `sanitizeRecord` ("Effective readOnly value" comment,
     // `sanitize-record.function.ts`). Letting the canonical key win
-    // unconditionally (the round-3 shape) silently drops a write guard the
+    // unconditionally would silently drop a write guard the
     // author declared under the deprecated spelling.
     it('fails closed when BOTH spellings disagree: "readOnly: false" + "readonly: true" resolves to true (the stricter value)', () => {
       const properties = [

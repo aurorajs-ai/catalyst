@@ -93,7 +93,7 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
       });
     });
 
-    it('renders the visual required marker and aria-required on the createOnly control (spec-conformity P5)', () => {
+    it('renders the visual required marker and aria-required on the createOnly control', () => {
       withFixturesCwd(() => {
         const schema = loadSchema('iam', 'create-only-widget');
         const out = render(TEMPLATE_FORM, buildTemplateData(schema));
@@ -182,7 +182,7 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
     });
   });
 
-  describe('__module_name__-form-embed.component.ts.eta — a createOnly MANY-TO-ONE FK (round 4)', () => {
+  describe('__module_name__-form-embed.component.ts.eta — a createOnly MANY-TO-ONE FK', () => {
     // Fixture: `iam/create-only-fk-widget` — `front.embedSupport: true` +
     // `front.detailMode: dialog`, its ONLY relationship is the FK
     // (`permissionId`) itself declaring `createOnly: true`. The FK is
@@ -266,7 +266,7 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
   // A previous "disabled import gate" regression guard lived here, exercised
   // through a fixture (`iam/create-only-one-to-many`) that declared
   // `createOnly: true` on a one-to-many relationship property.
-  // add-create-only-property-semantics round 3 closed that exact shape at
+  // add-create-only-property-semantics closes that exact shape at
   // the SOURCE instead: `schema-loader.ts`'s `validateAndNormalizePropertyFlags`
   // now refuses `createOnly` on any property whose `type` is `"relationship"`
   // (many-to-many, or a one-to-many/one-to-one navigation property) at load

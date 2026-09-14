@@ -6,9 +6,11 @@ The generated `*-form.component.ts` MUST honor a `createOnly: true` property dif
 the EFFECTIVE mode it is operating in: the required `mode` input (`'new' | 'edit'`, the route mode,
 used for the verb and the title) refined by an optional `transportMode` input (`'new' | 'edit'`, the
 create/update TRANSPORT the emitted payload must honor) via `(this.transportMode() ?? this.mode())`.
-An embedding parent (the embed form) binds `transportMode` to let a nested form follow the WRITE
-contract the parent is actually performing without changing the nested form's own route-facing
-`mode`; a standalone form never receives `transportMode`, so its effective mode is always its `mode`.
+`transportMode` is bound only on the standalone form, by the detail view frames
+(`partials/form/view-frame.eta:139`, `partials/form/view-frame-tabbed.eta:129`), from the detail
+component's `effectiveMode()`, and only for embedded-i18n aggregates. The embed form declares
+`transportMode` too, but no template binds it, so its gating falls back to `mode()`. Both forms
+gate on `(this.transportMode() ?? this.mode())`.
 
 - in `new` EFFECTIVE mode the property SHALL be treated exactly as an ordinary writable property —
   rendered as a control, present in the model type and initializer, carrying every validator it would
