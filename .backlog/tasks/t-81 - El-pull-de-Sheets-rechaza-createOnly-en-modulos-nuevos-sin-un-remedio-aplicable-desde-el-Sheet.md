@@ -4,7 +4,7 @@ title: 'Desde el Sheet, un modulo nuevo no puede conservar createOnly'
 status: In Progress
 assignee: []
 created_date: '2026-09-14 10:06'
-updated_date: '2026-09-14 22:04'
+updated_date: '2026-09-14 22:13'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -51,6 +51,28 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Diagnóstico confirmado leyendo sheet-to-yaml.ts, schema-loader.ts, pivot-transformer.ts, relationship-transformer.ts:
+
+1. readModuleSheet() llama validatePropertyFlags(..., existingSchema?.excludedOperations, sheetName). Para módulo nuevo (sin existingSchema) o pivot nuevo-solo-en-Sheet (atado por mergePivotsIntoProperties desde cero), excludedOperations es indeterminable — el Sheet no tiene columna para eso y no existe YAML editable todavía. La regla createOnly+upsert de schema-loader.ts trata "undefined" igual que "declarado sin excluir", así que rechaza siempre. El remedio mostrado (editar excludedOperations) no aplica: no hay fichero.
+2. boundedContextName se fija a '' al crear un schema nuevo (línea ~259), así que propertyPath sale "/widget.code"; y yamlPath pasado a validatePropertyFlags es el nombre de la pestaña del Sheet, no un fichero.
+3. mergePivotsIntoProperties() solo asigna prop.relationship.pivot cuando aún no existe uno (nunca sobreescribe un pivot existente) — confirma AC#3(a): filas de pivot descartadas ya no bloquean nada hoy, falta el test de regresión.
+4. mergeProperties() preserva relationship.pivot existente vía spread — confirma AC#3(b): el excludedOperations de un pivot existente ya se respeta hoy, falta el test.
+5. validatePropertyFlags ya clona con structuredClone antes de normalizar — confirma AC#3(c): ya no muta, falta el test.
+6. Dos comentarios falsos verificados: test:135 describe que mergePivotsIntoProperties "reemplaza el pivot wholesale" — falso, solo asigna si falta. test:393 describe el separador 'tags-tag' como "la convención que produce un push real" — falso: el push (relationship-transformer.ts / pivot-transformer.ts) usa pivot.moduleName tal cual como nombre de separador, no `<property>-<aggregateName>`; ese patrón es solo el fallback heurístico de mergePivotsIntoProperties para cuando no hay existingSchema.
+
+Diseño de la corrección (AC#1, opción "se acepta" con motivo escrito en comentario):
+- readModuleSheet gana un parámetro opcional boundedContextName (default ''); pullBoundedContext lo pasa desde context.boundedContextName. Corrige la ruta vacía en el mensaje Y en el YAML escrito para módulos nuevos.
+- mergePivotsIntoProperties devuelve el Set de índices cuyo pivot fue recién atado desde el Sheet (antes devolvía void).
+- readModuleSheet construye un clon SOLO para validar (no se escribe a disco): para el módulo top-level, si no hay existingSchema, pasa ['upsert'] en vez de undefined; para cada pivot recién atado sin excludedOperations propio, fija ['upsert'] solo en el clon. Motivo documentado en comentario: la regla createOnly+upsert es la ÚNICA que depende de excludedOperations; el resto de las 6 reglas de validatePropertyFlags se siguen aplicando igual. Diferir esta regla a la próxima `catalyst generate` (que sí tiene un fichero real y editable) no dispara comportamiento roto silencioso, porque el generate inmediatamente siguiente la vuelve a comprobar.
+- yamlPath pasado a validatePropertyFlags cambia de sheetName a `${sheetName}.aurora.yaml` para que el mensaje ya no confunda la pestaña del Sheet con un fichero.
+
+TDD: tests nuevos en sheet-to-yaml.test.ts primero (rojo), luego el código (verde). Comando: pnpm cli:test (posttest corre lint).
+Sin cambios en schema-loader.ts: sus 7 reglas y el clon ya son correctos, solo necesitaban test de regresión desde el archivo de test declarado.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
