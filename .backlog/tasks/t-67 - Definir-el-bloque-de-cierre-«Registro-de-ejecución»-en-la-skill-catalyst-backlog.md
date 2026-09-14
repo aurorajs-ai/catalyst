@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-13 20:06'
-updated_date: '2026-09-14 06:05'
+updated_date: '2026-09-14 06:11'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -43,10 +43,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La skill define el bloque con estos campos fijos: modo y motivo, resultado del intento 1, rondas de corrección y revisor, arreglos posteriores al merge, intervenciones humanas y tipo, fallos de entorno separados de la idoneidad, tiempo de ciclo, fuente
-- [ ] #2 El bloque es idéntico para headless y supervisada, se añade con --append-notes al pasar a Done, y un campo sin dato se escribe como desconocido
-- [ ] #3 REGISTRY.md regenerado con catalyst-update-skill-registry
-- [ ] #4 El PRD doc-6 §6 contiene la plantilla final, idéntica a la de la skill
+- [x] #1 La skill define el bloque con estos campos fijos: modo y motivo, resultado del intento 1, rondas de corrección y revisor, arreglos posteriores al merge, intervenciones humanas y tipo, fallos de entorno separados de la idoneidad, tiempo de ciclo, fuente
+- [x] #2 El bloque es idéntico para headless y supervisada, se añade con --append-notes al pasar a Done, y un campo sin dato se escribe como desconocido
+- [x] #3 REGISTRY.md regenerado con catalyst-update-skill-registry
+- [x] #4 El PRD doc-6 §6 contiene la plantilla final, idéntica a la de la skill
 <!-- AC:END -->
 
 ## Definition of Done
@@ -56,3 +56,18 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Evidencia de los criterios de aceptación
+
+- AC#1 — `.claude/skills/catalyst-backlog/SKILL.md` §12.1: los ocho campos, en el orden del PRD.
+- AC#2 — §12 (tabla de autores: idéntico en headless y supervisada), §12.3 (`--append-notes` al pasar a `Done`), §12.2 regla 3 (campo sin dato = `desconocido`).
+- AC#3 — `REGISTRY.md`: 40 `SKILL.md` en disco frente a 40 entradas en el registro; sin deriva.
+- AC#4 — plantilla de la skill y plantilla del PRD comparadas con `diff`: sin diferencias.
+
+Verificación: `pnpm test:skills-index` — 21 pruebas, 0 fallos.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/185
+<!-- SECTION:NOTES:END -->
