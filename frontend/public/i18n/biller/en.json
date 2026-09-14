@@ -31,7 +31,8 @@
     "Customer": "Customer",
     "CustomerDetails": "Customer details",
     "CustomerDetailsDescription": "Fill in the customer information.",
-    "NoCustomersFound": "No customers found."
+    "NoCustomersFound": "No customers found.",
+    "BillingCycleId": "BillingCycleId"
   },
   "tariff": {
     "RowId": "Row ID",
@@ -202,7 +203,9 @@
     "RetryRequested": "Customer retry requested.",
     "SimulatedFailure": "Simulated failure (demo)",
     "ProgressUnreadable": "The run's progress could not be read.",
-    "RestartPolling": "Retry reading"
+    "RestartPolling": "Retry reading",
+    "BillingCycleId": "BillingCycleId",
+    "ReservedPeriod": "ReservedPeriod"
   },
   "billing-run-stage": {
     "RowId": "Row ID",
@@ -328,5 +331,16 @@
     "RemittanceDetailsDescription": "Fill in the remittance information.",
     "NoRemittancesFound": "No remittances found.",
     "Status.SENT": "Sent"
+  },
+  "billing-cycle": {
+    "RowId": "RowId",
+    "Code": "Code",
+    "Name": "Name",
+    "IsActive": "IsActive",
+    "Title": "BillingCycles",
+    "BillingCycle": "BillingCycle",
+    "BillingCycleDetails": "BillingCycle details",
+    "BillingCycleDetailsDescription": "Fill in the billing cycle information.",
+    "NoBillingCyclesFound": "No billing cycles found."
   }
 }

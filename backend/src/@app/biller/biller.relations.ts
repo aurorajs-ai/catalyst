@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/biller
  */
+import { billerBillingCycleTable } from '@app/biller/billing-cycle';
 import { billerBillingPeriodTable } from '@app/biller/billing-period';
 import { billerBillingRunTable } from '@app/biller/billing-run';
 import { billerBillingRunErrorTable } from '@app/biller/billing-run-error';
@@ -31,10 +32,15 @@ export const billerSchema = {
   billerInvoice: billerInvoiceTable,
   billerInvoiceLine: billerInvoiceLineTable,
   billerRemittance: billerRemittanceTable,
+  billerBillingCycle: billerBillingCycleTable,
 };
 
 export const billerRelations = defineRelations(billerSchema, (r) => ({
   billerCustomer: {
+    billingCycle: r.one.billerBillingCycle({
+      from: r.billerCustomer.billingCycleId,
+      to: r.billerBillingCycle.id,
+    }),
     devices: r.many.billerDevice(),
     transits: r.many.billerTransit(),
     services: r.many.billerService(),
@@ -81,6 +87,10 @@ export const billerRelations = defineRelations(billerSchema, (r) => ({
     }),
   },
   billerBillingRun: {
+    billingCycle: r.one.billerBillingCycle({
+      from: r.billerBillingRun.billingCycleId,
+      to: r.billerBillingCycle.id,
+    }),
     stages: r.many.billerBillingRunStage(),
   },
   billerBillingRunStage: {
@@ -137,4 +147,5 @@ export const billerRelations = defineRelations(billerSchema, (r) => ({
     }),
     invoices: r.many.billerInvoice(),
   },
+  billerBillingCycle: {},
 }));

@@ -562,6 +562,45 @@ export const permissions = [
   },
   /* #endregion biller.master */
   // #endregion
+
+  /* #region biller.billingCycle */
+  {
+    id: '2eacc6da-b768-576d-bbbf-8eced760ba68',
+    name: 'biller.billingCycle.access',
+    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
+    roleIds: [],
+  },
+  {
+    id: 'e11156c3-2e17-5e4a-90d5-85b7d2d3112c',
+    name: 'biller.billingCycle.get',
+    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
+    roleIds: [],
+  },
+  {
+    id: '1c37dd2d-e95b-5575-a549-3891761d727a',
+    name: 'biller.billingCycle.create',
+    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
+    roleIds: [],
+  },
+  {
+    id: '9d1c2afc-3d7b-552c-abc4-a632fe68ac76',
+    name: 'biller.billingCycle.update',
+    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
+    roleIds: [],
+  },
+  {
+    id: '76b4bf4d-74cb-555d-b476-5565ab4b3cef',
+    name: 'biller.billingCycle.upsert',
+    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
+    roleIds: [],
+  },
+  {
+    id: 'de0d9733-95ca-5bd7-abf0-fc8238f379f9',
+    name: 'biller.billingCycle.delete',
+    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
+    roleIds: [],
+  },
+  /* #endregion biller.billingCycle */
 ];
 
 // Manually maintained, re-apply after any regen of the biller bounded context (design D12): the
@@ -585,7 +624,8 @@ export const keyValues = [
     value: null,
     isCached: true,
     isActive: true,
-    description: 'Invoice VAT rounding rule: TOTAL (rounded once on the total) or LINE (rounded per line).',
+    description:
+      'Invoice VAT rounding rule: TOTAL (rounded once on the total) or LINE (rounded per line).',
   },
   {
     id: 'dfa68302-edc7-4ef7-bf6e-7119f2a276ab',
@@ -603,7 +643,8 @@ export const keyValues = [
     value: null,
     isCached: true,
     isActive: true,
-    description: 'Composition pattern for the invoice number the backend assigns from its sequence.',
+    description:
+      'Composition pattern for the invoice number the backend assigns from its sequence.',
   },
   {
     id: '072e182f-91dc-44a5-8381-f6f3a1b18703',

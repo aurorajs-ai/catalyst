@@ -57,28 +57,6 @@ import { type BillerBillingRun } from '@src/src/app/aurora.types';
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
-            {{ t('biller.billing-run.Cycle') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
-          </label>
-          <input
-            id="cycle"
-            aria-required="true"
-            [formField]="signalForm.cycle"
-            hlmInput
-          />
-          @for (error of signalForm.cycle().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-4">
-          <label hlmFieldLabel>
             {{ t('biller.billing-run.State') }}
             <span
               aria-hidden="true"
@@ -208,7 +186,7 @@ export class BillingRunFormComponent {
   protected readonly model = linkedSignal<{
     id: string | null;
     period: string;
-    cycle: string;
+    billingCycleId: string | null;
     state: string | null;
     launchedByAccountId: string | null;
     failureReason: string;
@@ -220,7 +198,7 @@ export class BillingRunFormComponent {
     return {
       id: init?.id ?? null,
       period: init?.period ?? '',
-      cycle: init?.cycle ?? '',
+      billingCycleId: init?.billingCycleId ?? null,
       state: init?.state ?? null,
       launchedByAccountId: init?.launchedByAccountId ?? null,
       failureReason: init?.failureReason ?? '',
@@ -234,8 +212,6 @@ export class BillingRunFormComponent {
     required(path.period);
     minLength(path.period, 6);
     maxLength(path.period, 6);
-    required(path.cycle);
-    maxLength(path.cycle, 8);
     required(path.state);
   });
 

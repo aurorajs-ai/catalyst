@@ -262,6 +262,27 @@ export enum CoreSearchKeyLang {
     ietf = "ietf"
 }
 
+export interface BillerCreateBillingCycleInput {
+    id: string;
+    code: GraphQLString;
+    name: GraphQLString;
+    isActive: GraphQLBoolean;
+}
+
+export interface BillerUpdateBillingCycleByIdInput {
+    id: string;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface BillerUpdateBillingCyclesInput {
+    id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
 export interface BillerCreateBillingPeriodInput {
     id: string;
     period: GraphQLString;
@@ -349,7 +370,7 @@ export interface BillerUpdateBillingRunStagesInput {
 export interface BillerCreateBillingRunInput {
     id: string;
     period: GraphQLString;
-    cycle: GraphQLString;
+    billingCycleId: string;
     state: BillerBillingRunStateEnum;
     launchedByAccountId: string;
     failureReason?: Nullable<GraphQLString>;
@@ -361,7 +382,7 @@ export interface BillerCreateBillingRunInput {
 export interface BillerUpdateBillingRunByIdInput {
     id: string;
     period?: Nullable<GraphQLString>;
-    cycle?: Nullable<GraphQLString>;
+    billingCycleId?: Nullable<string>;
     state?: Nullable<BillerBillingRunStateEnum>;
     launchedByAccountId?: Nullable<string>;
     failureReason?: Nullable<GraphQLString>;
@@ -373,7 +394,7 @@ export interface BillerUpdateBillingRunByIdInput {
 export interface BillerUpdateBillingRunsInput {
     id?: Nullable<string>;
     period?: Nullable<GraphQLString>;
-    cycle?: Nullable<GraphQLString>;
+    billingCycleId?: Nullable<string>;
     state?: Nullable<BillerBillingRunStateEnum>;
     launchedByAccountId?: Nullable<string>;
     failureReason?: Nullable<GraphQLString>;
@@ -420,7 +441,7 @@ export interface BillerCreateCustomerInput {
     city?: Nullable<GraphQLString>;
     country?: Nullable<GraphQLString>;
     iban?: Nullable<GraphQLString>;
-    billingCycle?: Nullable<GraphQLString>;
+    billingCycleId: string;
     status: BillerCustomerStatusEnum;
     registeredAt?: Nullable<GraphQLISODateTime>;
     deregisteredAt?: Nullable<GraphQLISODateTime>;
@@ -439,7 +460,7 @@ export interface BillerUpdateCustomerByIdInput {
     city?: Nullable<GraphQLString>;
     country?: Nullable<GraphQLString>;
     iban?: Nullable<GraphQLString>;
-    billingCycle?: Nullable<GraphQLString>;
+    billingCycleId?: Nullable<string>;
     status?: Nullable<BillerCustomerStatusEnum>;
     registeredAt?: Nullable<GraphQLISODateTime>;
     deregisteredAt?: Nullable<GraphQLISODateTime>;
@@ -458,7 +479,7 @@ export interface BillerUpdateCustomersInput {
     city?: Nullable<GraphQLString>;
     country?: Nullable<GraphQLString>;
     iban?: Nullable<GraphQLString>;
-    billingCycle?: Nullable<GraphQLString>;
+    billingCycleId?: Nullable<string>;
     status?: Nullable<BillerCustomerStatusEnum>;
     registeredAt?: Nullable<GraphQLISODateTime>;
     deregisteredAt?: Nullable<GraphQLISODateTime>;
@@ -2836,19 +2857,22 @@ export interface QueryStatementInput {
     offset?: Nullable<GraphQLInt>;
 }
 
-export interface BillerBillingPeriod {
+export interface BillerBillingCycle {
     id: string;
     rowId: GraphQLInt;
-    period: GraphQLString;
-    currentBillingRunId: string;
-    currentBillingRun?: Nullable<BillerBillingRun>;
-    billedAt?: Nullable<GraphQLISODateTime>;
+    code: GraphQLString;
+    name: GraphQLString;
+    isActive: GraphQLBoolean;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface IQuery {
+    billerFindBillingCycle(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingCycle> | Promise<Nullable<BillerBillingCycle>>;
+    billerFindBillingCycleById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingCycle> | Promise<Nullable<BillerBillingCycle>>;
+    billerGetBillingCycles(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingCycle>[] | Promise<Nullable<BillerBillingCycle>[]>;
+    billerPaginateBillingCycles(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     billerFindBillingPeriod(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingPeriod> | Promise<Nullable<BillerBillingPeriod>>;
     billerFindBillingPeriodById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingPeriod> | Promise<Nullable<BillerBillingPeriod>>;
     billerGetBillingPeriods(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingPeriod>[] | Promise<Nullable<BillerBillingPeriod>[]>;
@@ -3170,6 +3194,12 @@ export interface IQuery {
 }
 
 export interface IMutation {
+    billerCreateBillingCycle(payload: BillerCreateBillingCycleInput): Nullable<BillerBillingCycle> | Promise<Nullable<BillerBillingCycle>>;
+    billerCreateBillingCycles(payload: Nullable<BillerCreateBillingCycleInput>[]): boolean | Promise<boolean>;
+    billerUpdateBillingCycleById(payload: BillerUpdateBillingCycleByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingCycle> | Promise<Nullable<BillerBillingCycle>>;
+    billerUpdateBillingCycles(payload: BillerUpdateBillingCyclesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingCycle>[] | Promise<Nullable<BillerBillingCycle>[]>;
+    billerDeleteBillingCycleById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingCycle> | Promise<Nullable<BillerBillingCycle>>;
+    billerDeleteBillingCycles(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingCycle>[] | Promise<Nullable<BillerBillingCycle>[]>;
     billerCreateBillingPeriod(payload: BillerCreateBillingPeriodInput): Nullable<BillerBillingPeriod> | Promise<Nullable<BillerBillingPeriod>>;
     billerCreateBillingPeriods(payload: Nullable<BillerCreateBillingPeriodInput>[]): boolean | Promise<boolean>;
     billerUpdateBillingPeriodById(payload: BillerUpdateBillingPeriodByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingPeriod> | Promise<Nullable<BillerBillingPeriod>>;
@@ -3535,6 +3565,18 @@ export interface IMutation {
     toolsRunScriptsProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
 }
 
+export interface BillerBillingPeriod {
+    id: string;
+    rowId: GraphQLInt;
+    period: GraphQLString;
+    currentBillingRunId: string;
+    currentBillingRun?: Nullable<BillerBillingRun>;
+    billedAt?: Nullable<GraphQLISODateTime>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
 export interface BillerBillingRunError {
     id: string;
     rowId: GraphQLInt;
@@ -3575,7 +3617,9 @@ export interface BillerBillingRun {
     id: string;
     rowId: GraphQLInt;
     period: GraphQLString;
-    cycle: GraphQLString;
+    billingCycleId: string;
+    billingCycle?: Nullable<BillerBillingCycle>;
+    reservedPeriod?: Nullable<GraphQLString>;
     state: BillerBillingRunStateEnum;
     launchedByAccountId: string;
     launchedByAccount?: Nullable<IamAccount>;
@@ -3622,7 +3666,8 @@ export interface BillerCustomer {
     city?: Nullable<GraphQLString>;
     country?: Nullable<GraphQLString>;
     iban?: Nullable<GraphQLString>;
-    billingCycle?: Nullable<GraphQLString>;
+    billingCycleId: string;
+    billingCycle?: Nullable<BillerBillingCycle>;
     status: BillerCustomerStatusEnum;
     registeredAt?: Nullable<GraphQLISODateTime>;
     deregisteredAt?: Nullable<GraphQLISODateTime>;

@@ -20,6 +20,7 @@ export type BillerCreateBillingRunPayload = BillerCreateBillingRunInput & {
   customersFailed?: number;
   invoicesCreated?: number;
   parameters?: any;
+  reservedPeriod?: string;
 };
 
 export type BillerUpdateBillingRunByIdPayload = BillerUpdateBillingRunByIdInput & {
@@ -28,6 +29,7 @@ export type BillerUpdateBillingRunByIdPayload = BillerUpdateBillingRunByIdInput 
   customersFailed?: number;
   invoicesCreated?: number;
   parameters?: any;
+  reservedPeriod?: string;
 };
 
 export type BillerUpdateBillingRunsPayload = BillerUpdateBillingRunsInput & {
@@ -36,4 +38,5 @@ export type BillerUpdateBillingRunsPayload = BillerUpdateBillingRunsInput & {
   customersFailed?: number;
   invoicesCreated?: number;
   parameters?: any;
+  reservedPeriod?: string;
 };

@@ -108,16 +108,17 @@ function percentOf(done: number, total: number): number {
 /**
  * The billing cycles actually present in the customer master, de-duplicated and sorted.
  *
- * `billingCycle` is a free CRM code, not an enumerated domain value, so there is no option list to
- * generate from and hardcoding one would silently bill the wrong population the day a second cycle
- * exists.
+ * TEMPORARY mechanical adjustment (add-biller-billing-cycle-master, group 2): `billingCycle` used
+ * to be a free CRM code stored directly on the customer; it is now a reference to the cycle
+ * master, so the code is read through `.code`. This function is scheduled for full replacement by
+ * a read of the cycle master itself (design.md D8, task 7.2) — do not extend this logic further.
  */
 export function resolveDistinctCycles(
   customers: readonly (BillerCustomer | null | undefined)[] | null | undefined,
 ): string[] {
   const cycles = new Set<string>();
   for (const customer of customers ?? []) {
-    const cycle = customer?.billingCycle?.trim();
+    const cycle = customer?.billingCycle?.code?.trim();
     if (cycle) cycles.add(cycle);
   }
 

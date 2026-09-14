@@ -39,7 +39,15 @@ export const billerBillingRunFields: TypedDocumentNode<BillerBillingRunFieldsFra
     fragment BillerBillingRunFields on BillerBillingRun {
       rowId
       period
-      cycle
+      billingCycleId
+      billingCycle {
+        id
+        rowId
+        code
+        name
+        isActive
+      }
+      reservedPeriod
       state
       launchedByAccountId
       # Minimal selection: since T-4.2 the backend serves this cross-BC relation (see

@@ -1,4 +1,9 @@
 import {
+  BillerBillingCycleHandlers,
+  BillerBillingCycleServices,
+  BillerDrizzleBillingCycleRepository,
+} from './billing-cycle';
+import {
   BillerBillingPeriodHandlers,
   BillerBillingPeriodServices,
   BillerDrizzleBillingPeriodRepository,
@@ -82,6 +87,7 @@ export const BillerHandlers = [
   ...BillerInvoiceHandlers,
   ...BillerInvoiceLineHandlers,
   ...BillerRemittanceHandlers,
+  ...BillerBillingCycleHandlers,
 ];
 export const BillerServices = [
   ...BillerCustomerServices,
@@ -97,6 +103,7 @@ export const BillerServices = [
   ...BillerInvoiceServices,
   ...BillerInvoiceLineServices,
   ...BillerRemittanceServices,
+  ...BillerBillingCycleServices,
 ];
 export const BillerRepositories = [
   BillerDrizzleCustomerRepository,
@@ -112,4 +119,5 @@ export const BillerRepositories = [
   BillerDrizzleInvoiceRepository,
   BillerDrizzleInvoiceLineRepository,
   BillerDrizzleRemittanceRepository,
+  BillerDrizzleBillingCycleRepository,
 ];

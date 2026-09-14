@@ -115,6 +115,13 @@ export const billerNavigation: NavItem[] = [
           },
         ],
       },
+      {
+        title: 'BillingCycles',
+        translation: 'navigation.BillingCycles',
+        url: '/biller/billing-cycle',
+        icon: 'lucideUsersRound',
+        permission: 'biller.billingCycle.access',
+      },
     ],
   },
 ];
