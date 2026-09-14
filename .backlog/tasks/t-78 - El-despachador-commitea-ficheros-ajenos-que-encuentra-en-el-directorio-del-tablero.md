@@ -3,10 +3,10 @@ id: T-78
 title: >-
   El despachador commitea ficheros ajenos que encuentra en el directorio del
   tablero
-status: Queued
+status: Done
 assignee: []
 created_date: '2026-09-13 23:50'
-updated_date: '2026-09-14 07:41'
+updated_date: '2026-09-14 08:12'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -153,5 +153,10 @@ Estado de la rama `task/T-78` a 65d0381c1: el diff contra `main` es exactamente 
 Estado del trabajo: los 5 criterios de aceptación ya están marcados con evidencia. Solo faltan los dos ítems de la Definition of Done que marca el propio cierre.
 
 Aviso para el intento 3: si el cierre vuelve a fallar en cualquier paso posterior a `mirror-regen`, su auto-save volverá a commitear el espejo y el intento 4 se bloqueará igual. Este arreglo es un escape de un solo uso mientras T-79 no se mergee.
+---
+
+created: 2026-09-14 08:12
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
