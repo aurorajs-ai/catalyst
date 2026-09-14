@@ -401,21 +401,21 @@ guarantees an `.origin` pair for it on every future regen (design.md D5).
 
 ## 6. Refresh the CLI's mirrored backend packages
 
-- [ ] 6.1 Run the three packager scripts AFTER `backend/src` is regenerated and green:
+- [x] 6.1 Run the three packager scripts AFTER `backend/src` is regenerated and green:
       `node scripts/packager/backend/iam.mjs`, `node scripts/packager/backend/o-auth.mjs`,
       `node scripts/packager/backend/hub.mjs`. Verify all 55 previously array-form sites under
       `packages/cli/src/templates/backend/packages/{iam,o-auth,hub}` now carry the object form:
       `grep -rc '@ApplySchema({' packages/cli/src/templates/backend/packages/` and
       `grep -rn '^\s*@ApplySchema([A-Z]' packages/cli/src/templates/backend/packages/` returns
       nothing.
-- [ ] 6.2 Confirm no file under `packages/cli/src/templates/` was written by hand in this change:
+- [x] 6.2 Confirm no file under `packages/cli/src/templates/` was written by hand in this change:
       every diff there must be attributable either to group 4 (the `codegen/` templates and the
       scaffold `package.json`) or to 6.1 (the packager output). `close.ts`'s `MIRROR_OUTPUT_PREFIX`
       treats a hand write anywhere under that prefix as a hard scope violation.
 
 ## 7. Documentation — the scope of the guarantee (acceptance criterion #9)
 
-- [ ] 7.1 `packages/core-back/src/modules/type-handlers/TYPE-HANDLERS.md`: update the canonical
+- [x] 7.1 `packages/core-back/src/modules/type-handlers/TYPE-HANDLERS.md`: update the canonical
       write+read example (`:319`), the second example (`:335`), the `payloadIndex` example (`:347`),
       the decorator table (`:173-175`), the `@ApplySchema(IamAccountFieldSchema)` mention at `:431`,
       and the `Absent ⇒ 'create'` paragraph (`:478-483`) which is now false for the decorators. State
@@ -425,19 +425,19 @@ guarantees an `.origin` pair for it on every future regen (design.md D5).
       and that the only remaining default is `sanitizeRecord` called DIRECTLY (design.md D6). Record
       the upsert limitation: a frozen key is set through a create, never through the upsert path, and
       that is not new because the upsert input type already omitted it.
-- [ ] 7.2 Rewrite the `Known limitation` paragraph at `TYPE-HANDLERS.md:517-522`, which documents the
+- [x] 7.2 Rewrite the `Known limitation` paragraph at `TYPE-HANDLERS.md:517-522`, which documents the
       now-removed conditional emission ("`operation: 'update'` is set by the generator ONLY on the two
       handlers it emits…"). Do not delete the section: replace what it warns about. What survives as a
       real caveat is the hand-authored / vendored / un-regenerated schema, and the fix for it is now a
       compile error rather than a silent default.
-- [ ] 7.3 `packages/core-back/src/modules/type-handlers/shared/type-handler.types.ts:79-106`: the
+- [x] 7.3 `packages/core-back/src/modules/type-handlers/shared/type-handler.types.ts:79-106`: the
       `createOnly` doc comment currently documents the ASYMMETRY with `readOnly` as an open gap and
       closes with "Not addressed here — see the `hasCreateOnlyProperties` vs. runtime
       relation-recursion gap tracked separately (T-76)". Rewrite it to state the resulting scope: the
       decorator form can no longer differ, so the only remaining exposure is a schema that never
       passed through the generator. Preserve the `readOnly` / `readonly`-alias paragraphs above it
       verbatim — they are unaffected and their comments must not be lost.
-- [ ] 7.4 Verify the three documentation edits against the delta spec's scenarios by reading them, not
+- [x] 7.4 Verify the three documentation edits against the delta spec's scenarios by reading them, not
       by trusting the checkbox: "The docs do not promise a decorator default" and "The upsert
       limitation is stated where the scope is stated" must each be findable in `TYPE-HANDLERS.md`.
 
