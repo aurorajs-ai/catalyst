@@ -3,10 +3,10 @@ id: T-82
 title: >-
   Recalcular dTenants al emitir token y activar el aislamiento por tenant en
   partner-contact
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-14 10:16'
-updated_date: '2026-09-14 10:16'
+updated_date: '2026-09-14 21:56'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -19,7 +19,7 @@ references:
   - openspec/changes/add-tenant-scope-decorators/design.md
 priority: high
 type: feature
-ordinal: 75000
+ordinal: 2000
 ---
 
 ## Description

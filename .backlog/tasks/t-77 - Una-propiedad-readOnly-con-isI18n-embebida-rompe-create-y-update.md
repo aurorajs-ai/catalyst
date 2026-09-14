@@ -1,10 +1,10 @@
 ---
 id: T-77
 title: Una propiedad readOnly con isI18n embebida rompe create y update
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-13 23:33'
-updated_date: '2026-09-14 21:47'
+updated_date: '2026-09-14 21:56'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -67,6 +67,17 @@ Añadir en schema-loader.ts un rechazo de carga simétrico al ya existente para 
 #4 (decidido y MEDIDO bajo i18nStrategy: table, no por deduccion): nuevo test/codegen/backend/i18n-readonly-table-typecheck.test.ts. Renderiza la plantilla REAL del service update-by-id y la de payload-types (no strings a mano), la tipa con tsc --strict via un Program real de ts-morph (mismo patron que test/helpers/typecheck-rendered.ts), y su ambiente @api/graphql replica byte a byte los flags allowReadonly:false que usan las plantillas reales de DTO/SDL (.graphql.eta lineas 140/165/190 y los tres .dto.ts.eta) -- revision fresca lo verifico linea por linea contra las plantillas reales. Resultado: 0 diagnosticos bajo table. Motivo raiz confirmado de forma independiente: readonly-payload-types.ts::getReadonlyProperties filtra solo por isReadOnly (sin excluir isI18n), asi que el tipo interno ensanchado del service SI lleva el campo bajo table, a diferencia de createOnly (que no tiene ensanchado y por eso su rechazo es incondicional). Control de sensibilidad en el mismo archivo: al quitar el miembro ensanchado del payload-types renderizado, el mismo render pasa de 0 diagnosticos a fallar con 'Property does not exist' -- prueba que el resultado limpio no es un falso negativo (fuga de any). Conclusion escrita en el JSDoc de validateAndNormalizePropertyFlags en schema-loader.ts. property-mappers.ts y readonly-payload-types.ts quedan SIN TOCAR (confirmado en la revision), la logica de generacion ya era correcta para ambas estrategias una vez que la combinacion invalida se rechaza al cargar.
 
 Proceso: cambiado el modo de desarrollo a Framework (el bug vive en el generador mismo, packages/cli/src/generator/domain/). TDD delegado con exito (rojo->verde). pnpm cli:test (comando declarado) en verde: 2784 passing, 0 errors de lint (se corrigio 1 error de unicorn/prefer-string-replace-all introducido por el test nuevo, cambiando .replace por .replaceAll con la misma regex /g). Revision en contexto fresco: sin hallazgos bloqueantes ni mayores; unico caveat, no bloqueante y ya documentado en el propio codigo: el path de sheets pull (sheet-to-yaml.ts) no conoce el i18nStrategy real del modulo al validar, por lo que trata cualquier combinacion isI18n+readOnly como embedded (mas conservador, nunca menos seguro). Superficie de seguridad no tocada (sin auth/guards/secrets/endpoints) -> no aplica /security-review. Archivos tocados: packages/cli/src/generator/domain/schema-loader.ts, packages/cli/test/generator/domain/schema-loader.test.ts, packages/cli/test/codegen/backend/i18n-readonly-table-typecheck.test.ts (nuevo). property-mappers.ts no requirio cambios (confirmado en la investigacion y en la revision fresca).
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-77/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -75,5 +86,10 @@ Proceso: cambiado el modo de desarrollo a Framework (el bug vive en el generador
 created: 2026-09-14 21:47
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/205
+---
+
+created: 2026-09-14 21:56
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
