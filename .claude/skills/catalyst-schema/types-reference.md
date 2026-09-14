@@ -165,6 +165,17 @@ excluded from that input by design. So an aggregate that declares `createOnly` a
 property, and the remedy (add `upsert` to `excludedOperations`, or drop the `createOnly` flag) —
 before any file is written. The same aggregate WITH `upsert` excluded generates normally.
 
+### Known limitation: `update-and-increment` is hand-written, not generator-aware
+
+`update-and-increment` ships a generated SERVICE but no generated handler — any handler driving it
+is hand-written. The generator's own `createOnly` wiring (the `operation: 'update'` option on
+`@ApplySchema`/`@Sanitize`, above) only ever reaches the two handlers it emits itself (update-by-id
+and bulk update). A hand-written `update-and-increment` handler is outside that reach: nothing in
+this codegen path can set `operation: 'update'` on it for you. Left at its default (`'create'`), the
+handler accepts a `createOnly` key it should reject. **If you hand-write an `update-and-increment`
+handler on an aggregate that declares `createOnly` properties, pass `operation: 'update'` yourself**
+on that handler's `@ApplySchema`/`@Sanitize` call — the generator will not do it for you, and cannot.
+
 ### `readOnly` + `nullable: false` warning
 
 **Do not combine `readOnly: true` with `nullable: false` and no way to fill the column.** If the
