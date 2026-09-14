@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:d5e66e573641910b0781766a343857b7a51aaa97",
+      "integrity": "sha1:cd27472a7142bbabb6fc0d3fa7e8a2a783401d55",
       "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/create/business-partner-portal-create-sales-invoice-position.handler.ts"
     },
     {
@@ -49,7 +49,7 @@
       "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/paginate/business-partner-portal-paginate-sales-invoice-positions.service.ts"
     },
     {
-      "integrity": "sha1:19ce84077ae85e4ce82413dae7d69e8f53ff9e93",
+      "integrity": "sha1:e80505445c21589444431692b3438c86e02093f9",
       "path": "backend/src/@app/business-partner-portal/sales-invoice-position/application/update/business-partner-portal-update-sales-invoice-position-by-id.handler.ts"
     },
     {

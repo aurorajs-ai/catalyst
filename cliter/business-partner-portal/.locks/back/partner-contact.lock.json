@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:d807b032378860a7629f052597ff0ecf4f908065",
+      "integrity": "sha1:46b86b1df764e08d0573f15060d4a2bd9496bf78",
       "path": "backend/src/@app/business-partner-portal/partner-contact/application/create/business-partner-portal-create-partner-contact.handler.ts"
     },
     {
@@ -49,7 +49,7 @@
       "path": "backend/src/@app/business-partner-portal/partner-contact/application/paginate/business-partner-portal-paginate-partner-contacts.service.ts"
     },
     {
-      "integrity": "sha1:fb71052565ebcea476543496f5aeae20da60c23c",
+      "integrity": "sha1:2161149acebc9e2eeb7109a0f1e35e0a180051c9",
       "path": "backend/src/@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.handler.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "backend/src/@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.service.ts"
     },
     {
-      "integrity": "sha1:0880988783be3869eba474a5882e9a920b9a5b5e",
+      "integrity": "sha1:9f385bd3d3f9ce12dec7a845b18e24b24ace2184",
       "path": "backend/src/@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.handler.ts"
     },
     {

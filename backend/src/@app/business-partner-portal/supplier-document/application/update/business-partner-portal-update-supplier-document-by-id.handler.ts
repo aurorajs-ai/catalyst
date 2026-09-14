@@ -28,7 +28,7 @@ export class BusinessPartnerPortalUpdateSupplierDocumentByIdHandler {
   ) {}
 
   @EmitEvent('businessPartnerPortal.supplierDocument.updated')
-  @ApplySchema(BusinessPartnerPortalSupplierDocumentFieldSchema)
+  @ApplySchema({ schema: BusinessPartnerPortalSupplierDocumentFieldSchema, operation: 'update' })
   async main(
     payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput,
     constraint?: QueryStatement,
