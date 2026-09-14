@@ -3,10 +3,10 @@ id: T-85
 title: >-
   Ocultar del menú los errores de facturación y mostrar los resueltos en el
   detalle
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-14 13:58'
-updated_date: '2026-09-14 14:17'
+updated_date: '2026-09-14 17:15'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -70,3 +70,12 @@ Files to touch:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #204
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-14 17:15
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
