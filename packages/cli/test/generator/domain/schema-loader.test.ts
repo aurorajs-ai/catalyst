@@ -1053,6 +1053,57 @@ describe('schema-loader', () => {
       expect(warnCalls).to.have.lengthOf(1);
     });
 
+    // YAML 1.1 habit: `createOnly: yes` parses under the `yaml` package's
+    // default 1.2 core schema as the STRING 'yes', not the boolean `true` —
+    // every downstream consumer tests truthiness ('yes' is truthy), so a
+    // typo silently bypasses every combination gate below while still
+    // taking effect at codegen. Refuse it at the type level, before any
+    // combination gate runs.
+    it('fails to load when "createOnly" is declared with a non-boolean value, naming the aggregate, the property and the value found', () => {
+      try {
+        writeAndLoad([
+          { createOnly: 'yes', name: 'code', nullable: false, type: 'varchar' },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('code');
+        expect(message).to.include('createOnly');
+        expect(message).to.include('yes');
+      }
+    });
+
+    it('fails to load when "readOnly" is declared with a non-boolean value, naming the aggregate, the property and the value found', () => {
+      try {
+        writeAndLoad([
+          { name: 'status', nullable: false, readOnly: 'yes', type: 'varchar' },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('status');
+        expect(message).to.include('readOnly');
+        expect(message).to.include('yes');
+      }
+    });
+
+    it('fails to load when the deprecated "readonly" is declared with a non-boolean value, naming the aggregate, the property and the value found', () => {
+      try {
+        writeAndLoad([
+          { name: 'status', nullable: false, readonly: 'yes', type: 'varchar' },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('status');
+        expect(message).to.include('readonly');
+        expect(message).to.include('yes');
+      }
+    });
+
     it('fails to load when a property declares BOTH "readOnly" and "readonly", naming file and property, writing nothing', () => {
       try {
         writeAndLoad([
@@ -1248,9 +1299,9 @@ describe('schema-loader', () => {
       }
     });
 
-    it('fails to load when a MANY-TO-ONE FK property declares "createOnly", naming the aggregate and the property', () => {
-      try {
-        writeAndLoad([
+    it('loads fine when a MANY-TO-ONE FK property (type: "id" + relationship block) declares "createOnly" — it carries a scalar field-schema entry the flag attaches to (round 4 narrowing)', () => {
+      const result = writeAndLoad(
+        [
           {
             createOnly: true,
             length: 36,
@@ -1264,14 +1315,13 @@ describe('schema-loader', () => {
             },
             type: 'id',
           },
-        ]);
-        expect.fail('expected writeAndLoad to throw');
-      } catch (error) {
-        const { message } = error as Error;
-        expect(message).to.include(validSchema.aggregateName);
-        expect(message).to.include('roleId');
-        expect(message).to.include('relationship');
-      }
+        ],
+        { excludedOperations: ['upsert'] },
+      );
+
+      expect(
+        (result.aggregateProperties[0] as unknown as Record<string, unknown>).createOnly,
+      ).to.equal(true);
     });
 
     it('fails to load when the PRIMARY KEY declares "createOnly", naming the aggregate and the property', () => {

@@ -133,6 +133,12 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
  * in-place on the raw parsed YAML object, before it is cast to
  * `ModuleDefinitionSchema` (add-create-only-property-semantics):
  *
+ * - a property declaring `createOnly`, `readOnly`, or the deprecated
+ *   `readonly` with a value that is not a literal boolean fails the load
+ *   naming the aggregate, the property and the value found (round 4). This
+ *   runs BEFORE every other check below, which all test truthiness and
+ *   would otherwise silently accept a YAML-1.1 string like `"yes"` — the
+ *   `yaml` package's default 1.2 core schema does not coerce it to `true`;
  * - a property declaring the deprecated `readonly` spelling and not the
  *   canonical `readOnly` is normalized to `readOnly` in-memory, and emits
  *   exactly ONE deprecation warning naming the file, the property and the
@@ -140,20 +146,24 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
  * - a property declaring BOTH spellings, or both `readOnly` and `createOnly`,
  *   fails the load naming the file and the property (guessing a winner would
  *   silently change the author's declared contract — design D5);
- * - a property declaring `createOnly` on a RELATIONSHIP property (any
- *   property carrying `relationship` metadata — many-to-many, a many-to-one
- *   FK, or a one-to-many/one-to-one navigation property) fails the load
- *   naming the aggregate and the property. `createOnly` has no reliable
- *   enforcement point there: a many-to-many property's write-side
- *   "<singular>Ids" sibling entry is built independently of this property's
- *   own field-schema entry (`property-mappers.ts` builds it inline and never
- *   reaches `makeScalarEntry`, the only place that copies the flag), a
- *   many-to-one FK is injected into the frontend embed-form payload
- *   unconditionally in every mode
- *   (`__module_name__-form-embed.component.ts.eta`, `ownFkProp` is excluded
- *   from the embedded model and can never be gated by the createOnly
- *   filter), and a navigation-only property carries no scalar field-schema
- *   entry at all;
+ * - a property declaring `createOnly` on a `type: 'relationship'` property
+ *   (many-to-many, or a one-to-many/one-to-one navigation property — NOT a
+ *   many-to-one FK, which is `type: 'id'` with a `relationship` block and is
+ *   therefore untouched by this gate) fails the load naming the aggregate
+ *   and the property. `createOnly` has no reliable enforcement point there:
+ *   a many-to-many property's write-side "<singular>Ids" sibling entry is
+ *   built independently of this property's own field-schema entry
+ *   (`property-mappers.ts` builds it inline and never reaches
+ *   `makeScalarEntry`, the only place that copies the flag), and a
+ *   navigation-only property carries no scalar field-schema entry at all.
+ *   A many-to-one FK's scalar entry DOES carry the flag (`makeScalarEntry`
+ *   copies it), and the runtime guard fires on it — this shape is the
+ *   canonical use of `createOnly` on a relationship ("the client picks the
+ *   parent at creation, frozen afterwards"), round 3 refused it in error,
+ *   round 4 narrowed the gate back to the two shapes above. Its one real
+ *   gap — the embed-form dialog injects the parent FK into the update
+ *   payload too — is closed at the template that does the injecting
+ *   (`__module_name__-form-embed.component.ts.eta`), not here;
  * - a property declaring `createOnly` on the PRIMARY KEY fails the load
  *   naming the aggregate and the property. The generated update-by-id
  *   handler still reads `payload.<primaryKey>` to identify the record after
@@ -205,6 +215,28 @@ function validateAndNormalizePropertyFlags(
   for (const raw of properties) {
     const propertyPath = `${boundedContextName}/${moduleName}.${String(raw.name)}`;
 
+    // Type gate, BEFORE every combination gate below (round 4): the `yaml`
+    // package's default 1.2 core schema parses `createOnly: yes` as the
+    // STRING 'yes', not the boolean `true` — a natural YAML-1.1 typo. Every
+    // downstream consumer (this function's own combination gates included)
+    // tests truthiness, so a non-boolean value slips past every rejection
+    // below while still taking effect at codegen (`isAllowProperty` drops
+    // the key from update contracts, `makeScalarEntry` emits the flag on
+    // the field-schema entry) — refuse it here, by TYPE, so every gate past
+    // this point can trust it received an actual boolean.
+    for (const flagName of ['createOnly', 'readOnly', 'readonly'] as const) {
+      const value = raw[flagName];
+      if (value !== undefined && typeof value !== 'boolean') {
+        throw new TypeError(
+          `YAML schema error in "${yamlPath}": aggregate "${aggregateName}" property "${propertyPath}" ` +
+            `declares "${flagName}" with a non-boolean value (${JSON.stringify(value)}). "${flagName}" ` +
+            `must be a literal boolean — a quoted or YAML-1.1 string (e.g. "yes"/"no") is silently truthy ` +
+            `to every downstream consumer and bypasses every "${flagName}" rejection. Remedy: use ` +
+            `${flagName}: true or ${flagName}: false.`,
+        );
+      }
+    }
+
     const hasCanonicalReadOnly = raw.readOnly !== undefined;
     const hasDeprecatedReadonly = raw.readonly !== undefined;
 
@@ -235,15 +267,16 @@ function validateAndNormalizePropertyFlags(
       );
     }
 
-    if (raw.createOnly === true && raw.relationship !== undefined) {
+    if (raw.createOnly === true && raw.type === 'relationship') {
       throw new Error(
         `YAML schema error in "${yamlPath}": aggregate "${aggregateName}" property "${propertyPath}" ` +
-          `declares "createOnly" on a relationship property. "createOnly" only has an enforcement point ` +
-          `on a plain scalar property: a many-to-many property's write-side "<singular>Ids" sibling entry ` +
-          `is built independently of this property's own field-schema entry, a many-to-one FK is injected ` +
-          `into the embed-form payload unconditionally in every mode, and a navigation-only property ` +
-          `carries no scalar field-schema entry at all for the flag to attach to. Remedy: drop ` +
-          `"createOnly" from this property — a relationship cannot be frozen at creation through this flag.`,
+          `declares "createOnly" on a "relationship"-typed property (many-to-many, or a one-to-many/ ` +
+          `one-to-one navigation property). "createOnly" has no enforcement point there: a many-to-many ` +
+          `property's write-side "<singular>Ids" sibling entry is built independently of this property's ` +
+          `own field-schema entry, and a navigation-only property carries no scalar field-schema entry at ` +
+          `all for the flag to attach to. Remedy: drop "createOnly" from this property — a many-to-one FK ` +
+          `(type: "id" with a "relationship" block) is unaffected by this rejection, since it DOES carry ` +
+          `a scalar field-schema entry the flag attaches to.`,
       );
     }
 
