@@ -1,0 +1,34 @@
+boundedContextName: iam
+moduleName: create-only-fk-widget
+moduleNames: create-only-fk-widgets
+aggregateName: IamCreateOnlyFkWidget
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+excludedOperations:
+  - upsert
+front:
+  displayField: name
+  embedSupport: true
+  detailMode: dialog
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: permissionId
+    type: id
+    nullable: false
+    createOnly: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamPermission
+      avoidConstraint: false
+      field: permission
+      modulePath: iam/permission
+    widget:
+      type: search-select

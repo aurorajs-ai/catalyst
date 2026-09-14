@@ -34,6 +34,12 @@
     );
   }
   const embedFkField = ownFkProp.name;
+  // createOnly (add-create-only-property-semantics, round 4): the parent FK
+  // is injected into the payload below in every mode. A `createOnly` FK must
+  // NOT be sent on an update transport — same "omit the key entirely" rule
+  // every other createOnly field follows. Decided at codegen time so a
+  // module whose FK is not createOnly emits the exact same code as before.
+  const embedFkIsCreateOnly = ownFkProp.createOnly === true;
   // Modified schema-view for downstream filters and form-body inclusion:
   // exclude the FK property so it never renders or enters the FormGroup.
   const embedAggregateProperties = (it.schema.aggregateProperties || []).filter(
@@ -189,14 +195,13 @@
   const signalsImports = ['form', 'FormField', 'submit', ...signalFormValidatorNames];
   // createOnly (add-create-only-property-semantics): same rationale as the
   // standalone form — disable the control in edit mode via disabled(),
-  // never a read-only marker. Gated over the SAME filtered set emittedFields
-  // uses below (the embed never carries m2m controls) — checking the wider
-  // `formGroupFields` would import `disabled` for a field the allow gate
-  // later drops, leaving an unused import in the generated file.
-  const createOnlyEmittableFields = formGroupFields.filter((property) =>
-    it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false }),
-  );
-  const hasCreateOnlyFormFields = it.filters.hasCreateOnlyProperties(createOnlyEmittableFields);
+  // never a read-only marker. Checking the plain `formGroupFields` (not the
+  // isAllowProperty-filtered set `emittedFields` computes below) is safe
+  // here: the loader refuses `createOnly` on every `type: 'relationship'`
+  // property (round 4, `schema-loader.ts`), so a createOnly field can only
+  // be a plain scalar or a many-to-one FK's scalar entry, and the allow
+  // gate never excludes either of those — it has nothing left to filter out.
+  const hasCreateOnlyFormFields = it.filters.hasCreateOnlyProperties(formGroupFields);
   if (hasCreateOnlyFormFields) signalsImports.push('disabled');
 
   const auroraImports = [];
@@ -483,20 +488,30 @@ export class <%= modPascal %>FormEmbedComponent {
 
 <%_
   // createOnly (add-create-only-property-semantics): omit the key entirely
-  // in edit mode, never null/undefined it. A field ALSO embedded-i18n is
-  // already carved out of `rest` above by its own destructure.
-  const createOnlyNonI18nFields = createOnlyFields.filter((f) => !embeddedI18nByName.has(f.name));
+  // in edit mode, never null/undefined it. Never ALSO embedded-i18n: the
+  // loader refuses `isI18n` + `createOnly` unconditionally (schema-loader.ts),
+  // so `createOnlyFields` and `embeddedI18nFields` are disjoint by
+  // construction — no separate "non-i18n" filter is needed to avoid a
+  // duplicate binding against `rest`.
 _%>
-<% if (createOnlyNonI18nFields.length > 0) { -%>
-      const { <%= createOnlyNonI18nFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = rest;
+<% if (hasCreateOnlyFields) { -%>
+      const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = rest;
       const payload = {
         ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : rest),
         <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
+<% if (embedFkIsCreateOnly) { -%>
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }),
+<% } else { -%>
         <%= embedFkField %>: this.parentValue(),
+<% } -%>
       } as unknown as <%= aggregate %>;
       this.save.emit(payload);
 <% } else { -%>
+<% if (embedFkIsCreateOnly) { -%>
+      const payload = { ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>, ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }) } as unknown as <%= aggregate %>;
+<% } else { -%>
       const payload = { ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>, <%= embedFkField %>: this.parentValue() } as unknown as <%= aggregate %>;
+<% } -%>
       this.save.emit(payload);
 <% } -%>
 <% } else { -%>
@@ -504,11 +519,19 @@ _%>
       const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = this.model();
       const payload = {
         ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()),
+<% if (embedFkIsCreateOnly) { -%>
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }),
+<% } else { -%>
         <%= embedFkField %>: this.parentValue(),
+<% } -%>
       } as unknown as <%= aggregate %>;
       this.save.emit(payload);
 <% } else { -%>
+<% if (embedFkIsCreateOnly) { -%>
+      const payload = { ...this.model(), ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }) } as unknown as <%= aggregate %>;
+<% } else { -%>
       const payload = { ...this.model(), <%= embedFkField %>: this.parentValue() } as unknown as <%= aggregate %>;
+<% } -%>
       this.save.emit(payload);
 <% } -%>
 <% } -%>
