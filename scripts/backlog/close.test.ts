@@ -57,6 +57,7 @@ import {
   type ExecutionRecordInput,
 } from './close.js';
 import { HUMAN_REVIEW_PATHS } from './guards.js';
+import { STREAM_OUTCOME } from './render.js';
 import { resolveBranch } from './slots.js';
 import { EXECUTION_PATH, LANE, TASK_STATUS, TIER, type Task } from './types.js';
 
@@ -3704,6 +3705,18 @@ describe('buildExecutionRecordBlock', () => {
       sourcePath: '.backlog/.dispatch/T-12/intento-2',
     });
     assert.match(block, /\*\*Resultado del intento 1:\*\* Blocked \(needs-guidance\)/);
+  });
+
+  it('a first attempt whose stream said is_error:true with subtype "success" (T-83) never shows "success" as the cause', () => {
+    const block = buildExecutionRecordBlock({
+      ...baseInput,
+      attempts: 2,
+      attemptOutcomes: [STREAM_OUTCOME.UNNAMED_FAILURE, 'completed'],
+      reviewVerdicts: [null, 'pass'],
+      sourcePath: '.backlog/.dispatch/T-12/intento-2',
+    });
+    assert.match(block, /\*\*Resultado del intento 1:\*\* Blocked \(unnamed-failure\)/);
+    assert.doesNotMatch(block, /Blocked \(success\)/);
   });
 
   it('a budget cutoff on any attempt is reported as "cuota"', () => {
