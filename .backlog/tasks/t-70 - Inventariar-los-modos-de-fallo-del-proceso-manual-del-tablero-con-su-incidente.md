@@ -1,10 +1,10 @@
 ---
 id: T-70
 title: Inventariar los modos de fallo del proceso manual del tablero con su incidente
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-13 20:06'
-updated_date: '2026-09-14 11:55'
+updated_date: '2026-09-14 12:00'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -28,12 +28,9 @@ Evidencia: PRD doc-6 §7 y §8 (riesgo 2). Incidentes en `.backlog/.dispatch/*/i
 
 Hecho cuando: el §7 del PRD lista cada modo de fallo con su incidente, su clasificación y su cobertura.
 
-Modo: supervisada. Trabajo de análisis y escritura en un documento del tablero.
+Modo: supervisada, y no es opcional. El entregable se escribe en `.backlog/docs/`, prefijo de la lista dura `SLOT_EXECUTED_PATHS` (scripts/backlog/guards.ts:146): declararlo en `Files to touch:` bloquea la tarea en la cola (guarda 1c, `slot-executed-path`), y el cierre lo rechaza en ambos carriles. Por eso esta tarea no lleva esa línea: no es despachable.
 
 Test command: pnpm test:backlog
-
-Files to touch:
-- .backlog/docs/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -51,3 +48,17 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-14 11:57
+---
+Bloqueado: la tarea declara ".backlog/docs/", que alcanza ficheros que se ejecutan dentro del slot durante el intento o el cierre (design.md — split-dispatcher-forbidden-paths, decisión 1: la lista no está en función de su severidad sino de si algo los ejecuta). Ese cambio necesita una sesión interactiva — quita la entrada de "Files to touch:" y haz esa parte del trabajo a mano.
+---
+
+created: 2026-09-14 12:00
+---
+Respondido: el bloqueo es correcto. `.backlog/` está en SLOT_EXECUTED_PATHS (scripts/backlog/guards.ts:146), así que la guarda 1c rechaza la declaración en cola. Aquí no queda resto despachable — todo el entregable vive en .backlog/docs/ — de modo que la tarea se trabaja entera en sesión interactiva. Retirada la línea 'Files to touch:' y anotado el motivo en la descripción.
+---
+<!-- COMMENTS:END -->
