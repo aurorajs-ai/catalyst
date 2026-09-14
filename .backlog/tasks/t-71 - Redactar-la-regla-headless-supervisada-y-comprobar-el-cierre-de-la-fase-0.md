@@ -1,10 +1,10 @@
 ---
 id: T-71
 title: Redactar la regla headless/supervisada y comprobar el cierre de la fase 0
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-13 20:06'
-updated_date: '2026-09-14 12:50'
+updated_date: '2026-09-14 12:53'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -104,3 +104,12 @@ Hallazgo que no cabía en ningún criterio y queda en el §5.3: la guarda de sup
 
 Sobre dos campos del bloque, por coherencia con el §11 que esta misma tarea escribe: «Resultado del intento 1: desconocido» porque nunca hubo intento — T-71 no pasó por Queued y no tiene carpeta de despacho; es el mismo valor que el repliegue del reconciliador escribe con attempts 0. «Tiempo de ciclo: desconocido» por la misma razón: el campo mide Queued → Done y una supervisada no pasa por Queued. Ninguno de los dos se estima.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-14 12:53
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
