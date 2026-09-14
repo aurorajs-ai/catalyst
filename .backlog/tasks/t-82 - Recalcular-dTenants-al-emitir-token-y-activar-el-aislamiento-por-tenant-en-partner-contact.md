@@ -3,10 +3,10 @@ id: T-82
 title: >-
   Recalcular dTenants al emitir token y activar el aislamiento por tenant en
   partner-contact
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-14 10:16'
-updated_date: '2026-09-14 21:56'
+updated_date: '2026-09-14 22:01'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -58,3 +58,24 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Vía SDD (path:sdd). El cambio referenciado (add-tenant-scope-decorators) está ARCHIVADO el 2026-09-14, así que no hay tasks.md que aplicar: T-82 abre una propuesta OpenSpec nueva que ejecuta el seguimiento que su D11 dejó escrito.
+
+Fases previstas:
+1. Investigación de base: forma del adaptador iam-account-loader (opción refreshPermissions), rutas de emisión de token por grant type, estado de dTenants/hasAddChildTenants en YAML y Drizzle, y recuperación del test de aislamiento y de la guarda de provisión del commit b2c6bc081.
+2. /opsx:propose — cambio nuevo con proposal, design, delta spec y tasks.
+3. /opsx:apply en modo Automático, con TDD activo (tier:complex).
+   3.1 Persistir hasAddChildTenants en cliter/iam/account.aurora.yaml + migración Drizzle; create y update lo guardan (AC1).
+   3.2 Recalcular dTenants al emitir token, junto a dPermissions: tenants directos + descendientes si hasAddChildTenants; persistir solo si cambia; tolerante a fallos (AC2) + test (AC3).
+   3.3 Regenerar iam/account y partner-contact con el CLI ya compilado en este slot; reconciliar los .origin siguiendo D10, incluido re-apuntar las #region customizations de los tres handlers al parámetro posicional account (handlerMeta.currentAccount deja de poblarse).
+   3.4 Volver partner-contact a hasTenant: true y restaurar partner-contact-tenant-scoping.e2e-spec.ts desde b2c6bc081 (AC4).
+   3.5 Reincorporar assertPartnerTenantInCallerScope + test de partner creado tras el login previo (AC5).
+   3.6 Rechazar el cambio de businessPartnerId a un partner fuera del alcance en update (AC6).
+4. Puertas: /security-review (el diff toca iam/, o-auth/ y la frontera de autorización) y judgment-day (tier:complex), ambas en contexto fresco.
+
+Reglas de harness aplicables: HR-CODEGEN-001 (reconciliar .origin, nunca módulo paralelo), HR-PERSISTENCE-001 (Obj.diffAtomic en el update), HR-BRIDGES-001/002 (el loader vive en @bridges), HR-BARRELS-004.
+Reglas de negocio en juego: BR-BPP-003 (ciclo de vida de la cuenta; el tenantId se fuerza desde el partner padre — origen del defecto del AC6) y BR-BPP-004 (unicidad del principal).
+<!-- SECTION:PLAN:END -->
