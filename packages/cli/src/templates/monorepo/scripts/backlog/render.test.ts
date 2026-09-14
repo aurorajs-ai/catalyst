@@ -249,8 +249,11 @@ describe('classifyStreamOutcome — unrecognized terminal failures', () => {
     assert.equal(classifyStreamOutcome(resultLine({ subtype: 'error_max_turns', is_error: true })), 'error_max_turns');
   });
 
-  it('treats is_error:true as a failure even when the subtype says success', () => {
-    assert.equal(classifyStreamOutcome(resultLine({ subtype: 'success', is_error: true })), 'success');
+  it('treats is_error:true as a failure even when the subtype says success, and never names the cause "success"', () => {
+    assert.equal(
+      classifyStreamOutcome(resultLine({ subtype: 'success', is_error: true })),
+      STREAM_OUTCOME.UNNAMED_FAILURE,
+    );
   });
 
   it('still recognizes the budget stop by its own name', () => {

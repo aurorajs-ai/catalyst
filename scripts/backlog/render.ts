@@ -249,6 +249,14 @@ export const STREAM_OUTCOME = {
   NEEDS_GUIDANCE: 'needs-guidance',
   CRASH: 'crash',
   BUDGET: 'budget',
+  /**
+   * `is_error: true` with a `subtype` that itself says `'success'` (T-83, measured on T-13
+   * intento-1: autocompact thrashing) — the CLI flags the result as a failure but names no
+   * error-specific subtype for it. Never surface the literal `'success'` string as a failure
+   * cause: a reader (the «Registro de ejecución» block, the `Blocked` comment) would read it as
+   * the opposite of what happened.
+   */
+  UNNAMED_FAILURE: 'unnamed-failure',
 } as const;
 
 /**
@@ -312,7 +320,12 @@ export function classifyStreamOutcome(lines: readonly string[]): StreamOutcome {
   // future subtype used to fall through to COMPLETED, which sent a truncated session straight into
   // the success close (scope check, PR) instead of saving the work and blocking.
   if (resultEvent.is_error === true || (typeof resultEvent.subtype === 'string' && resultEvent.subtype !== 'success')) {
-    return typeof resultEvent.subtype === 'string' ? resultEvent.subtype : STREAM_OUTCOME.CRASH;
+    if (typeof resultEvent.subtype !== 'string') {
+      return STREAM_OUTCOME.CRASH;
+    }
+    // `is_error: true` but the subtype itself says 'success' (T-83): the CLI names no
+    // error-specific subtype for this failure, so name it ourselves rather than echo 'success'.
+    return resultEvent.subtype === 'success' ? STREAM_OUTCOME.UNNAMED_FAILURE : resultEvent.subtype;
   }
   if (NEEDS_GUIDANCE_PATTERN.test(lastAssistantText(events))) {
     return STREAM_OUTCOME.NEEDS_GUIDANCE;
