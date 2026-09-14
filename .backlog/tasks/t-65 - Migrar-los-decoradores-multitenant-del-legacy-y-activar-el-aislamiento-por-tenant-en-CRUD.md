@@ -1,10 +1,10 @@
 ---
 id: T-65
 title: Migrar los decoradores multitenant del legacy y emitirlos desde el generador
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-12 11:23'
-updated_date: '2026-09-14 11:33'
+updated_date: '2026-09-14 11:40'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -82,4 +82,42 @@ Definición de hecho: tests acotados en verde; Prettier sobre los ficheros de la
 Puertas pasadas: conformidad en contexto fresco, /security-review (3 vulnerabilidades cerradas), judgment-day en dos rondas con escalada resuelta por decisión humana.
 
 PR abierta a main: https://github.com/avvale/aurora-catalyst/pull/192
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #192
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-14 11:40
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Migra `@TenantConstraint` y `@TenantPolicy` del legacy a `packages/core-back` y hace que el generador los emita con argumentos medidos desde el esquema del agregado. No activa el aislamiento en ningún módulo: se activó en `business-partner-portal/partner-contact`, se midió y se retiró.
+
+No es un puerto literal. Cada cambio respecto al legacy corrige un defecto medido: la cuenta se localiza por índice explícito en vez de por el nombre de una clase inexistente aquí; el constraint se construye como objeto nuevo combinado con `and`, porque `lodash.merge` fusiona arrays por índice y dejaba sin filtrar todos los operandos de un `or` del cliente salvo el primero; `nullable` solo ensancha lecturas, ya que en update y delete el constraint es el `WHERE` literal de la escritura; se rechaza el array de tenants vacío, que `Arr.contained` daba por contenido en todo; y los updates llevan las dos guardas, porque validar el tenant enviado no protege la fila que se toca.
+
+El generador importa de `@aurorajs.dev/core-back` en sus 32 plantillas, resuelve la columna de tenant por nombre exacto, y aborta la generación si un módulo con `hasTenant: true` no tiene columna, no tiene `hasOAuth`, o no excluye `getRaw` y `upsert` (operaciones sin argumento `constraint` donde alojar el filtro). Los tests afirman ahora el especificador emitido, que es la aserción que faltaba y por la que el defecto original llegó hasta aquí.
+
+La activación se retiró por medición: 0 de 3 cuentas con permiso de crear contactos tenían en `dTenants` el tenant hijo de alguno de los 2 business partners, así que nadie podía listar, crear ni editar contactos. `dTenants` solo se escribe al crear o actualizar la cuenta, el recálculo al emitir token cubre `dPermissions` y no `dTenants`, y `hasAddChildTenants` no se persiste. `partner-contact` queda idéntico byte a byte a `main`. T-82 recoge el recálculo, la reactivación, la guarda de provisión y el criterio de aceptación 3 original, cuyo test pasó 14/14 con el módulo activo en el commit `b2c6bc081`.
+
+Verificación: `pnpm --filter core-back test` 59 suites y 942 tests; `pnpm cli:test` 2677 tests; aceptación de `business-partner-portal` 27 tests; `openspec validate --strict` válido. La sensibilidad se midió por mutación, no se supuso.
+
+Puertas: conformidad contra el spec en contexto fresco (6 hallazgos, entre ellos una escritura cruzada en update), `/security-review` (3 vulnerabilidades, dos bloqueantes), y `judgment-day` en dos rondas con jueces a ciegas, que escaló por la premisa de `dTenants` y se resolvió por decisión humana.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/192 (merge `7c3de42b`).
+<!-- SECTION:FINAL_SUMMARY:END -->
