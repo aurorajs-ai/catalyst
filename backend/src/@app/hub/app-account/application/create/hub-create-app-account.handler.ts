@@ -19,7 +19,7 @@ export class HubCreateAppAccountHandler {
   ) {}
 
   @EmitEvent('hub.appAccount.created')
-  @ApplySchema(HubAppAccountFieldSchema)
+  @ApplySchema({ schema: HubAppAccountFieldSchema, operation: 'create' })
   async main(payload: HubCreateAppAccountInput, handlerMeta?: HandlerMeta): Promise<HubAppAccount> {
     await this.createService.main(payload, handlerMeta);
 
