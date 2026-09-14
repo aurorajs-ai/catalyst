@@ -5,8 +5,16 @@
  * The master-data screens (customer, tariff, device) hang from a `Master`
  * grouping node instead of the flat generated list, mirroring production-planning.
  * `Services` is deliberately NOT inside that node: it stays at the top level,
- * right after `Transits`. Do not fold it back into `Master` on a regen.
+ * right after `Transits`.
  * The node routes nowhere: `url` only feeds the sidebar's active-branch matching.
+ *
+ * `BillingRunStages` has no entry on purpose: the run's stepper reads the same
+ * stage rows and reads better, so the raw list only confused the PoC. Its route
+ * and screens are untouched — reachable by URL, just not from the menu.
+ * Gotcha: `catalyst generate` over that module appends the entry again, because
+ * `CodeWriter.generateFrontNavigation` adds any child whose `url` it cannot find
+ * at any depth. Delete it again, or mark this file with the `// ignored file`
+ * sentinel to opt the whole file out of the generator's patches.
  * #endregion
  */
 import type { NavItem } from '../../layout/sidebar/types';
@@ -46,13 +54,6 @@ export const billerNavigation: NavItem[] = [
         url: '/biller/billing-run',
         icon: 'lucidePlayCircle',
         permission: 'biller.billingRun.access',
-      },
-      {
-        title: 'BillingRunStages',
-        translation: 'navigation.BillingRunStages',
-        url: '/biller/billing-run-stage',
-        icon: 'lucideListChecks',
-        permission: 'biller.billingRunStage.access',
       },
       {
         title: 'BillingRunErrors',
