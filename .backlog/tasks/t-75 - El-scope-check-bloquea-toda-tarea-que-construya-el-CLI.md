@@ -4,7 +4,7 @@ title: El scope check bloquea toda tarea que construya el CLI
 status: Done
 assignee: []
 created_date: '2026-09-13 22:57'
-updated_date: '2026-09-13 23:17'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -65,6 +65,17 @@ Añadir en close.ts una excepción de prefijo packages/cli/dist/templates/ (para
 
 <!-- SECTION:NOTES:BEGIN -->
 Fix en classifyChangedPaths (close.ts): nueva excepción CLI_DIST_TEMPLATES_PREFIX ('packages/cli/dist/templates/') evaluada antes del chequeo de la lista dura, en ambos carriles. Fuera de templates/, dist/ sigue vigilado (T-49 intacto) y el fichero sigue cayendo en el soft-list packages/cli/ (HUMAN_REVIEW_PATHS). Tests nuevos en close.test.ts (describe 'checkScope — packages/cli/dist/templates/ is inert build output, not a hard violation'): rutas reales del incidente T-73 (packages/cli/dist/templates/monorepo/package.json y .../CLAUDE.md) pasan en ambos carriles; packages/cli/dist/commands/package.json (fuera de templates/) sigue bloqueando; package.json/backend/package.json/CLAUDE.md/backend/CLAUDE.md fuera del prefijo siguen bloqueando. pnpm test:backlog: 1366 tests, 1366 pass, 0 fail (verificado tras el fix).
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-75/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments

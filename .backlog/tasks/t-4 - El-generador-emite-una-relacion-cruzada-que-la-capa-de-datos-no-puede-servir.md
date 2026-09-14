@@ -4,7 +4,7 @@ title: El generador emite una relacion cruzada que la capa de datos no puede ser
 status: Done
 assignee: []
 created_date: '2026-09-07 00:50'
-updated_date: '2026-09-12 22:08'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:complex'
   - 'bc:framework'
@@ -78,6 +78,17 @@ Files to touch:
 2026-09-13 cancelacion manual del intento automatico de cierre del padre: la rama task/T-4 esta 478 commits por detras de main y su unico contenido propio son 12 lineas mas antiguas que las de main; un cierre desde ella abriria una PR que revertiria main. El padre se cierra a mano tras borrar la rama.
 
 2026-09-13 cierre a mano del padre. AC1 (T-4.1, PR #117): medido que no existe modo silencioso en la guarda; la diferencia la marca si la relacion esta en el esquema fusionado. AC2 (T-4.2): resuelto al reves de como se redacto: el generador EMITE el lado que sirve la relacion (crossBcRelations, isCrossBc) en vez de suprimir la seleccion; las 18 referencias alcanzables resuelven. AC3 (T-4.3, PR #165): business-partner pide la relacion; billing-run recupera la columna; hub/app elimina la suya (BR-HUB-APP-003); marcador relationCell en las columnas cruzadas de cardinalidad uno. AC4 (T-4.3): guardian app.cross-context.spec.ts para el unico borrado; billing-run con guardian positivo por AST. AC5 (T-4.3): inventario de las 30 referencias con veredicto en las notas de T-4.3. AC6 (T-4.4, PR #166): no se rechaza cruzar; se rechaza un modulePath cuyo YAML destino no existe, al generar. Las cuatro subtareas entraron en main por PR propia; la rama task/T-4 (478 commits por detras, 12 lineas mas antiguas que main) borrada sin PR.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Blocked (needs-guidance)
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: corrección de triaje
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-4/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments

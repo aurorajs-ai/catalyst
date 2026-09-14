@@ -4,7 +4,7 @@ title: Maquetar el formulario de dispositivo desde el esquema
 status: Done
 assignee: []
 created_date: '2026-09-13 22:29'
-updated_date: '2026-09-13 23:27'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -131,6 +131,17 @@ Puerta de calidad (Medium, camino directo): revision en contexto limpio delegada
 No hay superficie de seguridad tocada (solo YAML de esquema + i18n + fichero 100% regenerado) -> /security-review no aplica.
 
 Listo para PR. El worktree queda con cambios sin commitear para que el dispatcher los integre.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** reintento
+- **Rondas de corrección:** 0 — revisor: code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: respuesta a Blocked
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-73/intento-2
 <!-- SECTION:NOTES:END -->
 
 ## Comments

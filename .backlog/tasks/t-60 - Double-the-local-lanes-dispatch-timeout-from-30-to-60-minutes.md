@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-09-11 07:13'
-updated_date: '2026-09-11 09:18'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -91,6 +91,17 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 AC1-2: lanes.json — solo timeoutMinutes local pasa de 30 a 60; el resto (maxTurns:40 local, ambos valores de frontier) queda intacto (diff de una linea). AC3-6: local.settings.json recibe, copiados caracter por caracter de frontier.settings.json, el grupo de git de solo lectura (status/diff/log/show/rev-parse/symbolic-ref) y el par de prettier --check en 'allow', mas las denegaciones de add/commit/restore/branch/clean en 'deny' (push y gh ya estaban denegados); ningun otro permiso se añadio ni se quito. Evidencia de medicion: 'pnpm test:backlog' (node --test) -> 1312 pass / 0 fail tras corregir dos aserciones desactualizadas en launch.test.ts (timeoutMinutes esperaba 30; el test H8 'no standing pnpm rule' esperaba lista vacia y ahora acepta exactamente el par prettier --check, ya que ese es el propio cambio pedido por T-60, no una regresion). scripts/backlog/ esta fuera de PRETTIER_WORKSPACES y de BARRELS_GOVERNED_PREFIXES en close.ts, asi que el DoD de Prettier/barrels no aplica a estos ficheros — verificado leyendo close.ts.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-60/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments

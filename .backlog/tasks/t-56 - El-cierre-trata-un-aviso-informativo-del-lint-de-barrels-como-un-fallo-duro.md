@@ -4,7 +4,7 @@ title: The close treats an advisory barrels-lint status as a hard failure
 status: Done
 assignee: []
 created_date: '2026-09-10 21:52'
-updated_date: '2026-09-10 22:10'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -74,6 +74,17 @@ TDD: añadido MechanicalCheck.advisoryStatuses (opcional) y la función pura eva
 
 <!-- SECTION:NOTES:BEGIN -->
 AC1: dispatch.ts:1075-1082 — evaluateMechanicalCheckResult marca outcome.advisory; test.log recibe la línea [advisory] "<label>" exited <status>; not failing the attempt. sin fallar el intento. AC2: dispatch.ts:1083-1089 sigue devolviendo format-lint-test-failed cuando outcome.ok es false; probado en ambas direcciones en close.test.ts (exit 1 -> ok:false, exit 2 -> ok:true/advisory:true) contra el check real de lint-barrels. AC3: close.ts:1341-1345 declara advisoryStatuses:[2] SOLO en el check lint-barrels; prettier y el check de test no llevan ese campo, cubierto por una prueba que recorre todos los checks y por una prueba que falla prettier en exit 2. AC4: pnpm test:backlog -> 1312 tests, 0 fallos. Revisión fresca (subagente) sin defectos; conformidad 4/4 confirmada con evidencia file:line. Alcance: solo se tocaron scripts/backlog/close.ts, close.test.ts y dispatch.ts; scripts/harness-rules/lint-barrels.ts no se tocó.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-56/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments

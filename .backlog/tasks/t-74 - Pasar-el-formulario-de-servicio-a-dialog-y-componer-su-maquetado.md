@@ -4,7 +4,7 @@ title: Pasar el formulario de servicio a dialog y componer su maquetado
 status: Done
 assignee: []
 created_date: '2026-09-13 22:36'
-updated_date: '2026-09-13 23:37'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -113,6 +113,17 @@ Reintento (intento-2): working tree limpio, commit previo 40056f4 ya contiene YA
 Cierre a mano (2026-09-14, sesion interactiva): AC#6 resuelto por el orquestador, que si tiene permiso de borrado. Worktree .claude/worktrees/task+T-74 sobre la rama task/T-74 existente. 'git rm frontend/src/app/domains/admin/apps/biller/service/features/service-detail.component.ts'. Verificacion posterior: 'grep -rn "ServiceDetailComponent|service-detail" frontend/src' no devuelve ninguna linea. El barrel features/index.ts ya no lo exportaba (lo retiro el code-writer en la regeneracion) y biller.routes.ts ya no lo cargaba. Diagnostico del worker confirmado: el bloqueo era de herramienta, no de trabajo pendiente.
 
 Verificacion del cierre a mano: 'pnpm --filter aurora-front test' -> 169 ficheros, 1930 tests, 0 fallos (los avisos de HTMLCanvasElement.getContext son ruido conocido de jsdom, sin relacion). 'pnpm hr:lint-barrels' sobre los 4 .ts de la rama -> sin violaciones. 'pnpm exec prettier --check' sobre los mismos 4 ficheros desde frontend/ -> All matched files use Prettier code style (exit 0). Ojo: el pre-commit de husky filtra con --diff-filter=ACMR, que EXCLUYE los borrados, asi que un commit que solo borra no dispara ni el lint de barrels ni nada; hubo que correr ambos a mano sobre el diff completo de la rama. PR #183: https://github.com/avvale/aurora-catalyst/pull/183
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Blocked (needs-guidance)
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-74/intento-2
 <!-- SECTION:NOTES:END -->
 
 ## Comments

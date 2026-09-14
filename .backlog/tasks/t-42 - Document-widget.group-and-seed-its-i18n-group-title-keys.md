@@ -4,7 +4,7 @@ title: Document widget.group and seed its i18n group-title keys
 status: Done
 assignee: []
 created_date: '2026-09-09 22:34'
-updated_date: '2026-09-10 22:16'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -87,6 +87,17 @@ PUERTAS
 - ESLint sobre el diff: 0 errores (los 64 avisos son previos y en otros ficheros).
 - `hr:lint-barrels`: falla, con 0 hallazgos en `packages/cli` — deriva previa en `frontend/`.
 - Prettier: `packages/cli` no está formateado con su propia config ni en `main`; los bloques nuevos sí lo están (prettier no propone ningún cambio sobre ellos).
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Blocked (needs-guidance)
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-42/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments

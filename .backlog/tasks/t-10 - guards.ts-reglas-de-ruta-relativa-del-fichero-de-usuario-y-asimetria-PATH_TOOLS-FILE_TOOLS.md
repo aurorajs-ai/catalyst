@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-09-08 10:31'
-updated_date: '2026-09-11 10:43'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -81,6 +81,17 @@ AC#2 evidencia: denyReachesInsideSlot trata base==='~'||'~/' como interior del s
 AC#3 evidencia: permissionConflictComment calcula tool=parseRule(conflict.rule).tool y action='buscar rutas' para no-FILE_TOOLS; tests 'names the real tool ... Glob/Grep' verifican que el comentario nombra la herramienta y NO contiene 'abrir ficheros'/'abrir un fichero'.
 AC#4 evidencia: bucles de FILE_TOOLS parametrizados sobre ['Read','Edit','Write'] (antes solo Edit); findPermissionConflict(userRules('Edit'),...) afirma kind:'file-tool' (clase, no solo reason); tests de ruta relativa (punto 1) y Edit(~/**) (punto 2) anadidos, mas test de regresion que confirma null para reglas de usuario ya-saliente (/etc/**, ~/notes/**, ../**), hallado por el primer pase de code-review y corregido.
 pnpm test:backlog: 1117/1117 verde. Dos pases de /code-review en fresco (el primero encontro una sobre-generalizacion real en el fix del punto 1, corregida y re-verificada; el segundo: 0 hallazgos bloqueantes, conformidad completa en los 4 AC). /security-review en fresco: sin hallazgos (los 3 cambios tensan checks existentes en direccion fail-closed). Prettier/barrels: no ejecutables desde este slot (Bash fuera del allowlist del carril para npx prettier/pnpm run); quedan para el close mecanico.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Blocked (needs-guidance)
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: respuesta a Blocked
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-10/intento-2
 <!-- SECTION:NOTES:END -->
 
 ## Comments

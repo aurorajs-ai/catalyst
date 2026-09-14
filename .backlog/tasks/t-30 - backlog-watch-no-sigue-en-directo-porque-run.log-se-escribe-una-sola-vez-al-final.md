@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-09-09 16:43'
-updated_date: '2026-09-11 09:47'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -83,6 +83,17 @@ Via (b): watch.ts tailea stream.jsonl EN VIVO con renderEvent (render.ts), linea
 needs-guidance: verified close.ts:76-91 (this worktree) — scripts/backlog/ is in FORBIDDEN_PATHS on BOTH lanes. This task's own description says NO despachable for exactly that reason (both Files to touch entries live under scripts/backlog/ and its CLI mirror). The dispatcher started a headless run anyway. Any diff I produce here will be refused at close. Hypothesis: this task should not have been queued for dispatch; it needs an interactive session per its own instructions, or the dispatcher's queue-admission check needs a path:direct + FORBIDDEN_PATHS guard. No code changed.
 
 Via (b) implementada. AC1/AC2: watch.ts:main() ahora tailea stream.jsonl (no run.log) via followFile+splitCompleteLines(watch.ts)+createLiveRenderer(render.ts); createLiveRenderer renderiza evento a evento (coste O(1) por linea, sin re-render de la sesion acumulada), mismo renderEvent que usa run.log. AC3: cabeceras de attempt.ts (lineas 1-21) y watch.ts (lineas 1-38) reescritas: describen stream.jsonl en vivo + run.log como artefacto final de sink.finish(), sin contradecirse. AC4: no pude lanzar 'pnpm backlog:watch' como proceso real (el carril frontier solo permite el comando de test declarado via Bash) asi que anadi watch.test.ts describe("main()'s live-tail wiring over a growing stream.jsonl"): escribe el fichero real con varios fs.appendFileSync + ticks de poll manuales, prueba que un evento se renderiza tras su propia escritura, ANTES de que exista el siguiente, y que el acumulado coincide con renderStream del contenido final. Revision fresca (Agent tool, subagent general-purpose) encontro y se corrigio un bug real: ventana de carrera entre la lectura de puesta-al-dia y el fs.statSync propio de followFile podia perder lineas escritas por el worker justo en ese hueco (inofensivo antes para run.log, que se escribe una sola vez al final; real ahora para stream.jsonl, que crece sin parar) -> followFile acepta options.initialSize, main() pasa el tamano exacto en bytes ya consumido (Buffer.length, no string.length, para no fallar con UTF-8 multibyte); test nuevo 'uses options.initialSize...' lo prueba. Suite completa pnpm test:backlog: 1322 tests, 0 fallos (ultima corrida tras el fix). Sin superficie de seguridad tocada (script de tooling interno, sin auth/secrets/endpoints) -> sin /security-review. Ficheros: scripts/backlog/{attempt,render,watch}.ts + render.test.ts + watch.test.ts, todos dentro de Files to touch (scripts/backlog/).
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Blocked (needs-guidance)
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** PR #152
+- **Intervenciones humanas:** 1 — tipo: respuesta a Blocked
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-30/intento-2
 <!-- SECTION:NOTES:END -->
 
 ## Comments

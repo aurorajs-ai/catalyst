@@ -4,7 +4,7 @@ title: Lay out the tariff form from the schema
 status: Done
 assignee: []
 created_date: '2026-09-10 14:05'
-updated_date: '2026-09-10 15:30'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -118,6 +118,17 @@ DoD1: pnpm --filter aurora-front test → 161 archivos, 1888 tests, todos en ver
 DoD2: prettier y lint-barrels corrieron automáticamente vía los hooks PostToolUse (format-with-prettier.ts, lint-barrels.ts) en cada Edit; ninguno reportó fallo. La invocación manual (pnpm exec prettier --check / pnpm hr:lint-barrels) fue denegada por el permiso del carril, no concedido a esta tarea.
 DoD3: /code-review (tier medium, path directo) con checklist de conformidad — 0 hallazgos, los 6 puntos de conformidad PRESENT con evidencia file:line. Sin superficie de seguridad tocada, /security-review no aplica.
 DoD4: pendiente — la PR la abre el despachador.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-51/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments

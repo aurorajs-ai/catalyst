@@ -4,7 +4,7 @@ title: HR-BARRELS-003 misfires on Angular lazy-route imports
 status: Done
 assignee: []
 created_date: '2026-09-10 06:55'
-updated_date: '2026-09-11 06:00'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -103,6 +103,17 @@ DELIBERATELY UNTOUCHED
 `openspec/changes/archive/` (historical records, correctly citing the id of their time) and `openspec/specs/` (the harness-rules-guard skill's convention 10 forbids modifying `openspec/` except `config.yaml`). Both keep citing HR-BARRELS-003; if a live spec proves stale, that is its own task.
 
 FOLLOW-UP RAISED: T-59 — the CLI routes template emits the resolver import by deep path, which is what the 57 remaining generated findings are. The fix is the `data-access` sub-barrel, NOT the module barrel: the module barrel re-exports `./features`, so importing it would pull every feature component into the routes chunk — the same eager-payload regression this rule exists to prevent.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-45/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments
