@@ -1,10 +1,10 @@
 ---
 id: T-80
 title: Maquetar el formulario de tránsito desde el esquema
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-14 08:37'
-updated_date: '2026-09-14 10:46'
+updated_date: '2026-09-14 10:54'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -75,3 +75,14 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Grupos (4), cada fila cierra en 12 exacto (spans explícitos, sin depender de applyAutoExpand):
+- identification (externalId=4, deviceId=4, customerId=4) fila única 12
+- classification (eventType=3, businessLine=3, occurredAt=6) fila única 12
+- details (description=12, entry=12, route=12) tres filas de un campo
+- amounts (baseAmount=4, discountAmount=4, taxRate=4 | netAmount=6, grossAmount=6) BR-BILLER-003, dos filas de 12
+detailSort global contiguo por grupo (10..140). Editar YAML, añadir traducciones es/en, pnpm cli:build + generate --force, revisar git status (icons/navigation), catalyst origin list, test, code-review con checklist de conformidad (Medium direct).
+<!-- SECTION:PLAN:END -->
