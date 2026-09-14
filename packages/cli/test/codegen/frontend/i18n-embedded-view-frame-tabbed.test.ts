@@ -94,7 +94,7 @@ describe('frontend codegen — [editLang] binding on the TABBED detail frame (re
     // view-frame.eta carries (see i18n-detail-lang-guide.test.ts) — asserted
     // here too since the two partials are NOT DRY by design (see the
     // "parked-refactor" comment in both files) and nothing previously
-    // guarded either emission site (round 3 finding).
+    // guarded either emission site.
     expect(out).to.include('[transportMode]="effectiveMode()"');
 
     const diagnostics = typecheckRenderedFrontend({

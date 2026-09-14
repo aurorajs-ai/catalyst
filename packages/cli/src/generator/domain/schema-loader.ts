@@ -384,10 +384,7 @@ function validateAndNormalizePropertyFlags(
  * the caller already normalized through its own dedicated step
  * (`normalizeDeprecatedReadonlyKey`, called before the pull ever reaches this
  * point). Every one of the seven rules therefore has exactly ONE
- * implementation shared with the loader; a separate hand-written copy in the
- * pull path would have to independently track the `autoIncrement`/`isI18n`
- * rules and could not check the `upsert`-exclusion rule at all, since it has
- * no access to `excludedOperations`.
+ * implementation shared with the loader.
  *
  * Clone-over-split was chosen over splitting `validateAndNormalizePropertyFlags`
  * into a separate "pure validation" function and a separate "normalize the

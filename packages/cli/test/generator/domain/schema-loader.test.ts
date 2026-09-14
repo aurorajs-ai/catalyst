@@ -1179,7 +1179,7 @@ describe('schema-loader', () => {
       expect(result.excludedOperations).to.deep.equal([]);
     });
 
-    // Round 6: `excludedFiles` is NOT a suppression path for this gate, even
+    // `excludedFiles` is NOT a suppression path for this gate, even
     // when it happens to cover the upsert handler's exact generated path —
     // reverted after measuring two holes. (1) Excluding only the upsert
     // HANDLER leaves the upsert RESOLVER generated, and the resolver still
@@ -1310,7 +1310,7 @@ describe('schema-loader', () => {
       }
     });
 
-    // `isI18n` has no load-time type gate (round 4's gate covers only
+    // `isI18n` has no load-time type gate (the existing gate covers only
     // createOnly/readOnly/readonly), so a YAML-1.1 "yes" habit parses as the
     // STRING 'yes' under the `yaml` package's 1.2 core schema, not `true`.
     // The rejection compared `=== true`, so it silently did not fire while
@@ -1390,7 +1390,7 @@ describe('schema-loader', () => {
       }
     });
 
-    it('loads fine when a MANY-TO-ONE FK property (type: "id" + relationship block) declares "createOnly" — it carries a scalar field-schema entry the flag attaches to (round 4 narrowing)', () => {
+    it('loads fine when a MANY-TO-ONE FK property (type: "id" + relationship block) declares "createOnly" — it carries a scalar field-schema entry the flag attaches to', () => {
       const result = writeAndLoad(
         [
           {
@@ -1505,7 +1505,7 @@ describe('schema-loader', () => {
       }
     });
 
-    // Round 6: `buildFieldSchemaEntries` (property-mappers.ts) skips every
+    // `buildFieldSchemaEntries` (property-mappers.ts) skips every
     // `autoIncrement` property before it ever reaches `makeScalarEntry` — the
     // only place that copies "createOnly" onto a field-schema entry — so the
     // flag would silently do nothing. Refuse it at load time instead, same

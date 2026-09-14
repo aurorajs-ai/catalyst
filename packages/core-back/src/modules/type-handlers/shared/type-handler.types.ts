@@ -63,7 +63,9 @@ export interface FieldSchemaScalar {
    * write-key sibling entry and `rules`.
    *
    * Canonical spelling (add-create-only-property-semantics). The effective
-   * value is `readOnly ?? readonly` — see the deprecated alias below.
+   * value is the canonical key when only it is present, the deprecated key
+   * when only it is present, and the STRICTER value (true wins) when both
+   * are declared — see the deprecated alias below.
    */
   readOnly?: boolean;
   /**

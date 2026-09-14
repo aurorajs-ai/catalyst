@@ -545,7 +545,7 @@ describe('sanitizeRecord', () => {
             expect(warnSpy).not.toHaveBeenCalled();
         });
     });
-    describe('both spellings declared on one entry (add-create-only-property-semantics, M1)', () => {
+    describe('both spellings declared on one entry (add-create-only-property-semantics)', () => {
         let warnSpy;
         beforeEach(() => {
             warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -682,7 +682,7 @@ describe('sanitizeRecord', () => {
             validateSpy.mockRestore();
         });
     });
-    describe('readOnly + createOnly conflict on the same entry (add-create-only-property-semantics, P1)', () => {
+    describe('readOnly + createOnly conflict on the same entry (add-create-only-property-semantics)', () => {
         let warnSpy;
         beforeEach(() => {
             warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -708,7 +708,7 @@ describe('sanitizeRecord', () => {
             expect(conflictWarnings).toHaveLength(1);
         });
     });
-    describe('warning dedup keys by SCHEMA path, not by array occurrence (add-create-only-property-semantics, W1)', () => {
+    describe('warning dedup keys by SCHEMA path, not by array occurrence (add-create-only-property-semantics)', () => {
         let warnSpy;
         beforeEach(() => {
             warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);

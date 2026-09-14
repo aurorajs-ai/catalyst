@@ -673,7 +673,7 @@ describe('sanitizeRecord', () => {
     });
   });
 
-  describe('both spellings declared on one entry (add-create-only-property-semantics, M1)', () => {
+  describe('both spellings declared on one entry (add-create-only-property-semantics)', () => {
     let warnSpy: jest.SpyInstance;
 
     beforeEach(() => {
@@ -852,7 +852,7 @@ describe('sanitizeRecord', () => {
     });
   });
 
-  describe('readOnly + createOnly conflict on the same entry (add-create-only-property-semantics, P1)', () => {
+  describe('readOnly + createOnly conflict on the same entry (add-create-only-property-semantics)', () => {
     let warnSpy: jest.SpyInstance;
 
     beforeEach(() => {
@@ -885,7 +885,7 @@ describe('sanitizeRecord', () => {
     });
   });
 
-  describe('warning dedup keys by SCHEMA path, not by array occurrence (add-create-only-property-semantics, W1)', () => {
+  describe('warning dedup keys by SCHEMA path, not by array occurrence (add-create-only-property-semantics)', () => {
     let warnSpy: jest.SpyInstance;
 
     beforeEach(() => {

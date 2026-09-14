@@ -153,7 +153,7 @@ declare module '@angular/core' {
   // Real Angular's \`input()\` has a zero-arg overload for a genuinely optional
   // input (returns \`InputSignal<T | undefined>\`) alongside the with-default
   // overload below — needed since \`transportMode\` (add-create-only-property-
-  // semantics fix round 2) is declared unconditionally as \`input<'new' |
+  // semantics) is declared unconditionally as \`input<'new' |
   // 'edit'>()\`, with no default, on every generated form.
   export declare function input<T>(): InputSignal<T | undefined>;
   export declare function input<T>(initialValue: T): InputSignal<T>;

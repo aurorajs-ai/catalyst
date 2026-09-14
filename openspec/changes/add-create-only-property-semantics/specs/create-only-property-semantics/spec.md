@@ -141,8 +141,13 @@ No generated service SHALL be decorated to "make it consistent".
 
 #### Scenario: Create handlers declare no operation
 
-- **WHEN** the create, create-many and additional-api handlers are emitted for the same aggregate
-- **THEN** none SHALL declare an operation, and each SHALL behave as a create
+- **WHEN** the create and create-many handlers are emitted for the same aggregate
+- **THEN** neither SHALL declare an operation, and each SHALL behave as a create
+
+#### Scenario: Additional-API handlers declare no operation at all
+
+- **WHEN** an additional-api handler is emitted for the same aggregate
+- **THEN** it carries no `@ApplySchema` or `@Sanitize` decorator, so `sanitizeRecord` does not run for it and no operation applies
 
 #### Scenario: An aggregate without the flag is emitted unchanged
 

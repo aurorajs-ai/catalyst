@@ -53,11 +53,11 @@ object form `@ApplySchema({ schema: <Aggregate>FieldSchema, operation: 'update' 
 write pipeline cannot otherwise tell an update from a create and would have to reject the property
 on both. Even in that form `payloadIndex` SHALL NOT be emitted: the payload stays at positional
 index 0 and the option's default remains correct. Every other handler of that aggregate that declares
-a schema at all — create, create-many and upsert — SHALL keep the array form, and every handler of an
+a schema at all — create and create-many — SHALL keep the array form, and every handler of an
 aggregate with no `createOnly` property SHALL keep the array form on all operations.
 
-Additional-API handlers emit no `@ApplySchema` decorator of any form, so they declare no operation
-and the pipeline applies its `'create'` default to them. An additional API that must reject a
+Additional-API handlers emit no `@ApplySchema` or `@Sanitize` decorator of any form, so
+`sanitizeRecord` does not run for them and no operation applies. An additional API that must reject a
 create-only property therefore carries that guard by hand, exactly as it carries every other rule it
 needs; the generator makes no claim over a handler whose payload shape it does not own.
 
@@ -79,10 +79,10 @@ needs; the generator makes no claim over a handler whose payload shape it does n
 
 #### Scenario: the other schema-declaring handlers of the same aggregate keep the array form
 
-- **WHEN** the create, create-many and upsert handlers are generated for that same aggregate
+- **WHEN** the create and create-many handlers are generated for that same aggregate
 - **THEN** each emits `@ApplySchema(<Aggregate>FieldSchema)` in array form
 
 #### Scenario: an additional-API handler declares no operation
 
 - **WHEN** an additional-API handler is generated for that same aggregate
-- **THEN** it emits no `@ApplySchema` decorator in any form, so the pipeline applies its `'create'` default
+- **THEN** it emits no `@ApplySchema` or `@Sanitize` decorator in any form, so `sanitizeRecord` does not run for it and no operation applies

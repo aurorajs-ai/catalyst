@@ -1,9 +1,9 @@
 /**
- * Spec-conformity fix (task 8.2, finding P4) — `readonly-property-semantics`:
- * "The deprecated spelling in the YAML still emits the canonical key" was
- * covered only by composition (a schema-loader normalization test plus a
- * `makeScalarEntry` unit test over an already-normalized `Property`). This
- * test walks the REAL path end to end: a YAML file on disk declaring the
+ * `readonly-property-semantics`: "The deprecated spelling in the YAML still
+ * emits the canonical key" was covered only by composition (a schema-loader
+ * normalization test plus a `makeScalarEntry` unit test over an
+ * already-normalized `Property`). This test walks the REAL path end to end:
+ * a YAML file on disk declaring the
  * deprecated `readonly: true` spelling, through the actual `loadSchema`
  * loader, into the real `.eta` field-schema template — asserting the
  * emitted entry declares `readOnly: true` and NEVER `readonly: true`.
@@ -27,7 +27,7 @@ const FIELD_SCHEMA_TEMPLATE = path.join(
   '__bounded_context_name__-__module_name__.field-schema.ts.eta',
 );
 
-describe('backend codegen — deprecated "readonly" YAML spelling emits the canonical key end to end (readonly-property-semantics, P4)', () => {
+describe('backend codegen — deprecated "readonly" YAML spelling emits the canonical key end to end (readonly-property-semantics)', () => {
   let tempDir: string;
   let originalWarn: typeof console.warn;
 
