@@ -307,9 +307,14 @@ function noopMaintenanceContext(tasks: Task[], slots: SlotRegistry): Maintenance
       // whole contract this double owes `MaintenanceFs`.
       hasCloseAttemptBeenEnqueued: () => false,
       markCloseAttemptEnqueued: () => {},
+      // T-68: no fixture in this suite exercises the «Registro de ejecución» block (that lives in
+      // `maintenance.test.ts`) — every attempt reads as unknown, the whole contract this double
+      // owes the two new `MaintenanceFs` members.
+      attemptStreamOutcome: () => null,
+      attemptReviewVerdict: () => null,
     },
     gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
-    backlog: { setStatus: () => {}, comment: () => {} },
+    backlog: { setStatus: () => {}, comment: () => {}, appendNotes: () => {}, readNotes: () => null },
     git: {
       hasPendingBacklogChanges: () => false,
       commitBacklogChanges: () => {},

@@ -100,6 +100,7 @@ import {
 } from './maintenance.js';
 import { notify, type OsascriptRunner } from './notify.js';
 import { effectiveStatus } from './parent.js';
+import { classifyStreamOutcome } from './render.js';
 import {
   assembleExecutorPrompt,
   buildFrontierAddendum,
@@ -116,7 +117,7 @@ import {
   type HookRunners,
   type OperatingEnvelope,
 } from './prompt.js';
-import { reviewerEnv, runReviewer } from './reviewer.js';
+import { parseReviewerVerdict, reviewerEnv, runReviewer } from './reviewer.js';
 import {
   computeLockfileHash,
   createRegistryLock,
@@ -138,6 +139,7 @@ import {
 } from './slots.js';
 import {
   findOwnedDefinitionOfDone,
+  notesRegion,
   parseBoardTaskIds,
   parseTaskStatus,
   parseTaskTitle,
@@ -339,6 +341,30 @@ export function realMaintenanceFs(mainCheckoutPath: string, repoRoot: string) {
       hasCloseAttemptBeenEnqueued(dispatchDir, taskId),
     markCloseAttemptEnqueued: (taskId: string): void =>
       markCloseAttemptEnqueued(dispatchDir, taskId),
+    // T-68: feeds the «Registro de ejecución» block's "Fallos de entorno" and "Resultado del
+    // intento 1" fields — `classifyStreamOutcome` is the SAME classifier `entry.ts` already runs
+    // live on this same file right after the worker exits (render.ts), read back here after the
+    // fact rather than re-implemented.
+    attemptStreamOutcome: (taskId: string, attempt: number): string | null => {
+      const streamPath = path.join(dispatchDir, taskId, `intento-${attempt}`, 'stream.jsonl');
+      if (!fs.existsSync(streamPath)) {
+        return null;
+      }
+      const lines = fs
+        .readFileSync(streamPath, 'utf8')
+        .split('\n')
+        .filter((line) => line.length > 0);
+      return classifyStreamOutcome(lines);
+    },
+    // T-68 fix 2: reuses `reviewer.ts`'s OWN parser rather than a second implementation — the exact
+    // same text `runReviewer`'s `writeReview` callback already persisted to this file.
+    attemptReviewVerdict: (taskId: string, attempt: number): string | null => {
+      const reviewPath = path.join(dispatchDir, taskId, `intento-${attempt}`, 'review.md');
+      if (!fs.existsSync(reviewPath)) {
+        return null;
+      }
+      return parseReviewerVerdict(fs.readFileSync(reviewPath, 'utf8'));
+    },
   };
 }
 
@@ -667,6 +693,21 @@ export function realBacklog(mainCheckoutPath: string, deps: RealBacklogDeps = {}
     },
     comment: (taskId: string, comment: string): void => {
       ownedWrite(['task', 'edit', taskId, '--comment', comment]);
+    },
+    // T-68: the «Registro de ejecución» block's only writer — `--append-notes` is the one field
+    // the `Queued` scope freeze (`catalyst-backlog/SKILL.md` §11) leaves open on a `Done` task.
+    appendNotes: (taskId: string, notes: string): void => {
+      ownedWrite(['task', 'edit', taskId, '--append-notes', notes]);
+    },
+    // T-68 fix 4: reuses the SAME `backlog task view --plain` reader every other close-time text
+    // read already goes through (`readTaskText`, hoisted below), but returns ONLY the notes
+    // section (`task-view.ts`'s `notesRegion`) — the whole view's DESCRIPTION, AC or a COMMENT can
+    // legitimately contain text that reads like the heading (a worker quoting the skill, a person
+    // pasting an example), and `close.ts`'s `hasExecutionRecordBlock` has no way to tell that apart
+    // from the real block once handed the whole text.
+    readNotes: (taskId: string): string | null => {
+      const notes = notesRegion(readTaskText(mainCheckoutPath, taskId));
+      return notes.length > 0 ? notes : null;
     },
   };
 }

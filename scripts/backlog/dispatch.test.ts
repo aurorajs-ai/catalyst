@@ -2735,6 +2735,32 @@ describe('realMaintenanceFs — hasAttemptDir', () => {
   });
 });
 
+// ── T-68 fix 2: realMaintenanceFs — attemptReviewVerdict reuses reviewer.ts's OWN parser ─────
+describe('realMaintenanceFs — attemptReviewVerdict', () => {
+  it('parses a real review.md the way the close reviewer itself would', () => {
+    const checkout = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-main-'));
+    const attemptDir = path.join(checkout, '.backlog', '.dispatch', 'T-9', 'intento-1');
+    fs.mkdirSync(attemptDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(attemptDir, 'review.md'),
+      'Some findings.\n\nREVIEW COMPLETE\nVERDICT: fail\n',
+    );
+
+    const verdict = realMaintenanceFs(checkout, checkout).attemptReviewVerdict('T-9', 1);
+    assert.equal(verdict, 'fail');
+  });
+
+  it('returns null when the attempt has no review.md at all — the ordinary frontier-lane case', () => {
+    const checkout = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-main-'));
+    fs.mkdirSync(path.join(checkout, '.backlog', '.dispatch', 'T-9', 'intento-1'), {
+      recursive: true,
+    });
+
+    const verdict = realMaintenanceFs(checkout, checkout).attemptReviewVerdict('T-9', 1);
+    assert.equal(verdict, null);
+  });
+});
+
 // Measured defect (T-5, 2026-09-07): the dispatcher's own `backlog task edit -s ...` calls carried
 // no env override at all, so the `onStatusChange` callback THEY fired never saw
 // `BACKLOG_DISPATCH_ACTIVE` — only a worker's writes (via `worker-edit.ts`) did. A dispatcher-owned

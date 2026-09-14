@@ -71,6 +71,35 @@ function declarationRegion(taskText: string): string {
   return boundary ? taskText.slice(0, boundary.index) : taskText;
 }
 
+/**
+ * The `Implementation Notes:`/`Notes:` heading specifically — `WORKER_WRITABLE_SECTION` above also
+ * matches `Implementation Plan:` and `Comments:`, which are NOT the notes body and must never be
+ * read as one.
+ */
+const NOTES_HEADING = /^(?:Implementation Notes|Notes):[^\S\n]*\n-+[^\S\n]*$/m;
+
+/**
+ * The notes section's OWN body — T-68's reader, for a caller that must tell "the heading is in the
+ * notes" apart from "the heading is in the description, the AC, or a comment". Bounded by the NEXT
+ * rendered section heading (`SECTION_HEADING`, typically `Comments:`), so a heading-shaped line
+ * INSIDE the notes' own text (a worker's report can legitimately contain almost anything) is read as
+ * CONTENT, never as the boundary — the same principle `declarationRegion`'s own JSDoc explains for
+ * why a boundary needs the dashed underline, not just the label.
+ *
+ * `''` when the task carries no notes section at all — a task that has never received `--notes`/
+ * `--append-notes` renders neither heading.
+ */
+export function notesRegion(taskText: string): string {
+  const heading = NOTES_HEADING.exec(taskText);
+  if (!heading) {
+    return '';
+  }
+  const afterHeading = taskText.slice(heading.index + heading[0].length);
+  const nextSection = SECTION_HEADING.exec(afterHeading);
+  const body = nextSection ? afterHeading.slice(0, nextSection.index) : afterHeading;
+  return body.trim();
+}
+
 // ── Header value lines ──────────────────────────────────────────────────────────
 
 /**

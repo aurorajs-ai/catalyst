@@ -18,11 +18,11 @@ this file documents how the pieces fit together operationally, as they stand tod
 | Module | Responsibility |
 | --- | --- |
 | `entry.ts` | Orchestration root: resolves `BACKLOG_CWD`, serializes concurrent invocations with a single-flight file lock, applies the anti-loop guard to a status-change trigger, selects the next `Queued` task, and wires maintenance → selection → guards → model readiness → slot acquisition → launch → close into one pass (`runOnce`). Releases the single-flight lock mid-pass — see "Process model" |
-| `maintenance.ts` | Runs first every pass and returns the post-sweep slot registry, in order: retries a pending push (refusing once the branch's PR reads `merged`); sweeps locks with a dead PID or an expired heartbeat, saving work before releasing; releases slots with no live process; moves a task with a merged PR to `Done` and deletes its `task/<id>` branch once confirmed free of unmerged commits and confirmed gone on the remote; reverts a hand-written `Done` back to `In Progress` when GitHub does not report the PR merged; blocks an orphan `In Progress` task past `lanes.json`'s `orphanInProgressThresholdHours` (`0` disables this step); kills a manually-cancelled task's worker after saving its work; recomputes every parent's derived state (deleting a closed parent's branch the same way); commits any pending `.backlog/**` change |
+| `maintenance.ts` | Runs first every pass and returns the post-sweep slot registry, in order: retries a pending push (refusing once the branch's PR reads `merged`); sweeps locks with a dead PID or an expired heartbeat, saving work before releasing; releases slots with no live process; attempts the «Registro de ejecución» block THEN, regardless of whether that write succeeded, moves a task with a merged PR to `Done` (see "The «Registro de ejecución» block" below — a write that fails posts ONE board comment instead and never blocks the transition) and deletes its `task/<id>` branch once confirmed free of unmerged commits and confirmed gone on the remote; reverts a hand-written `Done` back to `In Progress` when GitHub does not report the PR merged; blocks an orphan `In Progress` task past `lanes.json`'s `orphanInProgressThresholdHours` (`0` disables this step); kills a manually-cancelled task's worker after saving its work; recomputes every parent's derived state — attempting the SAME block, the SAME way, for a parent this derivation itself moves to `Done` (deleting its branch the same way a leaf task's is); commits any pending `.backlog/**` change |
 | `guards.ts` | `evaluateGuards(task, board, slots, limits, permissions, remoteBranches)` — the ten dispatch guards over the selected task, in fixed order (see "The guard chain"). Also owns `resolveTestCommand` (the one allowlist for a declared `Test command:`, shared with `launch.ts` and `close.ts`), `grantCovers`/`denyWouldRevoke`/`findPermissionConflict` (the permission-rule comparison guard 1b and `launch.ts` both read), and `taskBaseBranch`/`resolveTaskBase` — the ONE place a task's base branch is named (`task/<parentId>`, or `main`), consulted by `slots.ts`'s branch resolution and by `close.ts`'s PR-base resolution |
 | `slots.ts` | Acquires and releases one of the three reusable worktrees, provisions one on demand (`git worktree add --detach origin/main` → `scripts/worktree-link.sh` → `pnpm install`), and — after `prepareSlot` resets the slot onto the task's branch — installs (never builds) `packages/cli`'s own dependencies, tracked by its own `cliLockfileHash` field. Owns the dispatch-lock lifecycle (PID + heartbeat), branch resolution (reuse the existing branch on retry; otherwise `resolveTaskBase` names the base and `resolveBranch` throws if that base is missing from the remote), `slotPathForTask`, the one release procedure (`releaseSlotAndDetach`), the manual rescue behind `--release-slot` (`releaseHeldSlotEntries`), and `updateSlots` — the one mutation primitive every `slots.json` write goes through |
 | `launch.ts` | Per-lane launch preparation: lane/model resolution from the task's labels, the exact `claude` argv per lane (the lane settings' `permissions.allow`/`deny` become `--allowedTools`/`--disallowedTools`, merged with the `worker-edit.ts` wrapper rule and the task's own validated test-command rule), settings-source loading and the allow→deny subtraction (`composeGrantedAllow`), `assertLaneGrantsFileAccess` (a lane must grant at least one read rule and one write rule), `dispatchLimitsFrom` (the `maxParallel`/`attempts` caps), `sanitizeInheritedEnv` (drops every inherited `ANTHROPIC_*`/`CLAUDE_CODE_*` key and every other credential-shaped one), the line-streamed `spawnWorker`, `killProcessTree`, and the LM Studio readiness check before a local-lane launch |
-| `close.ts` | The dispatch close: `checkBoardIntegrity`, `checkScope`, `planMechanicalChecks` (Prettier `--write` then `--check` per workspace → barrels lint → the task's declared test, all scoped to the attempt's own changed files), the CLI scaffold mirror regeneration, `evaluateAcceptanceGate`, `open-pr`, and the failure-path save — see "The close" |
+| `close.ts` | The dispatch close: `checkBoardIntegrity`, `checkScope`, `planMechanicalChecks` (Prettier `--write` then `--check` per workspace → barrels lint → the task's declared test, all scoped to the attempt's own changed files), the CLI scaffold mirror regeneration, `evaluateAcceptanceGate`, `open-pr`, and the failure-path save — see "The close". Also owns `buildExecutionRecordBlock`/`hasExecutionRecordBlock`, the PURE composer and idempotence sentinel `maintenance.ts`'s `Done` transition calls — see "The «Registro de ejecución» block" |
 | `parent.ts` | `deriveParentStatus(children, ownPrMerged, tier?, closeAttempted?)` — the parent-state precedence rule (see "Load-bearing invariants"), applied recursively through `effectiveStatus`. Parent state is written ONLY by `maintenance.ts`'s `recomputeParent` |
 | `render.ts` | Maps one `stream-json` event to a human-readable log line (`renderEvent`) and replays a whole recorded session (`renderStream`); shared by the close's `run.log` writer and `watch.ts` |
 | `watch.ts` | `pnpm backlog:watch <id>` tails that attempt's rendered `run.log` live; with no id, lists busy slots from `slots.json`. Stops once the task's lock file disappears (the close removes it as its last step). Read-only — never writes board state, a lock, or a slot |
@@ -363,6 +363,67 @@ soft-list files the attempt touched, and any refused path it left behind.
 
 The attempt cap is `lanes.json`'s `attempts` (3); a task `Blocked` on its last attempt has no
 automatic path back and needs a human decision.
+
+### The «Registro de ejecución» block (T-68)
+
+`close.ts`'s `planClose`/`executeClose` never set `Done` — `maintenance.ts` is the ONLY module that
+does, and it does it from TWO places: step 3 (a leaf task, merged PR -> `Done`) and `recomputeParent`
+(a parent whose children are all `Done` and whose own PR merged — §12 says "every task", a parent
+included, and `recomputeParent` is what the close's own `recompute-parent` step calls too, so a
+subtask's close reaches this same path). Both write the block through the SAME
+`writeExecutionRecordOnce` helper, and both write it BEFORE the `setStatus(..., DONE, ...)` call that
+follows it — a successful block is on the board before the transition is — but **the write can never
+block the transition**. `writeExecutionRecordOnce` never throws: a failure
+(`readNotes`/`attemptStreamOutcome`/`attemptReviewVerdict`/`appendNotes` all reach the `backlog` CLI
+or the filesystem, and `appendNotes` already retries through `withBoardWriteRetry` — 6 tries with
+backoff — before it can throw here at all) is logged, and then reported with EXACTLY ONE board
+comment through the same `comment` port every other cause already uses, naming the gap and pointing
+at the skill's own manual template (§12) — sanitized through `sanitizeCommentBody` so a long error
+cannot blow the comment up. If `comment` itself throws, that is caught and logged too. Either way the
+caller proceeds to `setStatus(..., DONE, ...)` and everything after it (branch cleanup included)
+exactly as it would on a clean write.
+
+Skipping the transition to retry on a later pass is not an option: a task withheld from `Done`
+keeps its attempt directory (so the orphan sweep ignores it), never reaches `cleanupBranchOnDone`,
+and no later pass revisits it — a silent, permanent stall. A confirmed merge is never held hostage to
+bookkeeping: the block is best-effort, the transition is not.
+
+The eight fields (`.claude/skills/catalyst-backlog/SKILL.md` §12 has the full contract) are composed
+by `close.ts`'s `buildExecutionRecordBlock` — a PURE function `close.test.ts` asserts directly, given
+the raw facts `maintenance.ts` gathers: the task's own `attempts` count, each attempt's classified
+stream outcome (`render.ts`'s `classifyStreamOutcome`, read back from `stream.jsonl` via
+`MaintenanceFs.attemptStreamOutcome`), each attempt's `review.md` verdict (`reviewer.ts`'s
+`parseReviewerVerdict`, read back via `MaintenanceFs.attemptReviewVerdict` — reused, never
+reimplemented), and the task's current notes, scoped to the notes SECTION alone
+(`task-view.ts`'s `notesRegion`, via `MaintenanceBacklog.readNotes`) — a description, an AC or a
+comment can legitimately contain text that reads like the heading, and only the notes section is
+this task's own write surface. The `## Registro de ejecución` heading, matched as a WHOLE LINE inside
+that scoped text (`close.ts`'s `hasExecutionRecordBlock`), is the §12.3 sentinel that stops a second
+pass from duplicating the block, rather than a separate marker file.
+
+Three fields lean on that data rather than a guess:
+
+- **"Resultado del intento 1"** carries the FIRST attempt's own cause when the stream classifier
+  found one (`Blocked (needs-guidance)`, `Blocked (budget)`, …), falling back to the template's
+  cause-free `reintento` when only the retry COUNT is known (a later, close-level failure — a scope
+  violation, a failed mechanical check — never touches the stream).
+- **"Rondas de corrección"** / its **"revisor"** come from MEASURED `review.md` verdicts ONLY —
+  never from the retry count (a quota cutoff or a crash retries with no review at all: that is not a
+  correction round) and never from the lane label (the frontier lane's close never runs a reviewer
+  the dispatcher can see, so a lane-based guess would fabricate a `code-review` that never happened).
+  The round count is how many attempts' `review.md` verdict reads FAIL; `revisor: code-review` once
+  at least one `review.md` exists at all; **both halves read `desconocido`** when no attempt has one
+  — the ordinary case for every frontier-lane task, whose own worker runs whatever gates it runs,
+  invisible to the dispatcher.
+- **"Fallos de entorno"** can positively detect only a budget cutoff (`STREAM_OUTCOME.BUDGET`) and
+  reads `desconocido` otherwise — an LM Studio or network failure is real but untraceable after the
+  fact, since `entry.ts`'s `onLocalModelMissing` writes only a `Blocked` COMMENT, routinely
+  overwritten by the next transition, never a file under `.backlog/.dispatch/`.
+
+"Intervenciones humanas" is deliberately its OWN count (`attempts - 1`, never shared with "Rondas de
+corrección"): every retry passes through a human-released `Blocked` (§10), which is measured and
+certain, independent of whether that retry's attempt ever produced a `review.md`. "Tiempo de ciclo" is
+`desconocido` unconditionally — no status-transition timestamp survives anywhere today (§12.2 rule 4).
 
 ### Releasing a `Blocked` task
 

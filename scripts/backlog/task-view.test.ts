@@ -17,6 +17,7 @@ import {
   DISPATCHER_OWNED_DOD_PATTERNS,
   findUncheckedAcceptanceCriteria,
   findUnownedUncheckedDefinitionOfDone,
+  notesRegion,
   parseBoardTaskIds,
   parseChecklistItems,
   parseFilesToTouch,
@@ -661,6 +662,84 @@ describe('the header region bounds the header fields', () => {
     });
     assert.equal(task.status, TASK_STATUS.QUEUED);
     assert.equal(task.priority, 3);
+  });
+});
+
+// ── T-68: the notes section's own body, bounded on both sides ─────────────────────────────────
+
+describe('notesRegion', () => {
+  it('reads only the Implementation Notes: body, not the description above it', () => {
+    const output = [
+      'Task T-9 - A task',
+      '==================================================',
+      '',
+      'Status: ◒ In Progress',
+      '',
+      'Description:',
+      '--------------------------------------------------',
+      '## Registro de ejecución lives here in the DESCRIPTION, never the notes.',
+      '',
+      'Implementation Notes:',
+      '--------------------------------------------------',
+      'Progress note one.',
+      'Progress note two.',
+    ].join('\n');
+    const notes = notesRegion(output);
+    assert.equal(notes, 'Progress note one.\nProgress note two.');
+    assert.ok(!notes.includes('lives here in the DESCRIPTION'));
+  });
+
+  it('stops at the NEXT rendered section (Comments:), never bleeding into it', () => {
+    const output = [
+      'Task T-9 - A task',
+      '==================================================',
+      '',
+      'Status: ◒ In Progress',
+      '',
+      'Description:',
+      '--------------------------------------------------',
+      'Nothing forged here.',
+      '',
+      'Implementation Notes:',
+      '--------------------------------------------------',
+      'The real note.',
+      '',
+      'Comments:',
+      '--------------------------------------------------',
+      '#1 - 2026-09-07 10:00 (UTC)',
+      'A comment, not a note.',
+    ].join('\n');
+    const notes = notesRegion(output);
+    assert.equal(notes, 'The real note.');
+    assert.ok(!notes.includes('A comment, not a note.'));
+  });
+
+  it('returns "" for a task with no notes section at all', () => {
+    const output = [
+      'Task T-9 - A task',
+      '==================================================',
+      '',
+      'Status: ◒ In Progress',
+      '',
+      'Description:',
+      '--------------------------------------------------',
+      'Nothing here.',
+    ].join('\n');
+    assert.equal(notesRegion(output), '');
+  });
+
+  it('reads the bare "Notes:" heading a task with no prior notes renders', () => {
+    const output = [
+      'Task T-9 - A task',
+      '==================================================',
+      '',
+      'Status: ◒ In Progress',
+      '',
+      'Notes:',
+      '--------------------------------------------------',
+      'The first note ever written.',
+    ].join('\n');
+    assert.equal(notesRegion(output), 'The first note ever written.');
   });
 });
 
