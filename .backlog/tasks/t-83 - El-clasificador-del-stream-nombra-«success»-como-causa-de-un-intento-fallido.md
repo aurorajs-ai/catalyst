@@ -1,10 +1,10 @@
 ---
 id: T-83
 title: El clasificador del stream nombra «success» como causa de un intento fallido
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-14 11:16'
-updated_date: '2026-09-14 11:29'
+updated_date: '2026-09-14 11:36'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -39,19 +39,27 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un result terminal con is_error: true y subtype 'success' se clasifica como fallo con un nombre que no es 'success'
-- [ ] #2 El test de render.test.ts que hoy fija 'success' exige el nuevo nombre y falla contra el código actual
-- [ ] #3 Los subtypes de error con nombre propio (error_max_turns, error_max_budget_usd) conservan su clasificación actual
-- [ ] #4 El bloque «Registro de ejecución» y el comentario de Blocked muestran el nuevo nombre como causa, cubierto por un test del cierre
+- [x] #1 Un result terminal con is_error: true y subtype 'success' se clasifica como fallo con un nombre que no es 'success'
+- [x] #2 El test de render.test.ts que hoy fija 'success' exige el nuevo nombre y falla contra el código actual
+- [x] #3 Los subtypes de error con nombre propio (error_max_turns, error_max_budget_usd) conservan su clasificación actual
+- [x] #4 El bloque «Registro de ejecución» y el comentario de Blocked muestran el nuevo nombre como causa, cubierto por un test del cierre
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia AC #1-#3: render.ts define STREAM_OUTCOME.UNNAMED_FAILURE ('unnamed-failure'); classifyStreamOutcome devuelve ese nombre cuando is_error:true y subtype:'success', y conserva error_max_turns/error_max_budget_usd sin cambios. render.test.ts ('unnamed-failure...') reescrito y en verde contra el código actual.
+Evidencia AC #4: close.ts:2017 (firstAttemptResult) usa el outcome crudo -> «Blocked (unnamed-failure)», cubierto por close.test.ts:3714-3718 (Registro de ejecución). formatBlockComment (close.ts:1872) refleja el mismo details.reason en el comentario de Blocked; nuevo test close.test.ts 'shows the unnamed-failure name as the reason, never the success subtype it replaces' prueba que el comentario contiene 'unnamed-failure' y nunca la palabra 'success'.
+pnpm test:backlog: 1430 tests, 0 fail.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
@@ -68,5 +76,10 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 created: 2026-09-14 11:29
 ---
 Crash sin causa identificable: el stream termina sin evento result a los 3 minutos; cuota al 88 % en estado allowed, sin timeout (90 min), sin cancelación manual ni evento del sistema. Diff de la lista blanda en task/T-83 leído y correcto (UNNAMED_FAILURE en render.ts, test de render.test.ts reescrito, test del Registro de ejecución en close.test.ts). Falta cubrir el comentario de Blocked (formatBlockComment) para completar el AC #4. Reintento en la misma rama.
+---
+
+created: 2026-09-14 11:36
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/193
 ---
 <!-- COMMENTS:END -->
