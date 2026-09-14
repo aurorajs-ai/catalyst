@@ -5,6 +5,7 @@ import { join } from 'node:path';
 
 import type { AuroraPivot, AuroraProperty, AuroraSchema, SheetPropertyRow } from '../domain/types.js';
 
+import { validatePropertyFlags } from '../../generator/domain/schema-loader.js';
 import { sheetControlledHeaders } from '../domain/types.js';
 import {
   extractPivotNameFromSeparator,
@@ -15,7 +16,6 @@ import {
   normalizeDeprecatedReadonlyKey,
   sheetRowToProperty,
 } from '../transformers/property-transformer.js';
-import { validateCreateOnlyRowCombination } from '../validators/schema-validator.js';
 
 // Sheets to exclude from module processing (system sheets)
 const EXCLUDED_SHEETS = new Set(['DATA', 'MODULES', 'TEMPLATE']);
@@ -248,35 +248,6 @@ export async function readModuleSheet(
     }
   }
 
-  // Fail loudly here rather than writing a YAML `catalyst generate` refuses
-  // forever: `readOnly`/`createOnly`/`primaryKey`/`type` are independent
-  // checkbox-or-text columns on the SAME sheet row, so ticking a rejected
-  // combination (e.g. both `readonly` and `createOnly`) is normal sheet use,
-  // not an edge case. See `validateCreateOnlyRowCombination` for exactly
-  // which of the loader's six rules this covers.
-  //
-  // Pivot rows go through the SAME `sheetRowToProperty` transformer and get
-  // `readOnly`/`createOnly` set the same way a module's own row does, and the
-  // generator's own `validateAndNormalizePropertyFlags` recurses into a
-  // pivot's `aggregateProperties` — so a pivot row ticking an illegal
-  // combination must be checked here too, or it is written to the YAML and
-  // then refused forever by the next `catalyst generate`. Checked from
-  // `pivots` (parsed by `splitSheetRows` above), not from
-  // `schema.aggregateProperties` after `mergePivotsIntoProperties` below —
-  // the pivot's OWN rows are already fully known at this point.
-  const pivotProperties = [...pivots.values()].flatMap(
-    (pivot) => pivot.aggregateProperties ?? [],
-  );
-  const rowCombinationErrors = [...properties, ...pivotProperties].flatMap(
-    (prop) => validateCreateOnlyRowCombination(prop),
-  );
-  if (rowCombinationErrors.length > 0) {
-    throw new Error(
-      `Sheet "${sheetName}" cannot be pulled — it would write a YAML that "catalyst generate" refuses to load:\n` +
-        rowCombinationErrors.map((e) => `  - ${e.message}`).join('\n'),
-    );
-  }
-
   const schema: AuroraSchema = existingSchema
     ? {
         ...existingSchema,
@@ -300,6 +271,46 @@ export async function readModuleSheet(
   }
 
   mergePivotsIntoProperties(schema.aggregateProperties, pivots);
+
+  // Fail loudly here rather than writing a YAML `catalyst generate` refuses
+  // forever, by reusing the LOADER'S OWN validation
+  // (`generator/domain/schema-loader.ts`'s `validatePropertyFlags`) instead
+  // of a hand-maintained copy of its rules — a hand-written copy drifted out
+  // of date for three rounds straight (add-create-only-property-semantics).
+  // Runs on `schema.aggregateProperties` AFTER `mergePivotsIntoProperties`
+  // above, so it validates exactly what gets written to disk: a pivot row
+  // whose edits are discarded because the many-to-many already has a pivot
+  // (see `mergePivotsIntoProperties`) is never checked, and a pivot row that
+  // DOES get written is checked with its real `relationship.pivot` shape —
+  // the loader recurses into it the same way `catalyst generate` will.
+  // `excludedOperations` comes from `existingSchema`, the only place the
+  // sheets sync ever gets it from (no sheet column carries it), so the
+  // `createOnly` + `upsert`-exclusion rule — the one rule the old row-only
+  // gate could never check — now runs on every pull.
+  try {
+    // The cast below widens, it does not lie: `validatePropertyFlags`
+    // deliberately types its `properties` parameter as `Record<string,
+    // unknown>[]` (it validates raw parsed-YAML bags too, from
+    // `catalyst generate`'s own load path), and TypeScript's structural
+    // typing refuses that widening implicitly for a NAMED interface without
+    // its own index signature — `AuroraProperty` carries every field the
+    // function reads (`readOnly`, `createOnly`, `type`, `primaryKey`,
+    // `autoIncrement`, `isI18n`, `relationship.pivot.aggregateProperties`),
+    // so nothing is hidden, only the interface's name.
+    validatePropertyFlags(
+      schema.aggregateProperties as unknown as Record<string, unknown>[],
+      schema.aggregateName,
+      schema.boundedContextName,
+      schema.moduleName,
+      existingSchema?.excludedOperations,
+      sheetName,
+    );
+  } catch (error) {
+    const err = error as Error;
+    throw new Error(
+      `Sheet "${sheetName}" cannot be pulled — it would write a YAML that "catalyst generate" refuses to load: ${err.message}`,
+    );
+  }
 
   return schema;
 }

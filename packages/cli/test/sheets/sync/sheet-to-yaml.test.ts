@@ -342,31 +342,76 @@ describe('sheet-to-yaml', () => {
       }
     });
 
-    it('pulls fine when createOnly is declared alone on a plain scalar row', async () => {
+    // Round 7: the row-only gate that used to run here could never check
+    // this rule at all (it needs the MODULE-level `excludedOperations`, not
+    // available from one property row) — this is the exact gap that let a
+    // pull write a YAML `catalyst generate` refuses forever. Now the pull
+    // reuses the loader's own `validatePropertyFlags` (single source of
+    // truth for all seven rules), so this rule runs on every pull too.
+    it('rejects a pull that declares createOnly without excluding "upsert"', async () => {
       const rows = [
         ['name', 'type', 'createOnly'],
         ['code', 'varchar', CHECKMARK],
       ];
 
-      const schema = await readModuleSheet(fakeApi(rows), 'sheet-id', 'widget');
+      try {
+        await readModuleSheet(fakeApi(rows), 'sheet-id', 'widget');
+        expect.fail('expected readModuleSheet to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('widget');
+        expect(message).to.include('upsert');
+      }
+    });
+
+    it('pulls fine when createOnly is declared and the existing YAML already excludes "upsert"', async () => {
+      const rows = [
+        ['name', 'type', 'createOnly'],
+        ['code', 'varchar', CHECKMARK],
+      ];
+
+      const existingSchema = {
+        aggregateName: 'Widget',
+        aggregateProperties: [{ createOnly: true, name: 'code', type: 'varchar' }],
+        boundedContextName: 'shop',
+        excludedOperations: ['upsert'],
+        moduleName: 'widget',
+        moduleNames: 'widgets',
+        version: '0.0.1',
+      };
+
+      const schema = await readModuleSheet(
+        fakeApi(rows),
+        'sheet-id',
+        'widget',
+        existingSchema,
+      );
 
       expect(schema?.aggregateProperties?.[0].createOnly).to.equal(true);
     });
 
-    // Round 6: a many-to-many PIVOT block goes through the SAME
-    // `sheetRowToProperty` transformer as the module's own rows, and the
-    // generator's own `validateAndNormalizePropertyFlags` recurses into a
-    // pivot's `aggregateProperties` — so an illegal combination ticked on a
-    // PIVOT row must be caught here too, before it is written to the YAML.
-    it('rejects a pull where a PIVOT row ticks BOTH "readonly" and "createOnly"', async () => {
+    // Pivot case, using a sheet shape a real push actually produces: a
+    // many-to-many property (`tags`) on the module's own row, wired to a
+    // pivot block whose separator name follows the push's own
+    // `<property>-<aggregateName.toLowerCase()>` convention — NOT a
+    // fabricated column `PROPERTY_HEADERS` has no room for. This is what
+    // `mergePivotsIntoProperties` needs to actually attach the pivot to
+    // `tags.relationship.pivot` before validation runs — an unattached pivot
+    // is never written to the YAML (see "Explicitly NOT in scope" — pivot
+    // rows are only validated once they are part of what gets written).
+    // `autoIncrement` + `createOnly` is a rule the OLD row-only gate never
+    // had at all (round 6 added it to the loader only) — proving it fires
+    // through the pivot recursion proves the pull now runs every rule, not a
+    // partial copy of them.
+    it('rejects a pull where a PIVOT property violates the loader\'s createOnly+autoIncrement rule', async () => {
       const rows = [
-        ['name', 'type'],
-        ['code', 'varchar'],
-        createPivotSeparator('permission-role'),
+        ['name', 'type', 'rel.type', 'rel.aggregateName', 'rel.modulePath'],
+        ['tags', 'relationship', 'N:N', 'Tag', 'common/tag'],
+        createPivotSeparator('tags-tag'),
         ['Bounded Context', 'iam'],
-        ['Module Name', 'permission-role'],
-        ['Aggregate Name', 'IamPermissionRole'],
-        ['name', 'type', 'readonly', 'createOnly'],
+        ['Module Name', 'user-tag'],
+        ['Aggregate Name', 'IamUserTag'],
+        ['name', 'type', 'autoIncrement', 'createOnly'],
         ['sort', 'int', CHECKMARK, CHECKMARK],
       ];
 
@@ -376,50 +421,7 @@ describe('sheet-to-yaml', () => {
       } catch (error) {
         const { message } = error as Error;
         expect(message).to.include('widget');
-        expect(message).to.include('createOnly');
-        expect(message).to.include('readOnly');
-      }
-    });
-
-    it('rejects a pull where a PIVOT row\'s "createOnly" is the primary key', async () => {
-      const rows = [
-        ['name', 'type'],
-        ['code', 'varchar'],
-        createPivotSeparator('permission-role'),
-        ['Bounded Context', 'iam'],
-        ['Module Name', 'permission-role'],
-        ['Aggregate Name', 'IamPermissionRole'],
-        ['name', 'type', 'primaryKey', 'createOnly'],
-        ['id', 'id', CHECKMARK, CHECKMARK],
-      ];
-
-      try {
-        await readModuleSheet(fakeApi(rows), 'sheet-id', 'widget');
-        expect.fail('expected readModuleSheet to throw');
-      } catch (error) {
-        const { message } = error as Error;
-        expect(message).to.include('primary key');
-      }
-    });
-
-    it('rejects a pull where a PIVOT row\'s "createOnly" is on a relationship type', async () => {
-      const rows = [
-        ['name', 'type'],
-        ['code', 'varchar'],
-        createPivotSeparator('permission-role'),
-        ['Bounded Context', 'iam'],
-        ['Module Name', 'permission-role'],
-        ['Aggregate Name', 'IamPermissionRole'],
-        ['name', 'type', 'createOnly'],
-        ['role', 'relationship', CHECKMARK],
-      ];
-
-      try {
-        await readModuleSheet(fakeApi(rows), 'sheet-id', 'widget');
-        expect.fail('expected readModuleSheet to throw');
-      } catch (error) {
-        const { message } = error as Error;
-        expect(message).to.include('relationship');
+        expect(message).to.include('autoIncrement');
       }
     });
   });

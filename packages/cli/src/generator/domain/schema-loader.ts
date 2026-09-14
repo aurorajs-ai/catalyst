@@ -309,8 +309,7 @@ function validateAndNormalizePropertyFlags(
         `YAML schema error in "${yamlPath}": aggregate "${aggregateName}" property "${propertyPath}" ` +
           `declares "createOnly" on the primary key. The generated update-by-id handler still reads ` +
           `"payload.${String(raw.name)}" to identify the record after the field is stripped from the ` +
-          `update-by-id input/DTO, which does not compile. Remedy: drop "createOnly" — the primary key ` +
-          `is never writable through the update-by-id route by construction, so freezing it adds nothing.`,
+          `update-by-id input/DTO, which does not compile. Remedy: drop "createOnly" from the primary key.`,
       );
     }
 
@@ -324,8 +323,7 @@ function validateAndNormalizePropertyFlags(
           `(property-mappers.ts) skips every autoIncrement property before it ever reaches ` +
           `"makeScalarEntry" — the only place that copies the "createOnly" flag onto a field-schema ` +
           `entry — so no runtime guard is ever emitted for it. The flag would silently do nothing. ` +
-          `Remedy: drop "createOnly" — a database-generated auto-increment value is already never ` +
-          `writable by the client, so freezing it adds nothing.`,
+          `Remedy: drop "createOnly" from the autoIncrement property.`,
       );
     }
 
@@ -376,6 +374,56 @@ function validateAndNormalizePropertyFlags(
       );
     }
   }
+}
+
+/**
+ * Pure-validation entry point onto the seven `createOnly`/`readOnly` rules
+ * above, for a consumer that must CHECK a schema without normalizing it
+ * in-place (`packages/cli/src/sheets/sync/sheet-to-yaml.ts`'s pull path,
+ * add-create-only-property-semantics round 7).
+ *
+ * Before this round, the sheets pull ran its OWN hand-written copy of three
+ * of these seven rules (`validateCreateOnlyRowCombination`,
+ * `sheets/validators/schema-validator.ts`), which drifted out of date for
+ * three rounds straight — it never learned the `autoIncrement` or `isI18n`
+ * rules, and could never check the `upsert`-exclusion rule at all (it had no
+ * access to `excludedOperations`). Rather than keep two copies of the same
+ * seven rules in sync by hand, this function IS
+ * `validateAndNormalizePropertyFlags` — run against a deep clone of
+ * `properties`, so it can never mutate the caller's schema in place and can
+ * never re-emit the deprecated-`readonly` `console.warn` for a key the
+ * caller already normalized through its own dedicated step
+ * (`normalizeDeprecatedReadonlyKey`, called before the pull ever reaches this
+ * point). Every one of the seven rules therefore has exactly ONE
+ * implementation; this is a read-only VIEW onto it, not a second copy.
+ *
+ * Clone-over-split was chosen over splitting `validateAndNormalizePropertyFlags`
+ * into a separate "pure validation" function and a separate "normalize the
+ * deprecated key" function: the seven rules read `raw.readOnly` after the
+ * function's OWN normalization step has already run in the same pass, so
+ * splitting them apart would require either duplicating the normalization
+ * step in both halves or threading an already-normalized flag through every
+ * call site — more surface for the two halves to drift apart than a single
+ * clone call costs at pull time (a handful of properties, once per module).
+ */
+export function validatePropertyFlags(
+  properties: Record<string, unknown>[] | undefined,
+  aggregateName: string,
+  boundedContextName: string,
+  moduleName: string,
+  excludedOperations: unknown,
+  yamlPath: string,
+): void {
+  if (!Array.isArray(properties)) return;
+
+  validateAndNormalizePropertyFlags(
+    structuredClone(properties),
+    aggregateName,
+    boundedContextName,
+    moduleName,
+    excludedOperations,
+    yamlPath,
+  );
 }
 
 /** Actionable, load-time rejection of an unrecognized `type` value — see `VALID_PROPERTY_TYPES`. */

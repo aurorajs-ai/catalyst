@@ -99,6 +99,21 @@ describe('backend codegen — update-handler decorator for createOnly aggregates
       expect(out).to.include('@ApplySchema(ProductionPlanningProductionOrderHeaderFieldSchema)');
       expect(out).to.not.include("operation: 'update'");
     });
+
+    // Renders against CREATE_ONLY_SCHEMA (not NO_FLAG_SCHEMA), bypassing the
+    // loader's own generation-time refusal the same way every sibling case
+    // in this describe block does — `catalyst generate` never actually
+    // reaches this template for a createOnly aggregate that has not excluded
+    // "upsert" (the loader rejects the YAML first), but this suite tests the
+    // TEMPLATE in isolation. Asserting against a schema with NO createOnly
+    // property could never fail if the template started keying its decorator
+    // form off `createOnly` by mistake — this schema HAS the flag, so that
+    // regression would flip this assertion.
+    it('upsert handler keeps the array form even when the aggregate declares createOnly', () => {
+      const out = render(T_UPSERT, { schema: CREATE_ONLY_SCHEMA });
+      expect(out).to.include('@ApplySchema(ProductionPlanningProductionOrderHeaderFieldSchema)');
+      expect(out).to.not.include("operation: 'update'");
+    });
   });
 
   describe('an aggregate without createOnly is emitted unchanged', () => {
@@ -114,7 +129,7 @@ describe('backend codegen — update-handler decorator for createOnly aggregates
       expect(out).to.not.include("operation: 'update'");
     });
 
-    it('upsert handler keeps the array form (upsert is refused at generation time for createOnly aggregates, so this handler never sees the flag)', () => {
+    it('upsert handler keeps the array form', () => {
       const out = render(T_UPSERT, { schema: NO_FLAG_SCHEMA });
       expect(out).to.include('@ApplySchema(IamTagFieldSchema)');
       expect(out).to.not.include("operation: 'update'");
