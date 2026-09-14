@@ -15,6 +15,7 @@ import {
   normalizeDeprecatedReadonlyKey,
   sheetRowToProperty,
 } from '../transformers/property-transformer.js';
+import { validateCreateOnlyRowCombination } from '../validators/schema-validator.js';
 
 // Sheets to exclude from module processing (system sheets)
 const EXCLUDED_SHEETS = new Set(['DATA', 'MODULES', 'TEMPLATE']);
@@ -185,7 +186,7 @@ export async function pullBoundedContext(
   return result;
 }
 
-async function readModuleSheet(
+export async function readModuleSheet(
   api: sheets_v4.Sheets,
   spreadsheetId: string,
   sheetName: string,
@@ -245,6 +246,22 @@ async function readModuleSheet(
     } else {
       properties.push(sheetProperty);
     }
+  }
+
+  // Fail loudly here rather than writing a YAML `catalyst generate` refuses
+  // forever: `readOnly`/`createOnly`/`primaryKey`/`type` are independent
+  // checkbox-or-text columns on the SAME sheet row, so ticking a rejected
+  // combination (e.g. both `readonly` and `createOnly`) is normal sheet use,
+  // not an edge case. See `validateCreateOnlyRowCombination` for exactly
+  // which of the loader's six rules this covers.
+  const rowCombinationErrors = properties.flatMap((prop) =>
+    validateCreateOnlyRowCombination(prop),
+  );
+  if (rowCombinationErrors.length > 0) {
+    throw new Error(
+      `Sheet "${sheetName}" cannot be pulled — it would write a YAML that "catalyst generate" refuses to load:\n` +
+        rowCombinationErrors.map((e) => `  - ${e.message}`).join('\n'),
+    );
   }
 
   const schema: AuroraSchema = existingSchema

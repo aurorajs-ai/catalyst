@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.VarcharTypeHandler = exports.TimestampTypeHandler = exports.TextTypeHandler = exports.SmallintTypeHandler = exports.SecretTypeHandler = exports.PasswordTypeHandler = exports.JsonbTypeHandler = exports.JsonTypeHandler = exports.IntTypeHandler = exports.IdTypeHandler = exports.FloatTypeHandler = exports.EnumTypeHandler = exports.DecimalTypeHandler = exports.DateTimeTypeHandler = exports.DateTypeHandler = exports.CharTypeHandler = exports.BooleanTypeHandler = exports.BlobTypeHandler = exports.BigintTypeHandler = exports.ArrayTypeHandler = exports.typeHandlers = exports.registerMaskedPropertySchemas = exports.isMaskedPropertyType = exports.getRegisteredSchema = exports.MASKED_PROPERTY_TYPES = exports.assertNoMaskedPropertyReferences = exports.MaskedPropertyQueryError = exports.unsafeAllowMaskedPropertyQuery = exports.exemptionCovers = exports.sanitizeRecord = exports.formatRecord = exports.Sanitize = exports.Format = exports.ApplySchema = void 0;
+exports.VarcharTypeHandler = exports.TimestampTypeHandler = exports.TextTypeHandler = exports.SmallintTypeHandler = exports.SecretTypeHandler = exports.PasswordTypeHandler = exports.JsonbTypeHandler = exports.JsonTypeHandler = exports.IntTypeHandler = exports.IdTypeHandler = exports.FloatTypeHandler = exports.EnumTypeHandler = exports.DecimalTypeHandler = exports.DateTimeTypeHandler = exports.DateTypeHandler = exports.CharTypeHandler = exports.BooleanTypeHandler = exports.BlobTypeHandler = exports.BigintTypeHandler = exports.ArrayTypeHandler = exports.typeHandlers = exports.registerMaskedPropertySchemas = exports.isMaskedPropertyType = exports.getRegisteredSchema = exports.MASKED_PROPERTY_TYPES = exports.assertNoMaskedPropertyReferences = exports.MaskedPropertyQueryError = exports.unsafeAllowMaskedPropertyQuery = exports.exemptionCovers = exports.sanitizeRecord = exports.SANITIZE_OPERATION = exports.formatRecord = exports.Sanitize = exports.Format = exports.ApplySchema = void 0;
 // decorators and functions
 var apply_schema_decorator_1 = require("./decorators/apply-schema.decorator");
 Object.defineProperty(exports, "ApplySchema", { enumerable: true, get: function () { return apply_schema_decorator_1.ApplySchema; } });
@@ -11,6 +11,7 @@ Object.defineProperty(exports, "Sanitize", { enumerable: true, get: function () 
 var format_record_functions_1 = require("./functions/format-record.functions");
 Object.defineProperty(exports, "formatRecord", { enumerable: true, get: function () { return format_record_functions_1.formatRecord; } });
 var sanitize_record_function_1 = require("./functions/sanitize-record.function");
+Object.defineProperty(exports, "SANITIZE_OPERATION", { enumerable: true, get: function () { return sanitize_record_function_1.SANITIZE_OPERATION; } });
 Object.defineProperty(exports, "sanitizeRecord", { enumerable: true, get: function () { return sanitize_record_function_1.sanitizeRecord; } });
 // masked-property query guard (guard-masked-properties-in-query-dsl)
 var masked_property_exemption_1 = require("./masked-properties/masked-property-exemption");

@@ -451,7 +451,7 @@ export async function generateAppFiles(
     ...getI18nTableExcludedFiles(schema),
     // non-editable-field-codegen (design.md D5, tasks.md 3.7): same gate —
     // the internal service payload-types file is only meaningful for an
-    // aggregate that declares at least one `readonly: true` property.
+    // aggregate that declares at least one `readOnly: true` property.
     ...getReadonlyPayloadTypesExcludedFiles(schema),
   ];
 

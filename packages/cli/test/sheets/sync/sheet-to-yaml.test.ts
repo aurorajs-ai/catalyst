@@ -8,6 +8,7 @@ import {
 } from '../../../src/sheets/domain/types.js';
 import {
   mergeProperties,
+  readModuleSheet,
   splitSheetRows,
 } from '../../../src/sheets/sync/sheet-to-yaml.js';
 import { createPivotSeparator } from '../../../src/sheets/transformers/pivot-transformer.js';
@@ -22,6 +23,19 @@ function fromSheet(cells: Record<string, string>): AuroraProperty {
       Object.entries(cells),
     ) as unknown as Parameters<typeof sheetRowToProperty>[0]),
   });
+}
+
+// Minimal fake of the `sheets_v4.Sheets` surface `readModuleSheet` calls: just
+// `spreadsheets.values.get`, returning the header row + property rows a real
+// sync would read back from the spreadsheet.
+function fakeApi(rows: string[][]) {
+  return {
+    spreadsheets: {
+      values: {
+        get: async () => ({ data: { values: rows } }),
+      },
+    },
+  } as unknown as Parameters<typeof readModuleSheet>[0];
 }
 
 describe('sheet-to-yaml', () => {
@@ -277,6 +291,66 @@ describe('sheet-to-yaml', () => {
         ['name', 'type', 'indexFields'],
       );
       expect(merged.indexFields).to.deep.equal(['tenantId', 'code']);
+    });
+  });
+
+  describe('readModuleSheet — createOnly single-row combination gate', () => {
+    it('rejects a pull where one row ticks BOTH "readonly" and "createOnly"', async () => {
+      const rows = [
+        ['name', 'type', 'readonly', 'createOnly'],
+        ['code', 'varchar', CHECKMARK, CHECKMARK],
+      ];
+
+      try {
+        await readModuleSheet(fakeApi(rows), 'sheet-id', 'widget');
+        expect.fail('expected readModuleSheet to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('widget');
+        expect(message).to.include('createOnly');
+        expect(message).to.include('readOnly');
+      }
+    });
+
+    it('rejects a pull where the "createOnly" row is the primary key', async () => {
+      const rows = [
+        ['name', 'type', 'primaryKey', 'createOnly'],
+        ['id', 'id', CHECKMARK, CHECKMARK],
+      ];
+
+      try {
+        await readModuleSheet(fakeApi(rows), 'sheet-id', 'widget');
+        expect.fail('expected readModuleSheet to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('primary key');
+      }
+    });
+
+    it('rejects a pull where the "createOnly" row is a relationship type', async () => {
+      const rows = [
+        ['name', 'type', 'createOnly'],
+        ['tags', 'relationship', CHECKMARK],
+      ];
+
+      try {
+        await readModuleSheet(fakeApi(rows), 'sheet-id', 'widget');
+        expect.fail('expected readModuleSheet to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('relationship');
+      }
+    });
+
+    it('pulls fine when createOnly is declared alone on a plain scalar row', async () => {
+      const rows = [
+        ['name', 'type', 'createOnly'],
+        ['code', 'varchar', CHECKMARK],
+      ];
+
+      const schema = await readModuleSheet(fakeApi(rows), 'sheet-id', 'widget');
+
+      expect(schema?.aggregateProperties?.[0].createOnly).to.equal(true);
     });
   });
 

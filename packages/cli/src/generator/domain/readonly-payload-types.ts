@@ -1,6 +1,6 @@
 /**
  * Internal service payload types for aggregates that declare at least one
- * `readonly: true` property (non-editable-field-codegen, design.md D5/D6/D7).
+ * `readOnly: true` property (non-editable-field-codegen, design.md D5/D6/D7).
  *
  * Two layers protect a readonly field (design.md D13): the public write
  * contract (DTOs, GraphQL inputs) excludes it, and the generated
@@ -29,7 +29,7 @@ export type ReadonlyPayloadSchema = Pick<
 >;
 
 /**
- * The `readonly: true` properties of an aggregate, in declaration order —
+ * The `readOnly: true` properties of an aggregate, in declaration order —
  * EXCLUDING `relationship`-typed properties (the canonical many-to-many
  * shape, `PROPERTY_TYPE.RELATIONSHIP`). `DTO_TYPES` has no `relationship`
  * key, so `getDtoType` throws for one; more fundamentally, there is no
@@ -45,7 +45,7 @@ export function getReadonlyProperties(properties: Property[] = []): Property[] {
 }
 
 /**
- * Whether the aggregate declares at least one `readonly: true` property
+ * Whether the aggregate declares at least one `readOnly: true` property
  * eligible for the internal payload intersection — mirrors
  * `getReadonlyProperties`'s relationship exclusion, so a readonly
  * many-to-many alone does not trigger emission of the payload-types file.

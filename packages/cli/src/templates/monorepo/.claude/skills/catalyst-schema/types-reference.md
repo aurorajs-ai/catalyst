@@ -160,10 +160,24 @@ guards is replaced by it.
 ### The `createOnly` + `upsert` rule
 
 The generated `upsert` handler types its payload as the UPDATE input, and `createOnly` fields are
-excluded from that input by design. So an aggregate that declares `createOnly` and does NOT list
-`upsert` in `excludedOperations` fails `catalyst generate` at load time — naming the aggregate, the
-property, and the remedy (add `upsert` to `excludedOperations`, or drop the `createOnly` flag) —
-before any file is written. The same aggregate WITH `upsert` excluded generates normally.
+excluded from that input by design. So an aggregate that declares `createOnly` while its upsert
+handler is still actually generated fails `catalyst generate` at load time — naming the aggregate,
+the property, and the remedy — before any file is written. The rule checks whether the upsert
+handler's generated file is suppressed through EITHER exclusion mechanism, not just one: listing
+`upsert` in `excludedOperations`, or excluding the handler's file (its exact generated path, or the
+blanket `src/@app/**` glob) via `excludedFiles`. The same aggregate with either form of suppression
+generates normally.
+
+### Known limitation: `update-and-increment` is hand-written, not generator-aware
+
+`update-and-increment` ships a generated SERVICE but no generated handler — any handler driving it
+is hand-written. The generator's own `createOnly` wiring (the `operation: 'update'` option on
+`@ApplySchema`/`@Sanitize`, above) only ever reaches the two handlers it emits itself (update-by-id
+and bulk update). A hand-written `update-and-increment` handler is outside that reach: nothing in
+this codegen path can set `operation: 'update'` on it for you. Left at its default (`'create'`), the
+handler accepts a `createOnly` key it should reject. **If you hand-write an `update-and-increment`
+handler on an aggregate that declares `createOnly` properties, pass `operation: 'update'` yourself**
+on that handler's `@ApplySchema`/`@Sanitize` call — the generator will not do it for you, and cannot.
 
 ### `readOnly` + `nullable: false` warning
 
@@ -187,9 +201,13 @@ current major line, in both places the flag travels through:
   normalizes it to `readOnly` in memory and emits ONE deprecation warning naming the file and the
   property. Declaring BOTH spellings on one property is a load-time error.
 - **`core-back` runtime.** The emitted `*.field-schema.ts` may still carry the old key (an
-  un-regenerated project, or a hand-edited file). `sanitizeRecord` reads the effective value as
-  `field.readOnly ?? field.readonly`, and the first time the alias is used for a given field path it
-  emits ONE deduplicated `console.warn`.
+  un-regenerated project, or a hand-edited file). When only one spelling is present, `sanitizeRecord`
+  reads that one as the effective value, and the first time the alias is used ALONE for a given field
+  path it emits ONE deduplicated `console.warn`. When a hand-edited entry declares BOTH spellings
+  (the loader always rejects this — see above — so it can only happen outside the loader), the
+  runtime does NOT pick the canonical spelling unconditionally: it applies the STRICTER value
+  (`true` wins if either spelling says `true`), with its own separate one-per-field-path warning
+  naming the resolved value.
 
 `readonly` is removed in `core-back@3.0.0` and in the next CLI major — never in a minor or a patch.
 The removal target is recorded in three places: here, in
