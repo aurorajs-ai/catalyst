@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-13 20:06'
-updated_date: '2026-09-14 06:11'
+updated_date: '2026-09-14 07:04'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -51,10 +51,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -70,4 +70,16 @@ Files to touch:
 Verificación: `pnpm test:skills-index` — 21 pruebas, 0 fallos.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/185
+
+## Definition of Done — evidencia (2026-09-14)
+
+- DoD#1 — `pnpm test:skills-index` en el worktree `task+T-67`, cabecera `998504b1d`: 21 pruebas, 21 pasan, 0 fallos.
+- DoD#2 — Prettier no cubre `.claude/**/*.md`: el script raíz `format` solo ejecuta `aurora-back` y `aurora-front`. Sin barrels en el diff. No aplica.
+- DoD#3 — Los cuatro AC marcados con su evidencia en la nota anterior; plantilla de la skill y del PRD comparadas con `diff`: idénticas.
+- DoD#4 — PR #185 abierta a `main`. CI en verde en `998504b1d`: `check` (deriva del espejo) y `test` pasan.
+
+## Corrección de la PR
+
+- Fallo inicial: `Check mirror <-> source drift`. La skill y el registro cambiaron en `.claude/` sin regenerar la copia de `packages/cli/src/templates/monorepo/.claude/`.
+- Arreglo: `node scripts/packager/publish.mjs` en el worktree; commit `998504b1d` con los tres ficheros del espejo.
 <!-- SECTION:NOTES:END -->
