@@ -190,25 +190,18 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
     });
   });
 
-  describe('the disabled import gate matches the set that actually emits controls (regression guard)', () => {
-    // Fixture: `iam/create-only-one-to-many` declares its ONLY createOnly
-    // property on a one-to-many relation. `getFormGroupFieldsProperties`
-    // (the WIDER set) does not filter relationship type at all, but
-    // `isAllowProperty` (the set the control-emission loop actually uses)
-    // defaults `allowOneToManyRelationShip` to false — so this field is
-    // counted by the import gate's OLD, wider check but never reaches
-    // `emittedFields`/`createOnlyFields`, which would import `disabled` with
-    // no call to it: an unused import in the generated file.
-    it('imports no unused "disabled" when the only createOnly property is a one-to-many relation filtered out of the emitted controls', () => {
-      withFixturesCwd(() => {
-        const schema = loadSchema('iam', 'create-only-one-to-many');
-        const out = render(TEMPLATE_FORM, buildTemplateData(schema));
-
-        expect(out).to.not.match(/import\s*\{[^}]*\bdisabled\b[^}]*\}\s*from\s*'@angular\/forms\/signals'/);
-        expect(out).to.not.include('disabled(');
-      });
-    });
-  });
+  // A previous "disabled import gate" regression guard lived here, exercised
+  // through a fixture (`iam/create-only-one-to-many`) that declared
+  // `createOnly: true` on a one-to-many relationship property.
+  // add-create-only-property-semantics round 3 closed that exact shape at
+  // the SOURCE instead: `schema-loader.ts`'s `validateAndNormalizePropertyFlags`
+  // now refuses `createOnly` on ANY relationship property (many-to-many,
+  // many-to-one FK, or one-to-many/one-to-one navigation) at load time — see
+  // `schema-loader.test.ts`, "fails to load when a MANY-TO-MANY relationship
+  // property declares createOnly" and its many-to-one sibling. The YAML this
+  // test rendered can no longer be loaded at all, so the regression it
+  // guarded against is now structurally unreachable through the documented
+  // authoring path; the fixture was removed along with it.
 
   describe('an aggregate without a createOnly property is emitted unchanged', () => {
     it('the plain-widget fixture keeps the unconditional save.emit(this.model())', () => {

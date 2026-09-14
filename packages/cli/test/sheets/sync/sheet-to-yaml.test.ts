@@ -83,6 +83,46 @@ describe('sheet-to-yaml', () => {
       expect((merged as unknown as Record<string, unknown>).readonly).to.equal(undefined);
     });
 
+    // PULL direction, PIVOT property: `mergePivotsIntoProperties` replaces
+    // `relationship.pivot` wholesale with sheet-parsed output that never
+    // passed through this normalization. Without recursing into
+    // `relationship.pivot.aggregateProperties` here, an existing pivot
+    // property still carrying the legacy `readonly` key would survive the
+    // spread alongside a freshly written `readOnly`, ending up with BOTH
+    // spellings in the pulled YAML.
+    it('pull composition: normalizing recurses into an existing many-to-many pivot property', () => {
+      const legacyExisting = {
+        name: 'tags',
+        relationship: {
+          aggregateName: 'Tag',
+          modulePath: 'common/tag',
+          pivot: {
+            aggregateName: 'IamUserTag',
+            aggregateProperties: [
+              {
+                name: 'assignedBy',
+                readonly: true,
+                type: 'varchar',
+              } as unknown as AuroraProperty,
+            ],
+            boundedContextName: 'iam',
+            moduleName: 'userTag',
+            moduleNames: 'usersTag',
+          },
+          type: 'many-to-many',
+        },
+        type: 'relationship',
+      } as unknown as AuroraProperty;
+
+      normalizeDeprecatedReadonlyKey([legacyExisting]);
+
+      const pivotProperty = legacyExisting.relationship!.pivot!.aggregateProperties[0];
+      expect(pivotProperty.readOnly).to.equal(true);
+      expect((pivotProperty as unknown as Record<string, unknown>).readonly).to.equal(
+        undefined,
+      );
+    });
+
     it('drops an indexName the sheet cleared', () => {
       const merged = mergeProperties(
         existing,

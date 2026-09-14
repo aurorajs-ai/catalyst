@@ -95,6 +95,17 @@ function getLengthValue(property: AuroraProperty): string {
  * silently — this is a sync convenience, not the load-time contract gate
  * (that gate already runs, and rejects the combination, the next time
  * `catalyst generate` loads the YAML).
+ *
+ * Recurses into a many-to-many property's pivot `aggregateProperties` — a
+ * pivot is its own generated module and carries the deprecated spelling the
+ * same way a top-level property does (the CLI loader's own
+ * `validateAndNormalizePropertyFlags` recurses into pivots for the same
+ * reason). Without this recursion, a pivot property still spelled
+ * `readonly: true` renders an EMPTY sheet cell on push (a frozen column
+ * reported as writable), and on pull `mergePivotsIntoProperties` replaces
+ * the pivot object wholesale with sheet-parsed output that never went
+ * through this normalization — the flag is gone from the YAML with no
+ * error anywhere.
  */
 export function normalizeDeprecatedReadonlyKey(
   properties?: AuroraProperty[],
@@ -103,13 +114,15 @@ export function normalizeDeprecatedReadonlyKey(
 
   for (const property of properties) {
     const raw = property as unknown as Record<string, unknown>;
-    if (raw.readonly === undefined) continue;
+    if (raw.readonly !== undefined) {
+      if (raw.readOnly === undefined) {
+        property.readOnly = raw.readonly as boolean;
+      }
 
-    if (raw.readOnly === undefined) {
-      property.readOnly = raw.readonly as boolean;
+      delete raw.readonly;
     }
 
-    delete raw.readonly;
+    normalizeDeprecatedReadonlyKey(property.relationship?.pivot?.aggregateProperties);
   }
 }
 

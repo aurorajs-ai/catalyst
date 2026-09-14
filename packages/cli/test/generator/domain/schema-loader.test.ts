@@ -1028,6 +1028,31 @@ describe('schema-loader', () => {
       expect(warnCalls).to.have.lengthOf(0);
     });
 
+    // `loadSchema` runs repeatedly for the same module during one `catalyst
+    // generate` invocation (cross-schema resolution re-reads related
+    // modules) — without dedup, a single run prints the identical migration
+    // line once per re-read.
+    it('warns only ONCE for the same file+property across repeated loadSchema calls', () => {
+      const schemaDir = join(tempDir, 'cliter', 'iam');
+      mkdirSync(schemaDir, { recursive: true });
+      writeFileSync(
+        join(schemaDir, 'user.aurora.yaml'),
+        YAML.stringify({
+          ...validSchema,
+          aggregateProperties: [
+            { name: 'status', nullable: false, readonly: true, type: 'varchar' },
+          ],
+        }),
+        'utf8',
+      );
+
+      loadSchema('iam', 'user', tempDir);
+      loadSchema('iam', 'user', tempDir);
+      loadSchema('iam', 'user', tempDir);
+
+      expect(warnCalls).to.have.lengthOf(1);
+    });
+
     it('fails to load when a property declares BOTH "readOnly" and "readonly", naming file and property, writing nothing', () => {
       try {
         writeAndLoad([
@@ -1185,6 +1210,132 @@ describe('schema-loader', () => {
 
       expect((result.aggregateProperties[0] as unknown as Record<string, unknown>).isI18n).to.equal(true);
       expect((result.aggregateProperties[1] as unknown as Record<string, unknown>).createOnly).to.equal(true);
+    });
+
+    it('fails to load when a MANY-TO-MANY relationship property declares "createOnly", naming the aggregate and the property', () => {
+      try {
+        writeAndLoad([
+          {
+            createOnly: true,
+            name: 'tags',
+            nullable: false,
+            relationship: {
+              aggregateName: 'Tag',
+              field: 'id',
+              modulePath: 'common/tag',
+              pivot: {
+                aggregateName: 'IamUserTag',
+                aggregateProperties: [
+                  { name: 'id', type: 'id' },
+                  { name: 'userId', type: 'id' },
+                  { name: 'tagId', type: 'id' },
+                ],
+                boundedContextName: 'iam',
+                moduleName: 'userTag',
+                moduleNames: 'usersTag',
+              },
+              type: 'many-to-many',
+            },
+            type: 'relationship',
+          },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('tags');
+        expect(message).to.include('relationship');
+      }
+    });
+
+    it('fails to load when a MANY-TO-ONE FK property declares "createOnly", naming the aggregate and the property', () => {
+      try {
+        writeAndLoad([
+          {
+            createOnly: true,
+            length: 36,
+            name: 'roleId',
+            nullable: false,
+            relationship: {
+              aggregateName: 'Role',
+              field: 'role',
+              modulePath: 'iam/role',
+              type: 'many-to-one',
+            },
+            type: 'id',
+          },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('roleId');
+        expect(message).to.include('relationship');
+      }
+    });
+
+    it('fails to load when the PRIMARY KEY declares "createOnly", naming the aggregate and the property', () => {
+      try {
+        writeAndLoad([
+          {
+            createOnly: true,
+            name: 'id',
+            primaryKey: true,
+            type: 'id',
+          },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('id');
+        expect(message).to.include('primary key');
+      }
+    });
+
+    it('fails to load when a PIVOT property declares "createOnly" on its own primary key', () => {
+      try {
+        writeAndLoad([
+          {
+            name: 'tags',
+            relationship: {
+              aggregateName: 'Tag',
+              field: 'id',
+              modulePath: 'common/tag',
+              pivot: {
+                aggregateName: 'IamUserTag',
+                aggregateProperties: [
+                  { createOnly: true, name: 'id', primaryKey: true, type: 'id' },
+                  { name: 'userId', type: 'id' },
+                  { name: 'tagId', type: 'id' },
+                ],
+                boundedContextName: 'iam',
+                moduleName: 'userTag',
+                moduleNames: 'usersTag',
+              },
+              type: 'many-to-many',
+            },
+            type: 'relationship',
+          },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('IamUserTag');
+        expect(message).to.include('id');
+        expect(message).to.include('primary key');
+      }
+    });
+
+    it('loads fine when createOnly is declared on a plain scalar, non-primary-key property', () => {
+      const result = writeAndLoad(
+        [{ createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' }],
+        { excludedOperations: ['upsert'] },
+      );
+
+      expect(
+        (result.aggregateProperties[0] as unknown as Record<string, unknown>).createOnly,
+      ).to.equal(true);
     });
 
     // A pivot never declares its own `i18nStrategy` (RelationshipPivot carries
