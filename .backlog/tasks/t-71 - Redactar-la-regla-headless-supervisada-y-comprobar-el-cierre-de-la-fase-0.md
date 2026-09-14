@@ -4,7 +4,7 @@ title: Redactar la regla headless/supervisada y comprobar el cierre de la fase 0
 status: To Do
 assignee: []
 created_date: '2026-09-13 20:06'
-updated_date: '2026-09-13 20:06'
+updated_date: '2026-09-14 07:09'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -53,3 +53,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Casuística a contemplar en la agregación (detectada al cerrar T-67, 2026-09-14)
+
+- `Tiempo de ciclo` mide `Queued → Done`. Una tarea supervisada nunca pasa por `Queued` (va de `To Do` a `In Progress` directamente), así que TODAS las supervisadas llevarán `desconocido` en ese campo. No es dato perdido: es un campo que no aplica a ese modo. Al comparar headless y supervisada, excluir el tiempo de ciclo o medirlo con otros dos sellos para las supervisadas; nunca contar `desconocido` como cero ni como peor.
+- Primer registro real: T-67 (`Modo: supervisada`, `Rondas de corrección: 1 — revisor: humano`, por una CI en rojo por deriva del espejo del CLI, no por un defecto del contenido). Al contar rondas de corrección, distinguir si la causa fue el contenido de la tarea o un paso mecánico olvidado; ambas se anotan como ronda, pero solo la primera habla de idoneidad.
+<!-- SECTION:NOTES:END -->
