@@ -150,6 +150,28 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
     });
   });
 
+  describe('__module_name__-form-embed.component.ts.eta — a createOnly MANY-TO-ONE FK (round 4)', () => {
+    // Fixture: `iam/create-only-fk-widget` — `front.embedSupport: true` +
+    // `front.detailMode: dialog`, its ONLY relationship is the FK
+    // (`permissionId`) itself declaring `createOnly: true`. The FK is
+    // excluded from the embedded form model (SPEC-15) and injected via
+    // `this.parentValue()` in every emitted branch — it must NOT be
+    // unconditionally injected on an update transport once it is createOnly.
+    it('omits the FK key from the save payload on an update transport, keeps it on a create transport', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'create-only-fk-widget');
+        const out = render(TEMPLATE_FORM_EMBED, buildTemplateData(schema));
+
+        expect(out).to.include(
+          "...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { permissionId: this.parentValue() })",
+        );
+        // The unconditional shape (a bare key: value assignment, never gated
+        // on transport mode) must be gone for this fixture.
+        expect(out).to.not.match(/[^:{]\spermissionId: this\.parentValue\(\),/);
+      });
+    });
+  });
+
   describe('embedded-i18n aggregate with a SEPARATE createOnly property — transport mode diverges from route mode', () => {
     // Fixture: `iam/create-only-embedded-i18n` — embedded `isI18n` field
     // (`name`) plus an unrelated non-i18n `createOnly` field (`code`).

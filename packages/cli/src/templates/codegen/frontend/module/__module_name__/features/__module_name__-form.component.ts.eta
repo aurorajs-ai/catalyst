@@ -201,20 +201,14 @@
   // editable in `new` mode and is disabled in `edit` mode via the same
   // `disabled()` primitive i18n already uses — never a read-only marker,
   // which is silently dropped on non-native controls (design D7).
-  // Gated over the SAME filtered set the emission loop below actually emits
-  // from (mirrors emittedFields's filter) — checking the wider
-  // `formGroupFields` would import `disabled` for a createOnly one-to-many
-  // or M2M-without-widget field the m2m gate later drops, leaving an
-  // unused import in the generated file.
-  const createOnlyEmittableFields = formGroupFields.filter((property) => {
-    const isM2m = property.relationship?.type === 'many-to-many';
-    const m2mGateOpen =
-      !isM2m ||
-      (Boolean(property.widget?.type) &&
-        property.widget?.type !== it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS);
-    return m2mGateOpen && it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: true });
-  });
-  const hasCreateOnlyFormFields = it.filters.hasCreateOnlyProperties(createOnlyEmittableFields);
+  // Checking the plain `formGroupFields` (not the m2m/isAllowProperty-
+  // filtered set the emission loop below computes as `emittedFields`) is
+  // safe here: the loader refuses `createOnly` on every `type: 'relationship'`
+  // property (many-to-many, one-to-many/one-to-one navigation — round 4,
+  // `schema-loader.ts`), so a createOnly field can only be a plain scalar or
+  // a many-to-one FK's scalar entry, and the m2m/isAllowProperty filter
+  // never excludes either of those — it has nothing left to filter out.
+  const hasCreateOnlyFormFields = it.filters.hasCreateOnlyProperties(formGroupFields);
   if (it.isI18n || hasCreateOnlyFormFields) signalsImports.push('disabled');
 
   const auroraImports = [];
@@ -537,14 +531,14 @@ export class <%= modPascal %>FormComponent {
 
 <%_
   // createOnly (add-create-only-property-semantics): the emitted payload
-  // must omit the key entirely in edit mode, never null/undefined it. A
-  // field that is ALSO embedded-i18n is already carved out of `rest` above
-  // by its own destructure, so it is excluded here to avoid a duplicate
-  // binding.
-  const createOnlyNonI18nFields = createOnlyFields.filter((f) => !embeddedI18nByName.has(f.name));
+  // must omit the key entirely in edit mode, never null/undefined it. Never
+  // ALSO embedded-i18n: the loader refuses `isI18n` + `createOnly`
+  // unconditionally (schema-loader.ts), so `createOnlyFields` and
+  // `embeddedI18nFields` are disjoint by construction — no separate
+  // "non-i18n" filter is needed to avoid a duplicate binding against `rest`.
 _%>
-<% if (createOnlyNonI18nFields.length > 0) { -%>
-      const { <%= createOnlyNonI18nFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = rest;
+<% if (hasCreateOnlyFields) { -%>
+      const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = rest;
       this.save.emit({
         ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : rest),
         <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
