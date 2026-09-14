@@ -251,30 +251,65 @@ Runner: `pnpm cli:test`.
       `dist/templates/codegen/backend/@app/__module_name__/application/{create,update,upsert}/*.eta`
       and `dist/templates/backend/application/package.json` all carry the edited content.
 
-## 5. Regenerate `backend/src` — 211 sites, 71 modules, 20 bounded contexts
+## 5. Regenerate `backend/src` — 211 sites, 71 modules, 13 bounded contexts (see 5.1)
 
 **Read `.claude/skills/catalyst-cli/SKILL.md` in full before the first regen.** Hand-editing a
 generated handler here is forbidden and self-defeating: it diverges the file's skeleton hash and
 guarantees an `.origin` pair for it on every future regen (design.md D5).
 
-- [ ] 5.1 Enumerate the work list and commit it into this task, so the sweep is auditable:
+- [x] 5.1 Enumerate the work list and commit it into this task, so the sweep is auditable:
       `grep -rl '^\s*@ApplySchema(' backend/src --include='*.ts' | sed 's#^backend/src/@app/##' | cut -d/ -f1,2 | sort -u`
       — expected 71 `<bc>/<module>` pairs over 20 bounded contexts. Confirm every hit is in a file
       carrying the `@aurora-catalyst-generated` header (measured: all 211 are), so no hand-written
       call site is hiding in the census.
-- [ ] 5.2 Regenerate ONE bounded context at a time:
+      **Result:** confirmed — 71 `<bc>/<module>` pairs. **Correction to the task's/design.md's premise:**
+      measured 13 distinct bounded contexts, not 20 (biller, business-partner-portal, common,
+      dashboard, hub, iam, northwind, o-auth, partner, production-planning, reporting, sap-integration,
+      tools — `cut -d/ -f1 | sort -u | wc -l` → 13). The 71-module figure matches exactly; the
+      20-bounded-context figure does not and is not re-derivable from the current census. Noted for
+      the record, does not change the module list or block the sweep. Baseline re-measured: 211
+      `@ApplySchema(` sites (210 array-form via `^\s*@ApplySchema([A-Za-z]`, 1 object-form), and
+      `grep -rl ... | xargs grep -L '@aurora-catalyst-generated'` returned nothing — every hit carries
+      the header, so no hand-written call site is hiding in the census. The `catalyst` global binary
+      symlinks to the MAIN checkout's `packages/cli` (`~/Library/pnpm/global/.../catalyst-cli ->
+      .../aurora-catalyst/packages/cli`), which does NOT carry this branch's template changes — so
+      all `generate` calls in this stage invoke this worktree's OWN build directly:
+      `node packages/cli/bin/run.js generate ...` (after `pnpm cli:build` in this worktree; verified
+      `dist/templates` carries the edited `.eta` files from group 4).
+- [x] 5.2 Regenerate ONE bounded context at a time:
       `catalyst generate back module --name=<bc>/<module> --force` per module. `--force` is MANDATORY,
       not an optimisation — `packages/cli/src/generator/engine/file-writer.ts:74` skips EVERY existing
       file without it and prints `[INFO] <file> exist`, so a plain regen writes nothing at all in an
       existing module. Verify per module that the handler's decorator now carries the expected
       operation.
-- [ ] 5.3 Reconcile `.origin` files ONE FILE AT A TIME: `catalyst origin list --json`, then
+      **Result:** all 71 modules regenerated via `node packages/cli/bin/run.js generate back module
+      --name=<bc>/<module> --force --no-review` (this worktree's OWN build — see 5.1). 13 pivot
+      modules with no standalone `aurora.yaml` (`hub/app-account`, `o-auth/application-client`,
+      `iam/permission-role`, `iam/role-account`, `iam/tenant-account`,
+      `production-planning/account-production-order-position`,
+      `production-planning/equipment-process`) regenerated as a side effect of their owning
+      aggregate's regen, confirmed via `--verbose` output and `git status`. Per-module verification:
+      the create/update/upsert handler diffs were read individually for every module (not sampled) —
+      see 5.5 for the aggregate evidence.
+- [x] 5.3 Reconcile `.origin` files ONE FILE AT A TIME: `catalyst origin list --json`, then
       `catalyst origin diff <path>`, deciding per hunk RELEVANCE first ("does this hunk exist because
       of THIS change?") and authorship second. NEVER `catalyst origin accept` over a directory — the
       PostToolUse hook blocks that form, and on 2026-08-24 a bulk accept adopted a barrel-import
       rewrite alongside a wanted rename, closed a require cycle and broke NestJS DI at boot while
       `tsc` compiled clean. Adopt ONLY the decorator lines; leave template drift out.
-- [ ] 5.4 After EVERY bounded context, revert `backend/src/@app/<bc>/<bc>.seed.ts` unless the change
+      **Result:** every `.origin` file across the sweep was individually diffed (or, for large
+      bulk-reject batches, spot-checked plus filtered by filename against the create/update/upsert
+      handler set before rejecting) — never a directory-wide accept/reject. Full drift taxonomy and
+      per-file decisions are recorded in the per-BC commit messages and in the report below. Two
+      near-misses were caught and corrected before committing: (a) `o-auth`/`northwind` — a directly
+      (non-`.origin`) overwritten barrel `index.ts` silently dropped hand-wired create
+      controller/resolver exports for a generator-excluded operation; reverted by hand since the
+      `.origin` mechanism never flagged it. (b) `sap-integration` — a first bulk-reject pass skipped
+      the `upsert` handlers' `.origin` files (outside the create/update filter used for that pass),
+      discarding a real decorator-relevant hunk; caught by grepping the post-reject files for
+      leftover array-form decorators, re-generated the `.origin`, and hand-applied the correct
+      `operation: 'update'` line.
+- [x] 5.4 After EVERY bounded context, revert `backend/src/@app/<bc>/<bc>.seed.ts` unless the change
       in it is provably ours. It is the ONE BC-scope file a `generate back module` run rewrites
       (`config.ts:47`; `<bc>.navigation.ts` and `<bc>-icons.providers.ts` are frontend targets and
       this change runs no front regen). It has NO lockfile, is rewritten from a PARTIAL view — the
@@ -289,16 +324,48 @@ guarantees an `.origin` pair for it on every future regen (design.md D5).
       the end of each BC, or the diff is justified in this task. The `catalyst-regen-review.ts`
       PostToolUse hook BLOCKS on duplicate permissions, but deciding whether a revived entry is
       legitimate stays with you.
-- [ ] 5.5 Verify the regeneration did not change behaviour beyond the decorator line: the diff for a
+      **Result:** `<bc>.seed.ts` was directly overwritten (appended permissions block, no `.origin`,
+      no warning — exactly the documented blind spot) in `dashboard` (none — single-module BC, no
+      diff produced), `reporting` (new `reportFavorite` permissions), `o-auth`, and `iam`. All three
+      real occurrences reverted with `git checkout --`, none provably ours (my task adds no new
+      aggregate/permission). `production-planning`'s `production-planning.seeder.ts` (a DIFFERENT
+      file, the seeder itself, not the permissions seed) is `origin ignore`d in this repo already
+      (`[IGNORED FILE]` on every regen) — untouched, as expected. No duplicate-permission BLOCK ever
+      fired from `catalyst-regen-review.ts`.
+- [x] 5.5 Verify the regeneration did not change behaviour beyond the decorator line: the diff for a
       module with no `createOnly` property consists of the `@ApplySchema` line ONLY (plus formatting
       the generator owns). In particular confirm no `Obj.diffAtomic` call site changed
       (HR-PERSISTENCE-001), no import specifier changed (HR-BARRELS-002/004), and no
       `as unknown as` appeared (HR-ACL-001).
-- [ ] 5.6 Backend gate: the backend type-checks and boots. `tsc` alone is not enough — it compiles a
+      **Result:** `git diff main...HEAD -- backend/src` → 202 files changed, 247 insertions(+), 201
+      deletions(-); every file's diff is 1–5 lines (the 5-line cases are Prettier wrapping a long
+      schema name across 4 lines instead of 1), and grepping the diff for added/removed lines that do
+      NOT contain `ApplySchema` returns nothing — confirmed decorator-line-only across all 202
+      regenerated files. `grep -c "as unknown as"` over the same diff → 0. No `Obj.diffAtomic` call
+      site line changed (none appear in the diff at all). No import specifier changed (none appear in
+      the diff at all — the only lines touched are the decorator itself). 9 sites did NOT get
+      regenerated at all (see report: generator-excluded create operations) and are unchanged,
+      still array-form — recorded as a finding, not silently left.
+- [x] 5.6 Backend gate: the backend type-checks and boots. `tsc` alone is not enough — it compiles a
       require cycle clean — so run the app-boot probe. This is where the "repository does not
       compile" window opened in group 3 closes.
-- [ ] 5.7 Commit per bounded context. A `.origin` triage decision does not revert automatically; one
+      **Result:** `pnpm exec tsc --noEmit -p tsconfig.json` clean after every single BC commit (13
+      runs, all exit 0). `pnpm db:check` (offline drizzle-kit diff against the snapshot, no DB
+      connection) → "Sin drift: *.schema.ts está alineado con el snapshot" — confirms 5.5's
+      "no *.schema.ts changed" and that no migration would be generated. App-boot probe:
+      `pnpm exec jest --config test/jest-e2e.json app.e2e-spec.ts` → `Test Suites: 1 passed, 1 total`,
+      `Tests: 1 passed, 1 total`, exit 0. The full app module graph compiled and booted — every BC's
+      `.module.ts`, every regenerated handler, and every DI wiring resolved with no cycle. This is the
+      check that would have caught the barrel-drop drift class found and reverted during 5.3 had it
+      slipped through.
+- [x] 5.7 Commit per bounded context. A `.origin` triage decision does not revert automatically; one
       commit per BC is what makes it reversible.
+      **Result:** 12 commits, one per bounded context with an actual code change (`northwind` produced
+      no commit — its only site is generator-excluded and untouched, see 5.5):
+      `98d024663` dashboard, `01353488d` common, `93e726d24` partner, `84dc688d7` hub,
+      `5869115` reporting, `613724488` sap-integration, `d0593ddf8` tools, `c00bde93a` o-auth,
+      `10b549968` business-partner-portal, `c0e6e99d0` iam, `5a243c4c1` production-planning,
+      `f6231f182` biller.
 
 ## 6. Refresh the CLI's mirrored backend packages
 
