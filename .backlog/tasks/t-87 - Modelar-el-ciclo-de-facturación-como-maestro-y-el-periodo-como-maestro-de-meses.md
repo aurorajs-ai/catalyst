@@ -1,11 +1,12 @@
 ---
 id: T-87
 title: >-
-  Modelar el ciclo de facturación como maestro y el periodo como maestro de
-  meses
+  Modelar el ciclo de facturación como maestro y eliminar el registro de
+  periodos
 status: To Do
 assignee: []
 created_date: '2026-09-14 18:00'
+updated_date: '2026-09-14 19:22'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -21,13 +22,17 @@ ordinal: 78000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: el ciclo de facturación es un grupo de clientes, pero hoy vive como un código varchar suelto en dos sitios (customer.billingCycle y billing-run.cycle), casados por igualdad de cadena. No hay maestro, no hay clave ajena y nadie valida el código. Además billing-period es un semáforo que se borra, no un maestro de meses: su fila única por periodo bloquea facturar dos ciclos distintos del mismo mes.
+Problema: el ciclo de facturación es un grupo de clientes, pero hoy vive como un código varchar suelto en dos sitios (customer.billingCycle y billing-run.cycle), casados por igualdad de cadena. No hay maestro, no hay clave ajena y nadie valida el código. Además el módulo billing-period no es un maestro: es un semáforo cuya fila única por periodo impide facturar dos ciclos distintos del mismo mes.
 
-Evidencia: biller-cycle-worker.ts:99 selecciona la población con billingCycle = run.cycle. biller-launch-billing-run-billing-run.handler.ts:54 filtra el registro solo por period e ignora el ciclo, y el índice único está en la base de datos (migrations/drizzle/20260904235448_add-biller-billing-run-pipeline/migration.sql:122).
+Evidencia: biller-cycle-worker.ts:99 selecciona la población con billingCycle = run.cycle. biller-launch-billing-run-billing-run.handler.ts:54 filtra el registro solo por period e ignora el ciclo. biller-cancel-billing-run-billing-run.handler.ts:120 borra el registro por period, de modo que anular un ciclo soltaría la reserva de otro. El PRD (PRD del facturador, 5.4.3) fija "un periodo, una ejecución vigente"; la transcripción de requisitos (min 29:31) demuestra que producción tiene varios ciclos por mes.
 
-Hecho cuando: el ciclo es un maestro relacionado por clave ajena, billing-period es un maestro permanente de meses con N ejecuciones colgando, y la reserva de facturación es por la pareja periodo + ciclo.
+Hecho cuando: el ciclo es un maestro relacionado por clave ajena, la reserva del mes vive en la propia ejecución mediante una columna vaciable con índice único compuesto, y el módulo billing-period desaparece de YAML, backend y frontend.
+
+Diseño acordado en sesión: la ejecución gana una columna de periodo reservado, nulo permitido, con indexFields sobre (periodo reservado, ciclo). Postgres ignora las filas con nulo en un índice único, así que el histórico de ejecuciones falladas y anuladas convive sin chocar. El índice debe quedarse con el comportamiento NULLS DISTINCT por defecto.
 
 Artefactos nuevos permitidos: el módulo biller/billing-cycle con el agregado BillerBillingCycle (consentido por el desarrollador en sesión, 2026-09-14).
+
+Nota de ejecución: la corrección del PRD vive bajo .backlog/, ruta prohibida para el despachador, así que esa parte se hace en sesión interactiva y no se declara abajo.
 
 Test command: pnpm --filter aurora-back test -- biller
 
@@ -35,20 +40,26 @@ Files to touch:
 - cliter/biller/
 - backend/src/@app/biller/
 - backend/src/database/migrations/drizzle/
-- frontend/src/app/modules/biller/
+- frontend/src/app/domains/admin/apps/biller/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Existe el módulo biller/billing-cycle con el agregado BillerBillingCycle generado desde su YAML, con código único, nombre y marca de activo
-- [ ] #2 BillerCustomer referencia el maestro por clave ajena (billingCycleId) en lugar del varchar billingCycle, y los códigos existentes se migran a filas del maestro sin pérdida
-- [ ] #3 BillerBillingRun referencia el maestro por clave ajena en lugar del varchar cycle
-- [ ] #4 BillerBillingPeriod es un maestro permanente de meses: su fila no se borra cuando una ejecución falla o se anula
-- [ ] #5 BillerBillingRun referencia su periodo por clave ajena, de modo que un periodo lista sus N ejecuciones sin agrupar por cadena
-- [ ] #6 El lanzamiento reserva la pareja periodo + ciclo: dos ciclos distintos del mismo mes se facturan a la vez, y el mismo ciclo del mismo mes se rechaza con su mensaje actual
-- [ ] #7 La unicidad de la pareja la garantiza un índice único en base de datos, no solo la comprobación del handler
-- [ ] #8 El worker CYCLE selecciona la población por la clave ajena del ciclo, no por igualdad de cadena
-- [ ] #9 BR-BILLER-009 se actualiza al nuevo invariante y cliter/biller/CONTEXT.md describe el modelo resultante
+- [ ] #1 Existe el módulo biller/billing-cycle con el agregado BillerBillingCycle (código único, nombre, marca de activo), generado desde su YAML
+- [ ] #2 Un seeder siembra los ciclos C01 y GENERAL si faltan, siguiendo el precedente de BillerTariffSeeder
+- [ ] #3 BillerCustomer referencia el maestro por clave ajena obligatoria en lugar del varchar billingCycle, y los clientes sin ciclo migran a GENERAL sin pérdida
+- [ ] #4 BillerBillingRun referencia el maestro por clave ajena obligatoria en lugar del varchar cycle
+- [ ] #5 BillerBillingRun lleva una columna de periodo reservado con nulo permitido, y un índice único compuesto sobre (periodo reservado, ciclo) declarado con indexFields
+- [ ] #6 La reserva se vacía cuando la ejecución falla y cuando se anula el mes, y se conserva cuando completa
+- [ ] #7 Lanzar un periodo y ciclo ya reservado se rechaza distinguiendo en curso de ya facturado; dos ciclos distintos del mismo periodo se facturan a la vez
+- [ ] #8 La anulación actúa solo sobre la ejecución anulada y deja de borrar por periodo (corrige biller-cancel-billing-run-billing-run.handler.ts:120)
+- [ ] #9 El worker CYCLE selecciona la población por la clave ajena del ciclo, no por igualdad de cadena
+- [ ] #10 El módulo billing-period desaparece por completo: YAML, locks, módulo backend, permisos sembrados, relaciones, módulo frontend, navegación y rutas
+- [ ] #11 Una migración elimina la tabla biller_billing_period
+- [ ] #12 El panel resuelve el estado del mes contra la ejecución reservada, sin consultar el registro eliminado (sustituye findPeriodRegistry)
+- [ ] #13 El desplegable de ciclos del panel lee el maestro en lugar de derivar los valores distintos del maestro de clientes (sustituye resolveDistinctCycles)
+- [ ] #14 BR-BILLER-009 se actualiza al nuevo invariante y cliter/biller/CONTEXT.md refleja el modelo resultante, incluida la corrección de D16: indexFields sí declara índices compuestos
+- [ ] #15 El PRD del backlog se corrige en 5.4.3 y 5.4.4 para recoger la reserva por periodo y ciclo y la desaparición del registro de periodos
 <!-- AC:END -->
 
 ## Definition of Done
