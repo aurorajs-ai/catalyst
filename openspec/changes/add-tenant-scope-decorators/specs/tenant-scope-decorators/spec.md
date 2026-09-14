@@ -74,10 +74,19 @@ predicate applies to the disjunction as a whole, not to one of its operands.
 ### Requirement: A write whose payload targets a tenant outside the caller's scope is rejected
 
 Every write operation of a tenant-scoped aggregate (`create` single, `create` bulk, `update-by-id`,
-`update` bulk, `upsert`) SHALL be rejected before any persistence occurs when the payload's tenant
+`update` bulk) SHALL be rejected before any persistence occurs when the payload's tenant
 property names a tenant outside the caller's tenant scope. The rejection SHALL be an authorization
 outcome carrying a translatable message, and SHALL NOT be a silent drop or a silent rewrite of the
 value.
+
+`upsert` is NOT among these operations. A tenant-scoped module MUST exclude `upsert` from generation
+entirely (see the `backend-module-generator` capability's requirement on operations that carry no
+`constraint` argument): `upsert` resolves an existing row by its own key and writes over it with a
+signature that carries the payload-value check but no `constraint` slot for the row the key resolves
+to, so a payload whose tenant value is in scope could still take over a row that belongs to a
+different tenant. `upsert` therefore never reaches this requirement for a tenant-scoped aggregate —
+generation itself refuses to emit it unscoped, rather than emitting it under a guarantee this
+capability cannot back.
 
 A bulk payload SHALL be rejected in full when ANY of its items is out of scope; partial acceptance is
 not permitted.
@@ -107,22 +116,53 @@ forced onto the payload by **BR-BPP-003**; the two compose in that fixed order.
 - **THEN** the request SHALL be rejected
 - **AND** none of the three items SHALL be persisted
 
-#### Scenario: A payload with no tenant property is refused as a bad request
+A payload that OMITS the tenant property is handled differently depending on whether the operation
+CREATES a row or UPDATES one, because the two ask a different question of that property:
+
+- **`create` (single and bulk)** — the tenant value decides where the row is BORN, so its absence is
+  never harmless. A payload that omits it SHALL be rejected as a bad request naming the missing
+  property, and that rejection SHALL NOT be silently treated as "no tenant restriction".
+- **`update-by-id` and `update` (bulk)** — the row is already scoped by the row-level tenant predicate
+  (the requirement below), so an absent tenant property means "do not touch it", not "unrestricted".
+  A payload that omits it on an update SHALL NOT be rejected for that reason, and the row's tenant
+  property SHALL remain unchanged. A PRESENT value that is out of scope is still rejected on an update
+  exactly as on a create — this distinction changes only what happens when the property is missing.
+
+#### Scenario: A create payload with no tenant property is refused as a bad request
 
 - **GIVEN** a caller whose tenant scope is `{T1}`
-- **WHEN** the caller submits a write payload that omits the tenant property the aggregate declares
+- **WHEN** the caller submits a `create` payload that omits the tenant property the aggregate declares
 - **THEN** the request SHALL be rejected as a bad request naming the missing property
 - **AND** the rejection SHALL NOT be silently treated as "no tenant restriction"
+
+#### Scenario: An update payload omitting the tenant property is treated as no change
+
+- **GIVEN** a caller whose tenant scope is `{T1}` and a row it can read whose tenant property is `T1`
+- **WHEN** the caller issues `update-by-id` or `update` (bulk) with a payload that omits the tenant
+  property
+- **THEN** the request SHALL NOT be rejected for that reason
+- **AND** the row's tenant property SHALL remain unchanged
+
+#### Scenario: A bulk update carrying the tenant property relocates every row it matches
+
+- **GIVEN** a caller whose tenant scope is `{T1}` and a bulk `update` payload that includes the tenant
+  property (even a value the caller is allowed to write)
+- **WHEN** the query/constraint matches more than one row
+- **THEN** that tenant value SHALL be written onto EVERY matched row — bulk update carries no per-row
+  diff
+- **AND** a caller that wants to leave the tenant column untouched on a bulk update MUST omit the
+  property, not merely echo the row's current value
 
 ### Requirement: A write targeting a row outside the caller's tenant scope reaches no such row, independently of the payload's own tenant value
 
 Validating the payload's tenant VALUE (the requirement above) is necessary but not sufficient: it says
 nothing about the tenant of the ROW the write TARGETS. Every write operation of a tenant-scoped
-aggregate that selects an existing row by id or by query — `update-by-id`, `update` bulk, `upsert`, and
+aggregate that selects an existing row by id or by query — `update-by-id`, `update` bulk, and
 `delete` (by id and bulk) — SHALL be scoped by the caller's tenant predicate on the ROW it selects, so
 that a row whose tenant property lies outside the caller's tenant scope is never read, persisted, or
 returned by the operation — even when the payload's own tenant value is one the caller is otherwise
-allowed to write.
+allowed to write. (`upsert` is absent from this list for the same reason it is absent from the
+requirement above: a tenant-scoped module excludes it from generation entirely.)
 
 Without this, a caller scoped to tenant A could send `updateById(id: <a tenant B row>, payload: {
 tenantId: A, … })`: the payload-value check alone passes, because `A` is in the caller's scope, and the
@@ -138,7 +178,7 @@ Unlike the payload-value check, the row-level check is NOT a distinct authorizat
 operation raises — it is the tenant predicate applied to the SAME row-selection query the operation
 already runs (by id, or by the caller's query/constraint), the same way a read is scoped. The observable
 result follows from that: an operation that looks up a single row before acting on it (`update-by-id`,
-`upsert`, `delete-by-id`) finds nothing and yields the SAME not-found outcome as a read of a foreign row
+`delete-by-id`) finds nothing and yields the SAME not-found outcome as a read of a foreign row
 — it SHALL NOT disclose that a same-id row exists in another tenant. An operation that acts on however
 many rows a query resolves to (`update` bulk, `delete` bulk) simply matches zero rows when every match
 would have been foreign — the request SHALL NOT error, and SHALL persist no change.
@@ -272,6 +312,23 @@ with no `NULL` branch and no widening.
 - **WHEN** any read or write scenario in this capability is exercised
 - **THEN** no `NULL`-branch predicate SHALL be emitted, and the bare membership/containment check
   applies exactly as described above
+
+An explicit `tenantId: null` in a write payload is a PRESENT value, not a missing one — it therefore
+never reaches the missing-property rejection above. It reaches the scope check instead, and fails it:
+`null` is never a member of a caller's `dTenants` (a plain array of tenant ids), so `isInScope` rejects
+it with the SAME authorization outcome as any other out-of-scope value. There is no code path by which
+a generated write endpoint (create, update-by-id, or update bulk) can persist or restore a `NULL`
+tenant value — a global record is READABLE by every caller (the widening above) but not WRITABLE by
+any of them through the generated surface. A NULL-tenant row can only originate outside this
+capability's write path: a migration, a seed, or a direct database statement.
+
+#### Scenario: An explicit NULL tenant value in a write payload is rejected, never written
+
+- **GIVEN** a caller whose tenant scope is `{T1}`
+- **WHEN** the caller submits a `create` or `update` payload whose tenant property is explicitly `null`
+- **THEN** the request SHALL be rejected with the same authorization outcome an out-of-scope tenant
+  value would receive — NOT the missing-property bad request, and NOT a silent acceptance
+- **AND** no generated write endpoint SHALL ever persist a row with a `NULL` tenant value
 
 ### Requirement: A nullable tenant column's widening applies ONLY to reads — a write never selects a NULL-tenant row through it
 

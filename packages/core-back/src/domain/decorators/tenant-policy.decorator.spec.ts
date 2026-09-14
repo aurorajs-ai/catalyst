@@ -35,6 +35,16 @@ describe('TenantPolicy', () => {
     }
   }
 
+  // FIX 2 (judgment-day round 1): the shape a generated UPDATE template emits.
+  class UpdateStyleTarget {
+    handlerSpy = jest.fn((..._args: unknown[]) => undefined);
+
+    @TenantPolicy({ requireProperty: false })
+    main(payload: unknown, account: unknown, meta?: unknown): unknown {
+      return this.handlerSpy(payload, account, meta);
+    }
+  }
+
   it('(a) scalar payload whose tenant value is inside the caller scope passes through', () => {
     const target = new ScalarTarget();
     const account = { dTenants };
@@ -144,6 +154,47 @@ describe('TenantPolicy', () => {
     target.main('unrelated', payload, account);
 
     expect(target.handlerSpy).toHaveBeenCalledWith('unrelated', payload, account);
+  });
+
+  // FIX 2 (judgment-day round 1): `requireProperty: false` — the option generated UPDATE
+  // templates pass, since the row is already scoped by `@TenantConstraint`.
+
+  it('(j) requireProperty: false — a payload OMITTING the tenant property passes through (an update that does not touch it)', () => {
+    const target = new UpdateStyleTarget();
+    const account = { dTenants };
+    const payload = { id: 'c1', lastName: 'Changed' }; // no tenantId at all
+
+    target.main(payload, account, undefined);
+
+    expect(target.handlerSpy).toHaveBeenCalledWith(payload, account, undefined);
+  });
+
+  it('(k) requireProperty: false — a PRESENT, in-scope tenant value still passes through', () => {
+    const target = new UpdateStyleTarget();
+    const account = { dTenants };
+    const payload = { id: 'c1', tenantId: 'T1' };
+
+    target.main(payload, account, undefined);
+
+    expect(target.handlerSpy).toHaveBeenCalledWith(payload, account, undefined);
+  });
+
+  it('(l) requireProperty: false — a PRESENT, out-of-scope tenant value is STILL rejected (only "missing" is relaxed)', () => {
+    const target = new UpdateStyleTarget();
+    const account = { dTenants };
+    const payload = { id: 'c1', tenantId: 'T3' };
+
+    expect(() => target.main(payload, account, undefined)).toThrow();
+    expect(target.handlerSpy).not.toHaveBeenCalled();
+  });
+
+  it('(m) requireProperty: false — one bulk item omitting the property and another out-of-scope still rejects the whole call', () => {
+    const target = new UpdateStyleTarget();
+    const account = { dTenants };
+    const payload = [{ id: 'c1' }, { id: 'c2', tenantId: 'T3' }];
+
+    expect(() => target.main(payload, account, undefined)).toThrow();
+    expect(target.handlerSpy).not.toHaveBeenCalled();
   });
 
   it('(i) the error carries the design D7 translation key, never the legacy error.107', () => {

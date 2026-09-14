@@ -26,7 +26,13 @@ export class BusinessPartnerPortalUpdatePartnerContactsResolver {
   constructor(private readonly handler: BusinessPartnerPortalUpdatePartnerContactsHandler) {}
 
   @Mutation('businessPartnerPortalUpdatePartnerContacts')
-  @TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantId', isArray: false })
+  @TenantPolicy({
+    payloadIndex: 0,
+    accountIndex: 1,
+    targetProperty: 'tenantId',
+    isArray: false,
+    requireProperty: false,
+  })
   @TenantConstraint({
     accountIndex: 1,
     constraintIndex: 3,

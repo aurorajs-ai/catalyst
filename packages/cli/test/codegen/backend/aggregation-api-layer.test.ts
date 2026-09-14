@@ -33,6 +33,7 @@ import {
   generateBackModule,
   validateTenantAwareNoConstraintOperationsExclusion,
   validateTenantPropertyExists,
+  validateTenantRequiresOAuth,
 } from '../../../src/generator/handlers/back.handler.js';
 
 const TEMPLATES_DIR = getTemplatesDir();
@@ -245,7 +246,7 @@ describe('backend codegen — aggregation @api layer', () => {
       const out = render(R_UPDATE_BY_ID, { schema: TENANT_SCHEMA });
       // main(payload[0], account[1], constraint?[2], timezone?[3], auditing?[4])
       expect(out).to.contain(
-        "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantIds', isArray: true })",
+        "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantIds', isArray: true, requireProperty: false })",
       );
       expect(out).to.contain(
         "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
@@ -274,7 +275,7 @@ describe('backend codegen — aggregation @api layer', () => {
     it('controller: carries TenantPolicy on the payload AND TenantConstraint on the row, with the same indices as the resolver', () => {
       const out = render(C_UPDATE_BY_ID, { schema: TENANT_SCHEMA });
       expect(out).to.contain(
-        "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantIds', isArray: true })",
+        "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantIds', isArray: true, requireProperty: false })",
       );
       expect(out).to.contain(
         "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
@@ -290,7 +291,7 @@ describe('backend codegen — aggregation @api layer', () => {
     it('resolver: carries both decorators with constraintIndex shifted by queryStatement', () => {
       const out = render(R_UPDATE_BULK, { schema: TENANT_SCHEMA });
       expect(out).to.contain(
-        "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantIds', isArray: true })",
+        "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantIds', isArray: true, requireProperty: false })",
       );
       expect(out).to.contain(
         "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false })",
@@ -302,7 +303,7 @@ describe('backend codegen — aggregation @api layer', () => {
     it('controller: carries both decorators with constraintIndex shifted by queryStatement', () => {
       const out = render(C_UPDATE_BULK, { schema: TENANT_SCHEMA });
       expect(out).to.contain(
-        "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantIds', isArray: true })",
+        "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantIds', isArray: true, requireProperty: false })",
       );
       expect(out).to.contain(
         "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false })",
@@ -610,6 +611,73 @@ describe('backend codegen — aggregation @api layer', () => {
         expect(fs.existsSync(path.join('src', '@app'))).to.equal(false);
       });
 
+    });
+  });
+
+  // Judgment-day round 1 (WARNING, both judges agreed): hasTenant: true unconditionally emits
+  // @CurrentAccount() with no @Auth(...) guard to populate it when hasOAuth is false, and this
+  // project wires no global APP_GUARD — every request would 500. Mirrors
+  // validateTenantPropertyExists exactly: a pure function over the schema, called BEFORE any
+  // file is written.
+  describe('validateTenantRequiresOAuth — hasTenant: true with hasOAuth: false aborts', () => {
+    it('throws, naming the bounded context and module, when hasTenant is true and hasOAuth is false', () => {
+      const schema = makeTenantPropertyMissingSchema({
+        aggregateProperties: [
+          { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+          { name: 'tenantId', nullable: false, type: 'id' },
+        ],
+        hasOAuth: false,
+      });
+      expect(() => validateTenantRequiresOAuth(schema)).to.throw(/message\/message/);
+      expect(() => validateTenantRequiresOAuth(schema)).to.throw(/hasOAuth/);
+    });
+
+    it('does NOT throw when hasTenant is true and hasOAuth is true', () => {
+      const schema = makeTenantPropertyMissingSchema({
+        aggregateProperties: [
+          { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+          { name: 'tenantId', nullable: false, type: 'id' },
+        ],
+        hasOAuth: true,
+      });
+      expect(() => validateTenantRequiresOAuth(schema)).to.not.throw();
+    });
+
+    it('does NOT throw when hasTenant is false regardless of hasOAuth', () => {
+      const schema = makeTenantPropertyMissingSchema({ hasOAuth: false, hasTenant: false });
+      expect(() => validateTenantRequiresOAuth(schema)).to.not.throw();
+    });
+
+    describe('generateBackModule — the abort runs BEFORE any file is written', () => {
+      let tempDir: string;
+      let originalCwd: string;
+
+      beforeEach(() => {
+        originalCwd = process.cwd();
+        tempDir = fs.mkdtempSync(path.join(tmpdir(), 'aurora-back-module-tenant-requires-oauth-'));
+        process.chdir(tempDir);
+      });
+
+      afterEach(() => {
+        process.chdir(originalCwd);
+        fs.rmSync(tempDir, { force: true, recursive: true });
+      });
+
+      it('throws AND writes no @app files for a hasTenant: true, hasOAuth: false module', async () => {
+        const schema = makeTenantSchemaWithExclusions(['getRaw', 'upsert']);
+        schema.hasOAuth = false;
+
+        let thrown: Error | undefined;
+        try {
+          await generateBackModule(makeTenantPropertyMissingCtx(schema));
+        } catch (error) {
+          thrown = error as Error;
+        }
+
+        expect(thrown, 'generateBackModule must throw for hasTenant: true with hasOAuth: false').to.exist;
+        expect(thrown!.message).to.match(/message\/message/);
+        expect(fs.existsSync(path.join('src', '@app'))).to.equal(false);
+      });
     });
   });
 });

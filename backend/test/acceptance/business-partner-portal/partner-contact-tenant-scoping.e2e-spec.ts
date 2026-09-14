@@ -114,6 +114,11 @@ const ACCOUNT_ID = randomUUID();
 // ── An id used only by the create-rejection test (8.2) — must NEVER be persisted ───────────────
 const REJECTED_CREATE_ID = randomUUID();
 
+// ── FIX 1 fixtures: the payload's OWN tenantId is in-scope, but the business-partner it names
+// (or, for the seeded row, the one it was seeded with) belongs to the FOREIGN tenant B ──────────
+const FOREIGN_PARENT_CREATE_ID = randomUUID(); // must NEVER be persisted, no IamAccount provisioned
+const CONTACT_A_WITH_FOREIGN_PARENT_ID = randomUUID(); // seeded row: tenant A, businessPartnerId → BP_B
+
 type Row = Record<string, unknown>;
 
 async function selectRows(db: NodePgDatabase, query: SQL): Promise<Row[]> {
@@ -231,9 +236,9 @@ describe('business-partner-portal/partner-contact — tenant isolation end to en
     const failures: string[] = [];
     if (db) {
       const statements: SQL[] = [
-        sql`DELETE FROM business_partner_portal_partner_contact WHERE id IN (${CONTACT_A_ID}, ${CONTACT_B_ID}, ${REJECTED_CREATE_ID})`,
+        sql`DELETE FROM business_partner_portal_partner_contact WHERE id IN (${CONTACT_A_ID}, ${CONTACT_B_ID}, ${REJECTED_CREATE_ID}, ${FOREIGN_PARENT_CREATE_ID}, ${CONTACT_A_WITH_FOREIGN_PARENT_ID})`,
         sql`DELETE FROM business_partner_portal_business_partner WHERE id IN (${BP_A_ID}, ${BP_B_ID})`,
-        sql`DELETE FROM iam_account WHERE id = ${ACCOUNT_ID}`,
+        sql`DELETE FROM iam_account WHERE id = ${ACCOUNT_ID} OR email = ${`foreign-parent-${RUN_KEY}@e2e-tenant-scope.test`}`,
         sql`DELETE FROM iam_tenant WHERE id IN (${TENANT_A_ID}, ${TENANT_B_ID})`,
       ];
       for (const statement of statements) {
@@ -545,6 +550,102 @@ describe('business-partner-portal/partner-contact — tenant isolation end to en
       }[];
       expect(rows.map((r) => r.id)).toEqual([CONTACT_A_ID]);
       expect(rows.every((r) => r.tenantId === TENANT_A_ID)).toBe(true);
+    });
+  });
+
+  // ──────────────────────────────────────────────────────────────────────────────────────────
+  // 8.4 — FIX 1 (judgment-day round 1): a payload whose OWN tenantId is in the caller's scope
+  // still gets rejected once the business-partner it names resolves to a FOREIGN tenant.
+  // `@TenantPolicy` alone (8.2 above) only checks the tenantId the CLIENT sends — it cannot see
+  // that `business-partner-portal-iam-provisioning.service.ts` later overwrites that value with
+  // the parent business-partner's REAL tenant. Without the guard this fix adds, that overwrite
+  // would silently re-target the write at tenant B, isUser=true would provision an IamAccount
+  // inside it, and the caller would never see a rejection tied to the tenant it targeted.
+  // ──────────────────────────────────────────────────────────────────────────────────────────
+  describe('8.4 — a payload resolving (via businessPartnerId) to a foreign tenant is rejected, even when its own tenantId is in scope', () => {
+    // Seeded HERE (not in the top-level beforeAll) so it never inflates the row counts 8.1/8.3
+    // assert against — a row whose OWN tenant_id is A (in the caller's scope — findable) but
+    // whose business_partner_id points at the FOREIGN partner BP_B. Only reachable via a direct
+    // seed (see file header on why a real create/update can never produce this today — this
+    // fixture stands in for a data anomaly / the pre-fix window), which is exactly the guard's
+    // job to also cover.
+    beforeAll(async () => {
+      await db.execute(sql`
+        INSERT INTO business_partner_portal_partner_contact
+          (id, tenant_id, business_partner_id, first_name, last_name, email, created_at)
+        VALUES
+          (${CONTACT_A_WITH_FOREIGN_PARENT_ID}, ${TENANT_A_ID}, ${BP_B_ID}, 'Tenant',
+           'A-ForeignParent-Contact', ${`contact-a-foreign-parent-${RUN_KEY}@e2e-tenant-scope.test`}, NOW())
+      `);
+    });
+
+    afterAll(async () => {
+      await db.execute(
+        sql`DELETE FROM business_partner_portal_partner_contact WHERE id = ${CONTACT_A_WITH_FOREIGN_PARENT_ID}`,
+      );
+    });
+
+    it('create: tenantId is the caller\'s OWN tenant A, but businessPartnerId names the foreign partner BP_B — rejected, no row and no IamAccount persisted', async () => {
+      const MUTATION = `mutation ($payload: BusinessPartnerPortalCreatePartnerContactInput!) {
+        businessPartnerPortalCreatePartnerContact(payload: $payload) { id }
+      }`;
+
+      const res = await graphql({
+        query: MUTATION,
+        variables: {
+          payload: {
+            id: FOREIGN_PARENT_CREATE_ID,
+            tenantId: TENANT_A_ID, // in scope — @TenantPolicy alone would let this through
+            businessPartnerId: BP_B_ID, // resolves to the FOREIGN tenant B
+            firstName: 'Should',
+            lastName: 'NeverPersist',
+            email: `foreign-parent-${RUN_KEY}@e2e-tenant-scope.test`,
+            isPrincipal: false,
+            isActive: true,
+            isUser: true,
+            password: 'hunter2',
+          },
+        },
+      });
+
+      expectTenantScopeViolation(res.body);
+
+      const persistedContact = await selectRows(
+        db,
+        sql`SELECT id FROM business_partner_portal_partner_contact WHERE id = ${FOREIGN_PARENT_CREATE_ID}`,
+      );
+      expect(persistedContact).toHaveLength(0);
+
+      const persistedAccount = await selectRows(
+        db,
+        sql`SELECT id FROM iam_account WHERE email = ${`foreign-parent-${RUN_KEY}@e2e-tenant-scope.test`}`,
+      );
+      expect(persistedAccount).toHaveLength(0);
+    });
+
+    it('updateById: the resolved (already-persisted) parent business-partner is foreign — rejected, and the row is byte-unchanged', async () => {
+      const MUTATION = `mutation ($payload: BusinessPartnerPortalUpdatePartnerContactByIdInput!) {
+        businessPartnerPortalUpdatePartnerContactById(payload: $payload) { id }
+      }`;
+
+      const res = await graphql({
+        query: MUTATION,
+        // The row itself is in scope (tenant A, findable) and the payload's OWN tenantId is the
+        // caller's own tenant A too — @TenantPolicy alone sees nothing wrong. Only the
+        // (already-persisted) businessPartnerId this row was seeded with is foreign.
+        variables: {
+          payload: { id: CONTACT_A_WITH_FOREIGN_PARENT_ID, tenantId: TENANT_A_ID, lastName: 'Hijacked' },
+        },
+      });
+
+      expectTenantScopeViolation(res.body);
+
+      const rows = await selectRows(
+        db,
+        sql`SELECT last_name FROM business_partner_portal_partner_contact WHERE id = ${CONTACT_A_WITH_FOREIGN_PARENT_ID}`,
+      );
+      expect(rows).toHaveLength(1);
+      expect(rows[0]['last_name']).toBe('A-ForeignParent-Contact');
     });
   });
 });

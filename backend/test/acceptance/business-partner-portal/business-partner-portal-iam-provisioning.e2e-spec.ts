@@ -183,8 +183,25 @@ async function selectRows(db: NodePgDatabase, query: SQL): Promise<Row[]> {
   return rows;
 }
 
-/** Minimal `currentAccount` fixture — see file-header "currentAccount" note. */
-const currentAccount = { dPermissions: { all: [] } } as unknown as IamAccount;
+/**
+ * Minimal `currentAccount` fixture — see file-header "currentAccount" note.
+ *
+ * FIX 1 (judgment-day round 1, add-tenant-scope-decorators): `dTenants` is
+ * now READ by `BusinessPartnerPortalIamProvisioningService`'s
+ * caller-tenant-scope guard (`assertPartnerTenantInCallerScope`), which every
+ * partner-contact create/update in this suite passes through. This suite
+ * calls `handler.main()` directly, bypassing the resolver/controller where a
+ * REAL `@CurrentAccount()` (always populated with the caller's actual
+ * `dTenants`) would normally supply it — so the fixture must carry every
+ * scenario's own tenant id for the guard to see the same "caller legitimately
+ * owns this tenant" shape a real request would present. Not a relaxation of
+ * the guard: a production caller always has `dTenants` covering the tenants
+ * it operates on.
+ */
+const currentAccount = {
+  dPermissions: { all: [] },
+  dTenants: [S1_TENANT_ID, S2_TENANT_ID, S3_TENANT_ID, S4_TENANT_ID, S6_TENANT_ID, S7_TENANT_ID],
+} as unknown as IamAccount;
 
 /** Shared handlerMeta for calls that do not need `currentAccount`. */
 const baseHandlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };

@@ -99,6 +99,34 @@ non-existent column is a runtime failure at best and a silently unscoped read at
 - **WHEN** generation runs
 - **THEN** generation SHALL complete and the emitted decorators SHALL name that property
 
+### Requirement: A tenant-scoped module with no OAuth fails generation loudly
+
+Every tenant-scoped verb unconditionally emits `@CurrentAccount() account: IamAccount` — the principal
+`@TenantConstraint`/`@TenantPolicy` read `dTenants` off. That parameter is populated by an `@Auth(...)`
+guard, which the generator only emits when `hasOAuth: true`. A module declaring `hasTenant: true` and
+`hasOAuth: false` therefore generates cleanly but is unusable end to end: with no guard populating the
+principal and no global `APP_GUARD` configured in this project, EVERY request to EVERY endpoint of that
+module throws `TenantScopeMisconfiguredError` (a 500).
+
+Generation SHALL abort with a named error when a module declares `hasTenant: true` and `hasOAuth: false`.
+The error SHALL identify the bounded context and the module, and SHALL state the remedy (set
+`hasOAuth: true`, or drop `hasTenant`). Generation SHALL NOT emit a tenant-scoped module that has no way
+to populate the principal its own tenant scoping depends on.
+
+#### Scenario: hasTenant with hasOAuth: false aborts
+
+- **GIVEN** a module schema declaring `hasTenant: true` and `hasOAuth: false`
+- **WHEN** generation runs for that module
+- **THEN** generation SHALL abort with an error naming the bounded context and the module
+- **AND** no resolver, controller or handler file SHALL be written for that module
+
+#### Scenario: hasTenant with hasOAuth: true proceeds
+
+- **GIVEN** the same module with `hasOAuth: true`
+- **WHEN** generation runs
+- **THEN** generation SHALL complete and the emitted `@Auth(...)` guard SHALL populate the
+  `@CurrentAccount()` every tenant-scoped verb of that module depends on
+
 ### Requirement: A tenant-scoped module that does not exclude an operation with no `constraint` argument fails generation loudly
 
 Some generated operations carry no `constraint` argument in their signature, so `@TenantConstraint()`

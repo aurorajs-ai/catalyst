@@ -51,7 +51,11 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
   @ApiOperation({ summary: 'Update <%= it.fmt.toKebabCase(it.schema.moduleNames) %>' })
   @ApiOkResponse({ description: 'The record has been successfully updated.', type: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto })
   <% if (it.schema.hasTenant) { -%>
-  @TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %> })
+  <%_ /* requireProperty: false — mirrors the resolver sibling: an update omitting the tenant
+       property means "do not touch it" on every matched row. A PRESENT value (in-scope or not)
+       is still written onto EVERY matched row (no per-row diff), so a caller wanting to leave
+       tenantId untouched MUST omit it, not merely echo the current value. */ _%>
+  @TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, requireProperty: false })
   <%_ /* nullable: false is HARDCODED, never tenantProperty.nullable — see the resolver sibling
        for why (this constraint becomes the literal WHERE of the bulk update itself). VULN1. */ _%>
   @TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, nullable: false })

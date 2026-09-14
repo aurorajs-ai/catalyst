@@ -120,8 +120,21 @@ standard NestJS and covered by the NestJS documentation. Do not duplicate NestJS
 Two method decorators in `packages/core-back/src/domain/decorators/` scope a generated module's
 reads and writes to the authenticated caller's tenant list. This section states the contract a
 consumer needs; the full behavioral contract (narrow-never-widen, the disjunction case, bulk-write
-rejection, both column shapes) is the `tenant-scope-decorators` capability spec
-(`openspec/specs/tenant-scope-decorators/spec.md`) — read it there, it is not restated here.
+rejection, both column shapes) is the `tenant-scope-decorators` capability spec — read it there, it
+is not restated here. That spec's path is state-dependent, so resolve it by which copy of this
+skill you are reading:
+
+- **This monorepo** — before the `add-tenant-scope-decorators` change archives, it lives at
+  `openspec/changes/add-tenant-scope-decorators/specs/tenant-scope-decorators/spec.md`; after
+  archive, the same capability moves to `openspec/specs/tenant-scope-decorators/spec.md`. If
+  neither resolves, search `openspec/` for the `tenant-scope-decorators` capability.
+- **A scaffolded project (`catalyst init`)** — this file is a packager-generated mirror
+  (`scripts/packager/`) and ships with NO `openspec/` directory at all, so neither path above will
+  EVER resolve there. The authoritative contract in that copy is the decorators' own source —
+  `tenant-policy.decorator.ts` and `tenant-constraint.decorator.ts` in
+  `node_modules/@aurorajs.dev/core-back` (its published `.d.ts` output preserves the JSDoc) —
+  which documents fail-closed behavior, the `requireProperty`/`nullable` options, and the
+  authorization-outcome shapes directly on the decorators themselves.
 
 **Arguments.** Both decorators take the tenant property name, the column shape, and the positional
 indices of the arguments they operate on. A generated module receives every one of these filled in
