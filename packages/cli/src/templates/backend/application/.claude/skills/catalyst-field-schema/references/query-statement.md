@@ -32,10 +32,23 @@ Handlers keep the pre-existing two-parameter convention; nothing about this chan
 Sequelize→Drizzle cutover:
 
 - **`queryStatement`** — client-facing filter/sort/pagination payload (resolver/controller input).
-- **`constraint`** — server-side scope (tenant isolation, permission filter), forwarded unchanged
-  through the handler and merged by the service/repository layer via
-  `DrizzleCriteria.mergeQueryConstraintStatement` (deep-merge; a non-empty `where` on both sides
-  combines under `and`, never wholesale-replaces).
+- **`constraint`** — a SECOND argument the handler also forwards unchanged, merged by the
+  service/repository layer via `DrizzleCriteria.mergeQueryConstraintStatement` (deep-merge; a
+  non-empty `where` on both sides combines under `and`, never wholesale-replaces — this property
+  does not change and the tenant predicate below depends on it).
+
+**`constraint` is caller-supplied by default — it is NOT automatically a server-side scope.** On a
+generated endpoint the generated resolver exposes it as `@Args('constraint')` and the generated
+controller takes it from the request body, exactly like `queryStatement`. Nothing in the handler,
+the merge, or the transport makes it trusted; describing it as "server-side scope" without that
+qualification asserts a security property the code does not provide on its own.
+
+**What DOES turn it into a server-side scope**: a decorator on the operation that replaces the
+`constraint` argument with a server-composed statement before the method body runs — i.e. before the
+caller's own value is ever read. `@TenantConstraint()` is that mechanism for tenant isolation; see
+`backend/.claude/skills/catalyst-nestjs-primitives/SKILL.md` for its arguments and
+`openspec/specs/tenant-scope-decorators/spec.md` (the `tenant-scope-decorators` capability) for the
+full behavioral contract — this file does not restate those scenarios.
 
 Real signature, `reporting-get-reporting-catalog-report.handler.ts`:
 
