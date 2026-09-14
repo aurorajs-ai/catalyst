@@ -20,7 +20,7 @@ export class ReportingCreateReportCategoryHandler {
   ) {}
 
   @EmitEvent('reporting.reportCategory.created')
-  @ApplySchema(ReportingReportCategoryFieldSchema)
+  @ApplySchema({ schema: ReportingReportCategoryFieldSchema, operation: 'create' })
   async main(
     payload: ReportingCreateReportCategoryInput,
     handlerMeta?: HandlerMeta,
