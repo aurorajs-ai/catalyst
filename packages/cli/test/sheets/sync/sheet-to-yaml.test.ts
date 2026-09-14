@@ -83,6 +83,41 @@ describe('sheet-to-yaml', () => {
       expect((merged as unknown as Record<string, unknown>).readonly).to.equal(undefined);
     });
 
+    // PULL direction, DISAGREEING spellings (round 4): a hand-authored
+    // property declaring BOTH `readOnly: false` and the deprecated
+    // `readonly: true` must not silently lose its write guard. Before this
+    // fix the canonical (here, more permissive) key won unconditionally —
+    // and on the PULL path the deprecated key is then written OUT of the
+    // YAML entirely (`sheet-to-yaml.ts` persists the normalized schema), so
+    // the load-time "both spellings" rejection has nothing left on disk to
+    // catch on the next `catalyst generate`. The stricter value must win
+    // instead, same as the runtime's own `sanitizeRecord`.
+    //
+    // The sheet deliberately has NO "readonly" column here ("the sheet
+    // cannot speak about a column it does not have" — see "preserves keys
+    // whose column the sheet lacks" below): that isolates the assertion to
+    // `normalizeDeprecatedReadonlyKey`'s own resolution of `existing`, not
+    // to `mergeProperties` overwriting it from a sheet-controlled column.
+    it('pull composition: a disagreeing legacy-spelled existing property fails CLOSED (stricter value wins) before the deprecated key is dropped from disk', () => {
+      const legacyExisting = {
+        name: 'code',
+        readOnly: false,
+        readonly: true,
+        type: 'varchar',
+      } as unknown as AuroraProperty;
+
+      normalizeDeprecatedReadonlyKey([legacyExisting]);
+
+      const merged = mergeProperties(
+        legacyExisting,
+        fromSheet({ name: 'code', type: 'varchar' }),
+        ['name', 'type'],
+      );
+
+      expect(merged.readOnly).to.equal(true);
+      expect((merged as unknown as Record<string, unknown>).readonly).to.equal(undefined);
+    });
+
     // PULL direction, PIVOT property: `mergePivotsIntoProperties` replaces
     // `relationship.pivot` wholesale with sheet-parsed output that never
     // passed through this normalization. Without recursing into
