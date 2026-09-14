@@ -570,7 +570,7 @@
 
 ## 11. Spec conformity — FRESH context, read-only verifier, NOT the implementer
 
-- [ ] 11.1 Hand the four delta specs under
+- [x] 11.1 Hand the four delta specs under
       `openspec/changes/add-tenant-scope-decorators/specs/` to a READ-ONLY verifier (Read / Grep / Glob,
       plus Bash only to run scoped tests; it never edits code) in FRESH context. It walks EVERY requirement
       and EVERY scenario in all four and classifies each as implemented, partial, or missing, citing
@@ -646,7 +646,7 @@
 
 ## 13. Final verification — `judgment-day`, FRESH context, NOT the implementer
 
-- [ ] 13.1 Run `judgment-day` (blind dual review → fix → re-judge, max two scoped rounds) over the whole
+- [x] 13.1 Run `judgment-day` (blind dual review → fix → re-judge, max two scoped rounds) over the whole
       diff. This is a Complex change: generator + core package + a regenerated module + four spec deltas.
       The judges must assess TEST QUALITY, not test presence — for each new test, "would this FAIL if I
       broke the logic it covers?". The disjunction test (2.1c) and the override test (8.3) are the two the
@@ -794,7 +794,7 @@
 
 ## 14. Close out
 
-- [ ] 14.1 Tick every acceptance criterion of Backlog task T-65 with its evidence, mapped to T-65's FOUR
+- [x] 14.1 Tick every acceptance criterion of Backlog task T-65 with its evidence, mapped to T-65's FOUR
       current criteria (the orchestrator moved the original criterion 3 — the activated-isolation test —
       to Backlog task **T-82** as its own criterion 4; the suite that proved it lives at commit
       `b2c6bc081`, not on this branch) BEFORE opening the PR. Each tick cites a path or a test name that
@@ -818,13 +818,28 @@
         phase 10, plus this final documentation pass (phase 14's own predecessor tasks fixing
         `proposal.md`, `design.md`, `tasks.md`, and the two test files) closing the judgment-day
         escalation on documentation findings.
-- [ ] 14.2 Open the PR to `main` from `task/T-65` following
+- [x] 14.2 Open the PR to `main` from `task/T-65` following
       `superpowers:finishing-a-development-branch`. Title, body, acceptance criteria and notes in Spanish;
       no AI attribution in the commit messages.
-- [ ] 14.3 No new business rule is declared in this change. The proposal's `## Business rules affected`
+- [x] 14.3 No new business rule is declared in this change. The proposal's `## Business rules affected`
       section lists only `mantiene` entries (BR-IAM-ACCOUNT-003, BR-BPP-001 through BR-BPP-004) and its
       `### Nuevas` subsection is `None` — the transport-order rule originally drafted there was removed
       because no module runs `hasTenant: true` on this branch (activation was measured and withdrawn,
       design.md D11); promoting it would put an unenforced rule in the catalog. **Skip
       `/business-rules:promote` for T-65.** Backlog task T-82 will declare and promote the real rule once
       activation lands for good.
+
+### Close-out evidence (recorded by the orchestrator, after the writer phases)
+
+- **11.1** — a read-only verifier in fresh context walked all four delta specs. Six findings, the
+  load-bearing one being a write that validated the tenant VALUE but did not scope the ROW it
+  touched (acceptance criterion 3 of T-65 was not met as written). Fixed in `c974e6c78`.
+- **13.1** — `judgment-day`, two rounds, blind dual judges. Round 1 confirmed one CRITICAL (the
+  provisioning service overwrote the validated tenant with the one derived from the client-named
+  `businessPartnerId`) plus four more. Round 2 re-judgment closed R1-R4 and left only documentation
+  drift, corrected in `9180cbbb4`. Terminal state ESCALATED: the `dTenants` staleness is a design
+  premise, not a defect of this diff, and the human decided to withdraw activation. See design D11.
+- **14.1** — T-65's four current criteria ticked with evidence in the task's notes; the original
+  criterion 3 moved to T-82 with commit `b2c6bc081`.
+- **14.2** — PR https://github.com/avvale/aurora-catalyst/pull/192, merged as `7c3de42b`.
+- **14.3** — no business rule promoted, as this task states. `### Nuevas` is `None`.
