@@ -19,7 +19,7 @@ export class OAuthCreateClientHandler {
   ) {}
 
   @EmitEvent('oAuth.client.created')
-  @ApplySchema(OAuthClientFieldSchema)
+  @ApplySchema({ schema: OAuthClientFieldSchema, operation: 'create' })
   async main(payload: OAuthCreateClientInput, handlerMeta?: HandlerMeta): Promise<OAuthClient> {
     await this.createService.main(payload, handlerMeta);
 
