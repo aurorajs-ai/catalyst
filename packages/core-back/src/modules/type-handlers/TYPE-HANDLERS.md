@@ -138,17 +138,17 @@ export const IamTagFieldSchema: FieldSchema[] = [
 
 Each field can have:
 
-| Property      | Type                | Description                                              |
-| ------------- | ------------------- | -------------------------------------------------------- |
-| `name`        | `string`            | Field name in the payload                                |
-| `type`        | `string`            | Aurora type (key in the `typeHandlers` map)              |
-| `nullable`    | `boolean`           | Whether it accepts null/undefined                        |
-| `maxLength`   | `number`            | Maximum length (varchar, char, text)                     |
-| `enumOptions` | `string[]`          | Valid values for enum type                               |
-| `decimals`    | `[number, number]`  | [precision, scale] for decimal type                      |
-| `rules`       | `Record<string, ?>` | Additional rules (minLength, etc.)                       |
-| `readOnly`    | `boolean`           | Client cannot write it, ever — see "The `readOnly` and `createOnly` flags" below |
-| `readonly`    | `boolean`           | **Deprecated** alias of `readOnly` — see the compatibility window below |
+| Property      | Type                | Description                                                                                         |
+| ------------- | ------------------- | --------------------------------------------------------------------------------------------------- |
+| `name`        | `string`            | Field name in the payload                                                                           |
+| `type`        | `string`            | Aurora type (key in the `typeHandlers` map)                                                         |
+| `nullable`    | `boolean`           | Whether it accepts null/undefined                                                                   |
+| `maxLength`   | `number`            | Maximum length (varchar, char, text)                                                                |
+| `enumOptions` | `string[]`          | Valid values for enum type                                                                          |
+| `decimals`    | `[number, number]`  | [precision, scale] for decimal type                                                                 |
+| `rules`       | `Record<string, ?>` | Additional rules (minLength, etc.)                                                                  |
+| `readOnly`    | `boolean`           | Client cannot write it, ever — see "The `readOnly` and `createOnly` flags" below                    |
+| `readonly`    | `boolean`           | **Deprecated** alias of `readOnly` — see the compatibility window below                             |
 | `createOnly`  | `boolean`           | Client writes it once, at creation, never after — see "The `readOnly` and `createOnly` flags" below |
 
 ### TypeHandler
@@ -443,8 +443,8 @@ starts applying recursion automatically the moment `IamAccountFieldSchema` gains
 
 ## The `readOnly` and `createOnly` flags: two writability states, one enforcement point
 
-`FieldSchemaScalar` has two optional, mutually exclusive flags
-(non-editable-field-codegen / add-create-only-property-semantics):
+`FieldSchemaScalar` has two optional, mutually exclusive flags (non-editable-field-codegen /
+add-create-only-property-semantics):
 
 - **`readOnly?: boolean`** — the client neither instantiates nor modifies the property, in ANY
   operation, create included. Its value comes from a column default, a database trigger/procedure,
@@ -482,24 +482,24 @@ generated before this option existed, and of every array-form `@ApplySchema(sche
 `@Sanitize(schema)` call, which never carries the option at all. `@Format` does NOT accept it: the
 read direction knows no operations.
 
-When `sanitizeRecord` finds an entry whose effective `readOnly` value — the one spelling present when
-only one is declared, or the STRICTER of the two (`true` if EITHER says `true`) when both are
+When `sanitizeRecord` finds an entry whose effective `readOnly` value — the one spelling present
+when only one is declared, or the STRICTER of the two (`true` if EITHER says `true`) when both are
 declared and disagree; see the compatibility window below — is `true` and whose `name` is
-**PRESENT** in the payload, it rejects UNCONDITIONALLY, in every operation. When
-it finds a `createOnly: true` entry present in the payload, it rejects ONLY when `operation` is
-`'update'` — on `'create'` (or when the operation is omitted) the key is accepted and written,
-identically to an entry with neither flag.
+**PRESENT** in the payload, it rejects UNCONDITIONALLY, in every operation. When it finds a
+`createOnly: true` entry present in the payload, it rejects ONLY when `operation` is `'update'` — on
+`'create'` (or when the operation is omitted) the key is accepted and written, identically to an
+entry with neither flag.
 
 Either rejection pushes an error into the same `errorSink` the type handlers already use and
 **skips** that entry's `handler.validate` / `handler.sanitize` — both run BEFORE the type handler
-lookup, so a rejected field with an otherwise-invalid value surfaces the flag's own error, not a type
-error. The accumulated errors surface through the single `BadRequestException` (400) the pipeline
-already throws at the root call, in the established `{"message":["<field>: <reason>"], …}` shape —
-the dot-path includes the array index for a `cardinality: 'many'` relation (`positions[1].code`).
-The message is built by `buildReadonlyFieldRejectedMessage` for the `readOnly` case and
-`buildCreateOnlyFieldRejectedMessage` for the `createOnly` case, both declared beside
-`buildUnregisteredTypeErrorMessage` in the same module so the wording of the pipeline's own errors
-never drifts between call sites — the two reasons are deliberately distinct: one field is not
+lookup, so a rejected field with an otherwise-invalid value surfaces the flag's own error, not a
+type error. The accumulated errors surface through the single `BadRequestException` (400) the
+pipeline already throws at the root call, in the established `{"message":["<field>: <reason>"], …}`
+shape — the dot-path includes the array index for a `cardinality: 'many'` relation
+(`positions[1].code`). The message is built by `buildReadonlyFieldRejectedMessage` for the
+`readOnly` case and `buildCreateOnlyFieldRejectedMessage` for the `createOnly` case, both declared
+beside `buildUnregisteredTypeErrorMessage` in the same module so the wording of the pipeline's own
+errors never drifts between call sites — the two reasons are deliberately distinct: one field is not
 writable at all, the other is writable only once.
 
 An entry whose `name` is **ABSENT** from the payload is untouched — exactly as if the flag were not
@@ -514,9 +514,9 @@ the field on the operation where it does not belong (absent from the generated i
 sending it is an unknown-field validation error); silently dropping it on REST would leave REST
 permissive while GraphQL stays strict.
 
-**Known limitation — `operation: 'update'` is set by the generator ONLY on the two handlers it
-emits itself** (update-by-id and bulk update). `update-and-increment` ships a generated SERVICE but
-no generated handler, so any handler driving it is hand-written and outside this wiring — nothing in
+**Known limitation — `operation: 'update'` is set by the generator ONLY on the two handlers it emits
+itself** (update-by-id and bulk update). `update-and-increment` ships a generated SERVICE but no
+generated handler, so any handler driving it is hand-written and outside this wiring — nothing in
 the codegen path can set `operation: 'update'` on it. Left at its default (`'create'`), such a
 handler accepts a `createOnly` key it should reject. If you hand-write an `update-and-increment`
 handler on an aggregate that declares `createOnly` properties, pass `operation: 'update'` yourself

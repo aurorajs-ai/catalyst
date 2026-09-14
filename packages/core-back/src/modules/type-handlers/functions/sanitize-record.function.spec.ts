@@ -624,7 +624,13 @@ describe('sanitizeRecord', () => {
 
     it('emits exactly ONE warning across many consecutive writes to the same field path', () => {
       const schema: FieldSchema[] = [
-        { name: 'legacyStatus', type: 'enum', nullable: false, enumOptions: ['DONE'], readonly: true },
+        {
+          name: 'legacyStatus',
+          type: 'enum',
+          nullable: false,
+          enumOptions: ['DONE'],
+          readonly: true,
+        },
       ];
 
       for (let i = 0; i < 5; i++) {
@@ -648,7 +654,13 @@ describe('sanitizeRecord', () => {
     // — same rationale as the sibling block at :670-673.
     it('emits no warning at all when the canonical readOnly key is used', () => {
       const schema: FieldSchema[] = [
-        { name: 'canonicalOnlyStatus', type: 'enum', nullable: false, enumOptions: ['DONE'], readOnly: true },
+        {
+          name: 'canonicalOnlyStatus',
+          type: 'enum',
+          nullable: false,
+          enumOptions: ['DONE'],
+          readOnly: true,
+        },
       ];
 
       try {
@@ -866,7 +878,9 @@ describe('sanitizeRecord', () => {
         expect(response.message[0]).toMatch(/^code: /);
       }
 
-      const conflictWarnings = warnSpy.mock.calls.filter(([message]) => String(message).includes('code'));
+      const conflictWarnings = warnSpy.mock.calls.filter(([message]) =>
+        String(message).includes('code'),
+      );
       expect(conflictWarnings).toHaveLength(1);
     });
   });

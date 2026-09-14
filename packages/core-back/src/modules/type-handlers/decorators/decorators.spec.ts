@@ -212,7 +212,7 @@ describe('decorators with nested schemas (integration)', () => {
     // non-zero `payloadIndex` — a regression that swapped which positional
     // argument `operation` gets threaded through (or that dropped it for any
     // index but 0) would have passed every existing test above.
-    it("operation together with a non-zero payloadIndex rejects the createOnly key at the correct argument position", async () => {
+    it('operation together with a non-zero payloadIndex rejects the createOnly key at the correct argument position', async () => {
       class UpdateHandler {
         @Sanitize({ schema: codeSchema, payloadIndex: 1, operation: 'update' })
         main(_account: unknown, payload: Record<string, unknown>): Record<string, unknown> {
