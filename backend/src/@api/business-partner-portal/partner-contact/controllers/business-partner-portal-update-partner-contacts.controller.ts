@@ -14,6 +14,7 @@ import {
   AuditingMeta,
   CurrentAccount,
   QueryStatement,
+  TenantConstraint,
   TenantPolicy,
   Timezone,
 } from '@aurorajs.dev/core-back';
@@ -33,6 +34,13 @@ export class BusinessPartnerPortalUpdatePartnerContactsController {
     type: BusinessPartnerPortalPartnerContactDto,
   })
   @TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantId', isArray: false })
+  @TenantConstraint({
+    accountIndex: 1,
+    constraintIndex: 3,
+    targetProperty: 'tenantId',
+    isArray: false,
+    nullable: false,
+  })
   async main(
     @Body('payload') payload: BusinessPartnerPortalUpdatePartnerContactsDto,
     @CurrentAccount() account: IamAccount,

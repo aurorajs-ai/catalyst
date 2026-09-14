@@ -31,7 +31,7 @@ import {
 } from '../../../src/generator/engine/template-engine.js';
 import {
   generateBackModule,
-  validateTenantAwareGetRawExclusion,
+  validateTenantAwareNoConstraintOperationsExclusion,
   validateTenantPropertyExists,
 } from '../../../src/generator/handlers/back.handler.js';
 
@@ -94,6 +94,12 @@ const R_SUM = templatePath('backend', '@api', '__module_name__', 'resolvers', '_
 const C_COUNT = templatePath('backend', '@api', '__module_name__', 'controllers', '__bounded_context_name__-count-__module_name__.controller.ts.eta');
 const C_SUM = templatePath('backend', '@api', '__module_name__', 'controllers', '__bounded_context_name__-sum-__module_name__.controller.ts.eta');
 
+// --- update-vertical templates (item 1, the row-takeover hole) ---
+const R_UPDATE_BY_ID = templatePath('backend', '@api', '__module_name__', 'resolvers', '__bounded_context_name__-update-__module_name__-by-id.resolver.ts.eta');
+const C_UPDATE_BY_ID = templatePath('backend', '@api', '__module_name__', 'controllers', '__bounded_context_name__-update-__module_name__-by-id.controller.ts.eta');
+const R_UPDATE_BULK = templatePath('backend', '@api', '__module_name__', 'resolvers', '__bounded_context_name__-update-__module_names__.resolver.ts.eta');
+const C_UPDATE_BULK = templatePath('backend', '@api', '__module_name__', 'controllers', '__bounded_context_name__-update-__module_names__.controller.ts.eta');
+
 // --- handler templates ---
 const H_SUM = templatePath('backend', '@app', '__module_name__', 'application', 'sum', '__bounded_context_name__-sum-__module_name__.handler.ts.eta');
 const H_MAX = templatePath('backend', '@app', '__module_name__', 'application', 'max', '__bounded_context_name__-max-__module_name__.handler.ts.eta');
@@ -145,8 +151,9 @@ function makeTenantPropertyMissingCtx(schema: ModuleDefinitionSchema): Generatio
   };
 }
 
-// --- fixture for the validateTenantAwareGetRawExclusion describe block (item A) ---
-function makeTenantSchemaWithGetRaw(excludedOperations: string[]): ModuleDefinitionSchema {
+// --- fixture for the validateTenantAwareNoConstraintOperationsExclusion
+// describe block (item A, extended to cover upsert alongside getRaw) ---
+function makeTenantSchemaWithExclusions(excludedOperations: string[]): ModuleDefinitionSchema {
   return makeTenantPropertyMissingSchema({
     aggregateProperties: [
       { name: 'id', nullable: false, primaryKey: true, type: 'id' },
@@ -175,7 +182,7 @@ describe('backend codegen — aggregation @api layer', () => {
       expect(out).to.contain('@CurrentAccount() account: IamAccount');
     });
 
-    it('imports the tenant decorator and the structural account type from the core package, never the broken paths', () => {
+    it('imports the tenant decorator from the core package, never the broken legacy paths', () => {
       const out = render(R_COUNT, { schema: TENANT_SCHEMA });
       expect(out).to.contain("'@aurorajs.dev/core-back'");
       expect(out).to.not.contain('@api/iam/shared');
@@ -225,6 +232,82 @@ describe('backend codegen — aggregation @api layer', () => {
       const countOut = render(R_COUNT, { schema: TENANT_SCHEMA });
       expect(countOut).to.contain('accountIndex: 0, constraintIndex: 2');
       expect(out).to.not.contain('accountIndex: 0, constraintIndex: 2');
+    });
+  });
+
+  // Item 1 (row-takeover hole): @TenantPolicy alone validates the tenant VALUE the caller SENDS
+  // in the payload — it says nothing about the tenant of the ROW the id targets. Without
+  // @TenantConstraint beside it, a caller scoped to tenant A can send `updateById(id: <a tenant B
+  // row>, payload: { tenantId: A, … })`: the policy passes (A is in scope) and the B row is
+  // updated AND moved into A. Both decorators are required on every update vertical.
+  describe('update-by-id vertical — both TenantPolicy (payload) and TenantConstraint (row) are emitted', () => {
+    it('resolver: carries TenantPolicy on the payload AND TenantConstraint on the row, with the update-by-id signature indices', () => {
+      const out = render(R_UPDATE_BY_ID, { schema: TENANT_SCHEMA });
+      // main(payload[0], account[1], constraint?[2], timezone?[3], auditing?[4])
+      expect(out).to.contain(
+        "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantIds', isArray: true })",
+      );
+      expect(out).to.contain(
+        "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+      );
+    });
+
+    it('resolver: threads nullable: true for a nullable tenant column', () => {
+      const out = render(R_UPDATE_BY_ID, { schema: NULLABLE_TENANT_SCHEMA });
+      expect(out).to.contain(
+        "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: true })",
+      );
+    });
+
+    it('resolver: emits neither decorator for a non-tenant module', () => {
+      const out = render(R_UPDATE_BY_ID, { schema: NON_TENANT_SCHEMA });
+      expect(out).to.not.contain('@TenantPolicy(');
+      expect(out).to.not.contain('@TenantConstraint(');
+    });
+
+    it('controller: carries TenantPolicy on the payload AND TenantConstraint on the row, with the same indices as the resolver', () => {
+      const out = render(C_UPDATE_BY_ID, { schema: TENANT_SCHEMA });
+      expect(out).to.contain(
+        "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantIds', isArray: true })",
+      );
+      expect(out).to.contain(
+        "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+      );
+    });
+  });
+
+  // Bulk update inserts `queryStatement` between `account` and `constraint`
+  // (`main(payload[0], account[1], queryStatement?[2], constraint?[3], …)`), so its
+  // constraintIndex is DIFFERENT from update-by-id's — pin both so a regression collapsing them
+  // to a shared default would fail here.
+  describe('update (bulk) vertical — both TenantPolicy and TenantConstraint are emitted, with the bulk signature indices', () => {
+    it('resolver: carries both decorators with constraintIndex shifted by queryStatement', () => {
+      const out = render(R_UPDATE_BULK, { schema: TENANT_SCHEMA });
+      expect(out).to.contain(
+        "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantIds', isArray: true })",
+      );
+      expect(out).to.contain(
+        "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+      );
+      // DIFFERENT from update-by-id's constraintIndex: 2.
+      expect(out).to.not.contain('constraintIndex: 2');
+    });
+
+    it('controller: carries both decorators with constraintIndex shifted by queryStatement', () => {
+      const out = render(C_UPDATE_BULK, { schema: TENANT_SCHEMA });
+      expect(out).to.contain(
+        "@TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: 'tenantIds', isArray: true })",
+      );
+      expect(out).to.contain(
+        "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+      );
+      expect(out).to.not.contain('constraintIndex: 2');
+    });
+
+    it('emits neither decorator for a non-tenant module', () => {
+      const out = render(R_UPDATE_BULK, { schema: NON_TENANT_SCHEMA });
+      expect(out).to.not.contain('@TenantPolicy(');
+      expect(out).to.not.contain('@TenantConstraint(');
     });
   });
 
@@ -434,36 +517,45 @@ describe('backend codegen — aggregation @api layer', () => {
     });
   });
 
-  // add-tenant-scope-decorators, item A: get-raw's generated signature is
-  // `(account?, sql, timezone)` — no `constraint` argument — so phase 6
-  // stripped the tenant plumbing from the get-raw templates. A `hasTenant: true`
-  // module that does NOT exclude `getRaw` would therefore ship a completely
-  // unscoped raw-SQL read. Mirrors `validateMaskedPropertyGetRawExclusion`
+  // add-tenant-scope-decorators, item A (extended to upsert): both `getRaw`
+  // and `upsert` generate a signature with NO `constraint` argument — so
+  // phase 6 stripped tenant plumbing from getRaw entirely, and upsert only
+  // ever carries `@TenantPolicy()` over the incoming payload, never a
+  // `@TenantConstraint()` over the row it resolves to. A `hasTenant: true`
+  // module that does NOT exclude one of them would therefore ship a
+  // completely unscoped operation. Mirrors `validateMaskedPropertyGetRawExclusion`
   // exactly: a pure function over the schema, called BEFORE any file is written.
-  describe('validateTenantAwareGetRawExclusion — hasTenant with getRaw not excluded aborts', () => {
-    it('throws, naming the bounded context, module and tenant column, when hasTenant is true, a tenant property is declared, and getRaw is NOT excluded', () => {
-      const schema = makeTenantSchemaWithGetRaw([]);
-      expect(() => validateTenantAwareGetRawExclusion(schema)).to.throw(/message\/message/);
-      expect(() => validateTenantAwareGetRawExclusion(schema)).to.throw(/tenantId/);
-      expect(() => validateTenantAwareGetRawExclusion(schema)).to.throw(/getRaw/);
+  describe('validateTenantAwareNoConstraintOperationsExclusion — hasTenant with getRaw or upsert not excluded aborts', () => {
+    it('throws, naming the bounded context, module, tenant column and operation, when hasTenant is true, a tenant property is declared, and getRaw is NOT excluded', () => {
+      const schema = makeTenantSchemaWithExclusions([]);
+      expect(() => validateTenantAwareNoConstraintOperationsExclusion(schema)).to.throw(/message\/message/);
+      expect(() => validateTenantAwareNoConstraintOperationsExclusion(schema)).to.throw(/tenantId/);
+      expect(() => validateTenantAwareNoConstraintOperationsExclusion(schema)).to.throw(/getRaw/);
     });
 
-    it('does NOT throw when getRaw IS excluded', () => {
-      const schema = makeTenantSchemaWithGetRaw(['getRaw']);
-      expect(() => validateTenantAwareGetRawExclusion(schema)).to.not.throw();
+    it('throws, naming the operation as upsert, when getRaw IS excluded but upsert is NOT', () => {
+      const schema = makeTenantSchemaWithExclusions(['getRaw']);
+      expect(() => validateTenantAwareNoConstraintOperationsExclusion(schema)).to.throw(/message\/message/);
+      expect(() => validateTenantAwareNoConstraintOperationsExclusion(schema)).to.throw(/tenantId/);
+      expect(() => validateTenantAwareNoConstraintOperationsExclusion(schema)).to.throw(/upsert/);
     });
 
-    it('does NOT throw when hasTenant is false regardless of getRaw exclusion', () => {
+    it('does NOT throw when BOTH getRaw and upsert ARE excluded', () => {
+      const schema = makeTenantSchemaWithExclusions(['getRaw', 'upsert']);
+      expect(() => validateTenantAwareNoConstraintOperationsExclusion(schema)).to.not.throw();
+    });
+
+    it('does NOT throw when hasTenant is false regardless of getRaw/upsert exclusion', () => {
       const schema = makeTenantPropertyMissingSchema({
         excludedOperations: [],
         hasTenant: false,
       });
-      expect(() => validateTenantAwareGetRawExclusion(schema)).to.not.throw();
+      expect(() => validateTenantAwareNoConstraintOperationsExclusion(schema)).to.not.throw();
     });
 
     it('does NOT throw when hasTenant is true but no tenant property is declared (validateTenantPropertyExists already covers that abort)', () => {
       const schema = makeTenantPropertyMissingSchema({ excludedOperations: [] });
-      expect(() => validateTenantAwareGetRawExclusion(schema)).to.not.throw();
+      expect(() => validateTenantAwareNoConstraintOperationsExclusion(schema)).to.not.throw();
     });
 
     describe('generateBackModule — the abort runs BEFORE any file is written', () => {
@@ -482,7 +574,7 @@ describe('backend codegen — aggregation @api layer', () => {
       });
 
       it('throws AND writes no @app files for a hasTenant: true module with a tenant property that does not exclude getRaw', async () => {
-        const schema = makeTenantSchemaWithGetRaw([]);
+        const schema = makeTenantSchemaWithExclusions([]);
 
         let thrown: Error | undefined;
         try {
@@ -495,6 +587,23 @@ describe('backend codegen — aggregation @api layer', () => {
         expect(thrown!.message).to.match(/message\/message/);
         expect(fs.existsSync(path.join('src', '@app'))).to.equal(false);
       });
+
+      it('throws AND writes no @app files for a hasTenant: true module that excludes getRaw but not upsert', async () => {
+        const schema = makeTenantSchemaWithExclusions(['getRaw']);
+
+        let thrown: Error | undefined;
+        try {
+          await generateBackModule(makeTenantPropertyMissingCtx(schema));
+        } catch (error) {
+          thrown = error as Error;
+        }
+
+        expect(thrown, 'generateBackModule must throw for hasTenant: true with upsert not excluded').to.exist;
+        expect(thrown!.message).to.match(/message\/message/);
+        expect(thrown!.message).to.match(/upsert/);
+        expect(fs.existsSync(path.join('src', '@app'))).to.equal(false);
+      });
+
     });
   });
 });
