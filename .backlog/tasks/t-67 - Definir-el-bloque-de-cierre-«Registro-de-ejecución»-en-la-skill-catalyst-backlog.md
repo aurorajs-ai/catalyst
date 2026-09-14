@@ -3,10 +3,10 @@ id: T-67
 title: >-
   Definir el bloque de cierre «Registro de ejecución» en la skill
   catalyst-backlog
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-13 20:06'
-updated_date: '2026-09-14 07:04'
+updated_date: '2026-09-14 07:07'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -82,4 +82,24 @@ PR: https://github.com/avvale/aurora-catalyst/pull/185
 
 - Fallo inicial: `Check mirror <-> source drift`. La skill y el registro cambiaron en `.claude/` sin regenerar la copia de `packages/cli/src/templates/monorepo/.claude/`.
 - Arreglo: `node scripts/packager/publish.mjs` en el worktree; commit `998504b1d` con los tres ficheros del espejo.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca `.claude/`, que ningún carril del despachador puede escribir
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: humano
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #185
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-14 07:07
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
