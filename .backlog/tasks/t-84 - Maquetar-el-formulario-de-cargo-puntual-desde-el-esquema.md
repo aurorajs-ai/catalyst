@@ -4,7 +4,7 @@ title: Maquetar el formulario de cargo puntual desde el esquema
 status: In Progress
 assignee: []
 created_date: '2026-09-14 11:37'
-updated_date: '2026-09-14 12:17'
+updated_date: '2026-09-14 12:18'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -60,10 +60,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -93,3 +93,12 @@ Verificación: pnpm --filter aurora-front test -> 169 archivos, 1930 tests, todo
 
 Nota fuera de alcance (no bloqueante, no tocado: Solution mode no toca packages/cli/): cliter/biller/.locks/front/charge.lock.json guarda el hash de integridad de la propuesta fresca del generador (incluyendo el hunk `transportMode` rechazado), no el del fichero final tras la reconciliación a mano. Es un comportamiento existente del generador (actualiza el lock aunque escriba en .origin en vez de sobre el fichero), no algo introducido por esta tarea. Efecto: el próximo regen de este módulo volverá a proponer un .origin con los mismos hunks (b) y (c) ya vistos, que se rechazan de nuevo con el mismo criterio.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-14 12:18
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/197
+---
+<!-- COMMENTS:END -->

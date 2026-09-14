@@ -4,7 +4,7 @@ title: Inventariar los modos de fallo del proceso manual del tablero con su inci
 status: In Progress
 assignee: []
 created_date: '2026-09-13 20:06'
-updated_date: '2026-09-14 12:00'
+updated_date: '2026-09-14 12:19'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -35,10 +35,10 @@ Test command: pnpm test:backlog
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Cada modo de fallo cita una ruta de incidente (.backlog/.dispatch/<id>/intento-N o el comentario de una tarea Blocked); sin incidente no entra
-- [ ] #2 Cada modo de fallo está clasificado como entorno, proceso o idoneidad
-- [ ] #3 Cada modo de fallo indica su cobertura: mecanismo existente (con ruta) o pieza pendiente; una pieza pendiente solo pasa al tablero con su incidente
-- [ ] #4 El inventario está en el §7 del PRD doc-6
+- [x] #1 Cada modo de fallo cita una ruta de incidente (.backlog/.dispatch/<id>/intento-N o el comentario de una tarea Blocked); sin incidente no entra
+- [x] #2 Cada modo de fallo está clasificado como entorno, proceso o idoneidad
+- [x] #3 Cada modo de fallo indica su cobertura: mecanismo existente (con ruta) o pieza pendiente; una pieza pendiente solo pasa al tablero con su incidente
+- [x] #4 El inventario está en el §7 del PRD doc-6
 <!-- AC:END -->
 
 ## Definition of Done
