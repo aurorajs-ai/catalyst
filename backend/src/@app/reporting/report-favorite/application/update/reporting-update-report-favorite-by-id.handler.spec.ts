@@ -6,9 +6,10 @@
  * the write MUST use currentAccount.id, never the client-supplied accountId.
  *
  * accountId/reportId fixtures use real UUIDs: the handler is decorated with
- * @ApplySchema(ReportingReportFavoriteFieldSchema), whose `id` type handler
- * validates the UUID format via @Sanitize BEFORE main() runs (decorator-fires-
- * in-TestingModule gotcha — see catalyst-backend-testing skill).
+ * @ApplySchema({ schema: ReportingReportFavoriteFieldSchema, operation: 'update' }),
+ * whose `id` type handler validates the UUID format via @Sanitize BEFORE
+ * main() runs (decorator-fires-in-TestingModule gotcha — see
+ * catalyst-backend-testing skill).
  */
 import { UnauthorizedException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
