@@ -292,4 +292,82 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion iam.tag */
+
+  /* #region iam.roleAccount */
+  {
+    id: '5adc18d2-2766-5674-b8df-968511c71d11',
+    name: 'iam.roleAccount.access',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: 'bdebb4df-9acc-575d-86ab-54200117f1ad',
+    name: 'iam.roleAccount.get',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: 'df0963aa-b695-52d1-a7df-5b1f6302f689',
+    name: 'iam.roleAccount.create',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: 'e95a9929-1172-57f6-98dd-945f76a68873',
+    name: 'iam.roleAccount.update',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: '9dcd7f97-39f8-54c6-86bd-6c41a598e614',
+    name: 'iam.roleAccount.upsert',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: '93199793-bf94-518c-b42e-1e450ab5ceef',
+    name: 'iam.roleAccount.delete',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  /* #endregion iam.roleAccount */
+
+  /* #region iam.tenantAccount */
+  {
+    id: 'de93d104-e2ee-5d1c-8ea0-b0cbb58aefb9',
+    name: 'iam.tenantAccount.access',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: '63257169-3a7f-554c-b03a-6af6fec1bce6',
+    name: 'iam.tenantAccount.get',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: '812edd7f-ed28-5a94-b674-81c4f676ac69',
+    name: 'iam.tenantAccount.create',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: '13245046-c470-547f-9527-d67b9de40601',
+    name: 'iam.tenantAccount.update',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: 'cecbf0cb-ced4-5c31-87f8-16d9abba3a18',
+    name: 'iam.tenantAccount.upsert',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: '76e2171a-5a48-5a0f-b0e9-593a186800eb',
+    name: 'iam.tenantAccount.delete',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  /* #endregion iam.tenantAccount */
 ];
