@@ -280,7 +280,7 @@ describe('TenantConstraint', () => {
       );
     });
 
-    it("(d) the nullable branch still composes correctly under the outer AND when the caller supplies a where, including the disjunction case", () => {
+    it('(d) the nullable branch still composes correctly under the outer AND when the caller supplies a where, including the disjunction case', () => {
       const target = new ScalarNullableTarget();
       const account = { dTenants };
       const disjunction = {
