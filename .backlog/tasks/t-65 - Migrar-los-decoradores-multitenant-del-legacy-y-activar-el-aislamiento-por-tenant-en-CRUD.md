@@ -4,7 +4,7 @@ title: Migrar los decoradores multitenant del legacy y emitirlos desde el genera
 status: In Progress
 assignee: []
 created_date: '2026-09-12 11:23'
-updated_date: '2026-09-14 11:31'
+updated_date: '2026-09-14 11:33'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -55,7 +55,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -80,4 +80,6 @@ Evidencia de los criterios de aceptación (rama task/T-65):
 Definición de hecho: tests acotados en verde; Prettier sobre los ficheros de la rama dentro de PRETTIER_WORKSPACES en verde (packages/cli no es workspace de Prettier) y hr:lint-barrels sin violaciones blocking.
 
 Puertas pasadas: conformidad en contexto fresco, /security-review (3 vulnerabilidades cerradas), judgment-day en dos rondas con escalada resuelta por decisión humana.
+
+PR abierta a main: https://github.com/avvale/aurora-catalyst/pull/192
 <!-- SECTION:NOTES:END -->
