@@ -311,21 +311,8 @@ export class IamGetTagsHandler {
 
 ### Write + read (create, update)
 
-```typescript
-@Injectable()
-export class IamUpdateTagByIdHandler {
-  constructor(...) {}
-
-  @ApplySchema(IamTagFieldSchema)
-  async main(payload, constraint?, meta?: HandlerMeta): Promise<IamTag> {
-    // payload is already sanitized here
-    // the result is formatted before being returned
-  }
-}
-```
-
-An UPDATE handler on a schema that declares at least one `createOnly` property must say so, or the
-pipeline has no way to tell an update from a create and would accept the field on both:
+`@ApplySchema` accepts ONLY the object form, and `operation` is a REQUIRED property on it — a call
+that passes a bare schema, or omits `operation`, does not compile:
 
 ```typescript
 @Injectable()
@@ -334,17 +321,26 @@ export class IamUpdateTagByIdHandler {
 
   @ApplySchema({ schema: IamTagFieldSchema, operation: 'update' })
   async main(payload, constraint?, meta?: HandlerMeta): Promise<IamTag> {
-    // a createOnly key present here is rejected with a 400
+    // payload is already sanitized here
+    // the result is formatted before being returned
   }
 }
 ```
 
+`operation` is what lets the pipeline tell an update from a create. On a schema that declares at
+least one `createOnly` property, a `createOnly` key present in the payload is rejected with a 400
+when `operation` is `'update'`, and accepted when it is `'create'`. On a schema with no `createOnly`
+property at any depth, the declared operation changes nothing observable at runtime — but it is
+still required, because the decorator has no way to tell "no `createOnly` exists, so it doesn't
+matter" from "`createOnly` exists and the caller forgot to say which write this is".
+
 ### Non-standard payload position
 
-If the payload is not the first argument, specify it with `payloadIndex`:
+If the payload is not the first argument, specify it with `payloadIndex`. `operation` stays
+required; `payloadIndex` is the optional one, defaulting to `0`:
 
 ```typescript
-@ApplySchema({ schema: MyFieldSchema, payloadIndex: 1 })
+@ApplySchema({ schema: MyFieldSchema, operation: 'update', payloadIndex: 1 })
 async main(otherArg, payload, meta?: HandlerMeta) { }
 ```
 
@@ -428,9 +424,12 @@ All errors across the entire recursive tree accumulate into the same sink and ar
 ### Decorator surface (unchanged)
 
 `@Format`, `@Sanitize`, and `@ApplySchema` keep their original signatures — the recursion is
-transparent to handler code. A handler that already uses `@ApplySchema(IamAccountFieldSchema)`
-starts applying recursion automatically the moment `IamAccountFieldSchema` gains `relation` entries
-(typically emitted by catalyst-cli from the YAML).
+transparent to handler code. A handler that already uses
+`@ApplySchema({ schema: IamAccountFieldSchema, operation: 'update' })` starts applying recursion
+automatically the moment `IamAccountFieldSchema` gains `relation` entries (typically emitted by
+catalyst-cli from the YAML), and the SAME declared `operation` governs the whole recursive tree —
+including a nested aggregate whose own schema declares `createOnly` properties the parent's schema
+does not.
 
 ### Out of scope
 
@@ -475,20 +474,34 @@ and emit a warning, never silently pick a winner.
 
 ### Enforcement is operation-aware and confined to `sanitizeRecord` (the WRITE direction)
 
-`@Sanitize` / `@ApplySchema` accept an additive, optional `operation?: 'create' | 'update'` in their
-object form (`{ schema, operation: 'update' }`), threaded into `sanitizeRecord` and propagated
-through the recursion. **Absent ⇒ `'create'`** — byte-for-byte the behavior of every schema
-generated before this option existed, and of every array-form `@ApplySchema(schema)` /
-`@Sanitize(schema)` call, which never carries the option at all. `@Format` does NOT accept it: the
-read direction knows no operations.
+`@Sanitize` / `@ApplySchema` accept ONLY the object form, and `operation: 'create' | 'update'` is a
+REQUIRED property on it (`{ schema, operation: 'update' }`) — a call that omits it, or that passes a
+bare schema instead of the options object, does not compile. `operation` is threaded into
+`sanitizeRecord` and propagated UNCHANGED through the relation recursion, so the guarantee holds at
+any depth reachable from the decorated handler's declaration, regardless of whether the parent
+aggregate declares any `createOnly` property of its own. `@Format` does NOT accept it: the read
+direction knows no operations.
+
+The decorators have no default for `operation` — that is the point: a caller can no longer forget to
+say which write this is. The ONE place a default still exists is `sanitizeRecord`'s own signature,
+when it is called DIRECTLY instead of through a decorator (`operation = 'create'` is its sixth
+positional parameter's default). That is not the supported entry point — every call in this codebase
+goes through `@Sanitize` or `@ApplySchema` — and nowhere else defaults `operation`.
+
+**The one limitation this scope carries:** the generated upsert handler declares
+`operation: 'update'`, unconditionally, because its payload type IS `Update<Module>ByIdInput` — the
+same input the update-by-id handler takes, which already omits every `createOnly` property. A
+`createOnly` key is therefore rejected on BOTH halves of the upsert (the insert half and the update
+half alike), and the only documented way to populate it is the create operation. This is not a new
+restriction the generator introduces: the upsert input type omitted `createOnly` properties before
+this change too, so nothing that used to be writable through upsert stops being writable now.
 
 When `sanitizeRecord` finds an entry whose effective `readOnly` value — the one spelling present
 when only one is declared, or the STRICTER of the two (`true` if EITHER says `true`) when both are
 declared and disagree; see the compatibility window below — is `true` and whose `name` is
 **PRESENT** in the payload, it rejects UNCONDITIONALLY, in every operation. When it finds a
 `createOnly: true` entry present in the payload, it rejects ONLY when `operation` is `'update'` — on
-`'create'` (or when the operation is omitted) the key is accepted and written, identically to an
-entry with neither flag.
+`'create'` the key is accepted and written, identically to an entry with neither flag.
 
 Either rejection pushes an error into the same `errorSink` the type handlers already use and
 **skips** that entry's `handler.validate` / `handler.sanitize` — both run BEFORE the type handler
@@ -514,13 +527,16 @@ the field on the operation where it does not belong (absent from the generated i
 sending it is an unknown-field validation error); silently dropping it on REST would leave REST
 permissive while GraphQL stays strict.
 
-**Known limitation — `operation: 'update'` is set by the generator ONLY on the two handlers it emits
-itself** (update-by-id and bulk update). `update-and-increment` ships a generated SERVICE but no
-generated handler, so any handler driving it is hand-written and outside this wiring — nothing in
-the codegen path can set `operation: 'update'` on it. Left at its default (`'create'`), such a
-handler accepts a `createOnly` key it should reject. If you hand-write an `update-and-increment`
-handler on an aggregate that declares `createOnly` properties, pass `operation: 'update'` yourself
-on its `@ApplySchema`/`@Sanitize` call.
+**Known limitation — a hand-written handler still has to choose its own `operation`.**
+`update-and-increment` ships a generated SERVICE but no generated handler, so any handler driving it
+is hand-written and outside the generator's decorator wiring — nothing in the codegen path declares
+`operation` on it. Before this guarantee existed for the decorator surface, that meant the handler
+silently fell back to a `'create'` default and accepted a `createOnly` key it should have rejected.
+There is no longer a default to fall back to: `operation` is a required property of the object form,
+so a hand-written `@ApplySchema`/`@Sanitize` call on `update-and-increment` (or on any other
+hand-written write handler) that omits it does not compile. The caveat survives — you still have to
+know to pass `operation: 'update'` on an aggregate with `createOnly` properties — but it is now
+caught at compile time instead of failing silently at runtime.
 
 ### The compatibility window for the deprecated `readonly` alias
 
