@@ -1,9 +1,10 @@
 ---
 id: T-77
 title: Una propiedad readOnly con isI18n embebida rompe create y update
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-13 23:33'
+updated_date: '2026-09-14 21:11'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -15,7 +16,7 @@ references:
   - T-27
 priority: medium
 type: bug
-ordinal: 73000
+ordinal: 1000
 ---
 
 ## Description

@@ -4,7 +4,7 @@ title: 'Desde el Sheet, un modulo nuevo no puede conservar createOnly'
 status: To Do
 assignee: []
 created_date: '2026-09-14 10:06'
-updated_date: '2026-09-14 11:16'
+updated_date: '2026-09-14 21:11'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -16,7 +16,7 @@ references:
   - T-27
 priority: low
 type: bug
-ordinal: 72500
+ordinal: 36500
 ---
 
 ## Description
