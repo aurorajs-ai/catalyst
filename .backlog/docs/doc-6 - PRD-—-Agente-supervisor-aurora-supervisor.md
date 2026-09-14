@@ -102,13 +102,48 @@ Cuatro fases, cuatro despliegues en momentos distintos. **Cada tarea pertenece a
 
 ## 5. Regla de decisión headless / supervisada
 
-*Se redacta al cerrar la fase 0, a partir de los registros de §6.* Cada cláusula citará al menos un registro. Cláusulas ya fijadas por hechos, no por datos:
+Redactada al cerrar la fase 0, el 2026-09-14. **La regla sale de los permisos, no de una agregación.** La premisa inicial era derivarla de los registros; no se sostuvo, y el motivo está en los propios registros. De las seis tareas con `Modo: supervisada`, tres dan una razón de PERMISOS — «toca `.claude/`, que ningún carril del despachador puede escribir» (T-67), «edita el tablero, que solo vive en el checkout principal y ningún slot puede escribir» (T-69), «el entregable vive bajo `.backlog/docs/`, prefijo de `SLOT_EXECUTED_PATHS`» (T-70). Una da una razón de preferencia (T-68, §5.3) y dos no dan ninguna (T-27 y T-65, con el bloque de repliegue). **Ninguna de las seis justifica su modo por historial de ejecución.**
 
-- **Toca otro repositorio ⇒ supervisada.** El despachador solo trabaja en aurora-catalyst.
-- **Toca `.claude/` ⇒ supervisada.** Ninguna regla de los carriles concede escritura ahí (medido: `dontAsk` bloquea la edición).
-- **`tier:complex` ⇒ `lane:frontier`** siempre, por la taxonomía de la skill.
+El modo es, por tanto, **determinista**: se lee de lo que cada carril concede (`scripts/backlog/lanes.json`, `scripts/backlog/lanes/*.settings.json`) y de lo que las guardas y el cierre rechazan (`scripts/backlog/guards.ts`, `scripts/backlog/close.ts`). Los registros no producen la regla; la **contrastan**, y ahí es donde aparecen los hallazgos.
 
-Lo que la fase 0 debe responder: qué señales del registro predicen un cierre headless sin intervención correctiva, y cuáles predicen rondas de corrección o `Blocked` evitables.
+### 5.1 La regla
+
+Se lee de arriba abajo. **La primera cláusula que case decide**, y el resto no se evalúa.
+
+| # | Cláusula | El permiso que la produce | Registros que la confirman |
+| --- | --- | --- | --- |
+| R1 | Toca otro repositorio ⇒ **supervisada** | Un slot es un worktree de aurora-catalyst (`slotsRoot` en `lanes.json`). El despachador no tiene otro árbol donde trabajar | Ninguno todavía: las tareas de `aurora-supervisor` son de las fases 1 a 3 y aún no existen |
+| R2 | Toca una ruta de `SLOT_EXECUTED_PATHS` ⇒ **supervisada** | `guards.ts`: guarda 1c en cola y `close.ts` contra el diff real, en AMBOS carriles. Cubre `.backlog/`, `.husky/`, `package.json`, `pnpm-lock.yaml`, `node_modules/`, `scripts/packager/`, `scripts/harness-rules/`, `.claude/settings*.json`, `.claude/hooks/`, `.claude/scripts/` | T-69 y T-70: `Resultado del intento 1: Blocked (slot-executed-path)` en ambos bloques. Ningún registro la contradice |
+| R3 | Toca un `CLAUDE.md`, a cualquier profundidad ⇒ **supervisada** | `SLOT_EXECUTED_BASENAMES` en `guards.ts`; guarda 1c y cierre, ambos carriles, sin distinguir mayúsculas | Sin registro: T-52 lo pagó antes de que existiera el bloque. Su incidente es el comentario citado en el §7, modo P2 |
+| R4 | Toca cualquier ruta con un segmento `.claude` ⇒ **supervisada** | `--permission-mode dontAsk` deniega Edit/Write sobre esas rutas en ambos carriles, bajo toda forma de regla probada; `CLAUDE_DIR_SEGMENTS` (guarda 1d) solo ahorra el intento | T-67 la enuncia literalmente en su campo `Modo`. T-41 y T-42 la confirman por el lado caro: fueron `headless`, y sus dos bloques llevan `Blocked (needs-guidance)` |
+| R5 | Necesita borrar un fichero ⇒ **supervisada** | Ningún carril concede borrado: no hay herramienta de borrado, y `dontAsk` deniega `rm`, `git rm` y `find -delete` por falta de regla | T-74: `Blocked (needs-guidance)`, `2 — tipo: otra`. Dos intentos lo confirmaron por separado |
+| R6 | Necesita crear una tarea de primer nivel en el tablero ⇒ **supervisada** | `worker-edit.ts --subtask` solo crea bajo la propia tarea del worker, y rechaza `--parent`; `backlog task create` y los MCP de escritura están denegados | T-11: `Blocked (needs-guidance)`, `2 — tipo: respuesta a Blocked` |
+| R7 | Necesita un comando que su carril no concede ⇒ **supervisada**, o amplía el carril ANTES de encolar | Las listas `permissions.allow` de ambos carriles son enumeraciones cerradas de prefijos. Lo que no está, `dontAsk` lo deniega | T-54: `Blocked (needs-guidance)`; su AC #3 exigía `test:e2e`, que ningún carril concede. T-46 agotó sus tres intentos por lo mismo (sin bloque: se archivó antes del convenio; incidente en el §7, modo P5) |
+| R8 | Toca la superficie de seguridad ⇒ **supervisada** | **Solo el carril local está protegido.** `checkSecurityPathOnLocal` exige `task.lane === 'local'`, y `forbiddenPathsFor(FRONTIER)` devuelve solo `SLOT_EXECUTED_PATHS`, que no contiene ninguna ruta de seguridad. En frontier nada mira `o-auth/`, `iam/`, `.guard.ts`, `@auth`, `sops` ni `.env` | Ninguno, y ese es el problema: el hueco no se ha ejercido nunca. Ver §5.3 |
+| R9 | `tier:complex` ⇒ `lane:frontier`; `lane:local` solo acepta `tier:minor` | Taxonomía de la skill, aplicada por las guardas 1 y 2 | El censo lo confirma: las dos únicas tareas `lane:local` con bloque son T-13 y T-40, ambas `tier:minor` |
+| R10 | Nada de lo anterior ⇒ **headless** | — | 30 de los 36 bloques son `headless`, y 14 de ellos cerraron con `0 — tipo: ninguna` |
+
+### 5.2 ¿Compensa despachar?
+
+Pregunta distinta de la anterior, y la única que los permisos NO responden. Se mide con los tres campos de juicio de los 36 bloques.
+
+| Campo | headless (30) | supervisada (6) |
+| --- | --- | --- |
+| **Intervenciones humanas** | Suma 26 sobre 30 tareas. **16 de 30 necesitaron al menos una**; 14 cerraron con `0 — tipo: ninguna`. Ninguna es `desconocido` | 4 conocidas, todas de valor 1; 2 `desconocido` (T-27, T-65) |
+| **Rondas de corrección** | **24 de 30 son `desconocido`.** De las 6 conocidas, la suma es 4 (T-15=1, T-4=1, T-4.1=0, T-41=1, T-73=0, T-9=1) | 4 conocidas, suma 3 (T-67=1 humano, T-68=2 code-review, T-69=0, T-70=0); 2 `desconocido` |
+| **Arreglos posteriores al merge** | 5 de 30 tienen una PR que los corrige (T-15 → #136, T-30 → #152, T-49 → #181, T-54 → #169, T-78 → #187) | 2 de 6 (T-68 → #189, T-70 → #198) |
+
+**Respuesta, con su límite.** Despachar sale a cuenta en más de la mitad de los casos: 14 de 30 tareas headless llegaron a `Done` sin que nadie tocara el tablero. Pero el coste no es despreciable — las otras 16 consumieron 26 intervenciones entre todas, y una de cada seis necesitó una PR posterior que la corrigiera.
+
+Lo que **no** se puede responder hoy: si esas intervenciones eran evitables. `Rondas de corrección` está `desconocido` en el 80 % de los bloques headless, porque el carril frontier no escribe `review.md` y el llenado retroactivo de T-69 no encontró veredicto de revisor en los comentarios. El campo existe y está vacío, que no es lo mismo que valer cero. Hasta que el cierre lo rellene por sí mismo, la pregunta «¿la intervención fue culpa de la tarea o del harness?» se responde leyendo el comentario, no contando.
+
+### 5.3 Lo que los registros contradicen
+
+Tres hallazgos. Los tres valen más que las cláusulas que confirman.
+
+1. **R8 no la confirma ningún registro, y no por suerte.** La guarda de superficie de seguridad ata solo al carril local (`checkSecurityPathOnLocal` exige `lane === 'local'`), y el cierre de frontier no reverifica ninguna ruta de seguridad. Una tarea `lane:frontier` puede escribir `backend/.env`, un guard o `cliter/o-auth/` sin que ninguna guarda ni el cierre lo miren. Los denegados de usuario `Edit(.env)` y `Edit(.env.*)` están anclados a la raíz y no cubren `backend/.env`. Nunca ha ocurrido, así que no hay incidente; por eso la cláusula se escribe desde el permiso ausente y no desde un registro, y por eso el hueco entra aquí y no en el tablero.
+2. **T-68 fue supervisada sin razón mecánica.** Su campo `Modo` dice «el usuario la trabajó en sesión interactiva («trabajamos la task 68»)». Por permisos era despachable. Es el único registro donde el modo lo decidió una preferencia y no una regla, y conviene que siga siendo excepción declarada: la regla predice `headless`, el registro dice `supervisada`, y ambas cosas son ciertas.
+3. **Dos registros no pueden contrastar nada.** T-27 y T-65 llevan el bloque de repliegue del reconciliador (`Modo: supervisada — desconocido`), porque nadie escribió el suyo antes del merge. Son las dos únicas `tier:complex` con bloque, así que el tier peor cubierto es justo el que menos dice. No se rellenan a posteriori: `desconocido` es el dato honesto.
 
 ## 6. Bloque de cierre «Registro de ejecución»
 
@@ -228,3 +263,68 @@ Tres lecturas, cada una apoyada en las cifras de arriba.
 | 2026-09-13 | Cuatro fases, cuatro despliegues; un PRD, un milestone por fase creado al arrancarla |
 | 2026-09-13 | Repositorio hermano `aurora-supervisor` |
 | 2026-09-13 | Programación al nivel del SO (launchd → script → `claude -p`), lanzador por SO y lógica en script |
+| 2026-09-14 | La regla de modo se deriva de los permisos de cada carril, no de agregar cierres pasados (§5) |
+| 2026-09-14 | El enum de los ocho campos del bloque no se amplía; los casos que no encajan se documentan fuera (§11) |
+
+## 10. Comprobación del criterio de salida de la fase 0
+
+Medido el 2026-09-14, sobre 94 ficheros de tarea (`.backlog/tasks/`, `.backlog/archive/tasks/`, `.backlog/completed/`).
+
+| Punto | Enunciado | Resultado | Cifras y rutas |
+| --- | --- | --- | --- |
+| (a) | Toda tarea cerrada desde el inicio de la fase lleva el bloque completo | **Cumplido, con un límite** | La fase arrancó el 2026-09-13 20:04 (creación de `doc-6`). 39 tareas tienen su última edición dentro de la ventana; 36 llevan bloque completo, y las tres restantes no están cerradas: T-71 (`In Progress`, esta tarea), T-81 y T-82 (`To Do`). Las dos `Done` sin bloque más recientes, T-22 y T-28, cerraron a las 18:31 y 18:27 del 2026-09-13, ANTES del arranque. **Límite:** no existe sello de transición de estado, así que la medida usa `updated_date`, que acota por arriba la fecha de cierre — sobreincluye, nunca subincluye |
+| (b) | Al menos 30 tareas con bloque completo, con al menos 3 por tier y ambos carriles representados | **Cumplido** | 36 bloques, los 36 completos (ocho campos, en orden, sin envolver). Por tier: `minor` 10, `medium` 23, `complex` 3. Por carril: `frontier` 34, `local` 2 (T-13, T-40). La cifra de 30 la fijó la persona el 2026-09-14 y no se ha tocado |
+| (c) | La regla de decisión de §5 está escrita y cada cláusula cita al menos un registro | **Cumplido, con tres excepciones declaradas** | §5.1, diez cláusulas. Siete citan registro. R1, R3 y R8 no tienen ninguno y lo dicen: R1 porque sus tareas son de fases posteriores, R3 porque T-52 cerró antes del convenio (su incidente está en el §7, modo P2), y R8 porque el hueco no se ha ejercido nunca — el hallazgo de §5.3 |
+| (d) | El inventario de §7 tiene cada modo de fallo con incidente y con su cobertura o su pieza pendiente | **Cumplido** | §7, 23 modos: 15 `proceso`, 5 `entorno`, 3 `idoneidad`. Cada uno con ruta de incidente y columna de cobertura; §7.5 reúne las 8 piezas pendientes con su incidente. Entregado por T-70 (PR #198) |
+
+**Veredicto: la fase 0 cumple su criterio de salida.** El punto (c) lo cumple nombrando lo que no puede citar, que es la forma honesta de cumplirlo: una cláusula sin registro es una cláusula cuyo hueco nadie ha pagado todavía.
+
+**Un dato que el criterio no pide y conviene mirar.** `complex` está justo en el suelo, con 3, y dos de esos tres (T-27, T-65) llevan el bloque de repliegue del reconciliador, con casi todo `desconocido`. El tier con menos cobertura es el que la fase 2 deja en manos de la persona y la fase 3 entrega al supervisor.
+
+## 11. Casos fuera de enumeración: resolución
+
+La lista la dejó T-69 en sus notas al rellenar los bloques retroactivos, y T-70 le añadió uno. **Ninguna enumeración se amplía en este PRD**; lo que sigue es, para cada caso, o el motivo por el que se descarta, o la propuesta de cambio del contrato de la sección 12 de `catalyst-backlog`, que la persona decide aparte.
+
+| Caso | Tareas | Resolución |
+| --- | --- | --- |
+| `Intervenciones humanas`: varios tipos reales colapsados en un tipo dominante | T-4, T-11, T-15, T-40, T-45, T-54, T-74, T-78 | **Se descarta.** Lo que agrega es el NÚMERO, y el número es exacto; el tipo es una etiqueta gruesa y el detalle ya vive en las notas. Admitir varios tipos por línea rompería el parser de una línea sin añadir nada contable |
+| `Arreglos posteriores al merge`: menciones que no llegan al listón de «arreglo» | T-40 → #148, T-41 → #129, T-54 → #169, T-73 → #181, T-74 → #186 | **Se descarta como caso, se propone como definición.** El listón que T-69 aplicó funciona: una PR posterior cuenta solo si corrige algo que la tarea entregó, nunca si la usa de referencia o de medición. No es un hueco del enum, es una definición que hoy vive en las notas de una tarea. *Propuesta:* subir esa frase al contrato de la sección 12, para que el siguiente que lo escriba aplique el mismo listón |
+| `Rondas de corrección`: `/security-review` no está en el enum de revisor | T-9 | **Se propone ampliar el enum** a `code-review \| judgment-day \| security-review \| supervisor \| humano \| ninguno`. Es una puerta real del harness (sección «Security gate» del `CLAUDE.md` raíz), produjo una ronda real en T-9, y meterla en `code-review` falsearía quién revisó. Es el único caso de la lista que pide tocar una enumeración |
+| `Resultado del intento 1`: causa con nombre engañoso | T-13 | **Se descarta: ya está cerrado.** T-83 arregló el clasificador que nombraba `success` la causa de un fallo. Queda un residuo de datos: el bloque de T-13 sigue diciendo `Blocked (success)`. Repararlo es una edición de una línea que la persona puede hacer cuando quiera; no se toca aquí porque el alcance de una tarea cerrada está congelado |
+| `Fallos de entorno`: un fallo que no cabe en `cuota \| LM Studio \| red \| ninguno` | T-70 | **Se descarta, y se propone una aclaración.** El campo mide el entorno DEL INTENTO DESPACHADO. El de T-70 nunca corrió — la guarda lo paró en cola — así que `ninguno` era cierto, y el fallo de sandbox de la sesión interactiva no le corresponde. *Propuesta:* que el contrato diga «del intento despachado» de forma explícita, para que el siguiente no dude |
+| `Tiempo de ciclo`: una supervisada nunca pasa por `Queued` | las 6 supervisadas | **Se descarta el campo para ese modo, no el dato.** El campo mide `Queued → Done`, y una supervisada va de `To Do` a `In Progress`: por construcción es `desconocido`, y así aparece en 5 de los 6 bloques (T-69 es la excepción, porque sí pasó por `Queued` antes de bloquearse). *Propuesta:* que el contrato diga que en modo supervisada el campo no aplica, y que al comparar los dos modos se excluya — nunca contar `desconocido` como cero ni como peor |
+
+## 12. Propuesta para la fase 1 — a revisión de la persona
+
+Redactada, no creada. **Aquí no se crea el milestone ni ninguna tarea**: la descomposición y el criterio de salida son decisión de la persona, y esta sección existe para que los lea antes de decidir.
+
+### 12.1 Descomposición propuesta
+
+Siete piezas. Todas tocan `aurora-supervisor`, así que todas son **supervisadas** por la cláusula R1 de §5.
+
+| # | Pieza | Por qué va antes o después |
+| --- | --- | --- |
+| 1 | Crear el repositorio `aurora-supervisor` con su `AGENTS.md` y el `CLAUDE.md` generado de él | Todo lo demás vive dentro. Es la única pieza que no depende de ninguna otra |
+| 2 | El script de arranque: `claude -p --model claude-fable-5-1`, con su fichero de settings propio | Depende de 1. Cierra el «pendiente de medir» de §3.1: que `claude -p` acepte ese modelo, leído del evento `init` |
+| 3 | La plantilla de launchd, con el mismo patrón que `dev.aurora.backlog-dispatch.plist` | Depende de 2: el timer arranca el script, no al revés |
+| 4 | El recorrido del tablero: leer tareas y PRs por MCP y por `gh`, sin escribir nada | Depende de 1. Es la primera pieza que produce algo observable |
+| 5 | La revisión de conformidad: `Mi revisión` en la tarea y en la PR (`gh pr review --comment`) | Depende de 4. Es el entregable central de la fase |
+| 6 | El diálogo con Opus 5: ventana Ghostty, `Yo → Claude` y `Claude → Yo` en la tarea | Depende de 4. Separable de 5, y la única pieza con parte visual |
+| 7 | `EXECUTION-MEMORY.md`: qué recuerda el supervisor entre ejecuciones | Depende de 5 y 6, porque recuerda lo que ellas producen |
+
+Dos avisos para quien decida:
+
+- **La pieza 5 es la que puede crecer.** «Conformidad» significa comparar una PR con los criterios de su tarea, y ese juicio es el producto de la fase entera. Si al descomponerla aparece más de un diseño razonable, es candidata a `path:sdd`; el resto son `path:direct`.
+- **Ninguna pieza toca aurora-catalyst.** Si una lo necesita, no pertenece a la fase 1: es una tarea de harness de este repositorio, con su propio incidente.
+
+### 12.2 Criterio de salida propuesto
+
+El PRD dejó la forma esperada: «N PRs consecutivas en las que la revisión del supervisor y la de la persona coinciden en el veredicto, y ninguna discrepancia es un falso "conforme"». Se propone concretarla así:
+
+- **N = 10 PRs consecutivas.** Del mismo orden que las 36 tareas que la fase 0 necesitó para ser creíble, y alcanzable en pocas semanas al ritmo actual del tablero.
+- **Coincidir** significa el mismo veredicto sobre cada criterio de aceptación, no solo sobre la PR entera. Una PR con cuatro criterios da cuatro comparaciones.
+- **Un falso «conforme» rompe la cuenta y la reinicia.** Un falso «no conforme» la interrumpe pero no la reinicia: sobra cautela, y es el error barato.
+- **Se mide en `EXECUTION-MEMORY.md`**, una línea por PR, con el veredicto de cada uno y la discrepancia si la hubo.
+- **La cifra se fija ANTES de arrancar la fase y no se ajusta después para llegar**, igual que hizo la fase 0 con sus 30.
+
+Lo que la fase 1 debe medir y la fase 0 no pudo: **si el supervisor rellena los tres campos de juicio mejor que el repliegue del reconciliador.** Hoy `Rondas de corrección` está `desconocido` en el 80 % de los bloques headless (§5.2). Si tras la fase 1 sigue igual, el bloque no está midiendo el coste humano, y la decisión de la fase 2 se tomaría a ciegas.
