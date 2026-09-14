@@ -168,7 +168,7 @@ All in `packages/core-back/src/modules/type-handlers/decorators/decorators.spec.
 
 Runner: `pnpm cli:test`.
 
-- [ ] 4.1 Red — rewrite `packages/cli/test/codegen/backend/create-only-update-handler-decorator.test.ts`
+- [x] 4.1 Red — rewrite `packages/cli/test/codegen/backend/create-only-update-handler-decorator.test.ts`
       to pin the NEW shape, never delete it. Its header comment documents the array/object
       distinction as the suite's purpose and must be rewritten to state the new one. New expectations:
       update-by-id and bulk update emit `operation: 'update'`; create and create-many emit
@@ -176,13 +176,22 @@ Runner: `pnpm cli:test`.
       `@ApplySchema(<Aggregate>FieldSchema)` in array form; and the emitted decorator is IDENTICAL for
       an aggregate that declares `createOnly` and one that does not (the assertion that pins the gate's
       removal). Verify the suite fails before the templates change.
-- [ ] 4.2 Red — rewrite the array-form cases of
+      **Result:** rewritten (header + 3 describe blocks: per-operation assertions, gate-removal
+      identity check, array-form absence). Run against the pre-change templates:
+      `pnpm --dir packages/cli exec mocha --forbid-only test/codegen/backend/create-only-update-handler-decorator.test.ts test/codegen/backend/payload-first-auth-arg-order.test.ts`
+      → 71 passing, 21 failing, all 21 in the assertions pinning the new object-form shape.
+- [x] 4.2 Red — rewrite the array-form cases of
       `packages/cli/test/codegen/backend/payload-first-auth-arg-order.test.ts`: the file header at
       `:11`, the case at `:330` (`@ApplySchema present in ARRAY form`, which asserts
       `not.include('@ApplySchema({')` — now exactly backwards) and the case at `:337`
       (`NO payloadIndex emitted`, which stays true and stays). Keep the payload-first assertions
       untouched: this suite's subject is argument ORDER, and only its decorator-shape cases change.
-- [ ] 4.3 Green — the five write `.eta` templates emit the object form with an explicit operation:
+      **Result:** header rewritten; the array-form case at `:330` inverted to assert the object form
+      and `not.include` the array form; the `payloadIndex` case kept unchanged. Also found and fixed a
+      third array-form assertion outside the 1.4 loop, in the "task 3 adaptation" describe block
+      (create handler render check) — not named in this task's line numbers but the same suite,
+      same defect class; included in the same red/green cycle.
+- [x] 4.3 Green — the five write `.eta` templates emit the object form with an explicit operation:
       `create/…-create-__module_name__.handler.ts.eta:65` and
       `create/…-create-__module_names__.handler.ts.eta:52` → `operation: 'create'`;
       `update/…-update-__module_name__-by-id.handler.ts.eta:59-62` and
@@ -190,23 +199,57 @@ Runner: `pnpm cli:test`.
       `it.filters.hasCreateOnlyProperties(...)` conditional and its second branch;
       `upsert/…-upsert-__module_name__.handler.ts.eta:51` → `operation: 'update'` (design.md D3).
       Emit NO `payloadIndex` in any branch. Verify `pnpm cli:test` is green.
-- [ ] 4.4 Mutation check on 4.1 — set the update-by-id template back to `operation: 'create'` and
+      **Result:** all five templates edited as specified; the update-by-id and bulk-update
+      `if/else` branches collapsed to one unconditional `@ApplySchema({ schema, operation: 'update' })`
+      line. `pnpm --dir packages/cli exec mocha --forbid-only` on the two suites → 92 passing, 0
+      failing. Full `pnpm cli:test` (mocha + lint) → 2786 passing, 0 failing, 0 lint errors (73
+      pre-existing warnings, none new).
+- [x] 4.4 Mutation check on 4.1 — set the update-by-id template back to `operation: 'create'` and
       confirm the suite goes RED; restore and confirm green. Do the same for the upsert template.
       Record both observed outcomes.
-- [ ] 4.5 Keep `hasCreateOnlyProperties` in `property-filters.ts` and correct ONLY its doc comment
+      **Result:** update-by-id → `operation: 'create'`: 90 passing, 2 failing (the update-by-id
+      per-operation assertion and the gate-removal identity check). Restored to `'update'`: 92
+      passing, 0 failing. Upsert → `operation: 'create'`: 90 passing, 2 failing (same two assertion
+      classes for upsert). Restored to `'update'`: 92 passing, 0 failing. Neither test is tautological.
+- [x] 4.5 Keep `hasCreateOnlyProperties` in `property-filters.ts` and correct ONLY its doc comment
       (`:113-122`), which today says the predicate "drives whether the generated update-by-id and bulk
       update handlers emit the object-form `@ApplySchema`" — a use that no longer exists. State what it
       drives now: the two FRONTEND form templates' edit-mode locking. Verify its two remaining callers
       still resolve: `grep -rn hasCreateOnlyProperties packages/cli/src` returns the definition plus
       exactly the two frontend `.eta` files.
-- [ ] 4.6 Bump the `@aurorajs.dev/core-back` range in
+      **Result:** doc comment rewritten to state the predicate no longer drives any backend decorator
+      emission and names its two remaining callers. `grep -rn hasCreateOnlyProperties packages/cli/src`
+      → definition (`property-filters.ts:125`) plus exactly
+      `frontend/.../__module_name__-form-embed.component.ts.eta:204` and
+      `frontend/.../__module_name__-form.component.ts.eta:211`.
+- [x] 4.6 Bump the `@aurorajs.dev/core-back` range in
       `packages/cli/src/templates/backend/application/package.json` (today `^2.6.0`) to the MAJOR this
       change produces. Without it a `3.0.0` never reaches a scaffolded app and every newly generated
       project emits handlers its pinned core-back cannot compile. Verify by reading the file.
-- [ ] 4.7 `pnpm cli:build`. The global `catalyst` binary is a symlink to `packages/cli` and runs
+      **Correction to the task's premise:** the file's range today was measured as `^2.5.0`, not
+      `^2.6.0` (`packages/core-back/package.json`'s own `"version"` is `2.6.0`, but nothing had bumped
+      the scaffold's dependency range to match — the two numbers were already different before this
+      change). Bumped to `^3.0.0`. **Finding beyond the task's literal scope:** this file is packager
+      MIRROR OUTPUT of `scripts/packager/backend/application.mjs`'s `editPackageJson()`, which
+      hardcodes the same value (`^2.5.0`) with a version-floor rationale comment. Hand-editing only the
+      emitted file, per the task's literal instruction, would leave a landmine: the next full
+      `node scripts/packager/backend/application.mjs` run (not part of this change's task list — group
+      6 runs only the iam/o-auth/hub scripts) would silently revert the bump. Fixed the script too
+      (value + a new dated rationale entry prepended to the existing comment, which is preserved
+      verbatim) so both stay consistent. `scripts/packager/backend/application.mjs` is outside this
+      change's documented Impact list and outside my literal group-4 file list, but inside
+      `scripts/packager/`, which is not on the forbidden-paths list, and leaving it stale reproduces
+      exactly the silent-revert-on-next-run failure mode this change's own design.md warns about
+      elsewhere (BC-scope seed, `.origin` drift). No test pins the literal version string
+      (`grep -rn "2\.5\.0\|2\.6\.0" scripts/packager/`, `scripts/packager/monorepo.test.mjs` — no hit
+      on this value).
+- [x] 4.7 `pnpm cli:build`. The global `catalyst` binary is a symlink to `packages/cli` and runs
       `packages/cli/dist/`, so "dist exists" is NOT "dist is current" — a regen against a stale `dist`
       silently reverts everything group 4 did. Verify the build succeeds and that `dist/templates`
       carries the edited `.eta` files.
+      **Result:** `pnpm cli:build` succeeded (`tsc -b && shx cp -r src/templates dist/`). Verified
+      `dist/templates/codegen/backend/@app/__module_name__/application/{create,update,upsert}/*.eta`
+      and `dist/templates/backend/application/package.json` all carry the edited content.
 
 ## 5. Regenerate `backend/src` — 211 sites, 71 modules, 20 bounded contexts
 

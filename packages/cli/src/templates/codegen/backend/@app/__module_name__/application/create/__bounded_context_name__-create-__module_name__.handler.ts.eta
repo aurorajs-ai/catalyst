@@ -62,7 +62,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
   ) {}
 
   @EmitEvent('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.created')
-  @ApplySchema(<%= it.schema.aggregateName %>FieldSchema)
+  @ApplySchema({ schema: <%= it.schema.aggregateName %>FieldSchema, operation: 'create' })
   async main(
     payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input,
     <% if (it.schema.hasTenant) { -%>
