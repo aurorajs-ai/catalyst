@@ -475,6 +475,23 @@ export function realGh(repoRoot: string, run: GhRunner = defaultGhRunner) {
       }
     },
     /**
+     * T-68: the branch's PR number, or `null` on the same fail-closed conditions `prState` reads
+     * (no PR, `gh` unavailable/unauthenticated) — see `MaintenanceGh.prNumber`'s own JSDoc for who
+     * reads this and why.
+     */
+    prNumber: (branch: string): number | null => {
+      try {
+        const output = run('gh', ['pr', 'view', branch, '--json', 'number'], {
+          cwd: repoRoot,
+          env: ghEnv(),
+        });
+        const parsed = JSON.parse(output) as { number?: number };
+        return typeof parsed.number === 'number' ? parsed.number : null;
+      } catch {
+        return null;
+      }
+    },
+    /**
      * T-8 defect 1's tri-state answer — see `MaintenanceGh.mergedState`'s own JSDoc for why this
      * cannot reuse `isPrMerged`'s boolean or `prState`'s `string | null` for the decision.
      *

@@ -3728,16 +3728,52 @@ describe('buildExecutionRecordBlock', () => {
     assert.match(block, /\*\*Tiempo de ciclo:\*\* desconocido/);
   });
 
-  it('no attempt at all: the attempt-derived fields and the source all read "desconocido"/"sin evidencia"', () => {
+  // ── T-68 latest: `attempts === 0` means the task was never dispatched at all — the dispatcher's
+  // Worktree Gate forces even a SUPERVISADA (interactive) session onto a `task/T-nn` branch, so
+  // step 3 closes it out exactly like a headless one the instant its PR merges. That absence of any
+  // attempt is itself a measurement, not a headless task with zero attempts. ────────────────────
+
+  it('never dispatched (attempts: 0) with a known PR number: supervisada, desconocido interventions, PR as Fuente', () => {
     const block = buildExecutionRecordBlock({
       lane: LANE.FRONTIER,
       attempts: 0,
       attemptOutcomes: [],
       reviewVerdicts: [],
       sourcePath: null,
+      prNumber: 188,
     });
+    assert.match(block, /\*\*Modo:\*\* supervisada — desconocido/);
     assert.match(block, /\*\*Resultado del intento 1:\*\* desconocido/);
     assert.match(block, /\*\*Rondas de corrección:\*\* desconocido — revisor: desconocido/);
+    assert.match(block, /\*\*Intervenciones humanas:\*\* desconocido — tipo: desconocido/);
+    assert.match(block, /\*\*Fuente:\*\* PR #188/);
+  });
+
+  it('never dispatched, PR confirmed to exist but its number could not be read: Fuente reads desconocido, never sin evidencia', () => {
+    const block = buildExecutionRecordBlock({
+      lane: LANE.FRONTIER,
+      attempts: 0,
+      attemptOutcomes: [],
+      reviewVerdicts: [],
+      sourcePath: null,
+      prNumber: 'read-failed',
+    });
+    assert.match(block, /\*\*Fuente:\*\* desconocido/);
+  });
+
+  it('never dispatched, no PR at all: the attempt-derived fields and the source all read "desconocido"/"sin evidencia"', () => {
+    const block = buildExecutionRecordBlock({
+      lane: LANE.FRONTIER,
+      attempts: 0,
+      attemptOutcomes: [],
+      reviewVerdicts: [],
+      sourcePath: null,
+      prNumber: null,
+    });
+    assert.match(block, /\*\*Modo:\*\* supervisada — desconocido/);
+    assert.match(block, /\*\*Resultado del intento 1:\*\* desconocido/);
+    assert.match(block, /\*\*Rondas de corrección:\*\* desconocido — revisor: desconocido/);
+    assert.match(block, /\*\*Intervenciones humanas:\*\* desconocido — tipo: desconocido/);
     assert.match(block, /\*\*Fuente:\*\* sin evidencia/);
   });
 
