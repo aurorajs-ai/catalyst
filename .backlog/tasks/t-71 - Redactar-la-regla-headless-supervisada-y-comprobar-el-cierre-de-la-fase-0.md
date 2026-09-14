@@ -4,7 +4,7 @@ title: Redactar la regla headless/supervisada y comprobar el cierre de la fase 0
 status: To Do
 assignee: []
 created_date: '2026-09-13 20:06'
-updated_date: '2026-09-14 08:16'
+updated_date: '2026-09-14 12:35'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -19,7 +19,7 @@ documentation:
   - .backlog/docs/doc-6 - PRD-—-Agente-supervisor-aurora-supervisor.md
 priority: medium
 type: docs
-ordinal: 70000
+ordinal: 36000
 ---
 
 ## Description
@@ -35,12 +35,9 @@ La segunda pregunta, que los registros SÍ responden y los permisos no: ¿compen
 
 Hecho cuando: el §5 del PRD contiene la regla derivada de los permisos, contrastada contra los registros de T-69, y el criterio de salida de la fase 0 está comprobado punto por punto.
 
-Modo: supervisada. Análisis de los registros y escritura en el PRD; la propuesta del milestone de la fase 1 se presenta a la persona, no se crea.
+Modo: supervisada, y no es opcional. El entregable se escribe en `.backlog/docs/`, prefijo de la lista dura `SLOT_EXECUTED_PATHS` (`scripts/backlog/guards.ts`): declararlo en `Files to touch:` bloquea la tarea en la cola (guarda 1c, `slot-executed-path`), y el cierre lo rechaza en ambos carriles. Por eso esta tarea no lleva esa línea: no es despachable. Es el modo P2 del inventario del §7, que T-69 y T-70 ya pagaron. La propuesta del milestone de la fase 1 se presenta a la persona, no se crea.
 
 Test command: pnpm test:backlog
-
-Files to touch:
-- .backlog/docs/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

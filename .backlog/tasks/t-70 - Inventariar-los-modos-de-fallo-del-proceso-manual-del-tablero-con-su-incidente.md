@@ -1,10 +1,10 @@
 ---
 id: T-70
 title: Inventariar los modos de fallo del proceso manual del tablero con su incidente
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-13 20:06'
-updated_date: '2026-09-14 12:23'
+updated_date: '2026-09-14 12:33'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -103,5 +103,10 @@ Bloqueado: la tarea declara ".backlog/docs/", que alcanza ficheros que se ejecut
 created: 2026-09-14 12:00
 ---
 Respondido: el bloqueo es correcto. `.backlog/` está en SLOT_EXECUTED_PATHS (scripts/backlog/guards.ts:146), así que la guarda 1c rechaza la declaración en cola. Aquí no queda resto despachable — todo el entregable vive en .backlog/docs/ — de modo que la tarea se trabaja entera en sesión interactiva. Retirada la línea 'Files to touch:' y anotado el motivo en la descripción.
+---
+
+created: 2026-09-14 12:33
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
