@@ -114,10 +114,13 @@ export const hasEnumProperties = (props: Property[]): boolean =>
 
 /**
  * Whether the aggregate declares at least one `createOnly: true` property
- * (add-create-only-property-semantics). Drives whether the generated
- * update-by-id and bulk update handlers emit the object-form `@ApplySchema`
- * with `operation: 'update'` instead of the array form — the runtime cannot
- * otherwise tell an update from a create (design D3/D4).
+ * (add-create-only-property-semantics). Every write handler now declares its
+ * `@ApplySchema` operation unconditionally (mandatory-schema-decorator-operation),
+ * so this predicate no longer drives any backend decorator emission. Its two
+ * remaining callers are the frontend form templates
+ * (`__module_name__-form.component.ts.eta`, `__module_name__-form-embed.component.ts.eta`),
+ * which use it to decide which controls to lock in `edit` mode — a genuinely
+ * conditional question about the aggregate's own properties.
  */
 export const hasCreateOnlyProperties = (props: Property[]): boolean =>
   Boolean(props?.some((p) => isCreateOnly(p)));
