@@ -1,10 +1,10 @@
 ---
 id: T-83
 title: El clasificador del stream nombra «success» como causa de un intento fallido
-status: Blocked
+status: Queued
 assignee: []
 created_date: '2026-09-14 11:16'
-updated_date: '2026-09-14 11:23'
+updated_date: '2026-09-14 11:29'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -63,5 +63,10 @@ Rama: task/T-83
 Log: .backlog/.dispatch/T-83/intento-1/run.log
 Rutas de la lista blanda tocadas por el intento (requieren lectura humana): scripts/backlog/close.test.ts, scripts/backlog/render.test.ts, scripts/backlog/render.ts
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-14 11:29
+---
+Crash sin causa identificable: el stream termina sin evento result a los 3 minutos; cuota al 88 % en estado allowed, sin timeout (90 min), sin cancelación manual ni evento del sistema. Diff de la lista blanda en task/T-83 leído y correcto (UNNAMED_FAILURE en render.ts, test de render.test.ts reescrito, test del Registro de ejecución en close.test.ts). Falta cubrir el comentario de Blocked (formatBlockComment) para completar el AC #4. Reintento en la misma rama.
 ---
 <!-- COMMENTS:END -->

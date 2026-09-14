@@ -4,7 +4,7 @@ title: Migrar los decoradores multitenant del legacy y emitirlos desde el genera
 status: In Progress
 assignee: []
 created_date: '2026-09-12 11:23'
-updated_date: '2026-09-14 11:12'
+updated_date: '2026-09-14 11:31'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -44,17 +44,17 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Los decoradores TenantConstraint y TenantPolicy (y AccountConstraint/AccountPolicy si el explore decide migrarlos) compilan en Catalyst y tienen tests unitarios propios que fallan si dejan de inyectar el filtro
-- [ ] #2 La rama hasTenant del generador importa los decoradores desde su ruta real y una regeneración de un agregado con hasTenant: true emite resolvers y controllers que compilan
-- [ ] #3 La lista de agregados que activan hasTenant queda medida y escrita, con la columna de tenant de cada uno
-- [ ] #4 catalyst-nestjs-primitives SKILL.md, query-statement.md y el escenario tenant-aware del spec del generador describen lo migrado, sin citar nada que no exista
+- [x] #1 Los decoradores TenantConstraint y TenantPolicy (y AccountConstraint/AccountPolicy si el explore decide migrarlos) compilan en Catalyst y tienen tests unitarios propios que fallan si dejan de inyectar el filtro
+- [x] #2 La rama hasTenant del generador importa los decoradores desde su ruta real y una regeneración de un agregado con hasTenant: true emite resolvers y controllers que compilan
+- [x] #3 La lista de agregados que activan hasTenant queda medida y escrita, con la columna de tenant de cada uno
+- [x] #4 catalyst-nestjs-primitives SKILL.md, query-statement.md y el escenario tenant-aware del spec del generador describen lo migrado, sin citar nada que no exista
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -66,4 +66,18 @@ El criterio de aceptación 3 original (un test e2e o de handler demuestra que, c
 Se cumplió y se retiró. El test backend/test/acceptance/business-partner-portal/partner-contact-tenant-scoping.e2e-spec.ts pasó 14/14 con partner-contact activado, y su sensibilidad se midió quitando la guarda: 2 casos fallan. Vive en el commit b2c6bc081 de task/T-65.
 
 Motivo de la retirada, medido con pnpm db:query: 0 de 3 cuentas con businessPartnerPortal.partnerContact.create tenían el tenant hijo de alguno de los 2 business partners. dTenants solo se escribe al crear o actualizar la cuenta; el recálculo al emitir token cubre dPermissions y no dTenants; hasAddChildTenants no se persiste.
+
+Evidencia de los criterios de aceptación (rama task/T-65):
+
+1. Decoradores y tests propios: packages/core-back/src/domain/decorators/tenant-constraint.decorator.spec.ts y tenant-policy.decorator.spec.ts. pnpm --filter core-back test: 59 suites, 942 tests en verde. Sensibilidad medida por mutación: reintroducir el lodash.merge del legacy hace fallar el caso de la disyunción; quitar la rama requireProperty hace fallar 1 caso.
+
+2. Ruta real del generador: las plantillas importan de @aurorajs.dev/core-back. Grep sobre packages/cli/src/templates: 0 coincidencias de @api/iam/shared y 0 de IamAccountResponse. pnpm cli:test: 2677 en verde, con aserción del especificador emitido. Una regeneración de partner-contact con hasTenant: true compiló: tsc --noEmit --listFiles procesó 58 ficheros del módulo con 0 errores (historial, commit b2c6bc081).
+
+3. Inventario medido: sección Tenant scoping de backend/.claude/skills/catalyst-nestjs-primitives/SKILL.md. Ningún módulo generado corre con hasTenant: true; message/inbox y message/message lo declaran pero no están generados; cinco agregados tienen columna de tenant con hasTenant: false, partner-contact incluido.
+
+4. Documentos: catalyst-nestjs-primitives SKILL.md (tabla catalyst-authored, 5 filas, rutas verificadas en disco), query-statement.md en sus dos copias idénticas vía packager, y el delta spec de backend-module-generator. openspec validate --strict: válido.
+
+Definición de hecho: tests acotados en verde; Prettier sobre los ficheros de la rama dentro de PRETTIER_WORKSPACES en verde (packages/cli no es workspace de Prettier) y hr:lint-barrels sin violaciones blocking.
+
+Puertas pasadas: conformidad en contexto fresco, /security-review (3 vulnerabilidades cerradas), judgment-day en dos rondas con escalada resuelta por decisión humana.
 <!-- SECTION:NOTES:END -->
