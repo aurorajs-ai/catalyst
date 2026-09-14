@@ -482,9 +482,10 @@ generated before this option existed, and of every array-form `@ApplySchema(sche
 `@Sanitize(schema)` call, which never carries the option at all. `@Format` does NOT accept it: the
 read direction knows no operations.
 
-When `sanitizeRecord` finds an entry whose effective `readOnly` value (the canonical key when
-present, otherwise the deprecated `readonly` alias — see the compatibility window below) is `true`
-and whose `name` is **PRESENT** in the payload, it rejects UNCONDITIONALLY, in every operation. When
+When `sanitizeRecord` finds an entry whose effective `readOnly` value — the one spelling present when
+only one is declared, or the STRICTER of the two (`true` if EITHER says `true`) when both are
+declared and disagree; see the compatibility window below — is `true` and whose `name` is
+**PRESENT** in the payload, it rejects UNCONDITIONALLY, in every operation. When
 it finds a `createOnly: true` entry present in the payload, it rejects ONLY when `operation` is
 `'update'` — on `'create'` (or when the operation is omitted) the key is accepted and written,
 identically to an entry with neither flag.
@@ -512,6 +513,14 @@ Rejecting — never silently dropping the key — is deliberate for both flags: 
 the field on the operation where it does not belong (absent from the generated input type, so
 sending it is an unknown-field validation error); silently dropping it on REST would leave REST
 permissive while GraphQL stays strict.
+
+**Known limitation — `operation: 'update'` is set by the generator ONLY on the two handlers it
+emits itself** (update-by-id and bulk update). `update-and-increment` ships a generated SERVICE but
+no generated handler, so any handler driving it is hand-written and outside this wiring — nothing in
+the codegen path can set `operation: 'update'` on it. Left at its default (`'create'`), such a
+handler accepts a `createOnly` key it should reject. If you hand-write an `update-and-increment`
+handler on an aggregate that declares `createOnly` properties, pass `operation: 'update'` yourself
+on its `@ApplySchema`/`@Sanitize` call.
 
 ### The compatibility window for the deprecated `readonly` alias
 
