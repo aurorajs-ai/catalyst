@@ -214,3 +214,29 @@ Because the constraint argument sits at a different positional index in `count` 
 
 - **WHEN** a non-tenant aggregate generates any aggregation resolver or controller
 - **THEN** no `account` parameter, `@CurrentAccount()`, or `@TenantConstraint()` is emitted
+
+### Requirement: Missing @app handlers for sum/max/min are generated
+
+The generator SHALL emit an `@app` Handler for `sum`, `max`, and `min` (which today expose only a service), so each aggregation resolver and controller can inject a Handler exactly as `paginate` does. The handler `main()` SHALL accept the `column`/`field` argument at positional index 0 (so it is stable regardless of `hasTenant`), followed — when the module's `hasTenant` flag is set — by `account: IamAccount` imported from `@api/graphql`, then `queryStatement`, `constraint`, and `handlerMeta`, and SHALL delegate to the existing service passing `column` and the trailing query arguments. Consistent with `count`/`paginate`, the `account` parameter SHALL NOT be forwarded to the service.
+
+The account type is `IamAccount`, never `IamAccountResponse`: the latter is a class of the legacy code base that resolves in no Catalyst project. `IamAccount` carries `dTenants: string[]` non-optionally, so it satisfies the `TenantScopedAccount` contract the decorators declare, and it also carries `dPermissions` and `id`, which hand-written logic inside a generated handler may legitimately need.
+
+#### Scenario: sum handler is generated and delegates to the service
+
+- **WHEN** a non-tenant aggregate that does not exclude `sum` is generated
+- **THEN** `@app/<module>/application/sum/<bc>-sum-<module>.handler.ts` is emitted, injects `<Bc>Sum<Module>Service`, and its `main(column, queryStatement?, constraint?, handlerMeta?)` calls `this.sumService.main(column, queryStatement, constraint, handlerMeta)`
+
+#### Scenario: tenant-aware sum handler accepts account after column
+
+- **WHEN** a `hasTenant` aggregate that does not exclude `sum` is generated
+- **THEN** the handler imports `IamAccount` from `@api/graphql`, its `main()` signature is `main(column, account: IamAccount, queryStatement?, constraint?, handlerMeta?)` with `column` at index 0, and `account` is NOT passed to the service
+
+#### Scenario: no generated handler names the legacy account class
+
+- **WHEN** any aggregation handler is generated for a `hasTenant` aggregate
+- **THEN** the rendered output contains the identifier `IamAccount` and SHALL NOT contain the identifier `IamAccountResponse`
+
+#### Scenario: count handler is reused unchanged
+
+- **WHEN** an aggregate that does not exclude `count` is generated
+- **THEN** the existing `<bc>-count-<module>.handler.ts` is used without modification (no field argument; it already accepts `account` conditionally on `hasTenant`)

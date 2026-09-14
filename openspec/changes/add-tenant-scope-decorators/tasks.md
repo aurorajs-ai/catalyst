@@ -353,40 +353,101 @@
 
 ## 9. Measure and write down the `hasTenant` inventory (→ AC 4)
 
-- [ ] 9.1 Measure, do not recall: enumerate every `*.aurora.yaml` under `cliter/` declaring
+- [x] 9.1 Measure, do not recall: enumerate every `*.aurora.yaml` under `cliter/` declaring
       `hasTenant: true` after this change, and for each one record its bounded context, module, tenant
       property name, declared type, and whether its generated Drizzle column is scalar or array and
       nullable or not. Verify each column claim against the module's
       `infrastructure/drizzle/*.schema.ts`, or record explicitly that the module is not generated into the
       backend.
-- [ ] 9.2 Write the inventory where a reader will find it: the tenant section of
+
+      Measured via `grep -rl "hasTenant: true" cliter/` — exactly 3 modules (confirmed, matching the
+      orchestrator's figures): `business-partner-portal/partner-contact` (`tenantId`, `type: id`,
+      `nullable: false`, Drizzle `uuid('tenant_id').notNull()`, generated), `message/inbox` and
+      `message/message` (both `tenantIds`, `type: array` with `arrayOptions.type: id`, `nullable: true`,
+      neither generated into the backend — `backend/src/@app/message` does not exist). Also measured the
+      "trap" aggregates that carry a tenant column with `hasTenant: false`: `reporting/report`
+      (`tenantId`, nullable, generated), `business-partner-portal/business-partner` and
+      `business-partner-portal/supplier-document` (both `tenantId`, NOT NULL, generated), and
+      `business-partner-portal/partner-address` (`tenantId`, NOT NULL, NOT generated). See the full
+      inventory in `backend/.claude/skills/catalyst-nestjs-primitives/SKILL.md` (task 9.2).
+- [x] 9.2 Write the inventory where a reader will find it: the tenant section of
       `backend/.claude/skills/catalyst-nestjs-primitives/SKILL.md` (phase 10). Verify every row cites a
       path that resolves on disk — a table row pointing at a file that does not exist is the same class of
       defect this whole change is fixing.
 
+      Written under the new "Tenant scoping" section, two tables ("every `hasTenant: true` module" and
+      the "tenant COLUMN vs `hasTenant` SWITCH" trap table). Every cited `*.schema.ts` path and line
+      number verified against the file on disk (see task 10.1's own verification note).
+
 ## 10. Correct the documents that currently lie (→ AC 5)
 
-- [ ] 10.1 `backend/.claude/skills/catalyst-nestjs-primitives/SKILL.md` — move `@TenantPolicy` and
+- [x] 10.1 `backend/.claude/skills/catalyst-nestjs-primitives/SKILL.md` — move `@TenantPolicy` and
       `@TenantConstraint` out of the upstream table (lines 95-96 today) into the catalyst-authored table,
       pointing at `packages/core-back/src/domain/decorators/`, and add the tenant section required by the
       `catalyst-nestjs-primitives` delta spec (arguments, structural account, fail-closed, transport-layer
       boundary, pointer to the `tenant-scope-decorators` capability, plus the phase-9 inventory). Verify by
       checking every source path cited in BOTH tables resolves on disk.
-- [ ] 10.2 `backend/.claude/skills/catalyst-field-schema/references/query-statement.md` — rewrite the
+
+      Also corrected the frontmatter `description` and the Step-0 reuse-first decision tree, which both
+      still listed the two decorators as upstream examples — same drift, different location, so left
+      uncorrected would still mislead a reader who never reaches the tables. Every source path in both
+      tables (and the new tenant section's two inventory tables) verified to resolve on disk, including
+      the four `*.schema.ts` line numbers cited (business-partner-portal-drizzle-partner-contact:22,
+      reporting-drizzle-report:34, business-partner-portal-drizzle-business-partner:20,
+      business-partner-portal-drizzle-supplier-document:26 — all re-`sed -n`'d against the real files
+      after writing, not assumed). The `tenant-scope-decorators` capability spec pointer cites
+      `openspec/specs/tenant-scope-decorators/spec.md`, which does not exist on disk YET (only the delta
+      at `openspec/changes/add-tenant-scope-decorators/specs/tenant-scope-decorators/spec.md` does, pre-
+      archive) — deliberate, matching every other cross-reference in this repo's skills (`catalyst-cli`,
+      `catalyst-query-dsl`, `catalyst-cross-bounded-context-ports`, this same file's own
+      `openspec/specs/aurora-query-dsl/spec.md` reference two lines above it), which all point at the
+      POST-archive main-spec path, not the transient delta path. It resolves once phase 14.3's archive
+      runs; the delta path would instead go stale (moved under `openspec/changes/archive/`).
+- [x] 10.2 `backend/.claude/skills/catalyst-field-schema/references/query-statement.md` — rewrite the
       `queryStatement` vs `constraint` section (line 35 today) to state that the constraint is
       CALLER-supplied on a generated endpoint (`@Args('constraint')`), and that `@TenantConstraint()` is
       what turns it into a server-side scope. Keep the existing statement about the AND merge intact — the
       tenant predicate depends on it. Verify the claim against a real generated resolver before writing it.
-- [ ] 10.3 Apply the IDENTICAL edit to the verbatim copy at
+
+      Verified against `business-partner-portal-paginate-partner-contact-tenant.resolver.ts` (cited
+      already in design.md) which exposes `@Args('constraint') constraint?: QueryStatement`, confirming
+      the constraint is caller-supplied. Kept the existing AND-merge statement about
+      `DrizzleCriteria.mergeQueryConstraintStatement` verbatim.
+- [x] 10.3 Apply the IDENTICAL edit to the verbatim copy at
       `packages/cli/src/templates/backend/application/.claude/skills/catalyst-field-schema/references/query-statement.md`
       and verify with a `diff` that the two files are byte-identical. A generated project that inherits the
       stale copy inherits the false claim.
-- [ ] 10.4 `openspec/specs/backend-module-generator/spec.md` is updated at ARCHIVE time from this change's
+
+      Applied via the packager (`node scripts/packager/backend/application.mjs`), not by hand-editing the
+      mirror — its `.claude/**` glob copies the whole `backend/.claude` tree verbatim, so editing the
+      skill source and re-running it reproduces the identical file. `diff` confirms the two copies are
+      byte-identical after the run; `git diff --stat` on the mirror shows ONLY the two files this task
+      group touched (`query-statement.md` and, from EXTRA ITEM A,
+      `catalyst-handler-composer/references/additional-apis-workflow.md`) changed — the rest of the
+      284-file mirror was already in sync, so the packager introduced no unrelated drift.
+- [x] 10.4 `openspec/specs/backend-module-generator/spec.md` is updated at ARCHIVE time from this change's
       delta spec, not by hand — verify only that the delta at
       `openspec/changes/add-tenant-scope-decorators/specs/backend-module-generator/spec.md` covers every
       tenant-aware scenario that currently describes a bare `@TenantConstraint()` or an
       `IamAccountResponse` parameter type (Requirements around lines 6-90 and 237-254 of the main spec).
-- [ ] 10.5 Because a `SKILL.md` changed, invoke `.claude/skills/catalyst-update-skill-registry/SKILL.md` to
+
+      Verified the two cited ranges: the delta's MODIFIED requirements ("Tenant-aware write endpoints
+      emit payload-first argument order", "Method-level tenant decorators are unaffected by the reorder",
+      "Tenant-aware aggregation endpoints thread the account") do strip the `IamAccountResponse` /
+      bare-`@TenantConstraint()` text from both ranges.
+
+      **Gap found OUTSIDE the cited ranges — read-only, cannot fix from this task's scope.** Main spec
+      lines 191-206, requirement "Missing @app handlers for sum/max/min are generated" (added by the
+      PRIOR change `generator-payload-first-auth-arg-order`, per the main spec's own `Purpose: TBD`
+      line), still reads `account: IamAccountResponse` twice and has NO matching MODIFIED requirement in
+      this change's delta — at archive time this text will survive untouched. Measured that the actual
+      `.eta` templates (`packages/cli/src/templates/codegen/backend/@app/__module_name__/application/
+      {sum,max,min}/*.handler.ts.eta:16,29`) already emit `IamAccount` from `@api/graphql` (fixed as part
+      of phase 7.3's 48-template sweep), so the CODE is correct — only this one main-spec requirement's
+      prose is stale. This is a real instance of the exact defect class the change fixes, just outside the
+      two line ranges this task named; flagging for the orchestrator rather than editing
+      `openspec/specs/` or the delta by hand, both outside this task's scope fence.
+- [x] 10.5 Because a `SKILL.md` changed, invoke `.claude/skills/catalyst-update-skill-registry/SKILL.md` to
       regenerate `.claude/skills/REGISTRY.md`, and verify the regenerated file is consistent with the real
       `SKILL.md` files on disk. Do not hand-edit it.
 
