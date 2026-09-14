@@ -208,10 +208,10 @@ describe('decorators with nested schemas (integration)', () => {
       }
     });
 
-    // Round 2 test-quality fix: `operation` had zero coverage together with a
-    // non-zero `payloadIndex` — a regression that swapped which positional
-    // argument `operation` gets threaded through (or that dropped it for any
-    // index but 0) would have passed every existing test above.
+    // `operation` had zero coverage together with a non-zero `payloadIndex`
+    // — a regression that swapped which positional argument `operation`
+    // gets threaded through (or that dropped it for any index but 0) would
+    // have passed every existing test above.
     it('operation together with a non-zero payloadIndex rejects the createOnly key at the correct argument position', async () => {
       class UpdateHandler {
         @Sanitize({ schema: codeSchema, payloadIndex: 1, operation: 'update' })
@@ -232,9 +232,9 @@ describe('decorators with nested schemas (integration)', () => {
       }
     });
 
-    // Round 2 test-quality fix: the `Array.isArray(payload)` bulk branch
-    // (sanitize.decorator.ts) forwards `operation` per item via `.map(...)` —
-    // untested before this. A regression that forgot to forward `operation`
+    // The `Array.isArray(payload)` bulk branch (sanitize.decorator.ts)
+    // forwards `operation` per item via `.map(...)` — untested before this.
+    // A regression that forgot to forward `operation`
     // into the per-item `sanitizeRecord` call (defaulting every item to
     // 'create') would have passed every existing test above, since none of
     // them exercise the array shape at all.

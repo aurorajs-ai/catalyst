@@ -1,11 +1,11 @@
 import { SANITIZE_OPERATION, SanitizeOperation, sanitizeRecord } from './index';
 
-// judgment-day T-27 round 5, finding 7: `SanitizeOperation`/`SANITIZE_OPERATION` were defined in
-// `sanitize-record.function.ts` but never re-exported from the package barrel, so a developer
+// `SanitizeOperation`/`SANITIZE_OPERATION` are defined in
+// `sanitize-record.function.ts` and MUST stay re-exported from this package barrel: a developer
 // hand-writing an `update-and-increment` handler (TYPE-HANDLERS.md's documented, unavoidable case
 // — see "Known limitation — operation: 'update' is set by the generator ONLY on the two handlers
-// it emits itself") had no way to import the const/type this codebase's own Const Types Pattern
-// convention expects them to use, and was pushed toward a bare string literal instead.
+// it emits itself") needs to import the const/type this codebase's own Const Types Pattern
+// convention expects them to use, rather than fall back to a bare string literal.
 describe('type-handlers barrel (index.ts)', () => {
   it('re-exports SANITIZE_OPERATION and SanitizeOperation alongside sanitizeRecord', () => {
     expect(SANITIZE_OPERATION.UPDATE).toBe('update');

@@ -84,7 +84,7 @@ export interface FieldSchemaScalar {
    * and the runtime treats a hand-authored conflict as the stricter
    * `readOnly`. A `relation` entry never carries this flag.
    *
-   * ASYMMETRY with `readOnly` (measured, round 6): `readOnly` is enforced by
+   * ASYMMETRY with `readOnly` (measured): `readOnly` is enforced by
    * `sanitizeRecord` regardless of which `@ApplySchema`/`@Sanitize` decorator
    * FORM the handler uses — the array form `@ApplySchema(schema)` and the
    * object form `@ApplySchema({ schema, operation })` both check it the same

@@ -21,7 +21,7 @@ exports.SANITIZE_OPERATION = {
  * Module-level so the warning is deduplicated across every call in the
  * process, not per invocation — `sanitizeRecord` runs on every write.
  *
- * KNOWN LIMITATION (round 2 review, not fixed — no clean fix available): the
+ * KNOWN LIMITATION (not fixed — no clean fix available): the
  * key is the bare field path, with no aggregate/module identity folded in.
  * `sanitizeRecord`'s signature (`payload`, `schema: FieldSchema[]`, …) never
  * receives one — neither `FieldSchema` nor `FieldSchemaRelation` carries an
@@ -67,15 +67,14 @@ function warnDeprecatedReadonlyAliasOnce(fieldPath) {
 const bothSpellingsWarned = new Set();
 /**
  * Both the canonical `readOnly` and the deprecated `readonly` are declared on
- * the same entry (add-create-only-property-semantics, M1 fix; round 2:
- * failed OPEN on disagreement, fixed to fail CLOSED). Picking the canonical
+ * the same entry (add-create-only-property-semantics). Picking the canonical
  * spelling unconditionally (`field.readOnly ?? field.readonly`, which only
- * falls back when `readOnly` is `undefined`) let a `readOnly: false` +
+ * falls back when `readOnly` is `undefined`) would let a `readOnly: false` +
  * `readonly: true` entry silently become WRITABLE — a `console.warn` is not
  * a guard, and this exact compatibility window exists for hand-authored or
  * un-regenerated schemas that never passed the loader, the one population
  * where this disagreement can actually reach the runtime. When the two
- * spellings DISAGREE, the caller (below) now applies the STRICTER value
+ * spellings DISAGREE, the caller (below) applies the STRICTER value
  * (`true` wins) — mirroring how the sibling `readOnly` + `createOnly`
  * conflict a few lines down is already resolved. Names the field path and
  * the resolved effective value so the reader can see which one won.
@@ -145,11 +144,11 @@ function sanitizeRecord(payload, schema, timezone, pathPrefix = '', errorSink = 
             continue;
         }
         // Effective readOnly value (add-create-only-property-semantics, design
-        // D8; round 2: fails CLOSED on disagreement). Absent from both ⇒ not
+        // D8; fails CLOSED on disagreement). Absent from both ⇒ not
         // readOnly. Present on only one ⇒ that one wins (and the deprecated
         // alias triggers one deduplicated warning per field path). Present on
         // BOTH ⇒ the STRICTER value wins — `true` if EITHER spelling says
-        // `true` — never the canonical spelling unconditionally: that let a
+        // `true` — never the canonical spelling unconditionally: that would let a
         // `readOnly: false` + `readonly: true` entry silently become writable,
         // with only a `console.warn` (routinely swallowed in production) as the
         // sole signal.
