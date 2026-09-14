@@ -1,10 +1,10 @@
 ---
 id: T-81
 title: 'Desde el Sheet, un modulo nuevo no puede conservar createOnly'
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-14 10:06'
-updated_date: '2026-09-14 21:55'
+updated_date: '2026-09-14 22:04'
 labels:
   - 'tier:medium'
   - 'lane:frontier'

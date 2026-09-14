@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-14 10:16'
-updated_date: '2026-09-14 22:01'
+updated_date: '2026-09-14 22:05'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -79,3 +79,21 @@ Fases previstas:
 Reglas de harness aplicables: HR-CODEGEN-001 (reconciliar .origin, nunca módulo paralelo), HR-PERSISTENCE-001 (Obj.diffAtomic en el update), HR-BRIDGES-001/002 (el loader vive en @bridges), HR-BARRELS-004.
 Reglas de negocio en juego: BR-BPP-003 (ciclo de vida de la cuenta; el tenantId se fuerza desde el partner padre — origen del defecto del AC6) y BR-BPP-004 (unicidad del principal).
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Investigación de base, medida y no supuesta.
+
+Punto único de enganche. Los tres grant types PASSWORD, REFRESH_TOKEN y AUTHORIZATION_CODE llaman al mismo puerto con la misma opción refreshPermissions true. Call sites: o-auth-create-token-password.service.ts:61, o-auth-create-token-refresh.service.ts:90 y o-auth-create-token-authorization-code.service.ts:108. No existe grant CLIENT_CREDENTIALS en este repo. Por tanto el recálculo de dTenants dentro de IamAccountLoaderAdapter.loadById alcanza los tres sin tocar los servicios ni el composite handler.
+
+Patrón a replicar en iam-account-loader.adapter.ts: detección de cambio con Obj.diff, que es detección y no payload de update, así que HR-PERSISTENCE-001 no aplica; escritura solo si cambia; fail-soft por defecto y fail-closed en la variante strict. mapToAuthenticatedAccount lee hoy dTenants del snapshot almacenado, sin recálculo alguno.
+
+Confirmado con evidencia: hasAddChildTenants no existe en cliter/iam/account.aurora.yaml ni como columna en iam-drizzle-account.schema.ts. Vive solo como campo transitorio del DTO y del input GraphQL, leído una vez en los handlers de create y update y descartado.
+
+La expansión de descendientes está duplicada literalmente en iam-create-account.handler.ts:133-150 y en iam-update-account-by-id.handler.ts:160-180. El recorrido real es Obj.getNestedObjectsFromParentId, en packages/core-back/src/domain/shared/obj.ts:276. No existe servicio dedicado.
+
+Recuperables del historial: el commit de reversión es beffb8686. La guarda assertPartnerTenantInCallerScope vive en b2c6bc081, en business-partner-portal-iam-provisioning.service.ts líneas 623-645. El e2e de aislamiento vive en b2c6bc081, en partner-contact-tenant-scoping.e2e-spec.ts, 651 líneas y 4 grupos describe. Ninguno de los dos está hoy en el árbol.
+
+Desviación detectada en el comando de test declarado. backend/package.json fija rootDir src y limita roots a src y scripts, así que pnpm --filter aurora-back test no descubre backend/test/acceptance. Los criterios 3, 4, 5 y 6 describen comportamiento que solo prueba un e2e, porque TenantConstraint y TenantPolicy son decoradores de método sobre el resolver generado y exigen arrancar el AppModule real. El comando declarado es contrato y no se toca. Resolución adoptada: llevar la mayor prueba posible a specs unitarios bajo backend/src, que sí corren con el comando declarado, y restaurar además el e2e, ejecutándolo aparte con test:e2e como evidencia adicional.
+<!-- SECTION:NOTES:END -->
