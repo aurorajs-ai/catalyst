@@ -1,10 +1,10 @@
 ---
 id: T-76
 title: La puerta de operation no cubre la recursion por relaciones de sanitizeRecord
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-13 23:33'
-updated_date: '2026-09-14 13:21'
+updated_date: '2026-09-14 13:24'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -56,3 +56,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1) Verificar la evidencia del problema en property-filters.ts, las plantillas .eta de update y sanitize-record.function.ts. 2) Preparar los CINCO pasos de la puerta CUARTA (artefacto arquitectonico): motivo con evidencia, conflicto con artefactos existentes, impacto en la arquitectura, documentacion para futuras ejecuciones. 3) PARAR sin tocar codigo: el AC #1 exige consentimiento humano explicito previo y en ejecucion headless no hay persona. Reportar status needs-guidance con la recomendacion de alcance.
+<!-- SECTION:PLAN:END -->
