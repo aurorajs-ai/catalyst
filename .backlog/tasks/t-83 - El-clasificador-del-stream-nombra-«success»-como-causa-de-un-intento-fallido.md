@@ -1,10 +1,10 @@
 ---
 id: T-83
 title: El clasificador del stream nombra «success» como causa de un intento fallido
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-14 11:16'
-updated_date: '2026-09-14 11:36'
+updated_date: '2026-09-14 11:45'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -59,6 +59,17 @@ Files to touch:
 Evidencia AC #1-#3: render.ts define STREAM_OUTCOME.UNNAMED_FAILURE ('unnamed-failure'); classifyStreamOutcome devuelve ese nombre cuando is_error:true y subtype:'success', y conserva error_max_turns/error_max_budget_usd sin cambios. render.test.ts ('unnamed-failure...') reescrito y en verde contra el código actual.
 Evidencia AC #4: close.ts:2017 (firstAttemptResult) usa el outcome crudo -> «Blocked (unnamed-failure)», cubierto por close.test.ts:3714-3718 (Registro de ejecución). formatBlockComment (close.ts:1872) refleja el mismo details.reason en el comentario de Blocked; nuevo test close.test.ts 'shows the unnamed-failure name as the reason, never the success subtype it replaces' prueba que el comentario contiene 'unnamed-failure' y nunca la palabra 'success'.
 pnpm test:backlog: 1430 tests, 0 fail.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Blocked (crash)
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: respuesta a Blocked
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-83/intento-2
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -81,5 +92,10 @@ Crash sin causa identificable: el stream termina sin evento result a los 3 minut
 created: 2026-09-14 11:36
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/193
+---
+
+created: 2026-09-14 11:45
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
