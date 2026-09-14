@@ -90,8 +90,8 @@ function getLengthValue(property: AuroraProperty): string {
  *   written `readOnly`, so the property ends up declaring BOTH spellings —
  *   which the next `catalyst generate` rejects at load time.
  *
- * Fails CLOSED where both spellings are present and disagree (round 4,
- * mirroring the runtime's own `sanitizeRecord`, `sanitize-record.function.ts`
+ * Fails CLOSED where both spellings are present and disagree (mirroring the
+ * runtime's own `sanitizeRecord`, `sanitize-record.function.ts`
  * "Effective readOnly value"): the STRICTER value wins — `true` if EITHER
  * spelling says `true` — never the canonical spelling unconditionally. That
  * used to let the canonical key win even when it was the more permissive

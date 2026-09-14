@@ -502,7 +502,13 @@ describe('sanitizeRecord', () => {
         });
         it('emits exactly ONE warning across many consecutive writes to the same field path', () => {
             const schema = [
-                { name: 'legacyStatus', type: 'enum', nullable: false, enumOptions: ['DONE'], readonly: true },
+                {
+                    name: 'legacyStatus',
+                    type: 'enum',
+                    nullable: false,
+                    enumOptions: ['DONE'],
+                    readonly: true,
+                },
             ];
             for (let i = 0; i < 5; i++) {
                 try {
@@ -522,7 +528,13 @@ describe('sanitizeRecord', () => {
         // — same rationale as the sibling block at :670-673.
         it('emits no warning at all when the canonical readOnly key is used', () => {
             const schema = [
-                { name: 'canonicalOnlyStatus', type: 'enum', nullable: false, enumOptions: ['DONE'], readOnly: true },
+                {
+                    name: 'canonicalOnlyStatus',
+                    type: 'enum',
+                    nullable: false,
+                    enumOptions: ['DONE'],
+                    readOnly: true,
+                },
             ];
             try {
                 (0, sanitize_record_function_1.sanitizeRecord)({ canonicalOnlyStatus: 'DONE' }, schema);
@@ -545,15 +557,15 @@ describe('sanitizeRecord', () => {
         // dedupes per field path in a module-level Set that persists for the
         // whole test-file run, so a shared name would let an earlier test's
         // warning silently suppress a later test's assertion.
-        it('fails CLOSED on disagreement — readOnly: false + readonly: true rejects the write (round 2: was previously accepted, the bug)', () => {
+        it('fails CLOSED on disagreement — readOnly: false + readonly: true rejects the write', () => {
             const schema = [
                 { name: 'legacyBothA', type: 'varchar', readOnly: false, readonly: true },
             ];
-            // Before the round-2 fix, `field.readOnly ?? field.readonly` picked the
-            // canonical `false` unconditionally and this write was silently
-            // accepted — a `readOnly: false` + `readonly: true` entry lost its
-            // write guard with only a `console.warn` (routinely swallowed in
-            // production) as the sole signal. The stricter value now wins.
+            // Picking the canonical `field.readOnly ?? field.readonly` value
+            // unconditionally would silently accept this write — a `readOnly:
+            // false` + `readonly: true` entry would lose its write guard with only
+            // a `console.warn` (routinely swallowed in production) as the sole
+            // signal. The stricter value wins instead.
             expect(() => (0, sanitize_record_function_1.sanitizeRecord)({ legacyBothA: 'value' }, schema)).toThrow(common_1.BadRequestException);
         });
         it('the stricter value wins the other way too — readOnly: true beats readonly: false, so the write is rejected', () => {

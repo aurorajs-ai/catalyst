@@ -34,7 +34,7 @@
     );
   }
   const embedFkField = ownFkProp.name;
-  // createOnly (add-create-only-property-semantics, round 4): the parent FK
+  // createOnly (add-create-only-property-semantics): the parent FK
   // is injected into the payload below in every mode. A `createOnly` FK must
   // NOT be sent on an update transport — same "omit the key entirely" rule
   // every other createOnly field follows. Decided at codegen time so a
@@ -198,7 +198,7 @@
   // never a read-only marker. Checking the plain `formGroupFields` (not the
   // isAllowProperty-filtered set `emittedFields` computes below) is safe
   // here: the loader refuses `createOnly` on every `type: 'relationship'`
-  // property (round 4, `schema-loader.ts`), so a createOnly field can only
+  // property (`schema-loader.ts`), so a createOnly field can only
   // be a plain scalar or a many-to-one FK's scalar entry, and the allow
   // gate never excludes either of those — it has nothing left to filter out.
   const hasCreateOnlyFormFields = it.filters.hasCreateOnlyProperties(formGroupFields);

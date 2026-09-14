@@ -164,7 +164,7 @@ excluded from that input by design. So an aggregate that declares `createOnly` w
 handler is still actually generated fails `catalyst generate` at load time — naming the aggregate,
 the property, and the remedy — before any file is written. The rule is keyed EXCLUSIVELY on
 `excludedOperations` — declare `upsert` there and the same aggregate generates normally.
-`excludedFiles` is deliberately NOT a suppression path for this rule (reverted, round 6): excluding
+`excludedFiles` is deliberately NOT a suppression path for this rule: excluding
 only the upsert handler's own path still leaves the upsert RESOLVER generated, importing and
 injecting the handler class regardless, so the emitted backend does not compile; excluding the
 whole `src/@app/**` tree also removes every `*.field-schema.ts` file, so the runtime `createOnly`

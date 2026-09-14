@@ -82,8 +82,8 @@ export function parseBoundedContextModule(input: string): {
 
 /**
  * Field paths for which the deprecated `readonly` -> `readOnly` migration
- * warning has already been printed once (add-create-only-property-semantics,
- * round 3). `loadSchema` runs repeatedly for the same module during one
+ * warning has already been printed once (add-create-only-property-semantics).
+ * `loadSchema` runs repeatedly for the same module during one
  * `catalyst generate` invocation (cross-schema resolution re-reads related
  * modules), so without this dedup a single run prints the identical
  * migration line once per re-read — the same shape of fix already applied on
@@ -146,7 +146,7 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
  *
  * - a property declaring `createOnly`, `readOnly`, or the deprecated
  *   `readonly` with a value that is not a literal boolean fails the load
- *   naming the aggregate, the property and the value found (round 4). This
+ *   naming the aggregate, the property and the value found. This
  *   runs BEFORE every other check below, which all test truthiness and
  *   would otherwise silently accept a YAML-1.1 string like `"yes"` — the
  *   `yaml` package's default 1.2 core schema does not coerce it to `true`;
@@ -170,8 +170,7 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
  *   A many-to-one FK's scalar entry DOES carry the flag (`makeScalarEntry`
  *   copies it), and the runtime guard fires on it — this shape is the
  *   canonical use of `createOnly` on a relationship ("the client picks the
- *   parent at creation, frozen afterwards"), round 3 refused it in error,
- *   round 4 narrowed the gate back to the two shapes above. Its one real
+ *   parent at creation, frozen afterwards"). Its one real
  *   gap — the embed-form dialog injects the parent FK into the update
  *   payload too — is closed at the template that does the injecting
  *   (`__module_name__-form-embed.component.ts.eta`), not here;
@@ -185,7 +184,7 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
  *   remedy (design D6): the generated upsert handler types its payload with
  *   the update-by-id input, which no longer carries the field;
  * - a property declaring `createOnly` on an `autoIncrement` property fails
- *   the load naming the aggregate and the property (round 6): the same class
+ *   the load naming the aggregate and the property: the same class
  *   of "silently does nothing" this whole rule set exists to catch —
  *   `buildFieldSchemaEntries` (`property-mappers.ts`) skips every
  *   `autoIncrement` property before it reaches `makeScalarEntry`, the only
@@ -200,15 +199,12 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
  *   stays in every update input/DTO while `makeScalarEntry` still emits
  *   `createOnly: true` on the generated field-schema entry, and the runtime
  *   rejects a key the public contract still advertises as writable: every
- *   edit of the aggregate returns a 400. A round 1 fix narrowed this
- *   rejection to fire only when `i18nStrategy !== 'table'`, on the belief
- *   that the combination is safe under the table strategy — that belief is
- *   FALSE and the carve-out was reverted: under `'table'` the property IS
+ *   edit of the aggregate returns a 400. Under `'table'` the property IS
  *   correctly dropped from the update-by-id input/DTO, but the update-by-id
  *   service template still destructures every `getI18nProperties()` field
  *   name (with no `createOnly` filter) out of that same payload type, so the
- *   emitted TypeScript fails to compile (`TS2339`) — this alone is the
- *   rejection's reason. The remedy is unchanged: drop one of the two flags.
+ *   emitted TypeScript fails to compile (`TS2339`). The remedy is unchanged:
+ *   drop one of the two flags.
  *
  * Recurses into a many-to-many property's pivot `aggregateProperties`,
  * carrying the PIVOT's own identity (aggregateName/boundedContextName/
@@ -233,7 +229,7 @@ function validateAndNormalizePropertyFlags(
   for (const raw of properties) {
     const propertyPath = `${boundedContextName}/${moduleName}.${String(raw.name)}`;
 
-    // Type gate, BEFORE every combination gate below (round 4): the `yaml`
+    // Type gate, BEFORE every combination gate below: the `yaml`
     // package's default 1.2 core schema parses `createOnly: yes` as the
     // STRING 'yes', not the boolean `true` — a natural YAML-1.1 typo. Every
     // downstream consumer (this function's own combination gates included)
@@ -380,22 +376,18 @@ function validateAndNormalizePropertyFlags(
  * Pure-validation entry point onto the seven `createOnly`/`readOnly` rules
  * above, for a consumer that must CHECK a schema without normalizing it
  * in-place (`packages/cli/src/sheets/sync/sheet-to-yaml.ts`'s pull path,
- * add-create-only-property-semantics round 7).
+ * add-create-only-property-semantics).
  *
- * Before this round, the sheets pull ran its OWN hand-written copy of three
- * of these seven rules (`validateCreateOnlyRowCombination`,
- * `sheets/validators/schema-validator.ts`), which drifted out of date for
- * three rounds straight — it never learned the `autoIncrement` or `isI18n`
- * rules, and could never check the `upsert`-exclusion rule at all (it had no
- * access to `excludedOperations`). Rather than keep two copies of the same
- * seven rules in sync by hand, this function IS
- * `validateAndNormalizePropertyFlags` — run against a deep clone of
- * `properties`, so it can never mutate the caller's schema in place and can
- * never re-emit the deprecated-`readonly` `console.warn` for a key the
- * caller already normalized through its own dedicated step
+ * This function IS `validateAndNormalizePropertyFlags` — run against a deep
+ * clone of `properties`, so it can never mutate the caller's schema in place
+ * and can never re-emit the deprecated-`readonly` `console.warn` for a key
+ * the caller already normalized through its own dedicated step
  * (`normalizeDeprecatedReadonlyKey`, called before the pull ever reaches this
  * point). Every one of the seven rules therefore has exactly ONE
- * implementation; this is a read-only VIEW onto it, not a second copy.
+ * implementation shared with the loader; a separate hand-written copy in the
+ * pull path would have to independently track the `autoIncrement`/`isI18n`
+ * rules and could not check the `upsert`-exclusion rule at all, since it has
+ * no access to `excludedOperations`.
  *
  * Clone-over-split was chosen over splitting `validateAndNormalizePropertyFlags`
  * into a separate "pure validation" function and a separate "normalize the

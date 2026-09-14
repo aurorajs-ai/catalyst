@@ -204,7 +204,7 @@
   // Checking the plain `formGroupFields` (not the m2m/isAllowProperty-
   // filtered set the emission loop below computes as `emittedFields`) is
   // safe here: the loader refuses `createOnly` on every `type: 'relationship'`
-  // property (many-to-many, one-to-many/one-to-one navigation — round 4,
+  // property (many-to-many, one-to-many/one-to-one navigation —
   // `schema-loader.ts`), so a createOnly field can only be a plain scalar or
   // a many-to-one FK's scalar entry, and the m2m/isAllowProperty filter
   // never excludes either of those — it has nothing left to filter out.
