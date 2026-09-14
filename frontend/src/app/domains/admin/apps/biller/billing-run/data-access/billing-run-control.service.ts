@@ -119,14 +119,22 @@ export class BillingRunControlService {
     );
   }
 
-  getUnresolvedErrors(runId: string): Observable<BillerBillingRunError[]> {
+  /**
+   * EVERY error of the run, resolved ones included: the detail panel is the only screen that shows
+   * the resolved history, so filtering here would hide it for good. The caller separates them.
+   */
+  getErrors(runId: string): Observable<BillerBillingRunError[]> {
     return runInInjectionContext(this.injector, () =>
       this.apollo
         .query({
           query: getBillingRunErrorsQuery,
           variables: {
             query: {
-              where: { billingRunId: { eq: runId }, isResolved: { eq: false } },
+              where: { billingRunId: { eq: runId } },
+              // Explicit, because the DSL adds no default order: resolving an error UPDATEs its
+              // row, which moves it inside the heap, and the 3s poll would then shuffle the list
+              // under the operator for no reason they can see.
+              order: [{ field: 'recordedAt', dir: 'desc' }],
               // The fragment selects the customer, but the resolver only resolves a relation the
               // statement asks for. Without this the row shows a dash and loses the
               // simulated-failure label with it.

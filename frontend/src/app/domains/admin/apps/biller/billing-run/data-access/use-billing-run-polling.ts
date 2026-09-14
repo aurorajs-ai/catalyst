@@ -1,4 +1,4 @@
-import { DestroyRef, inject, signal, type Signal } from '@angular/core';
+import { computed, DestroyRef, inject, signal, type Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   BillerBillingRunStateEnum,
@@ -50,7 +50,7 @@ export interface BillingRunPollingState {
 }
 
 /**
- * Polls one run, its stage rows and its unresolved errors on a fixed interval.
+ * Polls one run, its stage rows and its errors — resolved ones included — on a fixed interval.
  *
  * The poll cannot outlive the screen, and that is structural rather than conventional: the only
  * subscription is closed over `takeUntilDestroyed(destroyRef)`, and the sole DOM listener is
@@ -72,6 +72,14 @@ export function useBillingRunPolling(
   const run = signal<BillerBillingRun | null>(null);
   const stages = signal<BillerBillingRunStage[]>([]);
   const errors = signal<BillerBillingRunError[]>([]);
+
+  /**
+   * The read carries the run's resolved errors too, because the detail panel is the only screen
+   * that shows them. "At rest" still means an error nobody has resolved yet, so the rule below
+   * reads THIS and never `errors()` — a run whose errors are all resolved is a run the rollup is
+   * about to move, not one to stop reading.
+   */
+  const unresolvedErrors = computed(() => errors().filter((error) => !error.isResolved));
   const loading = signal(false);
   const failed = signal(false);
 
@@ -109,7 +117,7 @@ export function useBillingRunPolling(
       return;
     }
 
-    if (errors().length === 0) {
+    if (unresolvedErrors().length === 0) {
       // The close is ONE write away, and it is not in the same transaction as the write that
       // resolved the error. So wait for it — but only for a bounded moment: if it never lands, the
       // run sits in this state for good, and polling it for the rest of the visit would be the
@@ -182,7 +190,7 @@ export function useBillingRunPolling(
       error: () => done(false),
     });
 
-    service.getUnresolvedErrors(id).subscribe({
+    service.getErrors(id).subscribe({
       next: (value) => {
         errors.set(value);
         done(true);

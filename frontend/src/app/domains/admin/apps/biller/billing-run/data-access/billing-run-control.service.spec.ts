@@ -29,15 +29,24 @@ describe('BillingRunControlService', () => {
 
   afterEach(() => vi.clearAllMocks());
 
-  it('asks for the customer of every unresolved error, which the row needs to name it', () => {
-    service.getUnresolvedErrors('run-1').subscribe();
+  it('asks for EVERY error of the run, resolved included, with the customer the row needs to name it', () => {
+    // The detail panel is the only screen showing the resolved history, so an `isResolved` filter
+    // here would hide it with no other way to reach it.
+    service.getErrors('run-1').subscribe();
 
     const { variables } = apollo.query.mock.calls[0][0];
     expect(variables.query.relations).toEqual({ customer: true });
-    expect(variables.query.where).toEqual({
-      billingRunId: { eq: 'run-1' },
-      isResolved: { eq: false },
-    });
+    expect(variables.query.where).toEqual({ billingRunId: { eq: 'run-1' } });
+  });
+
+  it('orders the errors by when they were recorded, newest first', () => {
+    // Without an explicit order the server returns none: an UPDATE moves the row inside the heap,
+    // so marking one error resolved would shuffle the list under a poll that re-reads every 3s.
+    service.getErrors('run-1').subscribe();
+
+    expect(apollo.query.mock.calls[0][0].variables.query.order).toEqual([
+      { field: 'recordedAt', dir: 'desc' },
+    ]);
   });
 
   it('reads the stages straight from the server, never from the cache', () => {
