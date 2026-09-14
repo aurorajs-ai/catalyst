@@ -1,10 +1,10 @@
 ---
 id: T-77
 title: Una propiedad readOnly con isI18n embebida rompe create y update
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-13 23:33'
-updated_date: '2026-09-14 21:11'
+updated_date: '2026-09-14 21:16'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -50,3 +50,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Añadir en schema-loader.ts un rechazo de carga simétrico al ya existente para isI18n+createOnly (T-27), esta vez para isI18n+readOnly bajo estrategia embedded: isAllowProperty sale temprano en la rama i18n embebida (property-mappers.ts:460) antes de llegar a la comprobación de readOnly (linea 473), asi que la propiedad se queda en el input de create, los dos de update y los tres DTO, mientras el field-schema (linea 707) y sanitizeRecord la rechazan en toda escritura. Antes de fijar el alcance del rechazo (incondicional como createOnly, o solo bajo embedded), medir con la infraestructura typecheck-rendered.ts existente (ya usada en i18n-table-typecheck.test.ts) que ocurre bajo i18nStrategy: table -- hipotesis a verificar: el mecanismo de ensanchado readonly-payload-types.ts ya incluye cualquier propiedad readOnly (sin filtrar isI18n), asi que bajo table el campo SI viaja en el payload interno y la desestructuracion de i18nFieldNames en el service de update-by-id compila, a diferencia de createOnly (que no tiene ensanchado). Extender el rechazo al recorrido de propiedades de un pivot many-to-many (misma recursion ya usada). TDD: tests en schema-loader.test.ts que fallen sin el fix, en espejo de los existentes para isI18n+createOnly. Verificar con pnpm cli:test. Revision en contexto fresco con checklist de conformidad contra los 4 criterios de aceptacion.
+<!-- SECTION:PLAN:END -->
