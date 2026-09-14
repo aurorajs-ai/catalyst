@@ -41,7 +41,7 @@ const NULLABLE_TENANT_SCHEMA = {
   aggregateProperties: [
     { maxLength: 36, name: 'id', nullable: false, type: 'id' },
     { maxLength: 255, name: 'subject', nullable: false, type: 'varchar' },
-    { name: 'tenantIds', nullable: true, type: 'array' },
+    { arrayOptions: { type: 'id' }, name: 'tenantIds', nullable: true, type: 'array' },
   ],
   boundedContextName: 'message',
   hasTenant: true,
@@ -50,8 +50,15 @@ const NULLABLE_TENANT_SCHEMA = {
 };
 
 // --- Write templates (8): delete-by-id, delete-bulk, update-by-id, update-bulk × resolver+controller ---
-const WRITE_TEMPLATES: Array<{ label: string; tpl: string }> = [
+// `expectedConstraintLine` pins the FULL `@TenantConstraint(...)` line, not a loose `isArray: true`
+// substring — `@TenantPolicy(...)` (emitted on the same method, see the .eta source) ALSO carries
+// `isArray: <%= tenantProperty.isArray %>`, so a substring check on `isArray: true` alone is
+// satisfied by the TenantPolicy line even if TenantConstraint's own `isArray` regressed to a
+// hardcoded `false`. Pinning the full line makes the two decorators independently verifiable.
+const WRITE_TEMPLATES: Array<{ expectedConstraintLine: string; label: string; tpl: string }> = [
   {
+    expectedConstraintLine:
+      "@TenantConstraint({ accountIndex: 0, constraintIndex: 1, targetProperty: 'tenantIds', isArray: true, nullable: false })",
     label: 'delete-by-id resolver',
     tpl: templatePath(
       'backend', '@api', '__module_name__', 'resolvers',
@@ -59,6 +66,8 @@ const WRITE_TEMPLATES: Array<{ label: string; tpl: string }> = [
     ),
   },
   {
+    expectedConstraintLine:
+      "@TenantConstraint({ accountIndex: 0, constraintIndex: 1, targetProperty: 'tenantIds', isArray: true, nullable: false })",
     label: 'delete-by-id controller',
     tpl: templatePath(
       'backend', '@api', '__module_name__', 'controllers',
@@ -66,6 +75,8 @@ const WRITE_TEMPLATES: Array<{ label: string; tpl: string }> = [
     ),
   },
   {
+    expectedConstraintLine:
+      "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
     label: 'delete-bulk resolver',
     tpl: templatePath(
       'backend', '@api', '__module_name__', 'resolvers',
@@ -73,6 +84,8 @@ const WRITE_TEMPLATES: Array<{ label: string; tpl: string }> = [
     ),
   },
   {
+    expectedConstraintLine:
+      "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
     label: 'delete-bulk controller',
     tpl: templatePath(
       'backend', '@api', '__module_name__', 'controllers',
@@ -80,6 +93,8 @@ const WRITE_TEMPLATES: Array<{ label: string; tpl: string }> = [
     ),
   },
   {
+    expectedConstraintLine:
+      "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
     label: 'update-by-id resolver',
     tpl: templatePath(
       'backend', '@api', '__module_name__', 'resolvers',
@@ -87,6 +102,8 @@ const WRITE_TEMPLATES: Array<{ label: string; tpl: string }> = [
     ),
   },
   {
+    expectedConstraintLine:
+      "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
     label: 'update-by-id controller',
     tpl: templatePath(
       'backend', '@api', '__module_name__', 'controllers',
@@ -94,6 +111,8 @@ const WRITE_TEMPLATES: Array<{ label: string; tpl: string }> = [
     ),
   },
   {
+    expectedConstraintLine:
+      "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false })",
     label: 'update-bulk resolver',
     tpl: templatePath(
       'backend', '@api', '__module_name__', 'resolvers',
@@ -101,6 +120,8 @@ const WRITE_TEMPLATES: Array<{ label: string; tpl: string }> = [
     ),
   },
   {
+    expectedConstraintLine:
+      "@TenantConstraint({ accountIndex: 1, constraintIndex: 3, targetProperty: 'tenantIds', isArray: true, nullable: false })",
     label: 'update-bulk controller',
     tpl: templatePath(
       'backend', '@api', '__module_name__', 'controllers',
@@ -151,39 +172,39 @@ const READ_TEMPLATES: Array<{ label: string; tpl: string }> = [
 
 describe('backend codegen — tenant write operations never widen via nullable (VULN1/VULN2)', () => {
   describe('write templates hardcode nullable: false, regardless of the schema', () => {
-    for (const { label, tpl } of WRITE_TEMPLATES) {
-      it(`${label}: emits @TenantConstraint(..., isArray: true, nullable: false, ...) even for a NULLABLE, multi-valued tenant column`, () => {
+    for (const { expectedConstraintLine, label, tpl } of WRITE_TEMPLATES) {
+      it(`${label}: emits the exact @TenantConstraint(...) line even for a NULLABLE, multi-valued tenant column`, () => {
         const out = render(tpl, { schema: NULLABLE_TENANT_SCHEMA });
-        expect(out, `${label} must carry @TenantConstraint`).to.include('@TenantConstraint(');
-        // FIX 9: prove the ARRAY path actually rendered, not just that SOME @TenantConstraint did.
-        expect(out, `${label} must resolve the multi-valued shape`).to.include('isArray: true');
+        // Pins the FULL line — see the comment on WRITE_TEMPLATES for why a loose `isArray: true`
+        // substring check is not enough (it is also satisfied by the co-located @TenantPolicy line).
+        expect(out, `${label} must emit the exact hardened @TenantConstraint line`).to.include(
+          expectedConstraintLine,
+        );
         expect(out, `${label} must NEVER emit nullable: true`).to.not.include('nullable: true');
-        expect(out, `${label} must hardcode nullable: false`).to.include('nullable: false');
       });
     }
 
-    it('additional-api mutation resolver: @TenantConstraint alongside @TenantPolicy, isArray: true, nullable: false', () => {
+    const AA_MUTATION_CONSTRAINT_LINE =
+      "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })";
+
+    it('additional-api mutation resolver: exact @TenantConstraint line alongside @TenantPolicy', () => {
       const out = render(AA_RESOLVER, {
         currentAdditionalApi: MUTATION_API,
         schema: NULLABLE_TENANT_SCHEMA,
       });
       expect(out).to.include('@TenantPolicy(');
-      expect(out).to.include('@TenantConstraint(');
-      expect(out).to.include('isArray: true');
+      expect(out).to.include(AA_MUTATION_CONSTRAINT_LINE);
       expect(out).to.not.include('nullable: true');
-      expect(out).to.include('nullable: false');
     });
 
-    it('additional-api mutation controller: @TenantConstraint alongside @TenantPolicy, isArray: true, nullable: false', () => {
+    it('additional-api mutation controller: exact @TenantConstraint line alongside @TenantPolicy', () => {
       const out = render(AA_CONTROLLER, {
         currentAdditionalApi: MUTATION_API,
         schema: NULLABLE_TENANT_SCHEMA,
       });
       expect(out).to.include('@TenantPolicy(');
-      expect(out).to.include('@TenantConstraint(');
-      expect(out).to.include('isArray: true');
+      expect(out).to.include(AA_MUTATION_CONSTRAINT_LINE);
       expect(out).to.not.include('nullable: true');
-      expect(out).to.include('nullable: false');
     });
   });
 

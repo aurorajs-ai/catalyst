@@ -675,6 +675,9 @@ describe('backend codegen — aggregation @api layer', () => {
         }
 
         expect(thrown, 'generateBackModule must throw for hasTenant: true with hasOAuth: false').to.exist;
+        // Pins the `[tenant-requires-oauth ERROR]` tag, not just a module-path substring that any
+        // unrelated earlier failure sharing the same `message/message` fixture could also satisfy.
+        expect(thrown!.message).to.match(/\[tenant-requires-oauth ERROR\]/);
         expect(thrown!.message).to.match(/message\/message/);
         expect(fs.existsSync(path.join('src', '@app'))).to.equal(false);
       });

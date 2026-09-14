@@ -2,7 +2,10 @@ import {
   BadRequestException,
   ForbiddenException,
   InternalServerErrorException,
+  Logger,
 } from '@nestjs/common';
+
+const logger = new Logger('TenantScopeMisconfiguredError');
 
 /**
  * Raised when `@TenantConstraint` / `@TenantPolicy` are applied but no principal is found at the
@@ -10,12 +13,17 @@ import {
  * D7). A 500, not a 403/400: the caller did nothing wrong, the endpoint was wired without the
  * account argument tenant scoping depends on.
  *
- * FIX 8 (judgment-day round 1): unlike its siblings below — which disclose only a PROPERTY NAME,
- * never a tenant id, to a caller who can act on that information (fix the request) — `decorator`
- * and `accountIndex` are internal wiring facts about OUR generated code, not something the caller
- * did or can fix. They stay out of the client-visible response body; `this.message` (read by
- * NestJS's own exception logging, NOT by `getResponse()`) still carries the full detail for
- * whoever reads the server log.
+ * FIX (judgment-day round 2): `error.message` is not a REST-only, log-only surface. `@nestjs/apollo`'s
+ * driver builds `new GraphQLError(exception.message)`
+ * (`backend/node_modules/@nestjs/apollo/dist/drivers/apollo-base.driver.js`), so whatever this
+ * class assigns to `.message` reaches a GraphQL caller directly, on top of whatever `getResponse()`
+ * exposes to REST. Unlike its siblings below — which disclose only a PROPERTY NAME, never a tenant
+ * id, to a caller who can act on that information (fix the request) — `decorator` and
+ * `accountIndex` are internal wiring facts about OUR generated code, not something the caller did
+ * or can fix. `.message` therefore stays the same generic text passed to `super()`, on every
+ * transport. Nest's base exception filter never logs an `HttpException` on its own, and this app
+ * registers no `APP_FILTER` — so the diagnostic detail is logged explicitly here, via Nest's
+ * `Logger`, which is the only place it actually reaches the server log.
  */
 export class TenantScopeMisconfiguredError extends InternalServerErrorException {
   constructor(params: { decorator: 'TenantConstraint' | 'TenantPolicy'; accountIndex: number }) {
@@ -25,9 +33,9 @@ export class TenantScopeMisconfiguredError extends InternalServerErrorException 
       message: 'A tenant-scoping decorator is misconfigured. See the server log for detail.',
       translation: 'Errors.TenantScopeMisconfigured',
     });
-    // Overrides ONLY the Error's own `.message` (used by loggers/stack traces) — `getResponse()`
-    // still returns the generic object passed to `super()` above, verbatim, to the client.
-    this.message = `${params.decorator} is misconfigured: no principal was supplied at argument index ${params.accountIndex}.`;
+    logger.error(
+      `${params.decorator} is misconfigured: no principal was supplied at argument index ${params.accountIndex}.`,
+    );
   }
 }
 

@@ -714,6 +714,72 @@
         the fixture match the comment (`tenantIds`/`type: 'array'`) and added `isArray: true` assertions to
         every affected test (13/13 passing) so the array path is now genuinely proven, not just rendered
         incidentally.
+  - [x] 13.1.10 **Round 2 — Activation withdrawn (user decision, design.md D11).** Activated
+        `business-partner-portal/partner-contact` (`hasTenant: false` → `true`, regenerated, commit
+        `b2c6bc081`) and MEASURED with `pnpm db:query` against the dev database: 0 of the 3 accounts
+        holding `businessPartnerPortal.partnerContact.create` had the child tenant of either of the 2
+        seeded business partners in their `dTenants`. Root cause: `dTenants` is written only on account
+        create/update; the token-issuance recompute path
+        (`backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts`, `refreshPermissions`)
+        recomputes `dPermissions` only; every business partner creates a brand-new child tenant, so no
+        existing account could ever be in scope. Reverted: `cliter/business-partner-portal/partner-contact.aurora.yaml`,
+        `cliter/business-partner-portal/.locks/back/partner-contact.lock.json`,
+        `backend/src/@{api,app}/business-partner-portal/partner-contact/**`, and
+        `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.{ts,spec.ts}`
+        + its e2e spec restored byte-identical to commit `9bd3832f0` (`git diff --stat` against it is
+        empty). Deleted `backend/test/acceptance/business-partner-portal/partner-contact-tenant-scoping.e2e-spec.ts`
+        from this branch — recoverable at commit `b2c6bc081`, and named as the recovery point in Backlog
+        task T-82's acceptance criteria. The provisioning guard `assertPartnerTenantInCallerScope`
+        (13.1.1) is reverted with it: it compared the partner's tenant against the same stale `dTenants`,
+        so it would reject the very administrators it was meant to allow, activation or not. The
+        decorators, the generator's emission of them, and the generation-time validators are UNCHANGED.
+        Re-activation moves to Backlog task T-82, gated on making `dTenants` fresh.
+  - [x] 13.1.11 **Round 2, FIX 1 — `TenantScopeMisconfiguredError` leaked its wiring detail through
+        GraphQL.** Round 1's FIX 8 moved `decorator`/`accountIndex` out of the client-visible body into
+        `this.message`, on the assumption that `.message` is a log-only, REST-only surface. Measured
+        false: `@nestjs/apollo`'s driver builds `new GraphQLError(exception.message)`
+        (`backend/node_modules/@nestjs/apollo/dist/drivers/apollo-base.driver.js:203,212`), so a GraphQL
+        caller reads `.message` directly. Also, Nest's base exception filter never logs an `HttpException`
+        on its own and this app registers no `APP_FILTER`, so the code comment claiming the detail
+        "reaches the server log" via `.message` was false too. Fix: removed the `this.message` override
+        (Nest's own `initMessage()` already sets `.message` to the generic `response.message`); the
+        diagnostic detail is now logged explicitly via `new Logger('TenantScopeMisconfiguredError').error(...)`
+        at construction time. `tenant-scope.errors.spec.ts` updated: asserts `.message` stays generic
+        (would FAIL if the detail reappeared) and that `Logger.prototype.error` is called with the full
+        diagnostic. `pnpm --filter core-back test --testPathPatterns=tenant-scope.errors.spec`: 5/5
+        passing.
+  - [x] 13.1.12 **Round 2, FIX 2 — `catalyst-nestjs-primitives/SKILL.md` options table and scaffold
+        fallback.** The `@TenantPolicy` options row omitted `requireProperty` (added in round 1's FIX 2)
+        although the prose referenced it — added the column with its default and UPDATE/CREATE
+        distinction. The scaffold-mirror fallback pointed at a scaffolded project's
+        `node_modules/@aurorajs.dev/core-back`, but that project's `package.json` pins `^2.3.0`
+        (`packages/cli/src/templates/backend/application/package.json`) and the newest version satisfying
+        it, `2.4.0` (verified via `npm pack @aurorajs.dev/core-back@2.4.0` and inspecting the tarball),
+        ships no tenant decorators at all — the pointer led nowhere. Corrected to state the decorators are
+        UNAVAILABLE in a scaffolded project until a future core-back release, with the monorepo source as
+        the interim reference. Regenerated the packager mirror via `node scripts/packager/publish.mjs`
+        (never by hand) — `diff` against the mirror copy is empty.
+  - [x] 13.1.13 **Round 2, FIX 3 — the SKILL.md inventory claimed `partner-contact` runs with
+        `hasTenant: true`.** False after 13.1.10's revert. Rewrote the inventory: no generated module runs
+        with `hasTenant: true` today; states the measurement and root cause from 13.1.10, names
+        `iam-account-loader.adapter.ts` and Backlog task T-82.
+  - [x] 13.1.14 **Round 2, FIX 4 — `tenant-write-nullable-guard.test.ts`'s `isArray: true` substring check
+        was also satisfied by the co-located `@TenantPolicy` line.** The four update templates and the two
+        additional-api mutation templates emit `@TenantPolicy(..., isArray: <bool>, ...)` on the SAME
+        method as `@TenantConstraint(..., isArray: <bool>, ...)`, so a loose substring check could not
+        distinguish a regression in one from the other. Pinned the FULL `@TenantConstraint(...)` line per
+        template (verified against each `.eta` template's actual accountIndex/constraintIndex). Proved the
+        fix catches the regression the old assertion missed: temporarily hardcoded `isArray: false` on one
+        `@TenantConstraint` line, confirmed the new test fails while the old-style loose assertion would
+        not have, then reverted (empty `git diff` after). Also added `arrayOptions: { type: 'id' }` to the
+        fixture so its "mirrors `cliter/message/message.aurora.yaml` exactly" comment is literally true.
+        13/13 passing.
+  - [x] 13.1.15 **Round 2, FIX 5 — `aggregation-api-layer.test.ts`'s hasTenant-without-hasOAuth
+        abort-before-write test asserted only a module-path substring.** Every one of the four generator
+        validators' error messages shares the same `${boundedContextName}/${moduleName}` substring
+        (`message/message` in the fixture), so an unrelated earlier-firing validator could have satisfied
+        the old assertion. Pinned the `[tenant-requires-oauth ERROR]` tag, unique to
+        `validateTenantRequiresOAuth`. 50/50 passing.
 
 ## 14. Close out
 

@@ -2,15 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/partner-contact.aurora.yaml
  */
-import { BusinessPartnerPortalPartnerContact, IamAccount } from '@api/graphql';
+import { BusinessPartnerPortalPartnerContact } from '@api/graphql';
 import { BusinessPartnerPortalGetPartnerContactsHandler } from '@app/business-partner-portal/partner-contact';
 import { Auth } from '@aurora/decorators';
-import {
-  CurrentAccount,
-  QueryStatement,
-  TenantConstraint,
-  Timezone,
-} from '@aurorajs.dev/core-back';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -19,20 +14,12 @@ export class BusinessPartnerPortalGetPartnerContactsResolver {
   constructor(private readonly handler: BusinessPartnerPortalGetPartnerContactsHandler) {}
 
   @Query('businessPartnerPortalGetPartnerContacts')
-  @TenantConstraint({
-    accountIndex: 0,
-    constraintIndex: 2,
-    targetProperty: 'tenantId',
-    isArray: false,
-    nullable: false,
-  })
   async main(
-    @CurrentAccount() account: IamAccount,
     @Args('query') queryStatement?: QueryStatement,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
   ): Promise<BusinessPartnerPortalPartnerContact[]> {
-    return await this.handler.main(account, queryStatement, constraint, {
+    return await this.handler.main(queryStatement, constraint, {
       timezone,
     });
   }

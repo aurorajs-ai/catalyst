@@ -3,7 +3,7 @@
  * @source cliter/business-partner-portal/partner-contact.aurora.yaml
  */
 import { BusinessPartnerPortalUpdatePartnerContactByIdDto } from '@api/business-partner-portal/partner-contact';
-import { BusinessPartnerPortalUpdatePartnerContactByIdInput, IamAccount } from '@api/graphql';
+import { BusinessPartnerPortalUpdatePartnerContactByIdInput } from '@api/graphql';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -16,7 +16,6 @@ export class BusinessPartnerPortalCreatePartnerContactTenantHandler {
     payload:
       | BusinessPartnerPortalUpdatePartnerContactByIdInput
       | BusinessPartnerPortalUpdatePartnerContactByIdDto,
-    account: IamAccount,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<boolean> {
