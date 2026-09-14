@@ -49,7 +49,7 @@ export class BusinessPartnerPortalCreateBusinessPartnerHandler {
   ) {}
 
   @EmitEvent('businessPartnerPortal.businessPartner.created')
-  @ApplySchema(BusinessPartnerPortalBusinessPartnerFieldSchema)
+  @ApplySchema({ schema: BusinessPartnerPortalBusinessPartnerFieldSchema, operation: 'create' })
   async main(
     payload: BusinessPartnerPortalCreateBusinessPartnerInput,
     handlerMeta?: HandlerMeta,

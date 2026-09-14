@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:9aebff26e0d88989ac08f109250a888bf534636a",
+      "integrity": "sha1:44c586ecad6f5653660015a1f463485396e59883",
       "path": "backend/src/@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.handler.ts"
     },
     {
@@ -49,7 +49,7 @@
       "path": "backend/src/@app/business-partner-portal/supplier-document/application/paginate/business-partner-portal-paginate-supplier-documents.service.ts"
     },
     {
-      "integrity": "sha1:7a3d6163483253c1d7ec025f37d315bf0188372e",
+      "integrity": "sha1:aceac12f824943235d0be030c89ceef0c3fde1f2",
       "path": "backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.handler.ts"
     },
     {

@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:8d62353bb0c03b206b44a9fbde039823a7aba1c1",
+      "integrity": "sha1:e2612bfff7f0e6d6f24ef71f16e93a45df6ccd84",
       "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/create/business-partner-portal-create-payment-collection-mode.handler.ts"
     },
     {
@@ -49,7 +49,7 @@
       "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/paginate/business-partner-portal-paginate-payment-collection-modes.service.ts"
     },
     {
-      "integrity": "sha1:ecb99371a3040c2c08f101667dd7791e865a5a59",
+      "integrity": "sha1:ecce0c632f327d3a588886b23b305b9bdf5fa5ae",
       "path": "backend/src/@app/business-partner-portal/payment-collection-mode/application/update/business-partner-portal-update-payment-collection-mode-by-id.handler.ts"
     },
     {

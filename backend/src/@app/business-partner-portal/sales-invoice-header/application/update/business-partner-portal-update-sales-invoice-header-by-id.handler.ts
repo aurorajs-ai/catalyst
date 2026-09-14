@@ -22,7 +22,7 @@ export class BusinessPartnerPortalUpdateSalesInvoiceHeaderByIdHandler {
   ) {}
 
   @EmitEvent('businessPartnerPortal.salesInvoiceHeader.updated')
-  @ApplySchema(BusinessPartnerPortalSalesInvoiceHeaderFieldSchema)
+  @ApplySchema({ schema: BusinessPartnerPortalSalesInvoiceHeaderFieldSchema, operation: 'update' })
   async main(
     payload: BusinessPartnerPortalUpdateSalesInvoiceHeaderByIdInput,
     constraint?: QueryStatement,

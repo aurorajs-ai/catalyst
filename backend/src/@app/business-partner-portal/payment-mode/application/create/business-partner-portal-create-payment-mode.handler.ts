@@ -22,7 +22,7 @@ export class BusinessPartnerPortalCreatePaymentModeHandler {
   ) {}
 
   @EmitEvent('businessPartnerPortal.paymentMode.created')
-  @ApplySchema(BusinessPartnerPortalPaymentModeFieldSchema)
+  @ApplySchema({ schema: BusinessPartnerPortalPaymentModeFieldSchema, operation: 'create' })
   async main(
     payload: BusinessPartnerPortalCreatePaymentModeInput,
     handlerMeta?: HandlerMeta,
