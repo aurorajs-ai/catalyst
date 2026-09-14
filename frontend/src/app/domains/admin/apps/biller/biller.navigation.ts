@@ -8,10 +8,12 @@
  * right after `Transits`.
  * The node routes nowhere: `url` only feeds the sidebar's active-branch matching.
  *
- * `BillingRunStages` has no entry on purpose: the run's stepper reads the same
- * stage rows and reads better, so the raw list only confused the PoC. Its route
- * and screens are untouched — reachable by URL, just not from the menu.
- * Gotcha: `catalyst generate` over that module appends the entry again, because
+ * `BillingRunStages` and `BillingRunErrors` have no entry on purpose: the run's
+ * own detail reads the same rows and reads better — the stepper for the stages,
+ * the errors panel for the errors, resolved ones included. The raw cross-run
+ * lists only confused the PoC. Their routes and screens are untouched —
+ * reachable by URL, just not from the menu.
+ * Gotcha: `catalyst generate` over either module appends the entry again, because
  * `CodeWriter.generateFrontNavigation` adds any child whose `url` it cannot find
  * at any depth. Delete it again, or mark this file with the `// ignored file`
  * sentinel to opt the whole file out of the generator's patches.
@@ -54,13 +56,6 @@ export const billerNavigation: NavItem[] = [
         url: '/biller/billing-run',
         icon: 'lucidePlayCircle',
         permission: 'biller.billingRun.access',
-      },
-      {
-        title: 'BillingRunErrors',
-        translation: 'navigation.BillingRunErrors',
-        url: '/biller/billing-run-error',
-        icon: 'lucideCircleAlert',
-        permission: 'biller.billingRunError.access',
       },
       {
         title: 'BillingPeriods',
