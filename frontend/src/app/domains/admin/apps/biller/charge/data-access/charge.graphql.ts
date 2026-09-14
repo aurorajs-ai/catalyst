@@ -44,7 +44,7 @@ export const billerChargeFields: TypedDocumentNode<BillerChargeFieldsFragment, u
       city
       country
       iban
-      billingCycle
+      billingCycleId
       status
       registeredAt
       deregisteredAt

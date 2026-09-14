@@ -21,6 +21,33 @@ periodicity. The calendar belongs to the period a run bills.
 - **THEN** the schema contains the `BillerBillingCycle` type with its pagination, find, create, update
   and delete operations
 
+### Requirement: A billing cycle referenced by a customer or a run cannot be deleted
+
+Because no relationship in this bounded context reaches Postgres as a foreign key, the write side
+SHALL refuse to delete a billing cycle that any customer or any billing run still references, on both
+the by-identifier and the bulk deletion paths. This follows the precedent of the tariff master, whose
+deletion is guarded the same way.
+
+#### Scenario: Deleting a referenced cycle is refused
+
+- **WHEN** an operator deletes a billing cycle that at least one customer references
+- **THEN** the deletion is refused, the cycle row still exists, and the customer keeps its reference
+
+#### Scenario: A cycle referenced only by a run is protected too
+
+- **WHEN** an operator deletes a billing cycle that no customer references but some billing run does
+- **THEN** the deletion is refused, because a run whose cycle vanished could not report what it billed
+
+#### Scenario: An unreferenced cycle is deleted
+
+- **WHEN** an operator deletes a billing cycle that no customer and no run references
+- **THEN** the row is deleted
+
+#### Scenario: The bulk delete is guarded by the same rule
+
+- **WHEN** a bulk deletion selects several cycles and at least one of them is referenced
+- **THEN** the whole deletion is refused and no cycle row is removed
+
 ### Requirement: Default billing cycles are seeded when missing
 
 At boot the bounded context SHALL create each default billing cycle its table is still missing —
@@ -100,7 +127,9 @@ run.
 #### Scenario: A customer cannot reference an unknown cycle
 
 - **WHEN** a customer is created with a billing-cycle identifier that no cycle row carries
-- **THEN** the write is rejected and no row is inserted
+- **THEN** the write is accepted, because no relationship in this bounded context reaches Postgres as
+  a foreign key and referential integrity lives in the application layer; the invariant is protected
+  on the other side, by the deletion guard below
 
 #### Scenario: Existing customers keep their cycle after the migration
 

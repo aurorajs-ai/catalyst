@@ -44,7 +44,7 @@ export const billerDeviceFields: TypedDocumentNode<BillerDeviceFieldsFragment, u
       city
       country
       iban
-      billingCycle
+      billingCycleId
       status
       registeredAt
       deregisteredAt

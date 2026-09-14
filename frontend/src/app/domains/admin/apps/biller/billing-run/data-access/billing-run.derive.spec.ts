@@ -2,6 +2,7 @@ import '@angular/compiler';
 import {
   BillerBillingRunStageStageEnum as Stage,
   BillerBillingRunStateEnum as State,
+  type BillerBillingCycle,
   type BillerBillingRunStage,
   type BillerCustomer,
 } from '@src/src/app/aurora.types';
@@ -37,6 +38,18 @@ function makeStage(overrides: Partial<BillerBillingRunStage> = {}): BillerBillin
   } as BillerBillingRunStage;
 }
 
+/** Minimal cycle-master row, for the tests that only ever read `.code` off it. */
+function makeCycle(code: string): BillerBillingCycle {
+  return {
+    __typename: 'BillerBillingCycle',
+    id: `cycle-${code}`,
+    rowId: 1,
+    code,
+    name: code,
+    isActive: true,
+  } as BillerBillingCycle;
+}
+
 function makeCustomer(overrides: Partial<BillerCustomer> = {}): BillerCustomer {
   return {
     __typename: 'BillerCustomer',
@@ -45,7 +58,7 @@ function makeCustomer(overrides: Partial<BillerCustomer> = {}): BillerCustomer {
     code: 'C1',
     name: 'Ana',
     surname: 'García',
-    billingCycle: 'C01',
+    billingCycle: makeCycle('C01'),
     isBillingFailureSimulated: false,
     ...overrides,
   } as BillerCustomer;
@@ -217,12 +230,12 @@ describe('resolveStageSteps', () => {
 describe('resolveDistinctCycles', () => {
   it('de-duplicates, drops null and blank, and sorts', () => {
     const cycles = resolveDistinctCycles([
-      makeCustomer({ id: 'c1', billingCycle: 'C02' }),
-      makeCustomer({ id: 'c2', billingCycle: 'C01' }),
-      makeCustomer({ id: 'c3', billingCycle: 'C02' }),
+      makeCustomer({ id: 'c1', billingCycle: makeCycle('C02') }),
+      makeCustomer({ id: 'c2', billingCycle: makeCycle('C01') }),
+      makeCustomer({ id: 'c3', billingCycle: makeCycle('C02') }),
       makeCustomer({ id: 'c4', billingCycle: null }),
-      makeCustomer({ id: 'c5', billingCycle: '   ' }),
-      makeCustomer({ id: 'c6', billingCycle: '' }),
+      makeCustomer({ id: 'c5', billingCycle: makeCycle('   ') }),
+      makeCustomer({ id: 'c6', billingCycle: makeCycle('') }),
     ]);
 
     expect(cycles).toEqual(['C01', 'C02']);
@@ -231,8 +244,8 @@ describe('resolveDistinctCycles', () => {
   it('trims surrounding whitespace before de-duplicating', () => {
     expect(
       resolveDistinctCycles([
-        makeCustomer({ id: 'c1', billingCycle: ' C01' }),
-        makeCustomer({ id: 'c2', billingCycle: 'C01 ' }),
+        makeCustomer({ id: 'c1', billingCycle: makeCycle(' C01') }),
+        makeCustomer({ id: 'c2', billingCycle: makeCycle('C01 ') }),
       ]),
     ).toEqual(['C01']);
   });

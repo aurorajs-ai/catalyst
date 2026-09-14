@@ -17,6 +17,7 @@ import { SharedModule } from '@aurora/shared.module';
 import { BillingQueueModule } from '@config/bullmq';
 import { Module } from '@nestjs/common';
 import { BillerSeeder } from './biller.seeder';
+import { BillerBillingCycleApiControllers, BillerBillingCycleApiResolvers } from './billing-cycle';
 import {
   BillerBillingPeriodApiControllers,
   BillerBillingPeriodApiResolvers,
@@ -56,6 +57,7 @@ import { BillerTransitApiControllers, BillerTransitApiResolvers } from './transi
     ...BillerInvoiceApiControllers,
     ...BillerInvoiceLineApiControllers,
     ...BillerRemittanceApiControllers,
+    ...BillerBillingCycleApiControllers,
   ],
   providers: [
     BillerSeeder,
@@ -83,6 +85,7 @@ import { BillerTransitApiControllers, BillerTransitApiResolvers } from './transi
     ...BillerInvoiceApiResolvers,
     ...BillerInvoiceLineApiResolvers,
     ...BillerRemittanceApiResolvers,
+    ...BillerBillingCycleApiResolvers,
   ],
 })
 export class BillerModule {}

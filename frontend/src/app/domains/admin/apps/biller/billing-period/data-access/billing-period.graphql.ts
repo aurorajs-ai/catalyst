@@ -40,7 +40,7 @@ export const billerBillingPeriodFields: TypedDocumentNode<
       id
       rowId
       period
-      cycle
+      billingCycleId
       state
       customersTotal
       customersOk

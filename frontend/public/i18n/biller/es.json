@@ -31,7 +31,8 @@
     "Customer": "Cliente",
     "CustomerDetails": "Detalles del cliente",
     "CustomerDetailsDescription": "Completa la información del cliente.",
-    "NoCustomersFound": "No se encontraron clientes."
+    "NoCustomersFound": "No se encontraron clientes.",
+    "BillingCycleId": "BillingCycleId"
   },
   "tariff": {
     "RowId": "ID de fila",
@@ -202,7 +203,9 @@
     "RetryRequested": "Reintento del cliente solicitado.",
     "SimulatedFailure": "Fallo simulado (demo)",
     "ProgressUnreadable": "No se ha podido leer el avance del proceso.",
-    "RestartPolling": "Reintentar la lectura"
+    "RestartPolling": "Reintentar la lectura",
+    "BillingCycleId": "BillingCycleId",
+    "ReservedPeriod": "ReservedPeriod"
   },
   "billing-run-stage": {
     "RowId": "ID de fila",
@@ -328,5 +331,16 @@
     "RemittanceDetailsDescription": "Completa la información de la remesa.",
     "NoRemittancesFound": "No se encontraron remesas.",
     "Status.SENT": "Enviada"
+  },
+  "billing-cycle": {
+    "RowId": "RowId",
+    "Code": "Code",
+    "Name": "Name",
+    "IsActive": "IsActive",
+    "Title": "BillingCycles",
+    "BillingCycle": "BillingCycle",
+    "BillingCycleDetails": "BillingCycle details",
+    "BillingCycleDetailsDescription": "Fill in the billing cycle information.",
+    "NoBillingCyclesFound": "No se encontraron billing cycles."
   }
 }

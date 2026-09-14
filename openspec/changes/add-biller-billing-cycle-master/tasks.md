@@ -1,20 +1,20 @@
 ## 1. Schema
 
-- [ ] 1.1 Create `cliter/biller/billing-cycle.aurora.yaml` with `code` (unique, `varchar(8)`), `name`, `isActive` and the standard audit properties; exclude the same seven operations the other masters exclude (decision D12 of `CONTEXT.md`); verify with `pnpm br:validate`-style schema validation or by a successful generation in 2.1
-- [ ] 1.2 Edit `cliter/biller/customer.aurora.yaml`: replace the `billingCycle` varchar with `billingCycleId`, a mandatory `many-to-one` to `BillerBillingCycle` (`modulePath: biller/billing-cycle`, `field: billingCycle`); verify the YAML parses in the generation of 2.1
-- [ ] 1.3 Edit `cliter/biller/billing-run.aurora.yaml`: replace the `cycle` varchar with `billingCycleId`, a mandatory `many-to-one` to `BillerBillingCycle`; update `displayField` to `"{period} - {billingCycle.code}"`; verify in the generation of 2.1
-- [ ] 1.4 Add `reservedPeriod` (`char(6)`, `nullable: true`, `readonly: true`) to `billing-run.aurora.yaml` with `index: unique` and `indexFields: [reservedPeriod, billingCycleId]`; verify the generated `.schema.ts` in 2.1 emits `uniqueIndex(...).on(table.reservedPeriod, table.billingCycleId)`
-- [ ] 1.5 Delete `cliter/biller/billing-period.aurora.yaml` and both of its module locks (`cliter/biller/.locks/back/billing-period.lock.json`, `cliter/biller/.locks/front/billing-period.lock.json`); verify neither path exists
+- [x] 1.1 Create `cliter/biller/billing-cycle.aurora.yaml` with `code` (unique, `varchar(8)`), `name`, `isActive` and the standard audit properties; exclude the same seven operations the other masters exclude (decision D12 of `CONTEXT.md`); verify with `pnpm br:validate`-style schema validation or by a successful generation in 2.1
+- [x] 1.2 Edit `cliter/biller/customer.aurora.yaml`: replace the `billingCycle` varchar with `billingCycleId`, a mandatory `many-to-one` to `BillerBillingCycle` (`modulePath: biller/billing-cycle`, `field: billingCycle`); verify the YAML parses in the generation of 2.1
+- [x] 1.3 Edit `cliter/biller/billing-run.aurora.yaml`: replace the `cycle` varchar with `billingCycleId`, a mandatory `many-to-one` to `BillerBillingCycle`; update `displayField` to `"{period} - {billingCycle.code}"`; verify in the generation of 2.1
+- [x] 1.4 Add `reservedPeriod` (`char(6)`, `nullable: true`, `readonly: true`) to `billing-run.aurora.yaml` with `index: unique` and `indexFields: [reservedPeriod, billingCycleId]`; verify the generated `.schema.ts` in 2.1 emits `uniqueIndex(...).on(table.reservedPeriod, table.billingCycleId)`
+- [x] 1.5 Delete `cliter/biller/billing-period.aurora.yaml` and both of its module locks (`cliter/biller/.locks/back/billing-period.lock.json`, `cliter/biller/.locks/front/billing-period.lock.json`); verify neither path exists
 
 ## 2. Generation
 
-- [ ] 2.1 Run `pnpm cli:build` then generate the `billing-cycle` module (back and front) and regenerate `customer` and `billing-run`; verify the command reports success and the expected module directories exist
-- [ ] 2.2 Reconcile every `.origin` file the regeneration left, keeping the hand-written handlers of `billing-run` (launch, cancel, rollup, workers, composer); verify no `.origin` file remains under `backend/src/@app/biller/` or `frontend/src/app/domains/admin/apps/biller/`
-- [ ] 2.3 Verify the backend boots (`app.e2e` probe or `pnpm --filter aurora-back test -- app.e2e`) so a dependency-injection failure from the new module is caught before any further work
+- [x] 2.1 Run `pnpm cli:build` then generate the `billing-cycle` module (back and front) and regenerate `customer` and `billing-run`; verify the command reports success and the expected module directories exist
+- [x] 2.2 Reconcile every `.origin` file the regeneration left, keeping the hand-written handlers of `billing-run` (launch, cancel, rollup, workers, composer); verify no `.origin` file remains under `backend/src/@app/biller/` or `frontend/src/app/domains/admin/apps/biller/`
+- [x] 2.3 Verify the backend boots (`app.e2e` probe or `pnpm --filter aurora-back test -- app.e2e`) so a dependency-injection failure from the new module is caught before any further work
 
 ## 3. Migration
 
-- [ ] 3.1 Write the migration in the order of design.md's Migration Plan (create cycle table, insert `C01` and `GENERAL`, add both foreign keys nullable, backfill from the existing codes mapping empty to `GENERAL`, set `NOT NULL`, drop the old varchars, add `reserved_period`, backfill it from `biller_billing_period`, create the composite unique index, drop `biller_billing_period`); verify the generated SQL contains no `NULLS NOT DISTINCT`
+- [x] 3.1 Write the migration in the order of design.md's Migration Plan (create cycle table, insert `C01` and `GENERAL`, add both foreign keys nullable, backfill from the existing codes mapping empty to `GENERAL`, set `NOT NULL`, drop the old varchars, add `reserved_period`, backfill it from `biller_billing_period`, create the composite unique index, drop `biller_billing_period`); verify the generated SQL contains no `NULLS NOT DISTINCT`
 - [ ] 3.2 Apply the migration against a development database and verify every customer references a cycle, every run references a cycle, each run that held a registry row carries its `reserved_period`, and `biller_billing_period` no longer exists
 
 ## 4. Cycle seeder (test-first)
@@ -32,6 +32,11 @@
 - [ ] 5.6 Write the failing specs for `BillerBillingRunRollupService`: `failRun` empties the reservation, `completeRun` keeps it; verify they fail with `pnpm --filter aurora-back test -- rollup`
 - [ ] 5.7 Implement both rollup paths against the run's own reservation, removing the `BillerDeleteBillingPeriodsService` and `BillerUpdateBillingPeriodsService` dependencies; verify 5.6 passes
 - [ ] 5.8 Write the failing spec for the `CYCLE` worker asserting the population is filtered by the cycle foreign key; verify it fails, then implement `selectPopulation` against `billingCycleId` (`biller-cycle-worker.ts:99`) and verify it passes
+
+## 5b. Cycle deletion guard (test-first)
+
+- [ ] 5b.1 Write the failing specs for the cycle deletion guard: a cycle referenced by a customer is refused, a cycle referenced only by a run is refused, an unreferenced cycle is deleted, and a bulk deletion containing one referenced cycle removes nothing; verify they fail with `pnpm --filter aurora-back test -- billing-cycle`
+- [ ] 5b.2 Implement the guard on both deletion handlers of `billing-cycle`, copying the pattern of `biller-delete-tariff-by-id.handler.ts` and `biller-delete-tariffs.handler.ts` and extending it to check the run reference as well as the customer one; verify 5b.1 passes
 
 ## 6. Remove the period registry
 

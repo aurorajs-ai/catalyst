@@ -3,6 +3,7 @@
  * @source cliter/biller
  */
 import type { Routes } from '@angular/router';
+import { billingCycleListResolver } from './billing-cycle/data-access/billing-cycle.resolvers';
 import {
   billingPeriodDetailResolver,
   billingPeriodListResolver,
@@ -238,5 +239,10 @@ export const billerRoutes: Routes = [
     loadComponent: () => import('./remittance/features/remittance-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: remittanceDetailResolver },
+  },
+  {
+    path: 'billing-cycle',
+    loadComponent: () => import('./billing-cycle/features/billing-cycle-list.component'),
+    resolve: { pagination: billingCycleListResolver },
   },
 ];

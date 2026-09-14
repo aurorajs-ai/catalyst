@@ -17,6 +17,7 @@ import {
   lucideSettings,
   lucideSquareParking,
   lucideUsers,
+  lucideUsersRound,
 } from '@ng-icons/lucide';
 
 export const billerIcons = {
@@ -34,4 +35,5 @@ export const billerIcons = {
   lucideSettings,
   lucideSquareParking,
   lucideUsers,
+  lucideUsersRound,
 };
