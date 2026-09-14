@@ -57,6 +57,7 @@ import {
   type ExecutionRecordInput,
 } from './close.js';
 import { HUMAN_REVIEW_PATHS } from './guards.js';
+import { STREAM_OUTCOME } from './render.js';
 import { resolveBranch } from './slots.js';
 import { EXECUTION_PATH, LANE, TASK_STATUS, TIER, type Task } from './types.js';
 
@@ -3597,6 +3598,23 @@ describe('formatBlockComment', () => {
     });
     assert.ok(!/prohibid/i.test(comment));
   });
+
+  // T-83: `classifyStreamOutcome` never hands out the literal 'success' as a failure cause (an
+  // `is_error: true` result whose own subtype says 'success' becomes `STREAM_OUTCOME.UNNAMED_FAILURE`
+  // instead). `formatBlockComment` echoes `details.reason` verbatim as the comment's first line, so
+  // this is the one test proving that name — not the raw subtype — is what a person actually reads.
+  it('shows the unnamed-failure name as the reason, never the success subtype it replaces', () => {
+    const comment = formatBlockComment({
+      reason: STREAM_OUTCOME.UNNAMED_FAILURE,
+      branch: 'task/T-13',
+      logPath: '.backlog/.dispatch/T-13/intento-1/run.log',
+      whatToDo: 'Corrige y reencola.',
+      attempt: 1,
+      terminal: false,
+    });
+    assert.match(comment, /unnamed-failure/);
+    assert.ok(!/\bsuccess\b/.test(comment), 'a failed attempt must never read as a success in the reason');
+  });
 });
 
 // ── H14/H15: the PR title, and one casing across both dispatcher-authored commits ─────────────
@@ -3704,6 +3722,18 @@ describe('buildExecutionRecordBlock', () => {
       sourcePath: '.backlog/.dispatch/T-12/intento-2',
     });
     assert.match(block, /\*\*Resultado del intento 1:\*\* Blocked \(needs-guidance\)/);
+  });
+
+  it('a first attempt whose stream said is_error:true with subtype "success" (T-83) never shows "success" as the cause', () => {
+    const block = buildExecutionRecordBlock({
+      ...baseInput,
+      attempts: 2,
+      attemptOutcomes: [STREAM_OUTCOME.UNNAMED_FAILURE, 'completed'],
+      reviewVerdicts: [null, 'pass'],
+      sourcePath: '.backlog/.dispatch/T-12/intento-2',
+    });
+    assert.match(block, /\*\*Resultado del intento 1:\*\* Blocked \(unnamed-failure\)/);
+    assert.doesNotMatch(block, /Blocked \(success\)/);
   });
 
   it('a budget cutoff on any attempt is reported as "cuota"', () => {
