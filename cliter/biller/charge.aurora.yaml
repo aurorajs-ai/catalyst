@@ -38,6 +38,9 @@ aggregateProperties:
     description: The customer this charge is issued against. Every charge belongs to exactly one customer.
     widget:
       type: search-select
+      group: identification
+      detailSort: 1
+      span: 6
   - name: deviceId
     type: id
     nullable: true
@@ -52,11 +55,18 @@ aggregateProperties:
     description: "The device this charge relates to, if any. Nullable: a charge against a customer with no device selected is a valid record (e.g. a one-off service fee unrelated to any toll tag)."
     widget:
       type: search-select
+      group: identification
+      detailSort: 2
+      span: 6
   - name: concept
     type: varchar
     maxLength: 255
     nullable: false
     description: Free-text description of what the charge is for, entered by the operator issuing it.
+    widget:
+      group: detail
+      detailSort: 3
+      span: 12
   - name: amount
     type: decimal
     decimals:
@@ -64,10 +74,18 @@ aggregateProperties:
       - 2
     nullable: false
     description: Amount to be charged.
+    widget:
+      group: detail
+      detailSort: 4
+      span: 6
   - name: chargedAt
     type: date
     nullable: false
     description: Date the operator assigns the charge to. This is what decides which billing period picks the charge up, regardless of when the row was created.
+    widget:
+      group: detail
+      detailSort: 5
+      span: 6
   - name: billedAt
     type: dateTime
     nullable: true
