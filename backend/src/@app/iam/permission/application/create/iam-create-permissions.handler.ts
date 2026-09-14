@@ -17,7 +17,7 @@ export class IamCreatePermissionsHandler {
   ) {}
 
   @EmitEvent('iam.permission.created', { returnInputPayload: true })
-  @ApplySchema(IamPermissionFieldSchema)
+  @ApplySchema({ schema: IamPermissionFieldSchema, operation: 'create' })
   async main(payload: IamCreatePermissionInput[], handlerMeta?: HandlerMeta): Promise<boolean> {
     await this.createService.main(payload, handlerMeta);
 

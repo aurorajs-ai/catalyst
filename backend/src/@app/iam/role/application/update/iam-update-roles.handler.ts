@@ -19,7 +19,7 @@ export class IamUpdateRolesHandler {
   ) {}
 
   @EmitEvent('iam.role.updated')
-  @ApplySchema(IamRoleFieldSchema)
+  @ApplySchema({ schema: IamRoleFieldSchema, operation: 'update' })
   async main(
     payload: IamUpdateRolesInput,
     queryStatement?: QueryStatement,

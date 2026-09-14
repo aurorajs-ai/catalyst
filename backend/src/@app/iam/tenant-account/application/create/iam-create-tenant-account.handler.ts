@@ -19,7 +19,7 @@ export class IamCreateTenantAccountHandler {
   ) {}
 
   @EmitEvent('iam.tenantAccount.created')
-  @ApplySchema(IamTenantAccountFieldSchema)
+  @ApplySchema({ schema: IamTenantAccountFieldSchema, operation: 'create' })
   async main(
     payload: IamCreateTenantAccountInput,
     handlerMeta?: HandlerMeta,
