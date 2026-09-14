@@ -19,7 +19,7 @@ export class ToolsUpdateMigrationByIdHandler {
   ) {}
 
   @EmitEvent('tools.migration.updated')
-  @ApplySchema(ToolsMigrationFieldSchema)
+  @ApplySchema({ schema: ToolsMigrationFieldSchema, operation: 'update' })
   async main(
     payload: ToolsUpdateMigrationByIdInput,
     constraint?: QueryStatement,
