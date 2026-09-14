@@ -163,8 +163,13 @@ export async function editPackageJson(publishDir = PUBLISH) {
   delete pkg.scripts['test:theme'];
   delete pkg.scripts['theme:adapt'];
 
-  // …and `pnpm dev` loses the pane that started the framework watcher.
+  // `dev` is edited rather than deleted: a scaffolded app needs it. It loses the worktree link
+  // step for the same reason `dev:wt` is deleted above — `scripts/worktree-link.sh` is this
+  // repository's machinery and does not ship, so an emitted `dev` calling it would die on `bash:
+  // No such file or directory` before starting anything. It also loses the pane that started the
+  // framework watcher.
   pkg.scripts.dev = pkg.scripts.dev
+    .replace('bash scripts/worktree-link.sh && ', '')
     .replace('-n core,back,front', '-n back,front')
     .replace('-c magenta,blue,green', '-c blue,green')
     .replace('"pnpm core:dev" ', '');
