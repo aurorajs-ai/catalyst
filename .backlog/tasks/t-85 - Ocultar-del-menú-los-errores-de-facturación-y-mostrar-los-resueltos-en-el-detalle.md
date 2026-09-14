@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-14 13:58'
-updated_date: '2026-09-14 13:58'
+updated_date: '2026-09-14 14:17'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -42,10 +42,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La entrada BillingRunErrors no aparece en el menú y su ruta sigue siendo accesible por URL
-- [ ] #2 El panel del detalle muestra los errores resueltos de esa ejecución, distinguibles de los no resueltos
-- [ ] #3 El botón de reintentar sigue saliendo solo en errores no resueltos con cliente y con el permiso biller.billingRun.retryCustomer
-- [ ] #4 Un test cubre que un error resuelto se muestra y no ofrece reintento
+- [x] #1 La entrada BillingRunErrors no aparece en el menú y su ruta sigue siendo accesible por URL
+- [x] #2 El panel del detalle muestra los errores resueltos de esa ejecución, distinguibles de los no resueltos
+- [x] #3 El botón de reintentar sigue saliendo solo en errores no resueltos con cliente y con el permiso biller.billingRun.retryCustomer
+- [x] #4 Un test cubre que un error resuelto se muestra y no ofrece reintento
 <!-- AC:END -->
 
 ## Definition of Done
@@ -55,3 +55,18 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — el usuario pidió vía directa tras la recomendación de SDD
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #204
+<!-- SECTION:NOTES:END -->
