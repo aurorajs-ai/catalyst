@@ -15,40 +15,40 @@
 ## 3. Migration
 
 - [x] 3.1 Write the migration in the order of design.md's Migration Plan (create cycle table, insert `C01` and `GENERAL`, add both foreign keys nullable, backfill from the existing codes mapping empty to `GENERAL`, set `NOT NULL`, drop the old varchars, add `reserved_period`, backfill it from `biller_billing_period`, create the composite unique index, drop `biller_billing_period`); verify the generated SQL contains no `NULLS NOT DISTINCT`
-- [ ] 3.2 Apply the migration against a development database and verify every customer references a cycle, every run references a cycle, each run that held a registry row carries its `reserved_period`, and `biller_billing_period` no longer exists
+- [x] 3.2 Apply the migration against a development database and verify every customer references a cycle, every run references a cycle, each run that held a registry row carries its `reserved_period`, and `biller_billing_period` no longer exists
 
 ## 4. Cycle seeder (test-first)
 
-- [ ] 4.1 Write the failing spec for `BillerBillingCycleSeeder`: creates a missing default, leaves an edited row untouched, recreates a single deleted row, and logs and continues when one row fails; verify the spec fails with `pnpm --filter aurora-back test -- billing-cycle`
-- [ ] 4.2 Implement the seeder following the `BillerTariffSeeder` precedent (per-row presence check on the fixed identifier, `OnApplicationBootstrap`, never crash the boot) and register it; verify 4.1 passes
+- [x] 4.1 Write the failing spec for `BillerBillingCycleSeeder`: creates a missing default, leaves an edited row untouched, recreates a single deleted row, and logs and continues when one row fails; verify the spec fails with `pnpm --filter aurora-back test -- billing-cycle`
+- [x] 4.2 Implement the seeder following the `BillerTariffSeeder` precedent (per-row presence check on the fixed identifier, `OnApplicationBootstrap`, never crash the boot) and register it; verify 4.1 passes
 
 ## 5. Launch, cancel and rollup (test-first)
 
-- [ ] 5.1 Write the failing specs for the launch handler: the same pair is refused while in progress, the same pair is refused when already billed, a sibling cycle of the same period is accepted, and a released pair is accepted again; verify they fail with `pnpm --filter aurora-back test -- launch-billing-run`
-- [ ] 5.2 Implement the launch handler against the run's reservation: resolve the pair through the reserving run, branch the two refusal messages on that run's state (design.md D4), and write `reservedPeriod` in the same transaction that creates the run; verify 5.1 passes
-- [ ] 5.3 Write the failing spec asserting that two concurrent launches of the same free pair produce exactly one run, asserted against the real composite unique index and not a mocked repository; verify it fails before 5.2's constraint exists and passes after
-- [ ] 5.4 Write the failing spec for the cancel handler: it releases only its own run's reservation and a sibling cycle's reservation survives; verify it fails with `pnpm --filter aurora-back test -- cancel-billing-run`
-- [ ] 5.5 Implement the cancel handler to empty `reservedPeriod` on the cancelled run and stop deleting by `period` (`biller-cancel-billing-run-billing-run.handler.ts:120`); verify 5.4 passes
-- [ ] 5.6 Write the failing specs for `BillerBillingRunRollupService`: `failRun` empties the reservation, `completeRun` keeps it; verify they fail with `pnpm --filter aurora-back test -- rollup`
-- [ ] 5.7 Implement both rollup paths against the run's own reservation, removing the `BillerDeleteBillingPeriodsService` and `BillerUpdateBillingPeriodsService` dependencies; verify 5.6 passes
-- [ ] 5.8 Write the failing spec for the `CYCLE` worker asserting the population is filtered by the cycle foreign key; verify it fails, then implement `selectPopulation` against `billingCycleId` (`biller-cycle-worker.ts:99`) and verify it passes
+- [x] 5.1 Write the failing specs for the launch handler: the same pair is refused while in progress, the same pair is refused when already billed, a sibling cycle of the same period is accepted, and a released pair is accepted again; verify they fail with `pnpm --filter aurora-back test -- launch-billing-run`
+- [x] 5.2 Implement the launch handler against the run's reservation: resolve the pair through the reserving run, branch the two refusal messages on that run's state (design.md D4), and write `reservedPeriod` in the same transaction that creates the run; verify 5.1 passes
+- [x] 5.3 Write the failing spec asserting that two concurrent launches of the same free pair produce exactly one run, asserted against the real composite unique index and not a mocked repository; verify it fails before 5.2's constraint exists and passes after
+- [x] 5.4 Write the failing spec for the cancel handler: it releases only its own run's reservation and a sibling cycle's reservation survives; verify it fails with `pnpm --filter aurora-back test -- cancel-billing-run`
+- [x] 5.5 Implement the cancel handler to empty `reservedPeriod` on the cancelled run and stop deleting by `period` (`biller-cancel-billing-run-billing-run.handler.ts:120`); verify 5.4 passes
+- [x] 5.6 Write the failing specs for `BillerBillingRunRollupService`: `failRun` empties the reservation, `completeRun` keeps it; verify they fail with `pnpm --filter aurora-back test -- rollup`
+- [x] 5.7 Implement both rollup paths against the run's own reservation, removing the `BillerDeleteBillingPeriodsService` and `BillerUpdateBillingPeriodsService` dependencies; verify 5.6 passes
+- [x] 5.8 Write the failing spec for the `CYCLE` worker asserting the population is filtered by the cycle foreign key; verify it fails, then implement `selectPopulation` against `billingCycleId` (`biller-cycle-worker.ts:99`) and verify it passes
 
 ## 5b. Cycle deletion guard (test-first)
 
-- [ ] 5b.1 Write the failing specs for the cycle deletion guard: a cycle referenced by a customer is refused, a cycle referenced only by a run is refused, an unreferenced cycle is deleted, and a bulk deletion containing one referenced cycle removes nothing; verify they fail with `pnpm --filter aurora-back test -- billing-cycle`
-- [ ] 5b.2 Implement the guard on both deletion handlers of `billing-cycle`, copying the pattern of `biller-delete-tariff-by-id.handler.ts` and `biller-delete-tariffs.handler.ts` and extending it to check the run reference as well as the customer one; verify 5b.1 passes
+- [x] 5b.1 Write the failing specs for the cycle deletion guard: a cycle referenced by a customer is refused, a cycle referenced only by a run is refused, an unreferenced cycle is deleted, and a bulk deletion containing one referenced cycle removes nothing; verify they fail with `pnpm --filter aurora-back test -- billing-cycle`
+- [x] 5b.2 Implement the guard on both deletion handlers of `billing-cycle`, copying the pattern of `biller-delete-tariff-by-id.handler.ts` and `biller-delete-tariffs.handler.ts` and extending it to check the run reference as well as the customer one; verify 5b.1 passes
 
 ## 6. Remove the period registry
 
-- [ ] 6.1 Delete `backend/src/@app/biller/billing-period/` and its entries in `backend/src/@app/biller/index.ts` and `biller.relations.ts`; verify `rg -n "BillingPeriod" backend/src` returns no hit outside the migration
-- [ ] 6.2 Remove the six `biller.billingPeriod.*` permissions from `backend/src/@app/biller/biller.seed.ts` and add the `biller.billingCycle.*` ones; verify a boot seeds the new permissions and none of the removed ones
-- [ ] 6.3 Delete `frontend/src/app/domains/admin/apps/biller/billing-period/` and its entries in `biller.navigation.ts` and `biller.routes.ts`; verify `pnpm --filter aurora-front build` succeeds and the panel's menu no longer offers the screen
+- [x] 6.1 Delete `backend/src/@app/biller/billing-period/` and its entries in `backend/src/@app/biller/index.ts` and `biller.relations.ts`; verify `rg -n "BillingPeriod" backend/src` returns no hit outside the migration
+- [x] 6.2 Remove the six `biller.billingPeriod.*` permissions from `backend/src/@app/biller/biller.seed.ts` and add the `biller.billingCycle.*` ones; verify a boot seeds the new permissions and none of the removed ones
+- [x] 6.3 Delete `frontend/src/app/domains/admin/apps/biller/billing-period/` and its entries in `biller.navigation.ts` and `biller.routes.ts`; verify `pnpm --filter aurora-front build` succeeds and the panel's menu no longer offers the screen
 
 ## 7. Panel (test-first)
 
-- [ ] 7.1 Write the failing spec for the cycle dropdown against the cycle master, covering the three master states and the inactive-cycle case; verify it fails with the frontend runner scoped to `billing-run`
-- [ ] 7.2 Replace `resolveDistinctCycles` with a read of the active cycles from the master in `billing-run-control.service.ts`; verify 7.1 passes
-- [ ] 7.3 Write the failing spec for the delete confirmation naming both the period and the cycle, and for resolving the pair through the reserving run instead of `findPeriodRegistry`; verify it fails, then implement it and verify it passes
+- [x] 7.1 Write the failing spec for the cycle dropdown against the cycle master, covering the three master states and the inactive-cycle case; verify it fails with the frontend runner scoped to `billing-run`
+- [x] 7.2 Replace `resolveDistinctCycles` with a read of the active cycles from the master in `billing-run-control.service.ts`; verify 7.1 passes
+- [x] 7.3 Write the failing spec for the delete confirmation naming both the period and the cycle, and for resolving the pair through the reserving run instead of `findPeriodRegistry`; verify it fails, then implement it and verify it passes
 
 ## 8. Documentation
 

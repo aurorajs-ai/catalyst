@@ -58,7 +58,7 @@ export class BillerCycleWorker extends WorkerHost {
     await this.progressService.startStage(runId, BillerBillingRunStageStageEnum.CYCLE, 1);
 
     const run = await this.findRunByIdService.main(runId);
-    const customers = await this.selectPopulation(run.cycle);
+    const customers = await this.selectPopulation(run.billingCycleId);
 
     await this.progressService.startStage(
       runId,
@@ -93,7 +93,7 @@ export class BillerCycleWorker extends WorkerHost {
     await this.rollupService.finalizeIfFullyClosed(runId);
   }
 
-  private async selectPopulation(cycle: string): Promise<BillerCustomer[]> {
+  private async selectPopulation(billingCycleId: string): Promise<BillerCustomer[]> {
     const customers: BillerCustomer[] = [];
     let lastSeenRowId = 0;
 
@@ -103,7 +103,7 @@ export class BillerCycleWorker extends WorkerHost {
         where: {
           and: [
             { status: { eq: 'ACTIVE' } },
-            { billingCycle: { eq: cycle } },
+            { billingCycleId: { eq: billingCycleId } },
             { rowId: { gt: lastSeenRowId } },
           ],
         },

@@ -283,27 +283,6 @@ export interface BillerUpdateBillingCyclesInput {
     isActive?: Nullable<GraphQLBoolean>;
 }
 
-export interface BillerCreateBillingPeriodInput {
-    id: string;
-    period: GraphQLString;
-    currentBillingRunId: string;
-    billedAt?: Nullable<GraphQLISODateTime>;
-}
-
-export interface BillerUpdateBillingPeriodByIdInput {
-    id: string;
-    period?: Nullable<GraphQLString>;
-    currentBillingRunId?: Nullable<string>;
-    billedAt?: Nullable<GraphQLISODateTime>;
-}
-
-export interface BillerUpdateBillingPeriodsInput {
-    id?: Nullable<string>;
-    period?: Nullable<GraphQLString>;
-    currentBillingRunId?: Nullable<string>;
-    billedAt?: Nullable<GraphQLISODateTime>;
-}
-
 export interface BillerCreateBillingRunErrorInput {
     id: string;
     billingRunId: string;
@@ -2873,10 +2852,6 @@ export interface IQuery {
     billerFindBillingCycleById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingCycle> | Promise<Nullable<BillerBillingCycle>>;
     billerGetBillingCycles(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingCycle>[] | Promise<Nullable<BillerBillingCycle>[]>;
     billerPaginateBillingCycles(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    billerFindBillingPeriod(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingPeriod> | Promise<Nullable<BillerBillingPeriod>>;
-    billerFindBillingPeriodById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingPeriod> | Promise<Nullable<BillerBillingPeriod>>;
-    billerGetBillingPeriods(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingPeriod>[] | Promise<Nullable<BillerBillingPeriod>[]>;
-    billerPaginateBillingPeriods(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     billerFindBillingRunError(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingRunError> | Promise<Nullable<BillerBillingRunError>>;
     billerFindBillingRunErrorById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingRunError> | Promise<Nullable<BillerBillingRunError>>;
     billerGetBillingRunErrors(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingRunError>[] | Promise<Nullable<BillerBillingRunError>[]>;
@@ -3200,12 +3175,6 @@ export interface IMutation {
     billerUpdateBillingCycles(payload: BillerUpdateBillingCyclesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingCycle>[] | Promise<Nullable<BillerBillingCycle>[]>;
     billerDeleteBillingCycleById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingCycle> | Promise<Nullable<BillerBillingCycle>>;
     billerDeleteBillingCycles(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingCycle>[] | Promise<Nullable<BillerBillingCycle>[]>;
-    billerCreateBillingPeriod(payload: BillerCreateBillingPeriodInput): Nullable<BillerBillingPeriod> | Promise<Nullable<BillerBillingPeriod>>;
-    billerCreateBillingPeriods(payload: Nullable<BillerCreateBillingPeriodInput>[]): boolean | Promise<boolean>;
-    billerUpdateBillingPeriodById(payload: BillerUpdateBillingPeriodByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingPeriod> | Promise<Nullable<BillerBillingPeriod>>;
-    billerUpdateBillingPeriods(payload: BillerUpdateBillingPeriodsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingPeriod>[] | Promise<Nullable<BillerBillingPeriod>[]>;
-    billerDeleteBillingPeriodById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingPeriod> | Promise<Nullable<BillerBillingPeriod>>;
-    billerDeleteBillingPeriods(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingPeriod>[] | Promise<Nullable<BillerBillingPeriod>[]>;
     billerCreateBillingRunError(payload: BillerCreateBillingRunErrorInput): Nullable<BillerBillingRunError> | Promise<Nullable<BillerBillingRunError>>;
     billerCreateBillingRunErrors(payload: Nullable<BillerCreateBillingRunErrorInput>[]): boolean | Promise<boolean>;
     billerUpdateBillingRunErrorById(payload: BillerUpdateBillingRunErrorByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BillerBillingRunError> | Promise<Nullable<BillerBillingRunError>>;
@@ -3563,18 +3532,6 @@ export interface IMutation {
     toolsDownScriptProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     toolsCheckScriptProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     toolsRunScriptsProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
-}
-
-export interface BillerBillingPeriod {
-    id: string;
-    rowId: GraphQLInt;
-    period: GraphQLString;
-    currentBillingRunId: string;
-    currentBillingRun?: Nullable<BillerBillingRun>;
-    billedAt?: Nullable<GraphQLISODateTime>;
-    createdAt?: Nullable<GraphQLISODateTime>;
-    updatedAt?: Nullable<GraphQLISODateTime>;
-    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface BillerBillingRunError {

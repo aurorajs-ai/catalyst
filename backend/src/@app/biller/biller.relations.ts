@@ -3,7 +3,6 @@
  * @source cliter/biller
  */
 import { billerBillingCycleTable } from '@app/biller/billing-cycle';
-import { billerBillingPeriodTable } from '@app/biller/billing-period';
 import { billerBillingRunTable } from '@app/biller/billing-run';
 import { billerBillingRunErrorTable } from '@app/biller/billing-run-error';
 import { billerBillingRunStageTable } from '@app/biller/billing-run-stage';
@@ -28,7 +27,6 @@ export const billerSchema = {
   billerBillingRun: billerBillingRunTable,
   billerBillingRunStage: billerBillingRunStageTable,
   billerBillingRunError: billerBillingRunErrorTable,
-  billerBillingPeriod: billerBillingPeriodTable,
   billerInvoice: billerInvoiceTable,
   billerInvoiceLine: billerInvoiceLineTable,
   billerRemittance: billerRemittanceTable,
@@ -107,12 +105,6 @@ export const billerRelations = defineRelations(billerSchema, (r) => ({
     customer: r.one.billerCustomer({
       from: r.billerBillingRunError.customerId,
       to: r.billerCustomer.id,
-    }),
-  },
-  billerBillingPeriod: {
-    currentBillingRun: r.one.billerBillingRun({
-      from: r.billerBillingPeriod.currentBillingRunId,
-      to: r.billerBillingRun.id,
     }),
   },
   billerInvoice: {

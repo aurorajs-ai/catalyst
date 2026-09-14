@@ -12,16 +12,12 @@ import {
   BillerBillingRunRollupService,
   BillerBillingRunStageProgressService,
 } from '@app/biller/billing-run/shared';
-import { BillerTariffSeeder } from '@app/biller/shared';
+import { BillerBillingCycleSeeder, BillerTariffSeeder } from '@app/biller/shared';
 import { SharedModule } from '@aurora/shared.module';
 import { BillingQueueModule } from '@config/bullmq';
 import { Module } from '@nestjs/common';
 import { BillerSeeder } from './biller.seeder';
 import { BillerBillingCycleApiControllers, BillerBillingCycleApiResolvers } from './billing-cycle';
-import {
-  BillerBillingPeriodApiControllers,
-  BillerBillingPeriodApiResolvers,
-} from './billing-period';
 import { BillerBillingRunApiControllers, BillerBillingRunApiResolvers } from './billing-run';
 import {
   BillerBillingRunErrorApiControllers,
@@ -53,7 +49,6 @@ import { BillerTransitApiControllers, BillerTransitApiResolvers } from './transi
     ...BillerBillingRunApiControllers,
     ...BillerBillingRunStageApiControllers,
     ...BillerBillingRunErrorApiControllers,
-    ...BillerBillingPeriodApiControllers,
     ...BillerInvoiceApiControllers,
     ...BillerInvoiceLineApiControllers,
     ...BillerRemittanceApiControllers,
@@ -62,6 +57,7 @@ import { BillerTransitApiControllers, BillerTransitApiResolvers } from './transi
   providers: [
     BillerSeeder,
     BillerTariffSeeder, // manually maintained, re-apply after regen (design D11)
+    BillerBillingCycleSeeder, // manually maintained, re-apply after regen (design D6)
     BillerBillingParameterReaderService, // manually maintained, re-apply after regen (design D12)
     BillerBillingRunStageProgressService, // manually maintained, re-apply after regen (design D3)
     BillerBillingRunRollupService, // manually maintained, re-apply after regen (state machine)
@@ -81,7 +77,6 @@ import { BillerTransitApiControllers, BillerTransitApiResolvers } from './transi
     ...BillerBillingRunApiResolvers,
     ...BillerBillingRunStageApiResolvers,
     ...BillerBillingRunErrorApiResolvers,
-    ...BillerBillingPeriodApiResolvers,
     ...BillerInvoiceApiResolvers,
     ...BillerInvoiceLineApiResolvers,
     ...BillerRemittanceApiResolvers,

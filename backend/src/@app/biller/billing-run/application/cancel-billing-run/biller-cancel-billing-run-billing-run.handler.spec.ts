@@ -12,7 +12,6 @@ describe('BillerCancelBillingRunBillingRunHandler', () => {
   const deleteRemittancesService = { main: jest.fn() };
   const updateChargesService = { main: jest.fn() };
   const updateRunService = { main: jest.fn() };
-  const deleteBillingPeriodsService = { main: jest.fn() };
   const db = { transaction: jest.fn((callback: (tx: unknown) => unknown) => callback('tx-handle')) };
 
   function buildHandler(): BillerCancelBillingRunBillingRunHandler {
@@ -24,7 +23,6 @@ describe('BillerCancelBillingRunBillingRunHandler', () => {
       deleteRemittancesService as never,
       updateChargesService as never,
       updateRunService as never,
-      deleteBillingPeriodsService as never,
       db as never,
     );
   }
@@ -86,15 +84,30 @@ describe('BillerCancelBillingRunBillingRunHandler', () => {
         id: 'run-1',
         state: BillerBillingRunStateEnum.CANCELLED,
         cancelledAt: expect.any(String),
+        reservedPeriod: null,
       }),
       undefined,
       expect.anything(),
     );
-    expect(deleteBillingPeriodsService.main).toHaveBeenCalledWith(
-      { where: { period: { eq: '202607' } } },
-      undefined,
-      expect.anything(),
-    );
+  });
+
+  it('releases only the cancelled run\'s own reservation; a sibling cycle of the same period survives', async () => {
+    // Mutation this catches: the pre-existing defect this task fixes — releasing by `period`
+    // alone would empty the sibling's reservedPeriod too, letting it be re-billed while its
+    // invoices are still standing.
+    const runs: Record<string, { id: string; period: string; reservedPeriod: string | null; state: string }> = {
+      'run-1': { id: 'run-1', period: '202607', reservedPeriod: '202607', state: BillerBillingRunStateEnum.COMPLETED },
+      'run-2': { id: 'run-2', period: '202607', reservedPeriod: '202607', state: BillerBillingRunStateEnum.COMPLETED },
+    };
+    findRunByIdService.main.mockImplementation(async (runId: string) => runs[runId]);
+    updateRunService.main.mockImplementation(async (payload: { id: string; reservedPeriod?: string | null }) => {
+      runs[payload.id] = { ...runs[payload.id], ...payload };
+    });
+
+    await buildHandler().main({ runId: 'run-1' });
+
+    expect(runs['run-1'].reservedPeriod).toBeNull();
+    expect(runs['run-2'].reservedPeriod).toBe('202607');
   });
 
   it('reverts charges by the full last-day instant window, independent of the process TZ (F1)', async () => {

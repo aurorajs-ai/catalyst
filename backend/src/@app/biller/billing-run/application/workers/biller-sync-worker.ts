@@ -1,5 +1,4 @@
 import { BillerBillingRunStageStageEnum, BillerBillingRunStateEnum } from '@api/graphql';
-import { BillerGetBillingPeriodsService } from '@app/biller/billing-period';
 import { BillerFindBillingRunByIdService } from '@app/biller/billing-run/application/find/biller-find-billing-run-by-id.service';
 import { BillerUpdateBillingRunByIdService } from '@app/biller/billing-run/application/update/biller-update-billing-run-by-id.service';
 import {
@@ -20,20 +19,24 @@ export interface BillerSyncJobPayload {
 /**
  * The `sync` worker (design D15, tasks 7.1/7.2) — one job per run. In this proof of concept the
  * simulated CRM face and the biller share one database, so there is no external system to
- * reconcile; the stage instead performs the validation the state machine assigns to `VALIDATING`:
- * the period is free and not already billed (the launch handler's own unique-index guard is the
- * primary defence — see design D7 — this is the defence-in-depth check the state machine names).
+ * reconcile; the stage instead performs the validation the state machine assigns to `VALIDATING`.
+ *
+ * The "period and cycle are free" check formerly done here (add-biller-billing-cycle-master, task
+ * 6.1) read the now-removed period registry. It is not replaced: the launch handler already
+ * refuses to CREATE a run for a pair that is in progress or already billed (design D1/D4), reading
+ * the very reservation this run itself now holds — so by the time this stage processes, the pair
+ * belongs to no other run, and the composite unique index is what keeps that true under a race
+ * (design D2/D3). There is nothing left for this stage to defend against a second time.
  *
  * `process()` delegates to the public `dispatch()` method so tests can call it directly without
  * wiring the `@Processor` decorator, following `SapSyncWorker`'s documented reason (BullMQ's
  * import chain does not survive ts-jest).
  *
- * Both ways this stage can end the run FAILED — the `alreadyBilled` business refusal above, and a
- * genuine throw exhausting its retries below — go through `BillerBillingRunRollupService.failRun`,
- * which sets the run FAILED with the reason AND releases the period-registry row in one
- * transaction. Without that, a SYNC-stage throw would leave the run stuck IN_PROGRESS forever: no
- * later stage row ever gets created, so `finalizeIfFullyClosed`'s "every stage closed" check can
- * never become true.
+ * A genuine throw here is handled by `onWorkerFailed`, which goes through
+ * `BillerBillingRunRollupService.failRun` — sets the run FAILED with the reason AND empties its own
+ * `reservedPeriod` in one transaction. Without that, a SYNC-stage throw would leave the run stuck
+ * IN_PROGRESS forever: no later stage row ever gets created, so `finalizeIfFullyClosed`'s "every
+ * stage closed" check can never become true.
  */
 @Injectable()
 @Processor(BILLING_SYNC_QUEUE)
@@ -43,7 +46,6 @@ export class BillerSyncWorker extends WorkerHost {
   constructor(
     private readonly findRunByIdService: BillerFindBillingRunByIdService,
     private readonly updateRunService: BillerUpdateBillingRunByIdService,
-    private readonly getBillingPeriodsService: BillerGetBillingPeriodsService,
     private readonly progressService: BillerBillingRunStageProgressService,
     private readonly rollupService: BillerBillingRunRollupService,
     private readonly failureRecorder: BillerWorkerFailureRecorderService,
@@ -77,23 +79,6 @@ export class BillerSyncWorker extends WorkerHost {
     await this.updateRunService.main({ id: runId, state: BillerBillingRunStateEnum.VALIDATING });
 
     await this.progressService.startStage(runId, BillerBillingRunStageStageEnum.SYNC, 1);
-
-    const run = await this.findRunByIdService.main(runId);
-    const periods = await this.getBillingPeriodsService.main({
-      where: { period: { eq: run.period } },
-    });
-    const registryRow = periods[0];
-
-    const alreadyBilled = registryRow !== undefined && registryRow.billedAt !== null;
-
-    if (alreadyBilled) {
-      await this.rollupService.failRun(
-        runId,
-        `Period "${run.period}" is already billed; delete it before relaunching.`,
-      );
-      await this.progressService.completeJob(runId, BillerBillingRunStageStageEnum.SYNC);
-      return;
-    }
 
     await this.updateRunService.main({
       id: runId,
