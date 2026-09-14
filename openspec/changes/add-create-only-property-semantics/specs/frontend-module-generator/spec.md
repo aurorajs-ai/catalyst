@@ -2,14 +2,19 @@
 
 ### Requirement: The form component locks a create-only property in edit mode
 
-The generated `*-form.component.ts` MUST honor a `createOnly: true` property differently in each of
-the two modes it already receives through its required `mode` input:
+The generated `*-form.component.ts` MUST honor a `createOnly: true` property differently depending on
+the EFFECTIVE mode it is operating in: the required `mode` input (`'new' | 'edit'`, the route mode,
+used for the verb and the title) refined by an optional `transportMode` input (`'new' | 'edit'`, the
+create/update TRANSPORT the emitted payload must honor) via `(this.transportMode() ?? this.mode())`.
+An embedding parent (the embed form) binds `transportMode` to let a nested form follow the WRITE
+contract the parent is actually performing without changing the nested form's own route-facing
+`mode`; a standalone form never receives `transportMode`, so its effective mode is always its `mode`.
 
-- in `new` mode the property SHALL be treated exactly as an ordinary writable property — rendered as
-  a control, present in the model type and initializer, carrying every validator it would otherwise
-  carry (including `required` when `nullable: false`), and counted in the visible field list that
-  drives the column spans and the last-row auto-expand;
-- in `edit` mode the SAME emitted component SHALL disable the control.
+- in `new` EFFECTIVE mode the property SHALL be treated exactly as an ordinary writable property —
+  rendered as a control, present in the model type and initializer, carrying every validator it would
+  otherwise carry (including `required` when `nullable: false`), and counted in the visible field
+  list that drives the column spans and the last-row auto-expand;
+- in `edit` EFFECTIVE mode the SAME emitted component SHALL disable the control.
 
 Disabling SHALL be emitted through the form library's `disabled()` primitive, alongside the existing
 conditional `disabled()` statement the generator already emits for non-i18n fields in translation
@@ -31,8 +36,8 @@ edit-specific form component or a second model shape.
 
 #### Scenario: Edit mode disables the control through `disabled()`
 
-- **WHEN** the same component is rendered in `edit` mode
-- **THEN** the emitted component SHALL apply `disabled()` to that property's path, conditioned on the mode
+- **WHEN** the same component's effective mode (`transportMode() ?? mode()`) is `edit`
+- **THEN** the emitted component SHALL apply `disabled()` to that property's path, conditioned on the effective mode
 - **AND** it SHALL contain no read-only marker standing in for the disabling
 
 #### Scenario: The property stays in the model in both modes
@@ -48,9 +53,9 @@ edit-specific form component or a second model shape.
 ### Requirement: The emitted save payload omits a create-only property in edit mode
 
 The generated form MUST OMIT a `createOnly` property's key from the object it emits on `save` when
-the mode is `edit`, and MUST include it when the mode is `new`. The emitted payload SHALL omit the
-key entirely in edit mode; it MUST NOT carry the key with a `null`, `undefined` or empty-string
-value.
+the EFFECTIVE mode (`transportMode() ?? mode()`) is `edit`, and MUST include it when the effective
+mode is `new`. The emitted payload SHALL omit the key entirely in edit mode; it MUST NOT carry the
+key with a `null`, `undefined` or empty-string value.
 
 Omitting is normative, not cosmetic. MEASURED: the template emits the WHOLE model today, so without
 this exclusion an edit would send a field the update input no longer declares — a GraphQL
@@ -84,3 +89,32 @@ contract.
 
 - **WHEN** the form component is emitted for an aggregate declaring no `createOnly` property
 - **THEN** the emitted `save` payload SHALL be identical to the one emitted before this capability existed
+
+### Requirement: The embed form gates its parent-FK injection by the same effective mode
+
+The generated embed form component (`*-form-embed.component.ts`) MUST gate the parent id it injects
+into the emitted payload — as the many-to-one FK property linking the nested record to its parent —
+by the same effective mode as every other `createOnly` property, when that FK property is ITSELF
+`createOnly: true`: injected when the effective mode (`transportMode() ?? mode()`) is `new`, omitted
+when it is `edit`. An aggregate whose parent FK does not declare `createOnly` keeps injecting it in
+every effective mode, unchanged.
+
+A `createOnly` FK reaches this state only through a many-to-one relationship (`type: 'id'` plus a
+`relationship` block): the schema loader refuses `createOnly` on every `relationship`-TYPED property
+(many-to-many, or a one-to-many/one-to-one navigation property), so the flag can never land on a
+property with no scalar field-schema entry for the runtime guard to attach to.
+
+#### Scenario: New-mode payload still injects the parent FK
+
+- **WHEN** the embed form's effective mode is `new` and its parent FK property declares `createOnly: true`
+- **THEN** the emitted payload SHALL include the parent FK with the current parent's id
+
+#### Scenario: Edit-mode payload omits the create-only parent FK
+
+- **WHEN** the embed form's effective mode is `edit` and its parent FK property declares `createOnly: true`
+- **THEN** the emitted payload SHALL NOT include the parent FK key
+
+#### Scenario: A non-create-only parent FK is unaffected
+
+- **WHEN** the embed form's parent FK property does not declare `createOnly`
+- **THEN** the emitted payload SHALL include the parent FK in every effective mode, exactly as before this capability existed

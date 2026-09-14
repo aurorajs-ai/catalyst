@@ -51,9 +51,13 @@ failure this requirement exists to prevent.
   naming the schema file, the property and the remedy. Downstream of the loader nothing SHALL read
   the deprecated name.
 - **Runtime layer.** The scalar entry type SHALL declare BOTH keys, the deprecated one marked as
-  such, and the write pipeline SHALL use the effective value — the canonical key when present,
-  otherwise the deprecated one. The first use of the deprecated key for a given field path SHALL
-  emit one deduplicated warning, and repeated writes SHALL NOT emit it again.
+  such, and the write pipeline SHALL use the effective value: the canonical key when only it is
+  present, the deprecated key when only it is present, and — when BOTH are present and disagree —
+  the STRICTER value (`true` if EITHER spelling says `true`), never the canonical spelling
+  unconditionally (a `readOnly: false` + `readonly: true` entry MUST NOT resolve to writable). The
+  first use of the deprecated key alone for a given field path SHALL emit one deduplicated warning;
+  a disagreement between the two spellings SHALL ALSO emit its own deduplicated warning naming the
+  resolved value; repeated writes SHALL NOT re-emit either warning.
 - **Rejecting the deprecated key is forbidden while the window is open.** The "reject, never discard
   in silence" rule of this capability governs CLIENT PAYLOADS. A schema authored or generated before
   the rename is not a client payload, and failing it would break every un-regenerated consumer at
@@ -89,6 +93,12 @@ finds it without reading a changelog.
 - **WHEN** `catalyst generate` loads a schema whose property declares both `readOnly` and `readonly`
 - **THEN** the run SHALL fail with an error naming the schema file and the property
 - **AND** no file SHALL be written
+
+#### Scenario: Both spellings present and disagreeing fail closed
+
+- **WHEN** the write pipeline processes an entry declaring `readOnly: false` and the deprecated `readonly: true`
+- **THEN** the effective value SHALL be `true`
+- **AND** one deduplicated warning SHALL name the field path and the resolved value
 
 #### Scenario: A schema declaring neither spelling is unaffected
 
