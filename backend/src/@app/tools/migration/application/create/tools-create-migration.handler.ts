@@ -19,7 +19,7 @@ export class ToolsCreateMigrationHandler {
   ) {}
 
   @EmitEvent('tools.migration.created')
-  @ApplySchema(ToolsMigrationFieldSchema)
+  @ApplySchema({ schema: ToolsMigrationFieldSchema, operation: 'create' })
   async main(
     payload: ToolsCreateMigrationInput,
     handlerMeta?: HandlerMeta,

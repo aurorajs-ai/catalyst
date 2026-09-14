@@ -17,7 +17,7 @@ export class ToolsCreateMigrationsHandler {
   ) {}
 
   @EmitEvent('tools.migration.created', { returnInputPayload: true })
-  @ApplySchema(ToolsMigrationFieldSchema)
+  @ApplySchema({ schema: ToolsMigrationFieldSchema, operation: 'create' })
   async main(payload: ToolsCreateMigrationInput[], handlerMeta?: HandlerMeta): Promise<boolean> {
     await this.createService.main(payload, handlerMeta);
 
