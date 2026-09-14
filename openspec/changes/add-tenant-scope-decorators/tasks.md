@@ -200,6 +200,11 @@
 
 ## 7. First consumer — flip `hasTenant`, regenerate, reconcile (→ AC 2)
 
+> **Withdrawn in 13.1.10 — see design.md D11.** The regeneration this phase performed was reverted:
+> `partner-contact` is back to `hasTenant: false`, byte-identical to `main`. The tasks below stay
+> ticked as an accurate record of what was measured and how to regenerate the module correctly; they no
+> longer describe the module's present state on this branch.
+
 > No TDD tasks in this phase by design: every file it touches carries the `@aurora-catalyst-generated`
 > header and is regenerable. The behavior is tested at the template level (phase 6) and end-to-end
 > (phase 8), never over the regenerable output.
@@ -319,6 +324,12 @@
       constraintIndex: 2` for update-by-id, `constraintIndex: 3` for update-bulk).
 
 ## 8. Prove the isolation end to end (→ AC 3)
+
+> **Withdrawn in 13.1.10 — see design.md D11.** The acceptance suite this phase wrote
+> (`partner-contact-tenant-scoping.e2e-spec.ts`) passed 14/14 while activation stood, then was removed
+> from this branch along with the reverted activation. It moved to Backlog task **T-82** as that task's
+> own criterion 4, recoverable at commit `b2c6bc081`. The tasks below stay ticked as an accurate record
+> of what was measured; the suite is not present on this branch.
 
 - [x] 8.1 **RED** — Write a failing acceptance test under
       `backend/test/acceptance/business-partner-portal/` (hand-written, NOT generated, so TDD applies) that
@@ -783,14 +794,37 @@
 
 ## 14. Close out
 
-- [ ] 14.1 Tick every acceptance criterion of Backlog task T-65 with its evidence (AC 1 → phases 2-4;
-      AC 2 → phases 5-7; AC 3 → phase 8; AC 4 → phase 9; AC 5 → phase 10) BEFORE opening the PR, and verify
-      each tick cites a path or a test name rather than a claim.
+- [ ] 14.1 Tick every acceptance criterion of Backlog task T-65 with its evidence, mapped to T-65's FOUR
+      current criteria (the orchestrator moved the original criterion 3 — the activated-isolation test —
+      to Backlog task **T-82** as its own criterion 4; the suite that proved it lives at commit
+      `b2c6bc081`, not on this branch) BEFORE opening the PR. Each tick cites a path or a test name that
+      exists ON THE BRANCH, never a claim:
+      - AC 1 (decorators + their own unit tests) → phases 2-4. Evidence:
+        `packages/core-back/src/domain/decorators/tenant-constraint.decorator.spec.ts` and
+        `tenant-policy.decorator.spec.ts`, green via `pnpm --filter core-back test`.
+      - AC 2 (the generator's `hasTenant` branch imports the decorators from their real path and a
+        regeneration emits resolvers/controllers that compile) → phases 5-6 for the generator-side
+        evidence that is still on the branch: `packages/cli/src/generator/domain/property-filters.ts`'s
+        tenant-property predicate, the 32 edited `.eta` templates, and the specifier assertion in
+        `packages/cli/test/codegen/backend/aggregation-api-layer.test.ts`, green via `pnpm cli:test`. The
+        "regeneration compiles" half was proven against a LIVE regeneration of `partner-contact` in phase
+        7 (tasks 7.6-7.7, `tsc --noEmit` 0 errors) before that regeneration was reverted per design.md
+        D11 — cite phase 7's own recorded measurement as the evidence for that half, not a file on disk,
+        since the regenerated module itself no longer exists on this branch.
+      - AC 3 (the `hasTenant` inventory measured and written) → phase 9. Evidence:
+        `backend/.claude/skills/catalyst-nestjs-primitives/SKILL.md`'s "Inventory — every `hasTenant:
+        true` module" section.
+      - AC 4 (the three documents describe what was migrated, citing nothing that does not exist) →
+        phase 10, plus this final documentation pass (phase 14's own predecessor tasks fixing
+        `proposal.md`, `design.md`, `tasks.md`, and the two test files) closing the judgment-day
+        escalation on documentation findings.
 - [ ] 14.2 Open the PR to `main` from `task/T-65` following
       `superpowers:finishing-a-development-branch`. Title, body, acceptance criteria and notes in Spanish;
       no AI attribution in the commit messages.
-- [ ] 14.3 After `/opsx:archive`, run `/business-rules:promote` to crystallize the rule declared in the
-      proposal's `Nuevas` subsection (the payload `tenantId` validated against the caller's scope before
-      the service forces it from the parent partner). Verify the promote report names the new rule as
-      needing a hand-written body — the script scaffolds it `proposed` with `[VERIFICAR]` markers; it does
-      not write the statement.
+- [ ] 14.3 No new business rule is declared in this change. The proposal's `## Business rules affected`
+      section lists only `mantiene` entries (BR-IAM-ACCOUNT-003, BR-BPP-001 through BR-BPP-004) and its
+      `### Nuevas` subsection is `None` — the transport-order rule originally drafted there was removed
+      because no module runs `hasTenant: true` on this branch (activation was measured and withdrawn,
+      design.md D11); promoting it would put an unenforced rule in the catalog. **Skip
+      `/business-rules:promote` for T-65.** Backlog task T-82 will declare and promote the real rule once
+      activation lands for good.

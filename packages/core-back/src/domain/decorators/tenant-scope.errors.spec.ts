@@ -45,14 +45,18 @@ describe('TenantScopeMisconfiguredError', () => {
   it('(FIX round 2) logs the full diagnostic via Logger.error at construction time', () => {
     const errorSpy = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
 
-    new TenantScopeMisconfiguredError({ accountIndex: 3, decorator: 'TenantPolicy' });
+    try {
+      new TenantScopeMisconfiguredError({ accountIndex: 3, decorator: 'TenantPolicy' });
 
-    expect(errorSpy).toHaveBeenCalledWith(
-      expect.stringContaining('TenantPolicy is misconfigured'),
-    );
-    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('index 3'));
-
-    errorSpy.mockRestore();
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining('TenantPolicy is misconfigured'),
+      );
+      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('index 3'));
+    } finally {
+      // A failed expectation above must still restore Logger.prototype.error — otherwise it stays
+      // stubbed for every later test in this worker, silently swallowing real log output.
+      errorSpy.mockRestore();
+    }
   });
 });
 

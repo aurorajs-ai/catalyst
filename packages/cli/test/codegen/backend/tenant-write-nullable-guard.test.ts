@@ -36,10 +36,15 @@ function templatePath(...segments: string[]): string {
 // fixture here previously claimed the same thing in its comment but declared a SCALAR — so
 // `getTenantProperty` resolved `isArray: false` and the multi-valued write path (`Arr.contained`
 // over `@TenantConstraint`'s `isArray: true` branch) was never actually rendered by this suite).
+// `id` also mirrors the real yaml's `primaryKey: true` (`cliter/message/message.aurora.yaml:20-22`)
+// — load-bearing for delete-by-id's `constraintIndex`, which the template computes as
+// `1 + getPrimaryKeyProperties(...).length`, not a fixed number (see WRITE_TEMPLATES below). A
+// fixture with no primary key renders `constraintIndex: 1` and would pin that value even if the
+// template regressed to leaving every real module's delete-by-id row selection unscoped.
 const NULLABLE_TENANT_SCHEMA = {
   aggregateName: 'MessageMessage',
   aggregateProperties: [
-    { maxLength: 36, name: 'id', nullable: false, type: 'id' },
+    { maxLength: 36, name: 'id', nullable: false, primaryKey: true, type: 'id' },
     { maxLength: 255, name: 'subject', nullable: false, type: 'varchar' },
     { arrayOptions: { type: 'id' }, name: 'tenantIds', nullable: true, type: 'array' },
   ],
@@ -58,7 +63,7 @@ const NULLABLE_TENANT_SCHEMA = {
 const WRITE_TEMPLATES: Array<{ expectedConstraintLine: string; label: string; tpl: string }> = [
   {
     expectedConstraintLine:
-      "@TenantConstraint({ accountIndex: 0, constraintIndex: 1, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+      "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
     label: 'delete-by-id resolver',
     tpl: templatePath(
       'backend', '@api', '__module_name__', 'resolvers',
@@ -67,7 +72,7 @@ const WRITE_TEMPLATES: Array<{ expectedConstraintLine: string; label: string; tp
   },
   {
     expectedConstraintLine:
-      "@TenantConstraint({ accountIndex: 0, constraintIndex: 1, targetProperty: 'tenantIds', isArray: true, nullable: false })",
+      "@TenantConstraint({ accountIndex: 0, constraintIndex: 2, targetProperty: 'tenantIds', isArray: true, nullable: false })",
     label: 'delete-by-id controller',
     tpl: templatePath(
       'backend', '@api', '__module_name__', 'controllers',

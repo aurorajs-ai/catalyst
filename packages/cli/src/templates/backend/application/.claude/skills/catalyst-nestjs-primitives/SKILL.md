@@ -214,6 +214,7 @@ aggregates carry a tenant-shaped column while declaring `hasTenant: false`, so `
 | `reporting`              | `report`             | `tenantId`, nullable                   | Yes — `backend/src/@app/reporting/report/infrastructure/drizzle/reporting-drizzle-report.schema.ts:34` (`uuid('tenant_id')`, nullable) |
 | `business-partner-portal` | `business-partner`   | `tenantId`, NOT NULL                   | Yes — `backend/src/@app/business-partner-portal/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.schema.ts:20` (`uuid('tenant_id').notNull()`) |
 | `business-partner-portal` | `supplier-document`  | `tenantId`, NOT NULL                   | Yes — `backend/src/@app/business-partner-portal/supplier-document/infrastructure/drizzle/business-partner-portal-drizzle-supplier-document.schema.ts:26` (`uuid('tenant_id').notNull()`) |
+| `business-partner-portal` | `partner-contact`    | `tenantId`, NOT NULL                   | Yes — `backend/src/@app/business-partner-portal/partner-contact/infrastructure/drizzle/business-partner-portal-drizzle-partner-contact.schema.ts:22` (`uuid('tenant_id').notNull()`) |
 | `business-partner-portal` | `partner-address`    | `tenantId`, NOT NULL                   | No — `backend/src/@app/business-partner-portal/partner-address` does not exist                              |
 
 A schema in this second table is not scoped by these decorators at all — its column is plain data,
