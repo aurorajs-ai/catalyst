@@ -1354,6 +1354,123 @@ describe('schema-loader', () => {
       expect((result.aggregateProperties[1] as unknown as Record<string, unknown>).createOnly).to.equal(true);
     });
 
+    it('fails to load when a property declares BOTH "isI18n" and "readOnly" under the default (embedded) i18n strategy, naming the aggregate and the property', () => {
+      try {
+        writeAndLoad([
+          {
+            isI18n: true,
+            maxLength: 255,
+            name: 'label',
+            nullable: true,
+            readOnly: true,
+            type: 'varchar',
+          },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('user.aurora.yaml');
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('label');
+        expect(message).to.include('isI18n');
+        expect(message).to.include('readOnly');
+      }
+    });
+
+    it('fails to load for the same isI18n + readOnly combination when "i18nStrategy" is explicitly "embedded"', () => {
+      try {
+        writeAndLoad(
+          [
+            {
+              isI18n: true,
+              maxLength: 255,
+              name: 'label',
+              nullable: true,
+              readOnly: true,
+              type: 'varchar',
+            },
+          ],
+          { i18nStrategy: 'embedded' },
+        );
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        expect((error as Error).message).to.include('label');
+      }
+    });
+
+    // UNLIKE `isI18n` + `createOnly` (rejected unconditionally, whatever
+    // `i18nStrategy`), `readOnly` DOES have a widening mechanism —
+    // `readonly-payload-types.ts::getReadonlyProperties` filters only on
+    // `isReadOnly`, with no `isI18n` exclusion — so under "table" the field is
+    // correctly dropped from the public update-by-id input (`isAllowProperty`
+    // falls through to the generic `readOnly && !allowReadonly` gate once
+    // `i18nStrategy` is "table") but re-appears as an OPTIONAL member on the
+    // internal `<Bc>Update<Mod>ByIdPayload` type the update-by-id SERVICE
+    // actually destructures against. MEASURED (not deduced) by rendering both
+    // that service template and the payload-types template for a
+    // `table`-strategy fixture and typechecking the result with `tsc --strict`
+    // — see `test/codegen/backend/i18n-readonly-table-typecheck.test.ts`,
+    // which compiles clean AND includes a sensitivity control proving the
+    // clean result isn't vacuous. So this combination loads fine under
+    // "table" — no rejection needed there.
+    it('loads FINE for the isI18n + readOnly combination when "i18nStrategy" is "table" — the update-by-id service payload type widens the field back in (measured in i18n-readonly-table-typecheck.test.ts)', () => {
+      const result = writeAndLoad(
+        [
+          {
+            isI18n: true,
+            maxLength: 255,
+            name: 'label',
+            nullable: true,
+            readOnly: true,
+            type: 'varchar',
+          },
+        ],
+        { i18nStrategy: 'table' },
+      );
+
+      expect(
+        (result.aggregateProperties[0] as unknown as Record<string, unknown>).readOnly,
+      ).to.equal(true);
+      expect(
+        (result.aggregateProperties[0] as unknown as Record<string, unknown>).isI18n,
+      ).to.equal(true);
+    });
+
+    // Same YAML-1.1 truthy-string edge case as the isI18n + createOnly gate:
+    // `isI18n` has no load-time type gate, so `isI18n: 'yes'` parses as the
+    // STRING 'yes' (truthy to every downstream consumer, including this
+    // rejection, which matches on truthiness for `isI18n` the same way).
+    it('fails to load when "isI18n" is declared truthy via a YAML-1.1 "yes" string and "readOnly" is set', () => {
+      try {
+        writeAndLoad([
+          {
+            isI18n: 'yes',
+            maxLength: 255,
+            name: 'label',
+            nullable: true,
+            readOnly: true,
+            type: 'varchar',
+          },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('label');
+        expect(message).to.include('isI18n');
+        expect(message).to.include('readOnly');
+      }
+    });
+
+    it('is unaffected when isI18n and readOnly are declared on DIFFERENT properties', () => {
+      const result = writeAndLoad([
+        { isI18n: true, name: 'label', nullable: true, type: 'varchar' },
+        { name: 'status', nullable: false, readOnly: true, type: 'varchar' },
+      ]);
+
+      expect((result.aggregateProperties[0] as unknown as Record<string, unknown>).isI18n).to.equal(true);
+      expect((result.aggregateProperties[1] as unknown as Record<string, unknown>).readOnly).to.equal(true);
+    });
+
     it('fails to load when a MANY-TO-MANY relationship property declares "createOnly", naming the aggregate and the property', () => {
       try {
         writeAndLoad([
@@ -1591,6 +1708,55 @@ describe('schema-loader', () => {
         expect(message).to.include('IamUserTag');
         expect(message).to.include('sort');
         expect(message).to.include('autoIncrement');
+      }
+    });
+
+    // A pivot never declares its own `i18nStrategy` (RelationshipPivot carries
+    // no such field), so its properties are always rendered under the
+    // embedded default downstream — the isI18n+readOnly rejection reaches a
+    // pivot's own properties the same way, through this same recursion.
+    it('fails to load when a PIVOT property declares BOTH "isI18n" and "readOnly", even when the owning module sets "i18nStrategy: table"', () => {
+      try {
+        writeAndLoad(
+          [
+            {
+              name: 'tags',
+              relationship: {
+                aggregateName: 'Tag',
+                field: 'id',
+                modulePath: 'common/tag',
+                pivot: {
+                  aggregateName: 'IamUserTag',
+                  aggregateProperties: [
+                    { name: 'id', type: 'id' },
+                    { name: 'userId', type: 'id' },
+                    { name: 'tagId', type: 'id' },
+                    {
+                      isI18n: true,
+                      maxLength: 255,
+                      name: 'label',
+                      nullable: true,
+                      readOnly: true,
+                      type: 'varchar',
+                    },
+                  ],
+                  boundedContextName: 'iam',
+                  moduleName: 'userTag',
+                  moduleNames: 'usersTag',
+                },
+                type: 'many-to-many',
+              },
+              type: 'relationship',
+            },
+          ],
+          { i18nStrategy: 'table' },
+        );
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('label');
+        expect(message).to.include('isI18n');
+        expect(message).to.include('readOnly');
       }
     });
 
