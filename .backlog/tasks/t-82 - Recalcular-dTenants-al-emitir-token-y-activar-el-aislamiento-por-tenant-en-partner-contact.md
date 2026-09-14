@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-14 10:16'
-updated_date: '2026-09-14 22:05'
+updated_date: '2026-09-14 22:19'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -96,4 +96,27 @@ La expansión de descendientes está duplicada literalmente en iam-create-accoun
 Recuperables del historial: el commit de reversión es beffb8686. La guarda assertPartnerTenantInCallerScope vive en b2c6bc081, en business-partner-portal-iam-provisioning.service.ts líneas 623-645. El e2e de aislamiento vive en b2c6bc081, en partner-contact-tenant-scoping.e2e-spec.ts, 651 líneas y 4 grupos describe. Ninguno de los dos está hoy en el árbol.
 
 Desviación detectada en el comando de test declarado. backend/package.json fija rootDir src y limita roots a src y scripts, así que pnpm --filter aurora-back test no descubre backend/test/acceptance. Los criterios 3, 4, 5 y 6 describen comportamiento que solo prueba un e2e, porque TenantConstraint y TenantPolicy son decoradores de método sobre el resolver generado y exigen arrancar el AppModule real. El comando declarado es contrato y no se toca. Resolución adoptada: llevar la mayor prueba posible a specs unitarios bajo backend/src, que sí corren con el comando declarado, y restaurar además el e2e, ejecutándolo aparte con test:e2e como evidencia adicional.
+
+Fase SDD de planificación cerrada. Cambio nuevo: openspec/changes/refresh-dtenants-on-token-issuance. Los 4 artefactos validan en modo estricto.
+
+Capacidades. Nueva: iam-account-tenant-denormalization, que fija el contrato del cache denormalizado dTenants. Modificadas: account-loader-permission-refresh, business-partner-portal-iam-provisioning y tenant-scope-decorators, esta última para retirar la salvedad de que ningún agregado corre hasTenant true.
+
+Decisiones de diseño que condicionan la ejecución.
+D1. El recálculo vive en IamAccountLoaderAdapter.loadById, no en los tres servicios de grant, porque los tres pasan por ese único punto.
+D2. Opción nueva refreshTenants en vez de ampliar refreshPermissions. Los costes difieren: el refresco de permisos consulta los roles de la cuenta, el de tenants lee la tabla de tenants entera. Y la severidad strict es una decisión por denominalización, no compartida.
+D3. Se incluye también el flujo de impersonation, que emite token por el mismo puerto. El criterio 2 enumera tres grants; el Hecho cuando de la tarea dice emisión de token, y dejar fuera la cuarta puerta sería aplicar un control de seguridad a tres de cuatro. Queda marcado como extensión deliberada y revertible.
+D4. La derivación se extrae a backend/src/@app/iam/shared/functions/, junto a su gemela iam-create-permissions-from-roles.function.ts, que el loader ya importa. No es artefacto arquitectónico nuevo: es un fichero en un directorio existente siguiendo el patrón del fichero de al lado.
+D8. Regeneran DOS módulos, no uno. iam/account regenera porque cambia su YAML, y es radio de impacto nunca medido: su create handler lleva una guarda de escalada de privilegios. Un conjunto de .origin distinto al esperado es condición de parada, no un detalle de reconciliación.
+
+Corrección aplicada al plan: las tareas que decían commitear antes de regenerar se han reescrito. El despachador es dueño de git, así que el punto de recuperación se establece de otro modo: entrar a la primera regeneración con solo el YAML modificado, y copiar a un scratch del slot el trabajo a mano antes de la segunda.
+
+Fase 1, guardas y línea base. Medido en el slot.
+
+Rama task/T-82, árbol limpio. Línea base con el comando declarado: 256 suites, 2275 tests, todos verdes, 34.9 s, exit 0. Ningún fallo previo. db:check no reporta drift. El generador responde: catalyst-cli 1.1.1 con el comando generate disponible, y packages/cli/dist está construido en este slot.
+
+HALLAZGO QUE CONDICIONA EL CRITERIO 4. El carril deniega pnpm --filter aurora-back test:e2e, con y sin filtro de fichero. No es falta de base de datos: el generador y db:check sí se conceden. Es el conjunto de permisos del carril frontier, que concede el comando declarado de la tarea y no el runner de aceptación.
+
+Consecuencia. El criterio 4 pide que el test de aislamiento recuperado de b2c6bc081 PASE, y ningún runner de este slot puede ejecutarlo. La suite se restaura igualmente, porque el siguiente intento o una persona sí pueden correrla. Pero para que el criterio tenga alguna evidencia, las garantías que esa suite demuestra tienen que ser demostrables además con el comando declarado.
+
+Vía adoptada. TenantConstraint y TenantPolicy son decoradores de método: envuelven descriptor.value, así que se disparan en una llamada directa al método igual que a través de HTTP. Es la misma propiedad que catalyst-backend-testing documenta para ApplySchema, Format y EmitEvent. Se añade por tanto un spec de aislamiento a nivel unitario bajo backend/src, que el comando declarado sí descubre, invocando directamente los métodos del resolver generado y cubriendo las cuatro garantías: lectura sin filtro propio queda acotada, escritura a tenant ajeno rechazada, constraint del llamante que estrecha y nunca cancela incluida la disyunción or, y dTenants vacío que no casa con nada. No sustituye al e2e sobre transportes reales y el informe final lo dirá así.
 <!-- SECTION:NOTES:END -->
