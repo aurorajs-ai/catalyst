@@ -65,6 +65,15 @@ export interface CheckScopeInput {
   lane: Lane;
   changedFiles: readonly string[];
   declaredFiles: readonly string[];
+  /**
+   * The subset of `changedFiles` NOT yet committed on this branch (T-79) — `collectChangedFileSets`'s
+   * working-tree half: dirty, untracked, or written under a watched gitignored path. Omitted (or
+   * `undefined`) keeps every mirror-output path in `changedFiles` judged exactly as before this field
+   * existed — the right default for a caller with only a flat, already-merged file list and no way to
+   * tell a prior close's own committed output apart from this attempt's. See `isMirrorViolation`'s
+   * doc comment for why only a DIRTY mirror path may be judged once this is given.
+   */
+  workingTreeFiles?: readonly string[];
 }
 
 export interface ScopeCheckResult {
@@ -116,6 +125,47 @@ function isDeclared(file: string, declaredFiles: readonly string[]): boolean {
  */
 function isMirrorOutput(file: string): boolean {
   return file.toLowerCase().startsWith(MIRROR_OUTPUT_PREFIX.toLowerCase());
+}
+
+/**
+ * T-79: a mirror-output file is a violation for THIS attempt only when it is also DIRTY —
+ * uncommitted, in `workingTreeFiles` (`collectChangedFileSets`'s working-tree half: untracked,
+ * modified, or written under a watched gitignored path). A mirror-output file present ONLY in the
+ * committed diff (`<base>...HEAD`) can never be the worker's own doing: the executor is forbidden
+ * from running `git` at all (`collectAttemptDiff`'s doc comment), so nothing it writes is ever
+ * committed by anything other than a close. On a retry, `<base>...HEAD` is cumulative across every
+ * PRIOR attempt's commits — a PREVIOUS close's own `mirror-regen` step (below) regenerates the
+ * scaffold and its output travels in that close's own commit (`runMirrorRegen`'s doc comment: "the
+ * mirror travels in the attempt's own commit"). Re-checking that already-produced output against the
+ * NEXT attempt's scope is the T-78 incident this closes: the close blocking the retry with its own
+ * prior output, over files the retrying attempt never touched.
+ *
+ * `workingTreeFiles === null` keeps every direct `checkScope` caller that has no working-tree
+ * distinction to offer (most of this module's own tests, and any future caller with only a flat
+ * changed-files list) on today's behaviour: every mirror path is judged, exactly as before this
+ * fix — the safe default when "was this committed by a close, or written by hand" cannot be told
+ * apart at all.
+ *
+ * A worker's OWN hand-write under the mirror prefix is unaffected and still a hard violation
+ * (acceptance criterion #2) ON THE ATTEMPT THAT MAKES IT: it is dirty then, since nothing commits it
+ * until AFTER scope-check has already run and, on a violation, blocked the attempt before mirror-regen
+ * or any commit ever happens.
+ *
+ * Known, accepted residual (not closed by this fix, and deliberately out of `close.ts`'s own scope):
+ * "committed ⇒ produced by a close" is true, but NOT equivalent to "committed ⇒ produced by
+ * `mirror-regen`". `divert` (`executeClose`) calls `saveWork` on EVERY mechanical failure, including
+ * `scope-check`'s own — and `saveWork`'s WIP commit `git add -A`s the WHOLE working tree
+ * unconditionally, sweeping in a hand-written mirror violation right alongside everything else, the
+ * same run it was rejected on. A RETRY on that same branch then sees the violation as committed, not
+ * dirty, and this function exempts it — a worker's hand-write laundered through its own rejection.
+ * Reaching this requires a human to re-queue a `Blocked` task without reading why it blocked (the
+ * `scope-check-failed` reason names the exact file); closing it fully means either `saveWork` itself
+ * excludes files `scope-check` just rejected, or a `mirror-regen` commit is marked apart from a WIP
+ * one — both changes belong to `saveWork`'s own "preserve work before blocking" contract in
+ * `dispatch.ts`, outside this task's declared files.
+ */
+function isMirrorViolation(file: string, workingTreeFiles: ReadonlySet<string> | null): boolean {
+  return isMirrorOutput(file) && (workingTreeFiles === null || workingTreeFiles.has(file));
 }
 
 /**
@@ -182,16 +232,22 @@ function forbiddenPathsFor(lane: Lane): readonly string[] {
  * turns it into a RECORD (what did this attempt leave behind, whatever the verdict). Sharing the
  * classification is what makes "the record classifies the tree the way the check would" true by
  * construction instead of by two prose comments agreeing.
+ *
+ * `workingTreeFiles` (T-79) is the dirty/untracked half of the same attempt's changes — see
+ * `isMirrorViolation`'s doc comment for why only THAT half may judge a mirror-output path.
  */
 function classifyChangedPaths(
   files: readonly string[],
   forbiddenPaths: readonly string[],
+  workingTreeFiles: ReadonlySet<string> | null,
 ): PathClassification {
   const forbiddenFiles: string[] = [];
   const humanReviewFiles: string[] = [];
   for (const file of files) {
     if (isMirrorOutput(file)) {
-      forbiddenFiles.push(file);
+      if (isMirrorViolation(file, workingTreeFiles)) {
+        forbiddenFiles.push(file);
+      }
       continue;
     }
     if (
@@ -233,7 +289,12 @@ function classifyChangedPaths(
  * about a path, and round 3 shipped them as separate readings that did not.
  */
 export function checkScope(input: CheckScopeInput): ScopeCheckResult {
-  const classified = classifyChangedPaths(input.changedFiles, forbiddenPathsFor(input.lane));
+  const workingTreeFiles = input.workingTreeFiles ? new Set(input.workingTreeFiles) : null;
+  const classified = classifyChangedPaths(
+    input.changedFiles,
+    forbiddenPathsFor(input.lane),
+    workingTreeFiles,
+  );
   // The declared-files allowlist is the local lane's own rule and the one part of the verdict that is
   // not a property of the PATH: it asks what the task promised, which a record of leftovers cannot.
   const undeclared =
@@ -395,13 +456,25 @@ export interface CollectChangedFilesInput {
 const IGNORED_SCAN_PATHS: readonly string[] = ['packages/cli/dist'];
 
 /**
- * Every repo-relative path this attempt produced: what it COMMITTED (`<base>...HEAD`), what it left
- * dirty or untracked, and what it wrote under a gitignored path this module knows to watch
- * (`IGNORED_SCAN_PATHS`, T-49). Exported because the mechanical triad scopes its Prettier and barrels
- * runs to exactly this set — running them repo-wide fails every attempt on someone else's diff.
- * Throws on a git failure; the callers turn that into a mechanical failure with the reason.
+ * `collectChangedFiles`'s two halves, kept APART (T-79) rather than merged: `committed` is what
+ * `<base>...HEAD` reports, cumulative across every attempt this branch ever had; `workingTree` is
+ * dirty, untracked, or written under a watched gitignored path — necessarily THIS attempt's own
+ * doing, since the executor never commits anything itself. `checkScope`'s mirror-output judgment
+ * (`isMirrorViolation`) needs exactly this split; nothing else in this module does, which is why
+ * `collectChangedFiles` below stays the merged, single-list answer every other caller already reads.
  */
-export function collectChangedFiles(input: CollectChangedFilesInput): string[] {
+export interface ChangedFileSets {
+  committed: string[];
+  workingTree: string[];
+}
+
+/**
+ * The three git reads `collectChangedFiles` used to run inline, now shared with `checkScope`'s
+ * working-tree split (T-79) so both halves come from the SAME three calls instead of running git
+ * twice per close step. See `collectChangedFiles`'s doc comment (below) for why each of the three
+ * reads exists; this function only changes how their results are GROUPED, not what they ask git.
+ */
+export function collectChangedFileSets(input: CollectChangedFilesInput): ChangedFileSets {
   // No `trim()` on the entries. `-z` already means "nothing is escaped", and trimming would rewrite
   // exactly the paths that flag exists to preserve: a filename with a leading or trailing space, a
   // tab or a newline would be compared against the path lists and the declared allowlist under a
@@ -426,7 +499,19 @@ export function collectChangedFiles(input: CollectChangedFilesInput): string[] {
       ...IGNORED_SCAN_PATHS,
     ]),
   );
-  return [...new Set([...committed, ...dirty, ...ignored])];
+  return { committed, workingTree: [...new Set([...dirty, ...ignored])] };
+}
+
+/**
+ * Every repo-relative path this attempt produced: what it COMMITTED (`<base>...HEAD`), what it left
+ * dirty or untracked, and what it wrote under a gitignored path this module knows to watch
+ * (`IGNORED_SCAN_PATHS`, T-49). Exported because the mechanical triad scopes its Prettier and barrels
+ * runs to exactly this set — running them repo-wide fails every attempt on someone else's diff.
+ * Throws on a git failure; the callers turn that into a mechanical failure with the reason.
+ */
+export function collectChangedFiles(input: CollectChangedFilesInput): string[] {
+  const sets = collectChangedFileSets(input);
+  return [...new Set([...sets.committed, ...sets.workingTree])];
 }
 
 /** `runScopeCheck`'s return, widened with the soft-list files `dispatch.ts`'s `openPr` runner reads (T-31). */
@@ -435,9 +520,9 @@ export interface ScopeCheckStepResult extends MechanicalStepResult {
 }
 
 export function runScopeCheck(input: RunScopeCheckInput): ScopeCheckStepResult {
-  let changedFiles: string[];
+  let sets: ChangedFileSets;
   try {
-    changedFiles = collectChangedFiles({ base: input.base, runGit: input.runGit });
+    sets = collectChangedFileSets({ base: input.base, runGit: input.runGit });
   } catch (error) {
     return {
       ok: false,
@@ -447,7 +532,15 @@ export function runScopeCheck(input: RunScopeCheckInput): ScopeCheckStepResult {
     };
   }
 
-  const result = checkScope({ lane: input.lane, changedFiles, declaredFiles: input.declaredFiles });
+  const changedFiles = [...new Set([...sets.committed, ...sets.workingTree])];
+  const result = checkScope({
+    lane: input.lane,
+    changedFiles,
+    declaredFiles: input.declaredFiles,
+    // T-79: only a DIRTY mirror-output path is judged as this attempt's violation — a committed-only
+    // one is a prior close's own `mirror-regen` output. See `isMirrorViolation`'s doc comment.
+    workingTreeFiles: sets.workingTree,
+  });
   if (!result.ok) {
     return {
       ok: false,
@@ -481,13 +574,17 @@ export interface CollectLeftoverFilesInput extends CollectChangedFilesInput {
  * Round 3 filtered the tree through the soft list alone, which reported a mirror-output path — the
  * one prefix refused on both lanes — as a soft-list file the close admits, and said nothing at all
  * about `.claude/settings.json`. Both halves now come from `classifyChangedPaths`, the same function
- * `checkScope` reads, so the record and the verdict cannot classify a path differently.
+ * `checkScope` reads, so the record and the verdict cannot classify a path differently — including
+ * (T-79) the same working-tree split, so a PRIOR close's committed mirror output is not named here
+ * as a leftover to clean up either; see `isMirrorViolation`'s doc comment.
  *
  * Throws on a `git` failure; `executeClose` records that as "none found" rather than failing a close
  * that has already failed.
  */
 export function collectLeftoverFiles(input: CollectLeftoverFilesInput): PathClassification {
-  return classifyChangedPaths(collectChangedFiles(input), forbiddenPathsFor(input.lane));
+  const sets = collectChangedFileSets(input);
+  const changedFiles = [...new Set([...sets.committed, ...sets.workingTree])];
+  return classifyChangedPaths(changedFiles, forbiddenPathsFor(input.lane), new Set(sets.workingTree));
 }
 
 // ── mirror-regen: keeping the CLI scaffold mirror in step with the attempt ────
