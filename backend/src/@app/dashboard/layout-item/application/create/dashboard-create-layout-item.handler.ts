@@ -19,7 +19,7 @@ export class DashboardCreateLayoutItemHandler {
   ) {}
 
   @EmitEvent('dashboard.layoutItem.created')
-  @ApplySchema(DashboardLayoutItemFieldSchema)
+  @ApplySchema({ schema: DashboardLayoutItemFieldSchema, operation: 'create' })
   async main(
     payload: DashboardCreateLayoutItemInput,
     handlerMeta?: HandlerMeta,
