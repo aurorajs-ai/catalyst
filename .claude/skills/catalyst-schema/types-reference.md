@@ -160,10 +160,13 @@ guards is replaced by it.
 ### The `createOnly` + `upsert` rule
 
 The generated `upsert` handler types its payload as the UPDATE input, and `createOnly` fields are
-excluded from that input by design. So an aggregate that declares `createOnly` and does NOT list
-`upsert` in `excludedOperations` fails `catalyst generate` at load time — naming the aggregate, the
-property, and the remedy (add `upsert` to `excludedOperations`, or drop the `createOnly` flag) —
-before any file is written. The same aggregate WITH `upsert` excluded generates normally.
+excluded from that input by design. So an aggregate that declares `createOnly` while its upsert
+handler is still actually generated fails `catalyst generate` at load time — naming the aggregate,
+the property, and the remedy — before any file is written. The rule checks whether the upsert
+handler's generated file is suppressed through EITHER exclusion mechanism, not just one: listing
+`upsert` in `excludedOperations`, or excluding the handler's file (its exact generated path, or the
+blanket `src/@app/**` glob) via `excludedFiles`. The same aggregate with either form of suppression
+generates normally.
 
 ### Known limitation: `update-and-increment` is hand-written, not generator-aware
 

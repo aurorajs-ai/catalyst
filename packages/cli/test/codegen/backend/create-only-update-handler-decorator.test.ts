@@ -1,11 +1,17 @@
 /**
  * TDD guard — the update-by-id and bulk update handlers of an aggregate
  * declaring at least one `createOnly: true` property emit the OBJECT form
- * `@ApplySchema({ schema: <Aggregate>FieldSchema, operation: 'update' })`,
- * with no `payloadIndex` token (add-create-only-property-semantics, design
- * D4). Every other handler (create, create-many, upsert) keeps the array
- * form, and an aggregate declaring NO `createOnly` property keeps the array
- * form on every handler — byte-for-byte as before this capability existed.
+ * `@ApplySchema({ schema: <Aggregate>FieldSchema, operation: 'update' })`
+ * (add-create-only-property-semantics, design D4). Every other handler
+ * (create, create-many, upsert) keeps the array form, and an aggregate
+ * declaring NO `createOnly` property keeps the array form on every handler —
+ * byte-for-byte as before this capability existed.
+ *
+ * `payloadIndex` is NOT asserted against here: no handler template emits
+ * that token in any branch for any schema, so `expect(out).to.not.include(
+ * 'payloadIndex')` could never fail and was removed as dead weight — the
+ * `@ApplySchema(...)` vs `@ApplySchema({ ... })` shape assertions above
+ * already fully specify the array/object-form distinction this suite guards.
  */
 
 import { expect } from 'chai';
@@ -68,26 +74,23 @@ const NO_FLAG_SCHEMA = {
 
 describe('backend codegen — update-handler decorator for createOnly aggregates (add-create-only-property-semantics)', () => {
   describe('an aggregate declaring createOnly', () => {
-    it('update-by-id handler emits the object form with operation: update and no payloadIndex', () => {
+    it('update-by-id handler emits the object form with operation: update', () => {
       const out = render(T_UPDATE_BY_ID, { schema: CREATE_ONLY_SCHEMA });
       expect(out).to.include(
         "@ApplySchema({ schema: ProductionPlanningProductionOrderHeaderFieldSchema, operation: 'update' })",
       );
-      expect(out).to.not.include('payloadIndex');
     });
 
-    it('bulk update handler emits the object form with operation: update and no payloadIndex', () => {
+    it('bulk update handler emits the object form with operation: update', () => {
       const out = render(T_UPDATE_MANY, { schema: CREATE_ONLY_SCHEMA });
       expect(out).to.include(
         "@ApplySchema({ schema: ProductionPlanningProductionOrderHeaderFieldSchema, operation: 'update' })",
       );
-      expect(out).to.not.include('payloadIndex');
     });
 
     it('create handler keeps the array form', () => {
       const out = render(T_CREATE, { schema: CREATE_ONLY_SCHEMA });
       expect(out).to.include('@ApplySchema(ProductionPlanningProductionOrderHeaderFieldSchema)');
-      expect(out).to.not.include('payloadIndex');
       expect(out).to.not.include("operation: 'update'");
     });
 
@@ -102,7 +105,6 @@ describe('backend codegen — update-handler decorator for createOnly aggregates
     it('update-by-id handler keeps the array form', () => {
       const out = render(T_UPDATE_BY_ID, { schema: NO_FLAG_SCHEMA });
       expect(out).to.include('@ApplySchema(IamTagFieldSchema)');
-      expect(out).to.not.include('payloadIndex');
       expect(out).to.not.include("operation: 'update'");
     });
 

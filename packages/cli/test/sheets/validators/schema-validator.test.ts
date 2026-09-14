@@ -11,6 +11,7 @@ import { VALID_PROPERTY_TYPES } from '../../../src/generator/domain/config.js';
 import { CHECKMARK } from '../../../src/sheets/domain/types.js';
 import {
   formatValidationResult,
+  validateCreateOnlyRowCombination,
   validateProperty,
   validatePropertyRow,
   validateSchema,
@@ -443,6 +444,70 @@ describe('schema-validator', () => {
       });
       expect(result).to.contain('Errors:');
       expect(result).to.contain('Warnings:');
+    });
+  });
+
+  // A single sheet row can independently tick the `readonly` and `createOnly`
+  // checkbox columns, or the `createOnly` box on a row that is a relationship
+  // or the primary key — nothing under validators/ used to know the loader's
+  // rejection rules for these, so a pull wrote a YAML that `catalyst
+  // generate` would refuse forever. These mirror `schema-loader.ts`'s
+  // `validateAndNormalizePropertyFlags` single-row-expressible rules.
+  describe('validateCreateOnlyRowCombination', () => {
+    it('errors when readOnly and createOnly are both set on the same row', () => {
+      const errors = validateCreateOnlyRowCombination({
+        createOnly: true,
+        name: 'code',
+        readOnly: true,
+        type: 'varchar',
+      });
+
+      expect(errors).to.have.lengthOf(1);
+      expect(errors[0].severity).to.equal('error');
+      expect(errors[0].message).to.include('createOnly');
+      expect(errors[0].message).to.include('readOnly');
+    });
+
+    it('errors when createOnly is set on a relationship-typed row', () => {
+      const errors = validateCreateOnlyRowCombination({
+        createOnly: true,
+        name: 'tags',
+        type: 'relationship',
+      });
+
+      expect(errors).to.have.lengthOf(1);
+      expect(errors[0].message).to.include('relationship');
+    });
+
+    it('errors when createOnly is set on the primary key row', () => {
+      const errors = validateCreateOnlyRowCombination({
+        createOnly: true,
+        name: 'id',
+        primaryKey: true,
+        type: 'id',
+      });
+
+      expect(errors).to.have.lengthOf(1);
+      expect(errors[0].message).to.include('primary key');
+    });
+
+    it('is unaffected by createOnly alone on a plain scalar row', () => {
+      const errors = validateCreateOnlyRowCombination({
+        createOnly: true,
+        name: 'code',
+        type: 'varchar',
+      });
+
+      expect(errors).to.have.lengthOf(0);
+    });
+
+    it('is unaffected when neither readOnly nor createOnly is set', () => {
+      const errors = validateCreateOnlyRowCombination({
+        name: 'code',
+        type: 'varchar',
+      });
+
+      expect(errors).to.have.lengthOf(0);
     });
   });
 });

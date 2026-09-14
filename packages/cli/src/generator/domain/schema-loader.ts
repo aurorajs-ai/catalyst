@@ -6,6 +6,8 @@ import YAML from 'yaml';
 
 import type { ModuleDefinitionSchema, Property } from './model.js';
 
+import { isFilePathAllowed } from '../utils/path-allowed.js';
+import { toKebabCase } from '../utils/string-utils.js';
 import {
   DETAIL_MODE,
   DIALOG_WIDTH,
@@ -90,6 +92,17 @@ export function parseBoundedContextModule(input: string): {
  * the runtime side (`sanitize-record.function.ts`'s `deprecatedAliasWarned`).
  * Keyed by `${yamlPath}:${propertyPath}`, so two different files declaring a
  * property with the same name still warn independently.
+ *
+ * KNOWN LIMITATION, same shape as `deprecatedAliasWarned`'s own doc comment:
+ * this `Set` is MODULE-level, so it persists for the lifetime of the process
+ * (or, in tests, for the whole Mocha run — the module is loaded once). A spec
+ * that loads a FIXED fixture `yamlPath` twice (across two `it()`s, or across
+ * two spec files) shares ONE dedup key: only the FIRST load ever warns, so a
+ * second spec asserting "warns exactly once" against that same fixed path
+ * would see the warning already consumed and get a vacuous pass (or a
+ * confusing zero-warnings failure) depending on run order. Today's specs
+ * dodge this by luck — each one writes its fixture YAML into a fresh, unique
+ * `tmpdir()` path per test — not by a guarantee this `Set` provides.
  */
 const deprecatedReadonlyWarned = new Set<string>();
 
@@ -123,7 +136,9 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
     obj.aggregateName as string,
     obj.boundedContextName as string,
     obj.moduleName as string,
+    obj.moduleNames as string,
     obj.excludedOperations,
+    obj.excludedFiles,
     yamlPath,
   );
 }
@@ -205,12 +220,27 @@ function validateAndNormalizePropertyFlags(
   aggregateName: string,
   boundedContextName: string,
   moduleName: string,
+  moduleNames: string,
   excludedOperations: unknown,
+  excludedFiles: unknown,
   yamlPath: string,
 ): void {
   if (!Array.isArray(properties)) return;
 
   const excluded = Array.isArray(excludedOperations) ? (excludedOperations as string[]) : [];
+  const excludedFilesList = Array.isArray(excludedFiles) ? (excludedFiles as string[]) : [];
+  // The upsert handler's own generated path — this is the ONLY file whose
+  // absence means "no upsert handler was emitted", so it is what decides
+  // whether the createOnly+upsert rejection below actually applies.
+  const upsertHandlerPath = `src/@app/${toKebabCase(boundedContextName)}/${toKebabCase(moduleName)}/application/upsert/${toKebabCase(boundedContextName)}-upsert-${toKebabCase(moduleName)}.handler.ts`;
+  const upsertVerticalSuppressed = !isFilePathAllowed(
+    upsertHandlerPath,
+    excludedFilesList,
+    excluded,
+    boundedContextName,
+    moduleName,
+    moduleNames,
+  );
 
   for (const raw of properties) {
     const propertyPath = `${boundedContextName}/${moduleName}.${String(raw.name)}`;
@@ -280,7 +310,13 @@ function validateAndNormalizePropertyFlags(
       );
     }
 
-    if (raw.createOnly === true && raw.primaryKey === true) {
+    // `primaryKey` has no load-time type gate of its own (unlike createOnly/
+    // readOnly/readonly above) — it is a pre-existing key that may already
+    // carry a non-boolean value in a schema in the wild, so adding a strict
+    // gate here would refuse YAML that loads and works today. Truthiness
+    // matches every downstream consumer instead, so a YAML-1.1 "yes" habit
+    // still triggers this rejection.
+    if (raw.createOnly === true && raw.primaryKey) {
       throw new Error(
         `YAML schema error in "${yamlPath}": aggregate "${aggregateName}" property "${propertyPath}" ` +
           `declares "createOnly" on the primary key. The generated update-by-id handler still reads ` +
@@ -290,16 +326,28 @@ function validateAndNormalizePropertyFlags(
       );
     }
 
-    if (raw.createOnly === true && !excluded.includes('upsert')) {
+    // Keyed on whether the upsert handler is ACTUALLY generated, not merely
+    // on `excludedOperations` — a module can also suppress the whole upsert
+    // vertical (and every other file that operation would emit) through
+    // `excludedFiles`, either the handler's exact path or the blanket
+    // `src/@app/**` glob `isFilePathAllowed` supports. Such a module never
+    // gets an upsert handler, so the message below is only shown when it
+    // would actually be true.
+    if (raw.createOnly === true && !upsertVerticalSuppressed) {
       throw new Error(
         `YAML schema error in "${yamlPath}": aggregate "${aggregateName}" property "${propertyPath}" ` +
-          `declares "createOnly" but does not exclude "upsert" in "excludedOperations". The generated ` +
-          `upsert handler cannot populate this field once it is removed from the update-by-id input. ` +
-          `Remedy: add "upsert" to excludedOperations, or drop the createOnly flag.`,
+          `declares "createOnly" but the generated upsert handler is not suppressed (neither ` +
+          `"excludedOperations" nor "excludedFiles" excludes it). That handler cannot populate this ` +
+          `field once it is removed from the update-by-id input. Remedy: add "upsert" to ` +
+          `excludedOperations (or exclude its generated files via excludedFiles), or drop the ` +
+          `createOnly flag.`,
       );
     }
 
-    if (raw.isI18n === true && raw.createOnly === true) {
+    // `isI18n` gets the same treatment as `primaryKey` above: no strict type
+    // gate (pre-existing key, possible non-boolean values in the wild), so
+    // this rejection matches on truthiness instead of `=== true`.
+    if (raw.isI18n && raw.createOnly === true) {
       throw new Error(
         `YAML schema error in "${yamlPath}": aggregate "${aggregateName}" property "${propertyPath}" ` +
           `declares BOTH "isI18n" and "createOnly" — the generated update-by-id service still ` +
@@ -316,7 +364,9 @@ function validateAndNormalizePropertyFlags(
         String(pivot.aggregateName ?? aggregateName),
         String(pivot.boundedContextName ?? boundedContextName),
         String(pivot.moduleName ?? moduleName),
+        String(pivot.moduleNames ?? moduleNames),
         pivot.excludedOperations,
+        pivot.excludedFiles,
         yamlPath,
       );
     }

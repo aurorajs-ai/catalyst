@@ -1179,6 +1179,51 @@ describe('schema-loader', () => {
       expect(result.excludedOperations).to.deep.equal([]);
     });
 
+    // The rule was keyed exclusively on `excludedOperations`, but a module can
+    // also suppress the whole upsert vertical (no handler emitted at all)
+    // through `excludedFiles` — either the exact generated path, or the
+    // blanket `src/@app/**` glob `isFilePathAllowed` supports. Such a module
+    // never gets an upsert handler, so the rejection's own stated reason ("the
+    // generated upsert handler cannot populate this field") does not apply.
+    it('generates normally when the aggregate excludes the upsert handler via its EXACT excludedFiles path, without excludedOperations', () => {
+      const result = writeAndLoad(
+        [{ createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' }],
+        {
+          excludedFiles: [
+            'src/@app/iam/user/application/upsert/iam-upsert-user.handler.ts',
+          ],
+        },
+      );
+
+      expect(
+        (result.aggregateProperties[0] as unknown as Record<string, unknown>).createOnly,
+      ).to.equal(true);
+    });
+
+    it('generates normally when the aggregate excludes the whole @app tree via the "src/@app/**" excludedFiles glob', () => {
+      const result = writeAndLoad(
+        [{ createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' }],
+        { excludedFiles: ['src/@app/**'] },
+      );
+
+      expect(
+        (result.aggregateProperties[0] as unknown as Record<string, unknown>).createOnly,
+      ).to.equal(true);
+    });
+
+    it('still refuses when excludedFiles is present but does not cover the upsert handler', () => {
+      try {
+        writeAndLoad(
+          [{ createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' }],
+          { excludedFiles: ['src/@app/iam/user/application/create/iam-create-user.handler.ts'] },
+        );
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('upsert');
+      }
+    });
+
     it('fails to load when a property declares BOTH "isI18n" and "createOnly" under the default (embedded) i18n strategy, naming the aggregate and the property', () => {
       try {
         writeAndLoad(
@@ -1240,6 +1285,37 @@ describe('schema-loader', () => {
             },
           ],
           { excludedOperations: ['upsert'], i18nStrategy: 'table' },
+        );
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include('label');
+        expect(message).to.include('isI18n');
+        expect(message).to.include('createOnly');
+      }
+    });
+
+    // `isI18n` has no load-time type gate (round 4's gate covers only
+    // createOnly/readOnly/readonly), so a YAML-1.1 "yes" habit parses as the
+    // STRING 'yes' under the `yaml` package's 1.2 core schema, not `true`.
+    // The rejection compared `=== true`, so it silently did not fire while
+    // every downstream consumer (including `property-mappers.ts`) reads
+    // `isI18n` by truthiness and treats the field as i18n-embedded anyway —
+    // the exact non-compiling emitted TypeScript this rule exists to block.
+    it('fails to load when "isI18n" is declared truthy via a YAML-1.1 "yes" string and "createOnly" is set', () => {
+      try {
+        writeAndLoad(
+          [
+            {
+              createOnly: true,
+              isI18n: 'yes',
+              maxLength: 255,
+              name: 'label',
+              nullable: true,
+              type: 'varchar',
+            },
+          ],
+          { excludedOperations: ['upsert'] },
         );
         expect.fail('expected writeAndLoad to throw');
       } catch (error) {
@@ -1386,6 +1462,32 @@ describe('schema-loader', () => {
       expect(
         (result.aggregateProperties[0] as unknown as Record<string, unknown>).createOnly,
       ).to.equal(true);
+    });
+
+    // `primaryKey` is a pre-existing key with no load-time type gate (round
+    // 4's gate covers only createOnly/readOnly/readonly). A YAML-1.1 author
+    // writing `primaryKey: yes` gets the STRING 'yes' from the `yaml`
+    // package's 1.2 core schema, not the boolean `true`. The rejection above
+    // used `=== true`, which that string fails, so the primary-key/createOnly
+    // combination — non-compiling emitted TypeScript — silently loaded.
+    // Truthiness matches what every downstream consumer already does.
+    it('fails to load when the PRIMARY KEY is declared truthy via a YAML-1.1 "yes" string and "createOnly" is set', () => {
+      try {
+        writeAndLoad([
+          {
+            createOnly: true,
+            name: 'id',
+            primaryKey: 'yes',
+            type: 'id',
+          },
+        ]);
+        expect.fail('expected writeAndLoad to throw');
+      } catch (error) {
+        const { message } = error as Error;
+        expect(message).to.include(validSchema.aggregateName);
+        expect(message).to.include('id');
+        expect(message).to.include('primary key');
+      }
     });
 
     // A pivot never declares its own `i18nStrategy` (RelationshipPivot carries

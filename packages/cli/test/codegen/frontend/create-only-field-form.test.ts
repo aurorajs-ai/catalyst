@@ -25,6 +25,7 @@ import { hasI18nProperties } from '../../../src/generator/domain/property-filter
 import { loadSchema } from '../../../src/generator/domain/schema-loader.js';
 import { WidgetType } from '../../../src/generator/domain/widget-type.js';
 import { render } from '../../../src/generator/engine/template-engine.js';
+import { formatDiagnostics, typecheckRenderedFrontend } from '../../helpers/typecheck-rendered-frontend.js';
 
 const TEST_DIR = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_DIR = join(TEST_DIR, '__fixtures__');
@@ -45,6 +46,21 @@ const TEMPLATE_FORM =
   'frontend/module/__module_name__/features/__module_name__-form.component.ts.eta';
 const TEMPLATE_FORM_EMBED =
   'frontend/module/__module_name__/features/__module_name__-form-embed.component.ts.eta';
+
+// Every fixture here carries a many-to-one FK to `iam/permission`
+// (`permissionId`), rendered as `permissionOptions: input<IamPermission[]>([])`
+// — `buildAuroraTypesAmbient` only declares the OWN aggregate's interface (see
+// its doc comment), so the FK target's type must be supplied via
+// `extraAmbient`, same pattern as `i18n-relational-coverage.test.ts`.
+const PERMISSION_TYPE_AMBIENT = `
+declare module '@src/src/app/aurora.types' {
+  export interface IamPermission {
+    id: string;
+    code: string;
+    name: string;
+  }
+}
+`;
 
 function withFixturesCwd<T>(fn: () => T): T {
   const previous = process.cwd();
@@ -129,6 +145,14 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
         expect(out).to.match(
           /this\.save\.emit\(\(\(this\.transportMode\(\) \?\? this\.mode\(\)\) === 'edit' \? \w+ : this\.model\(\)\)/,
         );
+
+        const diagnostics = typecheckRenderedFrontend({
+          extraAmbient: PERMISSION_TYPE_AMBIENT,
+          fileName: '/features/create-only-widget-form.component.ts',
+          schema,
+          source: out,
+        });
+        expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
       });
     });
   });
@@ -146,6 +170,14 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
         expect(out).to.match(
           /\.\.\.\(\(this\.transportMode\(\) \?\? this\.mode\(\)\) === 'edit' \? \w+ : this\.model\(\)\),/,
         );
+
+        const diagnostics = typecheckRenderedFrontend({
+          extraAmbient: PERMISSION_TYPE_AMBIENT,
+          fileName: '/features/create-only-widget-form-embed.component.ts',
+          schema,
+          source: out,
+        });
+        expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
       });
     });
   });
@@ -165,9 +197,21 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
         expect(out).to.include(
           "...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { permissionId: this.parentValue() })",
         );
-        // The unconditional shape (a bare key: value assignment, never gated
-        // on transport mode) must be gone for this fixture.
-        expect(out).to.not.match(/[^:{]\spermissionId: this\.parentValue\(\),/);
+        // The unconditional shape this fixture would render if `embedFkIsCreateOnly`
+        // were computed wrong — a bare `, permissionId: this.parentValue() }` closing
+        // the payload object directly, never gated on transport mode. Pinned on the
+        // actual un-gated branch (no createOnly/embedded-i18n fields, so the template
+        // falls to the single-line `{ ...this.model(), <fk>: this.parentValue() }`
+        // shape) rather than a trailing-comma shape this fixture can never reach.
+        expect(out).to.not.match(/,\s*permissionId:\s*this\.parentValue\(\)\s*\}/);
+
+        const diagnostics = typecheckRenderedFrontend({
+          extraAmbient: PERMISSION_TYPE_AMBIENT,
+          fileName: '/features/create-only-fk-widget-form-embed.component.ts',
+          schema,
+          source: out,
+        });
+        expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
       });
     });
   });
@@ -201,13 +245,20 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
           "disabled(path.code, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });",
         );
         // The createOnly field is also NOT i18n itself, so its omission is
-        // decided on the createOnlyNonI18nFields branch (rest, not the
-        // model directly) — pin that branch specifically, since the
-        // embedded-i18n branch of submit() differs textually from the
-        // plain-aggregate branch asserted above.
+        // decided on the `hasEmbeddedI18nFields && hasCreateOnlyFields` branch
+        // (destructured off `rest`, not `this.model()` directly) — pin that
+        // branch specifically, since the embedded-i18n branch of submit()
+        // differs textually from the plain-aggregate branch asserted above.
         expect(out).to.match(
           /\.\.\.\(\(this\.transportMode\(\) \?\? this\.mode\(\)\) === 'edit' \? createOnlyRest : rest\),/,
         );
+
+        const diagnostics = typecheckRenderedFrontend({
+          fileName: '/features/create-only-embedded-i18n-form.component.ts',
+          schema,
+          source: out,
+        });
+        expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
       });
     });
   });
@@ -217,12 +268,15 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
   // `createOnly: true` on a one-to-many relationship property.
   // add-create-only-property-semantics round 3 closed that exact shape at
   // the SOURCE instead: `schema-loader.ts`'s `validateAndNormalizePropertyFlags`
-  // now refuses `createOnly` on ANY relationship property (many-to-many,
-  // many-to-one FK, or one-to-many/one-to-one navigation) at load time — see
-  // `schema-loader.test.ts`, "fails to load when a MANY-TO-MANY relationship
-  // property declares createOnly" and its many-to-one sibling. The YAML this
-  // test rendered can no longer be loaded at all, so the regression it
-  // guarded against is now structurally unreachable through the documented
+  // now refuses `createOnly` on any property whose `type` is `"relationship"`
+  // (many-to-many, or a one-to-many/one-to-one navigation property) at load
+  // time — see `schema-loader.test.ts`, "fails to load when a MANY-TO-MANY
+  // relationship property declares createOnly". A many-to-one FK (`type:
+  // "id"` with a `relationship` block) is NOT covered by that rejection and
+  // remains a valid use of the flag — see that same file's many-to-one
+  // sibling test. The YAML this test rendered (a one-to-many navigation
+  // property) can no longer be loaded at all, so the regression it guarded
+  // against is now structurally unreachable through the documented
   // authoring path; the fixture was removed along with it.
 
   describe('an aggregate without a createOnly property is emitted unchanged', () => {

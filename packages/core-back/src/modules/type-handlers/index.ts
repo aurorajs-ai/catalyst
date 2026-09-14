@@ -12,7 +12,11 @@ export { ApplySchema } from './decorators/apply-schema.decorator';
 export { Format } from './decorators/format.decorator';
 export { Sanitize } from './decorators/sanitize.decorator';
 export { formatRecord } from './functions/format-record.functions';
-export { sanitizeRecord } from './functions/sanitize-record.function';
+export {
+  SANITIZE_OPERATION,
+  SanitizeOperation,
+  sanitizeRecord,
+} from './functions/sanitize-record.function';
 
 // masked-property query guard (guard-masked-properties-in-query-dsl)
 export {

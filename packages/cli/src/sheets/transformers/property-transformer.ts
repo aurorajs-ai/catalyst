@@ -109,10 +109,8 @@ function getLengthValue(property: AuroraProperty): string {
  * `validateAndNormalizePropertyFlags` recurses into pivots for the same
  * reason). Without this recursion, a pivot property still spelled
  * `readonly: true` renders an EMPTY sheet cell on push (a frozen column
- * reported as writable), and on pull `mergePivotsIntoProperties` replaces
- * the pivot object wholesale with sheet-parsed output that never went
- * through this normalization — the flag is gone from the YAML with no
- * error anywhere.
+ * reported as writable) — the same defect `propertyToSheetRow` has for a
+ * top-level property, just one level deeper.
  */
 export function normalizeDeprecatedReadonlyKey(
   properties?: AuroraProperty[],
