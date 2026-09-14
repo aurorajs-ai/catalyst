@@ -1,9 +1,10 @@
 ---
 id: T-76
 title: La puerta de operation no cubre la recursion por relaciones de sanitizeRecord
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-13 23:33'
+updated_date: '2026-09-14 13:21'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -18,7 +19,7 @@ references:
   - openspec/changes/add-create-only-property-semantics/design.md
 priority: medium
 type: enhancement
-ordinal: 72000
+ordinal: 1000
 ---
 
 ## Description
