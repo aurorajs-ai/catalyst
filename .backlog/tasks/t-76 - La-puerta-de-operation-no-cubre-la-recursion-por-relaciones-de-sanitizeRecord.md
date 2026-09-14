@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-13 23:33'
-updated_date: '2026-09-14 18:10'
+updated_date: '2026-09-14 18:42'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -194,5 +194,22 @@ Correcciones al registro anterior de la tarea, ambas medidas:
 - El intento-1 concluyó que la tarea declaraba una ruta de salida del espejo. Es al revés: `packages/cli/src/templates/codegen/` es fuente escrita a mano — lo dice `.github/workflows/cli-template-drift-check.yml:8-12`, que excluye ese directorio del chequeo de deriva a propósito. Quien se equivoca es `close.ts:608`, cuyo `MIRROR_OUTPUT_PREFIX` cubre `templates/` entero con un `startsWith` plano. Es un defecto del harness, pendiente de tarea propia, y no afecta a esta ejecución porque va asistida en sesión.
 
 Ejecución: asistida en sesión interactiva, no por despacho. El AC del consentimiento exige una persona por definición, y el alcance abarca tres paquetes.
+---
+
+author: carlos
+created: 2026-09-14 18:42
+---
+Decisión cerrada: el handler de upsert declara operation con valor `update`.
+
+Decidida por el propietario del tablero el 2026-09-14, sobre esta evidencia medida:
+
+1. El payload del handler de upsert ya es de tipo `Update<Módulo>ByIdInput` (plantilla `upsert/...handler.ts.eta:53`), el mismo tipo que usa el update-by-id.
+2. Ese tipo omite las propiedades `createOnly` en los CUATRO sitios que lo generan, todos con `allowCreateOnly: false`: `update-__module_names__.dto.ts.eta:30`, `update-__module_name__-by-id.dto.ts.eta:30`, y `__module_name__.graphql.eta:165` y `:190`. Declarar `update` hace que el runtime coincida con el contrato ya publicado, en vez de contradecirlo.
+3. El efecto de la línea 238 de `sanitize-record.function.ts` es un RECHAZO con error (`buildCreateOnlyFieldRejectedMessage`), igual que `readOnly` — no un borrado silencioso del campo. El modo de fallo es ruidoso, no una pérdida de dato.
+4. Radio de impacto hoy: CERO. Ningún esquema declara `createOnly`: 0 ficheros en `cliter/` y 0 en `backend/src`. La capacidad entró con T-27 y todavía no la consume nadie, así que la semántica se fija antes del primer consumidor.
+
+Límite que hay que documentar: una clave congelada no se fija por la vía del upsert, sino por un create. No es una restricción nueva — el tipo de entrada del upsert ya la omitía; el cambio hace que el runtime sea coherente con ese tipo.
+
+Opción descartada, con motivo: llevar la decisión al repositorio, donde sí se sabe si la fila existe, es arquitectónicamente más puro, pero excede el alcance consentido y toca la capa de persistencia. Queda como posible tarea propia si algún día el upsert debe poder fijar una clave congelada.
 ---
 <!-- COMMENTS:END -->
