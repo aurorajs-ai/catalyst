@@ -135,7 +135,81 @@ Dos campos tienen un límite conocido en el momento del cierre. `Arreglos poster
 
 ## 7. Modos de fallo observados del proceso manual
 
-*Se rellena en la fase 0.* Cada entrada: modo de fallo, incidente que lo prueba (ruta), clasificación (`entorno` \| `proceso` \| `idoneidad`), y cobertura (`mecanismo existente` \| `pieza pendiente`). Una entrada sin incidente no entra.
+Inventario cerrado el 2026-09-14 sobre 51 directorios de intento (39 tareas), los comentarios y notas de 73 tareas del tablero, y `reconciler.log`. Cada entrada: modo de fallo, incidente que lo prueba (ruta), clasificación (`entorno` \| `proceso` \| `idoneidad`), y cobertura (`mecanismo existente` \| `pieza pendiente`). Una entrada sin incidente no entra.
+
+**Qué entra.** Solo los modos que el supervisor puede heredar, porque nacen de un acto del proceso manual: crear la tarea con su triaje, moverla a `Queued`, revisar y fusionar su PR, responder a una `Blocked`, aplicar una migración pendiente, o cerrar tras el merge. Un defecto del código del despachador no entra aunque haya costado intentos: el supervisor ni lo comete ni lo evita. Los dos que aparecieron en el barrido se listan en §7.4, para que nadie los busque aquí.
+
+**Clases.** `entorno`: falló la infraestructura (credencial, red, cuota, límite del carril). `proceso`: cómo se operó el tablero. `idoneidad`: la tarea no encajaba en el carril que la recibió.
+
+**Cobertura.** `mecanismo existente` cita el fichero que lo aplica hoy. `documentación` es una instrucción escrita que nadie aplica: no es un mecanismo. `pieza pendiente` es un hueco medido. Ninguna pieza pendiente se crea aquí como tarea; esa decisión es de la persona, y §7.5 las reúne con su incidente para que pueda tomarla.
+
+### 7.1 Clase `proceso` (15)
+
+| # | Modo de fallo | Incidente | Cobertura |
+| --- | --- | --- | --- |
+| P1 | El enunciado de la tarea envejece y nadie lo revalida al encolar: el worker lee un «NO despachable» que ya no es cierto y se niega | `.backlog/.dispatch/T-10/intento-1`, `T-15/intento-1`, `T-30/intento-1` | **pieza pendiente** — nada contrasta el texto contra el harness vigente. El comentario de liberación de T-30 lo nombra: «La causa del bloqueo caducó» |
+| P2 | Se declara en `Files to touch:` una ruta que ningún carril puede escribir | `.backlog/.dispatch/T-41/intento-1` y `T-42/intento-1` (intentos quemados); comentarios de T-52, T-69 y T-70 (bloqueo en cola) | **mecanismo existente** — guardas 1c y 1d, sobre `SLOT_EXECUTED_PATHS`, `SLOT_EXECUTED_BASENAMES` y `CLAUDE_DIR_SEGMENTS` en `scripts/backlog/guards.ts`. Convierte el intento quemado en bloqueo de cola; no impide el error al redactar, que tres tareas seguidas de esta misma fase han repetido |
+| P3 | La tarea sale de `To Do` sin triaje completo | comentarios de T-2 y T-4: «Bloqueado: sin triage completo (falta tier, lane o path).» | **mecanismo existente** — guarda 1, `checkTriage` en `scripts/backlog/guards.ts` |
+| P4 | Un criterio o un procedimiento del enunciado que nadie contrastó contra lo que el carril concede | `.backlog/.dispatch/T-40/intento-1` (AC #1 inalcanzable: 30 min sin una sola edición), `T-54/intento-1` (AC #1 y AC #3 contradictorios; AC #3 exigía `test:e2e`, que el carril no concede), `T-6.1/intento-1` (la descripción mandaba copiar a mano un `snapshot.json` de 432 KB; la copia se truncó a 167 bytes), `T-45/intento-1` | **parcial** — `ac-check-failed` detecta en el cierre el criterio sin marcar, pero después de gastar el intento. La validación previa es **pieza pendiente** |
+| P5 | Reencolar sin responder la causa: el intento siguiente la repite | `.backlog/.dispatch/T-46/archivo-entorno-2026-09-10/intento-2` (la instrucción equivocada pasó literal al reintento) e `intento-3` (la cambió por otra igualmente imposible y agotó los tres) | **documentación** — `.claude/skills/catalyst-backlog/SKILL.md` §10 y `scripts/backlog/README.md` §«Releasing a `Blocked` task». Nada lo aplica |
+| P6 | Un `Done` escrito a mano mientras la rama `task/T-nn` sigue viva | comentarios de T-15 (dos reversiones: 2026-09-09 17:32 y 2026-09-10 15:52) y de T-4.1 (una, 2026-09-09 09:53) | **mecanismo existente que lo detecta** — paso 3b de `scripts/backlog/maintenance.ts`, que revierte el `Done` a `In Progress`. La prevención (borrar la rama antes) es solo documentación |
+| P7 | Cerrar a mano sobre una rama que no se llama `task/T-nn`: ningún barrido la recoge | comentario #4 de T-8: «Tarea a Done a mano: su rama era feat/backlog-dispatcher-hardening, no task/T-8, asi que el paso 3 del reconciliador no la habria movido»; T-15 fusionó en `fix/parent-branch-resolution` | **mecanismo existente** — la convención `task/T-nn` es obligatoria desde T-52 (Worktree Gate del `CLAUDE.md` raíz; `branchFor` en `scripts/backlog/maintenance.ts`) |
+| P8 | `In Progress` puesto a mano sin trabajo detrás | comentario de T-8: «el In Progress era una etiqueta manual sin trabajo detras, puesta a las 14:33 en una sesion que termino sin escribir codigo» | **parcial** — paso 3c de `scripts/backlog/maintenance.ts`, con `orphanInProgressThresholdHours` en `scripts/backlog/lanes.json`. Lo detecta tarde y con el falso positivo de P9 |
+| P9 | El vigilante de huérfanos no distingue una sesión interactiva viva de un worker muerto | comentarios de T-1, T-4.2, T-7 y T-31: «In Progress huérfano… umbral 4.0h». T-4 acumuló 16 comentarios idénticos entre el 2026-09-09 y el 2026-09-11 | **mitigación** — el umbral pasó de 4 h a 24 h (`orphanInProgressThresholdHours` en `scripts/backlog/lanes.json`). La señal sigue sin existir: una sesión interactiva no deja lock ni slot por diseño. **Pieza pendiente** |
+| P10 | Una `Blocked` que nadie libera | comentario de T-46 del 2026-09-10 13:25: «Bloqueado: se agotaron los 3 intentos de dispatch.» La tarea se archivó en `To Do` sin que nadie respondiera (`.backlog/archive/tasks/t-46 - Lay-out-the-tariff-form-from-the-schema.md`) | **pieza pendiente** — nada vigila la antigüedad de una `Blocked` |
+| P11 | Dos sesiones escriben la misma rama sin saberlo | comentario de T-4.2: dos sesiones interactivas sobre `feat/generate-cross-bc-drizzle-relations`; una se retiró como escritora | **pieza pendiente** |
+| P12 | Un `git` concurrente en el checkout principal rompe el commit del tablero | `.backlog/.dispatch/reconciler.log`: `git add .backlog failed` … `Unable to create '.git/index.lock'` | **parcial** — la pasada registra el error y continúa en vez de caer; el tablero queda sin commitear hasta la siguiente pasada |
+| P13 | Fusionar dejando `main` en rojo bloquea a la siguiente tarea, ajena al defecto | `.backlog/.dispatch/T-54/intento-3`: `format-lint-test-failed` por `iam-update-account-by-id.handler.spec.ts`, roto desde el 2026-09-09 y ajeno a T-54 (seguido como T-64) | **pieza pendiente** — todas las puertas de `.github/workflows/` salvo `business-rules-check.yml` corren solo sobre la PR, y ninguna ejecuta la suite del backend; nada mide `main` entre merges |
+| P14 | Una subtarea se encola antes de que la rama de su padre exista en el remoto | `.backlog/.dispatch/T-4.1/intento-1`: `scope-check-failed` con `fatal: ambiguous argument 'origin/task/T-4...HEAD'` | **mecanismo existente** — guarda 4b `missing-parent-branch`, `resolveTaskBase` en `scripts/backlog/guards.ts`; hoy bloquea en cola, antes de gastar el slot |
+| P15 | La rama de un padre queda obsoleta y el cierre automático corre contra ella | `.backlog/.dispatch/T-4/intento-1`: `needs-guidance`; las cuatro subtareas habían fusionado a `main`, no a `task/T-4` | **riesgo aceptado** — `scripts/backlog/README.md` §«Accepted risks», último punto: el padre se cierra a mano tras borrar su rama |
+
+### 7.2 Clase `entorno` (5)
+
+| # | Modo de fallo | Incidente | Cobertura |
+| --- | --- | --- | --- |
+| E1 | Credenciales caducadas en el shell del despachador | `.backlog/.dispatch/T-5/intento-1` (`reviewer-failed`, `ANTHROPIC_API_KEY`) y `T-5/intento-2` (`open-pr-failed`, `HTTP 401: Bad credentials`) | **mecanismo existente** — el revisor ya no hereda `ANTHROPIC_*`, y las llamadas `gh` del despachador corren sin `GITHUB_TOKEN`/`GH_TOKEN` (`scripts/backlog/README.md` §«Installing the `launchd` recovery timer», paso 2) |
+| E2 | Un timeout del carril se registra como crash sobre trabajo ya terminado | `.backlog/.dispatch/T-40/intento-2`: las 90 ediciones quedaron en la rama y el despachador no abrió PR | **mecanismo existente** — T-60 subió el timeout del carril local de 30 a 60 min (`scripts/backlog/lanes.json`, `timeoutMinutes`). El cierre a mano siguió siendo del humano |
+| E3 | La red cae en mitad de la pasada y el `fetch` falla | `.backlog/.dispatch/reconciler.log`: 16 apariciones de `ssh: connect to host github.com port 22` tras `git fetch origin --prune` | **parcial** — la pasada nombra el riesgo (falso bloqueo de la guarda 4b, base ref caduca) y continúa. No reintenta ni lo marca en la tarea |
+| E4 | El modelo local entra en bucle de autocompactado y aborta sin editar | `.backlog/.dispatch/T-13/intento-1`: «Autocompact is thrashing: the context refilled to the limit within 3 turns of the previous compact, 3 times in a row» | **parcial** — T-83 arregló el nombre de la causa, que el clasificador daba como `success`. El bucle en sí es **pieza pendiente** |
+| E5 | La cuota corta el stream sin evento `result` | `.backlog/.dispatch/T-83/intento-1`: «Crash sin causa identificable… cuota al 88 %» | **pieza pendiente** — su registro es el riesgo 4 de §8 (cuota compartida entre supervisor y ejecutor) |
+
+### 7.3 Clase `idoneidad` (3)
+
+| # | Modo de fallo | Incidente | Cobertura |
+| --- | --- | --- | --- |
+| I1 | El carril no concede la capacidad que el criterio exige | `.backlog/.dispatch/T-74/intento-1` e `intento-2` (borrar un fichero: `rm`, `git rm` y `find -delete` denegados); `.backlog/.dispatch/T-11/intento-1` (crear una tarea de primer nivel, y leer `.backlog/.dispatch/`, que solo vive en el checkout principal) | **pieza pendiente** para el borrado y para la creación de tareas de primer nivel; `worker-edit.ts --subtask` cubre solo la subtarea |
+| I2 | La tarea exige editar `.claude/`, que ningún carril puede escribir | `.backlog/.dispatch/T-41/intento-1` y `T-42/intento-1` | **mecanismo existente** — guarda 1d, sobre `CLAUDE_DIR_SEGMENTS` en `scripts/backlog/guards.ts`, más la cláusula ya fijada en §5 |
+| I3 | El worker informa `needs-guidance` sin pregunta y el cierre lo trata como bloqueo | `.backlog/.dispatch/T-54/intento-2`: «no hay pregunta pendiente… El bloqueo es un error de protocolo» | **riesgo aceptado** — `scripts/backlog/README.md` §«Accepted risks»: una ocurrencia en 39 despachos, cuesta un intento |
+
+### 7.4 Fuera del inventario: defectos del despachador
+
+Costaron intentos, pero ningún acto manual los provoca ni los evita, así que el supervisor no los hereda. Se listan para cerrar el barrido, no como modos de fallo del proceso.
+
+- `.backlog/.dispatch/T-73/intento-1` — la coincidencia por subcadena del scope check alcanzó `packages/cli/dist/templates/…/package.json`, escrito por el `pnpm cli:build` que la propia tarea mandaba. Regresión de T-49, arreglada en T-75.
+- `.backlog/.dispatch/T-78/intento-2` — el `mirror-regen` del cierre del intento 1 dejó commiteados ficheros que el scope check del intento 2 rechazó como ajenos. Arreglado en T-79.
+
+### 7.5 Piezas pendientes, con su incidente
+
+Ninguna se crea aquí. Entran al tablero solo si la persona lo decide, y cada una llega con el incidente que la justifica.
+
+| Pieza | Incidente que la justifica | Modo |
+| --- | --- | --- |
+| Revalidar al encolar que el enunciado sigue siendo cierto contra el harness vigente | `.backlog/.dispatch/T-10/intento-1`, `T-15/intento-1`, `T-30/intento-1` | P1 |
+| Contrastar los criterios y el procedimiento contra lo que el carril concede, antes de encolar | `.backlog/.dispatch/T-40/intento-1`, `T-54/intento-1`, `T-6.1/intento-1` | P4 |
+| Exigir una respuesta a la causa antes de admitir un reencolado | `.backlog/.dispatch/T-46/archivo-entorno-2026-09-10/intento-2` y `intento-3` | P5 |
+| Una señal que distinga la sesión interactiva viva del worker muerto | comentarios de T-1, T-4.2, T-7, T-31 | P9 |
+| Vigilar la antigüedad de una `Blocked` | T-46, archivada sin liberar | P10 |
+| Detectar dos escritores sobre la misma rama | comentario de T-4.2 | P11 |
+| Medir `main` entre merges | `.backlog/.dispatch/T-54/intento-3` | P13 |
+| Conceder al carril el borrado de ficheros | `.backlog/.dispatch/T-74/intento-1` e `intento-2` | I1 |
+
+### 7.6 Lo que este inventario dice de la fase 1
+
+Tres lecturas, cada una apoyada en las cifras de arriba.
+
+1. **El proceso domina.** 15 de los 23 modos son de clase `proceso`, y casi todos nacen en el mismo punto: el enunciado de la tarea. El supervisor heredará ese punto entero, porque redactar y encolar es justo lo que hará.
+2. **Lo cubierto se cubrió tarde, y solo detecta.** Las guardas 1c, 1d y 4b, el paso 3b y el umbral de huérfanos nacieron de un incidente ya pagado, y ninguno impide el acto: lo bloquean o lo revierten después. Un supervisor que solo respete las guardas repetirá los mismos errores, con la misma factura.
+3. **La memoria del proceso no es ejecutable.** P5, P6 y P15 dependen de que alguien recuerde un paso escrito en un README o en una skill. Es exactamente el tipo de conocimiento que un supervisor nuevo no tiene.
 
 ## 8. Riesgos
 
