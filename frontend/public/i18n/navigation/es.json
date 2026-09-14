@@ -140,10 +140,10 @@
   "Services": "Servicios",
   "Charges": "Cargos puntuales",
   "BillingRuns": "Procesos de facturación",
-  "BillingRunStages": "BillingRunStages",
-  "BillingRunErrors": "BillingRunErrors",
-  "BillingPeriods": "BillingPeriods",
-  "Invoices": "Invoices",
-  "InvoiceLines": "InvoiceLines",
-  "Remittances": "Remittances"
+  "BillingRunStages": "Etapas del proceso de facturación",
+  "BillingRunErrors": "Errores del proceso de facturación",
+  "BillingPeriods": "Periodos de facturación",
+  "Invoices": "Facturas",
+  "InvoiceLines": "Líneas de factura",
+  "Remittances": "Remesas"
 }
