@@ -1,0 +1,53 @@
+---
+id: T-88
+title: El generador pierde readOnly y desvía los imports al regenerar un módulo
+status: To Do
+assignee: []
+created_date: '2026-09-14 21:43'
+labels:
+  - 'tier:complex'
+  - 'lane:frontier'
+  - 'path:sdd'
+  - 'bc:cli'
+milestone: m-8
+dependencies: []
+references:
+  - T-87
+priority: high
+type: bug
+ordinal: 80000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: regenerar un módulo existente produce salida defectuosa que hay que arreglar a mano cada vez. Los arreglos no sobreviven a la siguiente regeneración, así que el defecto se repite en cada cambio de esquema.
+
+Evidencia: incidente medido el 2026-09-14 regenerando biller/customer y biller/billing-run dentro de T-87. Tres regresiones distintas:
+1. readOnly desaparece de las entradas del field-schema, del SDL de GraphQL, de los tres DTO de escritura y del formulario. Afectó a propiedades preexistentes (customersTotal, customersOk, customersFailed, invoicesCreated, parameters), no solo a las nuevas.
+2. Los imports entre módulos del mismo BC se reescriben del deep path al barrel de módulo, que es el peligro de DI documentado el 2026-08-24.
+3. Los servicios internos de escritura pasan de los payload-types locales del módulo al input público de @api/graphql, lo que impide a los llamadores internos escribir columnas readOnly.
+
+Hecho cuando: regenerar un módulo con propiedades readOnly y relaciones entre módulos del mismo BC deja el árbol compilando y sin arreglos manuales.
+
+Test command: pnpm cli:test
+
+Files to touch:
+- packages/cli/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Regenerar un módulo con propiedades readOnly conserva la marca en field-schema, SDL, DTO de escritura y formulario
+- [ ] #2 Regenerar un módulo no reescribe los imports entre módulos del mismo bounded context al barrel de módulo
+- [ ] #3 Los servicios internos de escritura siguen tipados contra los payload-types locales del módulo
+- [ ] #4 Existe un test del generador que falla si cualquiera de las tres regresiones vuelve
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
