@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-09-13 23:50'
-updated_date: '2026-09-14 08:12'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -89,6 +89,17 @@ AC#4 (reproduce el incidente real): dispatch.test.ts:2138-2170 reconstruye el in
 AC#5 (maintenance.ts sin duplicar el patrón): grep sobre scripts/backlog/ confirma que 'git add .backlog' sin filtrar solo aparece en un texto de error simulado (dispatch.test.ts:3027), nunca en código real. maintenance.ts no ejecuta git add propio: consume MaintenanceGit.commitBacklogChanges (interfaz en maintenance.ts:205-214, JSDoc actualizado con la referencia a T-78) implementada una sola vez en dispatch.ts:realGit(). El espejo del generador (packages/cli/src/templates/monorepo/scripts/backlog/{dispatch,maintenance}.ts) es idéntico byte a byte al original (diff vacío) — no requiere resync.
 
 Decisión de diseño global: el filtro es ESTRUCTURAL (isBoardManagedBacklogPath juzga qué ES un path por su forma: tasks/milestones/archive/completed/config.yml o docs/ con prefijo doc-N|t-N|m-N), no TEMPORAL (nunca compara contra el estado sucio antes del pase). Un primer diseño temporal se descartó porque .backlog/config.yml tiene auto_commit:false, así que una escritura legítima interactiva/MCP queda sucia hasta un pase POSTERIOR del despachador, y un filtro temporal la habría excluido para siempre en silencio (ver comentario en dispatch.test.ts:2087-2092).
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** reintento
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** PR #187
+- **Intervenciones humanas:** 2 — tipo: respuesta a Blocked
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-78/intento-3
 <!-- SECTION:NOTES:END -->
 
 ## Comments

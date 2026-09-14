@@ -4,7 +4,7 @@ title: Document or clear the 36 backend HR-BARRELS-004 deep-path imports
 status: Done
 assignee: []
 created_date: '2026-09-10 21:45'
-updated_date: '2026-09-11 13:20'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -107,6 +107,17 @@ Todos los cambios de esta sesion son comentario-only (cero logica tocada); el te
 2026-09-11 rescate en sesion: rama 49 commits por detras de main pero fusiona limpia. Revision en contexto fresco (7 hallazgos): 1 defecto medido (cancel-billing-run handler tomaba BillerDeleteInvoiceLinesService del barrel de invoice-line, que reabre el ciclo invoice-line -> invoice -> billing-run; sonda Jest: design:paramtypes[2] undefined) corregido en b8c174606 junto con el composer; comentarios de excepcion recortados a cita file:line en ab8c8a1cf. Puertas: prettier ok; hr:lint-barrels 22 hallazgos backend, todos citados; tests acotados billing-run + storage-account 271/271. Follow-up DECLINADO (fuera de alcance): unificar las 7 copias de AuroraHubConsumerAdapterMock via moduleNameMapper. El fallo de iam-update-account-by-id.handler.spec.ts es de main (T-64).
 
 PR: https://github.com/avvale/aurora-catalyst/pull/153
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Blocked (needs-guidance)
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** PR #169
+- **Intervenciones humanas:** 3 — tipo: respuesta a Blocked
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-54/intento-3
 <!-- SECTION:NOTES:END -->
 
 ## Comments

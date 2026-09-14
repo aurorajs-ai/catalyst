@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-09-11 10:45'
-updated_date: '2026-09-11 11:58'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -76,6 +76,17 @@ Allowed new artifacts: none. `tailAttemptStream` is a function inside an existin
 
 <!-- SECTION:NOTES:BEGIN -->
 Extraída tailAttemptStream(streamPath, lockExists, out, onExit?, schedulePoll?) en watch.ts, con el catch-up y el bucle de followFile que antes vivian solo dentro de main() (AC1). main() ahora llama a tailAttemptStream en vez de repetir el codigo. El test de AC4 (watch.test.ts) ya no declara su propio renderer/remainder/onChunk: llama a tailAttemptStream directamente (AC2). Se añadió un test nuevo que escribe una linea antes de llamar a tailAttemptStream (catch-up), comprueba que se renderiza una sola vez, luego añade una segunda linea y comprueba que solo esa se renderiza, sin duplicados ni saltos (AC3). pnpm test:backlog: 1348/1348 pass, 0 fail; ambos tests de main() (el original y el nuevo) verifican con assert.deepEqual(rendered, renderStream(finalLines)) que la salida es byte-identica a renderStream (AC4). No se pudo ejecutar prettier/hr:lint-barrels de forma independiente: el carril frontier deniega cualquier comando Bash fuera de pnpm test:backlog y del wrapper worker-edit; el codigo nuevo sigue el estilo exacto del fichero existente (comillas simples, comas finales, misma indentacion).
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-62/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments

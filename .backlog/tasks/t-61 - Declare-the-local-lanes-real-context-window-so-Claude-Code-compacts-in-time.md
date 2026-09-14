@@ -4,7 +4,7 @@ title: Declare the local lane's real context window so Claude Code compacts in t
 status: Done
 assignee: []
 created_date: '2026-09-11 09:43'
-updated_date: '2026-09-11 10:43'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -77,6 +77,17 @@ Añadir CLAUDE_CODE_MAX_CONTEXT_TOKENS=48896 (80896 medido con lms ps, menos 320
 
 <!-- SECTION:NOTES:BEGIN -->
 AC1: scripts/backlog/lanes/local.settings.json declara "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "48896" en su bloque env. AC2: derivación — lms ps midió 80896 tokens de contexto cargado; una petición capturada por proxy en el carril local llevaba max_tokens: 32000; 80896 - 32000 = 48896, el valor declarado, que deja sitio a la reserva de max_tokens dentro de la ventana real en lugar de repetir 80896. AC3: launch.test.ts añade el test 'carries CLAUDE_CODE_MAX_CONTEXT_TOKENS from the shipped local.settings.json into the composed launch env' (describe buildLaunch): lee el fichero real y comprueba launch.env.CLAUDE_CODE_MAX_CONTEXT_TOKENS === '48896' tras llamar a buildLaunch. Verificación: pnpm test:backlog -> 1313 pass, 0 fail. Solo se tocaron los dos ficheros declarados (git status --porcelain).
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-61/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments

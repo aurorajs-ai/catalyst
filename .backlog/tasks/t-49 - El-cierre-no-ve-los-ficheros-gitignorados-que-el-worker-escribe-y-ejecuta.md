@@ -4,7 +4,7 @@ title: El cierre no ve los ficheros gitignorados que el worker escribe y ejecuta
 status: Done
 assignee: []
 created_date: '2026-09-10 09:44'
-updated_date: '2026-09-11 11:43'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -67,6 +67,17 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 collectChangedFiles (close.ts:343-402) ahora añade un tercer git status --ignored acotado a packages/cli/dist (IGNORED_SCAN_PATHS), unido por Set a los otros dos reads. Vía 1 (--ignored global) descartada por medición: git status --porcelain -z --untracked-files=all --ignored sin pathspec en este checkout dio 138184 entradas (sobre todo node_modules preexistente de la provisión, mas backend/.env y backend/.keys apareciendo como cambiados sin estarlo). Vía 2 (packages/cli/dist en la lista dura) descartada porque chocaría con un pnpm cli:build legitimo. Solucion final: escaneo con pathspec acotado + reutiliza la clasificacion soft ya existente (HUMAN_REVIEW_PATHS incluye packages/cli/), asi que un write ahi se detecta y se marca para revision humana, nunca falla el intento. Verificado con pnpm cli:build real: 3202 ficheros bajo packages/cli/dist visibles al nuevo scan, todos clasificables como soft. Tests nuevos: close.test.ts:1610-1663 (deteccion + no duplicado) y close.test.ts:1878-1901 (runScopeCheck ok:true con humanReviewFiles). pnpm test:backlog: 1307/1307 verde. /code-review medium en contexto fresco con checklist de conformidad: 5/5 puntos presentes, sin hallazgos.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** PR #181
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-49/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments

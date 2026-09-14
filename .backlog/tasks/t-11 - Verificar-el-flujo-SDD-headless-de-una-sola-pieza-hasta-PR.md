@@ -4,7 +4,7 @@ title: Verificar el flujo SDD headless de una sola pieza hasta PR
 status: Done
 assignee: []
 created_date: '2026-09-08 10:52'
-updated_date: '2026-09-09 17:25'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -69,6 +69,17 @@ AC #2: T-1 paso a Done el 2026-09-09 con su AC #2 recompuesto por decision de la
 DoD recortado a un solo item. Esta tarea fue una investigacion y no produjo codigo: sin diff, sin test que ejecutar y sin PR. Los tres items que exigian esas tres cosas se retiraron en vez de marcarlos en falso.
 
 Rama task/T-11 borrada, local y remota, con permiso de la persona. Su unico commit, 2d6d49ac01fc282791ba82e859d2b7553117c2c4 (chore(t-11): wip dispatcher auto-save), tenia diff vacio contra main. Sin ese borrado el paso 3b habria revertido este Done a In Progress: la rama existia y gh no reportaba PR fusionada para ella, que mergedState lee como not-merged confirmado.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Blocked (needs-guidance)
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: respuesta a Blocked
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-11/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments

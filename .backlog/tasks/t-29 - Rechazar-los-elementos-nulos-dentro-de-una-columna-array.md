@@ -4,7 +4,7 @@ title: Rechazar los elementos nulos dentro de una columna array
 status: Done
 assignee: []
 created_date: '2026-09-09 16:21'
-updated_date: '2026-09-09 17:14'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -90,6 +90,17 @@ Detalle del hallazgo 3: todos los casos de minLength usaban un array vacio o ya 
 ### Puertas. Conformidad con el spec en contexto fresco: 2 requirements y 12 scenarios recorridos, ninguno ausente. /code-review tier Medium en contexto fresco: sin defectos bloqueantes; ocho hallazgos confirmados, los ocho aplicados y verificados en verde. /security-review NO se ejecuta: la puerta es por SUPERFICIE y el diff no la toca. Sin o-auth, sin iam, sin guards, sin wiring de Auth o permisos, sin secretos ni SOPS, sin endpoints publicos nuevos, sin uploads, sin queries crudas, sin manejo de tokens o sesion. Solo endurece una validacion dentro de una libreria. ### Alcance. Sin cambios en packages/cli. Sin campo nuevo en FieldSchemaScalar ni en TypeHandlerOptions. dist NO reconstruido, verificado leyendo el JS compilado, que sigue con la logica previa. Ningun artefacto arquitectonico nuevo.
 
 ### Para la persona que revise. 1. Bump de version de core-back, hoy 2.3.0. Recomendado MINOR 2.4.0: no es patch porque una entrada antes aceptada ahora da 400, y no es major porque ese dato ya estaba corrupto y rompia su propia lectura por GraphQL. La decision es de la persona, por dos motivos que un agente no puede resolver: el rango con caret de las apps generadas lo adopta solo y en silencio, y hay consumidores fuera de este repositorio. Ningun agente publica a npm. 2. Dos ficheros de documentacion quedan desfasados y estan FUERA del alcance declarado, asi que no se tocan: el reference de la skill catalyst-field-schema en backend y su plantilla gemela en packages/cli. Los dos siguen diciendo que array no valida por elemento salvo que rules lo declare, lo cual ya es falso. 3. Las filas que YA contienen nulos siguen igual: este change cierra la puerta de entrada, no limpia lo persistido. Esa limpieza es una accion sobre una base de datos compartida y la ejecuta una persona. 4. Queda diferida la validacion del TIPO del elemento: el schema emitido pierde arrayOptions en generacion, asi que exigiria tocar el generador, excluido del alcance.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-29/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments

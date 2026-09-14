@@ -4,7 +4,7 @@ title: Translate the biller module's raw English labels
 status: Done
 assignee: []
 created_date: '2026-09-09 22:24'
-updated_date: '2026-09-11 07:15'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -62,6 +62,17 @@ Edit frontend/public/i18n/biller/en.json: translate every multi-word camelCase k
 AC#1: verified via grep for values containing an internal capital in frontend/public/i18n/biller/en.json — the only remaining internal-capital value is 'PDF' (single-word, correct label). All 90 multi-word camelCase self-values translated (TaxId->Tax ID, PostalCode->Postal Code, BillingCycle->Billing Cycle, RegisteredAt->Registration date, DeregisteredAt->Deregistration date, CustomerId->Customer ID, SerialNumber->Serial number, PayPerUseFrom/To->Pay Per Use From/To, EventType->Event type, BaseAmount/DiscountAmount/TaxRate/NetAmount/GrossAmount->spaced forms, CustomersTotal/Ok/Failed, InvoicesCreated, FailureReason, StartedAt/FinishedAt/CancelledAt, JobsTotal/Completed/Failed/Pending, JobId->Job ID, RecordedAt/RetriedAt, IsResolved->Resolved, PeriodStart/End, IssuedAt, DueDate, IdempotencyKey, Net/Tax/GrossTotal, ToRefund->Refundable (boolean per backend schema), DeviceCount, SourceRef, IsPartial->Partial, InvoiceCount, TotalAmount, GeneratedAt, RowId->Row ID in all 13 modules). Single-word values (Code, Name, City, Email, Status, Period, ...) untouched. AC#2: IsBillingFailureSimulated now reads 'Simulate billing failure (demo)' — names it a demo control, matching the existing 'Simulated failure (demo)' style in billing-run scope and satisfying BR-BILLER-005. Test: pnpm --filter aurora-front test -> 161 files / 1888 tests passed. Prettier: edits replaced string-literal contents in place only; indentation/quotes/structure unchanged.
 
 Cierre a mano (sesion interactiva, 2026-09-11). DoD#1: pnpm --filter aurora-front test -> 161 ficheros / 1888 tests OK (intento 2, log +1312s, posterior a todas las ediciones); ademas verificado que ningun spec del frontend afirma sobre las cadenas cambiadas. DoD#2: prettier --check sobre frontend/public/i18n/biller/en.json desde el workspace aurora-front -> OK; el diff no contiene TypeScript, asi que HR-BARRELS no tiene nada que lintar. DoD#3: AC#1 y AC#2 marcados con evidencia en las notas del intento 2. DoD#4: PR https://github.com/avvale/aurora-catalyst/pull/147 -> main.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:local
+- **Resultado del intento 1:** Blocked (crash)
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-40/intento-2
 <!-- SECTION:NOTES:END -->
 
 ## Comments

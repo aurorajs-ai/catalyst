@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-09-08 15:33'
-updated_date: '2026-09-10 17:30'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -66,6 +66,17 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 BLOCKED before any code change. Verified: 'scripts/backlog/' is line 87 of FORBIDDEN_PATHS in close.ts, applied to both lanes (frontier via checkScope's else-branch, local via LOCAL_FORBIDDEN_PATHS spreading FORBIDDEN_PATHS). Both files this task names (scripts/backlog/guards.ts, scripts/backlog/guards.test.ts) fall under that path. Any diff here fails the close's scope check regardless of correctness -- this is not a permission gap, it is the harness refusing to let a dispatched worker edit the machinery that judges it. The task description states this explicitly: 'NO ES DESPACHABLE... Sesion interactiva.' It also leaves the actual fix undecided across three tradeoffs (store the parent's real branch on the board; search the remote for a branch containing the parent id and fail loud on 0 or 2+ matches; or mandate that a decomposable parent always owns branch task/<id>, created by the interactive session at decomposition time), and says option 3 needs explicit human consent since it turns an implicit convention into an obligation. No design decision exists for me to implement even if the path were open. status: needs-guidance -- this task must be worked in an interactive session by a person who can both edit scripts/backlog/ and choose among the three tradeoffs; a headless worker can do neither. Recommend the board move this to Blocked for human pickup rather than requeue.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Blocked (needs-guidance)
+- **Rondas de corrección:** 1 — revisor: code-review
+- **Arreglos posteriores al merge:** PR #136
+- **Intervenciones humanas:** 2 — tipo: rescate de rama
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-15/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments

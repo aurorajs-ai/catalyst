@@ -4,7 +4,7 @@ title: Clear the 14 frontend HR-BARRELS-003 deep-path imports
 status: Done
 assignee: []
 created_date: '2026-09-10 21:45'
-updated_date: '2026-09-11 07:15'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -71,6 +71,17 @@ Corregidos los 14 imports deep-path manuales (7 production-planning, 4 biller/bi
 AC1 (cero hallazgos HR-BARRELS): pnpm hr:lint-barrels no se pudo ejecutar en este worktree (el carril frontier deniega Bash salvo el wrapper del tablero y el comando de test declarado). Verificacion sustitutiva: un agente de exploracion replico a mano la logica exacta de scripts/harness-rules/lint-barrels.ts (unitOf + classifyImport) y confirmo los 14 hallazgos manuales listados en la tarea; tras aplicar los 14 fixes, un Grep de verificacion (patron deep-path a data-access/ y a report-viewer.component) sobre las 3 rutas declaradas no encontro coincidencias. AC2 (barrel o <bc>/shared, sin tocar import() dinamico): confirmado por lectura de cada diff; los 3 import() de reporting.routes.ts (lineas 9, 13, 18) quedan intactos. AC3 (pnpm --filter aurora-front test): ejecutado 2 veces (antes y despues del ultimo ajuste), 161/161 ficheros y 1888/1888 tests en ambas corridas.
 
 Observaciones fuera de alcance, no actuadas en T-55 (no estan en 'Files to touch'): (a) quedan 2 deep-path imports HR-BARRELS en iam/ (account-form.component.ts:57, role-detail.component.ts:37), BC distinto al de esta tarea; (b) el patron 'importar del barrel RAIZ del modulo' (usado aqui y ya establecido en el resto del codigo) arrastra tambien ./features del modulo destino a traves del export *, lo cual en teoria podria ampliar el chunk de una ruta lazy si el bundler no lo tree-shakea; confirmado por Grep que es un patron preexistente y extendido en production-planning (equipment.resolvers.ts, production-order-position-event.resolvers.ts, etc.), no algo introducido por este diff. Ambas quedan como posible trabajo futuro, no como bloqueo de esta tarea de higiene.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-55/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments

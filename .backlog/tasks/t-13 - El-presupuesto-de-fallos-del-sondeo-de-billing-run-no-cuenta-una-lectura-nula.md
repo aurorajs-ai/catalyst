@@ -4,7 +4,7 @@ title: El presupuesto de fallos del sondeo de billing-run no cuenta una lectura 
 status: Done
 assignee: []
 created_date: '2026-09-08 13:08'
-updated_date: '2026-09-13 14:42'
+updated_date: '2026-09-14 11:10'
 labels:
   - 'tier:minor'
   - 'lane:local'
@@ -80,6 +80,17 @@ DoD: declared command pnpm --filter aurora-front test on Node v24.16.0 (CI NODE_
 2026-09-13 — PR opened to main: https://github.com/avvale/aurora-catalyst/pull/171 (head 6b67e9e3c, MERGEABLE, CI check in progress at open time). Merge is left to the supervisor in the browser; no CLI merge.
 
 2026-09-13 — Operational close. Board already Done at 14:07 by the native reconciler (board commit 8a816e48c "sync board state (T-13 -> Done)"; .backlog/.dispatch/T-13.log: "callback from a dispatcher-owned write (T-13 -> Done)"); not changed by hand. Merge evidence: PR #171 merged by the supervisor in the browser as a5f144971 ("Merge pull request #171 from avvale/task/T-13"), ancestor of origin/main; the fix 6b67e9e3c is in origin/main (use-billing-run-polling.ts:172 done(value !== null)); remote branch task/T-13 deleted automatically. Cleanup: shared main checkout synced with a non-fast-forward merge of origin/main (88e21f869; merge-tree clean; local-only commits were 13 .backlog board syncs; no reset/stash/force); worktree .claude/worktrees/T-13 removed without --force (0 modified/untracked files); local branch task/T-13 deleted with git branch -d (merged). Dispatcher slot dispatch-a left untouched (dispatcher-owned). OpenSpec change, spec sync and business-rules promotion: N/A (tier:minor, path:direct, no OpenSpec change and no business rule declared). No active writer for T-13.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:local
+- **Resultado del intento 1:** Blocked (success)
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-13/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments
