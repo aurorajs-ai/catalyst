@@ -103,15 +103,15 @@ export class BillerCancelBillingRunBillingRunHandler {
       // intersected with the period window. A customer can move to another cycle between two
       // runs of the same period: scoping by customer + window would then also reopen charges an
       // EARLIER run billed for that same customer, even though that run's invoice still stands.
-      // Scoping by the run's own id touches only the charges THIS run itself billed.
-      if (invoices.length > 0) {
-        await this.updateChargesService.main(
-          { billedAt: null, billedByBillingRunId: null },
-          { where: { billedByBillingRunId: { eq: payload.runId } } },
-          undefined,
-          txMeta,
-        );
-      }
+      // Scoping by the run's own id touches only the charges THIS run itself billed. Unconditional
+      // on `invoices.length`: the scope is the run id, not the run's own invoices, so a run with
+      // no invoices left to delete can still hold charges that must be reverted.
+      await this.updateChargesService.main(
+        { billedAt: null, billedByBillingRunId: null },
+        { where: { billedByBillingRunId: { eq: payload.runId } } },
+        undefined,
+        txMeta,
+      );
 
       await this.updateRunService.main(
         {

@@ -12,7 +12,9 @@ describe('BillerCancelBillingRunBillingRunHandler', () => {
   const deleteRemittancesService = { main: jest.fn() };
   const updateChargesService = { main: jest.fn() };
   const updateRunService = { main: jest.fn() };
-  const db = { transaction: jest.fn((callback: (tx: unknown) => unknown) => callback('tx-handle')) };
+  const db = {
+    transaction: jest.fn((callback: (tx: unknown) => unknown) => callback('tx-handle')),
+  };
 
   function buildHandler(): BillerCancelBillingRunBillingRunHandler {
     return new BillerCancelBillingRunBillingRunHandler(
@@ -38,7 +40,9 @@ describe('BillerCancelBillingRunBillingRunHandler', () => {
       { id: 'invoice-1', customerId: 'customer-1' },
       { id: 'invoice-2', customerId: 'customer-2' },
     ]);
-    db.transaction.mockImplementation((callback: (tx: unknown) => unknown) => callback('tx-handle'));
+    db.transaction.mockImplementation((callback: (tx: unknown) => unknown) =>
+      callback('tx-handle'),
+    );
   });
 
   it('deletes lines, then invoices, then the remittance, all inside ONE transaction, in that order', async () => {
@@ -57,7 +61,9 @@ describe('BillerCancelBillingRunBillingRunHandler', () => {
     expect(deleteInvoiceLinesService.main).toHaveBeenCalledWith(
       { where: { invoiceId: { in: ['invoice-1', 'invoice-2'] } } },
       undefined,
-      expect.objectContaining({ repositoryOptions: expect.objectContaining({ transaction: 'tx-handle' }) }),
+      expect.objectContaining({
+        repositoryOptions: expect.objectContaining({ transaction: 'tx-handle' }),
+      }),
     );
     expect(deleteInvoicesService.main).toHaveBeenCalledWith(
       { where: { billingRunId: { eq: 'run-1' } } },
@@ -92,18 +98,33 @@ describe('BillerCancelBillingRunBillingRunHandler', () => {
     );
   });
 
-  it('releases only the cancelled run\'s own reservation; a sibling cycle of the same period survives', async () => {
+  it("releases only the cancelled run's own reservation; a sibling cycle of the same period survives", async () => {
     // Mutation this catches: the pre-existing defect this task fixes — releasing by `period`
     // alone would empty the sibling's reservedPeriod too, letting it be re-billed while its
     // invoices are still standing.
-    const runs: Record<string, { id: string; period: string; reservedPeriod: string | null; state: string }> = {
-      'run-1': { id: 'run-1', period: '202607', reservedPeriod: '202607', state: BillerBillingRunStateEnum.COMPLETED },
-      'run-2': { id: 'run-2', period: '202607', reservedPeriod: '202607', state: BillerBillingRunStateEnum.COMPLETED },
+    const runs: Record<
+      string,
+      { id: string; period: string; reservedPeriod: string | null; state: string }
+    > = {
+      'run-1': {
+        id: 'run-1',
+        period: '202607',
+        reservedPeriod: '202607',
+        state: BillerBillingRunStateEnum.COMPLETED,
+      },
+      'run-2': {
+        id: 'run-2',
+        period: '202607',
+        reservedPeriod: '202607',
+        state: BillerBillingRunStateEnum.COMPLETED,
+      },
     };
     findRunByIdService.main.mockImplementation(async (runId: string) => runs[runId]);
-    updateRunService.main.mockImplementation(async (payload: { id: string; reservedPeriod?: string | null }) => {
-      runs[payload.id] = { ...runs[payload.id], ...payload };
-    });
+    updateRunService.main.mockImplementation(
+      async (payload: { id: string; reservedPeriod?: string | null }) => {
+        runs[payload.id] = { ...runs[payload.id], ...payload };
+      },
+    );
 
     await buildHandler().main({ runId: 'run-1' });
 
@@ -129,12 +150,20 @@ describe('BillerCancelBillingRunBillingRunHandler', () => {
     );
   });
 
-  it('skips the charges revert entirely when the run produced no invoices', async () => {
+  it('still reverts the charges this run billed even when the run produced no invoices', async () => {
+    // A charge is scoped by `billedByBillingRunId`, never by the run's own invoices, so a run
+    // whose invoices are already gone (or were never recorded) must not skip the revert: any
+    // charge still carrying this run's id would otherwise stay billed forever.
     getInvoicesService.main.mockResolvedValue([]);
 
     await buildHandler().main({ runId: 'run-1' });
 
-    expect(updateChargesService.main).not.toHaveBeenCalled();
+    expect(updateChargesService.main).toHaveBeenCalledWith(
+      { billedAt: null, billedByBillingRunId: null },
+      { where: { billedByBillingRunId: { eq: 'run-1' } } },
+      undefined,
+      expect.anything(),
+    );
   });
 
   it('refuses a run that has not reached COMPLETED or COMPLETED_WITH_ERRORS, and deletes nothing', async () => {

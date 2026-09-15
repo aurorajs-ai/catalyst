@@ -207,7 +207,7 @@
     "ProgressUnreadable": "The run's progress could not be read.",
     "RestartPolling": "Retry reading",
     "BillingCycleId": "BillingCycleId",
-    "ReservedPeriod": "ReservedPeriod"
+    "ReservedPeriod": "Reserved period"
   },
   "billing-run-stage": {
     "RowId": "Row ID",

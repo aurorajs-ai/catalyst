@@ -34,6 +34,22 @@ const ALREADY_BILLED_STATES = [
   BillerBillingRunStateEnum.COMPLETED_WITH_ERRORS,
 ];
 
+/** Composite unique index backing the reservation (design D3) — its name is the only reliable way
+ * to tell THIS race apart from any other unique violation the insert could raise. */
+const RESERVATION_INDEX_CONSTRAINT = 'biller_billing_run_reserved_period_billing_cycle_id';
+
+/** Driver errors reach here wrapped: the real `pg` error carrying `.code`/`.constraint` sits at
+ * `.cause` (drizzle-orm's `DrizzleQueryError`), never on the error itself. */
+function isReservationIndexViolation(error: unknown): boolean {
+  const cause = (error as { cause?: unknown })?.cause;
+  return (
+    typeof cause === 'object' &&
+    cause !== null &&
+    (cause as { code?: unknown }).code === '23505' &&
+    (cause as { constraint?: unknown }).constraint === RESERVATION_INDEX_CONSTRAINT
+  );
+}
+
 /**
  * Launches the billing of a period and cycle pair (design D1/D4, tasks 5.1/5.2). Validates the
  * runtime parameters (a missing key fails the launch loudly), resolves the pair through the run
@@ -80,7 +96,10 @@ export class BillerLaunchBillingRunBillingRunHandler {
 
     const reservingRuns = await this.getBillingRunsService.main({
       where: {
-        and: [{ billingCycleId: { eq: payload.cycle } }, { reservedPeriod: { eq: payload.period } }],
+        and: [
+          { billingCycleId: { eq: payload.cycle } },
+          { reservedPeriod: { eq: payload.period } },
+        ],
       },
     });
     const reservingRun = reservingRuns[0];
@@ -98,30 +117,42 @@ export class BillerLaunchBillingRunBillingRunHandler {
 
     const runId = uuid();
 
-    await this.db.transaction(async (tx) => {
-      const txMeta: HandlerMeta = {
-        ...handlerMeta,
-        repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx },
-      };
+    try {
+      await this.db.transaction(async (tx) => {
+        const txMeta: HandlerMeta = {
+          ...handlerMeta,
+          repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx },
+        };
 
-      await this.createRunService.main(
-        {
-          id: runId,
-          period: payload.period,
-          billingCycleId: payload.cycle,
-          reservedPeriod: payload.period,
-          state: BillerBillingRunStateEnum.CREATED,
-          launchedByAccountId: payload.launchedByAccountId,
-          customersTotal: 0,
-          customersOk: 0,
-          customersFailed: 0,
-          invoicesCreated: 0,
-          parameters,
-          startedAt: new Date().toISOString(),
-        },
-        txMeta,
-      );
-    });
+        await this.createRunService.main(
+          {
+            id: runId,
+            period: payload.period,
+            billingCycleId: payload.cycle,
+            reservedPeriod: payload.period,
+            state: BillerBillingRunStateEnum.CREATED,
+            launchedByAccountId: payload.launchedByAccountId,
+            customersTotal: 0,
+            customersOk: 0,
+            customersFailed: 0,
+            invoicesCreated: 0,
+            parameters,
+            startedAt: new Date().toISOString(),
+          },
+          txMeta,
+        );
+      });
+    } catch (error) {
+      // The read-based lookup above is not exclusive: a second launch of the same free pair can
+      // pass it before either transaction commits, so the database's own index is the last line
+      // of defence — its violation surfaces here as the loser's insert fails.
+      if (isReservationIndexViolation(error)) {
+        throw new ConflictException(
+          `A billing run is already in progress for period "${payload.period}" and cycle "${payload.cycle}".`,
+        );
+      }
+      throw error;
+    }
 
     await this.syncQueue.add('sync', { runId });
 

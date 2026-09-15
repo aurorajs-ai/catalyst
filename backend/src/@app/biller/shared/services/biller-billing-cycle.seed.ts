@@ -13,13 +13,13 @@ export const BILLER_DEFAULT_BILLING_CYCLES: BillerCreateBillingCycleInput[] = [
   {
     id: '55555555-5555-4555-8555-555555555555',
     code: 'C01',
-    name: 'Ciclo C01',
+    name: 'C01',
     isActive: true,
   },
   {
     id: '66666666-6666-4666-8666-666666666666',
     code: 'GENERAL',
-    name: 'Ciclo general',
+    name: 'General',
     isActive: true,
   },
 ];

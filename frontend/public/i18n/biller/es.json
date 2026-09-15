@@ -207,7 +207,7 @@
     "ProgressUnreadable": "No se ha podido leer el avance del proceso.",
     "RestartPolling": "Reintentar la lectura",
     "BillingCycleId": "BillingCycleId",
-    "ReservedPeriod": "ReservedPeriod"
+    "ReservedPeriod": "Periodo reservado"
   },
   "billing-run-stage": {
     "RowId": "ID de fila",
@@ -335,14 +335,14 @@
     "Status.SENT": "Enviada"
   },
   "billing-cycle": {
-    "RowId": "RowId",
-    "Code": "Code",
-    "Name": "Name",
-    "IsActive": "IsActive",
-    "Title": "BillingCycles",
-    "BillingCycle": "BillingCycle",
-    "BillingCycleDetails": "BillingCycle details",
-    "BillingCycleDetailsDescription": "Fill in the billing cycle information.",
-    "NoBillingCyclesFound": "No se encontraron billing cycles."
+    "RowId": "ID de fila",
+    "Code": "Código",
+    "Name": "Nombre",
+    "IsActive": "Activo",
+    "Title": "Ciclos de facturación",
+    "BillingCycle": "Ciclo de facturación",
+    "BillingCycleDetails": "Detalles del ciclo de facturación",
+    "BillingCycleDetailsDescription": "Completa la información del ciclo de facturación.",
+    "NoBillingCyclesFound": "No se encontraron ciclos de facturación."
   }
 }
