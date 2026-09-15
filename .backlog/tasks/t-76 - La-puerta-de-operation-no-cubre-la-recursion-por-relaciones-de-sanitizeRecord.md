@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-13 23:33'
-updated_date: '2026-09-15 07:48'
+updated_date: '2026-09-15 08:08'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -175,6 +175,17 @@ NOTA DE HIGIENE: las dos lineas de 'Prueba' al principio de estas notas son resi
 9. Espejo refrescado por los scripts del packager, sin edicion a mano — 55 sitios en forma objeto (iam 37, o-auth 13, hub 5), byte-identidad comprobada con cmp en los ocho pares y diff -rq sin diferencias. El unico sitio con payloadIndex distinto de 0 conserva el indice y gana operation create.
 
 Medicion que acota todo lo anterior: CERO esquemas declaran createOnly hoy, ni en cliter ni en backend/src. La rama createOnly es el unico punto del runtime que lee operation, asi que el cambio no altera el comportamiento de ningun agregado existente. Es un endurecimiento del contrato en tiempo de compilacion mas correccion a futuro.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — el criterio del consentimiento de la puerta CUARTA exige una persona por definición, y el alcance abarca tres paquetes
+- **Resultado del intento 1:** Blocked (consentimiento de la puerta CUARTA pendiente)
+- **Rondas de corrección:** 4 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 7 — tipo: respuesta a Blocked y otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-76/intento-1 y PR #208
 <!-- SECTION:NOTES:END -->
 
 ## Comments
