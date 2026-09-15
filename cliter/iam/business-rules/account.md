@@ -4,9 +4,27 @@ bounded_contexts:
   - o-auth
 aggregates:
   - iam/account
+  - iam/tenant
+  - iam/tenant-account
   - o-auth/application
-last_updated: 2026-09-12
+last_updated: 2026-09-16
 keywords:
+  - dTenants
+  - hasAddChildTenants
+  - alcance de tenants
+  - tenant scope
+  - subárbol
+  - subtree
+  - escalada de privilegios
+  - privilege escalation
+  - iamResolveAccountTenants
+  - adopción de huérfanos
+  - orphan adoption
+  - re-parentar
+  - re-parenting
+  - refreshTenants
+  - membresía directa
+  - direct membership
   - dPermissions
   - permisos denormalizados
   - denormalized permissions
@@ -35,7 +53,6 @@ keywords:
   - solo lectura
   - readonly
   - dApplicationCodes
-  - dTenants
   - readonly-property-semantics
   - sanitizeRecord
   - contrato público de escritura
@@ -52,6 +69,14 @@ paths:
   - backend/src/@app/iam/account/application/update/iam-update-accounts.handler.ts
   - backend/src/@app/iam/account/domain/iam-account.field-schema.ts
   - frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts
+  - backend/src/@app/iam/shared/functions/iam-resolve-account-tenants.function.ts
+  - backend/src/@app/iam/tenant/application/create/iam-create-tenant.handler.ts
+  - backend/src/@app/iam/tenant/application/create/iam-create-tenants.handler.ts
+  - backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.handler.ts
+  - backend/src/@app/iam/tenant/application/update/iam-update-tenants.handler.ts
+  - backend/src/@app/iam/tenant-account/application/create/iam-create-tenant-account.handler.ts
+  - backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts
+  - backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/**
 ---
 
 # Reglas de IamAccount
@@ -299,3 +324,124 @@ por un service sin el decorador de saneamiento, nunca por el contrato público.
 - **BR-IAM-ACCOUNT-002** — inmutabilidad del tipo de cuenta; ambas reglas viven en los mismos handlers de update pero gobiernan campos distintos y no se condicionan entre sí.
 - **BR-BPP-003** — el ciclo contacto→cuenta de BPP deja de enviar los tres placeholders (`dApplicationCodes: []`, `dPermissions: {}`, `dTenants: []`) que existían solo para satisfacer el input público; con las columnas fuera del input, sobraban.
 
+---
+
+## BR-IAM-ACCOUNT-004 — `dTenants` se recalcula desde la membresía directa y la jerarquía viva, y su ampliación está acotada al alcance EXPANDIDO del llamante
+
+| Campo      | Valor                                                                                |
+| ---------- | -------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                               |
+| Severidad  | `blocking`                                                                             |
+| Origen     | `openspec/changes/archive/2026-09-16-refresh-dtenants-on-token-issuance/proposal.md`   |
+| Trigger en | iam/account (create, update, emisión de token); iam/tenant (create, update, membresía) |
+| Efecto en  | iam/account — campo `dTenants` (y el flag persistido `hasAddChildTenants`)             |
+
+### Enunciado
+
+`dTenants` es el snapshot denormalizado de tenants de una cuenta: se deriva de su membresía
+DIRECTA (`iam_tenant_account`, que ya NO congela descendientes) más, si el flag persistido
+`hasAddChildTenants` está activo, los descendientes ACTUALES de cada tenant directo en la
+jerarquía viva. Una única función compartida (`iamResolveAccountTenants`) hace esa derivación en
+los tres puntos que la producen — create de cuenta, update de cuenta y el refresco en emisión de
+token — así que los tres calculan siempre el mismo valor para el mismo estado de cuenta. El
+refresco de emisión de token persiste solo si el valor cambió (comparando los dos conjuntos
+ordenados, para no disparar un `UPDATE` por un mero reordenamiento) y es fail-soft por defecto: un
+fallo se registra y se devuelve el snapshot almacenado sin bloquear la emisión del token; con
+`'strict'` el fallo se relanza en vez de servir un alcance potencialmente obsoleto.
+
+Como `hasAddChildTenants` permite que una cuenta reciba tenants que nunca se le asignaron
+explícitamente, todo punto de escritura que pueda ampliar el alcance efectivo de una cuenta —
+asignar tenants o activar el flag desde el lado de la cuenta, asignar cuentas o re-parentar un
+tenant desde el lado del tenant, o crear una fila de membresía directamente — exige que el
+llamante ya posea, en su PROPIO `dTenants` EXPANDIDO, todo lo que va a conceder. Poseer un tenant
+no basta si el llamante no posee también su subárbol completo: la próxima emisión de token
+expandiría igualmente hacia esos descendientes. `SUDO` está exento de todos estos chequeos. Los
+caminos bulk no pueden verificar esto fila a fila, así que rechazan de plano el campo que no
+pueden comprobar en vez de aplicarlo sin control.
+
+### Casos exhaustivos
+
+**Derivación y refresco de `dTenants`**
+
+| # | Escenario                                                                          | Resultado                                                              |
+| - | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| 1 | `hasAddChildTenants=false`, tenants directos `{T1,T2}`                               | `dTenants = {T1,T2}` exacto, sin descendientes                              |
+| 2 | `hasAddChildTenants=true`, directo `{T1}`, `T1` tiene descendientes `{T1a,T1b}`      | `dTenants = {T1,T1a,T1b}`                                                    |
+| 3 | Recompute en emisión de token; resultado ordenado igual al almacenado (ordenado)     | No se emite `UPDATE`; se devuelve el snapshot almacenado                    |
+| 4 | Recompute en emisión de token; resultado distinto del almacenado                     | Se persiste una sola vez; se devuelve el valor recalculado                  |
+| 5 | Recompute falla (lectura de tenants o persistencia lanzan), sin `'strict'`            | Error registrado, NO se relanza; se devuelve el snapshot almacenado (fail-soft) |
+| 6 | Recompute falla con `refreshTenants: 'strict'`                                       | El error se relanza; NO se sirve un alcance potencialmente obsoleto         |
+| 7 | Falla el refresco de `dPermissions` mientras el de `dTenants` tiene éxito (o viceversa) | Cada refresco resuelve de forma independiente; uno no suprime al otro     |
+| 8 | Cuenta sin tenants directos                                                          | `dTenants` derivado es el conjunto vacío; deniega todo acceso tenant-scoped (no lo trata como "sin restricción") |
+
+**Concesión de alcance desde el lado de la cuenta** (`iam-create-account.handler.ts`,
+`iam-update-account-by-id.handler.ts`)
+
+| #  | Escenario                                                                              | Resultado                                              |
+| -- | ------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 9  | Llamante no-SUDO asigna un tenant fuera de su propio `dTenants` (expandido)            | `ConflictException 401 insufficientTenantScope`; nada persistido |
+| 10 | Llamante no-SUDO asigna tenants íntegramente dentro de su propio `dTenants`            | Permitido                                                |
+| 11 | Llamante no-SUDO activa `hasAddChildTenants=true` en la cuenta destino sin tener él mismo el flag activo | `ConflictException 401 insufficientHasAddChildTenantsScope`; nada persistido |
+| 12 | Llamante SUDO activa `hasAddChildTenants=true` sin tenerlo él mismo                    | Permitido                                                |
+| 13 | Update que vacía `tenantIds: []`                                                       | El chequeo también cubre la membresía directa ACTUAL que quedaría eliminada — un `Arr.contained([], callerTenants)` vacuamente cierto no basta para aprobarlo |
+
+**Concesión de alcance desde el lado del tenant** (`iam-create-tenant(s).handler.ts`,
+`iam-update-tenant(s)-by-id.handler.ts`, `iam-create-tenant-account.handler.ts`)
+
+| #  | Escenario                                                                              | Resultado                                              |
+| -- | --------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 14 | Crear un tenant raíz (sin `parentId`) con `accountIds`, llamante no-SUDO                | Rechazado (un tenant raíz solo lo puebla SUDO)          |
+| 15 | Crear un tenant con `accountIds` bajo un `parentId` que el llamante posee               | Permitido                                                |
+| 16 | Crear un tenant cuyo `id` ya es el `parentId` de tenants existentes ("adopción de huérfanos"), llamante no posee el subárbol completo | Rechazado (`tenantIdReusedAsParent`); evita que un tenant recreado adopte silenciosamente hijos huérfanos que el llamante no controla |
+| 17 | Mismo caso 16, llamante SUDO o llamante que posee el subárbol completo                  | Permitido                                                |
+| 18 | Update de tenant que asigna `accountIds` (incluida una lista vacía, que borra membresías) sin poseer el subárbol COMPLETO del tenant | Rechazado — poseer solo el tenant no basta si no posee también sus descendientes |
+| 19 | Update que re-parenta un tenant: llamante posee el tenant + su subárbol pero NO el nuevo `parentId`                | Rechazado                                                |
+| 20 | Update que re-parenta un tenant: llamante posee el subárbol y el nuevo padre             | Permitido                                                |
+| 21 | Crear una fila de membresía (`iam-create-tenant-account`) para un tenant fuera del `dTenants` expandido del llamante | Rechazado                                                |
+| 22 | Crear una fila de membresía cuando el llamante posee el tenant Y todo su subárbol       | Permitido                                                |
+
+**Caminos bulk — rechazan el campo que no pueden verificar fila a fila**
+
+| #  | Escenario                                                                              | Resultado                                              |
+| -- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| 23 | Update masivo de cuentas (`iam-update-accounts.handler.ts`) que incluye `hasAddChildTenants` | Rechazado (`hasAddChildTenantsBulkNotAllowed`) — actualiza la cuenta individualmente |
+| 24 | Update masivo de tenants (`iam-update-tenants.handler.ts`) que incluye `parentId`, llamante no-SUDO | Rechazado — un SUDO sí puede re-parentar en bloque       |
+| 25 | Create masivo de tenants (`iam-create-tenants.handler.ts`) cuyo lote adopta huérfanos que el llamante no posee | Rechazado el lote entero — sin "todos menos ese"          |
+
+### Implementa
+
+- `backend/src/@app/iam/shared/functions/iam-resolve-account-tenants.function.ts` — `iamResolveAccountTenants(tenantIds, tenants, hasAddChildTenants)`: derivación única compartida; BFS con set de visitados sobre `parentId` (protegido contra ciclos/auto-parentesco).
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts:114-171` — bloque `if (refreshTenants)`: lee la membresía directa (`account.tenants`), consulta la tabla de tenants solo si hace falta expandir, invoca la derivación compartida, compara conjuntos ORDENADOS (`Obj.diff` sobre copias `.sort()`), persiste solo si cambió, y captura el fallo con log + fallback (o rethrow en `'strict'`).
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:122-186` — región `#region expand child tenants` (deriva `resolvedTenantIds`) y `#region escalation checks` (compara contra el `dTenants` EXPANDIDO del llamante; guarda de `hasAddChildTenants`).
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:153-258` — mismas dos regiones en el camino de update; línea 226-241 cubre el caso 13 (`tenantIds: []` incluye la membresía directa actual en `requiredScope`).
+- `backend/src/@app/iam/tenant/application/create/iam-create-tenant.handler.ts` — región `orphan-adoption integrity guard` (caso 16/17) y región `tenant-scope escalation guard` (caso 14/15).
+- `backend/src/@app/iam/tenant/application/create/iam-create-tenants.handler.ts:29-66` — misma guarda de adopción de huérfanos en el camino bulk (caso 25).
+- `backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.handler.ts` — región `tenant-scope escalation guard`: `resolveTenantSubtree()` memoizado, Regla 1 (asignar `accountIds`, caso 18) y Regla 2 (re-parentar, casos 19/20).
+- `backend/src/@app/iam/tenant/application/update/iam-update-tenants.handler.ts:31-48` — rechazo de `parentId` en bulk para no-SUDO (caso 24).
+- `backend/src/@app/iam/account/application/update/iam-update-accounts.handler.ts:48-62` — rechazo de `hasAddChildTenants` en bulk (caso 23).
+- `backend/src/@app/iam/tenant-account/application/create/iam-create-tenant-account.handler.ts` — región `tenant-scope escalation guard` (casos 21/22).
+- `cliter/iam/account.aurora.yaml` — `hasAddChildTenants` (persistido, `defaultValue: false`) y `dTenants` (descripción alineada con esta regla).
+- `backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts:33` — columna `has_add_child_tenants boolean not null default false`.
+- `backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/migration.sql` — migración de la columna.
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-password.service.ts:61-64`, `o-auth-create-token-authorization-code.service.ts:108-111`, `o-auth-create-token-refresh.service.ts:90-93` — los tres grants invocan `accountLoader.loadById(id, { refreshPermissions: true, refreshTenants: true })`.
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.ts:58-61` — la impersonación pasa por la MISMA puerta con `refreshTenants: true`.
+
+### Tests
+
+- `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts` — `'returns dTenants containing the newly discovered descendant'`, `'does not include the descendant when hasAddChildTenants is false'`, `'does not call IamGetTenantsService and returns the stored snapshot'` (write-only-if-changed), `'returns the stored snapshot without rethrowing when IamGetTenantsService throws'` (fail-soft), `'a failing tenant refresh does not suppress a successful permission refresh'` / `'a failing permission refresh does not suppress a successful tenant refresh'` (independencia).
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.spec.ts` — `'rejects when caller without SUDO assigns a tenant outside their dTenants'`, `'rejects when caller without SUDO widens hasAddChildTenants beyond their own dTenants'`, `'allows a SUDO caller to widen hasAddChildTenants beyond their own dTenants'`, `'persists only the direct tenantIds and expands descendants into dTenants when hasAddChildTenants is true'`.
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts` — `'contracts dTenants back to the direct id when hasAddChildTenants turns false'`, `'persists the hasAddChildTenants flag itself, not only the tenant ids it derived'`, `'rejects when caller without SUDO assigns a tenant outside their dTenants'`.
+- `backend/src/@app/iam/account/application/update/iam-update-accounts.handler.spec.ts` — `'rejects a bulk update that carries hasAddChildTenants'` (caso 23).
+- `backend/src/@app/iam/tenant/application/create/iam-create-tenant.handler.spec.ts` — `'rejects a caller without SUDO creating a root tenant (no parent) with accountIds'`, `'rejects a tenant id already referenced as the parentId of an existing tenant'`, `'allows a non-SUDO caller who holds the whole orphaned subtree to recreate the parent'`.
+- `backend/src/@app/iam/tenant/application/create/iam-create-tenants.handler.spec.ts` — `'rejects the whole batch when one id is already referenced as the parentId of an existing tenant'` (caso 25).
+- `backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.handler.spec.ts` — `'rejects adding an account to a tenant whose subtree the caller does not fully hold (exploit: T held, child F not)'`, `'rejects a caller without SUDO re-parenting a tenant they hold under a parent they do not hold'`.
+- `backend/src/@app/iam/tenant/application/update/iam-update-tenants.handler.spec.ts` — `'rejects a bulk update carrying parentId from a caller without SUDO'` (caso 24).
+- `backend/src/@app/iam/tenant-account/application/create/iam-create-tenant-account.handler.spec.ts` — `'rejects a caller without SUDO creating a membership for a tenant outside their dTenants'`, `'allows creating the membership when the caller holds T AND its entire subtree'`.
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-password.service.spec.ts:'calls accountLoader.loadById with refreshTenants: true at step 3'` (y equivalentes en `-authorization-code.service.spec.ts` step 7, `-refresh.service.spec.ts` step 5).
+- `backend/src/@app/o-auth/flows/application/impersonate-token/services/o-auth-create-impersonate-token.service.spec.ts:'loads the target with refreshTenants: true, same door as the three grants'`.
+
+### Reglas relacionadas
+
+- **BR-IAM-ACCOUNT-001** — el mismo puerto `IAccountLoader.loadById` y el mismo adaptador refrescan `dPermissions`; ambos refrescos son independientes en fallo (caso 7).
+- **BR-IAM-ACCOUNT-003** — `dTenants` y `hasAddChildTenants` no son parte del contrato público de escritura del cliente; esta regla gobierna cómo se computan y quién puede ampliarlos, no si el cliente puede enviarlos crudos (eso ya lo cubre BR-IAM-ACCOUNT-003).
+- **BR-BPP-005** — el mismo principio de contención de alcance ("el llamante no puede conceder lo que no posee") se aplica, del lado de business-partner-portal, a la provisión de `partner-contact` contra el tenant autoritativo del business-partner destino.
