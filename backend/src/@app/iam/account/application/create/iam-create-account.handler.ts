@@ -52,7 +52,7 @@ export class IamCreateAccountHandler {
    * @rule BR-IAM-ACCOUNT-003 — dApplicationCodes/dPermissions/dTenants are readonly for clients.
    */
   @EmitEvent('iam.account.created')
-  @ApplySchema(IamAccountFieldSchema)
+  @ApplySchema({ schema: IamAccountFieldSchema, operation: 'create' })
   async main(
     payload: IamCreateAccountInput,
     currentAccount: IamAccount,

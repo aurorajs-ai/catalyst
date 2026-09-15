@@ -1615,6 +1615,40 @@ describe('checkScope — the mirror stays forbidden for the worker itself', () =
   }
 });
 
+// T-93: `packages/cli/src/templates/codegen/` is 944 KB of hand-written `.eta` templates — the
+// CLI's OWN source, not packager output — and `cli-template-drift-check.yml` excludes it from its
+// own drift check by name for that reason. Before this fix `MIRROR_OUTPUT_PREFIXES`' predecessor
+// covered the WHOLE `packages/cli/src/templates/` tree, so a task that declared a `codegen/` file
+// (T-76 intento-1) was rejected as a mirror violation on a legitimate write.
+describe('checkScope — packages/cli/src/templates/codegen/ is hand-written source, not the mirror (T-93)', () => {
+  for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
+    it(`${lane}: a hand-written codegen/ template is admitted, not a mirror violation`, () => {
+      const file = 'packages/cli/src/templates/codegen/some-template.ts.eta';
+      const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
+      assert.equal(result.ok, true, 'codegen/ is CLI source, not packager output');
+      assert.deepEqual(result.violatingFiles, []);
+      assert.deepEqual(result.humanReviewFiles, [file]);
+    });
+  }
+});
+
+// T-93, the other direction of the same narrowing: the three directories the packager actually
+// writes must stay a hard violation exactly as before, even though `codegen/` next to them no
+// longer is.
+describe('checkScope — the real packager mirror stays refused after the codegen/ narrowing (T-93)', () => {
+  for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
+    for (const dir of ['backend', 'frontend', 'monorepo']) {
+      it(`${lane}: a hand-written packages/cli/src/templates/${dir}/ edit is still a mirror violation`, () => {
+        const file = `packages/cli/src/templates/${dir}/some-file.ts`;
+        const result = checkScope({ lane, changedFiles: [file], declaredFiles: [file] });
+        assert.equal(result.ok, false, `${dir}/ is real packager output and must stay refused`);
+        assert.deepEqual(result.violatingFiles, [file]);
+        assert.deepEqual(result.humanReviewFiles, []);
+      });
+    }
+  }
+});
+
 // T-49: the plain `status` half never carries `--ignored`, so a gitignored write (measured incident:
 // `packages/cli/dist/commands/**`, which `packages/cli/.gitignore` hides and `packages/cli/bin/run.js`
 // loads) never reaches `changedFiles` at all — not a hard-list hit, not a soft-list mark, invisible.
@@ -1968,9 +2002,10 @@ describe('runScopeCheck', () => {
 });
 
 // T-75: `pnpm cli:build` writes `packages/cli/dist/templates/`, a gitignored COPY of the packager's
-// scaffold (distinct from `MIRROR_OUTPUT_PREFIX`, `packages/cli/src/templates/`, the committed
-// SOURCE mirror). Before this fix, `matchesAnyPathPattern`/`matchesBasename` compared by
-// substring/basename, so `packages/cli/dist/templates/monorepo/package.json` matched the hard
+// scaffold (distinct from `MIRROR_OUTPUT_PREFIXES`, `packages/cli/src/templates/{backend,frontend,
+// monorepo}/`, the committed SOURCE mirror). Before this fix, `matchesAnyPathPattern`/
+// `matchesBasename` compared by substring/basename, so
+// `packages/cli/dist/templates/monorepo/package.json` matched the hard
 // `package.json` entry and `.../CLAUDE.md` matched `SLOT_EXECUTED_BASENAMES` — even though neither
 // file is the repo's own `package.json` or `CLAUDE.md`, and `templates/` is never executed inside the
 // slot. Measured incident: T-73's close failed `scope-check-failed` on ~55 such files despite a

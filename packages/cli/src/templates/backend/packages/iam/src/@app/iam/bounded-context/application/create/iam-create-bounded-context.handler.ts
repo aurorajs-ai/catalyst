@@ -19,7 +19,7 @@ export class IamCreateBoundedContextHandler {
   ) {}
 
   @EmitEvent('iam.boundedContext.created')
-  @ApplySchema(IamBoundedContextFieldSchema)
+  @ApplySchema({ schema: IamBoundedContextFieldSchema, operation: 'create' })
   async main(
     payload: IamCreateBoundedContextInput,
     handlerMeta?: HandlerMeta,

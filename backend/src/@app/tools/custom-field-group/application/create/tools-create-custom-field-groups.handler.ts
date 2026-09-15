@@ -23,7 +23,7 @@ export class ToolsCreateCustomFieldGroupsHandler {
   ) {}
 
   @EmitEvent('tools.customFieldGroup.created', { returnInputPayload: true })
-  @ApplySchema(ToolsCustomFieldGroupFieldSchema)
+  @ApplySchema({ schema: ToolsCustomFieldGroupFieldSchema, operation: 'create' })
   async main(
     payload: ToolsCreateCustomFieldGroupInput[],
     handlerMeta?: HandlerMeta,

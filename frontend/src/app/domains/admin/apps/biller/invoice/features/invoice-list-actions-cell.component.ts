@@ -5,16 +5,20 @@
 import { Component, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideMoreHorizontal, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
+import { lucideEye, lucideMoreHorizontal, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type BillerInvoice } from '@src/src/app/aurora.types';
 import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
 
+// #region customizations
+// No "Edit" action (T-98): the invoice is read-only, nobody edits it from the UI. "View" replaces
+// it and opens the same read-only detail — same precedent as ProcedureListActionsCell.
+// #endregion
 @Component({
   selector: 'au-invoice-list-actions-cell',
   imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports],
-  providers: [provideIcons({ lucideMoreHorizontal, lucidePencil, lucideTrash2 })],
+  providers: [provideIcons({ lucideMoreHorizontal, lucideEye, lucideTrash2 })],
   template: `
     <ng-container *transloco="let t">
       <div class="flex">
@@ -32,13 +36,13 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
           <hlm-dropdown-menu class="w-40">
             <button
               hlmDropdownMenuItem
-              (click)="onEdit()"
+              (click)="onView()"
             >
               <ng-icon
-                name="lucidePencil"
+                name="lucideEye"
                 class="mr-2"
               />
-              {{ t('Edit') }}
+              {{ t('View') }}
             </button>
             <button
               class="text-destructive"
@@ -62,11 +66,11 @@ export class InvoiceListActionsCell {
   private readonly context = injectFlexRenderContext<CellContext<BillerInvoice, unknown>>();
 
   // inputs
-  readonly onRequestEdit = input.required<(invoice: BillerInvoice) => void>();
+  readonly onRequestView = input.required<(invoice: BillerInvoice) => void>();
   readonly onRequestDelete = input.required<(invoice: BillerInvoice) => void>();
 
-  onEdit() {
-    this.onRequestEdit()(this.context.row.original);
+  onView() {
+    this.onRequestView()(this.context.row.original);
   }
 
   onDelete() {

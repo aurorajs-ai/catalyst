@@ -23,30 +23,32 @@ export type Scalars = {
   Upload: { input: File; output: File; }
 };
 
-export type BillerBillingPeriod = {
-  __typename?: 'BillerBillingPeriod';
-  /** Null while the run for this period is still in progress; set once that run reaches a completed outcome. A launch against a period whose billedAt is set is refused as already billed. */
-  billedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Timestamp when the period registry row was created. Set automatically by the system. */
+export type BillerBillingCycle = {
+  __typename?: 'BillerBillingCycle';
+  /** Unique CRM cycle identifier (e.g. "C01" in the delivered dataset). The natural key every customer and billing run is resolved against; two cycles cannot share it. */
+  code: Scalars['GraphQLString']['output'];
+  /** Timestamp when the billing cycle record was created. Set automatically by the system. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  currentBillingRun?: Maybe<BillerBillingRun>;
-  /** The run that currently holds this period, whether still in progress or already completed. */
-  currentBillingRunId: Scalars['ID']['output'];
   /** Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Unique identifier for the period registry row. UUID v4 format, generated automatically on creation. */
+  /** Unique identifier for the billing cycle. UUID v4 format. The seeder assigns fixed UUIDs to its defaults (`C01`, `GENERAL`) so a re-created database reproduces the same ids. */
   id: Scalars['ID']['output'];
-  /** The period this row registers, in AAAAMM format. Unique: this is also the concurrency control that stops two simultaneous launches from both taking the same period. */
-  period: Scalars['GraphQLString']['output'];
-  /** Sequential numeric identifier for the period registry row, used for human-readable references and ordering. */
+  /** Whether the cycle is currently eligible to receive a billing run. Clearing it deactivates the cycle without deleting it or detaching the customers assigned to it — it stays in the list, flagged inactive. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  /** Human-readable name of the cycle, the value shown throughout the panel. */
+  name: Scalars['GraphQLString']['output'];
+  /** Sequential numeric identifier for the billing cycle, used for human-readable references and ordering. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Timestamp of the last update to the period registry row. Set automatically by the system. */
+  /** Timestamp of the last update to the billing cycle record. Set automatically by the system. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type BillerBillingRun = {
   __typename?: 'BillerBillingRun';
-  /** When the run was moved to CANCELLED by the deletion of its period. Null for a run that was never cancelled. */
+  billingCycle?: Maybe<BillerBillingCycle>;
+  /** The billing cycle the run was launched for, resolved against the cycle master rather than matched by a free code. The `CYCLE` stage selects exactly the customers whose own `billingCycleId` equals this one. Read-only: only the launch handler (`BillerLaunchBillingRunBillingRunHandler`) writes it, once, when the run is created. */
+  billingCycleId: Scalars['ID']['output'];
+  /** When the run was moved to CANCELLED by the deletion of its period. Null for a run that was never cancelled. Read-only: only the cancel handler (`BillerCancelBillingRunBillingRunHandler`) writes it. */
   cancelledAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Timestamp when the billing run record was created. Set automatically by the system. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -56,32 +58,32 @@ export type BillerBillingRun = {
   customersOk: Scalars['GraphQLInt']['output'];
   /** Count of customers selected by the run's cycle stage. Read-only: only the backend's own workers advance this value as the run progresses. */
   customersTotal: Scalars['GraphQLInt']['output'];
-  /** Billing cycle code the run was launched for, matching the value stored on each customer so the cycle stage selects exactly the customers assigned to it. */
-  cycle: Scalars['GraphQLString']['output'];
   /** Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Reason the run moved to FAILED, naming the missing parameter or the validation that could not pass. Null for a run that never failed. */
+  /** Reason the run moved to FAILED, naming the missing parameter or the validation that could not pass. Null for a run that never failed. Read-only: only `BillerBillingRunRollupService.failRun` writes it. */
   failureReason?: Maybe<Scalars['GraphQLString']['output']>;
-  /** When the run reached a completed outcome, successful or with errors. Null while the run is still in progress. */
+  /** When the run reached a completed outcome, successful or with errors. Null while the run is still in progress. Read-only: only `BillerBillingRunRollupService` writes it, when the run finalizes (`finalizeIfFullyClosed`) or fails (`failRun`). */
   finishedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Unique identifier for the billing run. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
   /** Count of invoices the run has produced so far, distinct from customersOk because a customer with nothing to bill is processed without ever producing an invoice. Read-only: only the backend's own workers advance this value. */
   invoicesCreated: Scalars['GraphQLInt']['output'];
   launchedByAccount?: Maybe<IamAccount>;
-  /** The account that launched this run, resolved from the authenticated principal at launch time rather than from client input. */
+  /** The account that launched this run, resolved from the authenticated principal at launch time rather than from client input. Read-only: only the launch handler (`BillerLaunchBillingRunBillingRunHandler`) writes it, once, from the authenticated account resolved via `@CurrentAccount()`. */
   launchedByAccountId: Scalars['ID']['output'];
   /** Snapshot of the billing parameters read from runtime configuration at launch, frozen for the lifetime of the run so every customer computes under the same rules even if an operator edits a parameter mid-run. Read-only: only the launch handler ever writes it, once, at creation. */
   parameters: Scalars['JSON']['output'];
-  /** The period being billed, in AAAAMM format. Several runs of the same period can exist over time, at most one of them vigent. */
+  /** The period being billed, in AAAAMM format. Several runs of the same period can exist over time, at most one of them vigent. Read-only: only the launch handler (`BillerLaunchBillingRunBillingRunHandler`) writes it, once, when the run is created. */
   period: Scalars['GraphQLString']['output'];
+  /** Carries this run's reservation of the period-and-cycle pair, in AAAAMM format. Filled by the launch handler in the same transaction that creates the run; emptying it (on failure or cancellation) releases the pair for a new launch. The composite unique index over (`reservedPeriod`, `billingCycleId`) is what makes the one-vigent-run-per-pair invariant true under a race — it MUST keep the database's default NULLS DISTINCT semantics, so released runs of the same pair never collide with each other. */
+  reservedPeriod?: Maybe<Scalars['GraphQLString']['output']>;
   /** Sequential numeric identifier for the billing run, used for human-readable references and ordering. */
   rowId: Scalars['GraphQLInt']['output'];
   /** The stage rows this run has produced so far, one per stage already started. Navigation only, managed from the run's own stepper. */
   stages?: Maybe<Array<Maybe<BillerBillingRunStage>>>;
-  /** When the run left CREATED and its validation stage began. Null until then. */
+  /** When the run left CREATED and its validation stage began. Null until then. Read-only: only the launch handler (`BillerLaunchBillingRunBillingRunHandler`) writes it, once, when the run is created. */
   startedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Current step of the run's state machine, moving forward through validation and execution to a terminal outcome. A terminal state never moves again. */
+  /** Current step of the run's state machine, moving forward through validation and execution to a terminal outcome. A terminal state never moves again. Read-only: only internal backend flows advance it — the launch handler sets it to CREATED, `BillerBillingRunRollupService` moves it through COMPLETED / COMPLETED_WITH_ERRORS / FAILED, and the cancel handler sets it to CANCELLED. */
   state: BillerBillingRunStateEnum;
   /** Timestamp of the last update to the billing run record. Set automatically by the system. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -186,6 +188,9 @@ export type BillerCharge = {
   amount: Scalars['GraphQLFloat']['output'];
   /** Null while the charge is pending, set once a billing run has taken it into an invoice. Read-only: the property is absent from create/update inputs and a payload carrying it is rejected, naming the field — only the backend may set it going forward. */
   billedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  billedByBillingRun?: Maybe<BillerBillingRun>;
+  /** Null while the charge is pending, set alongside billedAt to the run that took it into an invoice. A customer can move to another cycle between runs, so a date window alone no longer identifies which run billed a charge; cancelling a run reverts exactly the charges that carry its own id, never a sibling cycle's. Read-only: only the backend sets it, and it is cleared back to null when the run that set it is cancelled. */
+  billedByBillingRunId?: Maybe<Scalars['ID']['output']>;
   /** Date the operator assigns the charge to. This is what decides which billing period picks the charge up, regardless of when the row was created. */
   chargedAt: Scalars['GraphQLISODateTime']['output'];
   /** Free-text description of what the charge is for, entered by the operator issuing it. */
@@ -208,11 +213,11 @@ export type BillerCharge = {
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
-export type BillerCreateBillingPeriodInput = {
-  billedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  currentBillingRunId: Scalars['ID']['input'];
+export type BillerCreateBillingCycleInput = {
+  code: Scalars['GraphQLString']['input'];
   id: Scalars['ID']['input'];
-  period: Scalars['GraphQLString']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  name: Scalars['GraphQLString']['input'];
 };
 
 export type BillerCreateBillingRunErrorInput = {
@@ -229,15 +234,7 @@ export type BillerCreateBillingRunErrorInput = {
 };
 
 export type BillerCreateBillingRunInput = {
-  cancelledAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  cycle: Scalars['GraphQLString']['input'];
-  failureReason?: InputMaybe<Scalars['GraphQLString']['input']>;
-  finishedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id: Scalars['ID']['input'];
-  launchedByAccountId: Scalars['ID']['input'];
-  period: Scalars['GraphQLString']['input'];
-  startedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  state: BillerBillingRunStateEnum;
 };
 
 export type BillerCreateBillingRunStageInput = {
@@ -250,6 +247,7 @@ export type BillerCreateBillingRunStageInput = {
 
 export type BillerCreateChargeInput = {
   amount: Scalars['GraphQLFloat']['input'];
+  billedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   chargedAt: Scalars['GraphQLISODateTime']['input'];
   concept: Scalars['GraphQLString']['input'];
   customerId: Scalars['ID']['input'];
@@ -259,7 +257,7 @@ export type BillerCreateChargeInput = {
 
 export type BillerCreateCustomerInput = {
   address?: InputMaybe<Scalars['GraphQLString']['input']>;
-  billingCycle?: InputMaybe<Scalars['GraphQLString']['input']>;
+  billingCycleId: Scalars['ID']['input'];
   city?: InputMaybe<Scalars['GraphQLString']['input']>;
   code: Scalars['GraphQLString']['input'];
   country?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -372,8 +370,9 @@ export type BillerCustomer = {
   __typename?: 'BillerCustomer';
   /** Postal address line, printed on the invoice header. */
   address?: Maybe<Scalars['GraphQLString']['output']>;
-  /** CRM billing-cycle code (e.g. "C01" for every row of the delivered dataset). Groups customers for invoice-run scheduling; this module only stores it, the billing engine consumes it. */
-  billingCycle?: Maybe<Scalars['GraphQLString']['output']>;
+  billingCycle?: Maybe<BillerBillingCycle>;
+  /** The billing cycle this customer belongs to, resolved against the cycle master rather than stored as a free code. Mandatory — every customer belongs to exactly one cycle, so every customer is reachable by some run; a customer with no CRM cycle references `GENERAL`. */
+  billingCycleId: Scalars['ID']['output'];
   /** One-off charges issued against this customer. Navigation only, managed from its own screen. */
   charges?: Maybe<Array<Maybe<BillerCharge>>>;
   /** City or locality of the customer's address, printed on the invoice header. */
@@ -718,30 +717,22 @@ export enum BillerTransitEventTypeEnum {
   CREDIT = 'CREDIT'
 }
 
-export type BillerUpdateBillingPeriodByIdInput = {
-  billedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  currentBillingRunId?: InputMaybe<Scalars['ID']['input']>;
+export type BillerUpdateBillingCycleByIdInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
-  period?: InputMaybe<Scalars['GraphQLString']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
-export type BillerUpdateBillingPeriodsInput = {
-  billedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  currentBillingRunId?: InputMaybe<Scalars['ID']['input']>;
+export type BillerUpdateBillingCyclesInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
-  period?: InputMaybe<Scalars['GraphQLString']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type BillerUpdateBillingRunByIdInput = {
-  cancelledAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  cycle?: InputMaybe<Scalars['GraphQLString']['input']>;
-  failureReason?: InputMaybe<Scalars['GraphQLString']['input']>;
-  finishedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id: Scalars['ID']['input'];
-  launchedByAccountId?: InputMaybe<Scalars['ID']['input']>;
-  period?: InputMaybe<Scalars['GraphQLString']['input']>;
-  startedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  state?: InputMaybe<BillerBillingRunStateEnum>;
 };
 
 export type BillerUpdateBillingRunErrorByIdInput = {
@@ -787,19 +778,12 @@ export type BillerUpdateBillingRunStagesInput = {
 };
 
 export type BillerUpdateBillingRunsInput = {
-  cancelledAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  cycle?: InputMaybe<Scalars['GraphQLString']['input']>;
-  failureReason?: InputMaybe<Scalars['GraphQLString']['input']>;
-  finishedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
-  launchedByAccountId?: InputMaybe<Scalars['ID']['input']>;
-  period?: InputMaybe<Scalars['GraphQLString']['input']>;
-  startedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
-  state?: InputMaybe<BillerBillingRunStateEnum>;
 };
 
 export type BillerUpdateChargeByIdInput = {
   amount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  billedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   chargedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   concept?: InputMaybe<Scalars['GraphQLString']['input']>;
   customerId?: InputMaybe<Scalars['ID']['input']>;
@@ -809,6 +793,7 @@ export type BillerUpdateChargeByIdInput = {
 
 export type BillerUpdateChargesInput = {
   amount?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  billedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   chargedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   concept?: InputMaybe<Scalars['GraphQLString']['input']>;
   customerId?: InputMaybe<Scalars['ID']['input']>;
@@ -818,7 +803,7 @@ export type BillerUpdateChargesInput = {
 
 export type BillerUpdateCustomerByIdInput = {
   address?: InputMaybe<Scalars['GraphQLString']['input']>;
-  billingCycle?: InputMaybe<Scalars['GraphQLString']['input']>;
+  billingCycleId?: InputMaybe<Scalars['ID']['input']>;
   city?: InputMaybe<Scalars['GraphQLString']['input']>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   country?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -837,7 +822,7 @@ export type BillerUpdateCustomerByIdInput = {
 
 export type BillerUpdateCustomersInput = {
   address?: InputMaybe<Scalars['GraphQLString']['input']>;
-  billingCycle?: InputMaybe<Scalars['GraphQLString']['input']>;
+  billingCycleId?: InputMaybe<Scalars['ID']['input']>;
   city?: InputMaybe<Scalars['GraphQLString']['input']>;
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   country?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -3239,8 +3224,8 @@ export type NorthwindUpdateShipmentsInput = {
 export type Mutation = {
   __typename?: 'Mutation';
   billerCancelBillingRunBillingRun: Scalars['Boolean']['output'];
-  billerCreateBillingPeriod?: Maybe<BillerBillingPeriod>;
-  billerCreateBillingPeriods: Scalars['Boolean']['output'];
+  billerCreateBillingCycle?: Maybe<BillerBillingCycle>;
+  billerCreateBillingCycles: Scalars['Boolean']['output'];
   billerCreateBillingRun?: Maybe<BillerBillingRun>;
   billerCreateBillingRunError?: Maybe<BillerBillingRunError>;
   billerCreateBillingRunErrors: Scalars['Boolean']['output'];
@@ -3265,8 +3250,8 @@ export type Mutation = {
   billerCreateTariffs: Scalars['Boolean']['output'];
   billerCreateTransit?: Maybe<BillerTransit>;
   billerCreateTransits: Scalars['Boolean']['output'];
-  billerDeleteBillingPeriodById?: Maybe<BillerBillingPeriod>;
-  billerDeleteBillingPeriods: Array<Maybe<BillerBillingPeriod>>;
+  billerDeleteBillingCycleById?: Maybe<BillerBillingCycle>;
+  billerDeleteBillingCycles: Array<Maybe<BillerBillingCycle>>;
   billerDeleteBillingRunById?: Maybe<BillerBillingRun>;
   billerDeleteBillingRunErrorById?: Maybe<BillerBillingRunError>;
   billerDeleteBillingRunErrors: Array<Maybe<BillerBillingRunError>>;
@@ -3293,8 +3278,8 @@ export type Mutation = {
   billerDeleteTransits: Array<Maybe<BillerTransit>>;
   billerLaunchBillingRunBillingRun?: Maybe<BillerBillingRun>;
   billerRetryBillingRunCustomerBillingRun: Scalars['Boolean']['output'];
-  billerUpdateBillingPeriodById?: Maybe<BillerBillingPeriod>;
-  billerUpdateBillingPeriods: Array<Maybe<BillerBillingPeriod>>;
+  billerUpdateBillingCycleById?: Maybe<BillerBillingCycle>;
+  billerUpdateBillingCycles: Array<Maybe<BillerBillingCycle>>;
   billerUpdateBillingRunById?: Maybe<BillerBillingRun>;
   billerUpdateBillingRunErrorById?: Maybe<BillerBillingRunError>;
   billerUpdateBillingRunErrors: Array<Maybe<BillerBillingRunError>>;
@@ -3629,13 +3614,13 @@ export type MutationBillerCancelBillingRunBillingRunArgs = {
 };
 
 
-export type MutationBillerCreateBillingPeriodArgs = {
-  payload: BillerCreateBillingPeriodInput;
+export type MutationBillerCreateBillingCycleArgs = {
+  payload: BillerCreateBillingCycleInput;
 };
 
 
-export type MutationBillerCreateBillingPeriodsArgs = {
-  payload: Array<InputMaybe<BillerCreateBillingPeriodInput>>;
+export type MutationBillerCreateBillingCyclesArgs = {
+  payload: Array<InputMaybe<BillerCreateBillingCycleInput>>;
 };
 
 
@@ -3759,13 +3744,13 @@ export type MutationBillerCreateTransitsArgs = {
 };
 
 
-export type MutationBillerDeleteBillingPeriodByIdArgs = {
+export type MutationBillerDeleteBillingCycleByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
-export type MutationBillerDeleteBillingPeriodsArgs = {
+export type MutationBillerDeleteBillingCyclesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -3916,7 +3901,7 @@ export type MutationBillerDeleteTransitsArgs = {
 
 
 export type MutationBillerLaunchBillingRunBillingRunArgs = {
-  cycle: Scalars['String']['input'];
+  cycle: Scalars['ID']['input'];
   period: Scalars['String']['input'];
 };
 
@@ -3927,15 +3912,15 @@ export type MutationBillerRetryBillingRunCustomerBillingRunArgs = {
 };
 
 
-export type MutationBillerUpdateBillingPeriodByIdArgs = {
+export type MutationBillerUpdateBillingCycleByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
-  payload: BillerUpdateBillingPeriodByIdInput;
+  payload: BillerUpdateBillingCycleByIdInput;
 };
 
 
-export type MutationBillerUpdateBillingPeriodsArgs = {
+export type MutationBillerUpdateBillingCyclesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
-  payload: BillerUpdateBillingPeriodsInput;
+  payload: BillerUpdateBillingCyclesInput;
   query?: InputMaybe<QueryStatementInput>;
 };
 
@@ -6914,8 +6899,8 @@ export type ProductionPlanningUpdateRoomsInput = {
 
 export type Query = {
   __typename?: 'Query';
-  billerFindBillingPeriod?: Maybe<BillerBillingPeriod>;
-  billerFindBillingPeriodById?: Maybe<BillerBillingPeriod>;
+  billerFindBillingCycle?: Maybe<BillerBillingCycle>;
+  billerFindBillingCycleById?: Maybe<BillerBillingCycle>;
   billerFindBillingRun?: Maybe<BillerBillingRun>;
   billerFindBillingRunById?: Maybe<BillerBillingRun>;
   billerFindBillingRunError?: Maybe<BillerBillingRunError>;
@@ -6940,7 +6925,7 @@ export type Query = {
   billerFindTariffById?: Maybe<BillerTariff>;
   billerFindTransit?: Maybe<BillerTransit>;
   billerFindTransitById?: Maybe<BillerTransit>;
-  billerGetBillingPeriods: Array<Maybe<BillerBillingPeriod>>;
+  billerGetBillingCycles: Array<Maybe<BillerBillingCycle>>;
   billerGetBillingRunErrors: Array<Maybe<BillerBillingRunError>>;
   billerGetBillingRunStages: Array<Maybe<BillerBillingRunStage>>;
   billerGetBillingRuns: Array<Maybe<BillerBillingRun>>;
@@ -6953,7 +6938,7 @@ export type Query = {
   billerGetServices: Array<Maybe<BillerService>>;
   billerGetTariffs: Array<Maybe<BillerTariff>>;
   billerGetTransits: Array<Maybe<BillerTransit>>;
-  billerPaginateBillingPeriods: Pagination;
+  billerPaginateBillingCycles: Pagination;
   billerPaginateBillingRunErrors: Pagination;
   billerPaginateBillingRunStages: Pagination;
   billerPaginateBillingRuns: Pagination;
@@ -7235,13 +7220,13 @@ export type Query = {
 };
 
 
-export type QueryBillerFindBillingPeriodArgs = {
+export type QueryBillerFindBillingCycleArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
 
-export type QueryBillerFindBillingPeriodByIdArgs = {
+export type QueryBillerFindBillingCycleByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
@@ -7391,7 +7376,7 @@ export type QueryBillerFindTransitByIdArgs = {
 };
 
 
-export type QueryBillerGetBillingPeriodsArgs = {
+export type QueryBillerGetBillingCyclesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -7469,7 +7454,7 @@ export type QueryBillerGetTransitsArgs = {
 };
 
 
-export type QueryBillerPaginateBillingPeriodsArgs = {
+export type QueryBillerPaginateBillingCyclesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -10465,88 +10450,88 @@ export type CoreGetLangsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type CoreGetLangsQuery = { __typename?: 'Query', coreGetLangs: Array<{ __typename?: 'CoreLang', id: string, name: string, image?: string | null, iso6392: string, iso6393: string, ietf: string, customCode?: string | null, dir: CoreLangDir, sort?: number | null, isActive: boolean } | null> };
 
-export type BillerBillingPeriodFieldsFragment = { __typename?: 'BillerBillingPeriod', rowId: number, period: string, currentBillingRunId: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, currentBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null };
+export type BillerBillingCycleFieldsFragment = { __typename?: 'BillerBillingCycle', rowId: number, code: string, name: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null };
 
-export type BillerPaginateBillingPeriodsQueryVariables = Exact<{
+export type BillerPaginateBillingCyclesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BillerPaginateBillingPeriodsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type BillerPaginateBillingCyclesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
 
-export type BillerGetBillingPeriodsQueryVariables = Exact<{
+export type BillerGetBillingCyclesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BillerGetBillingPeriodsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerBillingPeriod', id: string, rowId: number, period: string, currentBillingRunId: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, currentBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
+export type BillerGetBillingCyclesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
 
-export type BillerFindBillingPeriodByIdQueryVariables = Exact<{
+export type BillerFindBillingCycleByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BillerFindBillingPeriodByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerBillingPeriod', id: string, rowId: number, period: string, currentBillingRunId: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, currentBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
+export type BillerFindBillingCycleByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
 
-export type BillerFindBillingPeriodQueryVariables = Exact<{
+export type BillerFindBillingCycleQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BillerFindBillingPeriodQuery = { __typename?: 'Query', object?: { __typename?: 'BillerBillingPeriod', id: string, rowId: number, period: string, currentBillingRunId: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, currentBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
+export type BillerFindBillingCycleQuery = { __typename?: 'Query', object?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
 
-export type BillerCreateBillingPeriodMutationVariables = Exact<{
-  payload: BillerCreateBillingPeriodInput;
+export type BillerCreateBillingCycleMutationVariables = Exact<{
+  payload: BillerCreateBillingCycleInput;
 }>;
 
 
-export type BillerCreateBillingPeriodMutation = { __typename?: 'Mutation', billerCreateBillingPeriod?: { __typename?: 'BillerBillingPeriod', rowId: number, period: string, currentBillingRunId: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, currentBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
+export type BillerCreateBillingCycleMutation = { __typename?: 'Mutation', billerCreateBillingCycle?: { __typename?: 'BillerBillingCycle', rowId: number, code: string, name: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
 
-export type BillerCreateBillingPeriodsMutationVariables = Exact<{
-  payload: Array<InputMaybe<BillerCreateBillingPeriodInput>> | InputMaybe<BillerCreateBillingPeriodInput>;
+export type BillerCreateBillingCyclesMutationVariables = Exact<{
+  payload: Array<InputMaybe<BillerCreateBillingCycleInput>> | InputMaybe<BillerCreateBillingCycleInput>;
 }>;
 
 
-export type BillerCreateBillingPeriodsMutation = { __typename?: 'Mutation', billerCreateBillingPeriods: boolean };
+export type BillerCreateBillingCyclesMutation = { __typename?: 'Mutation', billerCreateBillingCycles: boolean };
 
-export type BillerUpdateBillingPeriodByIdMutationVariables = Exact<{
-  payload: BillerUpdateBillingPeriodByIdInput;
+export type BillerUpdateBillingCycleByIdMutationVariables = Exact<{
+  payload: BillerUpdateBillingCycleByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BillerUpdateBillingPeriodByIdMutation = { __typename?: 'Mutation', billerUpdateBillingPeriodById?: { __typename?: 'BillerBillingPeriod', rowId: number, period: string, currentBillingRunId: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, currentBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
+export type BillerUpdateBillingCycleByIdMutation = { __typename?: 'Mutation', billerUpdateBillingCycleById?: { __typename?: 'BillerBillingCycle', rowId: number, code: string, name: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
 
-export type BillerUpdateBillingPeriodsMutationVariables = Exact<{
-  payload: BillerUpdateBillingPeriodsInput;
+export type BillerUpdateBillingCyclesMutationVariables = Exact<{
+  payload: BillerUpdateBillingCyclesInput;
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BillerUpdateBillingPeriodsMutation = { __typename?: 'Mutation', billerUpdateBillingPeriods: Array<{ __typename?: 'BillerBillingPeriod', rowId: number, period: string, currentBillingRunId: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, currentBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
+export type BillerUpdateBillingCyclesMutation = { __typename?: 'Mutation', billerUpdateBillingCycles: Array<{ __typename?: 'BillerBillingCycle', rowId: number, code: string, name: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
 
-export type BillerDeleteBillingPeriodByIdMutationVariables = Exact<{
+export type BillerDeleteBillingCycleByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BillerDeleteBillingPeriodByIdMutation = { __typename?: 'Mutation', billerDeleteBillingPeriodById?: { __typename?: 'BillerBillingPeriod', rowId: number, period: string, currentBillingRunId: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, currentBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
+export type BillerDeleteBillingCycleByIdMutation = { __typename?: 'Mutation', billerDeleteBillingCycleById?: { __typename?: 'BillerBillingCycle', rowId: number, code: string, name: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
 
-export type BillerDeleteBillingPeriodsMutationVariables = Exact<{
+export type BillerDeleteBillingCyclesMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BillerDeleteBillingPeriodsMutation = { __typename?: 'Mutation', billerDeleteBillingPeriods: Array<{ __typename?: 'BillerBillingPeriod', rowId: number, period: string, currentBillingRunId: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, currentBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
+export type BillerDeleteBillingCyclesMutation = { __typename?: 'Mutation', billerDeleteBillingCycles: Array<{ __typename?: 'BillerBillingCycle', rowId: number, code: string, name: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
 
-export type BillerBillingRunErrorFieldsFragment = { __typename?: 'BillerBillingRunError', rowId: number, billingRunId: string, stage: BillerBillingRunErrorStageEnum, customerId?: string | null, jobId: string, attempts: number, error: string, recordedAt: string, retriedAt?: string | null, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null };
+export type BillerBillingRunErrorFieldsFragment = { __typename?: 'BillerBillingRunError', rowId: number, billingRunId: string, stage: BillerBillingRunErrorStageEnum, customerId?: string | null, jobId: string, attempts: number, error: string, recordedAt: string, retriedAt?: string | null, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null };
 
 export type BillerPaginateBillingRunErrorsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -10562,7 +10547,7 @@ export type BillerGetBillingRunErrorsQueryVariables = Exact<{
 }>;
 
 
-export type BillerGetBillingRunErrorsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerBillingRunError', id: string, rowId: number, billingRunId: string, stage: BillerBillingRunErrorStageEnum, customerId?: string | null, jobId: string, attempts: number, error: string, recordedAt: string, retriedAt?: string | null, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null> };
+export type BillerGetBillingRunErrorsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerBillingRunError', id: string, rowId: number, billingRunId: string, stage: BillerBillingRunErrorStageEnum, customerId?: string | null, jobId: string, attempts: number, error: string, recordedAt: string, retriedAt?: string | null, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null> };
 
 export type BillerFindBillingRunErrorByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -10570,7 +10555,7 @@ export type BillerFindBillingRunErrorByIdQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindBillingRunErrorByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerBillingRunError', id: string, rowId: number, billingRunId: string, stage: BillerBillingRunErrorStageEnum, customerId?: string | null, jobId: string, attempts: number, error: string, recordedAt: string, retriedAt?: string | null, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
+export type BillerFindBillingRunErrorByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerBillingRunError', id: string, rowId: number, billingRunId: string, stage: BillerBillingRunErrorStageEnum, customerId?: string | null, jobId: string, attempts: number, error: string, recordedAt: string, retriedAt?: string | null, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
 
 export type BillerFindBillingRunErrorQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -10578,14 +10563,14 @@ export type BillerFindBillingRunErrorQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindBillingRunErrorQuery = { __typename?: 'Query', object?: { __typename?: 'BillerBillingRunError', id: string, rowId: number, billingRunId: string, stage: BillerBillingRunErrorStageEnum, customerId?: string | null, jobId: string, attempts: number, error: string, recordedAt: string, retriedAt?: string | null, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
+export type BillerFindBillingRunErrorQuery = { __typename?: 'Query', object?: { __typename?: 'BillerBillingRunError', id: string, rowId: number, billingRunId: string, stage: BillerBillingRunErrorStageEnum, customerId?: string | null, jobId: string, attempts: number, error: string, recordedAt: string, retriedAt?: string | null, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
 
 export type BillerCreateBillingRunErrorMutationVariables = Exact<{
   payload: BillerCreateBillingRunErrorInput;
 }>;
 
 
-export type BillerCreateBillingRunErrorMutation = { __typename?: 'Mutation', billerCreateBillingRunError?: { __typename?: 'BillerBillingRunError', rowId: number, billingRunId: string, stage: BillerBillingRunErrorStageEnum, customerId?: string | null, jobId: string, attempts: number, error: string, recordedAt: string, retriedAt?: string | null, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
+export type BillerCreateBillingRunErrorMutation = { __typename?: 'Mutation', billerCreateBillingRunError?: { __typename?: 'BillerBillingRunError', rowId: number, billingRunId: string, stage: BillerBillingRunErrorStageEnum, customerId?: string | null, jobId: string, attempts: number, error: string, recordedAt: string, retriedAt?: string | null, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
 
 export type BillerCreateBillingRunErrorsMutationVariables = Exact<{
   payload: Array<InputMaybe<BillerCreateBillingRunErrorInput>> | InputMaybe<BillerCreateBillingRunErrorInput>;
@@ -10600,7 +10585,7 @@ export type BillerUpdateBillingRunErrorByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateBillingRunErrorByIdMutation = { __typename?: 'Mutation', billerUpdateBillingRunErrorById?: { __typename?: 'BillerBillingRunError', rowId: number, billingRunId: string, stage: BillerBillingRunErrorStageEnum, customerId?: string | null, jobId: string, attempts: number, error: string, recordedAt: string, retriedAt?: string | null, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
+export type BillerUpdateBillingRunErrorByIdMutation = { __typename?: 'Mutation', billerUpdateBillingRunErrorById?: { __typename?: 'BillerBillingRunError', rowId: number, billingRunId: string, stage: BillerBillingRunErrorStageEnum, customerId?: string | null, jobId: string, attempts: number, error: string, recordedAt: string, retriedAt?: string | null, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
 
 export type BillerUpdateBillingRunErrorsMutationVariables = Exact<{
   payload: BillerUpdateBillingRunErrorsInput;
@@ -10609,7 +10594,7 @@ export type BillerUpdateBillingRunErrorsMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateBillingRunErrorsMutation = { __typename?: 'Mutation', billerUpdateBillingRunErrors: Array<{ __typename?: 'BillerBillingRunError', rowId: number, billingRunId: string, stage: BillerBillingRunErrorStageEnum, customerId?: string | null, jobId: string, attempts: number, error: string, recordedAt: string, retriedAt?: string | null, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null> };
+export type BillerUpdateBillingRunErrorsMutation = { __typename?: 'Mutation', billerUpdateBillingRunErrors: Array<{ __typename?: 'BillerBillingRunError', rowId: number, billingRunId: string, stage: BillerBillingRunErrorStageEnum, customerId?: string | null, jobId: string, attempts: number, error: string, recordedAt: string, retriedAt?: string | null, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null> };
 
 export type BillerDeleteBillingRunErrorByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -10617,7 +10602,7 @@ export type BillerDeleteBillingRunErrorByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteBillingRunErrorByIdMutation = { __typename?: 'Mutation', billerDeleteBillingRunErrorById?: { __typename?: 'BillerBillingRunError', rowId: number, billingRunId: string, stage: BillerBillingRunErrorStageEnum, customerId?: string | null, jobId: string, attempts: number, error: string, recordedAt: string, retriedAt?: string | null, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
+export type BillerDeleteBillingRunErrorByIdMutation = { __typename?: 'Mutation', billerDeleteBillingRunErrorById?: { __typename?: 'BillerBillingRunError', rowId: number, billingRunId: string, stage: BillerBillingRunErrorStageEnum, customerId?: string | null, jobId: string, attempts: number, error: string, recordedAt: string, retriedAt?: string | null, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
 
 export type BillerDeleteBillingRunErrorsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -10625,9 +10610,9 @@ export type BillerDeleteBillingRunErrorsMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteBillingRunErrorsMutation = { __typename?: 'Mutation', billerDeleteBillingRunErrors: Array<{ __typename?: 'BillerBillingRunError', rowId: number, billingRunId: string, stage: BillerBillingRunErrorStageEnum, customerId?: string | null, jobId: string, attempts: number, error: string, recordedAt: string, retriedAt?: string | null, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null> };
+export type BillerDeleteBillingRunErrorsMutation = { __typename?: 'Mutation', billerDeleteBillingRunErrors: Array<{ __typename?: 'BillerBillingRunError', rowId: number, billingRunId: string, stage: BillerBillingRunErrorStageEnum, customerId?: string | null, jobId: string, attempts: number, error: string, recordedAt: string, retriedAt?: string | null, isResolved: boolean, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null> };
 
-export type BillerBillingRunStageFieldsFragment = { __typename?: 'BillerBillingRunStage', rowId: number, billingRunId: string, stage: BillerBillingRunStageStageEnum, jobsTotal: number, jobsCompleted: number, jobsFailed: number, jobsPending: number, startedAt?: string | null, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null };
+export type BillerBillingRunStageFieldsFragment = { __typename?: 'BillerBillingRunStage', rowId: number, billingRunId: string, stage: BillerBillingRunStageStageEnum, jobsTotal: number, jobsCompleted: number, jobsFailed: number, jobsPending: number, startedAt?: string | null, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null };
 
 export type BillerPaginateBillingRunStagesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -10643,7 +10628,7 @@ export type BillerGetBillingRunStagesQueryVariables = Exact<{
 }>;
 
 
-export type BillerGetBillingRunStagesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerBillingRunStage', id: string, rowId: number, billingRunId: string, stage: BillerBillingRunStageStageEnum, jobsTotal: number, jobsCompleted: number, jobsFailed: number, jobsPending: number, startedAt?: string | null, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
+export type BillerGetBillingRunStagesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerBillingRunStage', id: string, rowId: number, billingRunId: string, stage: BillerBillingRunStageStageEnum, jobsTotal: number, jobsCompleted: number, jobsFailed: number, jobsPending: number, startedAt?: string | null, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
 
 export type BillerFindBillingRunStageByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -10651,7 +10636,7 @@ export type BillerFindBillingRunStageByIdQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindBillingRunStageByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerBillingRunStage', id: string, rowId: number, billingRunId: string, stage: BillerBillingRunStageStageEnum, jobsTotal: number, jobsCompleted: number, jobsFailed: number, jobsPending: number, startedAt?: string | null, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
+export type BillerFindBillingRunStageByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerBillingRunStage', id: string, rowId: number, billingRunId: string, stage: BillerBillingRunStageStageEnum, jobsTotal: number, jobsCompleted: number, jobsFailed: number, jobsPending: number, startedAt?: string | null, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
 
 export type BillerFindBillingRunStageQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -10659,14 +10644,14 @@ export type BillerFindBillingRunStageQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindBillingRunStageQuery = { __typename?: 'Query', object?: { __typename?: 'BillerBillingRunStage', id: string, rowId: number, billingRunId: string, stage: BillerBillingRunStageStageEnum, jobsTotal: number, jobsCompleted: number, jobsFailed: number, jobsPending: number, startedAt?: string | null, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
+export type BillerFindBillingRunStageQuery = { __typename?: 'Query', object?: { __typename?: 'BillerBillingRunStage', id: string, rowId: number, billingRunId: string, stage: BillerBillingRunStageStageEnum, jobsTotal: number, jobsCompleted: number, jobsFailed: number, jobsPending: number, startedAt?: string | null, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
 
 export type BillerCreateBillingRunStageMutationVariables = Exact<{
   payload: BillerCreateBillingRunStageInput;
 }>;
 
 
-export type BillerCreateBillingRunStageMutation = { __typename?: 'Mutation', billerCreateBillingRunStage?: { __typename?: 'BillerBillingRunStage', rowId: number, billingRunId: string, stage: BillerBillingRunStageStageEnum, jobsTotal: number, jobsCompleted: number, jobsFailed: number, jobsPending: number, startedAt?: string | null, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
+export type BillerCreateBillingRunStageMutation = { __typename?: 'Mutation', billerCreateBillingRunStage?: { __typename?: 'BillerBillingRunStage', rowId: number, billingRunId: string, stage: BillerBillingRunStageStageEnum, jobsTotal: number, jobsCompleted: number, jobsFailed: number, jobsPending: number, startedAt?: string | null, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
 
 export type BillerCreateBillingRunStagesMutationVariables = Exact<{
   payload: Array<InputMaybe<BillerCreateBillingRunStageInput>> | InputMaybe<BillerCreateBillingRunStageInput>;
@@ -10681,7 +10666,7 @@ export type BillerUpdateBillingRunStageByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateBillingRunStageByIdMutation = { __typename?: 'Mutation', billerUpdateBillingRunStageById?: { __typename?: 'BillerBillingRunStage', rowId: number, billingRunId: string, stage: BillerBillingRunStageStageEnum, jobsTotal: number, jobsCompleted: number, jobsFailed: number, jobsPending: number, startedAt?: string | null, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
+export type BillerUpdateBillingRunStageByIdMutation = { __typename?: 'Mutation', billerUpdateBillingRunStageById?: { __typename?: 'BillerBillingRunStage', rowId: number, billingRunId: string, stage: BillerBillingRunStageStageEnum, jobsTotal: number, jobsCompleted: number, jobsFailed: number, jobsPending: number, startedAt?: string | null, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
 
 export type BillerUpdateBillingRunStagesMutationVariables = Exact<{
   payload: BillerUpdateBillingRunStagesInput;
@@ -10690,7 +10675,7 @@ export type BillerUpdateBillingRunStagesMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateBillingRunStagesMutation = { __typename?: 'Mutation', billerUpdateBillingRunStages: Array<{ __typename?: 'BillerBillingRunStage', rowId: number, billingRunId: string, stage: BillerBillingRunStageStageEnum, jobsTotal: number, jobsCompleted: number, jobsFailed: number, jobsPending: number, startedAt?: string | null, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
+export type BillerUpdateBillingRunStagesMutation = { __typename?: 'Mutation', billerUpdateBillingRunStages: Array<{ __typename?: 'BillerBillingRunStage', rowId: number, billingRunId: string, stage: BillerBillingRunStageStageEnum, jobsTotal: number, jobsCompleted: number, jobsFailed: number, jobsPending: number, startedAt?: string | null, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
 
 export type BillerDeleteBillingRunStageByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -10698,7 +10683,7 @@ export type BillerDeleteBillingRunStageByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteBillingRunStageByIdMutation = { __typename?: 'Mutation', billerDeleteBillingRunStageById?: { __typename?: 'BillerBillingRunStage', rowId: number, billingRunId: string, stage: BillerBillingRunStageStageEnum, jobsTotal: number, jobsCompleted: number, jobsFailed: number, jobsPending: number, startedAt?: string | null, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
+export type BillerDeleteBillingRunStageByIdMutation = { __typename?: 'Mutation', billerDeleteBillingRunStageById?: { __typename?: 'BillerBillingRunStage', rowId: number, billingRunId: string, stage: BillerBillingRunStageStageEnum, jobsTotal: number, jobsCompleted: number, jobsFailed: number, jobsPending: number, startedAt?: string | null, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
 
 export type BillerDeleteBillingRunStagesMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -10706,9 +10691,9 @@ export type BillerDeleteBillingRunStagesMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteBillingRunStagesMutation = { __typename?: 'Mutation', billerDeleteBillingRunStages: Array<{ __typename?: 'BillerBillingRunStage', rowId: number, billingRunId: string, stage: BillerBillingRunStageStageEnum, jobsTotal: number, jobsCompleted: number, jobsFailed: number, jobsPending: number, startedAt?: string | null, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
+export type BillerDeleteBillingRunStagesMutation = { __typename?: 'Mutation', billerDeleteBillingRunStages: Array<{ __typename?: 'BillerBillingRunStage', rowId: number, billingRunId: string, stage: BillerBillingRunStageStageEnum, jobsTotal: number, jobsCompleted: number, jobsFailed: number, jobsPending: number, startedAt?: string | null, finishedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
 
-export type BillerBillingRunFieldsFragment = { __typename?: 'BillerBillingRun', rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null };
+export type BillerBillingRunFieldsFragment = { __typename?: 'BillerBillingRun', rowId: number, period: string, billingCycleId: string, reservedPeriod?: string | null, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingCycle?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean } | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null };
 
 export type BillerPaginateBillingRunsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -10724,7 +10709,7 @@ export type BillerGetBillingRunsQueryVariables = Exact<{
 }>;
 
 
-export type BillerGetBillingRunsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null } | null> };
+export type BillerGetBillingRunsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, reservedPeriod?: string | null, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingCycle?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean } | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null } | null> };
 
 export type BillerFindBillingRunByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -10732,7 +10717,7 @@ export type BillerFindBillingRunByIdQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindBillingRunByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null } | null };
+export type BillerFindBillingRunByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, reservedPeriod?: string | null, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingCycle?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean } | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null } | null };
 
 export type BillerFindBillingRunQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -10740,14 +10725,14 @@ export type BillerFindBillingRunQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindBillingRunQuery = { __typename?: 'Query', object?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null } | null };
+export type BillerFindBillingRunQuery = { __typename?: 'Query', object?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, reservedPeriod?: string | null, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingCycle?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean } | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null } | null };
 
 export type BillerCreateBillingRunMutationVariables = Exact<{
   payload: BillerCreateBillingRunInput;
 }>;
 
 
-export type BillerCreateBillingRunMutation = { __typename?: 'Mutation', billerCreateBillingRun?: { __typename?: 'BillerBillingRun', rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null } | null };
+export type BillerCreateBillingRunMutation = { __typename?: 'Mutation', billerCreateBillingRun?: { __typename?: 'BillerBillingRun', rowId: number, period: string, billingCycleId: string, reservedPeriod?: string | null, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingCycle?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean } | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null } | null };
 
 export type BillerCreateBillingRunsMutationVariables = Exact<{
   payload: Array<InputMaybe<BillerCreateBillingRunInput>> | InputMaybe<BillerCreateBillingRunInput>;
@@ -10762,7 +10747,7 @@ export type BillerUpdateBillingRunByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateBillingRunByIdMutation = { __typename?: 'Mutation', billerUpdateBillingRunById?: { __typename?: 'BillerBillingRun', rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null } | null };
+export type BillerUpdateBillingRunByIdMutation = { __typename?: 'Mutation', billerUpdateBillingRunById?: { __typename?: 'BillerBillingRun', rowId: number, period: string, billingCycleId: string, reservedPeriod?: string | null, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingCycle?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean } | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null } | null };
 
 export type BillerUpdateBillingRunsMutationVariables = Exact<{
   payload: BillerUpdateBillingRunsInput;
@@ -10771,7 +10756,7 @@ export type BillerUpdateBillingRunsMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateBillingRunsMutation = { __typename?: 'Mutation', billerUpdateBillingRuns: Array<{ __typename?: 'BillerBillingRun', rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null } | null> };
+export type BillerUpdateBillingRunsMutation = { __typename?: 'Mutation', billerUpdateBillingRuns: Array<{ __typename?: 'BillerBillingRun', rowId: number, period: string, billingCycleId: string, reservedPeriod?: string | null, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingCycle?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean } | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null } | null> };
 
 export type BillerDeleteBillingRunByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -10779,7 +10764,7 @@ export type BillerDeleteBillingRunByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteBillingRunByIdMutation = { __typename?: 'Mutation', billerDeleteBillingRunById?: { __typename?: 'BillerBillingRun', rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null } | null };
+export type BillerDeleteBillingRunByIdMutation = { __typename?: 'Mutation', billerDeleteBillingRunById?: { __typename?: 'BillerBillingRun', rowId: number, period: string, billingCycleId: string, reservedPeriod?: string | null, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingCycle?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean } | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null } | null };
 
 export type BillerDeleteBillingRunsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -10787,15 +10772,15 @@ export type BillerDeleteBillingRunsMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteBillingRunsMutation = { __typename?: 'Mutation', billerDeleteBillingRuns: Array<{ __typename?: 'BillerBillingRun', rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null } | null> };
+export type BillerDeleteBillingRunsMutation = { __typename?: 'Mutation', billerDeleteBillingRuns: Array<{ __typename?: 'BillerBillingRun', rowId: number, period: string, billingCycleId: string, reservedPeriod?: string | null, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingCycle?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean } | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null } | null> };
 
 export type BillerLaunchBillingRunBillingRunMutationVariables = Exact<{
   period: Scalars['String']['input'];
-  cycle: Scalars['String']['input'];
+  cycle: Scalars['ID']['input'];
 }>;
 
 
-export type BillerLaunchBillingRunBillingRunMutation = { __typename?: 'Mutation', billerLaunchBillingRunBillingRun?: { __typename?: 'BillerBillingRun', rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null } | null };
+export type BillerLaunchBillingRunBillingRunMutation = { __typename?: 'Mutation', billerLaunchBillingRunBillingRun?: { __typename?: 'BillerBillingRun', rowId: number, period: string, billingCycleId: string, reservedPeriod?: string | null, state: BillerBillingRunStateEnum, launchedByAccountId: string, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null, createdAt?: string | null, updatedAt?: string | null, billingCycle?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean } | null, launchedByAccount?: { __typename?: 'IamAccount', id: string, email?: string | null, username: string } | null } | null };
 
 export type BillerRetryBillingRunCustomerBillingRunMutationVariables = Exact<{
   runId: Scalars['ID']['input'];
@@ -10812,7 +10797,7 @@ export type BillerCancelBillingRunBillingRunMutationVariables = Exact<{
 
 export type BillerCancelBillingRunBillingRunMutation = { __typename?: 'Mutation', billerCancelBillingRunBillingRun: boolean };
 
-export type BillerChargeFieldsFragment = { __typename?: 'BillerCharge', rowId: number, customerId: string, deviceId?: string | null, concept: string, amount: number, chargedAt: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null };
+export type BillerChargeFieldsFragment = { __typename?: 'BillerCharge', rowId: number, customerId: string, deviceId?: string | null, concept: string, amount: number, chargedAt: string, billedAt?: string | null, billedByBillingRunId?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, billedByBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, reservedPeriod?: string | null, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null };
 
 export type BillerPaginateChargesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -10828,7 +10813,7 @@ export type BillerGetChargesQueryVariables = Exact<{
 }>;
 
 
-export type BillerGetChargesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerCharge', id: string, rowId: number, customerId: string, deviceId?: string | null, concept: string, amount: number, chargedAt: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null } | null> };
+export type BillerGetChargesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerCharge', id: string, rowId: number, customerId: string, deviceId?: string | null, concept: string, amount: number, chargedAt: string, billedAt?: string | null, billedByBillingRunId?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, billedByBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, reservedPeriod?: string | null, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
 
 export type BillerFindChargeByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -10836,7 +10821,7 @@ export type BillerFindChargeByIdQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindChargeByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerCharge', id: string, rowId: number, customerId: string, deviceId?: string | null, concept: string, amount: number, chargedAt: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null } | null };
+export type BillerFindChargeByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerCharge', id: string, rowId: number, customerId: string, deviceId?: string | null, concept: string, amount: number, chargedAt: string, billedAt?: string | null, billedByBillingRunId?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, billedByBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, reservedPeriod?: string | null, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
 
 export type BillerFindChargeQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -10844,14 +10829,14 @@ export type BillerFindChargeQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindChargeQuery = { __typename?: 'Query', object?: { __typename?: 'BillerCharge', id: string, rowId: number, customerId: string, deviceId?: string | null, concept: string, amount: number, chargedAt: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null } | null };
+export type BillerFindChargeQuery = { __typename?: 'Query', object?: { __typename?: 'BillerCharge', id: string, rowId: number, customerId: string, deviceId?: string | null, concept: string, amount: number, chargedAt: string, billedAt?: string | null, billedByBillingRunId?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, billedByBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, reservedPeriod?: string | null, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
 
 export type BillerCreateChargeMutationVariables = Exact<{
   payload: BillerCreateChargeInput;
 }>;
 
 
-export type BillerCreateChargeMutation = { __typename?: 'Mutation', billerCreateCharge?: { __typename?: 'BillerCharge', rowId: number, customerId: string, deviceId?: string | null, concept: string, amount: number, chargedAt: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null } | null };
+export type BillerCreateChargeMutation = { __typename?: 'Mutation', billerCreateCharge?: { __typename?: 'BillerCharge', rowId: number, customerId: string, deviceId?: string | null, concept: string, amount: number, chargedAt: string, billedAt?: string | null, billedByBillingRunId?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, billedByBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, reservedPeriod?: string | null, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
 
 export type BillerCreateChargesMutationVariables = Exact<{
   payload: Array<InputMaybe<BillerCreateChargeInput>> | InputMaybe<BillerCreateChargeInput>;
@@ -10866,7 +10851,7 @@ export type BillerUpdateChargeByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateChargeByIdMutation = { __typename?: 'Mutation', billerUpdateChargeById?: { __typename?: 'BillerCharge', rowId: number, customerId: string, deviceId?: string | null, concept: string, amount: number, chargedAt: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null } | null };
+export type BillerUpdateChargeByIdMutation = { __typename?: 'Mutation', billerUpdateChargeById?: { __typename?: 'BillerCharge', rowId: number, customerId: string, deviceId?: string | null, concept: string, amount: number, chargedAt: string, billedAt?: string | null, billedByBillingRunId?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, billedByBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, reservedPeriod?: string | null, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
 
 export type BillerUpdateChargesMutationVariables = Exact<{
   payload: BillerUpdateChargesInput;
@@ -10875,7 +10860,7 @@ export type BillerUpdateChargesMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateChargesMutation = { __typename?: 'Mutation', billerUpdateCharges: Array<{ __typename?: 'BillerCharge', rowId: number, customerId: string, deviceId?: string | null, concept: string, amount: number, chargedAt: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null } | null> };
+export type BillerUpdateChargesMutation = { __typename?: 'Mutation', billerUpdateCharges: Array<{ __typename?: 'BillerCharge', rowId: number, customerId: string, deviceId?: string | null, concept: string, amount: number, chargedAt: string, billedAt?: string | null, billedByBillingRunId?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, billedByBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, reservedPeriod?: string | null, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
 
 export type BillerDeleteChargeByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -10883,7 +10868,7 @@ export type BillerDeleteChargeByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteChargeByIdMutation = { __typename?: 'Mutation', billerDeleteChargeById?: { __typename?: 'BillerCharge', rowId: number, customerId: string, deviceId?: string | null, concept: string, amount: number, chargedAt: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null } | null };
+export type BillerDeleteChargeByIdMutation = { __typename?: 'Mutation', billerDeleteChargeById?: { __typename?: 'BillerCharge', rowId: number, customerId: string, deviceId?: string | null, concept: string, amount: number, chargedAt: string, billedAt?: string | null, billedByBillingRunId?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, billedByBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, reservedPeriod?: string | null, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
 
 export type BillerDeleteChargesMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -10891,9 +10876,9 @@ export type BillerDeleteChargesMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteChargesMutation = { __typename?: 'Mutation', billerDeleteCharges: Array<{ __typename?: 'BillerCharge', rowId: number, customerId: string, deviceId?: string | null, concept: string, amount: number, chargedAt: string, billedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null } | null> };
+export type BillerDeleteChargesMutation = { __typename?: 'Mutation', billerDeleteCharges: Array<{ __typename?: 'BillerCharge', rowId: number, customerId: string, deviceId?: string | null, concept: string, amount: number, chargedAt: string, billedAt?: string | null, billedByBillingRunId?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, billedByBillingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, reservedPeriod?: string | null, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
 
-export type BillerCustomerFieldsFragment = { __typename?: 'BillerCustomer', rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean, createdAt?: string | null, updatedAt?: string | null };
+export type BillerCustomerFieldsFragment = { __typename?: 'BillerCustomer', rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean, createdAt?: string | null, updatedAt?: string | null, billingCycle?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean } | null };
 
 export type BillerPaginateCustomersQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -10909,7 +10894,7 @@ export type BillerGetCustomersQueryVariables = Exact<{
 }>;
 
 
-export type BillerGetCustomersQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type BillerGetCustomersQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean, createdAt?: string | null, updatedAt?: string | null, billingCycle?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean } | null } | null> };
 
 export type BillerFindCustomerByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -10917,7 +10902,7 @@ export type BillerFindCustomerByIdQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindCustomerByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type BillerFindCustomerByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean, createdAt?: string | null, updatedAt?: string | null, billingCycle?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean } | null } | null };
 
 export type BillerFindCustomerQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -10925,14 +10910,14 @@ export type BillerFindCustomerQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindCustomerQuery = { __typename?: 'Query', object?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type BillerFindCustomerQuery = { __typename?: 'Query', object?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean, createdAt?: string | null, updatedAt?: string | null, billingCycle?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean } | null } | null };
 
 export type BillerCreateCustomerMutationVariables = Exact<{
   payload: BillerCreateCustomerInput;
 }>;
 
 
-export type BillerCreateCustomerMutation = { __typename?: 'Mutation', billerCreateCustomer?: { __typename?: 'BillerCustomer', rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type BillerCreateCustomerMutation = { __typename?: 'Mutation', billerCreateCustomer?: { __typename?: 'BillerCustomer', rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean, createdAt?: string | null, updatedAt?: string | null, billingCycle?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean } | null } | null };
 
 export type BillerCreateCustomersMutationVariables = Exact<{
   payload: Array<InputMaybe<BillerCreateCustomerInput>> | InputMaybe<BillerCreateCustomerInput>;
@@ -10947,7 +10932,7 @@ export type BillerUpdateCustomerByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateCustomerByIdMutation = { __typename?: 'Mutation', billerUpdateCustomerById?: { __typename?: 'BillerCustomer', rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type BillerUpdateCustomerByIdMutation = { __typename?: 'Mutation', billerUpdateCustomerById?: { __typename?: 'BillerCustomer', rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean, createdAt?: string | null, updatedAt?: string | null, billingCycle?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean } | null } | null };
 
 export type BillerUpdateCustomersMutationVariables = Exact<{
   payload: BillerUpdateCustomersInput;
@@ -10956,7 +10941,7 @@ export type BillerUpdateCustomersMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateCustomersMutation = { __typename?: 'Mutation', billerUpdateCustomers: Array<{ __typename?: 'BillerCustomer', rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type BillerUpdateCustomersMutation = { __typename?: 'Mutation', billerUpdateCustomers: Array<{ __typename?: 'BillerCustomer', rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean, createdAt?: string | null, updatedAt?: string | null, billingCycle?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean } | null } | null> };
 
 export type BillerDeleteCustomerByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -10964,7 +10949,7 @@ export type BillerDeleteCustomerByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteCustomerByIdMutation = { __typename?: 'Mutation', billerDeleteCustomerById?: { __typename?: 'BillerCustomer', rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type BillerDeleteCustomerByIdMutation = { __typename?: 'Mutation', billerDeleteCustomerById?: { __typename?: 'BillerCustomer', rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean, createdAt?: string | null, updatedAt?: string | null, billingCycle?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean } | null } | null };
 
 export type BillerDeleteCustomersMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -10972,9 +10957,9 @@ export type BillerDeleteCustomersMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteCustomersMutation = { __typename?: 'Mutation', billerDeleteCustomers: Array<{ __typename?: 'BillerCustomer', rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type BillerDeleteCustomersMutation = { __typename?: 'Mutation', billerDeleteCustomers: Array<{ __typename?: 'BillerCustomer', rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean, createdAt?: string | null, updatedAt?: string | null, billingCycle?: { __typename?: 'BillerBillingCycle', id: string, rowId: number, code: string, name: string, isActive: boolean } | null } | null> };
 
-export type BillerDeviceFieldsFragment = { __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null };
+export type BillerDeviceFieldsFragment = { __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null };
 
 export type BillerPaginateDevicesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -10990,7 +10975,7 @@ export type BillerGetDevicesQueryVariables = Exact<{
 }>;
 
 
-export type BillerGetDevicesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerDevice', id: string, rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null> };
+export type BillerGetDevicesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerDevice', id: string, rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null> };
 
 export type BillerFindDeviceByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -10998,7 +10983,7 @@ export type BillerFindDeviceByIdQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindDeviceByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerDevice', id: string, rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null };
+export type BillerFindDeviceByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerDevice', id: string, rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null };
 
 export type BillerFindDeviceQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -11006,14 +10991,14 @@ export type BillerFindDeviceQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindDeviceQuery = { __typename?: 'Query', object?: { __typename?: 'BillerDevice', id: string, rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null };
+export type BillerFindDeviceQuery = { __typename?: 'Query', object?: { __typename?: 'BillerDevice', id: string, rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null };
 
 export type BillerCreateDeviceMutationVariables = Exact<{
   payload: BillerCreateDeviceInput;
 }>;
 
 
-export type BillerCreateDeviceMutation = { __typename?: 'Mutation', billerCreateDevice?: { __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null };
+export type BillerCreateDeviceMutation = { __typename?: 'Mutation', billerCreateDevice?: { __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null };
 
 export type BillerCreateDevicesMutationVariables = Exact<{
   payload: Array<InputMaybe<BillerCreateDeviceInput>> | InputMaybe<BillerCreateDeviceInput>;
@@ -11028,7 +11013,7 @@ export type BillerUpdateDeviceByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateDeviceByIdMutation = { __typename?: 'Mutation', billerUpdateDeviceById?: { __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null };
+export type BillerUpdateDeviceByIdMutation = { __typename?: 'Mutation', billerUpdateDeviceById?: { __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null };
 
 export type BillerUpdateDevicesMutationVariables = Exact<{
   payload: BillerUpdateDevicesInput;
@@ -11037,7 +11022,7 @@ export type BillerUpdateDevicesMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateDevicesMutation = { __typename?: 'Mutation', billerUpdateDevices: Array<{ __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null> };
+export type BillerUpdateDevicesMutation = { __typename?: 'Mutation', billerUpdateDevices: Array<{ __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null> };
 
 export type BillerDeleteDeviceByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -11045,7 +11030,7 @@ export type BillerDeleteDeviceByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteDeviceByIdMutation = { __typename?: 'Mutation', billerDeleteDeviceById?: { __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null };
+export type BillerDeleteDeviceByIdMutation = { __typename?: 'Mutation', billerDeleteDeviceById?: { __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null };
 
 export type BillerDeleteDevicesMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -11053,7 +11038,7 @@ export type BillerDeleteDevicesMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteDevicesMutation = { __typename?: 'Mutation', billerDeleteDevices: Array<{ __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null> };
+export type BillerDeleteDevicesMutation = { __typename?: 'Mutation', billerDeleteDevices: Array<{ __typename?: 'BillerDevice', rowId: number, customerId: string, code: string, tariffId: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, tariff?: { __typename?: 'BillerTariff', id: string, rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean } | null } | null> };
 
 export type BillerInvoiceLineFieldsFragment = { __typename?: 'BillerInvoiceLine', rowId: number, invoiceId: string, concept: string, deviceId?: string | null, deviceCount: number, quantity: number, netAmount: number, taxRate: number, grossAmount: number, sourceRef?: string | null, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, invoice?: { __typename?: 'BillerInvoice', id: string, rowId: number, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null };
 
@@ -11136,7 +11121,9 @@ export type BillerDeleteInvoiceLinesMutationVariables = Exact<{
 
 export type BillerDeleteInvoiceLinesMutation = { __typename?: 'Mutation', billerDeleteInvoiceLines: Array<{ __typename?: 'BillerInvoiceLine', rowId: number, invoiceId: string, concept: string, deviceId?: string | null, deviceCount: number, quantity: number, netAmount: number, taxRate: number, grossAmount: number, sourceRef?: string | null, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, invoice?: { __typename?: 'BillerInvoice', id: string, rowId: number, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean } | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null } | null> };
 
-export type BillerInvoiceFieldsFragment = { __typename?: 'BillerInvoice', rowId: number, billingRunId: string, customerId: string, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean, remittanceId?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, remittance?: { __typename?: 'BillerRemittance', id: string, rowId: number, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string } | null };
+export type BillerInvoiceFieldsFragment = { __typename?: 'BillerInvoice', rowId: number, billingRunId: string, customerId: string, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean, remittanceId?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, remittance?: { __typename?: 'BillerRemittance', id: string, rowId: number, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string } | null };
+
+export type BillerInvoiceLinesFieldsFragment = { __typename?: 'BillerInvoice', lines?: Array<{ __typename?: 'BillerInvoiceLine', id: string, rowId: number, concept: string, deviceCount: number, quantity: number, netAmount: number, taxRate: number, grossAmount: number, sourceRef?: string | null, sort?: number | null, device?: { __typename?: 'BillerDevice', id: string, code: string } | null } | null> | null };
 
 export type BillerPaginateInvoicesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -11152,7 +11139,7 @@ export type BillerGetInvoicesQueryVariables = Exact<{
 }>;
 
 
-export type BillerGetInvoicesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerInvoice', id: string, rowId: number, billingRunId: string, customerId: string, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean, remittanceId?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, remittance?: { __typename?: 'BillerRemittance', id: string, rowId: number, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string } | null } | null> };
+export type BillerGetInvoicesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerInvoice', id: string, rowId: number, billingRunId: string, customerId: string, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean, remittanceId?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, remittance?: { __typename?: 'BillerRemittance', id: string, rowId: number, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string } | null } | null> };
 
 export type BillerFindInvoiceByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -11160,7 +11147,7 @@ export type BillerFindInvoiceByIdQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindInvoiceByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerInvoice', id: string, rowId: number, billingRunId: string, customerId: string, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean, remittanceId?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, remittance?: { __typename?: 'BillerRemittance', id: string, rowId: number, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string } | null } | null };
+export type BillerFindInvoiceByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerInvoice', id: string, rowId: number, billingRunId: string, customerId: string, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean, remittanceId?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, remittance?: { __typename?: 'BillerRemittance', id: string, rowId: number, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string } | null, lines?: Array<{ __typename?: 'BillerInvoiceLine', id: string, rowId: number, concept: string, deviceCount: number, quantity: number, netAmount: number, taxRate: number, grossAmount: number, sourceRef?: string | null, sort?: number | null, device?: { __typename?: 'BillerDevice', id: string, code: string } | null } | null> | null } | null };
 
 export type BillerFindInvoiceQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -11168,14 +11155,14 @@ export type BillerFindInvoiceQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindInvoiceQuery = { __typename?: 'Query', object?: { __typename?: 'BillerInvoice', id: string, rowId: number, billingRunId: string, customerId: string, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean, remittanceId?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, remittance?: { __typename?: 'BillerRemittance', id: string, rowId: number, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string } | null } | null };
+export type BillerFindInvoiceQuery = { __typename?: 'Query', object?: { __typename?: 'BillerInvoice', id: string, rowId: number, billingRunId: string, customerId: string, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean, remittanceId?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, remittance?: { __typename?: 'BillerRemittance', id: string, rowId: number, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string } | null } | null };
 
 export type BillerCreateInvoiceMutationVariables = Exact<{
   payload: BillerCreateInvoiceInput;
 }>;
 
 
-export type BillerCreateInvoiceMutation = { __typename?: 'Mutation', billerCreateInvoice?: { __typename?: 'BillerInvoice', rowId: number, billingRunId: string, customerId: string, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean, remittanceId?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, remittance?: { __typename?: 'BillerRemittance', id: string, rowId: number, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string } | null } | null };
+export type BillerCreateInvoiceMutation = { __typename?: 'Mutation', billerCreateInvoice?: { __typename?: 'BillerInvoice', rowId: number, billingRunId: string, customerId: string, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean, remittanceId?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, remittance?: { __typename?: 'BillerRemittance', id: string, rowId: number, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string } | null } | null };
 
 export type BillerCreateInvoicesMutationVariables = Exact<{
   payload: Array<InputMaybe<BillerCreateInvoiceInput>> | InputMaybe<BillerCreateInvoiceInput>;
@@ -11190,7 +11177,7 @@ export type BillerUpdateInvoiceByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateInvoiceByIdMutation = { __typename?: 'Mutation', billerUpdateInvoiceById?: { __typename?: 'BillerInvoice', rowId: number, billingRunId: string, customerId: string, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean, remittanceId?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, remittance?: { __typename?: 'BillerRemittance', id: string, rowId: number, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string } | null } | null };
+export type BillerUpdateInvoiceByIdMutation = { __typename?: 'Mutation', billerUpdateInvoiceById?: { __typename?: 'BillerInvoice', rowId: number, billingRunId: string, customerId: string, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean, remittanceId?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, remittance?: { __typename?: 'BillerRemittance', id: string, rowId: number, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string } | null } | null };
 
 export type BillerUpdateInvoicesMutationVariables = Exact<{
   payload: BillerUpdateInvoicesInput;
@@ -11199,7 +11186,7 @@ export type BillerUpdateInvoicesMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateInvoicesMutation = { __typename?: 'Mutation', billerUpdateInvoices: Array<{ __typename?: 'BillerInvoice', rowId: number, billingRunId: string, customerId: string, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean, remittanceId?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, remittance?: { __typename?: 'BillerRemittance', id: string, rowId: number, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string } | null } | null> };
+export type BillerUpdateInvoicesMutation = { __typename?: 'Mutation', billerUpdateInvoices: Array<{ __typename?: 'BillerInvoice', rowId: number, billingRunId: string, customerId: string, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean, remittanceId?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, remittance?: { __typename?: 'BillerRemittance', id: string, rowId: number, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string } | null } | null> };
 
 export type BillerDeleteInvoiceByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -11207,7 +11194,7 @@ export type BillerDeleteInvoiceByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteInvoiceByIdMutation = { __typename?: 'Mutation', billerDeleteInvoiceById?: { __typename?: 'BillerInvoice', rowId: number, billingRunId: string, customerId: string, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean, remittanceId?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, remittance?: { __typename?: 'BillerRemittance', id: string, rowId: number, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string } | null } | null };
+export type BillerDeleteInvoiceByIdMutation = { __typename?: 'Mutation', billerDeleteInvoiceById?: { __typename?: 'BillerInvoice', rowId: number, billingRunId: string, customerId: string, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean, remittanceId?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, remittance?: { __typename?: 'BillerRemittance', id: string, rowId: number, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string } | null } | null };
 
 export type BillerDeleteInvoicesMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -11215,9 +11202,9 @@ export type BillerDeleteInvoicesMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteInvoicesMutation = { __typename?: 'Mutation', billerDeleteInvoices: Array<{ __typename?: 'BillerInvoice', rowId: number, billingRunId: string, customerId: string, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean, remittanceId?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, remittance?: { __typename?: 'BillerRemittance', id: string, rowId: number, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string } | null } | null> };
+export type BillerDeleteInvoicesMutation = { __typename?: 'Mutation', billerDeleteInvoices: Array<{ __typename?: 'BillerInvoice', rowId: number, billingRunId: string, customerId: string, period: string, periodStart: string, periodEnd: string, issuedAt: string, dueDate: string, number: string, idempotencyKey: string, netTotal: number, taxTotal: number, grossTotal: number, toRefund: boolean, remittanceId?: string | null, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null, remittance?: { __typename?: 'BillerRemittance', id: string, rowId: number, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string } | null } | null> };
 
-export type BillerRemittanceFieldsFragment = { __typename?: 'BillerRemittance', rowId: number, billingRunId: string, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null };
+export type BillerRemittanceFieldsFragment = { __typename?: 'BillerRemittance', rowId: number, billingRunId: string, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null };
 
 export type BillerPaginateRemittancesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -11233,7 +11220,7 @@ export type BillerGetRemittancesQueryVariables = Exact<{
 }>;
 
 
-export type BillerGetRemittancesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerRemittance', id: string, rowId: number, billingRunId: string, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
+export type BillerGetRemittancesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerRemittance', id: string, rowId: number, billingRunId: string, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
 
 export type BillerFindRemittanceByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -11241,7 +11228,7 @@ export type BillerFindRemittanceByIdQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindRemittanceByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerRemittance', id: string, rowId: number, billingRunId: string, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
+export type BillerFindRemittanceByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerRemittance', id: string, rowId: number, billingRunId: string, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
 
 export type BillerFindRemittanceQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -11249,14 +11236,14 @@ export type BillerFindRemittanceQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindRemittanceQuery = { __typename?: 'Query', object?: { __typename?: 'BillerRemittance', id: string, rowId: number, billingRunId: string, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
+export type BillerFindRemittanceQuery = { __typename?: 'Query', object?: { __typename?: 'BillerRemittance', id: string, rowId: number, billingRunId: string, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
 
 export type BillerCreateRemittanceMutationVariables = Exact<{
   payload: BillerCreateRemittanceInput;
 }>;
 
 
-export type BillerCreateRemittanceMutation = { __typename?: 'Mutation', billerCreateRemittance?: { __typename?: 'BillerRemittance', rowId: number, billingRunId: string, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
+export type BillerCreateRemittanceMutation = { __typename?: 'Mutation', billerCreateRemittance?: { __typename?: 'BillerRemittance', rowId: number, billingRunId: string, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
 
 export type BillerCreateRemittancesMutationVariables = Exact<{
   payload: Array<InputMaybe<BillerCreateRemittanceInput>> | InputMaybe<BillerCreateRemittanceInput>;
@@ -11271,7 +11258,7 @@ export type BillerUpdateRemittanceByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateRemittanceByIdMutation = { __typename?: 'Mutation', billerUpdateRemittanceById?: { __typename?: 'BillerRemittance', rowId: number, billingRunId: string, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
+export type BillerUpdateRemittanceByIdMutation = { __typename?: 'Mutation', billerUpdateRemittanceById?: { __typename?: 'BillerRemittance', rowId: number, billingRunId: string, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
 
 export type BillerUpdateRemittancesMutationVariables = Exact<{
   payload: BillerUpdateRemittancesInput;
@@ -11280,7 +11267,7 @@ export type BillerUpdateRemittancesMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateRemittancesMutation = { __typename?: 'Mutation', billerUpdateRemittances: Array<{ __typename?: 'BillerRemittance', rowId: number, billingRunId: string, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
+export type BillerUpdateRemittancesMutation = { __typename?: 'Mutation', billerUpdateRemittances: Array<{ __typename?: 'BillerRemittance', rowId: number, billingRunId: string, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
 
 export type BillerDeleteRemittanceByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -11288,7 +11275,7 @@ export type BillerDeleteRemittanceByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteRemittanceByIdMutation = { __typename?: 'Mutation', billerDeleteRemittanceById?: { __typename?: 'BillerRemittance', rowId: number, billingRunId: string, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
+export type BillerDeleteRemittanceByIdMutation = { __typename?: 'Mutation', billerDeleteRemittanceById?: { __typename?: 'BillerRemittance', rowId: number, billingRunId: string, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null };
 
 export type BillerDeleteRemittancesMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -11296,9 +11283,9 @@ export type BillerDeleteRemittancesMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteRemittancesMutation = { __typename?: 'Mutation', billerDeleteRemittances: Array<{ __typename?: 'BillerRemittance', rowId: number, billingRunId: string, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, cycle: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
+export type BillerDeleteRemittancesMutation = { __typename?: 'Mutation', billerDeleteRemittances: Array<{ __typename?: 'BillerRemittance', rowId: number, billingRunId: string, period: string, status: BillerRemittanceStatusEnum, isPartial: boolean, invoiceCount: number, totalAmount: number, generatedAt: string, createdAt?: string | null, updatedAt?: string | null, billingRun?: { __typename?: 'BillerBillingRun', id: string, rowId: number, period: string, billingCycleId: string, state: BillerBillingRunStateEnum, customersTotal: number, customersOk: number, customersFailed: number, invoicesCreated: number, parameters: any, failureReason?: string | null, startedAt?: string | null, finishedAt?: string | null, cancelledAt?: string | null } | null } | null> };
 
-export type BillerServiceFieldsFragment = { __typename?: 'BillerService', rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null };
+export type BillerServiceFieldsFragment = { __typename?: 'BillerService', rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null };
 
 export type BillerPaginateServicesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -11314,7 +11301,7 @@ export type BillerGetServicesQueryVariables = Exact<{
 }>;
 
 
-export type BillerGetServicesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerService', id: string, rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null> };
+export type BillerGetServicesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerService', id: string, rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null> };
 
 export type BillerFindServiceByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -11322,7 +11309,7 @@ export type BillerFindServiceByIdQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindServiceByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerService', id: string, rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
+export type BillerFindServiceByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerService', id: string, rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
 
 export type BillerFindServiceQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -11330,14 +11317,14 @@ export type BillerFindServiceQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindServiceQuery = { __typename?: 'Query', object?: { __typename?: 'BillerService', id: string, rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
+export type BillerFindServiceQuery = { __typename?: 'Query', object?: { __typename?: 'BillerService', id: string, rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
 
 export type BillerCreateServiceMutationVariables = Exact<{
   payload: BillerCreateServiceInput;
 }>;
 
 
-export type BillerCreateServiceMutation = { __typename?: 'Mutation', billerCreateService?: { __typename?: 'BillerService', rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
+export type BillerCreateServiceMutation = { __typename?: 'Mutation', billerCreateService?: { __typename?: 'BillerService', rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
 
 export type BillerCreateServicesMutationVariables = Exact<{
   payload: Array<InputMaybe<BillerCreateServiceInput>> | InputMaybe<BillerCreateServiceInput>;
@@ -11352,7 +11339,7 @@ export type BillerUpdateServiceByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateServiceByIdMutation = { __typename?: 'Mutation', billerUpdateServiceById?: { __typename?: 'BillerService', rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
+export type BillerUpdateServiceByIdMutation = { __typename?: 'Mutation', billerUpdateServiceById?: { __typename?: 'BillerService', rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
 
 export type BillerUpdateServicesMutationVariables = Exact<{
   payload: BillerUpdateServicesInput;
@@ -11361,7 +11348,7 @@ export type BillerUpdateServicesMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateServicesMutation = { __typename?: 'Mutation', billerUpdateServices: Array<{ __typename?: 'BillerService', rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null> };
+export type BillerUpdateServicesMutation = { __typename?: 'Mutation', billerUpdateServices: Array<{ __typename?: 'BillerService', rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null> };
 
 export type BillerDeleteServiceByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -11369,7 +11356,7 @@ export type BillerDeleteServiceByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteServiceByIdMutation = { __typename?: 'Mutation', billerDeleteServiceById?: { __typename?: 'BillerService', rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
+export type BillerDeleteServiceByIdMutation = { __typename?: 'Mutation', billerDeleteServiceById?: { __typename?: 'BillerService', rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
 
 export type BillerDeleteServicesMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -11377,7 +11364,7 @@ export type BillerDeleteServicesMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteServicesMutation = { __typename?: 'Mutation', billerDeleteServices: Array<{ __typename?: 'BillerService', rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null> };
+export type BillerDeleteServicesMutation = { __typename?: 'Mutation', billerDeleteServices: Array<{ __typename?: 'BillerService', rowId: number, requestId: string, customerId: string, deviceCode?: string | null, serviceType: BillerServiceServiceTypeEnum, occurredAt: string, amount: number, discountAmount?: number | null, createdAt?: string | null, updatedAt?: string | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null> };
 
 export type BillerTariffFieldsFragment = { __typename?: 'BillerTariff', rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null };
 
@@ -11460,7 +11447,7 @@ export type BillerDeleteTariffsMutationVariables = Exact<{
 
 export type BillerDeleteTariffsMutation = { __typename?: 'Mutation', billerDeleteTariffs: Array<{ __typename?: 'BillerTariff', rowId: number, code: string, name: string, feeAmount: number, feeMode: BillerTariffFeeModeEnum, validFrom: string, validTo?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
 
-export type BillerTransitFieldsFragment = { __typename?: 'BillerTransit', rowId: number, externalId: string, deviceId: string, customerId: string, eventType: BillerTransitEventTypeEnum, businessLine: BillerTransitBusinessLineEnum, occurredAt: string, description?: string | null, baseAmount: number, discountAmount: number, taxRate: number, netAmount: number, grossAmount: number, entry?: string | null, route?: string | null, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null };
+export type BillerTransitFieldsFragment = { __typename?: 'BillerTransit', rowId: number, externalId: string, deviceId: string, customerId: string, eventType: BillerTransitEventTypeEnum, businessLine: BillerTransitBusinessLineEnum, occurredAt: string, description?: string | null, baseAmount: number, discountAmount: number, taxRate: number, netAmount: number, grossAmount: number, entry?: string | null, route?: string | null, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null };
 
 export type BillerPaginateTransitsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -11476,7 +11463,7 @@ export type BillerGetTransitsQueryVariables = Exact<{
 }>;
 
 
-export type BillerGetTransitsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerTransit', id: string, rowId: number, externalId: string, deviceId: string, customerId: string, eventType: BillerTransitEventTypeEnum, businessLine: BillerTransitBusinessLineEnum, occurredAt: string, description?: string | null, baseAmount: number, discountAmount: number, taxRate: number, netAmount: number, grossAmount: number, entry?: string | null, route?: string | null, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null> };
+export type BillerGetTransitsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BillerTransit', id: string, rowId: number, externalId: string, deviceId: string, customerId: string, eventType: BillerTransitEventTypeEnum, businessLine: BillerTransitBusinessLineEnum, occurredAt: string, description?: string | null, baseAmount: number, discountAmount: number, taxRate: number, netAmount: number, grossAmount: number, entry?: string | null, route?: string | null, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null> };
 
 export type BillerFindTransitByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -11484,7 +11471,7 @@ export type BillerFindTransitByIdQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindTransitByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerTransit', id: string, rowId: number, externalId: string, deviceId: string, customerId: string, eventType: BillerTransitEventTypeEnum, businessLine: BillerTransitBusinessLineEnum, occurredAt: string, description?: string | null, baseAmount: number, discountAmount: number, taxRate: number, netAmount: number, grossAmount: number, entry?: string | null, route?: string | null, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
+export type BillerFindTransitByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BillerTransit', id: string, rowId: number, externalId: string, deviceId: string, customerId: string, eventType: BillerTransitEventTypeEnum, businessLine: BillerTransitBusinessLineEnum, occurredAt: string, description?: string | null, baseAmount: number, discountAmount: number, taxRate: number, netAmount: number, grossAmount: number, entry?: string | null, route?: string | null, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
 
 export type BillerFindTransitQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -11492,14 +11479,14 @@ export type BillerFindTransitQueryVariables = Exact<{
 }>;
 
 
-export type BillerFindTransitQuery = { __typename?: 'Query', object?: { __typename?: 'BillerTransit', id: string, rowId: number, externalId: string, deviceId: string, customerId: string, eventType: BillerTransitEventTypeEnum, businessLine: BillerTransitBusinessLineEnum, occurredAt: string, description?: string | null, baseAmount: number, discountAmount: number, taxRate: number, netAmount: number, grossAmount: number, entry?: string | null, route?: string | null, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
+export type BillerFindTransitQuery = { __typename?: 'Query', object?: { __typename?: 'BillerTransit', id: string, rowId: number, externalId: string, deviceId: string, customerId: string, eventType: BillerTransitEventTypeEnum, businessLine: BillerTransitBusinessLineEnum, occurredAt: string, description?: string | null, baseAmount: number, discountAmount: number, taxRate: number, netAmount: number, grossAmount: number, entry?: string | null, route?: string | null, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
 
 export type BillerCreateTransitMutationVariables = Exact<{
   payload: BillerCreateTransitInput;
 }>;
 
 
-export type BillerCreateTransitMutation = { __typename?: 'Mutation', billerCreateTransit?: { __typename?: 'BillerTransit', rowId: number, externalId: string, deviceId: string, customerId: string, eventType: BillerTransitEventTypeEnum, businessLine: BillerTransitBusinessLineEnum, occurredAt: string, description?: string | null, baseAmount: number, discountAmount: number, taxRate: number, netAmount: number, grossAmount: number, entry?: string | null, route?: string | null, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
+export type BillerCreateTransitMutation = { __typename?: 'Mutation', billerCreateTransit?: { __typename?: 'BillerTransit', rowId: number, externalId: string, deviceId: string, customerId: string, eventType: BillerTransitEventTypeEnum, businessLine: BillerTransitBusinessLineEnum, occurredAt: string, description?: string | null, baseAmount: number, discountAmount: number, taxRate: number, netAmount: number, grossAmount: number, entry?: string | null, route?: string | null, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
 
 export type BillerCreateTransitsMutationVariables = Exact<{
   payload: Array<InputMaybe<BillerCreateTransitInput>> | InputMaybe<BillerCreateTransitInput>;
@@ -11514,7 +11501,7 @@ export type BillerUpdateTransitByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateTransitByIdMutation = { __typename?: 'Mutation', billerUpdateTransitById?: { __typename?: 'BillerTransit', rowId: number, externalId: string, deviceId: string, customerId: string, eventType: BillerTransitEventTypeEnum, businessLine: BillerTransitBusinessLineEnum, occurredAt: string, description?: string | null, baseAmount: number, discountAmount: number, taxRate: number, netAmount: number, grossAmount: number, entry?: string | null, route?: string | null, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
+export type BillerUpdateTransitByIdMutation = { __typename?: 'Mutation', billerUpdateTransitById?: { __typename?: 'BillerTransit', rowId: number, externalId: string, deviceId: string, customerId: string, eventType: BillerTransitEventTypeEnum, businessLine: BillerTransitBusinessLineEnum, occurredAt: string, description?: string | null, baseAmount: number, discountAmount: number, taxRate: number, netAmount: number, grossAmount: number, entry?: string | null, route?: string | null, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
 
 export type BillerUpdateTransitsMutationVariables = Exact<{
   payload: BillerUpdateTransitsInput;
@@ -11523,7 +11510,7 @@ export type BillerUpdateTransitsMutationVariables = Exact<{
 }>;
 
 
-export type BillerUpdateTransitsMutation = { __typename?: 'Mutation', billerUpdateTransits: Array<{ __typename?: 'BillerTransit', rowId: number, externalId: string, deviceId: string, customerId: string, eventType: BillerTransitEventTypeEnum, businessLine: BillerTransitBusinessLineEnum, occurredAt: string, description?: string | null, baseAmount: number, discountAmount: number, taxRate: number, netAmount: number, grossAmount: number, entry?: string | null, route?: string | null, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null> };
+export type BillerUpdateTransitsMutation = { __typename?: 'Mutation', billerUpdateTransits: Array<{ __typename?: 'BillerTransit', rowId: number, externalId: string, deviceId: string, customerId: string, eventType: BillerTransitEventTypeEnum, businessLine: BillerTransitBusinessLineEnum, occurredAt: string, description?: string | null, baseAmount: number, discountAmount: number, taxRate: number, netAmount: number, grossAmount: number, entry?: string | null, route?: string | null, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null> };
 
 export type BillerDeleteTransitByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -11531,7 +11518,7 @@ export type BillerDeleteTransitByIdMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteTransitByIdMutation = { __typename?: 'Mutation', billerDeleteTransitById?: { __typename?: 'BillerTransit', rowId: number, externalId: string, deviceId: string, customerId: string, eventType: BillerTransitEventTypeEnum, businessLine: BillerTransitBusinessLineEnum, occurredAt: string, description?: string | null, baseAmount: number, discountAmount: number, taxRate: number, netAmount: number, grossAmount: number, entry?: string | null, route?: string | null, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
+export type BillerDeleteTransitByIdMutation = { __typename?: 'Mutation', billerDeleteTransitById?: { __typename?: 'BillerTransit', rowId: number, externalId: string, deviceId: string, customerId: string, eventType: BillerTransitEventTypeEnum, businessLine: BillerTransitBusinessLineEnum, occurredAt: string, description?: string | null, baseAmount: number, discountAmount: number, taxRate: number, netAmount: number, grossAmount: number, entry?: string | null, route?: string | null, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null };
 
 export type BillerDeleteTransitsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -11539,7 +11526,7 @@ export type BillerDeleteTransitsMutationVariables = Exact<{
 }>;
 
 
-export type BillerDeleteTransitsMutation = { __typename?: 'Mutation', billerDeleteTransits: Array<{ __typename?: 'BillerTransit', rowId: number, externalId: string, deviceId: string, customerId: string, eventType: BillerTransitEventTypeEnum, businessLine: BillerTransitBusinessLineEnum, occurredAt: string, description?: string | null, baseAmount: number, discountAmount: number, taxRate: number, netAmount: number, grossAmount: number, entry?: string | null, route?: string | null, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycle?: string | null, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null> };
+export type BillerDeleteTransitsMutation = { __typename?: 'Mutation', billerDeleteTransits: Array<{ __typename?: 'BillerTransit', rowId: number, externalId: string, deviceId: string, customerId: string, eventType: BillerTransitEventTypeEnum, businessLine: BillerTransitBusinessLineEnum, occurredAt: string, description?: string | null, baseAmount: number, discountAmount: number, taxRate: number, netAmount: number, grossAmount: number, entry?: string | null, route?: string | null, createdAt?: string | null, updatedAt?: string | null, device?: { __typename?: 'BillerDevice', id: string, rowId: number, code: string, feeMode: BillerDeviceFeeModeEnum, serialNumber?: string | null, licensePlate?: string | null, status: BillerDeviceStatusEnum, deliveredAt: string, deregisteredAt?: string | null, payPerUseFrom?: string | null, payPerUseTo?: string | null } | null, customer?: { __typename?: 'BillerCustomer', id: string, rowId: number, code: string, name: string, surname: string, taxId?: string | null, address?: string | null, postalCode?: string | null, city?: string | null, country?: string | null, iban?: string | null, billingCycleId: string, status: BillerCustomerStatusEnum, registeredAt?: string | null, deregisteredAt?: string | null, email?: string | null, isBillingFailureSimulated: boolean } | null } | null> };
 
 export type BusinessPartnerPortalBusinessPartnerFieldsFragment = { __typename?: 'BusinessPartnerPortalBusinessPartner', tenantId: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null };
 

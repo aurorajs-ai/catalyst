@@ -60,6 +60,7 @@ export class ProductionPlanningCreateProductionOrderPositionEventHandler {
   @ApplySchema({
     schema: ProductionPlanningProductionOrderPositionEventFieldSchema,
     payloadIndex: 1,
+    operation: 'create',
   })
   async main(
     accountId: string,

@@ -22,7 +22,8 @@ export const billerBillingRunTable = pgTable(
     id: uuid('id').primaryKey(),
     rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     period: char('period', { length: 6 }).notNull(),
-    cycle: varchar('cycle', { length: 8 }).notNull(),
+    billingCycleId: uuid('billing_cycle_id').notNull(),
+    reservedPeriod: char('reserved_period', { length: 6 }),
     state: varchar('state').notNull().default('CREATED'),
     launchedByAccountId: uuid('launched_by_account_id').notNull(),
     customersTotal: integer('customers_total').notNull().default(0),
@@ -41,6 +42,11 @@ export const billerBillingRunTable = pgTable(
   (table) => [
     uniqueIndex('biller_billing_run_row_id').on(table.rowId),
     index('biller_billing_run_period').on(table.period),
+    index('biller_billing_run_billing_cycle_id').on(table.billingCycleId),
+    uniqueIndex('biller_billing_run_reserved_period_billing_cycle_id').on(
+      table.reservedPeriod,
+      table.billingCycleId,
+    ),
     index('biller_billing_run_state').on(table.state),
     index('biller_billing_run_launched_by_account_id').on(table.launchedByAccountId),
   ],

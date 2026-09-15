@@ -60,6 +60,12 @@ persistencia al Aurora Query DSL.
   `devDependencies`. Permanecen `pg` y `drizzle-orm` (pineado en
   `1.0.0-rc.4`; no existe GA `1.0.0` estable — re-chequeado en release, el
   `latest` de npm sigue siendo `0.45.2`, RQB v1, no viable).
+- **Alias `readonly` de `FieldSchemaScalar` eliminado.** `readOnly` es ahora
+  la única grafía que el runtime lee: `sanitizeRecord` ya no resuelve el
+  alias ni advierte sobre su uso. Un consumidor que arrastre la clave antigua
+  en un `*.field-schema.ts` generado o vendorizado debe regenerarlo — el
+  loader YAML del CLI sigue aceptando y normalizando `readonly:` a
+  `readOnly` al emitir el fichero, así que una regeneración basta.
 
 ## Fixes / hardening (motor Drizzle)
 

@@ -2,8 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/biller
  * #region AI customizations
- * The master-data screens (customer, tariff, device) hang from a `Master`
- * grouping node instead of the flat generated list, mirroring production-planning.
+ * The master-data screens (customer, billing cycle, tariff, device) hang from
+ * a `Master` grouping node instead of the flat generated list, mirroring
+ * production-planning.
  * `Services` is deliberately NOT inside that node: it stays at the top level,
  * right after `Transits`.
  * The node routes nowhere: `url` only feeds the sidebar's active-branch matching.
@@ -13,10 +14,18 @@
  * the errors panel for the errors, resolved ones included. The raw cross-run
  * lists only confused the PoC. Their routes and screens are untouched —
  * reachable by URL, just not from the menu.
- * Gotcha: `catalyst generate` over either module appends the entry again, because
- * `CodeWriter.generateFrontNavigation` adds any child whose `url` it cannot find
- * at any depth. Delete it again, or mark this file with the `// ignored file`
- * sentinel to opt the whole file out of the generator's patches.
+ *
+ * `InvoiceLines` has no entry either (T-98), for the same reason: a line means
+ * nothing outside the invoice it belongs to — there is no independent context
+ * to browse a cross-invoice list of lines in. The invoice's own detail now
+ * embeds them (`au-invoice-lines`), read-only, right below the invoice header.
+ * The module's route and screen are untouched — reachable by URL, just not
+ * from the menu — because the write path over the API stays open even though
+ * the UI control for it is retired.
+ * Gotcha: `catalyst generate` over any of these three modules appends the entry
+ * again, because `CodeWriter.generateFrontNavigation` adds any child whose `url`
+ * it cannot find at any depth. Delete it again, or mark this file with the
+ * `// ignored file` sentinel to opt the whole file out of the generator's patches.
  * #endregion
  */
 import type { NavItem } from '../../layout/sidebar/types';
@@ -58,25 +67,11 @@ export const billerNavigation: NavItem[] = [
         permission: 'biller.billingRun.access',
       },
       {
-        title: 'BillingPeriods',
-        translation: 'navigation.BillingPeriods',
-        url: '/biller/billing-period',
-        icon: 'lucideCalendarCheck',
-        permission: 'biller.billingPeriod.access',
-      },
-      {
         title: 'Invoices',
         translation: 'navigation.Invoices',
         url: '/biller/invoice',
         icon: 'lucideFileText',
         permission: 'biller.invoice.access',
-      },
-      {
-        title: 'InvoiceLines',
-        translation: 'navigation.InvoiceLines',
-        url: '/biller/invoice-line',
-        icon: 'lucideList',
-        permission: 'biller.invoiceLine.access',
       },
       {
         title: 'Remittances',
@@ -98,6 +93,13 @@ export const billerNavigation: NavItem[] = [
             url: '/biller/customer',
             icon: 'lucideUsers',
             permission: 'biller.customer.access',
+          },
+          {
+            title: 'BillingCycles',
+            translation: 'navigation.BillingCycles',
+            url: '/biller/billing-cycle',
+            icon: 'lucideUsersRound',
+            permission: 'biller.billingCycle.access',
           },
           {
             title: 'Tariffs',

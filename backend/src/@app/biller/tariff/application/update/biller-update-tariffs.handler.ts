@@ -19,7 +19,7 @@ export class BillerUpdateTariffsHandler {
   ) {}
 
   @EmitEvent('biller.tariff.updated')
-  @ApplySchema(BillerTariffFieldSchema)
+  @ApplySchema({ schema: BillerTariffFieldSchema, operation: 'update' })
   async main(
     payload: BillerUpdateTariffsInput,
     queryStatement?: QueryStatement,

@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/customer.aurora.yaml
  */
+import { BillerBillingCycleFieldSchema } from '@app/biller/billing-cycle/domain';
 import { BillerChargeFieldSchema } from '@app/biller/charge/domain';
 import { BillerDeviceFieldSchema } from '@app/biller/device/domain';
 import { BillerServiceFieldSchema } from '@app/biller/service/domain';
@@ -77,10 +78,16 @@ export const BillerCustomerFieldSchema: FieldSchema[] = [
     maxLength: 36,
   },
   {
+    name: 'billingCycleId',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+  },
+  {
     name: 'billingCycle',
-    type: 'varchar',
-    nullable: true,
-    maxLength: 8,
+    type: 'relation',
+    cardinality: 'one',
+    target: () => BillerBillingCycleFieldSchema,
   },
   {
     name: 'status',

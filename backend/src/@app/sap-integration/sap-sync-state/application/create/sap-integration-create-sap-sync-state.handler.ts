@@ -19,7 +19,7 @@ export class SapIntegrationCreateSapSyncStateHandler {
   ) {}
 
   @EmitEvent('sapIntegration.sapSyncState.created')
-  @ApplySchema(SapIntegrationSapSyncStateFieldSchema)
+  @ApplySchema({ schema: SapIntegrationSapSyncStateFieldSchema, operation: 'create' })
   async main(
     payload: SapIntegrationCreateSapSyncStateInput,
     handlerMeta?: HandlerMeta,

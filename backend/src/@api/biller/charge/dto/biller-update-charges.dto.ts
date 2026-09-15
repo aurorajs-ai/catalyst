@@ -47,4 +47,11 @@ export class BillerUpdateChargesDto {
       'Date the operator assigns the charge to. This is what decides which billing period picks the charge up, regardless of when the row was created.',
   })
   chargedAt?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Null while the charge is pending, set once a billing run has taken it into an invoice. Read-only: the property is absent from create/update inputs and a payload carrying it is rejected, naming the field — only the backend may set it going forward.',
+  })
+  billedAt?: string;
 }

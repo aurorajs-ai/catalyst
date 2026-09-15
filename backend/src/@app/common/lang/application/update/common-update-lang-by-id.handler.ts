@@ -19,7 +19,7 @@ export class CommonUpdateLangByIdHandler {
   ) {}
 
   @EmitEvent('common.lang.updated')
-  @ApplySchema(CommonLangFieldSchema)
+  @ApplySchema({ schema: CommonLangFieldSchema, operation: 'update' })
   async main(
     payload: CommonUpdateLangByIdInput,
     constraint?: QueryStatement,

@@ -77,7 +77,7 @@ la escritura por API sigue abierta).
 Escritura (update):
   payload.twoFactorAuthenticationSecret (raw)
     │
-    ▼ @ApplySchema(IamUserFieldSchema)
+    ▼ @ApplySchema({ schema: IamUserFieldSchema, operation: 'update' })
     │  → secret type handler: validate (varchar-espejo), SIN sanitize
     ▼
   iam_user.two_factor_authentication_secret = valor VERBATIM  (BD)

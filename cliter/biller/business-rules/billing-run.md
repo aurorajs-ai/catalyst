@@ -6,7 +6,7 @@ aggregates:
   - biller/billing-period
   - biller/billing-run-error
   - biller/billing-run-stage
-last_updated: 2026-09-05
+last_updated: 2026-09-15
 keywords:
   - ejecución de facturación
   - billing run
@@ -19,7 +19,6 @@ keywords:
   - frozen parameters
 paths:
   - cliter/biller/billing-run.aurora.yaml
-  - cliter/biller/billing-period.aurora.yaml
   - backend/src/@app/biller/billing-run/application/launch-billing-run/biller-launch-billing-run-billing-run.handler.ts
   - backend/src/@app/biller/billing-run/application/retry-billing-run-customer/biller-retry-billing-run-customer-billing-run.handler.ts
   - backend/src/@app/biller/billing-run/application/cancel-billing-run/biller-cancel-billing-run-billing-run.handler.ts
@@ -71,7 +70,7 @@ paths:
 
 | Campo      | Valor                                                                            |
 | ---------- | -------------------------------------------------------------------------------- |
-| Estado     | `active`                                                                         |
+| Estado     | `derogated`                                                                         |
 | Severidad  | `blocking`                                                                       |
 | Origen     | `openspec/changes/archive/2026-09-05-add-biller-billing-run-pipeline/proposal.md` |
 | Trigger en | biller/billing-run (lanzar, fallar, anular)                                      |
@@ -113,9 +112,9 @@ una transaccion: billing-run (CREATED) + billing-period (billedAt = null)
 
 ### Implementa
 
-- `cliter/biller/billing-period.aurora.yaml:26-31` — `period` con `index: unique`: la descripción
+- cliter/biller/billing-period.aurora.yaml (eliminado) — `period` con `index: unique`: la descripción
   del propio campo declara que ese índice **es** el control de concurrencia del caso 4.
-- `backend/src/@app/biller/billing-period/infrastructure/drizzle/biller-drizzle-billing-period.schema.ts:21` —
+- backend/src/@app/biller/billing-period/infrastructure/drizzle/biller-drizzle-billing-period.schema.ts (eliminado) —
   el índice único `biller_billing_period_period` que materializa lo anterior en base de datos.
 - `backend/src/@app/biller/billing-run/application/launch-billing-run/biller-launch-billing-run-billing-run.handler.ts:54-57` —
   lectura previa del registro de periodo.
@@ -158,11 +157,16 @@ verificado es el mecanismo del que depende — el índice único existe en el es
 
 ---
 
+### Derogación
+
+Derogada el 2026-09-15 a partir del cambio archivado `openspec/changes/archive/2026-09-15-add-biller-billing-cycle-master/`. La regla se conserva como entrada histórica; su identificador no se reutiliza. Reemplazada por **BR-BILLER-028**.
+Razón breve: la unidad de la ejecución vigente pasa del periodo a la pareja de periodo y ciclo, y la reserva deja de ser una fila de un registro para vivir en la propia ejecución.
+
 ## BR-BILLER-010 — Un periodo ya facturado no se reprocesa; hay que borrarlo primero
 
 | Campo     | Valor                                                                            |
 | --------- | -------------------------------------------------------------------------------- |
-| Estado    | `active`                                                                         |
+| Estado    | `derogated`                                                                         |
 | Severidad | `blocking`                                                                       |
 | Origen    | `openspec/changes/archive/2026-09-05-add-biller-billing-run-pipeline/proposal.md` |
 
@@ -203,7 +207,7 @@ volver a facturar ese mes es anularlo primero.
 - `backend/src/@app/biller/billing-run/application/workers/biller-sync-worker.ts:86-95` — la
   comprobación `alreadyBilled` del trabajo `sync`: falla la ejecución con la razón registrada y no
   encola la etapa `cycle` (caso 5).
-- `cliter/biller/billing-period.aurora.yaml:44-47` — `billedAt`: nulo mientras la ejecución está en
+- cliter/biller/billing-period.aurora.yaml (eliminado) — `billedAt`: nulo mientras la ejecución está en
   curso, sellado cuando termina; un lanzamiento contra un periodo con `billedAt` se rechaza.
 
 ### Tests
@@ -223,6 +227,11 @@ volver a facturar ese mes es anularlo primero.
 - **BR-BILLER-018** — el borrado que devuelve el periodo a facturable.
 
 ---
+
+### Derogación
+
+Derogada el 2026-09-15 a partir del cambio archivado `openspec/changes/archive/2026-09-15-add-biller-billing-cycle-master/`. La regla se conserva como entrada histórica; su identificador no se reutiliza. Reemplazada por **BR-BILLER-029**.
+Razón breve: el rechazo por facturación ya hecha pasa a acotarse a la pareja de periodo y ciclo.
 
 ## BR-BILLER-011 — El fallo de un cliente no invalida el mes; el reintento reutiliza el mismo identificador de ejecución
 
@@ -478,7 +487,7 @@ cosas leen `error.customer` — y la regla se incumple en silencio, sin error y 
 
 | Campo     | Valor                                                                              |
 | --------- | ---------------------------------------------------------------------------------- |
-| Estado    | `active`                                                                           |
+| Estado    | `derogated`                                                                           |
 | Severidad | `blocking`                                                                         |
 | Origen    | `openspec/changes/archive/2026-09-07-add-biller-billing-control-panel/proposal.md` |
 
@@ -539,3 +548,282 @@ historial conserva todos los intentos anulados y eso anularía una ejecución qu
   periodos resuelva a una sola ejecución, y por tanto la que hace innecesaria cualquier heurística.
 - **BR-BILLER-018** — el borrado del mes devuelve los cargos consumidos a pendiente. La reversión es
   del backend; esta regla solo gobierna la confirmación que la precede.
+
+### Derogación
+
+Derogada el 2026-09-15 a partir del cambio archivado `openspec/changes/archive/2026-09-15-add-biller-billing-cycle-master/`. La regla se conserva como entrada histórica; su identificador no se reutiliza. Reemplazada por **BR-BILLER-030**.
+Razón breve: la confirmación de borrado debe nombrar también el ciclo.
+
+---
+
+## BR-BILLER-028 — Una ejecución vigente por pareja de periodo y ciclo: la reserva vive en la propia ejecución y se libera vaciándola
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | `openspec/changes/archive/2026-09-15-add-biller-billing-cycle-master/proposal.md` |
+
+### Enunciado
+
+Una pareja de periodo y ciclo tiene como mucho una ejecución vigente. La reserva vive en la propia
+ejecución, en una columna vaciable (`reservedPeriod`) cuyo par con el ciclo (`billingCycleId`) lleva
+un índice único compuesto; se toma al lanzar y se libera al fallar o al anular. Ciclos distintos del
+mismo periodo son independientes: uno reservado no bloquea el lanzamiento de otro.
+
+### Diagrama de cascada
+
+```
+lanzar(periodo, ciclo)
+  |
+  +--> el ciclo no existe o esta inactivo --> se rechaza (ver BR-BILLER-031)
+  |
+  v  ciclo valido
+  hay un run que reserva (periodo, ciclo)?
+  |
+  +--> si, estado no terminal      --> se rechaza "ya en curso"; no se crea segundo run
+  +--> si, COMPLETED(_WITH_ERRORS) --> se rechaza "ya facturada" (ver BR-BILLER-029)
+  |
+  v  no hay reserva (pareja libre)
+  una transaccion: crea el run (CREATED) con reservedPeriod = periodo
+  |
+  +--> el run COMPLETA (o COMPLETED_WITH_ERRORS) --> reservedPeriod se conserva
+  +--> el run FALLA                              --> reservedPeriod se vacia (failRun)
+  +--> se ANULA el run (BR-BILLER-030)           --> reservedPeriod se vacia (solo ese run)
+```
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | La pareja (periodo, ciclo) está libre: ningún run la reserva | Se crea la ejecución en `CREATED`, con `reservedPeriod` igual al periodo, en la **misma transacción** que la ejecución, y se encola el trabajo `sync` |
+| 2 | La pareja está reservada por un run en estado no terminal (`CREATED`, `VALIDATING`, `IN_PROGRESS`) | Se rechaza con un conflicto que nombra el periodo, el ciclo y el run en curso; no se crea una segunda ejecución |
+| 3 | La pareja está reservada por un run `COMPLETED` o `COMPLETED_WITH_ERRORS` | Se rechaza como "ya facturada" (ver BR-BILLER-029); el `reservedPeriod` del run que la sostiene no se toca |
+| 4 | Dos lanzamientos simultáneos sobre la misma pareja libre | Solo uno crea la ejecución; el otro choca contra el índice único compuesto `(reservedPeriod, billingCycleId)` y su error se traduce al mismo conflicto "ya en curso" que el caso 2 |
+| 5 | Otro ciclo del mismo periodo, con el primero todavía reservado o ya facturado | Se acepta: la reserva es por PAREJA, así que un ciclo reservado no bloquea a otro ciclo del mismo periodo |
+| 6 | La ejecución alcanza `FAILED` | `reservedPeriod` se vacía en la MISMA escritura que sella `FAILED`; una nueva ejecución para la misma pareja se acepta |
+| 7 | La ejecución alcanza `COMPLETED` o `COMPLETED_WITH_ERRORS` | `reservedPeriod` se CONSERVA; es lo único que hace que la pareja lea como "ya facturada" — ya no existe un registro aparte que lo marque |
+| 8 | Se anula el run (ver BR-BILLER-030) | `reservedPeriod` se vacía dentro de la transacción de anulación, y SOLO en el run anulado; la reserva de un ciclo hermano del mismo periodo no se toca |
+| 9 | El histórico de una pareja guarda un run fallido, uno anulado y uno vigente | Los tres son legibles; solo el vigente lleva `reservedPeriod` relleno, y los dos liberados coexisten sin colisionar entre sí gracias a `NULLS DISTINCT` |
+
+### Implementa
+
+- `cliter/biller/billing-run.aurora.yaml:44-53` — el campo `reservedPeriod` (nullable, `char(6)`) y su
+  `indexFields: [reservedPeriod, billingCycleId]`, cuya descripción declara el invariante y exige
+  mantener `NULLS DISTINCT`.
+- `backend/src/@app/biller/billing-run/infrastructure/drizzle/biller-drizzle-billing-run.schema.ts:46-49` —
+  `uniqueIndex('biller_billing_run_reserved_period_billing_cycle_id')`, el índice compuesto que
+  materializa el invariante en base de datos (caso 4).
+- `backend/src/@app/biller/billing-run/application/launch-billing-run/biller-launch-billing-run-billing-run.handler.ts:97-116` —
+  la lectura previa que resuelve la pareja al run que la reserva y distingue "en curso" de un run
+  terminal (casos 2 y 3).
+- `.../biller-launch-billing-run-billing-run.handler.ts:118-144` — la transacción única que crea la
+  ejecución con `reservedPeriod = payload.period` (caso 1).
+- `.../biller-launch-billing-run-billing-run.handler.ts:37-51,145-155` — la constante del nombre del
+  índice y `isReservationIndexViolation`: traducen la violación de la base de datos al mismo
+  conflicto "en curso" que la lectura previa (caso 4).
+- `backend/src/@app/biller/billing-run/shared/services/biller-billing-run-rollup.service.ts:91-109` —
+  `failRun`: vacía `reservedPeriod` en la misma escritura que sella `FAILED` (caso 6).
+- `.../biller-billing-run-rollup.service.ts:51-89` — `finalizeIfFullyClosed`: no toca `reservedPeriod`
+  al mover el run a `COMPLETED`/`COMPLETED_WITH_ERRORS` (caso 7).
+- `backend/src/@app/biller/billing-run/application/cancel-billing-run/biller-cancel-billing-run-billing-run.handler.ts:148-157` —
+  vacía `reservedPeriod` SOLO del run anulado (caso 8).
+
+### Tests
+
+- `backend/src/@app/biller/billing-run/application/launch-billing-run/biller-launch-billing-run-billing-run.handler.spec.ts:130` —
+  `'creates the run and writes reservedPeriod in ONE transaction and enqueues the sync job, for a free pair'`.
+- `...handler.spec.ts:154` —
+  `'refuses the same pair while the reserving run is in a non-terminal state, and creates nothing'`.
+- `...handler.spec.ts:244` — `'accepts a sibling cycle of the same period while the first cycle is still in progress'`.
+- `...handler.spec.ts:296` — `'accepts a released pair again once the prior run no longer holds the reservation'`.
+- `...handler.spec.ts:349` —
+  `'turns a unique-violation on the reservation index into the same in-progress conflict as the read-based refusal'`.
+- `backend/src/@app/biller/billing-run/shared/services/biller-billing-run-rollup.service.spec.ts:99` —
+  `'leaves the run's own reservedPeriod untouched when it reaches COMPLETED — the reservation IS the "already billed" mark'`.
+- `.../biller-billing-run-rollup.service.spec.ts:164` —
+  `'moves the run to FAILED with the given reason and empties its own reservedPeriod, in the same write'`.
+- `backend/src/@app/biller/billing-run/application/cancel-billing-run/biller-cancel-billing-run-billing-run.handler.spec.ts:101` —
+  `"releases only the cancelled run's own reservation; a sibling cycle of the same period survives"`.
+- `backend/test/acceptance/biller/biller-billing-run-reservation-index.e2e-spec.ts:101` —
+  `'lets exactly one of two concurrent inserts for the same free period+cycle succeed'` (caso 4, contra
+  el índice REAL de Postgres, no un repositorio simulado).
+- `.../biller-billing-run-reservation-index.e2e-spec.ts:137` —
+  `'lets two RELEASED runs of the same period+cycle coexist — NULLS DISTINCT (D3)'` (caso 9).
+
+### Reglas relacionadas
+
+- **BR-BILLER-009** (derogated) — regla que esta sucede: la unidad de reserva pasa del periodo a la
+  pareja periodo + ciclo, y el mecanismo pasa de una fila de registro aparte a una columna de la
+  propia ejecución.
+- **BR-BILLER-029** — el caso 3 de esta regla ("ya facturada") es su enunciado, desarrollado.
+- **BR-BILLER-030** — el borrado que vacía la reserva de un run concreto.
+- **BR-BILLER-031** — la validación de existencia y actividad del ciclo, previa a esta reserva.
+
+---
+
+## BR-BILLER-029 — Una pareja de periodo y ciclo ya facturada no se reprocesa; hay que borrar esa facturación primero
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | `openspec/changes/archive/2026-09-15-add-biller-billing-cycle-master/proposal.md` |
+
+### Enunciado
+
+Una pareja de periodo y ciclo ya facturada no se reprocesa: hay que borrar esa facturación primero.
+El rechazo distingue «en curso» de «ya facturada» por el estado de la ejecución que reserva la
+pareja — ya no hay una columna `billedAt` separada que lo marque —, y no alcanza a los ciclos
+hermanos del mismo periodo.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | Lanzar una pareja cuyo run reservante alcanzó `COMPLETED` | Rechazo con `Period "..." and cycle "..." are already billed; delete the billing run before relaunching.`; no se crea ejecución ni se encola nada |
+| 2 | Lanzar una pareja cuyo run reservante alcanzó `COMPLETED_WITH_ERRORS` | El mismo rechazo. Una pareja completada con errores está facturada para los clientes que sí salieron; se completa reintentando cliente a cliente (BR-BILLER-011), nunca refacturando la pareja entera |
+| 3 | Lanzar una pareja cuyo run reservante está en estado no terminal (`CREATED`/`VALIDATING`/`IN_PROGRESS`) | Rechazo DISTINTO: "ya en curso" (ver BR-BILLER-028), no "ya facturada" |
+| 4 | Lanzar una pareja cuyo run reservante alcanzó `FAILED` o cuyo único run fue anulado | Se acepta: ni `failRun` ni la anulación dejan `reservedPeriod` relleno, así que la pareja está libre |
+| 5 | Lanzar el ciclo hermano de un periodo cuya otra pareja SÍ está facturada | Se acepta: el rechazo se lee del run que reserva ESA pareja, nunca del periodo entero |
+
+### Implementa
+
+- `backend/src/@app/biller/billing-run/application/launch-billing-run/biller-launch-billing-run-billing-run.handler.ts:29-35` —
+  `ALREADY_BILLED_STATES`, con el comentario que explica por qué `FAILED` y `CANCELLED` nunca llegan a
+  esta rama: ambos vacían su propio `reservedPeriod` al entrar.
+- `.../biller-launch-billing-run-billing-run.handler.ts:107-116` — la rama que, con un run reservante
+  encontrado, distingue el mensaje "ya facturada" (`ALREADY_BILLED_STATES`) del mensaje "en curso"
+  (casos 1, 2, 3).
+- `.../biller-launch-billing-run-billing-run.handler.ts:157` — el encolado del trabajo `sync` ocurre
+  **después** de las dos negativas, de modo que un rechazo no encola nada.
+
+### Tests
+
+- `backend/src/@app/biller/billing-run/application/launch-billing-run/biller-launch-billing-run-billing-run.handler.spec.ts:174` —
+  `'refuses the same pair when the reserving run reached COMPLETED, with a DIFFERENT message than the in-progress refusal'`.
+- `...handler.spec.ts:225` —
+  `'refuses the same pair when the reserving run reached COMPLETED_WITH_ERRORS too, for the same reason as COMPLETED'`.
+- `...handler.spec.ts:270` — `'accepts a sibling cycle of the same period even after the first cycle is already billed'`.
+- `...handler.spec.ts:296` — `'accepts a released pair again once the prior run no longer holds the reservation'`.
+
+### Reglas relacionadas
+
+- **BR-BILLER-010** (derogated) — regla que esta sucede: el rechazo "ya facturada" pasa de leerse de
+  `billedAt` en el registro de periodos a leerse del estado del run que reserva la pareja.
+- **BR-BILLER-028** — el caso 3 de esta regla ("ya en curso") es el que aquella regla gobierna en detalle.
+- **BR-BILLER-011** — la alternativa correcta a refacturar una pareja completada con errores: reintentar
+  el cliente concreto.
+- **BR-BILLER-030** — el borrado que libera la pareja para volver a lanzarla.
+
+---
+
+## BR-BILLER-030 — Borrar la facturación exige una confirmación explícita que nombre el periodo y el ciclo
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | `openspec/changes/archive/2026-09-15-add-biller-billing-cycle-master/proposal.md` |
+
+### Enunciado
+
+Borrar una facturación exige confirmación explícita que nombre el periodo Y el ciclo, y advierta de
+que el borrado es físico e irreversible. La pareja se resuelve por la ejecución que la reserva, nunca
+adivinando entre el histórico.
+
+### Diagrama de cascada
+
+```
+operador pide borrar (periodo, ciclo)
+  |
+  v
+control.findReservingRun(periodo, ciclo) --> lee billing-run por (reservedPeriod, billingCycle.code)
+  |
+  +--> ningun run reservante --> aviso "nada que borrar"; NINGUNA mutacion, dialogo no se abre
+  |
+  v  hay un run reservante
+resolveRunToCancel(run) --> runId (decision pura, sin heuristica de "el mas reciente")
+  |
+  v  dialogo: nombra periodo Y ciclo, "fisico e irreversible"
+  |
+  +--> descartar --> cero operaciones
+  |
+  v  confirmar
+mutation cancelBillingRunBillingRun(runId)
+  |
+  v  BillerCancelBillingRunBillingRunHandler (una transaccion, BR-BILLER-018)
+  invoice-line (por invoiceId) --> invoice (por billingRunId) --> remittance (por billingRunId)
+  --> charge: billedAt/billedByBillingRunId = null (por runId, y por cliente+periodo sin referencia)
+  --> billing-run: state = CANCELLED, reservedPeriod = null   (SOLO este run — BR-BILLER-028)
+```
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --------- | --------- |
+| 1 | El periodo y ciclo tienen un run que sostiene la reserva, y el operador confirma | Se anula ese run: queda `CANCELLED` en el historial, `reservedPeriod` se vacía y la pareja vuelve a ser facturable |
+| 2 | El periodo y ciclo tienen un run reservante, y el operador descarta el diálogo | Cero operaciones enviadas; el run queda intacto |
+| 3 | El periodo y ciclo nunca se facturaron (ningún run los reserva) | El diálogo NO se abre; se avisa de que no hay nada que borrar para esa pareja y no se envía ninguna mutación |
+| 4 | El periodo tiene un run anulado en su historial para ese ciclo, y ningún otro run lo reserva | Se trata igual que el caso 3: sin run reservante no hay nada que borrar — un intento anulado del histórico nunca se ofrece como candidato |
+| 5 | El periodo está facturado para OTRO ciclo (`C02`) mientras se pide borrar `C01` | La confirmación nombra solo `C01`; confirmarla deja intacta la facturación de `C02` |
+| 6 | El operador confirma sin ninguna pareja resuelta (estado limpiado entre medias) | No se envía nada |
+| 7 | La anulación es rechazada por el servidor | El mensaje lo da la tubería de errores compartida; el panel limpia igualmente su estado pendiente (periodo, ciclo y run) y no añade aviso propio |
+| 8 | El operador no tiene el permiso `biller.billingRun.cancel` | La acción de borrado no se ofrece desde el panel de lanzamiento; el límite real sigue siendo `@Auth` en el resolver del backend |
+
+### Implementa
+
+- `frontend/src/app/domains/admin/apps/biller/billing-run/features/billing-run-launch-panel.component.ts:163` —
+  `readonly deleteMonth = output<{ period: string; cycle: string }>();`.
+- `.../billing-run-launch-panel.component.ts:212-214` — `onDelete()` emite `deleteMonth` con el
+  periodo y el ciclo de los controles.
+- `frontend/src/app/domains/admin/apps/biller/billing-run/features/billing-run-list.component.ts:439-467` —
+  `onRequestDeleteMonth`: resuelve la pareja al run reservante ANTES de preguntar nada; sin run, avisa
+  y retorna sin abrir el diálogo (casos 3 y 4).
+- `.../billing-run-list.component.ts:186-202` — la plantilla del diálogo: título y descripción
+  interpolan `periodToDelete()`/`cycleToDelete()` y advierten del borrado físico e irreversible.
+- `.../billing-run-list.component.ts:469-473` — `onDismissDeleteMonth`: limpia el estado pendiente sin
+  enviar nada (caso 2).
+- `.../billing-run-list.component.ts:475-490` — `onConfirmDeleteMonth`: única ruta que envía la
+  anulación, y limpia el estado pendiente también cuando el servidor la rechaza (casos 1, 6 y 7).
+- `frontend/src/app/domains/admin/apps/biller/billing-run/data-access/billing-run.derive.ts:117-121` —
+  `resolveRunToCancel`: la decisión pura — el run que sostiene la reserva, o nada — sin heurística del
+  "más reciente".
+- `frontend/src/app/domains/admin/apps/biller/billing-run/data-access/billing-run-control.service.ts:161-180` —
+  `findReservingRun`: resuelve la pareja filtrando por `billingCycle.code` y `reservedPeriod`.
+- `frontend/public/i18n/biller/{es,en}.json:192-195` — `DeleteMonthTitle`, `DeleteMonthConfirmation`
+  (nombran periodo y ciclo, "físico e irreversible"), `NothingToDelete`, `MonthDeleted`.
+- `backend/src/@app/biller/billing-run/application/cancel-billing-run/biller-cancel-billing-run-billing-run.handler.ts:67-158` —
+  la transacción física completa (el revert de cargos lo gobierna BR-BILLER-018, en `charge.md`) y el
+  vaciado de `reservedPeriod` SOLO del run anulado (líneas 148-157, ver BR-BILLER-028).
+
+### Tests
+
+- `frontend/src/app/domains/admin/apps/biller/billing-run/features/billing-run-launch-panel.component.spec.ts:163` —
+  `'emits the delete request for the period and cycle the controls hold'`.
+- `frontend/src/app/domains/admin/apps/biller/billing-run/features/billing-run-list.component.spec.ts:305` —
+  `'resolves the pair through the reserving run, naming both, sending nothing yet'`.
+- `...list.component.spec.ts:318` — `'sends NO mutation for a pair that was never billed'`.
+- `...list.component.spec.ts:330` — `'sends nothing when the operator dismisses the confirmation'`.
+- `...list.component.spec.ts:342` — `'cancels the resolved run once, and only after the operator confirms'`.
+- `...list.component.spec.ts:356` — `'re-reads the table once the deletion is accepted'`.
+- `...list.component.spec.ts:367` — `'cancels nothing when confirmed with no run resolved'`.
+- `...list.component.spec.ts:375` — `'clears the pending run even when the cancellation is refused'`.
+- `...list.component.spec.ts:458` — `'names the period, the cycle and states the deletion is physical and irreversible'`.
+- `...list.component.spec.ts:470` — `'does not name a sibling cycle in the confirmation'`.
+- `frontend/src/app/domains/admin/apps/biller/billing-run/data-access/billing-run.derive.spec.ts:204` —
+  `'resolves the pair to the ONE run that holds its reservation'`.
+- `.../billing-run.derive.spec.ts:210` — `'resolves nothing to delete when no run holds the pair'`.
+- `frontend/src/app/domains/admin/apps/biller/billing-run/data-access/billing-run-control.service.spec.ts:96` —
+  `'resolves the pair through the run holding BOTH the cycle and the reserved period'`.
+- `.../billing-run-control.service.spec.ts:105` — `'resolves to null when no run holds the pair'`.
+
+### Reglas relacionadas
+
+- **BR-BILLER-027** (derogated) — regla que esta sucede: la confirmación pasa de nombrar solo el
+  periodo a nombrar el periodo Y el ciclo.
+- **BR-BILLER-028** — el índice único compuesto es lo que garantiza que la pareja resuelve a como
+  mucho un run reservante, y por tanto lo que hace innecesaria cualquier heurística.
+- **BR-BILLER-018** — vive en [`charge.md`](./charge.md) y gobierna el revert de los cargos
+  consumidos; esta regla solo gobierna la confirmación que lo precede.
+

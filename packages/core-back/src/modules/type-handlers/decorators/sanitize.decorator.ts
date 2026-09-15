@@ -7,11 +7,14 @@ export interface SanitizeOptions {
   payloadIndex?: number;
   /**
    * Which write operation the decorated handler performs
-   * (add-create-only-property-semantics). ADDITIVE and optional — omitting
-   * it is indistinguishable from `'create'`, so no already-generated module
-   * changes behavior. Only the object form accepts it.
+   * (add-create-only-property-semantics; mandatory since
+   * mandatory-schema-decorator-operation). REQUIRED: the array form that
+   * used to leave this undefined — and silently resolve to `'create'` — is
+   * gone, because that silence is exactly what let a `createOnly` field
+   * reach an update handler unrejected. Only the object form ever accepted
+   * it, and the object form is now the only form.
    */
-  operation?: SanitizeOperation;
+  operation: SanitizeOperation;
 }
 
 /**
@@ -25,20 +28,14 @@ export interface SanitizeOptions {
  * Reads timezone from the last argument (HandlerMeta).
  *
  * @example
- * @Sanitize(IamTagFieldSchema)
+ * @Sanitize({ schema: IamTagFieldSchema, operation: 'create' })
  * async main(payload, meta?) { }
  *
- * @Sanitize({ schema: IamTagFieldSchema, payloadIndex: 1 })
+ * @Sanitize({ schema: IamTagFieldSchema, payloadIndex: 1, operation: 'update' })
  * async main(otherArg, payload, meta?) { }
  */
-export function Sanitize(schemaOrOptions: FieldSchema[] | SanitizeOptions): MethodDecorator {
-  const { schema, payloadIndex, operation } = Array.isArray(schemaOrOptions)
-    ? { schema: schemaOrOptions, payloadIndex: 0, operation: undefined }
-    : {
-        schema: schemaOrOptions.schema,
-        payloadIndex: schemaOrOptions.payloadIndex ?? 0,
-        operation: schemaOrOptions.operation,
-      };
+export function Sanitize(options: SanitizeOptions): MethodDecorator {
+  const { schema, payloadIndex = 0, operation } = options;
 
   return function (_target: object, _propertyKey: string | symbol, descriptor: PropertyDescriptor) {
     const originalMethod = descriptor.value;

@@ -232,7 +232,7 @@ Cuando `payload.type === 'USER'` y `payload.user` está presente, `IamCreateAcco
 
 ### Requirement: Decoradores y eventos preservados
 
-`IamCreateAccountHandler` reescrito MUST mantener los decoradores `@EmitEvent('iam.account.created')` y `@ApplySchema(IamAccountFieldSchema)`. `IamUpdateAccountByIdHandler` reescrito MUST mantener `@EmitEvent('iam.account.updated')` y `@ApplySchema(IamAccountFieldSchema)`. Estos decoradores se ejecutan automáticamente en cada llamada a `main()` (incluido dentro de `TestingModule`).
+`IamCreateAccountHandler` reescrito MUST mantener los decoradores `@EmitEvent('iam.account.created')` y `@ApplySchema({ schema: IamAccountFieldSchema, operation: 'create' })`. `IamUpdateAccountByIdHandler` reescrito MUST mantener `@EmitEvent('iam.account.updated')` y `@ApplySchema({ schema: IamAccountFieldSchema, operation: 'update' })`. Estos decoradores se ejecutan automáticamente en cada llamada a `main()` (incluido dentro de `TestingModule`).
 
 #### Scenario: Evento se emite en creación exitosa
 

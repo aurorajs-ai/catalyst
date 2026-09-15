@@ -255,9 +255,13 @@ rules:
       then defect review. Skip only for Minor (trivial diff).
     - Include a FINAL verification task (after implementation, before archive) to
       be run in FRESH context, NOT by the implementer — `judgment-day` for a
-      Complex change (blind dual review → fix → re-judge), `/code-review` for a
-      Medium change. Skip only for Minor (trivial diff). This keeps the quality
-      gate auditable in `tasks.md` and preserves the independent-judgment rule.
+      Complex change (two blind judges → orchestrator verifies every severe
+      finding → fix → one scoped re-judge; add `/code-review high` only when
+      the session runs in Framework mode); a single blind judge
+      (`judgment-day`, single-judge mode, two if the change touches an
+      authorization or data boundary) for a Medium change. Skip only for
+      Minor (trivial diff). This keeps the quality gate auditable in
+      `tasks.md` and preserves the independent-judgment rule.
     - If the change touches the SECURITY SURFACE — authentication/authorization
       paths (`o-auth/`, `iam/`, guards, `@Auth`/permissions wiring), secrets or
       sensitive configuration (SOPS, env), new public endpoints, file uploads,

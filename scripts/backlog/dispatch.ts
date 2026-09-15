@@ -191,6 +191,30 @@ const LINT_BARRELS_SCRIPT = 'hr:lint-barrels';
 const LOCK_TTL_MS = 10 * 60_000;
 
 /**
+ * T-97: how long a single external CLI call (git/gh/backlog/node) may block before it fails like
+ * any other failure of that call — never a new destructive path (AC2).
+ *
+ * Measured defect (2026-09-15): `git ls-remote --exit-code --heads origin <branch>`'s child `ssh` to
+ * github.com hung 2h23m holding the per-task lock. Nothing refreshes a lock's heartbeat while a
+ * synchronous subprocess blocks (see this file's own header on the process model), so a hang here
+ * only ever surfaces once the WHOLE `LOCK_TTL_MS` has elapsed and the maintenance sweep gives up on
+ * the pass — every other Queued task starves meanwhile. Bounded well UNDER `LOCK_TTL_MS`, on
+ * purpose: a call that took the full lock TTL to time out would already read as a dead worker by the
+ * time it failed, which is exactly the failure mode this bound exists to close.
+ */
+export const EXTERNAL_CALL_TIMEOUT_MS = 60_000;
+
+/**
+ * The close's own mechanical checks — prettier, the barrels lint, and the task's declared Test
+ * command — legitimately run for minutes, so they need a longer leash than
+ * `EXTERNAL_CALL_TIMEOUT_MS`. The same invariant still applies: a hang here must fail well before
+ * `LOCK_TTL_MS`, or the exact incident that produced this task's retry (a re-run of this suite's own
+ * `pnpm test:backlog`, synchronous, with no bound, exhausting the lock's heartbeat) recurs on the
+ * next hang instead of failing fast.
+ */
+const MECHANICAL_CHECK_TIMEOUT_MS = 8 * 60_000;
+
+/**
  * The dispatcher-owned Definition-of-Done items, and the close step that PROVES each one. The close
  * ticks them itself once that step passed — see `task-view.ts`'s `DISPATCHER_OWNED_DOD_PATTERNS`.
  * `DOD_SCOPED_TESTS` comes from `close.ts` instead of being redeclared here: the pre-PR gate FAILS
@@ -206,6 +230,7 @@ function viewTask(mainCheckoutPath: string, taskId: string): string {
   return execFileSync('backlog', ['task', 'view', taskId, '--plain'], {
     cwd: mainCheckoutPath,
     encoding: 'utf8',
+    timeout: EXTERNAL_CALL_TIMEOUT_MS,
   });
 }
 
@@ -261,6 +286,7 @@ function loadAllTasks(mainCheckoutPath: string): BoardLoad {
       execFileSync('backlog', ['task', 'list', '--plain'], {
         cwd: mainCheckoutPath,
         encoding: 'utf8',
+        timeout: EXTERNAL_CALL_TIMEOUT_MS,
       }),
     view: (taskId) => viewTask(mainCheckoutPath, taskId),
     attempts: (taskId) => countAttempts(dispatchRoot, taskId),
@@ -375,13 +401,23 @@ type GhRunner = (
   options: { cwd: string; env?: Record<string, string> },
 ) => string;
 
-const defaultGhRunner: GhRunner = (command, args, options) =>
-  execFileSync(command, args, {
-    cwd: options.cwd,
-    env: options.env,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'ignore'],
-  });
+/**
+ * Builds a `GhRunner` bounded at `timeoutMs` — the same injection seam `realGit`'s
+ * `RealGitDeps.timeoutMs` uses, so a test binds a short bound without touching the production
+ * default (T-97).
+ */
+export function makeGhRunner(timeoutMs: number): GhRunner {
+  return (command, args, options) =>
+    execFileSync(command, args, {
+      cwd: options.cwd,
+      env: options.env,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: timeoutMs,
+    });
+}
+
+const defaultGhRunner: GhRunner = makeGhRunner(EXTERNAL_CALL_TIMEOUT_MS);
 
 /** The four env keys `gh` itself prefers over its own keyring login, in that order of precedence
  * (measured against `gh`'s own auth resolution: an enterprise token wins for an enterprise host,
@@ -670,6 +706,7 @@ const defaultBacklogRun: NonNullable<RealBacklogDeps['run']> = (args, options) =
       cwd: options.cwd,
       env: options.env,
       stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: EXTERNAL_CALL_TIMEOUT_MS,
     });
   } catch (error) {
     throw new Error(`dispatch.ts: backlog ${args.join(' ')} failed: ${describeExecFailure(error)}`);
@@ -750,6 +787,8 @@ export interface RealGitDeps {
   slotPathFor?: (taskId: string) => string | null;
   /** Injected by tests so no `git` ever runs; the default is a real, output-silenced `execFileSync`. */
   run?: (command: string, args: string[], cwd: string) => void;
+  /** Bounds the default `run`'s `execFileSync` calls (T-97). Defaults to `EXTERNAL_CALL_TIMEOUT_MS`. */
+  timeoutMs?: number;
   /**
    * Injected by tests so no real `git status` runs when reading the `.backlog` dirt. Returns the
    * SAME raw text `readBacklogStatusPorcelainZ` would (NUL-terminated records, `git status
@@ -840,6 +879,7 @@ export function readBacklogStatusPorcelainZ(cwd: string): string {
       cwd,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: EXTERNAL_CALL_TIMEOUT_MS,
     });
   } catch {
     return '';
@@ -865,7 +905,11 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
     deps.run ??
     ((command, args, cwd) => {
       try {
-        execFileSync(command, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+        execFileSync(command, args, {
+          cwd,
+          stdio: ['ignore', 'pipe', 'pipe'],
+          timeout: deps.timeoutMs ?? EXTERNAL_CALL_TIMEOUT_MS,
+        });
       } catch (error) {
         throw new Error(
           `dispatch.ts: ${command} ${args.join(' ')} failed: ${describeExecFailure(error)}`,
@@ -1053,7 +1097,7 @@ export function realGit(mainCheckoutPath: string, deps: RealGitDeps = {}): Maint
 
 function runOsascript(args: string[]): void {
   try {
-    execFileSync('osascript', args, { stdio: 'ignore' });
+    execFileSync('osascript', args, { stdio: 'ignore', timeout: EXTERNAL_CALL_TIMEOUT_MS });
   } catch {
     // Best-effort: a missing osascript (non-Mac, sandboxed CI) must never fail the pass.
   }
@@ -1145,7 +1189,11 @@ export function buildCloseRunners(input: BuildCloseRunnersInput): CloseRunners {
         cwd: options.cwd,
         encoding: 'utf8',
         env: options.env,
-        timeout: options.timeout,
+        // T-97: every call site through this seam used to pass no `timeout` at all — only the
+        // reviewer step (below) ever set one explicitly. Falling back here, rather than at each call
+        // site, is what closes the gap for git/gh/backlog/node calls the close makes without
+        // duplicating the same bound at a dozen call sites.
+        timeout: options.timeout ?? EXTERNAL_CALL_TIMEOUT_MS,
         maxBuffer: LARGE_OUTPUT_MAX_BUFFER,
       }));
   const runCapturing = input.runCapturing ?? spawnCapture;
@@ -1639,6 +1687,11 @@ function spawnCapture(
       cwd,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
+      // T-97: the declared Test command (and prettier/lint before it) runs through here, unbounded
+      // until now. `MECHANICAL_CHECK_TIMEOUT_MS`, not `EXTERNAL_CALL_TIMEOUT_MS`: a real test suite
+      // legitimately runs for minutes, but a hang must still fail well before `LOCK_TTL_MS` — see
+      // that constant's own header for the measured incident this closes.
+      timeout: MECHANICAL_CHECK_TIMEOUT_MS,
     });
     return { status: 0, output };
   } catch (error) {
@@ -1725,6 +1778,7 @@ export function tickOwnedDod(
           cwd: mainCheckoutPath,
           env: { ...process.env, BACKLOG_DISPATCH_ACTIVE: '1' },
           stdio: ['ignore', 'pipe', 'pipe'],
+          timeout: EXTERNAL_CALL_TIMEOUT_MS,
         });
       } catch (error) {
         throw new Error(
@@ -1794,6 +1848,7 @@ function runHookScript(
         env: { ...process.env, ...env },
         encoding: 'utf8',
         stdio: ['pipe', 'pipe', 'ignore'],
+        timeout: EXTERNAL_CALL_TIMEOUT_MS,
       },
     );
     return result;
@@ -1952,6 +2007,7 @@ function readCheckedOutBranches(repoRoot: string): string[] {
     const output = execFileSync('git', ['worktree', 'list', '--porcelain'], {
       cwd: repoRoot,
       encoding: 'utf8',
+      timeout: EXTERNAL_CALL_TIMEOUT_MS,
     });
     return output
       .split('\n')
@@ -2187,7 +2243,12 @@ function realReleaseSlotDeps(mainCheckoutPath: string, repoRoot: string): Releas
     detach: (slotPath) =>
       detachSlot(
         slotPath,
-        (args, at) => void execFileSync('git', args, { cwd: at, stdio: 'ignore' }),
+        (args, at) =>
+          void execFileSync('git', args, {
+            cwd: at,
+            stdio: 'ignore',
+            timeout: EXTERNAL_CALL_TIMEOUT_MS,
+          }),
       ),
     removeLock: (taskId) => releaseLock(dispatchDir, taskId),
     updateSlots: (mutate) => void slotsFs.updateSlots(mutate),
@@ -2356,6 +2417,7 @@ async function runPass(input: RunPassInput) {
     execFileSync('git', ['fetch', 'origin', '--prune'], {
       cwd: repoRoot,
       stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: EXTERNAL_CALL_TIMEOUT_MS,
     });
   } catch (error) {
     console.error(
@@ -2370,6 +2432,7 @@ async function runPass(input: RunPassInput) {
     const output = execFileSync('git', ['branch', '-r', '--format=%(refname:short)'], {
       cwd: repoRoot,
       encoding: 'utf8',
+      timeout: EXTERNAL_CALL_TIMEOUT_MS,
     });
     remoteBranches = output
       .split('\n')
@@ -2471,7 +2534,11 @@ async function runPass(input: RunPassInput) {
     },
     runGit: (args, cwd) => {
       try {
-        execFileSync('git', args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+        execFileSync('git', args, {
+          cwd,
+          stdio: ['ignore', 'pipe', 'pipe'],
+          timeout: EXTERNAL_CALL_TIMEOUT_MS,
+        });
       } catch (error) {
         throw new Error(`dispatch.ts: git ${args.join(' ')} failed: ${describeExecFailure(error)}`);
       }

@@ -51,7 +51,7 @@ export class BusinessPartnerPortalUpdatePartnerContactByIdHandler {
   ) {}
 
   @EmitEvent('businessPartnerPortal.partnerContact.updated')
-  @ApplySchema(BusinessPartnerPortalPartnerContactFieldSchema)
+  @ApplySchema({ schema: BusinessPartnerPortalPartnerContactFieldSchema, operation: 'update' })
   async main(
     payload: BusinessPartnerPortalUpdatePartnerContactByIdInput,
     account: IamAccount,

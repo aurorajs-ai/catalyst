@@ -39,7 +39,15 @@ export const billerBillingRunFields: TypedDocumentNode<BillerBillingRunFieldsFra
     fragment BillerBillingRunFields on BillerBillingRun {
       rowId
       period
-      cycle
+      billingCycleId
+      billingCycle {
+        id
+        rowId
+        code
+        name
+        isActive
+      }
+      reservedPeriod
       state
       launchedByAccountId
       # Minimal selection: since T-4.2 the backend serves this cross-BC relation (see
@@ -206,7 +214,7 @@ export const launchBillingRunBillingRunMutation: TypedDocumentNode<
   BillerLaunchBillingRunBillingRunMutation,
   BillerLaunchBillingRunBillingRunMutationVariables
 > = gql`
-  mutation BillerLaunchBillingRunBillingRun($period: String!, $cycle: String!) {
+  mutation BillerLaunchBillingRunBillingRun($period: String!, $cycle: ID!) {
     billerLaunchBillingRunBillingRun(period: $period, cycle: $cycle) {
       ...BillerBillingRunFields
     }

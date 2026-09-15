@@ -22,7 +22,10 @@ export class BusinessPartnerPortalUpdatePaymentCollectionModeByIdHandler {
   ) {}
 
   @EmitEvent('businessPartnerPortal.paymentCollectionMode.updated')
-  @ApplySchema(BusinessPartnerPortalPaymentCollectionModeFieldSchema)
+  @ApplySchema({
+    schema: BusinessPartnerPortalPaymentCollectionModeFieldSchema,
+    operation: 'update',
+  })
   async main(
     payload: BusinessPartnerPortalUpdatePaymentCollectionModeByIdInput,
     constraint?: QueryStatement,

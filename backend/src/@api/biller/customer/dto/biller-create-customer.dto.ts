@@ -75,9 +75,10 @@ export class BillerCreateCustomerDto {
   @ApiProperty({
     type: String,
     description:
-      'CRM billing-cycle code (e.g. "C01" for every row of the delivered dataset). Groups customers for invoice-run scheduling; this module only stores it, the billing engine consumes it.',
+      'The billing cycle this customer belongs to, resolved against the cycle master rather than stored as a free code. Mandatory — every customer belongs to exactly one cycle, so every customer is reachable by some run; a customer with no CRM cycle references `GENERAL`.',
+    example: 'c79fea05-3dcc-5077-87fe-030faff5266d',
   })
-  billingCycle?: string;
+  billingCycleId: string;
 
   @ApiProperty({
     enum: BillerCustomerStatusEnum,

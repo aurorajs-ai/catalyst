@@ -1,22 +1,19 @@
 import { inject, Injector, runInInjectionContext, Service } from '@angular/core';
 import {
-  type BillerBillingPeriod,
   type BillerBillingRun,
   type BillerBillingRunError,
   type BillerBillingRunStage,
-  type BillerCustomer,
 } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
 import { type Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { getQuery as getBillingPeriodsQuery } from '../../billing-period';
+import { getQuery as getBillingCyclesQuery } from '../../billing-cycle';
 import { getQuery as getBillingRunErrorsQuery } from '../../billing-run-error';
 import { getQuery as getBillingRunStagesQuery } from '../../billing-run-stage';
-import { getQuery as getCustomersQuery } from '../../customer';
-import { resolveDistinctCycles } from './billing-run.derive';
 import {
   cancelBillingRunBillingRunMutation,
   findByIdQuery as findBillingRunByIdQuery,
+  getQuery as getBillingRunsQuery,
   launchBillingRunBillingRunMutation,
   retryBillingRunCustomerBillingRunMutation,
 } from './billing-run.graphql';
@@ -42,13 +39,17 @@ export class BillingRunControlService {
 
   // ─── Control-plane mutations (scalar arguments) ───────────────────────────
 
-  /** Launches `period` (AAAAMM) for `cycle`. The backend refuses a period already billed or in flight. */
-  launch(period: string, cycle: string): Observable<BillerBillingRun | null> {
+  /**
+   * Launches `period` (AAAAMM) for the cycle `cycleId` — the cycle master row's id, not its code:
+   * the mutation writes it straight onto `BillerBillingRun.billingCycleId`. The backend refuses a
+   * pair already billed or in flight.
+   */
+  launch(period: string, cycleId: string): Observable<BillerBillingRun | null> {
     return runInInjectionContext(this.injector, () =>
       this.apollo
         .mutate({
           mutation: launchBillingRunBillingRunMutation,
-          variables: { period, cycle },
+          variables: { period, cycle: cycleId },
         })
         .pipe(
           map((r) => (r.data?.billerLaunchBillingRunBillingRun ?? null) as BillerBillingRun | null),
@@ -151,43 +152,52 @@ export class BillingRunControlService {
   }
 
   /**
-   * The period registry row for `period`, or null. The registry holds at most one entry per period
-   * (BR-BILLER-009) and carries the run that entry belongs to, so a period resolves to zero or one
-   * run with no guessing among the cancelled attempts the history keeps.
+   * The run that currently holds the reservation of `period` and `cycle` (its code), or null when
+   * none does. At most one run holds a given pair at a time (the composite unique index over
+   * `reservedPeriod`/`billingCycleId`, design D2/D3), so the pair resolves to zero or one run with
+   * no guessing among the released attempts the history keeps. Filtered through the `billingCycle`
+   * relation rather than an id, so the caller needs only the code the operator picked (design D8).
    */
-  findPeriodRegistry(period: string): Observable<BillerBillingPeriod | null> {
+  findReservingRun(period: string, cycle: string): Observable<BillerBillingRun | null> {
     return runInInjectionContext(this.injector, () =>
       this.apollo
         .query({
-          query: getBillingPeriodsQuery,
-          variables: { query: { where: { period: { eq: period } } } },
+          query: getBillingRunsQuery,
+          variables: {
+            query: {
+              where: {
+                and: [{ billingCycle: { code: { eq: cycle } } }, { reservedPeriod: { eq: period } }],
+              },
+            },
+          },
           fetchPolicy: 'network-only',
         })
         .pipe(
-          map((r) => ((r.data?.objects ?? [])[0] ?? null) as BillerBillingPeriod | null),
+          map((r) => ((r.data?.objects ?? [])[0] ?? null) as BillerBillingRun | null),
           catchError((err) => throwError(() => err)),
         ),
     );
   }
 
   /**
-   * The distinct billing cycles present in the customer master.
-   *
-   * Reads the customers and projects them through the module's pure `resolveDistinctCycles`. The
-   * read is wider than the dropdown needs; the cheap alternative (a DSL `aggregation` with
-   * `groupBy`) would need a hand-written document, because the generated `billerGetCustomers`
-   * selection set asks for the full customer fragment and an aggregate row cannot populate its
-   * non-nullable fields.
+   * The active billing cycles of the cycle master (design D8): never derived from the customer
+   * master, and never includes a cycle whose `isActive` flag is off — the launch panel must not
+   * offer one. Carries both the id the launch mutation needs and the code the operator reads.
    */
-  getCustomerCycles(): Observable<string[]> {
+  getActiveCycles(): Observable<{ id: string; code: string }[]> {
     return runInInjectionContext(this.injector, () =>
       this.apollo
         .query({
-          query: getCustomersQuery,
+          query: getBillingCyclesQuery,
+          variables: { query: { where: { isActive: { eq: true } } } },
           fetchPolicy: 'network-only',
         })
         .pipe(
-          map((r) => resolveDistinctCycles((r.data?.objects ?? []) as (BillerCustomer | null)[])),
+          map((r) =>
+            (r.data?.objects ?? [])
+              .filter((cycle): cycle is NonNullable<typeof cycle> => cycle !== null)
+              .map((cycle) => ({ id: cycle.id, code: cycle.code })),
+          ),
           catchError((err) => throwError(() => err)),
         ),
     );

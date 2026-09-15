@@ -19,7 +19,7 @@ export class ProductionPlanningCreateProcessHandler {
   ) {}
 
   @EmitEvent('productionPlanning.process.created')
-  @ApplySchema(ProductionPlanningProcessFieldSchema)
+  @ApplySchema({ schema: ProductionPlanningProcessFieldSchema, operation: 'create' })
   async main(
     payload: ProductionPlanningCreateProcessInput,
     handlerMeta?: HandlerMeta,

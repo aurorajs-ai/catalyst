@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/biller.types.ts"
     },
     {
-      "integrity": "sha1:eeff8c5edd54a94779a04988dd483ba872fcbbc3",
+      "integrity": "sha1:e73d7512d65e25ea43cb2ec5c26fa468e6ecdb98",
       "path": "frontend/src/app/domains/admin/apps/biller/billing-run/billing-run.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/billing-run/data-access/billing-run.detail-config.ts"
     },
     {
-      "integrity": "sha1:6646f860e80a8cdb3d4de07ce5d81c332e9fc1bc",
+      "integrity": "sha1:299f80aea36656e4a55f85c01b5515694360efaf",
       "path": "frontend/src/app/domains/admin/apps/biller/billing-run/data-access/billing-run.graphql.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/biller/billing-run/data-access/index.ts"
     },
     {
-      "integrity": "sha1:bc4079b813759c8238f7f4d721043de084fb0cb1",
+      "integrity": "sha1:a279047cfa5a32f560d1b8724d1ceb18f78c0517",
       "path": "frontend/src/app/domains/admin/apps/biller/billing-run/features/billing-run-detail.component.ts"
     },
     {
-      "integrity": "sha1:fb6f9f680bd079fe0587f9a6ff6f63b3932e86b4",
+      "integrity": "sha1:46faffa74b5b4034725cd739ee5adbfe8f435c53",
       "path": "frontend/src/app/domains/admin/apps/biller/billing-run/features/billing-run-form.component.ts"
     },
     {

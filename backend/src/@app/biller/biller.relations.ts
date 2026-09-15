@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/biller
  */
-import { billerBillingPeriodTable } from '@app/biller/billing-period';
+import { billerBillingCycleTable } from '@app/biller/billing-cycle';
 import { billerBillingRunTable } from '@app/biller/billing-run';
 import { billerBillingRunErrorTable } from '@app/biller/billing-run-error';
 import { billerBillingRunStageTable } from '@app/biller/billing-run-stage';
@@ -27,14 +27,18 @@ export const billerSchema = {
   billerBillingRun: billerBillingRunTable,
   billerBillingRunStage: billerBillingRunStageTable,
   billerBillingRunError: billerBillingRunErrorTable,
-  billerBillingPeriod: billerBillingPeriodTable,
   billerInvoice: billerInvoiceTable,
   billerInvoiceLine: billerInvoiceLineTable,
   billerRemittance: billerRemittanceTable,
+  billerBillingCycle: billerBillingCycleTable,
 };
 
 export const billerRelations = defineRelations(billerSchema, (r) => ({
   billerCustomer: {
+    billingCycle: r.one.billerBillingCycle({
+      from: r.billerCustomer.billingCycleId,
+      to: r.billerBillingCycle.id,
+    }),
     devices: r.many.billerDevice(),
     transits: r.many.billerTransit(),
     services: r.many.billerService(),
@@ -79,8 +83,16 @@ export const billerRelations = defineRelations(billerSchema, (r) => ({
       from: r.billerCharge.deviceId,
       to: r.billerDevice.id,
     }),
+    billedByBillingRun: r.one.billerBillingRun({
+      from: r.billerCharge.billedByBillingRunId,
+      to: r.billerBillingRun.id,
+    }),
   },
   billerBillingRun: {
+    billingCycle: r.one.billerBillingCycle({
+      from: r.billerBillingRun.billingCycleId,
+      to: r.billerBillingCycle.id,
+    }),
     stages: r.many.billerBillingRunStage(),
   },
   billerBillingRunStage: {
@@ -97,12 +109,6 @@ export const billerRelations = defineRelations(billerSchema, (r) => ({
     customer: r.one.billerCustomer({
       from: r.billerBillingRunError.customerId,
       to: r.billerCustomer.id,
-    }),
-  },
-  billerBillingPeriod: {
-    currentBillingRun: r.one.billerBillingRun({
-      from: r.billerBillingPeriod.currentBillingRunId,
-      to: r.billerBillingRun.id,
     }),
   },
   billerInvoice: {
@@ -137,4 +143,5 @@ export const billerRelations = defineRelations(billerSchema, (r) => ({
     }),
     invoices: r.many.billerInvoice(),
   },
+  billerBillingCycle: {},
 }));

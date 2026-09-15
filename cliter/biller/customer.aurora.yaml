@@ -105,12 +105,20 @@ aggregateProperties:
       group: billing
       detailSort: 10
       span: 8
-  - name: billingCycle
-    type: varchar
-    maxLength: 8
-    nullable: true
-    description: CRM billing-cycle code (e.g. "C01" for every row of the delivered dataset). Groups customers for invoice-run scheduling; this module only stores it, the billing engine consumes it.
+  - name: billingCycleId
+    type: id
+    nullable: false
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: BillerBillingCycle
+      modulePath: biller/billing-cycle
+      key: id
+      field: billingCycle
+      avoidConstraint: true
+    description: The billing cycle this customer belongs to, resolved against the cycle master rather than stored as a free code. Mandatory — every customer belongs to exactly one cycle, so every customer is reachable by some run; a customer with no CRM cycle references `GENERAL`.
     widget:
+      type: search-select
       group: billing
       detailSort: 11
       span: 4

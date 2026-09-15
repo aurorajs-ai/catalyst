@@ -23,7 +23,7 @@ export class CommonCreateCountriesHandler {
   ) {}
 
   @EmitEvent('common.country.created', { returnInputPayload: true })
-  @ApplySchema(CommonCountryFieldSchema)
+  @ApplySchema({ schema: CommonCountryFieldSchema, operation: 'create' })
   async main(payload: CommonCreateCountryInput[], handlerMeta?: HandlerMeta): Promise<boolean> {
     // resolve the operation language from the Content-Language header (never the payload)
     const lang = await this.coreGetContentLanguageObjectService.get(

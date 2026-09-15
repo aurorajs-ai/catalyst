@@ -1787,7 +1787,30 @@ describe('buildLaunch', () => {
       CLAUDE_PROJECT_DIR: slot.path,
       ANTHROPIC_BASE_URL: 'http://localhost:1234',
       ANTHROPIC_AUTH_TOKEN: 'lmstudio',
+      CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1',
     });
+  });
+
+  // See HEADLESS_FORCED_ENV's own JSDoc in launch.ts for why this is forced.
+  it('wins over a lane env that tries to turn it back off on the local lane', () => {
+    const launch = buildLaunch({
+      task: baseTask(),
+      lane: 'local',
+      settingsAllow: [],
+      slot,
+      attempt: 1,
+      prompt: 'p',
+      laneProfile: localProfile,
+      settings: {
+        ...localSettings,
+        env: { ...localSettings.env, CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '0' },
+      },
+      mainCheckoutPath: '/repo',
+      workerSystemPromptPath:
+        '/Users/carlos/Projects/aurora/aurora-catalyst/.claude/skills/catalyst-backlog/worker-system-prompt.md',
+    });
+
+    assert.equal(launch.env.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS, '1');
   });
 
   // T-61: `qwen/qwen3.8-27b` is unknown to Claude Code, so it assumes a 200k-token window and
@@ -2213,7 +2236,27 @@ describe('buildLaunch', () => {
       BACKLOG_CWD: '/Users/carlos/Projects/aurora/aurora-catalyst',
       BACKLOG_TASK_ID: 'T-1',
       CLAUDE_PROJECT_DIR: slot.path,
+      CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1',
     });
+  });
+
+  // See HEADLESS_FORCED_ENV's own JSDoc in launch.ts for why this is forced.
+  it('wins over a lane env that tries to turn it back off on the frontier lane', () => {
+    const launch = buildLaunch({
+      task: baseTask({ lane: LANE.FRONTIER, path: EXECUTION_PATH.DIRECT }),
+      lane: 'frontier',
+      settingsAllow: NO_LOADED_SETTINGS,
+      workerSystemPromptPath: FRONTIER_ADDENDUM_PATH,
+      slot: { ...slot, lane: LANE.FRONTIER },
+      attempt: 1,
+      prompt: 'trabajemos T-1',
+      laneProfile: frontierProfile,
+      settings: { ...frontierSettings, env: { CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '0' } },
+      mainCheckoutPath: '/Users/carlos/Projects/aurora/aurora-catalyst',
+      model: 'sonnet',
+    });
+
+    assert.equal(launch.env.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS, '1');
   });
 
   // Mirrors the local-lane test above: the frontier lane dispatches Medium/Complex work too, and a

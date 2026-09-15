@@ -10,6 +10,7 @@ import {
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
+  getRelationsNode,
   getSearchableColumnIds,
   getToggleableColumns,
   HeadSelection,
@@ -31,7 +32,7 @@ import { lucidePlus, lucideUsers } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type BillerCustomer } from '@src/src/app/aurora.types';
+import { type BillerBillingCycle, type BillerCustomer } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getCustomerStandaloneColumns } from '../customer.columns';
@@ -157,6 +158,12 @@ export default class CustomerListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<BillerCustomer>;
+        billingCycleOptions: BillerBillingCycle[];
+      }
+    | undefined;
   readonly customerToDelete = signal<BillerCustomer | null>(null);
 
   // columns
@@ -165,6 +172,7 @@ export default class CustomerListComponent {
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
+  private readonly relations = getRelationsNode(this.baseColumns);
   protected readonly columns: DataTableColumnDef<BillerCustomer>[] = [
     {
       id: 'actions',
@@ -201,12 +209,13 @@ export default class CustomerListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+    relations: () => this.relations,
   });
 
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      DataTableData<BillerCustomer> | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────
