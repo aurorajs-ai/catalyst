@@ -157,3 +157,10 @@ excludedOperations:
   - sum
   - updateAndIncrement
   - upsert
+excludedFiles:
+  # The invoice screen is read-only: the billing cycle produces the invoice, nobody types it.
+  # `create` and `updateById` stay OUT of excludedOperations on purpose — the write API remains
+  # open, only the UI affordance is withdrawn. Both emission gates key off this entry: the file
+  # writer suppresses the component, and `isFormComponentEmitted` keeps the export out of
+  # `features/index.ts`, so the regenerated barrel never points at a file that was not written.
+  - src/app/domains/admin/apps/biller/invoice/features/invoice-form.component.ts
