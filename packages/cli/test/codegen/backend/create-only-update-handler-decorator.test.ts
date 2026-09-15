@@ -21,8 +21,32 @@ function templatePath(...segments: string[]): string {
   return path.join(TEMPLATES_DIR, ...segments);
 }
 
+// Captures the WHOLE `@ApplySchema(...)` call, not just the line the opening
+// paren sits on — the decorator wraps across multiple lines whenever prettier
+// breaks a long argument list (see
+// business-partner-portal-create-payment-collection-mode.handler.ts), and a
+// line-only capture would compare the bare `@ApplySchema({` prefix in that
+// case, passing regardless of what `operation` each side declares.
 function decoratorLine(out: string): string | undefined {
-  return out.split('\n').find((line) => line.includes('@ApplySchema('));
+  const marker = '@ApplySchema(';
+  const start = out.indexOf(marker);
+  if (start === -1) {
+    return undefined;
+  }
+
+  let depth = 0;
+  for (let i = start + marker.length - 1; i < out.length; i++) {
+    if (out[i] === '(') {
+      depth++;
+    } else if (out[i] === ')') {
+      depth--;
+      if (depth === 0) {
+        return out.slice(start, i + 1);
+      }
+    }
+  }
+
+  return undefined;
 }
 
 const T_CREATE = templatePath(
@@ -157,8 +181,17 @@ describe('backend codegen — write handlers always declare an explicit operatio
         const withCreateOnly = decoratorLine(render(tpl, { schema: CREATE_ONLY_SCHEMA }));
         const withoutCreateOnly = decoratorLine(render(tpl, { schema: NO_FLAG_SCHEMA }));
 
-        expect(withCreateOnly?.replace('ProductionPlanningProductionOrderHeader', 'X')).to.equal(
-          withoutCreateOnly?.replace('IamTag', 'X'),
+        // Both sides must actually emit @ApplySchema — comparing two `undefined`s would
+        // pass vacuously if a template stopped emitting the decorator entirely.
+        if (withCreateOnly === undefined || withoutCreateOnly === undefined) {
+          throw new Error(
+            `expected @ApplySchema( to be emitted by both renders for "${label}", got ` +
+              `withCreateOnly=${String(withCreateOnly)} withoutCreateOnly=${String(withoutCreateOnly)}`,
+          );
+        }
+
+        expect(withCreateOnly.replace('ProductionPlanningProductionOrderHeader', 'X')).to.equal(
+          withoutCreateOnly.replace('IamTag', 'X'),
         );
       });
     }
