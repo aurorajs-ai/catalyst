@@ -4,7 +4,9 @@
  * `biller-drizzle-billing-cycle.schema.ts`). A mocked repository could not prove the
  * duplicate-code rejection: the claim under test is that the DATABASE, not application code,
  * refuses the second insert — `BillerCreateBillingCycleService` runs a plain
- * `repository.create()` with no application-side uniqueness check of its own.
+ * `repository.create()` with no application-side uniqueness check of its own. The raw pg error
+ * never reaches the caller: `DrizzleBaseRepository.mapUniqueConstraintError` turns SQLSTATE 23505
+ * into a `ConflictException` carrying `translation` + `params`, so that payload is what to assert.
  *
  * Bootstrap recipe (real `AppModule`, real DB, real Drizzle connection) and the
  * `DRIZZLE_CONNECTION` pattern are taken verbatim from the sibling
@@ -35,30 +37,12 @@ import {
   BillerPaginateBillingCyclesHandler,
 } from '@app/biller/billing-cycle';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
-import { INestApplication } from '@nestjs/common';
+import { ConflictException, INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
 import { AppModule } from '../../../src/app.module';
-
-/** Postgres error shape for a unique-violation (SQLSTATE 23505). */
-interface PgUniqueViolationError {
-  code: string;
-  constraint?: string;
-}
-
-/**
- * `NodePgSession.prepareQuery` wraps every driver error in a `DrizzleQueryError`, whose real `pg`
- * error — the one carrying `.code`/`.constraint` — sits at `.cause` (drizzle-orm 1.0.0-rc.4,
- * `drizzle-orm/errors.cjs`). Unwrap one level before reading either field.
- */
-function pgErrorOf(error: unknown): PgUniqueViolationError | undefined {
-  const candidate = (error as { cause?: unknown })?.cause ?? error;
-  return typeof candidate === 'object' && candidate !== null && 'code' in candidate
-    ? (candidate as PgUniqueViolationError)
-    : undefined;
-}
 
 describe('biller_billing_cycle — create + paginate + unique code index (e2e)', () => {
   let app: INestApplication;
@@ -108,7 +92,9 @@ describe('biller_billing_cycle — create + paginate + unique code index (e2e)',
 
   it('rejects a second billing cycle created with the same code — the Postgres unique index, not application logic', async () => {
     // Mutation this catches: a dropped or renamed `biller_billing_cycle_code` index — either way
-    // the second insert would succeed instead of being rejected.
+    // the second insert would succeed instead of being rejected. The assertion reads `params`
+    // rather than the message, because `field`/`value` are parsed from the `detail` of the REAL
+    // pg violation: they also fail if the index moves to a different column.
     let rejection: unknown;
 
     try {
@@ -120,8 +106,11 @@ describe('biller_billing_cycle — create + paginate + unique code index (e2e)',
       rejection = error;
     }
 
-    expect(rejection).toBeDefined();
-    expect(pgErrorOf(rejection)?.code).toBe('23505');
-    expect(pgErrorOf(rejection)?.constraint).toBe('biller_billing_cycle_code');
+    expect(rejection).toBeInstanceOf(ConflictException);
+    expect((rejection as ConflictException).getResponse()).toMatchObject({
+      statusCode: 409,
+      translation: 'Errors.UniqueConstraint',
+      params: { field: 'code', value: testCode },
+    });
   });
 });

@@ -8,7 +8,26 @@
  *
  * Bootstrap recipe (real `AppModule`, `DRIZZLE_CONNECTION`) taken from the sibling
  * `biller-billing-run-reservation-index.e2e-spec.ts` in this same directory.
+ *
+ * Jest + @Auth ESM limitation: `AuroraHubConsumerAdapter` is mocked BEFORE any import — same mock
+ * every full-AppModule e2e in this repo carries. Without it the `jwks-rsa` -> `jose` chain reaches
+ * jest as untransformed ESM and the whole suite fails to run.
  */
+
+// Mock ESM-importing module BEFORE imports (jwks-rsa ESM blocker — project memory).
+jest.mock(
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  () => ({
+    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
+      getPassportOptions() {
+        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
+      }
+      validate(): Promise<Record<string, never>> {
+        return Promise.resolve({});
+      }
+    },
+  }),
+);
 
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
