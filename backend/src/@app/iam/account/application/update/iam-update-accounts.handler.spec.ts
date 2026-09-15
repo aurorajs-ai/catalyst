@@ -16,7 +16,7 @@ const buildPayload = (overrides: Partial<IamUpdateAccountsInput> = {}): IamUpdat
 /**
  * Asserting only the exception class would also pass for any other 400 (a type or null-element
  * failure); the message binds the assertion to the readonly gate
- * (`buildReadonlyFieldRejectedMessage`, type-handler.types.ts:137-147).
+ * (`buildReadonlyFieldRejectedMessage` in `type-handler.types.ts`).
  */
 const readonlyRejection = (field: string) => ({
   response: {

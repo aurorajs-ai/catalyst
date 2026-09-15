@@ -5,6 +5,7 @@
 import { IamAccount, IamCreateTenantInput, IamTenant } from '@api/graphql';
 import { IamCreateTenantService } from '@app/iam/tenant/application/create/iam-create-tenant.service';
 import { IamFindTenantByIdService } from '@app/iam/tenant/application/find/iam-find-tenant-by-id.service';
+import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service';
 import { IamTenantFieldSchema } from '@app/iam/tenant/domain';
 import { IamPermissions } from '@app/iam/shared';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
@@ -17,6 +18,7 @@ export class IamCreateTenantHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly createService: IamCreateTenantService,
     private readonly findByIdService: IamFindTenantByIdService,
+    private readonly getTenantsService: IamGetTenantsService,
   ) {}
 
   @EmitEvent('iam.tenant.created')
@@ -26,6 +28,28 @@ export class IamCreateTenantHandler {
     currentAccount?: IamAccount,
     handlerMeta?: HandlerMeta,
   ): Promise<IamTenant> {
+    // #region orphan-adoption integrity guard
+    // Deleting a tenant does not touch its children's parentId (no FK on iam_tenant.parent_id —
+    // see iam-delete-tenant-by-id.handler.ts). Recreating a tenant with the SAME id as a deleted
+    // one would silently adopt those orphaned children: the account loader rebuilds dTenants from
+    // the live parentId links at token issuance, so every account expanding the new parent gains
+    // them. Runs unconditionally — no SUDO exemption, no dependency on currentAccount or
+    // accountIds — because this is a data-integrity invariant, not a caller-scope check, and the
+    // BPP tenant-writer path calls this handler with no currentAccount at all.
+    const orphanedChildren = await this.getTenantsService.main({
+      where: { parentId: { eq: payload.id } },
+    });
+
+    if (orphanedChildren.length > 0) {
+      throw new ConflictException({
+        statusCode: 409,
+        message: `Tenant id ${payload.id} is already referenced as the parent of an existing tenant`,
+        translation: 'iam.error.tenantIdReusedAsParent',
+        placeholders: { id: payload.id },
+      });
+    }
+    // #endregion
+
     // #region tenant-scope escalation guard
     // Rule 1 (create side): the tenant does not exist yet, so the caller must hold its PARENT.
     // A root tenant (no parent) may only receive accountIds from a SUDO caller — mirrors

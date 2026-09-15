@@ -3,12 +3,7 @@
  * @source cliter/iam/tenant-account.aurora.yaml
  */
 import { IamAccount, IamCreateTenantAccountInput, IamTenantAccount } from '@api/graphql';
-// Deep import (NOT the '@app/iam/tenant' barrel): that barrel re-exports
-// IamDrizzleTenantRepository, which imports iamTenantAccountTable FROM '@app/iam/tenant-account'
-// — entering the barrel from here is the same self-referencing cycle documented on
-// BusinessPartnerPortalIamProvisioningService's imports (freezes this dependency `undefined` at
-// TestingModule / real AppModule boot).
-import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service';
+import { IamGetTenantsService } from '@app/iam/tenant';
 import { IamCreateTenantAccountService } from '@app/iam/tenant-account/application/create/iam-create-tenant-account.service';
 import { IamFindTenantAccountByIdService } from '@app/iam/tenant-account/application/find/iam-find-tenant-account-by-id.service';
 import { IamTenantAccountFieldSchema } from '@app/iam/tenant-account/domain';
@@ -43,10 +38,10 @@ export class IamCreateTenantAccountHandler {
 
     if (!isSudo) {
       // The account loader expands `dTenants` to the whole subtree of every held tenant when
-      // `hasAddChildTenants` is true (iam-account-loader.adapter.ts:117-137) — holding T alone
-      // is not enough, or a flagged account added here gains T's descendants at its next login
-      // even though the caller never held them. See iam-update-tenant-by-id.handler.ts's guard
-      // for the full reasoning.
+      // `hasAddChildTenants` is true (see iam-account-loader.adapter.ts) — holding T alone is
+      // not enough, or a flagged account added here gains T's descendants at its next login even
+      // though the caller never held them. See iam-update-tenant-by-id.handler.ts's guard for the
+      // full reasoning.
       const allTenants = await this.getTenantsService.main();
       const subtreeIds = iamResolveAccountTenants([payload.tenantId], allTenants, true);
 

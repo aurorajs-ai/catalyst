@@ -1,5 +1,5 @@
 /**
- * E2E acceptance test — `add-tenant-scope-decorators`, phase 8 (task group 8, → AC 3).
+ * E2E acceptance test — tenant isolation on `partner-contact`.
  *
  * This is the acceptance criterion the whole change exists for: proving the tenant filter
  * actually FILTERS. Phases 2-7 only proved the filter is EMITTED (unit tests over the decorators
@@ -19,10 +19,10 @@
  * `handler.main()` directly would skip the very decorator this phase exists to prove.
  *
  * Transport scope: GraphQL only. `@TenantConstraint`/`@TenantPolicy` wrap the resolver AND the
- * controller with the identical implementation (phase 6 already asserts, at the template level,
- * that both emit the same decorator arguments); this suite exercises the mechanism once, over the
- * transport that also lets it express the override attempts (task 8.3) most directly via named
- * `query`/`constraint` GraphQL arguments.
+ * controller with the identical implementation, and a unit spec asserts that both emit the same
+ * decorator arguments; this suite exercises the mechanism once, over the transport that also lets
+ * it express the override attempts most directly, via named `query`/`constraint` GraphQL
+ * arguments.
  *
  * Jest + @Auth ESM limitation: `AuroraHubConsumerAdapter` is mocked BEFORE any import, and
  * `OAUTH_STRATEGY=local-provider` + an ephemeral RSA keypair + `JWT_SIGNER` are used to mint a
@@ -493,8 +493,9 @@ describe('business-partner-portal/partner-contact — tenant isolation end to en
   // supplies its OWN `constraint` naming tenant B, and separately its OWN `queryStatement`
   // disjunction, and in both cases the B row stays invisible.
   //
-  // Mechanism cited per the task: `packages/core-back/src/infrastructure/persistence/drizzle/
-  // drizzle.criteria.ts:204-224` (`mergeQueryConstraintStatement`). It combines the caller's
+  // Mechanism: `mergeQueryConstraintStatement`, in
+  // `packages/core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.ts`. It combines
+  // the caller's
   // `where` (whichever of `query`/`constraint` supplies one) and the server's
   // `constraint.where` — itself already `{ and: [callerConstraint.where, tenantWhere] }` per
   // `TenantConstraint`'s own construction — under an explicit, OUTER `and`, never a shallow
@@ -567,8 +568,7 @@ describe('business-partner-portal/partner-contact — tenant isolation end to en
     // assert against — a row whose OWN tenant_id is A (in the caller's scope — findable) but
     // whose business_partner_id points at the FOREIGN partner BP_B. Only reachable via a direct
     // seed (see file header on why a real create/update can never produce this today — this
-    // fixture stands in for a data anomaly / the pre-fix window), which is exactly the guard's
-    // job to also cover.
+    // fixture stands in for a data anomaly), which the guard has to cover all the same.
     beforeAll(async () => {
       await db.execute(sql`
         INSERT INTO business_partner_portal_partner_contact

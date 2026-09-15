@@ -365,21 +365,25 @@ export class BusinessPartnerPortalIamProvisioningService {
     );
     this.assertPartnerTenantInCallerScope(partnerTenantId, currentAccount);
 
-    // AC 6 — a payload that RE-PARENTS the contact (changes businessPartnerId) targets a
-    // DIFFERENT business partner than the one `partnerTenantId` above resolved. The forcing
-    // above deliberately keys off `previousContact.businessPartnerId` (the persisted,
-    // authoritative parent), so it never sees a client-attempted reparent — the scope check must
-    // reach the NEW target independently, or a caller could move a contact into a partner it does
-    // not own while `payload.tenantId` keeps pointing at the tenant it does.
+    // A payload that RE-PARENTS the contact (changes businessPartnerId) targets a DIFFERENT
+    // business partner than the one `partnerTenantId` above resolved. The forcing above
+    // deliberately keys off `previousContact.businessPartnerId` (the persisted, authoritative
+    // parent), so it never sees a client-attempted reparent — the scope check must reach the NEW
+    // target independently, or a caller could move a contact into a partner it does not own while
+    // `payload.tenantId` keeps pointing at the tenant it does. Once the target passes its own
+    // scope check, BR-BPP-003 requires the account's tenant to follow the PARENT partner, which
+    // after the move is the TARGET, not the tenant resolved above.
+    let effectiveTenantId = partnerTenantId;
     if (
       payload.businessPartnerId !== undefined &&
       payload.businessPartnerId !== previousContact.businessPartnerId
     ) {
       const targetTenantId = await this.resolvePartnerTenantId(payload.businessPartnerId, options);
       this.assertPartnerTenantInCallerScope(targetTenantId, currentAccount);
+      effectiveTenantId = targetTenantId;
     }
 
-    payload.tenantId = partnerTenantId;
+    payload.tenantId = effectiveTenantId;
 
     const wasUser = Boolean(previousContact.isUser);
     const willBeUser = payload.isUser ?? wasUser;
@@ -392,7 +396,7 @@ export class BusinessPartnerPortalIamProvisioningService {
       };
       const accountId = await this.provisionContactAccount(
         contactData,
-        partnerTenantId,
+        effectiveTenantId,
         password,
         currentAccount,
         options,

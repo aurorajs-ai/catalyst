@@ -3,10 +3,7 @@
  * @source cliter/iam/tenant-account.aurora.yaml
  */
 import { IamAccount, IamCreateTenantAccountInput } from '@api/graphql';
-// Deep import (NOT the '@app/iam/tenant' barrel): see the identical comment on
-// iam-create-tenant-account.handler.ts — the barrel re-enters this module through
-// IamDrizzleTenantRepository's own imports.
-import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service';
+import { IamGetTenantsService } from '@app/iam/tenant';
 import { IamCreateTenantsAccountsService } from '@app/iam/tenant-account/application/create/iam-create-tenants-accounts.service';
 import { IamTenantAccountFieldSchema } from '@app/iam/tenant-account/domain';
 import { IamPermissions, iamResolveAccountTenants } from '@app/iam/shared';

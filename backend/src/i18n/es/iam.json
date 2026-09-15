@@ -18,6 +18,8 @@
         "typeImmutable": "El tipo de la cuenta no se puede modificar una vez creada (actual: {type})",
         "typeImmutableBulk": "El tipo de la cuenta no se puede modificar una vez creada (cuenta afectada: {id}, tipo actual: {type})",
         "typeImmutableBulkUnidentified": "El tipo de la cuenta no se puede modificar una vez creada para al menos una de las cuentas seleccionadas",
-        "hasAddChildTenantsBulkNotAllowed": "hasAddChildTenants no se puede modificar mediante una actualización masiva — actualice la cuenta de forma individual"
+        "hasAddChildTenantsBulkNotAllowed": "hasAddChildTenants no se puede modificar mediante una actualización masiva — actualice la cuenta de forma individual",
+        "tenantIdReusedAsParent": "El id de tenant {id} ya está referenciado como el padre de un tenant existente",
+        "insufficientHasAddChildTenantsScope": "No tiene permisos suficientes para conceder hasAddChildTenants en esta cuenta"
     }
 }

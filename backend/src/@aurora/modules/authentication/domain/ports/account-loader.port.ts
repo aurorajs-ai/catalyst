@@ -63,11 +63,10 @@ export interface IAccountLoaderOptions {
 
   /** When `true`, the adapter recomputes `dTenants` from the account's current tenant
    * assignment → `hasAddChildTenants` and persists it if changed before returning the
-   * account. A NEW, independent option — not a widening of `refreshPermissions` — because
-   * the two refreshes have different costs (this one reads the whole tenant table to walk
-   * descendants, the permission refresh only queries the account's own roles) and an
-   * independent `'strict'` severity judgement (see below). One refresh failing never
-   * suppresses the other.
+   * account. Independent of `refreshPermissions`, not a widening of it — the two refreshes
+   * have different costs (this one reads the whole tenant table to walk descendants, the
+   * permission refresh only queries the account's own roles) and an independent `'strict'`
+   * severity judgement (see below). One refresh failing never suppresses the other.
    *
    * Fail-soft: a recompute failure never blocks the load — the stored snapshot is returned.
    * This is the mode the token-issuance grant services use (a stale tenant scope must never

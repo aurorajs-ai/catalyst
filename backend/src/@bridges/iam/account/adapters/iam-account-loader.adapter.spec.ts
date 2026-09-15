@@ -600,6 +600,26 @@ describe('IamAccountLoaderAdapter', () => {
 
       expect(updateAccountById.main).not.toHaveBeenCalled();
     });
+
+    it('does not call updateAccountById when the SAME set comes back in a DIFFERENT order — neither side has a stable order', async () => {
+      // The pivot read (`account.tenants`) and the stored `dTenants` snapshot are each produced
+      // by an independent, unordered path (a relation load vs. whatever order a previous save
+      // persisted) — an index-by-index array comparison would see this as a change and write on
+      // every token issuance even though the SET is identical.
+      const account = buildFakeAccount({
+        hasAddChildTenants: false,
+        tenants: [
+          { id: TENANT_CHILD_ID, name: 'Child' },
+          { id: TENANT_ROOT_ID, name: 'Root' },
+        ],
+        dTenants: [TENANT_ROOT_ID, TENANT_CHILD_ID],
+      });
+      findAccount.main.mockResolvedValue(account);
+
+      await adapter.loadById(ACCOUNT_ID, { refreshTenants: true });
+
+      expect(updateAccountById.main).not.toHaveBeenCalled();
+    });
   });
 
   // ─── refreshTenants (e) — recompute differs: updated exactly once ───────────────────
@@ -630,6 +650,34 @@ describe('IamAccountLoaderAdapter', () => {
       );
       expect(result).not.toBeNull();
       expect(result!.dTenants).toEqual(expect.arrayContaining([TENANT_ROOT_ID, TENANT_CHILD_ID]));
+    });
+  });
+
+  // ─── refreshTenants (e2) — same-size membership swap: length alone cannot detect this ──
+
+  describe('refreshTenants: true — recomputed set has the SAME length as stored but DIFFERENT content', () => {
+    it('updates the account row and the returned account carries the new membership, not the stale one', async () => {
+      // Direct membership moved from TENANT_ROOT_ID to TENANT_CHILD_ID (revoked one, granted the
+      // other) — the stored snapshot still says TENANT_ROOT_ID. Both sets have length 1, so a
+      // length-only comparison would see "no change" and keep serving the revoked tenant.
+      const account = buildFakeAccount({
+        hasAddChildTenants: false,
+        tenants: [{ id: TENANT_CHILD_ID, name: 'Child' }],
+        dTenants: [TENANT_ROOT_ID],
+      });
+      findAccount.main.mockResolvedValue(account);
+
+      const result = await adapter.loadById(ACCOUNT_ID, { refreshTenants: true });
+
+      expect(updateAccountById.main).toHaveBeenCalledTimes(1);
+      expect(updateAccountById.main).toHaveBeenCalledWith(
+        { id: ACCOUNT_ID, dTenants: [TENANT_CHILD_ID] },
+        undefined,
+        undefined,
+      );
+      expect(result).not.toBeNull();
+      expect(result!.dTenants).toEqual([TENANT_CHILD_ID]);
+      expect(result!.dTenants).not.toContain(TENANT_ROOT_ID);
     });
   });
 
