@@ -148,7 +148,6 @@ Each field can have:
 | `decimals`    | `[number, number]`  | [precision, scale] for decimal type                                                                 |
 | `rules`       | `Record<string, ?>` | Additional rules (minLength, etc.)                                                                  |
 | `readOnly`    | `boolean`           | Client cannot write it, ever — see "The `readOnly` and `createOnly` flags" below                    |
-| `readonly`    | `boolean`           | **Deprecated** alias of `readOnly` — see the compatibility window below                             |
 | `createOnly`  | `boolean`           | Client writes it once, at creation, never after — see "The `readOnly` and `createOnly` flags" below |
 
 ### TypeHandler
@@ -498,9 +497,7 @@ half alike), and the only documented way to populate it is the create operation.
 restriction the generator introduces: the upsert input type omitted `createOnly` properties before
 this change too, so nothing that used to be writable through upsert stops being writable now.
 
-When `sanitizeRecord` finds an entry whose effective `readOnly` value — the one spelling present
-when only one is declared, or the STRICTER of the two (`true` if EITHER says `true`) when both are
-declared and disagree; see the compatibility window below — is `true` and whose `name` is
+When `sanitizeRecord` finds an entry whose `readOnly` value is `true` and whose `name` is
 **PRESENT** in the payload, it rejects UNCONDITIONALLY, in every operation. When it finds a
 `createOnly: true` entry present in the payload, it rejects ONLY when `operation` is `'update'` — on
 `'create'` the key is accepted and written, identically to an entry with neither flag.
@@ -540,41 +537,33 @@ hand-written write handler) that omits it does not compile. The caveat survives 
 know to pass `operation: 'update'` on an aggregate with `createOnly` properties — but it is now
 caught at compile time instead of failing silently at runtime.
 
-### The compatibility window for the deprecated `readonly` alias
+### `readOnly` is the only spelling the runtime honors
 
-`readOnly` is the canonical spelling. The old spelling, `readonly?: boolean`, is KEPT on
-`FieldSchemaScalar`, marked `@deprecated` in the type itself, and still fully honored. When only ONE
-of the two spellings is present, that one is the effective value. This is the LOAD-BEARING half of
-the rename — the key travels past the YAML into every generated `*.field-schema.ts`, and a project
-that upgrades this package without regenerating still carries `readonly: true` on disk. Reading only
-the canonical key would leave that project's write guard **silently switched off, with no error
-anywhere** — the exact failure this window exists to prevent.
+`FieldSchemaScalar` declares a single spelling, `readOnly?: boolean`. `sanitizeRecord` reads
+`field.readOnly` and nothing else — there is no alternate key, no dual-spelling resolution, and no
+deprecation warning to watch for at this layer.
 
-When BOTH spellings are present on the same entry (a hand-authored or un-regenerated schema — the
-CLI loader always rejects this combination, see below), `sanitizeRecord` does **not** pick the
-canonical spelling unconditionally. It applies the STRICTER value: effective `readOnly` is `true` if
-EITHER spelling says `true`, and `false` only when both agree on `false`. Picking the canonical
-spelling regardless of agreement would let a `readOnly: false` + `readonly: true` entry silently
-become writable — a `console.warn` is not a guard, and this compatibility window exists precisely
-for the population (hand-authored/un-regenerated schemas) where such a disagreement can reach the
-runtime at all.
-
-The first time the deprecated alias is used ALONE for a given field path, `sanitizeRecord` emits ONE
-`console.warn` naming the field; every later write to that same field path is silent. Declaring BOTH
-spellings on the same entry emits its OWN, separate ONE-per-field-path warning naming the resolved
-(stricter) value. The window is open for the whole current `@aurorajs.dev/core-back@2.x` line and
-closes — the alias is REMOVED — in `core-back@3.0.0`. The same removal target is recorded in
-`.claude/skills/catalyst-schema/types-reference.md` and in the official grammar's key description
-(`aurora-2.0.json`), so a reader finds it without archaeology through a changelog.
+The YAML loader (`packages/cli`) is a separate surface with a separate contract: it still accepts a
+`readonly:` key in `*.aurora.yaml` and normalizes it to `readOnly` before emitting the
+`*.field-schema.ts` file, warning once per property. That normalization is a CLI-authoring
+convenience, not a runtime compatibility path — a `*.field-schema.ts` that reaches `sanitizeRecord`
+carrying only the old `readonly` key (hand-authored or vendored — the CLI's YAML loader normalizes
+every `readonly:` key to `readOnly` on emission regardless of its own version, so no CLI-generated
+`*.field-schema.ts` carries the bare key) is simply not treated as read-only: the field is
+validated, sanitized, and written like any other. `FieldSchemaScalar` has no index signature, so an
+annotated `const schema: FieldSchema[] = [...]` literal that still carries the dropped key fails to
+compile (`TS2561`) rather than silently losing its write guard; only a schema that reaches the
+runtime through an unchecked path (a cast, a `.js` consumer, `JSON.parse`) can carry the stale key
+at all, and there it is inert.
 
 ### Two exemptions, both verified, neither incidental
 
 - **The READ direction is untouched.** `formatRecordInPlace` (`format-record.functions.ts`) has NO
-  `readOnly` / `readonly` / `createOnly` branch at all — its only consumer is `@Format` (and
-  `@ApplySchema`, which composes it). An entry carrying either flag is formatted and returned on
-  every read surface (detail, list, and the entity a write operation returns) exactly like the same
-  entry without the flag. Neither flag masks the value — masking is what `type: 'secret'` and
-  `type: 'password'` already do; both flags are orthogonal to it.
+  `readOnly` / `createOnly` branch at all — its only consumer is `@Format` (and `@ApplySchema`,
+  which composes it). An entry carrying either flag is formatted and returned on every read surface
+  (detail, list, and the entity a write operation returns) exactly like the same entry without the
+  flag. Neither flag masks the value — masking is what `type: 'secret'` and `type: 'password'`
+  already do; both flags are orthogonal to it.
 - **A write the backend performs through a generated SERVICE is untouched.** `sanitizeRecord` is
   only reachable through the `@Sanitize` decorator (and `@ApplySchema`, which composes it) and its
   own recursion. `@ApplySchema` / `@Sanitize` decorate **handlers**, never services — the backend's

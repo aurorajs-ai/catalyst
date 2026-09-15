@@ -62,29 +62,21 @@ export interface FieldSchemaScalar {
    * never carries this flag; relationship membership is governed by its own
    * write-key sibling entry and `rules`.
    *
-   * Canonical spelling (add-create-only-property-semantics). The effective
-   * value is the canonical key when only it is present, the deprecated key
-   * when only it is present, and the STRICTER value (true wins) when both
-   * are declared — see the deprecated alias below.
+   * `readOnly` is the only spelling this runtime honors — there is no
+   * dual-spelling resolution here. The YAML/CLI loader (`packages/cli`) is a
+   * separate surface: it still accepts a `readonly:` key in `*.aurora.yaml`
+   * and normalizes it to `readOnly` before emitting the `*.field-schema.ts`
+   * file.
    */
   readOnly?: boolean;
-  /**
-   * @deprecated Use `readOnly` instead. Kept for the compatibility window
-   * (add-create-only-property-semantics, design D8): a project that upgrades
-   * `@aurorajs.dev/core-back` without regenerating still carries this key in
-   * its `*.field-schema.ts`, and `sanitizeRecord` must keep reading it or the
-   * write guard would stop firing with no error. Removed in the next MAJOR
-   * of this package (3.0.0).
-   */
-  readonly?: boolean;
   /**
    * Declares the property as instantiable by the client ONLY at creation:
    * writable on a create, rejected on an update (add-create-only-property-
    * semantics). OPTIONAL and ADDITIVE: its absence is exactly today's
-   * behavior. Mutually exclusive with `readOnly`/`readonly` on the same
-   * entry — the loader rejects the combination before generating anything,
-   * and the runtime treats a hand-authored conflict as the stricter
-   * `readOnly`. A `relation` entry never carries this flag.
+   * behavior. Mutually exclusive with `readOnly` on the same entry — the
+   * loader rejects the combination before generating anything, and the
+   * runtime treats a hand-authored conflict as the stricter `readOnly`. A
+   * `relation` entry never carries this flag.
    *
    * ASYMMETRY with `readOnly` (measured, and since closed at the decorator
    * surface — mandatory-schema-decorator-operation): `readOnly` was always
@@ -185,7 +177,7 @@ export function buildUnregisteredTypeErrorMessage(
 }
 
 /**
- * Builds the rejection message for a `readonly: true` entry PRESENT in a
+ * Builds the rejection message for a `readOnly: true` entry PRESENT in a
  * write payload (non-editable-field-codegen). Sibling of
  * `buildUnregisteredTypeErrorMessage` — sharing this module keeps the
  * pipeline's own error wording from drifting between call sites. Mirrors the

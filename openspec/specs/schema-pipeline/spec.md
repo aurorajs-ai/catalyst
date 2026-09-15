@@ -7,13 +7,11 @@ TBD - created by archiving change recursive-schema-pipeline. Update Purpose afte
 
 El pipeline SHALL exponer `FieldSchema` como unión discriminada de dos variantes: `FieldSchemaScalar` (entries procesados por un type handler del registro `typeHandlers`) y `FieldSchemaRelation` (entries que disparan recursión sobre un schema target). El discriminante SHALL ser el campo `type`: cualquier valor distinto de `'relation'` corresponde a scalar; `'relation'` corresponde a relation.
 
-`FieldSchemaScalar` mantiene los campos actuales (`name`, `type`, `nullable?`, `maxLength?`, `enumOptions?`, `decimals?`, `rules?`) sin cambios, y añade tres campos opcionales: `readOnly?: boolean` (grafía canónica), `readonly?: boolean` (alias DEPRECADO de la anterior, conservado por la ventana de compatibilidad) y `createOnly?: boolean`. `FieldSchemaRelation` añade los campos `cardinality: 'one' | 'many'` y `target: () => FieldSchema[]`.
+`FieldSchemaScalar` mantiene los campos actuales (`name`, `type`, `nullable?`, `maxLength?`, `enumOptions?`, `decimals?`, `rules?`) sin cambios, y añade dos campos opcionales: `readOnly?: boolean` y `createOnly?: boolean`. `FieldSchemaRelation` añade los campos `cardinality: 'one' | 'many'` y `target: () => FieldSchema[]`.
 
-Los tres campos SHALL ser OPCIONALES y su ausencia SHALL significar exactamente el comportamiento actual, de modo que todo schema ya emitido siga siendo válido sin cambio alguno (aditivo y retrocompatible). Sólo `FieldSchemaScalar` los declara: una entry `relation` no los lleva, porque la pertenencia a una relación se gobierna por su entry hermana de escritura y sus `rules`. Los campos son DECLARATIVOS —describen qué puede escribir un cliente y cuándo— y su único consumidor de runtime SHALL ser la dirección de ESCRITURA (`sanitizeRecord`), nunca la de lectura.
+Los dos campos SHALL ser OPCIONALES y su ausencia SHALL significar exactamente el comportamiento actual, de modo que todo schema ya emitido siga siendo válido sin cambio alguno (aditivo y retrocompatible). Sólo `FieldSchemaScalar` los declara: una entry `relation` no los lleva, porque la pertenencia a una relación se gobierna por su entry hermana de escritura y sus `rules`. Los campos son DECLARATIVOS —describen qué puede escribir un cliente y cuándo— y su único consumidor de runtime SHALL ser la dirección de ESCRITURA (`sanitizeRecord`), nunca la de lectura.
 
-`readonly?` SHALL estar marcado como deprecado en el propio tipo, SHALL significar exactamente lo mismo que `readOnly?` mientras la ventana esté abierta, y SHALL desaparecer en la siguiente MAJOR del paquete. El valor efectivo del flag SHALL resolverse como la grafía CANÓNICA cuando SÓLO ella está presente, o como el alias DEPRECADO cuando SÓLO él está presente; un schema que declare AMBAS grafías con valores distintos NO SHALL resolverse por adivinación ni por preferencia de grafía, sino que SHALL aplicar el valor MÁS ESTRICTO (`true` si CUALQUIERA de las dos grafías vale `true`) y SHALL emitir un aviso nombrando el campo y el valor resuelto. Preferir la grafía canónica sin mirar el valor del alias dejaría una entry `readOnly: false` + `readonly: true` convertirse silenciosamente en escribible.
-
-Declarar `readOnly` (o su alias) y `createOnly` a la vez sobre la misma entry es una contradicción de contrato; el generador la rechaza en tiempo de carga y el runtime SHALL, si aun así la recibe, aplicar el rechazo más restrictivo (`readOnly`) y emitir un aviso, nunca escribir el valor.
+Declarar `readOnly` y `createOnly` a la vez sobre la misma entry es una contradicción de contrato; el generador la rechaza en tiempo de carga y el runtime SHALL, si aun así la recibe, aplicar el rechazo más restrictivo (`readOnly`) y emitir un aviso, nunca escribir el valor.
 
 `target` SHALL ser un thunk (función que retorna el schema), no una referencia directa, para permitir schemas bidireccionales sin ciclos de import a nivel de módulo.
 
@@ -32,7 +30,7 @@ Declarar `readOnly` (o su alias) y `createOnly` a la vez sobre la misma entry es
 - **WHEN** `IamAccountFieldSchema` declara `relation` a `IamUserFieldSchema` y `IamUserFieldSchema` declara `relation` a `IamAccountFieldSchema` usando thunks
 - **THEN** ambos módulos se importan sin ciclo; los thunks se resuelven en runtime cuando la recursión efectivamente los invoca
 
-#### Scenario: Scalar entry declares the optional readonly flag
+#### Scenario: Scalar entry declares the optional readOnly flag
 
 - **WHEN** un `FieldSchema` contiene `{ name: 'status', type: 'enum', nullable: false, enumOptions: ['PENDING', 'DONE'], readOnly: true }`
 - **THEN** la entry SHALL type-check como `FieldSchemaScalar` sin cast ni ensanchamiento
@@ -42,21 +40,10 @@ Declarar `readOnly` (o su alias) y `createOnly` a la vez sobre la misma entry es
 - **WHEN** un `FieldSchema` contiene `{ name: 'code', type: 'varchar', maxLength: 36, nullable: false, createOnly: true }`
 - **THEN** la entry SHALL type-check como `FieldSchemaScalar` sin cast ni ensanchamiento
 
-#### Scenario: The deprecated spelling still type-checks
-
-- **WHEN** un `FieldSchema` emitido antes del renombrado contiene `{ name: 'status', type: 'enum', nullable: false, readonly: true }`
-- **THEN** la entry SHALL seguir haciendo type-check como `FieldSchemaScalar` sin cast
-
 #### Scenario: A schema without the flag keeps its current behavior
 
-- **WHEN** un `FieldSchema` ya existente no declara `readOnly`, `readonly` ni `createOnly` en ninguna entry
+- **WHEN** un `FieldSchema` ya existente no declara `readOnly` ni `createOnly` en ninguna entry
 - **THEN** el pipeline SHALL comportarse exactamente igual que antes de introducir los campos, tanto en lectura como en escritura
-
-#### Scenario: Both spellings present and disagreeing fail closed
-
-- **WHEN** un `FieldSchema` contiene `{ name: 'code', type: 'varchar', nullable: true, readOnly: false, readonly: true }`
-- **THEN** el valor efectivo de `readOnly` SHALL ser `true` (el más estricto de los dos), nunca el de la grafía canónica tomado sin mirar el alias
-- **AND** SHALL emitirse un aviso deduplicado por campo nombrando el valor resuelto
 
 ### Requirement: Recursive format pipeline
 
@@ -319,11 +306,11 @@ valor se persiste exactamente como se escribió, sin transformación (a diferenc
 - **THEN** el resultado anidado tiene `rememberToken: undefined`, aplicando la misma recursión ya usada para enmascarar `password` anidados
 
 
-### Requirement: Una entry `readonly` presente en el payload de escritura es rechazada
+### Requirement: Una entry `readOnly` presente en el payload de escritura es rechazada
 
 `sanitizeRecord` SHALL rechazar la escritura cuando una entry scalar declara el flag y su `name` está PRESENTE en el payload, según la OPERACIÓN declarada:
 
-- una entry cuyo valor efectivo de `readOnly` (grafía canónica, o el alias deprecado `readonly` cuando la canónica está ausente) es `true` SHALL rechazarse en CUALQUIER operación, create incluida;
+- una entry cuyo `readOnly` es `true` SHALL rechazarse en CUALQUIER operación, create incluida;
 - una entry que declara `createOnly: true` SHALL rechazarse SÓLO cuando la operación declarada es `'update'`, y SHALL aceptarse y escribirse cuando es `'create'`;
 - en ausencia de operación declarada, la operación SHALL ser `'create'`, que es exactamente el comportamiento previo a este contrato.
 
@@ -340,11 +327,6 @@ Una entry sin flags, o con el flag ausente del payload, SHALL seguir el camino a
 - **WHEN** `sanitizeRecord` procesa `{ name: 'x', status: 'DONE' }` con un schema cuya entry `status` declara `readOnly: true`
 - **THEN** la llamada raíz SHALL lanzar `BadRequestException` con un mensaje que nombra `status`
 - **AND** el valor `'DONE'` NO SHALL aparecer en ningún resultado devuelto
-
-#### Scenario: The deprecated spelling rejects identically
-
-- **WHEN** `sanitizeRecord` procesa el mismo payload con un schema cuya entry `status` declara el alias deprecado `readonly: true` y ninguna grafía canónica
-- **THEN** la llamada raíz SHALL lanzar `BadRequestException` nombrando `status`, exactamente igual que con la grafía canónica
 
 #### Scenario: Create-only field is rejected on an update
 
@@ -390,15 +372,13 @@ Una entry sin flags, o con el flag ausente del payload, SHALL seguir el camino a
 - **WHEN** el payload trae una clave que no existe en NINGUNA entry del schema
 - **THEN** `sanitizeRecord` SHALL seguir comportándose como hoy (la clave sobrevive en el clon superficial `{ ...payload }`), porque este requirement gobierna las entries DECLARADAS, no el whitelisting del payload
 
-### Requirement: El contrato `readonly` queda documentado en TYPE-HANDLERS.md
+### Requirement: El contrato `readOnly` queda documentado en TYPE-HANDLERS.md
 
 La documentación del módulo (`src/modules/type-handlers/TYPE-HANDLERS.md`) SHALL describir los campos `readOnly?` y `createOnly?` de `FieldSchemaScalar` en una sección propia, con: la forma canónica de cada entry, que el rechazo se acumula en `errorSink` y surge como la `BadRequestException` (400) de la raíz, que `createOnly` sólo rechaza cuando la operación declarada es `'update'` y que la operación por defecto es `'create'`, que la dirección de LECTURA (`formatRecordInPlace`) no se ve afectada en absoluto, y que una escritura que el propio servidor hace a través de un servicio no cruza el decorador y por tanto no cruza el rechazo.
 
-La sección SHALL documentar además la VENTANA DE COMPATIBILIDAD del alias deprecado `readonly?`: que sigue aceptado con idéntico efecto, que el valor efectivo es la grafía canónica y, en su ausencia, el alias, que su uso emite un aviso deduplicado por campo, y en qué MAJOR del paquete deja de aceptarse. SHALL explicar por qué el alias existe: un proyecto que actualice el paquete sin regenerar conserva la grafía antigua en sus `*.field-schema.ts`, y leer sólo la canónica apagaría su guarda de escritura sin ningún error.
-
 La sección SHALL advertir explícitamente de que decorar un servicio con `@ApplySchema` o `@Sanitize` convertiría cada cascada interna en un `400`, y SHALL dejar claro que ninguno de los dos flags enmascara el valor (eso es `secret` / `password`) ni introduce whitelisting del payload.
 
-#### Scenario: Onboarding developer finds the readonly contract in docs
+#### Scenario: Onboarding developer finds the readOnly contract in docs
 
 - **WHEN** un desarrollador abre `TYPE-HANDLERS.md` buscando qué hace `readOnly` en un `FieldSchema`
 - **THEN** encuentra la sección dedicada con la forma de la entry, el error que produce, y las dos exenciones (lectura y escritura por servicio)
@@ -407,8 +387,3 @@ La sección SHALL advertir explícitamente de que decorar un servicio con `@Appl
 
 - **WHEN** un desarrollador abre `TYPE-HANDLERS.md` buscando por qué un create acepta una clave que un update rechaza
 - **THEN** encuentra documentado `createOnly`, la opción `operation` del decorador y su valor por defecto
-
-#### Scenario: The deprecation window is findable without reading a changelog
-
-- **WHEN** un desarrollador encuentra `readonly: true` en un `*.field-schema.ts` ya existente y busca si sigue siendo válido
-- **THEN** encuentra en `TYPE-HANDLERS.md` que sigue aceptado, cuál es la grafía canónica y en qué MAJOR deja de aceptarse
