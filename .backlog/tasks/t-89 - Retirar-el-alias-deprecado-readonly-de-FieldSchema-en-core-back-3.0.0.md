@@ -4,7 +4,7 @@ title: Retirar el alias deprecado readonly de FieldSchema en core-back 3.0.0
 status: In Progress
 assignee: []
 created_date: '2026-09-15 05:56'
-updated_date: '2026-09-15 10:01'
+updated_date: '2026-09-15 10:54'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -46,11 +46,11 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El campo readonly ya no existe en FieldSchema ni en ningun tipo publico de core-back
-- [ ] #2 La rama que resolvia la doble grafia en sanitize-record.function.ts esta retirada, y readOnly es el unico camino
-- [ ] #3 La normalizacion del generador que convierte readonly de YAML a readOnly SIGUE en su sitio, con un test que falla si se borra
-- [ ] #4 Los tres documentos que prometian la retirada describen el estado actual, sin narrativa de antes y ahora
-- [ ] #5 pnpm --filter @aurorajs.dev/core-back test pasa, y pnpm --filter aurora-back build pasa tras pnpm core:build
+- [x] #1 El campo readonly ya no existe en FieldSchema ni en ningun tipo publico de core-back
+- [x] #2 La rama que resolvia la doble grafia en sanitize-record.function.ts esta retirada, y readOnly es el unico camino
+- [x] #3 La normalizacion del generador que convierte readonly de YAML a readOnly SIGUE en su sitio, con un test que falla si se borra
+- [x] #4 Los tres documentos que prometian la retirada describen el estado actual, sin narrativa de antes y ahora
+- [x] #5 pnpm --filter @aurorajs.dev/core-back test pasa, y pnpm --filter aurora-back build pasa tras pnpm core:build
 <!-- AC:END -->
 
 ## Definition of Done
@@ -60,6 +60,33 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios de aceptacion:
+
+AC1 - type-handler.types.ts:71 declara solo readOnly?: boolean. El miembro readonly? y su bloque @deprecated ya no existen. Un literal anotado con la clave vieja produce TS2561.
+AC2 - sanitize-record.function.ts:134 y :143 leen field.readOnly directamente. Desaparecen effectiveReadOnly, declaresBothSpellings, usesDeprecatedAlias y los dos helpers de aviso deduplicado.
+AC3 - git diff sobre packages/cli/src/generator devuelve cero lineas. La normalizacion sigue en schema-loader.ts:290-307, y packages/cli/test/codegen/backend/deprecated-readonly-end-to-end.test.ts:75-76 falla si se borra.
+AC4 - asimetria declarada en los tres documentos: type-handler.types.ts:67, TYPE-HANDLERS.md:546 y .claude/skills/catalyst-schema/types-reference.md:217-221. Sin narrativa antes/ahora.
+AC5 - pnpm --filter @aurorajs.dev/core-back test: 60 suites, 962 tests, todos en verde. pnpm core:build y pnpm --filter aurora-back build terminan sin errores.
+
+Puertas adicionales: barrels lint no senala ningun fichero de core-back. Prettier pasa sobre los ficheros TypeScript del diff; RELEASE_NOTES-3.0.0.md ya fallaba en HEAD, medido contra la copia de HEAD dentro del arbol, asi que no se reformatea.
+
+Fuera de alcance, registrado aparte: T-92 cubre la cuarta promesa, en aurora-2.0.json del repositorio aurora-json-schema.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca .claude/skills/, ruta que ningún carril del despachador puede escribir (guarda 1c)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: respuesta a Blocked, otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #209
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
