@@ -1,10 +1,10 @@
 ---
 id: T-95
 title: El worker headless pierde el trabajo que deja en segundo plano
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-15 20:05'
-updated_date: '2026-09-15 20:34'
+updated_date: '2026-09-15 20:44'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -73,4 +73,24 @@ AC1: la medición completa está en la nota anterior; el resumen y la señal par
 AC2 y AC3: launch.ts aplica CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 en los dos carriles, después del env del carril. Con la variable, la medición muestra un Agent síncrono (is_backgrounded false) y un Bash sin run_in_background; los dos escriben su marcador.
 AC4: launch.test.ts compara el env exacto de los dos carriles y tiene un test por carril donde el env del carril pone la variable a 0 y el resultado sigue en 1. Mutaciones comprobadas: quitar la constante hace fallar 4 tests; aplicarla antes del env del carril hace fallar los 2 de precedencia.
 Tests: pnpm test:backlog, 1440 pass, 0 fail. Revisión en contexto limpio: 4 hallazgos corregidos (afirmación no medida sobre agentes en paralelo, redacción del caso Agent, nombre del evento en el README, líneas de más de 100 caracteres).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — el usuario la trabajó en sesión interactiva; nunca pasó por el despachador
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #217
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-15 20:44
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

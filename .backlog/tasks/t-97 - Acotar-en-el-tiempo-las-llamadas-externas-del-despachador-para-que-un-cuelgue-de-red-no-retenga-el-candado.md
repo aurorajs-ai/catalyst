@@ -3,10 +3,10 @@ id: T-97
 title: >-
   Acotar en el tiempo las llamadas externas del despachador para que un cuelgue
   de red no retenga el candado
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-15 20:15'
-updated_date: '2026-09-15 20:20'
+updated_date: '2026-09-15 20:44'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -50,3 +50,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-15 20:44
+---
+el worker murió sin cerrar (pid 34163); rama task/T-97; trabajo guardado: sí
+---
+<!-- COMMENTS:END -->
