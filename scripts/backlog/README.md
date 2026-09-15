@@ -68,6 +68,10 @@ module imports from. `prompt.ts` assembles the local-lane executor's five-block 
 - A dispatched worker's `Bash` grant is not the only thing that lets a command run: Claude Code
   itself auto-approves a `Bash` command it can statically read as read-only (a bare `ls`, `grep`,
   `find` without `-exec`/`-delete`, …), whatever the allow list says — a compound line is not.
+- Every headless worker runs with `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`, forced by `launch.ts`
+  over any lane `env`, on both lanes — a `-p` session kills a backgrounded Bash call the moment it
+  ends its own turn, and kills a backgrounded Agent's longer work too, after at most one extra
+  relay turn.
 
 ## On-disk data layout
 
@@ -530,6 +534,15 @@ retry's prompt).
   login; `maxTurns`/`timeoutMinutes` are the guards that always apply.
 - **`Write(<glob>)` path-scoped permission rules are unverified** (`Edit(<glob>)` is confirmed to
   scope correctly); the close's scope check is the barrier that does not depend on it.
+- **`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS` is undocumented** — absent from the public env-vars
+  reference — so its behaviour is measured, not guaranteed: Bash's `run_in_background` and a
+  backgrounded Agent both run synchronously under it (measured 2026-09-15, Claude Code 2.1.272). If
+  a future Claude Code version changes this, a worker's `task_started` system event would carry
+  `is_backgrounded: true` again, or a `task_updated` event's `patch.status` would read `"killed"`
+  right after a Bash/Agent call — either is the signal to re-measure.
+- **With background tasks disabled, every Bash call runs synchronously**, bounded by
+  `BASH_DEFAULT_TIMEOUT_MS` (2 minutes when the call passes no `timeout`) and
+  `BASH_MAX_TIMEOUT_MS` (a 10-minute ceiling).
 
 ## Accepted risks
 
