@@ -2,11 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant-account.aurora.yaml
  */
-import { IamCreateTenantAccountInput } from '@api/graphql';
+import { IamAccount, IamCreateTenantAccountInput } from '@api/graphql';
 import { IamCreateTenantsAccountsService } from '@app/iam/tenant-account/application/create/iam-create-tenants-accounts.service';
 import { IamTenantAccountFieldSchema } from '@app/iam/tenant-account/domain';
+import { IamPermissions } from '@app/iam/shared';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -18,7 +19,31 @@ export class IamCreateTenantsAccountsHandler {
 
   @EmitEvent('iam.tenantAccount.created', { returnInputPayload: true })
   @ApplySchema(IamTenantAccountFieldSchema)
-  async main(payload: IamCreateTenantAccountInput[], handlerMeta?: HandlerMeta): Promise<boolean> {
+  async main(
+    payload: IamCreateTenantAccountInput[],
+    currentAccount?: IamAccount,
+    handlerMeta?: HandlerMeta,
+  ): Promise<boolean> {
+    // #region tenant-scope escalation guard (bulk)
+    // Unlike bulk tenant create, this INSERTs directly into iam_tenant_account (the pivot table
+    // itself) — no aggregate hook indirection to drop the write. Left unguarded, this endpoint
+    // would trivially bypass the single-row create guard above. Fail the WHOLE batch (nothing
+    // persisted) when any item targets a tenant outside caller scope.
+    const callerPermissions = (currentAccount?.dPermissions as { all?: string[] })?.all ?? [];
+    if (!callerPermissions.includes(IamPermissions.SUDO)) {
+      const callerTenants = (currentAccount?.dTenants as string[]) ?? [];
+      const hasOutOfScopeItem = payload.some((item) => !callerTenants.includes(item.tenantId));
+
+      if (hasOutOfScopeItem) {
+        throw new ConflictException({
+          statusCode: 401,
+          message: 'Insufficient permissions to assign accounts to one or more of these tenants',
+          translation: 'iam.error.insufficientTenantScope',
+        });
+      }
+    }
+    // #endregion
+
     await this.createService.main(payload, handlerMeta);
 
     return true;
