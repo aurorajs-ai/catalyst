@@ -117,11 +117,13 @@ All in `packages/core-back/src/modules/type-handlers/decorators/decorators.spec.
       non-regression" (`:261`). Replace the second with the same bulk-branch case declaring
       `operation: 'create'` EXPLICITLY — the branch it guards (per-item forwarding) still exists and
       must stay covered. Do NOT delete a test without replacing what it covered.
-      **Result:** all five rewritten to `operation: 'create'` (the three unrelated to createOnly
-      semantics — `:51`, `:93`, `:133`) or kept explicit per the createOnly test's own subject. The
-      "behaves exactly as before" test was replaced with an explicit `operation: 'create'` version
-      (still proves createOnly is ACCEPTED on create). The bulk non-regression test now declares
-      `operation: 'create'` explicitly instead of relying on the removed default.
+      **Result:** all five rewritten to the operation each site's subject implies — `:51` and `:93`
+      to `operation: 'create'` (unrelated to createOnly semantics), `:133` to `operation: 'update'`
+      (its subject is an `UpdateByIdHandler`) — or kept explicit per the createOnly test's own
+      subject. The "behaves exactly as before" test was replaced with an explicit
+      `operation: 'create'` version (still proves createOnly is ACCEPTED on create). The bulk
+      non-regression test now declares `operation: 'create'` explicitly instead of relying on the
+      removed default.
 - [x] 2.6 Keep the guards that still hold, unchanged in intent: `@Format(schema)` compiles with a bare
       array; `payloadIndex: 1` still sanitizes argument 1 and leaves argument 0 untouched
       (`:217`); the `Array.isArray` bulk branch forwards the operation to EVERY item (`:243`).

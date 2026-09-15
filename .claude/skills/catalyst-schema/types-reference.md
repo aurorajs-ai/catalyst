@@ -121,9 +121,11 @@ The runtime distinction is operation-awareness: `readOnly` rejects a present key
 `createOnly` rejects it only when the write is an `update`. This is carried by a MANDATORY
 `operation: 'create' | 'update'` option on `@Sanitize` / `@ApplySchema` — both decorators accept
 ONLY the options-object form, and a call that omits `operation` fails to compile; there is no
-default. The generator declares `operation: 'create'` on create and create-many handlers, and
-`operation: 'update'` on the two update handlers (by-id and bulk) — every generated handler states
-its operation explicitly, whether or not the aggregate declares any `createOnly` property.
+default. The generator declares `operation: 'create'` on create and create-many handlers,
+`operation: 'update'` on the two update handlers (by-id and bulk), and — counter-intuitively, since
+its payload type is the update-by-id input — `operation: 'update'` on the upsert handler too: five
+emission points in total, each stating its operation explicitly, whether or not the aggregate
+declares any `createOnly` property.
 
 ### What does NOT belong in `createOnly`
 

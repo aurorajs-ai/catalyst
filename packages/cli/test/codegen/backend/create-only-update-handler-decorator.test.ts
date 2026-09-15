@@ -21,13 +21,14 @@ function templatePath(...segments: string[]): string {
   return path.join(TEMPLATES_DIR, ...segments);
 }
 
-// Captures the WHOLE `@ApplySchema(...)` call, not just the line the opening
-// paren sits on — the decorator wraps across multiple lines whenever prettier
-// breaks a long argument list (see
-// business-partner-portal-create-payment-collection-mode.handler.ts), and a
-// line-only capture would compare the bare `@ApplySchema({` prefix in that
-// case, passing regardless of what `operation` each side declares.
-function decoratorLine(out: string): string | undefined {
+// Captures the WHOLE `@ApplySchema(...)` call by balancing parens, not just
+// the line the opening paren sits on. `render()` never actually produces a
+// multi-line call here — `template-engine.ts` applies no formatter, so every
+// template emits the decorator on one physical line — but balancing instead
+// of matching a single line is defence in depth: a line-only capture would
+// silently compare only the `@ApplySchema({` prefix if a call ever did wrap,
+// passing regardless of what `operation` each side declares.
+function decoratorCall(out: string): string | undefined {
   const marker = '@ApplySchema(';
   const start = out.indexOf(marker);
   if (start === -1) {
@@ -178,8 +179,8 @@ describe('backend codegen — write handlers always declare an explicit operatio
 
     for (const { label, tpl } of cases) {
       it(`${label} handler: the @ApplySchema line does not depend on createOnly`, () => {
-        const withCreateOnly = decoratorLine(render(tpl, { schema: CREATE_ONLY_SCHEMA }));
-        const withoutCreateOnly = decoratorLine(render(tpl, { schema: NO_FLAG_SCHEMA }));
+        const withCreateOnly = decoratorCall(render(tpl, { schema: CREATE_ONLY_SCHEMA }));
+        const withoutCreateOnly = decoratorCall(render(tpl, { schema: NO_FLAG_SCHEMA }));
 
         // Both sides must actually emit @ApplySchema — comparing two `undefined`s would
         // pass vacuously if a template stopped emitting the decorator entirely.
