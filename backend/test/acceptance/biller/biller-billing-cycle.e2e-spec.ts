@@ -4,9 +4,12 @@
  * `biller-drizzle-billing-cycle.schema.ts`). A mocked repository could not prove the
  * duplicate-code rejection: the claim under test is that the DATABASE, not application code,
  * refuses the second insert — `BillerCreateBillingCycleService` runs a plain
- * `repository.create()` with no application-side uniqueness check of its own. The raw pg error
- * never reaches the caller: `DrizzleBaseRepository.mapUniqueConstraintError` turns SQLSTATE 23505
- * into a `ConflictException` carrying `translation` + `params`, so that payload is what to assert.
+ * `repository.create()` with no uniqueness check of its own. The repository does carry one, but it
+ * looks up the `id` only, so the duplicate below takes a fresh `id` on purpose: that is what lets
+ * the insert reach the database and hit the `code` index. The raw pg error never reaches the
+ * caller either — `DrizzleBaseRepository.mapUniqueConstraintError` turns SQLSTATE 23505 into a
+ * `ConflictException` carrying `translation` + `params`, so that payload is what to assert, and
+ * `params.field` is the column the violated index actually covers.
  *
  * Bootstrap recipe (real `AppModule`, real DB, real Drizzle connection) and the
  * `DRIZZLE_CONNECTION` pattern are taken verbatim from the sibling
@@ -66,10 +69,15 @@ describe('biller_billing_cycle — create + paginate + unique code index (e2e)',
     db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
     createHandler = app.get(BillerCreateBillingCycleHandler);
     paginateHandler = app.get(BillerPaginateBillingCyclesHandler);
+
+    // `testCode` is random per run, so a row orphaned by a killed process carries a code no later
+    // run would recognise. Sweep the whole prefix rather than relying on this run's cleanup alone.
+    await db.execute(sql`DELETE FROM biller_billing_cycle WHERE code LIKE 'E2E%'`);
   }, 60_000);
 
   afterAll(async () => {
-    await db.execute(sql`DELETE FROM biller_billing_cycle WHERE code = ${testCode}`);
+    // `db` is unassigned if `app.init()` throws, and `app.close()` must still run.
+    await db?.execute(sql`DELETE FROM biller_billing_cycle WHERE code = ${testCode}`);
     await app?.close();
   });
 
@@ -87,6 +95,9 @@ describe('biller_billing_cycle — create + paginate + unique code index (e2e)',
       handlerMeta,
     );
 
+    // The length matters as much as the membership: the table holds other cycles, so `toContain`
+    // alone still passes when the `where` is dropped and every row comes back.
+    expect(page.rows).toHaveLength(1);
     expect(page.rows.map((row) => row.id)).toContain(cycleId);
   });
 
