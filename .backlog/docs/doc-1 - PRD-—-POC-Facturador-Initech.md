@@ -423,7 +423,7 @@ Tabla `ejecucion_etapas`, una fila por `(ejecucionId, etapa)` con: `jobs_total`,
 
 1. **Fallo de un cliente no invalida el mes.** Si N−1 clientes se facturan y 1 falla, la ejecución termina `COMPLETADA_CON_ERRORES`; las N−1 facturas son válidas y el periodo queda marcado como facturado. El cliente fallido aparece en el panel con el error y un botón **"Reintentar"** que relanza únicamente su job `billing:customer` con el **mismo `ejecucionId`** (la idempotencia por `(ejecucionId, id_cliente, periodo)` garantiza que no se duplique). El mes no puede volver a "facturarse" entero, pero sí completarse.
 2. **La remesa no espera.** Se genera con las facturas disponibles al cerrar la etapa `invoice` y se marca `parcial = true` si hubo fallos. Al reintentar con éxito un cliente, su factura se incorpora a la remesa existente si aún no se ha "enviado" (estado `GENERADA`); si ya se marcó como enviada, se genera una **remesa complementaria** asociada al mismo `ejecucionId`. En el PoC la remesa nunca se envía realmente, así que por defecto se incorpora.
-3. **Un periodo, una ejecución vigente.** `estado_facturacion_periodo` referencia la `ejecucionId` vigente del mes. "Borrar facturación" pasa esa ejecución a `ANULADA` y libera el periodo; un nuevo "Facturar" crea otra `ejecucionId`. El historial de un mes puede mostrar varias ejecuciones anuladas y una vigente.
+3. **Un periodo y un ciclo, una ejecución vigente.** La reserva vive en la propia ejecución: el campo `periodo_reservado`, vacío mientras no reserva nada, forma junto con `ciclo_id` un índice único, de modo que ninguna otra ejecución puede reservar el mismo par periodo+ciclo. "Borrar facturación" vacía ese campo de la ejecución vigente y libera el par; un nuevo "Facturar" del mismo periodo y ciclo crea otra `ejecucionId`. El historial de un periodo y ciclo puede mostrar varias ejecuciones anuladas y una vigente; un ciclo distinto del mismo periodo mantiene su propia reserva, independiente de las demás.
 
 #### 5.4.4 Tablas
 
@@ -431,7 +431,8 @@ Tabla `ejecucion_etapas`, una fila por `(ejecucionId, etapa)` con: `jobs_total`,
 ejecuciones
   ejecucion_id        uuid PK
   periodo             char(6)      -- AAAAMM
-  ciclo               varchar(8)   -- C01
+  ciclo_id            uuid FK → ciclos_facturacion
+  periodo_reservado   char(6)      -- AAAAMM; nulo si la reserva se liberó; único junto con ciclo_id
   estado              enum (CREADA, VALIDANDO, EN_CURSO, COMPLETADA, COMPLETADA_CON_ERRORES, FALLIDA, ANULADA)
   creada_en, iniciada_en, finalizada_en, anulada_en   timestamp
   clientes_total, clientes_ok, clientes_fallidos       int
@@ -455,11 +456,6 @@ ejecucion_errores
   registrado_en timestamp
   reintentado_en timestamp  -- nullable
   resuelto      boolean
-
-estado_facturacion_periodo
-  periodo              char(6) PK
-  ejecucion_id_vigente uuid FK → ejecuciones
-  facturado_en         timestamp
 ```
 
 Facturas, PDFs y remesas llevan `ejecucion_id` como FK; "Borrar facturación" borra por esa clave.
@@ -683,8 +679,8 @@ Cobertura: todas las reglas CN-1 a CN-12, todos los CA salvo **CA-11** (reproduc
 | CA-10 | Un job fallido reintenta con backoff y, agotados los reintentos, queda en dead-letter visible en el panel. |
 | CA-11 | La factura de ejemplo del cliente (jul-2025: cuota 15,00 € + peajes 4,96 € + IVA = 24,15 €) es reproducible con los maestros parametrizados. |
 | CA-12 | La etapa de PDF está desacoplada del cálculo y puede ejecutarse bajo demanda sin bloquear el ciclo. |
-| CA-13 | Facturar un mes desde el desplegable + botón procesa todos los eventos de ese mes; volver a facturarlo sin borrar antes avisa "mes ya facturado" y no reprocesa. |
-| CA-14 | "Borrar facturación" de un mes elimina físicamente facturas/líneas/remesa de ese mes y lo deja facturable de nuevo; el ciclo puede repetirse produciendo el mismo resultado. |
+| CA-13 | Facturar un periodo y ciclo desde el desplegable + botón procesa todos los eventos de ese periodo para ese ciclo; volver a facturar el mismo periodo y ciclo sin borrar antes avisa "el periodo y ciclo ya se han facturado" y no reprocesa. |
+| CA-14 | "Borrar facturación" de un periodo y ciclo elimina físicamente facturas/líneas/remesa de esa pareja y la deja facturable de nuevo; el proceso puede repetirse produciendo el mismo resultado. |
 | CA-15 | Arrastrar el Excel del cliente lo valida e importa completo (7/18/436/124/11/9 filas) y registra la importación en el log con fecha, fichero y recuentos. |
 | CA-16 | Un Excel con una hoja o columna ausente, un valor no casteable o una referencia rota se rechaza íntegramente, sin cargar nada, mostrando la lista de errores; el rechazo también queda en el log. |
 | CA-17 | Importar de nuevo pide confirmación y, al aceptar, reemplaza datos y elimina toda la facturación previa. |

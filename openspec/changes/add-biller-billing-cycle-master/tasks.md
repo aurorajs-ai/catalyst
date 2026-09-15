@@ -52,8 +52,8 @@
 
 ## 8. Documentation
 
-- [ ] 8.1 Update `cliter/biller/CONTEXT.md`: add the `billing-cycle` module to the module table, describe the reservation on the run, remove `billing-period`, and correct decision D16 to state that `indexFields` declares composite unique indexes; verify the file names no module that no longer exists
-- [ ] 8.2 Correct the PRD (`PRD del facturador`, §5.4.3 point 3 and §5.4.4) to record the reservation by period and cycle and the removal of the period registry; run this step in an interactive session, because `.backlog/` is a path the dispatcher refuses; verify the section no longer states "un periodo, una ejecución vigente"
+- [x] 8.1 Update `cliter/biller/CONTEXT.md`: add the `billing-cycle` module to the module table, describe the reservation on the run, remove `billing-period`, and correct decision D16 to state that `indexFields` declares composite unique indexes; verify the file names no module that no longer exists
+- [x] 8.2 Correct the PRD (`PRD del facturador`, §5.4.3 point 3 and §5.4.4) to record the reservation by period and cycle and the removal of the period registry; run this step in an interactive session, because `.backlog/` is a path the dispatcher refuses; verify the section no longer states "un periodo, una ejecución vigente"
 
 ## 9. Verification
 
