@@ -26,14 +26,14 @@ export class BillerBillingRunDto {
   @ApiProperty({
     type: String,
     description:
-      'The period being billed, in AAAAMM format. Several runs of the same period can exist over time, at most one of them vigent.',
+      'The period being billed, in AAAAMM format. Several runs of the same period can exist over time, at most one of them vigent. Read-only: only the launch handler (`BillerLaunchBillingRunBillingRunHandler`) writes it, once, when the run is created.',
   })
   period: string;
 
   @ApiProperty({
     type: String,
     description:
-      'The billing cycle the run was launched for, resolved against the cycle master rather than matched by a free code. The `CYCLE` stage selects exactly the customers whose own `billingCycleId` equals this one.',
+      'The billing cycle the run was launched for, resolved against the cycle master rather than matched by a free code. The `CYCLE` stage selects exactly the customers whose own `billingCycleId` equals this one. Read-only: only the launch handler (`BillerLaunchBillingRunBillingRunHandler`) writes it, once, when the run is created.',
     example: 'c79fea05-3dcc-5077-87fe-030faff5266d',
   })
   billingCycleId: string;
@@ -54,14 +54,14 @@ export class BillerBillingRunDto {
   @ApiProperty({
     enum: BillerBillingRunStateEnum,
     description:
-      "Current step of the run's state machine, moving forward through validation and execution to a terminal outcome. A terminal state never moves again.",
+      "Current step of the run's state machine, moving forward through validation and execution to a terminal outcome. A terminal state never moves again. Read-only: only internal backend flows advance it — the launch handler sets it to CREATED, `BillerBillingRunRollupService` moves it through COMPLETED / COMPLETED_WITH_ERRORS / FAILED, and the cancel handler sets it to CANCELLED.",
   })
   state: BillerBillingRunStateEnum;
 
   @ApiProperty({
     type: String,
     description:
-      'The account that launched this run, resolved from the authenticated principal at launch time rather than from client input.',
+      'The account that launched this run, resolved from the authenticated principal at launch time rather than from client input. Read-only: only the launch handler (`BillerLaunchBillingRunBillingRunHandler`) writes it, once, from the authenticated account resolved via `@CurrentAccount()`.',
     example: '10f70793-8c49-5367-9e69-1a7503880c45',
   })
   launchedByAccountId: string;
@@ -110,27 +110,28 @@ export class BillerBillingRunDto {
   @ApiProperty({
     type: String,
     description:
-      'Reason the run moved to FAILED, naming the missing parameter or the validation that could not pass. Null for a run that never failed.',
+      'Reason the run moved to FAILED, naming the missing parameter or the validation that could not pass. Null for a run that never failed. Read-only: only `BillerBillingRunRollupService.failRun` writes it.',
   })
   failureReason?: string;
 
   @ApiProperty({
     type: String,
-    description: 'When the run left CREATED and its validation stage began. Null until then.',
+    description:
+      'When the run left CREATED and its validation stage began. Null until then. Read-only: only the launch handler (`BillerLaunchBillingRunBillingRunHandler`) writes it, once, when the run is created.',
   })
   startedAt?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'When the run reached a completed outcome, successful or with errors. Null while the run is still in progress.',
+      'When the run reached a completed outcome, successful or with errors. Null while the run is still in progress. Read-only: only `BillerBillingRunRollupService` writes it, when the run finalizes (`finalizeIfFullyClosed`) or fails (`failRun`).',
   })
   finishedAt?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'When the run was moved to CANCELLED by the deletion of its period. Null for a run that was never cancelled.',
+      'When the run was moved to CANCELLED by the deletion of its period. Null for a run that was never cancelled. Read-only: only the cancel handler (`BillerCancelBillingRunBillingRunHandler`) writes it.',
   })
   cancelledAt?: string;
 
