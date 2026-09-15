@@ -1,10 +1,10 @@
 ---
 id: T-99
 title: Generar y descargar el PDF de la factura con la maqueta de Initech
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-15 21:42'
-updated_date: '2026-09-15 23:19'
+updated_date: '2026-09-15 23:31'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -62,3 +62,54 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Intento despachado detenido como needs-guidance sin tocar codigo. Tres bloqueos verificados en el slot. Uno: la propia tarea se declara no despachable porque instalar la dependencia de render toca package.json y pnpm-lock.yaml. Confirmado en scripts/backlog/guards.ts linea 109: ambos estan en la lista dura del despachador y el close falla con scope-check-failed. El addendum del worker ademas prohibe ejecutar cualquier comando de instalacion. Dos: no existe ninguna capacidad de render en el repositorio. Una busqueda de pdfkit, puppeteer, playwright, pdfmake, jspdf, react-pdf, html-pdf y pdf-lib sobre todos los package.json devuelve cero coincidencias, asi que la dependencia hay que anadirla si o si. Tres: la etiqueta path:sdd exige opsx propose y opsx apply, pero el CLI openspec no esta en el PATH de esta sesion y ningun cambio activo bajo openspec/changes cubre el PDF de factura. Los dos activos son add-bpp-supplier-document-flow y add-sap-onprem-basic-auth-connection. A esto se suma la puerta de artefacto arquitectonico: la propia tarea reserva la creacion de la capacidad de render al consentimiento humano en opsx explore, y en ejecucion despachada no hay humano. Ningun criterio de aceptacion se marca. Recomendacion: trabajar T-99 en sesion interactiva tal y como su descripcion ya indica, o retirarla de la cola del despachador.
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-15 23:29
+---
+needs-guidance
+## status: needs-guidance
+
+No escribí código. La tarea no se puede ejecutar en este carril, y lo verifiqué antes de decidirlo.
+
+### Tres bloqueos
+
+**1. La tarea se declara no despachable, y es cierto.**
+Su descripción lo dice. Lo confirmé en `scripts/backlog/guards.ts:109`: `package.json` y `pnpm-lock.yaml` están en la lista dura del despachador. El close fallaría con `scope-check-failed`. El addendum del worker también me prohíbe ejecutar cualquier comando de instalación.
+
+**2. No existe ninguna capacidad de render en el repositorio.**
+Busqué `pdfkit`, `puppeteer`, `playwright`, `pdfmake`, `jspdf`, `@react-pdf`, `html-pdf` y `pdf-lib` en todos los `package.json`. Cero coincidencias. Por tanto la dependencia hay que añadirla, y eso toca los dos ficheros bloqueados. No hay camino alternativo.
+
+**3. `path:sdd` no se puede cumplir aquí.**
+El CLI `openspec` no está en el PATH de esta sesión. Tampoco existe un cambio previo que reutilizar: los únicos activos son `add-bpp-supplier-document-flow` y `add-sap-onprem-basic-auth-connection`.
+
+### La puerta de artefacto
+
+La propia tarea reserva la creación de la capacidad de render al consentimiento humano en `/opsx:explore`. En una ejecución despachada no hay nadie a quien preguntar. Esa puerta, por sí sola, ya termina el intento.
+
+### Mi hipótesis
+
+T-99 entró en la cola por error. Su texto ya prescribe sesión interactiva. La acción correcta es sacarla del despachador y trabajarla contigo delante, empezando por `/opsx:explore` para presentar y consentir la capacidad de render.
+
+### Pregunta para ti
+
+¿Quieres que retiremos T-99 de la cola y la abramos ahora en interactivo? Si prefieres mantenerla despachable, hay que resolver antes dos cosas: qué dependencia de render eliges, y quién la instala fuera del carril.
+
+No marqué ningún criterio de aceptación. El estado de la tarea lo mueve el despachador.
+Rama: task/T-99
+Log: .backlog/.dispatch/T-99/intento-1/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-15 23:31
+---
+Respuesta al bloqueo: retiramos T-99 de la cola del despachador y la trabajamos en sesion interactiva, tal y como su propia descripcion ya prescribe. El diagnostico del intento 1 es correcto en los tres puntos. En esta sesion el CLI openspec si esta disponible en el PATH, asi que el carril path:sdd se puede cumplir aqui. La instalacion de la dependencia de render la hace una persona delante. La puerta de artefacto arquitectonico se resuelve en /opsx:explore con consentimiento explicito. La rama task/T-99 solo contenia un auto-guardado del tablero ya caducado, sin codigo, asi que la sesion parte de main.
+---
+<!-- COMMENTS:END -->
