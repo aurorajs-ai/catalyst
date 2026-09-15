@@ -30,6 +30,7 @@ export const iamAccountTable = pgTable(
     dApplicationCodes: varchar('d_application_codes', { length: 255 }).array().notNull(),
     dPermissions: jsonb('d_permissions').notNull(),
     dTenants: uuid('d_tenants').array().notNull(),
+    hasAddChildTenants: boolean('has_add_child_tenants').notNull().default(false),
     meta: jsonb('meta'),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),

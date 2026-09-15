@@ -90,6 +90,11 @@ export const IamAccountFieldSchema: FieldSchema[] = [
     readOnly: true,
   },
   {
+    name: 'hasAddChildTenants',
+    type: 'boolean',
+    nullable: false,
+  },
+  {
     name: 'meta',
     type: 'jsonb',
     nullable: true,

@@ -34,6 +34,7 @@ const buildPayload = (overrides: Partial<IamCreateAccountInput> = {}): IamCreate
   clientId: CLIENT_ID,
   tags: null,
   scopes: null,
+  hasAddChildTenants: false,
   meta: null,
   roleIds: [],
   tenantIds: [],

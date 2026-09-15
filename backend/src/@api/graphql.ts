@@ -1580,10 +1580,10 @@ export interface IamCreateAccountInput {
     clientId: string;
     tags?: Nullable<GraphQLString[]>;
     scopes?: Nullable<GraphQLString[]>;
+    hasAddChildTenants: GraphQLBoolean;
     meta?: Nullable<JSON>;
     roleIds?: Nullable<string[]>;
     tenantIds?: Nullable<string[]>;
-    hasAddChildTenants?: Nullable<GraphQLBoolean>;
     user?: Nullable<IamCreateUserInput>;
 }
 
@@ -1597,10 +1597,10 @@ export interface IamUpdateAccountByIdInput {
     clientId?: Nullable<string>;
     tags?: Nullable<GraphQLString[]>;
     scopes?: Nullable<GraphQLString[]>;
+    hasAddChildTenants?: Nullable<GraphQLBoolean>;
     meta?: Nullable<JSON>;
     roleIds?: Nullable<string[]>;
     tenantIds?: Nullable<string[]>;
-    hasAddChildTenants?: Nullable<GraphQLBoolean>;
     user?: Nullable<IamUpdateUserByIdInput>;
 }
 
@@ -4148,6 +4148,7 @@ export interface IamAccount {
     dApplicationCodes: GraphQLString[];
     dPermissions: JSON;
     dTenants: string[];
+    hasAddChildTenants: GraphQLBoolean;
     meta?: Nullable<JSON>;
     roles?: Nullable<Nullable<IamRole>[]>;
     tenants?: Nullable<Nullable<IamTenant>[]>;
