@@ -4,7 +4,7 @@ title: 'Desde el Sheet, un modulo nuevo no puede conservar createOnly'
 status: In Progress
 assignee: []
 created_date: '2026-09-14 10:06'
-updated_date: '2026-09-15 06:33'
+updated_date: '2026-09-15 06:35'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -49,7 +49,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -113,5 +113,10 @@ AC #3 — evidencia: nueve tests nuevos en `sheet-to-yaml.test.ts`. Los tres com
 AC #4 — evidencia: los dos comentarios falsos estan reescritos. `sheet-to-yaml.test.ts:136` ya no afirma que `mergePivotsIntoProperties` reemplaza el pivot entero; explica que solo asigna cuando falta. `:478` ya no presenta `tags-tag` como la forma que produce un push real; aclara que el push escribe `pivot.moduleName` literal y que ese patron es solo la heuristica de respaldo.
 
 Reencolo en la misma rama `task/T-81`. El reintento parte del trabajo ya commiteado; no hay que rehacerlo. Queda pendiente solo el DoD #4, la PR a main.
+---
+
+created: 2026-09-15 06:35
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/206
 ---
 <!-- COMMENTS:END -->
