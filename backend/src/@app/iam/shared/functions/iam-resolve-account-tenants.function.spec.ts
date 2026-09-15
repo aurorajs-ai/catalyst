@@ -72,4 +72,29 @@ describe('iamResolveAccountTenants', () => {
 
     expect(new Set(result)).toEqual(new Set([T_CYCLE_A, T_CYCLE_B]));
   });
+
+  it('reads parentId a number of times proportional to the row count, not its square, on a large flat tree', () => {
+    const rowCount = 3000;
+    let parentIdReads = 0;
+    const tenants = [
+      { id: T_ROOT, parentId: null },
+      ...Array.from({ length: rowCount }, (_, index) => {
+        const row = { id: `flat-child-${index}` } as { id: string; parentId: string };
+        Object.defineProperty(row, 'parentId', {
+          enumerable: true,
+          get() {
+            parentIdReads += 1;
+            return T_ROOT;
+          },
+        });
+        return row;
+      }),
+    ];
+
+    iamResolveAccountTenants([T_ROOT], tenants, true);
+
+    // A per-row index built in one pass reads each row's parentId once; a walk that rescans
+    // the whole list per queue entry reads it ~rowCount times per entry instead.
+    expect(parentIdReads).toBeLessThan(rowCount * 5);
+  });
 });
