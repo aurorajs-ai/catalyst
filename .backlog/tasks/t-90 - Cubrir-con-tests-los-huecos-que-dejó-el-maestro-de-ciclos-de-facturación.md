@@ -1,10 +1,10 @@
 ---
 id: T-90
 title: Cubrir con tests los huecos que dejó el maestro de ciclos de facturación
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-15 06:25'
-updated_date: '2026-09-15 23:29'
+updated_date: '2026-09-15 23:34'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -128,5 +128,10 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 created: 2026-09-15 22:24
 ---
 Comando de test corregido: los criterios #1 y #2 exigen tests de aceptación, que solo corren con test:e2e. El comando declarado era el unitario, así que el carril nunca concedió permiso para ejecutarlos. Se retoma en sesión supervisada.
+---
+
+created: 2026-09-15 23:34
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
