@@ -220,15 +220,9 @@ scaffolded app and therefore needs its range bumped, or a `3.0.0` never reaches 
 
 **Deferred follow-ups (recorded, not part of this change)**
 
-- `openspec/specs/catalyst-handler-composer-skill/spec.md:122` and
-  `openspec/specs/catalyst-backend-testing/spec.md:107` require a SKILL example to show
-  `@ApplySchema(FieldSchema)` — copied from disk, which will carry the object form. The skill files
-  live under `.claude/` and `backend/.claude/`, outside the consented scope of this change.
-- `backend/.claude/skills/catalyst-field-schema/SKILL.md` ("Non-zero-index payload? Use the object
-  form") and its `references/field-schema-and-decorators.md`, plus
-  `backend/.claude/skills/catalyst-handler-composer/**`, `packages/cli/ROADMAP.md` and
-  `packages/cli/src/templates/monorepo/.claude/skills/catalyst-schema/types-reference.md`.
-  `packages/cli/src/templates/backend/application/.claude/**` is a packager mirror of
-  `backend/.claude/**` and follows it, never edited directly.
+- `packages/cli/ROADMAP.md:280` and `:309` still show `@ApplySchema(FieldSchema)`. Both are
+  historical narrative — a before/after comparison table and a migration illustration — not
+  instruction an agent reads before writing a handler, so the retired form there records what the
+  architecture looked like rather than telling anyone to write it.
 - Migrating the aggregates that carry a create-only invariant by hand (`BR-IAM-ACCOUNT-002`).
 - Moving the upsert operation decision to the repository layer (`design.md` D4).
