@@ -27,7 +27,7 @@ export const billerCustomerTable = pgTable(
     city: varchar('city', { length: 128 }),
     country: varchar('country', { length: 128 }),
     iban: varchar('iban', { length: 36 }),
-    billingCycle: varchar('billing_cycle', { length: 8 }),
+    billingCycleId: uuid('billing_cycle_id').notNull(),
     status: varchar('status').notNull().default('ACTIVE'),
     registeredAt: timestamp('registered_at', { mode: 'string', withTimezone: true }),
     deregisteredAt: timestamp('deregistered_at', { mode: 'string', withTimezone: true }),
@@ -40,6 +40,7 @@ export const billerCustomerTable = pgTable(
   (table) => [
     uniqueIndex('biller_customer_row_id').on(table.rowId),
     uniqueIndex('biller_customer_code').on(table.code),
+    index('biller_customer_billing_cycle_id').on(table.billingCycleId),
     index('biller_customer_status').on(table.status),
   ],
 );

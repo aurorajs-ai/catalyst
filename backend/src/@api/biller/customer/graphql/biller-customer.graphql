@@ -51,9 +51,10 @@ type BillerCustomer {
   """
   iban: GraphQLString
   """
-  CRM billing-cycle code (e.g. "C01" for every row of the delivered dataset). Groups customers for invoice-run scheduling; this module only stores it, the billing engine consumes it.
+  The billing cycle this customer belongs to, resolved against the cycle master rather than stored as a free code. Mandatory — every customer belongs to exactly one cycle, so every customer is reachable by some run; a customer with no CRM cycle references `GENERAL`.
   """
-  billingCycle: GraphQLString
+  billingCycleId: ID!
+  billingCycle: BillerBillingCycle
   """
   Subscription status. ACTIVE: currently invoiced. INACTIVE: deregistered, see `deregisteredAt`. Deregistering a customer never deletes it — the record and its devices, transits, services and charges remain fully readable.
   """
@@ -115,7 +116,7 @@ input BillerCreateCustomerInput {
   city: GraphQLString
   country: GraphQLString
   iban: GraphQLString
-  billingCycle: GraphQLString
+  billingCycleId: ID!
   status: BillerCustomerStatusEnum!
   registeredAt: GraphQLISODateTime
   deregisteredAt: GraphQLISODateTime
@@ -134,7 +135,7 @@ input BillerUpdateCustomerByIdInput {
   city: GraphQLString
   country: GraphQLString
   iban: GraphQLString
-  billingCycle: GraphQLString
+  billingCycleId: ID
   status: BillerCustomerStatusEnum
   registeredAt: GraphQLISODateTime
   deregisteredAt: GraphQLISODateTime
@@ -153,7 +154,7 @@ input BillerUpdateCustomersInput {
   city: GraphQLString
   country: GraphQLString
   iban: GraphQLString
-  billingCycle: GraphQLString
+  billingCycleId: ID
   status: BillerCustomerStatusEnum
   registeredAt: GraphQLISODateTime
   deregisteredAt: GraphQLISODateTime

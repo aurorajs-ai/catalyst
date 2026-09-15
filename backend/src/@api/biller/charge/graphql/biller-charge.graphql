@@ -37,6 +37,11 @@ type BillerCharge {
   """
   billedAt: GraphQLISODateTime
   """
+  Null while the charge is pending, set alongside billedAt to the run that took it into an invoice. A customer can move to another cycle between runs, so a date window alone no longer identifies which run billed a charge; cancelling a run reverts exactly the charges that carry its own id, never a sibling cycle's. Read-only: only the backend sets it, and it is cleared back to null when the run that set it is cancelled.
+  """
+  billedByBillingRunId: ID
+  billedByBillingRun: BillerBillingRun
+  """
   Timestamp when the charge record was created. Set automatically by the system.
   """
   createdAt: GraphQLISODateTime
@@ -57,6 +62,7 @@ input BillerCreateChargeInput {
   concept: GraphQLString!
   amount: GraphQLFloat!
   chargedAt: GraphQLISODateTime!
+  billedAt: GraphQLISODateTime
 }
 
 input BillerUpdateChargeByIdInput {
@@ -66,6 +72,7 @@ input BillerUpdateChargeByIdInput {
   concept: GraphQLString
   amount: GraphQLFloat
   chargedAt: GraphQLISODateTime
+  billedAt: GraphQLISODateTime
 }
 
 input BillerUpdateChargesInput {
@@ -75,6 +82,7 @@ input BillerUpdateChargesInput {
   concept: GraphQLString
   amount: GraphQLFloat
   chargedAt: GraphQLISODateTime
+  billedAt: GraphQLISODateTime
 }
 type Query {
   billerFindCharge(query: QueryStatementInput, constraint: QueryStatementInput): BillerCharge

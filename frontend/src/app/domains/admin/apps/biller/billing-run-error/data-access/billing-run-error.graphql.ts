@@ -39,7 +39,7 @@ export const billerBillingRunErrorFields: TypedDocumentNode<
       id
       rowId
       period
-      cycle
+      billingCycleId
       state
       customersTotal
       customersOk
@@ -65,7 +65,7 @@ export const billerBillingRunErrorFields: TypedDocumentNode<
       city
       country
       iban
-      billingCycle
+      billingCycleId
       status
       registeredAt
       deregisteredAt

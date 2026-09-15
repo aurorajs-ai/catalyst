@@ -23,9 +23,10 @@ export class BillerUpdateBillingRunByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'Billing cycle code the run was launched for, matching the value stored on each customer so the cycle stage selects exactly the customers assigned to it.',
+      'The billing cycle the run was launched for, resolved against the cycle master rather than matched by a free code. The `CYCLE` stage selects exactly the customers whose own `billingCycleId` equals this one.',
+    example: 'c79fea05-3dcc-5077-87fe-030faff5266d',
   })
-  cycle?: string;
+  billingCycleId?: string;
 
   @ApiProperty({
     enum: BillerBillingRunStateEnum,

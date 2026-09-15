@@ -1,0 +1,100 @@
+# @aurora-catalyst-generated
+# @source cliter/biller/billing-cycle.aurora.yaml
+
+type BillerBillingCycle {
+  """
+  Unique identifier for the billing cycle. UUID v4 format. The seeder assigns fixed UUIDs to its defaults (`C01`, `GENERAL`) so a re-created database reproduces the same ids.
+  """
+  id: ID!
+  """
+  Sequential numeric identifier for the billing cycle, used for human-readable references and ordering.
+  """
+  rowId: GraphQLInt!
+  """
+  Unique CRM cycle identifier (e.g. "C01" in the delivered dataset). The natural key every customer and billing run is resolved against; two cycles cannot share it.
+  """
+  code: GraphQLString!
+  """
+  Human-readable name of the cycle, the value shown throughout the panel.
+  """
+  name: GraphQLString!
+  """
+  Whether the cycle is currently eligible to receive a billing run. Clearing it deactivates the cycle without deleting it or detaching the customers assigned to it — it stays in the list, flagged inactive.
+  """
+  isActive: GraphQLBoolean!
+  """
+  Timestamp when the billing cycle record was created. Set automatically by the system.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update to the billing cycle record. Set automatically by the system.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL means the record is active; when set, it is excluded from normal queries but preserved for audit and recovery.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input BillerCreateBillingCycleInput {
+  id: ID!
+  code: GraphQLString!
+  name: GraphQLString!
+  isActive: GraphQLBoolean!
+}
+
+input BillerUpdateBillingCycleByIdInput {
+  id: ID!
+  code: GraphQLString
+  name: GraphQLString
+  isActive: GraphQLBoolean
+}
+
+input BillerUpdateBillingCyclesInput {
+  id: ID
+  code: GraphQLString
+  name: GraphQLString
+  isActive: GraphQLBoolean
+}
+type Query {
+  billerFindBillingCycle(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): BillerBillingCycle
+
+  billerFindBillingCycleById(id: ID, constraint: QueryStatementInput): BillerBillingCycle
+
+  billerGetBillingCycles(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerBillingCycle]!
+
+  billerPaginateBillingCycles(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  billerCreateBillingCycle(payload: BillerCreateBillingCycleInput!): BillerBillingCycle
+
+  billerCreateBillingCycles(payload: [BillerCreateBillingCycleInput]!): Boolean!
+
+  billerUpdateBillingCycleById(
+    payload: BillerUpdateBillingCycleByIdInput!
+    constraint: QueryStatementInput
+  ): BillerBillingCycle
+
+  billerUpdateBillingCycles(
+    payload: BillerUpdateBillingCyclesInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerBillingCycle]!
+
+  billerDeleteBillingCycleById(id: ID!, constraint: QueryStatementInput): BillerBillingCycle
+
+  billerDeleteBillingCycles(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BillerBillingCycle]!
+}

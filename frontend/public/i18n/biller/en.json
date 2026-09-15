@@ -31,7 +31,8 @@
     "Customer": "Customer",
     "CustomerDetails": "Customer details",
     "CustomerDetailsDescription": "Fill in the customer information.",
-    "NoCustomersFound": "No customers found."
+    "NoCustomersFound": "No customers found.",
+    "BillingCycleId": "BillingCycleId"
   },
   "tariff": {
     "RowId": "Row ID",
@@ -148,7 +149,9 @@
     "ChargeDetailsDescription": "Fill in the charge information.",
     "NoChargesFound": "No charges found.",
     "Identification": "Identification",
-    "Detail": "Detail"
+    "Detail": "Detail",
+    "BilledByBillingRunId": "BilledByBillingRunId",
+    "BillingRun": "Billing Run"
   },
   "billing-run": {
     "RowId": "Row ID",
@@ -183,13 +186,13 @@
     "DetailSubtitle": "Stage-by-stage progress of the run, with the customers that failed and their retry.",
     "Launch": "Launch billing",
     "LaunchRequested": "Billing run launched successfully.",
-    "NoCycleToBill": "There is no cycle to bill: no customer in the master carries a billing cycle.",
-    "CyclesUnavailable": "The billing cycles could not be read. Reload the screen; if it persists, check that your account can read customers.",
+    "NoCycleToBill": "There is no cycle to bill: the cycle master has no active cycle.",
+    "CyclesUnavailable": "The billing cycles could not be read. Reload the screen; if it persists, check that your account can read billing cycles.",
     "DeleteMonth": "Delete the month's billing",
-    "DeleteMonthTitle": "Delete the billing of {{period}}",
-    "DeleteMonthConfirmation": "The invoices, lines and remittance of period {{period}} will be removed permanently. The deletion is physical and irreversible. Afterwards the month can be billed again.",
+    "DeleteMonthTitle": "Delete the billing of {{period}} for cycle {{cycle}}",
+    "DeleteMonthConfirmation": "The invoices, lines and remittance of period {{period}} for cycle {{cycle}} will be removed permanently. The deletion is physical and irreversible. Afterwards the month can be billed again for this cycle.",
     "MonthDeleted": "The month's billing was deleted successfully.",
-    "NothingToDelete": "There is nothing to delete for period {{period}}: that month has not been billed.",
+    "NothingToDelete": "There is nothing to delete for period {{period}} and cycle {{cycle}}: that pair has not been billed.",
     "Progress": "Run progress",
     "Starting": "The run is starting; the stages will begin to move in a few seconds.",
     "StageStatus.finished": "Finished",
@@ -202,7 +205,9 @@
     "RetryRequested": "Customer retry requested.",
     "SimulatedFailure": "Simulated failure (demo)",
     "ProgressUnreadable": "The run's progress could not be read.",
-    "RestartPolling": "Retry reading"
+    "RestartPolling": "Retry reading",
+    "BillingCycleId": "BillingCycleId",
+    "ReservedPeriod": "Reserved period"
   },
   "billing-run-stage": {
     "RowId": "Row ID",
@@ -328,5 +333,16 @@
     "RemittanceDetailsDescription": "Fill in the remittance information.",
     "NoRemittancesFound": "No remittances found.",
     "Status.SENT": "Sent"
+  },
+  "billing-cycle": {
+    "RowId": "Row ID",
+    "Code": "Code",
+    "Name": "Name",
+    "IsActive": "Active",
+    "Title": "Billing Cycles",
+    "BillingCycle": "Billing Cycle",
+    "BillingCycleDetails": "Billing Cycle details",
+    "BillingCycleDetailsDescription": "Fill in the billing cycle information.",
+    "NoBillingCyclesFound": "No billing cycles found."
   }
 }

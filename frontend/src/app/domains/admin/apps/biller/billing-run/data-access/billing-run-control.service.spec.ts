@@ -54,4 +54,61 @@ describe('BillingRunControlService', () => {
 
     expect(apollo.query.mock.calls[0][0].fetchPolicy).toBe('network-only');
   });
+
+  describe('getActiveCycles', () => {
+    it('asks only for the ACTIVE cycles of the master, never an inactive one', () => {
+      service.getActiveCycles().subscribe();
+
+      const { variables } = apollo.query.mock.calls[0][0];
+      expect(variables.query.where).toEqual({ isActive: { eq: true } });
+    });
+
+    it('projects each row to the id the launch mutation needs and the code the operator reads', () => {
+      apollo.query.mockReturnValueOnce(
+        of({
+          data: {
+            objects: [
+              { id: 'cycle-1', code: 'C01', name: 'Cycle 1', isActive: true },
+              null,
+              { id: 'cycle-2', code: 'C02', name: 'Cycle 2', isActive: true },
+            ],
+          },
+        }),
+      );
+
+      let result: unknown;
+      service.getActiveCycles().subscribe((value) => (result = value));
+
+      expect(result).toEqual([
+        { id: 'cycle-1', code: 'C01' },
+        { id: 'cycle-2', code: 'C02' },
+      ]);
+    });
+
+    it('reads straight from the server, never from the cache', () => {
+      service.getActiveCycles().subscribe();
+
+      expect(apollo.query.mock.calls[0][0].fetchPolicy).toBe('network-only');
+    });
+  });
+
+  describe('findReservingRun', () => {
+    it('resolves the pair through the run holding BOTH the cycle and the reserved period', () => {
+      service.findReservingRun('202607', 'C01').subscribe();
+
+      const { variables } = apollo.query.mock.calls[0][0];
+      expect(variables.query.where).toEqual({
+        and: [{ billingCycle: { code: { eq: 'C01' } } }, { reservedPeriod: { eq: '202607' } }],
+      });
+    });
+
+    it('resolves to null when no run holds the pair', async () => {
+      apollo.query.mockReturnValueOnce(of({ data: { objects: [] } }));
+
+      let result: unknown;
+      service.findReservingRun('202607', 'C01').subscribe((value) => (result = value));
+
+      expect(result).toBeNull();
+    });
+  });
 });

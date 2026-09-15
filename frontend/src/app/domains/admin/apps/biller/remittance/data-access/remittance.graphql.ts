@@ -37,7 +37,7 @@ export const billerRemittanceFields: TypedDocumentNode<BillerRemittanceFieldsFra
         id
         rowId
         period
-        cycle
+        billingCycleId
         state
         customersTotal
         customersOk

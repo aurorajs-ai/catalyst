@@ -1,11 +1,41 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
-  "totalFiles": 34,
-  "totalRules": 111,
-  "activeRules": 99,
-  "derogatedRules": 12,
+  "totalFiles": 35,
+  "totalRules": 115,
+  "activeRules": 100,
+  "derogatedRules": 15,
   "proposedRules": 0,
   "byId": {
+    "BR-BILLER-031": {
+      "id": "BR-BILLER-031",
+      "title": "El ciclo de facturación es un maestro y todo cliente pertenece exactamente a uno; los clientes sin ciclo asignado pertenecen a GENERAL",
+      "filePath": "cliter/biller/business-rules/billing-cycle.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/billing-cycle",
+        "biller/customer",
+        "biller/billing-run"
+      ],
+      "paths": [
+        "cliter/biller/billing-cycle.aurora.yaml",
+        "cliter/biller/customer.aurora.yaml",
+        "backend/src/@app/biller/billing-cycle/",
+        "backend/src/@app/biller/shared/services/biller-billing-cycle.seeder.ts"
+      ],
+      "keywords": [
+        "ciclo de facturación",
+        "billing cycle",
+        "maestro de ciclos",
+        "grupo de clientes",
+        "GENERAL",
+        "ciclo por defecto"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-15"
+    },
     "BR-BILLER-013": {
       "id": "BR-BILLER-013",
       "title": "Los contadores por etapa se incrementan atómicamente y viven fuera de la transacción del cliente",
@@ -55,7 +85,6 @@
       ],
       "paths": [
         "cliter/biller/billing-run.aurora.yaml",
-        "cliter/biller/billing-period.aurora.yaml",
         "backend/src/@app/biller/billing-run/application/launch-billing-run/biller-launch-billing-run-billing-run.handler.ts",
         "backend/src/@app/biller/billing-run/application/retry-billing-run-customer/biller-retry-billing-run-customer-billing-run.handler.ts",
         "backend/src/@app/biller/billing-run/application/cancel-billing-run/biller-cancel-billing-run-billing-run.handler.ts",
@@ -75,9 +104,9 @@
         "parámetros congelados",
         "frozen parameters"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-09-05"
+      "last_updated": "2026-09-15"
     },
     "BR-BILLER-010": {
       "id": "BR-BILLER-010",
@@ -94,7 +123,6 @@
       ],
       "paths": [
         "cliter/biller/billing-run.aurora.yaml",
-        "cliter/biller/billing-period.aurora.yaml",
         "backend/src/@app/biller/billing-run/application/launch-billing-run/biller-launch-billing-run-billing-run.handler.ts",
         "backend/src/@app/biller/billing-run/application/retry-billing-run-customer/biller-retry-billing-run-customer-billing-run.handler.ts",
         "backend/src/@app/biller/billing-run/application/cancel-billing-run/biller-cancel-billing-run-billing-run.handler.ts",
@@ -114,9 +142,9 @@
         "parámetros congelados",
         "frozen parameters"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-09-05"
+      "last_updated": "2026-09-15"
     },
     "BR-BILLER-011": {
       "id": "BR-BILLER-011",
@@ -133,7 +161,6 @@
       ],
       "paths": [
         "cliter/biller/billing-run.aurora.yaml",
-        "cliter/biller/billing-period.aurora.yaml",
         "backend/src/@app/biller/billing-run/application/launch-billing-run/biller-launch-billing-run-billing-run.handler.ts",
         "backend/src/@app/biller/billing-run/application/retry-billing-run-customer/biller-retry-billing-run-customer-billing-run.handler.ts",
         "backend/src/@app/biller/billing-run/application/cancel-billing-run/biller-cancel-billing-run-billing-run.handler.ts",
@@ -155,7 +182,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-05"
+      "last_updated": "2026-09-15"
     },
     "BR-BILLER-012": {
       "id": "BR-BILLER-012",
@@ -172,7 +199,6 @@
       ],
       "paths": [
         "cliter/biller/billing-run.aurora.yaml",
-        "cliter/biller/billing-period.aurora.yaml",
         "backend/src/@app/biller/billing-run/application/launch-billing-run/biller-launch-billing-run-billing-run.handler.ts",
         "backend/src/@app/biller/billing-run/application/retry-billing-run-customer/biller-retry-billing-run-customer-billing-run.handler.ts",
         "backend/src/@app/biller/billing-run/application/cancel-billing-run/biller-cancel-billing-run-billing-run.handler.ts",
@@ -194,7 +220,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-05"
+      "last_updated": "2026-09-15"
     },
     "BR-BILLER-026": {
       "id": "BR-BILLER-026",
@@ -211,7 +237,6 @@
       ],
       "paths": [
         "cliter/biller/billing-run.aurora.yaml",
-        "cliter/biller/billing-period.aurora.yaml",
         "backend/src/@app/biller/billing-run/application/launch-billing-run/biller-launch-billing-run-billing-run.handler.ts",
         "backend/src/@app/biller/billing-run/application/retry-billing-run-customer/biller-retry-billing-run-customer-billing-run.handler.ts",
         "backend/src/@app/biller/billing-run/application/cancel-billing-run/biller-cancel-billing-run-billing-run.handler.ts",
@@ -233,7 +258,7 @@
       ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-09-05"
+      "last_updated": "2026-09-15"
     },
     "BR-BILLER-027": {
       "id": "BR-BILLER-027",
@@ -250,7 +275,44 @@
       ],
       "paths": [
         "cliter/biller/billing-run.aurora.yaml",
-        "cliter/biller/billing-period.aurora.yaml",
+        "backend/src/@app/biller/billing-run/application/launch-billing-run/biller-launch-billing-run-billing-run.handler.ts",
+        "backend/src/@app/biller/billing-run/application/retry-billing-run-customer/biller-retry-billing-run-customer-billing-run.handler.ts",
+        "backend/src/@app/biller/billing-run/application/cancel-billing-run/biller-cancel-billing-run-billing-run.handler.ts",
+        "backend/src/@app/biller/billing-run/application/workers/biller-sync-worker.ts",
+        "backend/src/@app/biller/billing-run/application/workers/biller-customer-worker.ts",
+        "backend/src/@app/biller/billing-run/shared/services/biller-billing-run-rollup.service.ts",
+        "backend/src/@app/biller/billing-run/shared/services/biller-billing-parameter-reader.service.ts"
+      ],
+      "keywords": [
+        "ejecución de facturación",
+        "billing run",
+        "registro de periodo",
+        "period registry",
+        "una ejecución vigente por periodo",
+        "periodo ya facturado",
+        "reintento por cliente",
+        "parámetros congelados",
+        "frozen parameters"
+      ],
+      "state": "derogated",
+      "severity": "blocking",
+      "last_updated": "2026-09-15"
+    },
+    "BR-BILLER-028": {
+      "id": "BR-BILLER-028",
+      "title": "Una ejecución vigente por pareja de periodo y ciclo: la reserva vive en la propia ejecución y se libera vaciándola",
+      "filePath": "cliter/biller/business-rules/billing-run.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/billing-run",
+        "biller/billing-period",
+        "biller/billing-run-error",
+        "biller/billing-run-stage"
+      ],
+      "paths": [
+        "cliter/biller/billing-run.aurora.yaml",
         "backend/src/@app/biller/billing-run/application/launch-billing-run/biller-launch-billing-run-billing-run.handler.ts",
         "backend/src/@app/biller/billing-run/application/retry-billing-run-customer/biller-retry-billing-run-customer-billing-run.handler.ts",
         "backend/src/@app/biller/billing-run/application/cancel-billing-run/biller-cancel-billing-run-billing-run.handler.ts",
@@ -272,7 +334,83 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-05"
+      "last_updated": "2026-09-15"
+    },
+    "BR-BILLER-029": {
+      "id": "BR-BILLER-029",
+      "title": "Una pareja de periodo y ciclo ya facturada no se reprocesa; hay que borrar esa facturación primero",
+      "filePath": "cliter/biller/business-rules/billing-run.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/billing-run",
+        "biller/billing-period",
+        "biller/billing-run-error",
+        "biller/billing-run-stage"
+      ],
+      "paths": [
+        "cliter/biller/billing-run.aurora.yaml",
+        "backend/src/@app/biller/billing-run/application/launch-billing-run/biller-launch-billing-run-billing-run.handler.ts",
+        "backend/src/@app/biller/billing-run/application/retry-billing-run-customer/biller-retry-billing-run-customer-billing-run.handler.ts",
+        "backend/src/@app/biller/billing-run/application/cancel-billing-run/biller-cancel-billing-run-billing-run.handler.ts",
+        "backend/src/@app/biller/billing-run/application/workers/biller-sync-worker.ts",
+        "backend/src/@app/biller/billing-run/application/workers/biller-customer-worker.ts",
+        "backend/src/@app/biller/billing-run/shared/services/biller-billing-run-rollup.service.ts",
+        "backend/src/@app/biller/billing-run/shared/services/biller-billing-parameter-reader.service.ts"
+      ],
+      "keywords": [
+        "ejecución de facturación",
+        "billing run",
+        "registro de periodo",
+        "period registry",
+        "una ejecución vigente por periodo",
+        "periodo ya facturado",
+        "reintento por cliente",
+        "parámetros congelados",
+        "frozen parameters"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-15"
+    },
+    "BR-BILLER-030": {
+      "id": "BR-BILLER-030",
+      "title": "Borrar la facturación exige una confirmación explícita que nombre el periodo y el ciclo",
+      "filePath": "cliter/biller/business-rules/billing-run.md",
+      "bounded_contexts": [
+        "biller"
+      ],
+      "aggregates": [
+        "biller/billing-run",
+        "biller/billing-period",
+        "biller/billing-run-error",
+        "biller/billing-run-stage"
+      ],
+      "paths": [
+        "cliter/biller/billing-run.aurora.yaml",
+        "backend/src/@app/biller/billing-run/application/launch-billing-run/biller-launch-billing-run-billing-run.handler.ts",
+        "backend/src/@app/biller/billing-run/application/retry-billing-run-customer/biller-retry-billing-run-customer-billing-run.handler.ts",
+        "backend/src/@app/biller/billing-run/application/cancel-billing-run/biller-cancel-billing-run-billing-run.handler.ts",
+        "backend/src/@app/biller/billing-run/application/workers/biller-sync-worker.ts",
+        "backend/src/@app/biller/billing-run/application/workers/biller-customer-worker.ts",
+        "backend/src/@app/biller/billing-run/shared/services/biller-billing-run-rollup.service.ts",
+        "backend/src/@app/biller/billing-run/shared/services/biller-billing-parameter-reader.service.ts"
+      ],
+      "keywords": [
+        "ejecución de facturación",
+        "billing run",
+        "registro de periodo",
+        "period registry",
+        "una ejecución vigente por periodo",
+        "periodo ya facturado",
+        "reintento por cliente",
+        "parámetros congelados",
+        "frozen parameters"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-15"
     },
     "BR-BILLER-018": {
       "id": "BR-BILLER-018",
@@ -5572,6 +5710,7 @@
   },
   "byBoundedContext": {
     "biller": [
+      "BR-BILLER-031",
       "BR-BILLER-013",
       "BR-BILLER-009",
       "BR-BILLER-010",
@@ -5579,6 +5718,9 @@
       "BR-BILLER-012",
       "BR-BILLER-026",
       "BR-BILLER-027",
+      "BR-BILLER-028",
+      "BR-BILLER-029",
+      "BR-BILLER-030",
       "BR-BILLER-018",
       "BR-BILLER-005",
       "BR-BILLER-008",
@@ -5749,7 +5891,16 @@
     ]
   },
   "byAggregate": {
-    "biller/billing-run-stage": [
+    "biller/billing-cycle": [
+      "BR-BILLER-031"
+    ],
+    "biller/customer": [
+      "BR-BILLER-031",
+      "BR-BILLER-005",
+      "BR-BILLER-008"
+    ],
+    "biller/billing-run": [
+      "BR-BILLER-031",
       "BR-BILLER-013",
       "BR-BILLER-009",
       "BR-BILLER-010",
@@ -5757,6 +5908,10 @@
       "BR-BILLER-012",
       "BR-BILLER-026",
       "BR-BILLER-027",
+      "BR-BILLER-028",
+      "BR-BILLER-029",
+      "BR-BILLER-030",
+      "BR-BILLER-018",
       "BR-BILLER-005",
       "BR-BILLER-008",
       "BR-BILLER-014",
@@ -5767,7 +5922,7 @@
       "BR-BILLER-024",
       "BR-BILLER-025"
     ],
-    "biller/billing-run": [
+    "biller/billing-run-stage": [
       "BR-BILLER-013",
       "BR-BILLER-009",
       "BR-BILLER-010",
@@ -5775,7 +5930,9 @@
       "BR-BILLER-012",
       "BR-BILLER-026",
       "BR-BILLER-027",
-      "BR-BILLER-018",
+      "BR-BILLER-028",
+      "BR-BILLER-029",
+      "BR-BILLER-030",
       "BR-BILLER-005",
       "BR-BILLER-008",
       "BR-BILLER-014",
@@ -5793,6 +5950,9 @@
       "BR-BILLER-012",
       "BR-BILLER-026",
       "BR-BILLER-027",
+      "BR-BILLER-028",
+      "BR-BILLER-029",
+      "BR-BILLER-030",
       "BR-BILLER-018"
     ],
     "biller/billing-run-error": [
@@ -5802,6 +5962,9 @@
       "BR-BILLER-012",
       "BR-BILLER-026",
       "BR-BILLER-027",
+      "BR-BILLER-028",
+      "BR-BILLER-029",
+      "BR-BILLER-030",
       "BR-BILLER-005",
       "BR-BILLER-008"
     ],
@@ -5817,10 +5980,6 @@
       "BR-BILLER-023",
       "BR-BILLER-024",
       "BR-BILLER-025"
-    ],
-    "biller/customer": [
-      "BR-BILLER-005",
-      "BR-BILLER-008"
     ],
     "biller/device": [
       "BR-BILLER-001",
@@ -6127,6 +6286,24 @@
     ]
   },
   "byKeyword": {
+    "ciclo de facturación": [
+      "BR-BILLER-031"
+    ],
+    "billing cycle": [
+      "BR-BILLER-031"
+    ],
+    "maestro de ciclos": [
+      "BR-BILLER-031"
+    ],
+    "grupo de clientes": [
+      "BR-BILLER-031"
+    ],
+    "general": [
+      "BR-BILLER-031"
+    ],
+    "ciclo por defecto": [
+      "BR-BILLER-031"
+    ],
     "etapa": [
       "BR-BILLER-013"
     ],
@@ -6160,7 +6337,10 @@
       "BR-BILLER-011",
       "BR-BILLER-012",
       "BR-BILLER-026",
-      "BR-BILLER-027"
+      "BR-BILLER-027",
+      "BR-BILLER-028",
+      "BR-BILLER-029",
+      "BR-BILLER-030"
     ],
     "billing run": [
       "BR-BILLER-009",
@@ -6168,7 +6348,10 @@
       "BR-BILLER-011",
       "BR-BILLER-012",
       "BR-BILLER-026",
-      "BR-BILLER-027"
+      "BR-BILLER-027",
+      "BR-BILLER-028",
+      "BR-BILLER-029",
+      "BR-BILLER-030"
     ],
     "registro de periodo": [
       "BR-BILLER-009",
@@ -6176,7 +6359,10 @@
       "BR-BILLER-011",
       "BR-BILLER-012",
       "BR-BILLER-026",
-      "BR-BILLER-027"
+      "BR-BILLER-027",
+      "BR-BILLER-028",
+      "BR-BILLER-029",
+      "BR-BILLER-030"
     ],
     "period registry": [
       "BR-BILLER-009",
@@ -6184,7 +6370,10 @@
       "BR-BILLER-011",
       "BR-BILLER-012",
       "BR-BILLER-026",
-      "BR-BILLER-027"
+      "BR-BILLER-027",
+      "BR-BILLER-028",
+      "BR-BILLER-029",
+      "BR-BILLER-030"
     ],
     "una ejecución vigente por periodo": [
       "BR-BILLER-009",
@@ -6192,7 +6381,10 @@
       "BR-BILLER-011",
       "BR-BILLER-012",
       "BR-BILLER-026",
-      "BR-BILLER-027"
+      "BR-BILLER-027",
+      "BR-BILLER-028",
+      "BR-BILLER-029",
+      "BR-BILLER-030"
     ],
     "periodo ya facturado": [
       "BR-BILLER-009",
@@ -6200,7 +6392,10 @@
       "BR-BILLER-011",
       "BR-BILLER-012",
       "BR-BILLER-026",
-      "BR-BILLER-027"
+      "BR-BILLER-027",
+      "BR-BILLER-028",
+      "BR-BILLER-029",
+      "BR-BILLER-030"
     ],
     "reintento por cliente": [
       "BR-BILLER-009",
@@ -6209,6 +6404,9 @@
       "BR-BILLER-012",
       "BR-BILLER-026",
       "BR-BILLER-027",
+      "BR-BILLER-028",
+      "BR-BILLER-029",
+      "BR-BILLER-030",
       "BR-BILLER-005",
       "BR-BILLER-008"
     ],
@@ -6218,7 +6416,10 @@
       "BR-BILLER-011",
       "BR-BILLER-012",
       "BR-BILLER-026",
-      "BR-BILLER-027"
+      "BR-BILLER-027",
+      "BR-BILLER-028",
+      "BR-BILLER-029",
+      "BR-BILLER-030"
     ],
     "frozen parameters": [
       "BR-BILLER-009",
@@ -6226,7 +6427,10 @@
       "BR-BILLER-011",
       "BR-BILLER-012",
       "BR-BILLER-026",
-      "BR-BILLER-027"
+      "BR-BILLER-027",
+      "BR-BILLER-028",
+      "BR-BILLER-029",
+      "BR-BILLER-030"
     ],
     "cargo": [
       "BR-BILLER-018"
@@ -9413,6 +9617,32 @@
   },
   "byPath": [
     {
+      "pattern": "cliter/biller/billing-cycle.aurora.yaml",
+      "ruleIds": [
+        "BR-BILLER-031"
+      ]
+    },
+    {
+      "pattern": "cliter/biller/customer.aurora.yaml",
+      "ruleIds": [
+        "BR-BILLER-031",
+        "BR-BILLER-005",
+        "BR-BILLER-008"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/biller/billing-cycle/",
+      "ruleIds": [
+        "BR-BILLER-031"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/biller/shared/services/biller-billing-cycle.seeder.ts",
+      "ruleIds": [
+        "BR-BILLER-031"
+      ]
+    },
+    {
       "pattern": "cliter/biller/billing-run-stage.aurora.yaml",
       "ruleIds": [
         "BR-BILLER-013"
@@ -9433,7 +9663,10 @@
         "BR-BILLER-011",
         "BR-BILLER-012",
         "BR-BILLER-026",
-        "BR-BILLER-027"
+        "BR-BILLER-027",
+        "BR-BILLER-028",
+        "BR-BILLER-029",
+        "BR-BILLER-030"
       ]
     },
     {
@@ -9446,6 +9679,9 @@
         "BR-BILLER-012",
         "BR-BILLER-026",
         "BR-BILLER-027",
+        "BR-BILLER-028",
+        "BR-BILLER-029",
+        "BR-BILLER-030",
         "BR-BILLER-018",
         "BR-BILLER-005",
         "BR-BILLER-008",
@@ -9480,18 +9716,10 @@
         "BR-BILLER-011",
         "BR-BILLER-012",
         "BR-BILLER-026",
-        "BR-BILLER-027"
-      ]
-    },
-    {
-      "pattern": "cliter/biller/billing-period.aurora.yaml",
-      "ruleIds": [
-        "BR-BILLER-009",
-        "BR-BILLER-010",
-        "BR-BILLER-011",
-        "BR-BILLER-012",
-        "BR-BILLER-026",
-        "BR-BILLER-027"
+        "BR-BILLER-027",
+        "BR-BILLER-028",
+        "BR-BILLER-029",
+        "BR-BILLER-030"
       ]
     },
     {
@@ -9502,7 +9730,10 @@
         "BR-BILLER-011",
         "BR-BILLER-012",
         "BR-BILLER-026",
-        "BR-BILLER-027"
+        "BR-BILLER-027",
+        "BR-BILLER-028",
+        "BR-BILLER-029",
+        "BR-BILLER-030"
       ]
     },
     {
@@ -9513,7 +9744,10 @@
         "BR-BILLER-011",
         "BR-BILLER-012",
         "BR-BILLER-026",
-        "BR-BILLER-027"
+        "BR-BILLER-027",
+        "BR-BILLER-028",
+        "BR-BILLER-029",
+        "BR-BILLER-030"
       ]
     },
     {
@@ -9525,6 +9759,9 @@
         "BR-BILLER-012",
         "BR-BILLER-026",
         "BR-BILLER-027",
+        "BR-BILLER-028",
+        "BR-BILLER-029",
+        "BR-BILLER-030",
         "BR-BILLER-018"
       ]
     },
@@ -9536,7 +9773,10 @@
         "BR-BILLER-011",
         "BR-BILLER-012",
         "BR-BILLER-026",
-        "BR-BILLER-027"
+        "BR-BILLER-027",
+        "BR-BILLER-028",
+        "BR-BILLER-029",
+        "BR-BILLER-030"
       ]
     },
     {
@@ -9547,7 +9787,10 @@
         "BR-BILLER-011",
         "BR-BILLER-012",
         "BR-BILLER-026",
-        "BR-BILLER-027"
+        "BR-BILLER-027",
+        "BR-BILLER-028",
+        "BR-BILLER-029",
+        "BR-BILLER-030"
       ]
     },
     {
@@ -9560,13 +9803,6 @@
       "pattern": "backend/src/@app/biller/charge/domain/biller-charge.field-schema.ts",
       "ruleIds": [
         "BR-BILLER-018"
-      ]
-    },
-    {
-      "pattern": "cliter/biller/customer.aurora.yaml",
-      "ruleIds": [
-        "BR-BILLER-005",
-        "BR-BILLER-008"
       ]
     },
     {

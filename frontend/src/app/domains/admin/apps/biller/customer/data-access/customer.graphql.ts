@@ -40,7 +40,14 @@ export const billerCustomerFields: TypedDocumentNode<BillerCustomerFieldsFragmen
     city
     country
     iban
-    billingCycle
+    billingCycleId
+    billingCycle {
+      id
+      rowId
+      code
+      name
+      isActive
+    }
     status
     registeredAt
     deregisteredAt

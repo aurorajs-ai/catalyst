@@ -1,8 +1,4 @@
 import { BillerBillingRunStateEnum } from '@api/graphql';
-import {
-  BillerDeleteBillingPeriodsService,
-  BillerUpdateBillingPeriodsService,
-} from '@app/biller/billing-period';
 import { BillerGetBillingRunErrorsService } from '@app/biller/billing-run-error';
 import { BillerGetBillingRunStagesService } from '@app/biller/billing-run-stage';
 // Deep-path imports, NOT the `@app/biller/billing-run` barrel: it exports the generated
@@ -15,8 +11,8 @@ import { BillerGetBillingRunStagesService } from '@app/biller/billing-run-stage'
 // --testPathPatterns=biller-billing-run-stage-progress` fails "argument at index [5]" otherwise.
 import { BillerFindBillingRunByIdService } from '@app/biller/billing-run/application/find/biller-find-billing-run-by-id.service';
 import { BillerUpdateBillingRunByIdService } from '@app/biller/billing-run/application/update/biller-update-billing-run-by-id.service';
-import { DRIZZLE_CONNECTION, HandlerMeta } from '@aurorajs.dev/core-back';
-import { Inject, Injectable } from '@nestjs/common';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
 
 /** The six stages of every billing run, in pipeline order (design D15). */
 const ALL_STAGES = ['SYNC', 'CYCLE', 'CUSTOMER', 'INVOICE', 'PDF', 'REMITTANCE'] as const;
@@ -24,32 +20,24 @@ const ALL_STAGES = ['SYNC', 'CYCLE', 'CUSTOMER', 'INVOICE', 'PDF', 'REMITTANCE']
 /** `FAILED` and `CANCELLED` never move again (spec: "A terminal state does not move again"). */
 const TERMINAL_STATES = [BillerBillingRunStateEnum.FAILED, BillerBillingRunStateEnum.CANCELLED];
 
-/** Minimal transaction-opening surface this service needs — same shape as every other
- * transaction-opening service in this module (e.g. `BillerBillingRunStageProgressService`). */
-interface BillerBillingRunTransactionalConnection {
-  transaction<T>(callback: (tx: unknown) => Promise<T>): Promise<T>;
-}
-
 /**
- * The run-level state roll-up (design, spec "The run walks a single state machine", tasks group
- * 8.3). Three independent transitions, each idempotent:
+ * The run-level state roll-up (design D1/D4, spec "The run walks a single state machine", tasks
+ * group 8.3/5.6/5.7). Three independent transitions, each idempotent:
  *
  * - `finalizeIfFullyClosed`: called after any stage's job settles. Moves `IN_PROGRESS` to
  *   `COMPLETED` (every one of the six stages closed, none with a failure) or
  *   `COMPLETED_WITH_ERRORS` (at least one stage closed with a failure) — but only once every
- *   stage row exists AND has drained its `jobsPending` to zero. Either transition also stamps
- *   `billedAt` on the run's period-registry row (design D7): this is the ONLY place that ever
- *   marks a period billed, which is what makes the launch handler's "already billed" refusal and
- *   the sync worker's `alreadyBilled` defence-in-depth branch reachable at all.
+ *   stage row exists AND has drained its `jobsPending` to zero. Neither transition touches
+ *   `reservedPeriod`: the run's own reservation, written once at launch, IS what makes the pair
+ *   read as already billed once the run reaches one of these states — there is no separate
+ *   registry flag to stamp any more (design D1/D4).
  * - `closeRunIfNoUnresolvedErrors`: called after a customer retry succeeds. Moves
  *   `COMPLETED_WITH_ERRORS` back to `COMPLETED` once no unresolved `billing-run-error` row remains
- *   for the run — a no-op for any other run state. `billedAt` is already set by the time a run
- *   reaches `COMPLETED_WITH_ERRORS`, so this transition does not touch it again.
+ *   for the run — a no-op for any other run state.
  * - `failRun`: called by any worker whose stage cannot proceed (a dead-lettered `SYNC` job, or a
- *   business validation failure). Sets the run `FAILED` with the given reason AND releases the
- *   period-registry row, in the SAME transaction (spec: "A failed run releases the period") — a
- *   no-op when the run has already reached a terminal state, so a stray double-call cannot
- *   re-trigger the transaction.
+ *   business validation failure). Sets the run `FAILED` with the given reason AND empties its own
+ *   `reservedPeriod` in the SAME write (spec: "A failed run releases the period") — a no-op when
+ *   the run has already reached a terminal state, so a stray double-call cannot re-trigger it.
  */
 @Injectable()
 export class BillerBillingRunRollupService {
@@ -58,10 +46,6 @@ export class BillerBillingRunRollupService {
     private readonly getErrorsService: BillerGetBillingRunErrorsService,
     private readonly findRunByIdService: BillerFindBillingRunByIdService,
     private readonly updateRunService: BillerUpdateBillingRunByIdService,
-    private readonly updateBillingPeriodsService: BillerUpdateBillingPeriodsService,
-    private readonly deleteBillingPeriodsService: BillerDeleteBillingPeriodsService,
-    @Inject(DRIZZLE_CONNECTION)
-    private readonly db: BillerBillingRunTransactionalConnection,
   ) {}
 
   async finalizeIfFullyClosed(runId: string, handlerMeta?: HandlerMeta): Promise<void> {
@@ -70,7 +54,7 @@ export class BillerBillingRunRollupService {
     if (!run || TERMINAL_STATES.includes(run.state)) {
       // A late settlement — a retry in flight when the month is cancelled, or a stalled-job
       // redelivery — must never resurrect a FAILED or CANCELLED run back to COMPLETED and
-      // re-stamp the period as billed (spec: "A terminal state does not move again").
+      // re-mark the pair as billed (spec: "A terminal state does not move again").
       return;
     }
 
@@ -102,13 +86,6 @@ export class BillerBillingRunRollupService {
       undefined,
       handlerMeta,
     );
-
-    await this.updateBillingPeriodsService.main(
-      { billedAt: new Date().toISOString() },
-      { where: { currentBillingRunId: { eq: runId } } },
-      undefined,
-      handlerMeta,
-    );
   }
 
   async failRun(runId: string, reason: string, handlerMeta?: HandlerMeta): Promise<void> {
@@ -118,29 +95,17 @@ export class BillerBillingRunRollupService {
       return;
     }
 
-    await this.db.transaction(async (tx) => {
-      const txMeta: HandlerMeta = {
-        ...handlerMeta,
-        repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx },
-      };
-
-      await this.updateRunService.main(
-        {
-          id: runId,
-          state: BillerBillingRunStateEnum.FAILED,
-          failureReason: reason,
-          finishedAt: new Date().toISOString(),
-        },
-        undefined,
-        txMeta,
-      );
-
-      await this.deleteBillingPeriodsService.main(
-        { where: { currentBillingRunId: { eq: runId } } },
-        undefined,
-        txMeta,
-      );
-    });
+    await this.updateRunService.main(
+      {
+        id: runId,
+        state: BillerBillingRunStateEnum.FAILED,
+        failureReason: reason,
+        finishedAt: new Date().toISOString(),
+        reservedPeriod: null,
+      },
+      undefined,
+      handlerMeta,
+    );
   }
 
   async closeRunIfNoUnresolvedErrors(runId: string, handlerMeta?: HandlerMeta): Promise<void> {
