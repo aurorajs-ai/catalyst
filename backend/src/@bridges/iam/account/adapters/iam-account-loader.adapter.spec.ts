@@ -1,5 +1,6 @@
 import { IamFindAccountService, IamUpdateAccountByIdService } from '@app/iam/account';
 import { IamGetRolesService } from '@app/iam/role';
+import { IamGetTenantsService } from '@app/iam/tenant';
 import { Test, TestingModule } from '@nestjs/testing';
 import { IamAccountLoaderAdapter } from './iam-account-loader.adapter';
 
@@ -9,6 +10,9 @@ const ACCOUNT_ID = 'acc-0000-0000-0000-000000000001';
 
 const ROLE_ID_A = 'role-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const ROLE_ID_B = 'role-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+
+const TENANT_ROOT_ID = 'tenant-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+const TENANT_CHILD_ID = 'tenant-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 
 /** Helper to build a fake IamAccount plain object (no Sequelize, no toJSON needed). */
 const buildFakeAccount = (overrides: Record<string, unknown> = {}) => ({
@@ -23,6 +27,7 @@ const buildFakeAccount = (overrides: Record<string, unknown> = {}) => ({
   dApplicationCodes: [],
   dPermissions: { all: [], [ROLE_ID_A]: [] } as Record<string, string[]>,
   dTenants: [],
+  hasAddChildTenants: false,
   meta: null,
   // Shallow roles (no permissions) — as the main query now returns them.
   roles: [
@@ -75,11 +80,13 @@ describe('IamAccountLoaderAdapter', () => {
   let findAccount: { main: jest.Mock };
   let updateAccountById: { main: jest.Mock };
   let getRoles: { main: jest.Mock };
+  let getTenants: { main: jest.Mock };
 
   beforeEach(async () => {
     findAccount = { main: jest.fn() };
     updateAccountById = { main: jest.fn().mockResolvedValue(undefined) };
     getRoles = { main: jest.fn().mockResolvedValue([]) };
+    getTenants = { main: jest.fn().mockResolvedValue([]) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -87,6 +94,7 @@ describe('IamAccountLoaderAdapter', () => {
         { provide: IamFindAccountService, useValue: findAccount },
         { provide: IamUpdateAccountByIdService, useValue: updateAccountById },
         { provide: IamGetRolesService, useValue: getRoles },
+        { provide: IamGetTenantsService, useValue: getTenants },
       ],
     }).compile();
 
@@ -517,6 +525,205 @@ describe('IamAccountLoaderAdapter', () => {
       expect(result!.dPermissions.all).toEqual(
         expect.arrayContaining(['iam.account.get', 'iam.role.get']),
       );
+    });
+  });
+
+  // ─── refreshTenants (a) — option absent: no tenant query, stored snapshot returned ──
+
+  describe('refreshTenants absent — no extra query, stored dTenants snapshot returned', () => {
+    it('does not call IamGetTenantsService and returns the stored snapshot', async () => {
+      const account = buildFakeAccount({ dTenants: [TENANT_ROOT_ID] });
+      findAccount.main.mockResolvedValue(account);
+
+      const result = await adapter.loadById(ACCOUNT_ID);
+
+      expect(getTenants.main).not.toHaveBeenCalled();
+      expect(updateAccountById.main).not.toHaveBeenCalled();
+      expect(result!.dTenants).toEqual([TENANT_ROOT_ID]);
+    });
+  });
+
+  // ─── refreshTenants (b) — a child created after the last save is discovered ─────────
+
+  describe('refreshTenants: true — hasAddChildTenants account, a child tenant was created since', () => {
+    it('returns dTenants containing the newly discovered descendant', async () => {
+      const account = buildFakeAccount({
+        hasAddChildTenants: true,
+        tenants: [{ id: TENANT_ROOT_ID, name: 'Root' }],
+        dTenants: [TENANT_ROOT_ID],
+      });
+      findAccount.main.mockResolvedValue(account);
+      getTenants.main.mockResolvedValue([
+        { id: TENANT_ROOT_ID, parentId: null },
+        { id: TENANT_CHILD_ID, parentId: TENANT_ROOT_ID },
+      ]);
+
+      const result = await adapter.loadById(ACCOUNT_ID, { refreshTenants: true });
+
+      expect(result).not.toBeNull();
+      expect(result!.dTenants).toEqual(expect.arrayContaining([TENANT_ROOT_ID, TENANT_CHILD_ID]));
+    });
+  });
+
+  // ─── refreshTenants (c) — same fixture, WITHOUT the flag: child absent ──────────────
+
+  describe('refreshTenants: true — same fixture but the account cannot widen its scope', () => {
+    it('does not include the descendant when hasAddChildTenants is false', async () => {
+      const account = buildFakeAccount({
+        hasAddChildTenants: false,
+        tenants: [{ id: TENANT_ROOT_ID, name: 'Root' }],
+        dTenants: [TENANT_ROOT_ID],
+      });
+      findAccount.main.mockResolvedValue(account);
+
+      const result = await adapter.loadById(ACCOUNT_ID, { refreshTenants: true });
+
+      expect(getTenants.main).not.toHaveBeenCalled();
+      expect(result).not.toBeNull();
+      expect(result!.dTenants).toEqual([TENANT_ROOT_ID]);
+      expect(result!.dTenants).not.toContain(TENANT_CHILD_ID);
+    });
+  });
+
+  // ─── refreshTenants (d) — recompute equal to stored: NO write ───────────────────────
+
+  describe('refreshTenants: true — recompute matches the stored snapshot (write-only-if-changed)', () => {
+    it('does not call updateAccountById when nothing changed', async () => {
+      const account = buildFakeAccount({
+        hasAddChildTenants: false,
+        tenants: [{ id: TENANT_ROOT_ID, name: 'Root' }],
+        dTenants: [TENANT_ROOT_ID],
+      });
+      findAccount.main.mockResolvedValue(account);
+
+      await adapter.loadById(ACCOUNT_ID, { refreshTenants: true });
+
+      expect(updateAccountById.main).not.toHaveBeenCalled();
+    });
+  });
+
+  // ─── refreshTenants (e) — recompute differs: updated exactly once ───────────────────
+
+  describe('refreshTenants: true — recompute differs from the stored snapshot', () => {
+    it('updates the account row exactly once and the returned account carries the new value', async () => {
+      const account = buildFakeAccount({
+        hasAddChildTenants: true,
+        tenants: [{ id: TENANT_ROOT_ID, name: 'Root' }],
+        dTenants: [TENANT_ROOT_ID],
+      });
+      findAccount.main.mockResolvedValue(account);
+      getTenants.main.mockResolvedValue([
+        { id: TENANT_ROOT_ID, parentId: null },
+        { id: TENANT_CHILD_ID, parentId: TENANT_ROOT_ID },
+      ]);
+
+      const result = await adapter.loadById(ACCOUNT_ID, { refreshTenants: true });
+
+      expect(updateAccountById.main).toHaveBeenCalledTimes(1);
+      expect(updateAccountById.main).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: ACCOUNT_ID,
+          dTenants: expect.arrayContaining([TENANT_ROOT_ID, TENANT_CHILD_ID]),
+        }),
+        undefined,
+        undefined,
+      );
+      expect(result).not.toBeNull();
+      expect(result!.dTenants).toEqual(expect.arrayContaining([TENANT_ROOT_ID, TENANT_CHILD_ID]));
+    });
+  });
+
+  // ─── refreshTenants (f) — throws with `true`: fail-soft ─────────────────────────────
+
+  describe('refreshTenants: true — fail-soft on tenant query error', () => {
+    it('returns the stored snapshot without rethrowing when IamGetTenantsService throws', async () => {
+      const account = buildFakeAccount({
+        hasAddChildTenants: true,
+        tenants: [{ id: TENANT_ROOT_ID, name: 'Root' }],
+        dTenants: [TENANT_ROOT_ID],
+      });
+      findAccount.main.mockResolvedValue(account);
+      getTenants.main.mockRejectedValue(new Error('Tenants DB error — simulated failure'));
+
+      const result = await adapter.loadById(ACCOUNT_ID, { refreshTenants: true });
+
+      expect(result).not.toBeNull();
+      expect(result!.dTenants).toEqual([TENANT_ROOT_ID]);
+      expect(updateAccountById.main).not.toHaveBeenCalled();
+    });
+  });
+
+  // ─── refreshTenants (g) — throws with 'strict': rethrown ────────────────────────────
+
+  describe("refreshTenants: 'strict' — rethrows on tenant query error instead of falling back", () => {
+    it('rejects with the original error', async () => {
+      const account = buildFakeAccount({
+        hasAddChildTenants: true,
+        tenants: [{ id: TENANT_ROOT_ID, name: 'Root' }],
+        dTenants: [TENANT_ROOT_ID],
+      });
+      findAccount.main.mockResolvedValue(account);
+      getTenants.main.mockRejectedValue(new Error('Tenants DB error — simulated failure'));
+
+      await expect(adapter.loadById(ACCOUNT_ID, { refreshTenants: 'strict' })).rejects.toThrow(
+        'Tenants DB error — simulated failure',
+      );
+      expect(updateAccountById.main).not.toHaveBeenCalled();
+    });
+  });
+
+  // ─── refreshTenants (h) — the two refreshes are independent in failure ──────────────
+
+  describe('refreshPermissions and refreshTenants are independent on failure', () => {
+    it('a failing tenant refresh does not suppress a successful permission refresh', async () => {
+      const account = buildFakeAccount({
+        dPermissions: STORED_D_PERMISSIONS_STALE,
+        hasAddChildTenants: true,
+        tenants: [{ id: TENANT_ROOT_ID, name: 'Root' }],
+        dTenants: [TENANT_ROOT_ID],
+      });
+      findAccount.main.mockResolvedValue(account);
+      getRoles.main.mockResolvedValue(buildRolesWithPermissions());
+      getTenants.main.mockRejectedValue(new Error('Tenants DB error — simulated failure'));
+
+      const result = await adapter.loadById(ACCOUNT_ID, {
+        refreshPermissions: true,
+        refreshTenants: true,
+      });
+
+      expect(result).not.toBeNull();
+      // Permission refresh succeeded despite the tenant refresh failing.
+      expect(result!.dPermissions.all).toEqual(
+        expect.arrayContaining(['iam.account.get', 'iam.role.get']),
+      );
+      // Tenant refresh fell back to the stored snapshot.
+      expect(result!.dTenants).toEqual([TENANT_ROOT_ID]);
+    });
+
+    it('a failing permission refresh does not suppress a successful tenant refresh', async () => {
+      const account = buildFakeAccount({
+        dPermissions: STORED_D_PERMISSIONS_STALE,
+        hasAddChildTenants: true,
+        tenants: [{ id: TENANT_ROOT_ID, name: 'Root' }],
+        dTenants: [TENANT_ROOT_ID],
+      });
+      findAccount.main.mockResolvedValue(account);
+      getRoles.main.mockRejectedValue(new Error('Roles DB error — simulated failure'));
+      getTenants.main.mockResolvedValue([
+        { id: TENANT_ROOT_ID, parentId: null },
+        { id: TENANT_CHILD_ID, parentId: TENANT_ROOT_ID },
+      ]);
+
+      const result = await adapter.loadById(ACCOUNT_ID, {
+        refreshPermissions: true,
+        refreshTenants: true,
+      });
+
+      expect(result).not.toBeNull();
+      // Permission refresh fell back to the stored (stale) snapshot.
+      expect(result!.dPermissions.all).toEqual(STORED_D_PERMISSIONS_STALE.all);
+      // Tenant refresh succeeded despite the permission refresh failing.
+      expect(result!.dTenants).toEqual(expect.arrayContaining([TENANT_ROOT_ID, TENANT_CHILD_ID]));
     });
   });
 });
