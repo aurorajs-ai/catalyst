@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-14 18:00'
-updated_date: '2026-09-15 15:31'
+updated_date: '2026-09-15 15:32'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -92,4 +92,15 @@ Files to touch:
 - #15 doc-1 del backlog, 5.4.3 punto 3 y tabla 5.4.4, más CA-13 y CA-14.
 
 Verificación final: backend 42 suites y 322 tests, compilación en 0, catálogo válido, schema sin deriva.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — cambio Complex con decisiones de diseño abiertas y una migración aplicada a la base compartida, que exigían al desarrollador en cada paso
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 4 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 11 — tipo: otra
+- **Fallos de entorno:** cuota
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #214
 <!-- SECTION:NOTES:END -->
