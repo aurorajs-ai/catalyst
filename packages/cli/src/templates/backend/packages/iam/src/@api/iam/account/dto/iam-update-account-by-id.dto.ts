@@ -74,6 +74,14 @@ export class IamUpdateAccountByIdDto {
   scopes?: string[];
 
   @ApiProperty({
+    type: Boolean,
+    description:
+      "Controls whether dTenants is widened to include descendant tenants of the account's direct tenant associations. When true, every recalculation of dTenants (account create, account update, and the token-issuance refresh) unions the direct tenants with their current descendants in the tenant tree; when false, dTenants holds only the direct associations. Persisted so that the token-issuance refresh - which has no other way to know the caller's original intent - can honor the same choice made when the account was created or last updated. Defaults to false, preserving today's behavior of no expansion unless explicitly requested.",
+    example: true,
+  })
+  hasAddChildTenants?: boolean;
+
+  @ApiProperty({
     type: Object,
     description:
       "Optional JSON field for storing custom account metadata and properties. Use for application-specific data that doesn't warrant dedicated columns. Examples: UI preferences, feature flags, custom fields, integration metadata. NULL indicates no custom metadata. No schema validation - use carefully.",
@@ -93,14 +101,6 @@ export class IamUpdateAccountByIdDto {
       'Many-to-many relationship defining which tenants (organizations) this account belongs to. Enables multi-tenancy where one account can access multiple organizations. NULL or empty indicates no tenant associations. When tenants change, denormalizedTenantIds is automatically updated. Used for data isolation and access control in multi-tenant environments.',
   })
   tenantIds?: string[];
-
-  @ApiProperty({
-    type: Boolean,
-    description:
-      'Transient flag (not persisted). When true, the orchestration handler expands tenantIds with descendants from the tenant tree before updating the account.',
-    required: false,
-  })
-  hasAddChildTenants?: boolean;
 
   @ApiProperty({
     type: IamUpdateUserByIdDto,

@@ -14,7 +14,11 @@ import { IamGetAccountsService } from '@app/iam/account/application/get/iam-get-
 import { IamCreateAccountPayload } from '@app/iam/account/application/iam-account.payload-types';
 import { IamAccountFieldSchema } from '@app/iam/account/domain';
 import { IamGetRolesService } from '@app/iam/role';
-import { iamCreatePermissionsFromRoles, IamPermissions } from '@app/iam/shared';
+import {
+  iamCreatePermissionsFromRoles,
+  IamPermissions,
+  iamResolveAccountTenants,
+} from '@app/iam/shared';
 import { IamGetTenantsService } from '@app/iam/tenant';
 import { IamCreateUserService } from '@app/iam/user';
 import {
@@ -22,7 +26,6 @@ import {
   Arr,
   EmitEvent,
   HandlerMeta,
-  Obj,
   QueryStatement,
   uuid,
   type WhereClause,
@@ -116,7 +119,27 @@ export class IamCreateAccountHandler {
     const computedApplicationCodes = clientPortResult.applicationCodes;
     // #endregion
 
-    // #region permission escalation check
+    // #region expand child tenants
+    // `incomingTenantIds` are the DIRECT tenants — what gets written to the tenantAccount
+    // pivot. `resolvedTenantIds` is the (possibly wider) set the loader's own dTenants refresh
+    // would compute from that pivot — see iam-account-loader.adapter.ts, which reads
+    // `account.tenants` (the pivot) as the direct set and expands from there. Persisting the
+    // expanded set into the pivot itself would make every descendant look like a direct
+    // membership: turning hasAddChildTenants off would never shrink it back, and a tenant moved
+    // to another branch later would never be removed.
+    const incomingTenantIds = (payload.tenantIds ?? []).filter((id): id is string => Boolean(id));
+    const tenants =
+      payload.hasAddChildTenants && incomingTenantIds.length > 0
+        ? await this.getTenantsService.main()
+        : [];
+    const resolvedTenantIds = iamResolveAccountTenants(
+      incomingTenantIds,
+      tenants,
+      Boolean(payload.hasAddChildTenants),
+    );
+    // #endregion
+
+    // #region escalation checks (role + tenant scope)
     const callerPermissions = (currentAccount?.dPermissions as { all?: string[] })?.all ?? [];
     if (
       !callerPermissions.includes(IamPermissions.SUDO) &&
@@ -128,24 +151,38 @@ export class IamCreateAccountHandler {
         translation: 'iam.error.insufficientPermissions',
       });
     }
-    // #endregion
 
-    // #region expand child tenants
-    const incomingTenantIds = (payload.tenantIds ?? []).filter((id): id is string => Boolean(id));
-    let resolvedTenantIds = incomingTenantIds;
-    if (payload.hasAddChildTenants && incomingTenantIds.length > 0) {
-      const tenants = await this.getTenantsService.main();
-      const tenantTreeNodes = tenants
-        .filter((tenant): tenant is typeof tenant & { id: string } => Boolean(tenant?.id))
-        .map((tenant) => ({ ...tenant, parentId: tenant.parentId ?? '' }));
-      const expanded = new Set<string>();
-      for (const tenantId of incomingTenantIds) {
-        expanded.add(tenantId);
-        for (const descendant of Obj.getNestedObjectsFromParentId(tenantTreeNodes, tenantId)) {
-          expanded.add(descendant.id);
-        }
-      }
-      resolvedTenantIds = [...expanded];
+    // Compared against the RESOLVED (expanded) set, not the raw incoming ids: hasAddChildTenants
+    // lets a caller reach descendants of a tenant they hold without naming them, so the check
+    // must see the same expanded scope the account is about to receive.
+    const callerTenants = (currentAccount?.dTenants as string[]) ?? [];
+    if (
+      !callerPermissions.includes(IamPermissions.SUDO) &&
+      !Arr.contained(resolvedTenantIds, callerTenants)
+    ) {
+      throw new ConflictException({
+        statusCode: 401,
+        message: 'Insufficient permissions to create account with these tenants',
+        translation: 'iam.error.insufficientTenantScope',
+      });
+    }
+
+    // A caller may grant hasAddChildTenants=true only if their OWN account already carries it (or
+    // holds SUDO): the tenant guard above only checks the tenant IDS being assigned, never
+    // whether the CALLER's own scope also auto-expands to descendants. Without this, a caller
+    // whose flag is off could flip it on for an account over a tenant it holds — that account
+    // (and whoever controls its password) then gains every future child of that tenant, a scope
+    // the caller itself never held.
+    if (
+      payload.hasAddChildTenants &&
+      !callerPermissions.includes(IamPermissions.SUDO) &&
+      !currentAccount?.hasAddChildTenants
+    ) {
+      throw new ConflictException({
+        statusCode: 401,
+        message: 'Insufficient permissions to grant hasAddChildTenants on this account',
+        translation: 'iam.error.insufficientHasAddChildTenantsScope',
+      });
     }
     // #endregion
 
@@ -159,7 +196,7 @@ export class IamCreateAccountHandler {
     const operationId = uuid();
     const enrichedPayload: IamCreateAccountPayload = {
       ...payload,
-      tenantIds: resolvedTenantIds,
+      tenantIds: incomingTenantIds,
       dApplicationCodes: computedApplicationCodes,
       dPermissions: computedPermissions,
       dTenants: resolvedTenantIds,

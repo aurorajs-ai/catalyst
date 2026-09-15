@@ -28,6 +28,12 @@ export interface AuthenticatedAccount {
   dApplicationCodes: string[];
   dPermissions: { all: string[] } & Record<string, string[]>;
   dTenants: string[];
+  /** Whether this account's tenant scope auto-expands to descendants of its direct tenants.
+   * Read by the create/update account handlers to gate widening the flag on ANOTHER account —
+   * a caller may only grant it if their own principal already carries it (or holds SUDO). Must
+   * be carried on every principal-building path (`mapToAuthenticatedAccount` here, and the
+   * Aurora Hub consumer strategy), or the guard silently rejects every non-SUDO caller. */
+  hasAddChildTenants: boolean;
   meta: Record<string, unknown> | null;
   roles: AuthenticatedAccountRole[];
   tenants: AuthenticatedAccountTenant[];
@@ -60,6 +66,26 @@ export interface IAccountLoaderOptions {
    *
    * Leave absent or `false` for the normal (non-refresh) path. */
   refreshPermissions?: boolean | 'strict';
+
+  /** When `true`, the adapter recomputes `dTenants` from the account's current tenant
+   * assignment → `hasAddChildTenants` and persists it if changed before returning the
+   * account. Independent of `refreshPermissions`, not a widening of it — the two refreshes
+   * have different costs (this one reads the whole tenant table to walk descendants, the
+   * permission refresh only queries the account's own roles) and an independent `'strict'`
+   * severity judgement (see below). One refresh failing never suppresses the other.
+   *
+   * Fail-soft: a recompute failure never blocks the load — the stored snapshot is returned.
+   * This is the mode the token-issuance grant services use (a stale tenant scope must never
+   * turn a login into a hard failure).
+   *
+   * `'strict'` requests the SAME recompute, but demands proof it actually happened: if the
+   * refresh itself fails (tenant query error, persistence error), `loadById` REJECTS instead
+   * of silently falling back to the stored snapshot. Reach for this only when the caller's
+   * OWN correctness depends on the refresh having succeeded.
+   *
+   * Leave absent or `false` for the normal (non-refresh) path — this is also the path every
+   * request-time JWT validation call takes, so it issues NO extra query. */
+  refreshTenants?: boolean | 'strict';
 }
 
 export interface IAccountLoader {
