@@ -197,18 +197,49 @@
 
 ## 7. Restore the isolation acceptance suite (→ AC 4)
 
-- [ ] 7.1 Restore `backend/test/acceptance/business-partner-portal/partner-contact-tenant-scoping.e2e-spec.ts`
+- [x] 7.1 Restore `backend/test/acceptance/business-partner-portal/partner-contact-tenant-scoping.e2e-spec.ts`
       from commit `b2c6bc081` (651 lines, 4 describe groups: scoped reads, foreign-tenant writes rejected,
       caller cannot widen via its own constraint or disjunction, and the FIX-1 foreign-`businessPartnerId`
       cases).
-- [ ] 7.2 Reconcile the restored suite against the CURRENT generated surface — argument order and the
+
+      **Measured**: `git show b2c6bc081:<path>` returned exactly 651 lines / 4 `describe` groups (8.1-8.4),
+      matching expectation.
+- [x] 7.2 Reconcile the restored suite against the CURRENT generated surface — argument order and the
       account parameter moved in phase 6. A test that no longer compiles against today's signatures is not
       evidence of anything.
-- [ ] 7.3 Run it with `pnpm --filter aurora-back test:e2e` scoped to that file and record the result. If
-      1.3 established the runner cannot run in this slot, record THAT as the outcome, explicitly, rather
-      than claiming a pass that was never observed. **1.3 established exactly that**, so this task's honest
-      outcome is "restored and reconciled, not executed here", and 7.4 carries the evidence instead.
-- [ ] 7.4 **RED → GREEN** — Add a unit-level isolation spec under `backend/src/` that the DECLARED command
+
+      **Measured**: this suite drives every operation over GraphQL via `supertest` (never
+      `handler.main()` directly — its own file header states this is deliberate, to exercise the resolver
+      methods the tenant decorators actually wrap), so phase 6's handler-signature reshuffle does not
+      touch it at all. `tsc --noEmit` was 0 both before and after copying the file in — no reconciliation
+      was needed beyond the restore itself.
+- [x] 7.3 Run it with `pnpm --filter aurora-back test:e2e` scoped to that file and record the result.
+      **The runner works here, re-measured 2026-09-15**, superseding 1.3's earlier reading: a scoped e2e
+      compiles, boots and executes in seconds against the development database, which listens on 5432.
+      The earlier "cannot run" came from bounding the command with `timeout`, which does not exist on this
+      machine and fails with exit 127 before running anything. So this task's outcome is a real pass or a
+      real failure, observed and recorded — not a deferral.
+
+      Precondition: the acceptance tree must TYPECHECK first. `pnpm --filter aurora-back test` does not
+      cover it (jest's `rootDir` is `src`), so a green declared command says nothing here. Run
+      `pnpm --filter aurora-back exec tsc --noEmit` and fix what it reports before running anything:
+      phase 6's signature change stales the provisioning e2e, and phase 2's new required property stales
+      `test/acceptance/iam/user-sensitive-fields-masking.e2e-spec.ts`.
+
+      **Measured**: `tsc --noEmit` fixed from 9 errors to 0 (8 stale two-arg
+      `createPartnerContactHandler.main`/`updatePartnerContactByIdHandler.main` call sites in
+      `business-partner-portal-iam-provisioning.e2e-spec.ts` reconciled to the native positional
+      `account` parameter phase 6 introduced; `hasAddChildTenants: false` added to the literal in
+      `user-sensitive-fields-masking.e2e-spec.ts`). Real run (perl alarm, not `timeout`):
+      `Test Suites: 1 failed, 1 total` / `Tests: 2 failed, 12 passed, 14 total`, 46.7 s. Both failures are
+      in describe group **8.4** (FIX-1, the provisioning guard's businessPartnerId→tenant resolution
+      check) — `expectTenantScopeViolation` finds no 403/`Errors.TenantScopeViolation`, because
+      `assertPartnerTenantInCallerScope` does not exist in the codebase yet (confirmed: zero matches
+      grepping `src/@app/business-partner-portal/`). That guard is phase 8's job, not phase 7's — groups
+      8.1/8.2/8.3, which ARE this phase's AC4 mechanism (`@TenantConstraint`/`@TenantPolicy` on the
+      resolvers), are fully green: **12/12**. Not modified to hide the failure; not escalated, since the
+      cause is phase 8 being unimplemented, not a defect in phase 6/7's scope.
+- [x] 7.4 **RED → GREEN** — Add a unit-level isolation spec under `backend/src/` that the DECLARED command
       discovers, driving the generated `partner-contact` resolver/controller methods DIRECTLY (the tenant
       decorators wrap `descriptor.value`, so they fire on a direct call). It MUST assert the STATEMENT
       handed to the next layer, never that a mock was called, and cover the four guarantees the e2e proves:
@@ -218,6 +249,17 @@
       never mentions the tenant column, which is the regression guard for the merge-by-index leak;
       (d) an empty `dTenants` matches nothing rather than everything (fail closed).
       This is not a substitute for the e2e over real transports, and the final report must say so.
+
+      **Measured**: added
+      `backend/src/@api/business-partner-portal/partner-contact/resolvers/business-partner-portal-partner-contact-tenant-isolation.spec.ts`,
+      instantiating `BusinessPartnerPortalGetPartnerContactsResolver`/`BusinessPartnerPortalCreatePartnerContactResolver`
+      directly with a mocked handler. All 4 cases assert the exact `constraint`/`where` object the
+      decorator builds (or, for (b), that the handler is never invoked) — never a bare
+      `toHaveBeenCalled()`. `npx jest --testPathPatterns 'business-partner-portal-partner-contact-tenant-isolation'`:
+      4/4 green. Declared command `pnpm --filter aurora-back test`: 258 suites / 2300 tests, all green,
+      exit 0 (baseline was 257/2296 — +1 suite/+4 tests, nothing else moved). This spec REINFORCES the
+      e2e; it does not replace it — the e2e is what actually exercises the decorators through NestJS's
+      real request pipeline (guards, GraphQL argument coercion) end to end against a real database.
 
 ## 8. The provisioning guard, reinstated and extended — red → green (→ AC 5, AC 6)
 
