@@ -209,24 +209,21 @@ before shipping a `readOnly: true` + `nullable: false` property.
 form — the property still lives in the model/payload) and to `type: 'secret'` / `type: 'password'`
 (which mask a value on read, not block a write).
 
-### Compatibility window: `readonly` → `readOnly`
+### `readOnly` is the only spelling `core-back` accepts
 
-`readOnly` is the canonical spelling. The old spelling, `readonly`, is still accepted for the whole
-current major line, in both places the flag travels through:
+`readOnly` is the canonical, and only, spelling `sanitizeRecord` reads. The two places the flag
+travels through disagree on which spellings they accept, and that asymmetry is deliberate:
 
-- **YAML / CLI loader.** A property declaring `readonly: true` loads normally: the loader
-  normalizes it to `readOnly` in memory and emits ONE deprecation warning naming the file and the
-  property. Declaring BOTH spellings on one property is a load-time error.
-- **`core-back` runtime.** The emitted `*.field-schema.ts` may still carry the old key (an
-  un-regenerated project, or a hand-edited file). When only one spelling is present, `sanitizeRecord`
-  reads that one as the effective value, and the first time the alias is used ALONE for a given field
-  path it emits ONE deduplicated `console.warn`. When a hand-edited entry declares BOTH spellings
-  (the loader always rejects this — see above — so it can only happen outside the loader), the
-  runtime does NOT pick the canonical spelling unconditionally: it applies the STRICTER value
-  (`true` wins if either spelling says `true`), with its own separate one-per-field-path warning
-  naming the resolved value.
+- **YAML / CLI loader.** A property declaring `readonly: true` in `*.aurora.yaml` still loads
+  normally: the loader normalizes it to `readOnly` in memory and emits ONE deprecation warning
+  naming the file and the property before generating the `*.field-schema.ts`. Declaring BOTH
+  spellings on one property is a load-time error.
+- **`core-back` runtime.** `FieldSchemaScalar` has no `readonly` member at all — a hand-authored or
+  un-regenerated `*.field-schema.ts` that still carries the old key fails to compile as
+  `FieldSchema[]` (excess-property check), and if it reaches `sanitizeRecord` anyway (through a cast
+  or an unchecked consumer), the key is simply not read: the field is treated as writable, with no
+  warning.
 
-`readonly` is removed in `core-back@3.0.0` and in the next CLI major — never in a minor or a patch.
-The removal target is recorded in three places: here, in
-`packages/core-back/src/modules/type-handlers/TYPE-HANDLERS.md`, and in the two key descriptions of
-`aurora-2.0.json` (in the separate `aurora-json-schema` repository).
+So a schema authored by hand or through the CLI's YAML normalization always ends up with the
+canonical `readOnly` key by the time it reaches the runtime — the compatibility surface lives
+entirely in the loader, not in `core-back`.
