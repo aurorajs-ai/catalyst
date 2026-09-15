@@ -36,7 +36,7 @@ Apply to the whole project, stack-agnostic.
 
 | Skill          | Trigger                                                                                                    | Path                                    |
 | -------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
-| `judgment-day` | Blind dual / adversarial review of a diff ("judgment day", "dual review", "juzgar"): two independent judges, fix confirmed issues, then re-judge | `.claude/skills/judgment-day/SKILL.md`  |
+| `judgment-day` | judgment day, dual review, adversarial review, juzgar. Run blind judges, verify every severe finding against the code, fix, then re-judge the fixed hunks | `.claude/skills/judgment-day/SKILL.md`  |
 | `typescript`   | Implementing or refactoring TS in `.ts`/`.tsx` (types, interfaces, generics, type guards, removing `any`)  | `.claude/skills/typescript/SKILL.md`    |
 
 ### Workflow — OpenSpec SDD
