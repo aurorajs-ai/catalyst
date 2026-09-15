@@ -81,6 +81,34 @@ function backfillStatementFor(table: string, assignedColumn: string): string {
   return matches[0]!.replaceAll(`"${table}"`, PROBE_TABLE);
 }
 
+/** The code a backfill statement falls back to for orphans, read out of the statement itself. */
+function fallbackCodeOf(statement: string): string {
+  // Two subqueries compare `bc.code`; only the fallback one compares it against a literal.
+  const match = /WHERE\s+bc\.code\s*=\s*'([^']+)'/.exec(statement);
+
+  if (!match) {
+    throw new Error(`No literal fallback code in the statement lifted from ${MIGRATION_SQL}`);
+  }
+
+  return match[1]!;
+}
+
+/** The codes step 2 of the same migration creates in the master table. */
+function codesCreatedByTheMaster(): string[] {
+  const inserts = readFileSync(MIGRATION_SQL, 'utf8')
+    .split('--> statement-breakpoint')
+    .filter((chunk) => /INSERT\s+INTO\s+"biller_billing_cycle"/.test(chunk));
+
+  if (inserts.length !== 1) {
+    throw new Error(
+      `Expected exactly 1 INSERT into "biller_billing_cycle" in ${MIGRATION_SQL}, found ${inserts.length}`,
+    );
+  }
+
+  // Row shape: ('<id>', '<code>', '<name>', <is_active>).
+  return [...inserts[0]!.matchAll(/\(\s*'[^']*'\s*,\s*'([^']*)'/g)].map((row) => row[1]!);
+}
+
 describe('biller_billing_cycle backfill — the real step-4 statements of the migration (e2e)', () => {
   let app: INestApplication;
   let db: NodePgDatabase;
@@ -198,5 +226,20 @@ describe('biller_billing_cycle backfill — the real step-4 statements of the mi
     expect(known).toBe(c01Id);
     expect(unknown).toBe(generalId);
     expect(absent).toBe(generalId);
+  });
+
+  it('falls back to a code step 2 of the same migration actually creates', () => {
+    // The two tests above resolve ids against the LIVE master, so they stay green if step 2 stops
+    // creating the fallback row. On a fresh deployment that break is fatal and silent here: step 4
+    // would match nothing, every orphan would keep a NULL, and step 5's `SET NOT NULL` would abort
+    // the migration. The precondition lives in the same file, so assert it from the same file.
+    const created = codesCreatedByTheMaster();
+
+    expect(created).toContain(
+      fallbackCodeOf(backfillStatementFor('biller_customer', 'billing_cycle_id')),
+    );
+    expect(created).toContain(
+      fallbackCodeOf(backfillStatementFor('biller_billing_run', 'billing_cycle_id')),
+    );
   });
 });
