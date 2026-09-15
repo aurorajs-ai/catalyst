@@ -19,7 +19,7 @@ export class ToolsCreateCustomFieldEntityHandler {
   ) {}
 
   @EmitEvent('tools.customFieldEntity.created')
-  @ApplySchema(ToolsCustomFieldEntityFieldSchema)
+  @ApplySchema({ schema: ToolsCustomFieldEntityFieldSchema, operation: 'create' })
   async main(
     payload: ToolsCreateCustomFieldEntityInput,
     handlerMeta?: HandlerMeta,

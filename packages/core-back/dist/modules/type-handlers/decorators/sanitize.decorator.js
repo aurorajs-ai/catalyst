@@ -13,20 +13,14 @@ const sanitize_record_function_1 = require("../functions/sanitize-record.functio
  * Reads timezone from the last argument (HandlerMeta).
  *
  * @example
- * @Sanitize(IamTagFieldSchema)
+ * @Sanitize({ schema: IamTagFieldSchema, operation: 'create' })
  * async main(payload, meta?) { }
  *
- * @Sanitize({ schema: IamTagFieldSchema, payloadIndex: 1 })
+ * @Sanitize({ schema: IamTagFieldSchema, payloadIndex: 1, operation: 'update' })
  * async main(otherArg, payload, meta?) { }
  */
-function Sanitize(schemaOrOptions) {
-    const { schema, payloadIndex, operation } = Array.isArray(schemaOrOptions)
-        ? { schema: schemaOrOptions, payloadIndex: 0, operation: undefined }
-        : {
-            schema: schemaOrOptions.schema,
-            payloadIndex: schemaOrOptions.payloadIndex ?? 0,
-            operation: schemaOrOptions.operation,
-        };
+function Sanitize(options) {
+    const { schema, payloadIndex = 0, operation } = options;
     return function (_target, _propertyKey, descriptor) {
         const originalMethod = descriptor.value;
         descriptor.value = function (...args) {

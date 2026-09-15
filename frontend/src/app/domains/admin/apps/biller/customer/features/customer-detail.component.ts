@@ -12,7 +12,7 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { type BillerCustomer } from '@src/src/app/aurora.types';
+import { type BillerBillingCycle, type BillerCustomer } from '@src/src/app/aurora.types';
 import { CUSTOMER_DETAIL_CONFIG } from '../data-access/customer.detail-config';
 import { CUSTOMER_LIST_CONFIG } from '../data-access/customer.list-config';
 import { CustomerFormComponent } from './customer-form.component';
@@ -78,6 +78,7 @@ import { CustomerFormComponent } from './customer-form.component';
               #form
               [initial]="shell.initial()"
               [mode]="mode()"
+              [billingCycleOptions]="billingCycleOptions()"
               (save)="onSave($event)"
               (cancel)="onCancel()"
             />
@@ -101,6 +102,8 @@ export default class CustomerDetailComponent {
     detailConfig: CUSTOMER_DETAIL_CONFIG,
   });
 
+  readonly billingCycleOptions = signal<BillerBillingCycle[]>([]);
+
   // breadcrumb
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.Customers', link: '/biller/customer' },
@@ -108,10 +111,17 @@ export default class CustomerDetailComponent {
   ]);
 
   constructor() {
-    const item = this.route.snapshot.data['item'] as BillerCustomer | null | undefined;
-    if (item) {
-      this.shell.setInitial(item);
+    const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
+      | {
+          item?: BillerCustomer | null;
+          billingCycleOptions?: BillerBillingCycle[];
+        }
+      | null
+      | undefined;
+    if (data?.item) {
+      this.shell.setInitial(data.item);
     }
+    this.billingCycleOptions.set(data?.billingCycleOptions ?? []);
   }
 
   async onSave(value: BillerCustomer): Promise<void> {

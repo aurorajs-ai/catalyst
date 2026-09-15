@@ -19,7 +19,7 @@ export class BillerCreateInvoiceLineHandler {
   ) {}
 
   @EmitEvent('biller.invoiceLine.created')
-  @ApplySchema(BillerInvoiceLineFieldSchema)
+  @ApplySchema({ schema: BillerInvoiceLineFieldSchema, operation: 'create' })
   async main(
     payload: BillerCreateInvoiceLineInput,
     handlerMeta?: HandlerMeta,

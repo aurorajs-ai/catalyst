@@ -10,7 +10,6 @@ import { BillerSyncWorker } from './biller-sync-worker';
 describe('BillerSyncWorker', () => {
   const findRunByIdService = { main: jest.fn() };
   const updateRunService = { main: jest.fn() };
-  const getBillingPeriodsService = { main: jest.fn() };
   const progressService = { startStage: jest.fn(), completeJob: jest.fn() };
   const rollupService = { finalizeIfFullyClosed: jest.fn(), failRun: jest.fn() };
   const failureRecorder = { handleFailure: jest.fn() };
@@ -20,7 +19,6 @@ describe('BillerSyncWorker', () => {
     return new BillerSyncWorker(
       findRunByIdService as never,
       updateRunService as never,
-      getBillingPeriodsService as never,
       progressService as never,
       rollupService as never,
       failureRecorder as never,
@@ -32,11 +30,11 @@ describe('BillerSyncWorker', () => {
     jest.clearAllMocks();
   });
 
-  it('proceeds to IN_PROGRESS and enqueues the cycle job when the period is free', async () => {
-    // Mutation this catches: enqueuing the cycle job unconditionally, or moving to IN_PROGRESS
-    // without checking billedAt, would let an already-billed period slip through re-processing.
+  it('proceeds to IN_PROGRESS and enqueues the cycle job for a run that reached SYNC', async () => {
+    // Mutation this catches: enqueuing the cycle job unconditionally is no longer a risk this test
+    // needs to catch for "already billed" (the launch handler refuses that pair before this run
+    // ever exists), but the CREATED guard below still protects against a redelivered job.
     findRunByIdService.main.mockResolvedValue({ id: 'run-1', period: '202607', state: BillerBillingRunStateEnum.CREATED });
-    getBillingPeriodsService.main.mockResolvedValue([{ period: '202607', billedAt: null }]);
 
     await buildWorker().dispatch({ runId: 'run-1' });
 
@@ -55,7 +53,6 @@ describe('BillerSyncWorker', () => {
     // panel's stepper both name it as a distinct phase) or writing it AFTER IN_PROGRESS (wrong
     // order).
     findRunByIdService.main.mockResolvedValue({ id: 'run-1', period: '202607', state: BillerBillingRunStateEnum.CREATED });
-    getBillingPeriodsService.main.mockResolvedValue([{ period: '202607', billedAt: null }]);
 
     await buildWorker().dispatch({ runId: 'run-1' });
 
@@ -86,32 +83,6 @@ describe('BillerSyncWorker', () => {
     expect(updateRunService.main).not.toHaveBeenCalled();
     expect(progressService.startStage).not.toHaveBeenCalled();
     expect(cycleQueue.add).not.toHaveBeenCalled();
-  });
-
-  it('fails the run with a recorded reason and releases the period when it is already billed, and enqueues nothing', async () => {
-    // Mutation this catches: failing to record failureReason, enqueuing the cycle job anyway, or
-    // leaving the period-registry row in place — a failed run must release its period (spec:
-    // "Requirement: One vigent run per period" — "A failed run releases the period"), which is
-    // exactly what `BillerBillingRunRollupService.failRun` does in one transaction.
-    findRunByIdService.main.mockResolvedValue({ id: 'run-1', period: '202607', state: BillerBillingRunStateEnum.CREATED });
-    getBillingPeriodsService.main.mockResolvedValue([
-      { period: '202607', billedAt: '2026-01-01T00:00:00.000Z' },
-    ]);
-
-    await buildWorker().dispatch({ runId: 'run-1' });
-
-    // VALIDATING is still written (the run moves CREATED → VALIDATING → FAILED, per spec scenario
-    // "Validation failure never reaches in progress"), but IN_PROGRESS never is.
-    expect(updateRunService.main).toHaveBeenCalledWith({
-      id: 'run-1',
-      state: BillerBillingRunStateEnum.VALIDATING,
-    });
-    expect(updateRunService.main).not.toHaveBeenCalledWith(
-      expect.objectContaining({ state: BillerBillingRunStateEnum.IN_PROGRESS }),
-    );
-    expect(rollupService.failRun).toHaveBeenCalledWith('run-1', expect.any(String));
-    expect(cycleQueue.add).not.toHaveBeenCalled();
-    expect(rollupService.finalizeIfFullyClosed).not.toHaveBeenCalled();
   });
 
   describe('onWorkerFailed()', () => {

@@ -25,7 +25,7 @@ describe('BillerCycleWorker', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    findRunByIdService.main.mockResolvedValue({ id: 'run-1', cycle: 'C01' });
+    findRunByIdService.main.mockResolvedValue({ id: 'run-1', billingCycleId: 'cycle-c01' });
   });
 
   it('reads the population by keyset — bounded limit, ordered by rowId ascending, never unbounded', async () => {
@@ -40,10 +40,37 @@ describe('BillerCycleWorker', () => {
     await buildWorker().dispatch({ runId: 'run-1' });
 
     expect(getCustomersService.main).toHaveBeenCalledWith({
-      where: { and: [{ status: { eq: 'ACTIVE' } }, { billingCycle: { eq: 'C01' } }, { rowId: { gt: 0 } }] },
+      where: { and: [{ status: { eq: 'ACTIVE' } }, { billingCycleId: { eq: 'cycle-c01' } }, { rowId: { gt: 0 } }] },
       order: [{ field: 'rowId', dir: 'asc' }],
       limit: 1000,
     });
+  });
+
+  it('selects the population by the cycle FOREIGN KEY, never by a free code — a sibling run of a different cycle sees none of it', async () => {
+    // Mutation this catches: matching against a free `cycle` string (the pre-existing defect this
+    // task fixes) instead of `billingCycleId` — two cycles could share a code-shaped value by
+    // accident, or the column could simply not exist any more after the registry removal.
+    const population: Record<string, Array<{ id: string; rowId: number }>> = {
+      'cycle-c01': [{ id: 'customer-c01', rowId: 1 }],
+      'cycle-c02': [{ id: 'customer-c02', rowId: 2 }],
+    };
+    getCustomersService.main.mockImplementation(
+      async (queryStatement: { where: { and: Array<Record<string, { eq: unknown }>> } }) => {
+        const cycleCondition = queryStatement.where.and.find((condition) => 'billingCycleId' in condition);
+        const cycleId = cycleCondition?.billingCycleId.eq as string;
+        const rowIdCondition = queryStatement.where.and.find((condition) => 'rowId' in condition) as
+          | (Record<string, { eq: unknown }> & { rowId: { gt: number } })
+          | undefined;
+        const lastSeenRowId = rowIdCondition?.rowId.gt ?? 0;
+        return (population[cycleId] ?? []).filter((customer) => customer.rowId > lastSeenRowId);
+      },
+    );
+    findRunByIdService.main.mockResolvedValue({ id: 'run-2', billingCycleId: 'cycle-c02' });
+
+    await buildWorker().dispatch({ runId: 'run-2' });
+
+    expect(customerQueue.add).toHaveBeenCalledTimes(1);
+    expect(customerQueue.add).toHaveBeenCalledWith('customer', { runId: 'run-2', customerId: 'customer-c02' });
   });
 
   it('loops the keyset until a short page, accumulating every customer across pages', async () => {
@@ -57,7 +84,7 @@ describe('BillerCycleWorker', () => {
 
     expect(getCustomersService.main).toHaveBeenCalledTimes(2);
     expect(getCustomersService.main).toHaveBeenNthCalledWith(2, {
-      where: { and: [{ status: { eq: 'ACTIVE' } }, { billingCycle: { eq: 'C01' } }, { rowId: { gt: 1000 } }] },
+      where: { and: [{ status: { eq: 'ACTIVE' } }, { billingCycleId: { eq: 'cycle-c01' } }, { rowId: { gt: 1000 } }] },
       order: [{ field: 'rowId', dir: 'asc' }],
       limit: 1000,
     });

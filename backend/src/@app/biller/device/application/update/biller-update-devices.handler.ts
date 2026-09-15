@@ -19,7 +19,7 @@ export class BillerUpdateDevicesHandler {
   ) {}
 
   @EmitEvent('biller.device.updated')
-  @ApplySchema(BillerDeviceFieldSchema)
+  @ApplySchema({ schema: BillerDeviceFieldSchema, operation: 'update' })
   async main(
     payload: BillerUpdateDevicesInput,
     queryStatement?: QueryStatement,

@@ -19,7 +19,7 @@ export class IamUpdateUsersHandler {
   ) {}
 
   @EmitEvent('iam.user.updated')
-  @ApplySchema(IamUserFieldSchema)
+  @ApplySchema({ schema: IamUserFieldSchema, operation: 'update' })
   async main(
     payload: IamUpdateUsersInput,
     queryStatement?: QueryStatement,

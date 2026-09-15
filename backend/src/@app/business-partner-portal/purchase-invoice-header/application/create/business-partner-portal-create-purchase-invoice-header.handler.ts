@@ -22,7 +22,10 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler {
   ) {}
 
   @EmitEvent('businessPartnerPortal.purchaseInvoiceHeader.created')
-  @ApplySchema(BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema)
+  @ApplySchema({
+    schema: BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema,
+    operation: 'create',
+  })
   async main(
     payload: BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput,
     handlerMeta?: HandlerMeta,

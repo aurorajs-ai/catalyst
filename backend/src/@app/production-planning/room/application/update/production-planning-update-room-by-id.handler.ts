@@ -19,7 +19,7 @@ export class ProductionPlanningUpdateRoomByIdHandler {
   ) {}
 
   @EmitEvent('productionPlanning.room.updated')
-  @ApplySchema(ProductionPlanningRoomFieldSchema)
+  @ApplySchema({ schema: ProductionPlanningRoomFieldSchema, operation: 'update' })
   async main(
     payload: ProductionPlanningUpdateRoomByIdInput,
     constraint?: QueryStatement,

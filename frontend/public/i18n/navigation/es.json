@@ -145,5 +145,6 @@
   "BillingPeriods": "Periodos de facturación",
   "Invoices": "Facturas",
   "InvoiceLines": "Líneas de factura",
-  "Remittances": "Remesas"
+  "Remittances": "Remesas",
+  "BillingCycles": "Ciclos de facturación"
 }

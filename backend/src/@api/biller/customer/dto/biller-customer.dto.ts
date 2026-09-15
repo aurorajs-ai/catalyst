@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/customer.aurora.yaml
  */
+import { BillerBillingCycleDto } from '@api/biller/billing-cycle';
 import { BillerChargeDto } from '@api/biller/charge';
 import { BillerDeviceDto } from '@api/biller/device';
 import { BillerServiceDto } from '@api/biller/service';
@@ -86,9 +87,16 @@ export class BillerCustomerDto {
   @ApiProperty({
     type: String,
     description:
-      'CRM billing-cycle code (e.g. "C01" for every row of the delivered dataset). Groups customers for invoice-run scheduling; this module only stores it, the billing engine consumes it.',
+      'The billing cycle this customer belongs to, resolved against the cycle master rather than stored as a free code. Mandatory — every customer belongs to exactly one cycle, so every customer is reachable by some run; a customer with no CRM cycle references `GENERAL`.',
+    example: 'c79fea05-3dcc-5077-87fe-030faff5266d',
   })
-  billingCycle?: string;
+  billingCycleId: string;
+
+  @ApiProperty({
+    type: () => BillerBillingCycleDto,
+    description: 'BillerBillingCycle [input here api field description]',
+  })
+  billingCycle?: BillerBillingCycleDto;
 
   @ApiProperty({
     enum: BillerCustomerStatusEnum,

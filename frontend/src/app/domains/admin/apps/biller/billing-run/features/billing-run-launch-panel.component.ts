@@ -55,7 +55,7 @@ import { toPeriod } from '../data-access/billing-run.derive';
         </div>
       }
 
-      @if (canLaunch()) {
+      @if (canLaunch() || canDelete()) {
         <div class="flex flex-col gap-1">
           <!-- The for attribute targets the select's inner button, which is the labelable control;
                the host custom element is not one. It is dropped when no select is rendered, so the
@@ -104,7 +104,9 @@ import { toPeriod } from '../data-access/billing-run.derive';
             </p>
           }
         </div>
+      }
 
+      @if (canLaunch()) {
         <button
           data-testid="launch-button"
           hlmBtn
@@ -128,7 +130,7 @@ import { toPeriod } from '../data-access/billing-run.derive';
           size="sm"
           type="button"
           variant="outline"
-          [disabled]="!period()"
+          [disabled]="deleteDisabled()"
           (click)="onDelete()"
         >
           <ng-icon
@@ -143,7 +145,7 @@ import { toPeriod } from '../data-access/billing-run.derive';
 })
 export class BillingRunLaunchPanelComponent {
   /**
-   * Distinct billing cycles present in the customer master: a list means those are the cycles, an
+   * The active billing cycles of the cycle master, by code: a list means those are the cycles, an
    * EMPTY list means the master was read and carries none, and `null` means it has not answered
    * yet. Only the empty list may claim anything about the master.
    */
@@ -158,7 +160,7 @@ export class BillingRunLaunchPanelComponent {
   readonly launching = input(false);
 
   readonly launch = output<{ period: string; cycle: string }>();
-  readonly deleteMonth = output<{ period: string }>();
+  readonly deleteMonth = output<{ period: string; cycle: string }>();
 
   private readonly account = inject(CurrentAccountService);
 
@@ -199,6 +201,8 @@ export class BillingRunLaunchPanelComponent {
   protected readonly launchDisabled = computed(
     () => this.launching() || !this.period() || !this.cycle(),
   );
+  /** Deleting also resolves through the pair, so it needs the same cycle the launch would use. */
+  protected readonly deleteDisabled = computed(() => !this.period() || !this.cycle());
 
   protected onLaunch(): void {
     if (this.launchDisabled()) return;
@@ -206,7 +210,7 @@ export class BillingRunLaunchPanelComponent {
   }
 
   protected onDelete(): void {
-    if (!this.period()) return;
-    this.deleteMonth.emit({ period: this.period() });
+    if (this.deleteDisabled()) return;
+    this.deleteMonth.emit({ period: this.period(), cycle: this.cycle() });
   }
 }

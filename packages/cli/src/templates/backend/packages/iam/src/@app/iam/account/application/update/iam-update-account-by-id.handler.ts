@@ -54,7 +54,7 @@ export class IamUpdateAccountByIdHandler {
    * @rule BR-IAM-ACCOUNT-003 — dApplicationCodes/dPermissions/dTenants are readonly for clients.
    */
   @EmitEvent('iam.account.updated')
-  @ApplySchema(IamAccountFieldSchema)
+  @ApplySchema({ schema: IamAccountFieldSchema, operation: 'update' })
   async main(
     payload: IamUpdateAccountByIdInput,
     currentAccount: IamAccount,

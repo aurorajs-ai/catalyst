@@ -44,7 +44,7 @@ export const billerChargeFields: TypedDocumentNode<BillerChargeFieldsFragment, u
       city
       country
       iban
-      billingCycle
+      billingCycleId
       status
       registeredAt
       deregisteredAt
@@ -69,6 +69,23 @@ export const billerChargeFields: TypedDocumentNode<BillerChargeFieldsFragment, u
     amount
     chargedAt
     billedAt
+    billedByBillingRunId
+    billedByBillingRun {
+      id
+      rowId
+      period
+      reservedPeriod
+      state
+      customersTotal
+      customersOk
+      customersFailed
+      invoicesCreated
+      parameters
+      failureReason
+      startedAt
+      finishedAt
+      cancelledAt
+    }
     createdAt
     updatedAt
   }

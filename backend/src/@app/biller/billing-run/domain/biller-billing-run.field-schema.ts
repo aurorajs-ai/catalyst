@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/billing-run.aurora.yaml
  */
+import { BillerBillingCycleFieldSchema } from '@app/biller/billing-cycle/domain';
 import { BillerBillingRunStageFieldSchema } from '@app/biller/billing-run-stage/domain';
 import { IamAccountFieldSchema } from '@app/iam/account/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
@@ -23,13 +24,27 @@ export const BillerBillingRunFieldSchema: FieldSchema[] = [
     nullable: false,
     maxLength: 6,
     rules: { minLength: 1 },
+    readOnly: true,
   },
   {
-    name: 'cycle',
-    type: 'varchar',
+    name: 'billingCycleId',
+    type: 'id',
     nullable: false,
-    maxLength: 8,
-    rules: { minLength: 1 },
+    maxLength: 36,
+    readOnly: true,
+  },
+  {
+    name: 'billingCycle',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => BillerBillingCycleFieldSchema,
+  },
+  {
+    name: 'reservedPeriod',
+    type: 'char',
+    nullable: true,
+    maxLength: 6,
+    readOnly: true,
   },
   {
     name: 'state',
@@ -44,12 +59,14 @@ export const BillerBillingRunFieldSchema: FieldSchema[] = [
       'FAILED',
       'CANCELLED',
     ],
+    readOnly: true,
   },
   {
     name: 'launchedByAccountId',
     type: 'id',
     nullable: false,
     maxLength: 36,
+    readOnly: true,
   },
   {
     name: 'launchedByAccount',
@@ -91,21 +108,25 @@ export const BillerBillingRunFieldSchema: FieldSchema[] = [
     name: 'failureReason',
     type: 'text',
     nullable: true,
+    readOnly: true,
   },
   {
     name: 'startedAt',
     type: 'dateTime',
     nullable: true,
+    readOnly: true,
   },
   {
     name: 'finishedAt',
     type: 'dateTime',
     nullable: true,
+    readOnly: true,
   },
   {
     name: 'cancelledAt',
     type: 'dateTime',
     nullable: true,
+    readOnly: true,
   },
   {
     name: 'stages',

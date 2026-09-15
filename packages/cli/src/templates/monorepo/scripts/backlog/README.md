@@ -68,6 +68,10 @@ module imports from. `prompt.ts` assembles the local-lane executor's five-block 
 - A dispatched worker's `Bash` grant is not the only thing that lets a command run: Claude Code
   itself auto-approves a `Bash` command it can statically read as read-only (a bare `ls`, `grep`,
   `find` without `-exec`/`-delete`, …), whatever the allow list says — a compound line is not.
+- Every headless worker runs with `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`, forced by `launch.ts`
+  over any lane `env`, on both lanes — a `-p` session kills a backgrounded Bash call the moment it
+  ends its own turn, and kills a backgrounded Agent's longer work too, after at most one extra
+  relay turn.
 
 ## On-disk data layout
 
@@ -109,6 +113,31 @@ A lock is dead when `process.kill(pid, 0)` throws, or when `heartbeatAt` is olde
 not from the stream events, so a worker merely thinking or waiting on a long test run is never
 swept. The reviewer subprocess is separately bounded by `lanes.json`'s `reviewerTimeoutMinutes`.
 
+**External call timeout (T-97).** That 30 s timer only runs BETWEEN synchronous subprocess calls —
+it cannot fire while `dispatch.ts` is blocked inside a single `execFileSync` (`git`, `gh`, `backlog`,
+`node`, `osascript`, `npx tsx`), because that blocks the whole event loop the timer needs. Before this
+task none of `dispatch.ts`'s ~20 `execFileSync` calls carried a `timeout`, so a single hung one — a
+stalled `ssh` inside `git ls-remote`, measured 2026-09-15: 2h23m holding `dispatch.lock` — starved the
+heartbeat until the maintenance sweep declared a live pass dead. Every such call now carries a
+`timeout`, well under the 10-minute lock TTL above, so a hang fails like any other failure of that
+call (never a new destructive path) instead of blocking forever:
+
+- `EXTERNAL_CALL_TIMEOUT_MS` (`dispatch.ts`, 60 s) bounds every `git`/`gh`/`backlog`/`osascript`/
+  `npx tsx` call — metadata reads and writes that normally finish in well under a second.
+- `MECHANICAL_CHECK_TIMEOUT_MS` (`dispatch.ts`, private, 8 minutes) bounds only the close's own
+  mechanical checks (prettier, the barrels lint, the task's declared Test command) — these
+  legitimately run for minutes, so they get a longer leash than the metadata calls above, but one
+  that still fails before the 10-minute lock TTL rather than exhausting it.
+- `RealGitDeps.timeoutMs` and `makeGhRunner(timeoutMs)` are the injection seams that let a test bind
+  a short bound instead of the production default — see `dispatch.test.ts`'s "a hanging git/gh call
+  is bounded" suites.
+
+`packages/cli`'s dependency install (`provisionSlot`/`provisionCliDependencies`, `stdio: 'inherit'`)
+is deliberately NOT bounded by either constant: it runs before any per-task lock exists, under the
+single-flight lock instead, which is PID-liveness-based rather than TTL-based — a slow (not hung)
+install there does not starve a heartbeat that has not started yet, and a real install can legitimately
+outrun even `MECHANICAL_CHECK_TIMEOUT_MS` on a cold cache.
+
 The lock carries TWO pids: `pid` is the RECONCILER (the liveness probe), `workerPid` is the spawned
 `claude` process (what a cancellation kills, as a whole process group). `slots.json` is the
 allocation mutex (which of the three worktrees — `dispatch-a`, `dispatch-b`, `dispatch-c` — is
@@ -136,7 +165,9 @@ the worker's lifetime:
    own `env` is layered on). Its pid is written as `workerPid` the moment it exists; its stdout
    streams into `stream.jsonl`; a 30 s timer refreshes `heartbeatAt`.
 4. When the worker exits, render `run.log` and run the close. The heartbeat keeps beating through it,
-   stopping only once the slot has been released or held.
+   stopping only once the slot has been released or held — true only because every close step's own
+   subprocess calls are bounded well under the lock TTL (see "External call timeout (T-97)" above);
+   an unbounded call inside a close step would block the 30 s timer for as long as it hung.
 
 Before step 4 runs anything, the pass RE-READS its own per-task lock: a lock that is gone, or that
 names another pid, means another pass's maintenance sweep already declared this worker dead, saved
@@ -530,6 +561,15 @@ retry's prompt).
   login; `maxTurns`/`timeoutMinutes` are the guards that always apply.
 - **`Write(<glob>)` path-scoped permission rules are unverified** (`Edit(<glob>)` is confirmed to
   scope correctly); the close's scope check is the barrier that does not depend on it.
+- **`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS` is undocumented** — absent from the public env-vars
+  reference — so its behaviour is measured, not guaranteed: Bash's `run_in_background` and a
+  backgrounded Agent both run synchronously under it (measured 2026-09-15, Claude Code 2.1.272). If
+  a future Claude Code version changes this, a worker's `task_started` system event would carry
+  `is_backgrounded: true` again, or a `task_updated` event's `patch.status` would read `"killed"`
+  right after a Bash/Agent call — either is the signal to re-measure.
+- **With background tasks disabled, every Bash call runs synchronously**, bounded by
+  `BASH_DEFAULT_TIMEOUT_MS` (2 minutes when the call passes no `timeout`) and
+  `BASH_MAX_TIMEOUT_MS` (a 10-minute ceiling).
 
 ## Accepted risks
 

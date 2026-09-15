@@ -59,7 +59,7 @@ export const billerTransitFields: TypedDocumentNode<BillerTransitFieldsFragment,
       city
       country
       iban
-      billingCycle
+      billingCycleId
       status
       registeredAt
       deregisteredAt

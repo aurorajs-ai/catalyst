@@ -7,8 +7,28 @@ import { BillingRunLaunchPanelComponent } from './billing-run-launch-panel.compo
 const LAUNCH = 'biller.billingRun.launch';
 const CANCEL = 'biller.billingRun.cancel';
 
+// jsdom has neither. Opening the select's overlay drives `ActiveDescendantKeyManager`, which reads
+// both on the highlighted item — a scoped, disposable stub, not a global test-environment change.
+class FakeResizeObserver {
+  observe = vi.fn();
+  unobserve = vi.fn();
+  disconnect = vi.fn();
+}
+
 describe('BillingRunLaunchPanelComponent', () => {
   let fixture: ComponentFixture<BillingRunLaunchPanelComponent>;
+  const originalResizeObserver = globalThis.ResizeObserver;
+  const originalScrollIntoView = Element.prototype.scrollIntoView;
+
+  beforeAll(() => {
+    globalThis.ResizeObserver = FakeResizeObserver as unknown as typeof ResizeObserver;
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
+  afterAll(() => {
+    if (originalResizeObserver) globalThis.ResizeObserver = originalResizeObserver;
+    Element.prototype.scrollIntoView = originalScrollIntoView;
+  });
 
   function setup(
     options: {
@@ -113,6 +133,19 @@ describe('BillingRunLaunchPanelComponent', () => {
     expect(byTestId<HTMLButtonElement>('launch-button')!.disabled).toBe(true);
   });
 
+  it('offers every active cycle exactly once when several are held', () => {
+    setup({ cycles: ['C01', 'C02', 'C03'] });
+
+    document.getElementById('billing-run-cycle')!.click();
+    fixture.detectChanges();
+
+    const rendered = Array.from(document.querySelectorAll('hlm-select-item')).map((item) =>
+      item.textContent?.trim(),
+    );
+
+    expect(rendered).toEqual(['C01', 'C02', 'C03']);
+  });
+
   it('tells the operator there is no cycle to bill on an empty customer master', () => {
     setup({ cycles: [] });
     typeMonth('2026-07');
@@ -127,21 +160,47 @@ describe('BillingRunLaunchPanelComponent', () => {
     expect(byTestId('no-cycle-message')).toBeNull();
   });
 
-  it('emits the delete request for the period the controls hold', () => {
-    setup();
+  it('emits the delete request for the period and cycle the controls hold', () => {
+    setup({ cycles: ['C01'] });
     const emitted: unknown[] = [];
     fixture.componentInstance.deleteMonth.subscribe((value) => emitted.push(value));
 
     typeMonth('2026-07');
     byTestId<HTMLButtonElement>('delete-month-button')!.click();
 
-    expect(emitted).toEqual([{ period: '202607' }]);
+    expect(emitted).toEqual([{ period: '202607', cycle: 'C01' }]);
+  });
+
+  it('emits the cycle the operator picked when several are offered', () => {
+    setup({ cycles: ['C01', 'C02'] });
+    const emitted: unknown[] = [];
+    fixture.componentInstance.deleteMonth.subscribe((value) => emitted.push(value));
+
+    typeMonth('2026-07');
+    fixture.componentInstance.cycle.set('C02');
+    fixture.detectChanges();
+    byTestId<HTMLButtonElement>('delete-month-button')!.click();
+
+    expect(emitted).toEqual([{ period: '202607', cycle: 'C02' }]);
   });
 
   it('disables the delete action while the period is empty', () => {
     setup();
 
     expect(byTestId<HTMLButtonElement>('delete-month-button')!.disabled).toBe(true);
+  });
+
+  it('disables the delete action while several cycles are offered and none is picked', () => {
+    setup({ cycles: ['C01', 'C02'] });
+    typeMonth('2026-07');
+
+    expect(byTestId<HTMLButtonElement>('delete-month-button')!.disabled).toBe(true);
+  });
+
+  it('offers the cycle control to an operator who can only delete, not launch', () => {
+    setup({ permissions: [CANCEL], cycles: ['C01', 'C02'] });
+
+    expect(byTestId('launch-cycle')).not.toBeNull();
   });
 
   // Three states, not two, and the third splits again. "No cycle to bill: no customer carries a

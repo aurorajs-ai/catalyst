@@ -25,7 +25,8 @@ parameter against (see the `backend-module-generator` core-package import requir
 
 - **WHEN** a `hasTenant: true` module generates its create handler
 - **THEN** the `main()` signature lists `payload` before the account parameter, typed `IamAccount`
-  from `@api/graphql`, and the handler retains `@ApplySchema(<Aggregate>FieldSchema)` in array form
+  from `@api/graphql`, and the handler carries `@ApplySchema({ schema: <Aggregate>FieldSchema,
+  operation: 'create' })` with no `payloadIndex`
 
 #### Scenario: create resolver passes payload first to the handler
 
@@ -85,52 +86,78 @@ for the other.
 - **WHEN** the same aggregate also declares a `readOnly` property
 - **THEN** that property SHALL remain absent from the create contracts as well, unchanged by this requirement
 
-### Requirement: Array-form `@ApplySchema` is preserved without `payloadIndex`
+### Requirement: Object-form `@ApplySchema` with an explicit operation, and no `payloadIndex`
 
-Generated write handlers SHALL keep `@ApplySchema(<Aggregate>FieldSchema)` in
-array form and MUST NOT emit a `payloadIndex` option. With the payload at
-positional index 0 (per the payload-first ordering), the array form's default
-`payloadIndex` of 0 sanitizes and validates the payload correctly.
+Generated write handlers SHALL emit `@ApplySchema` in its OBJECT form, carrying an explicit
+`operation`, and MUST NOT emit a `payloadIndex` option. With the payload at positional index 0 (per
+the payload-first ordering) the option's default of 0 is already correct, so emitting it would add a
+token that says nothing.
 
-There is exactly ONE exception, and it applies to two handlers only. When the aggregate declares at
-least one `createOnly` property, the update-by-id handler and the bulk update handler SHALL emit the
-object form `@ApplySchema({ schema: <Aggregate>FieldSchema, operation: 'update' })`, because the
-write pipeline cannot otherwise tell an update from a create and would have to reject the property
-on both. Even in that form `payloadIndex` SHALL NOT be emitted: the payload stays at positional
-index 0 and the option's default remains correct. Every other handler of that aggregate that declares
-a schema at all — create and create-many — SHALL keep the array form, and every handler of an
-aggregate with no `createOnly` property SHALL keep the array form on all operations.
+The emitted operation SHALL be `'create'` on the create and create-many handlers, and `'update'` on
+the update-by-id handler, the bulk update handler and the upsert handler. The choice SHALL NOT be
+conditional: no predicate over the aggregate's properties gates the emitted form, and the generated
+shape SHALL be the same whether or not the aggregate declares a `createOnly` property.
 
-Additional-API handlers emit no `@ApplySchema` or `@Sanitize` decorator of any form, so
-`sanitizeRecord` does not run for them and no operation applies. An additional API that must reject a
+The array form SHALL NOT be emitted by any template, because the decorator no longer accepts it.
+A generated handler that still carried it would not compile.
+
+Unconditional emission is normative for a measured reason, not for uniformity. The previous
+conditional gate read only the aggregate's OWN properties, while the write pipeline forwards the
+declared operation through the relation recursion at every level. A parent aggregate whose RELATED
+aggregate declares a frozen key was therefore emitted as a create and accepted that key on an update
+through the parent. A predicate that resolves relations at generation time was considered and
+rejected: it would turn a pure filter into schema I/O, would need cycle and depth handling, and would
+make a module's emitted code depend on files it does not declare — so editing a child schema would
+silently change the parent's output. Emitting the operation always removes the gap with no
+cross-schema resolution at all.
+
+Additional-API handlers emit no `@ApplySchema` or `@Sanitize` decorator of any form, so the write
+pipeline does not run for them and no operation applies. An additional API that must reject a
 create-only property therefore carries that guard by hand, exactly as it carries every other rule it
 needs; the generator makes no claim over a handler whose payload shape it does not own.
 
-#### Scenario: handler keeps array-form ApplySchema
+#### Scenario: create handler emits the object form with the create operation
 
-- **WHEN** a `hasTenant: true` write handler is generated
-- **THEN** it emits `@ApplySchema(<Aggregate>FieldSchema)` and contains no `payloadIndex` token
+- **WHEN** a `hasTenant: true` write handler of the create family is generated
+- **THEN** it emits `@ApplySchema({ schema: <Aggregate>FieldSchema, operation: 'create' })` and
+  contains no `payloadIndex` token
 
-#### Scenario: bulk create handler sanitizes the payload array
+#### Scenario: update handlers emit the object form with the update operation
 
-- **WHEN** a `hasTenant: true` module generates its create-bulk handler whose payload is typed `...Input[]`
-- **THEN** the payload array is the first non-account argument of `main()`, so the array-form `@ApplySchema` operates on the payload array rather than on the account
-
-#### Scenario: update handlers of a create-only aggregate declare the operation
-
-- **WHEN** the update-by-id and bulk update handlers are generated for an aggregate declaring at least one `createOnly` property
+- **WHEN** the update-by-id and bulk update handlers are generated for any aggregate
 - **THEN** each emits `@ApplySchema({ schema: <Aggregate>FieldSchema, operation: 'update' })`
 - **AND** neither contains a `payloadIndex` token
 
-#### Scenario: the other schema-declaring handlers of the same aggregate keep the array form
+#### Scenario: upsert handler emits the update operation
 
-- **WHEN** the create and create-many handlers are generated for that same aggregate
-- **THEN** each emits `@ApplySchema(<Aggregate>FieldSchema)` in array form
+- **WHEN** the upsert handler is generated for any aggregate
+- **THEN** it emits `@ApplySchema({ schema: <Aggregate>FieldSchema, operation: 'update' })`
+
+#### Scenario: bulk create handler sanitizes the payload array
+
+- **WHEN** a `hasTenant: true` module generates its create-bulk handler whose payload is typed
+  `...Input[]`
+- **THEN** the payload array is the first non-account argument of `main()`, so the emitted
+  `@ApplySchema` — with `payloadIndex` left at its default of 0 — operates on the payload array
+  rather than on the account
+
+#### Scenario: an aggregate declaring createOnly emits the same shapes as one that does not
+
+- **WHEN** the write handlers are generated for an aggregate declaring at least one `createOnly`
+  property, and then for an aggregate declaring none
+- **THEN** the emitted decorator of each corresponding handler is identical between the two
+  aggregates
+
+#### Scenario: no template emits the array form
+
+- **WHEN** any generated write handler is emitted, for any aggregate
+- **THEN** its rendered output contains no `@ApplySchema(<Aggregate>FieldSchema)` call in array form
 
 #### Scenario: an additional-API handler declares no operation
 
 - **WHEN** an additional-API handler is generated for that same aggregate
-- **THEN** it emits no `@ApplySchema` or `@Sanitize` decorator in any form, so `sanitizeRecord` does not run for it and no operation applies
+- **THEN** it emits no `@ApplySchema` or `@Sanitize` decorator in any form, so the write pipeline does
+  not run for it and no operation applies
 
 ### Requirement: Method-level tenant decorators are unaffected by the reorder
 

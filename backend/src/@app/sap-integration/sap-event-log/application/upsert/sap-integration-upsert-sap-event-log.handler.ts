@@ -23,7 +23,7 @@ export class SapIntegrationUpsertSapEventLogHandler {
   ) {}
 
   @EmitEvent('sapIntegration.sapEventLog.upserted')
-  @ApplySchema(SapIntegrationSapEventLogFieldSchema)
+  @ApplySchema({ schema: SapIntegrationSapEventLogFieldSchema, operation: 'update' })
   async main(
     payload: SapIntegrationUpdateSapEventLogByIdInput,
     handlerMeta?: HandlerMeta,

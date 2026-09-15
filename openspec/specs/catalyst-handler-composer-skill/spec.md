@@ -119,8 +119,8 @@ has been superseded by `additional-apis-workflow.md`.
 - **WHEN** the AI reads `references/create-handler.md` to compose a new create handler
 - **THEN** the reference preamble reminds the AI that the handler file must already exist
   (CLI-generated); otherwise go back to Step 0 of `SKILL.md`
-- **AND** the example shows `@ApplySchema(FieldSchema)` and `@EmitEvent('pkg.entity.created')`
-  decorators on `main(payload, handlerMeta?)`
+- **AND** the example shows `@ApplySchema({ schema: FieldSchema, operation: 'create' })` and
+  `@EmitEvent('pkg.entity.created')` decorators on `main(payload, handlerMeta?)`
 - **AND** the reference shows the correct position for pre-persistence validation within the handler
 
 #### Scenario: AI refines an additionalApis scaffold

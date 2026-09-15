@@ -17,7 +17,7 @@ export class IamCreateUsersHandler {
   ) {}
 
   @EmitEvent('iam.user.created', { returnInputPayload: true })
-  @ApplySchema(IamUserFieldSchema)
+  @ApplySchema({ schema: IamUserFieldSchema, operation: 'create' })
   async main(payload: IamCreateUserInput[], handlerMeta?: HandlerMeta): Promise<boolean> {
     await this.createService.main(payload, handlerMeta);
 

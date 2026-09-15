@@ -8,7 +8,8 @@
  *   - the `this.handler.main(...)` dispatch call (resolver/controller)
  *
  * Also verifies:
- *   - Handlers keep `@ApplySchema(<Aggregate>FieldSchema)` in ARRAY form with NO `payloadIndex`
+ *   - Handlers emit `@ApplySchema({ schema: <Aggregate>FieldSchema, operation: '...' })` in OBJECT
+ *     form (mandatory-schema-decorator-operation), never the array form, and never `payloadIndex`
  *   - hasTenant: false → no `account` parameter emitted at all
  *   - `@TenantPolicy()` is still present on write resolvers/controllers
  *   - Additional-api query branch keeps `account` first (no payload, no @ApplySchema)
@@ -327,11 +328,11 @@ describe('backend codegen — payload-first auth arg order', () => {
         );
       });
 
-      it(`${label}: @ApplySchema present in ARRAY form`, () => {
+      it(`${label}: @ApplySchema present in OBJECT form, never the array form`, () => {
         const out = render(tpl, { schema: TENANT_SCHEMA });
-        expect(out).to.include('@ApplySchema(MessageMessageFieldSchema)');
-        // Array form = no object wrapper {}, so it should be the bare identifier
-        expect(out).to.not.include('@ApplySchema({');
+        expect(out).to.include('@ApplySchema({ schema: MessageMessageFieldSchema, operation:');
+        // Array form no longer compiles against the decorator (mandatory-schema-decorator-operation)
+        expect(out).to.not.include('@ApplySchema(MessageMessageFieldSchema)');
       });
 
       it(`${label}: NO payloadIndex emitted`, () => {
@@ -408,9 +409,9 @@ describe('backend codegen — payload-first auth arg order', () => {
       });
     }
 
-    // UPDATE (by-id and bulk) additionally emit `requireProperty: false` (FIX 2, judgment-day
-    // round 1): the row is already scoped by @TenantConstraint, so an update that omits the
-    // tenant property means "do not touch it" rather than "reject as a bad request".
+    // UPDATE (by-id and bulk) additionally emit `requireProperty: false`: the row is already
+    // scoped by @TenantConstraint, so an update that omits the tenant property means "do not
+    // touch it" rather than "reject as a bad request".
     const updateStyleTransports: Array<{ label: string; tpl: string }> = [
       { label: 'update-by-id resolver',  tpl: R_UPDATE_BY_ID },
       { label: 'update-bulk resolver',   tpl: R_UPDATE_BULK },
@@ -580,8 +581,8 @@ describe('backend codegen — payload-first auth arg order', () => {
         out, 'payload:', 'account: IamAccount',
         'realistic hasTenant create handler — main() signature',
       );
-      // @ApplySchema in array form
-      expect(out).to.include('@ApplySchema(MessageMessageFieldSchema)');
+      // @ApplySchema in object form with an explicit operation (mandatory-schema-decorator-operation)
+      expect(out).to.include("@ApplySchema({ schema: MessageMessageFieldSchema, operation: 'create' })");
       expect(out).to.not.include('payloadIndex');
     });
 

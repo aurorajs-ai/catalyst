@@ -22,7 +22,7 @@ export class ToolsCreateKeyValueHandler {
   ) {}
 
   @EmitEvent('tools.keyValue.created')
-  @ApplySchema(ToolsKeyValueFieldSchema)
+  @ApplySchema({ schema: ToolsKeyValueFieldSchema, operation: 'create' })
   async main(payload: ToolsCreateKeyValueInput, handlerMeta?: HandlerMeta): Promise<ToolsKeyValue> {
     // Encrypt SECRET values before persistence — no plaintext ever reaches the DB.
     if (payload.type === ToolsKeyValueTypeEnum.SECRET && payload.value != null) {

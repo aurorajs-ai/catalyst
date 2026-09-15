@@ -1,11 +1,11 @@
 {
   "files": [
     {
-      "integrity": "sha1:3bc080e2394b29c8b818b0ed0e410fe03638d24b",
+      "integrity": "sha1:0a0badf839e62616050e2bcb58feea5115bc1d9c",
       "path": "backend/src/@app/biller/billing-run/application/biller-billing-run.payload-types.ts"
     },
     {
-      "integrity": "sha1:11693f5b8268c2e4364b30ec2ecf03bae74b29b3",
+      "integrity": "sha1:12957a2cc0273fbf14e870b571fd6cfda02531ca",
       "path": "backend/src/@app/biller/billing-run/application/create/biller-create-billing-run.handler.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "backend/src/@app/biller/billing-run/application/create/biller-create-billing-run.service.ts"
     },
     {
-      "integrity": "sha1:10885a08c818d66a758cb7c7e579dbfdf69dddc9",
+      "integrity": "sha1:97b95e4ae6221dc520c3002259a18709cdce96ef",
       "path": "backend/src/@app/biller/billing-run/application/create/biller-create-billing-runs.handler.ts"
     },
     {
@@ -69,7 +69,7 @@
       "path": "backend/src/@app/biller/billing-run/application/paginate/biller-paginate-billing-runs.service.ts"
     },
     {
-      "integrity": "sha1:185f2481ec550d5dddb28b8a029ad6afef536ea6",
+      "integrity": "sha1:5120d6da5643d21a92303f85272482e4ea09e5d5",
       "path": "backend/src/@app/biller/billing-run/application/update/biller-update-billing-run-by-id.handler.ts"
     },
     {
@@ -77,7 +77,7 @@
       "path": "backend/src/@app/biller/billing-run/application/update/biller-update-billing-run-by-id.service.ts"
     },
     {
-      "integrity": "sha1:cf653b4df5ed6a1a300c5d0a70f8f56e9cc25603",
+      "integrity": "sha1:99df10df744c496324005ee2c06ce78308348109",
       "path": "backend/src/@app/biller/billing-run/application/update/biller-update-billing-runs.handler.ts"
     },
     {
@@ -89,7 +89,7 @@
       "path": "backend/src/@app/biller/billing-run/application/update/biller-update-and-increment-billing-runs.service.ts"
     },
     {
-      "integrity": "sha1:ad896dd9221da1bc09b439f1c6d70debee9f0b55",
+      "integrity": "sha1:b7062cf8ccfa865057dfa652d12dcb1c76b255d1",
       "path": "backend/src/@app/biller/billing-run/domain/biller-billing-run.field-schema.ts"
     },
     {
@@ -105,7 +105,7 @@
       "path": "backend/src/@app/biller/billing-run/infrastructure/drizzle/biller-drizzle-billing-run.repository.ts"
     },
     {
-      "integrity": "sha1:d61f669a24ef0faba3b1494d9530f7b6f2b3f749",
+      "integrity": "sha1:58aaf7b07c7d98c03cfbf7548cbb02c3166b7814",
       "path": "backend/src/@app/biller/billing-run/infrastructure/drizzle/biller-drizzle-billing-run.schema.ts"
     },
     {
@@ -153,19 +153,19 @@
       "path": "backend/src/@api/biller/billing-run/controllers/biller-update-billing-runs.controller.ts"
     },
     {
-      "integrity": "sha1:5956cdc2f8ba3f18785f943a640141730e865387",
+      "integrity": "sha1:312c8251bdaa7e8d9296ca414c9c24c602770d97",
       "path": "backend/src/@api/biller/billing-run/dto/biller-billing-run.dto.ts"
     },
     {
-      "integrity": "sha1:ac251b2972adb1b05de378b881adedcb9ad8c241",
+      "integrity": "sha1:63d45ebca1f8ec649fa48603ba6a1ab528c74a58",
       "path": "backend/src/@api/biller/billing-run/dto/biller-create-billing-run.dto.ts"
     },
     {
-      "integrity": "sha1:33098fce9bd460ab2d17ce6ce2f88c5fb562d5ca",
+      "integrity": "sha1:ec7bfad61e193be0d6cecd1f2ae9eb36862ee6d1",
       "path": "backend/src/@api/biller/billing-run/dto/biller-update-billing-run-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:2a6e8944fe58b48448ef81bceee12a0a44dcc6b1",
+      "integrity": "sha1:7fa08bf67b31c9d39e3d5577df43578f51d56ad5",
       "path": "backend/src/@api/biller/billing-run/dto/biller-update-billing-runs.dto.ts"
     },
     {
@@ -173,7 +173,7 @@
       "path": "backend/src/@api/biller/billing-run/dto/index.ts"
     },
     {
-      "integrity": "sha1:e547ac69680f57e3fbb2445ea58977c5c790354a",
+      "integrity": "sha1:60467d47ef9a2e24a8888926836c484688e0ef14",
       "path": "backend/src/@api/biller/billing-run/graphql/biller-billing-run.graphql"
     },
     {
@@ -255,6 +255,18 @@
     {
       "integrity": "sha1:952de1505f6578afcd29d808d5537e6e419fc521",
       "path": "backend/src/@app/biller/billing-run/application/cancel-billing-run/biller-cancel-billing-run-billing-run.handler.ts"
+    },
+    {
+      "integrity": "sha1:9ef68b2a41efbf457cb42d9476166643e3e85023",
+      "path": "backend/src/@app/biller/biller.seed.ts"
+    },
+    {
+      "integrity": "sha1:bf1e9ad96d3357d7635a98d1e9cb60dba20ff761",
+      "path": "backend/src/@app/biller/index.ts"
+    },
+    {
+      "integrity": "sha1:44853e49872dc8f5a5cdf5a77300b083b1593fe2",
+      "path": "backend/src/@api/biller/biller.module.ts"
     }
   ],
   "version": "0.2.0"

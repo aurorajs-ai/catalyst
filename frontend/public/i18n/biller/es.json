@@ -31,7 +31,8 @@
     "Customer": "Cliente",
     "CustomerDetails": "Detalles del cliente",
     "CustomerDetailsDescription": "Completa la información del cliente.",
-    "NoCustomersFound": "No se encontraron clientes."
+    "NoCustomersFound": "No se encontraron clientes.",
+    "BillingCycleId": "Ciclo de facturación"
   },
   "tariff": {
     "RowId": "ID de fila",
@@ -148,7 +149,9 @@
     "ChargeDetailsDescription": "Completa la información del cargo.",
     "NoChargesFound": "No se encontraron cargos.",
     "Identification": "Identificación",
-    "Detail": "Detalle"
+    "Detail": "Detalle",
+    "BilledByBillingRunId": "BilledByBillingRunId",
+    "BillingRun": "Proceso de facturación"
   },
   "billing-run": {
     "RowId": "ID de fila",
@@ -183,13 +186,13 @@
     "DetailSubtitle": "Avance del proceso etapa a etapa, con los clientes que han fallado y su reintento.",
     "Launch": "Facturar",
     "LaunchRequested": "Facturación lanzada correctamente.",
-    "NoCycleToBill": "No hay ningún ciclo que facturar: ningún cliente del maestro tiene ciclo de facturación asignado.",
-    "CyclesUnavailable": "No se han podido leer los ciclos de facturación. Recarga la pantalla; si persiste, comprueba que tu cuenta puede leer clientes.",
+    "NoCycleToBill": "No hay ningún ciclo que facturar: el maestro de ciclos no tiene ningún ciclo activo.",
+    "CyclesUnavailable": "No se han podido leer los ciclos de facturación. Recarga la pantalla; si persiste, comprueba que tu cuenta puede leer ciclos de facturación.",
     "DeleteMonth": "Borrar facturación del mes",
-    "DeleteMonthTitle": "Borrar la facturación de {{period}}",
-    "DeleteMonthConfirmation": "Se eliminarán de forma permanente las facturas, las líneas y la remesa del periodo {{period}}. El borrado es físico e irreversible. Después, el mes vuelve a ser facturable.",
+    "DeleteMonthTitle": "Borrar la facturación de {{period}} para el ciclo {{cycle}}",
+    "DeleteMonthConfirmation": "Se eliminarán de forma permanente las facturas, las líneas y la remesa del periodo {{period}} para el ciclo {{cycle}}. El borrado es físico e irreversible. Después, el periodo vuelve a ser facturable para este ciclo.",
     "MonthDeleted": "Facturación del mes borrada correctamente.",
-    "NothingToDelete": "No hay nada que borrar para el periodo {{period}}: ese mes no se ha facturado.",
+    "NothingToDelete": "No hay nada que borrar para el periodo {{period}} y el ciclo {{cycle}}: ese par no se ha facturado.",
     "Progress": "Avance del proceso",
     "Starting": "El proceso está arrancando; las etapas empezarán a moverse en unos segundos.",
     "StageStatus.finished": "Finalizada",
@@ -202,7 +205,9 @@
     "RetryRequested": "Reintento del cliente solicitado.",
     "SimulatedFailure": "Fallo simulado (demo)",
     "ProgressUnreadable": "No se ha podido leer el avance del proceso.",
-    "RestartPolling": "Reintentar la lectura"
+    "RestartPolling": "Reintentar la lectura",
+    "BillingCycleId": "BillingCycleId",
+    "ReservedPeriod": "Periodo reservado"
   },
   "billing-run-stage": {
     "RowId": "ID de fila",
@@ -288,7 +293,9 @@
     "Invoice": "Factura",
     "InvoiceDetails": "Detalles de la factura",
     "InvoiceDetailsDescription": "Completa la información de la factura.",
-    "NoInvoicesFound": "No se encontraron facturas."
+    "NoInvoicesFound": "No se encontraron facturas.",
+    "DetailSubtitle": "Cabecera y líneas de la factura, en modo de solo lectura. La factura la genera el ciclo de facturación.",
+    "NoLinesFound": "Esta factura no tiene líneas."
   },
   "invoice-line": {
     "RowId": "ID de fila",
@@ -328,5 +335,16 @@
     "RemittanceDetailsDescription": "Completa la información de la remesa.",
     "NoRemittancesFound": "No se encontraron remesas.",
     "Status.SENT": "Enviada"
+  },
+  "billing-cycle": {
+    "RowId": "ID de fila",
+    "Code": "Código",
+    "Name": "Nombre",
+    "IsActive": "Activo",
+    "Title": "Ciclos de facturación",
+    "BillingCycle": "Ciclo de facturación",
+    "BillingCycleDetails": "Detalles del ciclo de facturación",
+    "BillingCycleDetailsDescription": "Completa la información del ciclo de facturación.",
+    "NoBillingCyclesFound": "No se encontraron ciclos de facturación."
   }
 }

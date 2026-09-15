@@ -17,7 +17,7 @@ export class IamCreateRolesAccountsHandler {
   ) {}
 
   @EmitEvent('iam.roleAccount.created', { returnInputPayload: true })
-  @ApplySchema(IamRoleAccountFieldSchema)
+  @ApplySchema({ schema: IamRoleAccountFieldSchema, operation: 'create' })
   async main(payload: IamCreateRoleAccountInput[], handlerMeta?: HandlerMeta): Promise<boolean> {
     await this.createService.main(payload, handlerMeta);
 

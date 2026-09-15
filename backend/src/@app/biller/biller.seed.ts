@@ -394,45 +394,6 @@ export const permissions = [
   },
   /* #endregion biller.billingRunError */
 
-  /* #region biller.billingPeriod */
-  {
-    id: 'ad4cf3b8-0833-5523-9bfb-90a036bf0854',
-    name: 'biller.billingPeriod.access',
-    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
-    roleIds: [],
-  },
-  {
-    id: 'b59dec28-fcd6-5c6b-aaa8-29820f00d48f',
-    name: 'biller.billingPeriod.get',
-    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
-    roleIds: [],
-  },
-  {
-    id: 'abdc933c-dedf-5cfc-9ce6-16aa5980075e',
-    name: 'biller.billingPeriod.create',
-    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
-    roleIds: [],
-  },
-  {
-    id: '08e931cf-4db2-58d2-8f70-4e7ec1a48a49',
-    name: 'biller.billingPeriod.update',
-    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
-    roleIds: [],
-  },
-  {
-    id: '50ad2309-e526-5f11-bb78-80f19fafb063',
-    name: 'biller.billingPeriod.upsert',
-    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
-    roleIds: [],
-  },
-  {
-    id: '2d4ce484-d974-5e64-89cc-2af7605a8620',
-    name: 'biller.billingPeriod.delete',
-    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
-    roleIds: [],
-  },
-  /* #endregion biller.billingPeriod */
-
   /* #region biller.invoice */
   {
     id: '0477be13-73ea-5fd2-8301-91e6de061ab6',
@@ -562,6 +523,45 @@ export const permissions = [
   },
   /* #endregion biller.master */
   // #endregion
+
+  /* #region biller.billingCycle */
+  {
+    id: '2eacc6da-b768-576d-bbbf-8eced760ba68',
+    name: 'biller.billingCycle.access',
+    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
+    roleIds: [],
+  },
+  {
+    id: 'e11156c3-2e17-5e4a-90d5-85b7d2d3112c',
+    name: 'biller.billingCycle.get',
+    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
+    roleIds: [],
+  },
+  {
+    id: '1c37dd2d-e95b-5575-a549-3891761d727a',
+    name: 'biller.billingCycle.create',
+    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
+    roleIds: [],
+  },
+  {
+    id: '9d1c2afc-3d7b-552c-abc4-a632fe68ac76',
+    name: 'biller.billingCycle.update',
+    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
+    roleIds: [],
+  },
+  {
+    id: '76b4bf4d-74cb-555d-b476-5565ab4b3cef',
+    name: 'biller.billingCycle.upsert',
+    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
+    roleIds: [],
+  },
+  {
+    id: 'de0d9733-95ca-5bd7-abf0-fc8238f379f9',
+    name: 'biller.billingCycle.delete',
+    boundedContextId: '0a6be688-c41b-5a02-afbd-a713b6cf40f4',
+    roleIds: [],
+  },
+  /* #endregion biller.billingCycle */
 ];
 
 // Manually maintained, re-apply after any regen of the biller bounded context (design D12): the
@@ -585,7 +585,8 @@ export const keyValues = [
     value: null,
     isCached: true,
     isActive: true,
-    description: 'Invoice VAT rounding rule: TOTAL (rounded once on the total) or LINE (rounded per line).',
+    description:
+      'Invoice VAT rounding rule: TOTAL (rounded once on the total) or LINE (rounded per line).',
   },
   {
     id: 'dfa68302-edc7-4ef7-bf6e-7119f2a276ab',
@@ -603,7 +604,8 @@ export const keyValues = [
     value: null,
     isCached: true,
     isActive: true,
-    description: 'Composition pattern for the invoice number the backend assigns from its sequence.',
+    description:
+      'Composition pattern for the invoice number the backend assigns from its sequence.',
   },
   {
     id: '072e182f-91dc-44a5-8381-f6f3a1b18703',

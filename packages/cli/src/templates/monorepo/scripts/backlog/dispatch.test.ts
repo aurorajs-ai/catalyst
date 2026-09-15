@@ -23,10 +23,12 @@ import {
   buildCloseRunners,
   buildHookRunners,
   describeExecFailure,
+  EXTERNAL_CALL_TIMEOUT_MS,
   findSlotPathForTask,
   ghEnv,
   isBoardManagedBacklogPath,
   loadBoard,
+  makeGhRunner,
   parseBacklogStatusPorcelainZ,
   parseReleaseSlotArg,
   readCliLockfileHash,
@@ -243,6 +245,88 @@ describe('readCliLockfileHash', () => {
     assert.doesNotThrow(() => readCliLockfileHash(root));
     assert.equal(readCliLockfileHash(root), null);
   });
+});
+
+/**
+ * T-97: `dispatch.ts` shelled out to `git`/`gh`/`backlog` with `execFileSync` and no `timeout`, so a
+ * stalled network call blocked the whole pass forever. Measured 2026-09-15: `realGit`'s
+ * `branchExists` — `git ls-remote --exit-code --heads origin <branch>` — hung 2h23m holding
+ * `dispatch.lock`; every later pass logged "another reconciler pass is already running" with no way
+ * out short of killing the child by hand. These two suites exercise the REAL (un-injected) `run`
+ * default of `realGit`/`realGh` against a fake `git`/`gh` on `PATH` that never returns, bounded by a
+ * short `timeoutMs`/runner so the test itself stays fast — the production bound is
+ * `EXTERNAL_CALL_TIMEOUT_MS`, the same seam (`RealGitDeps.timeoutMs`, `makeGhRunner`), never a
+ * separate mechanism.
+ */
+// `sleep 8`, not a near-infinite sleep: BEFORE the timeout exists (red), `execFileSync` waits for the
+// child to actually exit, so the fake binary must terminate on its own in a few seconds — otherwise
+// this suite itself hangs, and so does the close's own `pnpm test:backlog` run if it ever re-executes
+// this file synchronously while the fix is still unimplemented (measured, see this suite's own header
+// comment). The assert window below (5000ms) stays shorter than this sleep, so red fails FAST rather
+// than hanging, and green (the timeout in place) passes in milliseconds either way.
+function withFakeSlowBinaryOnPath<T>(binaryName: string, run: () => T): T {
+  const binDir = fs.mkdtempSync(path.join(os.tmpdir(), `dispatch-fake-${binaryName}-`));
+  fs.writeFileSync(path.join(binDir, binaryName), '#!/bin/sh\nsleep 8\n');
+  fs.chmodSync(path.join(binDir, binaryName), 0o755);
+  const originalPath = process.env.PATH;
+  process.env.PATH = `${binDir}:${originalPath ?? ''}`;
+  try {
+    return run();
+  } finally {
+    process.env.PATH = originalPath;
+  }
+}
+
+describe('realGit — a hanging git call is bounded, not blocked forever (T-97)', () => {
+  it('branchExists fails within the configured timeout, and treats it like any other git failure', () => {
+    withFakeSlowBinaryOnPath('git', () => {
+      const git = realGit(MAIN_CHECKOUT, { timeoutMs: 200, slotPathFor: () => null });
+      const start = Date.now();
+      const exists = git.branchExists('task/T-does-not-exist');
+      const elapsed = Date.now() - start;
+      assert.equal(
+        exists,
+        false,
+        'a timed-out git call must read exactly like any other git failure — branchExists already ' +
+          'returns false on any error, never a new destructive path (AC2)',
+      );
+      assert.ok(
+        elapsed < 5000,
+        `branchExists must not block past the configured timeout, ever (took ${elapsed}ms)`,
+      );
+    });
+  });
+});
+
+describe('realGh — a hanging gh call is bounded, not blocked forever (T-97)', () => {
+  it('isPrMerged fails within the configured timeout, and treats it like "no PR yet / gh unavailable"', () => {
+    withFakeSlowBinaryOnPath('gh', () => {
+      const gh = realGh(MAIN_CHECKOUT, makeGhRunner(200));
+      const start = Date.now();
+      const merged = gh.isPrMerged('task/T-does-not-exist');
+      const elapsed = Date.now() - start;
+      assert.equal(
+        merged,
+        false,
+        'a timed-out gh call must read exactly like any other gh failure — isPrMerged already ' +
+          'returns false on any error (no PR yet, gh unavailable, or not authenticated), never a ' +
+          'new destructive path (AC2)',
+      );
+      assert.ok(
+        elapsed < 5000,
+        `isPrMerged must not block past the configured timeout, ever (took ${elapsed}ms)`,
+      );
+    });
+  });
+});
+
+it('EXTERNAL_CALL_TIMEOUT_MS is a real, positive, well-under-the-lock-TTL bound', () => {
+  assert.ok(EXTERNAL_CALL_TIMEOUT_MS > 0);
+  assert.ok(
+    EXTERNAL_CALL_TIMEOUT_MS < 10 * 60_000,
+    'a single subprocess call must fail well before the 10-minute per-task lock TTL, or a hang ' +
+      'still reads as a live worker to the maintenance sweep',
+  );
 });
 
 /**

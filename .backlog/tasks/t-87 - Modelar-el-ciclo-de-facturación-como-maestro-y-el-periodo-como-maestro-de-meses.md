@@ -3,10 +3,10 @@ id: T-87
 title: >-
   Modelar el ciclo de facturación como maestro y eliminar el registro de
   periodos
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-14 18:00'
-updated_date: '2026-09-14 19:31'
+updated_date: '2026-09-15 16:09'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -45,21 +45,21 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Existe el módulo biller/billing-cycle con el agregado BillerBillingCycle (código único, nombre, marca de activo), generado desde su YAML
-- [ ] #2 Un seeder siembra los ciclos C01 y GENERAL si faltan, siguiendo el precedente de BillerTariffSeeder
-- [ ] #3 BillerCustomer referencia el maestro por clave ajena obligatoria en lugar del varchar billingCycle, y los clientes sin ciclo migran a GENERAL sin pérdida
-- [ ] #4 BillerBillingRun referencia el maestro por clave ajena obligatoria en lugar del varchar cycle
-- [ ] #5 BillerBillingRun lleva una columna de periodo reservado con nulo permitido, y un índice único compuesto sobre (periodo reservado, ciclo) declarado con indexFields
-- [ ] #6 La reserva se vacía cuando la ejecución falla y cuando se anula el mes, y se conserva cuando completa
-- [ ] #7 Lanzar un periodo y ciclo ya reservado se rechaza distinguiendo en curso de ya facturado; dos ciclos distintos del mismo periodo se facturan a la vez
-- [ ] #8 La anulación actúa solo sobre la ejecución anulada y deja de borrar por periodo (corrige biller-cancel-billing-run-billing-run.handler.ts:120)
-- [ ] #9 El worker CYCLE selecciona la población por la clave ajena del ciclo, no por igualdad de cadena
-- [ ] #10 El módulo billing-period desaparece por completo: YAML, locks, módulo backend, permisos sembrados, relaciones, módulo frontend, navegación y rutas
-- [ ] #11 Una migración elimina la tabla biller_billing_period
-- [ ] #12 El panel resuelve el estado del mes contra la ejecución reservada, sin consultar el registro eliminado (sustituye findPeriodRegistry)
-- [ ] #13 El desplegable de ciclos del panel lee el maestro en lugar de derivar los valores distintos del maestro de clientes (sustituye resolveDistinctCycles)
-- [ ] #14 BR-BILLER-009 se actualiza al nuevo invariante y cliter/biller/CONTEXT.md refleja el modelo resultante, incluida la corrección de D16: indexFields sí declara índices compuestos
-- [ ] #15 El PRD del backlog se corrige en 5.4.3 y 5.4.4 para recoger la reserva por periodo y ciclo y la desaparición del registro de periodos
+- [x] #1 Existe el módulo biller/billing-cycle con el agregado BillerBillingCycle (código único, nombre, marca de activo), generado desde su YAML
+- [x] #2 Un seeder siembra los ciclos C01 y GENERAL si faltan, siguiendo el precedente de BillerTariffSeeder
+- [x] #3 BillerCustomer referencia el maestro por clave ajena obligatoria en lugar del varchar billingCycle, y los clientes sin ciclo migran a GENERAL sin pérdida
+- [x] #4 BillerBillingRun referencia el maestro por clave ajena obligatoria en lugar del varchar cycle
+- [x] #5 BillerBillingRun lleva una columna de periodo reservado con nulo permitido, y un índice único compuesto sobre (periodo reservado, ciclo) declarado con indexFields
+- [x] #6 La reserva se vacía cuando la ejecución falla y cuando se anula el mes, y se conserva cuando completa
+- [x] #7 Lanzar un periodo y ciclo ya reservado se rechaza distinguiendo en curso de ya facturado; dos ciclos distintos del mismo periodo se facturan a la vez
+- [x] #8 La anulación actúa solo sobre la ejecución anulada y deja de borrar por periodo (corrige biller-cancel-billing-run-billing-run.handler.ts:120)
+- [x] #9 El worker CYCLE selecciona la población por la clave ajena del ciclo, no por igualdad de cadena
+- [x] #10 El módulo billing-period desaparece por completo: YAML, locks, módulo backend, permisos sembrados, relaciones, módulo frontend, navegación y rutas
+- [x] #11 Una migración elimina la tabla biller_billing_period
+- [x] #12 El panel resuelve el estado del mes contra la ejecución reservada, sin consultar el registro eliminado (sustituye findPeriodRegistry)
+- [x] #13 El desplegable de ciclos del panel lee el maestro en lugar de derivar los valores distintos del maestro de clientes (sustituye resolveDistinctCycles)
+- [x] #14 BR-BILLER-009 se actualiza al nuevo invariante y cliter/biller/CONTEXT.md refleja el modelo resultante, incluida la corrección de D16: indexFields sí declara índices compuestos
+- [x] #15 El PRD del backlog se corrige en 5.4.3 y 5.4.4 para recoger la reserva por periodo y ciclo y la desaparición del registro de periodos
 <!-- AC:END -->
 
 ## Definition of Done
@@ -69,3 +69,47 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Evidencia de los criterios de aceptación
+
+- #1 cliter/biller/billing-cycle.aurora.yaml (moduleName billing-cycle, code con index unique) y el módulo generado en backend/src/@app/biller/billing-cycle/.
+- #2 backend/src/@app/biller/shared/services/biller-billing-cycle.seeder.ts y .seed.ts con los ids fijos de C01 y GENERAL; 4 tests en biller-billing-cycle.seeder.spec.ts.
+- #3 biller-drizzle-customer.schema.ts:30 billing_cycle_id NOT NULL; la migración 20260914212920 asigna GENERAL a los clientes sin código. Matiz: la integridad vive en la aplicación, sin restricción de clave ajena en Postgres, por la convención avoidConstraint del contexto.
+- #4 biller-drizzle-billing-run.schema.ts:25 billing_cycle_id NOT NULL, con el mismo matiz que el criterio 3.
+- #5 cliter/biller/billing-run.aurora.yaml:44-50 reservedPeriod char(6) nulo, con indexFields sobre reservedPeriod y billingCycleId; índice verificado en la base de desarrollo.
+- #6 biller-billing-run-rollup.service.ts:104 vacía la reserva al fallar; biller-cancel-billing-run-billing-run.handler.ts:153 al anular; al completar no se toca.
+- #7 Handler de lanzamiento con los dos rechazos por el estado de la ejecución que reserva; test de aceptación contra Postgres real en backend/test/acceptance/biller/biller-billing-run-reservation-index.e2e-spec.ts.
+- #8 El handler de anulación ya no borra por periodo; libera solo la reserva de la ejecución anulada.
+- #9 biller-cycle-worker.ts:106 filtra por billingCycleId.
+- #10 Sin YAML, sin locks, sin módulos de backend ni de frontend, y cero referencias en seed, rutas y navegación.
+- #11 Migración 20260914212920, línea 79: DROP TABLE biller_billing_period.
+- #12 billing-run-control.service.ts:161 findReservingRun; findPeriodRegistry ya no existe en frontend/src.
+- #13 billing-run-control.service.ts:187 getActiveCycles; resolveDistinctCycles ya no existe en frontend/src.
+- #14 BR-BILLER-009, 010 y 027 derogadas con su sucesora nombrada; nuevas BR-BILLER-028 a 031 activas; validación del catálogo con 0 errores y 0 avisos. CONTEXT.md:102 corrige D16. Matiz: el catálogo no edita reglas, las deroga y crea sucesoras.
+- #15 doc-1 del backlog, 5.4.3 punto 3 y tabla 5.4.4, más CA-13 y CA-14.
+
+Verificación final: backend 42 suites y 322 tests, compilación en 0, catálogo válido, schema sin deriva.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — cambio Complex con decisiones de diseño abiertas y una migración aplicada a la base compartida, que exigían al desarrollador en cada paso
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 4 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 11 — tipo: otra
+- **Fallos de entorno:** cuota
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #214
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-15 16:09
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

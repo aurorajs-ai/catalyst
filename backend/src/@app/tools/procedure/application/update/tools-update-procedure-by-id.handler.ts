@@ -19,7 +19,7 @@ export class ToolsUpdateProcedureByIdHandler {
   ) {}
 
   @EmitEvent('tools.procedure.updated')
-  @ApplySchema(ToolsProcedureFieldSchema)
+  @ApplySchema({ schema: ToolsProcedureFieldSchema, operation: 'update' })
   async main(
     payload: ToolsUpdateProcedureByIdInput,
     constraint?: QueryStatement,

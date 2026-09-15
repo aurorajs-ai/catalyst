@@ -119,6 +119,7 @@ export async function pullBoundedContext(
           spreadsheetId,
           sheetName,
           existingSchema,
+          context.boundedContextName,
         );
 
         if (!schema) {
@@ -191,6 +192,12 @@ export async function readModuleSheet(
   spreadsheetId: string,
   sheetName: string,
   existingSchema?: AuroraSchema,
+  // Only meaningful when `existingSchema` is absent (a brand-new module):
+  // there is no YAML on disk yet to read the real `boundedContextName`
+  // from, so the caller (`pullBoundedContext`) threads its own
+  // `context.boundedContextName` through here instead of leaving the
+  // constructed schema with an empty one (see the `propertyPath` fix below).
+  boundedContextName = '',
 ): Promise<AuroraSchema | null> {
   const response = await api.spreadsheets.values.get({
     // The sheet name alone means "every populated cell". An `A:Z` cap silently
@@ -256,7 +263,7 @@ export async function readModuleSheet(
     : {
         aggregateName: toPascalCase(sheetName),
         aggregateProperties: properties,
-        boundedContextName: '',
+        boundedContextName,
         moduleName: sheetName,
         moduleNames: sheetName + 's',
         version: '0.0.1',
@@ -270,21 +277,62 @@ export async function readModuleSheet(
     }
   }
 
-  mergePivotsIntoProperties(schema.aggregateProperties, pivots);
+  const newlyAttachedPivotIndices = mergePivotsIntoProperties(
+    schema.aggregateProperties,
+    pivots,
+  );
 
   // Fail loudly here rather than writing a YAML `catalyst generate` refuses
   // forever, by reusing the LOADER'S OWN validation
   // (`generator/domain/schema-loader.ts`'s `validatePropertyFlags`) instead
   // of a hand-maintained copy of its rules (add-create-only-property-semantics).
-  // Runs on `schema.aggregateProperties` AFTER `mergePivotsIntoProperties`
-  // above, so it validates exactly what gets written to disk: a pivot row
-  // whose edits are discarded because the many-to-many already has a pivot
-  // (see `mergePivotsIntoProperties`) is never checked, and a pivot row that
-  // DOES get written is checked with its real `relationship.pivot` shape —
-  // the loader recurses into it the same way `catalyst generate` will.
-  // `excludedOperations` comes from `existingSchema`, the only place the
-  // sheets sync ever gets it from (no sheet column carries it), so the
-  // `createOnly` + `upsert`-exclusion rule now runs on every pull.
+  // Runs on a VALIDATION-ONLY clone of `schema.aggregateProperties` (built
+  // below), AFTER `mergePivotsIntoProperties` above, so it validates exactly
+  // what gets written to disk: a pivot row whose edits are discarded because
+  // the many-to-many already has a pivot (see `mergePivotsIntoProperties`)
+  // is never checked, and a pivot row that DOES get written is checked with
+  // its real `relationship.pivot` shape — the loader recurses into it the
+  // same way `catalyst generate` will.
+  //
+  // Of the seven rules `validatePropertyFlags` enforces, exactly ONE reads
+  // `excludedOperations` — `createOnly` requires its own scope's
+  // `excludedOperations` to include `'upsert'`. The other six never look at
+  // it, so they still run unconditionally below, on every pull, same as the
+  // loader. That one rule is the only one this pull ever defers, and only
+  // for a scope with NO real source of `excludedOperations` to check
+  // against yet:
+  //
+  // - the whole MODULE, when there is no `existingSchema` — a brand-new
+  //   module the sheet is creating for the first time. No sheet column
+  //   carries `excludedOperations`, and there is no YAML on disk either, so
+  //   the author has had no way to declare it;
+  // - a many-to-many's PIVOT, exactly when `mergePivotsIntoProperties` just
+  //   attached it FROM the sheet's own pivot block (`newlyAttachedPivotIndices`
+  //   above) — the pivot never existed in the YAML before this pull, so its
+  //   `excludedOperations` is equally undeclared. An ALREADY-existing pivot
+  //   keeps its real `excludedOperations` untouched (preserved by
+  //   `mergeProperties`'s spread) and is still enforced as-is.
+  //
+  // Deferring the check for those two cases is NOT a silent bypass: this
+  // pull still writes the YAML exactly as the sheet declared it (with
+  // `createOnly: true`, never a fabricated `excludedOperations`), and the
+  // NEXT `catalyst generate` runs the SAME rule against a real, on-disk YAML
+  // the author can now edit — something a sheet-only scope never offered.
+  const propertiesForValidation = structuredClone(
+    schema.aggregateProperties,
+  ) as AuroraProperty[];
+
+  for (const index of newlyAttachedPivotIndices) {
+    const pivot = propertiesForValidation[index]?.relationship?.pivot;
+    if (pivot && pivot.excludedOperations === undefined) {
+      pivot.excludedOperations = ['upsert'];
+    }
+  }
+
+  const excludedOperationsForValidation = existingSchema
+    ? existingSchema.excludedOperations
+    : ['upsert'];
+
   try {
     // The cast below widens, it does not lie: `validatePropertyFlags`
     // deliberately types its `properties` parameter as `Record<string,
@@ -296,12 +344,12 @@ export async function readModuleSheet(
     // `autoIncrement`, `isI18n`, `relationship.pivot.aggregateProperties`),
     // so nothing is hidden, only the interface's name.
     validatePropertyFlags(
-      schema.aggregateProperties as unknown as Record<string, unknown>[],
+      propertiesForValidation as unknown as Record<string, unknown>[],
       schema.aggregateName,
       schema.boundedContextName,
       schema.moduleName,
-      existingSchema?.excludedOperations,
-      sheetName,
+      excludedOperationsForValidation,
+      `${sheetName}.aurora.yaml`,
     );
   } catch (error) {
     const err = error as Error;
@@ -894,12 +942,22 @@ function parsePivotSection(
   return { endIdx: i, pivot };
 }
 
-/** Merge parsed pivot rows back into the matching many-to-many `relationship.pivot`. */
+/**
+ * Merge parsed pivot rows back into the matching many-to-many `relationship.pivot`.
+ *
+ * Returns the SET OF INDICES (into `properties`) whose `relationship.pivot` was
+ * assigned by THIS call — i.e. a pivot newly attached from the sheet, never one
+ * an existing YAML already carried (the outer `!prop.relationship.pivot` guard
+ * skips those entirely). The caller (`readModuleSheet`) uses this set to know
+ * which pivots have no real on-disk `excludedOperations` to validate against yet.
+ */
 function mergePivotsIntoProperties(
   properties: AuroraProperty[],
   pivots: Map<string, AuroraPivot>,
-): void {
-  for (const prop of properties) {
+): Set<number> {
+  const newlyAttachedIndices = new Set<number>();
+
+  for (const [index, prop] of properties.entries()) {
     if (
       prop.relationship?.type === 'many-to-many' &&
       !prop.relationship.pivot
@@ -913,6 +971,7 @@ function mergePivotsIntoProperties(
         const pivot = pivots.get(pivotName);
         if (pivot) {
           prop.relationship.pivot = pivot;
+          newlyAttachedIndices.add(index);
           break;
         }
       }
@@ -925,11 +984,14 @@ function mergePivotsIntoProperties(
           )
         ) {
           prop.relationship.pivot = pivot;
+          newlyAttachedIndices.add(index);
           break;
         }
       }
     }
   }
+
+  return newlyAttachedIndices;
 }
 
 function createBackup(

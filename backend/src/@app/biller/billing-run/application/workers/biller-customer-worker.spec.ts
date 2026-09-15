@@ -272,10 +272,12 @@ describe('BillerCustomerWorker', () => {
     });
   });
 
-  it('stamps billedAt on the consumed charges inside the SAME transaction as the invoice composition', async () => {
+  it('stamps billedAt AND the billing run reference on the consumed charges inside the SAME transaction as the invoice composition', async () => {
     // Mutation this catches: updating charges outside the transaction (or not at all) — a
     // rolled-back invoice would then leave charges wrongly marked billed, or a committed invoice
-    // would leave them wrongly still pending.
+    // would leave them wrongly still pending. Also catches: stamping billedAt alone — without the
+    // run reference, cancelling a LATER run for the same customer and period cannot tell this
+    // charge apart from one a different run billed, and would revert it by mistake.
     getChargesService.main.mockResolvedValue([{ id: 'charge-1' }, { id: 'charge-2' }]);
     calculatorService.main.mockReturnValue({
       lines: [],
@@ -289,7 +291,7 @@ describe('BillerCustomerWorker', () => {
     await buildWorker().dispatch({ runId: 'run-1', customerId: 'customer-1' });
 
     expect(updateChargesService.main).toHaveBeenCalledWith(
-      { billedAt: expect.any(String) },
+      { billedAt: expect.any(String), billedByBillingRunId: 'run-1' },
       { where: { id: { in: ['charge-1', 'charge-2'] } } },
       undefined,
       expect.objectContaining({ repositoryOptions: expect.objectContaining({ transaction: 'tx-handle' }) }),

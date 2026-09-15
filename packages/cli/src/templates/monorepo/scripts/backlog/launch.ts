@@ -374,6 +374,18 @@ export interface FrontierLaneSettings {
   permissions?: { allow?: string[]; deny?: string[] };
 }
 
+/**
+ * Env forced on every headless worker, spread LAST over the lane's own `env` so a lane cannot
+ * override it. Measured 2026-09-15 on Claude Code 2.1.272: a headless `-p` session ends its own
+ * turn the moment the model stops, killing a backgrounded Bash call immediately, while a
+ * backgrounded Agent survives at most one extra relay turn before longer work is killed too (the
+ * kill is a `task_updated` event whose `patch.status` reads `"killed"`). This undocumented
+ * variable makes both tools run synchronously instead, so the work survives.
+ */
+const HEADLESS_FORCED_ENV = {
+  CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1',
+} as const satisfies Record<string, string>;
+
 export interface Launch {
   command: string;
   args: string[];
@@ -837,7 +849,7 @@ export function buildLaunch(input: BuildLaunchInput): Launch {
     return {
       command: 'claude',
       args,
-      env: { ...baseEnv, ...(input.settings.env ?? {}) },
+      env: { ...baseEnv, ...(input.settings.env ?? {}), ...HEADLESS_FORCED_ENV },
       cwd: input.slot.path,
       timeoutMs: input.laneProfile.timeoutMinutes * 60_000,
     };
@@ -915,7 +927,7 @@ export function buildLaunch(input: BuildLaunchInput): Launch {
   return {
     command: 'claude',
     args,
-    env: { ...baseEnv, ...(input.settings.env ?? {}) },
+    env: { ...baseEnv, ...(input.settings.env ?? {}), ...HEADLESS_FORCED_ENV },
     cwd: input.slot.path,
     timeoutMs: input.laneProfile.timeoutMinutes * 60_000,
   };

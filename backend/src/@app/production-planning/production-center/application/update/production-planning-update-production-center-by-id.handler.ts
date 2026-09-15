@@ -22,7 +22,7 @@ export class ProductionPlanningUpdateProductionCenterByIdHandler {
   ) {}
 
   @EmitEvent('productionPlanning.productionCenter.updated')
-  @ApplySchema(ProductionPlanningProductionCenterFieldSchema)
+  @ApplySchema({ schema: ProductionPlanningProductionCenterFieldSchema, operation: 'update' })
   async main(
     payload: ProductionPlanningUpdateProductionCenterByIdInput,
     constraint?: QueryStatement,

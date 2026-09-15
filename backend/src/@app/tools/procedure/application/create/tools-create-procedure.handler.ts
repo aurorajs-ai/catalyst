@@ -19,7 +19,7 @@ export class ToolsCreateProcedureHandler {
   ) {}
 
   @EmitEvent('tools.procedure.created')
-  @ApplySchema(ToolsProcedureFieldSchema)
+  @ApplySchema({ schema: ToolsProcedureFieldSchema, operation: 'create' })
   async main(
     payload: ToolsCreateProcedureInput,
     handlerMeta?: HandlerMeta,

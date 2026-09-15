@@ -71,7 +71,7 @@ El campo `secret` de `OAuthApplication` se persiste **siempre** como un hash bcr
 Escritura (create/update):
   payload.secret (plaintext)
     │
-    ▼ @ApplySchema(OAuthApplicationFieldSchema)
+    ▼ @ApplySchema({ schema: OAuthApplicationFieldSchema, operation: 'create' | 'update' })
     │  → password type handler: bcrypt.hash(plaintext, 10)
     ▼
   o_auth_application.secret = '$2b$10$...'  (hash en DB)
@@ -127,8 +127,8 @@ Seeder (reconcile-on-boot):
 
 - `cliter/o-auth/application.aurora.yaml` — campo `secret` declarado `type: password`; activa el type handler en toda la cadena
 - `backend/src/@app/o-auth/application/domain/o-auth-application.field-schema.ts:34` — `{ name: 'secret', type: 'password', nullable: false, maxLength: 255 }` — field schema que hace efectivos `@ApplySchema` y `@Format`
-- `backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts:24` — `@ApplySchema(OAuthApplicationFieldSchema)` hashea el plaintext en create
-- `backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts:25` — `@ApplySchema(OAuthApplicationFieldSchema)` hashea el plaintext en update
+- `backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts:24` — `@ApplySchema({ schema: OAuthApplicationFieldSchema, operation: 'create' })` hashea el plaintext en create
+- `backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts:25` — `@ApplySchema({ schema: OAuthApplicationFieldSchema, operation: 'update' })` hashea el plaintext en update
 - `backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts:41` — `Obj.diffAtomic(payload, application)` excluye `secret: undefined` del delta → guarda contra masked-overwrite
 - `backend/src/@app/o-auth/application/application/find/o-auth-find-application.handler.ts:16` — `@Format(OAuthApplicationFieldSchema)` enmascara secret en find
 - `backend/src/@app/o-auth/application/application/get/o-auth-get-applications.handler.ts:16` — `@Format(OAuthApplicationFieldSchema)` enmascara secret en get

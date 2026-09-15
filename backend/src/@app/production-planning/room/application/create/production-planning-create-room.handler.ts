@@ -19,7 +19,7 @@ export class ProductionPlanningCreateRoomHandler {
   ) {}
 
   @EmitEvent('productionPlanning.room.created')
-  @ApplySchema(ProductionPlanningRoomFieldSchema)
+  @ApplySchema({ schema: ProductionPlanningRoomFieldSchema, operation: 'create' })
   async main(
     payload: ProductionPlanningCreateRoomInput,
     handlerMeta?: HandlerMeta,

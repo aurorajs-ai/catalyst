@@ -20,7 +20,7 @@ export class ReportingUpdateReportCategoryByIdHandler {
   ) {}
 
   @EmitEvent('reporting.reportCategory.updated')
-  @ApplySchema(ReportingReportCategoryFieldSchema)
+  @ApplySchema({ schema: ReportingReportCategoryFieldSchema, operation: 'update' })
   async main(
     payload: ReportingUpdateReportCategoryByIdInput,
     constraint?: QueryStatement,

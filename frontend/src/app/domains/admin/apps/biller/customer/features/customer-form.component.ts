@@ -4,13 +4,19 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { DatePicker, toWireDate, ValidationMessagePipe } from '@aurora';
+import {
+  DatePicker,
+  SearchSelect,
+  ToOptionsPipe,
+  toWireDate,
+  ValidationMessagePipe,
+} from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
-import { type BillerCustomer } from '@src/src/app/aurora.types';
+import { type BillerBillingCycle, type BillerCustomer } from '@src/src/app/aurora.types';
 
 @Component({
   selector: 'au-customer-form',
@@ -23,6 +29,8 @@ import { type BillerCustomer } from '@src/src/app/aurora.types';
     HlmSwitchImports,
     HlmSelectImports,
     DatePicker,
+    SearchSelect,
+    ToOptionsPipe,
   ],
   providers: [provideTranslocoScope('biller')],
   template: `
@@ -213,19 +221,29 @@ import { type BillerCustomer } from '@src/src/app/aurora.types';
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
-            {{ t('biller.customer.BillingCycle') }}
+            {{ t('biller.customer.BillingCycleId') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
           </label>
-          <input
-            id="billingCycle"
-            [formField]="signalForm.billingCycle"
-            hlmInput
+          <au-search-select
+            aria-required="true"
+            [inputId]="'billingCycleId'"
+            [formField]="signalForm.billingCycleId"
+            [options]="billingCycleOptions() | toOptions: '{code} - {name}'"
+            [placeholder]="t('Select')"
+            [emptyMessage]="t('NoResults')"
           />
-          @for (error of signalForm.billingCycle().errors(); track error.kind) {
+          @for (error of signalForm.billingCycleId().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
           }
         </hlm-field>
+
         <hlm-field-separator class="col-span-full" />
         <h4 class="col-span-full text-sm font-semibold">{{ t('biller.customer.Registration') }}</h4>
         <hlm-field class="col-span-12 md:col-span-4">
@@ -333,6 +351,7 @@ export class CustomerFormComponent {
   // outputs
   readonly save = output<BillerCustomer>();
   readonly cancel = output<void>();
+  readonly billingCycleOptions = input<BillerBillingCycle[]>([]);
 
   // form
   protected readonly model = linkedSignal<{
@@ -346,7 +365,7 @@ export class CustomerFormComponent {
     city: string;
     country: string;
     iban: string;
-    billingCycle: string;
+    billingCycleId: string | null;
     status: string | null;
     registeredAt: string | null;
     deregisteredAt: string | null;
@@ -365,7 +384,7 @@ export class CustomerFormComponent {
       city: init?.city ?? '',
       country: init?.country ?? '',
       iban: init?.iban ?? '',
-      billingCycle: init?.billingCycle ?? '',
+      billingCycleId: init?.billingCycleId ?? null,
       status: init?.status ?? null,
       registeredAt: toWireDate(init?.registeredAt),
       deregisteredAt: toWireDate(init?.deregisteredAt),
@@ -387,7 +406,7 @@ export class CustomerFormComponent {
     maxLength(path.city, 128);
     maxLength(path.country, 128);
     maxLength(path.iban, 36);
-    maxLength(path.billingCycle, 8);
+    required(path.billingCycleId);
     required(path.status);
     maxLength(path.email, 128);
   });

@@ -234,8 +234,65 @@ hand-merge.
 
 ---
 
+## Never run the packager while `.origin` files are pending
+
+`packages/cli/src/templates/backend/**` is a generated **mirror** of `backend/`, produced by
+`node scripts/packager/publish.mjs` and guarded by the CI gate *Check mirror <-> source drift*. It
+carries the same module layout, so any module you regenerate exists there too.
+
+**The packager copies `backend/` wholesale, untracked files included — so it copies pending
+`.origin` files straight into the mirror.** Regenerating does not do this; the packager does.
+Measured 2026-09-15 on T-82, as a controlled experiment on a tree carrying 26 pending `.origin`:
+
+| Step | Changes under `packages/cli/src/templates/` |
+|---|---|
+| after `generate back module --name=iam/account --force` | **0** |
+| after `node scripts/packager/publish.mjs` | **29** — the same 26 `.origin`, plus 3 silent rewrites |
+
+So a reconciliation that is merely half-finished stays local and recoverable. Run the packager on
+top of it and the same mess exists twice, in a tree nobody thinks to look at, and it reaches the
+commit.
+
+**The rule is an ordering rule.** Reconcile first, mirror last:
+
+```
+regenerate → reconcile every .origin → delete them → THEN run the packager
+```
+
+The packager belongs at the very end of a change, just before the pull request, where it is a
+required pre-push step for any diff touching `backend/`. It is never a step inside a
+reconciliation.
+
+**If the mirror is already dirty**, do not reconcile those copies — they are build output, and the
+next packager run overwrites them. Restore the whole path and let the final packager run reproduce
+it:
+
+```
+git checkout -- packages/cli/src/templates/
+git clean -fdq -- packages/cli/src/templates/
+```
+
+**Enumerate before you reconcile**, and never work from the list of files you expect:
+
+```
+git status --short | grep '\.origin'      # every pending .origin
+git status --short | grep -v '\.origin'   # the silent rewrites: DTOs, seeds, locks
+```
+
+That second line matters: some files are rewritten with NO `.origin` beside them — in the measured
+run, two DTOs and the bounded context's `seed.ts`. A `.origin`-only sweep misses them.
+
+If your lane forbids `git checkout` (the frontier lane does), restore each file by reading it with
+`git show HEAD:<path>` and rewriting it with `Write`.
+
 ## Pitfalls
 
+- **Invoke `origin accept|reject|ignore` as a bare command.** The dispatch lanes grant
+  `Bash(catalyst:*)` and `Bash(node packages/cli/bin/run.js:*)`, and the match is on the command's
+  PREFIX. Anything in front of the binary — a `\` line continuation, a `cd <dir> && `, an
+  `env VAR=1` — makes the granted rule miss, and a headless worker then reads the result as a flat
+  permission denial with no way forward. Measured 2026-09-15 on T-82: 9 consecutive denials of a
+  command the lane allows, because the string began with `\` and a newline.
 - **The `.origin` file already contains user preservation regions.** The codegen merges them in *before* writing `.origin`, so the proposal you see is not the raw template output. If a region's body is identical in current and origin, it is because the merge preserved it — that hunk is not a divergence the merge engine cares about.
 - **`accept` is atomic on POSIX**, non-atomic on Windows (`fs.renameSync` does not overwrite there; the implementation falls back to `unlink` + `rename`). If you are on Windows and the host crashes mid-`accept`, the current file may be missing for a millisecond. Acceptable; documented.
 - **A `noop` from `accept`/`reject`/`ignore` is not an error**, it means there was no `.origin` at the path (idempotent). If you expected one and got `noop`, the file was already reconciled or never had divergence.

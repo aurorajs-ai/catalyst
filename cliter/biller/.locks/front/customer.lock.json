@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/biller.types.ts"
     },
     {
-      "integrity": "sha1:dba66ff3ec58dc1787c83d68f7169bbe8a767914",
+      "integrity": "sha1:591d26020b3f84a49d975f73e935f121b6e2e965",
       "path": "frontend/src/app/domains/admin/apps/biller/customer/customer.columns.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/customer/data-access/customer.detail-config.ts"
     },
     {
-      "integrity": "sha1:6d9ad01c1bb348965a501b8e61ec09fcb28745c3",
+      "integrity": "sha1:52e49827fcf9987d70abac62b01946f334b6cdcd",
       "path": "frontend/src/app/domains/admin/apps/biller/customer/data-access/customer.graphql.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/customer/data-access/customer.list-config.ts"
     },
     {
-      "integrity": "sha1:04b10cfc04b78e59a7d95c09c69f172c4381d62a",
+      "integrity": "sha1:c463067b304efc4c1733597a995e6147724ca572",
       "path": "frontend/src/app/domains/admin/apps/biller/customer/data-access/customer.resolvers.ts"
     },
     {
@@ -45,11 +45,11 @@
       "path": "frontend/src/app/domains/admin/apps/biller/customer/data-access/index.ts"
     },
     {
-      "integrity": "sha1:ce366cb52553bb7839e2ade440083c32ef5e97bb",
+      "integrity": "sha1:a1b19e3867f78aa95c81ecf758d06d69d39a741b",
       "path": "frontend/src/app/domains/admin/apps/biller/customer/features/customer-detail.component.ts"
     },
     {
-      "integrity": "sha1:15e82a3e7dd2013755d071f34e2b1365c962b37e",
+      "integrity": "sha1:a54d8fb532c3198e9348cc6f36a6e62f0bee1ef3",
       "path": "frontend/src/app/domains/admin/apps/biller/customer/features/customer-form.component.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/customer/features/customer-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:78ff4996d2984e7ba03fe61fb6339edb9ac7c35c",
+      "integrity": "sha1:152f6a2337395045ccc193202978e20987d8da69",
       "path": "frontend/src/app/domains/admin/apps/biller/customer/features/customer-list.component.ts"
     },
     {
