@@ -315,7 +315,65 @@ describe('IamCreateAccountHandler', () => {
     expect(createService.main).toHaveBeenCalledTimes(1);
   });
 
-  it('expands tenantIds with descendants when hasAddChildTenants is true', async () => {
+  it('rejects when caller without SUDO assigns a tenant outside their dTenants', async () => {
+    const payload = buildPayload({ tenantIds: [T_ROOT] });
+    const caller = buildCurrentAccount({
+      dPermissions: { all: ['p1'] },
+      dTenants: [T_OTHER],
+    });
+
+    await expect(handler.main(payload, caller)).rejects.toMatchObject({
+      response: { statusCode: 401, translation: 'iam.error.insufficientTenantScope' },
+    });
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects when caller without SUDO widens hasAddChildTenants beyond their own dTenants', async () => {
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+    ]);
+
+    const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: true });
+    const caller = buildCurrentAccount({
+      dPermissions: { all: ['p1'] },
+      dTenants: [T_ROOT], // holds T_ROOT directly, but not its descendant T_CHILD_1
+    });
+
+    await expect(handler.main(payload, caller)).rejects.toMatchObject({
+      response: { statusCode: 401, translation: 'iam.error.insufficientTenantScope' },
+    });
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  it('allows a SUDO caller to widen hasAddChildTenants beyond their own dTenants', async () => {
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+    ]);
+
+    const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: true });
+    const caller = buildCurrentAccount({
+      dPermissions: { all: [IamPermissions.SUDO] },
+      dTenants: [],
+    });
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(createService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows a caller without SUDO to assign tenants fully inside their own dTenants', async () => {
+    const payload = buildPayload({ tenantIds: [T_ROOT] });
+    const caller = buildCurrentAccount({
+      dPermissions: { all: ['p1'] },
+      dTenants: [T_ROOT, T_OTHER],
+    });
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(createService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('persists only the direct tenantIds and expands descendants into dTenants when hasAddChildTenants is true', async () => {
     getTenantsService.main.mockResolvedValueOnce([
       { id: T_ROOT, parentId: null },
       { id: T_CHILD_1, parentId: T_ROOT },
@@ -327,7 +385,7 @@ describe('IamCreateAccountHandler', () => {
     await handler.main(payload, buildCurrentAccount());
 
     const persisted = createService.main.mock.calls[0][0];
-    expect(new Set(persisted.tenantIds)).toEqual(new Set([T_ROOT, T_CHILD_1, T_CHILD_2]));
+    expect(persisted.tenantIds).toEqual([T_ROOT]);
     expect(new Set(persisted.dTenants)).toEqual(new Set([T_ROOT, T_CHILD_1, T_CHILD_2]));
   });
 

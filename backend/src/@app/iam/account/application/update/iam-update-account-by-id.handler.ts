@@ -5,6 +5,7 @@
 import {
   IamAccount,
   IamAccountTypeEnum,
+  IamTenant,
   IamUpdateAccountByIdInput,
   IamUpdateUserByIdInput,
 } from '@api/graphql';
@@ -60,10 +61,13 @@ export class IamUpdateAccountByIdHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamAccount> {
-    // #region fetch existing account with user relation
+    // #region fetch existing account with user + tenants relations
+    // `tenants` (the pivot's direct membership, not the denormalized `dTenants` snapshot) is
+    // needed by the tenant-scope guard below when the caller flips `hasAddChildTenants` without
+    // resending `tenantIds` — the guard then has no other way to know the account's direct set.
     const existing = await this.findByIdService.main(
       payload.id,
-      { relations: { user: true } } satisfies QueryStatement,
+      { relations: { user: true, tenants: true } } satisfies QueryStatement,
       handlerMeta,
     );
 
@@ -146,9 +150,34 @@ export class IamUpdateAccountByIdHandler {
     }
     // #endregion
 
-    // #region permission escalation check (only when roles change)
+    // #region expand child tenants
+    // `directTenantIds` are the DIRECT tenants — what gets written to the tenantAccount pivot.
+    // `resolvedTenantIds` is the (possibly wider) set persisted only to `dTenants`. Writing the
+    // expanded set into the pivot itself (the pre-fix behavior) would make every descendant look
+    // like a direct membership: turning hasAddChildTenants off would never shrink it back, and a
+    // tenant moved to another branch later would never be removed. See
+    // iam-account-loader.adapter.ts, which reads `account.tenants` (the pivot) as the direct set
+    // and expands from there — the same invariant this handler must persist for.
+    let directTenantIds: string[] | undefined;
+    let resolvedTenantIds: string[] | undefined;
+    if (Array.isArray(payload.tenantIds)) {
+      directTenantIds = payload.tenantIds.filter((id): id is string => Boolean(id));
+      const tenants =
+        payload.hasAddChildTenants && directTenantIds.length > 0
+          ? await this.getTenantsService.main()
+          : [];
+      resolvedTenantIds = iamResolveAccountTenants(
+        directTenantIds,
+        tenants,
+        Boolean(payload.hasAddChildTenants),
+      );
+    }
+    // #endregion
+
+    // #region escalation checks (role + tenant scope)
+    const callerPermissions = (currentAccount?.dPermissions as { all?: string[] })?.all ?? [];
+
     if (computedPermissions) {
-      const callerPermissions = (currentAccount?.dPermissions as { all?: string[] })?.all ?? [];
       if (
         !callerPermissions.includes(IamPermissions.SUDO) &&
         !Arr.contained(computedPermissions.all, callerPermissions)
@@ -160,21 +189,42 @@ export class IamUpdateAccountByIdHandler {
         });
       }
     }
-    // #endregion
 
-    // #region expand child tenants
-    let resolvedTenantIds: string[] | undefined;
-    if (Array.isArray(payload.tenantIds)) {
-      const incomingTenantIds = payload.tenantIds.filter((id): id is string => Boolean(id));
-      const tenants =
-        payload.hasAddChildTenants && incomingTenantIds.length > 0
-          ? await this.getTenantsService.main()
-          : [];
-      resolvedTenantIds = iamResolveAccountTenants(
-        incomingTenantIds,
-        tenants,
-        Boolean(payload.hasAddChildTenants),
-      );
+    // Fires only when the update actually touches tenant scope (tenantIds or
+    // hasAddChildTenants present), mirroring the role guard firing only on a role change.
+    const touchesTenantScope =
+      directTenantIds !== undefined || payload.hasAddChildTenants !== undefined;
+    if (touchesTenantScope) {
+      // When tenantIds was resent, `resolvedTenantIds` already reflects the requested scope.
+      // When only hasAddChildTenants changed, there is no incoming tenantIds to expand — resolve
+      // against the account's EXISTING direct tenants instead (fetched above via `tenants: true`).
+      let requestedTenantIds = resolvedTenantIds;
+      if (requestedTenantIds === undefined) {
+        const existingDirectTenantIds = (existing.tenants ?? [])
+          .filter((tenant): tenant is IamTenant => tenant !== null && tenant !== undefined)
+          .map((tenant) => tenant.id);
+        const tenantsForExpansion =
+          payload.hasAddChildTenants && existingDirectTenantIds.length > 0
+            ? await this.getTenantsService.main()
+            : [];
+        requestedTenantIds = iamResolveAccountTenants(
+          existingDirectTenantIds,
+          tenantsForExpansion,
+          Boolean(payload.hasAddChildTenants),
+        );
+      }
+
+      const callerTenants = (currentAccount?.dTenants as string[]) ?? [];
+      if (
+        !callerPermissions.includes(IamPermissions.SUDO) &&
+        !Arr.contained(requestedTenantIds, callerTenants)
+      ) {
+        throw new ConflictException({
+          statusCode: 401,
+          message: 'Insufficient permissions to update account with these tenants',
+          translation: 'iam.error.insufficientTenantScope',
+        });
+      }
     }
     // #endregion
 
@@ -192,8 +242,10 @@ export class IamUpdateAccountByIdHandler {
     if (computedPermissions !== undefined) {
       enrichedPayload.dPermissions = computedPermissions;
     }
+    if (directTenantIds !== undefined) {
+      enrichedPayload.tenantIds = directTenantIds;
+    }
     if (resolvedTenantIds !== undefined) {
-      enrichedPayload.tenantIds = resolvedTenantIds;
       enrichedPayload.dTenants = resolvedTenantIds;
     }
 
