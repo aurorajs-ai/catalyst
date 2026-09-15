@@ -340,6 +340,18 @@ describe('IamCreateAccountHandler', () => {
     expect(persisted.tenantIds).toEqual([T_ROOT]);
   });
 
+  it('persists the hasAddChildTenants flag itself, not only the tenant ids it derived', async () => {
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+    ]);
+
+    const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: true });
+    await handler.main(payload, buildCurrentAccount());
+
+    expect(createService.main.mock.calls[0][0].hasAddChildTenants).toBe(true);
+  });
+
   it('emits iam.account.created on success', async () => {
     await handler.main(buildPayload(), buildCurrentAccount());
 
