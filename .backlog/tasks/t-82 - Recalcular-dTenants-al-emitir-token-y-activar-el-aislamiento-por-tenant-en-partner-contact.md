@@ -3,10 +3,10 @@ id: T-82
 title: >-
   Recalcular dTenants al emitir token y activar el aislamiento por tenant en
   partner-contact
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-09-14 10:16'
-updated_date: '2026-09-15 07:17'
+updated_date: '2026-09-15 08:05'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -178,5 +178,15 @@ Consecuencia de mi limpieza. Restaure los tres ficheros del espejo a HEAD y cons
 Que tiene que hacer el reintento. Reconciliar solo el arbol real bajo `backend/`, restaurar a HEAD cualquier ruta del espejo que toque la regeneracion, y cerrar con `node scripts/packager/publish.mjs` mas `git status` limpio sobre los tres directorios espejados. Sin ese ultimo paso la puerta de CI tumba la PR.
 
 La guia ya lo explica: se ha anadido la seccion correspondiente a `.claude/skills/catalyst-cli/references/origin-conciliation.md` en la PR 207.
+---
+
+author: orquestador
+created: 2026-09-15 08:05
+---
+Se retoma en modo SUPERVISADO, no por despacho. El orquestador interactivo conduce las fases y delega la ejecucion; no hay limite de sesion que corte a mitad de una reconciliacion.
+
+Pasa a In Progress a mano, asi que queda fuera del alcance del despachador mientras dure. La rama es la misma, `task/T-82`, ya limpia en el commit `63163ab98`.
+
+Alcance: la tarea entera, sin partir. La supervision es lo que sustituye a la division por criterios que se estaba considerando.
 ---
 <!-- COMMENTS:END -->
