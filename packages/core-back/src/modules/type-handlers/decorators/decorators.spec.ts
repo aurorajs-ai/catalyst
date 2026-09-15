@@ -130,7 +130,7 @@ describe('decorators with nested schemas (integration)', () => {
 
     class UpdateByIdHandler {
       // Mirrors the generated HANDLER a client's REST/GraphQL request reaches.
-      @ApplySchema({ schema: statusSchema, operation: 'create' })
+      @ApplySchema({ schema: statusSchema, operation: 'update' })
       main(payload: Record<string, unknown>): Record<string, unknown> {
         return payload;
       }

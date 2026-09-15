@@ -8,9 +8,9 @@ export {
 } from './shared/type-handler.types';
 
 // decorators and functions
-export { ApplySchema } from './decorators/apply-schema.decorator';
+export { ApplySchema, ApplySchemaOptions } from './decorators/apply-schema.decorator';
 export { Format } from './decorators/format.decorator';
-export { Sanitize } from './decorators/sanitize.decorator';
+export { Sanitize, SanitizeOptions } from './decorators/sanitize.decorator';
 export { formatRecord } from './functions/format-record.functions';
 export {
   SANITIZE_OPERATION,
