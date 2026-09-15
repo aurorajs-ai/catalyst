@@ -1,10 +1,10 @@
 ---
 id: T-86
 title: Hacer inmutable el registro de la ejecución de facturación
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-14 13:58'
-updated_date: '2026-09-15 21:24'
+updated_date: '2026-09-15 21:44'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -72,6 +72,17 @@ Evidencia AC3: frontend billing-run-form.component.ts perdio los ocho controles 
 Evidencia AC4: cliter/biller/CONTEXT.md, nueva decision D18, documenta que create, update y delete siguen expuestos pero ya no aceptan los ocho campos, y nombra los tres escritores internos: el handler de lanzamiento, BillerBillingRunRollupService y el handler de cancelacion.
 
 Revision en contexto fresco (code-review, nivel medium) con checklist de conformidad: los cuatro criterios PRESENT con evidencia file y linea. Un hallazgo real detectado y corregido: el lock cliter/biller/.locks/front/billing-run.lock.json llevaba un hash de integridad espureo para billing-run-detail.component.ts, fichero que este cambio no toco; corregido a mano al valor original.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** reintento
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: respuesta a Blocked
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-86/intento-2
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -103,5 +114,10 @@ T-95 mergeada (PR 217): launch.ts fuerza CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 
 created: 2026-09-15 21:24
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/220
+---
+
+created: 2026-09-15 21:44
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
