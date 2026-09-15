@@ -6,7 +6,7 @@ title: >-
 status: Blocked
 assignee: []
 created_date: '2026-09-15 18:30'
-updated_date: '2026-09-15 23:34'
+updated_date: '2026-09-15 23:44'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -122,5 +122,10 @@ Mi hipótesis: arregla el `PATH`. T-94 es Complex y toca una frontera de autoriz
 Rama: task/T-94
 Log: .backlog/.dispatch/T-94/intento-1/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-15 23:44
+---
+recuperación del push agotada: rescata a mano la rama task/T-94 en /Users/carlos/Projects/aurora/aurora-catalyst/.claude/worktrees/dispatch-a. Cuando la rama esté en el remoto, ejecuta `pnpm backlog:dispatch -- --release-slot dispatch-a` (o borra `heldForRecovery` y `recoveryAttempts` de ese slot en `.backlog/.dispatch/slots.json`).
 ---
 <!-- COMMENTS:END -->
