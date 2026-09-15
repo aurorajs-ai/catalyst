@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-15 20:15'
-updated_date: '2026-09-15 21:02'
+updated_date: '2026-09-15 21:17'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -37,19 +37,33 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una llamada git o gh que no responde falla al superar un límite de tiempo, en lugar de bloquear la pasada indefinidamente
-- [ ] #2 El fallo por límite de tiempo recibe el mismo tratamiento que ya tiene ese fallo en su punto de llamada, sin decisiones destructivas nuevas
-- [ ] #3 Un test demuestra que un comando que no termina deja de bloquear y libera el candado de la pasada
-- [ ] #4 El README del despachador documenta el límite de tiempo y dónde se configura
+- [x] #1 Una llamada git o gh que no responde falla al superar un límite de tiempo, en lugar de bloquear la pasada indefinidamente
+- [x] #2 El fallo por límite de tiempo recibe el mismo tratamiento que ya tiene ese fallo en su punto de llamada, sin decisiones destructivas nuevas
+- [x] #3 Un test demuestra que un comando que no termina deja de bloquear y libera el candado de la pasada
+- [x] #4 El README del despachador documenta el límite de tiempo y dónde se configura
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Anadir un limite de tiempo a toda llamada externa sincrona de dispatch.ts (git, gh, backlog, node, osascript, npx tsx), reutilizando el campo timeout ya tipado en RunInSlot. EXTERNAL_CALL_TIMEOUT_MS (60s) para llamadas de metadatos; MECHANICAL_CHECK_TIMEOUT_MS (8 min, menor que el TTL de 10 min del candado) solo para el Test command del cierre. RealGitDeps.timeoutMs y makeGhRunner(timeoutMs) son los puntos de inyeccion para los tests. El test en rojo ya presente en la rama se corrige: el binario git falso pasa de sleep 999999 a sleep 8 para que el rojo falle en segundos, no cuelgue.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Implementacion: EXTERNAL_CALL_TIMEOUT_MS (60s, exportado) bounda cada execFileSync de git/gh/backlog/osascript/npx tsx en dispatch.ts; el runIn por defecto de buildCloseRunners cae a ese mismo bound cuando el call site no pasa timeout propio (el reviewer sigue con su reviewerTimeoutMs explicito). MECHANICAL_CHECK_TIMEOUT_MS (8 min, privado) bounda solo spawnCapture, que ejecuta prettier, el lint de barrels y el Test command declarado del cierre, quedando por debajo del LOCK_TTL_MS de 10 min. RealGitDeps.timeoutMs y el nuevo makeGhRunner(timeoutMs) son los puntos de inyeccion que los tests usan para un bound corto. AC2: branchExists e isPrMerged ya devolvian false ante cualquier fallo; un timeout ahora entra por esa misma rama, sin decision destructiva nueva. Deliberadamente sin bound: provisionSlot/provisionCliDependencies (pnpm install), que corren antes de que exista el candado por tarea, bajo el candado single-flight (basado en PID vivo, no en TTL) — motivo documentado en el README.
+
+Evidencia de test: pnpm test:backlog (comando declarado) en verde dos veces seguidas, 1441/1441, 0 fallos. Las dos suites nuevas 'realGit - a hanging git call is bounded, not blocked forever (T-97)' y 'realGh - a hanging gh call is bounded, not blocked forever (T-97)' pasan en ~400ms y ~200ms respectivamente contra un binario falso que hace sleep 8 en PATH, con timeoutMs=200 inyectado; y 'EXTERNAL_CALL_TIMEOUT_MS is a real, positive, well-under-the-lock-TTL bound' pasa. El binario falso del test se corrigio de 'sleep 999999' a 'sleep 8' (guia del bloqueo previo), para que el rojo (sin el fix) falle en segundos por el assert de elapsed<5000ms en vez de colgarse para siempre. AC4: seccion 'External call timeout (T-97)' anadida a scripts/backlog/README.md, junto al parrafo del TTL del candado, mas una nota en 'Process model' paso 4 explicando por que el heartbeat solo sigue latiendo durante el cierre si cada llamada esta acotada.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
@@ -72,5 +86,10 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 created: 2026-09-15 20:59
 ---
 Respuesta al bloqueo: el worker no murió. Su test en rojo pone en el PATH un git falso que ejecuta sleep 999999 y no termina nunca; el cierre volvió a ejecutar pnpm test:backlog con execFileSync, y durante una llamada síncrona el heartbeat del candado no late, así que a los 10 min el barrido dio el intento por muerto. Para el reintento, en la rama task/T-97 ya están los dos tests: (1) el binario falso debe terminar solo en pocos segundos (por ejemplo sleep 8) y la ventana del assert debe ser más corta que ese tiempo, de modo que en rojo el test falle en segundos y en verde pase en milisegundos; (2) regla de diseño para la implementación: todo subproceso síncrono del despachador debe fallar antes del TTL de 10 min del candado, el Test command del cierre incluido, porque el heartbeat no puede latir mientras dura una llamada síncrona.
+---
+
+created: 2026-09-15 21:17
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/219
 ---
 <!-- COMMENTS:END -->
