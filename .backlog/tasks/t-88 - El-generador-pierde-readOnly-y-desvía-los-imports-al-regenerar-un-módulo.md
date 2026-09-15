@@ -4,7 +4,7 @@ title: El generador pierde readOnly y desvía los imports al regenerar un módul
 status: In Progress
 assignee: []
 created_date: '2026-09-14 21:43'
-updated_date: '2026-09-15 14:56'
+updated_date: '2026-09-15 15:30'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -39,18 +39,18 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Regenerar un módulo con propiedades readOnly conserva la marca en field-schema, SDL, DTO de escritura y formulario
-- [ ] #2 Regenerar un módulo no reescribe los imports entre módulos del mismo bounded context al barrel de módulo
-- [ ] #3 Los servicios internos de escritura siguen tipados contra los payload-types locales del módulo
-- [ ] #4 Existe un test del generador que falla si cualquiera de las tres regresiones vuelve
+- [x] #1 Regenerar un módulo con propiedades readOnly conserva la marca en field-schema, SDL, DTO de escritura y formulario
+- [x] #2 Regenerar un módulo no reescribe los imports entre módulos del mismo bounded context al barrel de módulo
+- [x] #3 Los servicios internos de escritura siguen tipados contra los payload-types locales del módulo
+- [x] #4 Existe un test del generador que falla si cualquiera de las tres regresiones vuelve
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -58,6 +58,39 @@ Files to touch:
 <!-- SECTION:PLAN:BEGIN -->
 Reintento sobre la rama task/T-88. La fase 0 de medicion y la suite de regresion ya estan hechas y commiteadas. Quedan cuatro pasos. Uno, retirar la sonda desechable. Dos, judgment day sobre el diff. Tres, marcar los cuatro criterios con evidencia. Cuatro, entregar para la PR.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Evidencia de los criterios de aceptación
+
+Rama task/T-88. Suite: pnpm cli:test da 2844 passing, 0 failing. Lint de los siete ficheros del diff con --max-warnings 0: limpio. openspec validate pin-module-regeneration-invariants --strict: válido.
+
+La medición de la fase 0 renderizó las 18 superficies con el código actual y TODAS pasaron. Por eso los criterios 1, 2 y 3 se cumplen por MEDICIÓN, no por arreglo: el diff bajo packages/cli/src/ está vacío. La causa real del incidente del 2026-09-14 fue un packages/cli/dist/ más viejo que src/. El registro completo está en openspec/changes/pin-module-regeneration-invariants/tasks.md, sección Measurement record.
+
+- AC 1 (readOnly en field-schema, SDL, DTO de escritura y formulario): packages/cli/test/codegen/backend/readonly-across-write-surfaces.test.ts fija las cuatro superficies desde un único fixture, con su gemelo diferencial sin la marca. Incluye que la propiedad readOnly siga llegando al tipo de LECTURA del SDL.
+- AC 2 (imports del mismo BC sin reescribir al barrel): packages/cli/test/codegen/backend/field-schema-relation-import-shape.test.ts fija el sub-barrel domain del field-schema y el barrel raíz del fichero de relaciones de Drizzle; packages/cli/test/codegen/frontend/cross-module-barrel-imports.test.ts fija el barrel relativo del resolver.
+- AC 3 (servicios internos contra los payload-types locales): packages/cli/test/codegen/backend/write-services-payload-type.test.ts fija los seis servicios de escritura en las dos direcciones, con y sin propiedades readOnly.
+- AC 4 (un test que falla si vuelve cualquiera de las tres regresiones): la suite anterior más packages/cli/test/codegen/backend/regeneration-is-deterministic.test.ts y su gemelo de frontend, que exigen salida idéntica en un segundo render. El registro de mutación de tasks.md documenta cinco rondas: cada test falló con el comportamiento roto y volvió a verde al revertir. En esta sesión se midió además una mutación aditiva sobre el template de resolvers: la aserción del alias de backend falla con su propio mensaje.
+
+Verificación: judgment-day con dos jueces ciegos sobre el diff. Ningún hallazgo severo confirmado. Dos hallazgos que ambos jueces dieron por buenos resultaron falsos al medirlos (el orden de claves del lint y una aserción supuestamente tautológica). Dos confirmados y reales se corrigieron: un JSDoc inexacto del fixture y una escena del spec que prometía una regeneración en disco que ningún test ejercita.
+
+Pendientes aplazados, sin incidente detrás, fuera del alcance de esta tarea:
+- Guarda de desfase del build: generate debería negarse o avisar cuando dist/ va por detrás de src/. Es lo único que evitaría repetir el incidente real. Está registrada en proposal.md.
+- Solo uno de los tres constructores de entradas de Drizzle está fijado (relations-builder.ts, líneas 449, 479 y 511).
+- Los tests de determinismo llaman a buildFieldSchemaEntries con un argumento; producción le pasa tres.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — dos intentos headless bloqueados; lo pendiente era verificación y cierre, y el cierre exigía borrar ficheros que el carril no permite
+- **Resultado del intento 1:** Blocked (crash dentro de judgment-day)
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: respuesta a Blocked
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-88/intento-1, .backlog/.dispatch/T-88/intento-2, PR #213
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
