@@ -3,10 +3,10 @@ id: T-97
 title: >-
   Acotar en el tiempo las llamadas externas del despachador para que un cuelgue
   de red no retenga el candado
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-15 20:15'
-updated_date: '2026-09-15 20:17'
+updated_date: '2026-09-15 20:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
