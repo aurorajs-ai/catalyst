@@ -1,5 +1,5 @@
 {
-    "error": {
-        "businessPartnerIdBulkNotAllowed": "businessPartnerId no se puede modificar mediante una actualización masiva — actualice el contacto de forma individual"
-    }
+  "error": {
+    "businessPartnerIdBulkNotAllowed": "businessPartnerId no se puede modificar mediante una actualización masiva — actualice el contacto de forma individual"
+  }
 }

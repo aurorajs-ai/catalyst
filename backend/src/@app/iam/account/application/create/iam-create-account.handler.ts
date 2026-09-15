@@ -16,8 +16,8 @@ import { IamAccountFieldSchema } from '@app/iam/account/domain';
 import { IamGetRolesService } from '@app/iam/role';
 import {
   iamCreatePermissionsFromRoles,
-  iamResolveAccountTenants,
   IamPermissions,
+  iamResolveAccountTenants,
 } from '@app/iam/shared';
 import { IamGetTenantsService } from '@app/iam/tenant';
 import { IamCreateUserService } from '@app/iam/user';

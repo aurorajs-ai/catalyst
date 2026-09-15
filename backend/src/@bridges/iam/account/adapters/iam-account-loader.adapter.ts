@@ -25,8 +25,7 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
     const refreshPermissions =
       options?.refreshPermissions === true || options?.refreshPermissions === 'strict';
     const strict = options?.refreshPermissions === 'strict';
-    const refreshTenants =
-      options?.refreshTenants === true || options?.refreshTenants === 'strict';
+    const refreshTenants = options?.refreshTenants === true || options?.refreshTenants === 'strict';
     const strictTenants = options?.refreshTenants === 'strict';
 
     // Main query: always shallow roles (no nested permissions include).

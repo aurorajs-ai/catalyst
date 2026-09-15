@@ -105,7 +105,9 @@ describe('BusinessPartnerPortalUpdatePartnerContactByIdHandler — D7 guard on a
 
   beforeEach(async () => {
     jest.clearAllMocks();
-    db.transaction.mockImplementation(async (cb: (t: unknown) => Promise<unknown>) => cb(fakeTransaction));
+    db.transaction.mockImplementation(async (cb: (t: unknown) => Promise<unknown>) =>
+      cb(fakeTransaction),
+    );
     provisioning.assertPrincipalUniqueness.mockResolvedValue(undefined);
     provisioning.syncAccountForPartnerContactUpdate.mockResolvedValue(undefined);
     updateByIdService.main.mockResolvedValue(undefined);
@@ -114,7 +116,10 @@ describe('BusinessPartnerPortalUpdatePartnerContactByIdHandler — D7 guard on a
       providers: [
         BusinessPartnerPortalUpdatePartnerContactByIdHandler,
         { provide: EventEmitter2, useValue: eventEmitter },
-        { provide: BusinessPartnerPortalUpdatePartnerContactByIdService, useValue: updateByIdService },
+        {
+          provide: BusinessPartnerPortalUpdatePartnerContactByIdService,
+          useValue: updateByIdService,
+        },
         { provide: BusinessPartnerPortalFindPartnerContactByIdService, useValue: findByIdService },
         { provide: DRIZZLE_CONNECTION, useValue: db },
         { provide: BusinessPartnerPortalIamProvisioningService, useValue: provisioning },

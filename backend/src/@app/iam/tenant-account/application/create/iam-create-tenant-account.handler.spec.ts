@@ -1,6 +1,6 @@
 import { IamAccount, IamCreateTenantAccountInput } from '@api/graphql';
-import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service';
 import { IamPermissions } from '@app/iam/shared';
+import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { IamFindTenantAccountByIdService } from '../find/iam-find-tenant-account-by-id.service';

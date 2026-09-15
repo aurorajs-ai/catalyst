@@ -626,12 +626,7 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       const payload: any = buildContact({ isUser: true, tenantId: undefined });
 
       await expect(
-        service.provisionAccountForPartnerContactCreate(
-          payload,
-          'hunter2',
-          undefined,
-          txOptions,
-        ),
+        service.provisionAccountForPartnerContactCreate(payload, 'hunter2', undefined, txOptions),
       ).rejects.toThrow(TenantScopeViolationError);
 
       expect(accountProvisioner.provision).not.toHaveBeenCalled();
@@ -897,7 +892,13 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       const payload: any = { id: CONTACT_ID, lastName: 'Updated' };
 
       await expect(
-        service.syncAccountForPartnerContactUpdate(payload, previous as any, undefined, undefined, txOptions),
+        service.syncAccountForPartnerContactUpdate(
+          payload,
+          previous as any,
+          undefined,
+          undefined,
+          txOptions,
+        ),
       ).rejects.toThrow(TenantScopeViolationError);
     });
 
@@ -1110,7 +1111,11 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
     });
 
     it('true→true: does NOT pass tenantId to syncAccount when the partner did not change', async () => {
-      const previous = buildContact({ isUser: true, accountId: ACCOUNT_ID, email: 'old@example.com' });
+      const previous = buildContact({
+        isUser: true,
+        accountId: ACCOUNT_ID,
+        email: 'old@example.com',
+      });
       const payload: any = { id: CONTACT_ID, isUser: true, email: 'new@example.com' };
 
       await service.syncAccountForPartnerContactUpdate(
