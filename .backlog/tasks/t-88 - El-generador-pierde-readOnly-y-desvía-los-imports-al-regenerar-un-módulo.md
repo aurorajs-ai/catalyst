@@ -4,7 +4,7 @@ title: El generador pierde readOnly y desvía los imports al regenerar un módul
 status: In Progress
 assignee: []
 created_date: '2026-09-14 21:43'
-updated_date: '2026-09-15 11:25'
+updated_date: '2026-09-15 11:36'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -52,3 +52,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Fase 0 medicion. Los dos informes de exploracion contradicen la premisa de la tarea. La ruta de generate re-deriva readOnly del YAML en cada render y ningun sitio lo pierde al leerlo. Antes de proponer nada se ejecuta una sonda desechable dentro del arnes de test del CLI que genera dos veces el mismo modulo en un directorio temporal y compara las dos pasadas. Fase 1 opsx propose fundado en esa medicion. Fase 2 opsx apply con TDD. Fase 3 judgment day. Fase 4 marcar criterios con evidencia. El entregable duradero es el test del generador del criterio 4, que falla si vuelve cualquiera de las tres regresiones.
+<!-- SECTION:PLAN:END -->
