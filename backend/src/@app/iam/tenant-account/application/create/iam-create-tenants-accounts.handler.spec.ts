@@ -76,7 +76,7 @@ describe('IamCreateTenantsAccountsHandler — bulk tenant-scope escalation guard
     expect(createService.main).toHaveBeenCalledTimes(1);
   });
 
-  // ── Defect 1 (subtree escalation via the loader's hasAddChildTenants expansion) ──────────
+  // ── subtree escalation via the loader's hasAddChildTenants expansion ────────────────────
 
   it('rejects the whole batch when an item targets T but the caller does not hold its child F', async () => {
     getTenantsService.main.mockResolvedValue([{ id: CHILD_ID, parentId: TENANT_HELD }]);

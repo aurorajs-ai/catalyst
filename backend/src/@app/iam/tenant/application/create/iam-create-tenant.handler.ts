@@ -7,8 +7,8 @@ import { IamCreateTenantService } from '@app/iam/tenant/application/create/iam-c
 import { IamFindTenantByIdService } from '@app/iam/tenant/application/find/iam-find-tenant-by-id.service';
 import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service';
 import { IamTenantFieldSchema } from '@app/iam/tenant/domain';
-import { IamPermissions } from '@app/iam/shared';
-import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
+import { IamPermissions, iamResolveAccountTenants } from '@app/iam/shared';
+import { ApplySchema, Arr, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { ConflictException, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
@@ -33,20 +33,45 @@ export class IamCreateTenantHandler {
     // see iam-delete-tenant-by-id.handler.ts). Recreating a tenant with the SAME id as a deleted
     // one would silently adopt those orphaned children: the account loader rebuilds dTenants from
     // the live parentId links at token issuance, so every account expanding the new parent gains
-    // them. Runs unconditionally — no SUDO exemption, no dependency on currentAccount or
-    // accountIds — because this is a data-integrity invariant, not a caller-scope check, and the
-    // BPP tenant-writer path calls this handler with no currentAccount at all.
+    // them.
+    //
+    // A flat, unconditional rejection also blocks two LEGITIMATE cases: creating a child before
+    // its parent (legal today — no FK enforces ordering), and recreating a tenant that was
+    // deleted while its children survived. So this is a SCOPE decision, not a blanket ban: a
+    // caller who already holds the whole would-be-adopted subtree is reorganising a hierarchy it
+    // owns, and may proceed. SUDO is exempt. With NO caller account at all (the BPP tenant-writer
+    // path calls this handler that way) there is nobody to hold the subtree, so it stays a flat
+    // reject — never a silent adoption.
     const orphanedChildren = await this.getTenantsService.main({
       where: { parentId: { eq: payload.id } },
     });
 
     if (orphanedChildren.length > 0) {
-      throw new ConflictException({
-        statusCode: 409,
-        message: `Tenant id ${payload.id} is already referenced as the parent of an existing tenant`,
-        translation: 'iam.error.tenantIdReusedAsParent',
-        placeholders: { id: payload.id },
-      });
+      const callerPermissions = (currentAccount?.dPermissions as { all?: string[] })?.all ?? [];
+      const isSudo = callerPermissions.includes(IamPermissions.SUDO);
+
+      if (!isSudo) {
+        const callerTenants = (currentAccount?.dTenants as string[]) ?? [];
+
+        // The whole tenant table is needed to walk each orphaned child's own descendants —
+        // holding the child alone is not enough; the caller must hold everything the recreated
+        // parent would adopt, subtree included.
+        const allTenants = currentAccount ? await this.getTenantsService.main() : [];
+        const adoptedSubtree = iamResolveAccountTenants(
+          orphanedChildren.map((child) => child.id),
+          allTenants,
+          true,
+        );
+
+        if (!currentAccount || !Arr.contained(adoptedSubtree, callerTenants)) {
+          throw new ConflictException({
+            statusCode: 409,
+            message: `Tenant id ${payload.id} is already referenced as the parent of an existing tenant`,
+            translation: 'iam.error.tenantIdReusedAsParent',
+            placeholders: { id: payload.id },
+          });
+        }
+      }
     }
     // #endregion
 

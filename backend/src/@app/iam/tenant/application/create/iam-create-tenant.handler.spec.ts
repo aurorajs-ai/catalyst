@@ -149,11 +149,43 @@ describe('IamCreateTenantHandler — orphan-adoption integrity guard', () => {
     expect(createService.main).not.toHaveBeenCalled();
   });
 
-  it('runs the integrity check for a SUDO caller too', async () => {
+  it('allows a SUDO caller to recreate a tenant that adopts orphaned children, regardless of scope', async () => {
     const payload = buildPayload();
-    const caller = buildCaller({ dPermissions: { all: [IamPermissions.SUDO] } });
+    const caller = buildCaller({ dPermissions: { all: [IamPermissions.SUDO] }, dTenants: [] });
     getTenantsService.main.mockResolvedValueOnce([
       { id: 'existing-child', parentId: TENANT_ID },
+    ]);
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(createService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows a non-SUDO caller who holds the whole orphaned subtree to recreate the parent', async () => {
+    const payload = buildPayload();
+    const caller = buildCaller({ dTenants: ['existing-child', 'existing-grandchild'] });
+    // First call: direct children of the recreated id (the orphan check itself).
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: 'existing-child', parentId: TENANT_ID },
+    ]);
+    // Second call: the whole tenant table, to walk the orphaned child's own descendants.
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: 'existing-child', parentId: TENANT_ID },
+      { id: 'existing-grandchild', parentId: 'existing-child' },
+    ]);
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(createService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects a non-SUDO caller who holds the orphaned child but not its own descendant', async () => {
+    const payload = buildPayload();
+    const caller = buildCaller({ dTenants: ['existing-child'] });
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: 'existing-child', parentId: TENANT_ID },
+    ]);
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: 'existing-child', parentId: TENANT_ID },
+      { id: 'existing-grandchild', parentId: 'existing-child' },
     ]);
 
     await expect(handler.main(payload, caller)).rejects.toMatchObject({

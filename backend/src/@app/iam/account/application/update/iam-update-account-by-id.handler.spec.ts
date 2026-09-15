@@ -9,6 +9,7 @@ import { IamPermissions } from '@app/iam/shared';
 import { IamGetTenantsService } from '@app/iam/tenant';
 import { IamUpdateUserByIdService } from '@app/iam/user';
 import { IAM_CLIENT_READER } from '@bridges/iam/client';
+import { mapToAuthenticatedAccount } from '@bridges/iam/account/adapters/iam-account-loader.adapter';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { IamUpdateAccountByIdHandler } from './iam-update-account-by-id.handler';
@@ -67,12 +68,15 @@ const buildPayload = (
   ...overrides,
 });
 
+// Routed through the real `mapToAuthenticatedAccount` (not a hand-fabricated cast literal) so a
+// field the mapper forgets to carry — e.g. `hasAddChildTenants` — fails the tests that depend on
+// it instead of silently defaulting to `undefined` only in production.
 const buildCaller = (overrides: Partial<IamAccount> = {}): IamAccount =>
-  ({
+  mapToAuthenticatedAccount({
     id: CALLER_ID,
     dPermissions: { all: ['p1', 'p2', 'p3', IamPermissions.SUDO] },
     ...overrides,
-  }) as unknown as IamAccount;
+  } as unknown as IamAccount) as unknown as IamAccount;
 
 describe('IamUpdateAccountByIdHandler', () => {
   let handler: IamUpdateAccountByIdHandler;
@@ -334,7 +338,7 @@ describe('IamUpdateAccountByIdHandler', () => {
       dPermissions: { all: ['p1'] },
       dTenants: [],
       hasAddChildTenants: false,
-    } as Partial<IamAccount>);
+    });
 
     await expect(handler.main(payload, caller)).rejects.toMatchObject({
       response: { statusCode: 401, translation: 'iam.error.insufficientHasAddChildTenantsScope' },
@@ -348,7 +352,7 @@ describe('IamUpdateAccountByIdHandler', () => {
       dPermissions: { all: ['p1'] },
       dTenants: [],
       hasAddChildTenants: true,
-    } as Partial<IamAccount>);
+    });
 
     await expect(handler.main(payload, caller)).resolves.toBeDefined();
     expect(updateByIdService.main).toHaveBeenCalledTimes(1);
@@ -360,7 +364,7 @@ describe('IamUpdateAccountByIdHandler', () => {
       dPermissions: { all: [IamPermissions.SUDO] },
       dTenants: [],
       hasAddChildTenants: false,
-    } as Partial<IamAccount>);
+    });
 
     await expect(handler.main(payload, caller)).resolves.toBeDefined();
     expect(updateByIdService.main).toHaveBeenCalledTimes(1);
@@ -375,7 +379,7 @@ describe('IamUpdateAccountByIdHandler', () => {
       dPermissions: { all: ['p1'] },
       dTenants: [T_ROOT],
       hasAddChildTenants: false,
-    } as Partial<IamAccount>);
+    });
 
     await expect(handler.main(payload, caller)).resolves.toBeDefined();
     expect(updateByIdService.main).toHaveBeenCalledTimes(1);
@@ -423,7 +427,7 @@ describe('IamUpdateAccountByIdHandler', () => {
       dPermissions: { all: ['p1'] },
       dTenants: [T_ROOT],
       hasAddChildTenants: true,
-    } as Partial<IamAccount>);
+    });
 
     await expect(
       handler.main(buildPayload({ tenantIds: [], hasAddChildTenants: true }), caller),
@@ -447,6 +451,34 @@ describe('IamUpdateAccountByIdHandler', () => {
       },
     );
     // Still only the ONE persisted call from step 1 — step 2 must never reach persistence.
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects an empty tenantIds when the caller does not hold the account current direct tenants — nothing removed', async () => {
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({ tenants: [{ id: T_ROOT }] as unknown as IamAccount['tenants'] }),
+    );
+
+    // Caller holds NO tenants at all — Arr.contained([], callerTenants) alone would let this
+    // through, stripping the target account's whole membership.
+    const caller = buildCaller({ dPermissions: { all: ['p1'] }, dTenants: [] });
+
+    await expect(
+      handler.main(buildPayload({ tenantIds: [] }), caller),
+    ).rejects.toMatchObject({
+      response: { statusCode: 401, translation: 'iam.error.insufficientTenantScope' },
+    });
+    expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('allows an empty tenantIds when the caller holds the account current direct tenants', async () => {
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({ tenants: [{ id: T_ROOT }] as unknown as IamAccount['tenants'] }),
+    );
+
+    const caller = buildCaller({ dPermissions: { all: ['p1'] }, dTenants: [T_ROOT] });
+
+    await expect(handler.main(buildPayload({ tenantIds: [] }), caller)).resolves.toBeDefined();
     expect(updateByIdService.main).toHaveBeenCalledTimes(1);
   });
 
@@ -516,7 +548,7 @@ describe('IamUpdateAccountByIdHandler', () => {
       dPermissions: { all: ['p1'] },
       dTenants: [T_ROOT, T_CHILD_1, T_CHILD_2],
       hasAddChildTenants: true,
-    } as Partial<IamAccount>);
+    });
 
     const payload = buildPayload({ hasAddChildTenants: true });
     await expect(handler.main(payload, caller)).resolves.toBeDefined();

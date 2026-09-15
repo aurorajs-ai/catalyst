@@ -9,6 +9,7 @@ import { IamPermissions } from '@app/iam/shared';
 import { IamGetTenantsService } from '@app/iam/tenant';
 import { IamCreateUserService } from '@app/iam/user';
 import { IAM_CLIENT_READER } from '@bridges/iam/client';
+import { mapToAuthenticatedAccount } from '@bridges/iam/account/adapters/iam-account-loader.adapter';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -41,12 +42,15 @@ const buildPayload = (overrides: Partial<IamCreateAccountInput> = {}): IamCreate
   ...overrides,
 });
 
+// Routed through the real `mapToAuthenticatedAccount` (not a hand-fabricated cast literal) so a
+// field the mapper forgets to carry — e.g. `hasAddChildTenants` — fails the tests that depend on
+// it instead of silently defaulting to `undefined` only in production.
 const buildCurrentAccount = (overrides: Partial<IamAccount> = {}): IamAccount =>
-  ({
+  mapToAuthenticatedAccount({
     id: CALLER_ID,
     dPermissions: { all: ['p1', 'p2', 'p3', IamPermissions.SUDO] },
     ...overrides,
-  }) as unknown as IamAccount;
+  } as unknown as IamAccount) as unknown as IamAccount;
 
 /**
  * Asserting only the exception class would also pass for any other 400 (a type or null-element
@@ -404,7 +408,7 @@ describe('IamCreateAccountHandler', () => {
       dPermissions: { all: ['p1'] },
       dTenants: [],
       hasAddChildTenants: false,
-    } as Partial<IamAccount>);
+    });
 
     await expect(handler.main(payload, caller)).rejects.toMatchObject({
       response: { statusCode: 401, translation: 'iam.error.insufficientHasAddChildTenantsScope' },
@@ -418,7 +422,7 @@ describe('IamCreateAccountHandler', () => {
       dPermissions: { all: ['p1'] },
       dTenants: [],
       hasAddChildTenants: true,
-    } as Partial<IamAccount>);
+    });
 
     await expect(handler.main(payload, caller)).resolves.toBeDefined();
     expect(createService.main).toHaveBeenCalledTimes(1);
@@ -430,7 +434,7 @@ describe('IamCreateAccountHandler', () => {
       dPermissions: { all: [IamPermissions.SUDO] },
       dTenants: [],
       hasAddChildTenants: false,
-    } as Partial<IamAccount>);
+    });
 
     await expect(handler.main(payload, caller)).resolves.toBeDefined();
     expect(createService.main).toHaveBeenCalledTimes(1);

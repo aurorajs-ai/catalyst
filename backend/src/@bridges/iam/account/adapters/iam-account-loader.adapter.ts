@@ -183,7 +183,13 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
   }
 }
 
-function mapToAuthenticatedAccount(account: IamAccount): AuthenticatedAccount {
+/**
+ * Exported (not adapter-private) so caller-fixture builders in handler specs can derive an
+ * `AuthenticatedAccount` from a fake `IamAccount` instead of fabricating the principal shape on
+ * a cast literal — a field the mapper forgets to carry then fails the test that consumes it,
+ * instead of silently defaulting to `undefined` at runtime.
+ */
+export function mapToAuthenticatedAccount(account: IamAccount): AuthenticatedAccount {
   const permissions = (account.dPermissions ?? {}) as Record<string, string[]>;
   const allPermissions = Array.isArray(permissions.all) ? permissions.all : [];
 
@@ -197,6 +203,7 @@ function mapToAuthenticatedAccount(account: IamAccount): AuthenticatedAccount {
     dApplicationCodes: (account.dApplicationCodes ?? []) as string[],
     dPermissions: { ...permissions, all: allPermissions },
     dTenants: account.dTenants ?? [],
+    hasAddChildTenants: Boolean(account.hasAddChildTenants),
     meta: (account.meta ?? null) as Record<string, unknown> | null,
     roles: (account.roles ?? []).map((role) => ({
       id: role!.id,

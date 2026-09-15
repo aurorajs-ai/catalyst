@@ -80,6 +80,10 @@ const currentAccount = {
 const buildContact = (overrides: Record<string, unknown> = {}) => ({
   id: CONTACT_ID,
   businessPartnerId: PARTNER_ID,
+  // Matches PARTNER_ID's actual tenant (the default businessPartnerRepository.findById mock
+  // below) — the value a correctly-provisioned contact already carries. Tests exercising a
+  // MOVE across partners override it to the STALE (previous) tenant explicitly.
+  tenantId: TENANT_ID,
   firstName: 'Ada',
   lastName: 'Lovelace',
   email: 'ada@example.com',
@@ -615,7 +619,11 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       // and provisioning — with isUser: false, `provisionAccountForPartnerContactCreate` never
       // reaches `accountProvisioner.provision` regardless of the guard, making that assertion
       // pass even with the guard deleted.
-      const payload: any = buildContact({ isUser: true });
+      // `buildContact` defaults `tenantId` to match its `previousContact` usage elsewhere in this
+      // file — irrelevant here (`provisionAccountForPartnerContactCreate` only ever WRITES
+      // `payload.tenantId`), so it is explicitly cleared to keep asserting "the guard runs before
+      // either assignment", not "the fixture happened to pre-fill the field".
+      const payload: any = buildContact({ isUser: true, tenantId: undefined });
 
       await expect(
         service.provisionAccountForPartnerContactCreate(
@@ -1060,6 +1068,61 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       const [input] = accountProvisioner.provision.mock.calls[0];
       expect(input.tenantIds).toEqual([TARGET_PARTNER_TENANT_ID]);
       expect(payload.tenantId).toBe(TARGET_PARTNER_TENANT_ID);
+    });
+
+    it('true→true: an in-scope reparent re-tenants the ALREADY-provisioned account under the NEW tenant, even with no identity field in the payload', async () => {
+      const targetPartnerTenantCaller = {
+        ...currentAccount,
+        dTenants: [TENANT_ID, TARGET_PARTNER_TENANT_ID],
+      };
+      businessPartnerRepository.findById.mockImplementation((id: string) =>
+        Promise.resolve(
+          id === TARGET_PARTNER_ID
+            ? { id: TARGET_PARTNER_ID, tenantId: TARGET_PARTNER_TENANT_ID }
+            : { id: PARTNER_ID, tenantId: TENANT_ID },
+        ),
+      );
+      // The contact already has portal access — this IS the branch a real move hits.
+      const previous = buildContact({
+        isUser: true,
+        accountId: ACCOUNT_ID,
+        businessPartnerId: PARTNER_ID,
+        tenantId: TENANT_ID,
+      });
+      // No firstName/lastName/email/password — a pure move must still reach the account.
+      const payload: any = { id: CONTACT_ID, businessPartnerId: TARGET_PARTNER_ID };
+
+      await service.syncAccountForPartnerContactUpdate(
+        payload,
+        previous as any,
+        undefined,
+        targetPartnerTenantCaller,
+        txOptions,
+      );
+
+      expect(accountProvisioner.syncAccount).toHaveBeenCalledWith(
+        ACCOUNT_ID,
+        expect.objectContaining({ tenantId: TARGET_PARTNER_TENANT_ID }),
+        targetPartnerTenantCaller,
+        txOptions,
+      );
+      expect(payload.tenantId).toBe(TARGET_PARTNER_TENANT_ID);
+    });
+
+    it('true→true: does NOT pass tenantId to syncAccount when the partner did not change', async () => {
+      const previous = buildContact({ isUser: true, accountId: ACCOUNT_ID, email: 'old@example.com' });
+      const payload: any = { id: CONTACT_ID, isUser: true, email: 'new@example.com' };
+
+      await service.syncAccountForPartnerContactUpdate(
+        payload,
+        previous as any,
+        undefined,
+        currentAccount,
+        txOptions,
+      );
+
+      const [, attrs] = accountProvisioner.syncAccount.mock.calls[0];
+      expect(attrs.tenantId).toBeUndefined();
     });
   });
 

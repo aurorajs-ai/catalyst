@@ -168,14 +168,16 @@ export class IamUpdateAccountByIdHandler {
 
     let directTenantIds: string[] | undefined;
     let resolvedTenantIds: string[] | undefined;
+    // Hoisted out of the `if` below (not re-declared inside it) so the escalation guard can also
+    // see the account's CURRENT direct membership — the set an empty `tenantIds: []` would remove.
+    const existingDirectTenantIds = (existing.tenants ?? [])
+      .filter((tenant): tenant is IamTenant => tenant !== null && tenant !== undefined)
+      .map((tenant) => tenant.id);
     if (touchesTenantScope) {
       if (Array.isArray(payload.tenantIds)) {
         directTenantIds = payload.tenantIds.filter((id): id is string => Boolean(id));
       }
 
-      const existingDirectTenantIds = (existing.tenants ?? [])
-        .filter((tenant): tenant is IamTenant => tenant !== null && tenant !== undefined)
-        .map((tenant) => tenant.id);
       const effectiveDirectTenantIds = directTenantIds ?? existingDirectTenantIds;
       const effectiveHasAddChildTenants =
         payload.hasAddChildTenants ?? Boolean(existing.hasAddChildTenants);
@@ -213,11 +215,23 @@ export class IamUpdateAccountByIdHandler {
     // `resolvedTenantIds` (computed above, against the EFFECTIVE flag + direct ids) already IS
     // the requested scope — checking it here means the guard sees exactly what gets persisted to
     // `dTenants` and exactly what the loader will grant at the account's next token issuance.
+    //
+    // When `tenantIds` is explicitly present, the check must ALSO cover the account's CURRENT
+    // direct tenants — the set an empty (or narrower) `tenantIds` would REMOVE. Without this,
+    // `tenantIds: []` resolves to an empty requested scope, `Arr.contained([], callerTenants)` is
+    // vacuously true for ANY caller (including one with no tenants at all), and the repository's
+    // update hook then deletes every membership row of the target account. The requested scope
+    // alone is not enough here — unlike the create handler, an update can also REMOVE tenants the
+    // caller never needed to hold to grant them in the first place.
     if (touchesTenantScope) {
       const callerTenants = (currentAccount?.dTenants as string[]) ?? [];
+      const requiredScope = Array.isArray(payload.tenantIds)
+        ? [...new Set([...(resolvedTenantIds ?? []), ...existingDirectTenantIds])]
+        : (resolvedTenantIds ?? []);
+
       if (
         !callerPermissions.includes(IamPermissions.SUDO) &&
-        !Arr.contained(resolvedTenantIds ?? [], callerTenants)
+        !Arr.contained(requiredScope, callerTenants)
       ) {
         throw new ConflictException({
           statusCode: 401,
