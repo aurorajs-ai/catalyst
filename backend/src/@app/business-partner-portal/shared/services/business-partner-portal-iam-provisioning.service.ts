@@ -111,7 +111,7 @@ import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-pa
 // the authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot
 // parse (mirrors @app/o-auth/flows/.../o-auth-create-token-password.service.ts).
 import { ACCOUNT_LOADER, type IAccountLoader } from '@aurora/modules/authentication/domain/ports';
-import type { RepositoryOptions } from '@aurorajs.dev/core-back';
+import { TenantScopeViolationError, type RepositoryOptions } from '@aurorajs.dev/core-back';
 import { IAM_ACCOUNT_PROVISIONER, type IIamAccountProvisioner } from '@bridges/iam/account';
 import { IAM_TENANT_WRITER, type IIamTenantWriter } from '@bridges/iam/tenant';
 import { TOOLS_KEY_VALUE_CONFIG, type IToolsKeyValueConfig } from '@bridges/tools/key-value';
@@ -318,6 +318,7 @@ export class BusinessPartnerPortalIamProvisioningService {
     options: RepositoryOptions,
   ): Promise<void> {
     const partnerTenantId = await this.resolvePartnerTenantId(payload.businessPartnerId, options);
+    this.assertPartnerTenantInCallerScope(partnerTenantId, currentAccount);
     payload.tenantId = partnerTenantId;
 
     if (!payload.isUser) {
@@ -362,6 +363,22 @@ export class BusinessPartnerPortalIamProvisioningService {
       previousContact.businessPartnerId,
       options,
     );
+    this.assertPartnerTenantInCallerScope(partnerTenantId, currentAccount);
+
+    // AC 6 — a payload that RE-PARENTS the contact (changes businessPartnerId) targets a
+    // DIFFERENT business partner than the one `partnerTenantId` above resolved. The forcing
+    // above deliberately keys off `previousContact.businessPartnerId` (the persisted,
+    // authoritative parent), so it never sees a client-attempted reparent — the scope check must
+    // reach the NEW target independently, or a caller could move a contact into a partner it does
+    // not own while `payload.tenantId` keeps pointing at the tenant it does.
+    if (
+      payload.businessPartnerId !== undefined &&
+      payload.businessPartnerId !== previousContact.businessPartnerId
+    ) {
+      const targetTenantId = await this.resolvePartnerTenantId(payload.businessPartnerId, options);
+      this.assertPartnerTenantInCallerScope(targetTenantId, currentAccount);
+    }
+
     payload.tenantId = partnerTenantId;
 
     const wasUser = Boolean(previousContact.isUser);
@@ -617,6 +634,26 @@ export class BusinessPartnerPortalIamProvisioningService {
     }
 
     return businessPartner.tenantId;
+  }
+
+  /**
+   * The caller's own `@TenantPolicy` check validates `payload.tenantId` BEFORE this service ever
+   * runs — but `resolvePartnerTenantId` above then OVERWRITES that value with the
+   * business-partner's ACTUAL tenant, which a low-privileged caller can name via
+   * `businessPartnerId` without it ever being checked against their scope. Without this guard, a
+   * caller in tenant A could send `{ tenantId: A, businessPartnerId: <a tenant-B partner>,
+   * isUser: true, password: '…' }`: the resolver's `@TenantPolicy` sees `tenantId: A` (in scope)
+   * and passes, then this service silently re-targets the write at tenant B. Reuses
+   * `@TenantPolicy`'s own error (`TenantScopeViolationError`, a 403) so a foreign-tenant business
+   * partner fails the SAME way an out-of-scope `tenantId` would have.
+   */
+  private assertPartnerTenantInCallerScope(
+    partnerTenantId: string,
+    currentAccount: IamAccount,
+  ): void {
+    if (!currentAccount.dTenants.includes(partnerTenantId)) {
+      throw new TenantScopeViolationError({ property: 'businessPartnerId' });
+    }
   }
 
   private async resolveRequiredConfig(key: string): Promise<string> {

@@ -25,6 +25,7 @@ jest.mock('@api/graphql', () => ({
 }));
 
 import { IamAccountTypeEnum } from '@api/graphql';
+import { TenantScopeViolationError } from '@aurorajs.dev/core-back';
 import { IAM_ACCOUNT_PROVISIONER } from '@bridges/iam/account';
 import { IAM_TENANT_WRITER } from '@bridges/iam/tenant';
 import { TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value';
@@ -55,11 +56,22 @@ const USER_ID = 'user-uuid-5555';
 const ATTACKER_TENANT_ID = 'tenant-uuid-attacker';
 const ATTACKER_ACCOUNT_ID = 'account-uuid-attacker-super-admin';
 const FOREIGN_CLIENT_ID = 'client-uuid-some-other-bc';
+// (security) tenant-scope guard fixtures — a SECOND business partner, parented under a tenant
+// the caller does not hold in dTenants.
+const FOREIGN_PARTNER_ID = 'partner-uuid-foreign-9999';
+const FOREIGN_PARTNER_TENANT_ID = 'tenant-uuid-foreign-8888';
 
 const FAKE_TX = Symbol('tx') as any;
 const txOptions = { transaction: FAKE_TX, auditing: null };
 
-const currentAccount = { id: 'caller-uuid', dPermissions: { all: ['sudo'] } } as any;
+// dTenants includes TENANT_ID — the caller is in scope for PARTNER_ID by default. Every
+// out-of-scope case below targets FOREIGN_PARTNER_ID (tenant FOREIGN_PARTNER_TENANT_ID)
+// instead of swapping this fixture, so the "in scope" default never silently drifts.
+const currentAccount = {
+  id: 'caller-uuid',
+  dPermissions: { all: ['sudo'] },
+  dTenants: [TENANT_ID],
+} as any;
 
 const buildContact = (overrides: Record<string, unknown> = {}) => ({
   id: CONTACT_ID,
@@ -555,6 +567,67 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
         ),
       ).rejects.toThrow(NotFoundException);
     });
+
+    // ── security: tenant-scope guard on businessPartnerId (AC 5/AC 6) ──────
+
+    it('(a) rejects a create naming a businessPartnerId whose partner belongs to a tenant OUTSIDE the caller scope, and provisions NEITHER IamAccount NOR IamUser', async () => {
+      businessPartnerRepository.findById.mockResolvedValue({
+        id: FOREIGN_PARTNER_ID,
+        tenantId: FOREIGN_PARTNER_TENANT_ID,
+      });
+      const payload: any = buildContact({ businessPartnerId: FOREIGN_PARTNER_ID, isUser: true });
+
+      await expect(
+        service.provisionAccountForPartnerContactCreate(
+          payload,
+          'hunter2',
+          currentAccount,
+          txOptions,
+        ),
+      ).rejects.toThrow(TenantScopeViolationError);
+
+      // Absence, not just the throw — no account/user provisioning was ever attempted.
+      expect(accountProvisioner.provision).not.toHaveBeenCalled();
+    });
+
+    it('(b) proceeds exactly as today when businessPartnerId names a partner INSIDE the caller scope', async () => {
+      accountProvisioner.provision.mockResolvedValue({ id: ACCOUNT_ID });
+      const payload: any = buildContact({ isUser: true });
+
+      await service.provisionAccountForPartnerContactCreate(
+        payload,
+        'hunter2',
+        currentAccount,
+        txOptions,
+      );
+
+      expect(accountProvisioner.provision).toHaveBeenCalledTimes(1);
+      expect(payload.tenantId).toBe(TENANT_ID);
+      expect(payload.accountId).toBe(ACCOUNT_ID);
+    });
+
+    it('(e) an administrator whose dTenants were refreshed AFTER the partner was created CAN create a contact under it', async () => {
+      // Before dTenants refreshed on token issuance, a token minted before the partner existed
+      // would never carry the partner's tenant, making this create structurally impossible even
+      // for an admin who legitimately owns it. The guard has no notion of "how recently" — it
+      // only ever asks whether dTenants includes the target tenant NOW.
+      accountProvisioner.provision.mockResolvedValue({ id: ACCOUNT_ID });
+      const recentlyRefreshedAccount = {
+        id: 'admin-uuid',
+        dPermissions: { all: ['sudo'] },
+        dTenants: [TENANT_ID],
+      } as any;
+      const payload: any = buildContact({ isUser: true });
+
+      await service.provisionAccountForPartnerContactCreate(
+        payload,
+        'hunter2',
+        recentlyRefreshedAccount,
+        txOptions,
+      );
+
+      expect(accountProvisioner.provision).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('syncAccountForPartnerContactUpdate', () => {
@@ -781,6 +854,62 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       expect(accountProvisioner.provision).not.toHaveBeenCalled();
       expect(accountProvisioner.deprovision).not.toHaveBeenCalled();
       expect(payload.accountId).toBeNull();
+    });
+
+    // ── security: tenant-scope guard on businessPartnerId (AC 5/AC 6) ──────
+
+    it('(c) rejects an update that CHANGES businessPartnerId to a partner OUTSIDE the caller scope, before anything is mutated toward persistence', async () => {
+      businessPartnerRepository.findById.mockImplementation((id: string) =>
+        Promise.resolve(
+          id === FOREIGN_PARTNER_ID
+            ? { id: FOREIGN_PARTNER_ID, tenantId: FOREIGN_PARTNER_TENANT_ID }
+            : { id: PARTNER_ID, tenantId: TENANT_ID },
+        ),
+      );
+      const previous = buildContact({ isUser: false, businessPartnerId: PARTNER_ID });
+      const payload: any = {
+        id: CONTACT_ID,
+        businessPartnerId: FOREIGN_PARTNER_ID,
+        lastName: 'Hijacked',
+      };
+
+      await expect(
+        service.syncAccountForPartnerContactUpdate(
+          payload,
+          previous as any,
+          undefined,
+          currentAccount,
+          txOptions,
+        ),
+      ).rejects.toThrow(TenantScopeViolationError);
+
+      // The handler persists via Obj.diffAtomic AFTER this call returns — proving this throw
+      // happens BEFORE payload.tenantId is ever forced is proof the row that reaches that diff
+      // (and therefore the database) is never touched by this method.
+      expect(payload.tenantId).toBeUndefined();
+      expect(accountProvisioner.provision).not.toHaveBeenCalled();
+      expect(accountProvisioner.syncAccount).not.toHaveBeenCalled();
+    });
+
+    it('(d) an update that does NOT change businessPartnerId is unaffected by the re-parenting check', async () => {
+      const previous = buildContact({ isUser: false, businessPartnerId: PARTNER_ID });
+      const payload: any = { id: CONTACT_ID, lastName: 'Updated' };
+
+      await service.syncAccountForPartnerContactUpdate(
+        payload,
+        previous as any,
+        undefined,
+        currentAccount,
+        txOptions,
+      );
+
+      // Only ONE resolution, against the unchanged parent — the re-parenting branch never fires.
+      expect(businessPartnerRepository.findById).toHaveBeenCalledTimes(1);
+      expect(businessPartnerRepository.findById).toHaveBeenCalledWith(
+        PARTNER_ID,
+        expect.objectContaining({ handlerMeta: { repositoryOptions: txOptions } }),
+      );
+      expect(payload.tenantId).toBe(TENANT_ID);
     });
   });
 
