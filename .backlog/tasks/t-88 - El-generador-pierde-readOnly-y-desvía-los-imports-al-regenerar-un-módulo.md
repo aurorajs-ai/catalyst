@@ -1,10 +1,10 @@
 ---
 id: T-88
 title: El generador pierde readOnly y desvía los imports al regenerar un módulo
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-14 21:43'
-updated_date: '2026-09-15 15:30'
+updated_date: '2026-09-15 15:39'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -138,5 +138,10 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 created: 2026-09-15 14:56
 ---
 Se trabaja desde una sesión interactiva. Dos intentos headless gastados: el 1 murió por crash dentro de judgment-day, el 2 aplicó los arreglos de la ronda 1 y lanzó pnpm cli:test en segundo plano, pero la sesión terminó antes de leer el resultado, así que no marcó ningún criterio y el cierre falló con ac-check-failed. Lo que queda es verificación y cierre, no implementación.
+---
+
+created: 2026-09-15 15:39
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
