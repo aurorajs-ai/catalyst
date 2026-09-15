@@ -3,10 +3,10 @@ id: T-94
 title: >-
   Cerrar la toma de cuenta vía update bulk de partner-contact y la lectura
   cross-tenant por relaciones
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-15 18:30'
-updated_date: '2026-09-15 23:22'
+updated_date: '2026-09-15 23:25'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -63,3 +63,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Via SDD. Paso 1 investigar la superficie con un sub-agente lector. Paso 2 escribir los artefactos OpenSpec del cambio close-partner-contact-account-takeover. Paso 3 aplicar con TDD test primero. Paso 4 security-review en contexto fresco. Paso 5 judgment-day con dos jueces. Nota de entorno: el binario openspec existe en Library pnpm bin pero el PATH del despachador no lo incluye, asi que los comandos opsx no arrancan en el carril frontier. Los artefactos se escriben a mano con el mismo esquema spec-driven.
+<!-- SECTION:PLAN:END -->
