@@ -127,9 +127,7 @@ describe('IamCreateTenantHandler — orphan-adoption integrity guard', () => {
 
   it('rejects a tenant id already referenced as the parentId of an existing tenant', async () => {
     const payload = buildPayload();
-    getTenantsService.main.mockResolvedValueOnce([
-      { id: 'existing-child', parentId: TENANT_ID },
-    ]);
+    getTenantsService.main.mockResolvedValueOnce([{ id: 'existing-child', parentId: TENANT_ID }]);
 
     await expect(handler.main(payload, buildCaller())).rejects.toMatchObject({
       response: { statusCode: 409, translation: 'iam.error.tenantIdReusedAsParent' },
@@ -139,9 +137,7 @@ describe('IamCreateTenantHandler — orphan-adoption integrity guard', () => {
 
   it('runs the integrity check with no currentAccount at all', async () => {
     const payload = buildPayload();
-    getTenantsService.main.mockResolvedValueOnce([
-      { id: 'existing-child', parentId: TENANT_ID },
-    ]);
+    getTenantsService.main.mockResolvedValueOnce([{ id: 'existing-child', parentId: TENANT_ID }]);
 
     await expect(handler.main(payload, undefined)).rejects.toMatchObject({
       response: { statusCode: 409, translation: 'iam.error.tenantIdReusedAsParent' },
@@ -152,9 +148,7 @@ describe('IamCreateTenantHandler — orphan-adoption integrity guard', () => {
   it('allows a SUDO caller to recreate a tenant that adopts orphaned children, regardless of scope', async () => {
     const payload = buildPayload();
     const caller = buildCaller({ dPermissions: { all: [IamPermissions.SUDO] }, dTenants: [] });
-    getTenantsService.main.mockResolvedValueOnce([
-      { id: 'existing-child', parentId: TENANT_ID },
-    ]);
+    getTenantsService.main.mockResolvedValueOnce([{ id: 'existing-child', parentId: TENANT_ID }]);
 
     await expect(handler.main(payload, caller)).resolves.toBeDefined();
     expect(createService.main).toHaveBeenCalledTimes(1);
@@ -164,9 +158,7 @@ describe('IamCreateTenantHandler — orphan-adoption integrity guard', () => {
     const payload = buildPayload();
     const caller = buildCaller({ dTenants: ['existing-child', 'existing-grandchild'] });
     // First call: direct children of the recreated id (the orphan check itself).
-    getTenantsService.main.mockResolvedValueOnce([
-      { id: 'existing-child', parentId: TENANT_ID },
-    ]);
+    getTenantsService.main.mockResolvedValueOnce([{ id: 'existing-child', parentId: TENANT_ID }]);
     // Second call: the whole tenant table, to walk the orphaned child's own descendants.
     getTenantsService.main.mockResolvedValueOnce([
       { id: 'existing-child', parentId: TENANT_ID },
@@ -180,9 +172,7 @@ describe('IamCreateTenantHandler — orphan-adoption integrity guard', () => {
   it('rejects a non-SUDO caller who holds the orphaned child but not its own descendant', async () => {
     const payload = buildPayload();
     const caller = buildCaller({ dTenants: ['existing-child'] });
-    getTenantsService.main.mockResolvedValueOnce([
-      { id: 'existing-child', parentId: TENANT_ID },
-    ]);
+    getTenantsService.main.mockResolvedValueOnce([{ id: 'existing-child', parentId: TENANT_ID }]);
     getTenantsService.main.mockResolvedValueOnce([
       { id: 'existing-child', parentId: TENANT_ID },
       { id: 'existing-grandchild', parentId: 'existing-child' },

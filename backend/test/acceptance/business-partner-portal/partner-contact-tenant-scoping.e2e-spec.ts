@@ -211,7 +211,9 @@ describe('business-partner-portal/partner-contact — tenant isolation end to en
     `);
 
     // The caller — `dTenants = [TENANT_A_ID]` ONLY. `client_id` carries no FK (see file header).
-    const dPermissions = JSON.stringify({ all: [GET_PERMISSION, CREATE_PERMISSION, UPDATE_PERMISSION] });
+    const dPermissions = JSON.stringify({
+      all: [GET_PERMISSION, CREATE_PERMISSION, UPDATE_PERMISSION],
+    });
     await db.execute(sql`
       INSERT INTO iam_account
         (id, type, email, username, is_active, client_id, d_application_codes, d_permissions, d_tenants, created_at)
@@ -585,7 +587,7 @@ describe('business-partner-portal/partner-contact — tenant isolation end to en
       );
     });
 
-    it('create: tenantId is the caller\'s OWN tenant A, but businessPartnerId names the foreign partner BP_B — rejected, no row and no IamAccount persisted', async () => {
+    it("create: tenantId is the caller's OWN tenant A, but businessPartnerId names the foreign partner BP_B — rejected, no row and no IamAccount persisted", async () => {
       const MUTATION = `mutation ($payload: BusinessPartnerPortalCreatePartnerContactInput!) {
         businessPartnerPortalCreatePartnerContact(payload: $payload) { id }
       }`;
@@ -634,7 +636,11 @@ describe('business-partner-portal/partner-contact — tenant isolation end to en
         // caller's own tenant A too — @TenantPolicy alone sees nothing wrong. Only the
         // (already-persisted) businessPartnerId this row was seeded with is foreign.
         variables: {
-          payload: { id: CONTACT_A_WITH_FOREIGN_PARENT_ID, tenantId: TENANT_A_ID, lastName: 'Hijacked' },
+          payload: {
+            id: CONTACT_A_WITH_FOREIGN_PARENT_ID,
+            tenantId: TENANT_A_ID,
+            lastName: 'Hijacked',
+          },
         },
       });
 

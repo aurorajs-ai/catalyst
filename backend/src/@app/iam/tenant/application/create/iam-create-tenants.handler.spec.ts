@@ -48,9 +48,7 @@ describe('IamCreateTenantsHandler — orphan-adoption integrity guard (bulk)', (
 
   it('rejects the whole batch when one id is already referenced as the parentId of an existing tenant', async () => {
     const payload = buildPayload();
-    getTenantsService.main.mockResolvedValueOnce([
-      { id: 'existing-child', parentId: TENANT_ID_2 },
-    ]);
+    getTenantsService.main.mockResolvedValueOnce([{ id: 'existing-child', parentId: TENANT_ID_2 }]);
 
     await expect(handler.main(payload)).rejects.toMatchObject({
       response: { statusCode: 409, translation: 'iam.error.tenantIdReusedAsParent' },
@@ -69,9 +67,7 @@ describe('IamCreateTenantsHandler — orphan-adoption integrity guard (bulk)', (
   it('allows a SUDO caller to recreate a batch that adopts orphaned children, regardless of scope', async () => {
     const payload = buildPayload();
     const caller = buildCaller({ dPermissions: { all: [IamPermissions.SUDO] } });
-    getTenantsService.main.mockResolvedValueOnce([
-      { id: 'existing-child', parentId: TENANT_ID_2 },
-    ]);
+    getTenantsService.main.mockResolvedValueOnce([{ id: 'existing-child', parentId: TENANT_ID_2 }]);
 
     await expect(handler.main(payload, caller)).resolves.toBe(true);
     expect(createService.main).toHaveBeenCalledTimes(1);
@@ -80,9 +76,7 @@ describe('IamCreateTenantsHandler — orphan-adoption integrity guard (bulk)', (
   it('allows a non-SUDO caller who holds the whole orphaned subtree to recreate the batch', async () => {
     const payload = buildPayload();
     const caller = buildCaller({ dTenants: ['existing-child'] });
-    getTenantsService.main.mockResolvedValueOnce([
-      { id: 'existing-child', parentId: TENANT_ID_2 },
-    ]);
+    getTenantsService.main.mockResolvedValueOnce([{ id: 'existing-child', parentId: TENANT_ID_2 }]);
     getTenantsService.main.mockResolvedValueOnce([{ id: 'existing-child', parentId: TENANT_ID_2 }]);
 
     await expect(handler.main(payload, caller)).resolves.toBe(true);
@@ -92,9 +86,7 @@ describe('IamCreateTenantsHandler — orphan-adoption integrity guard (bulk)', (
   it('rejects a non-SUDO caller who does not hold the orphaned subtree', async () => {
     const payload = buildPayload();
     const caller = buildCaller({ dTenants: [] });
-    getTenantsService.main.mockResolvedValueOnce([
-      { id: 'existing-child', parentId: TENANT_ID_2 },
-    ]);
+    getTenantsService.main.mockResolvedValueOnce([{ id: 'existing-child', parentId: TENANT_ID_2 }]);
     getTenantsService.main.mockResolvedValueOnce([{ id: 'existing-child', parentId: TENANT_ID_2 }]);
 
     await expect(handler.main(payload, caller)).rejects.toMatchObject({

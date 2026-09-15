@@ -53,9 +53,14 @@ describe('business-partner-portal/partner-contact — tenant isolation (direct r
 
       await resolver.main(account, undefined, undefined, 'UTC');
 
-      expect(handler.main).toHaveBeenCalledWith(account, undefined, { where: { tenantId: { in: ['tenant-a'] } } }, {
-        timezone: 'UTC',
-      });
+      expect(handler.main).toHaveBeenCalledWith(
+        account,
+        undefined,
+        { where: { tenantId: { in: ['tenant-a'] } } },
+        {
+          timezone: 'UTC',
+        },
+      );
     });
   });
 
@@ -116,9 +121,14 @@ describe('business-partner-portal/partner-contact — tenant isolation (direct r
 
       await resolver.main(account, undefined, undefined, undefined);
 
-      expect(handler.main).toHaveBeenCalledWith(account, undefined, { where: { tenantId: { in: [] } } }, {
-        timezone: undefined,
-      });
+      expect(handler.main).toHaveBeenCalledWith(
+        account,
+        undefined,
+        { where: { tenantId: { in: [] } } },
+        {
+          timezone: undefined,
+        },
+      );
     });
   });
 });

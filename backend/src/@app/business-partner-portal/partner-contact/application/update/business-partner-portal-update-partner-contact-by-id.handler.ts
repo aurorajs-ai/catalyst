@@ -95,7 +95,8 @@ export class BusinessPartnerPortalUpdatePartnerContactByIdHandler {
       //    one) — checking against the partner being LEFT, or skipping the
       //    check because the payload omitted isPrincipal on an
       //    already-principal contact, both let BR-BPP-004 break on a move.
-      const effectiveBusinessPartnerId = payload.businessPartnerId ?? partnerContact.businessPartnerId;
+      const effectiveBusinessPartnerId =
+        payload.businessPartnerId ?? partnerContact.businessPartnerId;
       const effectiveIsPrincipal = payload.isPrincipal ?? partnerContact.isPrincipal;
       await this.provisioning.assertPrincipalUniqueness(
         effectiveBusinessPartnerId,

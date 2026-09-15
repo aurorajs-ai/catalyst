@@ -18,8 +18,8 @@ import { IamGetRolesService } from '@app/iam/role';
 import {
   AccountPermissions,
   iamCreatePermissionsFromRoles,
-  iamResolveAccountTenants,
   IamPermissions,
+  iamResolveAccountTenants,
 } from '@app/iam/shared';
 import { IamGetTenantsService } from '@app/iam/tenant';
 import { IamUpdateUserByIdService } from '@app/iam/user';

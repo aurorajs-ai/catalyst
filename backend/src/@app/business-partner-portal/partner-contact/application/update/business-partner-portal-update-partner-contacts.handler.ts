@@ -39,7 +39,8 @@ export class BusinessPartnerPortalUpdatePartnerContactsHandler {
     // mirrors IamUpdateAccountsHandler's `hasAddChildTenants` bulk rejection.
     if ('businessPartnerId' in payload) {
       throw new ConflictException({
-        message: 'businessPartnerId cannot be changed through a bulk update — update the contact individually',
+        message:
+          'businessPartnerId cannot be changed through a bulk update — update the contact individually',
         translation: 'businessPartnerPortal.error.businessPartnerIdBulkNotAllowed',
       });
     }

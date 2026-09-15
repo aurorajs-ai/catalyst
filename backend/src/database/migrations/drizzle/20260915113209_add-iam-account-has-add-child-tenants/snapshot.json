@@ -2,9 +2,7 @@
   "version": "8",
   "dialect": "postgres",
   "id": "7faa18f2-98a4-42a6-a2e4-67c39994d55f",
-  "prevIds": [
-    "5b303648-eeaa-4c82-9c7e-265992198837"
-  ],
+  "prevIds": ["5b303648-eeaa-4c82-9c7e-265992198837"],
   "ddl": [
     {
       "isRlsEnabled": false,
@@ -17104,14 +17102,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "layout_id"
-      ],
+      "columns": ["layout_id"],
       "schemaTo": "public",
       "tableTo": "dashboard_layout",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "name": "dashboard_layout_item_layout_id_dashboard_layout_id_fkey",
@@ -17121,14 +17115,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "account_id"
-      ],
+      "columns": ["account_id"],
       "schemaTo": "public",
       "tableTo": "iam_account",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "name": "iam_user_account_id_iam_account_id_fkey",
@@ -17138,14 +17128,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "production_order_position_id"
-      ],
+      "columns": ["production_order_position_id"],
       "schemaTo": "public",
       "tableTo": "production_planning_production_order_position",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "name": "66C0V08Ek1mv_fkey",
@@ -17155,14 +17141,10 @@
     },
     {
       "nameExplicit": false,
-      "columns": [
-        "production_order_header_id"
-      ],
+      "columns": ["production_order_header_id"],
       "schemaTo": "public",
       "tableTo": "production_planning_production_order_header",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "name": "BuDZcSRXugxk_fkey",
@@ -17171,10 +17153,7 @@
       "table": "production_planning_production_order_position"
     },
     {
-      "columns": [
-        "app_id",
-        "account_id"
-      ],
+      "columns": ["app_id", "account_id"],
       "nameExplicit": false,
       "name": "hub_app_account_pkey",
       "entityType": "pks",
@@ -17182,10 +17161,7 @@
       "table": "hub_app_account"
     },
     {
-      "columns": [
-        "permission_id",
-        "role_id"
-      ],
+      "columns": ["permission_id", "role_id"],
       "nameExplicit": false,
       "name": "iam_permission_role_pkey",
       "entityType": "pks",
@@ -17193,10 +17169,7 @@
       "table": "iam_permission_role"
     },
     {
-      "columns": [
-        "role_id",
-        "account_id"
-      ],
+      "columns": ["role_id", "account_id"],
       "nameExplicit": false,
       "name": "iam_role_account_pkey",
       "entityType": "pks",
@@ -17204,10 +17177,7 @@
       "table": "iam_role_account"
     },
     {
-      "columns": [
-        "tenant_id",
-        "account_id"
-      ],
+      "columns": ["tenant_id", "account_id"],
       "nameExplicit": false,
       "name": "iam_tenant_account_pkey",
       "entityType": "pks",
@@ -17215,10 +17185,7 @@
       "table": "iam_tenant_account"
     },
     {
-      "columns": [
-        "application_id",
-        "client_id"
-      ],
+      "columns": ["application_id", "client_id"],
       "nameExplicit": false,
       "name": "o_auth_application_client_pkey",
       "entityType": "pks",
@@ -17226,10 +17193,7 @@
       "table": "o_auth_application_client"
     },
     {
-      "columns": [
-        "account_id",
-        "production_order_position_id"
-      ],
+      "columns": ["account_id", "production_order_position_id"],
       "nameExplicit": false,
       "name": "production_planning_account_production_order_position_pkey",
       "entityType": "pks",
@@ -17237,10 +17201,7 @@
       "table": "production_planning_account_production_order_position"
     },
     {
-      "columns": [
-        "equipment_id",
-        "process_id"
-      ],
+      "columns": ["equipment_id", "process_id"],
       "nameExplicit": false,
       "name": "production_planning_equipment_process_pkey",
       "entityType": "pks",
@@ -17248,10 +17209,7 @@
       "table": "production_planning_equipment_process"
     },
     {
-      "columns": [
-        "report_id",
-        "account_id"
-      ],
+      "columns": ["report_id", "account_id"],
       "nameExplicit": false,
       "name": "reporting_report_favorite_pkey",
       "entityType": "pks",
@@ -17259,9 +17217,7 @@
       "table": "reporting_report_favorite"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "biller_billing_period_pkey",
       "schema": "public",
@@ -17269,9 +17225,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "biller_billing_run_error_pkey",
       "schema": "public",
@@ -17279,9 +17233,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "biller_billing_run_stage_pkey",
       "schema": "public",
@@ -17289,9 +17241,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "biller_billing_run_pkey",
       "schema": "public",
@@ -17299,9 +17249,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "biller_charge_pkey",
       "schema": "public",
@@ -17309,9 +17257,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "biller_customer_pkey",
       "schema": "public",
@@ -17319,9 +17265,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "biller_device_pkey",
       "schema": "public",
@@ -17329,9 +17273,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "biller_invoice_line_pkey",
       "schema": "public",
@@ -17339,9 +17281,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "biller_invoice_pkey",
       "schema": "public",
@@ -17349,9 +17289,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "biller_remittance_pkey",
       "schema": "public",
@@ -17359,9 +17297,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "biller_service_pkey",
       "schema": "public",
@@ -17369,9 +17305,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "biller_tariff_pkey",
       "schema": "public",
@@ -17379,9 +17313,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "biller_transit_pkey",
       "schema": "public",
@@ -17389,9 +17321,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "business_partner_portal_business_partner_pkey",
       "schema": "public",
@@ -17399,9 +17329,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "business_partner_portal_partner_contact_pkey",
       "schema": "public",
@@ -17409,9 +17337,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "business_partner_portal_payment_collection_mode_pkey",
       "schema": "public",
@@ -17419,9 +17345,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "business_partner_portal_payment_mode_pkey",
       "schema": "public",
@@ -17429,9 +17353,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "business_partner_portal_purchase_invoice_header_pkey",
       "schema": "public",
@@ -17439,9 +17361,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "business_partner_portal_purchase_invoice_position_pkey",
       "schema": "public",
@@ -17449,9 +17369,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "business_partner_portal_sales_invoice_header_pkey",
       "schema": "public",
@@ -17459,9 +17377,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "business_partner_portal_sales_invoice_position_pkey",
       "schema": "public",
@@ -17469,9 +17385,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "business_partner_portal_supplier_document_pkey",
       "schema": "public",
@@ -17479,9 +17393,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "common_country_i18n_pkey",
       "schema": "public",
@@ -17489,9 +17401,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "common_country_pkey",
       "schema": "public",
@@ -17499,9 +17409,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "common_lang_pkey",
       "schema": "public",
@@ -17509,9 +17417,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "dashboard_layout_item_pkey",
       "schema": "public",
@@ -17519,9 +17425,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "dashboard_layout_pkey",
       "schema": "public",
@@ -17529,9 +17433,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "hub_app_pkey",
       "schema": "public",
@@ -17539,9 +17441,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "iam_account_pkey",
       "schema": "public",
@@ -17549,9 +17449,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "iam_bounded_context_pkey",
       "schema": "public",
@@ -17559,9 +17457,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "iam_permission_pkey",
       "schema": "public",
@@ -17569,9 +17465,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "iam_role_pkey",
       "schema": "public",
@@ -17579,9 +17473,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "iam_tag_pkey",
       "schema": "public",
@@ -17589,9 +17481,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "iam_tenant_pkey",
       "schema": "public",
@@ -17599,9 +17489,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "iam_user_pkey",
       "schema": "public",
@@ -17609,9 +17497,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "lacrem_shipment_pkey",
       "schema": "public",
@@ -17619,9 +17505,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "o_auth_access_token_pkey",
       "schema": "public",
@@ -17629,9 +17513,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "o_auth_application_pkey",
       "schema": "public",
@@ -17639,9 +17521,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "o_auth_authorization_code_pkey",
       "schema": "public",
@@ -17649,9 +17529,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "o_auth_client_pkey",
       "schema": "public",
@@ -17659,9 +17537,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "o_auth_credential_pkey",
       "schema": "public",
@@ -17669,9 +17545,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "o_auth_refresh_token_pkey",
       "schema": "public",
@@ -17679,9 +17553,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "o_auth_scope_pkey",
       "schema": "public",
@@ -17689,9 +17561,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "partner_partner_replica_pkey",
       "schema": "public",
@@ -17699,9 +17569,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "production_planning_equipment_format_pkey",
       "schema": "public",
@@ -17709,9 +17577,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "production_planning_equipment_pkey",
       "schema": "public",
@@ -17719,9 +17585,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "production_planning_issue_type_pkey",
       "schema": "public",
@@ -17729,9 +17593,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "production_planning_process_pkey",
       "schema": "public",
@@ -17739,9 +17601,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "production_planning_product_pkey",
       "schema": "public",
@@ -17749,9 +17609,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "production_planning_production_center_pkey",
       "schema": "public",
@@ -17759,9 +17617,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "production_planning_production_order_header_pkey",
       "schema": "public",
@@ -17769,9 +17625,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "production_planning_production_order_position_event_pkey",
       "schema": "public",
@@ -17779,9 +17633,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "production_planning_production_order_position_pkey",
       "schema": "public",
@@ -17789,9 +17641,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "production_planning_room_pkey",
       "schema": "public",
@@ -17799,9 +17649,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "reporting_report_category_pkey",
       "schema": "public",
@@ -17809,9 +17657,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "reporting_report_pkey",
       "schema": "public",
@@ -17819,9 +17665,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "sap_integration_sap_event_log_pkey",
       "schema": "public",
@@ -17829,9 +17673,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "sap_integration_sap_sync_error_pkey",
       "schema": "public",
@@ -17839,9 +17681,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "sap_integration_sap_sync_state_pkey",
       "schema": "public",
@@ -17849,9 +17689,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "tools_custom_field_definition_pkey",
       "schema": "public",
@@ -17859,9 +17697,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "tools_custom_field_entity_pkey",
       "schema": "public",
@@ -17869,9 +17705,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "tools_custom_field_group_pkey",
       "schema": "public",
@@ -17879,9 +17713,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "tools_custom_field_option_pkey",
       "schema": "public",
@@ -17889,9 +17721,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "tools_key_value_pkey",
       "schema": "public",
@@ -17899,9 +17729,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "tools_migration_pkey",
       "schema": "public",
@@ -17909,9 +17737,7 @@
       "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "name": "tools_procedure_pkey",
       "schema": "public",

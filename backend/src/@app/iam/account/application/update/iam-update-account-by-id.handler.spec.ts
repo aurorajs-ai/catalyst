@@ -8,8 +8,8 @@ import { IamGetRolesService } from '@app/iam/role';
 import { IamPermissions } from '@app/iam/shared';
 import { IamGetTenantsService } from '@app/iam/tenant';
 import { IamUpdateUserByIdService } from '@app/iam/user';
-import { IAM_CLIENT_READER } from '@bridges/iam/client';
 import { mapToAuthenticatedAccount } from '@bridges/iam/account/adapters/iam-account-loader.adapter';
+import { IAM_CLIENT_READER } from '@bridges/iam/client';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { IamUpdateAccountByIdHandler } from './iam-update-account-by-id.handler';
@@ -417,7 +417,9 @@ describe('IamUpdateAccountByIdHandler', () => {
     // Step 1 — widen the STORED flag with an empty tenantIds, which the guard trivially allows
     // (Arr.contained([], anything) is vacuously true) and persists no tenants at all.
     const afterStep1 = buildExisting({ hasAddChildTenants: true, tenants: [], dTenants: [] });
-    findByIdService.main.mockResolvedValueOnce(buildExisting({ hasAddChildTenants: false, tenants: [], dTenants: [] }));
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({ hasAddChildTenants: false, tenants: [], dTenants: [] }),
+    );
     findByIdService.main.mockResolvedValueOnce(afterStep1); // final re-fetch inside step 1
 
     // Caller holds hasAddChildTenants itself — otherwise the hasAddChildTenants-widening guard
@@ -463,9 +465,7 @@ describe('IamUpdateAccountByIdHandler', () => {
     // through, stripping the target account's whole membership.
     const caller = buildCaller({ dPermissions: { all: ['p1'] }, dTenants: [] });
 
-    await expect(
-      handler.main(buildPayload({ tenantIds: [] }), caller),
-    ).rejects.toMatchObject({
+    await expect(handler.main(buildPayload({ tenantIds: [] }), caller)).rejects.toMatchObject({
       response: { statusCode: 401, translation: 'iam.error.insufficientTenantScope' },
     });
     expect(updateByIdService.main).not.toHaveBeenCalled();
