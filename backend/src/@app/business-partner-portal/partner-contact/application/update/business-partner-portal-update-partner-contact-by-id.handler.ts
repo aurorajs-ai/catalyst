@@ -88,10 +88,18 @@ export class BusinessPartnerPortalUpdatePartnerContactByIdHandler {
       };
       const txOptions = txMeta.repositoryOptions ?? {};
 
-      // 1. D7 — reject a conflicting principal BEFORE any write.
+      // 1. D7 — reject a conflicting principal BEFORE any write. Resolve the
+      //    EFFECTIVE target partner (the payload's businessPartnerId when the
+      //    contact is being moved, otherwise the stored one) and the EFFECTIVE
+      //    isPrincipal (the payload's value when present, otherwise the stored
+      //    one) — checking against the partner being LEFT, or skipping the
+      //    check because the payload omitted isPrincipal on an
+      //    already-principal contact, both let BR-BPP-004 break on a move.
+      const effectiveBusinessPartnerId = payload.businessPartnerId ?? partnerContact.businessPartnerId;
+      const effectiveIsPrincipal = payload.isPrincipal ?? partnerContact.isPrincipal;
       await this.provisioning.assertPrincipalUniqueness(
-        partnerContact.businessPartnerId,
-        payload.isPrincipal,
+        effectiveBusinessPartnerId,
+        effectiveIsPrincipal,
         payload.id,
         txOptions,
       );
