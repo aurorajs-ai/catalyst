@@ -3,10 +3,10 @@ id: T-97
 title: >-
   Acotar en el tiempo las llamadas externas del despachador para que un cuelgue
   de red no retenga el candado
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-15 20:15'
-updated_date: '2026-09-15 21:17'
+updated_date: '2026-09-15 21:44'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -63,6 +63,17 @@ Anadir un limite de tiempo a toda llamada externa sincrona de dispatch.ts (git, 
 Implementacion: EXTERNAL_CALL_TIMEOUT_MS (60s, exportado) bounda cada execFileSync de git/gh/backlog/osascript/npx tsx en dispatch.ts; el runIn por defecto de buildCloseRunners cae a ese mismo bound cuando el call site no pasa timeout propio (el reviewer sigue con su reviewerTimeoutMs explicito). MECHANICAL_CHECK_TIMEOUT_MS (8 min, privado) bounda solo spawnCapture, que ejecuta prettier, el lint de barrels y el Test command declarado del cierre, quedando por debajo del LOCK_TTL_MS de 10 min. RealGitDeps.timeoutMs y el nuevo makeGhRunner(timeoutMs) son los puntos de inyeccion que los tests usan para un bound corto. AC2: branchExists e isPrMerged ya devolvian false ante cualquier fallo; un timeout ahora entra por esa misma rama, sin decision destructiva nueva. Deliberadamente sin bound: provisionSlot/provisionCliDependencies (pnpm install), que corren antes de que exista el candado por tarea, bajo el candado single-flight (basado en PID vivo, no en TTL) — motivo documentado en el README.
 
 Evidencia de test: pnpm test:backlog (comando declarado) en verde dos veces seguidas, 1441/1441, 0 fallos. Las dos suites nuevas 'realGit - a hanging git call is bounded, not blocked forever (T-97)' y 'realGh - a hanging gh call is bounded, not blocked forever (T-97)' pasan en ~400ms y ~200ms respectivamente contra un binario falso que hace sleep 8 en PATH, con timeoutMs=200 inyectado; y 'EXTERNAL_CALL_TIMEOUT_MS is a real, positive, well-under-the-lock-TTL bound' pasa. El binario falso del test se corrigio de 'sleep 999999' a 'sleep 8' (guia del bloqueo previo), para que el rojo (sin el fix) falle en segundos por el assert de elapsed<5000ms en vez de colgarse para siempre. AC4: seccion 'External call timeout (T-97)' anadida a scripts/backlog/README.md, junto al parrafo del TTL del candado, mas una nota en 'Process model' paso 4 explicando por que el heartbeat solo sigue latiendo durante el cierre si cada llamada esta acotada.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** reintento
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: respuesta a Blocked
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-97/intento-2
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -91,5 +102,10 @@ Respuesta al bloqueo: el worker no murió. Su test en rojo pone en el PATH un gi
 created: 2026-09-15 21:17
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/219
+---
+
+created: 2026-09-15 21:44
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
