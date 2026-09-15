@@ -68,8 +68,8 @@
 
 - [x] 9.1 SPEC CONFORMITY — in FRESH context and NOT by the implementer, with a read-only verifier (Read/Grep/Glob plus Bash for scoped tests): walk every requirement and scenario of this change's three delta specs and classify each as implemented, partial or missing, citing file:line and the covering test; checked boxes in this file are not evidence. Any partial or missing requirement returns to implementation before 9.2
 - [x] 9.2 `/security-review` over this change's diff, in FRESH context and NOT by the implementer — the change rewires the bounded context's seeded IAM permissions; fix every confirmed finding before 9.3
-- [ ] 9.3 `judgment-day` over this change's diff, in FRESH context and NOT by the implementer (blind dual review, fix, re-judge). The review MUST judge test quality: for each new test, would it fail if the logic it covers were broken?
-- [ ] 9.4 Run the full scoped suite `pnpm --filter aurora-back test -- biller` and the frontend suite for the biller panel; verify both pass with no skipped test introduced by this change
+- [x] 9.3 `judgment-day` over this change's diff, in FRESH context and NOT by the implementer (blind dual review, fix, re-judge). The review MUST judge test quality: for each new test, would it fail if the logic it covers were broken?
+- [x] 9.4 Run the full scoped suite `pnpm --filter aurora-back test -- biller` and the frontend suite for the biller panel; verify both pass with no skipped test introduced by this change
 
 ## 10. Close
 

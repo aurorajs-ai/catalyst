@@ -179,6 +179,62 @@ describe('BillerCancelBillingRunBillingRunHandler', () => {
     expect(deleteInvoicesService.main).not.toHaveBeenCalled();
   });
 
+  it('returns a charge with no run reference to pending through the customer and period scope', async () => {
+    // Covers "A charge billed before the reference existed still returns to pending": the run's
+    // own invoices' customers, windowed by the run's period, is the model used before the column
+    // existed. Mutation this catches: dropping this second scope leaves those charges billed
+    // forever, since the customer job never re-selects a charge whose billedAt is already set.
+    await buildHandler().main({ runId: 'run-1' });
+
+    expect(updateChargesService.main).toHaveBeenCalledWith(
+      { billedAt: null, billedByBillingRunId: null },
+      {
+        where: {
+          and: [
+            { billedByBillingRunId: { isNull: true } },
+            { customerId: { in: ['customer-1', 'customer-2'] } },
+            { chargedAt: { between: ['2026-07-01T00:00:00.000Z', '2026-07-31T23:59:59.999Z'] } },
+          ],
+        },
+      },
+      undefined,
+      expect.anything(),
+    );
+  });
+
+  it("never reaches, through the historical scope, a charge that carries ANOTHER run's own reference", async () => {
+    // Covers "The historical scope never reaches a charge another run billed": the scope requires
+    // `billedByBillingRunId: { isNull: true }`, which by construction excludes any charge that
+    // names a run — this run's own or another's. Mutation this catches: widening the historical
+    // scope to every charge in the customer/period window regardless of reference, which would
+    // reopen a charge an EARLIER run already billed and still stands behind an invoice.
+    await buildHandler().main({ runId: 'run-1' });
+
+    const historicalCall = updateChargesService.main.mock.calls.find(([, criteria]) => {
+      const clauses = (criteria as { where: { and?: unknown[] } }).where.and;
+      return clauses?.some((clause) => JSON.stringify(clause).includes('isNull'));
+    });
+
+    expect(historicalCall).toBeDefined();
+    const clauses = (historicalCall![1] as { where: { and: Array<Record<string, unknown>> } }).where
+      .and;
+    expect(clauses).toContainEqual({ billedByBillingRunId: { isNull: true } });
+  });
+
+  it('does not run the historical scope when the run produced no invoices to derive a customer set from', async () => {
+    getInvoicesService.main.mockResolvedValue([]);
+
+    await buildHandler().main({ runId: 'run-1' });
+
+    expect(updateChargesService.main).toHaveBeenCalledTimes(1);
+    expect(updateChargesService.main).toHaveBeenCalledWith(
+      { billedAt: null, billedByBillingRunId: null },
+      { where: { billedByBillingRunId: { eq: 'run-1' } } },
+      undefined,
+      expect.anything(),
+    );
+  });
+
   it('rolls back the whole transaction when a step fails part way through', async () => {
     // Mutation this catches: catching the error and completing anyway — design D8 requires "all
     // or nothing"; a partial deletion is worse than no deletion.

@@ -12,6 +12,7 @@ import { BillerDeleteRemittancesService } from '@app/biller/remittance';
 import { DRIZZLE_CONNECTION, HandlerMeta } from '@aurorajs.dev/core-back';
 import { ConflictException, Inject, Injectable } from '@nestjs/common';
 
+import { billerDerivePeriodBounds } from '../../shared/functions/biller-derive-period-bounds.function';
 import { BillerCancelBillingRunPayload } from './biller-cancel-billing-run.types';
 
 interface BillerBillingRunTransactionalConnection {
@@ -36,12 +37,19 @@ const CANCELLABLE_STATES = [
  * the period-registry's old `delete … where period = run.period`, which released every cycle's
  * reservation for that month at once.
  *
- * The charges revert is scoped the same way: by `billedByBillingRunId`, the reference each
- * customer job stamps alongside `billedAt` (see `biller-customer-worker.ts`) — never by the
- * customer set on this run's own invoices intersected with the period window. A customer can move
- * to another cycle between two runs of the same period; scoping by customer + window would then
- * also reopen charges an EARLIER run billed, even though that run's invoice still stands. Only a
- * charge carrying THIS run's own id is ever touched.
+ * The charges revert has TWO scopes, because the reference this handler now relies on
+ * (`billedByBillingRunId`, stamped by the customer job alongside `billedAt` — see
+ * `biller-customer-worker.ts`) does not exist on charges billed before the column did:
+ *
+ * 1. By reference: every charge carrying THIS run's own id. Exact, and it is what every charge
+ *    billed from now on carries. A charge that names ANOTHER run is never touched by this scope,
+ *    because the filter is an equality on this run's own id.
+ * 2. By customer and period, for charges with NO reference at all: the customers of this run's own
+ *    invoices, windowed by the run's period. This is the model the handler used before the column
+ *    existed, and it is scoped to `billedByBillingRunId IS NULL` so it can never reach a charge
+ *    that names ANOTHER run — a customer can move to another cycle between two runs of the same
+ *    period, and an earlier run's referenced charges must stay billed behind its own standing
+ *    invoice.
  */
 @Injectable()
 export class BillerCancelBillingRunBillingRunHandler {
@@ -99,19 +107,43 @@ export class BillerCancelBillingRunBillingRunHandler {
 
       // No direct FK from charge to run/invoice (avoidConstraint convention), so the revert scopes
       // by `billedByBillingRunId` — the reference each customer job stamps alongside `billedAt`
-      // (see `biller-customer-worker.ts`), never by the customer set on this run's own invoices
-      // intersected with the period window. A customer can move to another cycle between two
-      // runs of the same period: scoping by customer + window would then also reopen charges an
-      // EARLIER run billed for that same customer, even though that run's invoice still stands.
-      // Scoping by the run's own id touches only the charges THIS run itself billed. Unconditional
-      // on `invoices.length`: the scope is the run id, not the run's own invoices, so a run with
-      // no invoices left to delete can still hold charges that must be reverted.
+      // (see `biller-customer-worker.ts`). Unconditional on `invoices.length`: the scope is the
+      // run id, not the run's own invoices, so a run with no invoices left to delete can still
+      // hold charges that must be reverted.
       await this.updateChargesService.main(
         { billedAt: null, billedByBillingRunId: null },
         { where: { billedByBillingRunId: { eq: payload.runId } } },
         undefined,
         txMeta,
       );
+
+      // Historical scope: charges billed before `billedByBillingRunId` existed carry no reference
+      // at all, so they are resolved by the customer and period scope the model used back then —
+      // the customers of THIS run's own invoices, windowed by the run's period. Requires
+      // `invoices.length > 0` (no invoices means no customer set to derive the scope from) and
+      // `isNull: true` on the reference, which is what keeps this scope from ever reaching a
+      // charge another run already stamped its own id onto.
+      if (invoices.length > 0) {
+        const customerIds = [
+          ...new Set(invoices.map((invoice: { customerId: string }) => invoice.customerId)),
+        ];
+        const { periodStartInstant, periodEndInstant } = billerDerivePeriodBounds(run.period);
+
+        await this.updateChargesService.main(
+          { billedAt: null, billedByBillingRunId: null },
+          {
+            where: {
+              and: [
+                { billedByBillingRunId: { isNull: true } },
+                { customerId: { in: customerIds } },
+                { chargedAt: { between: [periodStartInstant, periodEndInstant] } },
+              ],
+            },
+          },
+          undefined,
+          txMeta,
+        );
+      }
 
       await this.updateRunService.main(
         {
