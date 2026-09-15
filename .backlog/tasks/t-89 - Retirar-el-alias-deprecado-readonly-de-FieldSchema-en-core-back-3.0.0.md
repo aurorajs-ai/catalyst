@@ -1,10 +1,10 @@
 ---
 id: T-89
 title: Retirar el alias deprecado readonly de FieldSchema en core-back 3.0.0
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-15 05:56'
-updated_date: '2026-09-15 10:54'
+updated_date: '2026-09-15 11:04'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -99,5 +99,10 @@ Bloqueado: la tarea declara ".claude/skills/catalyst-schema/types-reference.md",
 created: 2026-09-15 10:01
 ---
 Respuesta: se aborda de forma SUPERVISADA, en sesion interactiva. No se despacha, asi que la guarda 1c no vuelve a aplicar. La entrada .claude/skills/catalyst-schema/types-reference.md se queda en Files to touch: porque describe con exactitud el trabajo real; la nota ATENCION de la descripcion ya impide volver a encolarla.
+---
+
+created: 2026-09-15 11:04
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
