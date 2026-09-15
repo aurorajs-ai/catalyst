@@ -26,14 +26,29 @@ export const iamResolveAccountTenants = (
   const resolved = new Set<string>(tenantIds);
 
   if (hasAddChildTenants) {
+    // Index once so the walk below never rescans the full row list per queue entry — see
+    // the module doc: the visited set (`resolved`) still stops cycles and self-parents.
+    const childIdsByParentId = new Map<string, string[]>();
+    for (const tenant of tenants) {
+      if (tenant.parentId == null) continue;
+      const siblings = childIdsByParentId.get(tenant.parentId);
+      if (siblings) {
+        siblings.push(tenant.id);
+      } else {
+        childIdsByParentId.set(tenant.parentId, [tenant.id]);
+      }
+    }
+
     for (const tenantId of tenantIds) {
       const queue: string[] = [tenantId];
-      while (queue.length > 0) {
-        const currentId = queue.shift() as string;
-        for (const tenant of tenants) {
-          if (tenant.parentId === currentId && !resolved.has(tenant.id)) {
-            resolved.add(tenant.id);
-            queue.push(tenant.id);
+      let readIndex = 0;
+      while (readIndex < queue.length) {
+        const currentId = queue[readIndex];
+        readIndex += 1;
+        for (const childId of childIdsByParentId.get(currentId) ?? []) {
+          if (!resolved.has(childId)) {
+            resolved.add(childId);
+            queue.push(childId);
           }
         }
       }
