@@ -119,21 +119,14 @@ export class IamCreateAccountHandler {
     const computedApplicationCodes = clientPortResult.applicationCodes;
     // #endregion
 
-    // #region permission escalation check
-    const callerPermissions = (currentAccount?.dPermissions as { all?: string[] })?.all ?? [];
-    if (
-      !callerPermissions.includes(IamPermissions.SUDO) &&
-      !Arr.contained(computedPermissions.all, callerPermissions)
-    ) {
-      throw new ConflictException({
-        statusCode: 401,
-        message: 'Insufficient permissions to create account with these roles',
-        translation: 'iam.error.insufficientPermissions',
-      });
-    }
-    // #endregion
-
     // #region expand child tenants
+    // `incomingTenantIds` are the DIRECT tenants — what gets written to the tenantAccount
+    // pivot. `resolvedTenantIds` is the (possibly wider) set the loader's own dTenants refresh
+    // would compute from that pivot — see iam-account-loader.adapter.ts, which reads
+    // `account.tenants` (the pivot) as the direct set and expands from there. Persisting the
+    // expanded set into the pivot itself would make every descendant look like a direct
+    // membership: turning hasAddChildTenants off would never shrink it back, and a tenant moved
+    // to another branch later would never be removed.
     const incomingTenantIds = (payload.tenantIds ?? []).filter((id): id is string => Boolean(id));
     const tenants =
       payload.hasAddChildTenants && incomingTenantIds.length > 0
@@ -146,6 +139,35 @@ export class IamCreateAccountHandler {
     );
     // #endregion
 
+    // #region escalation checks (role + tenant scope)
+    const callerPermissions = (currentAccount?.dPermissions as { all?: string[] })?.all ?? [];
+    if (
+      !callerPermissions.includes(IamPermissions.SUDO) &&
+      !Arr.contained(computedPermissions.all, callerPermissions)
+    ) {
+      throw new ConflictException({
+        statusCode: 401,
+        message: 'Insufficient permissions to create account with these roles',
+        translation: 'iam.error.insufficientPermissions',
+      });
+    }
+
+    // Compared against the RESOLVED (expanded) set, not the raw incoming ids: hasAddChildTenants
+    // lets a caller reach descendants of a tenant they hold without naming them, so the check
+    // must see the same expanded scope the account is about to receive.
+    const callerTenants = (currentAccount?.dTenants as string[]) ?? [];
+    if (
+      !callerPermissions.includes(IamPermissions.SUDO) &&
+      !Arr.contained(resolvedTenantIds, callerTenants)
+    ) {
+      throw new ConflictException({
+        statusCode: 401,
+        message: 'Insufficient permissions to create account with these tenants',
+        translation: 'iam.error.insufficientTenantScope',
+      });
+    }
+    // #endregion
+
     // #region create account
     // dApplicationCodes / dPermissions / dTenants are derived OUTPUT columns, readonly in the
     // field schema — a client-supplied value is rejected by @ApplySchema before main() runs.
@@ -156,7 +178,7 @@ export class IamCreateAccountHandler {
     const operationId = uuid();
     const enrichedPayload: IamCreateAccountPayload = {
       ...payload,
-      tenantIds: resolvedTenantIds,
+      tenantIds: incomingTenantIds,
       dApplicationCodes: computedApplicationCodes,
       dPermissions: computedPermissions,
       dTenants: resolvedTenantIds,

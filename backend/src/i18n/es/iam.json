@@ -13,9 +13,11 @@
         "uniqueUsername": "El nombre de usuario {username} ya está en uso",
         "uniqueCode": "El código {code} ya está en uso",
         "insufficientPermissions": "No tiene permisos suficientes para asignar estos roles",
+        "insufficientTenantScope": "No tiene permisos suficientes para asignar estos tenants",
         "userBlockRequired": "El bloque de usuario es obligatorio para cuentas de tipo USER",
         "typeImmutable": "El tipo de la cuenta no se puede modificar una vez creada (actual: {type})",
         "typeImmutableBulk": "El tipo de la cuenta no se puede modificar una vez creada (cuenta afectada: {id}, tipo actual: {type})",
-        "typeImmutableBulkUnidentified": "El tipo de la cuenta no se puede modificar una vez creada para al menos una de las cuentas seleccionadas"
+        "typeImmutableBulkUnidentified": "El tipo de la cuenta no se puede modificar una vez creada para al menos una de las cuentas seleccionadas",
+        "hasAddChildTenantsBulkNotAllowed": "hasAddChildTenants no se puede modificar mediante una actualización masiva — actualice la cuenta de forma individual"
     }
 }

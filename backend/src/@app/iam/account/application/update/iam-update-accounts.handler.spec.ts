@@ -279,4 +279,20 @@ describe('IamUpdateAccountsHandler', () => {
     );
     expect(updateService.main).not.toHaveBeenCalled();
   });
+
+  // A bulk update has no per-account "existing" row to recompute dTenants against (unlike
+  // create/update-by-id, which read one account and expand its tenant tree). Letting
+  // hasAddChildTenants through here would flip the flag on every matched account with no
+  // recompute at all — reject it outright instead.
+  it('rejects a bulk update that carries hasAddChildTenants', async () => {
+    const payload = {
+      ...buildPayload(),
+      hasAddChildTenants: true,
+    } as IamUpdateAccountsInput;
+
+    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toMatchObject({
+      response: { translation: 'iam.error.hasAddChildTenantsBulkNotAllowed' },
+    });
+    expect(updateService.main).not.toHaveBeenCalled();
+  });
 });
