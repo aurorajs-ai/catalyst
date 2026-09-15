@@ -1,6 +1,6 @@
 ## RENAMED Requirements
 
-- FROM: `### Requirement: El contrato `readonly` queda documentado en TYPE-HANDLERS.md`
+- FROM: `### Requirement: El contrato `readOnly` queda documentado en TYPE-HANDLERS.md`
 - TO: `### Requirement: The readOnly and createOnly contracts, and the scope of the createOnly guarantee, are documented in TYPE-HANDLERS.md`
 
 ## ADDED Requirements
@@ -120,18 +120,11 @@ update operation, so a frozen key is set through a create and never through the 
 SHALL state that this is not a new restriction, because the upsert handler's payload type is the
 update-by-id input, which already omits every `createOnly` property.
 
-The section SHALL document the COMPATIBILITY WINDOW of the deprecated `readonly?` alias: that it is
-still accepted with identical effect, that the effective value is the canonical spelling and, in its
-absence, the alias, that its use emits a per-field deduplicated warning, and in which MAJOR of the
-package it stops being accepted. It SHALL explain why the alias exists: a project that upgrades the
-package without regenerating keeps the old spelling in its `*.field-schema.ts`, and reading only the
-canonical one would switch off its write guard with no error.
-
 The section SHALL warn explicitly that decorating a SERVICE with `@ApplySchema` or `@Sanitize` would
 turn every internal cascade into a `400`, and SHALL make clear that neither flag masks the value
 (that is `secret` / `password`) and that neither introduces payload whitelisting.
 
-#### Scenario: Onboarding developer finds the readonly contract in docs
+#### Scenario: Onboarding developer finds the readOnly contract in docs
 
 - **WHEN** a developer opens `TYPE-HANDLERS.md` looking for what `readOnly` does in a `FieldSchema`
 - **THEN** they find the dedicated section with the entry shape, the error it produces, and the two
@@ -155,13 +148,6 @@ turn every internal cascade into a `400`, and SHALL make clear that neither flag
 - **WHEN** a developer reads the scope statement and asks how a frozen key is ever populated
 - **THEN** they find, in the same section, that the upsert handler declares the update operation, that
   a frozen key is therefore set through a create, and that the upsert input type already omitted it
-
-#### Scenario: The deprecation window is findable without reading a changelog
-
-- **WHEN** a developer finds `readonly: true` in an existing `*.field-schema.ts` and looks up whether
-  it is still valid
-- **THEN** they find in `TYPE-HANDLERS.md` that it is still accepted, which spelling is canonical, and
-  in which MAJOR it stops being accepted
 
 ### Requirement: Documentation updated in TYPE-HANDLERS.md
 
