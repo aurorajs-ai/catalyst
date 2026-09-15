@@ -4,7 +4,7 @@ title: El worker headless pierde el trabajo que deja en segundo plano
 status: In Progress
 assignee: []
 created_date: '2026-09-15 20:05'
-updated_date: '2026-09-15 20:29'
+updated_date: '2026-09-15 20:34'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -37,10 +37,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Queda escrita la medición de qué mecanismo mantiene vivo o impide el trabajo en segundo plano en una sesión headless
-- [ ] #2 Un worker que lanza un agente en segundo plano no pierde su resultado cuando termina el turno
-- [ ] #3 Un worker que lanza un comando Bash en segundo plano no pierde su resultado cuando termina el turno
-- [ ] #4 Un test de launch fija el mecanismo elegido en los dos carriles
+- [x] #1 Queda escrita la medición de qué mecanismo mantiene vivo o impide el trabajo en segundo plano en una sesión headless
+- [x] #2 Un worker que lanza un agente en segundo plano no pierde su resultado cuando termina el turno
+- [x] #3 Un worker que lanza un comando Bash en segundo plano no pierde su resultado cuando termina el turno
+- [x] #4 Un test de launch fija el mecanismo elegido en los dos carriles
 <!-- AC:END -->
 
 ## Definition of Done
@@ -67,4 +67,10 @@ Otros mecanismos: la variable no aparece en la referencia pública de variables 
 Límite que queda: cada Bash corre síncrono, acotado por BASH_DEFAULT_TIMEOUT_MS (2 min sin timeout explícito) y BASH_MAX_TIMEOUT_MS (10 min). No se midió si dos Agent lanzados en el mismo mensaje corren en paralelo con la variable puesta.
 
 Decisión: la variable vive en launch.ts (HEADLESS_FORCED_ENV), aplicada después del env del carril, porque es una propiedad del modo -p y no del carril; un fichero de carril podría olvidarla o anularla.
+
+Evidencia de los criterios (commit 551318adf en task/T-95).
+AC1: la medición completa está en la nota anterior; el resumen y la señal para volver a medir están en scripts/backlog/README.md (Load-bearing invariants y Known gotchas) y en el JSDoc de HEADLESS_FORCED_ENV en scripts/backlog/launch.ts.
+AC2 y AC3: launch.ts aplica CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 en los dos carriles, después del env del carril. Con la variable, la medición muestra un Agent síncrono (is_backgrounded false) y un Bash sin run_in_background; los dos escriben su marcador.
+AC4: launch.test.ts compara el env exacto de los dos carriles y tiene un test por carril donde el env del carril pone la variable a 0 y el resultado sigue en 1. Mutaciones comprobadas: quitar la constante hace fallar 4 tests; aplicarla antes del env del carril hace fallar los 2 de precedencia.
+Tests: pnpm test:backlog, 1440 pass, 0 fail. Revisión en contexto limpio: 4 hallazgos corregidos (afirmación no medida sobre agentes en paralelo, redacción del caso Agent, nombre del evento en el README, líneas de más de 100 caracteres).
 <!-- SECTION:NOTES:END -->
