@@ -1,10 +1,10 @@
 ---
 id: T-98
 title: Unificar facturas y líneas en un solo apartado con detalle de solo lectura
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-15 21:42'
-updated_date: '2026-09-15 22:38'
+updated_date: '2026-09-15 22:47'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -56,3 +56,21 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Unificar factura+líneas en biller (frontend, path:direct, TDD activo).
+
+1) biller.navigation.ts: quitar la entrada InvoiceLines (líneas ~61-74) y ampliar el bloque #region AI customizations de cabecera con el mismo estilo usado para BillingRunStages/BillingRunErrors (T-85): explicar retirada, ruta accesible por URL, gotcha de catalyst generate.
+2) invoice.graphql.ts: añadir bloque lines{...} al fragment billerInvoiceFields (concept, device.code, deviceCount, quantity, netAmount, taxRate, grossAmount, sourceRef, sort).
+3) invoice.resolvers.ts: pasar constraint:{relations:{lines:true}} a queryFindById (igual que purchase-invoice-header.resolvers.ts).
+4) Nuevo componente presentacional invoice-lines.component.ts (features/) de solo lectura: lines=input.required, tabla nativa con data-testid por fila, sin form ni mutación (patrón billing-run-errors.component.ts).
+5) invoice-detail.component.ts: quitar <au-invoice-form> y el botón de guardar; mostrar cabecera de solo lectura + <au-invoice-lines> con las líneas ya cargadas (shell.initial()?.lines); quitar distinción de modo create/edit del breadcrumb.
+6) invoice-list.component.ts: quitar el botón New; invoice-list-actions-cell.component.ts: quitar la acción Editar (dejar Borrar si ya existe, no la añade la tarea).
+7) biller.routes.ts: eliminar la ruta invoice/new (ya no hay creación desde UI); mantener el segmento edit/:id como única vía de detalle (decisión deliberada de no renombrar la URL: sin AC que lo exija y T-99 depende de este detalle).
+8) i18n es.json/en.json de biller: nuevas claves para la sección de líneas y el subtítulo de solo lectura (reutilizar invoice.Lines ya existente).
+9) Test (TDD, comando declarado: pnpm --filter aurora-front test): spec del componente de líneas y/o del detalle verificando que pinta las líneas y no expone ningún control editable (patrón billing-run-errors.component.spec.ts).
+
+Gate de calidad: Medium + path directo → /code-review en contexto fresco con verdicto dual (defectos + checklist de conformidad contra la descripción original de T-98).
+<!-- SECTION:PLAN:END -->
