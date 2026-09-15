@@ -19,7 +19,7 @@ export class OAuthUpdateAuthorizationCodeByIdHandler {
   ) {}
 
   @EmitEvent('oAuth.authorizationCode.updated')
-  @ApplySchema(OAuthAuthorizationCodeFieldSchema)
+  @ApplySchema({ schema: OAuthAuthorizationCodeFieldSchema, operation: 'update' })
   async main(
     payload: OAuthUpdateAuthorizationCodeByIdInput,
     constraint?: QueryStatement,

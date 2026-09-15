@@ -19,7 +19,7 @@ export class OAuthUpdateScopeByIdHandler {
   ) {}
 
   @EmitEvent('oAuth.scope.updated')
-  @ApplySchema(OAuthScopeFieldSchema)
+  @ApplySchema({ schema: OAuthScopeFieldSchema, operation: 'update' })
   async main(
     payload: OAuthUpdateScopeByIdInput,
     constraint?: QueryStatement,

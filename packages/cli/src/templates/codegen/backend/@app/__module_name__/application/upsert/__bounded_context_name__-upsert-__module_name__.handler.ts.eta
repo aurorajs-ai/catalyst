@@ -48,7 +48,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= i
   ) {}
 
   @EmitEvent('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.upserted')
-  @ApplySchema(<%= it.schema.aggregateName %>FieldSchema)
+  @ApplySchema({ schema: <%= it.schema.aggregateName %>FieldSchema, operation: 'update' })
   async main(
     payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput,
     <% if (it.schema.hasTenant) { -%>

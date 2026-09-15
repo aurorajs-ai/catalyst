@@ -135,6 +135,7 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
     obj.boundedContextName as string,
     obj.moduleName as string,
     obj.excludedOperations,
+    obj.i18nStrategy as 'embedded' | 'table' | undefined,
     yamlPath,
   );
 }
@@ -205,6 +206,30 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
  *   name (with no `createOnly` filter) out of that same payload type, so the
  *   emitted TypeScript fails to compile (`TS2339`). The remedy is unchanged:
  *   drop one of the two flags.
+ * - a property declaring BOTH `isI18n: true` and `readOnly: true` fails the
+ *   load naming the aggregate and the property, but ONLY when the owning
+ *   module's `i18nStrategy` is the default/explicit `'embedded'` — UNLIKE
+ *   the `createOnly` rule above, this one is conditional. Under `'embedded'`
+ *   the failure mode is the same silent-400 shape as `isI18n`+`createOnly`:
+ *   `isAllowProperty`'s `isI18n` branch returns before it ever reaches the
+ *   `readOnly` gate, so the key stays in the update contract while
+ *   `makeScalarEntry` still emits `readOnly: true` on the field-schema entry
+ *   — every edit that includes it is rejected at runtime. Under `'table'`
+ *   this combination is SAFE and loads fine: `readOnly` (unlike `createOnly`)
+ *   has a widening mechanism — `readonly-payload-types.ts`'s
+ *   `getReadonlyProperties` filters only on `isReadOnly`, with no `isI18n`
+ *   exclusion — so under `'table'` the field is correctly dropped from the
+ *   public update-by-id input (`isAllowProperty` falls through to the
+ *   generic `readOnly && !allowReadonly` gate once `i18nStrategy` is
+ *   `'table'`) but is re-added as an OPTIONAL member on the internal
+ *   `<Bc>Update<Mod>ByIdPayload` type the update-by-id SERVICE actually
+ *   destructures against — it compiles clean. MEASURED, not deduced:
+ *   `test/codegen/backend/i18n-readonly-table-typecheck.test.ts` renders the
+ *   real update-by-id-service and payload-types templates for a
+ *   `table`-strategy fixture with this exact combination and typechecks the
+ *   result with `tsc --strict` (zero diagnostics), plus a sensitivity
+ *   control that strips the widened member back out and confirms the same
+ *   render then fails to compile — proving the clean result isn't vacuous.
  *
  * Recurses into a many-to-many property's pivot `aggregateProperties`,
  * carrying the PIVOT's own identity (aggregateName/boundedContextName/
@@ -212,7 +237,16 @@ function validateSchema(obj: Record<string, unknown>, yamlPath: string): void {
  * its `createOnly` + `upsert` check is against its own exclusions, not the
  * owning aggregate's. The `isI18n` + `createOnly` rejection above applies to
  * a pivot's own properties the same way, through this same recursion,
- * unconditionally.
+ * unconditionally. The `isI18n` + `readOnly` rejection ALSO applies
+ * unconditionally to a pivot's own properties — not because the rule itself
+ * is unconditional (it isn't), but because a pivot never carries its own
+ * `i18nStrategy` (`RelationshipPivot` has no such field, and
+ * `buildPivotSchema` never copies one in), so every downstream `?? 'embedded'`
+ * default applies to a pivot's generated module regardless of the OWNING
+ * aggregate's `i18nStrategy`. The recursive call below therefore never
+ * forwards the owning module's `i18nStrategy` into the pivot's own check —
+ * it always validates the pivot as `'embedded'`, matching what the pivot's
+ * own codegen actually does.
  */
 function validateAndNormalizePropertyFlags(
   properties: Record<string, unknown>[] | undefined,
@@ -220,6 +254,7 @@ function validateAndNormalizePropertyFlags(
   boundedContextName: string,
   moduleName: string,
   excludedOperations: unknown,
+  i18nStrategy: 'embedded' | 'table' | undefined,
   yamlPath: string,
 ): void {
   if (!Array.isArray(properties)) return;
@@ -357,6 +392,23 @@ function validateAndNormalizePropertyFlags(
       );
     }
 
+    // `isI18n` + `readOnly` is conditional on `i18nStrategy` (unlike
+    // `createOnly` above) — safe under `'table'` (readOnly-payload widening
+    // re-adds the field), unsafe under the default/explicit `'embedded'`
+    // (isAllowProperty's isI18n branch never reaches the readOnly gate). See
+    // the function's own JSDoc for the measured evidence.
+    if (raw.isI18n && raw.readOnly === true && i18nStrategy !== 'table') {
+      throw new Error(
+        `YAML schema error in "${yamlPath}": aggregate "${aggregateName}" property "${propertyPath}" ` +
+          `declares BOTH "isI18n" and "readOnly" under "i18nStrategy: '${i18nStrategy ?? 'embedded'}'". ` +
+          `"isAllowProperty" (property-mappers.ts) returns early on the "isI18n" branch before it ever ` +
+          `reaches the "readOnly" gate, so the field stays in the update contract while the generated ` +
+          `field-schema entry still marks it "readOnly" — every edit that includes it is rejected at ` +
+          `runtime with a 400. Remedy: drop one of the two flags, or declare "i18nStrategy: 'table'" on ` +
+          `the module — under "table" the readonly-payload widening covers this combination and it loads fine.`,
+      );
+    }
+
     const relationship = raw.relationship as Record<string, unknown> | undefined;
     const pivot = relationship?.pivot as Record<string, unknown> | undefined;
     if (Array.isArray(pivot?.aggregateProperties)) {
@@ -366,6 +418,12 @@ function validateAndNormalizePropertyFlags(
         String(pivot.boundedContextName ?? boundedContextName),
         String(pivot.moduleName ?? moduleName),
         pivot.excludedOperations,
+        // A pivot never carries its own `i18nStrategy` (`RelationshipPivot`
+        // has no such field, and `buildPivotSchema` never copies one in), so
+        // its own generated module always renders under the embedded
+        // default downstream — NOT the owning aggregate's `i18nStrategy`.
+        // Deliberately not forwarding `i18nStrategy` here, unconditionally.
+        undefined,
         yamlPath,
       );
     }
@@ -402,6 +460,13 @@ export function validatePropertyFlags(
   moduleName: string,
   excludedOperations: unknown,
   yamlPath: string,
+  // Optional, default-absent (treated as `'embedded'` by the isI18n+readOnly
+  // rule): the sheets sync's `AuroraSchema` (`src/sheets/domain/types.ts`)
+  // has no `i18nStrategy` field of its own, so its one caller
+  // (`sheet-to-yaml.ts`) has nothing to pass here today — embedded is also
+  // the conservative choice, since it is the strategy every sheets-pulled
+  // module renders under regardless.
+  i18nStrategy?: 'embedded' | 'table',
 ): void {
   if (!Array.isArray(properties)) return;
 
@@ -411,6 +476,7 @@ export function validatePropertyFlags(
     boundedContextName,
     moduleName,
     excludedOperations,
+    i18nStrategy,
     yamlPath,
   );
 }

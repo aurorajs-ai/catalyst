@@ -120,15 +120,16 @@ function isDeclared(file: string, declaredFiles: readonly string[]): boolean {
 }
 
 /**
- * Every file this attempt reaches under the packager's OWN output root — see `MIRROR_OUTPUT_PREFIX`
- * below. Anchored (a prefix, not a substring) so only the real output root matches, and
- * case-INSENSITIVE like every sibling matcher in this module: this repo is developed on a
- * case-insensitive filesystem, where `Packages/CLI/src/Templates/…` names the same file on disk,
- * and a case-sensitive check let that spelling slip past the mirror-first precedence into the soft
- * branch and be merely marked (T-31 round 2).
+ * Every file this attempt reaches under one of the packager's OWN output roots — see
+ * `MIRROR_OUTPUT_PREFIXES` below. Anchored (a prefix, not a substring) so only the real output
+ * roots match, and case-INSENSITIVE like every sibling matcher in this module: this repo is
+ * developed on a case-insensitive filesystem, where `Packages/CLI/src/Templates/…` names the same
+ * file on disk, and a case-sensitive check let that spelling slip past the mirror-first precedence
+ * into the soft branch and be merely marked (T-31 round 2).
  */
 function isMirrorOutput(file: string): boolean {
-  return file.toLowerCase().startsWith(MIRROR_OUTPUT_PREFIX.toLowerCase());
+  const lower = file.toLowerCase();
+  return MIRROR_OUTPUT_PREFIXES.some((prefix) => lower.startsWith(prefix));
 }
 
 /**
@@ -173,9 +174,10 @@ function isMirrorViolation(file: string, workingTreeFiles: ReadonlySet<string> |
 }
 
 /**
- * `pnpm cli:build`'s BUILD output — distinct from `MIRROR_OUTPUT_PREFIX`
- * (`packages/cli/src/templates/`, the packager's committed SOURCE mirror, checked above): this is
- * `packages/cli/dist/templates/`, a gitignored COPY of that same scaffold that `tsc`/`esbuild`
+ * `pnpm cli:build`'s BUILD output — distinct from `MIRROR_OUTPUT_PREFIXES`
+ * (`packages/cli/src/templates/{backend,frontend,monorepo}/`, the packager's committed SOURCE
+ * mirror, checked above): this is `packages/cli/dist/templates/`, a gitignored COPY of that same
+ * scaffold that `tsc`/`esbuild`
  * rewrite on every build. It is read only when a generated project is scaffolded — never executed
  * inside the slot (T-75).
  *
@@ -600,12 +602,24 @@ export function collectLeftoverFiles(input: CollectLeftoverFilesInput): PathClas
  *
  * Measured defect (PR #96, dispatched task T-3): the attempt edited `backend/src/@app/iam/**` and
  * `frontend/src/app/domains/admin/apps/iam/**`, both mirrored roots, and the PR failed that gate.
- * The worker could not fix it — this prefix is refused on both lanes regardless of the T-31 split
- * (`packages/cli/` itself is soft, but its OWN generated mirror never is: `checkScope` checks this
- * prefix first, before either path list) — and no close step regenerated the mirror either, so ANY
- * dispatched task touching a mirrored root could never pass CI on its own. This step closes that.
+ * The worker could not fix it — these prefixes are refused on both lanes regardless of the T-31
+ * split (`packages/cli/` itself is soft, but its OWN generated mirror never is: `checkScope` checks
+ * these prefixes first, before either path list) — and no close step regenerated the mirror either,
+ * so ANY dispatched task touching a mirrored root could never pass CI on its own. This step closes
+ * that.
+ *
+ * Deliberately these THREE directories, not the whole `packages/cli/src/templates/` tree (T-93):
+ * the sibling `packages/cli/src/templates/codegen/` is 944 KB of hand-written `.eta` templates —
+ * the CLI's OWN source, not packager output — and `cli-template-drift-check.yml`'s own drift check
+ * excludes it by name for that same reason. Treating it as mirror output made a legitimate
+ * hand-written `.eta` edit a hard scope violation on every attempt that declared it (T-76
+ * intento-1) even though nothing the packager writes ever lands there.
  */
-const MIRROR_OUTPUT_PREFIX = 'packages/cli/src/templates/';
+const MIRROR_OUTPUT_PREFIXES = [
+  'packages/cli/src/templates/backend/',
+  'packages/cli/src/templates/frontend/',
+  'packages/cli/src/templates/monorepo/',
+] as const;
 
 /**
  * The packager's own output root, subtracted from the mirrored-root list. The drift-check filter
@@ -757,7 +771,9 @@ export function runMirrorRegen(input: RunMirrorRegenInput): MirrorRegenResult {
     return mirrorRegenFailure(`git no se pudo ejecutar tras regenerar el espejo: ${String(error)}`);
   }
 
-  const mirrorFiles = afterRegen.filter((file) => file.startsWith(MIRROR_OUTPUT_PREFIX));
+  const mirrorFiles = afterRegen.filter((file) =>
+    MIRROR_OUTPUT_PREFIXES.some((prefix) => file.startsWith(prefix)),
+  );
   return { ok: true, regenerated: true, mirrorFiles };
 }
 

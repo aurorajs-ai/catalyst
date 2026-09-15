@@ -22,7 +22,10 @@ export class BusinessPartnerPortalUpdateSalesInvoicePositionByIdHandler {
   ) {}
 
   @EmitEvent('businessPartnerPortal.salesInvoicePosition.updated')
-  @ApplySchema(BusinessPartnerPortalSalesInvoicePositionFieldSchema)
+  @ApplySchema({
+    schema: BusinessPartnerPortalSalesInvoicePositionFieldSchema,
+    operation: 'update',
+  })
   async main(
     payload: BusinessPartnerPortalUpdateSalesInvoicePositionByIdInput,
     constraint?: QueryStatement,

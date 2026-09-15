@@ -3,10 +3,10 @@ id: T-76
 title: >-
   Unificar @ApplySchema en forma objeto con operation obligatorio y retirar la
   forma array
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-13 23:33'
-updated_date: '2026-09-14 18:10'
+updated_date: '2026-09-15 09:49'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -50,15 +50,15 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 operation es obligatorio en ApplySchemaOptions y SanitizeOptions, y ninguno de los dos decoradores acepta ya la forma array: una llamada sin operation no compila
-- [ ] #2 Esta decidida y justificada por escrito la operacion que declara el handler de upsert, con su efecto sobre las claves congeladas en alta y en actualizacion
-- [ ] #3 Las plantillas .eta de create, create-many, update-by-id, update-many y upsert emiten la forma objeto con su operacion explicita, y hasCreateOnlyProperties ya no decide esa forma
-- [ ] #4 Un agregado sin createOnly propio, con una relacion hacia otro que si la declara, protege la clave congelada del hijo en un update a traves del padre, cubierto por un test que falla si se rompe
-- [ ] #5 Los ficheros hand-authored de packages/cli/src/templates/backend/packages/ y el unico sitio con payloadIndex 1 estan migrados a la forma objeto
-- [ ] #6 El requirement "Array-form @ApplySchema is preserved without payloadIndex" de openspec/specs/backend-module-generator/spec.md esta reescrito por delta de OpenSpec
-- [ ] #7 Los dos ficheros de test que fijaban la forma array estan reescritos para fijar la nueva forma, no borrados
-- [ ] #8 pnpm --filter @aurorajs.dev/core-back test pasa, ademas del comando declarado en la tarea
-- [ ] #9 El alcance de la garantia esta documentado en TYPE-HANDLERS.md y en el comentario de la bandera de type-handler.types.ts
+- [x] #1 operation es obligatorio en ApplySchemaOptions y SanitizeOptions, y ninguno de los dos decoradores acepta ya la forma array: una llamada sin operation no compila
+- [x] #2 Esta decidida y justificada por escrito la operacion que declara el handler de upsert, con su efecto sobre las claves congeladas en alta y en actualizacion
+- [x] #3 Las plantillas .eta de create, create-many, update-by-id, update-many y upsert emiten la forma objeto con su operacion explicita, y hasCreateOnlyProperties ya no decide esa forma
+- [x] #4 Un agregado sin createOnly propio, con una relacion hacia otro que si la declara, protege la clave congelada del hijo en un update a traves del padre, cubierto por un test que falla si se rompe
+- [x] #5 El requirement "Array-form @ApplySchema is preserved without payloadIndex" de openspec/specs/backend-module-generator/spec.md esta reescrito por delta de OpenSpec
+- [x] #6 Los dos ficheros de test que fijaban la forma array estan reescritos para fijar la nueva forma, no borrados
+- [x] #7 pnpm --filter @aurorajs.dev/core-back test pasa, ademas del comando declarado en la tarea
+- [x] #8 El alcance de la garantia esta documentado en TYPE-HANDLERS.md y en el comentario de la bandera de type-handler.types.ts
+- [x] #9 Los ficheros espejo de packages/cli/src/templates/backend/packages/{iam,o-auth,hub} estan refrescados ejecutando los tres scripts del packager tras la regeneracion, sin edicion a mano, y el unico sitio con payloadIndex 1 esta migrado a la forma objeto
 <!-- AC:END -->
 
 ## Definition of Done
@@ -153,6 +153,39 @@ Dos apuntes menores mas, a resolver antes de ejecutar: la sesion arranca en Solu
 AC #2 CUMPLIDO: el Paso 3 de estas notas escribe las tres opciones de alcance con su porque, y recomienda la C (declarar siempre la operacion de update en los dos handlers de update). Es una recomendacion medida, pendiente del consentimiento del AC #1. Los AC #1, #3 y #4 quedan sin marcar: ninguno se puede cumplir sin persona.
 
 NOTA DE HIGIENE: las dos lineas de 'Prueba' al principio de estas notas son residuo. El guarda de permisos rechazaba los bloques largos y hubo que acotar el tamano de cada anexion con dos sondas. Solo se puede anexar al final, asi que no se pueden borrar desde aqui; ignoralas.
+
+## Evidencia de los criterios de aceptacion
+
+1. operation obligatorio, forma array retirada, y una llamada sin operation no compila — apply-schema.decorator.ts:19,33 y sanitize.decorator.ts:17,37 declaran operation sin interrogante y un solo parametro de opciones. Cuatro pins @ts-expect-error en decorators.spec.ts:292,300,308,316, validos en ambos sentidos: TS2578 salta si la linea vigilada vuelve a compilar. Prueba de sistema: pnpm --filter aurora-back build EXIT 0 contra el dist reconstruido.
+
+2. Operacion del upsert decidida por escrito — comentario del tablero del 2026-09-14 con su evidencia, design.md D3, y la seccion del upsert en TYPE-HANDLERS.md. Motivo: el payload del upsert ya es Update<Modulo>ByIdInput, tipo que omite las propiedades createOnly en los cuatro sitios que lo generan.
+
+3. Las cinco plantillas emiten la forma objeto con operacion explicita — create:65 y create-many:52 con create; update-by-id:59, update-many:51 y upsert:51 con update. La puerta hasCreateOnlyProperties ya no decide esa forma: sobrevive con dos llamantes de frontend.
+
+4. Clave congelada de un hijo protegida en un update por el padre — decorators.spec.ts:332-401, cardinalidades one y many. Verificado por mutacion: con operation create la clave anidada se acepta, con update se rechaza. Cobertura en tres lados independientes: los pins de compilacion, la recursion en runtime, y los tests del generador.
+
+5. El requirement de la forma array reescrito por delta — bloque REMOVED con Reason y Migration en specs/backend-module-generator, mas seis deltas mas. openspec validate --strict EXIT 0.
+
+6. Los dos suites de fijacion reescritos, no borrados — ambos ficheros modificados, las aserciones de forma array invertidas, el caso de payloadIndex conservado.
+
+7. Suite de core-back — 60 suites, 970 tests, EXIT 0. Baseline antes del cambio: 967.
+
+8. Alcance documentado — TYPE-HANDLERS.md y el comentario de la bandera en type-handler.types.ts:80-112, con la frase que exige el delta: el unico defecto que queda vive en la firma de sanitizeRecord y en ningun otro sitio.
+
+9. Espejo refrescado por los scripts del packager, sin edicion a mano — 55 sitios en forma objeto (iam 37, o-auth 13, hub 5), byte-identidad comprobada con cmp en los ocho pares y diff -rq sin diferencias. El unico sitio con payloadIndex distinto de 0 conserva el indice y gana operation create.
+
+Medicion que acota todo lo anterior: CERO esquemas declaran createOnly hoy, ni en cliter ni en backend/src. La rama createOnly es el unico punto del runtime que lee operation, asi que el cambio no altera el comportamiento de ningun agregado existente. Es un endurecimiento del contrato en tiempo de compilacion mas correccion a futuro.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — el criterio del consentimiento de la puerta CUARTA exige una persona por definición, y el alcance abarca tres paquetes
+- **Resultado del intento 1:** Blocked (consentimiento de la puerta CUARTA pendiente)
+- **Rondas de corrección:** 4 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 7 — tipo: respuesta a Blocked y otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-76/intento-1 y PR #208
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -194,5 +227,39 @@ Correcciones al registro anterior de la tarea, ambas medidas:
 - El intento-1 concluyó que la tarea declaraba una ruta de salida del espejo. Es al revés: `packages/cli/src/templates/codegen/` es fuente escrita a mano — lo dice `.github/workflows/cli-template-drift-check.yml:8-12`, que excluye ese directorio del chequeo de deriva a propósito. Quien se equivoca es `close.ts:608`, cuyo `MIRROR_OUTPUT_PREFIX` cubre `templates/` entero con un `startsWith` plano. Es un defecto del harness, pendiente de tarea propia, y no afecta a esta ejecución porque va asistida en sesión.
 
 Ejecución: asistida en sesión interactiva, no por despacho. El AC del consentimiento exige una persona por definición, y el alcance abarca tres paquetes.
+---
+
+author: carlos
+created: 2026-09-14 18:42
+---
+Decisión cerrada: el handler de upsert declara operation con valor `update`.
+
+Decidida por el propietario del tablero el 2026-09-14, sobre esta evidencia medida:
+
+1. El payload del handler de upsert ya es de tipo `Update<Módulo>ByIdInput` (plantilla `upsert/...handler.ts.eta:53`), el mismo tipo que usa el update-by-id.
+2. Ese tipo omite las propiedades `createOnly` en los CUATRO sitios que lo generan, todos con `allowCreateOnly: false`: `update-__module_names__.dto.ts.eta:30`, `update-__module_name__-by-id.dto.ts.eta:30`, y `__module_name__.graphql.eta:165` y `:190`. Declarar `update` hace que el runtime coincida con el contrato ya publicado, en vez de contradecirlo.
+3. El efecto de la línea 238 de `sanitize-record.function.ts` es un RECHAZO con error (`buildCreateOnlyFieldRejectedMessage`), igual que `readOnly` — no un borrado silencioso del campo. El modo de fallo es ruidoso, no una pérdida de dato.
+4. Radio de impacto hoy: CERO. Ningún esquema declara `createOnly`: 0 ficheros en `cliter/` y 0 en `backend/src`. La capacidad entró con T-27 y todavía no la consume nadie, así que la semántica se fija antes del primer consumidor.
+
+Límite que hay que documentar: una clave congelada no se fija por la vía del upsert, sino por un create. No es una restricción nueva — el tipo de entrada del upsert ya la omitía; el cambio hace que el runtime sea coherente con ese tipo.
+
+Opción descartada, con motivo: llevar la decisión al repositorio, donde sí se sabe si la fila existe, es arquitectónicamente más puro, pero excede el alcance consentido y toca la capa de persistencia. Queda como posible tarea propia si algún día el upsert debe poder fijar una clave congelada.
+---
+
+author: carlos
+created: 2026-09-14 19:02
+---
+Corrección del criterio 5, por premisa falsa.
+
+El criterio decía que los 55 sitios de `packages/cli/src/templates/backend/packages/` eran ficheros escritos a mano, a migrar uno por uno. No lo son: ese directorio es ESPEJO del packager, byte a byte idéntico a `backend/src`, producido por `scripts/packager/backend/{iam,o-auth,hub}.mjs`. Verificado con `diff` sobre `iam-update-tag-by-id.handler.ts`: idéntico.
+
+Sus 55 sitios (iam 37 + o-auth 13 + hub 5) son un SUBCONJUNTO de los 211 de `backend/src`, no una población aparte. Se refrescan ejecutando el packager tras la regeneración, nunca a mano — que es exactamente lo que el `MIRROR_OUTPUT_PREFIX` de `close.ts` impide, y aquí acierta.
+
+El reparto real de `packages/cli/src/templates/`: `codegen/` es fuente escrita a mano (el workflow `cli-template-drift-check.yml` lo excluye a propósito), y `backend/`, `frontend/` y `monorepo/` son salida del packager. El error anterior fue confundir los dos.
+---
+
+created: 2026-09-15 09:49
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->

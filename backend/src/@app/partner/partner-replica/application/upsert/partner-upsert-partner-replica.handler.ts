@@ -23,7 +23,7 @@ export class PartnerUpsertPartnerReplicaHandler {
   ) {}
 
   @EmitEvent('partner.partnerReplica.upserted')
-  @ApplySchema(PartnerPartnerReplicaFieldSchema)
+  @ApplySchema({ schema: PartnerPartnerReplicaFieldSchema, operation: 'update' })
   async main(
     payload: PartnerUpdatePartnerReplicaByIdInput,
     handlerMeta?: HandlerMeta,

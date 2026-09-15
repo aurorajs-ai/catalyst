@@ -40,7 +40,7 @@ export class HubUpdateAppByIdHandler {
   ) {}
 
   @EmitEvent('hub.app.updated')
-  @ApplySchema(HubAppFieldSchema)
+  @ApplySchema({ schema: HubAppFieldSchema, operation: 'update' })
   async main(
     payload: HubUpdateAppByIdInput,
     constraint?: QueryStatement,

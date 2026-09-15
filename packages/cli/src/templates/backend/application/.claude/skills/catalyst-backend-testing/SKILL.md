@@ -79,17 +79,25 @@ This is the single most important section of this skill. It is the insight that 
 worth shipping before real tests exist.
 
 `@ApplySchema`, `@Format`, `@Sanitize`, and `@EmitEvent` from `@aurorajs.dev/core-back` are
-`MethodDecorator`s that wrap `descriptor.value`. Verified in
+`MethodDecorator`s that wrap `descriptor.value`. The shipped source is
+`packages/core-back/src/modules/type-handlers/decorators/apply-schema.decorator.ts`, published as
 `@aurorajs.dev/core-back/dist/modules/type-handlers/decorators/apply-schema.decorator.js`:
 
 ```typescript
-function ApplySchema(schemaOrOptions) {
-  const { schema, payloadIndex } = Array.isArray(schemaOrOptions)
-    ? { schema: schemaOrOptions, payloadIndex: 0 }
-    : { schema: schemaOrOptions.schema, payloadIndex: schemaOrOptions.payloadIndex ?? 0 };
-  return applyDecorators(Format(schema), Sanitize({ schema, payloadIndex }));
+export function ApplySchema(options: ApplySchemaOptions): MethodDecorator {
+  const { schema, payloadIndex = 0, operation } = options;
+
+  return applyDecorators(Format(schema), Sanitize({ schema, payloadIndex, operation }));
 }
 ```
+
+`ApplySchemaOptions` takes only this object shape, and `operation: 'create' | 'update'` is a
+REQUIRED property — a spec file that hand-decorates a fake handler has to declare it too, or it
+does not compile. `payloadIndex` stays optional and defaults to `0`.
+
+The wrapping itself happens one level down, in `@Sanitize` (and symmetrically in `@Format`): it
+replaces `descriptor.value` with a function that sanitizes `args[payloadIndex]` and then calls the
+original method through `originalMethod.apply(this, args)`.
 
 `applyDecorators` composes `@Format` + `@Sanitize`. Both wrap the method descriptor — they run on
 **every** `handler.main(...)` invocation, including inside `TestingModule`. This has three concrete

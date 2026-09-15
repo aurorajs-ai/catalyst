@@ -17,7 +17,7 @@ export class BillerCreateRemittancesHandler {
   ) {}
 
   @EmitEvent('biller.remittance.created', { returnInputPayload: true })
-  @ApplySchema(BillerRemittanceFieldSchema)
+  @ApplySchema({ schema: BillerRemittanceFieldSchema, operation: 'create' })
   async main(payload: BillerCreateRemittanceInput[], handlerMeta?: HandlerMeta): Promise<boolean> {
     await this.createService.main(payload, handlerMeta);
 

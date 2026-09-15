@@ -118,12 +118,14 @@ once, at creation, and never editable afterward would be `createOnly: true`.
 | Persistence column (Drizzle) | unchanged | unchanged | unchanged |
 
 The runtime distinction is operation-awareness: `readOnly` rejects a present key unconditionally;
-`createOnly` rejects it only when the write is an `update`. This is carried by an additive
-`operation?: 'create' | 'update'` option on `@Sanitize` / `@ApplySchema` (default `'create'`, so
-every schema that declares no `createOnly` property behaves exactly as before). The generator sets
-`operation: 'update'` only on the two update handlers (by-id and bulk) of an aggregate that declares
-at least one `createOnly` property; every other handler — create, create-many, upsert, any handler
-of an aggregate with no `createOnly` property — keeps the plain array-form `@ApplySchema(schema)`.
+`createOnly` rejects it only when the write is an `update`. This is carried by a MANDATORY
+`operation: 'create' | 'update'` option on `@Sanitize` / `@ApplySchema` — both decorators accept
+ONLY the options-object form, and a call that omits `operation` fails to compile; there is no
+default. The generator declares `operation: 'create'` on create and create-many handlers,
+`operation: 'update'` on the two update handlers (by-id and bulk), and — counter-intuitively, since
+its payload type is the update-by-id input — `operation: 'update'` on the upsert handler too: five
+emission points in total, each stating its operation explicitly, whether or not the aggregate
+declares any `createOnly` property.
 
 ### What does NOT belong in `createOnly`
 
@@ -184,13 +186,15 @@ aggregate and the property, and the remedy is simply to drop `createOnly`.
 ### Known limitation: `update-and-increment` is hand-written, not generator-aware
 
 `update-and-increment` ships a generated SERVICE but no generated handler — any handler driving it
-is hand-written. The generator's own `createOnly` wiring (the `operation: 'update'` option on
-`@ApplySchema`/`@Sanitize`, above) only ever reaches the two handlers it emits itself (update-by-id
-and bulk update). A hand-written `update-and-increment` handler is outside that reach: nothing in
-this codegen path can set `operation: 'update'` on it for you. Left at its default (`'create'`), the
-handler accepts a `createOnly` key it should reject. **If you hand-write an `update-and-increment`
-handler on an aggregate that declares `createOnly` properties, pass `operation: 'update'` yourself**
-on that handler's `@ApplySchema`/`@Sanitize` call — the generator will not do it for you, and cannot.
+is hand-written. The generator's own `createOnly` wiring (the mandatory `operation` option on
+`@ApplySchema`/`@Sanitize`, above) only ever reaches the five write handlers it emits itself: create
+and create-many with `'create'`, update-by-id, bulk update and upsert with `'update'`. A
+hand-written `update-and-increment` handler is outside that reach: nothing in this codegen path
+declares `operation` for you, and the decorator will not compile without it. **If you hand-write an
+`update-and-increment` handler on an aggregate that declares `createOnly` properties, declare
+`operation: 'update'` yourself** on that handler's `@ApplySchema`/`@Sanitize` call — writing
+`operation: 'create'` there would compile but let the handler accept a `createOnly` key it should
+reject; the generator cannot choose this for you.
 
 ### `readOnly` + `nullable: false` warning
 
@@ -205,24 +209,21 @@ before shipping a `readOnly: true` + `nullable: false` property.
 form — the property still lives in the model/payload) and to `type: 'secret'` / `type: 'password'`
 (which mask a value on read, not block a write).
 
-### Compatibility window: `readonly` → `readOnly`
+### `readOnly` is the only spelling `core-back` accepts
 
-`readOnly` is the canonical spelling. The old spelling, `readonly`, is still accepted for the whole
-current major line, in both places the flag travels through:
+`readOnly` is the canonical, and only, spelling `sanitizeRecord` reads. The two places the flag
+travels through disagree on which spellings they accept, and that asymmetry is deliberate:
 
-- **YAML / CLI loader.** A property declaring `readonly: true` loads normally: the loader
-  normalizes it to `readOnly` in memory and emits ONE deprecation warning naming the file and the
-  property. Declaring BOTH spellings on one property is a load-time error.
-- **`core-back` runtime.** The emitted `*.field-schema.ts` may still carry the old key (an
-  un-regenerated project, or a hand-edited file). When only one spelling is present, `sanitizeRecord`
-  reads that one as the effective value, and the first time the alias is used ALONE for a given field
-  path it emits ONE deduplicated `console.warn`. When a hand-edited entry declares BOTH spellings
-  (the loader always rejects this — see above — so it can only happen outside the loader), the
-  runtime does NOT pick the canonical spelling unconditionally: it applies the STRICTER value
-  (`true` wins if either spelling says `true`), with its own separate one-per-field-path warning
-  naming the resolved value.
+- **YAML / CLI loader.** A property declaring `readonly: true` in `*.aurora.yaml` still loads
+  normally: the loader normalizes it to `readOnly` in memory and emits ONE deprecation warning
+  naming the file and the property before generating the `*.field-schema.ts`. Declaring BOTH
+  spellings on one property is a load-time error.
+- **`core-back` runtime.** `FieldSchemaScalar` has no `readonly` member at all — a hand-authored or
+  un-regenerated `*.field-schema.ts` that still carries the old key fails to compile as
+  `FieldSchema[]` (excess-property check), and if it reaches `sanitizeRecord` anyway (through a cast
+  or an unchecked consumer), the key is simply not read: the field is treated as writable, with no
+  warning.
 
-`readonly` is removed in `core-back@3.0.0` and in the next CLI major — never in a minor or a patch.
-The removal target is recorded in three places: here, in
-`packages/core-back/src/modules/type-handlers/TYPE-HANDLERS.md`, and in the two key descriptions of
-`aurora-2.0.json` (in the separate `aurora-json-schema` repository).
+So a schema authored by hand or through the CLI's YAML normalization always ends up with the
+canonical `readOnly` key by the time it reaches the runtime — the compatibility surface lives
+entirely in the loader, not in `core-back`.

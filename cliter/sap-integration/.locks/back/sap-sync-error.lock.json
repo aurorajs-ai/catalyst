@@ -5,83 +5,83 @@
       "path": "backend/src/@app/sap-integration/sap-integration.seed.ts"
     },
     {
-      "integrity": "sha1:965ff24bc4fc2df72c2a94afff71bcfeb90c6cd9",
+      "integrity": "sha1:bd6c097cabd3cc8f14038cb03cc23ed31d52660d",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/create/sap-integration-create-sap-sync-error.handler.ts"
     },
     {
-      "integrity": "sha1:3bf8fe3e6e71325e95ee0b092ed0622c52977782",
+      "integrity": "sha1:4f7343f2251de0fc55acedc419f1b9e2ca032db1",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/create/sap-integration-create-sap-sync-error.service.ts"
     },
     {
-      "integrity": "sha1:51a0638cc805f757f7f663f6e3cfeae0a4b20418",
+      "integrity": "sha1:e4b03466b28558fafa5b595310036b597fc919f0",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/delete/sap-integration-delete-sap-sync-error-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:025051af3a30da42206945272a789908c15ba529",
+      "integrity": "sha1:05b69c200ed14b1a774b8ee928fa6e14630f779c",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/delete/sap-integration-delete-sap-sync-error-by-id.service.ts"
     },
     {
-      "integrity": "sha1:813e80664bc079cb0740bb22985f677db4b755a4",
+      "integrity": "sha1:b88ffd2218fe5c5c26fcce012eff4f1b38ef75ab",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/delete/sap-integration-delete-sap-sync-errors.handler.ts"
     },
     {
-      "integrity": "sha1:bdf396655cb4b482c2b68beb6bf7e2b488014432",
+      "integrity": "sha1:ad879fb38fb2ae38f9a2bc32d9ad2c03cc901d2c",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/delete/sap-integration-delete-sap-sync-errors.service.ts"
     },
     {
-      "integrity": "sha1:084ef1b5f0075a185f4c77fc606481cfafa04bc3",
+      "integrity": "sha1:41b7441043e649bb931d7a00bd8256d79b0061fb",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/find/sap-integration-find-sap-sync-error-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:38b840a161dd9c2a63ce9b9f85e0537b6f9b4fad",
+      "integrity": "sha1:6aeac43e5cf112b489abd080e07a379a87a14b48",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/find/sap-integration-find-sap-sync-error-by-id.service.ts"
     },
     {
-      "integrity": "sha1:e9113be4f7c90303e3d3c7f3cff9c1c1859c971c",
+      "integrity": "sha1:dedec9bd4ee5cfa8dcc422a1808b62203e3ad1af",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/find/sap-integration-find-sap-sync-error.handler.ts"
     },
     {
-      "integrity": "sha1:65998480431ae5ac6c9260be5158347b7ced26d2",
+      "integrity": "sha1:9e02ec22ddf776b7d8db598e52952f37dbc6cca9",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/find/sap-integration-find-sap-sync-error.service.ts"
     },
     {
-      "integrity": "sha1:bc7211132270b5c82a0d029213d3abf3d8bf33e6",
+      "integrity": "sha1:b8ce071f217395f17cfa10532bc4800b5f630c01",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/get/sap-integration-get-sap-sync-errors.handler.ts"
     },
     {
-      "integrity": "sha1:ef81d86c905a7de5363d3ec064b03221d1656fd2",
+      "integrity": "sha1:e48bec430848193d174b9ff034be02bf36c8c67c",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/get/sap-integration-get-sap-sync-errors.service.ts"
     },
     {
-      "integrity": "sha1:eb6d169fe16495641e942f84e16279d04666ef92",
+      "integrity": "sha1:ac53d72fa099def4930d7fb2de8b46aeaa5326e4",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/paginate/sap-integration-paginate-sap-sync-errors.handler.ts"
     },
     {
-      "integrity": "sha1:067cd5fb364837446ae10ab28a6ecb3e2213267d",
+      "integrity": "sha1:f84c3e157f64e3799b552765ab36fd4fb1543d7f",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/paginate/sap-integration-paginate-sap-sync-errors.service.ts"
     },
     {
-      "integrity": "sha1:adcba51af3c258278d38ba47882a2f223bbeffc3",
+      "integrity": "sha1:b42f14c7f83496621ff2c2d08e2fb62a3d347a4b",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/update/sap-integration-update-sap-sync-error-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:974438c18b1b0f85a56a5b4106dce364d5fd6b39",
+      "integrity": "sha1:16a1f7e8cf44da9f00b7c4fa0775694f2f31061a",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/update/sap-integration-update-sap-sync-error-by-id.service.ts"
     },
     {
-      "integrity": "sha1:62e74224bd21efd5f945ecce9c23769fd675dd88",
+      "integrity": "sha1:5b30a46af7bf1468e81150e8a9c4217849240b38",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/update/sap-integration-update-sap-sync-errors.handler.ts"
     },
     {
-      "integrity": "sha1:019e4696291c3b892fcd3084302c97b295b56295",
+      "integrity": "sha1:5ed41cb43208f46b5c6cc4bf06641c098b7023ef",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/update/sap-integration-update-sap-sync-errors.service.ts"
     },
     {
-      "integrity": "sha1:1dfa2be6c898b5d653b3ab415286849040d22884",
+      "integrity": "sha1:17cba1c202dc4a0cfe9edb4393ec56b90aeb8418",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/upsert/sap-integration-upsert-sap-sync-error.handler.ts"
     },
     {
-      "integrity": "sha1:c0ff7dba1436b81a5a60674eda2e0840acfbdefa",
+      "integrity": "sha1:987f0503f9485f1d49ec4f953951e3883ad6a445",
       "path": "backend/src/@app/sap-integration/sap-sync-error/application/upsert/sap-integration-upsert-sap-sync-error.service.ts"
     },
     {
@@ -93,19 +93,19 @@
       "path": "backend/src/@app/sap-integration/sap-sync-error/domain/index.ts"
     },
     {
-      "integrity": "sha1:cd6ee6c38bc589988fab3c2dc5651c8aafcb252b",
+      "integrity": "sha1:50a1584327214836e7a5e5818cd5b309ae3722d9",
       "path": "backend/src/@app/sap-integration/sap-sync-error/index.ts"
     },
     {
-      "integrity": "sha1:c95fd80318290498ed82fda2b70b370f64254dba",
+      "integrity": "sha1:66436494dc824fd549f4a6fa3af9384da74a4060",
       "path": "backend/src/@app/sap-integration/sap-sync-error/infrastructure/drizzle/sap-integration-drizzle-sap-sync-error.repository.ts"
     },
     {
-      "integrity": "sha1:944d29609a77c822a437af312c967539a9ee2977",
+      "integrity": "sha1:a8df07dd8355cef4824421d6b919e15cf370ce88",
       "path": "backend/src/@app/sap-integration/sap-sync-error/infrastructure/drizzle/sap-integration-drizzle-sap-sync-error.schema.ts"
     },
     {
-      "integrity": "sha1:6a2c7c7c5969fc78a5b7574791e8e51f41652687",
+      "integrity": "sha1:6ce1e634a6bb47659fc6eec257b2a9f1700ea383",
       "path": "backend/src/@api/sap-integration/sap-integration.seeder.ts"
     },
     {
@@ -113,35 +113,35 @@
       "path": "backend/src/@api/sap-integration/sap-sync-error/controllers/sap-integration-create-sap-sync-error.controller.ts"
     },
     {
-      "integrity": "sha1:f546bb40b2d77fe50c8d0a932d55de566dbdda8d",
+      "integrity": "sha1:9d0be0f54bdac48b32d0bd0aac168fa307cc70a2",
       "path": "backend/src/@api/sap-integration/sap-sync-error/controllers/sap-integration-delete-sap-sync-error-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:498997e7feaae81412ea49b901916635b2aa8e35",
+      "integrity": "sha1:67ac6eed126a90dd22a2592e10841c5296d1d71c",
       "path": "backend/src/@api/sap-integration/sap-sync-error/controllers/sap-integration-delete-sap-sync-errors.controller.ts"
     },
     {
-      "integrity": "sha1:9b4d213cc3f4838ffd29227555280491d09c38bf",
+      "integrity": "sha1:c26a0566d3bf31976d5c417469b3ceff17b00ad9",
       "path": "backend/src/@api/sap-integration/sap-sync-error/controllers/sap-integration-find-sap-sync-error-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:7d4f5fb6f8971917ae326f73664dc3c663f9ec14",
+      "integrity": "sha1:21182249bc941248e4d47bcb10b194d54017d940",
       "path": "backend/src/@api/sap-integration/sap-sync-error/controllers/sap-integration-find-sap-sync-error.controller.ts"
     },
     {
-      "integrity": "sha1:ae18f2f97ee12610f29899a7727299ce4e7e3808",
+      "integrity": "sha1:68ee11b95d7ac705398ccbe457d4fa0bc2e0cecf",
       "path": "backend/src/@api/sap-integration/sap-sync-error/controllers/sap-integration-get-sap-sync-errors.controller.ts"
     },
     {
-      "integrity": "sha1:683255976719a062699ac6469d135edb1de8e85b",
+      "integrity": "sha1:951ccf9d7d7ca5de1cc6662d6e45afd0987d011c",
       "path": "backend/src/@api/sap-integration/sap-sync-error/controllers/sap-integration-paginate-sap-sync-errors.controller.ts"
     },
     {
-      "integrity": "sha1:2ade902afacfab5b41ceb09475701afc338f3416",
+      "integrity": "sha1:629ef799405d9632d42359d337aac2c820a0958c",
       "path": "backend/src/@api/sap-integration/sap-sync-error/controllers/sap-integration-update-sap-sync-error-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:f9cbedf036fe4a171e839c83bf53bc4bbf150e06",
+      "integrity": "sha1:4358367ab775fb2c883afdfdd65b3e4a8ba518bb",
       "path": "backend/src/@api/sap-integration/sap-sync-error/controllers/sap-integration-update-sap-sync-errors.controller.ts"
     },
     {
@@ -169,7 +169,7 @@
       "path": "backend/src/@api/sap-integration/sap-sync-error/dto/index.ts"
     },
     {
-      "integrity": "sha1:0958fae158e030a224cc3be6c3188bbe80b7d545",
+      "integrity": "sha1:2322292b2531cb6d8a0f8f3536227c7b1d1f2e8b",
       "path": "backend/src/@api/sap-integration/sap-sync-error/graphql/sap-integration-sap-sync-error.graphql"
     },
     {
@@ -181,35 +181,35 @@
       "path": "backend/src/@api/sap-integration/sap-sync-error/resolvers/sap-integration-create-sap-sync-error.resolver.ts"
     },
     {
-      "integrity": "sha1:ffe04300affc42672ee0562ba2a77ec4dd443c16",
+      "integrity": "sha1:2f5b10cb52aa99cb889261eabe33ae450c5b8df0",
       "path": "backend/src/@api/sap-integration/sap-sync-error/resolvers/sap-integration-delete-sap-sync-error-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:d6bcb0e1d92b83b73d9dbb6c0f768e5b99f7ae79",
+      "integrity": "sha1:4c0ab788dd0c0857feceeeafdb2ff219915f6730",
       "path": "backend/src/@api/sap-integration/sap-sync-error/resolvers/sap-integration-delete-sap-sync-errors.resolver.ts"
     },
     {
-      "integrity": "sha1:49dd518d1e490946eeeaf65e7b6a1fd3c8f812e5",
+      "integrity": "sha1:f4ad761d199ca7b08a911c595cdc26b60fbd14d6",
       "path": "backend/src/@api/sap-integration/sap-sync-error/resolvers/sap-integration-find-sap-sync-error-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:78f8885b5d9cf35b1079d30981dc13c7fcf291bd",
+      "integrity": "sha1:a11c88143c1c51166f48aa833d8073b991cf981d",
       "path": "backend/src/@api/sap-integration/sap-sync-error/resolvers/sap-integration-find-sap-sync-error.resolver.ts"
     },
     {
-      "integrity": "sha1:a9e82a4e938419b462a32d34e6e16bd4ddcc46f8",
+      "integrity": "sha1:d42997736935bb04759b0880baede01be4225637",
       "path": "backend/src/@api/sap-integration/sap-sync-error/resolvers/sap-integration-get-sap-sync-errors.resolver.ts"
     },
     {
-      "integrity": "sha1:10c2bd9b3b2f918cc7722d022e6719d0b1f85a67",
+      "integrity": "sha1:f823a053c15033879ca829a423640016ef8765de",
       "path": "backend/src/@api/sap-integration/sap-sync-error/resolvers/sap-integration-paginate-sap-sync-errors.resolver.ts"
     },
     {
-      "integrity": "sha1:b927ca2c9a092e492f54467c76863dd89cad6766",
+      "integrity": "sha1:60e3d09137e7936e3eb3d0b14a5066fda24d95fb",
       "path": "backend/src/@api/sap-integration/sap-sync-error/resolvers/sap-integration-update-sap-sync-error-by-id.resolver.ts"
     },
     {
-      "integrity": "sha1:282aac710b6f14683e5a89f3b18de77a972aa18f",
+      "integrity": "sha1:fb66a071af1a8bb56fecb54fb3a3bd131d2cc2be",
       "path": "backend/src/@api/sap-integration/sap-sync-error/resolvers/sap-integration-update-sap-sync-errors.resolver.ts"
     },
     {

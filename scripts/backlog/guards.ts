@@ -210,8 +210,9 @@ export const SLOT_EXECUTED_BASENAMES: readonly string[] = ['CLAUDE.md'];
  *   - `scripts/backlog/` — measured wrong as hard (T-31): the old justification said an attempt
  *     that edits it "edits its own examiner", and the examiner is in the main checkout.
  *   - `packages/cli/` — the generator is never invoked by the close; its MIRROR output
- *     (`packages/cli/src/templates/`) is the separate, still-refused case — see `close.ts`'s
- *     `MIRROR_OUTPUT_PREFIX` and its own doc comment.
+ *     (`packages/cli/src/templates/{backend,frontend,monorepo}/`, NOT the hand-written
+ *     `packages/cli/src/templates/codegen/`) is the separate, still-refused case — see
+ *     `close.ts`'s `MIRROR_OUTPUT_PREFIXES` and its own doc comment.
  *
  * The marked pull request is not the only record, because on a FAILED close there is no pull
  * request at all (that plan has no `open-pr` step): the `Blocked` comment names these files

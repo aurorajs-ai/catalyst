@@ -19,7 +19,7 @@ export class BillerUpdateTransitByIdHandler {
   ) {}
 
   @EmitEvent('biller.transit.updated')
-  @ApplySchema(BillerTransitFieldSchema)
+  @ApplySchema({ schema: BillerTransitFieldSchema, operation: 'update' })
   async main(
     payload: BillerUpdateTransitByIdInput,
     constraint?: QueryStatement,

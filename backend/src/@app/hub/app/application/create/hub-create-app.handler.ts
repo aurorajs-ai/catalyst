@@ -64,7 +64,7 @@ export class HubCreateAppHandler {
   ) {}
 
   @EmitEvent('hub.app.created')
-  @ApplySchema(HubAppFieldSchema)
+  @ApplySchema({ schema: HubAppFieldSchema, operation: 'create' })
   async main(payload: HubCreateAppInput, handlerMeta?: HandlerMeta): Promise<HubApp> {
     /* #region customizations */
     // Field-schema `rules` do not support pattern/regex today (handler-only).

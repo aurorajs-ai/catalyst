@@ -54,7 +54,7 @@ describe('ToolsUpdateKeyValueByIdHandler — SECRET type edge case', () => {
 
   it('encrypts value via configService when type changes to SECRET in the update payload', async () => {
     // GOTCHA (catalyst-backend-testing): @ApplySchema/@Format fire in TestingModule.
-    // The handler uses @ApplySchema(ToolsKeyValueFieldSchema).
+    // The handler uses @ApplySchema({ schema: ToolsKeyValueFieldSchema, operation: 'update' }).
     // The schema marks `value` as text (nullable) — no bcrypt, no masking. Safe to assert exact values.
 
     const existingRecord = buildFakeKeyValue({

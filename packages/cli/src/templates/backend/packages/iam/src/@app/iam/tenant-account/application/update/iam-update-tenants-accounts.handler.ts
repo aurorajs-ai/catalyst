@@ -19,7 +19,7 @@ export class IamUpdateTenantsAccountsHandler {
   ) {}
 
   @EmitEvent('iam.tenantAccount.updated')
-  @ApplySchema(IamTenantAccountFieldSchema)
+  @ApplySchema({ schema: IamTenantAccountFieldSchema, operation: 'update' })
   async main(
     payload: IamUpdateTenantsAccountsInput,
     queryStatement?: QueryStatement,

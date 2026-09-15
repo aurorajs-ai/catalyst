@@ -148,7 +148,6 @@ Each field can have:
 | `decimals`    | `[number, number]`  | [precision, scale] for decimal type                                                                 |
 | `rules`       | `Record<string, ?>` | Additional rules (minLength, etc.)                                                                  |
 | `readOnly`    | `boolean`           | Client cannot write it, ever — see "The `readOnly` and `createOnly` flags" below                    |
-| `readonly`    | `boolean`           | **Deprecated** alias of `readOnly` — see the compatibility window below                             |
 | `createOnly`  | `boolean`           | Client writes it once, at creation, never after — see "The `readOnly` and `createOnly` flags" below |
 
 ### TypeHandler
@@ -311,21 +310,8 @@ export class IamGetTagsHandler {
 
 ### Write + read (create, update)
 
-```typescript
-@Injectable()
-export class IamUpdateTagByIdHandler {
-  constructor(...) {}
-
-  @ApplySchema(IamTagFieldSchema)
-  async main(payload, constraint?, meta?: HandlerMeta): Promise<IamTag> {
-    // payload is already sanitized here
-    // the result is formatted before being returned
-  }
-}
-```
-
-An UPDATE handler on a schema that declares at least one `createOnly` property must say so, or the
-pipeline has no way to tell an update from a create and would accept the field on both:
+`@ApplySchema` accepts ONLY the object form, and `operation` is a REQUIRED property on it — a call
+that passes a bare schema, or omits `operation`, does not compile:
 
 ```typescript
 @Injectable()
@@ -334,17 +320,26 @@ export class IamUpdateTagByIdHandler {
 
   @ApplySchema({ schema: IamTagFieldSchema, operation: 'update' })
   async main(payload, constraint?, meta?: HandlerMeta): Promise<IamTag> {
-    // a createOnly key present here is rejected with a 400
+    // payload is already sanitized here
+    // the result is formatted before being returned
   }
 }
 ```
 
+`operation` is what lets the pipeline tell an update from a create. On a schema that declares at
+least one `createOnly` property, a `createOnly` key present in the payload is rejected with a 400
+when `operation` is `'update'`, and accepted when it is `'create'`. On a schema with no `createOnly`
+property at any depth, the declared operation changes nothing observable at runtime — but it is
+still required, because the decorator has no way to tell "no `createOnly` exists, so it doesn't
+matter" from "`createOnly` exists and the caller forgot to say which write this is".
+
 ### Non-standard payload position
 
-If the payload is not the first argument, specify it with `payloadIndex`:
+If the payload is not the first argument, specify it with `payloadIndex`. `operation` stays
+required; `payloadIndex` is the optional one, defaulting to `0`:
 
 ```typescript
-@ApplySchema({ schema: MyFieldSchema, payloadIndex: 1 })
+@ApplySchema({ schema: MyFieldSchema, operation: 'update', payloadIndex: 1 })
 async main(otherArg, payload, meta?: HandlerMeta) { }
 ```
 
@@ -425,12 +420,17 @@ fields:
 All errors across the entire recursive tree accumulate into the same sink and are thrown as a single
 `BadRequestException` at the root call.
 
-### Decorator surface (unchanged)
+### Recursion is transparent to the call site
 
-`@Format`, `@Sanitize`, and `@ApplySchema` keep their original signatures — the recursion is
-transparent to handler code. A handler that already uses `@ApplySchema(IamAccountFieldSchema)`
-starts applying recursion automatically the moment `IamAccountFieldSchema` gains `relation` entries
-(typically emitted by catalyst-cli from the YAML).
+`@Format` keeps its original signature, a bare `FieldSchema[]`. `@Sanitize` and `@ApplySchema` do
+NOT keep theirs: both now require the options-object form with a mandatory `operation`, and the
+array form no longer compiles. What stays unchanged is the recursion itself — it is transparent to
+handler code regardless of which decorator form applies it. A handler that already uses
+`@ApplySchema({ schema: IamAccountFieldSchema, operation: 'update' })` starts applying recursion
+automatically the moment `IamAccountFieldSchema` gains `relation` entries (typically emitted by
+catalyst-cli from the YAML), and the SAME declared `operation` governs the whole recursive tree —
+including a nested aggregate whose own schema declares `createOnly` properties the parent's schema
+does not.
 
 ### Out of scope
 
@@ -475,20 +475,32 @@ and emit a warning, never silently pick a winner.
 
 ### Enforcement is operation-aware and confined to `sanitizeRecord` (the WRITE direction)
 
-`@Sanitize` / `@ApplySchema` accept an additive, optional `operation?: 'create' | 'update'` in their
-object form (`{ schema, operation: 'update' }`), threaded into `sanitizeRecord` and propagated
-through the recursion. **Absent ⇒ `'create'`** — byte-for-byte the behavior of every schema
-generated before this option existed, and of every array-form `@ApplySchema(schema)` /
-`@Sanitize(schema)` call, which never carries the option at all. `@Format` does NOT accept it: the
-read direction knows no operations.
+`@Sanitize` / `@ApplySchema` accept ONLY the object form, and `operation: 'create' | 'update'` is a
+REQUIRED property on it (`{ schema, operation: 'update' }`) — a call that omits it, or that passes a
+bare schema instead of the options object, does not compile. `operation` is threaded into
+`sanitizeRecord` and propagated UNCHANGED through the relation recursion, so the guarantee holds at
+any depth reachable from the decorated handler's declaration, regardless of whether the parent
+aggregate declares any `createOnly` property of its own. `@Format` does NOT accept it: the read
+direction knows no operations.
 
-When `sanitizeRecord` finds an entry whose effective `readOnly` value — the one spelling present
-when only one is declared, or the STRICTER of the two (`true` if EITHER says `true`) when both are
-declared and disagree; see the compatibility window below — is `true` and whose `name` is
+The decorators have no default for `operation` — that is the point: a caller can no longer forget to
+say which write this is. The ONE place a default still exists is `sanitizeRecord`'s own signature,
+when it is called DIRECTLY instead of through a decorator (`operation = 'create'` is its sixth
+positional parameter's default). That is not the supported entry point — every call in this codebase
+goes through `@Sanitize` or `@ApplySchema` — and nowhere else defaults `operation`.
+
+**The one limitation this scope carries:** the generated upsert handler declares
+`operation: 'update'`, unconditionally, because its payload type IS `Update<Module>ByIdInput` — the
+same input the update-by-id handler takes, which already omits every `createOnly` property. A
+`createOnly` key is therefore rejected on BOTH halves of the upsert (the insert half and the update
+half alike), and the only documented way to populate it is the create operation. This is not a new
+restriction the generator introduces: the upsert input type omitted `createOnly` properties before
+this change too, so nothing that used to be writable through upsert stops being writable now.
+
+When `sanitizeRecord` finds an entry whose `readOnly` value is `true` and whose `name` is
 **PRESENT** in the payload, it rejects UNCONDITIONALLY, in every operation. When it finds a
 `createOnly: true` entry present in the payload, it rejects ONLY when `operation` is `'update'` — on
-`'create'` (or when the operation is omitted) the key is accepted and written, identically to an
-entry with neither flag.
+`'create'` the key is accepted and written, identically to an entry with neither flag.
 
 Either rejection pushes an error into the same `errorSink` the type handlers already use and
 **skips** that entry's `handler.validate` / `handler.sanitize` — both run BEFORE the type handler
@@ -514,49 +526,44 @@ the field on the operation where it does not belong (absent from the generated i
 sending it is an unknown-field validation error); silently dropping it on REST would leave REST
 permissive while GraphQL stays strict.
 
-**Known limitation — `operation: 'update'` is set by the generator ONLY on the two handlers it emits
-itself** (update-by-id and bulk update). `update-and-increment` ships a generated SERVICE but no
-generated handler, so any handler driving it is hand-written and outside this wiring — nothing in
-the codegen path can set `operation: 'update'` on it. Left at its default (`'create'`), such a
-handler accepts a `createOnly` key it should reject. If you hand-write an `update-and-increment`
-handler on an aggregate that declares `createOnly` properties, pass `operation: 'update'` yourself
-on its `@ApplySchema`/`@Sanitize` call.
+**Known limitation — a hand-written handler still has to choose its own `operation`.**
+`update-and-increment` ships a generated SERVICE but no generated handler, so any handler driving it
+is hand-written and outside the generator's decorator wiring — nothing in the codegen path declares
+`operation` on it. Before this guarantee existed for the decorator surface, that meant the handler
+silently fell back to a `'create'` default and accepted a `createOnly` key it should have rejected.
+There is no longer a default to fall back to: `operation` is a required property of the object form,
+so a hand-written `@ApplySchema`/`@Sanitize` call on `update-and-increment` (or on any other
+hand-written write handler) that omits it does not compile. The caveat survives — you still have to
+know to pass `operation: 'update'` on an aggregate with `createOnly` properties — but it is now
+caught at compile time instead of failing silently at runtime.
 
-### The compatibility window for the deprecated `readonly` alias
+### `readOnly` is the only spelling the runtime honors
 
-`readOnly` is the canonical spelling. The old spelling, `readonly?: boolean`, is KEPT on
-`FieldSchemaScalar`, marked `@deprecated` in the type itself, and still fully honored. When only ONE
-of the two spellings is present, that one is the effective value. This is the LOAD-BEARING half of
-the rename — the key travels past the YAML into every generated `*.field-schema.ts`, and a project
-that upgrades this package without regenerating still carries `readonly: true` on disk. Reading only
-the canonical key would leave that project's write guard **silently switched off, with no error
-anywhere** — the exact failure this window exists to prevent.
+`FieldSchemaScalar` declares a single spelling, `readOnly?: boolean`. `sanitizeRecord` reads
+`field.readOnly` and nothing else — there is no alternate key, no dual-spelling resolution, and no
+deprecation warning to watch for at this layer.
 
-When BOTH spellings are present on the same entry (a hand-authored or un-regenerated schema — the
-CLI loader always rejects this combination, see below), `sanitizeRecord` does **not** pick the
-canonical spelling unconditionally. It applies the STRICTER value: effective `readOnly` is `true` if
-EITHER spelling says `true`, and `false` only when both agree on `false`. Picking the canonical
-spelling regardless of agreement would let a `readOnly: false` + `readonly: true` entry silently
-become writable — a `console.warn` is not a guard, and this compatibility window exists precisely
-for the population (hand-authored/un-regenerated schemas) where such a disagreement can reach the
-runtime at all.
-
-The first time the deprecated alias is used ALONE for a given field path, `sanitizeRecord` emits ONE
-`console.warn` naming the field; every later write to that same field path is silent. Declaring BOTH
-spellings on the same entry emits its OWN, separate ONE-per-field-path warning naming the resolved
-(stricter) value. The window is open for the whole current `@aurorajs.dev/core-back@2.x` line and
-closes — the alias is REMOVED — in `core-back@3.0.0`. The same removal target is recorded in
-`.claude/skills/catalyst-schema/types-reference.md` and in the official grammar's key description
-(`aurora-2.0.json`), so a reader finds it without archaeology through a changelog.
+The YAML loader (`packages/cli`) is a separate surface with a separate contract: it still accepts a
+`readonly:` key in `*.aurora.yaml` and normalizes it to `readOnly` before emitting the
+`*.field-schema.ts` file, warning once per property. That normalization is a CLI-authoring
+convenience, not a runtime compatibility path — a `*.field-schema.ts` that reaches `sanitizeRecord`
+carrying only the old `readonly` key (hand-authored or vendored — the CLI's YAML loader normalizes
+every `readonly:` key to `readOnly` on emission regardless of its own version, so no CLI-generated
+`*.field-schema.ts` carries the bare key) is simply not treated as read-only: the field is
+validated, sanitized, and written like any other. `FieldSchemaScalar` has no index signature, so an
+annotated `const schema: FieldSchema[] = [...]` literal that still carries the dropped key fails to
+compile (`TS2561`) rather than silently losing its write guard; only a schema that reaches the
+runtime through an unchecked path (a cast, a `.js` consumer, `JSON.parse`) can carry the stale key
+at all, and there it is inert.
 
 ### Two exemptions, both verified, neither incidental
 
 - **The READ direction is untouched.** `formatRecordInPlace` (`format-record.functions.ts`) has NO
-  `readOnly` / `readonly` / `createOnly` branch at all — its only consumer is `@Format` (and
-  `@ApplySchema`, which composes it). An entry carrying either flag is formatted and returned on
-  every read surface (detail, list, and the entity a write operation returns) exactly like the same
-  entry without the flag. Neither flag masks the value — masking is what `type: 'secret'` and
-  `type: 'password'` already do; both flags are orthogonal to it.
+  `readOnly` / `createOnly` branch at all — its only consumer is `@Format` (and `@ApplySchema`,
+  which composes it). An entry carrying either flag is formatted and returned on every read surface
+  (detail, list, and the entity a write operation returns) exactly like the same entry without the
+  flag. Neither flag masks the value — masking is what `type: 'secret'` and `type: 'password'`
+  already do; both flags are orthogonal to it.
 - **A write the backend performs through a generated SERVICE is untouched.** `sanitizeRecord` is
   only reachable through the `@Sanitize` decorator (and `@ApplySchema`, which composes it) and its
   own recursion. `@ApplySchema` / `@Sanitize` decorate **handlers**, never services — the backend's

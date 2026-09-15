@@ -53,7 +53,7 @@ export class BusinessPartnerPortalUpdateBusinessPartnerByIdHandler {
   ) {}
 
   @EmitEvent('businessPartnerPortal.businessPartner.updated')
-  @ApplySchema(BusinessPartnerPortalBusinessPartnerFieldSchema)
+  @ApplySchema({ schema: BusinessPartnerPortalBusinessPartnerFieldSchema, operation: 'update' })
   async main(
     payload: BusinessPartnerPortalUpdateBusinessPartnerByIdInput,
     constraint?: QueryStatement,

@@ -186,8 +186,9 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
    * (email lookup) ensures we don't duplicate.
    *
    * IamUser is created via IamCreateUserHandler.main() so that
-   * @ApplySchema(IamUserFieldSchema) fires and the PasswordTypeHandler bcrypt-hashes
-   * the password. Calling IamCreateUserService directly would store plaintext.
+   * @ApplySchema({ schema: IamUserFieldSchema, operation: 'create' }) fires and the
+   * PasswordTypeHandler bcrypt-hashes the password. Calling IamCreateUserService
+   * directly would store plaintext.
    *
    * dPermissions is initially empty ({}) — it is populated properly after the
    * role-account pivot is created (see denormalizeAccountPermissions).
@@ -227,7 +228,9 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
       { timezone: process.env.TZ, repositoryOptions: { auditing: null } },
     );
 
-    this.logger.log('Creating IamUser — password hashed via @ApplySchema(IamUserFieldSchema)...');
+    this.logger.log(
+      "Creating IamUser — password hashed via @ApplySchema({ schema: IamUserFieldSchema, operation: 'create' })...",
+    );
     await this.createUserHandler.main(
       {
         id: BOOTSTRAP_ADMIN_USER_ID,

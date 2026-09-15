@@ -81,6 +81,16 @@ async function editPackageJson() {
   // package, so this must name the first MINOR that carries every core-back symbol
   // the copied sources reference. Raised per feature, at its source.
   //
+  // 3.0.0 — mandatory-schema-decorator-operation. @ApplySchema/@Sanitize drop the
+  // FieldSchema[] array-form parameter entirely and make `operation` a REQUIRED
+  // option; every generated write handler now emits the object form unconditionally
+  // (`@ApplySchema({ schema, operation: 'create' | 'update' })`). A scaffold pinned
+  // below 3.0.0 resolves a core-back whose decorator still accepts the array form but
+  // does not require `operation` on the object form — compile-compatible by
+  // coincidence, not by contract, and it would silently miss the tightened
+  // createOnly-through-relation guarantee this change exists for. Compile-time
+  // BREAKING change to the decorators' public surface, hence the MAJOR bump.
+  //
   // 2.5.0 — the createOnly + operation-aware sanitizeRecord option
   // (add-create-only-property-semantics, design D10). A generated update handler on an
   // aggregate declaring `createOnly` emits `@ApplySchema({ schema, operation: 'update' })`,
@@ -94,7 +104,7 @@ async function editPackageJson() {
   // 2.2.0 was the floor before that: the first release whose FieldSchema accepts `readonly`,
   // which every generated *.field-schema.ts emits. Still satisfied — a caret floor only moves
   // forward.)
-  pkg.dependencies['@aurorajs.dev/core-back'] = '^2.5.0';
+  pkg.dependencies['@aurorajs.dev/core-back'] = '^3.0.0';
 
   // remove auth-related dependencies
   delete pkg.dependencies['@bull-board/api'];
