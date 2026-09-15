@@ -71,8 +71,12 @@ describe('biller_billing_cycle — create + paginate + unique code index (e2e)',
     paginateHandler = app.get(BillerPaginateBillingCyclesHandler);
 
     // `testCode` is random per run, so a row orphaned by a killed process carries a code no later
-    // run would recognise. Sweep the whole prefix rather than relying on this run's cleanup alone.
-    await db.execute(sql`DELETE FROM biller_billing_cycle WHERE code LIKE 'E2E%'`);
+    // run would recognise; the prefix is the only handle left on it. The age bound is what keeps
+    // that sweep safe: this is a master table operators edit, and another run may be in flight
+    // against the same database — neither a real `E2E…` code nor a live run's row is an hour old.
+    await db.execute(
+      sql`DELETE FROM biller_billing_cycle WHERE code LIKE 'E2E%' AND created_at < now() - interval '1 hour'`,
+    );
   }, 60_000);
 
   afterAll(async () => {
