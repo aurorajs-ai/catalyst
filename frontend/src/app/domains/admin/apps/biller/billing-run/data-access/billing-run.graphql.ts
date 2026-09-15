@@ -214,7 +214,7 @@ export const launchBillingRunBillingRunMutation: TypedDocumentNode<
   BillerLaunchBillingRunBillingRunMutation,
   BillerLaunchBillingRunBillingRunMutationVariables
 > = gql`
-  mutation BillerLaunchBillingRunBillingRun($period: String!, $cycle: String!) {
+  mutation BillerLaunchBillingRunBillingRun($period: String!, $cycle: ID!) {
     billerLaunchBillingRunBillingRun(period: $period, cycle: $cycle) {
       ...BillerBillingRunFields
     }

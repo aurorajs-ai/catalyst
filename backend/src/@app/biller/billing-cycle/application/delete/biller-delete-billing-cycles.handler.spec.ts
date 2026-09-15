@@ -1,9 +1,12 @@
+import {
+  BillerDeleteBillingCyclesService,
+  BillerGetBillingCyclesService,
+} from '@app/biller/billing-cycle';
+import { BillerGetBillingRunsService } from '@app/biller/billing-run';
+import { BillerGetCustomersService } from '@app/biller/customer';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
-import { BillerDeleteBillingCyclesService, BillerGetBillingCyclesService } from '@app/biller/billing-cycle';
-import { BillerGetCustomersService } from '@app/biller/customer';
-import { BillerGetBillingRunsService } from '@app/biller/billing-run';
 import { BillerDeleteBillingCyclesHandler } from './biller-delete-billing-cycles.handler';
 
 describe('BillerDeleteBillingCyclesHandler', () => {
@@ -44,11 +47,15 @@ describe('BillerDeleteBillingCyclesHandler', () => {
 
     const result = await handler.main();
 
+    // Same existence-only shape as the by-id handler: `limit: 1` bounds each reference probe
+    // regardless of how many billing cycles matched or how many rows reference them.
     expect(getCustomersService.main).toHaveBeenCalledWith({
       where: { billingCycleId: { in: [BILLING_CYCLE_ID_1, BILLING_CYCLE_ID_2] } },
+      limit: 1,
     });
     expect(getBillingRunsService.main).toHaveBeenCalledWith({
       where: { billingCycleId: { in: [BILLING_CYCLE_ID_1, BILLING_CYCLE_ID_2] } },
+      limit: 1,
     });
     expect(deleteService.main).toHaveBeenCalledWith(undefined, undefined, undefined);
     expect(result).toHaveLength(2);
@@ -64,7 +71,11 @@ describe('BillerDeleteBillingCyclesHandler', () => {
     ]);
     getBillingRunsService.main.mockResolvedValue([]);
 
-    await expect(handler.main()).rejects.toThrow(ConflictException);
+    await expect(handler.main()).rejects.toThrow(
+      new ConflictException(
+        'At least one of the 2 billing cycle(s) matched for deletion is still referenced by at least one customer',
+      ),
+    );
     expect(deleteService.main).not.toHaveBeenCalled();
   });
 
@@ -75,7 +86,28 @@ describe('BillerDeleteBillingCyclesHandler', () => {
       { id: 'run-1', billingCycleId: BILLING_CYCLE_ID_1 },
     ]);
 
-    await expect(handler.main()).rejects.toThrow(ConflictException);
+    await expect(handler.main()).rejects.toThrow(
+      new ConflictException(
+        'At least one of the 1 billing cycle(s) matched for deletion is still referenced by at least one billing run',
+      ),
+    );
+    expect(deleteService.main).not.toHaveBeenCalled();
+  });
+
+  it('refuses the whole batch when a matched cycle is referenced by both a customer and a run', async () => {
+    getService.main.mockResolvedValue([{ id: BILLING_CYCLE_ID_1, code: 'C99' }]);
+    getCustomersService.main.mockResolvedValue([
+      { id: 'customer-1', billingCycleId: BILLING_CYCLE_ID_1 },
+    ]);
+    getBillingRunsService.main.mockResolvedValue([
+      { id: 'run-1', billingCycleId: BILLING_CYCLE_ID_1 },
+    ]);
+
+    await expect(handler.main()).rejects.toThrow(
+      new ConflictException(
+        'At least one of the 1 billing cycle(s) matched for deletion is still referenced by at least one customer and at least one billing run',
+      ),
+    );
     expect(deleteService.main).not.toHaveBeenCalled();
   });
 
