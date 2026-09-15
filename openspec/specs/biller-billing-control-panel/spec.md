@@ -30,45 +30,58 @@ refetches so the launched run appears in the table without the operator navigati
 - **WHEN** the period control is empty
 - **THEN** the launch action is disabled and no request is sent
 
-### Requirement: The cycle offered comes from the customer master
+### Requirement: The cycle offered comes from the cycle master
 
-The cycle control SHALL offer the distinct billing-cycle codes present in the customer master, never a hardcoded literal, because the cycle is a free code and not an enumerated domain value.
+The cycle control SHALL offer the active billing cycles of the cycle master, never a hardcoded literal
+and never a set derived by scanning the customer master.
 
-When exactly one distinct cycle exists, it is preselected so the operator has one decision to make
+When exactly one active cycle exists, it is preselected so the operator has one decision to make
 instead of two. When none exists, the control is empty and the launch action is unavailable.
 
 The master has THREE states and the screen SHALL distinguish them, because two of them look alike to
 the operator and only one of them licenses a claim: a master that was read and carries cycles, a
 master that was read and carries none, and a master that is not known — the read has not answered
-yet, or it was refused. Only the second may say anything about the customer master.
+yet, or it was refused. Only the second may say anything about the cycle master.
 
 #### Scenario: A single cycle is preselected
 
-- **WHEN** every customer in the master carries the same billing cycle
+- **WHEN** the cycle master holds exactly one active cycle
 - **THEN** the cycle control offers that one value and has it already selected
 
 #### Scenario: Several cycles are offered as a choice
 
-- **WHEN** the customer master holds more than one distinct billing cycle
-- **THEN** every distinct value is offered, each exactly once, and none is preselected
+- **WHEN** the cycle master holds more than one active cycle
+- **THEN** every one of them is offered, each exactly once, and none is preselected
 
-#### Scenario: An empty customer master disables the launch
+#### Scenario: An inactive cycle is not offered
 
-- **WHEN** the customer master holds no customer, or no customer carries a billing cycle
+- **WHEN** the cycle master holds a cycle whose active flag is off
+- **THEN** that cycle is absent from the control, because an inactive cycle is not billable
+
+#### Scenario: An empty cycle master disables the launch
+
+- **WHEN** the cycle master holds no active cycle
 - **THEN** the cycle control offers nothing, the launch action is disabled, and the operator is told
   that there is no cycle to bill rather than being shown an empty control with no explanation
 
 #### Scenario: A master that has not answered yet claims nothing
 
-- **WHEN** the read of the customer master has been issued and has not answered
+- **WHEN** the read of the cycle master has been issued and has not answered
 - **THEN** the launch action is unavailable and the screen makes NO statement about the master —
   neither that it is empty nor that it could not be read
 
 #### Scenario: A refused read is reported as a refused read
 
-- **WHEN** the read of the customer master is refused
-- **THEN** the operator is told the cycles could not be read, and is NOT told that no customer
-  carries a billing cycle
+- **WHEN** the read of the cycle master is refused
+- **THEN** the operator is told the cycles could not be read, and is NOT told that there is no cycle
+  to bill
+
+#### Scenario: A refused cycle read never breaks the screen that only needed it as a list
+
+- **WHEN** a screen that reads the cycle master alongside its own data — a customer list, a customer
+  form — is opened by an operator whose roles do not carry the cycle master's read permission
+- **THEN** that screen still renders its own data with an empty cycle list, and the refusal never
+  takes the whole screen down
 
 ### Requirement: A refused launch is shown through the panel's existing error path
 
@@ -247,44 +260,53 @@ The error list SHALL label the failure of a customer whose simulated-billing-fai
 - **WHEN** the run's error list holds a customer whose simulated-billing-failure switch is off
 - **THEN** that error carries no simulation label
 
-### Requirement: Deleting a month is confirmed and resolves the period's run
+### Requirement: Deleting a billing is confirmed and resolves its run
 
-Deleting a month SHALL be expressed to the operator as a period, SHALL resolve that period to its run before acting, and SHALL require an explicit confirmation naming the period and stating that the deletion is physical and irreversible.
+Deleting a billing SHALL be expressed to the operator as a period and a cycle, SHALL resolve that pair
+to its run before acting, and SHALL require an explicit confirmation naming both the period and the
+cycle and stating that the deletion is physical and irreversible.
 
-The period registry holds at most one entry per period, carrying the run that entry belongs to, so a
-period resolves to exactly one run with no ambiguity even though the run history keeps every earlier
-cancelled attempt. The screen never picks among several runs by guessing.
+The pair resolves through the run that holds its reservation: at most one run holds a given period and
+cycle at a time, so the pair resolves to exactly one run with no ambiguity even though the run history
+keeps every earlier released attempt. The screen never picks among several runs by guessing.
 
-#### Scenario: A period resolves to one run
+#### Scenario: A pair resolves to one run
 
-- **WHEN** an operator asks to delete the billing of a period that has one cancelled run in its
-  history and one current run
-- **THEN** the deletion is directed at the current run, taken from the period registry entry, and
-  the cancelled run in the history is untouched
+- **WHEN** an operator asks to delete the billing of a period and cycle that has one cancelled run in
+  its history and one run holding the reservation
+- **THEN** the deletion is directed at the run holding the reservation, and the cancelled run in the
+  history is untouched
 
-#### Scenario: A period with no registry entry cannot be deleted
+#### Scenario: A pair with no reserving run cannot be deleted
 
-- **WHEN** an operator asks to delete the billing of a period that has never been billed, or whose
-  billing was already deleted
-- **THEN** the operator is told there is nothing to delete for that period and no deletion request is
+- **WHEN** an operator asks to delete the billing of a period and cycle that has never been billed, or
+  whose billing was already deleted
+- **THEN** the operator is told there is nothing to delete for that pair and no deletion request is
   sent
 
-#### Scenario: The confirmation names the period and the consequence
+#### Scenario: The confirmation names the period, the cycle and the consequence
 
-- **WHEN** an operator asks to delete the billing of `202607`
-- **THEN** a confirmation is presented that names `202607` and states that the month's invoices,
-  lines and remittance are removed permanently, and nothing is sent until the operator confirms
+- **WHEN** an operator asks to delete the billing of `202607` for `C01`
+- **THEN** a confirmation is presented that names `202607` and `C01` and states that this billing's
+  invoices, lines and remittance are removed permanently, and nothing is sent until the operator
+  confirms
+
+#### Scenario: A sibling cycle is not named and not touched
+
+- **WHEN** an operator asks to delete the billing of `202607` for `C01` while `202607` for `C02` is
+  also billed
+- **THEN** the confirmation names only `C01`, and confirming it leaves the `C02` billing intact
 
 #### Scenario: Cancelling the confirmation does nothing
 
 - **WHEN** an operator dismisses the confirmation
 - **THEN** no deletion request is sent and the run is unchanged
 
-#### Scenario: A completed deletion leaves the month billable again
+#### Scenario: A completed deletion leaves the pair billable again
 
 - **WHEN** an operator confirms the deletion and the backend accepts it
-- **THEN** the list refetches, the run reads as cancelled in the history, and the period can be
-  launched again from the same controls
+- **THEN** the list refetches, the run reads as cancelled in the history, and the same period and
+  cycle can be launched again from the same controls
 
 ### Requirement: Every control-plane action is gated by its own permission
 
