@@ -4,7 +4,7 @@ title: Acotar MIRROR_OUTPUT_PREFIX a los tres directorios que el packager escrib
 status: In Progress
 assignee: []
 created_date: '2026-09-15 12:18'
-updated_date: '2026-09-15 12:26'
+updated_date: '2026-09-15 12:27'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -57,8 +57,8 @@ Files to touch:
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -66,3 +66,12 @@ Files to touch:
 <!-- SECTION:NOTES:BEGIN -->
 MIRROR_OUTPUT_PREFIXES en close.ts:610 pasa de un unico prefijo packages/cli/src/templates/ a tres: backend/, frontend/ y monorepo/. codegen/ queda fuera y cae en la lista blanda packages/cli/ (marcado, no rechazado). isMirrorOutput y el filtro mirrorFiles de runMirrorRegen usan la nueva lista. guards.ts:212-215 describe el alcance resultante. Tests nuevos en close.test.ts: un describe que verifica que un hand-write en codegen/ pasa (ok:true, humanReviewFiles) en ambos carriles, y otro que verifica que backend/, frontend/ y monorepo/ siguen rechazados (ok:false, violatingFiles) en ambos carriles. pnpm test:backlog: 1438 tests, 1438 pass, 0 fail.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-15 12:27
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/212
+---
+<!-- COMMENTS:END -->
