@@ -173,26 +173,26 @@
 
 ## 6. Re-activate tenant isolation on `partner-contact` — flip, regenerate, reconcile (→ AC 4)
 
-- [ ] 6.1 **Re-establish the recovery point**, by the rule of 2.2 rather than by committing. By this phase
+- [x] 6.1 **Re-establish the recovery point**, by the rule of 2.2 rather than by committing. By this phase
       the tree carries the hand-written work of phases 3, 4 and 5, none of which `HEAD` holds, so
       `git show HEAD:<path>` cannot rescue it. Before generating, copy every hand-written file this regen
       could touch to a scratch location inside this slot, and verify the copies exist. `partner-contact`'s
       regen is the one that produced ten `.origin` files last time, four of them unexpected.
-- [ ] 6.2 Flip `hasTenant: false` → `true` at
+- [x] 6.2 Flip `hasTenant: false` → `true` at
       `cliter/business-partner-portal/partner-contact.aurora.yaml:7` and confirm the tenant column itself
       needs no change (scalar, `nullable: false`, indexed).
-- [ ] 6.3 Regenerate the module, then **list the produced `.origin` files and compare against the archived
+- [x] 6.3 Regenerate the module, then **list the produced `.origin` files and compare against the archived
       design's D10 table** (three handlers, two DTOs, four transports, the BC seeder — ten files last time).
       A different set means the measurement is stale: stop and re-measure before reconciling.
-- [ ] 6.4 Reconcile each `.origin`, then delete the reconciled files. Accept the generated transports,
+- [x] 6.4 Reconcile each `.origin`, then delete the reconciled files. Accept the generated transports,
       including their native `@CurrentAccount() account: IamAccount` positional parameter, and delete the
       `MANUALLY MAINTAINED — re-apply after regen` banner they no longer need.
-- [ ] 6.5 **The step the archived design warns is easy to miss**: re-point the `#region customizations` of
+- [x] 6.5 **The step the archived design warns is easy to miss**: re-point the `#region customizations` of
       the create, update-by-id and delete-by-id handlers to read the NATIVE POSITIONAL `account` parameter
       instead of `handlerMeta?.currentAccount`. The generated transports stop populating `handlerMeta`, so a
       handler still reading it silently loses the account and BR-BPP-003's provisioning breaks with no
       error. This also removes an `as IamAccount` cast (HR-ACL-001).
-- [ ] 6.6 Re-run the BR-BPP-003 and BR-BPP-004 suites recorded in 1.5 and confirm they return to the
+- [x] 6.6 Re-run the BR-BPP-003 and BR-BPP-004 suites recorded in 1.5 and confirm they return to the
       baseline. This is the phase's exit gate — not eyeballing the diff.
 
 ## 7. Restore the isolation acceptance suite (→ AC 4)
