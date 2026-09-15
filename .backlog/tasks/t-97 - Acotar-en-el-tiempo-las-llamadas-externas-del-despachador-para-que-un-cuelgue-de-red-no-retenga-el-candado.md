@@ -3,10 +3,10 @@ id: T-97
 title: >-
   Acotar en el tiempo las llamadas externas del despachador para que un cuelgue
   de red no retenga el candado
-status: Blocked
+status: Queued
 assignee: []
 created_date: '2026-09-15 20:15'
-updated_date: '2026-09-15 20:44'
+updated_date: '2026-09-15 20:59'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -57,5 +57,20 @@ Files to touch:
 created: 2026-09-15 20:44
 ---
 el worker murió sin cerrar (pid 34163); rama task/T-97; trabajo guardado: sí
+---
+
+created: 2026-09-15 20:59
+---
+format-lint-test-failed
+Falló "test"; mira test.log.
+Rama: task/T-97
+Log: .backlog/.dispatch/T-97/intento-1/run.log
+Rutas de la lista blanda tocadas por el intento (requieren lectura humana): scripts/backlog/dispatch.test.ts
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-15 20:59
+---
+Respuesta al bloqueo: el worker no murió. Su test en rojo pone en el PATH un git falso que ejecuta sleep 999999 y no termina nunca; el cierre volvió a ejecutar pnpm test:backlog con execFileSync, y durante una llamada síncrona el heartbeat del candado no late, así que a los 10 min el barrido dio el intento por muerto. Para el reintento, en la rama task/T-97 ya están los dos tests: (1) el binario falso debe terminar solo en pocos segundos (por ejemplo sleep 8) y la ventana del assert debe ser más corta que ese tiempo, de modo que en rojo el test falle en segundos y en verde pase en milisegundos; (2) regla de diseño para la implementación: todo subproceso síncrono del despachador debe fallar antes del TTL de 10 min del candado, el Test command del cierre incluido, porque el heartbeat no puede latir mientras dura una llamada síncrona.
 ---
 <!-- COMMENTS:END -->
