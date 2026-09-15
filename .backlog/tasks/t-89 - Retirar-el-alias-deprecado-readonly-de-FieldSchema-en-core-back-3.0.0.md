@@ -1,10 +1,10 @@
 ---
 id: T-89
 title: Retirar el alias deprecado readonly de FieldSchema en core-back 3.0.0
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-09-15 05:56'
-updated_date: '2026-09-15 09:52'
+updated_date: '2026-09-15 10:01'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -67,5 +67,10 @@ Files to touch:
 created: 2026-09-15 09:52
 ---
 Bloqueado: la tarea declara ".claude/skills/catalyst-schema/types-reference.md", una ruta bajo un segmento ".claude". Con --permission-mode dontAsk (el modo del dispatch), el harness deniega CUALQUIER Edit/Write que alcance una ruta con ese segmento, bajo cualquier forma de regla de permisos probada — ningún cambio en los settings del lane lo soluciona (medido 2026-09-10, ver `scripts/backlog/README.md`, "Forbidden paths, split by mechanism"). Ese trabajo necesita una sesión interactiva — quita la entrada de "Files to touch:" y hazlo a mano.
+---
+
+created: 2026-09-15 10:01
+---
+Respuesta: se aborda de forma SUPERVISADA, en sesion interactiva. No se despacha, asi que la guarda 1c no vuelve a aplicar. La entrada .claude/skills/catalyst-schema/types-reference.md se queda en Files to touch: porque describe con exactitud el trabajo real; la nota ATENCION de la descripcion ya impide volver a encolarla.
 ---
 <!-- COMMENTS:END -->
