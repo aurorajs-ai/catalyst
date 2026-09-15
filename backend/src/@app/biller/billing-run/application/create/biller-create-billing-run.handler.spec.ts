@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 
 import { BillerBillingRunStateEnum } from '@api/graphql';
 
@@ -7,7 +7,6 @@ import { BillerCreateBillingRunHandler } from './biller-create-billing-run.handl
 describe('BillerCreateBillingRunHandler', () => {
   const createService = { main: jest.fn() };
   const findByIdService = { main: jest.fn() };
-  const findBillingCycleByIdService = { main: jest.fn() };
   const eventEmitter = { emit: jest.fn() };
 
   function buildHandler(): BillerCreateBillingRunHandler {
@@ -15,7 +14,6 @@ describe('BillerCreateBillingRunHandler', () => {
       eventEmitter as never,
       createService as never,
       findByIdService as never,
-      findBillingCycleByIdService as never,
     );
   }
 
@@ -23,35 +21,43 @@ describe('BillerCreateBillingRunHandler', () => {
   const CYCLE_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
   const ACCOUNT_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 
-  const payload = {
-    id: RUN_ID,
-    period: '202607',
-    billingCycleId: CYCLE_ID,
-    state: BillerBillingRunStateEnum.CREATED,
-    launchedByAccountId: ACCOUNT_ID,
-  };
-
   beforeEach(() => {
     jest.resetAllMocks();
     findByIdService.main.mockResolvedValue({ id: RUN_ID });
   });
 
-  it('refuses a billing run that references a billing cycle no cycle row carries, and creates nothing', async () => {
-    // Mutation this catches: skipping the existence check lets this CRUD path create a run bound
-    // to a dangling cycle id, unlike the launch flow which already guards it.
-    findBillingCycleByIdService.main.mockResolvedValue(null);
+  it('persists and returns the hydrated run for the client-writable payload (just the id)', async () => {
+    const result = await buildHandler().main({ id: RUN_ID } as never);
 
-    await expect(buildHandler().main(payload as never)).rejects.toBeInstanceOf(NotFoundException);
-
-    expect(createService.main).not.toHaveBeenCalled();
+    expect(createService.main).toHaveBeenCalledWith({ id: RUN_ID }, undefined);
+    expect(findByIdService.main).toHaveBeenCalledWith(RUN_ID, {}, undefined);
+    expect(result).toEqual({ id: RUN_ID });
   });
 
-  it('accepts a billing run whose billing cycle exists, even when that cycle is inactive', async () => {
-    findBillingCycleByIdService.main.mockResolvedValue({ id: CYCLE_ID, isActive: false });
+  // T-86: period, billingCycleId, state, launchedByAccountId, failureReason, startedAt,
+  // finishedAt and cancelledAt are engine-only — only internal backend flows (the launch handler,
+  // BillerBillingRunRollupService, the cancel handler) ever write them, never this generic create
+  // path. `readOnly: true` on the field schema makes `@ApplySchema`'s sanitize step reject the key's
+  // mere presence with a 400, before this handler's own body ever runs.
+  const READ_ONLY_FIELDS: Record<string, unknown> = {
+    period: '202607',
+    billingCycleId: CYCLE_ID,
+    state: BillerBillingRunStateEnum.CREATED,
+    launchedByAccountId: ACCOUNT_ID,
+    failureReason: 'boom',
+    startedAt: '2026-07-01T00:00:00.000Z',
+    finishedAt: '2026-07-01T00:00:00.000Z',
+    cancelledAt: '2026-07-01T00:00:00.000Z',
+  };
 
-    await buildHandler().main(payload as never);
+  it.each(Object.entries(READ_ONLY_FIELDS))(
+    'rejects %s when present in the create payload, and creates nothing',
+    async (field, value) => {
+      await expect(
+        buildHandler().main({ id: RUN_ID, [field]: value } as never),
+      ).rejects.toBeInstanceOf(BadRequestException);
 
-    expect(findBillingCycleByIdService.main).toHaveBeenCalledWith(CYCLE_ID);
-    expect(createService.main).toHaveBeenCalled();
-  });
+      expect(createService.main).not.toHaveBeenCalled();
+    },
+  );
 });

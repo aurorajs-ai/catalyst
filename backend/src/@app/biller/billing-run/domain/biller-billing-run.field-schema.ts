@@ -24,12 +24,14 @@ export const BillerBillingRunFieldSchema: FieldSchema[] = [
     nullable: false,
     maxLength: 6,
     rules: { minLength: 1 },
+    readOnly: true,
   },
   {
     name: 'billingCycleId',
     type: 'id',
     nullable: false,
     maxLength: 36,
+    readOnly: true,
   },
   {
     name: 'billingCycle',
@@ -57,12 +59,14 @@ export const BillerBillingRunFieldSchema: FieldSchema[] = [
       'FAILED',
       'CANCELLED',
     ],
+    readOnly: true,
   },
   {
     name: 'launchedByAccountId',
     type: 'id',
     nullable: false,
     maxLength: 36,
+    readOnly: true,
   },
   {
     name: 'launchedByAccount',
@@ -104,21 +108,25 @@ export const BillerBillingRunFieldSchema: FieldSchema[] = [
     name: 'failureReason',
     type: 'text',
     nullable: true,
+    readOnly: true,
   },
   {
     name: 'startedAt',
     type: 'dateTime',
     nullable: true,
+    readOnly: true,
   },
   {
     name: 'finishedAt',
     type: 'dateTime',
     nullable: true,
+    readOnly: true,
   },
   {
     name: 'cancelledAt',
     type: 'dateTime',
     nullable: true,
+    readOnly: true,
   },
   {
     name: 'stages',
