@@ -1,4 +1,7 @@
-import { BillerCreateBillingCycleHandler, BillerGetBillingCyclesHandler } from '@app/biller/billing-cycle';
+import {
+  BillerCreateBillingCycleHandler,
+  BillerGetBillingCyclesHandler,
+} from '@app/biller/billing-cycle';
 import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
@@ -32,7 +35,7 @@ describe('BillerBillingCycleSeeder', () => {
     loggerErrorSpy.mockRestore();
   });
 
-  it('creates the missing default when the table only holds the other one', async () => {
+  it('creates only the default missing by id when the other one is already present', async () => {
     getBillingCyclesHandler.main.mockResolvedValue([c01Default]);
     createBillingCycleHandler.main.mockResolvedValue({});
 
@@ -40,6 +43,7 @@ describe('BillerBillingCycleSeeder', () => {
 
     expect(createBillingCycleHandler.main).toHaveBeenCalledTimes(1);
     expect(createBillingCycleHandler.main).toHaveBeenCalledWith(generalDefault);
+    expect(createBillingCycleHandler.main).not.toHaveBeenCalledWith(c01Default);
   });
 
   it('leaves an edited default row untouched, because presence is decided on id alone', async () => {
@@ -53,18 +57,6 @@ describe('BillerBillingCycleSeeder', () => {
     expect(createBillingCycleHandler.main).not.toHaveBeenCalled();
   });
 
-  it('recreates a single deleted default and leaves the other default untouched', async () => {
-    // GENERAL was deleted; C01 still exists and must not be re-created alongside it.
-    getBillingCyclesHandler.main.mockResolvedValue([c01Default]);
-    createBillingCycleHandler.main.mockResolvedValue({});
-
-    await seeder.onApplicationBootstrap();
-
-    expect(createBillingCycleHandler.main).toHaveBeenCalledTimes(1);
-    expect(createBillingCycleHandler.main).toHaveBeenCalledWith(generalDefault);
-    expect(createBillingCycleHandler.main).not.toHaveBeenCalledWith(c01Default);
-  });
-
   it('logs and continues when one default fails to seed, so the remaining default still seeds', async () => {
     getBillingCyclesHandler.main.mockResolvedValue([]);
     createBillingCycleHandler.main.mockImplementation((payload: { id: string }) => {
@@ -76,7 +68,9 @@ describe('BillerBillingCycleSeeder', () => {
 
     await expect(seeder.onApplicationBootstrap()).resolves.toBeUndefined();
 
-    expect(createBillingCycleHandler.main).toHaveBeenCalledTimes(BILLER_DEFAULT_BILLING_CYCLES.length);
+    expect(createBillingCycleHandler.main).toHaveBeenCalledTimes(
+      BILLER_DEFAULT_BILLING_CYCLES.length,
+    );
     expect(loggerErrorSpy).toHaveBeenCalled();
   });
 });
