@@ -1,10 +1,10 @@
 ---
 id: T-90
 title: Cubrir con tests los huecos que dejó el maestro de ciclos de facturación
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-09-15 06:25'
-updated_date: '2026-09-15 22:18'
+updated_date: '2026-09-15 22:24'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -28,7 +28,7 @@ Evidencia: verificación de conformidad de T-87, 2026-09-15. Sin test: el maestr
 
 Hecho cuando: un test de aceptación ejercita el maestro de punta a punta, el relleno de la migración tiene prueba, y el sembrador no repite un caso.
 
-Test command: pnpm --filter aurora-back test -- biller
+Test command: pnpm --filter aurora-back test:e2e -- biller
 
 Files to touch:
 - backend/test/acceptance/biller/
@@ -88,5 +88,10 @@ status: needs-guidance
 Rama: task/T-90
 Log: .backlog/.dispatch/T-90/intento-1/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-15 22:24
+---
+Comando de test corregido: los criterios #1 y #2 exigen tests de aceptación, que solo corren con test:e2e. El comando declarado era el unitario, así que el carril nunca concedió permiso para ejecutarlos. Se retoma en sesión supervisada.
 ---
 <!-- COMMENTS:END -->
