@@ -1,10 +1,10 @@
 ---
 id: T-86
 title: Hacer inmutable el registro de la ejecución de facturación
-status: Blocked
+status: Queued
 assignee: []
 created_date: '2026-09-14 13:58'
-updated_date: '2026-09-15 20:10'
+updated_date: '2026-09-15 20:48'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -79,5 +79,10 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 created: 2026-09-15 20:05
 ---
 Causa real del bloqueo: el worker delegó la implementación en un agente en segundo plano y terminó su turno; la sesión headless se cerró y mató al agente (stream.jsonl, status killed), así que ningún criterio llegó a marcarse. No es un defecto de la tarea. Se registra el fallo en T-95 y T-86 depende de ella. Descripción actualizada al modelo tras T-87 (billingCycleId, seis campos readOnly, líneas nuevas). Rama task/T-86 borrada: solo tenía un commit WIP vacío.
+---
+
+created: 2026-09-15 20:48
+---
+T-95 mergeada (PR 217): launch.ts fuerza CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 en todo worker headless, así que un agente o un Bash lanzado por el worker ya no muere al terminar el turno. El checkout principal está en origin/main y no existe rama task/T-86: el reintento parte de main. Nota: la tarea apareció en Blocked a las 20:10 UTC sin comentario ni línea en los logs del despachador; no se pudo atribuir ese cambio.
 ---
 <!-- COMMENTS:END -->
