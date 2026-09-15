@@ -105,23 +105,23 @@
 
 ## 3. One shared derivation of `dTenants` — red → green → refactor (→ AC 1, AC 2)
 
-- [ ] 3.1 **RED** — Write the spec for the new pure function BEFORE the function, at
+- [x] 3.1 **RED** — Write the spec for the new pure function BEFORE the function, at
       `backend/src/@app/iam/shared/functions/iam-resolve-account-tenants.function.spec.ts`, and SEE it fail
       with `pnpm --filter aurora-back test`. It MUST assert the RESOLVED ID LIST, never that a collaborator
       was called: (a) flag false → the direct tenant ids, unchanged and de-duplicated; (b) flag true → the
       direct ids plus every descendant, at more than one level deep; (c) flag true with a tenant that has no
       children → the direct ids only; (d) an empty input → an empty result (fail closed, never a widening);
       (e) a cyclic or self-parented tenant row does not loop forever.
-- [ ] 3.2 **GREEN** — Write `iam-resolve-account-tenants.function.ts` beside its twin
+- [x] 3.2 **GREEN** — Write `iam-resolve-account-tenants.function.ts` beside its twin
       `iam-create-permissions-from-roles.function.ts` (design D4). It takes the tenant rows and the flag as
       ARGUMENTS and returns the resolved ids; fetching the tenants stays with the caller, so the function is
       pure and needs no database. Export it through the two-barrel chain that
       `iam-create-permissions-from-roles` already uses.
-- [ ] 3.3 **REFACTOR** — Replace the duplicated inline expansion in
+- [x] 3.3 **REFACTOR** — Replace the duplicated inline expansion in
       `iam-create-account.handler.ts:133-150` and `iam-update-account-by-id.handler.ts:160-180` with calls
       to the new function. Both handlers must keep fetching the tenant rows themselves. Verify no third copy
       of `Obj.getNestedObjectsFromParentId` remains in `@app/iam/`.
-- [ ] 3.4 Confirm both handlers now also PERSIST `hasAddChildTenants`, so the flag that governed the
+- [x] 3.4 Confirm both handlers now also PERSIST `hasAddChildTenants`, so the flag that governed the
       derivation is stored with the result it produced (AC 1). Prove it in the handlers' own specs.
 
 ## 4. The loader refreshes `dTenants` — red → green → refactor (→ AC 2, AC 3)

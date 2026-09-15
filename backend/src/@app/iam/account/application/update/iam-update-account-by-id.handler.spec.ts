@@ -239,6 +239,19 @@ describe('IamUpdateAccountByIdHandler', () => {
     expect(new Set(persisted.dTenants)).toEqual(new Set([T_ROOT, T_CHILD_1, T_CHILD_2]));
   });
 
+  it('persists the hasAddChildTenants flag itself, not only the tenant ids it derived', async () => {
+    findByIdService.main.mockResolvedValueOnce(buildExisting({ hasAddChildTenants: false }));
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+    ]);
+
+    const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: true });
+    await handler.main(payload, buildCaller());
+
+    expect(updateByIdService.main.mock.calls[0][0].hasAddChildTenants).toBe(true);
+  });
+
   it('rejects when caller without SUDO updates roles to permissions they do not hold', async () => {
     getRolesService.main.mockResolvedValueOnce([
       { id: ROLE_NEW, permissions: [{ name: 'forbidden' }] },

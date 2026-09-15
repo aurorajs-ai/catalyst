@@ -14,7 +14,11 @@ import { IamGetAccountsService } from '@app/iam/account/application/get/iam-get-
 import { IamCreateAccountPayload } from '@app/iam/account/application/iam-account.payload-types';
 import { IamAccountFieldSchema } from '@app/iam/account/domain';
 import { IamGetRolesService } from '@app/iam/role';
-import { iamCreatePermissionsFromRoles, IamPermissions } from '@app/iam/shared';
+import {
+  iamCreatePermissionsFromRoles,
+  iamResolveAccountTenants,
+  IamPermissions,
+} from '@app/iam/shared';
 import { IamGetTenantsService } from '@app/iam/tenant';
 import { IamCreateUserService } from '@app/iam/user';
 import {
@@ -22,7 +26,6 @@ import {
   Arr,
   EmitEvent,
   HandlerMeta,
-  Obj,
   QueryStatement,
   uuid,
   type WhereClause,
@@ -132,21 +135,15 @@ export class IamCreateAccountHandler {
 
     // #region expand child tenants
     const incomingTenantIds = (payload.tenantIds ?? []).filter((id): id is string => Boolean(id));
-    let resolvedTenantIds = incomingTenantIds;
-    if (payload.hasAddChildTenants && incomingTenantIds.length > 0) {
-      const tenants = await this.getTenantsService.main();
-      const tenantTreeNodes = tenants
-        .filter((tenant): tenant is typeof tenant & { id: string } => Boolean(tenant?.id))
-        .map((tenant) => ({ ...tenant, parentId: tenant.parentId ?? '' }));
-      const expanded = new Set<string>();
-      for (const tenantId of incomingTenantIds) {
-        expanded.add(tenantId);
-        for (const descendant of Obj.getNestedObjectsFromParentId(tenantTreeNodes, tenantId)) {
-          expanded.add(descendant.id);
-        }
-      }
-      resolvedTenantIds = [...expanded];
-    }
+    const tenants =
+      payload.hasAddChildTenants && incomingTenantIds.length > 0
+        ? await this.getTenantsService.main()
+        : [];
+    const resolvedTenantIds = iamResolveAccountTenants(
+      incomingTenantIds,
+      tenants,
+      Boolean(payload.hasAddChildTenants),
+    );
     // #endregion
 
     // #region create account
