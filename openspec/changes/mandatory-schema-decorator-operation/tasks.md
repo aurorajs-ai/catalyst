@@ -453,7 +453,7 @@ guarantees an `.origin` pair for it on every future regen (design.md D5).
 ## 8. Spec conformity verification (FRESH context, NOT the implementer)
 
 - [ ] 8.1 Launch a READ-ONLY verifier (Read/Grep/Glob plus Bash for scoped tests only — it never
-      edits code) that walks EVERY requirement and scenario in the three delta specs under
+      edits code) that walks EVERY requirement and scenario in the five delta specs under
       `openspec/changes/mandatory-schema-decorator-operation/specs/` and classifies each as
       implemented / partial / missing, citing evidence (`file:line` plus the covering test). Checked
       boxes in this file are self-reported and do NOT count as evidence. The verifier must judge TEST

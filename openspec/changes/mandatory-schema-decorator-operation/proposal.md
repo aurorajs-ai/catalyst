@@ -8,7 +8,7 @@ nothing in the source signalling it, and the only runtime consumer of `operation
 (`sanitize-record.function.ts:238`, the `createOnly` rejection) silently stops firing.
 
 Today the generator decides that shape with `hasCreateOnlyProperties`
-(`packages/cli/src/generator/domain/property-filters.ts:122`), a flat `.some()` over the
+(`packages/cli/src/generator/domain/property-filters.ts:125`), a flat `.some()` over the
 aggregate's OWN `aggregateProperties`. It loads no schema and follows no relation. The runtime does
 the opposite: `sanitize-record.function.ts:174` and `:184` forward the same `operation` scalar into
 the relation recursion, at every level, without recomputing it. An aggregate that declares no
@@ -215,7 +215,7 @@ and requiring `operation` is a compile-time BREAKING change to its public surfac
 impact is MAJOR (`3.0.0`). The owner has stated there are no external consumers and that the package
 will be republished after this change; **no agent publishes to npm** — the decision and the publish
 are the person's. The two in-repo consumers are `backend/package.json` (`workspace:*`) and
-`packages/cli/src/templates/backend/application/package.json`, which pins `^2.6.0` into every
+`packages/cli/src/templates/backend/application/package.json`, which pins `^2.5.0` into every
 scaffolded app and therefore needs its range bumped, or a `3.0.0` never reaches a generated project.
 
 **Deferred follow-ups (recorded, not part of this change)**
