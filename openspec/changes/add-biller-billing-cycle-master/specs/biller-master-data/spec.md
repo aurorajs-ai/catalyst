@@ -21,6 +21,31 @@ periodicity. The calendar belongs to the period a run bills.
 - **THEN** the schema contains the `BillerBillingCycle` type with its pagination, find, create, update
   and delete operations
 
+### Requirement: A write that references a billing cycle validates it
+
+Because no relationship in this bounded context reaches Postgres as a foreign key, the write side
+SHALL refuse a reference to a cycle that does not exist, on every path that sets one — creating and
+updating a customer, and creating and updating a billing run.
+
+Without this check the reference is unvalidated in the writing direction, and the deletion guard
+below protects only the other one. A customer carrying an identifier no cycle row holds is selected
+by no run's population: it silently stops being invoiced, with no error anywhere.
+
+#### Scenario: Creating a customer with an unknown cycle is refused
+
+- **WHEN** a customer is created with a billing-cycle identifier that no cycle row carries
+- **THEN** the write is refused and no row is inserted
+
+#### Scenario: Moving a customer to an unknown cycle is refused
+
+- **WHEN** an existing customer is updated to a billing-cycle identifier that no cycle row carries
+- **THEN** the write is refused and the customer keeps its previous cycle
+
+#### Scenario: A known cycle is accepted
+
+- **WHEN** a customer is created or updated with an identifier a cycle row carries
+- **THEN** the write proceeds
+
 ### Requirement: A billing cycle referenced by a customer or a run cannot be deleted
 
 Because no relationship in this bounded context reaches Postgres as a foreign key, the write side

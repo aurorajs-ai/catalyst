@@ -91,5 +91,18 @@ export const getChargeStandaloneColumns = (properties?: {
       exportable: true,
       cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
+    {
+      accessorFn: (row) => row.billedByBillingRun?.period ?? '',
+      id: 'billedByBillingRun.period',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'billedByBillingRun' },
+      label: () => translator?.translate('biller.charge.BillingRun') ?? 'BillingRun',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
   ];
 };

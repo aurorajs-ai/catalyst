@@ -55,10 +55,19 @@
 - [x] 8.1 Update `cliter/biller/CONTEXT.md`: add the `billing-cycle` module to the module table, describe the reservation on the run, remove `billing-period`, and correct decision D16 to state that `indexFields` declares composite unique indexes; verify the file names no module that no longer exists
 - [x] 8.2 Correct the PRD (`PRD del facturador`, §5.4.3 point 3 and §5.4.4) to record the reservation by period and cycle and the removal of the period registry; run this step in an interactive session, because `.backlog/` is a path the dispatcher refuses; verify the section no longer states "un periodo, una ejecución vigente"
 
+## 8b. Findings from the security review
+
+- [x] 8b.1 Write the failing spec for the charge's billing run reference: a charge billed by one run and a charge billed by another of the same period are told apart, and cancelling reverts only its own; verify it fails with `pnpm --filter aurora-back test -- biller`
+- [x] 8b.2 Add `billedByBillingRunId` to `cliter/biller/charge.aurora.yaml` (nullable, readOnly, many-to-one to `BillerBillingRun`), regenerate the module, reconcile its `.origin` files, and write the migration that adds the column and backfills it from each period's single vigent run; verify the generated schema carries the column and `pnpm db:check` reports no drift
+- [x] 8b.3 Stamp the reference in `biller-customer-worker.ts` beside `billedAt`, and scope the cancel handler's revert by it instead of by the customer set and the period window; verify 8b.1 passes
+- [x] 8b.4 Write the failing specs for the cycle reference validation on customer create and update (unknown cycle refused, known cycle accepted), then implement it following the launch handler's precedent; verify they pass
+- [x] 8b.5 Make the cycle-master read degrade instead of breaking the screens that read it alongside their own data; verify with a frontend spec that a refused cycle read still renders the customer list
+- [ ] 8b.6 Add to the pull request's description the pre-deploy checks: assign `biller.billingCycle.get` to every role that reads customers, and run the distinct-code query over `biller_customer.billing_cycle` and `biller_billing_run.cycle` before applying the migration anywhere that is not this development database
+
 ## 9. Verification
 
 - [x] 9.1 SPEC CONFORMITY — in FRESH context and NOT by the implementer, with a read-only verifier (Read/Grep/Glob plus Bash for scoped tests): walk every requirement and scenario of this change's three delta specs and classify each as implemented, partial or missing, citing file:line and the covering test; checked boxes in this file are not evidence. Any partial or missing requirement returns to implementation before 9.2
-- [ ] 9.2 `/security-review` over this change's diff, in FRESH context and NOT by the implementer — the change rewires the bounded context's seeded IAM permissions; fix every confirmed finding before 9.3
+- [x] 9.2 `/security-review` over this change's diff, in FRESH context and NOT by the implementer — the change rewires the bounded context's seeded IAM permissions; fix every confirmed finding before 9.3
 - [ ] 9.3 `judgment-day` over this change's diff, in FRESH context and NOT by the implementer (blind dual review, fix, re-judge). The review MUST judge test quality: for each new test, would it fail if the logic it covers were broken?
 - [ ] 9.4 Run the full scoped suite `pnpm --filter aurora-back test -- biller` and the frontend suite for the biller panel; verify both pass with no skipped test introduced by this change
 

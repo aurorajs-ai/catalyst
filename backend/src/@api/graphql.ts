@@ -389,6 +389,7 @@ export interface BillerCreateChargeInput {
     concept: GraphQLString;
     amount: GraphQLFloat;
     chargedAt: GraphQLISODateTime;
+    billedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface BillerUpdateChargeByIdInput {
@@ -398,6 +399,7 @@ export interface BillerUpdateChargeByIdInput {
     concept?: Nullable<GraphQLString>;
     amount?: Nullable<GraphQLFloat>;
     chargedAt?: Nullable<GraphQLISODateTime>;
+    billedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface BillerUpdateChargesInput {
@@ -407,6 +409,7 @@ export interface BillerUpdateChargesInput {
     concept?: Nullable<GraphQLString>;
     amount?: Nullable<GraphQLFloat>;
     chargedAt?: Nullable<GraphQLISODateTime>;
+    billedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface BillerCreateCustomerInput {
@@ -3606,6 +3609,8 @@ export interface BillerCharge {
     amount: GraphQLFloat;
     chargedAt: GraphQLISODateTime;
     billedAt?: Nullable<GraphQLISODateTime>;
+    billedByBillingRunId?: Nullable<string>;
+    billedByBillingRun?: Nullable<BillerBillingRun>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

@@ -54,6 +54,13 @@ yet, or it was refused. Only the second may say anything about the cycle master.
 - **THEN** the operator is told the cycles could not be read, and is NOT told that there is no cycle
   to bill
 
+#### Scenario: A refused cycle read never breaks the screen that only needed it as a list
+
+- **WHEN** a screen that reads the cycle master alongside its own data — a customer list, a customer
+  form — is opened by an operator whose roles do not carry the cycle master's read permission
+- **THEN** that screen still renders its own data with an empty cycle list, and the refusal never
+  takes the whole screen down
+
 ### Requirement: Deleting a billing is confirmed and resolves its run
 
 Deleting a billing SHALL be expressed to the operator as a period and a cycle, SHALL resolve that pair

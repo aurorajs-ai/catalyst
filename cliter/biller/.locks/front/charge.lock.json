@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/biller.types.ts"
     },
     {
-      "integrity": "sha1:e10d98f93417db31080bd2a5225b85b08ed70488",
+      "integrity": "sha1:e12f5d637a8040a591603fcd0503a4b182e63a68",
       "path": "frontend/src/app/domains/admin/apps/biller/charge/charge.columns.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/charge/data-access/charge.detail-config.ts"
     },
     {
-      "integrity": "sha1:bc62cb4b3f60f9579fc3a00054ca78d38b06d4dd",
+      "integrity": "sha1:78bdf05a570554b4d9dca8b4ef605eb11d3af7cd",
       "path": "frontend/src/app/domains/admin/apps/biller/charge/data-access/charge.graphql.ts"
     },
     {
@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/charge/data-access/index.ts"
     },
     {
-      "integrity": "sha1:ae2a297a74cc26501e63999e52be0714550bb0a7",
+      "integrity": "sha1:9f1b3b8b1d8540264e6d52ba8c8720f213f0bb1a",
       "path": "frontend/src/app/domains/admin/apps/biller/charge/features/charge-form.component.ts"
     },
     {

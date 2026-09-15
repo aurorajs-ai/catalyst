@@ -216,7 +216,7 @@ export class BillerCustomerWorker extends WorkerHost {
 
         if (charges.length > 0) {
           await this.updateChargesService.main(
-            { billedAt: new Date().toISOString() },
+            { billedAt: new Date().toISOString(), billedByBillingRunId: runId },
             { where: { id: { in: charges.map((charge: { id: string }) => charge.id) } } },
             undefined,
             txMeta,

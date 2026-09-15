@@ -13,11 +13,25 @@ import {
   type DataTableData,
 } from '@aurora';
 import { type BillerBillingCycle, type BillerCustomer } from '@src/src/app/aurora.types';
-import { forkJoin, map } from 'rxjs';
+import { catchError, forkJoin, map, of, type Observable } from 'rxjs';
 import { BILLING_CYCLE_LIST_CONFIG } from '../../billing-cycle';
 import { getCustomerStandaloneColumns } from '../customer.columns';
 import { CUSTOMER_DETAIL_CONFIG } from './customer.detail-config';
 import { CUSTOMER_LIST_CONFIG } from './customer.list-config';
+
+// The cycle master is read here only as a supporting list for a dropdown, never this screen's own
+// data. An operator whose roles lack `biller.billingCycle.get` still has every right to see and
+// edit customers, so a refused read degrades to an empty list instead of failing the whole
+// forkJoin and taking the customer screen down with it.
+function queryBillingCycleOptions(): Observable<BillerBillingCycle[]> {
+  return queryGet(BILLING_CYCLE_LIST_CONFIG.queryGet, BILLING_CYCLE_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(
+    map((rows) => rows as BillerBillingCycle[]),
+    catchError(() => of([] as BillerBillingCycle[])),
+  );
+}
+
 export const customerListResolver: ResolveFn<{
   pagination: DataTableData<BillerCustomer>;
   billingCycleOptions: BillerBillingCycle[];
@@ -32,23 +46,13 @@ export const customerListResolver: ResolveFn<{
       relations,
     },
   });
-  const billingCycleOptions$ = queryGet(
-    BILLING_CYCLE_LIST_CONFIG.queryGet,
-    BILLING_CYCLE_LIST_CONFIG.getKey,
-    { query: { order: buildSortOrder([]) } },
-  ).pipe(map((rows) => rows as BillerBillingCycle[]));
-  return forkJoin({ pagination: pagination$, billingCycleOptions: billingCycleOptions$ });
+  return forkJoin({ pagination: pagination$, billingCycleOptions: queryBillingCycleOptions() });
 };
 
 export const customerNewResolver: ResolveFn<{
   billingCycleOptions: BillerBillingCycle[];
 }> = () => {
-  const billingCycleOptions$ = queryGet(
-    BILLING_CYCLE_LIST_CONFIG.queryGet,
-    BILLING_CYCLE_LIST_CONFIG.getKey,
-    { query: { order: buildSortOrder([]) } },
-  ).pipe(map((rows) => rows as BillerBillingCycle[]));
-  return forkJoin({ billingCycleOptions: billingCycleOptions$ });
+  return forkJoin({ billingCycleOptions: queryBillingCycleOptions() });
 };
 
 export const customerDetailResolver: ResolveFn<
@@ -63,10 +67,5 @@ export const customerDetailResolver: ResolveFn<
   const item$ = queryFindById(queryObject, objectKey, id).pipe(
     map((item) => (item ?? null) as BillerCustomer | null),
   );
-  const billingCycleOptions$ = queryGet(
-    BILLING_CYCLE_LIST_CONFIG.queryGet,
-    BILLING_CYCLE_LIST_CONFIG.getKey,
-    { query: { order: buildSortOrder([]) } },
-  ).pipe(map((rows) => rows as BillerBillingCycle[]));
-  return forkJoin({ item: item$, billingCycleOptions: billingCycleOptions$ });
+  return forkJoin({ item: item$, billingCycleOptions: queryBillingCycleOptions() });
 };
