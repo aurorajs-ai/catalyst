@@ -43,6 +43,13 @@ export interface IamAccountSyncAttrs {
   email?: string;
   /** Only supplied when the caller wants to RESET the password; omit to leave it untouched. */
   password?: string;
+  /**
+   * The account's direct tenant membership must follow a partner-contact move across partners
+   * (BR-BPP-003) — omitting this field on a `true → true` move would leave the account a member
+   * of the FORMER partner's tenant only. Only supplied when the caller detected an actual tenant
+   * change; omit to leave the account's tenant membership untouched.
+   */
+  tenantId?: string;
 }
 
 export interface IIamAccountProvisioner {

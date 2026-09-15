@@ -3,9 +3,17 @@
  * @source cliter/business-partner-portal/partner-contact.aurora.yaml
  */
 import { BusinessPartnerPortalPartnerContactDto } from '@api/business-partner-portal/partner-contact';
+import { IamAccount } from '@api/graphql';
 import { BusinessPartnerPortalDeletePartnerContactByIdHandler } from '@app/business-partner-portal/partner-contact';
 import { Auth } from '@aurora/decorators';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import {
+  Auditing,
+  AuditingMeta,
+  CurrentAccount,
+  QueryStatement,
+  TenantConstraint,
+  Timezone,
+} from '@aurorajs.dev/core-back';
 import { Body, Controller, Delete, Param } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -21,13 +29,21 @@ export class BusinessPartnerPortalDeletePartnerContactByIdController {
     description: 'The record has been deleted successfully.',
     type: BusinessPartnerPortalPartnerContactDto,
   })
+  @TenantConstraint({
+    accountIndex: 0,
+    constraintIndex: 2,
+    targetProperty: 'tenantId',
+    isArray: false,
+    nullable: false,
+  })
   async main(
+    @CurrentAccount() account: IamAccount,
     @Param('id') id: string,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ) {
-    return await this.handler.main(id, constraint, {
+    return await this.handler.main(account, id, constraint, {
       timezone,
       repositoryOptions: { auditing },
     });

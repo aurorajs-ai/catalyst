@@ -221,6 +221,7 @@ export class IamBootstrapSeeder implements OnApplicationBootstrap {
         dTenants: [],
         tags: null,
         scopes: null,
+        hasAddChildTenants: false,
         meta: null,
         roleIds: [],
         tenantIds: [],

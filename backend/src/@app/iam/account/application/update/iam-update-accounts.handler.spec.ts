@@ -16,7 +16,7 @@ const buildPayload = (overrides: Partial<IamUpdateAccountsInput> = {}): IamUpdat
 /**
  * Asserting only the exception class would also pass for any other 400 (a type or null-element
  * failure); the message binds the assertion to the readonly gate
- * (`buildReadonlyFieldRejectedMessage`, type-handler.types.ts:137-147).
+ * (`buildReadonlyFieldRejectedMessage` in `type-handler.types.ts`).
  */
 const readonlyRejection = (field: string) => ({
   response: {
@@ -277,6 +277,22 @@ describe('IamUpdateAccountsHandler', () => {
     await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toMatchObject(
       readonlyRejection('dTenants'),
     );
+    expect(updateService.main).not.toHaveBeenCalled();
+  });
+
+  // A bulk update has no per-account "existing" row to recompute dTenants against (unlike
+  // create/update-by-id, which read one account and expand its tenant tree). Letting
+  // hasAddChildTenants through here would flip the flag on every matched account with no
+  // recompute at all — reject it outright instead.
+  it('rejects a bulk update that carries hasAddChildTenants', async () => {
+    const payload = {
+      ...buildPayload(),
+      hasAddChildTenants: true,
+    } as IamUpdateAccountsInput;
+
+    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toMatchObject({
+      response: { translation: 'iam.error.hasAddChildTenantsBulkNotAllowed' },
+    });
     expect(updateService.main).not.toHaveBeenCalled();
   });
 });

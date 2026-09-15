@@ -54,8 +54,9 @@ export class BusinessPartnerPortalUpdatePartnerContactByIdHandler {
   @ApplySchema({ schema: BusinessPartnerPortalPartnerContactFieldSchema, operation: 'update' })
   async main(
     payload: BusinessPartnerPortalUpdatePartnerContactByIdInput,
+    account: IamAccount,
     constraint?: QueryStatement,
-    handlerMeta?: HandlerMeta & { currentAccount?: IamAccount },
+    handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalPartnerContact> {
     const partnerContact = await this.findByIdService.main(payload.id, constraint, handlerMeta);
 
@@ -66,12 +67,11 @@ export class BusinessPartnerPortalUpdatePartnerContactByIdHandler {
     }
 
     /* #region customizations */
-    const currentAccount = handlerMeta?.currentAccount;
     const password = payload.password;
 
     const wasUser = Boolean(partnerContact.isUser);
     const willBeUser = payload.isUser ?? wasUser;
-    if (!wasUser && willBeUser && !currentAccount) {
+    if (!wasUser && willBeUser && !account) {
       throw new UnauthorizedException(
         '[BusinessPartnerPortalUpdatePartnerContact] Authenticated account is required to provision portal access. Ensure the endpoint carries @CurrentAccount().',
       );
@@ -88,10 +88,19 @@ export class BusinessPartnerPortalUpdatePartnerContactByIdHandler {
       };
       const txOptions = txMeta.repositoryOptions ?? {};
 
-      // 1. D7 — reject a conflicting principal BEFORE any write.
+      // 1. D7 — reject a conflicting principal BEFORE any write. Resolve the
+      //    EFFECTIVE target partner (the payload's businessPartnerId when the
+      //    contact is being moved, otherwise the stored one) and the EFFECTIVE
+      //    isPrincipal (the payload's value when present, otherwise the stored
+      //    one) — checking against the partner being LEFT, or skipping the
+      //    check because the payload omitted isPrincipal on an
+      //    already-principal contact, both let BR-BPP-004 break on a move.
+      const effectiveBusinessPartnerId =
+        payload.businessPartnerId ?? partnerContact.businessPartnerId;
+      const effectiveIsPrincipal = payload.isPrincipal ?? partnerContact.isPrincipal;
       await this.provisioning.assertPrincipalUniqueness(
-        partnerContact.businessPartnerId,
-        payload.isPrincipal,
+        effectiveBusinessPartnerId,
+        effectiveIsPrincipal,
         payload.id,
         txOptions,
       );
@@ -103,7 +112,7 @@ export class BusinessPartnerPortalUpdatePartnerContactByIdHandler {
         payload,
         partnerContact,
         password,
-        currentAccount as IamAccount,
+        account,
         txOptions,
       );
 

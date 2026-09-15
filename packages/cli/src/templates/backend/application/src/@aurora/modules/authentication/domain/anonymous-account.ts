@@ -25,6 +25,7 @@ export function createAnonymousAccount(): AuthenticatedAccount {
     dApplicationCodes: [],
     dPermissions: { all: [] },
     dTenants: [],
+    hasAddChildTenants: false,
     meta: null,
     roles: [],
     tenants: [],

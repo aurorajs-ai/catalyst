@@ -111,7 +111,7 @@ import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-pa
 // the authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot
 // parse (mirrors @app/o-auth/flows/.../o-auth-create-token-password.service.ts).
 import { ACCOUNT_LOADER, type IAccountLoader } from '@aurora/modules/authentication/domain/ports';
-import type { RepositoryOptions } from '@aurorajs.dev/core-back';
+import { TenantScopeViolationError, type RepositoryOptions } from '@aurorajs.dev/core-back';
 import { IAM_ACCOUNT_PROVISIONER, type IIamAccountProvisioner } from '@bridges/iam/account';
 import { IAM_TENANT_WRITER, type IIamTenantWriter } from '@bridges/iam/tenant';
 import { TOOLS_KEY_VALUE_CONFIG, type IToolsKeyValueConfig } from '@bridges/tools/key-value';
@@ -318,6 +318,7 @@ export class BusinessPartnerPortalIamProvisioningService {
     options: RepositoryOptions,
   ): Promise<void> {
     const partnerTenantId = await this.resolvePartnerTenantId(payload.businessPartnerId, options);
+    this.assertPartnerTenantInCallerScope(partnerTenantId, currentAccount);
     payload.tenantId = partnerTenantId;
 
     if (!payload.isUser) {
@@ -362,7 +363,27 @@ export class BusinessPartnerPortalIamProvisioningService {
       previousContact.businessPartnerId,
       options,
     );
-    payload.tenantId = partnerTenantId;
+    this.assertPartnerTenantInCallerScope(partnerTenantId, currentAccount);
+
+    // A payload that RE-PARENTS the contact (changes businessPartnerId) targets a DIFFERENT
+    // business partner than the one `partnerTenantId` above resolved. The forcing above
+    // deliberately keys off `previousContact.businessPartnerId` (the persisted, authoritative
+    // parent), so it never sees a client-attempted reparent — the scope check must reach the NEW
+    // target independently, or a caller could move a contact into a partner it does not own while
+    // `payload.tenantId` keeps pointing at the tenant it does. Once the target passes its own
+    // scope check, BR-BPP-003 requires the account's tenant to follow the PARENT partner, which
+    // after the move is the TARGET, not the tenant resolved above.
+    let effectiveTenantId = partnerTenantId;
+    if (
+      payload.businessPartnerId !== undefined &&
+      payload.businessPartnerId !== previousContact.businessPartnerId
+    ) {
+      const targetTenantId = await this.resolvePartnerTenantId(payload.businessPartnerId, options);
+      this.assertPartnerTenantInCallerScope(targetTenantId, currentAccount);
+      effectiveTenantId = targetTenantId;
+    }
+
+    payload.tenantId = effectiveTenantId;
 
     const wasUser = Boolean(previousContact.isUser);
     const willBeUser = payload.isUser ?? wasUser;
@@ -375,7 +396,7 @@ export class BusinessPartnerPortalIamProvisioningService {
       };
       const accountId = await this.provisionContactAccount(
         contactData,
-        partnerTenantId,
+        effectiveTenantId,
         password,
         currentAccount,
         options,
@@ -401,11 +422,16 @@ export class BusinessPartnerPortalIamProvisioningService {
       // value in place, REGARDLESS of the identity-field guard below.
       payload.accountId = previousContact.accountId ?? null;
 
-      // Judgment-day round 2 polish: only call syncAccount when at least one
-      // IDENTITY field is actually present — an update that only touches
-      // isActive/isPrincipal/notes (no firstName/lastName/email/password)
-      // would otherwise issue an empty IamAccount update and emit a spurious
-      // `iam.account.updated` (which triggers the account cache invalidator).
+      // BR-BPP-003: the account's tenant membership must follow the contact across a move —
+      // this IS the branch a real move hits (the contact already had portal access). Detected
+      // against `previousContact.tenantId` (the persisted, pre-update value), not `payload.tenantId`
+      // (already forced to `effectiveTenantId` above and thus always equal to it).
+      const tenantChanged = effectiveTenantId !== previousContact.tenantId;
+
+      // Only call syncAccount when at least one IDENTITY field is actually present OR the tenant
+      // changed — an update that touches neither (only isActive/isPrincipal/notes) would
+      // otherwise issue an empty IamAccount update and emit a spurious `iam.account.updated`
+      // event with no listener consuming it.
       const hasNonEmptyPassword = Boolean(password);
       const hasIdentityField =
         payload.firstName !== undefined ||
@@ -413,7 +439,7 @@ export class BusinessPartnerPortalIamProvisioningService {
         payload.email !== undefined ||
         hasNonEmptyPassword;
 
-      if (payload.accountId && hasIdentityField) {
+      if (payload.accountId && (hasIdentityField || tenantChanged)) {
         await this.accountProvisioner.syncAccount(
           payload.accountId,
           {
@@ -423,6 +449,7 @@ export class BusinessPartnerPortalIamProvisioningService {
             // Reset ONLY when a NON-EMPTY password is supplied — an
             // empty/absent password means "leave the current one untouched".
             password: password ? password : undefined,
+            tenantId: tenantChanged ? effectiveTenantId : undefined,
           },
           currentAccount,
           options,
@@ -539,6 +566,7 @@ export class BusinessPartnerPortalIamProvisioningService {
         clientId,
         roleIds: [roleId],
         tenantIds: [partnerTenantId],
+        hasAddChildTenants: false,
         user: {
           id: userId,
           accountId,
@@ -616,6 +644,28 @@ export class BusinessPartnerPortalIamProvisioningService {
     }
 
     return businessPartner.tenantId;
+  }
+
+  /**
+   * The caller's own `@TenantPolicy` check validates `payload.tenantId` BEFORE this service ever
+   * runs — but `resolvePartnerTenantId` above then OVERWRITES that value with the
+   * business-partner's ACTUAL tenant, which a low-privileged caller can name via
+   * `businessPartnerId` without it ever being checked against their scope. Without this guard, a
+   * caller in tenant A could send `{ tenantId: A, businessPartnerId: <a tenant-B partner>,
+   * isUser: true, password: '…' }`: the resolver's `@TenantPolicy` sees `tenantId: A` (in scope)
+   * and passes, then this service silently re-targets the write at tenant B. Reuses
+   * `@TenantPolicy`'s own error (`TenantScopeViolationError`, a 403) so a foreign-tenant business
+   * partner fails the SAME way an out-of-scope `tenantId` would have.
+   */
+  private assertPartnerTenantInCallerScope(
+    partnerTenantId: string,
+    currentAccount: IamAccount | undefined,
+  ): void {
+    // Fail closed: a caller with no account, or one whose dTenants is missing/empty, has no
+    // tenant scope to grant — never dereference into a TypeError, reject explicitly instead.
+    if (!currentAccount?.dTenants?.includes(partnerTenantId)) {
+      throw new TenantScopeViolationError({ property: 'businessPartnerId' });
+    }
   }
 
   private async resolveRequiredConfig(key: string): Promise<string> {

@@ -8,6 +8,7 @@ import { IamGetRolesService } from '@app/iam/role';
 import { IamPermissions } from '@app/iam/shared';
 import { IamGetTenantsService } from '@app/iam/tenant';
 import { IamUpdateUserByIdService } from '@app/iam/user';
+import { mapToAuthenticatedAccount } from '@bridges/iam/account/adapters/iam-account-loader.adapter';
 import { IAM_CLIENT_READER } from '@bridges/iam/client';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -26,12 +27,12 @@ const T_CHILD_2 = '11111111-1111-4111-8111-111111111113';
 const T_OTHER = '22222222-2222-4222-8222-222222222222';
 
 /**
- * A rejection driven by `readonly: true` (sanitize-record.function.ts:87) is not the ONLY way
+ * A rejection driven by `readonly: true` (in `sanitize-record.function.ts`) is not the ONLY way
  * `@ApplySchema` can throw a BadRequestException — e.g. ArrayTypeHandler's null-element rule
- * (array.type-handler.ts:50-53) throws one too, with a DIFFERENT message. Asserting only
+ * (in `array.type-handler.ts`) throws one too, with a DIFFERENT message. Asserting only
  * `rejects.toThrow(BadRequestException)` would still pass if the readonly enforcement were
  * reverted and the null-element rule alone kept firing — matching the exact
- * `buildReadonlyFieldRejectedMessage` shape (type-handler.types.ts:137-147) is what makes the
+ * `buildReadonlyFieldRejectedMessage` shape (in `type-handler.types.ts`) is what makes the
  * test fail for the RIGHT reason.
  */
 const readonlyRejection = (field: string) => ({
@@ -67,12 +68,15 @@ const buildPayload = (
   ...overrides,
 });
 
+// Routed through the real `mapToAuthenticatedAccount` (not a hand-fabricated cast literal) so a
+// field the mapper forgets to carry — e.g. `hasAddChildTenants` — fails the tests that depend on
+// it instead of silently defaulting to `undefined` only in production.
 const buildCaller = (overrides: Partial<IamAccount> = {}): IamAccount =>
-  ({
+  mapToAuthenticatedAccount({
     id: CALLER_ID,
     dPermissions: { all: ['p1', 'p2', 'p3', IamPermissions.SUDO] },
     ...overrides,
-  }) as unknown as IamAccount;
+  } as unknown as IamAccount) as unknown as IamAccount;
 
 describe('IamUpdateAccountByIdHandler', () => {
   let handler: IamUpdateAccountByIdHandler;
@@ -133,7 +137,7 @@ describe('IamUpdateAccountByIdHandler', () => {
     expect(findByIdService.main).toHaveBeenCalledTimes(2); // fetch existing + final re-fetch
     const [, constraintArg] = findByIdService.main.mock.calls[0];
     expect(constraintArg).not.toHaveProperty('include');
-    expect(constraintArg.relations).toEqual({ user: true });
+    expect(constraintArg.relations).toEqual({ user: true, tenants: true });
   });
 
   it('queries roles via the Aurora Query DSL — relations.permissions (not Sequelize include)', async () => {
@@ -223,7 +227,7 @@ describe('IamUpdateAccountByIdHandler', () => {
     expect(updateByIdService.main).not.toHaveBeenCalled();
   });
 
-  it('expands tenantIds with descendants when hasAddChildTenants is true', async () => {
+  it('persists only the direct tenantIds and expands descendants into dTenants when hasAddChildTenants is true', async () => {
     getTenantsService.main.mockResolvedValueOnce([
       { id: T_ROOT, parentId: null },
       { id: T_CHILD_1, parentId: T_ROOT },
@@ -235,8 +239,35 @@ describe('IamUpdateAccountByIdHandler', () => {
     await handler.main(payload, buildCaller());
 
     const persisted = updateByIdService.main.mock.calls[0][0];
-    expect(new Set(persisted.tenantIds)).toEqual(new Set([T_ROOT, T_CHILD_1, T_CHILD_2]));
+    expect(persisted.tenantIds).toEqual([T_ROOT]);
     expect(new Set(persisted.dTenants)).toEqual(new Set([T_ROOT, T_CHILD_1, T_CHILD_2]));
+  });
+
+  it('contracts dTenants back to the direct id when hasAddChildTenants turns false', async () => {
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({ hasAddChildTenants: true, dTenants: [T_ROOT, T_CHILD_1, T_CHILD_2] }),
+    );
+
+    const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: false });
+    await handler.main(payload, buildCaller());
+
+    expect(getTenantsService.main).not.toHaveBeenCalled();
+    const persisted = updateByIdService.main.mock.calls[0][0];
+    expect(persisted.tenantIds).toEqual([T_ROOT]);
+    expect(persisted.dTenants).toEqual([T_ROOT]);
+  });
+
+  it('persists the hasAddChildTenants flag itself, not only the tenant ids it derived', async () => {
+    findByIdService.main.mockResolvedValueOnce(buildExisting({ hasAddChildTenants: false }));
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+    ]);
+
+    const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: true });
+    await handler.main(payload, buildCaller());
+
+    expect(updateByIdService.main.mock.calls[0][0].hasAddChildTenants).toBe(true);
   });
 
   it('rejects when caller without SUDO updates roles to permissions they do not hold', async () => {
@@ -253,6 +284,302 @@ describe('IamUpdateAccountByIdHandler', () => {
       response: { translation: 'iam.error.insufficientPermissions' },
     });
     expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects when caller without SUDO assigns a tenant outside their dTenants', async () => {
+    const payload = buildPayload({ tenantIds: [T_ROOT] });
+    const caller = buildCaller({ dPermissions: { all: ['p1'] }, dTenants: [T_OTHER] });
+
+    await expect(handler.main(payload, caller)).rejects.toMatchObject({
+      response: { statusCode: 401, translation: 'iam.error.insufficientTenantScope' },
+    });
+    expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects when caller without SUDO widens hasAddChildTenants beyond their own dTenants', async () => {
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+    ]);
+
+    const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: true });
+    const caller = buildCaller({ dPermissions: { all: ['p1'] }, dTenants: [T_ROOT] });
+
+    await expect(handler.main(payload, caller)).rejects.toMatchObject({
+      response: { statusCode: 401, translation: 'iam.error.insufficientTenantScope' },
+    });
+    expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('allows a SUDO caller to widen hasAddChildTenants beyond their own dTenants', async () => {
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+    ]);
+
+    const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: true });
+    const caller = buildCaller({ dPermissions: { all: [IamPermissions.SUDO] }, dTenants: [] });
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows a caller without SUDO to assign tenants fully inside their own dTenants', async () => {
+    const payload = buildPayload({ tenantIds: [T_ROOT] });
+    const caller = buildCaller({ dPermissions: { all: ['p1'] }, dTenants: [T_ROOT, T_OTHER] });
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects a non-SUDO caller whose own hasAddChildTenants is false setting it true on the target account', async () => {
+    const payload = buildPayload({ tenantIds: [], hasAddChildTenants: true });
+    const caller = buildCaller({
+      dPermissions: { all: ['p1'] },
+      dTenants: [],
+      hasAddChildTenants: false,
+    });
+
+    await expect(handler.main(payload, caller)).rejects.toMatchObject({
+      response: { statusCode: 401, translation: 'iam.error.insufficientHasAddChildTenantsScope' },
+    });
+    expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('allows a non-SUDO caller whose own hasAddChildTenants is true to set it true on the target account', async () => {
+    const payload = buildPayload({ tenantIds: [], hasAddChildTenants: true });
+    const caller = buildCaller({
+      dPermissions: { all: ['p1'] },
+      dTenants: [],
+      hasAddChildTenants: true,
+    });
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows a SUDO caller to set hasAddChildTenants true regardless of their own flag', async () => {
+    const payload = buildPayload({ tenantIds: [], hasAddChildTenants: true });
+    const caller = buildCaller({
+      dPermissions: { all: [IamPermissions.SUDO] },
+      dTenants: [],
+      hasAddChildTenants: false,
+    });
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows any caller to turn hasAddChildTenants off, regardless of their own flag', async () => {
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({ hasAddChildTenants: true, dTenants: [T_ROOT] }),
+    );
+    const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: false });
+    const caller = buildCaller({
+      dPermissions: { all: ['p1'] },
+      dTenants: [T_ROOT],
+      hasAddChildTenants: false,
+    });
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not run the tenant guard when the update touches neither tenantIds nor hasAddChildTenants', async () => {
+    const caller = buildCaller({ dPermissions: { all: ['p1'] }, dTenants: [] });
+
+    await expect(
+      handler.main(buildPayload({ email: 'new@example.com' }), caller),
+    ).resolves.toBeDefined();
+    expect(getTenantsService.main).not.toHaveBeenCalled();
+  });
+
+  it('resolves the tenant guard against the existing direct tenants when only hasAddChildTenants changes', async () => {
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({ tenants: [{ id: T_ROOT }] as unknown as IamAccount['tenants'] }),
+    );
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+    ]);
+
+    const payload = buildPayload({ hasAddChildTenants: true });
+    // caller holds T_ROOT directly, but not its descendant T_CHILD_1
+    const caller = buildCaller({ dPermissions: { all: ['p1'] }, dTenants: [T_ROOT] });
+
+    await expect(handler.main(payload, caller)).rejects.toMatchObject({
+      response: { statusCode: 401, translation: 'iam.error.insufficientTenantScope' },
+    });
+    expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects the flag-then-scope exploit: a stored hasAddChildTenants must gate a later tenantIds-only request, not the omitted payload flag', async () => {
+    // Step 1 — widen the STORED flag with an empty tenantIds, which the guard trivially allows
+    // (Arr.contained([], anything) is vacuously true) and persists no tenants at all.
+    const afterStep1 = buildExisting({ hasAddChildTenants: true, tenants: [], dTenants: [] });
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({ hasAddChildTenants: false, tenants: [], dTenants: [] }),
+    );
+    findByIdService.main.mockResolvedValueOnce(afterStep1); // final re-fetch inside step 1
+
+    // Caller holds hasAddChildTenants itself — otherwise the hasAddChildTenants-widening guard
+    // (a caller may only grant the flag if their OWN account already carries it, or holds SUDO)
+    // would reject step 1 before this test ever reaches the exploit it targets.
+    const caller = buildCaller({
+      dPermissions: { all: ['p1'] },
+      dTenants: [T_ROOT],
+      hasAddChildTenants: true,
+    });
+
+    await expect(
+      handler.main(buildPayload({ tenantIds: [], hasAddChildTenants: true }), caller),
+    ).resolves.toBeDefined();
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+
+    // Step 2 — the account now carries a STORED hasAddChildTenants: true (from step 1), and the
+    // caller assigns a direct tenant WITHOUT resending the flag. The guard must expand against
+    // the STORED flag (true), exactly what iam-account-loader.adapter.ts will expand from at the
+    // account's next token issuance — not against `Boolean(undefined)`.
+    findByIdService.main.mockResolvedValueOnce(afterStep1);
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+      { id: T_CHILD_2, parentId: T_ROOT },
+    ]);
+
+    await expect(handler.main(buildPayload({ tenantIds: [T_ROOT] }), caller)).rejects.toMatchObject(
+      {
+        response: { statusCode: 401, translation: 'iam.error.insufficientTenantScope' },
+      },
+    );
+    // Still only the ONE persisted call from step 1 — step 2 must never reach persistence.
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects an empty tenantIds when the caller does not hold the account current direct tenants — nothing removed', async () => {
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({ tenants: [{ id: T_ROOT }] as unknown as IamAccount['tenants'] }),
+    );
+
+    // Caller holds NO tenants at all — Arr.contained([], callerTenants) alone would let this
+    // through, stripping the target account's whole membership.
+    const caller = buildCaller({ dPermissions: { all: ['p1'] }, dTenants: [] });
+
+    await expect(handler.main(buildPayload({ tenantIds: [] }), caller)).rejects.toMatchObject({
+      response: { statusCode: 401, translation: 'iam.error.insufficientTenantScope' },
+    });
+    expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('allows an empty tenantIds when the caller holds the account current direct tenants', async () => {
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({ tenants: [{ id: T_ROOT }] as unknown as IamAccount['tenants'] }),
+    );
+
+    const caller = buildCaller({ dPermissions: { all: ['p1'] }, dTenants: [T_ROOT] });
+
+    await expect(handler.main(buildPayload({ tenantIds: [] }), caller)).resolves.toBeDefined();
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('expands dTenants against the stored hasAddChildTenants when tenantIds is resent inside the caller scope and no flag is sent', async () => {
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({
+        hasAddChildTenants: true,
+        tenants: [{ id: T_ROOT }] as unknown as IamAccount['tenants'],
+        dTenants: [T_ROOT],
+      }),
+    );
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+      { id: T_CHILD_2, parentId: T_ROOT },
+    ]);
+
+    const caller = buildCaller({
+      dPermissions: { all: ['p1'] },
+      dTenants: [T_ROOT, T_CHILD_1, T_CHILD_2],
+    });
+
+    const payload = buildPayload({ tenantIds: [T_ROOT] });
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+
+    const persisted = updateByIdService.main.mock.calls[0][0];
+    expect(new Set(persisted.dTenants)).toEqual(new Set([T_ROOT, T_CHILD_1, T_CHILD_2]));
+  });
+
+  it('recomputes and persists dTenants down to the direct ids in the SAME request when hasAddChildTenants alone turns false', async () => {
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({
+        hasAddChildTenants: true,
+        tenants: [{ id: T_ROOT }, { id: T_OTHER }] as unknown as IamAccount['tenants'],
+        dTenants: [T_ROOT, T_CHILD_1, T_CHILD_2, T_OTHER],
+      }),
+    );
+
+    const caller = buildCaller({ dPermissions: { all: ['p1'] }, dTenants: [T_ROOT, T_OTHER] });
+
+    const payload = buildPayload({ hasAddChildTenants: false });
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+
+    expect(getTenantsService.main).not.toHaveBeenCalled();
+    const persisted = updateByIdService.main.mock.calls[0][0];
+    expect(persisted).not.toHaveProperty('tenantIds'); // membership (pivot) untouched
+    expect(new Set(persisted.dTenants)).toEqual(new Set([T_ROOT, T_OTHER]));
+  });
+
+  it('expands and persists dTenants in the SAME request when hasAddChildTenants alone turns true', async () => {
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({
+        hasAddChildTenants: false,
+        tenants: [{ id: T_ROOT }] as unknown as IamAccount['tenants'],
+        dTenants: [T_ROOT],
+      }),
+    );
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+      { id: T_CHILD_2, parentId: T_ROOT },
+    ]);
+
+    // Caller holds hasAddChildTenants itself — otherwise the hasAddChildTenants-widening guard
+    // would reject regardless of dTenants already covering the whole subtree.
+    const caller = buildCaller({
+      dPermissions: { all: ['p1'] },
+      dTenants: [T_ROOT, T_CHILD_1, T_CHILD_2],
+      hasAddChildTenants: true,
+    });
+
+    const payload = buildPayload({ hasAddChildTenants: true });
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+
+    const persisted = updateByIdService.main.mock.calls[0][0];
+    expect(persisted).not.toHaveProperty('tenantIds'); // membership (pivot) untouched
+    expect(new Set(persisted.dTenants)).toEqual(new Set([T_ROOT, T_CHILD_1, T_CHILD_2]));
+  });
+
+  it('allows a SUDO caller to expand dTenants against the stored hasAddChildTenants without resending the flag', async () => {
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({
+        hasAddChildTenants: true,
+        tenants: [] as unknown as IamAccount['tenants'],
+        dTenants: [],
+      }),
+    );
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+      { id: T_CHILD_2, parentId: T_ROOT },
+    ]);
+
+    const caller = buildCaller({ dPermissions: { all: [IamPermissions.SUDO] }, dTenants: [] });
+
+    const payload = buildPayload({ tenantIds: [T_ROOT] });
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+
+    const persisted = updateByIdService.main.mock.calls[0][0];
+    expect(persisted.tenantIds).toEqual([T_ROOT]);
+    expect(new Set(persisted.dTenants)).toEqual(new Set([T_ROOT, T_CHILD_1, T_CHILD_2]));
   });
 
   it('updates user with new password when payload.user.password is non-empty', async () => {

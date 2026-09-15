@@ -2,10 +2,16 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant-account.aurora.yaml
  */
-import { IamTenantAccount, IamUpdateTenantsAccountsInput } from '@api/graphql';
+import { IamAccount, IamTenantAccount, IamUpdateTenantsAccountsInput } from '@api/graphql';
 import { IamUpdateTenantsAccountsHandler } from '@app/iam/tenant-account';
 import { Auth } from '@aurora/decorators';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import {
+  Auditing,
+  AuditingMeta,
+  CurrentAccount,
+  QueryStatement,
+  Timezone,
+} from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -16,12 +22,13 @@ export class IamUpdateTenantsAccountsResolver {
   @Mutation('iamUpdateTenantsAccounts')
   async main(
     @Args('payload') payload: IamUpdateTenantsAccountsInput,
+    @CurrentAccount() currentAccount: IamAccount,
     @Args('query') queryStatement?: QueryStatement,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ): Promise<IamTenantAccount[]> {
-    return await this.handler.main(payload, queryStatement, constraint, {
+    return await this.handler.main(payload, currentAccount, queryStatement, constraint, {
       timezone,
       repositoryOptions: { auditing },
     });

@@ -8,10 +8,11 @@
  * NotFound); inside the transaction its IamAccount+IamUser (if any) is
  * deprovisioned leaf-first, THEN the PartnerContact itself is deleted.
  * `deprovisionAccountForPartnerContactDelete` does not need the caller's
- * IamAccount (no permission-escalation guard on delete), so no
- * @CurrentAccount() wiring is required here.
+ * IamAccount (no permission-escalation guard on delete); the handler still
+ * receives it as its native `account` parameter (tenant-scoped module,
+ * `hasTenant: true`) but does not read it.
  */
-import { BusinessPartnerPortalPartnerContact } from '@api/graphql';
+import { BusinessPartnerPortalPartnerContact, IamAccount } from '@api/graphql';
 import { BusinessPartnerPortalDeletePartnerContactByIdService } from '@app/business-partner-portal/partner-contact/application/delete/business-partner-portal-delete-partner-contact-by-id.service';
 import { BusinessPartnerPortalFindPartnerContactByIdService } from '@app/business-partner-portal/partner-contact/application/find/business-partner-portal-find-partner-contact-by-id.service';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain';
@@ -46,6 +47,7 @@ export class BusinessPartnerPortalDeletePartnerContactByIdHandler {
   @EmitEvent('businessPartnerPortal.partnerContact.deleted')
   @Format(BusinessPartnerPortalPartnerContactFieldSchema)
   async main(
+    account: IamAccount,
     id: string,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,

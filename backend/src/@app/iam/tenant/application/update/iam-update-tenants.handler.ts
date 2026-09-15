@@ -2,12 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant.aurora.yaml
  */
-import { IamTenant, IamUpdateTenantsInput } from '@api/graphql';
+import { IamAccount, IamTenant, IamUpdateTenantsInput } from '@api/graphql';
+import { IamPermissions } from '@app/iam/shared';
 import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service';
 import { IamUpdateTenantsService } from '@app/iam/tenant/application/update/iam-update-tenants.service';
 import { IamTenantFieldSchema } from '@app/iam/tenant/domain';
 import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -22,10 +23,30 @@ export class IamUpdateTenantsHandler {
   @ApplySchema({ schema: IamTenantFieldSchema, operation: 'update' })
   async main(
     payload: IamUpdateTenantsInput,
+    currentAccount?: IamAccount,
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamTenant[]> {
+    // #region tenant-scope escalation guard (bulk)
+    // Bulk update writes `parentId` (a real column) to EVERY row matched by `queryStatement` in
+    // one SET clause, with no way to verify per-row scope without a pre-fetch. Rather than
+    // widen the single-row "hold tenant + new parent" check across an arbitrary match set,
+    // this rejects the key outright for non-SUDO callers — `accountIds` needs no equivalent
+    // reject: it is not a column on iam_tenant, so Drizzle's SET clause silently drops it
+    // already (no aggregate hook runs a bulk `update()`), it never reaches the pivot.
+    if (payload.parentId !== undefined) {
+      const callerPermissions = (currentAccount?.dPermissions as { all?: string[] })?.all ?? [];
+      if (!callerPermissions.includes(IamPermissions.SUDO)) {
+        throw new ConflictException({
+          statusCode: 401,
+          message: 'Insufficient permissions to bulk re-parent tenants',
+          translation: 'iam.error.insufficientTenantScope',
+        });
+      }
+    }
+    // #endregion
+
     await this.updateService.main(payload, queryStatement, constraint, handlerMeta);
 
     return await this.getService.main(queryStatement, constraint, handlerMeta);

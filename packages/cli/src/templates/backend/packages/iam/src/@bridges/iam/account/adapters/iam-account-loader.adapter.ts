@@ -1,7 +1,8 @@
-import { IamAccount, IamRole } from '@api/graphql';
+import { IamAccount, IamRole, IamTenant } from '@api/graphql';
 import { IamFindAccountService, IamUpdateAccountByIdService } from '@app/iam/account';
 import { IamGetRolesService } from '@app/iam/role';
-import { iamCreatePermissionsFromRoles } from '@app/iam/shared';
+import { iamCreatePermissionsFromRoles, iamResolveAccountTenants } from '@app/iam/shared';
+import { IamGetTenantsService } from '@app/iam/tenant';
 import type { AuthenticatedAccount, IAccountLoader, IAccountLoaderOptions } from '@aurora/modules';
 import { Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, Logger } from '@nestjs/common';
@@ -14,6 +15,7 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
     private readonly findAccount: IamFindAccountService,
     private readonly updateAccountById: IamUpdateAccountByIdService,
     private readonly getRoles: IamGetRolesService,
+    private readonly getTenants: IamGetTenantsService,
   ) {}
 
   async loadById(
@@ -23,6 +25,8 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
     const refreshPermissions =
       options?.refreshPermissions === true || options?.refreshPermissions === 'strict';
     const strict = options?.refreshPermissions === 'strict';
+    const refreshTenants = options?.refreshTenants === true || options?.refreshTenants === 'strict';
+    const strictTenants = options?.refreshTenants === 'strict';
 
     // Main query: always shallow roles (no nested permissions include).
     // Sibling collection includes (roles × tenants) produce a cartesian product;
@@ -35,6 +39,12 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
     } satisfies QueryStatement);
 
     if (!account) return null;
+
+    // Both refresh blocks below accumulate their result here instead of returning early,
+    // so a failure in one NEVER short-circuits the other — the two denormalizations are
+    // independent by design (dPermissions costs a roles query, dTenants costs a full
+    // tenant-table read; a caller may want either without paying for both).
+    const overrides: Partial<IamAccount> = {};
 
     // Opt-in recompute path (D1): load roles WITH permissions in a separate decoupled
     // query, recompute dPermissions, persist only if changed (D2), fail-soft on any
@@ -81,15 +91,7 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
             undefined,
             undefined,
           );
-          // Return the freshened snapshot.
-          // `account` is a Sequelize model instance at runtime whose column values
-          // are backed by `dataValues` getters, NOT own enumerable properties.
-          // Spreading `{ ...account }` loses those getter values (e.g. `id` becomes
-          // undefined). Re-serialising through JSON.parse(JSON.stringify()) forces
-          // all getter-backed values into own properties of a plain object before we
-          // override `dPermissions` with the freshly recomputed value.
-          const plain = JSON.parse(JSON.stringify(account)) as IamAccount;
-          return mapToAuthenticatedAccount({ ...plain, dPermissions: recomputed });
+          overrides.dPermissions = recomputed;
         }
       } catch (error) {
         this.logger.error(
@@ -108,11 +110,85 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
       }
     }
 
-    return mapToAuthenticatedAccount(account);
+    // Opt-in recompute path for dTenants — same shape as the permission block above, kept
+    // as its own try/catch (not nested inside it) so the two refreshes are independent in
+    // failure (design D2): one throwing must never suppress the other.
+    if (refreshTenants) {
+      try {
+        // `account.tenants` is the account's DIRECT tenant assignment (the m2m pivot), not
+        // the denormalized `dTenants` snapshot being refreshed here — the same distinction
+        // the create/update handlers make between `payload.tenantIds` and the derived value.
+        const directTenantIds = (account.tenants ?? [])
+          .filter((tenant): tenant is IamTenant => tenant !== null && tenant !== undefined)
+          .map((tenant) => tenant.id);
+
+        // The whole tenant table is only needed to walk descendants, so skip the read
+        // entirely when the account cannot widen its scope or has nothing to widen from.
+        let tenantRows: IamTenant[] = [];
+        if (account.hasAddChildTenants && directTenantIds.length > 0) {
+          tenantRows = await this.getTenants.main();
+        }
+
+        const recomputed = iamResolveAccountTenants(
+          directTenantIds,
+          tenantRows,
+          Boolean(account.hasAddChildTenants),
+        );
+
+        // Same reasoning as the permission block: this is change DETECTION, its result is
+        // never written, so HR-PERSISTENCE-001 does not apply — Obj.diff stays correct here.
+        // Unlike dPermissions above, NEITHER side here has a stable order: `directTenantIds`
+        // comes from a relation load and `stored` from whatever order a previous save
+        // persisted. Obj.diff compares arrays index by index, so it must run against SORTED
+        // copies — comparing the raw arrays would report a change (and write) on every token
+        // issuance for a same-membership reorder.
+        const stored = (account.dTenants ?? []) as string[];
+        const sortedRecomputed = [...recomputed].sort();
+        const sortedStored = [...stored].sort();
+        const valueDiff = Obj.diff(sortedRecomputed, sortedStored);
+        const hasChanges = recomputed.length !== stored.length || Object.keys(valueDiff).length > 0;
+
+        if (hasChanges) {
+          await this.updateAccountById.main(
+            { id: accountId, dTenants: recomputed },
+            undefined,
+            undefined,
+          );
+          overrides.dTenants = recomputed;
+        }
+      } catch (error) {
+        this.logger.error(
+          strictTenants
+            ? `[IamAccountLoaderAdapter] dTenants refresh failed for account ${accountId} — 'strict' mode: rejecting instead of serving a possibly-stale snapshot`
+            : `[IamAccountLoaderAdapter] dTenants refresh failed for account ${accountId} — falling back to stored snapshot`,
+          error instanceof Error ? error.stack : String(error),
+        );
+
+        if (strictTenants) throw error;
+      }
+    }
+
+    if (Object.keys(overrides).length === 0) {
+      return mapToAuthenticatedAccount(account);
+    }
+
+    // `account` is a Sequelize model instance at runtime whose column values are backed by
+    // `dataValues` getters, NOT own enumerable properties. Spreading `{ ...account }` loses
+    // those getter values (e.g. `id` becomes undefined). Re-serialising through
+    // JSON.parse(JSON.stringify()) forces all getter-backed values into own properties of a
+    // plain object before applying whichever refresh(es) actually changed something.
+    const plain = JSON.parse(JSON.stringify(account)) as IamAccount;
+    return mapToAuthenticatedAccount({ ...plain, ...overrides });
   }
 }
 
-function mapToAuthenticatedAccount(account: IamAccount): AuthenticatedAccount {
+/**
+ * Exported (not adapter-private) so caller-fixture builders in handler specs can derive an
+ * `AuthenticatedAccount` from a fake `IamAccount` instead of fabricating the principal shape on
+ * a cast literal — a field the mapper forgets to carry then fails the test that consumes it,
+ * instead of silently defaulting to `undefined` at runtime.
+ */
+export function mapToAuthenticatedAccount(account: IamAccount): AuthenticatedAccount {
   const permissions = (account.dPermissions ?? {}) as Record<string, string[]>;
   const allPermissions = Array.isArray(permissions.all) ? permissions.all : [];
 
@@ -126,6 +202,7 @@ function mapToAuthenticatedAccount(account: IamAccount): AuthenticatedAccount {
     dApplicationCodes: (account.dApplicationCodes ?? []) as string[],
     dPermissions: { ...permissions, all: allPermissions },
     dTenants: account.dTenants ?? [],
+    hasAddChildTenants: Boolean(account.hasAddChildTenants),
     meta: (account.meta ?? null) as Record<string, unknown> | null,
     roles: (account.roles ?? []).map((role) => ({
       id: role!.id,

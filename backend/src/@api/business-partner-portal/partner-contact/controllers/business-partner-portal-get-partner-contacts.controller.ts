@@ -3,9 +3,15 @@
  * @source cliter/business-partner-portal/partner-contact.aurora.yaml
  */
 import { BusinessPartnerPortalPartnerContactDto } from '@api/business-partner-portal/partner-contact';
+import { IamAccount } from '@api/graphql';
 import { BusinessPartnerPortalGetPartnerContactsHandler } from '@app/business-partner-portal/partner-contact';
 import { Auth } from '@aurora/decorators';
-import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import {
+  CurrentAccount,
+  QueryStatement,
+  TenantConstraint,
+  Timezone,
+} from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 
@@ -24,12 +30,20 @@ export class BusinessPartnerPortalGetPartnerContactsController {
   })
   @ApiBody({ type: Object })
   @ApiQuery({ name: 'query', type: Object })
+  @TenantConstraint({
+    accountIndex: 0,
+    constraintIndex: 2,
+    targetProperty: 'tenantId',
+    isArray: false,
+    nullable: false,
+  })
   async main(
+    @CurrentAccount() account: IamAccount,
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
   ) {
-    return await this.handler.main(queryStatement, constraint, {
+    return await this.handler.main(account, queryStatement, constraint, {
       timezone,
     });
   }

@@ -19,6 +19,7 @@ const buildFakeAccount = (id: string): AuthenticatedAccount => ({
   dApplicationCodes: [],
   dPermissions: { all: [] },
   dTenants: [],
+  hasAddChildTenants: false,
   meta: null,
   roles: [],
   tenants: [],
