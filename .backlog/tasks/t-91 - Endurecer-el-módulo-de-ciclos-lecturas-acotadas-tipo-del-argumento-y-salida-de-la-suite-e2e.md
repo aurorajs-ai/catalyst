@@ -3,10 +3,10 @@ id: T-91
 title: >-
   Endurecer el módulo de ciclos: lecturas acotadas y tipo del argumento de
   lanzamiento
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-15 06:25'
-updated_date: '2026-09-15 22:49'
+updated_date: '2026-09-15 22:54'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -65,6 +65,17 @@ Guardas de borrado: sustituir la lectura completa de customers/billing-runs por 
 
 <!-- SECTION:NOTES:BEGIN -->
 AC1 evidencia: biller-delete-billing-cycle-by-id.handler.ts y biller-delete-billing-cycles.handler.ts ahora piden limit:1 a getCustomersService/getBillingRunsService (query interna, nunca fusionada con el constraint del caller, por lo que el bound es seguro); ConflictException pasa de recuento exacto a existencia por tipo. Specs actualizadas primero en rojo, luego verde: pnpm --filter aurora-back test -- biller-delete-billing-cycle -> 16/16. AC2 evidencia: biller-billing-run.graphql cycle ahora ID! (antes String!, inconsistente con runId: ID! de la misma linea siguiente); resolver y controller anaden ParseUUIDPipe sobre cycle (precedente o-auth-create-impersonate-token.resolver/controller), rechazando un valor mal formado con 400 antes del handler. Frontend sincronizado (billing-run.graphql.ts y aurora.types.ts) para no romper la mutacion con el nuevo tipo. Suite completa: pnpm --filter aurora-back test -- biller -> 337/337. Revision en contexto fresco (agente code-review, modelo opus) confirmo ambos AC con evidencia fichero:linea y verifico independientemente la seguridad del limit:1 y la necesidad de sincronizar el frontend; senalo que mi edicion manual de aurora.types.ts disparo el hook de formateo local y reformateo el fichero completo (revierte una decision previa de mantener ese fichero sin prettier). No pude ejecutar pnpm --filter aurora-front graphql:types para regenerarlo en formato crudo: el allowlist de Bash de este carril solo permite el patron de test declarado. El contenido ya es correcto (ambas apariciones de cycle en ID); queda pendiente que un humano ejecute ese comando una vez (idempotente, sin riesgo) para restaurar el formato crudo del codegen.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-91/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -83,5 +94,10 @@ Desbloqueada. Causa: yo mismo le puse un Test command con `&&` para encadenar la
 created: 2026-09-15 22:49
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/222
+---
+
+created: 2026-09-15 22:54
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->

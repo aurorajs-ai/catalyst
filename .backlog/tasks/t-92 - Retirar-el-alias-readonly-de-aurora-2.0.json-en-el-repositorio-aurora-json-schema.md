@@ -3,10 +3,10 @@ id: T-92
 title: >-
   Retirar el alias readonly de aurora-2.0.json en el repositorio
   aurora-json-schema
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-15 10:40'
-updated_date: '2026-09-15 22:52'
+updated_date: '2026-09-15 22:55'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -48,3 +48,17 @@ ATENCION: esta tarea NO es despachable. El trabajo vive en el repositorio aurora
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-15 22:52
+---
+Bloqueado: la tarea no declara la línea "Test command:" en su descripción, o la deja vacía — sin ella el close no puede probar nada, y el criterio "scoped tests pass" de la Definition of Done se quedaría sin evidencia. Declara el comando con el que se verifica el cambio (p. ej. "pnpm --filter aurora-back test").
+---
+
+created: 2026-09-15 22:55
+---
+Respuesta al bloqueo: la tarea no es despachable por diseno, tal y como avisa su propia descripcion. El trabajo vive en el repositorio aurora-json-schema, fuera de este checkout, asi que ningun Test command ejecutable desde el slot puede probarlo. No se re-encola: se trabaja en sesion interactiva supervisada.
+---
+<!-- COMMENTS:END -->
