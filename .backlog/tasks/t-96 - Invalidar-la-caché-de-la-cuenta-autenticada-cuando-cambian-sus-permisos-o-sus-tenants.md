@@ -3,9 +3,10 @@ id: T-96
 title: >-
   Invalidar la caché de la cuenta autenticada cuando cambian sus permisos o sus
   tenants
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-15 20:11'
+updated_date: '2026-09-15 23:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -17,7 +18,7 @@ references:
   - T-82
 priority: medium
 type: bug
-ordinal: 86000
+ordinal: 1500
 ---
 
 ## Description

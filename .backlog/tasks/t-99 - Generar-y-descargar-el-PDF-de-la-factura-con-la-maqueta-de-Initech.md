@@ -1,10 +1,10 @@
 ---
 id: T-99
 title: Generar y descargar el PDF de la factura con la maqueta de Initech
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-15 21:42'
-updated_date: '2026-09-15 21:43'
+updated_date: '2026-09-15 23:19'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -18,7 +18,7 @@ documentation:
   - .backlog/docs/Initech/factura_ejemplo.pdf
 priority: medium
 type: feature
-ordinal: 89000
+ordinal: 1000
 ---
 
 ## Description

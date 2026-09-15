@@ -3,9 +3,10 @@ id: T-94
 title: >-
   Cerrar la toma de cuenta vía update bulk de partner-contact y la lectura
   cross-tenant por relaciones
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-15 18:30'
+updated_date: '2026-09-15 23:22'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -17,7 +18,7 @@ references:
   - T-82
 priority: high
 type: bug
-ordinal: 84000
+ordinal: 2000
 ---
 
 ## Description
