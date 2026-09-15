@@ -135,14 +135,17 @@ Does the handler RECEIVE a payload?
         │
         └── Does the handler RETURN the entity?
               │
-              ├── Yes → @ApplySchema(schema)   (create, update-by-id, delete with return)
+              ├── Yes → @ApplySchema({ schema, operation })   (create, update-by-id, delete with return)
               │
-              └── No  → @Sanitize(schema)       (write-only flows, no entity in response)
+              └── No  → @Sanitize({ schema, operation })       (write-only flows, no entity in response)
 ```
 
-Non-zero-index payload? Use the object form: `@ApplySchema({ schema, payloadIndex: N })` or
-`@Sanitize({ schema, payloadIndex: N })` (`@Format` has no payloadIndex — it operates on the return
-value).
+`@ApplySchema` and `@Sanitize` accept ONLY the options-object form; the bare `@ApplySchema(schema)` /
+`@Sanitize(schema)` array form no longer compiles. `operation: 'create' | 'update'` is REQUIRED —
+declare the write the handler performs (`'update'` on every update-by-id/bulk handler, `'create'`
+elsewhere). Non-zero-index payload? Add `payloadIndex: N` to the same object:
+`@ApplySchema({ schema, operation, payloadIndex: N })` (`@Format` has no `payloadIndex` or
+`operation` — it operates on the return value and knows no write operations).
 
 ## Anti-patterns
 
