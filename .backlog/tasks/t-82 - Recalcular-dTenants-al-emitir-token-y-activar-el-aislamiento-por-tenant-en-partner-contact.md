@@ -6,7 +6,7 @@ title: >-
 status: Blocked
 assignee: []
 created_date: '2026-09-14 10:16'
-updated_date: '2026-09-14 22:30'
+updated_date: '2026-09-15 06:57'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -148,5 +148,21 @@ Rama: task/T-82
 Log: .backlog/.dispatch/T-82/intento-1/run.log
 Rutas de la lista blanda tocadas por el intento (requieren lectura humana): packages/cli/dist/ai/adapters/base.adapter.d.ts, packages/cli/dist/ai/adapters/base.adapter.js, packages/cli/dist/ai/adapters/claude.adapter.d.ts, packages/cli/dist/ai/adapters/claude.adapter.js, packages/cli/dist/ai/adapters/codex.adapter.d.ts, packages/cli/dist/ai/adapters/codex.adapter.js, packages/cli/dist/ai/adapters/copilot.adapter.d.ts, packages/cli/dist/ai/adapters/copilot.adapter.js, packages/cli/dist/ai/adapters/gemini.adapter.d.ts, packages/cli/dist/ai/adapters/gemini.adapter.js, packages/cli/dist/ai/adapters/inquirer-prompt.adapter.d.ts, packages/cli/dist/ai/adapters/inquirer-prompt.adapter.js, packages/cli/dist/ai/adapters/opencode.adapter.d.ts, packages/cli/dist/ai/adapters/opencode.adapter.js, packages/cli/dist/ai/domain/composer.d.ts, packages/cli/dist/ai/domain/composer.js, packages/cli/dist/ai/domain/reader.d.ts, packages/cli/dist/ai/domain/reader.js, packages/cli/dist/ai/domain/skills-indexer.d.ts, packages/cli/dist/ai/domain/skills-indexer.js, packages/cli/dist/ai/domain/skills-scanner.d.ts, packages/cli/dist/ai/domain/skills-scanner.js, packages/cli/dist/ai/domain/templates.d.ts, packages/cli/dist/ai/domain/templates.js, packages/cli/dist/ai/domain/types.d.ts, packages/cli/dist/ai/domain/types.js, packages/cli/dist/ai/factories/provider.factory.d.ts, packages/cli/dist/ai/factories/provider.factory.js, packages/cli/dist/ai/ports/generator.port.d.ts, packages/cli/dist/ai/ports/generator.port.js, packages/cli/dist/ai/ports/prompt.port.d.ts, packages/cli/dist/ai/ports/prompt.port.js, packages/cli/dist/ai/services/ai-setup.service.d.ts, packages/cli/dist/ai/services/ai-setup.service.js, packages/cli/dist/commands/add/index.d.ts, packages/cli/dist/commands/add/index.js, packages/cli/dist/commands/ai/setup.d.ts, packages/cli/dist/commands/ai/setup.js, packages/cli/dist/commands/deploy/index.d.ts, packages/cli/dist/commands/deploy/index.js (y 3172 más)
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+author: orquestador
+created: 2026-09-15 06:57
+---
+Rama limpiada a mano. Commit `63163ab98` sobre `task/T-82`, ya en el remoto.
+
+Por que. El intento 1 agoto el limite de sesion en mitad de la reconciliacion de los `.origin`, y el despachador auto-guardo el arbol sucio en `64241816e`. Ese commit no contenia implementacion: el loader de cuenta, los flujos de o-auth y partner-contact seguian sin tocar, no habia columna en el schema Drizzle, ni migracion, ni tests.
+
+Que se ha quitado. 48 ficheros `.origin`, 24 bajo `backend/src` y 24 bajo el scaffold del generador en `packages/cli/src/templates/backend/packages/iam/`. Ese segundo grupo es el hallazgo que nadie vio: la regeneracion escribio dentro del arbol de plantillas del CLI, que ya existe en main con 615 ficheros. Restaurados ademas `backend/src/@app/iam/iam.seed.ts` (12 permisos de los pivotes roleAccount y tenantAccount, deriva ajena a este cambio), el lock del modulo y tres ficheros reales del scaffold.
+
+Que se conserva. La propiedad `hasAddChildTenants` en `cliter/iam/account.aurora.yaml`, su reflejo en `iam-account.dto.ts` y `iam-update-accounts.dto.ts`, y los 7 artefactos de la propuesta OpenSpec `refresh-dtenants-on-token-issuance`. El diff contra la base de fusion queda en 11 ficheros, todos del cambio.
+
+CORRECCION sobre el carril. Escribi antes que el carril frontier no concede la reconciliacion de `.origin`. Es falso, y lo mido: `scripts/backlog/lanes/frontier.settings.json` concede `Bash(node packages/cli/bin/run.js:*)` y `Bash(catalyst:*)`, sin ningun deny de por medio. Las 9 denegaciones del log salen de la cadena que el worker envio: el comando empezaba por una barra invertida y un salto de linea antes de `node`, y el emparejamiento es por prefijo, asi que la regla concedida no aplicaba. No hay nada que cambiar en el carril. El reintento solo tiene que invocar el comando sin adornos delante.
+
+Sigue Blocked. Falta decidir el alcance: el intento gasto 12,36 dolares sin salir de la fase 2 de 4. Partir la tarea por criterios es una opcion antes de reencolar.
 ---
 <!-- COMMENTS:END -->

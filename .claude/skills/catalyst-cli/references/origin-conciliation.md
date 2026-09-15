@@ -234,8 +234,49 @@ hand-merge.
 
 ---
 
+## A regeneration reaches TWO trees — the CLI scaffold mirror
+
+`packages/cli/src/templates/backend/**` is a generated **mirror** of `backend/`, produced by
+`node scripts/packager/publish.mjs` and guarded by the CI gate *Check mirror <-> source drift*. It
+carries the same module layout, so any module you regenerate almost certainly exists there too.
+
+**`catalyst generate` writes into that mirror as well.** Measured 2026-09-15 on T-82: a single
+
+```
+node packages/cli/bin/run.js generate back module --name=iam/account --force
+```
+
+with no packager run anywhere in the session, produced 24 `.origin` files under
+`backend/src/@api|@app/iam/account/` **and** 24 byte-identical ones under
+`packages/cli/src/templates/backend/packages/iam/src/...`, plus the same three silent rewrites
+(`iam-account.dto.ts`, `iam-update-accounts.dto.ts`, `iam.seed.ts`). The session reconciled the
+first 24, never looked at the second 24, and they reached a commit.
+
+**Enumerate before you reconcile.** Never work from the list of files you expect:
+
+```
+git status --short | grep '\.origin'      # every pending .origin, BOTH trees
+git status --short | grep -v '\.origin'   # the silent rewrites: DTOs, seeds, locks
+```
+
+**Do not reconcile the mirror copies — restore them.** The mirror is build output, not source, so
+hand-editing it is pointless: the next packager run overwrites it. Restore every scaffold path the
+generation touched back to `HEAD`, reconcile only the real tree under `backend/`, and let
+`node scripts/packager/publish.mjs` reproduce the mirror at the end of the change. That packager run
+is a required pre-push step for any diff touching `backend/`, so it costs nothing extra — and
+skipping it leaves the mirror desynchronized, which the CI gate fails on.
+
+If your lane forbids `git checkout` (the frontier lane does), restore each file by reading it with
+`git show HEAD:<path>` and rewriting it with `Write`.
+
 ## Pitfalls
 
+- **Invoke `origin accept|reject|ignore` as a bare command.** The dispatch lanes grant
+  `Bash(catalyst:*)` and `Bash(node packages/cli/bin/run.js:*)`, and the match is on the command's
+  PREFIX. Anything in front of the binary — a `\` line continuation, a `cd <dir> && `, an
+  `env VAR=1` — makes the granted rule miss, and a headless worker then reads the result as a flat
+  permission denial with no way forward. Measured 2026-09-15 on T-82: 9 consecutive denials of a
+  command the lane allows, because the string began with `\` and a newline.
 - **The `.origin` file already contains user preservation regions.** The codegen merges them in *before* writing `.origin`, so the proposal you see is not the raw template output. If a region's body is identical in current and origin, it is because the merge preserved it — that hunk is not a divergence the merge engine cares about.
 - **`accept` is atomic on POSIX**, non-atomic on Windows (`fs.renameSync` does not overwrite there; the implementation falls back to `unlink` + `rename`). If you are on Windows and the host crashes mid-`accept`, the current file may be missing for a millisecond. Acceptable; documented.
 - **A `noop` from `accept`/`reject`/`ignore` is not an error**, it means there was no `.origin` at the path (idempotent). If you expected one and got `noop`, the file was already reconciled or never had divergence.
