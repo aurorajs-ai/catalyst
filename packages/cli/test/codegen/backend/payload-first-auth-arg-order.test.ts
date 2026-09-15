@@ -409,9 +409,9 @@ describe('backend codegen — payload-first auth arg order', () => {
       });
     }
 
-    // UPDATE (by-id and bulk) additionally emit `requireProperty: false` (FIX 2, judgment-day
-    // round 1): the row is already scoped by @TenantConstraint, so an update that omits the
-    // tenant property means "do not touch it" rather than "reject as a bad request".
+    // UPDATE (by-id and bulk) additionally emit `requireProperty: false`: the row is already
+    // scoped by @TenantConstraint, so an update that omits the tenant property means "do not
+    // touch it" rather than "reject as a bad request".
     const updateStyleTransports: Array<{ label: string; tpl: string }> = [
       { label: 'update-by-id resolver',  tpl: R_UPDATE_BY_ID },
       { label: 'update-bulk resolver',   tpl: R_UPDATE_BULK },
