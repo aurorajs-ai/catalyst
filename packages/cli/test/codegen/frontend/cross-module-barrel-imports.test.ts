@@ -18,6 +18,15 @@
  *   Spec-Features-Dialog-Embed: features barrel in dialog+embedSupport exports form-embed
  *   Spec-DataAccess-Content:    data-access barrel exports all data-access files
  *   Spec-Pivot-Exclusion:       getPivotFrontendExcludedFiles includes data-access/index.ts
+ *
+ * The barrel form asserted here is the INTENDED outcome of a regeneration, not
+ * a regression to be "fixed" toward deep paths — it was decided by
+ * `openspec/changes/archive/2026-06-12-emit-cross-module-barrel-imports/`,
+ * whose archive memo records that modules regenerated after that change satisfy
+ * `hr:lint-barrels` with zero generated-section findings for these sites. The
+ * backend's field-schema relation import takes the `/domain` sub-barrel instead
+ * (a different site, a different decision); the last group below pins that the
+ * two never converge.
  */
 
 import { expect } from 'chai';
@@ -36,6 +45,10 @@ import { hasI18nProperties } from '../../../src/generator/domain/property-filter
 import { loadSchema } from '../../../src/generator/domain/schema-loader.js';
 import { WidgetType } from '../../../src/generator/domain/widget-type.js';
 import { render } from '../../../src/generator/engine/template-engine.js';
+import {
+    buildTemplateData as buildRegenerationTemplateData,
+    withRegenerationFixture,
+} from '../../helpers/regeneration-fixture.js';
 
 const TEST_DIR = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_DIR = join(TEST_DIR, '__fixtures__');
@@ -334,6 +347,30 @@ describe('frontend codegen — cross-module barrel imports', () => {
             // Must NOT emit any component export lines
             expect(out).to.not.match(/export \* from '\.\/all-features-excluded-/);
             expect(out).to.not.match(/export \{ default as AllFeaturesExcluded/);
+        });
+    });
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // Requirement: Each emission site keeps its own decided import shape
+    // (pin-module-regeneration-invariants, design D2)
+    // ──────────────────────────────────────────────────────────────────────────
+
+    describe('Resolvers template — the frontend site never adopts a backend shape', () => {
+        it('keeps the target module barrel and never acquires the field-schema /domain sub-barrel', () => {
+            // Same fixture the backend import-shape guard uses, so the two sites
+            // are compared on ONE schema. The frontend specifier is a relative
+            // module barrel; the backend field-schema specifier for the SAME
+            // relation is `@app/iam/regen-gadget/domain`. A regeneration that
+            // normalizes either into the other is the defect being pinned.
+            const out = withRegenerationFixture(({ readOnlySchema }) =>
+                render(TEMPLATE_RESOLVERS, buildRegenerationTemplateData(readOnlySchema)),
+            );
+
+            expect(out).to.include("from '../../regen-gadget'");
+            expect(out, 'the /domain sub-barrel belongs to the backend field schema').to.not.include(
+                "from '../../regen-gadget/domain'",
+            );
+            expect(out, 'the alias form belongs to the backend').to.not.include('@app/iam/regen-gadget');
         });
     });
 
