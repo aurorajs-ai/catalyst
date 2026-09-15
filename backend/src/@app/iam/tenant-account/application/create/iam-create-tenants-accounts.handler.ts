@@ -37,11 +37,13 @@ export class IamCreateTenantsAccountsHandler {
       const uniqueTenantIds = [...new Set(payload.map((item) => item.tenantId))];
       // Same reasoning as the single-row guard: holding T is not enough, the caller must hold
       // T's entire subtree, or a flagged account gains T's descendants at its next login.
+      // Resolved ONCE over the union of the batch's tenant ids — `iamResolveAccountTenants`
+      // rebuilds its parent→children index from the whole tenant list on every call, so calling
+      // it per item rebuilt that index once per batch item for no behavioural gain: the union
+      // subtree is contained in callerTenants exactly when every individual item's subtree is.
       const allTenants = uniqueTenantIds.length > 0 ? await this.getTenantsService.main() : [];
-      const hasOutOfScopeItem = uniqueTenantIds.some((tenantId) => {
-        const subtreeIds = iamResolveAccountTenants([tenantId], allTenants, true);
-        return !Arr.contained(subtreeIds, callerTenants);
-      });
+      const subtreeIds = iamResolveAccountTenants(uniqueTenantIds, allTenants, true);
+      const hasOutOfScopeItem = !Arr.contained(subtreeIds, callerTenants);
 
       if (hasOutOfScopeItem) {
         throw new ConflictException({

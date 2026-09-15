@@ -244,6 +244,29 @@ describe('IamAccountProvisionerAdapter', () => {
         expect.objectContaining({ repositoryOptions: txOptions }),
       );
     });
+
+    it('sets tenantIds to the account direct membership when attrs.tenantId is supplied — a moved contact must re-tenant, not keep the former partner tenant', async () => {
+      updateAccountByIdHandler.main.mockResolvedValue(undefined);
+
+      await adapter.syncAccount(
+        ACCOUNT_ID,
+        { tenantId: 'tenant-uuid-new' },
+        currentAccount,
+        txOptions,
+      );
+
+      const [payload] = updateAccountByIdHandler.main.mock.calls[0];
+      expect(payload.tenantIds).toEqual(['tenant-uuid-new']);
+    });
+
+    it('omits tenantIds entirely when attrs.tenantId is NOT supplied — would fail if an unrelated sync touched membership', async () => {
+      updateAccountByIdHandler.main.mockResolvedValue(undefined);
+
+      await adapter.syncAccount(ACCOUNT_ID, { name: 'Ada' }, currentAccount, txOptions);
+
+      const [payload] = updateAccountByIdHandler.main.mock.calls[0];
+      expect(payload).not.toHaveProperty('tenantIds');
+    });
   });
 
   // ─── type conformance ───────────────────────────────────────────────────────

@@ -128,7 +128,7 @@ describe('IamUpdateTenantByIdHandler — tenant-scope escalation guard', () => {
     expect(updateByIdService.main).toHaveBeenCalledTimes(1);
   });
 
-  // ── Defect 1 (subtree escalation via the loader's hasAddChildTenants expansion) ──────────
+  // ── Subtree escalation via the loader's hasAddChildTenants expansion ─────────────────────
 
   it('rejects adding an account to a tenant whose subtree the caller does not fully hold (exploit: T held, child F not)', async () => {
     getTenantsService.main.mockResolvedValue([
@@ -199,7 +199,7 @@ describe('IamUpdateTenantByIdHandler — tenant-scope escalation guard', () => {
     expect(updateByIdService.main).toHaveBeenCalledTimes(1);
   });
 
-  // ── Defect 2 (empty accountIds skipped the guard) ──────────────────────────────────────────
+  // ── An empty accountIds must not skip the tenant-scope guard ─────────────────────────────
 
   it('rejects a caller without SUDO sending an EMPTY accountIds for a tenant outside their scope', async () => {
     const payload = buildPayload({ accountIds: [] });

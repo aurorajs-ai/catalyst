@@ -16,10 +16,16 @@ Defines the denormalized `dTenants` cache on `IamAccount`: how it is derived fro
 - **THEN** the account row SHALL persist `hasAddChildTenants` as `true`
 - **AND** a later read of the account SHALL return that same value
 
-#### Scenario: Omitting hasAddChildTenants on create defaults to false
+#### Scenario: Creating an account through the API always supplies hasAddChildTenants explicitly
 
-- **WHEN** an account is created without a `hasAddChildTenants` value
-- **THEN** the persisted value SHALL be `false`
+- **GIVEN** the generated GraphQL create input declares `hasAddChildTenants` as a non-null field
+- **WHEN** an account is created through the API
+- **THEN** the request SHALL carry an explicit `hasAddChildTenants` value — GraphQL validation rejects an omitted value before it ever reaches the backend
+
+#### Scenario: The column default applies only to a row created outside the API
+
+- **WHEN** an account row is created outside the API, such as by a seed or a migration, without setting `hasAddChildTenants`
+- **THEN** the persisted value SHALL be `false`, via the column's default
 
 #### Scenario: Updating hasAddChildTenants changes the persisted value
 
