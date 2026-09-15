@@ -37,10 +37,13 @@
       Phase 7's evidence depends on this answer, and design D6 already states that criterion #4 cannot be
       proven by the declared command.
 
-      **Measured — it CANNOT run.** The frontier lane's permission set grants the task's DECLARED command
-      (`pnpm --filter aurora-back test`) and denies `pnpm --filter aurora-back test:e2e`, with and without
-      a file filter. This is a lane denial, not a missing database: the generator
-      (`node packages/cli/bin/run.js`) and `pnpm --filter aurora-back db:check` both run fine.
+      **Measured — it CANNOT run.** The command is not denied here: it starts and then produces NO output
+      at all for 300 s, not even ts-jest's compile warnings, which appear within seconds on the unit suite.
+      Total silence rather than a connection error points to a network-level hang against the development
+      database. No local Postgres is listening, and `backend/.env` is unreadable under this session's
+      permissions, so the target host and port cannot be resolved to confirm it independently.
+      `pnpm --filter aurora-back db:check` passes, but it diffs against the stored snapshot offline and
+      therefore says nothing about database reachability.
 
       **Consequence, and the design change it forces.** Acceptance criterion #4 asks that the recovered
       isolation suite PASSES, and no runner in this slot can execute it. The suite is still restored
@@ -55,7 +58,9 @@
       every time). Phases 2 and 6 generate with that binary; generating with a stale or absent build is the
       failure mode the archived change hit once.
 
-      **Measured**: `pnpm cli:build` exited 0 and `packages/cli/dist` exists;
+      **Measured**: `packages/cli` needs its OWN `pnpm --dir packages/cli install` first — it is excluded
+      from the root workspace (D8), so the root install does not cover it, and a fresh worktree starts
+      without its `node_modules`. After that, `pnpm cli:build` exited 0 and `packages/cli/dist` exists;
       `node packages/cli/bin/run.js --help` reports `@aurorajs.dev/catalyst-cli/1.1.1` and lists
       `generate`. `pnpm --filter aurora-back db:check` reports no drift, so the schema baseline is clean.
 - [x] 1.5 Record the exact test names that BR-BPP-003 and BR-BPP-004 cite as their verification (listed in
