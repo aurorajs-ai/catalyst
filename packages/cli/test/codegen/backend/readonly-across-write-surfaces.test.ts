@@ -7,12 +7,13 @@
  * see is a DIVERGENCE BETWEEN surfaces — the field schema keeping the mark
  * while a write DTO re-admits the column — because four tests that each pass in
  * isolation say nothing about whether they agree. Cross-surface agreement is
- * the property guarded here, and it only exists when the surfaces share a
- * fixture.
+ * the property guarded here, and it only exists when every surface is driven by
+ * the SAME fixture definition — the shared `withRegenerationFixture` helper,
+ * which writes one YAML text and reads it back through the real `loadSchema`.
  *
  * The frontend form is rendered from this file for that reason: it is the
  * fourth surface of the same contract, and moving it to `test/codegen/frontend/`
- * would mean a second fixture and reopen the gap.
+ * would mean a second fixture definition and reopen the gap.
  *
  * Every assertion has its differential twin against a fixture whose `code`
  * property carries no `readOnly` flag. Without that twin a negative assertion
@@ -44,8 +45,18 @@ const TEMPLATE_UPDATE_MANY_DTO =
 const TEMPLATE_FORM =
   'frontend/module/__module_name__/features/__module_name__-form.component.ts.eta';
 
-/** The three write-side SDL inputs, named after the aggregate under test. */
-function inputBlocks(sdl: string, aggregateName: string): string[] {
+/** One emitted block paired with the surface name a failure must report. */
+interface NamedBlock {
+  readonly body: string;
+  readonly name: string;
+}
+
+/**
+ * The three write-side SDL inputs, named after the aggregate under test. Each
+ * block carries its own name so a failing assertion names the surface that
+ * regressed, as the delta spec requires.
+ */
+function inputBlocks(sdl: string, aggregateName: string): NamedBlock[] {
   const suffix = aggregateName.replace(/^Iam/, '');
   const names = [
     `IamCreate${suffix}Input`,
@@ -57,7 +68,7 @@ function inputBlocks(sdl: string, aggregateName: string): string[] {
     const match = sdl.match(new RegExp(`input ${name}\\s*\\{([\\s\\S]*?)\\}`));
     expect(match, `SDL input ${name} must be present`).to.not.be.null;
 
-    return match![1];
+    return { body: match![1], name };
   });
 }
 
@@ -72,15 +83,16 @@ function dtoBody(rendered: string, className: string): string {
   return match![1];
 }
 
-function dtoBodies(schema: ModuleDefinitionSchema): string[] {
+function dtoBodies(schema: ModuleDefinitionSchema): NamedBlock[] {
   const suffix = schema.aggregateName.replace(/^Iam/, '');
   const data = buildTemplateData(schema);
-
-  return [
-    dtoBody(render(TEMPLATE_CREATE_DTO, data), `IamCreate${suffix}Dto`),
-    dtoBody(render(TEMPLATE_UPDATE_BY_ID_DTO, data), `IamUpdate${suffix}ByIdDto`),
-    dtoBody(render(TEMPLATE_UPDATE_MANY_DTO, data), `IamUpdate${suffix}sDto`),
+  const templates: [string, string][] = [
+    [TEMPLATE_CREATE_DTO, `IamCreate${suffix}Dto`],
+    [TEMPLATE_UPDATE_BY_ID_DTO, `IamUpdate${suffix}ByIdDto`],
+    [TEMPLATE_UPDATE_MANY_DTO, `IamUpdate${suffix}sDto`],
   ];
+
+  return templates.map(([template, name]) => ({ body: dtoBody(render(template, data), name), name }));
 }
 
 /** The emitted field-schema entry for one property, as a single string. */
@@ -103,16 +115,18 @@ describe('backend codegen — a readOnly property is honored identically on all 
     it('is absent from all three GraphQL SDL write inputs', () => {
       withRegenerationFixture(({ readOnlySchema }) => {
         const sdl = render(TEMPLATE_GRAPHQL, buildTemplateData(readOnlySchema));
-        for (const block of inputBlocks(sdl, readOnlySchema.aggregateName)) {
-          expect(block).to.not.include(`${READ_ONLY_PROPERTY}:`);
+        for (const { body, name } of inputBlocks(sdl, readOnlySchema.aggregateName)) {
+          expect(body, `${name} re-admitted the property`).to.not.include(`${READ_ONLY_PROPERTY}:`);
         }
       });
     });
 
     it('is absent from the create, update-by-id and update-many DTOs', () => {
       withRegenerationFixture(({ readOnlySchema }) => {
-        for (const body of dtoBodies(readOnlySchema)) {
-          expect(body).to.not.match(new RegExp(`\\b${READ_ONLY_PROPERTY}\\b`));
+        for (const { body, name } of dtoBodies(readOnlySchema)) {
+          expect(body, `${name} re-admitted the property`).to.not.match(
+            new RegExp(`\\b${READ_ONLY_PROPERTY}\\b`),
+          );
         }
       });
     });
@@ -143,27 +157,31 @@ describe('backend codegen — a readOnly property is honored identically on all 
     it('appears in all three GraphQL SDL write inputs', () => {
       withRegenerationFixture(({ plainSchema }) => {
         const sdl = render(TEMPLATE_GRAPHQL, buildTemplateData(plainSchema));
-        for (const block of inputBlocks(sdl, plainSchema.aggregateName)) {
-          expect(block).to.include(`${READ_ONLY_PROPERTY}:`);
+        for (const { body, name } of inputBlocks(sdl, plainSchema.aggregateName)) {
+          expect(body, `${name} dropped a writable property`).to.include(`${READ_ONLY_PROPERTY}:`);
         }
       });
     });
 
     it('appears in the create, update-by-id and update-many DTOs', () => {
       withRegenerationFixture(({ plainSchema }) => {
-        for (const body of dtoBodies(plainSchema)) {
-          expect(body).to.match(new RegExp(`\\b${READ_ONLY_PROPERTY}\\??\\s*:\\s*string;`));
+        for (const { body, name } of dtoBodies(plainSchema)) {
+          expect(body, `${name} dropped a writable property`).to.match(
+            new RegExp(`\\b${READ_ONLY_PROPERTY}\\??\\s*:\\s*string;`),
+          );
         }
       });
     });
 
-    it('appears in the generated form as a control, a model entry and a default', () => {
+    it('appears in the generated form as a control, a model entry, a default and a validator', () => {
       withRegenerationFixture(({ plainSchema }) => {
         const form = render(TEMPLATE_FORM, buildTemplateData(plainSchema));
 
-        expect(form).to.include(`id="${READ_ONLY_PROPERTY}"`);
-        expect(form).to.include(`signalForm.${READ_ONLY_PROPERTY}`);
-        expect(form).to.include(`init?.${READ_ONLY_PROPERTY}`);
+        expect(form, 'control').to.include(`id="${READ_ONLY_PROPERTY}"`);
+        expect(form, 'form field binding').to.include(`signalForm.${READ_ONLY_PROPERTY}`);
+        expect(form, 'model entry').to.match(new RegExp(`\\b${READ_ONLY_PROPERTY}\\s*:`));
+        expect(form, 'default').to.include(`init?.${READ_ONLY_PROPERTY}`);
+        expect(form, 'validator').to.include(`path.${READ_ONLY_PROPERTY}`);
       });
     });
 

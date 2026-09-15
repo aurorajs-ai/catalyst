@@ -33,20 +33,11 @@ import { expect } from 'chai';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
-
-import {
-    GENDER,
-    PROPERTY_TYPE,
-    RELATIONSHIP_TYPE,
-} from '../../../src/generator/domain/config.js';
 import { getPivotFrontendExcludedFiles } from '../../../src/generator/domain/pivot.js';
-import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
 import { loadSchema } from '../../../src/generator/domain/schema-loader.js';
-import { WidgetType } from '../../../src/generator/domain/widget-type.js';
 import { render } from '../../../src/generator/engine/template-engine.js';
 import {
-    buildTemplateData as buildRegenerationTemplateData,
+    buildTemplateData,
     withRegenerationFixture,
 } from '../../helpers/regeneration-fixture.js';
 
@@ -62,19 +53,6 @@ const TEMPLATE_FEATURES_INDEX =
     'frontend/module/__module_name__/features/index.ts.eta';
 const TEMPLATE_DATA_ACCESS_INDEX =
     'frontend/module/__module_name__/data-access/index.ts.eta';
-
-/** Mirror of the runtime `templateData` bag in `handler-utils.ts::buildOptions`. */
-function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unknown> {
-    return {
-        gender: GENDER,
-        genderKey: schema.front?.gender === GENDER.FEMININE ? 'F' : 'M',
-        isI18n: hasI18nProperties(schema.aggregateProperties),
-        propertyType: PROPERTY_TYPE,
-        relationshipType: RELATIONSHIP_TYPE,
-        schema,
-        widgetType: WidgetType,
-    };
-}
 
 function withFixturesCwd<T>(fn: () => T): T {
     const previous = process.cwd();
@@ -363,7 +341,7 @@ describe('frontend codegen — cross-module barrel imports', () => {
             // relation is `@app/iam/regen-gadget/domain`. A regeneration that
             // normalizes either into the other is the defect being pinned.
             const out = withRegenerationFixture(({ readOnlySchema }) =>
-                render(TEMPLATE_RESOLVERS, buildRegenerationTemplateData(readOnlySchema)),
+                render(TEMPLATE_RESOLVERS, buildTemplateData(readOnlySchema)),
             );
 
             expect(out).to.include("from '../../regen-gadget'");
