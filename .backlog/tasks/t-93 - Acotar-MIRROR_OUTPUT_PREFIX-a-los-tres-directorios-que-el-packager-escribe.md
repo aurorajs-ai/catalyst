@@ -1,10 +1,10 @@
 ---
 id: T-93
 title: Acotar MIRROR_OUTPUT_PREFIX a los tres directorios que el packager escribe
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-15 12:18'
-updated_date: '2026-09-15 12:20'
+updated_date: '2026-09-15 12:26'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -46,17 +46,23 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 MIRROR_OUTPUT_PREFIX ya no cubre packages/cli/src/templates/codegen/, y el cierre admite una escritura a mano ahi como cualquier otra ruta de la lista blanda
-- [ ] #2 Los tres directorios que el packager SI escribe (templates/backend/, templates/frontend/, templates/monorepo/) siguen rechazados en duro en los dos carriles
-- [ ] #3 Hay un test por cada sentido del estrechamiento: uno que falla si codegen/ vuelve a rechazarse, y otro que falla si el espejo real deja de rechazarse
-- [ ] #4 El comentario de guards.ts que apunta a este prefijo describe el alcance resultante
-- [ ] #5 pnpm test:backlog pasa
+- [x] #1 MIRROR_OUTPUT_PREFIX ya no cubre packages/cli/src/templates/codegen/, y el cierre admite una escritura a mano ahi como cualquier otra ruta de la lista blanda
+- [x] #2 Los tres directorios que el packager SI escribe (templates/backend/, templates/frontend/, templates/monorepo/) siguen rechazados en duro en los dos carriles
+- [x] #3 Hay un test por cada sentido del estrechamiento: uno que falla si codegen/ vuelve a rechazarse, y otro que falla si el espejo real deja de rechazarse
+- [x] #4 El comentario de guards.ts que apunta a este prefijo describe el alcance resultante
+- [x] #5 pnpm test:backlog pasa
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+MIRROR_OUTPUT_PREFIXES en close.ts:610 pasa de un unico prefijo packages/cli/src/templates/ a tres: backend/, frontend/ y monorepo/. codegen/ queda fuera y cae en la lista blanda packages/cli/ (marcado, no rechazado). isMirrorOutput y el filtro mirrorFiles de runMirrorRegen usan la nueva lista. guards.ts:212-215 describe el alcance resultante. Tests nuevos en close.test.ts: un describe que verifica que un hand-write en codegen/ pasa (ok:true, humanReviewFiles) en ambos carriles, y otro que verifica que backend/, frontend/ y monorepo/ siguen rechazados (ok:false, violatingFiles) en ambos carriles. pnpm test:backlog: 1438 tests, 1438 pass, 0 fail.
+<!-- SECTION:NOTES:END -->
