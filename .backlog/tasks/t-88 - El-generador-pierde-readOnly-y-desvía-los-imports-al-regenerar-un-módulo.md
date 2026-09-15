@@ -1,9 +1,10 @@
 ---
 id: T-88
 title: El generador pierde readOnly y desvía los imports al regenerar un módulo
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-14 21:43'
+updated_date: '2026-09-15 11:22'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -15,7 +16,7 @@ references:
   - T-87
 priority: high
 type: bug
-ordinal: 80000
+ordinal: 1000
 ---
 
 ## Description
