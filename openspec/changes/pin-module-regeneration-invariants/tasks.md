@@ -47,12 +47,10 @@ implementation before a failing test.
       with the emitted line quoted as evidence. **This classification decides whether any task in
       group 6 runs at all.** — see "Measurement record (task 1.3)" at the end of this file. Every
       surface PASSED; group 6 does not run.
-- [ ] 1.4 Delete the probe file. Verify: `packages/cli/test/codegen/_probe-regeneration.test.ts` does
+- [x] 1.4 Delete the probe file. Verify: `packages/cli/test/codegen/_probe-regeneration.test.ts` does
       not exist and `pnpm cli:test` is unaffected by its absence. The probe is a measuring
-      instrument, never a delivered artifact. **NOT DONE — file deletion (`rm`/`mv`) is not permitted
-      in the execution lane this change was implemented in. Two files must be deleted by hand before
-      the PR: `packages/cli/test/codegen/_probe-regeneration.test.ts` and the report it writes,
-      `packages/cli/probe-report.txt`. Neither is referenced by any delivered test.**
+      instrument, never a delivered artifact. Both the probe and the report it wrote,
+      `packages/cli/probe-report.txt`, are deleted; neither was referenced by any delivered test.
 
 ## 2. Pin the `readOnly` mark across all four write-side surfaces (AC #1)
 
