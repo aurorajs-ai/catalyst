@@ -163,6 +163,27 @@ turn every internal cascade into a `400`, and SHALL make clear that neither flag
 - **THEN** they find in `TYPE-HANDLERS.md` that it is still accepted, which spelling is canonical, and
   in which MAJOR it stops being accepted
 
+### Requirement: Documentation updated in TYPE-HANDLERS.md
+
+La documentación del módulo (`src/modules/type-handlers/TYPE-HANDLERS.md`) SHALL incluir una
+sección "Nested schemas via relation entries" que describa: la forma canónica de la entry, por qué
+`target` es un thunk, la semántica de path en errores, cómo se combina con los decoradores, y qué
+queda fuera de scope (columnas del pivot).
+
+La sección SHALL declarar explícitamente que la firma de `@Sanitize` y `@ApplySchema` SÍ cambió —
+ambos exigen ahora la forma de objeto con `operation` obligatorio, y la forma de array deja de
+compilar. Lo que permanece SIN cambios es la RECURSIÓN en sí: es transparente al call site sea cual
+sea la forma del decorador que la activa, y el mismo `operation` declarado gobierna todo el árbol
+recursivo, incluida una relación anidada cuyo propio schema declare `createOnly` que el schema padre
+no declara.
+
+#### Scenario: Onboarding developer finds the recursion contract in docs
+
+- **WHEN** un desarrollador abre `TYPE-HANDLERS.md` buscando cómo validar datos anidados
+- **THEN** encuentra la sección dedicada con ejemplo de entry `relation`, advertencia explícita sobre
+  pivot, y la declaración de que la firma de los decoradores de escritura sí cambió mientras la
+  recursión permanece transparente al call site
+
 ## REMOVED Requirements
 
 ### Requirement: Decorators surface remains unchanged

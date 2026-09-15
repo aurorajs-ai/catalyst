@@ -21,7 +21,7 @@ See `proposal.md` — Why. The constraints that actually shape the approach, all
   (`type-handlers/index.ts` exports `ApplySchema`, `Sanitize`, `Format`, `SANITIZE_OPERATION`,
   `SanitizeOperation`, `sanitizeRecord`) — so the mandatory property is enforced structurally at the
   call site, not through a named type consumers import.
-- **The generation gate is a flat predicate.** `property-filters.ts:122` —
+- **The generation gate is a flat predicate.** `property-filters.ts:125` —
   `hasCreateOnlyProperties = (props) => Boolean(props?.some(isCreateOnly))`. It loads no schema and
   follows no relation. Four callers: the two backend update `.eta` files pass
   `it.schema.aggregateProperties`; the two FRONTEND form templates
@@ -29,7 +29,7 @@ See `proposal.md` — Why. The constraints that actually shape the approach, all
   `formGroupFields` for a different purpose (which controls to lock in edit mode).
 - **Call-site census.** `backend/src`: 211 decorator sites — 210 array form, 1 object form — and
   ZERO `@Sanitize` sites; every one of the 211 lives in a file carrying the
-  `@aurora-catalyst-generated` header, spread over 71 modules in 20 bounded contexts.
+  `@aurora-catalyst-generated` header, spread over 71 modules in 13 bounded contexts.
   `packages/cli/src/templates/backend/packages/{iam,o-auth,hub}`: 55 sites (37 + 13 + 5), all array
   form. `packages/cli/src/templates/codegen/.../application/`: 7 emission points in 5 `.eta` files.
   `packages/core-back/.../decorators.spec.ts`: 5 array-form sites. Exactly ONE site in the whole
@@ -203,7 +203,7 @@ validate` treats a renamed scenario as a dropped one and fails the change.
 
 ## Risks / Trade-offs
 
-- **[The regeneration is the risk, not the type change.]** 71 modules across 20 bounded contexts,
+- **[The regeneration is the risk, not the type change.]** 71 modules across 13 bounded contexts,
   `--force`, for a one-line change per handler. Every diverged file becomes an `.origin` pair, and
   unrelated template drift rides in with the wanted change if the triage is sloppy. This is not
   hypothetical: on 2026-08-24 a bulk `catalyst origin accept` adopted, alongside a wanted rename, a
@@ -221,8 +221,10 @@ validate` treats a renamed scenario as a dropped one and fails the change.
   this change runs no front regen. Measured consequence for the seed: an appended permissions block
   for a module that already had one, four names duplicated with different ids, and the backend dead
   at boot with Postgres `21000` (`ON CONFLICT DO UPDATE command cannot affect row a second time`),
-  because every permission is inserted in ONE statement with `ON CONFLICT` on `name`. Twenty
-  bounded contexts multiply the exposure by twenty. → **Mitigation**: revert the seed after every
+  because every permission is inserted in ONE statement with `ON CONFLICT` on `name`. Thirteen
+  bounded contexts each carry this same one-statement seed, so the exposure multiplies by thirteen,
+  not by the module count — one bad regen per BC is enough to trip it, regardless of how many
+  modules that BC holds. → **Mitigation**: revert the seed after every
   regen unless the change there is provably ours; the `catalyst-regen-review.ts` hook BLOCKS on
   duplicate permissions; scope any duplicate search to the `permissions` array (a plain
   `grep 'name:'` over a seed is useless — `common.seed.ts` legitimately repeats hundreds of country
@@ -232,7 +234,7 @@ validate` treats a renamed scenario as a dropped one and fails the change.
   external consumers; the version decision and the publish belong to the person, and the release
   note must lead with the removal rather than bury it. In-repo, `backend/package.json` uses
   `workspace:*` and adopts instantly, while
-  `packages/cli/src/templates/backend/application/package.json` pins `^2.6.0` into every scaffolded
+  `packages/cli/src/templates/backend/application/package.json` pins `^2.5.0` into every scaffolded
   app — that range must be bumped in the same change or a `3.0.0` never reaches a generated project.
 - **[A window where the repository does not compile.]** The moment the decorators lose the array
   form, the 211 generated sites and the 55 mirrored ones are invalid. → **Mitigation**: the task
