@@ -1,11 +1,12 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+
+import { BillerBillingRunStateEnum } from '@api/graphql';
 
 import { BillerUpdateBillingRunByIdHandler } from './biller-update-billing-run-by-id.handler';
 
 describe('BillerUpdateBillingRunByIdHandler', () => {
   const updateByIdService = { main: jest.fn() };
   const findByIdService = { main: jest.fn() };
-  const findBillingCycleByIdService = { main: jest.fn() };
   const eventEmitter = { emit: jest.fn() };
 
   function buildHandler(): BillerUpdateBillingRunByIdHandler {
@@ -13,48 +14,59 @@ describe('BillerUpdateBillingRunByIdHandler', () => {
       eventEmitter as never,
       updateByIdService as never,
       findByIdService as never,
-      findBillingCycleByIdService as never,
     );
   }
 
   const RUN_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-  const OLD_CYCLE_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
-  const NEW_CYCLE_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+  const CYCLE_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const ACCOUNT_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 
   beforeEach(() => {
     jest.resetAllMocks();
-    findByIdService.main.mockResolvedValue({
-      id: RUN_ID,
-      period: '202607',
-      billingCycleId: OLD_CYCLE_ID,
-    });
+    findByIdService.main.mockResolvedValue({ id: RUN_ID, period: '202607' });
   });
 
-  it('refuses moving a billing run to a billing cycle no cycle row carries, and updates nothing', async () => {
-    // Mutation this catches: skipping the existence check lets this CRUD path move a run onto a
-    // dangling cycle id, unlike the launch flow which already guards it.
-    findBillingCycleByIdService.main.mockResolvedValue(null);
+  it('throws NotFoundException when the run does not exist', async () => {
+    findByIdService.main.mockResolvedValue(null);
 
-    await expect(
-      buildHandler().main({ id: RUN_ID, billingCycleId: NEW_CYCLE_ID } as never),
-    ).rejects.toBeInstanceOf(NotFoundException);
+    await expect(buildHandler().main({ id: RUN_ID } as never)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
 
     expect(updateByIdService.main).not.toHaveBeenCalled();
   });
 
-  it('accepts moving a billing run to a billing cycle that exists, even when that cycle is inactive', async () => {
-    findBillingCycleByIdService.main.mockResolvedValue({ id: NEW_CYCLE_ID, isActive: false });
+  it('updates the run when the payload carries only the id (nothing else is client-writable)', async () => {
+    await buildHandler().main({ id: RUN_ID } as never);
 
-    await buildHandler().main({ id: RUN_ID, billingCycleId: NEW_CYCLE_ID } as never);
-
-    expect(findBillingCycleByIdService.main).toHaveBeenCalledWith(NEW_CYCLE_ID);
-    expect(updateByIdService.main).toHaveBeenCalled();
+    expect(updateByIdService.main).toHaveBeenCalledWith({ id: RUN_ID }, undefined, undefined);
   });
 
-  it('does not check the billing cycle at all when the update leaves it untouched', async () => {
-    await buildHandler().main({ id: RUN_ID, failureReason: 'boom' } as never);
+  // T-86: same engine-only fields as biller-create-billing-run.handler.spec.ts — readOnly rejects
+  // the write on UPDATE too (`operation: 'update'` on this handler's `@ApplySchema` changes nothing
+  // for a readOnly key: readOnly rejects unconditionally, on every operation).
+  const READ_ONLY_FIELDS: Record<string, unknown> = {
+    period: '202608',
+    billingCycleId: CYCLE_ID,
+    state: BillerBillingRunStateEnum.CANCELLED,
+    launchedByAccountId: ACCOUNT_ID,
+    failureReason: 'boom',
+    startedAt: '2026-07-01T00:00:00.000Z',
+    finishedAt: '2026-07-01T00:00:00.000Z',
+    cancelledAt: '2026-07-01T00:00:00.000Z',
+  };
 
-    expect(findBillingCycleByIdService.main).not.toHaveBeenCalled();
-    expect(updateByIdService.main).toHaveBeenCalled();
-  });
+  it.each(Object.entries(READ_ONLY_FIELDS))(
+    'rejects %s when present in the update payload, and updates nothing',
+    async (field, value) => {
+      await expect(
+        buildHandler().main({ id: RUN_ID, [field]: value } as never),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(updateByIdService.main).not.toHaveBeenCalled();
+      // The rejection happens in @ApplySchema before the handler's own body runs, so the
+      // existence lookup is never reached either.
+      expect(findByIdService.main).not.toHaveBeenCalled();
+    },
+  );
 });

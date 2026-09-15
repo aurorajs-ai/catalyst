@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/biller/billing-run/features/billing-run-detail.component.ts"
     },
     {
-      "integrity": "sha1:51902a055c87b1502b072e62537c4cbdfaffaebf",
+      "integrity": "sha1:46faffa74b5b4034725cd739ee5adbfe8f435c53",
       "path": "frontend/src/app/domains/admin/apps/biller/billing-run/features/billing-run-form.component.ts"
     },
     {

@@ -110,6 +110,16 @@ future edits to this bounded context.
 - **D17**: Deletion of a month is physical, not soft — the unique index on the invoice number and on
   the idempotency key know nothing about `deletedAt`, so a soft-deleted invoice would still occupy its
   number and refuse the re-run the deletion exists to enable.
+- **D18**: `billing-run`'s `create`/`update`/`delete` stay in the API surface (only `count`, `getRaw`,
+  `max`, `min`, `sum` and `upsert` are excluded, per D12) rather than being removed outright, because
+  `readOnly: true` on the eight engine-owned fields (`period`, `billingCycleId`, `state`,
+  `launchedByAccountId`, `failureReason`, `startedAt`, `finishedAt`, `cancelledAt`) already makes every
+  one of them unwritable through those endpoints — `@ApplySchema`'s sanitize step rejects the key's
+  mere presence with a 400, on create AND on update — so the narrower surface is the correct one: the
+  generic CRUD vertical remains for whatever the schema still allows (today, none of this aggregate's
+  columns), while the launch handler, `BillerBillingRunRollupService` and the cancel handler keep
+  writing those eight fields the only way they ever did, through internal `Service.main()` calls that
+  never pass through the decorated `Handler`.
 
 ## Dependencies
 
