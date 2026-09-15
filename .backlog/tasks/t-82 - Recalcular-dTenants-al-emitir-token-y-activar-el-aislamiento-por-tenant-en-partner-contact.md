@@ -6,7 +6,7 @@ title: >-
 status: Blocked
 assignee: []
 created_date: '2026-09-14 10:16'
-updated_date: '2026-09-15 06:57'
+updated_date: '2026-09-15 07:17'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -164,5 +164,19 @@ Que se conserva. La propiedad `hasAddChildTenants` en `cliter/iam/account.aurora
 CORRECCION sobre el carril. Escribi antes que el carril frontier no concede la reconciliacion de `.origin`. Es falso, y lo mido: `scripts/backlog/lanes/frontier.settings.json` concede `Bash(node packages/cli/bin/run.js:*)` y `Bash(catalyst:*)`, sin ningun deny de por medio. Las 9 denegaciones del log salen de la cadena que el worker envio: el comando empezaba por una barra invertida y un salto de linea antes de `node`, y el emparejamiento es por prefijo, asi que la regla concedida no aplicaba. No hay nada que cambiar en el carril. El reintento solo tiene que invocar el comando sin adornos delante.
 
 Sigue Blocked. Falta decidir el alcance: el intento gasto 12,36 dolares sin salir de la fase 2 de 4. Partir la tarea por criterios es una opcion antes de reencolar.
+---
+
+author: orquestador
+created: 2026-09-15 07:17
+---
+Apunte para el reintento, sobre el espejo del packager.
+
+Precision al comentario anterior. `packages/cli/src/templates/backend/**` no es un arbol cualquiera: es un ESPEJO generado de `backend/` por `node scripts/packager/publish.mjs`, con puerta de CI propia (Check mirror to source drift). Lo que se midio en el intento 1 es que `catalyst generate` escribe tambien ahi: una sola ejecucion de `generate back module --name=iam/account --force`, sin ninguna llamada al packager en toda la sesion, dejo 24 `.origin` en `backend/src` y 24 identicos byte a byte en el espejo.
+
+Consecuencia de mi limpieza. Restaure los tres ficheros del espejo a HEAD y conserve el cambio de los DTO en `backend/`. El espejo queda por tanto desincronizado a proposito: regenerarlo ahora seria prematuro, porque el cambio real todavia no existe. El packager se ejecuta al FINAL, justo antes de abrir la PR, y entonces reproduce el espejo correcto.
+
+Que tiene que hacer el reintento. Reconciliar solo el arbol real bajo `backend/`, restaurar a HEAD cualquier ruta del espejo que toque la regeneracion, y cerrar con `node scripts/packager/publish.mjs` mas `git status` limpio sobre los tres directorios espejados. Sin ese ultimo paso la puerta de CI tumba la PR.
+
+La guia ya lo explica: se ha anadido la seccion correspondiente a `.claude/skills/catalyst-cli/references/origin-conciliation.md` en la PR 207.
 ---
 <!-- COMMENTS:END -->
