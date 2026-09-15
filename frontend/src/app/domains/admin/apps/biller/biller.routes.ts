@@ -31,11 +31,7 @@ import {
   invoiceLineListResolver,
   invoiceLineNewResolver,
 } from './invoice-line/data-access';
-import {
-  invoiceDetailResolver,
-  invoiceListResolver,
-  invoiceNewResolver,
-} from './invoice/data-access';
+import { invoiceDetailResolver, invoiceListResolver } from './invoice/data-access';
 import {
   remittanceDetailResolver,
   remittanceListResolver,
@@ -173,15 +169,12 @@ export const billerRoutes: Routes = [
     resolve: { pagination: invoiceListResolver },
   },
   {
-    path: 'invoice/new',
-    loadComponent: () => import('./invoice/features/invoice-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: invoiceNewResolver },
-  },
-  {
+    // #region customizations
+    // No `invoice/new` route (T-98): the invoice is produced by the billing cycle, nobody
+    // creates one by hand from the UI. The API write path stays open; only this route is gone.
+    // #endregion
     path: 'invoice/edit/:id',
     loadComponent: () => import('./invoice/features/invoice-detail.component'),
-    data: { mode: 'edit' },
     resolve: { item: invoiceDetailResolver },
   },
   {

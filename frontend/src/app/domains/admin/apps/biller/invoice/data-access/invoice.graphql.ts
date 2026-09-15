@@ -95,6 +95,33 @@ export const billerInvoiceFields: TypedDocumentNode<BillerInvoiceFieldsFragment,
   }
 `;
 
+// #region customizations
+// `lines` is a 1:N relation (T-98): keep it OUT of the shared fragment above, or every mutation
+// and the plain find queries that reuse it would ask for a collection they never populate via
+// `constraint.relations.lines` and get back `null` for no reason. Select it only where the caller
+// actually passes that constraint (see `invoice.resolvers.ts`), i.e. `findByIdQuery` below.
+// #endregion
+const billerInvoiceLinesFields = gql`
+  fragment BillerInvoiceLinesFields on BillerInvoice {
+    lines {
+      id
+      rowId
+      concept
+      deviceCount
+      quantity
+      netAmount
+      taxRate
+      grossAmount
+      sourceRef
+      sort
+      device {
+        id
+        code
+      }
+    }
+  }
+`;
+
 // default methods
 export const paginationQuery: TypedDocumentNode<
   BillerPaginateInvoicesQuery,
@@ -128,9 +155,11 @@ export const findByIdQuery: TypedDocumentNode<
     object: billerFindInvoiceById(id: $id, constraint: $constraint) {
       id
       ...BillerInvoiceFields
+      ...BillerInvoiceLinesFields
     }
   }
   ${billerInvoiceFields}
+  ${billerInvoiceLinesFields}
 `;
 
 export const findQuery: TypedDocumentNode<BillerFindInvoiceQuery, BillerFindInvoiceQueryVariables> =
