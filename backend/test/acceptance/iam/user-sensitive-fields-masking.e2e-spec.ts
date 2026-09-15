@@ -189,6 +189,7 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
       dApplicationCodes: [],
       dPermissions: { all: [] },
       dTenants: [],
+      hasAddChildTenants: false,
     };
     await accountRepository.create(accountFixture);
 
