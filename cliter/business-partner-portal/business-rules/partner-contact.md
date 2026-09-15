@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/partner-contact
-last_updated: 2026-07-07
+last_updated: 2026-09-16
 keywords:
   - partner contact
   - contacto de proveedor
@@ -21,12 +21,21 @@ keywords:
   - credenciales
   - account deprovisioning
   - deprovisión de cuenta
+  - tenant scope
+  - alcance de tenant
+  - assertPartnerTenantInCallerScope
+  - hasTenant
+  - tenant-scope-decorators
+  - businessPartnerId reparent
+  - re-parentar businessPartnerId
 paths:
   - backend/src/@app/business-partner-portal/partner-contact/**
   - backend/src/@api/business-partner-portal/partner-contact/**
   - backend/src/@app/business-partner-portal/shared/**
   - backend/src/@bridges/iam/account/**
   - frontend/src/app/domains/admin/apps/business-partner-portal/partner-contact/**
+  - backend/test/acceptance/business-partner-portal/partner-contact-tenant-scoping.e2e-spec.ts
+  - cliter/business-partner-portal/partner-contact.aurora.yaml
 ---
 
 # Reglas de Partner Contact
@@ -105,6 +114,11 @@ cliente) y solo deprovisiona cuentas cuyo `clientId === OAUTH_CLIENT_ID`; el
 ### Reglas relacionadas
 
 - **BR-BPP-001** / **BR-BPP-002** — el `tenantId` de la cuenta se fuerza al del partner, provisionado/borrado por esas reglas.
+- **BR-BPP-005** — extiende esta regla: añade el chequeo de autorización que corre ANTES del
+  forzado de `tenantId` (`assertPartnerTenantInCallerScope`), verificando que el llamante posea el
+  tenant del `business-partner` destino. La tabla de casos de esta regla es muda sobre quién puede
+  nombrar `businessPartnerId`; BR-BPP-005 cierra ese vacío sin contradecir ninguno de los casos
+  aquí descritos.
 
 ---
 
@@ -145,4 +159,84 @@ contacto se excluye del chequeo al editarse.
 - `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'excludes the current contact id from the conflict check (editing an existing principal is not a conflict with itself)'` (caso 3)
 - `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'does not throw when no conflicting principal exists'` (caso 1)
 - `backend/test/acceptance/business-partner-portal/business-partner-portal-iam-provisioning.e2e-spec.ts` — Scenario 6 `'Scenario 6 — a second isPrincipal=true contact on the same partner is rejected'` (casos 1 y 2, real DB).
+
+---
+
+## BR-BPP-005 — El tenant del business-partner destino se verifica contra el alcance del llamante antes de provisionar
+
+| Campo      | Valor                                                                                |
+| ---------- | -------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                               |
+| Severidad  | `blocking`                                                                             |
+| Origen     | `openspec/changes/archive/2026-09-16-refresh-dtenants-on-token-issuance/proposal.md`   |
+| Trigger en | business-partner-portal/partner-contact (create, update-by-id, update masivo)         |
+| Efecto en  | business-partner-portal/partner-contact — `tenantId` forzado (BR-BPP-003); iam/account — cuenta aprovisionada bajo ese tenant |
+
+### Enunciado
+
+Antes de crear o actualizar un `partner-contact`, el sistema SHALL verificar que el tenant
+AUTORITATIVO del `business-partner` destino — resuelto desde la fila del propio partner, nunca
+desde un valor suministrado por el cliente — está dentro del `dTenants` del llamante. Un
+`business-partner` fuera de ese alcance se rechaza con el mismo error de autorización
+(`TenantScopeViolationError`) que produciría un `tenantId` fuera de alcance en cualquier escritura
+tenant-scoped (capability `tenant-scope-decorators`).
+
+Este chequeo corre ANTES de la lógica de BR-BPP-003 que fuerza el `tenantId` de la cuenta desde el
+partner padre: sin él, un `businessPartnerId` no verificado permitiría aprovisionar —o re-parentar—
+la cuenta de un contacto bajo un tenant que el llamante no controla, con solo nombrar un
+business-partner ajeno. El orden es normativo, no incidental.
+
+En la actualización, la regla se extiende a un payload que cambia `businessPartnerId`: mover un
+contacto a un business-partner fuera del alcance del llamante se rechaza por la misma razón que se
+rechaza una creación contra ese partner. El chequeo se re-evalúa contra el tenant del partner
+DESTINO (el nuevo, no el resuelto para el partner original), porque tras el traslado BR-BPP-003
+fuerza el `tenantId` de la cuenta al del partner destino. El camino masivo no tiene una fila
+"existente" por la que resolver el partner efectivo por fila, así que rechaza el campo de plano en
+vez de verificarlo sin control — mismo patrón que el rechazo de `hasAddChildTenants` en el update
+masivo de `IamAccount` (BR-IAM-ACCOUNT-004).
+
+Per BR-BPP-003 (extendida por esta regla) y BR-BPP-004 (sin cambios — la unicidad de principal
+corre después de este chequeo y no se ve afectada por él).
+
+### Casos exhaustivos
+
+| #  | Caso                                                                                         | Resultado                                                                 |
+| -- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| 1  | Crear un contacto con `businessPartnerId` cuyo tenant está fuera del `dTenants` del llamante     | `TenantScopeViolationError`; no se persiste el `partner-contact`               |
+| 2  | Mismo caso 1, con `isUser: true`                                                                 | Rechazado ANTES de la lógica de aprovisionamiento de BR-BPP-003; no se crea `IamAccount` ni `IamUser` |
+| 3  | Crear un contacto con `businessPartnerId` cuyo tenant SÍ está en el `dTenants` del llamante       | Permitido; `tenantId` se fuerza al del partner (BR-BPP-003) tras pasar este chequeo |
+| 4  | `currentAccount` ausente (nunca ocurre desde los transportes reales, pero la guarda debe fallar cerrado) | `TenantScopeViolationError`, nunca un `TypeError` sin controlar               |
+| 5  | El `dTenants` del llamante se refrescó DESPUÉS de crearse el partner (token reemitido tras BR-IAM-ACCOUNT-004) y ahora incluye su tenant | Permitido — el chequeo lee el `dTenants` vigente del llamante, no uno cacheado |
+| 6  | Actualizar un contacto SIN cambiar `businessPartnerId`                                            | Se re-verifica el tenant del partner actual (ya persistido) contra el alcance del llamante |
+| 7  | Actualizar `businessPartnerId` hacia un partner cuyo tenant está fuera del alcance del llamante   | `TenantScopeViolationError`; el contacto permanece bajo su partner original, sin cambios |
+| 8  | Actualizar `businessPartnerId` hacia un partner cuyo tenant SÍ está en el alcance del llamante    | Permitido; `tenantId` se fuerza al del partner DESTINO (no el original)         |
+| 9  | Update masivo (`update-partner-contacts`) que incluye `businessPartnerId`                        | Rechazado de plano (`businessPartnerIdBulkNotAllowed`); actualizar el contacto individualmente |
+| 10 | `true→true` con el contacto ya bajo un partner cuyo tenant es ahora ajeno al llamante (revocación posterior a la creación) | El chequeo re-verificado en el update bloquea la sincronización de identidad/password, aunque la cuenta ya existiera |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:314-337` — `provisionAccountForPartnerContactCreate`: resuelve `partnerTenantId` (línea 320) y llama a `assertPartnerTenantInCallerScope` (línea 321) ANTES de forzar `payload.tenantId` (línea 322) y de aprovisionar la cuenta (casos 1-3).
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:355-386` — `syncAccountForPartnerContactUpdate`: re-verifica contra el partner actual (línea 366) y, si `businessPartnerId` cambia respecto al persistido, resuelve y verifica el tenant del partner DESTINO por separado (líneas 376-384) antes de fijar `effectiveTenantId` (casos 6-8).
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:627-647` — `resolvePartnerTenantId`: lee el tenant AUTORITATIVO desde la fila del `business-partner` (repositorio, no el input del cliente); `NotFoundException` si el partner no existe.
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:660-669` — `assertPartnerTenantInCallerScope`: falla cerrado si `currentAccount?.dTenants` es `undefined`/vacío o no incluye el tenant destino (caso 4); reutiliza `TenantScopeViolationError` de `@TenantPolicy`.
+- `backend/src/@app/business-partner-portal/partner-contact/application/create/business-partner-portal-create-partner-contact.handler.ts:96` — invoca `provisionAccountForPartnerContactCreate` dentro de la transacción.
+- `backend/src/@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.handler.ts:111` — invoca `syncAccountForPartnerContactUpdate` dentro de la transacción.
+- `backend/src/@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.handler.ts:34-46` — rechaza `businessPartnerId` en el update masivo (caso 9).
+- `cliter/business-partner-portal/partner-contact.aurora.yaml` — `hasTenant: true` reactivado sobre este agregado (capability `tenant-scope-decorators`), lo que hace vivo el chequeo transporte-level que esta regla complementa (ver `tenant-scope-decorators` spec).
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'(a) rejects a create naming a businessPartnerId whose partner belongs to a tenant OUTSIDE the caller scope, and provisions NEITHER IamAccount NOR IamUser'` (casos 1-2).
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'(b) proceeds exactly as today when businessPartnerId names a partner INSIDE the caller scope'` (caso 3).
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'(f) rejects with TenantScopeViolationError (never a bare TypeError) when currentAccount is undefined — a caller the transports never actually produce, but the guard must still fail closed'` (caso 4).
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'(e) an administrator whose dTenants were refreshed AFTER the partner was created CAN create a contact under it'` (caso 5).
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'(f2) true→true with a FOREIGN-tenant previous partner: the guard is the ONLY thing preventing the password-reset account sync'` (caso 10).
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'(f3) true→false with a FOREIGN-tenant previous partner: the guard is the ONLY thing preventing deprovisioning'`.
+- `backend/test/acceptance/business-partner-portal/partner-contact-tenant-scoping.e2e-spec.ts` — grupo `'a payload resolving (via businessPartnerId) to a foreign tenant is rejected, even when its own tenantId is in scope'`, `'updateById: the resolved (already-persisted) parent business-partner is foreign — rejected, and the row is byte-unchanged'` (real DB, casos 1 y 7).
+
+### Reglas relacionadas
+
+- **BR-BPP-003** — el ciclo `isUser` que esta regla precede; el `tenantId` forzado por BR-BPP-003 solo se alcanza si esta regla no rechaza antes.
+- **BR-BPP-004** — corre después de este chequeo; ninguna de las dos condiciona a la otra.
+- **BR-IAM-ACCOUNT-004** — mismo principio de contención de alcance ("el llamante no puede conceder lo que no posee"), aplicado del lado de IAM a la asignación/re-parentado de tenants y a la ampliación de `hasAddChildTenants`.
 

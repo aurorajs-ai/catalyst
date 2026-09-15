@@ -3,8 +3,8 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **115**
-  - Activas: 100
+- Reglas totales: **117**
+  - Activas: 102
   - Derogadas: 15
   - Propuestas: 0
 - Archivos: 35
@@ -46,8 +46,9 @@
 | `BR-BILLER-031` | El ciclo de facturación es un maestro y todo cliente pertenece exactamente a uno; los clientes sin ciclo asignado pertenecen a GENERAL | biller | billing-cycle, customer, billing-run | `active` | `blocking` | 2026-09-15 | [link](../../cliter/biller/business-rules/billing-cycle.md) |
 | `BR-BPP-001` | Provisión atómica del IamTenant hijo al crear un business-partner | business-partner-portal | business-partner | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/business-partner.md) |
 | `BR-BPP-002` | Deprovisión atómica en cascada al borrar un business-partner | business-partner-portal | business-partner | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/business-partner.md) |
-| `BR-BPP-003` | El flag isUser gobierna el ciclo de vida de la cuenta del contacto | business-partner-portal | partner-contact | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
-| `BR-BPP-004` | Unicidad del contacto principal (isPrincipal) por business-partner | business-partner-portal | partner-contact | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
+| `BR-BPP-003` | El flag isUser gobierna el ciclo de vida de la cuenta del contacto | business-partner-portal | partner-contact | `active` | `blocking` | 2026-09-16 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
+| `BR-BPP-004` | Unicidad del contacto principal (isPrincipal) por business-partner | business-partner-portal | partner-contact | `active` | `blocking` | 2026-09-16 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
+| `BR-BPP-005` | El tenant del business-partner destino se verifica contra el alcance del llamante antes de provisionar | business-partner-portal | partner-contact | `active` | `blocking` | 2026-09-16 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-001` | Transición de validación restringida a origen UPLOADED | business-partner-portal | supplier-document | `active` | `blocking` | 2026-08-03 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-002` | Transición de recuperación restringida a origen REJECTED con limpieza de `rejectionNotes` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-08-03 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-003` | Cardinalidad 1:1 documento↔factura de compra | business-partner-portal | supplier-document | `active` | `blocking` | 2026-08-03 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
@@ -75,9 +76,10 @@
 | `BR-HUB-APP-ACCOUNT-001` | La preferencia pertenece exclusivamente a la cuenta autenticada | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-HUB-APP-ACCOUNT-002` | La fila de preferencia se crea de forma perezosa y nunca se duplica | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-HUB-APP-ACCOUNT-003` | Alternar el favorito resetea el `sort` personal al cambiar de grupo | hub, iam | app-account, app, account | `derogated` | `informational` | 2026-06-25 | [link](../../cliter/hub/business-rules/app-account.md) |
-| `BR-IAM-ACCOUNT-001` | `dPermissions` se recalcula en cada emisión de token | iam, o-auth | account, application | `active` | `blocking` | 2026-09-12 | [link](../../cliter/iam/business-rules/account.md) |
-| `BR-IAM-ACCOUNT-002` | El tipo de una cuenta no cambia después de crearla | iam, o-auth | account, application | `active` | `blocking` | 2026-09-12 | [link](../../cliter/iam/business-rules/account.md) |
-| `BR-IAM-ACCOUNT-003` | Las columnas derivadas de cuenta son de solo lectura para el cliente | iam, o-auth | account, application | `active` | `blocking` | 2026-09-12 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-001` | `dPermissions` se recalcula en cada emisión de token | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-09-16 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-002` | El tipo de una cuenta no cambia después de crearla | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-09-16 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-003` | Las columnas derivadas de cuenta son de solo lectura para el cliente | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-09-16 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-004` | `dTenants` se recalcula desde la membresía directa y la jerarquía viva, y su ampliación está acotada al alcance EXPANDIDO del llamante | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-09-16 | [link](../../cliter/iam/business-rules/account.md) |
 | `BR-IAM-ROLE-001` | Precedencia de la ruta de aterrizaje al materializar la sesión | iam | role | `active` | `informational` | 2026-09-04 | [link](../../cliter/iam/business-rules/role.md) |
 | `BR-IAM-ROLE-002` | La navegación vertical arranca plegada cuando algún rol lo pide | iam | role | `active` | `informational` | 2026-09-04 | [link](../../cliter/iam/business-rules/role.md) |
 | `BR-IAM-USER-001` | Los campos sensibles del usuario se enmascaran en toda lectura y solo se leen crudos server-side vía repositorio | iam | user | `active` | `blocking` | 2026-07-26 | [link](../../cliter/iam/business-rules/user.md) |
