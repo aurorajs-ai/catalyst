@@ -5,6 +5,7 @@
 import {
   BusinessPartnerPortalPartnerContact,
   BusinessPartnerPortalUpdatePartnerContactsInput,
+  IamAccount,
 } from '@api/graphql';
 import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/application/get/business-partner-portal-get-partner-contacts.service';
 import { BusinessPartnerPortalUpdatePartnerContactsService } from '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.service';
@@ -25,6 +26,7 @@ export class BusinessPartnerPortalUpdatePartnerContactsHandler {
   @ApplySchema(BusinessPartnerPortalPartnerContactFieldSchema)
   async main(
     payload: BusinessPartnerPortalUpdatePartnerContactsInput,
+    account: IamAccount,
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,

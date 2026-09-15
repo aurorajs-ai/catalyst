@@ -14,30 +14,40 @@ import {
   AuditingMeta,
   CurrentAccount,
   QueryStatement,
+  TenantConstraint,
+  TenantPolicy,
   Timezone,
 } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
-/**
- * MANUALLY MAINTAINED — re-apply after regen:
- *  - @CurrentAccount() param decorator — forwarded to handlerMeta.currentAccount.
- *    See business-partner-portal-create-partner-contact.resolver.ts.
- */
 @Resolver()
 @Auth('businessPartnerPortal.partnerContact.update')
 export class BusinessPartnerPortalUpdatePartnerContactByIdResolver {
   constructor(private readonly handler: BusinessPartnerPortalUpdatePartnerContactByIdHandler) {}
 
   @Mutation('businessPartnerPortalUpdatePartnerContactById')
+  @TenantPolicy({
+    payloadIndex: 0,
+    accountIndex: 1,
+    targetProperty: 'tenantId',
+    isArray: false,
+    requireProperty: false,
+  })
+  @TenantConstraint({
+    accountIndex: 1,
+    constraintIndex: 2,
+    targetProperty: 'tenantId',
+    isArray: false,
+    nullable: false,
+  })
   async main(
-    @CurrentAccount() currentAccount: IamAccount,
     @Args('payload') payload: BusinessPartnerPortalUpdatePartnerContactByIdInput,
+    @CurrentAccount() account: IamAccount,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ): Promise<BusinessPartnerPortalPartnerContact> {
-    return await this.handler.main(payload, constraint, {
-      currentAccount,
+    return await this.handler.main(payload, account, constraint, {
       timezone,
       repositoryOptions: { auditing },
     });

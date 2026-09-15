@@ -54,8 +54,9 @@ export class BusinessPartnerPortalUpdatePartnerContactByIdHandler {
   @ApplySchema(BusinessPartnerPortalPartnerContactFieldSchema)
   async main(
     payload: BusinessPartnerPortalUpdatePartnerContactByIdInput,
+    account: IamAccount,
     constraint?: QueryStatement,
-    handlerMeta?: HandlerMeta & { currentAccount?: IamAccount },
+    handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalPartnerContact> {
     const partnerContact = await this.findByIdService.main(payload.id, constraint, handlerMeta);
 
@@ -66,12 +67,11 @@ export class BusinessPartnerPortalUpdatePartnerContactByIdHandler {
     }
 
     /* #region customizations */
-    const currentAccount = handlerMeta?.currentAccount;
     const password = payload.password;
 
     const wasUser = Boolean(partnerContact.isUser);
     const willBeUser = payload.isUser ?? wasUser;
-    if (!wasUser && willBeUser && !currentAccount) {
+    if (!wasUser && willBeUser && !account) {
       throw new UnauthorizedException(
         '[BusinessPartnerPortalUpdatePartnerContact] Authenticated account is required to provision portal access. Ensure the endpoint carries @CurrentAccount().',
       );
@@ -103,7 +103,7 @@ export class BusinessPartnerPortalUpdatePartnerContactByIdHandler {
         payload,
         partnerContact,
         password,
-        currentAccount as IamAccount,
+        account,
         txOptions,
       );
 
