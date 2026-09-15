@@ -1,10 +1,10 @@
 ---
 id: T-90
 title: Cubrir con tests los huecos que dejó el maestro de ciclos de facturación
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-15 06:25'
-updated_date: '2026-09-15 21:49'
+updated_date: '2026-09-15 21:53'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
