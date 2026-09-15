@@ -126,7 +126,7 @@
 
 ## 4. The loader refreshes `dTenants` — red → green → refactor (→ AC 2, AC 3)
 
-- [ ] 4.1 **RED** — Extend `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts`
+- [x] 4.1 **RED** — Extend `backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts`
       with the failing cases BEFORE touching the adapter, and SEE them fail. Mirror the structure the
       existing `refreshPermissions` cases already use in that 522-line spec:
       (a) option absent → NO tenant query is issued and the returned `dTenants` is the stored snapshot;
@@ -142,16 +142,16 @@
       (g) the tenant refresh throws with `'strict'` → the error IS rethrown;
       (h) the two refreshes are INDEPENDENT — the tenant refresh failing does not suppress the permission
       refresh, and the reverse.
-- [ ] 4.2 **GREEN** — Add the `refreshTenants` option to `IAccountLoaderOptions` in
+- [x] 4.2 **GREEN** — Add the `refreshTenants` option to `IAccountLoaderOptions` in
       `@aurora/modules/authentication/domain/ports` and implement the recompute in
       `IamAccountLoaderAdapter.loadById`, beside the permission block. Reuse the function from phase 3.
       Change detection follows the existing block's reasoning (`Obj.diff` for DETECTION, whose result is
       never written — HR-PERSISTENCE-001 does not apply, and the existing code documents why). Keep the
       recompute inside IAM's slice: o-auth passes a flag, never an IAM internal (HR-BRIDGES-001).
-- [ ] 4.3 Preserve the load-bearing re-serialisation the permission block already uses when returning a
+- [x] 4.3 Preserve the load-bearing re-serialisation the permission block already uses when returning a
       mutated account — the existing spec guards it with a dedicated regression test because a naive spread
       drops getter-backed columns. Verify that guard still passes.
-- [ ] 4.4 Confirm the shallow query is unchanged for the absent-option path: no extra round trip is added to
+- [x] 4.4 Confirm the shallow query is unchanged for the absent-option path: no extra round trip is added to
       request-time JWT validation (`local-provider.adapter.ts`, `anonymous-account-loader.adapter.ts` pass
       no options).
 
