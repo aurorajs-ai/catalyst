@@ -258,9 +258,15 @@ describe('readCliLockfileHash', () => {
  * `EXTERNAL_CALL_TIMEOUT_MS`, the same seam (`RealGitDeps.timeoutMs`, `makeGhRunner`), never a
  * separate mechanism.
  */
+// `sleep 8`, not a near-infinite sleep: BEFORE the timeout exists (red), `execFileSync` waits for the
+// child to actually exit, so the fake binary must terminate on its own in a few seconds — otherwise
+// this suite itself hangs, and so does the close's own `pnpm test:backlog` run if it ever re-executes
+// this file synchronously while the fix is still unimplemented (measured, see this suite's own header
+// comment). The assert window below (5000ms) stays shorter than this sleep, so red fails FAST rather
+// than hanging, and green (the timeout in place) passes in milliseconds either way.
 function withFakeSlowBinaryOnPath<T>(binaryName: string, run: () => T): T {
   const binDir = fs.mkdtempSync(path.join(os.tmpdir(), `dispatch-fake-${binaryName}-`));
-  fs.writeFileSync(path.join(binDir, binaryName), '#!/bin/sh\nsleep 999999\n');
+  fs.writeFileSync(path.join(binDir, binaryName), '#!/bin/sh\nsleep 8\n');
   fs.chmodSync(path.join(binDir, binaryName), 0o755);
   const originalPath = process.env.PATH;
   process.env.PATH = `${binDir}:${originalPath ?? ''}`;
