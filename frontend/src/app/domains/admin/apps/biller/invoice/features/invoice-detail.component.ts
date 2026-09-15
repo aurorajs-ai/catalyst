@@ -2,43 +2,44 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/invoice.aurora.yaml
  */
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { useAggregateShell, useBreadcrumbs } from '@aurora';
-import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideFileText } from '@ng-icons/lucide';
-import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
-import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { type BillerCustomer, type BillerInvoice } from '@src/src/app/aurora.types';
+import { type BillerInvoice, type BillerInvoiceLine } from '@src/src/app/aurora.types';
 import { INVOICE_DETAIL_CONFIG } from '../data-access/invoice.detail-config';
 import { INVOICE_LIST_CONFIG } from '../data-access/invoice.list-config';
-import { InvoiceFormComponent } from './invoice-form.component';
+import { InvoiceLinesComponent } from './invoice-lines.component';
 
+// #region customizations
+// The invoice is produced by the billing cycle; nobody creates or edits one by hand (T-98). This
+// screen is read-only end to end: no `<au-invoice-form>`, no submit button, no create/edit mode.
+// The write path over the API stays open — only the UI control is retired.
+// #endregion
 @Component({
-  imports: [
-    TranslocoDirective,
-    NgIcon,
-    HlmButtonImports,
-    HlmCardImports,
-    HlmSpinnerImports,
-    InvoiceFormComponent,
-  ],
+  imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmCardImports, InvoiceLinesComponent],
   providers: [provideIcons({ lucideFileText }), provideTranslocoScope('biller')],
   template: `
     <ng-container *transloco="let t; scope: 'biller'">
       <div class="space-y-3 px-6 pt-2 pb-6">
         <!-- Header -->
-        <div class="mb-2 flex items-center justify-between">
-          <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
-            <ng-icon
-              name="lucideFileText"
-              class="text-[1em]"
-            />
-            {{ mode() === 'new' ? t('Create') : t('Edit') }} {{ t('biller.invoice.Invoice') }}
-          </h1>
+        <div class="mb-2 flex items-center justify-between gap-4">
+          <div>
+            <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+              <ng-icon
+                name="lucideFileText"
+                class="text-[1em]"
+              />
+              {{ t('biller.invoice.InvoiceDetails') }}
+            </h1>
+            <p class="text-muted-foreground mt-1 text-sm">
+              {{ t('biller.invoice.DetailSubtitle') }}
+            </p>
+          </div>
         </div>
 
         <!-- Toolbar -->
@@ -47,44 +48,89 @@ import { InvoiceFormComponent } from './invoice-form.component';
             hlmBtn
             variant="outline"
             size="sm"
-            (click)="onCancel()"
+            (click)="onBack()"
           >
-            {{ t('Cancel') }}
-          </button>
-          <button
-            type="submit"
-            [disabled]="
-              form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
-            "
-            hlmBtn
-            size="sm"
-            form="invoice-form"
-          >
-            @if (shell.loading()) {
-              <hlm-spinner class="text-sm" />
-            }
-            {{ mode() === 'new' ? t('Create') : t('Save') }}
+            {{ t('Back') }}
           </button>
         </div>
 
-        <!-- Form card -->
+        <!-- Invoice header (read-only) -->
         <section
           class="max-w-3xl"
           hlmCard
         >
           <div hlmCardHeader>
             <h3 hlmCardTitle>{{ t('biller.invoice.InvoiceDetails') }}</h3>
-            <p hlmCardDescription>{{ t('biller.invoice.InvoiceDetailsDescription') }}</p>
           </div>
-          <div hlmCardContent>
-            <au-invoice-form
-              #form
-              [initial]="shell.initial()"
-              [mode]="mode()"
-              [customerOptions]="customerOptions()"
-              (save)="onSave($event)"
-              (cancel)="onCancel()"
-            />
+          <div
+            class="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-12"
+            hlmCardContent
+          >
+            <div class="col-span-12 md:col-span-4">
+              <p class="text-muted-foreground text-xs">{{ t('biller.invoice.BillingRun') }}</p>
+              <p class="text-sm font-medium">{{ shell.initial()?.billingRun?.period ?? '—' }}</p>
+            </div>
+            <div class="col-span-12 md:col-span-4">
+              <p class="text-muted-foreground text-xs">{{ t('biller.invoice.Customer') }}</p>
+              <p class="text-sm font-medium">
+                {{ shell.initial()?.customer?.code }} — {{ shell.initial()?.customer?.name }}
+                {{ shell.initial()?.customer?.surname }}
+              </p>
+            </div>
+            <div class="col-span-12 md:col-span-4">
+              <p class="text-muted-foreground text-xs">{{ t('biller.invoice.Number') }}</p>
+              <p class="text-sm font-medium">{{ shell.initial()?.number }}</p>
+            </div>
+            <div class="col-span-12 md:col-span-3">
+              <p class="text-muted-foreground text-xs">{{ t('biller.invoice.Period') }}</p>
+              <p class="text-sm font-medium">{{ shell.initial()?.period }}</p>
+            </div>
+            <div class="col-span-12 md:col-span-3">
+              <p class="text-muted-foreground text-xs">{{ t('biller.invoice.PeriodStart') }}</p>
+              <p class="text-sm font-medium">{{ shell.initial()?.periodStart }}</p>
+            </div>
+            <div class="col-span-12 md:col-span-3">
+              <p class="text-muted-foreground text-xs">{{ t('biller.invoice.PeriodEnd') }}</p>
+              <p class="text-sm font-medium">{{ shell.initial()?.periodEnd }}</p>
+            </div>
+            <div class="col-span-12 md:col-span-3">
+              <p class="text-muted-foreground text-xs">{{ t('biller.invoice.IssuedAt') }}</p>
+              <p class="text-sm font-medium">{{ shell.initial()?.issuedAt }}</p>
+            </div>
+            <div class="col-span-12 md:col-span-3">
+              <p class="text-muted-foreground text-xs">{{ t('biller.invoice.DueDate') }}</p>
+              <p class="text-sm font-medium">{{ shell.initial()?.dueDate }}</p>
+            </div>
+            <div class="col-span-12 md:col-span-3">
+              <p class="text-muted-foreground text-xs">{{ t('biller.invoice.NetTotal') }}</p>
+              <p class="text-sm font-medium">{{ shell.initial()?.netTotal }}</p>
+            </div>
+            <div class="col-span-12 md:col-span-3">
+              <p class="text-muted-foreground text-xs">{{ t('biller.invoice.TaxTotal') }}</p>
+              <p class="text-sm font-medium">{{ shell.initial()?.taxTotal }}</p>
+            </div>
+            <div class="col-span-12 md:col-span-3">
+              <p class="text-muted-foreground text-xs">{{ t('biller.invoice.GrossTotal') }}</p>
+              <p class="text-sm font-medium">{{ shell.initial()?.grossTotal }}</p>
+            </div>
+            <div class="col-span-12 md:col-span-3">
+              <p class="text-muted-foreground text-xs">{{ t('biller.invoice.ToRefund') }}</p>
+              <p class="text-sm font-medium">{{ shell.initial()?.toRefund }}</p>
+            </div>
+            <div class="col-span-12 md:col-span-4">
+              <p class="text-muted-foreground text-xs">{{ t('biller.invoice.Remittance') }}</p>
+              <p class="text-sm font-medium">{{ shell.initial()?.remittance?.period ?? '—' }}</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Lines -->
+        <section hlmCard>
+          <div
+            class="pt-6"
+            hlmCardContent
+          >
+            <au-invoice-lines [lines]="invoiceLines()" />
           </div>
         </section>
       </div>
@@ -95,52 +141,32 @@ export default class InvoiceDetailComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly transloco = inject(TranslocoService);
-
-  // signals
-  readonly mode = signal<'new' | 'edit'>(this.route.snapshot.data['mode']);
 
   readonly shell = useAggregateShell<BillerInvoice>({
     listConfig: INVOICE_LIST_CONFIG,
     detailConfig: INVOICE_DETAIL_CONFIG,
   });
 
-  readonly customerOptions = signal<BillerCustomer[]>([]);
+  // #region customizations
+  /** `shell.initial()?.lines` carries `Maybe<...>` entries per the GraphQL nullability — filtered
+   * here so the read-only lines table gets a plain array. */
+  protected readonly invoiceLines = computed(
+    () =>
+      this.shell.initial()?.lines?.filter((line): line is BillerInvoiceLine => line != null) ?? [],
+  );
+  // #endregion
 
   // breadcrumb
-  private readonly breadcrumb = useBreadcrumbs([
-    { translation: 'navigation.Invoices', link: '/biller/invoice' },
-    { translation: this.mode() === 'new' ? 'Create' : 'Edit' },
-  ]);
+  private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.Invoices' }]);
 
   constructor() {
-    const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
-      | {
-          item?: BillerInvoice | null;
-          customerOptions?: BillerCustomer[];
-        }
-      | null
-      | undefined;
-    if (data?.item) {
-      this.shell.setInitial(data.item);
-    }
-    this.customerOptions.set(data?.customerOptions ?? []);
-  }
-
-  async onSave(value: BillerInvoice): Promise<void> {
-    try {
-      await this.shell.save(value, this.mode());
-      const verb = this.mode() === 'new' ? 'Created.M' : 'Saved.M';
-      toast.success(
-        `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
-      );
-      this.router.navigate(['/biller/invoice']);
-    } catch {
-      // error displayed by GRAPHQL_ERROR_HANDLER
+    const item = this.route.snapshot.data['item'] as BillerInvoice | null | undefined;
+    if (item) {
+      this.shell.setInitial(item);
     }
   }
 
-  onCancel(): void {
+  onBack(): void {
     this.router.navigate(['/biller/invoice']);
   }
 }
