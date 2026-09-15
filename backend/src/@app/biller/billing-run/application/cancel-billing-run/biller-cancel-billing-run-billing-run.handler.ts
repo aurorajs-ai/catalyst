@@ -5,7 +5,6 @@
 import { BillerBillingRunStateEnum } from '@api/graphql';
 import { BillerFindBillingRunByIdService } from '@app/biller/billing-run/application/find/biller-find-billing-run-by-id.service';
 import { BillerUpdateBillingRunByIdService } from '@app/biller/billing-run/application/update/biller-update-billing-run-by-id.service';
-import { billerDerivePeriodBounds } from '@app/biller/billing-run/shared';
 import { BillerUpdateChargesService } from '@app/biller/charge';
 import { BillerDeleteInvoicesService, BillerGetInvoicesService } from '@app/biller/invoice';
 import { BillerDeleteInvoiceLinesService } from '@app/biller/invoice-line';
@@ -36,6 +35,13 @@ const CANCELLABLE_STATES = [
  * same period is a different row with its own `reservedPeriod` and is never touched here — unlike
  * the period-registry's old `delete … where period = run.period`, which released every cycle's
  * reservation for that month at once.
+ *
+ * The charges revert is scoped the same way: by `billedByBillingRunId`, the reference each
+ * customer job stamps alongside `billedAt` (see `biller-customer-worker.ts`) — never by the
+ * customer set on this run's own invoices intersected with the period window. A customer can move
+ * to another cycle between two runs of the same period; scoping by customer + window would then
+ * also reopen charges an EARLIER run billed, even though that run's invoice still stands. Only a
+ * charge carrying THIS run's own id is ever touched.
  */
 @Injectable()
 export class BillerCancelBillingRunBillingRunHandler {
@@ -58,8 +64,6 @@ export class BillerCancelBillingRunBillingRunHandler {
         `Billing run "${payload.runId}" is in state "${run.state}"; only a COMPLETED or COMPLETED_WITH_ERRORS run can be cancelled.`,
       );
     }
-
-    const { periodStartInstant, periodEndInstant } = billerDerivePeriodBounds(run.period);
 
     await this.db.transaction(async (tx) => {
       const txMeta: HandlerMeta = {
@@ -94,29 +98,16 @@ export class BillerCancelBillingRunBillingRunHandler {
       );
 
       // No direct FK from charge to run/invoice (avoidConstraint convention), so the revert scopes
-      // by customer instead. A cycle no longer implies "the only run of this period": two cycles
-      // can hold their own reservation for the same period at once, each with its own customers, so
-      // filtering by the period window alone would also revert charges a sibling cycle's run
-      // consumed. The customers to revert are exactly the ones on THIS run's own invoices — a
-      // charge is only stamped `billedAt` when the customer worker created an invoice for it (see
-      // `biller-customer-worker.ts`), and `invoices` above was read before the delete above erased
-      // them.
-      const customerIds = Array.from(
-        new Set(invoices.map((invoice: { customerId: string }) => invoice.customerId)),
-      );
-
-      if (customerIds.length > 0) {
+      // by `billedByBillingRunId` — the reference each customer job stamps alongside `billedAt`
+      // (see `biller-customer-worker.ts`), never by the customer set on this run's own invoices
+      // intersected with the period window. A customer can move to another cycle between two
+      // runs of the same period: scoping by customer + window would then also reopen charges an
+      // EARLIER run billed for that same customer, even though that run's invoice still stands.
+      // Scoping by the run's own id touches only the charges THIS run itself billed.
+      if (invoices.length > 0) {
         await this.updateChargesService.main(
-          { billedAt: null },
-          {
-            where: {
-              and: [
-                { customerId: { in: customerIds } },
-                { chargedAt: { between: [periodStartInstant, periodEndInstant] } },
-                { billedAt: { isNull: false } },
-              ],
-            },
-          },
+          { billedAt: null, billedByBillingRunId: null },
+          { where: { billedByBillingRunId: { eq: payload.runId } } },
           undefined,
           txMeta,
         );

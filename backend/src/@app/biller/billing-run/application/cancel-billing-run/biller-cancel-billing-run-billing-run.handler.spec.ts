@@ -71,20 +71,12 @@ describe('BillerCancelBillingRunBillingRunHandler', () => {
     );
   });
 
-  it('clears billedAt on the charges the run consumed, sets the run CANCELLED, and releases the period registry row', async () => {
+  it('clears billedAt AND the billing run reference on the charges this run billed, sets the run CANCELLED, and releases the period registry row', async () => {
     await buildHandler().main({ runId: 'run-1' });
 
     expect(updateChargesService.main).toHaveBeenCalledWith(
-      { billedAt: null },
-      expect.objectContaining({
-        where: {
-          and: [
-            { customerId: { in: ['customer-1', 'customer-2'] } },
-            expect.objectContaining({}),
-            { billedAt: { isNull: false } },
-          ],
-        },
-      }),
+      { billedAt: null, billedByBillingRunId: null },
+      { where: { billedByBillingRunId: { eq: 'run-1' } } },
       undefined,
       expect.anything(),
     );
@@ -119,32 +111,20 @@ describe('BillerCancelBillingRunBillingRunHandler', () => {
     expect(runs['run-2'].reservedPeriod).toBe('202607');
   });
 
-  it("reverts only the cancelled run's own customers; a sibling cycle's charges for the same period stay billed", async () => {
-    // Mutation this catches: scoping the revert by the period window alone (the pre-existing
-    // defect) would also clear billedAt on customer-3's charges, even though customer-3 belongs to
-    // a different cycle's run and its invoices still stand.
-    getInvoicesService.main.mockResolvedValue([{ id: 'invoice-1', customerId: 'customer-1' }]);
-
+  it('reverts only the charges THIS run itself billed, told apart by the run reference — not by the customer set and the period window', async () => {
+    // Mutation this catches: the pre-existing defect scoped the revert by "customers on this
+    // run's own invoices" intersected with a chargedAt window. That still over-reverts when a
+    // customer was billed by an EARLIER run (a different cycle, or an earlier attempt) for the
+    // same period and later moved onto THIS run: the earlier run's invoice still stands, but its
+    // charges would be wrongly reopened because they share the customer and the period window.
+    // Scoping by billedByBillingRunId is the only shape immune to that: only a charge THIS run
+    // itself stamped is ever touched.
     await buildHandler().main({ runId: 'run-1' });
 
     expect(updateChargesService.main).toHaveBeenCalledWith(
-      { billedAt: null },
-      expect.objectContaining({
-        where: expect.objectContaining({
-          and: expect.arrayContaining([{ customerId: { in: ['customer-1'] } }]),
-        }),
-      }),
+      { billedAt: null, billedByBillingRunId: null },
+      { where: { billedByBillingRunId: { eq: 'run-1' } } },
       undefined,
-      expect.anything(),
-    );
-    expect(updateChargesService.main).not.toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({
-        where: expect.objectContaining({
-          and: expect.arrayContaining([{ customerId: { in: ['customer-3'] } }]),
-        }),
-      }),
-      expect.anything(),
       expect.anything(),
     );
   });
@@ -155,33 +135,6 @@ describe('BillerCancelBillingRunBillingRunHandler', () => {
     await buildHandler().main({ runId: 'run-1' });
 
     expect(updateChargesService.main).not.toHaveBeenCalled();
-  });
-
-  it('reverts charges by the full last-day instant window, independent of the process TZ (F1)', async () => {
-    // Mutation this catches, cause A (timezone): deriving periodEnd via
-    // `new Date(y, m, 0).toISOString()` under a positive-offset TZ loses the last calendar day.
-    // Mutation this catches, cause B (bare date vs timestamptz): a bare calendar-date upper bound
-    // against `biller_charge.charged_at` (timestamptz) casts to midnight, excluding a charge
-    // timestamped later on the last day of the period from the revert.
-    // The positive offset cause A needs comes from `test/jest-global-setup.ts`, which pins TZ
-    // before the runtime starts; a test cannot pin it, because jest hands each test a detached
-    // copy of `process.env`.
-    await buildHandler().main({ runId: 'run-1' });
-
-    expect(updateChargesService.main).toHaveBeenCalledWith(
-      { billedAt: null },
-      {
-        where: {
-          and: [
-            { customerId: { in: ['customer-1', 'customer-2'] } },
-            { chargedAt: { between: ['2026-07-01T00:00:00.000Z', '2026-07-31T23:59:59.999Z'] } },
-            { billedAt: { isNull: false } },
-          ],
-        },
-      },
-      undefined,
-      expect.anything(),
-    );
   });
 
   it('refuses a run that has not reached COMPLETED or COMPLETED_WITH_ERRORS, and deletes nothing', async () => {

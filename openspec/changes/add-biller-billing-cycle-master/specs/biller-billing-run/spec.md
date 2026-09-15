@@ -157,6 +157,21 @@ This implements CN-8 and CA-14 and CA-20 of the product definition.
 - **THEN** each of those charges is pending again, so the next run for the same pair picks it up and
   reproduces the same result
 
+#### Scenario: Only the charges this run billed return to pending
+
+- **WHEN** a customer's charges of one period were billed by a run of cycle `C01`, the customer was
+  then moved to cycle `C02`, a run of `C02` billed that customer's remaining charges of the same
+  period, and the `C02` run is cancelled
+- **THEN** only the charges the `C02` run billed return to pending; the charges the `C01` run billed
+  stay billed, because its invoice still stands and un-billing them would let a later run invoice
+  them a second time
+
+#### Scenario: A charge records which run billed it
+
+- **WHEN** a run's customer job takes a one-off charge into an invoice
+- **THEN** the charge records that run alongside the moment it was billed, so cancelling resolves
+  what to revert by that reference and never by a date window
+
 #### Scenario: Deletion is all or nothing
 
 - **WHEN** the deletion of a billing fails part way through

@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/charge.aurora.yaml
  */
+import { BillerBillingRunDto } from '@api/biller/billing-run';
 import { BillerCustomerDto } from '@api/biller/customer';
 import { BillerDeviceDto } from '@api/biller/device';
 import { ApiProperty } from '@nestjs/swagger';
@@ -75,6 +76,20 @@ export class BillerChargeDto {
       'Null while the charge is pending, set once a billing run has taken it into an invoice. Read-only: the property is absent from create/update inputs and a payload carrying it is rejected, naming the field — only the backend may set it going forward.',
   })
   billedAt?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      "Null while the charge is pending, set alongside billedAt to the run that took it into an invoice. A customer can move to another cycle between runs, so a date window alone no longer identifies which run billed a charge; cancelling a run reverts exactly the charges that carry its own id, never a sibling cycle's. Read-only: only the backend sets it, and it is cleared back to null when the run that set it is cancelled.",
+    example: '28aa1653-2bc2-5b88-b291-a888030bdd1e',
+  })
+  billedByBillingRunId?: string;
+
+  @ApiProperty({
+    type: () => BillerBillingRunDto,
+    description: 'BillerBillingRun [input here api field description]',
+  })
+  billedByBillingRun?: BillerBillingRunDto;
 
   @ApiProperty({
     type: String,

@@ -149,7 +149,9 @@
     "ChargeDetailsDescription": "Completa la información del cargo.",
     "NoChargesFound": "No se encontraron cargos.",
     "Identification": "Identificación",
-    "Detail": "Detalle"
+    "Detail": "Detalle",
+    "BilledByBillingRunId": "BilledByBillingRunId",
+    "BillingRun": "Proceso de facturación"
   },
   "billing-run": {
     "RowId": "ID de fila",

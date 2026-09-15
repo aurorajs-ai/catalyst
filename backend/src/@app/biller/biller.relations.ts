@@ -83,6 +83,10 @@ export const billerRelations = defineRelations(billerSchema, (r) => ({
       from: r.billerCharge.deviceId,
       to: r.billerDevice.id,
     }),
+    billedByBillingRun: r.one.billerBillingRun({
+      from: r.billerCharge.billedByBillingRunId,
+      to: r.billerBillingRun.id,
+    }),
   },
   billerBillingRun: {
     billingCycle: r.one.billerBillingCycle({
