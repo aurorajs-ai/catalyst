@@ -293,7 +293,9 @@
     "Invoice": "Invoice",
     "InvoiceDetails": "Invoice details",
     "InvoiceDetailsDescription": "Fill in the invoice information.",
-    "NoInvoicesFound": "No invoices found."
+    "NoInvoicesFound": "No invoices found.",
+    "DetailSubtitle": "Invoice header and lines, read-only. The invoice is produced by the billing cycle.",
+    "NoLinesFound": "This invoice has no lines."
   },
   "invoice-line": {
     "RowId": "Row ID",

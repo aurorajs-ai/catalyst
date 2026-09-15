@@ -38,29 +38,23 @@ export const invoiceListResolver: ResolveFn<{
   return forkJoin({ pagination: pagination$, customerOptions: customerOptions$ });
 };
 
-export const invoiceNewResolver: ResolveFn<{
-  customerOptions: BillerCustomer[];
-}> = () => {
-  const customerOptions$ = queryGet(CUSTOMER_LIST_CONFIG.queryGet, CUSTOMER_LIST_CONFIG.getKey, {
-    query: { order: buildSortOrder([]) },
-  }).pipe(map((rows) => rows as BillerCustomer[]));
-  return forkJoin({ customerOptions: customerOptions$ });
-};
+// #region customizations
+// No `invoiceNewResolver` (T-98): the invoice/new route is gone — the invoice is produced by the
+// billing cycle, nobody creates one by hand from the UI — so nothing resolves for it any more.
+// #endregion
 
-export const invoiceDetailResolver: ResolveFn<
-  {
-    item: BillerInvoice | null;
-    customerOptions: BillerCustomer[];
-  } | null
-> = (route) => {
+export const invoiceDetailResolver: ResolveFn<BillerInvoice | null> = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
   const { queryObject, objectKey } = INVOICE_DETAIL_CONFIG;
-  const item$ = queryFindById(queryObject, objectKey, id).pipe(
-    map((item) => (item ?? null) as BillerInvoice | null),
-  );
-  const customerOptions$ = queryGet(CUSTOMER_LIST_CONFIG.queryGet, CUSTOMER_LIST_CONFIG.getKey, {
-    query: { order: buildSortOrder([]) },
-  }).pipe(map((rows) => rows as BillerCustomer[]));
-  return forkJoin({ item: item$, customerOptions: customerOptions$ });
+  // #region customizations
+  // Eager-load the invoice's lines (T-98): selecting `lines { ... }` in the GraphQL
+  // fragment is NOT enough — only `constraint.relations` makes the backend build the
+  // Drizzle `with`, otherwise `item.lines` comes back null. Same mechanism as
+  // purchase-invoice-header.resolvers.ts. No more `customerOptions` here either: it only
+  // ever fed the now-removed `<au-invoice-form>` customer picker.
+  return queryFindById(queryObject, objectKey, id, {
+    constraint: { relations: { lines: true } },
+  }).pipe(map((item) => (item ?? null) as BillerInvoice | null));
+  // #endregion
 };

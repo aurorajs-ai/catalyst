@@ -3,7 +3,7 @@
  * @source cliter/biller/invoice.aurora.yaml
  */
 import { Component, inject, signal, viewChild } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   ColumnToggle,
   DataTable,
@@ -28,7 +28,7 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideFileText, lucidePlus } from '@ng-icons/lucide';
+import { lucideFileText } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -41,7 +41,6 @@ import { InvoiceListActionsCell } from './invoice-list-actions-cell.component';
 
 @Component({
   imports: [
-    RouterLink,
     TranslocoDirective,
     NgIcon,
     ColumnToggle,
@@ -53,7 +52,7 @@ import { InvoiceListActionsCell } from './invoice-list-actions-cell.component';
     HlmAlertDialogImports,
     HlmButtonImports,
   ],
-  providers: [provideIcons({ lucidePlus, lucideFileText }), provideTranslocoScope('biller')],
+  providers: [provideIcons({ lucideFileText }), provideTranslocoScope('biller')],
   host: { class: 'block' },
   template: `
     <div
@@ -78,17 +77,6 @@ import { InvoiceListActionsCell } from './invoice-list-actions-cell.component';
           (search)="paginated.setSearch($event)"
         />
         <div class="flex items-center gap-2">
-          <a
-            hlmBtn
-            size="sm"
-            routerLink="new"
-          >
-            <ng-icon
-              name="lucidePlus"
-              class="sm:mr-1"
-            />
-            <span class="hidden sm:inline">{{ t('New.M') }} {{ t('biller.invoice.Invoice') }}</span>
-          </a>
           <au-table-filters
             [columns]="filterableColumns()"
             (filtersChange)="paginated.setFilters($event)"
@@ -182,7 +170,7 @@ export default class InvoiceListComponent {
       cell: () =>
         flexRenderComponent(InvoiceListActionsCell, {
           inputs: {
-            onRequestEdit: (invoice: BillerInvoice) => this.onEdit(invoice),
+            onRequestView: (invoice: BillerInvoice) => this.onView(invoice),
             onRequestDelete: (invoice: BillerInvoice) => this.onDelete(invoice),
           },
         }),
@@ -218,7 +206,7 @@ export default class InvoiceListComponent {
 
   // ─── methods ────────────────────────────────────────────────
 
-  onEdit(invoice: BillerInvoice) {
+  onView(invoice: BillerInvoice) {
     this.router.navigate(['/biller/invoice/edit', invoice.id]);
   }
 
