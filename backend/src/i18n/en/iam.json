@@ -13,9 +13,13 @@
         "uniqueUsername": "Username {username} already in use",
         "uniqueCode": "Code {code} already in use",
         "insufficientPermissions": "Insufficient permissions to assign these roles",
+        "insufficientTenantScope": "Insufficient permissions to assign these tenants",
         "userBlockRequired": "User block is required for accounts of type USER",
         "typeImmutable": "The account type cannot be changed once created (current: {type})",
         "typeImmutableBulk": "The account type cannot be changed once created (affected account: {id}, current: {type})",
-        "typeImmutableBulkUnidentified": "The account type cannot be changed once created for at least one of the matched accounts"
+        "typeImmutableBulkUnidentified": "The account type cannot be changed once created for at least one of the matched accounts",
+        "hasAddChildTenantsBulkNotAllowed": "hasAddChildTenants cannot be changed through a bulk update — update the account individually",
+        "tenantIdReusedAsParent": "Tenant id {id} is already referenced as the parent of an existing tenant",
+        "insufficientHasAddChildTenantsScope": "Insufficient permissions to grant hasAddChildTenants on this account"
     }
 }

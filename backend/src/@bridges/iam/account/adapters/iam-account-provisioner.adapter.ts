@@ -73,6 +73,12 @@ export class IamAccountProvisionerAdapter implements IIamAccountProvisioner {
       payload.username = attrs.email;
     }
 
+    if (attrs.tenantId !== undefined) {
+      // Direct membership only — a BPP-provisioned account's hasAddChildTenants stays false
+      // (set at creation and never touched here), so no expansion is needed or intended.
+      payload.tenantIds = [attrs.tenantId];
+    }
+
     const userAttrs: IamUpdateUserByIdInput = { id: accountId }; // overwritten internally
     let hasUserAttrs = false;
     if (attrs.name !== undefined) {

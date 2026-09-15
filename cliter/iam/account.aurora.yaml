@@ -115,7 +115,14 @@ aggregateProperties:
     nullable: false
     readOnly: true
     description: |
-      Denormalized array of tenant IDs that this account belongs to. Stored for query performance to quickly filter data by tenant access. Should match the many-to-many relationship in the tenants field. Updated automatically when tenant associations change. Required field - empty array indicates no tenant access.
+      Denormalized array of tenant IDs that this account belongs to. Stored for query performance to quickly filter data by tenant access. Derived from the account's direct tenant associations, extended with their current descendants when hasAddChildTenants is true. Recalculated on account create, on account update, and on every token issuance (password / authorization_code / refresh_token grants). Persist is write-only-if-changed: no UPDATE is issued when the snapshot is already current. A recalculation failure at token issuance is fail-soft (the stored snapshot is returned and the error is logged; the token issuance always succeeds). Required field - empty array indicates no tenant access.
+  - name: hasAddChildTenants
+    type: boolean
+    nullable: false
+    defaultValue: false
+    example: true
+    description: |
+      Controls whether dTenants is widened to include descendant tenants of the account's direct tenant associations. When true, every recalculation of dTenants (account create, account update, and the token-issuance refresh) unions the direct tenants with their current descendants in the tenant tree; when false, dTenants holds only the direct associations. Persisted so that the token-issuance refresh - which has no other way to know the caller's original intent - can honor the same choice made when the account was created or last updated. Defaults to false, preserving today's behavior of no expansion unless explicitly requested.
   - name: meta
     type: jsonb
     nullable: true

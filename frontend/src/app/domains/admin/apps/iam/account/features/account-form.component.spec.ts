@@ -296,6 +296,34 @@ describe('AccountFormComponent (Signal Forms)', () => {
     });
   });
 
+  // ─── hasAddChildTenants hydration ────────────────────────────────────────
+
+  /**
+   * `hasAddChildTenants` is now a PERSISTED account property (the backend recomputes
+   * `dTenants` from it at every token issuance), not a transient per-request instruction.
+   * The edit form must hydrate it from the loaded account, or every save silently turns
+   * descendant-tenant access off.
+   */
+  describe('hasAddChildTenants hydration', () => {
+    it('hydrates true from the loaded account in edit mode', () => {
+      fixture.componentRef.setInput('mode', 'edit');
+      fixture.componentRef.setInput('initial', {
+        id: 'acc-1',
+        type: IamAccountTypeEnum.USER,
+        username: 'jdoe',
+        email: 'j@example.com',
+        tenants: [{ id: 'tenant-1' }],
+        hasAddChildTenants: true,
+      } as unknown as IamAccount);
+
+      expect(component.signalForm.hasAddChildTenants().value()).toBe(true);
+    });
+
+    it('defaults to false in new mode with no initial value', () => {
+      expect(component.signalForm.hasAddChildTenants().value()).toBe(false);
+    });
+  });
+
   // ─── Username requirement per type ──────────────────────────────────────
 
   describe('Username requirement', () => {

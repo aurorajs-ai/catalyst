@@ -69,7 +69,7 @@ describe('IamTenantWriterAdapter', () => {
       await adapter.create(input as any, txOptions);
 
       expect(createHandler.main).toHaveBeenCalledTimes(1);
-      expect(createHandler.main).toHaveBeenCalledWith(input, expect.any(Object));
+      expect(createHandler.main).toHaveBeenCalledWith(input, undefined, expect.any(Object));
     });
 
     it('threads the given options as handlerMeta.repositoryOptions (would fail if options are dropped or replaced)', async () => {
@@ -82,6 +82,7 @@ describe('IamTenantWriterAdapter', () => {
 
       expect(createHandler.main).toHaveBeenCalledWith(
         expect.anything(),
+        undefined,
         expect.objectContaining({ repositoryOptions: txOptions }),
       );
     });
@@ -99,6 +100,7 @@ describe('IamTenantWriterAdapter', () => {
 
         expect(createHandler.main).toHaveBeenCalledWith(
           expect.anything(),
+          undefined,
           expect.objectContaining({ timezone: 'Europe/Madrid' }),
         );
       } finally {
@@ -123,6 +125,7 @@ describe('IamTenantWriterAdapter', () => {
       expect(updateByIdHandler.main).toHaveBeenCalledWith(
         { id: TENANT_ID, name: 'Renamed Corp', code: 'RENAMED', isActive: false },
         undefined,
+        undefined,
         expect.objectContaining({ repositoryOptions: txOptions }),
       );
     });
@@ -134,6 +137,7 @@ describe('IamTenantWriterAdapter', () => {
 
       expect(updateByIdHandler.main).toHaveBeenCalledWith(
         { id: TENANT_ID, code: 'NEWCODE' },
+        undefined,
         undefined,
         expect.objectContaining({ repositoryOptions: txOptions }),
       );

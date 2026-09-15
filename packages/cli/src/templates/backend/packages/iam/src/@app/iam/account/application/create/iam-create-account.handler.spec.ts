@@ -8,6 +8,7 @@ import { IamGetRolesService } from '@app/iam/role';
 import { IamPermissions } from '@app/iam/shared';
 import { IamGetTenantsService } from '@app/iam/tenant';
 import { IamCreateUserService } from '@app/iam/user';
+import { mapToAuthenticatedAccount } from '@bridges/iam/account/adapters/iam-account-loader.adapter';
 import { IAM_CLIENT_READER } from '@bridges/iam/client';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -34,23 +35,27 @@ const buildPayload = (overrides: Partial<IamCreateAccountInput> = {}): IamCreate
   clientId: CLIENT_ID,
   tags: null,
   scopes: null,
+  hasAddChildTenants: false,
   meta: null,
   roleIds: [],
   tenantIds: [],
   ...overrides,
 });
 
+// Routed through the real `mapToAuthenticatedAccount` (not a hand-fabricated cast literal) so a
+// field the mapper forgets to carry — e.g. `hasAddChildTenants` — fails the tests that depend on
+// it instead of silently defaulting to `undefined` only in production.
 const buildCurrentAccount = (overrides: Partial<IamAccount> = {}): IamAccount =>
-  ({
+  mapToAuthenticatedAccount({
     id: CALLER_ID,
     dPermissions: { all: ['p1', 'p2', 'p3', IamPermissions.SUDO] },
     ...overrides,
-  }) as unknown as IamAccount;
+  } as unknown as IamAccount) as unknown as IamAccount;
 
 /**
  * Asserting only the exception class would also pass for any other 400 (a type or null-element
  * failure); the message binds the assertion to the readonly gate
- * (`buildReadonlyFieldRejectedMessage`, type-handler.types.ts:137-147).
+ * (`buildReadonlyFieldRejectedMessage` in `type-handler.types.ts`).
  */
 const readonlyRejection = (field: string) => ({
   response: {
@@ -314,7 +319,65 @@ describe('IamCreateAccountHandler', () => {
     expect(createService.main).toHaveBeenCalledTimes(1);
   });
 
-  it('expands tenantIds with descendants when hasAddChildTenants is true', async () => {
+  it('rejects when caller without SUDO assigns a tenant outside their dTenants', async () => {
+    const payload = buildPayload({ tenantIds: [T_ROOT] });
+    const caller = buildCurrentAccount({
+      dPermissions: { all: ['p1'] },
+      dTenants: [T_OTHER],
+    });
+
+    await expect(handler.main(payload, caller)).rejects.toMatchObject({
+      response: { statusCode: 401, translation: 'iam.error.insufficientTenantScope' },
+    });
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects when caller without SUDO widens hasAddChildTenants beyond their own dTenants', async () => {
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+    ]);
+
+    const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: true });
+    const caller = buildCurrentAccount({
+      dPermissions: { all: ['p1'] },
+      dTenants: [T_ROOT], // holds T_ROOT directly, but not its descendant T_CHILD_1
+    });
+
+    await expect(handler.main(payload, caller)).rejects.toMatchObject({
+      response: { statusCode: 401, translation: 'iam.error.insufficientTenantScope' },
+    });
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  it('allows a SUDO caller to widen hasAddChildTenants beyond their own dTenants', async () => {
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+    ]);
+
+    const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: true });
+    const caller = buildCurrentAccount({
+      dPermissions: { all: [IamPermissions.SUDO] },
+      dTenants: [],
+    });
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(createService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows a caller without SUDO to assign tenants fully inside their own dTenants', async () => {
+    const payload = buildPayload({ tenantIds: [T_ROOT] });
+    const caller = buildCurrentAccount({
+      dPermissions: { all: ['p1'] },
+      dTenants: [T_ROOT, T_OTHER],
+    });
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(createService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('persists only the direct tenantIds and expands descendants into dTenants when hasAddChildTenants is true', async () => {
     getTenantsService.main.mockResolvedValueOnce([
       { id: T_ROOT, parentId: null },
       { id: T_CHILD_1, parentId: T_ROOT },
@@ -326,7 +389,7 @@ describe('IamCreateAccountHandler', () => {
     await handler.main(payload, buildCurrentAccount());
 
     const persisted = createService.main.mock.calls[0][0];
-    expect(new Set(persisted.tenantIds)).toEqual(new Set([T_ROOT, T_CHILD_1, T_CHILD_2]));
+    expect(persisted.tenantIds).toEqual([T_ROOT]);
     expect(new Set(persisted.dTenants)).toEqual(new Set([T_ROOT, T_CHILD_1, T_CHILD_2]));
   });
 
@@ -337,6 +400,56 @@ describe('IamCreateAccountHandler', () => {
     expect(getTenantsService.main).not.toHaveBeenCalled();
     const persisted = createService.main.mock.calls[0][0];
     expect(persisted.tenantIds).toEqual([T_ROOT]);
+  });
+
+  it('rejects a non-SUDO caller whose own hasAddChildTenants is false setting it true on the new account', async () => {
+    const payload = buildPayload({ tenantIds: [], hasAddChildTenants: true });
+    const caller = buildCurrentAccount({
+      dPermissions: { all: ['p1'] },
+      dTenants: [],
+      hasAddChildTenants: false,
+    });
+
+    await expect(handler.main(payload, caller)).rejects.toMatchObject({
+      response: { statusCode: 401, translation: 'iam.error.insufficientHasAddChildTenantsScope' },
+    });
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  it('allows a non-SUDO caller whose own hasAddChildTenants is true to set it true on the new account', async () => {
+    const payload = buildPayload({ tenantIds: [], hasAddChildTenants: true });
+    const caller = buildCurrentAccount({
+      dPermissions: { all: ['p1'] },
+      dTenants: [],
+      hasAddChildTenants: true,
+    });
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(createService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows a SUDO caller to set hasAddChildTenants true regardless of their own flag', async () => {
+    const payload = buildPayload({ tenantIds: [], hasAddChildTenants: true });
+    const caller = buildCurrentAccount({
+      dPermissions: { all: [IamPermissions.SUDO] },
+      dTenants: [],
+      hasAddChildTenants: false,
+    });
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(createService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('persists the hasAddChildTenants flag itself, not only the tenant ids it derived', async () => {
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: T_ROOT, parentId: null },
+      { id: T_CHILD_1, parentId: T_ROOT },
+    ]);
+
+    const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: true });
+    await handler.main(payload, buildCurrentAccount());
+
+    expect(createService.main.mock.calls[0][0].hasAddChildTenants).toBe(true);
   });
 
   it('emits iam.account.created on success', async () => {

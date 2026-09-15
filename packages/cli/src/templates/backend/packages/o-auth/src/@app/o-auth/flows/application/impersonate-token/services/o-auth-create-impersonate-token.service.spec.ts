@@ -80,7 +80,19 @@ describe('OAuthCreateImpersonateTokenService', () => {
   it('loads the target with { refreshPermissions: true }', async () => {
     await service.main(buildInput());
 
-    expect(accountLoader.loadById).toHaveBeenCalledWith(TARGET_ID, { refreshPermissions: true });
+    expect(accountLoader.loadById).toHaveBeenCalledWith(
+      TARGET_ID,
+      expect.objectContaining({ refreshPermissions: true }),
+    );
+  });
+
+  it('loads the target with refreshTenants: true, same door as the three grants', async () => {
+    await service.main(buildInput());
+
+    expect(accountLoader.loadById).toHaveBeenCalledWith(TARGET_ID, {
+      refreshPermissions: true,
+      refreshTenants: true,
+    });
   });
 
   it('signs ONE access token carrying act and relies on the signer for the impersonation TTL', async () => {

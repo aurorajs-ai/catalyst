@@ -13,10 +13,10 @@
  * rejected the same way an update would be.
  *
  * `IamCreateAccountHandler`'s permission-escalation guard (invoked via
- * IIamAccountProvisioner.provision) requires the CALLER's IamAccount, threaded
- * here via `handlerMeta.currentAccount` — set by the resolver/controller's
- * `@CurrentAccount()` param (mirrors
- * @app/reporting/report-favorite/application/create/reporting-create-report-favorite.handler.ts).
+ * IIamAccountProvisioner.provision) requires the CALLER's IamAccount,
+ * received here as the handler's native `account` parameter — populated by
+ * the resolver/controller's `@CurrentAccount()` param (tenant-scoped module,
+ * `hasTenant: true`).
  *
  * Security-gate follow-up (F1/F2/F3): `provisionAccountForPartnerContactCreate`
  * now ALWAYS runs (not gated by `payload.isUser`) — it owns `payload.tenantId`
@@ -59,13 +59,13 @@ export class BusinessPartnerPortalCreatePartnerContactHandler {
   @ApplySchema({ schema: BusinessPartnerPortalPartnerContactFieldSchema, operation: 'create' })
   async main(
     payload: BusinessPartnerPortalCreatePartnerContactInput,
-    handlerMeta?: HandlerMeta & { currentAccount?: IamAccount },
+    account: IamAccount,
+    handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalPartnerContact> {
     /* #region customizations */
-    const currentAccount = handlerMeta?.currentAccount;
     const password = payload.password;
 
-    if (payload.isUser && !currentAccount) {
+    if (payload.isUser && !account) {
       throw new UnauthorizedException(
         '[BusinessPartnerPortalCreatePartnerContact] Authenticated account is required to provision portal access. Ensure the endpoint carries @CurrentAccount().',
       );
@@ -96,7 +96,7 @@ export class BusinessPartnerPortalCreatePartnerContactHandler {
       await this.provisioning.provisionAccountForPartnerContactCreate(
         payload,
         password,
-        currentAccount as IamAccount,
+        account,
         txMeta.repositoryOptions ?? {},
       );
 
