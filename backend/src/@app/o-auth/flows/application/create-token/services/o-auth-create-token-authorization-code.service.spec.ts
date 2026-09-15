@@ -187,7 +187,25 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
     it('calls accountLoader.loadById with { refreshPermissions: true } at step 7', async () => {
       await service.main(buildInput());
 
-      expect(accountLoader.loadById).toHaveBeenCalledWith(ACCOUNT_ID, { refreshPermissions: true });
+      expect(accountLoader.loadById).toHaveBeenCalledWith(
+        ACCOUNT_ID,
+        expect.objectContaining({ refreshPermissions: true }),
+      );
+    });
+  });
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // refreshTenants flag
+  // ────────────────────────────────────────────────────────────────────────────
+
+  describe('refreshTenants flag', () => {
+    it('calls accountLoader.loadById with refreshTenants: true at step 7', async () => {
+      await service.main(buildInput());
+
+      expect(accountLoader.loadById).toHaveBeenCalledWith(ACCOUNT_ID, {
+        refreshPermissions: true,
+        refreshTenants: true,
+      });
     });
   });
 

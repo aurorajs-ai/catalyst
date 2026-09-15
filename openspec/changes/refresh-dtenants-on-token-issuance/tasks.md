@@ -157,18 +157,18 @@
 
 ## 5. Every token-issuing call site requests the refresh — red → green (→ AC 2)
 
-- [ ] 5.1 **RED** — In each of the three grant services' specs
+- [x] 5.1 **RED** — In each of the three grant services' specs
       (`o-auth-create-token-{password,refresh,authorization-code}.service.spec.ts`), assert that
       `loadById` is called with `refreshTenants` set, and SEE the three fail. One assertion per grant, not
       one shared assertion: the point is that no grant is silently missing it.
-- [ ] 5.2 **GREEN** — Pass the option at `o-auth-create-token-password.service.ts:61`,
+- [x] 5.2 **GREEN** — Pass the option at `o-auth-create-token-password.service.ts:61`,
       `o-auth-create-token-refresh.service.ts:90` and
       `o-auth-create-token-authorization-code.service.ts:108`.
-- [ ] 5.3 Apply the same to the impersonation flow (`o-auth-create-impersonate-token.service.ts`), with its
+- [x] 5.3 Apply the same to the impersonation flow (`o-auth-create-impersonate-token.service.ts`), with its
       own failing test first. It issues a token through the same port and would otherwise receive a stale
       scope — design D3 records this as a deliberate extension beyond AC 2's literal enumeration of three
       grants, so it stays visible and is trivially revertible.
-- [ ] 5.4 Verify `OAuthCreateTokenHandler` needed NO change: the dispatch stays a single composite handler
+- [x] 5.4 Verify `OAuthCreateTokenHandler` needed NO change: the dispatch stays a single composite handler
       and nothing is duplicated into a controller or resolver (HR-FLOWS-001).
 
 ## 6. Re-activate tenant isolation on `partner-contact` — flip, regenerate, reconcile (→ AC 4)

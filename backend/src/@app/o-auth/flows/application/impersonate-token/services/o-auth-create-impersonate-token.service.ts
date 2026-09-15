@@ -50,11 +50,14 @@ export class OAuthCreateImpersonateTokenService {
   async main(
     input: OAuthCreateImpersonateTokenInput,
   ): Promise<OAuthCreateImpersonateTokenResponse> {
-    // Refresh the target's dPermissions snapshot at issuance (BR-IAM-ACCOUNT-001, extended to
-    // this 4th path by design D4) — same call the handler already made; fail-soft and idempotent,
-    // so a second call costs a recompute, never a wrong result.
+    // Refresh the target's dPermissions and dTenants snapshots at issuance (BR-IAM-ACCOUNT-001,
+    // extended to this 4th path by design D4) — same call the handler already made; fail-soft
+    // and idempotent, so a second call costs a recompute, never a wrong result. Impersonation
+    // issues a token through the same ACCOUNT_LOADER port as the three grants, so it must not
+    // hand out a stale tenant scope either.
     const target = await this.accountLoader.loadById(input.targetAccountId, {
       refreshPermissions: true,
+      refreshTenants: true,
     });
 
     // Defensive re-check: the handler already validated existence/active/clientId, but a
