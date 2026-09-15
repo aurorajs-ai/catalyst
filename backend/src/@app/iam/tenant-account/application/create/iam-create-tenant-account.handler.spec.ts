@@ -1,4 +1,5 @@
 import { IamAccount, IamCreateTenantAccountInput } from '@api/graphql';
+import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service';
 import { IamPermissions } from '@app/iam/shared';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -6,7 +7,8 @@ import { IamFindTenantAccountByIdService } from '../find/iam-find-tenant-account
 import { IamCreateTenantAccountHandler } from './iam-create-tenant-account.handler';
 import { IamCreateTenantAccountService } from './iam-create-tenant-account.service';
 
-const TENANT_ID = 'a1111111-a111-4111-8111-111111111111';
+const TENANT_ID = 'a1111111-a111-4111-8111-111111111111'; // T
+const CHILD_ID = 'a1111111-a111-4111-8111-111111111112'; // F, child of T
 const TENANT_NOT_HELD = '22222222-2222-4222-8222-222222222222';
 const ACCOUNT_ID = 'c1111111-c111-4111-8111-111111111111';
 const CALLER_ID = 'd0000000-0000-4000-8000-000000000000';
@@ -31,11 +33,13 @@ describe('IamCreateTenantAccountHandler — tenant-scope escalation guard', () =
   let handler: IamCreateTenantAccountHandler;
   let createService: { main: jest.Mock };
   let findByIdService: { main: jest.Mock };
+  let getTenantsService: { main: jest.Mock };
   let eventEmitter: { emit: jest.Mock };
 
   beforeEach(async () => {
     createService = { main: jest.fn().mockResolvedValue(undefined) };
     findByIdService = { main: jest.fn().mockResolvedValue(buildPayload()) };
+    getTenantsService = { main: jest.fn().mockResolvedValue([]) };
     eventEmitter = { emit: jest.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -44,6 +48,7 @@ describe('IamCreateTenantAccountHandler — tenant-scope escalation guard', () =
         { provide: EventEmitter2, useValue: eventEmitter },
         { provide: IamCreateTenantAccountService, useValue: createService },
         { provide: IamFindTenantAccountByIdService, useValue: findByIdService },
+        { provide: IamGetTenantsService, useValue: getTenantsService },
       ],
     }).compile();
 
@@ -71,6 +76,37 @@ describe('IamCreateTenantAccountHandler — tenant-scope escalation guard', () =
   it('allows a caller acting fully inside their own scope', async () => {
     const payload = buildPayload({ tenantId: TENANT_ID });
     const caller = buildCaller({ dTenants: [TENANT_ID] });
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(createService.main).toHaveBeenCalledTimes(1);
+  });
+
+  // ── Defect 1 (subtree escalation via the loader's hasAddChildTenants expansion) ──────────
+
+  it('rejects the exploit: caller holds T directly but not its child F, flagged account would gain F at next login', async () => {
+    getTenantsService.main.mockResolvedValue([{ id: CHILD_ID, parentId: TENANT_ID }]);
+    const payload = buildPayload({ tenantId: TENANT_ID });
+    const caller = buildCaller({ dTenants: [TENANT_ID] }); // holds T, not F
+
+    await expect(handler.main(payload, caller)).rejects.toMatchObject({
+      response: { statusCode: 401, translation: 'iam.error.insufficientTenantScope' },
+    });
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  it('allows creating the membership when the caller holds T AND its entire subtree', async () => {
+    getTenantsService.main.mockResolvedValue([{ id: CHILD_ID, parentId: TENANT_ID }]);
+    const payload = buildPayload({ tenantId: TENANT_ID });
+    const caller = buildCaller({ dTenants: [TENANT_ID, CHILD_ID] });
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(createService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows a SUDO caller even when T has a subtree the caller does not hold', async () => {
+    getTenantsService.main.mockResolvedValue([{ id: CHILD_ID, parentId: TENANT_ID }]);
+    const payload = buildPayload({ tenantId: TENANT_ID });
+    const caller = buildCaller({ dPermissions: { all: [IamPermissions.SUDO] }, dTenants: [] });
 
     await expect(handler.main(payload, caller)).resolves.toBeDefined();
     expect(createService.main).toHaveBeenCalledTimes(1);

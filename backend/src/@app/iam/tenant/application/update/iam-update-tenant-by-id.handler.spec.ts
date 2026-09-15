@@ -3,12 +3,14 @@ import { IamPermissions } from '@app/iam/shared';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { IamFindTenantByIdService } from '../find/iam-find-tenant-by-id.service';
+import { IamGetTenantsService } from '../get/iam-get-tenants.service';
 import { IamUpdateTenantByIdHandler } from './iam-update-tenant-by-id.handler';
 import { IamUpdateTenantByIdService } from './iam-update-tenant-by-id.service';
 
-const TENANT_ID = 'a1111111-a111-4111-8111-111111111111';
-const PARENT_HELD = '11111111-1111-4111-8111-111111111111';
-const PARENT_NOT_HELD = '22222222-2222-4222-8222-222222222222';
+const TENANT_ID = 'a1111111-a111-4111-8111-111111111111'; // T
+const CHILD_ID = 'a1111111-a111-4111-8111-111111111112'; // F, child of T — caller does NOT hold it
+const PARENT_HELD = '11111111-1111-4111-8111-111111111111'; // held parent
+const PARENT_NOT_HELD = '22222222-2222-4222-8222-222222222222'; // S, another held-or-not parent
 const ACCOUNT_TO_ADD = 'c1111111-c111-4111-8111-111111111111';
 const CALLER_ID = 'd0000000-0000-4000-8000-000000000000';
 
@@ -40,11 +42,13 @@ describe('IamUpdateTenantByIdHandler — tenant-scope escalation guard', () => {
   let handler: IamUpdateTenantByIdHandler;
   let updateByIdService: { main: jest.Mock };
   let findByIdService: { main: jest.Mock };
+  let getTenantsService: { main: jest.Mock };
   let eventEmitter: { emit: jest.Mock };
 
   beforeEach(async () => {
     updateByIdService = { main: jest.fn().mockResolvedValue(undefined) };
     findByIdService = { main: jest.fn().mockResolvedValue(buildExisting()) };
+    getTenantsService = { main: jest.fn().mockResolvedValue([]) };
     eventEmitter = { emit: jest.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -53,6 +57,7 @@ describe('IamUpdateTenantByIdHandler — tenant-scope escalation guard', () => {
         { provide: EventEmitter2, useValue: eventEmitter },
         { provide: IamUpdateTenantByIdService, useValue: updateByIdService },
         { provide: IamFindTenantByIdService, useValue: findByIdService },
+        { provide: IamGetTenantsService, useValue: getTenantsService },
       ],
     }).compile();
 
@@ -118,6 +123,97 @@ describe('IamUpdateTenantByIdHandler — tenant-scope escalation guard', () => {
   it('does not fire the guard on an update that touches neither accountIds nor parentId', async () => {
     const payload = buildPayload({ name: 'Renamed' });
     const caller = buildCaller({ dTenants: [] }); // holds nothing — must still be allowed
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+
+  // ── Defect 1 (subtree escalation via the loader's hasAddChildTenants expansion) ──────────
+
+  it('rejects adding an account to a tenant whose subtree the caller does not fully hold (exploit: T held, child F not)', async () => {
+    getTenantsService.main.mockResolvedValue([
+      { id: TENANT_ID, parentId: PARENT_HELD },
+      { id: CHILD_ID, parentId: TENANT_ID }, // F, a child of T the caller does not hold
+    ]);
+    const payload = buildPayload({ accountIds: [ACCOUNT_TO_ADD] });
+    // Caller holds T directly but NOT its child F — a flagged account added here would gain F
+    // at its next login (iam-account-loader.adapter.ts expansion), which the caller never held.
+    const caller = buildCaller({ dTenants: [TENANT_ID] });
+
+    await expect(handler.main(payload, caller)).rejects.toMatchObject({
+      response: { statusCode: 401, translation: 'iam.error.insufficientTenantScope' },
+    });
+    expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects re-parenting a tenant whose subtree the caller does not fully hold, even when the new parent IS held (exploit: T + S held, child F not)', async () => {
+    getTenantsService.main.mockResolvedValue([
+      { id: TENANT_ID, parentId: PARENT_HELD },
+      { id: CHILD_ID, parentId: TENANT_ID }, // F, a child of T
+    ]);
+    const payload = buildPayload({ parentId: PARENT_NOT_HELD }); // move T under S
+    // Caller holds T (being moved) AND S (the new parent) — the OLD single-tenant check would
+    // pass this. But T has child F the caller does not hold; moving T under S puts F under S
+    // too, so any account flagged under S gains F at its next login.
+    const caller = buildCaller({ dTenants: [TENANT_ID, PARENT_NOT_HELD] });
+
+    await expect(handler.main(payload, caller)).rejects.toMatchObject({
+      response: { statusCode: 401, translation: 'iam.error.insufficientTenantScope' },
+    });
+    expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('allows adding an account when the caller holds T AND its entire subtree', async () => {
+    getTenantsService.main.mockResolvedValue([
+      { id: TENANT_ID, parentId: PARENT_HELD },
+      { id: CHILD_ID, parentId: TENANT_ID },
+    ]);
+    const payload = buildPayload({ accountIds: [ACCOUNT_TO_ADD] });
+    const caller = buildCaller({ dTenants: [TENANT_ID, CHILD_ID] });
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows re-parenting when the caller holds T + its subtree + the new parent', async () => {
+    getTenantsService.main.mockResolvedValue([
+      { id: TENANT_ID, parentId: PARENT_HELD },
+      { id: CHILD_ID, parentId: TENANT_ID },
+    ]);
+    const payload = buildPayload({ parentId: PARENT_NOT_HELD });
+    const caller = buildCaller({ dTenants: [TENANT_ID, CHILD_ID, PARENT_NOT_HELD] });
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows a SUDO caller to add an account even when T has a subtree the caller does not hold', async () => {
+    getTenantsService.main.mockResolvedValue([
+      { id: TENANT_ID, parentId: PARENT_HELD },
+      { id: CHILD_ID, parentId: TENANT_ID },
+    ]);
+    const payload = buildPayload({ accountIds: [ACCOUNT_TO_ADD] });
+    const caller = buildCaller({ dPermissions: { all: [IamPermissions.SUDO] }, dTenants: [] });
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+
+  // ── Defect 2 (empty accountIds skipped the guard) ──────────────────────────────────────────
+
+  it('rejects a caller without SUDO sending an EMPTY accountIds for a tenant outside their scope', async () => {
+    const payload = buildPayload({ accountIds: [] });
+    const caller = buildCaller({ dTenants: [PARENT_NOT_HELD] }); // does not hold TENANT_ID
+
+    await expect(handler.main(payload, caller)).rejects.toMatchObject({
+      response: { statusCode: 401, translation: 'iam.error.insufficientTenantScope' },
+    });
+    expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('allows a caller holding the tenant to clear its memberships with an empty accountIds', async () => {
+    const payload = buildPayload({ accountIds: [] });
+    const caller = buildCaller({ dTenants: [TENANT_ID] });
 
     await expect(handler.main(payload, caller)).resolves.toBeDefined();
     expect(updateByIdService.main).toHaveBeenCalledTimes(1);

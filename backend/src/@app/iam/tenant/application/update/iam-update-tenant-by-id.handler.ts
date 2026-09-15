@@ -4,10 +4,18 @@
  */
 import { IamAccount, IamTenant, IamUpdateTenantByIdInput } from '@api/graphql';
 import { IamFindTenantByIdService } from '@app/iam/tenant/application/find/iam-find-tenant-by-id.service';
+import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service';
 import { IamUpdateTenantByIdService } from '@app/iam/tenant/application/update/iam-update-tenant-by-id.service';
 import { IamTenantFieldSchema } from '@app/iam/tenant/domain';
-import { IamPermissions } from '@app/iam/shared';
-import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
+import { IamPermissions, iamResolveAccountTenants } from '@app/iam/shared';
+import {
+  ApplySchema,
+  Arr,
+  EmitEvent,
+  HandlerMeta,
+  Obj,
+  QueryStatement,
+} from '@aurorajs.dev/core-back';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
@@ -17,6 +25,7 @@ export class IamUpdateTenantByIdHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly updateByIdService: IamUpdateTenantByIdService,
     private readonly findByIdService: IamFindTenantByIdService,
+    private readonly getTenantsService: IamGetTenantsService,
   ) {}
 
   @EmitEvent('iam.tenant.updated')
@@ -42,10 +51,31 @@ export class IamUpdateTenantByIdHandler {
     const callerTenants = (currentAccount?.dTenants as string[]) ?? [];
     const isSudo = callerPermissions.includes(IamPermissions.SUDO);
 
-    // Rule 1 — writing accountIds requires holding THIS tenant (the container being written to,
-    // not each individual account's own scope).
-    if (!isSudo && Array.isArray(payload.accountIds) && payload.accountIds.length > 0) {
-      if (!callerTenants.includes(payload.id)) {
+    // The account loader rebuilds `dTenants` from the LIVE hierarchy at every token issuance,
+    // expanding to every descendant of a held tenant when `hasAddChildTenants` is true
+    // (iam-account-loader.adapter.ts:117-137). Checking only "does the caller hold T" is not
+    // enough: a caller holding T but not T's child F could add a flagged account to T (or
+    // re-parent T under a held parent), and that account would gain F at its next login even
+    // though the caller never held F. Require the caller to hold T's ENTIRE subtree — resolved
+    // the same way the loader itself resolves it — not just T. Fetched lazily and cached: only
+    // paid for when a guarded field is actually present, and at most once per request even when
+    // both rules below fire.
+    let tenantSubtreeIds: string[] | undefined;
+    const resolveTenantSubtree = async (): Promise<string[]> => {
+      if (!tenantSubtreeIds) {
+        const allTenants = await this.getTenantsService.main();
+        tenantSubtreeIds = iamResolveAccountTenants([payload.id], allTenants, true);
+      }
+      return tenantSubtreeIds;
+    };
+
+    // Rule 1 — writing accountIds (including an EMPTY list, which the repository's
+    // updatedByIdAggregateHook treats as "remove every existing membership link" — not guarding
+    // it would let a caller wipe a foreign tenant's memberships) requires holding T's whole
+    // subtree.
+    if (!isSudo && Array.isArray(payload.accountIds)) {
+      const subtreeIds = await resolveTenantSubtree();
+      if (!Arr.contained(subtreeIds, callerTenants)) {
         throw new ConflictException({
           statusCode: 401,
           message: 'Insufficient permissions to assign accounts to this tenant',
@@ -54,13 +84,15 @@ export class IamUpdateTenantByIdHandler {
       }
     }
 
-    // Rule 2 — re-parenting requires holding BOTH the tenant being moved and the new parent.
-    // A move to no parent (root) is treated like tenant CREATE with no parent: SUDO-only.
+    // Rule 2 — re-parenting requires holding BOTH T's whole subtree (it moves with T) and the
+    // new parent. A move to no parent (root) is treated like tenant CREATE with no parent:
+    // SUDO-only.
     if (!isSudo && payload.parentId !== undefined && payload.parentId !== tenant.parentId) {
-      const holdsTenant = callerTenants.includes(payload.id);
       const holdsNewParent = Boolean(payload.parentId) && callerTenants.includes(payload.parentId);
+      const subtreeIds = await resolveTenantSubtree();
+      const holdsSubtree = Arr.contained(subtreeIds, callerTenants);
 
-      if (!holdsTenant || !holdsNewParent) {
+      if (!holdsSubtree || !holdsNewParent) {
         throw new ConflictException({
           statusCode: 401,
           message: 'Insufficient permissions to move this tenant to the requested parent',
