@@ -5,8 +5,9 @@ import { randomBytes } from 'node:crypto';
  *
  * Produces 32 random bytes encoded as a 64-character lowercase hex string.
  * This plaintext is passed to `OAuthCreateApplicationHandler.main()` which carries
- * `@ApplySchema(OAuthApplicationFieldSchema)` — the password type handler bcrypt-hashes
- * the plaintext before storing it in `OAuthApplication.secret`.
+ * `@ApplySchema({ schema: OAuthApplicationFieldSchema, operation: 'create' })` — the
+ * password type handler bcrypt-hashes the plaintext before storing it in
+ * `OAuthApplication.secret`.
  *
  * The plaintext is returned ONCE in the one-time credential bundle (BR-HUB-APP-003
  * reinforced: delivered exactly once, never re-readable from the stored hash).

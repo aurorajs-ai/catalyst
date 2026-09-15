@@ -23,7 +23,7 @@ export class ToolsCreateCustomFieldOptionsHandler {
   ) {}
 
   @EmitEvent('tools.customFieldOption.created', { returnInputPayload: true })
-  @ApplySchema(ToolsCustomFieldOptionFieldSchema)
+  @ApplySchema({ schema: ToolsCustomFieldOptionFieldSchema, operation: 'create' })
   async main(
     payload: ToolsCreateCustomFieldOptionInput[],
     handlerMeta?: HandlerMeta,

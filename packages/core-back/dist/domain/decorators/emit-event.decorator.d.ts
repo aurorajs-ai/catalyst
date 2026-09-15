@@ -22,7 +22,7 @@ export interface EmitEventOptions {
  * @example
  * ```ts
  * @EmitEvent('iam.tag.created')
- * @ApplySchema(IamTagFieldSchema)
+ * @ApplySchema({ schema: IamTagFieldSchema, operation: 'create' })
  * async main(payload, meta?) { ... }
  * ```
  */

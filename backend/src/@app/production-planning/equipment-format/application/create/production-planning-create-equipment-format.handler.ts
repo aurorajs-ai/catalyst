@@ -22,7 +22,7 @@ export class ProductionPlanningCreateEquipmentFormatHandler {
   ) {}
 
   @EmitEvent('productionPlanning.equipmentFormat.created')
-  @ApplySchema(ProductionPlanningEquipmentFormatFieldSchema)
+  @ApplySchema({ schema: ProductionPlanningEquipmentFormatFieldSchema, operation: 'create' })
   async main(
     payload: ProductionPlanningCreateEquipmentFormatInput,
     handlerMeta?: HandlerMeta,

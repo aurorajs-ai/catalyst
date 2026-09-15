@@ -1,7 +1,7 @@
 {
   "files": [
     {
-      "integrity": "sha1:cc2fc64e8947304546f195759eefb474c88ed6ee",
+      "integrity": "sha1:2f7843e4b07b263afb025b1a2a5a26aeee17c863",
       "path": "backend/src/@app/production-planning/equipment-format/application/create/production-planning-create-equipment-format.handler.ts"
     },
     {
@@ -49,7 +49,7 @@
       "path": "backend/src/@app/production-planning/equipment-format/application/paginate/production-planning-paginate-equipment-formats.service.ts"
     },
     {
-      "integrity": "sha1:97b273b5525d769dbd3f4a680f0396dbdbb28177",
+      "integrity": "sha1:a369d52937efefe26f135423a3c907e2ce830210",
       "path": "backend/src/@app/production-planning/equipment-format/application/update/production-planning-update-equipment-format-by-id.handler.ts"
     },
     {

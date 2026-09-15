@@ -5,7 +5,7 @@
       "path": "backend/src/@app/biller/biller.seed.ts"
     },
     {
-      "integrity": "sha1:4acb58c497095b4b30db8b42bd2f92d61270c0f8",
+      "integrity": "sha1:ac1fefacd4736487e435a3684acecf9dc57bf0fc",
       "path": "backend/src/@app/biller/transit/application/create/biller-create-transit.handler.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "backend/src/@app/biller/transit/application/create/biller-create-transit.service.ts"
     },
     {
-      "integrity": "sha1:052214c4771e19bde8039cc71abdde6dc2f84174",
+      "integrity": "sha1:39fff474800711985ce21c1add87bee3e9b166f2",
       "path": "backend/src/@app/biller/transit/application/create/biller-create-transits.handler.ts"
     },
     {
@@ -69,7 +69,7 @@
       "path": "backend/src/@app/biller/transit/application/paginate/biller-paginate-transits.service.ts"
     },
     {
-      "integrity": "sha1:db21e89649f8c42490a04e6ed56b994d10f611f7",
+      "integrity": "sha1:88598940fdc61e2ff5fdf648f233c4587c2dc197",
       "path": "backend/src/@app/biller/transit/application/update/biller-update-transit-by-id.handler.ts"
     },
     {
@@ -77,7 +77,7 @@
       "path": "backend/src/@app/biller/transit/application/update/biller-update-transit-by-id.service.ts"
     },
     {
-      "integrity": "sha1:105866f75ef7486bc277f85b65506e7d71c6397c",
+      "integrity": "sha1:eabc7093204a9854e9f57dbb554f2936f4811562",
       "path": "backend/src/@app/biller/transit/application/update/biller-update-transits.handler.ts"
     },
     {

@@ -27,7 +27,7 @@ export class ToolsUpdateCustomFieldOptionByIdHandler {
   ) {}
 
   @EmitEvent('tools.customFieldOption.updated')
-  @ApplySchema(ToolsCustomFieldOptionFieldSchema)
+  @ApplySchema({ schema: ToolsCustomFieldOptionFieldSchema, operation: 'update' })
   async main(
     payload: ToolsUpdateCustomFieldOptionByIdInput,
     constraint?: QueryStatement,

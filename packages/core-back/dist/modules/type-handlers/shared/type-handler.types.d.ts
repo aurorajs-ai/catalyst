@@ -82,23 +82,32 @@ export interface FieldSchemaScalar {
      * and the runtime treats a hand-authored conflict as the stricter
      * `readOnly`. A `relation` entry never carries this flag.
      *
-     * ASYMMETRY with `readOnly` (measured): `readOnly` is enforced by
-     * `sanitizeRecord` regardless of which `@ApplySchema`/`@Sanitize` decorator
-     * FORM the handler uses — the array form `@ApplySchema(schema)` and the
-     * object form `@ApplySchema({ schema, operation })` both check it the same
-     * way. `createOnly`'s operation-awareness depends entirely on the object
-     * form actually being present with `operation: 'update'` — and the CLI
-     * only emits that object form on the two update handlers (by-id and bulk)
-     * of an aggregate that declares `createOnly` at GENERATION time. A
-     * hand-edited, vendored, or un-regenerated `*.field-schema.ts` that carries
-     * `createOnly: true` on this entry, next to an update handler still using
-     * the plain array form, silently defaults to `operation: 'create'` and
-     * ACCEPTS the frozen key on an update — no error, no warning. Same
-     * population `readOnly`'s doc above names (hand-authored / vendored /
-     * un-regenerated schemas): `createOnly`'s guard is only as good as the
-     * regenerated handler it is paired with. Not addressed here — see the
-     * `hasCreateOnlyProperties` vs. runtime relation-recursion gap tracked
-     * separately (T-76).
+     * ASYMMETRY with `readOnly` (measured, and since closed at the decorator
+     * surface — mandatory-schema-decorator-operation): `readOnly` was always
+     * enforced by `sanitizeRecord` regardless of which `@ApplySchema`/
+     * `@Sanitize` decorator FORM the handler used, because `readOnly`'s check
+     * does not depend on `operation` at all. `createOnly`'s operation-
+     * awareness, by contrast, depended entirely on the object form actually
+     * being present with `operation: 'update'` — and the array form
+     * `@ApplySchema(schema)` used to exist as an alternative that carried no
+     * `operation` at all, silently defaulting to `'create'` and ACCEPTING the
+     * frozen key on an update.
+     *
+     * That alternative is gone: `@ApplySchema`/`@Sanitize` now accept ONLY the
+     * options object, and `operation` is a REQUIRED property on it — a call
+     * that omits it does not compile. The CLI's five write-handler templates
+     * declare it unconditionally, not only when the aggregate happens to
+     * declare a `createOnly` property, so every GENERATED write handler now
+     * carries the same operation-awareness `readOnly` always had, and
+     * `sanitizeRecord`'s relation recursion propagates the SAME declared
+     * `operation` into every nested aggregate, so a `createOnly` property
+     * reached through a relation is enforced identically to one on the root
+     * schema. The one surface still exposed is a schema/handler pair that
+     * never passed through the generator: a hand-authored, vendored, or
+     * un-regenerated `*.field-schema.ts` paired with a hand-written decorator
+     * call. Even there, the failure mode changed — that call can no longer
+     * silently default to `'create'`; omitting `operation` is now a compile
+     * error at the call site, not a runtime gap.
      */
     createOnly?: boolean;
 }

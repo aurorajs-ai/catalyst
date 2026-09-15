@@ -19,7 +19,7 @@ export class OAuthCreateApplicationHandler {
   ) {}
 
   @EmitEvent('oAuth.application.created')
-  @ApplySchema(OAuthApplicationFieldSchema)
+  @ApplySchema({ schema: OAuthApplicationFieldSchema, operation: 'create' })
   async main(
     payload: OAuthCreateApplicationInput,
     handlerMeta?: HandlerMeta,

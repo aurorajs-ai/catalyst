@@ -17,7 +17,7 @@ export class HubCreateAppsAccountsHandler {
   ) {}
 
   @EmitEvent('hub.appAccount.created', { returnInputPayload: true })
-  @ApplySchema(HubAppAccountFieldSchema)
+  @ApplySchema({ schema: HubAppAccountFieldSchema, operation: 'create' })
   async main(payload: HubCreateAppAccountInput[], handlerMeta?: HandlerMeta): Promise<boolean> {
     await this.createService.main(payload, handlerMeta);
 

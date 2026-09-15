@@ -19,7 +19,7 @@ export class OAuthUpdateApplicationClientByIdHandler {
   ) {}
 
   @EmitEvent('oAuth.applicationClient.updated')
-  @ApplySchema(OAuthApplicationClientFieldSchema)
+  @ApplySchema({ schema: OAuthApplicationClientFieldSchema, operation: 'update' })
   async main(
     payload: OAuthUpdateApplicationClientByIdInput,
     constraint?: QueryStatement,

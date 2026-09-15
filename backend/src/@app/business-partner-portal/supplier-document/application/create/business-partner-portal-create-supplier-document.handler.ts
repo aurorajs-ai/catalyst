@@ -28,7 +28,7 @@ export class BusinessPartnerPortalCreateSupplierDocumentHandler {
   ) {}
 
   @EmitEvent('businessPartnerPortal.supplierDocument.created')
-  @ApplySchema(BusinessPartnerPortalSupplierDocumentFieldSchema)
+  @ApplySchema({ schema: BusinessPartnerPortalSupplierDocumentFieldSchema, operation: 'create' })
   async main(
     payload: BusinessPartnerPortalCreateSupplierDocumentInput,
     handlerMeta?: HandlerMeta,

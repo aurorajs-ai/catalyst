@@ -5,7 +5,7 @@
       "path": "backend/src/@app/o-auth/o-auth.seed.ts"
     },
     {
-      "integrity": "sha1:04efed707bccd04195ebbb34df74953cb9f2e53c",
+      "integrity": "sha1:bc612f975af90db6a1c8caf82512db6c05bd87d8",
       "path": "backend/src/@app/o-auth/authorization-code/application/create/o-auth-create-authorization-code.handler.ts"
     },
     {
@@ -61,7 +61,7 @@
       "path": "backend/src/@app/o-auth/authorization-code/application/paginate/o-auth-paginate-authorization-codes.service.ts"
     },
     {
-      "integrity": "sha1:61430ec724889f07c5b6a2a20337183acdc54ace",
+      "integrity": "sha1:869884fae33c83d52160b82296457087857d360a",
       "path": "backend/src/@app/o-auth/authorization-code/application/update/o-auth-update-authorization-code-by-id.handler.ts"
     },
     {

@@ -1,7 +1,7 @@
 export { FieldSchema, FieldSchemaRelation, FieldSchemaScalar, TypeHandler, TypeHandlerOptions, } from './shared/type-handler.types';
-export { ApplySchema } from './decorators/apply-schema.decorator';
+export { ApplySchema, ApplySchemaOptions } from './decorators/apply-schema.decorator';
 export { Format } from './decorators/format.decorator';
-export { Sanitize } from './decorators/sanitize.decorator';
+export { Sanitize, SanitizeOptions } from './decorators/sanitize.decorator';
 export { formatRecord } from './functions/format-record.functions';
 export { SANITIZE_OPERATION, SanitizeOperation, sanitizeRecord, } from './functions/sanitize-record.function';
 export { MaskedPropertyQueryExemption, UnsafeAllowMaskedPropertyQueryOptions, exemptionCovers, unsafeAllowMaskedPropertyQuery, } from './masked-properties/masked-property-exemption';

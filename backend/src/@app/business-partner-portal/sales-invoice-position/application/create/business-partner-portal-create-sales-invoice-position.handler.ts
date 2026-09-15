@@ -22,7 +22,10 @@ export class BusinessPartnerPortalCreateSalesInvoicePositionHandler {
   ) {}
 
   @EmitEvent('businessPartnerPortal.salesInvoicePosition.created')
-  @ApplySchema(BusinessPartnerPortalSalesInvoicePositionFieldSchema)
+  @ApplySchema({
+    schema: BusinessPartnerPortalSalesInvoicePositionFieldSchema,
+    operation: 'create',
+  })
   async main(
     payload: BusinessPartnerPortalCreateSalesInvoicePositionInput,
     handlerMeta?: HandlerMeta,
