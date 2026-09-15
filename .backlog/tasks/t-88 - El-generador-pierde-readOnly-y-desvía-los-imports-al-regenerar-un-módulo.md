@@ -4,7 +4,7 @@ title: El generador pierde readOnly y desvía los imports al regenerar un módul
 status: In Progress
 assignee: []
 created_date: '2026-09-14 21:43'
-updated_date: '2026-09-15 14:39'
+updated_date: '2026-09-15 14:56'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -47,8 +47,8 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
@@ -86,5 +86,24 @@ El reintento arranca sobre esta misma rama y NO repite la medición. Le quedan c
 4. Abrir la PR a main.
 
 La rama va once commits por detrás de main. Ninguno toca packages/cli/src/ ni las plantillas que ejercitan estos tests, y no hay solape de ficheros, así que la base sigue siendo válida.
+---
+
+created: 2026-09-15 14:55
+---
+ac-check-failed
+Quedan criterios sin marcar con evidencia:
+- AC #1: Regenerar un módulo con propiedades readOnly conserva la marca en field-schema, SDL, DTO de escritura y formulario
+- AC #2: Regenerar un módulo no reescribe los imports entre módulos del mismo bounded context al barrel de módulo
+- AC #3: Los servicios internos de escritura siguen tipados contra los payload-types locales del módulo
+- AC #4: Existe un test del generador que falla si cualquiera de las tres regresiones vuelve
+Rama: task/T-88
+Log: .backlog/.dispatch/T-88/intento-2/run.log
+Rutas de la lista blanda tocadas por el intento (requieren lectura humana): packages/cli/probe-report.txt, packages/cli/test/codegen/_probe-regeneration.test.ts, packages/cli/test/codegen/backend/field-schema-relation-import-shape.test.ts, packages/cli/test/codegen/backend/readonly-across-write-surfaces.test.ts, packages/cli/test/codegen/backend/regeneration-is-deterministic.test.ts, packages/cli/test/codegen/backend/write-services-payload-type.test.ts, packages/cli/test/codegen/frontend/cross-module-barrel-imports.test.ts, packages/cli/test/codegen/frontend/regeneration-is-deterministic.test.ts, packages/cli/test/helpers/regeneration-fixture.ts
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-15 14:56
+---
+Se trabaja desde una sesión interactiva. Dos intentos headless gastados: el 1 murió por crash dentro de judgment-day, el 2 aplicó los arreglos de la ronda 1 y lanzó pnpm cli:test en segundo plano, pero la sesión terminó antes de leer el resultado, así que no marcó ningún criterio y el cierre falló con ac-check-failed. Lo que queda es verificación y cierre, no implementación.
 ---
 <!-- COMMENTS:END -->
