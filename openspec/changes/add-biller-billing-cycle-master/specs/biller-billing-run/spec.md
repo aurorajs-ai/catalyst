@@ -16,6 +16,30 @@ and SHALL bill exactly the customers that belong to that cycle.
 - **WHEN** a run is created with no billing cycle
 - **THEN** the write is rejected, because the reference is mandatory
 
+### Requirement: A launch validates its cycle before reserving anything
+
+A launch SHALL refuse a cycle that does not exist and a cycle that is not active, before creating the
+run and before taking the reservation.
+
+Without this check a launch against an unknown or deactivated cycle creates a run that selects zero
+customers, bills nothing, and then holds the period and cycle pair as billed — blocking the pair
+behind an empty run.
+
+#### Scenario: A launch against an unknown cycle is refused
+
+- **WHEN** an operator launches a period for a cycle identifier that no cycle row carries
+- **THEN** the launch is refused, no run is created, no reservation is taken and no job is enqueued
+
+#### Scenario: A launch against an inactive cycle is refused
+
+- **WHEN** an operator launches a period for a cycle whose active flag is off
+- **THEN** the launch is refused for that reason, and no run is created
+
+#### Scenario: A launch against an active cycle proceeds
+
+- **WHEN** an operator launches a free period for an active cycle
+- **THEN** the launch proceeds normally and the run takes the reservation
+
 ## RENAMED Requirements
 
 - FROM: `### Requirement: One vigent run per period`

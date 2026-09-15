@@ -7,8 +7,28 @@ import { BillingRunLaunchPanelComponent } from './billing-run-launch-panel.compo
 const LAUNCH = 'biller.billingRun.launch';
 const CANCEL = 'biller.billingRun.cancel';
 
+// jsdom has neither. Opening the select's overlay drives `ActiveDescendantKeyManager`, which reads
+// both on the highlighted item — a scoped, disposable stub, not a global test-environment change.
+class FakeResizeObserver {
+  observe = vi.fn();
+  unobserve = vi.fn();
+  disconnect = vi.fn();
+}
+
 describe('BillingRunLaunchPanelComponent', () => {
   let fixture: ComponentFixture<BillingRunLaunchPanelComponent>;
+  const originalResizeObserver = globalThis.ResizeObserver;
+  const originalScrollIntoView = Element.prototype.scrollIntoView;
+
+  beforeAll(() => {
+    globalThis.ResizeObserver = FakeResizeObserver as unknown as typeof ResizeObserver;
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
+  afterAll(() => {
+    if (originalResizeObserver) globalThis.ResizeObserver = originalResizeObserver;
+    Element.prototype.scrollIntoView = originalScrollIntoView;
+  });
 
   function setup(
     options: {
@@ -111,6 +131,19 @@ describe('BillingRunLaunchPanelComponent', () => {
 
     expect(fixture.componentInstance.cycle()).toBe('');
     expect(byTestId<HTMLButtonElement>('launch-button')!.disabled).toBe(true);
+  });
+
+  it('offers every active cycle exactly once when several are held', () => {
+    setup({ cycles: ['C01', 'C02', 'C03'] });
+
+    document.getElementById('billing-run-cycle')!.click();
+    fixture.detectChanges();
+
+    const rendered = Array.from(document.querySelectorAll('hlm-select-item')).map((item) =>
+      item.textContent?.trim(),
+    );
+
+    expect(rendered).toEqual(['C01', 'C02', 'C03']);
   });
 
   it('tells the operator there is no cycle to bill on an empty customer master', () => {

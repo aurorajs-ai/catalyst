@@ -93,22 +93,34 @@ export class BillerCancelBillingRunBillingRunHandler {
         txMeta,
       );
 
-      // No direct FK from charge to run/invoice (avoidConstraint convention). Since the period
-      // registry allows at most one vigent run per period, every still-billed charge in this
-      // period's window was necessarily consumed by THIS run.
-      await this.updateChargesService.main(
-        { billedAt: null },
-        {
-          where: {
-            and: [
-              { chargedAt: { between: [periodStartInstant, periodEndInstant] } },
-              { billedAt: { isNull: false } },
-            ],
-          },
-        },
-        undefined,
-        txMeta,
+      // No direct FK from charge to run/invoice (avoidConstraint convention), so the revert scopes
+      // by customer instead. A cycle no longer implies "the only run of this period": two cycles
+      // can hold their own reservation for the same period at once, each with its own customers, so
+      // filtering by the period window alone would also revert charges a sibling cycle's run
+      // consumed. The customers to revert are exactly the ones on THIS run's own invoices — a
+      // charge is only stamped `billedAt` when the customer worker created an invoice for it (see
+      // `biller-customer-worker.ts`), and `invoices` above was read before the delete above erased
+      // them.
+      const customerIds = Array.from(
+        new Set(invoices.map((invoice: { customerId: string }) => invoice.customerId)),
       );
+
+      if (customerIds.length > 0) {
+        await this.updateChargesService.main(
+          { billedAt: null },
+          {
+            where: {
+              and: [
+                { customerId: { in: customerIds } },
+                { chargedAt: { between: [periodStartInstant, periodEndInstant] } },
+                { billedAt: { isNull: false } },
+              ],
+            },
+          },
+          undefined,
+          txMeta,
+        );
+      }
 
       await this.updateRunService.main(
         {

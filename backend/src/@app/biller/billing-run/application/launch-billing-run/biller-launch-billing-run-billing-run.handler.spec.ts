@@ -1,4 +1,4 @@
-import { ConflictException } from '@nestjs/common';
+import { ConflictException, NotFoundException, BadRequestException } from '@nestjs/common';
 
 import { BillerBillingRunStateEnum } from '@api/graphql';
 
@@ -31,6 +31,7 @@ describe('BillerLaunchBillingRunBillingRunHandler', () => {
   const getBillingRunsService = { main: jest.fn() };
   const createRunService = { main: jest.fn() };
   const findRunByIdService = { main: jest.fn() };
+  const findBillingCycleByIdService = { main: jest.fn() };
   const syncQueue = { add: jest.fn() };
   const db = { transaction: jest.fn((callback: (tx: unknown) => unknown) => callback('tx-handle')) };
 
@@ -48,6 +49,7 @@ describe('BillerLaunchBillingRunBillingRunHandler', () => {
       getBillingRunsService as never,
       createRunService as never,
       findRunByIdService as never,
+      findBillingCycleByIdService as never,
       db as never,
       syncQueue as never,
     );
@@ -57,8 +59,50 @@ describe('BillerLaunchBillingRunBillingRunHandler', () => {
     jest.resetAllMocks();
     parameterReader.main.mockResolvedValue(PARAMETERS);
     getBillingRunsService.main.mockImplementation(fakeGetBillingRunsService([]));
+    findBillingCycleByIdService.main.mockResolvedValue({
+      id: 'cycle-1',
+      code: 'C01',
+      isActive: true,
+    });
     findRunByIdService.main.mockResolvedValue({ id: 'run-new', period: '202607', billingCycleId: 'cycle-1' });
     db.transaction.mockImplementation((callback: (tx: unknown) => unknown) => callback('tx-handle'));
+  });
+
+  it('refuses a launch against a cycle no cycle row carries, and creates nothing', async () => {
+    findBillingCycleByIdService.main.mockResolvedValue(null);
+
+    await expect(
+      buildHandler().main({ period: '202607', cycle: 'unknown-cycle', launchedByAccountId: 'account-1' }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+
+    expect(getBillingRunsService.main).not.toHaveBeenCalled();
+    expect(createRunService.main).not.toHaveBeenCalled();
+    expect(db.transaction).not.toHaveBeenCalled();
+    expect(syncQueue.add).not.toHaveBeenCalled();
+  });
+
+  it('refuses a launch against a cycle whose active flag is off, and creates nothing', async () => {
+    findBillingCycleByIdService.main.mockResolvedValue({ id: 'cycle-1', code: 'C01', isActive: false });
+
+    await expect(
+      buildHandler().main({ period: '202607', cycle: 'cycle-1', launchedByAccountId: 'account-1' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+
+    expect(getBillingRunsService.main).not.toHaveBeenCalled();
+    expect(createRunService.main).not.toHaveBeenCalled();
+    expect(db.transaction).not.toHaveBeenCalled();
+    expect(syncQueue.add).not.toHaveBeenCalled();
+  });
+
+  it('proceeds and takes the reservation when the cycle is active', async () => {
+    await buildHandler().main({ period: '202607', cycle: 'cycle-1', launchedByAccountId: 'account-1' });
+
+    expect(findBillingCycleByIdService.main).toHaveBeenCalledWith('cycle-1');
+    expect(createRunService.main).toHaveBeenCalledWith(
+      expect.objectContaining({ billingCycleId: 'cycle-1', reservedPeriod: '202607' }),
+      expect.anything(),
+    );
+    expect(syncQueue.add).toHaveBeenCalled();
   });
 
   it('creates the run and writes reservedPeriod in ONE transaction and enqueues the sync job, for a free pair', async () => {
@@ -152,6 +196,23 @@ describe('BillerLaunchBillingRunBillingRunHandler', () => {
     getBillingRunsService.main.mockImplementation(
       fakeGetBillingRunsService([
         { id: 'run-c01', billingCycleId: 'cycle-1', reservedPeriod: '202607', state: BillerBillingRunStateEnum.IN_PROGRESS },
+      ]),
+    );
+
+    await buildHandler().main({ period: '202607', cycle: 'cycle-2', launchedByAccountId: 'account-1' });
+
+    expect(createRunService.main).toHaveBeenCalledWith(
+      expect.objectContaining({ period: '202607', billingCycleId: 'cycle-2' }),
+      expect.anything(),
+    );
+  });
+
+  it('accepts a sibling cycle of the same period even after the first cycle is already billed', async () => {
+    // The "already billed" refusal is scoped to the pair, not to the period: a COMPLETED run for
+    // cycle-1 must not block cycle-2's launch of the very same period.
+    getBillingRunsService.main.mockImplementation(
+      fakeGetBillingRunsService([
+        { id: 'run-c01', billingCycleId: 'cycle-1', reservedPeriod: '202607', state: BillerBillingRunStateEnum.COMPLETED },
       ]),
     );
 

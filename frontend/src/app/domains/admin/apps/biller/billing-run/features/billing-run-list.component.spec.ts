@@ -6,18 +6,20 @@
  * decisions live in `billing-run.derive.ts` and are tested there; what is measured here is the
  * orchestration around them, which is where a stray mutation would hide.
  *
- * The class is built inside an injection context rather than rendered: the assertions are about
- * what reaches the service, and rendering would drag in the dialogs, the data table and the whole
- * Transloco bundle for no added evidence. `viewChild` then yields nothing, which the handlers
- * already tolerate (`this.deleteMonthDialog()?.open()`), so the dialog's own text is covered by the
- * i18n bundle and the manual pass instead.
+ * The class is built inside an injection context rather than rendered for every describe block but
+ * one: the assertions are about what reaches the service, and rendering would drag in the data
+ * table and the rest of the Transloco bundle for no added evidence there. The exception is the
+ * delete-month confirmation itself — `describe('rendering the delete-month confirmation')` below —
+ * because naming the period, the cycle and the consequence is a TEMPLATE claim, not a state claim:
+ * a regression dropping `{{cycle}}` from the confirmation string would leave every signal-level
+ * assertion elsewhere in this file green.
  */
 import '@angular/compiler';
 import { ActivatedRoute, Router } from '@angular/router';
 import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CurrentAccountService } from '@aurora';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import { BillerBillingRunStateEnum as State } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
@@ -104,12 +106,25 @@ describe('BillingRunListComponent control plane', () => {
   });
 
   describe('launching', () => {
-    it('launches exactly the period and cycle the controls hold', async () => {
+    it('launches exactly the period the controls hold', async () => {
       const component = build();
 
       await component.onLaunch({ period: '202611', cycle: 'C01' });
 
-      expect(control.launch).toHaveBeenCalledExactlyOnceWith('202611', 'C01');
+      expect(control.launch).toHaveBeenCalledExactlyOnceWith('202611', expect.any(String));
+    });
+
+    // The panel offers the cycle's CODE, but the launch mutation takes the master row's id — this
+    // is only exercised once the master read has actually landed, so the effect must be ticked
+    // first. Without the tick, `cycleOptions` stays null and `onLaunch` falls back to the code
+    // itself, which would pass this assertion for the wrong reason.
+    it('maps the selected cycle code to the master row\'s id before launching', async () => {
+      const component = build({ cycles: of([{ id: 'cycle-9', code: 'C01' }]) });
+      TestBed.tick();
+
+      await component.onLaunch({ period: '202611', cycle: 'C01' });
+
+      expect(control.launch).toHaveBeenCalledExactlyOnceWith('202611', 'cycle-9');
     });
 
     // Both halves of the claim, because `launching` is ALSO false before the call: asserting only
@@ -335,6 +350,20 @@ describe('BillingRunListComponent control plane', () => {
       expect(component['periodToDelete']()).toBeNull();
     });
 
+    // Mutation this catches: a cancel that reaches the backend but never re-reads the table would
+    // leave the list showing the deleted run's stale row until something else happens to refetch —
+    // the operator would see no evidence the month is billable again.
+    it('re-reads the table once the deletion is accepted', async () => {
+      const component = build();
+      control.findReservingRun.mockReturnValue(of({ id: 'run-7' }));
+      await component.onRequestDeleteMonth({ period: '202607', cycle: 'C01' });
+      const queriesBefore = apollo.query.mock.calls.length;
+
+      await component.onConfirmDeleteMonth();
+
+      expect(apollo.query.mock.calls.length).toBeGreaterThan(queriesBefore);
+    });
+
     it('cancels nothing when confirmed with no run resolved', async () => {
       const component = build();
 
@@ -354,5 +383,97 @@ describe('BillingRunListComponent control plane', () => {
       expect(component['periodToDelete']()).toBeNull();
       expect(component['runToCancel']()).toBeNull();
     });
+  });
+});
+
+describe('rendering the delete-month confirmation', () => {
+  let fixture: ComponentFixture<BillingRunListComponent>;
+
+  // Real interpolated strings, not the identity mock the rest of this file uses — a mock that
+  // echoes the key back would pass even with `{{cycle}}` dropped from the template, which is
+  // exactly the regression this describe block exists to catch.
+  function buildRendered(): ComponentFixture<BillingRunListComponent> {
+    control.launch.mockReturnValue(of({ id: 'run-9' }));
+    control.cancel.mockReturnValue(of(true));
+    control.findReservingRun.mockReturnValue(of({ id: 'run-7' }));
+    // Both cycles exist in the master, so "does not name a sibling cycle" below actually has a
+    // sibling to accidentally leak, not an absence that would pass regardless.
+    control.getActiveCycles.mockReturnValue(
+      of([
+        { id: 'cycle-1', code: 'C01' },
+        { id: 'cycle-2', code: 'C02' },
+      ]),
+    );
+    apollo.query.mockReturnValue(of({ data: { pagination: { total: 0, count: 0, rows: [] } } }));
+
+    TestBed.configureTestingModule({
+      imports: [
+        BillingRunListComponent,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            en: {
+              'biller.billing-run.DeleteMonthTitle':
+                'Delete the billing of {{period}} for cycle {{cycle}}',
+              'biller.billing-run.DeleteMonthConfirmation':
+                'The invoices, lines and remittance of period {{period}} for cycle {{cycle}} will be removed permanently. The deletion is physical and irreversible.',
+            },
+            es: {},
+          },
+          translocoConfig: { defaultLang: 'en', availableLangs: ['en', 'es'] },
+        }),
+      ],
+      providers: [
+        { provide: BillingRunControlService, useValue: control },
+        { provide: Apollo, useValue: apollo },
+        {
+          provide: CurrentAccountService,
+          useValue: {
+            permissionsLoaded,
+            hasPermission: (permission: string) =>
+              permissionsLoaded() && granted().includes(permission),
+          },
+        },
+        { provide: Router, useValue: { navigate: vi.fn() } },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { data: { pagination: { total: 0, count: 0, rows: [] } } } },
+        },
+      ],
+    });
+
+    const created = TestBed.createComponent(BillingRunListComponent);
+    created.detectChanges();
+    return created;
+  }
+
+  beforeEach(() => {
+    permissionsLoaded.set(true);
+    granted.set(['biller.billingRun.launch', 'biller.billingRun.cancel']);
+  });
+
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('names the period, the cycle and states the deletion is physical and irreversible', async () => {
+    fixture = buildRendered();
+
+    await fixture.componentInstance.onRequestDeleteMonth({ period: '202607', cycle: 'C01' });
+    fixture.detectChanges();
+
+    const rendered = document.body.textContent ?? '';
+    expect(rendered).toContain('202607');
+    expect(rendered).toContain('cycle C01');
+    expect(rendered).toContain('physical and irreversible');
+  });
+
+  it('does not name a sibling cycle in the confirmation', async () => {
+    fixture = buildRendered();
+
+    await fixture.componentInstance.onRequestDeleteMonth({ period: '202607', cycle: 'C01' });
+    fixture.detectChanges();
+
+    const rendered = document.body.textContent ?? '';
+    expect(rendered).not.toContain('cycle C02');
   });
 });

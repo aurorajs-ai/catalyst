@@ -3,6 +3,7 @@
  * @source cliter/biller/billing-run.aurora.yaml
  */
 import { BillerBillingRun, BillerBillingRunStateEnum } from '@api/graphql';
+import { BillerFindBillingCycleByIdService } from '@app/biller/billing-cycle';
 import { BillerCreateBillingRunService } from '@app/biller/billing-run/application/create/biller-create-billing-run.service';
 import { BillerFindBillingRunByIdService } from '@app/biller/billing-run/application/find/biller-find-billing-run-by-id.service';
 import { BillerGetBillingRunsService } from '@app/biller/billing-run/application/get/biller-get-billing-runs.service';
@@ -10,7 +11,13 @@ import { BillerBillingParameterReaderService } from '@app/biller/billing-run/sha
 import { DRIZZLE_CONNECTION, HandlerMeta, uuid } from '@aurorajs.dev/core-back';
 import { BILLING_SYNC_QUEUE } from '@config/bullmq';
 import { InjectQueue } from '@nestjs/bullmq';
-import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Queue } from 'bullmq';
 
 import { BillerLaunchBillingRunPayload } from './biller-launch-billing-run.types';
@@ -42,6 +49,7 @@ export class BillerLaunchBillingRunBillingRunHandler {
     private readonly getBillingRunsService: BillerGetBillingRunsService,
     private readonly createRunService: BillerCreateBillingRunService,
     private readonly findRunByIdService: BillerFindBillingRunByIdService,
+    private readonly findBillingCycleByIdService: BillerFindBillingCycleByIdService,
     @Inject(DRIZZLE_CONNECTION) private readonly db: BillerBillingRunTransactionalConnection,
     @InjectQueue(BILLING_SYNC_QUEUE) private readonly syncQueue: Queue,
   ) {}
@@ -55,6 +63,19 @@ export class BillerLaunchBillingRunBillingRunHandler {
       parameters = await this.parameterReader.main();
     } catch (error) {
       throw new BadRequestException((error as Error).message);
+    }
+
+    // Validated BEFORE the reservation lookup: an unknown or inactive cycle would otherwise create
+    // a run that selects zero customers (the CYCLE stage filters by this same reference), bills
+    // nothing, and still holds the period-and-cycle pair as taken — blocking it behind an empty run.
+    const billingCycle = await this.findBillingCycleByIdService.main(payload.cycle);
+
+    if (!billingCycle) {
+      throw new NotFoundException(`Billing cycle "${payload.cycle}" does not exist.`);
+    }
+
+    if (!billingCycle.isActive) {
+      throw new BadRequestException(`Billing cycle "${payload.cycle}" is not active.`);
     }
 
     const reservingRuns = await this.getBillingRunsService.main({
