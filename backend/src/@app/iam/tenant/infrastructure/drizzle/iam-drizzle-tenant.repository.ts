@@ -8,7 +8,13 @@ import {
   IamUpdateTenantByIdInput,
   IamUpdateTenantsInput,
 } from '@api/graphql';
-import { iamTenantAccountTable } from '@app/iam/tenant-account';
+// Deep import (NOT the '@app/iam/tenant-account' barrel): that barrel eagerly imports every
+// handler in the tenant-account module (including ones that now import IamGetTenantsService,
+// itself reached through THIS repository) — entering the barrel from here is a real require()
+// cycle back to a module still mid-initialization, which leaves cross-module constructor
+// parameters `undefined` at TestingModule/AppModule boot. Same class of issue documented on
+// BusinessPartnerPortalIamProvisioningService's imports.
+import { iamTenantAccountTable } from '@app/iam/tenant-account/infrastructure/drizzle/iam-drizzle-tenant-account.schema';
 import { iamTenantTable } from '@app/iam/tenant/infrastructure/drizzle/iam-drizzle-tenant.schema';
 import {
   AuditingRunner,
