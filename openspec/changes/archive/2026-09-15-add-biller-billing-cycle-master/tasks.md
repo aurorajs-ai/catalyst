@@ -73,6 +73,6 @@
 
 ## 10. Close
 
-- [ ] 10.1 Run `/opsx:archive` for this change
-- [ ] 10.2 Run `/business-rules:promote` to crystallize the catalog changes: derogate `BR-BILLER-009`, `BR-BILLER-010` and `BR-BILLER-027`, and create their successors plus the new cycle-master rule declared in the proposal
+- [x] 10.1 Run `/opsx:archive` for this change
+- [x] 10.2 Run `/business-rules:promote` to crystallize the catalog changes: derogate `BR-BILLER-009`, `BR-BILLER-010` and `BR-BILLER-027`, and create their successors plus the new cycle-master rule declared in the proposal
 - [ ] 10.3 Tick every acceptance criterion of task `T-87` with its evidence, append the «Registro de ejecución» block to its notes, and open the pull request to `main`
