@@ -1,0 +1,52 @@
+---
+id: T-97
+title: >-
+  Acotar en el tiempo las llamadas externas del despachador para que un cuelgue
+  de red no retenga el candado
+status: Queued
+assignee: []
+created_date: '2026-09-15 20:15'
+updated_date: '2026-09-15 20:17'
+labels:
+  - 'tier:medium'
+  - 'lane:frontier'
+  - 'path:direct'
+  - 'bc:harness'
+dependencies: []
+priority: high
+type: bug
+ordinal: 87000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: dispatch.ts ejecuta git, gh y backlog con execFileSync sin timeout. Si una conexión de red no responde, la pasada espera para siempre, retiene dispatch.lock y todas las pasadas siguientes salen sin hacer nada. Ninguna tarea Queued se despacha y no hay ninguna señal visible.
+
+Evidencia: el 2026-09-15 la pasada con pid 34171 quedó colgada 2 h 23 min en git ls-remote --exit-code --heads origin task/T-84, cuyo hijo ssh a github.com no respondía. En .backlog/.dispatch/reconciler.log hay decenas de líneas seguidas con el texto another reconciler pass is already running (pid 34171). T-92 pasó a Queued y no se movió. La pasada solo terminó al matar el ssh a mano. Hay 18 llamadas a execFileSync en scripts/backlog/dispatch.ts y 1 en worker-edit.ts, ninguna con timeout.
+
+Hecho cuando: una llamada externa que no responde falla dentro de un límite de tiempo, la pasada sigue con el mismo tratamiento que ya da a ese fallo y el candado se libera.
+
+Test command: pnpm test:backlog
+
+Files to touch:
+- scripts/backlog/dispatch.ts
+- scripts/backlog/dispatch.test.ts
+- scripts/backlog/README.md
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Una llamada git o gh que no responde falla al superar un límite de tiempo, en lugar de bloquear la pasada indefinidamente
+- [ ] #2 El fallo por límite de tiempo recibe el mismo tratamiento que ya tiene ese fallo en su punto de llamada, sin decisiones destructivas nuevas
+- [ ] #3 Un test demuestra que un comando que no termina deja de bloquear y libera el candado de la pasada
+- [ ] #4 El README del despachador documenta el límite de tiempo y dónde se configura
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
