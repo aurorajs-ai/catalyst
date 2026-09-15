@@ -45,6 +45,22 @@ export class IamUpdateAccountsHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamAccount[]> {
+    // #region reject hasAddChildTenants on bulk updates
+    // Unlike create/update-by-id, a bulk update has no single "existing" account to recompute
+    // dTenants against — one payload is applied to every matched row. Letting this flag through
+    // would flip it on every matched account with no per-account recompute at all. The GraphQL
+    // IamUpdateAccountsInput does not declare the field (the REST IamUpdateAccountsDto does), but
+    // it is a real, non-readOnly FieldSchema entry (`hasAddChildTenants`), so a client can still
+    // send it — `@ApplySchema` accepts it before main() runs, and only this check refuses it.
+    if ('hasAddChildTenants' in payload) {
+      throw new ConflictException({
+        message:
+          'hasAddChildTenants cannot be changed through a bulk update — update the account individually',
+        translation: 'iam.error.hasAddChildTenantsBulkNotAllowed',
+      });
+    }
+    // #endregion
+
     // #region type immutability (product decision: no conversion path — delete + recreate instead)
     // A bulk update has no single "existing" record to diff against: one SQL statement
     // is applied to every account the filter matches, so a mismatch on ANY matched row

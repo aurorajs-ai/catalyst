@@ -555,7 +555,7 @@ export class AccountFormComponent {
       tags: (init?.tags ?? []).filter((v): v is string => typeof v === 'string'),
       scopes: (init?.scopes ?? []).filter((v): v is string => typeof v === 'string'),
       tenantIds: (init?.tenants ?? []).flatMap((t) => (t?.id ? [t.id] : [])),
-      hasAddChildTenants: false,
+      hasAddChildTenants: init?.hasAddChildTenants ?? false,
       roleIds: (init?.roles ?? []).flatMap((r) => (r?.id ? [r.id] : [])),
       user: {
         id: (userInit?.['id'] as string | null) ?? null,

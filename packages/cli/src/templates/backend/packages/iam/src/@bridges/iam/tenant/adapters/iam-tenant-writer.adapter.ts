@@ -29,7 +29,11 @@ export class IamTenantWriterAdapter implements IIamTenantWriter {
   ) {}
 
   async create(input: IamCreateTenantInput, options: RepositoryOptions): Promise<void> {
-    await this.createHandler.main(input, {
+    // No currentAccount: this write never carries accountIds (BPP's provisioning input is
+    // {id, parentId, name, code, isActive} only — see provisionTenantForBusinessPartnerCreate),
+    // so IamCreateTenantHandler's tenant-scope guard never evaluates it. Passing undefined here
+    // is correct, not a bypass: the guard fires on accountIds, and this call never sets it.
+    await this.createHandler.main(input, undefined, {
       timezone: process.env.TZ,
       repositoryOptions: options,
     });
@@ -42,7 +46,9 @@ export class IamTenantWriterAdapter implements IIamTenantWriter {
   ): Promise<void> {
     // Pass-through: IamUpdateTenantByIdHandler already runs Obj.diff against
     // the persisted row, so forwarding a partial/unchanged attrs bag is safe.
-    await this.updateByIdHandler.main({ id, ...attrs }, undefined, {
+    // No currentAccount: IamTenantWriterUpdateAttrs (name/code/isActive) can never carry
+    // accountIds or parentId, so the tenant-scope guard never evaluates it either.
+    await this.updateByIdHandler.main({ id, ...attrs }, undefined, undefined, {
       timezone: process.env.TZ,
       repositoryOptions: options,
     });
