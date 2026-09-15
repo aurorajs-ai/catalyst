@@ -263,7 +263,7 @@
 
 ## 8. The provisioning guard, reinstated and extended — red → green (→ AC 5, AC 6)
 
-- [ ] 8.1 **RED** — Extend `business-partner-portal-iam-provisioning.service.spec.ts` with the failing cases
+- [x] 8.1 **RED** — Extend `business-partner-portal-iam-provisioning.service.spec.ts` with the failing cases
       BEFORE restoring the guard, and SEE them fail:
       (a) create naming a `businessPartnerId` whose partner belongs to a tenant OUTSIDE the caller's
       `dTenants` → rejected, and with `isUser: true` NO `IamAccount` and NO `IamUser` is provisioned
@@ -275,15 +275,15 @@
       (d) update that does not change `businessPartnerId` → unaffected;
       (e) an administrator whose token was renewed AFTER the partner was created CAN create a contact under
       it — the case that was structurally impossible before this change and is AC 5's point.
-- [ ] 8.2 **GREEN** — Restore `assertPartnerTenantInCallerScope` from
+- [x] 8.2 **GREEN** — Restore `assertPartnerTenantInCallerScope` from
       `b2c6bc081:…/business-partner-portal-iam-provisioning.service.ts:623-645`, keeping its JSDoc, which
       explains the escalation it blocks. Call it from `provisionAccountForPartnerContactCreate` AND from
       `syncAccountForPartnerContactUpdate`.
-- [ ] 8.3 Verify the ORDERING is normative and correct: the scope check runs BEFORE the BR-BPP-003 logic
+- [x] 8.3 Verify the ORDERING is normative and correct: the scope check runs BEFORE the BR-BPP-003 logic
       that forces the account's `tenantId` from the parent partner. The forcing is precisely what turns an
       unchecked `businessPartnerId` into a privilege escalation, so the reverse order is not a style
       preference but the bug.
-- [ ] 8.4 Extend the guard to the `businessPartnerId`-CHANGE case of AC 6 if 8.1(c) shows the restored guard
+- [x] 8.4 Extend the guard to the `businessPartnerId`-CHANGE case of AC 6 if 8.1(c) shows the restored guard
       does not already cover it. The restored version checks the resolved partner tenant on update; confirm
       by test whether a re-parenting update reaches it, and close the gap if it does not.
 
