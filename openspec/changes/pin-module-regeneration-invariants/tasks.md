@@ -193,6 +193,9 @@ changed by this change; the diff under `packages/cli/src/` is empty.
       appears in the diff.
 - [x] 7.5 Sweep the added lines for review provenance before the PR: no "round N", no "finding N", no
       reference to a review pass in a code comment or a test title. Verify: the diff contains none.
+      The "Round 1..5" headings of the Mutation record below are the EXCEPTION the sweep allows:
+      they name mutation rounds — the measuring instrument this change delivers evidence with — not
+      a review pass over this diff.
 
 ---
 

@@ -73,7 +73,7 @@ The git timeline explains all three symptoms with one cause:
 | `906521093` | 2026-09-13 | `fix(biller): restore a deep import that closes a self-reference cycle` |
 | `ce6151b6f` | 2026-09-13 23:31 | `feat(cli): rename readonly to readOnly …` — the loader learns the canonical spelling |
 | `f75bf7753` | 2026-09-13 23:53 | `chore(schemas): rename readonly to readOnly across cliter YAML and field schemas` |
-| `e3e90eb2d` | 2026-09-14 10:06 | round-5 tail findings for `add-create-only-property-semantics` |
+| `e3e90eb2d` | 2026-09-14 10:06 | a follow-up commit of `add-create-only-property-semantics` |
 | `f6231f182` | 2026-09-14 22:59 | the regeneration itself |
 
 A `packages/cli/dist/` built BEFORE `ce6151b6f` knows only the `readonly` spelling. Run against YAML

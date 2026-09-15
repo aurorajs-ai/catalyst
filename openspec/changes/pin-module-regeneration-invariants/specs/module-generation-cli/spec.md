@@ -109,8 +109,10 @@ site from the shape its own capability decided to a different one. The three dec
   `@app/<bc>/<module>/domain`, and SHALL NEVER use the target's root module barrel
   `@app/<bc>/<module>`. The root barrel executes the whole target module at runtime and closes a
   barrel-to-barrel edge in the module graph.
-- **The per-bounded-context Drizzle relations file** SHALL use the target module's ROOT barrel,
-  `@app/<bc>/<module>`, which is the public surface a sibling bounded-context-root file consumes.
+- **The per-bounded-context Drizzle relations file** SHALL register each module through that
+  module's OWN ROOT barrel, `@app/<bc>/<module>` — the entry is built from the owning schema, not
+  from a relation target — because the root barrel is the public surface a sibling
+  bounded-context-root file consumes.
 - **Frontend cross-module imports** in the generated resolvers and detail components SHALL use the
   target module's barrel — `../../<targetModule>` within the same bounded context, and
   `../../../<targetBc>/<targetModule>` across bounded contexts — never a deep data-access path.

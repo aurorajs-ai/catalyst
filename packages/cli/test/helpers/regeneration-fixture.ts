@@ -97,6 +97,7 @@ export function buildTemplateData(schema: ModuleDefinitionSchema): Record<string
   return {
     gender: GENDER,
     genderKey: schema.front?.gender === GENDER.FEMININE ? 'F' : 'M',
+    i18nStrategy: schema.i18nStrategy ?? 'embedded',
     isI18n: hasI18nProperties(schema.aggregateProperties),
     propertyType: PROPERTY_TYPE,
     relationshipType: RELATIONSHIP_TYPE,
