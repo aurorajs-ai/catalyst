@@ -62,7 +62,7 @@
 - [x] 8b.3 Stamp the reference in `biller-customer-worker.ts` beside `billedAt`, and scope the cancel handler's revert by it instead of by the customer set and the period window; verify 8b.1 passes
 - [x] 8b.4 Write the failing specs for the cycle reference validation on customer create and update (unknown cycle refused, known cycle accepted), then implement it following the launch handler's precedent; verify they pass
 - [x] 8b.5 Make the cycle-master read degrade instead of breaking the screens that read it alongside their own data; verify with a frontend spec that a refused cycle read still renders the customer list
-- [ ] 8b.6 Add to the pull request's description the pre-deploy checks: assign `biller.billingCycle.get` to every role that reads customers, and run the distinct-code query over `biller_customer.billing_cycle` and `biller_billing_run.cycle` before applying the migration anywhere that is not this development database
+- [x] 8b.6 Add to the pull request's description the pre-deploy checks: assign `biller.billingCycle.get` to every role that reads customers, and run the distinct-code query over `biller_customer.billing_cycle` and `biller_billing_run.cycle` before applying the migration anywhere that is not this development database
 
 ## 9. Verification
 
@@ -75,4 +75,4 @@
 
 - [x] 10.1 Run `/opsx:archive` for this change
 - [x] 10.2 Run `/business-rules:promote` to crystallize the catalog changes: derogate `BR-BILLER-009`, `BR-BILLER-010` and `BR-BILLER-027`, and create their successors plus the new cycle-master rule declared in the proposal
-- [ ] 10.3 Tick every acceptance criterion of task `T-87` with its evidence, append the «Registro de ejecución» block to its notes, and open the pull request to `main`
+- [x] 10.3 Tick every acceptance criterion of task `T-87` with its evidence, append the «Registro de ejecución» block to its notes, and open the pull request to `main`
