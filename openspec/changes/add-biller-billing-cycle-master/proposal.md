@@ -34,6 +34,11 @@ down as a rule.
 - The cancel handler stops releasing by `period` (today it deletes every registry row of the month,
   which would release another cycle's reservation) and releases only the cancelled run's own
   reservation.
+- The launch validates its cycle before reserving anything: an unknown or inactive cycle is refused,
+  so no run is created that selects zero customers and then holds the pair as billed.
+- Cancelling a billing returns to pending only the charges its OWN run consumed, scoped through that
+  run's invoices. Scoping by the period window alone was correct only while one run could hold a
+  month, and would otherwise un-bill a sibling cycle's charges while its invoices still stand.
 - The `CYCLE` worker selects its population through the cycle foreign key instead of string
   equality.
 - The panel resolves a month's state from the reserving run, and its cycle dropdown reads the master

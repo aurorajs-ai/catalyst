@@ -34,7 +34,10 @@ describe('BillerCancelBillingRunBillingRunHandler', () => {
       period: '202607',
       state: BillerBillingRunStateEnum.COMPLETED,
     });
-    getInvoicesService.main.mockResolvedValue([{ id: 'invoice-1' }, { id: 'invoice-2' }]);
+    getInvoicesService.main.mockResolvedValue([
+      { id: 'invoice-1', customerId: 'customer-1' },
+      { id: 'invoice-2', customerId: 'customer-2' },
+    ]);
     db.transaction.mockImplementation((callback: (tx: unknown) => unknown) => callback('tx-handle'));
   });
 
@@ -74,7 +77,13 @@ describe('BillerCancelBillingRunBillingRunHandler', () => {
     expect(updateChargesService.main).toHaveBeenCalledWith(
       { billedAt: null },
       expect.objectContaining({
-        where: { and: [expect.objectContaining({}), { billedAt: { isNull: false } }] },
+        where: {
+          and: [
+            { customerId: { in: ['customer-1', 'customer-2'] } },
+            expect.objectContaining({}),
+            { billedAt: { isNull: false } },
+          ],
+        },
       }),
       undefined,
       expect.anything(),
@@ -110,6 +119,44 @@ describe('BillerCancelBillingRunBillingRunHandler', () => {
     expect(runs['run-2'].reservedPeriod).toBe('202607');
   });
 
+  it("reverts only the cancelled run's own customers; a sibling cycle's charges for the same period stay billed", async () => {
+    // Mutation this catches: scoping the revert by the period window alone (the pre-existing
+    // defect) would also clear billedAt on customer-3's charges, even though customer-3 belongs to
+    // a different cycle's run and its invoices still stand.
+    getInvoicesService.main.mockResolvedValue([{ id: 'invoice-1', customerId: 'customer-1' }]);
+
+    await buildHandler().main({ runId: 'run-1' });
+
+    expect(updateChargesService.main).toHaveBeenCalledWith(
+      { billedAt: null },
+      expect.objectContaining({
+        where: expect.objectContaining({
+          and: expect.arrayContaining([{ customerId: { in: ['customer-1'] } }]),
+        }),
+      }),
+      undefined,
+      expect.anything(),
+    );
+    expect(updateChargesService.main).not.toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        where: expect.objectContaining({
+          and: expect.arrayContaining([{ customerId: { in: ['customer-3'] } }]),
+        }),
+      }),
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it('skips the charges revert entirely when the run produced no invoices', async () => {
+    getInvoicesService.main.mockResolvedValue([]);
+
+    await buildHandler().main({ runId: 'run-1' });
+
+    expect(updateChargesService.main).not.toHaveBeenCalled();
+  });
+
   it('reverts charges by the full last-day instant window, independent of the process TZ (F1)', async () => {
     // Mutation this catches, cause A (timezone): deriving periodEnd via
     // `new Date(y, m, 0).toISOString()` under a positive-offset TZ loses the last calendar day.
@@ -126,6 +173,7 @@ describe('BillerCancelBillingRunBillingRunHandler', () => {
       {
         where: {
           and: [
+            { customerId: { in: ['customer-1', 'customer-2'] } },
             { chargedAt: { between: ['2026-07-01T00:00:00.000Z', '2026-07-31T23:59:59.999Z'] } },
             { billedAt: { isNull: false } },
           ],
