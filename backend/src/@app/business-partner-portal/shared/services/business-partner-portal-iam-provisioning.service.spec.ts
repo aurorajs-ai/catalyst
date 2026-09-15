@@ -606,6 +606,21 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       expect(payload.accountId).toBe(ACCOUNT_ID);
     });
 
+    it('(f) rejects with TenantScopeViolationError (never a bare TypeError) when currentAccount is undefined — a caller the transports never actually produce, but the guard must still fail closed', async () => {
+      const payload: any = buildContact({ isUser: false });
+
+      await expect(
+        service.provisionAccountForPartnerContactCreate(
+          payload,
+          'hunter2',
+          undefined,
+          txOptions,
+        ),
+      ).rejects.toThrow(TenantScopeViolationError);
+
+      expect(accountProvisioner.provision).not.toHaveBeenCalled();
+    });
+
     it('(e) an administrator whose dTenants were refreshed AFTER the partner was created CAN create a contact under it', async () => {
       // Before dTenants refreshed on token issuance, a token minted before the partner existed
       // would never carry the partner's tenant, making this create structurally impossible even
@@ -857,6 +872,18 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
     });
 
     // ── security: tenant-scope guard on businessPartnerId (AC 5/AC 6) ──────
+
+    it('(f) rejects with TenantScopeViolationError (never a bare TypeError) when currentAccount is undefined, regardless of the isUser transition', async () => {
+      const previous = buildContact({ isUser: false, businessPartnerId: PARTNER_ID });
+      const payload: any = { id: CONTACT_ID, lastName: 'Updated' };
+
+      await expect(
+        service.syncAccountForPartnerContactUpdate(payload, previous as any, undefined, undefined, txOptions),
+      ).rejects.toThrow(TenantScopeViolationError);
+
+      expect(accountProvisioner.provision).not.toHaveBeenCalled();
+      expect(accountProvisioner.syncAccount).not.toHaveBeenCalled();
+    });
 
     it('(c) rejects an update that CHANGES businessPartnerId to a partner OUTSIDE the caller scope, before anything is mutated toward persistence', async () => {
       businessPartnerRepository.findById.mockImplementation((id: string) =>

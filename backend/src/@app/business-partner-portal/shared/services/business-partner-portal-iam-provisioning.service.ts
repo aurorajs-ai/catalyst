@@ -649,9 +649,11 @@ export class BusinessPartnerPortalIamProvisioningService {
    */
   private assertPartnerTenantInCallerScope(
     partnerTenantId: string,
-    currentAccount: IamAccount,
+    currentAccount: IamAccount | undefined,
   ): void {
-    if (!currentAccount.dTenants.includes(partnerTenantId)) {
+    // Fail closed: a caller with no account, or one whose dTenants is missing/empty, has no
+    // tenant scope to grant — never dereference into a TypeError, reject explicitly instead.
+    if (!currentAccount?.dTenants?.includes(partnerTenantId)) {
       throw new TenantScopeViolationError({ property: 'businessPartnerId' });
     }
   }

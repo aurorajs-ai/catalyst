@@ -183,8 +183,19 @@ async function selectRows(db: NodePgDatabase, query: SQL): Promise<Row[]> {
   return rows;
 }
 
-/** Minimal `currentAccount` fixture — see file-header "currentAccount" note. */
-const currentAccount = { dPermissions: { all: [] } } as unknown as IamAccount;
+/**
+ * Minimal `currentAccount` fixture — see file-header "currentAccount" note.
+ *
+ * `dTenants` lists every scenario's own child tenant this fixture acts on, mirroring an
+ * administrator whose `dTenants` were refreshed (token reissued) after each partner's tenant was
+ * provisioned — the shape `assertPartnerTenantInCallerScope` (add-tenant-scope-decorators) now
+ * requires from every caller, on every create/update of a partner-contact, regardless of
+ * `isUser`. S1/S5 never provision a contact and so never need to be listed here.
+ */
+const currentAccount = {
+  dPermissions: { all: [] },
+  dTenants: [S2_TENANT_ID, S3_TENANT_ID, S4_TENANT_ID, S6_TENANT_ID, S7_TENANT_ID],
+} as unknown as IamAccount;
 
 /** Shared handlerMeta for calls that do not need `currentAccount`. */
 const baseHandlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
@@ -582,9 +593,13 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
     });
 
     it('handler resolves and clears accountId when isUser flips to false', async () => {
+      // `account` is REQUIRED even for a true→false deprovision: syncAccountForPartnerContactUpdate
+      // resolves and scope-checks the caller against the parent tenant UNCONDITIONALLY (D5/D6 run
+      // after it, not instead of it) — this is what add-tenant-scope-decorators added on top of the
+      // original D5/D6 design, not an artifact of this call's own positional-argument migration.
       const result = await updatePartnerContactByIdHandler.main(
         { id: S3_CONTACT_ID, isUser: false },
-        undefined,
+        currentAccount,
         undefined,
         baseHandlerMeta,
       );
@@ -823,7 +838,11 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           isUser: false,
           notes: null,
         },
-        undefined,
+        // This create resolves all the way through persistence (unlike CONTACT_B below, which is
+        // rejected by the D7 uniqueness guard before ever reaching account/tenant logic), so it
+        // needs a real in-scope caller — provisionAccountForPartnerContactCreate now scope-checks
+        // unconditionally, regardless of isUser.
+        currentAccount,
         baseHandlerMeta,
       );
     });
