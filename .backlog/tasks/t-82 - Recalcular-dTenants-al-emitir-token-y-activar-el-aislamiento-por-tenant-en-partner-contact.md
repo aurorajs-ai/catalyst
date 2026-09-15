@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-14 10:16'
-updated_date: '2026-09-15 08:05'
+updated_date: '2026-09-15 23:16'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -43,20 +43,20 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 hasAddChildTenants se persiste en IamAccount (YAML y migración) y create y update lo guardan
-- [ ] #2 La emisión de token (password, refresh y authorization-code) recalcula dTenants desde los tenants directos de la cuenta más sus descendientes actuales si hasAddChildTenants; persiste solo si cambia y es tolerante a fallos, igual que dPermissions
-- [ ] #3 Un test demuestra que una cuenta con hasAddChildTenants ve un tenant hijo creado después de su último guardado tras emitir un token nuevo, y que una cuenta sin el flag no lo ve
-- [ ] #4 partner-contact vuelve a hasTenant: true y el test de aislamiento recuperado de task/T-65 (commit b2c6bc081) pasa, incluidos los casos de businessPartnerId ajeno en create y update
-- [ ] #5 Se reincorpora la guarda de provisión que compara el tenant del partner con dTenants, y un test demuestra que un administrador crea un contacto en un partner creado después de su login previo tras renovar el token
-- [ ] #6 Un update de partner-contact rechaza cambiar businessPartnerId a un partner fuera del alcance del llamante (hoy re-cuelga el contacto bajo otro tenant y el borrado de ese partner desaprovisiona la cuenta ajena)
+- [x] #1 hasAddChildTenants se persiste en IamAccount (YAML y migración) y create y update lo guardan
+- [x] #2 La emisión de token (password, refresh y authorization-code) recalcula dTenants desde los tenants directos de la cuenta más sus descendientes actuales si hasAddChildTenants; persiste solo si cambia y es tolerante a fallos, igual que dPermissions
+- [x] #3 Un test demuestra que una cuenta con hasAddChildTenants ve un tenant hijo creado después de su último guardado tras emitir un token nuevo, y que una cuenta sin el flag no lo ve
+- [x] #4 partner-contact vuelve a hasTenant: true y el test de aislamiento recuperado de task/T-65 (commit b2c6bc081) pasa, incluidos los casos de businessPartnerId ajeno en create y update
+- [x] #5 Se reincorpora la guarda de provisión que compara el tenant del partner con dTenants, y un test demuestra que un administrador crea un contacto en un partner creado después de su login previo tras renovar el token
+- [x] #6 Un update de partner-contact rechaza cambiar businessPartnerId a un partner fuera del alcance del llamante (hoy re-cuelga el contacto bajo otro tenant y el borrado de ese partner desaprovisiona la cuenta ajena)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -129,6 +129,17 @@ Diagnóstico. No es deriva nueva de plantilla. iam/account es hasTenant false, a
 Resolución. Regla de rechazo por defecto en vez de 24 juicios sueltos: restaurar a HEAD todo lo que tocó el regen y aplicar a mano solo la propiedad nueva. Un worker despachado no puede hacer git checkout, así que la restauración se hace leyendo con git show HEAD y reescribiendo con Write. Se rechaza también el hunk del repositorio que añade throw error tras console.error: la skill de catalyst-cli lo cita como mejora genuina, pero cambia la propagación de errores del repositorio de cuentas dentro de un cambio sobre alcance por tenant, y eso pide su propio cambio con sus propios tests.
 
 Criterio de aceptación de la reconciliación, mecánico y verificable: toda línea añadida o quitada del diff de iam/account debe mencionar hasAddChildTenants o has_add_child_tenants, con el lock del módulo y la migración generada como únicas excepciones. Cualquier hunk que no la mencione es deriva que sobrevivió.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — el intento headless agotó el límite de sesión en la fase 2 de 4, y se eligió supervisión en vez de partir la tarea por criterios
+- **Resultado del intento 1:** Blocked (límite de sesión en mitad de la reconciliación de los `.origin`; ningún criterio marcado)
+- **Rondas de corrección:** 6 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 9 — tipo: otra (decisiones de alcance en cada puerta, incluido el rescate de la rama)
+- **Fallos de entorno:** cuota
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-82/intento-1 y PR #223
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -188,5 +199,43 @@ Se retoma en modo SUPERVISADO, no por despacho. El orquestador interactivo condu
 Pasa a In Progress a mano, asi que queda fuera del alcance del despachador mientras dure. La rama es la misma, `task/T-82`, ya limpia en el commit `63163ab98`.
 
 Alcance: la tarea entera, sin partir. La supervision es lo que sustituye a la division por criterios que se estaba considerando.
+---
+
+author: orquestador
+created: 2026-09-15 23:14
+---
+Criterios marcados con evidencia, en la rama `task/T-82`, cabeza `a6d8d6a58`. Medido con el comando declarado y con las dos suites de aceptacion ejecutadas de verdad.
+
+AC #1 — `cliter/iam/account.aurora.yaml` declara `hasAddChildTenants` boolean, `nullable: false`, `defaultValue: false`. La migracion `20260915113209_add-iam-account-has-add-child-tenants` emite `ALTER TABLE iam_account ADD COLUMN has_add_child_tenants boolean DEFAULT false NOT NULL`. La columna llega al schema Drizzle, al field schema y a los DTO de create y update. Los dos handlers lo persisten, y sus specs afirman sobre el payload guardado.
+
+AC #2 — opcion `refreshTenants` en `account-loader.port.ts`, recalculo en `IamAccountLoaderAdapter.loadById` con su propio try/catch, independiente del de permisos. Escribe solo si cambia, comparando conjuntos ordenados. Tolerante a fallos por defecto, con variante estricta. Las cuatro puertas de emision lo piden: password, refresh, authorization-code y el flujo de impersonation.
+
+AC #3 — casos (b) y (c) del spec del adaptador: una cuenta con el flag ve el tenant hijo creado despues de su ultimo guardado tras emitir token; una cuenta sin el flag no lo ve. Ocho casos en total cubren tambien que sin la opcion no se emite consulta, que un recalculo igual no escribe, y que los dos refrescos son independientes.
+
+AC #4 — `partner-contact` vuelve a `hasTenant: true`. La suite de aislamiento recuperada de `b2c6bc081` se EJECUTO: `partner-contact-tenant-scoping.e2e-spec.ts`, 14 de 14. No es el sustituto unitario: es la suite sobre transportes reales. El spec unitario que la refuerza tambien esta, y cubre las mismas cuatro garantias sin base de datos. Los casos de `businessPartnerId` ajeno en create y en update estan dentro de esos 14.
+
+AC #5 — `assertPartnerTenantInCallerScope` reinstaurada y endurecida: falla cerrado ante una cuenta ausente en vez de reventar. Corre antes del forzado del tenant, que es lo que convierte un id sin verificar en escalada. La suite de aprovisionamiento IAM se EJECUTO: 27 de 27, e incluye el caso del administrador que actua sobre un partner creado despues de su login previo.
+
+AC #6 — el update por id rechaza mover un contacto a un partner fuera del alcance, comprobando los dos extremos del movimiento, y cuando el movimiento es valido fuerza el tenant del partner destino. El update EN BLOQUE rechaza `businessPartnerId` por completo: las filas que casa una consulta en bloque pueden pertenecer a partners distintos, asi que no hay un destino unico contra el que comprobar, y ningun flujo legitimo mueve contactos en bloque.
+
+DoD #1 — `pnpm --filter aurora-back test`, tal cual: 268 suites, 2399 tests, exit 0.
+DoD #2 — prettier limpio sobre los 26 ficheros cuya deriva introduce este cambio, medido fichero a fichero contra la base. Quedan tres sin formatear porque ya no conformaban antes: el artefacto generado de tipos GraphQL, cuyo formateo moveria casi diez mil lineas, y los dos ficheros de traduccion de IAM. El linter de barriles pasa: sus avisos no son bloqueantes.
+DoD #3 — este comentario.
+
+Verificacion adicional que el comando declarado no cubre: `tsc --noEmit` sale 0, y el arbol `backend/test` solo entra ahi. El espejo del packager esta regenerado, sin ningun `.origin` colado.
+---
+
+author: orquestador
+created: 2026-09-15 23:16
+---
+PR #223 abierta contra main: https://github.com/avvale/aurora-catalyst/pull/223
+
+La tarea se queda en In Progress a proposito. El reconciliador la mueve a Done cuando la PR se mergee; marcarla a mano aqui provocaria el mismo conflicto de rama fantasma que ya documenta el tablero.
+
+Dos tareas nacidas de la revision de seguridad de este cambio, ambas en To Do y en el mismo milestone:
+- T-94, toma de control de cualquier cuenta IAM por el update en bloque de partner-contact mas un reseteo de contrasena, y lectura cross-tenant de contactos por las relaciones de business-partner. Previas a T-82.
+- T-96, la cuenta autenticada se cachea 5 minutos sin invalidacion. Previa tambien, y afecta por igual a la guarda de roles que ya existia.
+
+Aviso de despliegue, escrito tambien en el cuerpo de la PR: la consulta al hub incluye ahora `hasAddChildTenants`. Contra un hub sin actualizar, GraphQL rechaza la consulta entera y falla toda peticion autenticada bajo esa estrategia. El hub va primero.
 ---
 <!-- COMMENTS:END -->
