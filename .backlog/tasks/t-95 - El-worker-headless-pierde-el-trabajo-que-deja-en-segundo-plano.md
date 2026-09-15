@@ -4,7 +4,7 @@ title: El worker headless pierde el trabajo que deja en segundo plano
 status: In Progress
 assignee: []
 created_date: '2026-09-15 20:05'
-updated_date: '2026-09-15 20:07'
+updated_date: '2026-09-15 20:29'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -50,3 +50,21 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Medición del segundo plano en una sesión headless (2026-09-15, Claude Code 2.1.272, modelo haiku, variable puesta en el env del proceso claude, el mismo camino que usa launch.ts).
+
+Intentos reales: T-86/intento-1, T-88/intento-2, T-54/intento-3 y T-6.1/intento-1 terminan igual: background_tasks_changed con la lista vacía, luego task_updated con status killed y task_notification con status stopped. subagent_stats atribuye el kill a system. T-88 y T-54 tenían un Bash en segundo plano; T-86 y T-6.1 tenían un Agent. En todos, el último turno decía que esperaba el aviso.
+
+Pruebas controladas sin la variable: un Bash con run_in_background muere al terminar el turno y no escribe su marcador; el proceso sale en 8 s, antes del sleep de 15 s. Un Agent en segundo plano recibe como mucho un turno extra de aviso y luego claude -p sale; el trabajo corto sobrevive, el largo muere, que es lo que pasó en los intentos reales.
+
+Pruebas con CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1: la herramienta Bash deja de ofrecer run_in_background y el comando termina dentro del turno; el Agent corre síncrono, el evento task_started trae is_backgrounded false y el resultado vuelve en el mismo tool_result. Los dos marcadores se escriben.
+
+Otros mecanismos: la variable no aparece en la referencia pública de variables de entorno; sí aparece la contraria, CLAUDE_AUTO_BACKGROUND_TASKS. No se encontró bandera de -p que espere a las tareas en segundo plano. launch.ts no pasa --settings a los workers, así que el env del spawn es el camino real.
+
+Límite que queda: cada Bash corre síncrono, acotado por BASH_DEFAULT_TIMEOUT_MS (2 min sin timeout explícito) y BASH_MAX_TIMEOUT_MS (10 min). No se midió si dos Agent lanzados en el mismo mensaje corren en paralelo con la variable puesta.
+
+Decisión: la variable vive en launch.ts (HEADLESS_FORCED_ENV), aplicada después del env del carril, porque es una propiedad del modo -p y no del carril; un fichero de carril podría olvidarla o anularla.
+<!-- SECTION:NOTES:END -->
