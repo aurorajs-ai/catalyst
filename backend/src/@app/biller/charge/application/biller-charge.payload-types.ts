@@ -16,12 +16,15 @@ import {
  */
 export type BillerCreateChargePayload = BillerCreateChargeInput & {
   billedAt?: string;
+  billedByBillingRunId?: string;
 };
 
 export type BillerUpdateChargeByIdPayload = BillerUpdateChargeByIdInput & {
   billedAt?: string;
+  billedByBillingRunId?: string;
 };
 
 export type BillerUpdateChargesPayload = BillerUpdateChargesInput & {
   billedAt?: string;
+  billedByBillingRunId?: string;
 };

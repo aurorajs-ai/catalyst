@@ -3,11 +3,11 @@
 ## Purpose
 
 Bounded context for the Initech (a Spanish toll-tag operator) invoicing proof of concept. It holds
-the six master-data aggregates the monthly invoicing cycle needs — customers, devices, transits,
-one-off services, tariffs and one-off charges — plus the monthly billing run itself: the execution
-model that turns a period into invoices, its six queue stages, its per-customer failure and retry, its
-idempotency, the runtime parameters it freezes, the invoice numbering it assigns, and the physical
-reversal that makes a month billable again.
+the seven master-data aggregates the monthly invoicing cycle needs — customers, devices, transits,
+one-off services, tariffs, one-off charges and billing cycles — plus the monthly billing run itself:
+the execution model that turns a period-and-cycle pair into invoices, its six queue stages, its
+per-customer failure and retry, its idempotency, the runtime parameters it freezes, the invoice
+numbering it assigns, and the physical reversal that makes a period-and-cycle pair billable again.
 
 **The CRM is the source of truth for master data.** In production, the customer, device and tariff
 masters live in Initech's CRM; the biller does not decide fees, it invoices what the CRM tells it.
@@ -24,16 +24,16 @@ build on this model without a schema rewrite.
 
 | Module | Aggregate | Responsibility |
 | --- | --- | --- |
-| `customer` | BillerCustomer | Customer master: identity, postal address, IBAN, billing cycle and the demo-only simulated-billing-failure switch. Valid with zero devices — app-only customers still invoice one-off services. |
+| `customer` | BillerCustomer | Customer master: identity, postal address, IBAN, a mandatory billing-cycle reference and the demo-only simulated-billing-failure switch. Valid with zero devices — app-only customers still invoice one-off services. |
 | `device` | BillerDevice | Toll-tag (OBE) master. One customer per device, exactly one mandatory tariff assignment, `feeMode` (ANNUAL/PAY_PER_USE) and the `deliveredAt` annual-fee anniversary. Lifecycle independent of its transits. |
 | `transit` | BillerTransit | Toll transactions loaded in bulk from the concessionaire's file. Amounts stored exactly as delivered — the biller aggregates, it never revalues. No audit trail: wiped and reloaded wholesale by the import. |
 | `service` | BillerService | One-off service consumption (parking, fuel, catering) loaded in bulk. References its customer by FK; the device is free text with no FK, because the source may leave it empty or name an unknown device. No audit trail, same reload semantics as `transit`. |
 | `tariff` | BillerTariff | The named, coded, priced plan several devices may share — what the client calls a promotion: its price already includes any discount it carries. Base fee amount per `feeMode`, versioned by a validity window, with a unique `code` and an `isActive` flag. Each default tariff is seeded at boot when its row is still missing; the database is the sole source of truth for any row that already exists. |
 | `charge` | BillerCharge | One-off charges issued by an operator against a customer, optionally a device. `billedAt` (readonly) is set only by the backend once a billing run consumes the charge, and cleared again if that run is later cancelled. |
-| `billing-run` | BillerBillingRun | The monthly billing run: its seven-state machine, the account that launched it, the customer counters, the runtime parameters frozen onto it at launch, and — when it fails — the reason. The unit every stage job, invoice, invoice line, error and remittance references. |
+| `billing-cycle` | BillerBillingCycle | Billing cycle master: a named, coded group of customers, not a calendar — it carries no issue date, charge date or periodicity, because the calendar belongs to the period a run bills. Every customer belongs to exactly one cycle and every billing run is launched against exactly one. `C01` (the cycle of the delivered dataset) and `GENERAL` (the destination for customers with no CRM cycle) are seeded at boot when still missing. |
+| `billing-run` | BillerBillingRun | The monthly billing run: its seven-state machine, the account that launched it, the customer counters, the runtime parameters frozen onto it at launch, and — when it fails — the reason. Its `reservedPeriod` column, paired with its cycle reference under a composite unique index, is the pair's reservation: filled by the launch handler, emptied to release. The unit every stage job, invoice, invoice line, error and remittance references. |
 | `billing-run-stage` | BillerBillingRunStage | One row per run and queue stage (`SYNC`/`CYCLE`/`CUSTOMER`/`INVOICE`/`PDF`/`REMITTANCE`), carrying the atomically-incremented job counters (total, completed, failed, pending) the panel's progress line reads. |
 | `billing-run-error` | BillerBillingRunError | One row per dead-lettered job of a run: its stage, the customer it was processing (null for a sync or cycle job), the queue job id, the attempt count and the error, plus whether a retry has since resolved it. |
-| `billing-period` | BillerBillingPeriod | The one-vigent-run-per-period registry. Taken at launch, released on failure or cancellation, stamped once the run completes — the record that tells a launch whether a period is free, in progress or already billed. |
 | `invoice` | BillerInvoice | One customer's invoice for one run and period: its backend-assigned number, its synthetic idempotency key, its totals and its refund flag. |
 | `invoice-line` | BillerInvoiceLine | One priced line of an invoice: concept, device count, quantity, net/tax/gross amounts and a free-text reference back to its source row. |
 | `remittance` | BillerRemittance | The SEPA remittance of a run: the collectible invoices available when the invoice stage closes, flagged partial when the run had dead-lettered jobs. |
@@ -99,11 +99,14 @@ future edits to this bounded context.
 - **D15**: The invoice number is composed in the handler from `nextval()` on a Postgres sequence,
   never by a database trigger — the number's format is itself a runtime parameter (key-value), and a
   trigger cannot read that store without a second, parallel configuration path.
-- **D16**: Idempotency on `(runId, customerId, period)` is a synthetic `idempotencyKey` column
-  (`varchar(128)`, `readonly: true`, `index: unique`), not a hand-added composite index on the
-  generated `.schema.ts` — the YAML grammar indexes one property at a time, and a hand-added composite
-  index on a generated, per-module-locked file recurs as a silently-droppable `.origin` proposal on
-  every future regeneration.
+- **D16**: `indexFields` produces a genuine composite unique index directly on the generated
+  `.schema.ts` (`uniqueIndex(...).on(table.<a>, table.<b>)`), so a composite unique key needs no
+  hand-added index and no synthetic concatenated column — `billing-run.reservedPeriod` uses it, paired
+  with `billingCycleId`, and `cliter/tools/custom-field-option.aurora.yaml` is another live example.
+  `invoice.idempotencyKey` keeps the synthetic-concatenated-column form on purpose: `(runId,
+  customerId, period)` folded into one `varchar(128)`, `readonly: true`, `index: unique` column — it is
+  correct, cited by `BR-BILLER-014`, and is not being migrated to `indexFields`, so both shapes coexist
+  in this bounded context deliberately.
 - **D17**: Deletion of a month is physical, not soft — the unique index on the invoice number and on
   the idempotency key know nothing about `deletedAt`, so a soft-deleted invoice would still occupy its
   number and refuse the re-run the deletion exists to enable.
@@ -133,13 +136,14 @@ future edits to this bounded context.
   Panel labels live in `frontend/public/i18n/biller/{es,en}.json`, generated from the schema and
   hand-translated into Spanish; they are independent of any data-translation mechanism.
 - No multi-tenancy: `hasTenant: false` on every module, matching the PoC's single-installation scope.
-- `tariff.code` and `customer.code` are `index: unique` — each identity is a natural key. So is
-  `billing-period.period` — it is also the concurrency control that stops two simultaneous launches of
-  the same period from both succeeding.
+- `tariff.code`, `customer.code` and `billing-cycle.code` are `index: unique` — each identity is a
+  natural key. `billing-run`'s composite unique index over (`reservedPeriod`, `billingCycleId`) is the
+  concurrency control that stops two simultaneous launches of the same period-and-cycle pair from both
+  succeeding.
 - `service.deviceCode` and `charge`'s absence of an `invoiceId` are deliberate hidden-relationship
   exceptions, each justified in the master-data design doc — do not add a foreign key to either
   without re-reading the rationale first.
-- Every relationship in the bounded context, including the seven billing-run modules, carries
+- Every relationship in the bounded context, including the six billing-run modules, carries
   `avoidConstraint: true` — no foreign key reaches Postgres, and referential integrity lives in the
   application layer. A dangling reference (e.g. a `billing-run-error.customerId` naming a deleted
   customer) is accepted: the error row is a historical record, and a dangling name there is better than

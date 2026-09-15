@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/charge.aurora.yaml
  */
+import { BillerBillingRunFieldSchema } from '@app/biller/billing-run/domain';
 import { BillerCustomerFieldSchema } from '@app/biller/customer/domain';
 import { BillerDeviceFieldSchema } from '@app/biller/device/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
@@ -64,6 +65,19 @@ export const BillerChargeFieldSchema: FieldSchema[] = [
     type: 'dateTime',
     nullable: true,
     readOnly: true,
+  },
+  {
+    name: 'billedByBillingRunId',
+    type: 'id',
+    nullable: true,
+    maxLength: 36,
+    readOnly: true,
+  },
+  {
+    name: 'billedByBillingRun',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => BillerBillingRunFieldSchema,
   },
   {
     name: 'createdAt',

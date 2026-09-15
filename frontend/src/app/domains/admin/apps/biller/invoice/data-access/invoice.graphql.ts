@@ -36,7 +36,7 @@ export const billerInvoiceFields: TypedDocumentNode<BillerInvoiceFieldsFragment,
       id
       rowId
       period
-      cycle
+      billingCycleId
       state
       customersTotal
       customersOk
@@ -61,7 +61,7 @@ export const billerInvoiceFields: TypedDocumentNode<BillerInvoiceFieldsFragment,
       city
       country
       iban
-      billingCycle
+      billingCycleId
       status
       registeredAt
       deregisteredAt

@@ -1,8 +1,8 @@
 import {
   BillerBillingRunStageStageEnum,
   BillerBillingRunStateEnum,
+  type BillerBillingRun,
   type BillerBillingRunStage,
-  type BillerCustomer,
 } from '@src/src/app/aurora.types';
 
 /**
@@ -106,36 +106,18 @@ function percentOf(done: number, total: number): number {
 }
 
 /**
- * The billing cycles actually present in the customer master, de-duplicated and sorted.
+ * The run a period-and-cycle deletion has to resolve, or `null` when there is nothing to delete.
  *
- * `billingCycle` is a free CRM code, not an enumerated domain value, so there is no option list to
- * generate from and hardcoding one would silently bill the wrong population the day a second cycle
- * exists.
- */
-export function resolveDistinctCycles(
-  customers: readonly (BillerCustomer | null | undefined)[] | null | undefined,
-): string[] {
-  const cycles = new Set<string>();
-  for (const customer of customers ?? []) {
-    const cycle = customer?.billingCycle?.trim();
-    if (cycle) cycles.add(cycle);
-  }
-
-  return [...cycles].sort();
-}
-
-/**
- * The run a period's deletion has to resolve, or `null` when there is nothing to delete.
- *
- * The period registry holds at most one entry per period and that entry names the run it belongs
- * to, so a period resolves to zero or one run with no heuristic. There is deliberately no "most
- * recent run of that period" fallback: the history keeps every cancelled attempt, and picking one
- * of those would cancel a run the operator never asked about.
+ * At most one run holds a given pair's reservation at a time (the composite unique index over
+ * `reservedPeriod`/`billingCycleId`, design D2/D3), so the pair resolves to zero or one run with
+ * no heuristic. There is deliberately no "most recent run of that pair" fallback: the history
+ * keeps every cancelled attempt, and picking one of those would cancel a run the operator never
+ * asked about.
  */
 export function resolveRunToCancel(
-  registry: { currentBillingRunId?: string | null } | null | undefined,
+  run: Pick<BillerBillingRun, 'id'> | null | undefined,
 ): string | null {
-  return registry?.currentBillingRunId ? registry.currentBillingRunId : null;
+  return run?.id ? run.id : null;
 }
 
 // The month is RANGE-checked, not merely shaped: where `<input type="month">` degrades to a

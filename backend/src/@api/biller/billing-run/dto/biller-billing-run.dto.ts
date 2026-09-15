@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/billing-run.aurora.yaml
  */
+import { BillerBillingCycleDto } from '@api/biller/billing-cycle';
 import { BillerBillingRunStageDto } from '@api/biller/billing-run-stage';
 import { BillerBillingRunStateEnum } from '@api/graphql';
 import { IamAccountDto } from '@api/iam/account';
@@ -32,9 +33,23 @@ export class BillerBillingRunDto {
   @ApiProperty({
     type: String,
     description:
-      'Billing cycle code the run was launched for, matching the value stored on each customer so the cycle stage selects exactly the customers assigned to it.',
+      'The billing cycle the run was launched for, resolved against the cycle master rather than matched by a free code. The `CYCLE` stage selects exactly the customers whose own `billingCycleId` equals this one.',
+    example: 'c79fea05-3dcc-5077-87fe-030faff5266d',
   })
-  cycle: string;
+  billingCycleId: string;
+
+  @ApiProperty({
+    type: () => BillerBillingCycleDto,
+    description: 'BillerBillingCycle [input here api field description]',
+  })
+  billingCycle?: BillerBillingCycleDto;
+
+  @ApiProperty({
+    type: String,
+    description:
+      "Carries this run's reservation of the period-and-cycle pair, in AAAAMM format. Filled by the launch handler in the same transaction that creates the run; emptying it (on failure or cancellation) releases the pair for a new launch. The composite unique index over (`reservedPeriod`, `billingCycleId`) is what makes the one-vigent-run-per-pair invariant true under a race — it MUST keep the database's default NULLS DISTINCT semantics, so released runs of the same pair never collide with each other.",
+  })
+  reservedPeriod?: string;
 
   @ApiProperty({
     enum: BillerBillingRunStateEnum,

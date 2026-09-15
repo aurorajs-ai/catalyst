@@ -24,6 +24,7 @@ export const billerChargeTable = pgTable(
     amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
     chargedAt: timestamp('charged_at', { mode: 'string', withTimezone: true }).notNull(),
     billedAt: timestamp('billed_at', { mode: 'string', withTimezone: true }),
+    billedByBillingRunId: uuid('billed_by_billing_run_id'),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
@@ -32,5 +33,6 @@ export const billerChargeTable = pgTable(
     uniqueIndex('biller_charge_row_id').on(table.rowId),
     index('biller_charge_customer_id').on(table.customerId),
     index('biller_charge_device_id').on(table.deviceId),
+    index('biller_charge_billed_by_billing_run_id').on(table.billedByBillingRunId),
   ],
 );

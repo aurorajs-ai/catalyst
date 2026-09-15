@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/billing-run.aurora.yaml
  */
+import { BillerBillingCycleFieldSchema } from '@app/biller/billing-cycle/domain';
 import { BillerBillingRunStageFieldSchema } from '@app/biller/billing-run-stage/domain';
 import { IamAccountFieldSchema } from '@app/iam/account/domain';
 import { FieldSchema } from '@aurorajs.dev/core-back';
@@ -25,11 +26,23 @@ export const BillerBillingRunFieldSchema: FieldSchema[] = [
     rules: { minLength: 1 },
   },
   {
-    name: 'cycle',
-    type: 'varchar',
+    name: 'billingCycleId',
+    type: 'id',
     nullable: false,
-    maxLength: 8,
-    rules: { minLength: 1 },
+    maxLength: 36,
+  },
+  {
+    name: 'billingCycle',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => BillerBillingCycleFieldSchema,
+  },
+  {
+    name: 'reservedPeriod',
+    type: 'char',
+    nullable: true,
+    maxLength: 6,
+    readOnly: true,
   },
   {
     name: 'state',

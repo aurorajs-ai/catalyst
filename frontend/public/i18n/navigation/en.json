@@ -145,5 +145,6 @@
   "BillingPeriods": "BillingPeriods",
   "Invoices": "Invoices",
   "InvoiceLines": "InvoiceLines",
-  "Remittances": "Remittances"
+  "Remittances": "Remittances",
+  "BillingCycles": "BillingCycles"
 }
