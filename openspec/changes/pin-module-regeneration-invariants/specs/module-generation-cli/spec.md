@@ -24,10 +24,10 @@ is outside the scope of what this requirement can guarantee.
 
 #### Scenario: A pre-existing property is not treated differently from a new one
 
-- **WHEN** a module that already exists on disk is regenerated and its schema declares a property
-  that was present in the previous generation
-- **THEN** that property SHALL be emitted with exactly the same treatment as a property declared for
-  the first time, on every surface it reaches
+- **WHEN** the same schema is rendered twice, the second render standing in for the regeneration of a
+  module whose properties the first render already emitted
+- **THEN** every property SHALL be emitted identically by both renders on every surface it reaches, so
+  a property emitted once receives no treatment that a first emission would not
 
 ### Requirement: A `readOnly` property keeps its mark on every write-side surface, on every run
 

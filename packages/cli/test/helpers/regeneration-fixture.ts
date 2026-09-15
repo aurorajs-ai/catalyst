@@ -39,7 +39,11 @@ export const WRITABLE_PROPERTY = 'name';
 export const RELATION_TARGET_MODULE_PATH = 'iam/regen-gadget';
 
 export interface RegenerationFixture {
-  /** Same aggregate, same `code` property, WITHOUT the `readOnly` flag. */
+  /**
+   * A DISTINCT module (`regen-plain-widget` / `IamRegenPlainWidget`) built from the same properties as
+   * the owner, where `code` carries no `readOnly` flag. Consumers derive type names from its own
+   * aggregate name, never from the owner's.
+   */
   readonly plainSchema: ModuleDefinitionSchema;
   /** Owner module: one `readOnly` scalar, one writable scalar, one same-BC many-to-one. */
   readonly readOnlySchema: ModuleDefinitionSchema;
