@@ -422,11 +422,16 @@ export class BusinessPartnerPortalIamProvisioningService {
       // value in place, REGARDLESS of the identity-field guard below.
       payload.accountId = previousContact.accountId ?? null;
 
-      // Judgment-day round 2 polish: only call syncAccount when at least one
-      // IDENTITY field is actually present — an update that only touches
-      // isActive/isPrincipal/notes (no firstName/lastName/email/password)
-      // would otherwise issue an empty IamAccount update and emit a spurious
-      // `iam.account.updated` event with no listener consuming it.
+      // BR-BPP-003: the account's tenant membership must follow the contact across a move —
+      // this IS the branch a real move hits (the contact already had portal access). Detected
+      // against `previousContact.tenantId` (the persisted, pre-update value), not `payload.tenantId`
+      // (already forced to `effectiveTenantId` above and thus always equal to it).
+      const tenantChanged = effectiveTenantId !== previousContact.tenantId;
+
+      // Only call syncAccount when at least one IDENTITY field is actually present OR the tenant
+      // changed — an update that touches neither (only isActive/isPrincipal/notes) would
+      // otherwise issue an empty IamAccount update and emit a spurious `iam.account.updated`
+      // event with no listener consuming it.
       const hasNonEmptyPassword = Boolean(password);
       const hasIdentityField =
         payload.firstName !== undefined ||
@@ -434,7 +439,7 @@ export class BusinessPartnerPortalIamProvisioningService {
         payload.email !== undefined ||
         hasNonEmptyPassword;
 
-      if (payload.accountId && hasIdentityField) {
+      if (payload.accountId && (hasIdentityField || tenantChanged)) {
         await this.accountProvisioner.syncAccount(
           payload.accountId,
           {
@@ -444,6 +449,7 @@ export class BusinessPartnerPortalIamProvisioningService {
             // Reset ONLY when a NON-EMPTY password is supplied — an
             // empty/absent password means "leave the current one untouched".
             password: password ? password : undefined,
+            tenantId: tenantChanged ? effectiveTenantId : undefined,
           },
           currentAccount,
           options,

@@ -28,6 +28,12 @@ export interface AuthenticatedAccount {
   dApplicationCodes: string[];
   dPermissions: { all: string[] } & Record<string, string[]>;
   dTenants: string[];
+  /** Whether this account's tenant scope auto-expands to descendants of its direct tenants.
+   * Read by the create/update account handlers to gate widening the flag on ANOTHER account —
+   * a caller may only grant it if their own principal already carries it (or holds SUDO). Must
+   * be carried on every principal-building path (`mapToAuthenticatedAccount` here, and the
+   * Aurora Hub consumer strategy), or the guard silently rejects every non-SUDO caller. */
+  hasAddChildTenants: boolean;
   meta: Record<string, unknown> | null;
   roles: AuthenticatedAccountRole[];
   tenants: AuthenticatedAccountTenant[];

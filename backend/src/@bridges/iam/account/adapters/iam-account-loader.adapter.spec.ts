@@ -259,12 +259,6 @@ describe('IamAccountLoaderAdapter', () => {
       // iam.role.get is absent (stale value)
       expect(result!.dPermissions.all).not.toContain('iam.role.get');
     });
-
-    it('confirms the test is non-tautological: without a catch, the error WOULD bubble', async () => {
-      // Direct verification: a rejected mock DOES throw if uncaught.
-      const throwingService = { main: jest.fn().mockRejectedValue(new Error('raw throw')) };
-      await expect(throwingService.main()).rejects.toThrow('raw throw');
-    });
   });
 
   // ─── (f) refreshPermissions: 'strict' — fail CLOSED (F3 fix) ──────────────
@@ -371,6 +365,17 @@ describe('IamAccountLoaderAdapter', () => {
         isActive: true,
         dPermissions: { all: expect.any(Array) },
       });
+    });
+
+    // The create/update account handlers gate widening `hasAddChildTenants` on ANOTHER account
+    // by reading it off the caller's principal — if this mapping is dropped, every non-SUDO
+    // caller silently fails that guard because the field is always undefined.
+    it('carries hasAddChildTenants onto the mapped principal', async () => {
+      findAccount.main.mockResolvedValue(buildFakeAccount({ hasAddChildTenants: true }));
+
+      const result = await adapter.loadById(ACCOUNT_ID);
+
+      expect(result!.hasAddChildTenants).toBe(true);
     });
   });
 

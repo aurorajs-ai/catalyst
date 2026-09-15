@@ -81,7 +81,7 @@ describe('IamCreateTenantAccountHandler — tenant-scope escalation guard', () =
     expect(createService.main).toHaveBeenCalledTimes(1);
   });
 
-  // ── Defect 1 (subtree escalation via the loader's hasAddChildTenants expansion) ──────────
+  // ── subtree escalation via the loader's hasAddChildTenants expansion ────────────────────
 
   it('rejects the exploit: caller holds T directly but not its child F, flagged account would gain F at next login', async () => {
     getTenantsService.main.mockResolvedValue([{ id: CHILD_ID, parentId: TENANT_ID }]);
