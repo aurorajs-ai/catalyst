@@ -3,10 +3,10 @@ id: T-94
 title: >-
   Cerrar la toma de cuenta vía update bulk de partner-contact y la lectura
   cross-tenant por relaciones
-status: In Progress
+status: To Do
 assignee: []
 created_date: '2026-09-15 18:30'
-updated_date: '2026-09-15 23:25'
+updated_date: '2026-09-15 23:32'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -69,3 +69,11 @@ Files to touch:
 <!-- SECTION:PLAN:BEGIN -->
 Via SDD. Paso 1 investigar la superficie con un sub-agente lector. Paso 2 escribir los artefactos OpenSpec del cambio close-partner-contact-account-takeover. Paso 3 aplicar con TDD test primero. Paso 4 security-review en contexto fresco. Paso 5 judgment-day con dos jueces. Nota de entorno: el binario openspec existe en Library pnpm bin pero el PATH del despachador no lo incluye, asi que los comandos opsx no arrancan en el carril frontier. Los artefactos se escriben a mano con el mismo esquema spec-driven.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+INTENTO ABORTADO POR FALLO DE ENTORNO. No se ha escrito ni una linea de codigo. Ningun criterio de aceptacion queda tildado. Causa primera: el slot de worktree dispatch-a fue BORRADO DEL DISCO a mitad del intento. Confirmado por medicion: una llamada a ls contra el directorio devolvio que el working directory fue borrado y el shell se recupero a la home del usuario. Los dos sub-agentes lectores que estaban mapeando la superficie perdieron el acceso a la vez y reportaron lo mismo de forma independiente. Sin worktree no hay codigo que editar ni test que correr.
+
+SEGUNDO DEFECTO DE ENTORNO, anterior e independiente del borrado, y bloqueante por si solo para toda tarea path:sdd en el carril frontier. El binario openspec existe en la ruta Library barra pnpm barra bin del usuario. El PATH del despacho no incluye ese directorio: el plist de launchd fija un PATH explicito con nvm, local barra bin, homebrew y los directorios de sistema, y nada mas. El carril frontier concede la forma Bash openspec sin ruta. Esa forma no resuelve y devuelve command not found. Las dos formas alternativas quedan denegadas por no casar con el patron concedido: la ruta absoluta al binario, y el prefijo PATH igual a delante del comando. Resultado medido: ningun comando opsx puede arrancar en el carril frontier, asi que la via SDD que la etiqueta path:sdd impone no es ejecutable. El mismo agujero afecta al binario catalyst, que vive en ese mismo directorio y tambien esta concedido sin ruta. Arreglo sugerido para el humano: anadir la ruta Library barra pnpm barra bin al PATH del plist, o conceder en el carril la forma con ruta absoluta.
+<!-- SECTION:NOTES:END -->
