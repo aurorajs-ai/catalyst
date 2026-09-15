@@ -1,10 +1,10 @@
 ---
 id: T-98
 title: Unificar facturas y líneas en un solo apartado con detalle de solo lectura
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-15 21:42'
-updated_date: '2026-09-15 23:17'
+updated_date: '2026-09-15 23:19'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -79,6 +79,17 @@ Gate de calidad: Medium + path directo → /code-review en contexto fresco con v
 
 <!-- SECTION:NOTES:BEGIN -->
 Comando de test declarado en verde: pnpm --filter aurora-front test, 171 ficheros y 1956 tests. Revision fresca con veredicto de conformidad ejecutada, sin superficie de seguridad tocada. Tres hallazgos de la revision corregidos: texto contradictorio de la cabecera del detalle eliminado en invoice-detail.component.ts, el bloque lines separado a un fragmento propio BillerInvoiceLinesFields en invoice.graphql.ts para no sobrepedirlo en mutaciones y en las demas queries, y la clave data mode edit muerta retirada de biller.routes.ts. Test reejecutado en verde tras las correcciones. AC1 biller.navigation.ts sin la entrada InvoiceLines, ruta invoice-line intacta en biller.routes.ts. AC2 invoice-detail.component.ts sin au-invoice-form ni boton guardar, invoice-list.component.ts sin boton New, invoice-list-actions-cell.component.ts sin accion Editar. AC3 invoice.resolvers.ts pasa constraint relations lines true al mismo queryFindById, invoice-detail.component.ts monta au-invoice-lines con esas lineas. AC4 bloque de cabecera de biller.navigation.ts ampliado explicando la retirada y el gotcha de catalyst generate. AC5 invoice-lines.component.spec.ts cubre pintado de lineas y ausencia total de controles editables. AC6 claves DetailSubtitle y NoLinesFound anadidas en es.json y en.json de biller. El componente invoice-form.component.ts quedo huerfano y fue borrado del arbol de trabajo durante la revision. No pude correr prettier ni el format del paquete frontend, el carril solo permite el comando de test declarado, la CI de la PR lo valida.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-98/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -87,5 +98,10 @@ Comando de test declarado en verde: pnpm --filter aurora-front test, 171 fichero
 created: 2026-09-15 23:17
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/224
+---
+
+created: 2026-09-15 23:19
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
