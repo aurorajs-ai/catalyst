@@ -3,10 +3,10 @@ id: T-76
 title: >-
   Unificar @ApplySchema en forma objeto con operation obligatorio y retirar la
   forma array
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-13 23:33'
-updated_date: '2026-09-15 08:08'
+updated_date: '2026-09-15 09:49'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -256,5 +256,10 @@ El criterio decía que los 55 sitios de `packages/cli/src/templates/backend/pack
 Sus 55 sitios (iam 37 + o-auth 13 + hub 5) son un SUBCONJUNTO de los 211 de `backend/src`, no una población aparte. Se refrescan ejecutando el packager tras la regeneración, nunca a mano — que es exactamente lo que el `MIRROR_OUTPUT_PREFIX` de `close.ts` impide, y aquí acierta.
 
 El reparto real de `packages/cli/src/templates/`: `codegen/` es fuente escrita a mano (el workflow `cli-template-drift-check.yml` lo excluye a propósito), y `backend/`, `frontend/` y `monorepo/` son salida del packager. El error anterior fue confundir los dos.
+---
+
+created: 2026-09-15 09:49
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->

@@ -1,9 +1,10 @@
 ---
 id: T-89
 title: Retirar el alias deprecado readonly de FieldSchema en core-back 3.0.0
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-15 05:56'
+updated_date: '2026-09-15 09:50'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -15,7 +16,7 @@ references:
   - T-76
 priority: high
 type: chore
-ordinal: 81000
+ordinal: 1000
 ---
 
 ## Description
