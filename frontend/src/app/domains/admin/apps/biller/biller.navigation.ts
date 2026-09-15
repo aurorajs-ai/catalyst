@@ -2,8 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/biller
  * #region AI customizations
- * The master-data screens (customer, tariff, device) hang from a `Master`
- * grouping node instead of the flat generated list, mirroring production-planning.
+ * The master-data screens (customer, billing cycle, tariff, device) hang from
+ * a `Master` grouping node instead of the flat generated list, mirroring
+ * production-planning.
  * `Services` is deliberately NOT inside that node: it stays at the top level,
  * right after `Transits`.
  * The node routes nowhere: `url` only feeds the sidebar's active-branch matching.
@@ -93,6 +94,13 @@ export const billerNavigation: NavItem[] = [
             permission: 'biller.customer.access',
           },
           {
+            title: 'BillingCycles',
+            translation: 'navigation.BillingCycles',
+            url: '/biller/billing-cycle',
+            icon: 'lucideUsersRound',
+            permission: 'biller.billingCycle.access',
+          },
+          {
             title: 'Tariffs',
             translation: 'navigation.Tariffs',
             url: '/biller/tariff',
@@ -107,13 +115,6 @@ export const billerNavigation: NavItem[] = [
             permission: 'biller.device.access',
           },
         ],
-      },
-      {
-        title: 'BillingCycles',
-        translation: 'navigation.BillingCycles',
-        url: '/biller/billing-cycle',
-        icon: 'lucideUsersRound',
-        permission: 'biller.billingCycle.access',
       },
     ],
   },
