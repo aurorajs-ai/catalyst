@@ -149,7 +149,7 @@ type Mutation {
   ): [BillerBillingRun]!
 
   # additionalApis (design D13 — hand-refined payloads, not update-by-id)
-  billerLaunchBillingRunBillingRun(period: String!, cycle: String!): BillerBillingRun
+  billerLaunchBillingRunBillingRun(period: String!, cycle: ID!): BillerBillingRun
 
   billerRetryBillingRunCustomerBillingRun(runId: ID!, customerId: ID!): Boolean!
 
