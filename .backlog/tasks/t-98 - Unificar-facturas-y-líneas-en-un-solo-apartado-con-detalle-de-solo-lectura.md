@@ -1,9 +1,10 @@
 ---
 id: T-98
 title: Unificar facturas y líneas en un solo apartado con detalle de solo lectura
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-15 21:42'
+updated_date: '2026-09-15 22:38'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -13,7 +14,7 @@ milestone: m-9
 dependencies: []
 priority: medium
 type: enhancement
-ordinal: 88000
+ordinal: 1000
 ---
 
 ## Description
