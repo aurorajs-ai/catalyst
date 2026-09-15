@@ -140,14 +140,13 @@ Does the handler RECEIVE a payload?
               └── No  → @Sanitize({ schema, operation })       (write-only flows, no entity in response)
 ```
 
-`@ApplySchema` and `@Sanitize` accept ONLY the options-object form; the bare `@ApplySchema(schema)` /
-`@Sanitize(schema)` array form no longer compiles. `operation: 'create' | 'update'` is REQUIRED — it
-gates whether a `createOnly` key present in the payload gets rejected. Declare `'update'` whenever
-the write can reach a row that already exists (update-by-id, bulk update, upsert, and any
+`@ApplySchema` and `@Sanitize` accept ONLY the options-object form; the bare `@ApplySchema(schema)`
+/ `@Sanitize(schema)` array form no longer compiles. `operation: 'create' | 'update'` is REQUIRED —
+it gates whether a `createOnly` key present in the payload gets rejected. Declare `'update'`
+whenever the write can reach a row that already exists (update-by-id, bulk update, upsert, and any
 hand-written handler that updates or upserts an existing row); declare `'create'` only when the
 write can only ever insert a new row. Non-zero-index payload? Add `payloadIndex: N` to the same
-object:
-`@ApplySchema({ schema, operation, payloadIndex: N })` (`@Format` has no `payloadIndex` or
+object: `@ApplySchema({ schema, operation, payloadIndex: N })` (`@Format` has no `payloadIndex` or
 `operation` — it operates on the return value and knows no write operations).
 
 ## Anti-patterns

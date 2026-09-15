@@ -6,8 +6,9 @@ The body of `SKILL.md` MUST include two synthesized unit-test templates anchored
 handlers:
 
 - **Write-handler template** anchored on `IamCreateTagHandler` (which uses
-  `@EmitEvent('iam.tag.created')` + `@ApplySchema({ schema: IamTagFieldSchema, operation: 'create' })`
-  over `main(payload, handlerMeta?)`). The template MUST include a mocked `EventEmitter2`, mocked
+  `@EmitEvent('iam.tag.created')` +
+  `@ApplySchema({ schema: IamTagFieldSchema, operation: 'create' })` over
+  `main(payload, handlerMeta?)`). The template MUST include a mocked `EventEmitter2`, mocked
   `IamCreateTagService`, mocked `IamFindTagByIdService`, a faked `HandlerMeta` with `timezone` and
   `repositoryOptions.auditing`, and at least one assertion about each of: the service mock call, the
   event emitter emit, and the returned entity. The template MUST include a note explaining the

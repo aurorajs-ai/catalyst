@@ -13,14 +13,17 @@ See `proposal.md` — Why. The constraints that actually shape the approach, all
   homonym (`stampTimestamps`, `assertWhereSqlPresent`).
 - **`sanitizeRecord`'s default is where `create` comes from.** `:150` —
   `operation: SanitizeOperation = SANITIZE_OPERATION.CREATE`.
-- **Both decorators are one function with a union parameter, no TS overloads.**
-  `apply-schema.decorator.ts:7-40` and `sanitize.decorator.ts:5-41`. The array branch sets
+- **Both decorators are one function with a union parameter, no TS overloads.** Measured in
+  `apply-schema.decorator.ts` and `sanitize.decorator.ts` as they stood on that date, at `:7-40` and
+  `:5-41` respectively — both files are shorter now that the union is gone. The array branch sets
   `{ payloadIndex: 0, operation: undefined }`; the object branch reads `payloadIndex ?? 0` and
   `operation` verbatim. `payloadIndex?` and `operation?` are both optional in `ApplySchemaOptions`
-  and `SanitizeOptions`. Neither options interface is exported from the package barrel
-  (`type-handlers/index.ts` exports `ApplySchema`, `Sanitize`, `Format`, `SANITIZE_OPERATION`,
-  `SanitizeOperation`, `sanitizeRecord`) — so the mandatory property is enforced structurally at the
-  call site, not through a named type consumers import.
+  and `SanitizeOptions`, and at the time of measurement neither options interface was exported from
+  the package barrel (`type-handlers/index.ts` exported `ApplySchema`, `Sanitize`, `Format`,
+  `SANITIZE_OPERATION`, `SanitizeOperation`, `sanitizeRecord`) — so a consumer could not name the
+  type at all. The compile-time enforcement this change relies on is structural, at the call site,
+  and does not need the named type; the change nevertheless re-exports both interfaces from that
+  barrel, because a consumer writing its own wrapper has no other way to annotate its parameter.
 - **The generation gate is a flat predicate.** `property-filters.ts:125` —
   `hasCreateOnlyProperties = (props) => Boolean(props?.some(isCreateOnly))`. It loads no schema and
   follows no relation. Four callers: the two backend update `.eta` files pass
@@ -125,7 +128,7 @@ hash per file, so a hand edit diverges 211 files and guarantees an `.origin` pai
 them on the NEXT regen, forever.
 
 `--force` is MANDATORY, not an optimisation:
-`packages/cli/src/generator/engine/file-writer.ts:74` skips EVERY existing file without it
+`packages/cli/src/generator/engine/file-writer.ts:75` skips EVERY existing file without it
 (`[INFO] <file> exist`), so a plain regen would write nothing at all in an existing module.
 
 **Correction to the task's acceptance criterion #5.** The 55 sites under
@@ -234,21 +237,27 @@ validate` treats a renamed scenario as a dropped one and fails the change.
   external consumers; the version decision and the publish belong to the person, and the release
   note must lead with the removal rather than bury it. In-repo, `backend/package.json` uses
   `workspace:*` and adopts instantly, while
-  `packages/cli/src/templates/backend/application/package.json` pins `^2.5.0` into every scaffolded
-  app — that range must be bumped in the same change or a `3.0.0` never reaches a generated project.
+  `packages/cli/src/templates/backend/application/package.json` pins a range into every scaffolded
+  app: it carried `^2.5.0`, which a `3.0.0` would never satisfy, so the same change bumps it to
+  `^3.0.0`.
 - **[A window where the repository does not compile.]** The moment the decorators lose the array
   form, the 211 generated sites and the 55 mirrored ones are invalid. → **Mitigation**: the task
   sequence in `tasks.md` is ordered so each group closes its own window — core-back type change and
   its own spec first, then the templates, then the regeneration BC by BC, then the packager mirror —
   and the backend type-check is the gate at the end of the regeneration group, not at the end of the
   change.
-- **[Documentation that goes stale outside the consented scope.]** The skill files under
-  `backend/.claude/` and `.claude/` document the array form as the general case, and two spec
-  requirements (`catalyst-handler-composer-skill`, `catalyst-backend-testing`) require a skill
-  example copied from disk. → **Mitigation**: recorded as deferred follow-ups in `proposal.md` with
-  their entry points, not silently left. Note that
-  `packages/cli/src/templates/backend/application/.claude/**` is a packager mirror of
-  `backend/.claude/**` and must never be edited directly.
+- **[Documentation that would teach a form that no longer compiles.]** The skill files under
+  `backend/.claude/` and `.claude/` documented the array form as the general case, and two
+  capabilities (`catalyst-handler-composer-skill`, `catalyst-backend-testing`) require a skill
+  example copied from disk — so leaving them alone would have an agent write a handler the compiler
+  then refuses. → **Mitigation**: the skill SOURCES are corrected inside this change and both
+  capabilities carry a delta spec, so the instruction moves with the decorator instead of drifting
+  from it; `proposal.md` — Impact enumerates the files. The edits go to the sources under
+  `backend/.claude/**` and `.claude/**` only:
+  `packages/cli/src/templates/backend/application/.claude/**` and
+  `packages/cli/src/templates/monorepo/.claude/**` are packager mirrors, refreshed by
+  `node scripts/packager/backend/application.mjs` and `node scripts/packager/monorepo.mjs`, and must
+  never be edited directly.
 - **[A test that passes with the bug.]** The nested-relation scenario (acceptance criterion #4) is
   the one test that must fail if the guarantee breaks. A version of it that decorates the parent
   handler with `operation: 'update'` by hand proves only that the pipeline recurses — which was never

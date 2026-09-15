@@ -204,8 +204,8 @@ async main(payload: IamCreateTagInput, handlerMeta?: HandlerMeta): Promise<IamTa
   key present in the payload gets rejected. Declare `'update'` whenever the write can reach a row
   that already exists (update-by-id, bulk update, upsert, and any hand-written handler that updates
   or upserts an existing row); declare `'create'` only when the write can only ever insert a new
-  row. `payloadIndex` defaults to `0` (payload is the first argument); for a different position, add
-  it to the same object:
+  row. `payloadIndex` defaults to `0` (payload is the first argument); for a different position,
+  add it to the same object:
 
   ```typescript
   @ApplySchema({ schema: IamTagFieldSchema, operation: 'update', payloadIndex: 1 })

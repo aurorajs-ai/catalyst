@@ -27,9 +27,11 @@
 
 > **SCOPE — closed.** The files this change may touch are enumerated in `proposal.md` — Impact.
 > `backend/src` is changed ONLY by `catalyst generate`, and
-> `packages/cli/src/templates/backend/packages/**` ONLY by the packager scripts; both are hand-edit
-> forbidden (design.md D5). If you conclude that a change to `sanitizeRecord`'s signature, to the
-> repository layer, or to any `.claude/` skill file is UNAVOIDABLE, STOP and report
+> `packages/cli/src/templates/backend/packages/**` plus `packages/cli/src/templates/**/.claude/**`
+> ONLY by the packager scripts; all three are hand-edit forbidden (design.md D5). The skill SOURCES
+> under `backend/.claude/**` and `.claude/**` ARE in scope — their array-form examples are corrected
+> here, and two of them are the subject of a delta spec. If you conclude that a change to
+> `sanitizeRecord`'s signature or to the repository layer is UNAVOIDABLE, STOP and report
 > `status: needs-guidance` with the evidence — do not improvise a detour.
 
 ## 1. Baseline
@@ -43,7 +45,7 @@
 - [x] 1.2 Re-verify the four measurements the whole design rests on, in the code and not from memory:
       `sanitize-record.function.ts:238` is the ONLY branch that reads `operation`; `:150` is the
       `CREATE` default; `:174` and `:184` forward the same scalar into the recursion; and
-      `property-filters.ts:122` has exactly four callers, two backend `.eta` and two frontend `.eta`
+      `property-filters.ts:125` has exactly four callers, two backend `.eta` and two frontend `.eta`
       (`grep -rn hasCreateOnlyProperties packages/cli/src`). If any of the four does not hold, STOP —
       the design's central argument ("declaring the operation always is behaviour-identical") depends
       on it.
@@ -52,7 +54,7 @@
       `if (field.createOnly === true && operation === SANITIZE_OPERATION.UPDATE)` branch; `:174`/`:184`
       forward `operation` unchanged into the `cardinality: 'one'`/`'many'` recursion. `grep -rn
       hasCreateOnlyProperties packages/cli/src` returned exactly 5 lines: the definition
-      (`property-filters.ts:122`) plus 2 backend `.eta` callers (update-by-id, bulk update) plus 2
+      (`property-filters.ts:125`) plus 2 backend `.eta` callers (update-by-id, bulk update) plus 2
       frontend `.eta` callers (form component, form-embed component).
 - [x] 1.3 Confirm the mirror premise before planning any edit under `packages/cli/src/templates/backend/packages/`:
       `diff backend/src/@app/iam/tag/application/update/iam-update-tag-by-id.handler.ts packages/cli/src/templates/backend/packages/iam/src/@app/iam/tag/application/update/iam-update-tag-by-id.handler.ts`
@@ -261,15 +263,15 @@ guarantees an `.origin` pair for it on every future regen (design.md D5).
 
 - [x] 5.1 Enumerate the work list and commit it into this task, so the sweep is auditable:
       `grep -rl '^\s*@ApplySchema(' backend/src --include='*.ts' | sed 's#^backend/src/@app/##' | cut -d/ -f1,2 | sort -u`
-      — expected 71 `<bc>/<module>` pairs over 20 bounded contexts. Confirm every hit is in a file
-      carrying the `@aurora-catalyst-generated` header (measured: all 211 are), so no hand-written
-      call site is hiding in the census.
-      **Result:** confirmed — 71 `<bc>/<module>` pairs. **Correction to the task's/design.md's premise:**
-      measured 13 distinct bounded contexts, not 20 (biller, business-partner-portal, common,
+      — expected 71 `<bc>/<module>` pairs; the backlog task's own premise said 20 bounded contexts.
+      Confirm every hit is in a file carrying the `@aurora-catalyst-generated` header (measured: all
+      211 are), so no hand-written call site is hiding in the census.
+      **Result:** confirmed — 71 `<bc>/<module>` pairs. **Correction to that premise:** measured 13
+      distinct bounded contexts, not 20 (biller, business-partner-portal, common,
       dashboard, hub, iam, lacrem, o-auth, partner, production-planning, reporting, sap-integration,
       tools — `cut -d/ -f1 | sort -u | wc -l` → 13). The 71-module figure matches exactly; the
-      20-bounded-context figure does not and is not re-derivable from the current census. Noted for
-      the record, does not change the module list or block the sweep. Baseline re-measured: 211
+      20-bounded-context figure is not re-derivable from the census, so `proposal.md` and `design.md`
+      state 13. Does not change the module list or block the sweep. Baseline re-measured: 211
       `@ApplySchema(` sites (210 array-form via `^\s*@ApplySchema([A-Za-z]`, 1 object-form), and
       `grep -rl ... | xargs grep -L '@aurora-catalyst-generated'` returned nothing — every hit carries
       the header, so no hand-written call site is hiding in the census. The `catalyst` global binary
@@ -280,7 +282,7 @@ guarantees an `.origin` pair for it on every future regen (design.md D5).
       `dist/templates` carries the edited `.eta` files from group 4).
 - [x] 5.2 Regenerate ONE bounded context at a time:
       `catalyst generate back module --name=<bc>/<module> --force` per module. `--force` is MANDATORY,
-      not an optimisation — `packages/cli/src/generator/engine/file-writer.ts:74` skips EVERY existing
+      not an optimisation — `packages/cli/src/generator/engine/file-writer.ts:75` skips EVERY existing
       file without it and prints `[INFO] <file> exist`, so a plain regen writes nothing at all in an
       existing module. Verify per module that the handler's decorator now carries the expected
       operation.
@@ -410,7 +412,7 @@ guarantees an `.origin` pair for it on every future regen (design.md D5).
       `10b549968` business-partner-portal, `c0e6e99d0` iam, `5a243c4c1` production-planning,
       `f6231f182` biller.
 
-## 6. Refresh the CLI's mirrored backend packages
+## 6. Refresh the CLI's packager mirrors (backend packages + the two `.claude/**` trees)
 
 - [x] 6.1 Run the three packager scripts AFTER `backend/src` is regenerated and green:
       `node scripts/packager/backend/iam.mjs`, `node scripts/packager/backend/o-auth.mjs`,
@@ -421,8 +423,16 @@ guarantees an `.origin` pair for it on every future regen (design.md D5).
       nothing.
 - [x] 6.2 Confirm no file under `packages/cli/src/templates/` was written by hand in this change:
       every diff there must be attributable either to group 4 (the `codegen/` templates and the
-      scaffold `package.json`) or to 6.1 (the packager output). `close.ts`'s `MIRROR_OUTPUT_PREFIX`
-      treats a hand write anywhere under that prefix as a hard scope violation.
+      scaffold `package.json`) or to 6.1 / 6.3 (the packager output). `close.ts`'s
+      `MIRROR_OUTPUT_PREFIX` treats a hand write anywhere under that prefix as a hard scope
+      violation.
+- [x] 6.3 Refresh the two `.claude/**` mirrors after the skill sources are corrected (group 7):
+      `node scripts/packager/monorepo.mjs` mirrors `.claude/**` into
+      `packages/cli/src/templates/monorepo/.claude/**`, and
+      `node scripts/packager/backend/application.mjs` mirrors `backend/.claude/**` into
+      `packages/cli/src/templates/backend/application/.claude/**`. Prove byte-identity per pair with
+      `cmp` — a mirror that merely "looks updated" is the failure mode these scripts exist to
+      prevent.
 
 ## 7. Documentation — the scope of the guarantee (acceptance criterion #9)
 
@@ -436,6 +446,12 @@ guarantees an `.origin` pair for it on every future regen (design.md D5).
       and that the only remaining default is `sanitizeRecord` called DIRECTLY (design.md D6). Record
       the upsert limitation: a frozen key is set through a create, never through the upsert path, and
       that is not new because the upsert input type already omitted it.
+      **Result:** edited in the sections "Write + read (create, update)", "Non-standard payload
+      position", "Recursion is transparent to the call site" and "Enforcement is operation-aware and
+      confined to `sanitizeRecord` (the WRITE direction)". Two of the listed spots needed NO change
+      and were left as they stand: the `@ApplySchema` intro at `:113` and the decorator table at
+      `:173-175` state when each decorator runs, never which parameter shape it takes nor what a
+      missing operation resolves to, so neither became false.
 - [x] 7.2 Rewrite the `Known limitation` paragraph at `TYPE-HANDLERS.md:517-522`, which documents the
       now-removed conditional emission ("`operation: 'update'` is set by the generator ONLY on the two
       handlers it emits…"). Do not delete the section: replace what it warns about. What survives as a
@@ -451,11 +467,23 @@ guarantees an `.origin` pair for it on every future regen (design.md D5).
 - [x] 7.4 Verify the three documentation edits against the delta spec's scenarios by reading them, not
       by trusting the checkbox: "The docs do not promise a decorator default" and "The upsert
       limitation is stated where the scope is stated" must each be findable in `TYPE-HANDLERS.md`.
+- [x] 7.5 Correct the skill SOURCES that taught the array form as the general case, so the instruction
+      an agent reads before writing a handler matches the decorator it compiles against:
+      `.claude/skills/catalyst-schema/types-reference.md`; under `backend/.claude/skills/`, the
+      `catalyst-field-schema` `SKILL.md` plus `references/field-schema-and-decorators.md`, the
+      `catalyst-handler-composer` `SKILL.md` plus `references/create-handler.md` and
+      `references/update-handler.md`, `catalyst-nestjs-primitives/SKILL.md` and
+      `catalyst-backend-testing/SKILL.md`. Two of these are pinned by a
+      capability: `catalyst-handler-composer-skill` requires each CRUD reference's primary example to
+      match the handler on disk, and `catalyst-backend-testing` requires the
+      decorator-fires-in-`TestingModule` section to anchor on the real decorator source — so the
+      snippet there must show the shipped `ApplySchema(options)`, never a reconstruction. Edit the
+      SOURCES only; `packages/cli/src/templates/**/.claude/**` is refreshed in 6.3.
 
 ## 8. Spec conformity verification (FRESH context, NOT the implementer)
 
 - [ ] 8.1 Launch a READ-ONLY verifier (Read/Grep/Glob plus Bash for scoped tests only — it never
-      edits code) that walks EVERY requirement and scenario in the five delta specs under
+      edits code) that walks EVERY requirement and scenario in the seven delta specs under
       `openspec/changes/mandatory-schema-decorator-operation/specs/` and classifies each as
       implemented / partial / missing, citing evidence (`file:line` plus the covering test). Checked
       boxes in this file are self-reported and do NOT count as evidence. The verifier must judge TEST
@@ -506,7 +534,13 @@ guarantees an `.origin` pair for it on every future regen (design.md D5).
       tipo de una cuenta no cambia después de crearla"), and none moving the upsert decision to the
       repository layer (design.md D4). Both are recorded as follow-ups in `proposal.md`, deliberately
       outside this change.
-      **(e) No task updating the skill files** under `backend/.claude/` and `.claude/` that still
-      document the array form as the general case, nor the two spec requirements that require a skill
-      example copied from disk (`catalyst-handler-composer-skill`, `catalyst-backend-testing`). They
-      are outside the consented scope and listed as deferred follow-ups with their entry points.
+      **(e) No SEPARATE group for the skill files** under `backend/.claude/` and `.claude/`. The
+      work itself is NOT absent and NOT deferred: the array-form examples in `catalyst-field-schema`,
+      `catalyst-handler-composer`, `catalyst-nestjs-primitives`, `catalyst-backend-testing` and
+      `catalyst-schema/types-reference.md` are corrected alongside group 7's documentation work, the
+      files are enumerated in `proposal.md` — Impact, and the two capabilities that require a skill
+      example copied from disk (`catalyst-handler-composer-skill`, `catalyst-backend-testing`) each
+      carry a delta spec. What has no task of its own is a hand edit under
+      `packages/cli/src/templates/**/.claude/**`: those trees are packager mirrors, refreshed by
+      `node scripts/packager/backend/application.mjs` and `node scripts/packager/monorepo.mjs`
+      (group 6), never written directly.
