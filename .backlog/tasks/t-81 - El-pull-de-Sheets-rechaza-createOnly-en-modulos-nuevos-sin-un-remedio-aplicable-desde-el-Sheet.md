@@ -1,10 +1,10 @@
 ---
 id: T-81
 title: 'Desde el Sheet, un modulo nuevo no puede conservar createOnly'
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-14 10:06'
-updated_date: '2026-09-15 06:28'
+updated_date: '2026-09-15 06:33'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -78,6 +78,8 @@ Sin cambios en schema-loader.ts: sus 7 reglas y el clon ya son correctos, solo n
 
 <!-- SECTION:NOTES:BEGIN -->
 Precision medida: el mensaje de rechazo ofrece dos remedios, anadir upsert a excludedOperations o quitar el flag. Desde el Sheet solo se puede quitar el flag; conservar createOnly en un modulo nuevo, o en un pivot que solo existe en el Sheet, exige editar un YAML. La descripcion dice que el remedio no se puede aplicar desde el Sheet: vale solo para la primera opcion.
+
+Reintento 2: los cuatro AC y los DoD 1-3 ya estaban marcados con evidencia del intento anterior; no hacia falta tocar codigo. Ejecute pnpm cli:test en este worktree: 2792 passing, 0 failing; ESLint 0 errores (75 warnings preexistentes, no relacionados con el diff). Working tree limpio, todo commiteado en task/T-81 (commit e192dac89). Queda pendiente solo el DoD 4, abrir la PR a main, que corresponde al cierre del dispatcher.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
