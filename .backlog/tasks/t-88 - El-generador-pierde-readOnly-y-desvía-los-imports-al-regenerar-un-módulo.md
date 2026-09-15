@@ -1,10 +1,10 @@
 ---
 id: T-88
 title: El generador pierde readOnly y desvía los imports al regenerar un módulo
-status: Blocked
+status: Queued
 assignee: []
 created_date: '2026-09-14 21:43'
-updated_date: '2026-09-15 12:55'
+updated_date: '2026-09-15 14:36'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -69,5 +69,22 @@ Rama: task/T-88
 Log: .backlog/.dispatch/T-88/intento-1/run.log
 Rutas de la lista blanda tocadas por el intento (requieren lectura humana): packages/cli/test/codegen/frontend/cross-module-barrel-imports.test.ts, packages/cli/probe-report.txt, packages/cli/test/codegen/_probe-regeneration.test.ts, packages/cli/test/codegen/backend/field-schema-relation-import-shape.test.ts, packages/cli/test/codegen/backend/readonly-across-write-surfaces.test.ts, packages/cli/test/codegen/backend/regeneration-is-deterministic.test.ts, packages/cli/test/codegen/backend/write-services-payload-type.test.ts, packages/cli/test/codegen/frontend/regeneration-is-deterministic.test.ts, packages/cli/test/helpers/regeneration-fixture.ts
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-15 14:36
+---
+Revisado por el humano y aprobado. El bloqueo fue un crash de sesión dentro de judgment-day, no un defecto del trabajo ni una ruta prohibida.
+
+Rutas de la lista blanda del intento 1: leídas. Son siete ficheros de test nuevos más el helper de fixture bajo packages/cli/test/, y los artefactos del cambio OpenSpec pin-module-regeneration-invariants. Ninguna toca packages/cli/src/. La rama no dejó ninguna ruta prohibida ni de espejo.
+
+Estado real de la rama task/T-88: la fase 0 está medida y los tests están escritos. pnpm cli:test da 2844 passing, 0 failing. Las 18 superficies medidas PASAN contra el código actual, así que el grupo 6 de arreglos no corre. La premisa de la tarea era falsa: la causa real del incidente del 2026-09-14 fue un packages/cli/dist/ más viejo que src/, anterior al commit que enseñó al loader la grafía canónica readOnly.
+
+El reintento arranca sobre esta misma rama y NO repite la medición. Le quedan cuatro pasos:
+1. Tarea 1.4 del cambio: borrar packages/cli/test/codegen/_probe-regeneration.test.ts y packages/cli/probe-report.txt, que son la sonda desechable.
+2. Ejecutar judgment-day sobre el diff. Ahí murió el intento 1.
+3. Marcar los cuatro criterios con evidencia. Los criterios 1, 2 y 3 se cumplen por MEDICIÓN, no por arreglo: cita el registro de medición de tasks.md. El criterio 4 lo cumple la suite nueva, con su registro de mutación de cinco rondas.
+4. Abrir la PR a main.
+
+La rama va once commits por detrás de main. Ninguno toca packages/cli/src/ ni las plantillas que ejercitan estos tests, y no hay solape de ficheros, así que la base sigue siendo válida.
 ---
 <!-- COMMENTS:END -->
