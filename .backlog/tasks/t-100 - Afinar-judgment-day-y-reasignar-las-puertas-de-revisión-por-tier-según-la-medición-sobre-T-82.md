@@ -3,10 +3,10 @@ id: T-100
 title: >-
   Afinar judgment-day y reasignar las puertas de revisión por tier según la
   medición sobre T-82
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-15 22:15'
-updated_date: '2026-09-15 22:40'
+updated_date: '2026-09-15 22:49'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -84,3 +84,12 @@ Fuera de alcance, anotado en la PR: la copia global ~/.claude/skills/judgment-da
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #221
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-15 22:49
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
