@@ -3,10 +3,10 @@ id: T-91
 title: >-
   Endurecer el módulo de ciclos: lecturas acotadas y tipo del argumento de
   lanzamiento
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-15 06:25'
-updated_date: '2026-09-15 22:20'
+updated_date: '2026-09-15 22:27'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
