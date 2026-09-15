@@ -152,9 +152,9 @@ run.
 #### Scenario: A customer cannot reference an unknown cycle
 
 - **WHEN** a customer is created with a billing-cycle identifier that no cycle row carries
-- **THEN** the write is accepted, because no relationship in this bounded context reaches Postgres as
-  a foreign key and referential integrity lives in the application layer; the invariant is protected
-  on the other side, by the deletion guard below
+- **THEN** the write is refused. No relationship in this bounded context reaches Postgres as a
+  foreign key, so the database cannot refuse it: the application layer does, on every path that
+  writes the reference, and the deletion guard protects the other direction
 
 #### Scenario: Existing customers keep their cycle after the migration
 
