@@ -38,7 +38,7 @@ export class IamCreateTagHandler {
   ) {}
 
   @EmitEvent('iam.tag.created')
-  @ApplySchema(IamTagFieldSchema)
+  @ApplySchema({ schema: IamTagFieldSchema, operation: 'create' })
   async main(payload: IamCreateTagInput, handlerMeta?: HandlerMeta): Promise<IamTag> {
     await this.createService.main(payload, handlerMeta);
 
@@ -55,9 +55,11 @@ Role of each moving part:
   in its fully-hydrated shape so the resolver does not have to re-query.
 - **`@EmitEvent('iam.tag.created')`** — publishes on `EventEmitter2` after `main()` resolves without
   throwing. You do not call `eventEmitter.emit(...)` by hand.
-- **`@ApplySchema(IamTagFieldSchema)`** — runs declarative validation over `payload` before `main()`
-  begins. Anything the `FieldSchema` expresses (required fields, maxLength, enum membership, custom
-  rules) is enforced here; do not duplicate those checks inside `main()`.
+- **`@ApplySchema({ schema: IamTagFieldSchema, operation: 'create' })`** — runs declarative
+  validation over `payload` before `main()` begins. Anything the `FieldSchema` expresses (required
+  fields, maxLength, enum membership, custom rules) is enforced here; do not duplicate those checks
+  inside `main()`. `operation: 'create'` is REQUIRED on every create handler — it is what lets a
+  `createOnly` property stay writable here while an update handler rejects it.
 - **`payload`** — the GraphQL input type (or DTO in REST controllers); the type comes from
   `@api/graphql`.
 - **`handlerMeta?`** — carries `timezone` and `repositoryOptions.auditing`. The resolver or
@@ -94,7 +96,7 @@ already-persisted aggregate, which is too late to reject cleanly.
 
 ```typescript
 @EmitEvent('iam.tag.created')
-@ApplySchema(IamTagFieldSchema)
+@ApplySchema({ schema: IamTagFieldSchema, operation: 'create' })
 async main(payload: IamCreateTagInput, handlerMeta?: HandlerMeta): Promise<IamTag> {
   // Pre-persistence: reject if a tag with the same slug already exists in the same tenant.
   const existing = await this.repository.find({

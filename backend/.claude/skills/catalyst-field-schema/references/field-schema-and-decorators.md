@@ -163,8 +163,9 @@ export const PasswordTypeHandler = {
 
 Consequences for any handler that touches an `iam/user` record:
 
-- **On write** (create/update with `@ApplySchema(IamUserFieldSchema)`): the plaintext password from
-  the payload is replaced by its bcrypt hash before the service runs. You never store plaintext.
+- **On write** (create/update with `@ApplySchema({ schema: IamUserFieldSchema, operation })`): the
+  plaintext password from the payload is replaced by its bcrypt hash before the service runs. You
+  never store plaintext.
 - **On read** (`@Format(IamUserFieldSchema)`): the `password` key in the returned object becomes
   `undefined`. JSON serialization drops it, so the client never sees the hash.
 
@@ -189,7 +190,7 @@ directly — the decorator wires `handlerMeta.timezone` and other options automa
 import { ApplySchema } from '@aurorajs.dev/core-back';
 
 @EmitEvent('iam.tag.created')
-@ApplySchema(IamTagFieldSchema)
+@ApplySchema({ schema: IamTagFieldSchema, operation: 'create' })
 async main(payload: IamCreateTagInput, handlerMeta?: HandlerMeta): Promise<IamTag> {
   await this.createService.main(payload, handlerMeta);
   return await this.findByIdService.main(payload.id, {}, handlerMeta);
@@ -198,11 +199,13 @@ async main(payload: IamCreateTagInput, handlerMeta?: HandlerMeta): Promise<IamTa
 
 - Runs `sanitize` on `payload` BEFORE `main()` executes.
 - Runs `format` on the return value AFTER `main()` resolves.
-- The default assumes `payload` is the first argument. For a different position, pass the object
-  form:
+- `@ApplySchema` accepts ONLY the options-object form; the bare `@ApplySchema(schema)` array form no
+  longer compiles. `operation: 'create' | 'update'` is REQUIRED — declare `'update'` on every
+  update-by-id/bulk handler, `'create'` everywhere else. `payloadIndex` defaults to `0` (payload is
+  the first argument); for a different position, add it to the same object:
 
   ```typescript
-  @ApplySchema({ schema: IamTagFieldSchema, payloadIndex: 1 })
+  @ApplySchema({ schema: IamTagFieldSchema, operation: 'update', payloadIndex: 1 })
   async main(otherArg, payload, handlerMeta?) { … }
   ```
 
@@ -228,7 +231,7 @@ async main(id: string, constraint?: QueryStatement, handlerMeta?: HandlerMeta): 
 ```typescript
 import { Sanitize } from '@aurorajs.dev/core-back';
 
-@Sanitize(IamUserFieldSchema)
+@Sanitize({ schema: IamUserFieldSchema, operation: 'create' })
 async main(payload: IamBulkIngestUsersInput, handlerMeta?: HandlerMeta): Promise<void> {
   await this.bulkIngestService.main(payload, handlerMeta);
 }
@@ -236,7 +239,8 @@ async main(payload: IamBulkIngestUsersInput, handlerMeta?: HandlerMeta): Promise
 
 - Same sanitize step as `@ApplySchema`, but no format. Use when the handler returns `void`,
   `boolean`, or a summary type that is NOT the entity.
-- Same `payloadIndex` option as `@ApplySchema`.
+- Same options-object shape as `@ApplySchema`: `operation: 'create' | 'update'` is REQUIRED,
+  `payloadIndex` stays optional with a default of `0`.
 - **No current real usage in the backend.** Documented for completeness and for the SRP case:
   write-only flows where imposing a format pass on an unrelated return type would be noise.
 
@@ -251,14 +255,17 @@ Does the handler RECEIVE a payload?
         │
         └── Does the handler RETURN the entity (or entities)?
               │
-              ├── Yes → @ApplySchema(schema)
+              ├── Yes → @ApplySchema({ schema, operation })
               │
-              └── No  → @Sanitize(schema)
+              └── No  → @Sanitize({ schema, operation })
 ```
 
-Additional dimension: if the payload is NOT the first argument, use the object form
-`{ schema, payloadIndex: N }` on `@ApplySchema` or `@Sanitize` (no `payloadIndex` on `@Format` — it
-operates on the return value).
+`@ApplySchema` and `@Sanitize` accept ONLY the options-object form — the bare array form
+`@ApplySchema(schema)` / `@Sanitize(schema)` no longer compiles, and `operation` is REQUIRED on
+both: `'update'` on every update-by-id/bulk handler, `'create'` elsewhere. Additional dimension: if
+the payload is NOT the first argument, add `payloadIndex: N` to the same object
+(`{ schema, operation, payloadIndex: N }`); `@Format` has neither option — it operates on the
+return value and knows no write operations.
 
 ## `Obj.diffAtomic` / `Obj.diff` — two functions, two different jobs
 

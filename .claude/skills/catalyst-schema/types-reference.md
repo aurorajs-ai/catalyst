@@ -118,12 +118,12 @@ once, at creation, and never editable afterward would be `createOnly: true`.
 | Persistence column (Drizzle) | unchanged | unchanged | unchanged |
 
 The runtime distinction is operation-awareness: `readOnly` rejects a present key unconditionally;
-`createOnly` rejects it only when the write is an `update`. This is carried by an additive
-`operation?: 'create' | 'update'` option on `@Sanitize` / `@ApplySchema` (default `'create'`, so
-every schema that declares no `createOnly` property behaves exactly as before). The generator sets
-`operation: 'update'` only on the two update handlers (by-id and bulk) of an aggregate that declares
-at least one `createOnly` property; every other handler — create, create-many, upsert, any handler
-of an aggregate with no `createOnly` property — keeps the plain array-form `@ApplySchema(schema)`.
+`createOnly` rejects it only when the write is an `update`. This is carried by a MANDATORY
+`operation: 'create' | 'update'` option on `@Sanitize` / `@ApplySchema` — both decorators accept
+ONLY the options-object form, and a call that omits `operation` fails to compile; there is no
+default. The generator declares `operation: 'create'` on create and create-many handlers, and
+`operation: 'update'` on the two update handlers (by-id and bulk) — every generated handler states
+its operation explicitly, whether or not the aggregate declares any `createOnly` property.
 
 ### What does NOT belong in `createOnly`
 
@@ -184,13 +184,14 @@ aggregate and the property, and the remedy is simply to drop `createOnly`.
 ### Known limitation: `update-and-increment` is hand-written, not generator-aware
 
 `update-and-increment` ships a generated SERVICE but no generated handler — any handler driving it
-is hand-written. The generator's own `createOnly` wiring (the `operation: 'update'` option on
-`@ApplySchema`/`@Sanitize`, above) only ever reaches the two handlers it emits itself (update-by-id
-and bulk update). A hand-written `update-and-increment` handler is outside that reach: nothing in
-this codegen path can set `operation: 'update'` on it for you. Left at its default (`'create'`), the
-handler accepts a `createOnly` key it should reject. **If you hand-write an `update-and-increment`
-handler on an aggregate that declares `createOnly` properties, pass `operation: 'update'` yourself**
-on that handler's `@ApplySchema`/`@Sanitize` call — the generator will not do it for you, and cannot.
+is hand-written. The generator's own `createOnly` wiring (the mandatory `operation: 'update'` option
+on `@ApplySchema`/`@Sanitize`, above) only ever reaches the two handlers it emits itself
+(update-by-id and bulk update). A hand-written `update-and-increment` handler is outside that reach:
+nothing in this codegen path declares `operation` for you, and the decorator will not compile
+without it. **If you hand-write an `update-and-increment` handler on an aggregate that declares
+`createOnly` properties, declare `operation: 'update'` yourself** on that handler's
+`@ApplySchema`/`@Sanitize` call — writing `operation: 'create'` there would compile but let the
+handler accept a `createOnly` key it should reject; the generator cannot choose this for you.
 
 ### `readOnly` + `nullable: false` warning
 
