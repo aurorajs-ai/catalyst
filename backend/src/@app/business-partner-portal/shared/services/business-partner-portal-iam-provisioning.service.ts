@@ -539,6 +539,7 @@ export class BusinessPartnerPortalIamProvisioningService {
         clientId,
         roleIds: [roleId],
         tenantIds: [partnerTenantId],
+        hasAddChildTenants: false,
         user: {
           id: userId,
           accountId,

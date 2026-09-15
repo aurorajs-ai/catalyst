@@ -76,30 +76,30 @@
 
 ## 2. Persist `hasAddChildTenants` — YAML, regeneration, migration (→ AC 1)
 
-- [ ] 2.1 Add `hasAddChildTenants` to `cliter/iam/account.aurora.yaml` as a boolean, `nullable: false`,
+- [x] 2.1 Add `hasAddChildTenants` to `cliter/iam/account.aurora.yaml` as a boolean, `nullable: false`,
       default `false`. Keep the public name unchanged so no client-facing input shape moves. Update the
       `dTenants` property description, which today claims only create/update recompute, to state the
       token-issuance refresh — the `dPermissions` description immediately above it is the wording to
       mirror.
-- [ ] 2.2 **Establish the recovery point instead of committing.** The original procedure said "commit
+- [x] 2.2 **Establish the recovery point instead of committing.** The original procedure said "commit
       first", but a dispatched worker does not own `git` — the dispatcher commits at close, so there is no
       commit to make here. The equivalent safety is: enter the regen with the working tree carrying ONLY
       the YAML edit from 2.1 (a file the regen does not emit), so every file the regen can overwrite is
       still byte-identical to `HEAD` and recoverable read-only with `git show HEAD:<path>`. Verify that
       precondition before generating. Never start a regen with un-recoverable hand-written work in the tree.
-- [ ] 2.3 Regenerate the `iam/account` module with the CLI binary verified in 1.4. Then **list the produced
+- [x] 2.3 Regenerate the `iam/account` module with the CLI binary verified in 1.4. Then **list the produced
       `.origin` files and STOP to compare against expectation** before reconciling anything. This module's
       `.origin` set has never been measured (design D8) and its create handler carries a
       permission-escalation guard; an unexpected set means the plan is stale, not that reconciliation needs
       more effort.
-- [ ] 2.4 Reconcile each `.origin` by hand, weighing RELEVANCE first (is this hunk here BECAUSE of this
+- [x] 2.4 Reconcile each `.origin` by hand, weighing RELEVANCE first (is this hunk here BECAUSE of this
       change?) and authorship second, then delete the reconciled `.origin` files. The hand-written
       descendant-expansion blocks in the create and update handlers MUST survive this step intact —
       phase 3 replaces them deliberately, a regen must not delete them by accident.
-- [ ] 2.5 Generate the Drizzle migration with `pnpm --filter aurora-back db:generate` and verify the emitted
+- [x] 2.5 Generate the Drizzle migration with `pnpm --filter aurora-back db:generate` and verify the emitted
       SQL adds `has_add_child_tenants` as NOT NULL with a `false` default. Never hand-edit the `.sql`: an
       edited migration without a regenerated `snapshot.json` is a verified failure mode of this repo.
-- [ ] 2.6 Verify the column reaches the aggregate end to end: it appears in
+- [x] 2.6 Verify the column reaches the aggregate end to end: it appears in
       `iam-drizzle-account.schema.ts`, in the account field schema, and in the create/update inputs, and
       that `pnpm --filter aurora-back test` is still at the 1.2 baseline.
 
