@@ -4,7 +4,7 @@ title: Cubrir con tests los huecos que dejó el maestro de ciclos de facturació
 status: In Progress
 assignee: []
 created_date: '2026-09-15 06:25'
-updated_date: '2026-09-15 21:53'
+updated_date: '2026-09-15 22:17'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -39,7 +39,7 @@ Files to touch:
 <!-- AC:BEGIN -->
 - [ ] #1 Un test de aceptación crea un ciclo, lo lista paginado y comprueba que un código duplicado se rechaza
 - [ ] #2 El relleno de datos de la migración tiene una prueba que falla si deja de mapear los códigos existentes o de asignar GENERAL a los huérfanos
-- [ ] #3 Los dos tests casi idénticos del sembrador quedan reducidos a los casos que de verdad se distinguen
+- [x] #3 Los dos tests casi idénticos del sembrador quedan reducidos a los casos que de verdad se distinguen
 <!-- AC:END -->
 
 ## Definition of Done
@@ -49,3 +49,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Escribir dos tests de aceptacion end-to-end en test/acceptance/biller (crear+paginar+codigo duplicado rechazado por el indice unico, y el relleno COALESCE de la migracion contra una tabla temporal) y reducir a un unico test los dos casi identicos del sembrador. Verificar con el comando unitario declarado en la tarea y con una revision en contexto limpio. El comando e2e necesario para ejecutar los dos tests de aceptacion queda fuera de los permisos de este carril.
+<!-- SECTION:PLAN:END -->
