@@ -1,5 +1,5 @@
 /**
- * Unit-level isolation spec — `refresh-dtenants-on-token-issuance`, phase 7 (→ AC 4).
+ * Unit-level isolation spec for `partner-contact`'s tenant scoping.
  *
  * `@TenantConstraint` / `@TenantPolicy` wrap `descriptor.value` (the same mechanism
  * `catalyst-backend-testing` documents for `@ApplySchema`/`@Format`/`@Sanitize`/`@EmitEvent`), so

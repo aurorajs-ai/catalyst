@@ -51,7 +51,7 @@ const buildCurrentAccount = (overrides: Partial<IamAccount> = {}): IamAccount =>
 /**
  * Asserting only the exception class would also pass for any other 400 (a type or null-element
  * failure); the message binds the assertion to the readonly gate
- * (`buildReadonlyFieldRejectedMessage`, type-handler.types.ts:137-147).
+ * (`buildReadonlyFieldRejectedMessage` in `type-handler.types.ts`).
  */
 const readonlyRejection = (field: string) => ({
   response: {
@@ -396,6 +396,44 @@ describe('IamCreateAccountHandler', () => {
     expect(getTenantsService.main).not.toHaveBeenCalled();
     const persisted = createService.main.mock.calls[0][0];
     expect(persisted.tenantIds).toEqual([T_ROOT]);
+  });
+
+  it('rejects a non-SUDO caller whose own hasAddChildTenants is false setting it true on the new account', async () => {
+    const payload = buildPayload({ tenantIds: [], hasAddChildTenants: true });
+    const caller = buildCurrentAccount({
+      dPermissions: { all: ['p1'] },
+      dTenants: [],
+      hasAddChildTenants: false,
+    } as Partial<IamAccount>);
+
+    await expect(handler.main(payload, caller)).rejects.toMatchObject({
+      response: { statusCode: 401, translation: 'iam.error.insufficientHasAddChildTenantsScope' },
+    });
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  it('allows a non-SUDO caller whose own hasAddChildTenants is true to set it true on the new account', async () => {
+    const payload = buildPayload({ tenantIds: [], hasAddChildTenants: true });
+    const caller = buildCurrentAccount({
+      dPermissions: { all: ['p1'] },
+      dTenants: [],
+      hasAddChildTenants: true,
+    } as Partial<IamAccount>);
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(createService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows a SUDO caller to set hasAddChildTenants true regardless of their own flag', async () => {
+    const payload = buildPayload({ tenantIds: [], hasAddChildTenants: true });
+    const caller = buildCurrentAccount({
+      dPermissions: { all: [IamPermissions.SUDO] },
+      dTenants: [],
+      hasAddChildTenants: false,
+    } as Partial<IamAccount>);
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(createService.main).toHaveBeenCalledTimes(1);
   });
 
   it('persists the hasAddChildTenants flag itself, not only the tenant ids it derived', async () => {

@@ -26,12 +26,12 @@ const T_CHILD_2 = '11111111-1111-4111-8111-111111111113';
 const T_OTHER = '22222222-2222-4222-8222-222222222222';
 
 /**
- * A rejection driven by `readonly: true` (sanitize-record.function.ts:87) is not the ONLY way
+ * A rejection driven by `readonly: true` (in `sanitize-record.function.ts`) is not the ONLY way
  * `@ApplySchema` can throw a BadRequestException — e.g. ArrayTypeHandler's null-element rule
- * (array.type-handler.ts:50-53) throws one too, with a DIFFERENT message. Asserting only
+ * (in `array.type-handler.ts`) throws one too, with a DIFFERENT message. Asserting only
  * `rejects.toThrow(BadRequestException)` would still pass if the readonly enforcement were
  * reverted and the null-element rule alone kept firing — matching the exact
- * `buildReadonlyFieldRejectedMessage` shape (type-handler.types.ts:137-147) is what makes the
+ * `buildReadonlyFieldRejectedMessage` shape (in `type-handler.types.ts`) is what makes the
  * test fail for the RIGHT reason.
  */
 const readonlyRejection = (field: string) => ({
@@ -328,6 +328,59 @@ describe('IamUpdateAccountByIdHandler', () => {
     expect(updateByIdService.main).toHaveBeenCalledTimes(1);
   });
 
+  it('rejects a non-SUDO caller whose own hasAddChildTenants is false setting it true on the target account', async () => {
+    const payload = buildPayload({ tenantIds: [], hasAddChildTenants: true });
+    const caller = buildCaller({
+      dPermissions: { all: ['p1'] },
+      dTenants: [],
+      hasAddChildTenants: false,
+    } as Partial<IamAccount>);
+
+    await expect(handler.main(payload, caller)).rejects.toMatchObject({
+      response: { statusCode: 401, translation: 'iam.error.insufficientHasAddChildTenantsScope' },
+    });
+    expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('allows a non-SUDO caller whose own hasAddChildTenants is true to set it true on the target account', async () => {
+    const payload = buildPayload({ tenantIds: [], hasAddChildTenants: true });
+    const caller = buildCaller({
+      dPermissions: { all: ['p1'] },
+      dTenants: [],
+      hasAddChildTenants: true,
+    } as Partial<IamAccount>);
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows a SUDO caller to set hasAddChildTenants true regardless of their own flag', async () => {
+    const payload = buildPayload({ tenantIds: [], hasAddChildTenants: true });
+    const caller = buildCaller({
+      dPermissions: { all: [IamPermissions.SUDO] },
+      dTenants: [],
+      hasAddChildTenants: false,
+    } as Partial<IamAccount>);
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows any caller to turn hasAddChildTenants off, regardless of their own flag', async () => {
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({ hasAddChildTenants: true, dTenants: [T_ROOT] }),
+    );
+    const payload = buildPayload({ tenantIds: [T_ROOT], hasAddChildTenants: false });
+    const caller = buildCaller({
+      dPermissions: { all: ['p1'] },
+      dTenants: [T_ROOT],
+      hasAddChildTenants: false,
+    } as Partial<IamAccount>);
+
+    await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+
   it('does not run the tenant guard when the update touches neither tenantIds nor hasAddChildTenants', async () => {
     const caller = buildCaller({ dPermissions: { all: ['p1'] }, dTenants: [] });
 
@@ -363,7 +416,14 @@ describe('IamUpdateAccountByIdHandler', () => {
     findByIdService.main.mockResolvedValueOnce(buildExisting({ hasAddChildTenants: false, tenants: [], dTenants: [] }));
     findByIdService.main.mockResolvedValueOnce(afterStep1); // final re-fetch inside step 1
 
-    const caller = buildCaller({ dPermissions: { all: ['p1'] }, dTenants: [T_ROOT] });
+    // Caller holds hasAddChildTenants itself — otherwise the hasAddChildTenants-widening guard
+    // (a caller may only grant the flag if their OWN account already carries it, or holds SUDO)
+    // would reject step 1 before this test ever reaches the exploit it targets.
+    const caller = buildCaller({
+      dPermissions: { all: ['p1'] },
+      dTenants: [T_ROOT],
+      hasAddChildTenants: true,
+    } as Partial<IamAccount>);
 
     await expect(
       handler.main(buildPayload({ tenantIds: [], hasAddChildTenants: true }), caller),
@@ -450,10 +510,13 @@ describe('IamUpdateAccountByIdHandler', () => {
       { id: T_CHILD_2, parentId: T_ROOT },
     ]);
 
+    // Caller holds hasAddChildTenants itself — otherwise the hasAddChildTenants-widening guard
+    // would reject regardless of dTenants already covering the whole subtree.
     const caller = buildCaller({
       dPermissions: { all: ['p1'] },
       dTenants: [T_ROOT, T_CHILD_1, T_CHILD_2],
-    });
+      hasAddChildTenants: true,
+    } as Partial<IamAccount>);
 
     const payload = buildPayload({ hasAddChildTenants: true });
     await expect(handler.main(payload, caller)).resolves.toBeDefined();

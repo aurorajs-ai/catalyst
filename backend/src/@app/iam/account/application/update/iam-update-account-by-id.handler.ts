@@ -153,9 +153,9 @@ export class IamUpdateAccountByIdHandler {
     // #region expand child tenants
     // `directTenantIds` are the DIRECT tenants — what gets written to the tenantAccount pivot.
     // `resolvedTenantIds` is the (possibly wider) set persisted to `dTenants`. Writing the
-    // expanded set into the pivot itself (the pre-fix behavior) would make every descendant look
-    // like a direct membership: turning hasAddChildTenants off would never shrink it back, and a
-    // tenant moved to another branch later would never be removed. See
+    // expanded set into the pivot itself would make every descendant look like a direct
+    // membership: turning hasAddChildTenants off would never shrink it back, and a tenant moved
+    // to another branch later would never be removed. See
     // iam-account-loader.adapter.ts, which reads `account.tenants` (the pivot) as the direct set
     // and `account.hasAddChildTenants` (the STORED flag, not any request's payload) to expand
     // from there — the same two inputs this handler must resolve against, and the reason both
@@ -225,6 +225,22 @@ export class IamUpdateAccountByIdHandler {
           translation: 'iam.error.insufficientTenantScope',
         });
       }
+    }
+
+    // A caller may grant hasAddChildTenants=true only if their OWN account already carries it (or
+    // holds SUDO) — see the identical guard on IamCreateAccountHandler for the full reasoning.
+    // Only an explicit `true` in the payload widens; turning it off (or leaving it untouched) is
+    // never a widening and stays unrestricted.
+    if (
+      payload.hasAddChildTenants === true &&
+      !callerPermissions.includes(IamPermissions.SUDO) &&
+      !currentAccount?.hasAddChildTenants
+    ) {
+      throw new ConflictException({
+        statusCode: 401,
+        message: 'Insufficient permissions to grant hasAddChildTenants on this account',
+        translation: 'iam.error.insufficientHasAddChildTenantsScope',
+      });
     }
     // #endregion
 

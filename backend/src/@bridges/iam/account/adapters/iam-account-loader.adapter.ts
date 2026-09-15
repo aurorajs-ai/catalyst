@@ -138,8 +138,15 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
 
         // Same reasoning as the permission block: this is change DETECTION, its result is
         // never written, so HR-PERSISTENCE-001 does not apply — Obj.diff stays correct here.
+        // Unlike dPermissions above, NEITHER side here has a stable order: `directTenantIds`
+        // comes from a relation load and `stored` from whatever order a previous save
+        // persisted. Obj.diff compares arrays index by index, so it must run against SORTED
+        // copies — comparing the raw arrays would report a change (and write) on every token
+        // issuance for a same-membership reorder.
         const stored = (account.dTenants ?? []) as string[];
-        const valueDiff = Obj.diff(recomputed, stored);
+        const sortedRecomputed = [...recomputed].sort();
+        const sortedStored = [...stored].sort();
+        const valueDiff = Obj.diff(sortedRecomputed, sortedStored);
         const hasChanges = recomputed.length !== stored.length || Object.keys(valueDiff).length > 0;
 
         if (hasChanges) {

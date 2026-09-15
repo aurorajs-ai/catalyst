@@ -44,22 +44,22 @@ export class IamUpdateTenantByIdHandler {
 
     // #region tenant-scope escalation guard
     // `dTenants` is the authorization boundary (see iam-account-loader.adapter.ts). Writing the
-    // tenant-account pivot or re-parenting a tenant from THIS side previously had no scope check —
-    // membership/hierarchy writes from the account side already had one (see
+    // tenant-account pivot or re-parenting a tenant from THIS side needs the same scope check
+    // membership/hierarchy writes from the account side already carry (see
     // iam-update-account-by-id.handler.ts). Mirrors that guard's shape.
     const callerPermissions = (currentAccount?.dPermissions as { all?: string[] })?.all ?? [];
     const callerTenants = (currentAccount?.dTenants as string[]) ?? [];
     const isSudo = callerPermissions.includes(IamPermissions.SUDO);
 
     // The account loader rebuilds `dTenants` from the LIVE hierarchy at every token issuance,
-    // expanding to every descendant of a held tenant when `hasAddChildTenants` is true
-    // (iam-account-loader.adapter.ts:117-137). Checking only "does the caller hold T" is not
-    // enough: a caller holding T but not T's child F could add a flagged account to T (or
-    // re-parent T under a held parent), and that account would gain F at its next login even
-    // though the caller never held F. Require the caller to hold T's ENTIRE subtree — resolved
-    // the same way the loader itself resolves it — not just T. Fetched lazily and cached: only
-    // paid for when a guarded field is actually present, and at most once per request even when
-    // both rules below fire.
+    // expanding to every descendant of a held tenant when `hasAddChildTenants` is true (see
+    // iam-account-loader.adapter.ts). Checking only "does the caller hold T" is not enough: a
+    // caller holding T but not T's child F could add a flagged account to T (or re-parent T under
+    // a held parent), and that account would gain F at its next login even though the caller
+    // never held F. Require the caller to hold T's ENTIRE subtree — resolved the same way the
+    // loader itself resolves it — not just T. Fetched lazily and cached: only paid for when a
+    // guarded field is actually present, and at most once per request even when both rules below
+    // fire.
     let tenantSubtreeIds: string[] | undefined;
     const resolveTenantSubtree = async (): Promise<string[]> => {
       if (!tenantSubtreeIds) {

@@ -3,6 +3,7 @@ import { IamPermissions } from '@app/iam/shared';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { IamFindTenantByIdService } from '../find/iam-find-tenant-by-id.service';
+import { IamGetTenantsService } from '../get/iam-get-tenants.service';
 import { IamCreateTenantHandler } from './iam-create-tenant.handler';
 import { IamCreateTenantService } from './iam-create-tenant.service';
 
@@ -31,11 +32,13 @@ describe('IamCreateTenantHandler — tenant-scope escalation guard', () => {
   let handler: IamCreateTenantHandler;
   let createService: { main: jest.Mock };
   let findByIdService: { main: jest.Mock };
+  let getTenantsService: { main: jest.Mock };
   let eventEmitter: { emit: jest.Mock };
 
   beforeEach(async () => {
     createService = { main: jest.fn().mockResolvedValue(undefined) };
     findByIdService = { main: jest.fn().mockResolvedValue(buildPayload()) };
+    getTenantsService = { main: jest.fn().mockResolvedValue([]) };
     eventEmitter = { emit: jest.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -44,6 +47,7 @@ describe('IamCreateTenantHandler — tenant-scope escalation guard', () => {
         { provide: EventEmitter2, useValue: eventEmitter },
         { provide: IamCreateTenantService, useValue: createService },
         { provide: IamFindTenantByIdService, useValue: findByIdService },
+        { provide: IamGetTenantsService, useValue: getTenantsService },
       ],
     }).compile();
 
@@ -91,6 +95,78 @@ describe('IamCreateTenantHandler — tenant-scope escalation guard', () => {
     const caller = buildCaller({ dTenants: [] });
 
     await expect(handler.main(payload, caller)).resolves.toBeDefined();
+    expect(createService.main).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('IamCreateTenantHandler — orphan-adoption integrity guard', () => {
+  let handler: IamCreateTenantHandler;
+  let createService: { main: jest.Mock };
+  let findByIdService: { main: jest.Mock };
+  let getTenantsService: { main: jest.Mock };
+  let eventEmitter: { emit: jest.Mock };
+
+  beforeEach(async () => {
+    createService = { main: jest.fn().mockResolvedValue(undefined) };
+    findByIdService = { main: jest.fn().mockResolvedValue(buildPayload()) };
+    getTenantsService = { main: jest.fn().mockResolvedValue([]) };
+    eventEmitter = { emit: jest.fn() };
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        IamCreateTenantHandler,
+        { provide: EventEmitter2, useValue: eventEmitter },
+        { provide: IamCreateTenantService, useValue: createService },
+        { provide: IamFindTenantByIdService, useValue: findByIdService },
+        { provide: IamGetTenantsService, useValue: getTenantsService },
+      ],
+    }).compile();
+
+    handler = module.get<IamCreateTenantHandler>(IamCreateTenantHandler);
+  });
+
+  it('rejects a tenant id already referenced as the parentId of an existing tenant', async () => {
+    const payload = buildPayload();
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: 'existing-child', parentId: TENANT_ID },
+    ]);
+
+    await expect(handler.main(payload, buildCaller())).rejects.toMatchObject({
+      response: { statusCode: 409, translation: 'iam.error.tenantIdReusedAsParent' },
+    });
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  it('runs the integrity check with no currentAccount at all', async () => {
+    const payload = buildPayload();
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: 'existing-child', parentId: TENANT_ID },
+    ]);
+
+    await expect(handler.main(payload, undefined)).rejects.toMatchObject({
+      response: { statusCode: 409, translation: 'iam.error.tenantIdReusedAsParent' },
+    });
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  it('runs the integrity check for a SUDO caller too', async () => {
+    const payload = buildPayload();
+    const caller = buildCaller({ dPermissions: { all: [IamPermissions.SUDO] } });
+    getTenantsService.main.mockResolvedValueOnce([
+      { id: 'existing-child', parentId: TENANT_ID },
+    ]);
+
+    await expect(handler.main(payload, caller)).rejects.toMatchObject({
+      response: { statusCode: 409, translation: 'iam.error.tenantIdReusedAsParent' },
+    });
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+
+  it('allows creating a tenant with a fresh id not referenced as any parentId', async () => {
+    const payload = buildPayload();
+    getTenantsService.main.mockResolvedValueOnce([]);
+
+    await expect(handler.main(payload, buildCaller())).resolves.toBeDefined();
     expect(createService.main).toHaveBeenCalledTimes(1);
   });
 });

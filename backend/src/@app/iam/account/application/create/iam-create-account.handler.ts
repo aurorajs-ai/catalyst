@@ -166,6 +166,24 @@ export class IamCreateAccountHandler {
         translation: 'iam.error.insufficientTenantScope',
       });
     }
+
+    // A caller may grant hasAddChildTenants=true only if their OWN account already carries it (or
+    // holds SUDO): the tenant guard above only checks the tenant IDS being assigned, never
+    // whether the CALLER's own scope also auto-expands to descendants. Without this, a caller
+    // whose flag is off could flip it on for an account over a tenant it holds — that account
+    // (and whoever controls its password) then gains every future child of that tenant, a scope
+    // the caller itself never held.
+    if (
+      payload.hasAddChildTenants &&
+      !callerPermissions.includes(IamPermissions.SUDO) &&
+      !currentAccount?.hasAddChildTenants
+    ) {
+      throw new ConflictException({
+        statusCode: 401,
+        message: 'Insufficient permissions to grant hasAddChildTenants on this account',
+        translation: 'iam.error.insufficientHasAddChildTenantsScope',
+      });
+    }
     // #endregion
 
     // #region create account
