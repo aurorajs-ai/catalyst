@@ -1,9 +1,10 @@
 ---
 id: T-86
 title: Hacer inmutable el registro de la ejecución de facturación
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-14 13:58'
+updated_date: '2026-09-15 17:30'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -15,7 +16,7 @@ references:
   - T-85
 priority: medium
 type: enhancement
-ordinal: 77000
+ordinal: 1000
 ---
 
 ## Description
