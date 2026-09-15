@@ -1,10 +1,10 @@
 ---
 id: T-101
 title: Hacer que la suite de aceptación termine sola en integración continua
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-15 22:19'
-updated_date: '2026-09-15 23:41'
+updated_date: '2026-09-15 23:43'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
