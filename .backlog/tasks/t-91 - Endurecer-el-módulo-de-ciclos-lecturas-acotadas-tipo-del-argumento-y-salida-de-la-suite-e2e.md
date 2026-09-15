@@ -3,10 +3,10 @@ id: T-91
 title: >-
   Endurecer el módulo de ciclos: lecturas acotadas, tipo del argumento y salida
   de la suite e2e
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-09-15 06:25'
-updated_date: '2026-09-15 21:58'
+updated_date: '2026-09-15 21:59'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -55,3 +55,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-15 21:59
+---
+Bloqueado: el "Test command:" declarado no pasa la allowlist (test command no permitido): "pnpm --filter aurora-back test -- biller && pnpm --filter aurora-back test:e2e -- biller". Se admite solo la convención del repo — pnpm [--filter <pkg> | --dir <ruta>] [run] <test | cli:test | test:*> [args…] — sin metacaracteres de shell. Corrige la línea y vuelve a encolar.
+---
+<!-- COMMENTS:END -->

@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-15 10:40'
-updated_date: '2026-09-15 20:07'
+updated_date: '2026-09-15 22:00'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -18,7 +18,7 @@ references:
   - T-89
 priority: medium
 type: chore
-ordinal: 83500
+ordinal: 42000
 ---
 
 ## Description
