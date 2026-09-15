@@ -473,7 +473,7 @@ The section SHALL warn explicitly that decorating a SERVICE with `@ApplySchema` 
 turn every internal cascade into a `400`, and SHALL make clear that neither flag masks the value
 (that is `secret` / `password`) and that neither introduces payload whitelisting.
 
-#### Scenario: Onboarding developer finds the readonly contract in docs
+#### Scenario: Onboarding developer finds the readOnly contract in docs
 
 - **WHEN** a developer opens `TYPE-HANDLERS.md` looking for what `readOnly` does in a `FieldSchema`
 - **THEN** they find the dedicated section with the entry shape, the error it produces, and the two
