@@ -57,7 +57,7 @@
       "path": "backend/src/@app/iam/user/application/paginate/iam-paginate-users.service.ts"
     },
     {
-      "integrity": "sha1:e35d73f30bbb4b2ddb864a5e867d4d617fd34f14",
+      "integrity": "sha1:302364979e583e32af1b3094ad4cb6c0d1926183",
       "path": "backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts"
     },
     {
@@ -65,7 +65,7 @@
       "path": "backend/src/@app/iam/user/application/update/iam-update-user-by-id.service.ts"
     },
     {
-      "integrity": "sha1:f7932bff4face1a24c2069635742265960375dd2",
+      "integrity": "sha1:11a2f881dc7f3455e47323d035d2977da786bbff",
       "path": "backend/src/@app/iam/user/application/update/iam-update-users.handler.ts"
     },
     {

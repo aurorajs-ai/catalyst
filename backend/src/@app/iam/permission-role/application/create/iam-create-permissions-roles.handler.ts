@@ -17,7 +17,7 @@ export class IamCreatePermissionsRolesHandler {
   ) {}
 
   @EmitEvent('iam.permissionRole.created', { returnInputPayload: true })
-  @ApplySchema(IamPermissionRoleFieldSchema)
+  @ApplySchema({ schema: IamPermissionRoleFieldSchema, operation: 'create' })
   async main(payload: IamCreatePermissionRoleInput[], handlerMeta?: HandlerMeta): Promise<boolean> {
     await this.createService.main(payload, handlerMeta);
 

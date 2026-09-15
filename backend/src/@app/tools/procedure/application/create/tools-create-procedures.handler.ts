@@ -17,7 +17,7 @@ export class ToolsCreateProceduresHandler {
   ) {}
 
   @EmitEvent('tools.procedure.created', { returnInputPayload: true })
-  @ApplySchema(ToolsProcedureFieldSchema)
+  @ApplySchema({ schema: ToolsProcedureFieldSchema, operation: 'create' })
   async main(payload: ToolsCreateProcedureInput[], handlerMeta?: HandlerMeta): Promise<boolean> {
     await this.createService.main(payload, handlerMeta);
 

@@ -19,7 +19,7 @@ export class SapIntegrationUpdateSapSyncErrorsHandler {
   ) {}
 
   @EmitEvent('sapIntegration.sapSyncError.updated')
-  @ApplySchema(SapIntegrationSapSyncErrorFieldSchema)
+  @ApplySchema({ schema: SapIntegrationSapSyncErrorFieldSchema, operation: 'update' })
   async main(
     payload: SapIntegrationUpdateSapSyncErrorsInput,
     queryStatement?: QueryStatement,

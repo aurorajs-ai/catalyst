@@ -19,7 +19,7 @@ export class BillerCreateBillingRunsHandler {
   ) {}
 
   @EmitEvent('biller.billingRun.created', { returnInputPayload: true })
-  @ApplySchema(BillerBillingRunFieldSchema)
+  @ApplySchema({ schema: BillerBillingRunFieldSchema, operation: 'create' })
   async main(payload: BillerCreateBillingRunInput[], handlerMeta?: HandlerMeta): Promise<boolean> {
     // Same invariant as the single-create path (existence only, never isActive), batched: every
     // DISTINCT billing cycle the payload references is checked in ONE call rather than one per row.

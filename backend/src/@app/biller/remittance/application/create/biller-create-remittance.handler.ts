@@ -19,7 +19,7 @@ export class BillerCreateRemittanceHandler {
   ) {}
 
   @EmitEvent('biller.remittance.created')
-  @ApplySchema(BillerRemittanceFieldSchema)
+  @ApplySchema({ schema: BillerRemittanceFieldSchema, operation: 'create' })
   async main(
     payload: BillerCreateRemittanceInput,
     handlerMeta?: HandlerMeta,

@@ -5,7 +5,7 @@
       "path": "backend/src/@app/biller/biller.seed.ts"
     },
     {
-      "integrity": "sha1:229b114cb274a23de7d8e5910aa95815f07c6129",
+      "integrity": "sha1:aed93e924886f292e92648f245d962b57a5172e0",
       "path": "backend/src/@app/biller/device/application/create/biller-create-device.handler.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "backend/src/@app/biller/device/application/create/biller-create-device.service.ts"
     },
     {
-      "integrity": "sha1:b323791e86bc168b26ba5f02714544452132a4b3",
+      "integrity": "sha1:a12d1dbde1f6f64d8614c8425d19d48e12a0fc65",
       "path": "backend/src/@app/biller/device/application/create/biller-create-devices.handler.ts"
     },
     {
@@ -69,7 +69,7 @@
       "path": "backend/src/@app/biller/device/application/paginate/biller-paginate-devices.service.ts"
     },
     {
-      "integrity": "sha1:05ab80e124628d8cb67890c7a9d80a4353d1ed12",
+      "integrity": "sha1:0b83fc4a282235e1600091cdf5577ccf2753c79c",
       "path": "backend/src/@app/biller/device/application/update/biller-update-device-by-id.handler.ts"
     },
     {
@@ -77,7 +77,7 @@
       "path": "backend/src/@app/biller/device/application/update/biller-update-device-by-id.service.ts"
     },
     {
-      "integrity": "sha1:65003a1784633035ffd62e727ca96c3f124f3a34",
+      "integrity": "sha1:029f66394210d5a0d1b9a6964ecf48e229166832",
       "path": "backend/src/@app/biller/device/application/update/biller-update-devices.handler.ts"
     },
     {

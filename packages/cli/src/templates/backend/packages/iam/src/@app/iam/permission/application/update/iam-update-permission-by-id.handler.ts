@@ -19,7 +19,7 @@ export class IamUpdatePermissionByIdHandler {
   ) {}
 
   @EmitEvent('iam.permission.updated')
-  @ApplySchema(IamPermissionFieldSchema)
+  @ApplySchema({ schema: IamPermissionFieldSchema, operation: 'update' })
   async main(
     payload: IamUpdatePermissionByIdInput,
     constraint?: QueryStatement,

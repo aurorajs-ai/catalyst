@@ -84,10 +84,10 @@ export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProv
     const secret = generateApplicationSecret();
 
     // Step 1 — Create OAuthApplication (code = public client_id).
-    // The handler carries @ApplySchema(OAuthApplicationFieldSchema) which bcrypt-hashes
-    // `secret` via the password type handler before persisting. The plaintext is returned
-    // in the credential bundle (see `return` below) and is NEVER re-readable from the stored
-    // hash. BR-HUB-APP-003: one-time plaintext delivery reinforced.
+    // The handler carries @ApplySchema({ schema: OAuthApplicationFieldSchema, operation: 'create' })
+    // which bcrypt-hashes `secret` via the password type handler before persisting. The
+    // plaintext is returned in the credential bundle (see `return` below) and is NEVER
+    // re-readable from the stored hash. BR-HUB-APP-003: one-time plaintext delivery reinforced.
     await this.createApplicationHandler.main(
       {
         id: input.applicationId,

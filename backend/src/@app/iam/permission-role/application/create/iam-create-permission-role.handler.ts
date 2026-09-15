@@ -19,7 +19,7 @@ export class IamCreatePermissionRoleHandler {
   ) {}
 
   @EmitEvent('iam.permissionRole.created')
-  @ApplySchema(IamPermissionRoleFieldSchema)
+  @ApplySchema({ schema: IamPermissionRoleFieldSchema, operation: 'create' })
   async main(
     payload: IamCreatePermissionRoleInput,
     handlerMeta?: HandlerMeta,

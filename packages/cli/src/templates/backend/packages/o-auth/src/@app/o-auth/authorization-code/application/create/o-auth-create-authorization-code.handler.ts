@@ -19,7 +19,7 @@ export class OAuthCreateAuthorizationCodeHandler {
   ) {}
 
   @EmitEvent('oAuth.authorizationCode.created')
-  @ApplySchema(OAuthAuthorizationCodeFieldSchema)
+  @ApplySchema({ schema: OAuthAuthorizationCodeFieldSchema, operation: 'create' })
   async main(
     payload: OAuthCreateAuthorizationCodeInput,
     handlerMeta?: HandlerMeta,

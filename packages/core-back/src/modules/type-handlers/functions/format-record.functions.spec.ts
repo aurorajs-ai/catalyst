@@ -280,7 +280,7 @@ describe('formatRecord', () => {
           type: 'enum',
           nullable: false,
           enumOptions: ['PENDING', 'DONE'],
-          readonly: true,
+          readOnly: true,
         },
       ];
 

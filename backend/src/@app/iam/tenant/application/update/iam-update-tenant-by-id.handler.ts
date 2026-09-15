@@ -19,7 +19,7 @@ export class IamUpdateTenantByIdHandler {
   ) {}
 
   @EmitEvent('iam.tenant.updated')
-  @ApplySchema(IamTenantFieldSchema)
+  @ApplySchema({ schema: IamTenantFieldSchema, operation: 'update' })
   async main(
     payload: IamUpdateTenantByIdInput,
     constraint?: QueryStatement,

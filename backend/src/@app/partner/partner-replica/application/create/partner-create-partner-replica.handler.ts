@@ -19,7 +19,7 @@ export class PartnerCreatePartnerReplicaHandler {
   ) {}
 
   @EmitEvent('partner.partnerReplica.created')
-  @ApplySchema(PartnerPartnerReplicaFieldSchema)
+  @ApplySchema({ schema: PartnerPartnerReplicaFieldSchema, operation: 'create' })
   async main(
     payload: PartnerCreatePartnerReplicaInput,
     handlerMeta?: HandlerMeta,

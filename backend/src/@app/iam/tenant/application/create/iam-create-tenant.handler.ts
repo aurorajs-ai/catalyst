@@ -19,7 +19,7 @@ export class IamCreateTenantHandler {
   ) {}
 
   @EmitEvent('iam.tenant.created')
-  @ApplySchema(IamTenantFieldSchema)
+  @ApplySchema({ schema: IamTenantFieldSchema, operation: 'create' })
   async main(payload: IamCreateTenantInput, handlerMeta?: HandlerMeta): Promise<IamTenant> {
     await this.createService.main(payload, handlerMeta);
 

@@ -22,7 +22,7 @@ export class SapIntegrationUpdateSapSyncStateByIdHandler {
   ) {}
 
   @EmitEvent('sapIntegration.sapSyncState.updated')
-  @ApplySchema(SapIntegrationSapSyncStateFieldSchema)
+  @ApplySchema({ schema: SapIntegrationSapSyncStateFieldSchema, operation: 'update' })
   async main(
     payload: SapIntegrationUpdateSapSyncStateByIdInput,
     constraint?: QueryStatement,

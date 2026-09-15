@@ -17,7 +17,7 @@ export class IamCreateTenantsAccountsHandler {
   ) {}
 
   @EmitEvent('iam.tenantAccount.created', { returnInputPayload: true })
-  @ApplySchema(IamTenantAccountFieldSchema)
+  @ApplySchema({ schema: IamTenantAccountFieldSchema, operation: 'create' })
   async main(payload: IamCreateTenantAccountInput[], handlerMeta?: HandlerMeta): Promise<boolean> {
     await this.createService.main(payload, handlerMeta);
 

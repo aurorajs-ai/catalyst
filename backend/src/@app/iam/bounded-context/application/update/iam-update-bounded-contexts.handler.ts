@@ -19,7 +19,7 @@ export class IamUpdateBoundedContextsHandler {
   ) {}
 
   @EmitEvent('iam.boundedContext.updated')
-  @ApplySchema(IamBoundedContextFieldSchema)
+  @ApplySchema({ schema: IamBoundedContextFieldSchema, operation: 'update' })
   async main(
     payload: IamUpdateBoundedContextsInput,
     queryStatement?: QueryStatement,
