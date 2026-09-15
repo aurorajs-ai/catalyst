@@ -19,7 +19,7 @@ export class SapIntegrationCreateSapEventLogHandler {
   ) {}
 
   @EmitEvent('sapIntegration.sapEventLog.created')
-  @ApplySchema(SapIntegrationSapEventLogFieldSchema)
+  @ApplySchema({ schema: SapIntegrationSapEventLogFieldSchema, operation: 'create' })
   async main(
     payload: SapIntegrationCreateSapEventLogInput,
     handlerMeta?: HandlerMeta,

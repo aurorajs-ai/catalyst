@@ -17,7 +17,10 @@ export class ProductionPlanningCreateProductionOrderPositionsHandler {
   ) {}
 
   @EmitEvent('productionPlanning.productionOrderPosition.created', { returnInputPayload: true })
-  @ApplySchema(ProductionPlanningProductionOrderPositionFieldSchema)
+  @ApplySchema({
+    schema: ProductionPlanningProductionOrderPositionFieldSchema,
+    operation: 'create',
+  })
   async main(
     payload: ProductionPlanningCreateProductionOrderPositionInput[],
     handlerMeta?: HandlerMeta,

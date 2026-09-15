@@ -17,7 +17,7 @@ export class IamCreateBoundedContextsHandler {
   ) {}
 
   @EmitEvent('iam.boundedContext.created', { returnInputPayload: true })
-  @ApplySchema(IamBoundedContextFieldSchema)
+  @ApplySchema({ schema: IamBoundedContextFieldSchema, operation: 'create' })
   async main(payload: IamCreateBoundedContextInput[], handlerMeta?: HandlerMeta): Promise<boolean> {
     await this.createService.main(payload, handlerMeta);
 

@@ -299,7 +299,7 @@ it handles edge cases (empty arrays, non-array inputs) consistently.
 
 ## Anti-patterns
 
-1. **Writing a pipe for field-level validation.** → Use `@ApplySchema(FieldSchema)` from
+1. **Writing a pipe for field-level validation.** → Use `@ApplySchema({ schema, operation })` from
    `catalyst-field-schema`. The schema's `maxLength`, `nullable`, `enumOptions`, and `rules` already
    enforce what a pipe would re-implement. A pipe duplicates the check and drifts from the
    declarative contract.

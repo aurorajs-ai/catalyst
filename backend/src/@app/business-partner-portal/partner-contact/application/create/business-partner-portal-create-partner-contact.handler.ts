@@ -56,7 +56,7 @@ export class BusinessPartnerPortalCreatePartnerContactHandler {
   ) {}
 
   @EmitEvent('businessPartnerPortal.partnerContact.created')
-  @ApplySchema(BusinessPartnerPortalPartnerContactFieldSchema)
+  @ApplySchema({ schema: BusinessPartnerPortalPartnerContactFieldSchema, operation: 'create' })
   async main(
     payload: BusinessPartnerPortalCreatePartnerContactInput,
     handlerMeta?: HandlerMeta & { currentAccount?: IamAccount },

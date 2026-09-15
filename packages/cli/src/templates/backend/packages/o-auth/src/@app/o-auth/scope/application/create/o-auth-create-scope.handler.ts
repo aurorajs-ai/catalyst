@@ -19,7 +19,7 @@ export class OAuthCreateScopeHandler {
   ) {}
 
   @EmitEvent('oAuth.scope.created')
-  @ApplySchema(OAuthScopeFieldSchema)
+  @ApplySchema({ schema: OAuthScopeFieldSchema, operation: 'create' })
   async main(payload: OAuthCreateScopeInput, handlerMeta?: HandlerMeta): Promise<OAuthScope> {
     await this.createService.main(payload, handlerMeta);
 

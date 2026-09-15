@@ -5,7 +5,7 @@
       "path": "backend/src/@app/dashboard/dashboard.seed.ts"
     },
     {
-      "integrity": "sha1:0a2fcf5391a68ab37fff81559e90a544bd4440a1",
+      "integrity": "sha1:33b596029323cdd74691ab26dd0db87907298f6b",
       "path": "backend/src/@app/dashboard/layout-item/application/create/dashboard-create-layout-item.handler.ts"
     },
     {

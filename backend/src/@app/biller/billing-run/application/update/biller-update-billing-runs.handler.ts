@@ -19,7 +19,7 @@ export class BillerUpdateBillingRunsHandler {
   ) {}
 
   @EmitEvent('biller.billingRun.updated')
-  @ApplySchema(BillerBillingRunFieldSchema)
+  @ApplySchema({ schema: BillerBillingRunFieldSchema, operation: 'update' })
   async main(
     payload: BillerUpdateBillingRunsInput,
     queryStatement?: QueryStatement,

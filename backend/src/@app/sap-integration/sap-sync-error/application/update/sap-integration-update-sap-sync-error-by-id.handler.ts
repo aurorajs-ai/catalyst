@@ -22,7 +22,7 @@ export class SapIntegrationUpdateSapSyncErrorByIdHandler {
   ) {}
 
   @EmitEvent('sapIntegration.sapSyncError.updated')
-  @ApplySchema(SapIntegrationSapSyncErrorFieldSchema)
+  @ApplySchema({ schema: SapIntegrationSapSyncErrorFieldSchema, operation: 'update' })
   async main(
     payload: SapIntegrationUpdateSapSyncErrorByIdInput,
     constraint?: QueryStatement,

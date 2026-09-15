@@ -19,7 +19,7 @@ export class ProductionPlanningCreateIssueTypeHandler {
   ) {}
 
   @EmitEvent('productionPlanning.issueType.created')
-  @ApplySchema(ProductionPlanningIssueTypeFieldSchema)
+  @ApplySchema({ schema: ProductionPlanningIssueTypeFieldSchema, operation: 'create' })
   async main(
     payload: ProductionPlanningCreateIssueTypeInput,
     handlerMeta?: HandlerMeta,

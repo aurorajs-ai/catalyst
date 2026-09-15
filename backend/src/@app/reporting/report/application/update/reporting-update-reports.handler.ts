@@ -19,7 +19,7 @@ export class ReportingUpdateReportsHandler {
   ) {}
 
   @EmitEvent('reporting.report.updated')
-  @ApplySchema(ReportingReportFieldSchema)
+  @ApplySchema({ schema: ReportingReportFieldSchema, operation: 'update' })
   async main(
     payload: ReportingUpdateReportsInput,
     queryStatement?: QueryStatement,

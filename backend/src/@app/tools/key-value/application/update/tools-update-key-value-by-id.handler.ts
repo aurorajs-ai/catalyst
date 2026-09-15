@@ -22,7 +22,7 @@ export class ToolsUpdateKeyValueByIdHandler {
   ) {}
 
   @EmitEvent('tools.keyValue.updated')
-  @ApplySchema(ToolsKeyValueFieldSchema)
+  @ApplySchema({ schema: ToolsKeyValueFieldSchema, operation: 'update' })
   async main(
     payload: ToolsUpdateKeyValueByIdInput,
     constraint?: QueryStatement,

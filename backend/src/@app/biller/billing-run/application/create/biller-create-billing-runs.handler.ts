@@ -17,7 +17,7 @@ export class BillerCreateBillingRunsHandler {
   ) {}
 
   @EmitEvent('biller.billingRun.created', { returnInputPayload: true })
-  @ApplySchema(BillerBillingRunFieldSchema)
+  @ApplySchema({ schema: BillerBillingRunFieldSchema, operation: 'create' })
   async main(payload: BillerCreateBillingRunInput[], handlerMeta?: HandlerMeta): Promise<boolean> {
     await this.createService.main(payload, handlerMeta);
 

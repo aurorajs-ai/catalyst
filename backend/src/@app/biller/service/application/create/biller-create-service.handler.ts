@@ -19,7 +19,7 @@ export class BillerCreateServiceHandler {
   ) {}
 
   @EmitEvent('biller.service.created')
-  @ApplySchema(BillerServiceFieldSchema)
+  @ApplySchema({ schema: BillerServiceFieldSchema, operation: 'create' })
   async main(payload: BillerCreateServiceInput, handlerMeta?: HandlerMeta): Promise<BillerService> {
     await this.createService.main(payload, handlerMeta);
 

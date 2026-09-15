@@ -19,7 +19,7 @@ export class ToolsUpdateCustomFieldEntityByIdHandler {
   ) {}
 
   @EmitEvent('tools.customFieldEntity.updated')
-  @ApplySchema(ToolsCustomFieldEntityFieldSchema)
+  @ApplySchema({ schema: ToolsCustomFieldEntityFieldSchema, operation: 'update' })
   async main(
     payload: ToolsUpdateCustomFieldEntityByIdInput,
     constraint?: QueryStatement,

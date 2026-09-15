@@ -23,7 +23,7 @@ export class SapIntegrationUpsertSapSyncStateHandler {
   ) {}
 
   @EmitEvent('sapIntegration.sapSyncState.upserted')
-  @ApplySchema(SapIntegrationSapSyncStateFieldSchema)
+  @ApplySchema({ schema: SapIntegrationSapSyncStateFieldSchema, operation: 'update' })
   async main(
     payload: SapIntegrationUpdateSapSyncStateByIdInput,
     handlerMeta?: HandlerMeta,

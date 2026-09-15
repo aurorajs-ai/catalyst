@@ -19,7 +19,7 @@ export class CommonUpdateCountriesHandler {
   ) {}
 
   @EmitEvent('common.country.updated')
-  @ApplySchema(CommonCountryFieldSchema)
+  @ApplySchema({ schema: CommonCountryFieldSchema, operation: 'update' })
   async main(
     payload: CommonUpdateCountriesInput,
     queryStatement?: QueryStatement,

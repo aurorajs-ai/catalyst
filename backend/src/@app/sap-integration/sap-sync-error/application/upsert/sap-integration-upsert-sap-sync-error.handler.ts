@@ -23,7 +23,7 @@ export class SapIntegrationUpsertSapSyncErrorHandler {
   ) {}
 
   @EmitEvent('sapIntegration.sapSyncError.upserted')
-  @ApplySchema(SapIntegrationSapSyncErrorFieldSchema)
+  @ApplySchema({ schema: SapIntegrationSapSyncErrorFieldSchema, operation: 'update' })
   async main(
     payload: SapIntegrationUpdateSapSyncErrorByIdInput,
     handlerMeta?: HandlerMeta,

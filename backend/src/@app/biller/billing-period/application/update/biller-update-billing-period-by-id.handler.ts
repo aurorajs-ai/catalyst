@@ -19,7 +19,7 @@ export class BillerUpdateBillingPeriodByIdHandler {
   ) {}
 
   @EmitEvent('biller.billingPeriod.updated')
-  @ApplySchema(BillerBillingPeriodFieldSchema)
+  @ApplySchema({ schema: BillerBillingPeriodFieldSchema, operation: 'update' })
   async main(
     payload: BillerUpdateBillingPeriodByIdInput,
     constraint?: QueryStatement,

@@ -5,7 +5,7 @@
       "path": "backend/src/@app/o-auth/o-auth.seed.ts"
     },
     {
-      "integrity": "sha1:cdcd7d21773bc2fcefc22b710c8b7209dc17f62c",
+      "integrity": "sha1:33b93dc77b295b0d68f7dcccaece7bfd0e74ef9e",
       "path": "backend/src/@app/o-auth/application/application/create/o-auth-create-application.handler.ts"
     },
     {
@@ -53,7 +53,7 @@
       "path": "backend/src/@app/o-auth/application/application/paginate/o-auth-paginate-applications.service.ts"
     },
     {
-      "integrity": "sha1:96575e2e7cb076eadddd7724d04465017f6fed63",
+      "integrity": "sha1:d3eb0f5bf240d26756732b57257c2481d5c5ca33",
       "path": "backend/src/@app/o-auth/application/application/update/o-auth-update-application-by-id.handler.ts"
     },
     {
@@ -81,7 +81,7 @@
       "path": "backend/src/@app/o-auth/application/infrastructure/drizzle/o-auth-drizzle-application.schema.ts"
     },
     {
-      "integrity": "sha1:e5ccc69b08dd2a7652238725bf8e6adf2b215144",
+      "integrity": "sha1:1f97db0fe10ab1118b6271ea8bb2315ad924956c",
       "path": "backend/src/@app/o-auth/application-client/application/create/o-auth-create-application-client.handler.ts"
     },
     {
@@ -89,7 +89,7 @@
       "path": "backend/src/@app/o-auth/application-client/application/create/o-auth-create-application-client.service.ts"
     },
     {
-      "integrity": "sha1:8c9839190c5cccf53f70fc9c1faa1cc92feefe92",
+      "integrity": "sha1:1b91065b4cdaa99e79fc081fccd3b8048ffb13f2",
       "path": "backend/src/@app/o-auth/application-client/application/create/o-auth-create-applications-clients.handler.ts"
     },
     {
@@ -145,7 +145,7 @@
       "path": "backend/src/@app/o-auth/application-client/application/paginate/o-auth-paginate-applications-clients.service.ts"
     },
     {
-      "integrity": "sha1:58b0020bb20c9e8b9e3717c7f23616de948830b8",
+      "integrity": "sha1:dac7484bba05336492f92bf76373ab15d6f12bea",
       "path": "backend/src/@app/o-auth/application-client/application/update/o-auth-update-application-client-by-id.handler.ts"
     },
     {
