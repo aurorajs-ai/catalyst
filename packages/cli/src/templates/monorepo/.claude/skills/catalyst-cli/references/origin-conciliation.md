@@ -234,37 +234,53 @@ hand-merge.
 
 ---
 
-## A regeneration reaches TWO trees — the CLI scaffold mirror
+## Never run the packager while `.origin` files are pending
 
 `packages/cli/src/templates/backend/**` is a generated **mirror** of `backend/`, produced by
 `node scripts/packager/publish.mjs` and guarded by the CI gate *Check mirror <-> source drift*. It
-carries the same module layout, so any module you regenerate almost certainly exists there too.
+carries the same module layout, so any module you regenerate exists there too.
 
-**`catalyst generate` writes into that mirror as well.** Measured 2026-09-15 on T-82: a single
+**The packager copies `backend/` wholesale, untracked files included — so it copies pending
+`.origin` files straight into the mirror.** Regenerating does not do this; the packager does.
+Measured 2026-09-15 on T-82, as a controlled experiment on a tree carrying 26 pending `.origin`:
+
+| Step | Changes under `packages/cli/src/templates/` |
+|---|---|
+| after `generate back module --name=iam/account --force` | **0** |
+| after `node scripts/packager/publish.mjs` | **29** — the same 26 `.origin`, plus 3 silent rewrites |
+
+So a reconciliation that is merely half-finished stays local and recoverable. Run the packager on
+top of it and the same mess exists twice, in a tree nobody thinks to look at, and it reaches the
+commit.
+
+**The rule is an ordering rule.** Reconcile first, mirror last:
 
 ```
-node packages/cli/bin/run.js generate back module --name=iam/account --force
+regenerate → reconcile every .origin → delete them → THEN run the packager
 ```
 
-with no packager run anywhere in the session, produced 24 `.origin` files under
-`backend/src/@api|@app/iam/account/` **and** 24 byte-identical ones under
-`packages/cli/src/templates/backend/packages/iam/src/...`, plus the same three silent rewrites
-(`iam-account.dto.ts`, `iam-update-accounts.dto.ts`, `iam.seed.ts`). The session reconciled the
-first 24, never looked at the second 24, and they reached a commit.
+The packager belongs at the very end of a change, just before the pull request, where it is a
+required pre-push step for any diff touching `backend/`. It is never a step inside a
+reconciliation.
 
-**Enumerate before you reconcile.** Never work from the list of files you expect:
+**If the mirror is already dirty**, do not reconcile those copies — they are build output, and the
+next packager run overwrites them. Restore the whole path and let the final packager run reproduce
+it:
 
 ```
-git status --short | grep '\.origin'      # every pending .origin, BOTH trees
+git checkout -- packages/cli/src/templates/
+git clean -fdq -- packages/cli/src/templates/
+```
+
+**Enumerate before you reconcile**, and never work from the list of files you expect:
+
+```
+git status --short | grep '\.origin'      # every pending .origin
 git status --short | grep -v '\.origin'   # the silent rewrites: DTOs, seeds, locks
 ```
 
-**Do not reconcile the mirror copies — restore them.** The mirror is build output, not source, so
-hand-editing it is pointless: the next packager run overwrites it. Restore every scaffold path the
-generation touched back to `HEAD`, reconcile only the real tree under `backend/`, and let
-`node scripts/packager/publish.mjs` reproduce the mirror at the end of the change. That packager run
-is a required pre-push step for any diff touching `backend/`, so it costs nothing extra — and
-skipping it leaves the mirror desynchronized, which the CI gate fails on.
+That second line matters: some files are rewritten with NO `.origin` beside them — in the measured
+run, two DTOs and the bounded context's `seed.ts`. A `.origin`-only sweep misses them.
 
 If your lane forbids `git checkout` (the frontier lane does), restore each file by reading it with
 `git show HEAD:<path>` and rewriting it with `Write`.
