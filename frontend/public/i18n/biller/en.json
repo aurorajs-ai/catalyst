@@ -335,13 +335,13 @@
     "Status.SENT": "Sent"
   },
   "billing-cycle": {
-    "RowId": "RowId",
+    "RowId": "Row ID",
     "Code": "Code",
     "Name": "Name",
-    "IsActive": "IsActive",
-    "Title": "BillingCycles",
-    "BillingCycle": "BillingCycle",
-    "BillingCycleDetails": "BillingCycle details",
+    "IsActive": "Active",
+    "Title": "Billing Cycles",
+    "BillingCycle": "Billing Cycle",
+    "BillingCycleDetails": "Billing Cycle details",
     "BillingCycleDetailsDescription": "Fill in the billing cycle information.",
     "NoBillingCyclesFound": "No billing cycles found."
   }

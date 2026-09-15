@@ -172,6 +172,20 @@ This implements CN-8 and CA-14 and CA-20 of the product definition.
 - **THEN** the charge records that run alongside the moment it was billed, so cancelling resolves
   what to revert by that reference and never by a date window
 
+#### Scenario: A charge billed before the reference existed still returns to pending
+
+- **WHEN** a run is cancelled and some of the charges it billed carry no run reference, because they
+  were billed before the column existed
+- **THEN** those charges return to pending through the customer and period scope the model used
+  before the reference existed, so no charge is left billed with no way back
+
+#### Scenario: The historical scope never reaches a charge another run billed
+
+- **WHEN** the cancelled run's own charges are resolved by customer and period because they carry no
+  reference
+- **THEN** a charge of the same customer and period that DOES carry a reference to another run is
+  left untouched, because a charge that names its run is resolved by that name alone
+
 #### Scenario: Deletion is all or nothing
 
 - **WHEN** the deletion of a billing fails part way through

@@ -32,7 +32,7 @@
     "CustomerDetails": "Detalles del cliente",
     "CustomerDetailsDescription": "Completa la información del cliente.",
     "NoCustomersFound": "No se encontraron clientes.",
-    "BillingCycleId": "BillingCycleId"
+    "BillingCycleId": "Ciclo de facturación"
   },
   "tariff": {
     "RowId": "ID de fila",
