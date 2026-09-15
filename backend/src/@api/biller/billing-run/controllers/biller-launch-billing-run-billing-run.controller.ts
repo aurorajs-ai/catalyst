@@ -6,12 +6,16 @@
  *   - Payload narrowed to { period, cycle } — this is not an update-by-id operation.
  *   - @CurrentAccount() supplies launchedByAccountId — IDOR-safe, never client-supplied.
  *   - @Auth('biller.billingRun.launch') — a distinct permission per control-plane endpoint.
+ *   - `ParseUUIDPipe` on `cycle` rejects a missing or malformed cycle id with 400 before it
+ *     reaches `handler.main()`. Without it, a malformed value flowed straight into the launch
+ *     handler's cycle lookup, which queries Postgres with `WHERE id = '<value>'` on a `uuid`
+ *     column — an invalid literal is a raw DB conversion error (500), not a client-input error.
  */
 import { IamAccount } from '@api/graphql';
 import { BillerLaunchBillingRunBillingRunHandler } from '@app/biller/billing-run';
 import { Auth } from '@aurora/decorators';
 import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, ParseUUIDPipe, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('[biller] billing-run')
@@ -26,13 +30,14 @@ export class BillerLaunchBillingRunBillingRunController {
     description: 'The operation has been successfully executed.',
   })
   async main(
-    @Body() payload: { period: string; cycle: string },
+    @Body('period') period: string,
+    @Body('cycle', ParseUUIDPipe) cycle: string,
     @CurrentAccount() account: IamAccount,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ) {
     return await this.handler.main(
-      { period: payload.period, cycle: payload.cycle, launchedByAccountId: account.id },
+      { period, cycle, launchedByAccountId: account.id },
       { timezone, repositoryOptions: { auditing } },
     );
   }

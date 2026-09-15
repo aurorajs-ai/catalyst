@@ -8,8 +8,8 @@ import { BillerFindBillingCycleByIdService } from '@app/biller/billing-cycle/app
 import { BillerBillingCycleFieldSchema } from '@app/biller/billing-cycle/domain';
 // Deep leaf imports (NOT the aggregate barrels): cross-aggregate barrel imports between
 // handlers close a circular require, leaving the class undefined at decoration time.
-import { BillerGetCustomersService } from '@app/biller/customer/application/get/biller-get-customers.service';
 import { BillerGetBillingRunsService } from '@app/biller/billing-run/application/get/biller-get-billing-runs.service';
+import { BillerGetCustomersService } from '@app/biller/customer/application/get/biller-get-customers.service';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -41,14 +41,30 @@ export class BillerDeleteBillingCycleByIdHandler {
     // delete here would leave a customer or a billing run pointing at a cycle row that no
     // longer exists — exactly what "every customer belongs to exactly one cycle" and "every
     // run reports what it billed" forbid.
+    //
+    // `limit: 1` turns this into an EXISTENCE probe, not a population read: on a cycle with a
+    // couple hundred thousand customers, fetching them all just to test `.length > 0` would
+    // materialize the whole set in memory for a single yes/no answer. Safe to bound here — this
+    // internal query is never merged with the caller's own `constraint` (unlike `findByIdService`
+    // and `deleteByIdService` above), so there is no channel for a client to smuggle a wider
+    // window into it. The trade-off: the old message reported the exact number of referencing
+    // rows, which this probe can no longer see past the first match — the message below states
+    // WHICH kind of reference exists, not how many.
     const [referencingCustomers, referencingBillingRuns] = await Promise.all([
-      this.getCustomersService.main({ where: { billingCycleId: { eq: id } } }),
-      this.getBillingRunsService.main({ where: { billingCycleId: { eq: id } } }),
+      this.getCustomersService.main({ where: { billingCycleId: { eq: id } }, limit: 1 }),
+      this.getBillingRunsService.main({ where: { billingCycleId: { eq: id } }, limit: 1 }),
     ]);
+    const hasReferencingCustomer = referencingCustomers.length > 0;
+    const hasReferencingBillingRun = referencingBillingRuns.length > 0;
 
-    if (referencingCustomers.length > 0 || referencingBillingRuns.length > 0) {
+    if (hasReferencingCustomer || hasReferencingBillingRun) {
+      const referenceKinds = [
+        hasReferencingCustomer ? 'at least one customer' : null,
+        hasReferencingBillingRun ? 'at least one billing run' : null,
+      ].filter((kind): kind is string => kind !== null);
+
       throw new ConflictException(
-        `BillerBillingCycle with id: ${id}, cannot be deleted because ${referencingCustomers.length} customer(s) and ${referencingBillingRuns.length} billing run(s) still reference it`,
+        `BillerBillingCycle with id: ${id}, cannot be deleted because it is still referenced by ${referenceKinds.join(' and ')}`,
       );
     }
 
