@@ -422,7 +422,7 @@ export class BusinessPartnerPortalIamProvisioningService {
       // IDENTITY field is actually present — an update that only touches
       // isActive/isPrincipal/notes (no firstName/lastName/email/password)
       // would otherwise issue an empty IamAccount update and emit a spurious
-      // `iam.account.updated` (which triggers the account cache invalidator).
+      // `iam.account.updated` event with no listener consuming it.
       const hasNonEmptyPassword = Boolean(password);
       const hasIdentityField =
         payload.firstName !== undefined ||
