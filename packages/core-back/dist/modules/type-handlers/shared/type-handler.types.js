@@ -36,7 +36,7 @@ function buildUnregisteredTypeErrorMessage(fieldName, type, registeredTypes) {
     return `${fieldName}: no type handler registered for type "${type}". Registered types: ${registeredTypes.join(', ')}.`;
 }
 /**
- * Builds the rejection message for a `readonly: true` entry PRESENT in a
+ * Builds the rejection message for a `readOnly: true` entry PRESENT in a
  * write payload (non-editable-field-codegen). Sibling of
  * `buildUnregisteredTypeErrorMessage` — sharing this module keeps the
  * pipeline's own error wording from drifting between call sites. Mirrors the
