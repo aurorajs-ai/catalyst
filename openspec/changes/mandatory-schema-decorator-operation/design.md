@@ -224,11 +224,11 @@ validate` treats a renamed scenario as a dropped one and fails the change.
   because every permission is inserted in ONE statement with `ON CONFLICT` on `name`. Thirteen
   bounded contexts each carry this same one-statement seed, so the exposure multiplies by thirteen,
   not by the module count — one bad regen per BC is enough to trip it, regardless of how many
-  modules that BC holds. → **Mitigation**: revert the seed after every
-  regen unless the change there is provably ours; the `catalyst-regen-review.ts` hook BLOCKS on
-  duplicate permissions; scope any duplicate search to the `permissions` array (a plain
-  `grep 'name:'` over a seed is useless — `common.seed.ts` legitimately repeats hundreds of country
-  names); check `git log -S '<added line>'` before accepting any revived entry.
+  modules that BC holds. → **Mitigation**: revert the seed after every regen unless the change there
+  is provably ours; the `catalyst-regen-review.ts` hook BLOCKS on duplicate permissions; scope any
+  duplicate search to the `permissions` array (a plain `grep 'name:'` over a seed is useless —
+  `common.seed.ts` legitimately repeats hundreds of country names); check
+  `git log -S '<added line>'` before accepting any revived entry.
 - **[Published BREAKING change.]** `@aurorajs.dev/core-back@2.6.0` → MAJOR. Any consumer outside
   this repository stops compiling on upgrade. → **Mitigation**: the owner has stated there are no
   external consumers; the version decision and the publish belong to the person, and the release

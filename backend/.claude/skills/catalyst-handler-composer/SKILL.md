@@ -325,9 +325,9 @@ training-memory instincts, reach for the alternative instead.
    resolver/controller holds a reference to the handler directly and calls
    `this.handler.main(payload, { timezone, repositoryOptions: { auditing } })`. There is no bus.
 
-3. **Constructing Value Objects inside the handler.** → Use `@ApplySchema({ schema, operation })` and
-   let the `FieldSchema` declare validation (nullable, maxLength, rules, etc.). The decorator validates the
-   payload before `main()` runs. See
+3. **Constructing Value Objects inside the handler.** → Use `@ApplySchema({ schema, operation })`
+   and let the `FieldSchema` declare validation (nullable, maxLength, rules, etc.). The decorator
+   validates the payload before `main()` runs. See
    [`catalyst-field-schema/references/field-schema-and-decorators.md`](../catalyst-field-schema/references/field-schema-and-decorators.md)
    for the full `FieldSchema` interface, the 16 type handlers, and the `@Sanitize` / `@Format` /
    `@ApplySchema` decision tree.
