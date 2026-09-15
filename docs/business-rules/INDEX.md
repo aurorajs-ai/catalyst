@@ -2,12 +2,12 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-09-12T09:55:02.718Z`
-- Reglas totales: **111**
-  - Activas: 99
-  - Derogadas: 12
+- Generado: `2026-09-15T15:30:43.641Z`
+- Reglas totales: **115**
+  - Activas: 100
+  - Derogadas: 15
   - Propuestas: 0
-- Archivos: 34
+- Archivos: 35
 
 ## Catálogo
 
@@ -21,10 +21,10 @@
 | `BR-BILLER-006` | La tarifa ES la promoción: un plan con nombre, `code` comercial único, importe y una ventana de vigencia cerrada `[validFrom, validTo]` | biller | tariff | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/tariff.md) |
 | `BR-BILLER-007` | Todo dispositivo factura contra exactamente una tarifa, y el cambio de tarifa se alinea siempre al aniversario de cobro del dispositivo, sin prorrateo ni historial de asignación | biller | device | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/device.md) |
 | `BR-BILLER-008` | El motor de facturación hace fallar deliberadamente al cliente cuyo interruptor de simulación está activo (extiende BR-BILLER-005) | biller | customer, billing-run, billing-run-error, billing-run-stage | `active` | `informational` | 2026-09-05 | [link](../../cliter/biller/business-rules/customer.md) |
-| `BR-BILLER-009` | Una ejecución vigente por periodo: el registro de periodo se toma al lanzar y solo se libera al fallar o al anular | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/billing-run.md) |
-| `BR-BILLER-010` | Un periodo ya facturado no se reprocesa; hay que borrarlo primero | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/billing-run.md) |
-| `BR-BILLER-011` | El fallo de un cliente no invalida el mes; el reintento reutiliza el mismo identificador de ejecución | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/billing-run.md) |
-| `BR-BILLER-012` | Los parámetros de facturación se congelan en la ejecución en el momento de lanzarla | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/billing-run.md) |
+| `BR-BILLER-009` | Una ejecución vigente por periodo: el registro de periodo se toma al lanzar y solo se libera al fallar o al anular | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `derogated` | `blocking` | 2026-09-15 | [link](../../cliter/biller/business-rules/billing-run.md) |
+| `BR-BILLER-010` | Un periodo ya facturado no se reprocesa; hay que borrarlo primero | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `derogated` | `blocking` | 2026-09-15 | [link](../../cliter/biller/business-rules/billing-run.md) |
+| `BR-BILLER-011` | El fallo de un cliente no invalida el mes; el reintento reutiliza el mismo identificador de ejecución | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `active` | `blocking` | 2026-09-15 | [link](../../cliter/biller/business-rules/billing-run.md) |
+| `BR-BILLER-012` | Los parámetros de facturación se congelan en la ejecución en el momento de lanzarla | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `active` | `blocking` | 2026-09-15 | [link](../../cliter/biller/business-rules/billing-run.md) |
 | `BR-BILLER-013` | Los contadores por etapa se incrementan atómicamente y viven fuera de la transacción del cliente | biller | billing-run-stage, billing-run | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/billing-run-stage.md) |
 | `BR-BILLER-014` | Idempotencia por `(runId, customerId, period)`: relanzar nunca duplica una factura | biller | invoice, invoice-line, billing-run, billing-run-stage, remittance | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/invoice.md) |
 | `BR-BILLER-015` | Un cliente sin nada que facturar no genera factura y aun así cuenta como procesado | biller | invoice, invoice-line, billing-run, billing-run-stage, remittance | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/invoice.md) |
@@ -38,8 +38,12 @@
 | `BR-BILLER-023` | El resumen de la factura son seis conceptos en orden fijo, y un concepto cuyo importe es cero no se emite | biller | invoice, invoice-line, billing-run, billing-run-stage, remittance | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/invoice.md) |
 | `BR-BILLER-024` | El IVA se calcula sobre la base de la factura, su redondeo lo decide `vatRounding` y el cuadre es total = base + IVA | biller | invoice, invoice-line, billing-run, billing-run-stage, remittance | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/invoice.md) |
 | `BR-BILLER-025` | Un cliente cuyo periodo no produce ninguna línea no genera factura (criterio refinado de CN-11, extiende BR-BILLER-015) | biller | invoice, invoice-line, billing-run, billing-run-stage, remittance | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/invoice.md) |
-| `BR-BILLER-026` | El panel etiqueta como simulado el fallo de un cliente cuyo interruptor de fallo simulado está activo, para que un fallo de demostración nunca se lea como una incidencia real | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `active` | `informational` | 2026-09-05 | [link](../../cliter/biller/business-rules/billing-run.md) |
-| `BR-BILLER-027` | Borrar la facturación de un mes exige una confirmación explícita que nombre el periodo y advierta de que el borrado es físico e irreversible | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/billing-run.md) |
+| `BR-BILLER-026` | El panel etiqueta como simulado el fallo de un cliente cuyo interruptor de fallo simulado está activo, para que un fallo de demostración nunca se lea como una incidencia real | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `active` | `informational` | 2026-09-15 | [link](../../cliter/biller/business-rules/billing-run.md) |
+| `BR-BILLER-027` | Borrar la facturación de un mes exige una confirmación explícita que nombre el periodo y advierta de que el borrado es físico e irreversible | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `derogated` | `blocking` | 2026-09-15 | [link](../../cliter/biller/business-rules/billing-run.md) |
+| `BR-BILLER-028` | Una ejecución vigente por pareja de periodo y ciclo: la reserva vive en la propia ejecución y se libera vaciándola | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `active` | `blocking` | 2026-09-15 | [link](../../cliter/biller/business-rules/billing-run.md) |
+| `BR-BILLER-029` | Una pareja de periodo y ciclo ya facturada no se reprocesa; hay que borrar esa facturación primero | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `active` | `blocking` | 2026-09-15 | [link](../../cliter/biller/business-rules/billing-run.md) |
+| `BR-BILLER-030` | Borrar la facturación exige una confirmación explícita que nombre el periodo y el ciclo | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `active` | `blocking` | 2026-09-15 | [link](../../cliter/biller/business-rules/billing-run.md) |
+| `BR-BILLER-031` | El ciclo de facturación es un maestro y todo cliente pertenece exactamente a uno; los clientes sin ciclo asignado pertenecen a GENERAL | biller | billing-cycle, customer, billing-run | `active` | `blocking` | 2026-09-15 | [link](../../cliter/biller/business-rules/billing-cycle.md) |
 | `BR-BPP-001` | Provisión atómica del IamTenant hijo al crear un business-partner | business-partner-portal | business-partner | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/business-partner.md) |
 | `BR-BPP-002` | Deprovisión atómica en cascada al borrar un business-partner | business-partner-portal | business-partner | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/business-partner.md) |
 | `BR-BPP-003` | El flag isUser gobierna el ciclo de vida de la cuenta del contacto | business-partner-portal | partner-contact | `active` | `blocking` | 2026-07-07 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |

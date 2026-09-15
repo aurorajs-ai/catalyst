@@ -80,14 +80,10 @@ to the existing billing-run capability.
 
 ### Nuevas
 
-- `BR-BILLER` en `biller/billing-run` — Una ejecución vigente por pareja de periodo y ciclo: la
-  reserva vive en la propia ejecución y se libera vaciándola
-- `BR-BILLER` en `biller/billing-run` — Una pareja de periodo y ciclo ya facturada no se reprocesa;
-  hay que borrar esa facturación primero
-- `BR-BILLER` en `biller/billing-run` — Borrar la facturación exige una confirmación explícita que
-  nombre el periodo y el ciclo
-- `BR-BILLER` en `biller/billing-cycle` — El ciclo de facturación es un maestro y todo cliente
-  pertenece exactamente a uno; los clientes sin ciclo asignado pertenecen a `GENERAL`
+- BR-BILLER en `biller/billing-run` — Una ejecución vigente por pareja de periodo y ciclo: la reserva vive en la propia ejecución y se libera vaciándola
+- BR-BILLER en `biller/billing-run` — Una pareja de periodo y ciclo ya facturada no se reprocesa; hay que borrar esa facturación primero
+- BR-BILLER en `biller/billing-run` — Borrar la facturación exige una confirmación explícita que nombre el periodo y el ciclo
+- BR-BILLER en `biller/billing-cycle` — El ciclo de facturación es un maestro y todo cliente pertenece exactamente a uno; los clientes sin ciclo asignado pertenecen a GENERAL
 
 ## Harness rules applicable
 
