@@ -207,7 +207,7 @@ describe('formatRecord', () => {
                     type: 'enum',
                     nullable: false,
                     enumOptions: ['PENDING', 'DONE'],
-                    readonly: true,
+                    readOnly: true,
                 },
             ];
             const result = (0, format_record_functions_1.formatRecord)({ id: 'a1', status: 'PENDING' }, schema);
