@@ -3,10 +3,10 @@ id: T-92
 title: >-
   Retirar el alias readonly de aurora-2.0.json en el repositorio
   aurora-json-schema
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-15 10:40'
-updated_date: '2026-09-15 22:00'
+updated_date: '2026-09-15 22:52'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -18,7 +18,7 @@ references:
   - T-89
 priority: medium
 type: chore
-ordinal: 83750
+ordinal: 1000
 ---
 
 ## Description
