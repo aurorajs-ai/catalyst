@@ -141,7 +141,7 @@ describe('decorators with nested schemas (integration)', () => {
             }
         }
         __decorate([
-            (0, apply_schema_decorator_1.ApplySchema)({ schema: statusSchema, operation: 'create' }),
+            (0, apply_schema_decorator_1.ApplySchema)({ schema: statusSchema, operation: 'update' }),
             __metadata("design:type", Function),
             __metadata("design:paramtypes", [Object]),
             __metadata("design:returntype", Object)
