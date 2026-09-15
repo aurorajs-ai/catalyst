@@ -1,0 +1,127 @@
+/**
+ * E2E acceptance test — biller billing-cycle master: create + paginate through the REAL
+ * handlers, and the REAL Postgres unique index on `code` (`biller_billing_cycle_code`, see
+ * `biller-drizzle-billing-cycle.schema.ts`). A mocked repository could not prove the
+ * duplicate-code rejection: the claim under test is that the DATABASE, not application code,
+ * refuses the second insert — `BillerCreateBillingCycleService` runs a plain
+ * `repository.create()` with no application-side uniqueness check of its own.
+ *
+ * Bootstrap recipe (real `AppModule`, real DB, real Drizzle connection) and the
+ * `DRIZZLE_CONNECTION` pattern are taken verbatim from the sibling
+ * `biller-billing-run-reservation-index.e2e-spec.ts` in this same directory.
+ *
+ * Jest + @Auth ESM limitation: `AuroraHubConsumerAdapter` is mocked BEFORE any import — same mock
+ * every full-AppModule e2e in this repo carries. Calling handlers directly via DI (not through
+ * supertest) never crosses a guard, so no auth/permission setup is needed here either.
+ */
+
+// Mock ESM-importing module BEFORE imports (jwks-rsa ESM blocker — project memory).
+jest.mock(
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  () => ({
+    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
+      getPassportOptions() {
+        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
+      }
+      validate(): Promise<Record<string, never>> {
+        return Promise.resolve({});
+      }
+    },
+  }),
+);
+
+import {
+  BillerCreateBillingCycleHandler,
+  BillerPaginateBillingCyclesHandler,
+} from '@app/biller/billing-cycle';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { INestApplication } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import { sql } from 'drizzle-orm';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { randomUUID } from 'node:crypto';
+import { AppModule } from '../../../src/app.module';
+
+/** Postgres error shape for a unique-violation (SQLSTATE 23505). */
+interface PgUniqueViolationError {
+  code: string;
+  constraint?: string;
+}
+
+/**
+ * `NodePgSession.prepareQuery` wraps every driver error in a `DrizzleQueryError`, whose real `pg`
+ * error — the one carrying `.code`/`.constraint` — sits at `.cause` (drizzle-orm 1.0.0-rc.4,
+ * `drizzle-orm/errors.cjs`). Unwrap one level before reading either field.
+ */
+function pgErrorOf(error: unknown): PgUniqueViolationError | undefined {
+  const candidate = (error as { cause?: unknown })?.cause ?? error;
+  return typeof candidate === 'object' && candidate !== null && 'code' in candidate
+    ? (candidate as PgUniqueViolationError)
+    : undefined;
+}
+
+describe('biller_billing_cycle — create + paginate + unique code index (e2e)', () => {
+  let app: INestApplication;
+  let db: NodePgDatabase;
+  let createHandler: BillerCreateBillingCycleHandler;
+  let paginateHandler: BillerPaginateBillingCyclesHandler;
+
+  const handlerMeta = { timezone: 'UTC' };
+  // Fits varchar(8): 'E2E' + 5 uppercase hex chars, unique per run.
+  const testCode = `E2E${randomUUID().replace(/-/g, '').slice(0, 5).toUpperCase()}`;
+  const cycleId = randomUUID();
+
+  beforeAll(async () => {
+    const moduleRef: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleRef.createNestApplication();
+    await app.init();
+
+    db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
+    createHandler = app.get(BillerCreateBillingCycleHandler);
+    paginateHandler = app.get(BillerPaginateBillingCyclesHandler);
+  }, 60_000);
+
+  afterAll(async () => {
+    await db.execute(sql`DELETE FROM biller_billing_cycle WHERE code = ${testCode}`);
+    await app?.close();
+  });
+
+  it('creates a billing cycle and lists it back through paginated read', async () => {
+    const created = await createHandler.main(
+      { id: cycleId, code: testCode, name: 'E2E billing cycle', isActive: true },
+      handlerMeta,
+    );
+
+    expect(created).toMatchObject({ id: cycleId, code: testCode });
+
+    const page = await paginateHandler.main(
+      { where: { code: { eq: testCode } } },
+      undefined,
+      handlerMeta,
+    );
+
+    expect(page.rows.map((row) => row.id)).toContain(cycleId);
+  });
+
+  it('rejects a second billing cycle created with the same code — the Postgres unique index, not application logic', async () => {
+    // Mutation this catches: a dropped or renamed `biller_billing_cycle_code` index — either way
+    // the second insert would succeed instead of being rejected.
+    let rejection: unknown;
+
+    try {
+      await createHandler.main(
+        { id: randomUUID(), code: testCode, name: 'Duplicate E2E cycle', isActive: true },
+        handlerMeta,
+      );
+    } catch (error) {
+      rejection = error;
+    }
+
+    expect(rejection).toBeDefined();
+    expect(pgErrorOf(rejection)?.code).toBe('23505');
+    expect(pgErrorOf(rejection)?.constraint).toBe('biller_billing_cycle_code');
+  });
+});
