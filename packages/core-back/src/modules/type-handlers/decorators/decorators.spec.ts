@@ -124,7 +124,7 @@ describe('decorators with nested schemas (integration)', () => {
         type: 'enum',
         nullable: false,
         enumOptions: ['PENDING', 'DONE'],
-        readonly: true,
+        readOnly: true,
       },
     ];
 
