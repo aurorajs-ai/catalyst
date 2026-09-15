@@ -1,10 +1,10 @@
 ---
 id: T-90
 title: Cubrir con tests los huecos que dejó el maestro de ciclos de facturación
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-15 06:25'
-updated_date: '2026-09-15 22:17'
+updated_date: '2026-09-15 22:18'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -55,3 +55,38 @@ Files to touch:
 <!-- SECTION:PLAN:BEGIN -->
 Escribir dos tests de aceptacion end-to-end en test/acceptance/biller (crear+paginar+codigo duplicado rechazado por el indice unico, y el relleno COALESCE de la migracion contra una tabla temporal) y reducir a un unico test los dos casi identicos del sembrador. Verificar con el comando unitario declarado en la tarea y con una revision en contexto limpio. El comando e2e necesario para ejecutar los dos tests de aceptacion queda fuera de los permisos de este carril.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+AC1 y AC2: se crearon backend/test/acceptance/biller/biller-billing-cycle.e2e-spec.ts (crea un ciclo, lo pagina, y verifica que un segundo ciclo con el mismo codigo es rechazado por el indice unico real biller_billing_cycle_code, error Postgres 23505) y biller-billing-cycle-backfill.e2e-spec.ts (replica el UPDATE con COALESCE del paso 4 de la migracion 20260914212920_add-biller-billing-cycle-master contra una tabla temporal, con un codigo conocido, uno desconocido y uno nulo, verificando que los dos ultimos caen en GENERAL). Una revision en contexto limpio confirmo que los handlers, el indice y la logica SQL usados coinciden con el codigo real y que ningun test es tautologico. No pude ejecutar estos dos archivos: requieren pnpm --filter aurora-back test:e2e -- biller, comando fuera de la lista de permisos de este carril (solo pnpm --filter aurora-back test:* figura en el allow list). El intento fue denegado tanto al agente que escribio los tests como a mi mismo al probarlo de forma directa. Quedan sin marcar como hechos hasta que alguien con permisos mas amplios corra ese comando contra Postgres real y confirme el resultado.
+
+AC3: se edito backend/src/@app/biller/shared/services/biller-billing-cycle.seeder.spec.ts. Se elimino el test recreates a single deleted default, que repetia exactamente las mismas aserciones que el test creates the missing default para el mismo escenario, y se incorporo en el test que queda la asercion util not toHaveBeenCalledWith que aportaba el eliminado. Evidencia: pnpm --filter aurora-back test -- biller paso completo, 42 suites y 334 tests, sin fallos. El diff tambien fue revisado en contexto limpio sin hallazgos.
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-15 22:18
+---
+needs-guidance
+He terminado el trabajo posible en esta sesión. Resumen:
+
+**Hecho:**
+- Creé `biller-billing-cycle.e2e-spec.ts`. Este test crea un ciclo, lo lista paginado, y comprueba que un código duplicado es rechazado por el índice único real de Postgres.
+- Creé `biller-billing-cycle-backfill.e2e-spec.ts`. Este test repite la lógica COALESCE del paso 4 de la migración, contra una tabla temporal. Comprueba el mapeo de un código conocido, uno desconocido, y uno nulo.
+- Edité `biller-billing-cycle.seeder.spec.ts`. Borré el test duplicado y conservé la aserción útil en el test que queda.
+- Una revisión en contexto limpio confirmó los tres archivos. No encontró defectos. Confirmó conformidad total con los tres criterios de aceptación.
+- Marqué el criterio #3 como cumplido, con evidencia: `pnpm --filter aurora-back test -- biller` pasó completo (334 tests).
+
+**Bloqueo:**
+Los criterios #1 y #2 exigen tests de aceptación reales. Estos tests solo corren con `pnpm --filter aurora-back test:e2e -- biller`. Este comando está fuera de la lista de permisos de este carril. Lo intenté dos veces (el agente escritor y yo mismo) y ambas veces el sistema lo denegó. No puedo producir evidencia real de ejecución para estos dos criterios.
+
+No los marqué como cumplidos. Dejé la pregunta y el contexto completo en las notas de la tarea. El código está escrito y revisado, pero sin ejecución real contra Postgres, no lo doy por hecho.
+
+status: needs-guidance
+Rama: task/T-90
+Log: .backlog/.dispatch/T-90/intento-1/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->
