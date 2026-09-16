@@ -18,7 +18,7 @@ documentation:
   - .backlog/docs/doc-6 - PRD-—-Agente-supervisor-aurora-supervisor.md
 priority: medium
 type: chore
-ordinal: 1000
+ordinal: 24500
 ---
 
 ## Description
