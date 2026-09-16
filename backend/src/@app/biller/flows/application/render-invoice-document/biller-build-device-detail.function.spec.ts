@@ -6,6 +6,9 @@ import {
   billerDeviceDisplayId,
 } from './biller-build-device-detail.function';
 
+// `occurredAt` is `timestamp(mode:'string', withTimezone:true)`; Postgres returns it as
+// `YYYY-MM-DD HH:mm:ss+00` (a space, a timezone offset), never as ISO with a `T` — these fixtures
+// use that shape so a regression to a `T`-only parser fails here, not only against a live database.
 function buildDevice(overrides: Record<string, unknown>): BillerDevice {
   return {
     id: `device-${Math.random()}`,
@@ -27,7 +30,7 @@ function buildTransit(overrides: Record<string, unknown>): BillerTransit {
     customerId: 'customer-1',
     eventType: 'CHARGE',
     businessLine: 'HIGHWAY',
-    occurredAt: '2025-07-10T15:05:00.000Z',
+    occurredAt: '2025-07-10 15:05:00+00',
     baseAmount: '0.70',
     discountAmount: '0.00',
     taxRate: '0.21',
@@ -43,7 +46,7 @@ function buildService(overrides: Record<string, unknown>): BillerService {
     requestId: 'req-1',
     customerId: 'customer-1',
     serviceType: 'ORA',
-    occurredAt: '2025-07-10T09:00:00.000Z',
+    occurredAt: '2025-07-10 09:00:00+00',
     amount: '1.50',
     ...overrides,
   } as BillerService;
@@ -64,12 +67,12 @@ describe('billerDeviceDisplayId (design D7)', () => {
 describe('billerBuildTransitTable', () => {
   it('orders rows by date and time, and totals the amount and discount columns', () => {
     const later = buildTransit({
-      occurredAt: '2025-07-24T13:17:00.000Z',
+      occurredAt: '2025-07-24 13:17:00+00',
       netAmount: '1.78',
       discountAmount: '0.00',
     });
     const earlier = buildTransit({
-      occurredAt: '2025-07-10T15:05:00.000Z',
+      occurredAt: '2025-07-10 15:05:00+00',
       netAmount: '0.70',
       discountAmount: '0.00',
     });
@@ -96,6 +99,23 @@ describe('billerBuildTransitTable', () => {
 });
 
 describe('billerComposeInvoiceDetail', () => {
+  it('orders the device list and the device sections by PAN, regardless of query order (PRD 4b.4)', () => {
+    const panC = buildDevice({ id: 'd-c', serialNumber: 'PAN-C' });
+    const panA = buildDevice({ id: 'd-a', serialNumber: 'PAN-A' });
+    const panB = buildDevice({ id: 'd-b', serialNumber: 'PAN-B' });
+    const transits = [
+      buildTransit({ deviceId: 'd-c' }),
+      buildTransit({ deviceId: 'd-a' }),
+      buildTransit({ deviceId: 'd-b' }),
+    ];
+
+    // Devices arrive in an arbitrary (query) order — C, A, B.
+    const detail = billerComposeInvoiceDetail([panC, panA, panB], transits, []);
+
+    expect(detail.deviceIds).toEqual(['PAN-A', 'PAN-B', 'PAN-C']);
+    expect(detail.deviceSections.map((s) => s.deviceId)).toEqual(['PAN-A', 'PAN-B', 'PAN-C']);
+  });
+
   it('emits one section per device with activity, and no section for an inactive device', () => {
     const active1 = buildDevice({ id: 'd1', serialNumber: 'PAN-1' });
     const active2 = buildDevice({ id: 'd2', serialNumber: 'PAN-2' });

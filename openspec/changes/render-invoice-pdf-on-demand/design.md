@@ -199,13 +199,16 @@ no role attached — the `BillerSeeder` seeds permissions but role assignment is
 permission would 403 for every operator until somebody assigns it by hand, which for a proof of concept is
 a trap, not a safeguard.
 
-**Recorded for `/security-review`, not resolved here**: `biller.invoice.get` becomes sufficient to read the
-customer's name, tax identifier and postal address through the document, where previously a separate
-`biller.customer.get` was the route to them. The full IBAN does NOT become reachable — the document masks it
-to its last four digits (D8) — and `cliter/biller/customer.aurora.yaml`'s own `iban` description already
-records that the unmasked value is returned to any client holding a read permission on customers, devices,
-transits, services or charges. So the document narrows that surface rather than widening it; the widening is
-limited to the non-financial customer fields.
+**Decided by the user, settled — not deferred to `/security-review`**: `biller.invoice.get` becomes sufficient
+to read the customer's name, tax identifier and postal address through the document, where previously a
+separate `biller.customer.get` was the route to them. Asked explicitly whether that widening is acceptable,
+the user confirmed it is: the same audience that can already read an invoice is the audience that should see
+its customer's identity fields, so a second permission would gate nothing real. The full IBAN stays
+unreachable either way — the document masks it to its last four digits (D8) — and
+`cliter/biller/customer.aurora.yaml`'s own `iban` description already records that the unmasked value is
+returned to any client holding a read permission on customers, devices, transits, services or charges. So the
+document narrows that surface rather than widening it; the widening the user accepted is limited to the
+non-financial customer fields.
 
 ### D5 — Page one is read from the invoice; pages two and after are re-queried
 

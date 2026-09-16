@@ -4,6 +4,12 @@ import { billerAddAmounts } from '@app/biller/billing-run/shared';
 import { billerBuildSummaryRows } from './biller-build-summary-rows.function';
 import { billerBuildTotalsBlock } from './biller-build-totals-block.function';
 
+// Reverses `billerFormatAmount` ('1.234,05 €' -> '1234.05') so the PRINTED totals block can be fed
+// back into `billerAddAmounts` — asserting the page's own figures reconcile, not the fixture's.
+function toRawAmount(formatted: string): string {
+  return formatted.replace(/\s?€$/, '').replace(/\./g, '').replace(',', '.');
+}
+
 /**
  * The fixture below is deliberately MULTI-line and MULTI-device, and every assertion below would
  * fail if the summary/totals builders dropped a line, summed the wrong column, or read the tax rate
@@ -56,7 +62,11 @@ describe('biller invoice document — the arithmetic reconciliation', () => {
     expect(totals.baseAmount).toBe('44,96 €');
     expect(totals.taxAmount).toBe('9,44 €');
     expect(totals.total).toBe('54,40 €');
-    expect(billerAddAmounts(invoice.netTotal, invoice.taxTotal)).toBe(invoice.grossTotal);
+    // PRD 4b.5, "Cuadre obligatorio": the PRINTED base + the PRINTED tax must equal the PRINTED
+    // total — read back off `totals`, never off the invoice fixture the block never recomputes.
+    expect(billerAddAmounts(toRawAmount(totals.baseAmount), toRawAmount(totals.taxAmount))).toBe(
+      toRawAmount(totals.total),
+    );
   });
 
   it("reads the printed rate from the lines' own taxRate, never a literal", () => {
@@ -101,7 +111,9 @@ describe('biller invoice document — the arithmetic reconciliation', () => {
     expect(totals.baseAmount).toBe('-19,96 €');
     expect(totals.taxAmount).toBe('-4,19 €');
     expect(totals.total).toBe('-24,15 €');
-    expect(billerAddAmounts(invoice.netTotal, invoice.taxTotal)).toBe(invoice.grossTotal);
+    expect(billerAddAmounts(toRawAmount(totals.baseAmount), toRawAmount(totals.taxAmount))).toBe(
+      toRawAmount(totals.total),
+    );
   });
 
   // BR-BILLER-024's own worked example (case 1), which is also the PRD sample invoice's figures.

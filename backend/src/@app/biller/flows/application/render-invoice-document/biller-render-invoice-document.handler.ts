@@ -28,8 +28,7 @@ export class BillerRenderInvoiceDocumentHandler {
     const invoice = await this.readDataService.readInvoice(id, handlerMeta);
     const detail = await this.readDataService.readDetail(
       invoice.customerId,
-      invoice.periodStart,
-      invoice.periodEnd,
+      invoice.period,
       handlerMeta,
     );
 

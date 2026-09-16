@@ -14,6 +14,9 @@ export interface PdfHeaderFooterContext {
 
 export type PdfHeaderFooterBuilder = (context: PdfHeaderFooterContext) => PdfContentNode;
 
+/** `[left, top, right, bottom]`, in points. */
+export type PdfPageMargins = [number, number, number, number];
+
 /**
  * `images` maps a logical name a content node references (e.g. `{ image: 'logo' }`) to an asset
  * path RELATIVE to the backend's `assets/` folder (e.g. `pdf/company-logo.jpg`) — never a data URI
@@ -27,4 +30,12 @@ export interface PdfDocumentDefinition {
   footer?: PdfHeaderFooterBuilder;
   images?: Record<string, string>;
   defaultStyle?: Record<string, unknown>;
+  /**
+   * A `header`/`footer` builder renders inside an UNBREAKABLE block confined to exactly
+   * `pageMargins.top`/`.bottom` (pdfmake's `LayoutBuilder.addHeadersAndFooters`) — content taller
+   * than that margin is not reflowed, it overlaps the body. The engine's own default is a flat
+   * `40` on every side, which is too small for a caller whose header carries a logo. Omitting this
+   * leaves the caller with no way to reserve the room its own header/footer needs.
+   */
+  pageMargins?: PdfPageMargins;
 }

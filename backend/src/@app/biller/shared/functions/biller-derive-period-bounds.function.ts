@@ -29,10 +29,11 @@ function isLeapYear(year: number): boolean {
  * `timestamptz` column by period MUST use `periodStartInstant`/`periodEndInstant`, never the bare
  * calendar dates.
  *
- * Placement: `@app/biller/billing-run/shared/functions/` (per `catalyst-project-structure`'s
- * "Auxiliary / helper functions" decision tree) — this pure function is consumed by two files
- * inside the SAME module (`billing-run`): the customer worker and the cancel-billing-run handler,
- * which is exactly the "one module only" tier of that tree's scope decision.
+ * Placement: `@app/biller/shared/functions/` (per `catalyst-project-structure`'s "Auxiliary /
+ * helper functions" decision tree) — this pure function is consumed by files across SEVERAL
+ * modules of the `biller` bounded context (the `billing-run` customer worker and cancel handler,
+ * and `flows/application/render-invoice-document`'s data reader), which is the "several modules of
+ * the same bounded context" tier of that tree's scope decision, not the "one module only" tier.
  */
 export function billerDerivePeriodBounds(period: string): BillerPeriodBounds {
   // `period` is `char(6)` with no digit or month-range rule in the field schema, and the launch

@@ -173,12 +173,19 @@ export function billerComposeInvoiceDetail(
     };
   }
 
-  const attachment = billerAttachServicesToDevices(services, devices);
+  // PRD 4b.4: "una sección DETALLE DISPOSITIVO por PAN, en orden de PAN" — the query has no ORDER
+  // BY, so the document orders both the device list and the sections itself, by the same
+  // identifier it prints (design D7: `serialNumber`, falling back to `code`).
+  const devicesByPan = [...devices].sort((a, b) =>
+    billerDeviceDisplayId(a).localeCompare(billerDeviceDisplayId(b)),
+  );
+
+  const attachment = billerAttachServicesToDevices(services, devicesByPan);
 
   return {
     hasDeviceList: true,
-    deviceIds: devices.map(billerDeviceDisplayId),
-    deviceSections: buildDeviceSections(devices, transits, attachment.byDeviceId),
+    deviceIds: devicesByPan.map(billerDeviceDisplayId),
+    deviceSections: buildDeviceSections(devicesByPan, transits, attachment.byDeviceId),
     customerLevelSection:
       attachment.unattributed.length > 0 ? buildActivitySection(attachment.unattributed) : null,
   };
