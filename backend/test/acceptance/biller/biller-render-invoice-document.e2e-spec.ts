@@ -2,14 +2,13 @@
  * E2E acceptance test — `GET /biller/invoice-document/:id` (design D3/D4, `biller-invoice-document`
  * spec). This is the ONLY test in this change that exercises the endpoint end to end: every other
  * spec in `@app/biller/flows/application/render-invoice-document/` mocks the reader and hand-writes
- * ISO fixtures for stored dates/times, which is exactly why two defects reached this branch —
- * `toPeriodWindow` built a Postgres-rejected literal from `periodStart`/`periodEnd`, and
- * `billerFormatTime` threw on every value the database actually returns (a space, not a `T`). Both
- * columns this suite writes (`period_start`, `period_end`, `occurred_at`) are
+ * ISO fixtures for stored dates/times, which cannot reproduce the DB's actual timestamp shape:
+ * `toPeriodWindow` needs a Postgres-acceptable literal built from `periodStart`/`periodEnd`, and
+ * `billerFormatTime` needs to parse the value the database actually returns (a space, not a `T`).
+ * Both columns this suite writes (`period_start`, `period_end`, `occurred_at`) are
  * `timestamp(mode:'string', withTimezone:true)`: Postgres round-trips them as
  * `YYYY-MM-DD HH:mm:ss+00`, never as the hand-written ISO literal every other spec in this change
- * uses — only a REAL read through a REAL database reproduces that shape, which is why a render that
- * only exercises mocked data cannot catch either defect.
+ * uses — only a REAL read through a REAL database reproduces that shape.
  *
  * Fixture rows are raw SQL inserts, not the generated handlers: `biller_customer.billing_cycle_id`,
  * `biller_device.tariff_id` and `biller_invoice.billing_run_id` carry no FK constraint in this BC
@@ -42,6 +41,7 @@ jest.mock(
   }),
 );
 
+import { billerMaskIban } from '@app/biller/flows/application/render-invoice-document/biller-mask-iban.function';
 import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
 import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
@@ -54,12 +54,44 @@ import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { inflateSync } from 'node:zlib';
 import { ExtractJwt } from 'passport-jwt';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../../../src/app.module';
 
 const TEST_JWT_SECRET = 'biller-render-invoice-document-e2e-secret';
+
+/**
+ * Reconstructs the printed text of a pdfmake/PDFKit buffer well enough to assert substring
+ * presence/absence, with no PDF-parsing dependency. PDFKit's standard (unembedded) fonts draw each
+ * glyph as its own character code, so a `<hexbytes>` operand inside a `TJ`/`Tj` array is plain
+ * latin1 text, not a font-specific glyph id — decoding every hex string in document order
+ * reconstructs each drawn run contiguously (kerning adjustments between them are plain numbers,
+ * skipped by the hex-only regex). Verified against a probe render: `<446f6d69...>` decodes to
+ * `"Domiciliacion "`; the digits/asterisks/letters this test searches for are unaffected by any
+ * encoding subtlety accented characters elsewhere in the document might hit.
+ */
+function extractPdfText(buffer: Buffer): string {
+  const raw = buffer.toString('latin1');
+  const streamRe = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+  let text = '';
+  let streamMatch: RegExpExecArray | null;
+  while ((streamMatch = streamRe.exec(raw))) {
+    let content: string;
+    try {
+      content = inflateSync(Buffer.from(streamMatch[1], 'latin1')).toString('latin1');
+    } catch {
+      continue; // not a FlateDecode content stream (e.g. an embedded image XObject) — nothing to read
+    }
+    const hexRe = /<([0-9a-fA-F]+)>/g;
+    let hexMatch: RegExpExecArray | null;
+    while ((hexMatch = hexRe.exec(content))) {
+      text += Buffer.from(hexMatch[1], 'hex').toString('latin1');
+    }
+  }
+  return text;
+}
 
 const accountWithGet = { id: 'e2e-invoice-doc-with-get', dPermissions: { all: ['biller.invoice.get'] } };
 const accountNoPerms = { id: 'e2e-invoice-doc-no-perms', dPermissions: { all: [] as string[] } };
@@ -82,6 +114,7 @@ describe('GET /biller/invoice-document/:id (e2e)', () => {
   const idempotencyKey = `e2e:${randomUUID()}`;
   const customerCode = `E2E-CUST-${randomUUID().slice(0, 8)}`;
   const deviceCode = `E2E-DEV-${randomUUID().slice(0, 8)}`;
+  const customerIban = 'ES1234567890123456007491';
 
   beforeAll(async () => {
     process.env.OAUTH_STRATEGY = 'local-provider';
@@ -132,7 +165,7 @@ describe('GET /biller/invoice-document/:id (e2e)', () => {
         (id, code, name, surname, tax_id, address, postal_code, city, iban, billing_cycle_id)
       VALUES
         (${customerId}, ${customerCode}, 'E2E', 'Tester', '00000000T', 'Calle Falsa 123', '28080',
-         'Madrid', 'ES1234567890123456007491', ${randomUUID()})
+         'Madrid', ${customerIban}, ${randomUUID()})
     `);
 
     await db.execute(sql`
@@ -195,12 +228,21 @@ describe('GET /biller/invoice-document/:id (e2e)', () => {
         response.on('end', () => callback(null, Buffer.concat(chunks)));
       });
 
-  it('renders a real PDF from a real read — this is what A1/A2 caused a 500 on', async () => {
+  it('renders a real PDF from a real read through a real database', async () => {
     const res = await getBuffered(invoiceId, tokenWithGet).expect(200);
 
     expect(res.headers['content-type']).toContain('application/pdf');
     expect(res.headers['content-disposition']).toContain(invoiceNumber);
     expect((res.body as Buffer).subarray(0, 4).toString()).toBe('%PDF');
+  });
+
+  it('prints the masked account in the "Domiciliación bancaria" row and never the raw IBAN', async () => {
+    const res = await getBuffered(invoiceId, tokenWithGet).expect(200);
+
+    const text = extractPdfText(res.body as Buffer);
+
+    expect(text).toContain(billerMaskIban(customerIban));
+    expect(text).not.toContain(customerIban);
   });
 
   it('refuses an unauthenticated request with 401 and streams nothing', async () => {

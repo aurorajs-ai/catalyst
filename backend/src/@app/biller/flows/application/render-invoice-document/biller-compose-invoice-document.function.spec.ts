@@ -134,12 +134,27 @@ describe('billerComposeInvoiceDocument', () => {
     expect(JSON.stringify(footerOutput)).toContain('Initech, E.D.E., S.A.');
   });
 
-  it('reserves page margins wide enough for the header and footer builders (design/B3)', () => {
+  it('reserves page margins wide enough for the header and footer builders', () => {
     const document = billerComposeInvoiceDocument(buildInput({}));
 
     expect(document.pageMargins).toBeDefined();
     const [, top, , bottom] = document.pageMargins!;
     expect(top).toBeGreaterThan(40);
     expect(bottom).toBeGreaterThan(40);
+  });
+
+  it('resolves the sectionTitle style every section title node references, with a size above body text', () => {
+    const document = billerComposeInvoiceDocument(buildInput({}));
+
+    const sectionTitleNodes = document.content.filter(
+      (node) => (node as { style?: unknown }).style === 'sectionTitle',
+    );
+    expect(sectionTitleNodes.length).toBeGreaterThan(0);
+
+    const sectionTitleStyle = document.styles?.sectionTitle as { fontSize?: number } | undefined;
+    expect(sectionTitleStyle).toBeDefined();
+    // pdfmake's own default body size is 12pt (unset here, so it applies) — the style must exceed
+    // it, or the "mayor cuerpo" (larger body) requirement from PRD 4b.1 silently stops holding.
+    expect(sectionTitleStyle!.fontSize).toBeGreaterThan(12);
   });
 });

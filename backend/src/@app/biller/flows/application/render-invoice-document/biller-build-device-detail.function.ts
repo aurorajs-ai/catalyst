@@ -39,6 +39,7 @@ export interface BillerDeviceSectionData {
 }
 
 export interface BillerCustomerLevelSectionData {
+  transitTable: BillerActivityTableData | null;
   parkingServiceTable: BillerActivityTableData | null;
   otherServiceTable: BillerActivityTableData | null;
 }
@@ -127,18 +128,43 @@ function buildActivitySection(services: BillerService[]): {
 }
 
 /**
+ * Splits transits by their (real FK) `deviceId` against the known device list — symmetric with
+ * `billerAttachServicesToDevices`, whose `unattributed` bucket design D6 justifies as "never
+ * dropped". A transit is a summary-page amount too (`Peajes Autopistas`), so a transit whose device
+ * is absent from `devices` must still land somewhere printed, not vanish silently.
+ */
+function partitionTransitsByDevice(
+  transits: BillerTransit[],
+  devices: BillerDevice[],
+): { byDeviceId: Record<string, BillerTransit[]>; unattributed: BillerTransit[] } {
+  const deviceIds = new Set(devices.map((device) => device.id));
+  const byDeviceId: Record<string, BillerTransit[]> = {};
+  const unattributed: BillerTransit[] = [];
+
+  for (const transit of transits) {
+    if (deviceIds.has(transit.deviceId)) {
+      byDeviceId[transit.deviceId] = [...(byDeviceId[transit.deviceId] ?? []), transit];
+    } else {
+      unattributed.push(transit);
+    }
+  }
+
+  return { byDeviceId, unattributed };
+}
+
+/**
  * One section per device WITH activity in the period (transits and/or attached services); a device
  * with none is listed in the device list but gets no section of its own.
  */
 function buildDeviceSections(
   devices: BillerDevice[],
-  transits: BillerTransit[],
+  transitsByDeviceId: Record<string, BillerTransit[]>,
   attachment: Record<string, BillerService[]>,
 ): BillerDeviceSectionData[] {
   const sections: BillerDeviceSectionData[] = [];
 
   for (const device of devices) {
-    const deviceTransits = transits.filter((transit) => transit.deviceId === device.id);
+    const deviceTransits = transitsByDeviceId[device.id] ?? [];
     const deviceServices = attachment[device.id] ?? [];
     if (deviceTransits.length === 0 && deviceServices.length === 0) continue;
 
@@ -165,11 +191,17 @@ export function billerComposeInvoiceDetail(
   services: BillerService[],
 ): BillerInvoiceDocumentDetail {
   if (devices.length === 0) {
+    const hasCustomerLevelActivity = services.length > 0 || transits.length > 0;
     return {
       hasDeviceList: false,
       deviceIds: [],
       deviceSections: [],
-      customerLevelSection: services.length > 0 ? buildActivitySection(services) : null,
+      customerLevelSection: hasCustomerLevelActivity
+        ? {
+            transitTable: transits.length > 0 ? billerBuildTransitTable(transits) : null,
+            ...buildActivitySection(services),
+          }
+        : null,
     };
   }
 
@@ -180,13 +212,23 @@ export function billerComposeInvoiceDetail(
     billerDeviceDisplayId(a).localeCompare(billerDeviceDisplayId(b)),
   );
 
+  const transitPartition = partitionTransitsByDevice(transits, devicesByPan);
   const attachment = billerAttachServicesToDevices(services, devicesByPan);
+  const hasCustomerLevelActivity =
+    attachment.unattributed.length > 0 || transitPartition.unattributed.length > 0;
 
   return {
     hasDeviceList: true,
     deviceIds: devicesByPan.map(billerDeviceDisplayId),
-    deviceSections: buildDeviceSections(devicesByPan, transits, attachment.byDeviceId),
-    customerLevelSection:
-      attachment.unattributed.length > 0 ? buildActivitySection(attachment.unattributed) : null,
+    deviceSections: buildDeviceSections(devicesByPan, transitPartition.byDeviceId, attachment.byDeviceId),
+    customerLevelSection: hasCustomerLevelActivity
+      ? {
+          transitTable:
+            transitPartition.unattributed.length > 0
+              ? billerBuildTransitTable(transitPartition.unattributed)
+              : null,
+          ...buildActivitySection(attachment.unattributed),
+        }
+      : null,
   };
 }

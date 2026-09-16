@@ -31,6 +31,13 @@ export interface PdfDocumentDefinition {
   images?: Record<string, string>;
   defaultStyle?: Record<string, unknown>;
   /**
+   * Named style dictionary a content node references via `{ style: '<name>' }` instead of repeating
+   * its properties inline. Forwarded as-is to the engine (mirrors `defaultStyle`'s pass-through
+   * shape) — the port stays engine-neutral because a style is just another property bag, the same
+   * contract `PdfContentNode` already has.
+   */
+  styles?: Record<string, unknown>;
+  /**
    * A `header`/`footer` builder renders inside an UNBREAKABLE block confined to exactly
    * `pageMargins.top`/`.bottom` (pdfmake's `LayoutBuilder.addHeadersAndFooters`) — content taller
    * than that margin is not reflowed, it overlaps the body. The engine's own default is a flat

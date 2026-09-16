@@ -12,7 +12,10 @@ jest.mock('@aurora/modules', () => ({
 
 import { NotFoundException, StreamableFile } from '@nestjs/common';
 
-import { BillerGetInvoiceDocumentController } from './biller-get-invoice-document.controller';
+import {
+  BillerGetInvoiceDocumentController,
+  billerSanitizeContentDispositionFilename,
+} from './biller-get-invoice-document.controller';
 
 describe('BillerGetInvoiceDocumentController (transport — pure delegation)', () => {
   let controller: BillerGetInvoiceDocumentController;
@@ -47,5 +50,34 @@ describe('BillerGetInvoiceDocumentController (transport — pure delegation)', (
     const permissions = Reflect.getMetadata('permissions', BillerGetInvoiceDocumentController);
 
     expect(permissions).toEqual(['biller.invoice.get']);
+  });
+
+  it('sanitizes a filename carrying a quote or a CR/LF before it reaches Content-Disposition', async () => {
+    // `BILLING_INVOICE_NUMBER_FORMAT` is operator-editable at runtime (`tools` key-value config)
+    // with no character whitelist — a `"` would break out of the quoted-string, and a CR/LF makes
+    // Node's own header setter throw, turning a misconfigured format into a 500 on every download.
+    handler.main.mockResolvedValue({
+      filename: 'CI"0012\r\n081237-0725.pdf',
+      buffer: Buffer.from('%PDF-body'),
+    });
+
+    const result = await controller.main('invoice-1');
+
+    expect(result.options.disposition).not.toMatch(/[\r\n]/);
+    expect(result.options.disposition).toBe('attachment; filename="CI_0012__081237-0725.pdf"');
+  });
+});
+
+describe('billerSanitizeContentDispositionFilename', () => {
+  it('replaces quotes, backslashes and C0/DEL control characters (incl. CR/LF) with an underscore', () => {
+    expect(billerSanitizeContentDispositionFilename('CI"0012\\081237\r\n-0725.pdf')).toBe(
+      'CI_0012_081237__-0725.pdf',
+    );
+  });
+
+  it('leaves an ordinary invoice number filename untouched', () => {
+    expect(billerSanitizeContentDispositionFilename('CI0012081237-0725.pdf')).toBe(
+      'CI0012081237-0725.pdf',
+    );
   });
 });
