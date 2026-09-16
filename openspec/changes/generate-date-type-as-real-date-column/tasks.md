@@ -69,29 +69,32 @@ printing `[INFO] <file> exist`, and the column change does not propagate.
 
 ## 4. Migration with a UTC-pinned cast
 
-- [ ] 4.1 Generate the migration with `pnpm db:generate --name date-columns-to-real-date`. Verify a
+- [x] 4.1 Generate the migration with `pnpm db:generate --name date-columns-to-real-date`. Verify a
       new folder appears under `backend/src/database/migrations/drizzle/` with both `migration.sql`
       and `snapshot.json`, and that the SQL contains 26 `ALTER COLUMN ... SET DATA TYPE date`
       statements.
-- [ ] 4.2 Rewrite every one of those 26 `USING` clauses from drizzle-kit's `USING "<col>"::date` to
+- [x] 4.2 Rewrite every one of those 26 `USING` clauses from drizzle-kit's `USING "<col>"::date` to
       `USING ("<col>" AT TIME ZONE 'UTC')::date`. Verify by counting:
       `grep -c "AT TIME ZONE 'UTC'" migration.sql` returns 26, and
       `grep -c '"::date' migration.sql` returns 0. Do NOT touch `snapshot.json` — the shape it
       records is unchanged, only the conversion expression differs (design.md D2).
-- [ ] 4.3 Verify the snapshot is still consistent: `pnpm db:check` exits 0 (no drift, no rename
+- [x] 4.3 Verify the snapshot is still consistent: `pnpm db:check` exits 0 (no drift, no rename
       hints). A non-zero exit here means the SQL and the snapshot disagree and the migration must be
       regenerated, not patched.
-- [ ] 4.4 Apply the migration (`pnpm db:migrate`, or boot the backend with the default
+- [x] 4.4 Apply the migration (`pnpm db:migrate`, or boot the backend with the default
       `DATABASE_MIGRATE_ON_BOOT`) and verify with
       `pnpm db:query "SELECT table_name, column_name, data_type FROM information_schema.columns WHERE data_type LIKE 'timestamp%' AND (table_name, column_name) IN (...)"`
       that none of the 26 columns still reports a timestamp type, and a converse query that all 26
       report `date`.
-- [ ] 4.5 Verify no row changed day: for at least one table with rows near UTC midnight, compare the
+- [x] 4.5 Verify no row changed day: for at least one table with rows near UTC midnight, compare the
       converted value against the UTC calendar day of the pre-migration instant. Record the evidence.
 - [ ] 4.6 Verify acceptance criterion 5 end to end: with a device whose `deregisteredAt` is set, run a
       billing run through the backend and verify it reaches its final stage without the
       `is not a calendar date in YYYY-MM-DD format` error, and that the value the calculator reads
       is `YYYY-MM-DD`. Record the run id and the final stage as evidence.
+      **UNTICKED — see final report: option (a) not attempted (auth + shared-queue setup cost);
+      option (b) probe run instead, evidence recorded, orchestrator to decide whether it satisfies
+      this task.**
 
 ## 5. Documentation — present state only
 
