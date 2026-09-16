@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/business-partner.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
+import { IamAccount, Pagination } from '@api/graphql';
 import { BusinessPartnerPortalPaginateBusinessPartnersService } from '@app/business-partner-portal/business-partner/application/paginate/business-partner-portal-paginate-business-partners.service';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
@@ -16,6 +16,7 @@ export class BusinessPartnerPortalPaginateBusinessPartnersHandler {
 
   @Format(BusinessPartnerPortalBusinessPartnerFieldSchema)
   async main(
+    account: IamAccount,
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,

@@ -8,10 +8,14 @@ import {
 const logger = new Logger('TenantScopeMisconfiguredError');
 
 /**
- * Raised when `@TenantConstraint` / `@TenantPolicy` are applied but no principal is found at the
- * declared `accountIndex` — a MISCONFIGURATION of the emitted code, never a caller mistake (design
- * D7). A 500, not a 403/400: the caller did nothing wrong, the endpoint was wired without the
- * account argument tenant scoping depends on.
+ * Raised when `@TenantConstraint` / `@TenantPolicy` are applied but one of the positional indices
+ * they declare does not hold what it claims — no principal at `accountIndex`, or an argument at
+ * `queryStatementIndex` that is not a query statement. Both are a MISCONFIGURATION of the emitted
+ * code, never a caller mistake (design D7). A 500, not a 403/400: the caller did nothing wrong, the
+ * endpoint was wired without an argument tenant scoping depends on.
+ *
+ * The two cases share this class because they share the consequence — scoping cannot be computed,
+ * so the read is refused rather than run unscoped. Only the logged diagnostic differs.
  *
  * FIX (judgment-day round 2): `error.message` is not a REST-only, log-only surface. `@nestjs/apollo`'s
  * driver builds `new GraphQLError(exception.message)`
@@ -26,16 +30,24 @@ const logger = new Logger('TenantScopeMisconfiguredError');
  * `Logger`, which is the only place it actually reaches the server log.
  */
 export class TenantScopeMisconfiguredError extends InternalServerErrorException {
-  constructor(params: { decorator: 'TenantConstraint' | 'TenantPolicy'; accountIndex: number }) {
+  constructor(
+    params:
+      | { decorator: 'TenantConstraint' | 'TenantPolicy'; accountIndex: number }
+      | { decorator: 'TenantConstraint' | 'TenantPolicy'; queryStatementIndex: number },
+  ) {
     super({
       statusCode: 500,
       error: 'Internal Server Error',
       message: 'A tenant-scoping decorator is misconfigured. See the server log for detail.',
       translation: 'Errors.TenantScopeMisconfigured',
     });
-    logger.error(
-      `${params.decorator} is misconfigured: no principal was supplied at argument index ${params.accountIndex}.`,
-    );
+
+    const detail =
+      'accountIndex' in params
+        ? `no principal was supplied at argument index ${params.accountIndex}.`
+        : `argument index ${params.queryStatementIndex} was declared as the query statement but holds something else, so a declared tenant relation would have gone unscoped.`;
+
+    logger.error(`${params.decorator} is misconfigured: ${detail}`);
   }
 }
 
