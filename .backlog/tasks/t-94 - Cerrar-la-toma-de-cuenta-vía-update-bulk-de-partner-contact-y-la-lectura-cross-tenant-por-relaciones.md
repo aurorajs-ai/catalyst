@@ -3,10 +3,10 @@ id: T-94
 title: >-
   Cerrar la toma de cuenta vía update bulk de partner-contact y la lectura
   cross-tenant por relaciones
-status: Blocked
+status: Queued
 assignee: []
 created_date: '2026-09-15 18:30'
-updated_date: '2026-09-15 23:52'
+updated_date: '2026-09-15 23:54'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -146,5 +146,16 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 created: 2026-09-15 23:44
 ---
 recuperación del push agotada: rescata a mano la rama task/T-94 en /Users/carlos/Projects/aurora/aurora-catalyst/.claude/worktrees/dispatch-a. Cuando la rama esté en el remoto, ejecuta `pnpm backlog:dispatch -- --release-slot dispatch-a` (o borra `heldForRecovery` y `recoveryAttempts` de ese slot en `.backlog/.dispatch/slots.json`).
+---
+
+created: 2026-09-15 23:53
+---
+Respondida la pregunta del intento 1: arreglado el PATH, la tarea sigue con path:sdd.
+
+1. PATH. He anadido /Users/carlos/Library/pnpm/bin al PATH de los dos plists, la plantilla del repo y el instalado en ~/Library/LaunchAgents. He recargado el agente de launchd y he medido la resolucion: openspec 1.11.0 y catalyst resuelven bajo ese PATH. El worker hereda el PATH del despachador, porque sanitizeInheritedEnv solo filtra ANTHROPIC_, CLAUDE_CODE_ y las credenciales. Los comandos opsx ya arrancan en el carril frontier.
+
+2. Slot dispatch-a. No habia nada que rescatar: la rama task/T-94 no existe ni en local ni en el remoto, y el intento 1 no escribio codigo. El slot queda liberado con --release-slot dispatch-a.
+
+3. La tarea se reintenta desde main, no desde la rama del intento 1. T-82 se mergeo despues de aquel intento, asi que he actualizado la descripcion, los criterios y las notas contra main. El criterio 1 baja de cuatro campos a tres: T-82 ya cerro businessPartnerId en el bulk. Las dos vulnerabilidades siguen abiertas; lo he verificado a mano sobre main.
 ---
 <!-- COMMENTS:END -->
