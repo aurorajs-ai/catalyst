@@ -99,25 +99,25 @@ printing `[INFO] <file> exist`, and the column change does not propagate.
 
 No before/after narrative and no "previously this was…" in any of these edits.
 
-- [ ] 5.1 Rewrite the JSDoc of `frontend/src/@aurora/lib/to-wire-date.ts` so it states that a
+- [x] 5.1 Rewrite the JSDoc of `frontend/src/@aurora/lib/to-wire-date.ts` so it states that a
       `type: date` lives in a Postgres `date` column and drops the "a real `DATE` column would be the
       deeper fix" sentence. Verify the function bodies and exports are byte-identical to before
       (T-103 acceptance criterion 7): `git diff` shows comment lines only.
-- [ ] 5.2 Do the same for `frontend/src/@aurora/lib/format-iso-date.ts`. Verify the diff is comment
+- [x] 5.2 Do the same for `frontend/src/@aurora/lib/format-iso-date.ts`. Verify the diff is comment
       lines only.
-- [ ] 5.3 Apply the same two rewrites to the scaffold twins under
+- [x] 5.3 Apply the same two rewrites to the scaffold twins under
       `packages/cli/src/templates/frontend/application/src/@aurora/lib/to-wire-date.ts` and
       `format-iso-date.ts`. Verify the JSDoc of each twin matches its live counterpart, so a freshly
       scaffolded app does not inherit the old narrative.
-- [ ] 5.4 Rewrite the date-normaliser comment (lines 230–233) in
+- [x] 5.4 Rewrite the date-normaliser comment (lines 230–233) in
       `packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form.component.ts.eta`
       and in its `-form-embed` twin, so it no longer describes the raw-timestamptz read as the reason
       the normalisers are wired in. Verify the templates still render: `pnpm cli:test` passes.
-- [ ] 5.5 Update `.claude/skills/catalyst-schema/SKILL.md` so it states how `date` and `dateTime` now
+- [x] 5.5 Update `.claude/skills/catalyst-schema/SKILL.md` so it states how `date` and `dateTime` now
       differ — `date` is a calendar day in a Postgres `date` column, `dateTime` is an instant in a
       timezone-bearing timestamp column — and which one to pick. Verify the `*Date` / `*At` naming
       table is consistent with the new statement.
-- [ ] 5.6 Regenerate the skill registry by invoking `.claude/skills/catalyst-update-skill-registry/SKILL.md`
+- [x] 5.6 Regenerate the skill registry by invoking `.claude/skills/catalyst-update-skill-registry/SKILL.md`
       (mandatory after any `SKILL.md` edit). Verify `.claude/skills/REGISTRY.md` reflects the change
       and was not hand-edited.
 

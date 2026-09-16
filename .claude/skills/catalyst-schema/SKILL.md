@@ -86,6 +86,21 @@ aggregateProperties:
 
 ---
 
+### `date` vs `dateTime` — Which to Pick
+
+| Type       | Column semantics                                             | Naming | Examples                             |
+| ---------- | -------------------------------------------------------------- | ------ | ------------------------------------- |
+| `date`     | A calendar day — a Postgres `date` column, no time, no timezone | `*Date` | `birthDate`, `startDate`, `endDate`   |
+| `dateTime` | An instant — a timezone-bearing Postgres `timestamp` column     | `*At`  | `createdAt`, `updatedAt`, `expiresAt` |
+
+Pick `date` when the field answers "which day", never "at what moment" — a birthday has no hour.
+Pick `dateTime` when the field marks a moment in time that could be compared, ordered, or displayed
+with an hour — an audit timestamp, an expiry instant. The `*Date`/`*At` naming convention above is
+the field's contract with this choice: name it `*Date` only when it is genuinely a `date`, and
+`*At` only when it is genuinely a `dateTime`.
+
+---
+
 ### Field Descriptions (MANDATORY)
 
 **Every field MUST have a description that explains WHY, not WHAT:**
@@ -426,7 +441,11 @@ Fixed set of options? ────YES───> type: enum with enumOptions
       │
       NO
       │
-Date and time? ────YES───> type: dateTime   (ISO datetime string; `timestamp` is now a numeric epoch — rarely used)
+Date and time (an instant)? ────YES───> type: dateTime   (timezone-bearing timestamp column, ISO datetime string; `timestamp` is a numeric epoch — rarely used)
+      │
+      NO
+      │
+Calendar day only, no time? ────YES───> type: date   (Postgres `date` column; birthdays, deadlines)
       │
       NO
       │
