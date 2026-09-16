@@ -1,10 +1,10 @@
 ---
 id: T-101
 title: Hacer que la suite de aceptación termine sola en integración continua
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-15 22:19'
-updated_date: '2026-09-16 06:04'
+updated_date: '2026-09-16 06:40'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -86,6 +86,17 @@ Registro de ejecución
 - **Fallos de entorno:** cuota
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** .backlog/.dispatch/T-101/intento-1 y PR 229
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Blocked (unnamed-failure)
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-101/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -97,5 +108,10 @@ unnamed-failure
 Rama: task/T-101
 Log: .backlog/.dispatch/T-101/intento-1/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-16 06:40
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
