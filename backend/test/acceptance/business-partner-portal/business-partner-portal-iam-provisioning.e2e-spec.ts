@@ -108,13 +108,14 @@ import type { BusinessPartnerPortalDeleteBusinessPartnerByIdHandler } from '@app
 import type { BusinessPartnerPortalCreatePartnerContactHandler } from '@app/business-partner-portal/partner-contact/application/create/business-partner-portal-create-partner-contact.handler';
 import type { BusinessPartnerPortalDeletePartnerContactByIdHandler } from '@app/business-partner-portal/partner-contact/application/delete/business-partner-portal-delete-partner-contact-by-id.handler';
 import type { BusinessPartnerPortalUpdatePartnerContactByIdHandler } from '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.handler';
+import type { BusinessPartnerPortalUpdatePartnerContactsHandler } from '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.handler';
 import type { OAuthCreateClientHandler } from '@app/o-auth/client/application/create/o-auth-create-client.handler';
 import type { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/tools-key-value-config.service';
 
 import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types';
 import { IamAccount, OAuthClientGrantTypeEnum, ToolsKeyValueTypeEnum } from '@api/graphql';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
-import { INestApplication } from '@nestjs/common';
+import { ConflictException, INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
@@ -172,6 +173,20 @@ const S7_BP_ID = randomUUID();
 const S7_TENANT_ID = randomUUID();
 const S7_CONTACT_ID = randomUUID();
 
+// Scenario 8 — close-partner-contact-account-takeover: the two-leg attack chain (bulk update
+// points a contact at a foreign accountId, then the individual update resets its password) is
+// closed at BOTH legs. S8_VICTIM_* is never provisioned by this portal — a different OAuth
+// client AND a different tenant, seeded directly (mirrors partner-contact-tenant-scoping's
+// raw-SQL iam_account fixture; neither iam_account.client_id nor iam_tenant_account.tenant_id
+// carries a FK).
+const S8_BP_ID = randomUUID();
+const S8_TENANT_ID = randomUUID();
+const S8_CONTACT_ID = randomUUID();
+const S8_VICTIM_ACCOUNT_ID = randomUUID();
+const S8_VICTIM_USER_ID = randomUUID();
+const S8_VICTIM_TENANT_ID = randomUUID();
+const S8_VICTIM_CLIENT_ID = randomUUID();
+
 // ---------------------------------------------------------------------------
 // Typed DB query helper
 // ---------------------------------------------------------------------------
@@ -212,6 +227,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
   let deleteBusinessPartnerByIdHandler: BusinessPartnerPortalDeleteBusinessPartnerByIdHandler;
   let createPartnerContactHandler: BusinessPartnerPortalCreatePartnerContactHandler;
   let updatePartnerContactByIdHandler: BusinessPartnerPortalUpdatePartnerContactByIdHandler;
+  let updatePartnerContactsHandler: BusinessPartnerPortalUpdatePartnerContactsHandler;
   let deletePartnerContactByIdHandler: BusinessPartnerPortalDeletePartnerContactByIdHandler;
 
   let oauthClientId: string;
@@ -245,6 +261,8 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const deleteContactModule = require('@app/business-partner-portal/partner-contact/application/delete/business-partner-portal-delete-partner-contact-by-id.handler');
     // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const updateContactsModule = require('@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.handler');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const oauthCreateClientModule = require('@app/o-auth/client/application/create/o-auth-create-client.handler');
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const toolsKeyValueConfigModule = require('@app/tools/key-value/shared/services/tools-key-value-config.service');
@@ -259,6 +277,8 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       updateContactModule.BusinessPartnerPortalUpdatePartnerContactByIdHandler;
     const DeleteContactHandlerClass: typeof BusinessPartnerPortalDeletePartnerContactByIdHandler =
       deleteContactModule.BusinessPartnerPortalDeletePartnerContactByIdHandler;
+    const UpdateContactsHandlerClass: typeof BusinessPartnerPortalUpdatePartnerContactsHandler =
+      updateContactsModule.BusinessPartnerPortalUpdatePartnerContactsHandler;
     const OAuthCreateClientHandlerClass: typeof OAuthCreateClientHandler =
       oauthCreateClientModule.OAuthCreateClientHandler;
     const ToolsKeyValueConfigServiceClass: typeof ToolsKeyValueConfigService =
@@ -269,6 +289,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
     createPartnerContactHandler = moduleRef.get(CreateContactHandlerClass, { strict: false });
     updatePartnerContactByIdHandler = moduleRef.get(UpdateContactHandlerClass, { strict: false });
     deletePartnerContactByIdHandler = moduleRef.get(DeleteContactHandlerClass, { strict: false });
+    updatePartnerContactsHandler = moduleRef.get(UpdateContactsHandlerClass, { strict: false });
     const oauthCreateClientHandler: OAuthCreateClientHandler = moduleRef.get(
       OAuthCreateClientHandlerClass,
       { strict: false },
@@ -341,6 +362,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       S6_CONTACT_A_ID,
       S6_CONTACT_B_ID,
       S7_CONTACT_ID,
+      S8_CONTACT_ID,
     ];
     await db.execute(
       sql`DELETE FROM business_partner_portal_partner_contact WHERE id IN ${contactIds}`,
@@ -354,6 +376,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       S5_BP_ID,
       S6_BP_ID,
       S7_BP_ID,
+      S8_BP_ID,
     ];
     await db.execute(
       sql`DELETE FROM business_partner_portal_business_partner WHERE id IN ${businessPartnerIds}`,
@@ -367,6 +390,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       S5_COLLIDER_TENANT_ID,
       S6_TENANT_ID,
       S7_TENANT_ID,
+      S8_TENANT_ID,
     ];
     await db.execute(sql`DELETE FROM iam_tenant WHERE id IN ${tenantIds}`);
 
@@ -998,6 +1022,148 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
         sql`SELECT id FROM iam_account WHERE email = ${originalEmail}`,
       );
       expect(staleEmailRows).toHaveLength(0);
+    });
+  });
+
+  // ─── Scenario 8 — the account-takeover chain is closed at both legs ──────
+
+  describe('Scenario 8 — the account-takeover chain is closed at both legs', () => {
+    // An ordinary portal user, scoped to its OWN tenant only, holding
+    // businessPartnerPortal.partnerContact.update. Handler-direct calls (see file-header comment)
+    // never run @Auth's AuthorizationPermissionsGuard, so dPermissions.all documents the caller's
+    // real-world standing rather than gating anything this suite exercises — dTenants IS enforced,
+    // by BusinessPartnerPortalIamProvisioningService.assertPartnerTenantInCallerScope, which runs
+    // on a direct handler call exactly as it would behind the resolver.
+    const callerAccount = {
+      dPermissions: { all: ['businessPartnerPortal.partnerContact.update'] },
+      dTenants: [S8_TENANT_ID],
+    } as unknown as IamAccount;
+
+    // The victim: an account this portal never provisioned — a different OAuth client AND a
+    // different tenant, the clearest "not ours" shape. Seeded directly, mirroring
+    // partner-contact-tenant-scoping.e2e-spec.ts's raw-SQL iam_account fixture (neither
+    // iam_account.client_id nor iam_tenant_account.tenant_id carries a FK).
+    const VICTIM_PASSWORD_SENTINEL = `victim-original-password-hash-${RUN_SUFFIX}`;
+
+    beforeAll(async () => {
+      await createBusinessPartnerHandler.main(
+        {
+          id: S8_BP_ID,
+          tenantId: S8_TENANT_ID,
+          tenant: { id: S8_TENANT_ID, name: 'E2E Partner Co — Scenario 8', isActive: true },
+          type: ['OTHER'],
+          externalId: null,
+          tin: null,
+          email: `partner-s8-${RUN_SUFFIX}@example.com`,
+          website: null,
+          phone: null,
+          phoneCountryPrefix: null,
+          phoneSanitized: null,
+          meta: null,
+        },
+        baseHandlerMeta,
+      );
+
+      // The caller's own contact, seeded directly (not through the create handler) so its
+      // starting state is controlled precisely: isUser already true, no account yet — the shape
+      // the true→true sync branch requires once it is later pointed at the victim.
+      await db.execute(sql`
+        INSERT INTO business_partner_portal_partner_contact
+          (id, tenant_id, business_partner_id, first_name, last_name, email, is_principal, is_active, is_user, created_at)
+        VALUES
+          (${S8_CONTACT_ID}, ${S8_TENANT_ID}, ${S8_BP_ID}, 'Attacker', 'Contact',
+           ${`attacker-s8-${RUN_SUFFIX}@example.com`}, false, true, true, NOW())
+      `);
+
+      await db.execute(sql`
+        INSERT INTO iam_account
+          (id, type, email, username, is_active, client_id, d_application_codes, d_permissions, d_tenants, created_at)
+        VALUES (
+          ${S8_VICTIM_ACCOUNT_ID}, 'USER', ${`victim-s8-${RUN_SUFFIX}@example.com`},
+          ${`victim-s8-${RUN_SUFFIX}`}, true, ${S8_VICTIM_CLIENT_ID}, ARRAY[]::varchar[],
+          ${'{"all":["sudo"]}'}::jsonb, ARRAY[${S8_VICTIM_TENANT_ID}]::uuid[], NOW()
+        )
+      `);
+      await db.execute(sql`
+        INSERT INTO iam_user (id, account_id, name, password, created_at)
+        VALUES (${S8_VICTIM_USER_ID}, ${S8_VICTIM_ACCOUNT_ID}, 'Victim Administrator', ${VICTIM_PASSWORD_SENTINEL}, NOW())
+      `);
+      await db.execute(sql`
+        INSERT INTO iam_tenant_account (tenant_id, account_id)
+        VALUES (${S8_VICTIM_TENANT_ID}, ${S8_VICTIM_ACCOUNT_ID})
+      `);
+      // Reuses the suite-wide sweep in afterAll (iam_user / iam_role_account / iam_tenant_account
+      // / iam_account, all keyed off this array) — the victim account was never provisioned
+      // through IIamAccountProvisioner, but it still needs the same cleanup.
+      provisionedAccountIds.push(S8_VICTIM_ACCOUNT_ID);
+    });
+
+    async function readVictimPassword(): Promise<string> {
+      const rows = await selectRows(
+        db,
+        sql`SELECT password FROM iam_user WHERE account_id = ${S8_VICTIM_ACCOUNT_ID}`,
+      );
+      expect(rows).toHaveLength(1);
+      return rows[0]['password'] as string;
+    }
+
+    it('step one: the bulk update path rejects pointing the caller’s own contact at the victim accountId, and persists nothing', async () => {
+      const rejection = await updatePartnerContactsHandler
+        .main(
+          { accountId: S8_VICTIM_ACCOUNT_ID },
+          callerAccount,
+          { where: { id: { eq: S8_CONTACT_ID } } },
+          undefined,
+          baseHandlerMeta,
+        )
+        .catch((error: unknown) => error);
+
+      expect(rejection).toBeInstanceOf(ConflictException);
+      expect((rejection as ConflictException).getResponse()).toMatchObject({
+        placeholders: { property: 'accountId' },
+      });
+
+      const rows = await selectRows(
+        db,
+        sql`SELECT account_id FROM business_partner_portal_partner_contact WHERE id = ${S8_CONTACT_ID}`,
+      );
+      expect(rows[0]['account_id']).toBeNull();
+    });
+
+    it('step two: even against a contact whose stored accountId already names the victim, the individual update refuses to synchronise it, and the victim keeps its original password', async () => {
+      // Step one above is rejected, so no path exercised through this suite ever sets this row's
+      // accountId to the victim's. This directly seeds that state — the same "a state the current
+      // API cannot produce, but the guard still has to cover" pattern
+      // partner-contact-tenant-scoping.e2e-spec.ts's CONTACT_A_WITH_FOREIGN_PARENT_ID fixture
+      // uses — so the SECOND leg of the chain (the provenance guard on the individual update) is
+      // proven independently of whether the bulk guard above continues to hold.
+      await db.execute(sql`
+        UPDATE business_partner_portal_partner_contact
+        SET account_id = ${S8_VICTIM_ACCOUNT_ID}
+        WHERE id = ${S8_CONTACT_ID}
+      `);
+
+      const passwordBefore = await readVictimPassword();
+      expect(passwordBefore).toBe(VICTIM_PASSWORD_SENTINEL);
+
+      const rejection = await updatePartnerContactByIdHandler
+        .main(
+          { id: S8_CONTACT_ID, password: 'Attacker-Chosen-Passw0rd!' },
+          callerAccount,
+          undefined,
+          baseHandlerMeta,
+        )
+        .catch((error: unknown) => error);
+
+      expect(rejection).toBeInstanceOf(ConflictException);
+      expect((rejection as ConflictException).getResponse()).toMatchObject({
+        translation: 'businessPartnerPortal.error.foreignAccountNotAllowed',
+      });
+
+      // Read the PERSISTED value — not merely that the call threw — the outcome that matters.
+      const passwordAfter = await readVictimPassword();
+      expect(passwordAfter).toBe(passwordBefore);
+      expect(passwordAfter).toBe(VICTIM_PASSWORD_SENTINEL);
     });
   });
 });
