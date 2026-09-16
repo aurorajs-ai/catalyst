@@ -4,7 +4,7 @@ title: Generar y descargar el PDF de la factura con la maqueta de Bip&Drive
 status: Queued
 assignee: []
 created_date: '2026-09-15 21:42'
-updated_date: '2026-09-15 23:19'
+updated_date: '2026-09-16 07:46'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -46,13 +46,13 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Desde el listado de facturas, una acción por fila descarga el PDF de esa factura
-- [ ] #2 Desde el detalle de una factura, una acción descarga ese mismo PDF
-- [ ] #3 El PDF reproduce la página 1 del PRD 4b.2: datos del cliente con IBAN enmascarado, información de la factura, resumen, totales, y cabecera y pie legales en todas las páginas
-- [ ] #4 El PDF reproduce el detalle del PRD 4b.3: una sección por dispositivo con sus tránsitos y servicios, y la variante de cliente solo-app sin PAN
-- [ ] #5 Se cumplen los cuadres del PRD 4b.5: la suma de las líneas del resumen es el total antes de impuestos, y el IVA es el 21 por ciento de ese total
-- [ ] #6 El render es bajo demanda: la etapa pdf del ciclo sigue sin generar ficheros y el esquema de invoice no gana ningún campo
-- [ ] #7 Un test cubre el cuadre aritmético del resumen sobre una factura de varias líneas y varios dispositivos
+- [x] #1 Desde el listado de facturas, una acción por fila descarga el PDF de esa factura
+- [x] #2 Desde el detalle de una factura, una acción descarga ese mismo PDF
+- [x] #3 El PDF reproduce la página 1 del PRD 4b.2: datos del cliente con IBAN enmascarado, información de la factura, resumen, totales, y cabecera y pie legales en todas las páginas
+- [x] #4 El PDF reproduce el detalle del PRD 4b.3: una sección por dispositivo con sus tránsitos y servicios, y la variante de cliente solo-app sin PAN
+- [x] #5 Se cumplen los cuadres del PRD 4b.5: la suma de las líneas del resumen es el total antes de impuestos, y el IVA es el 21 por ciento de ese total
+- [x] #6 El render es bajo demanda: la etapa pdf del ciclo sigue sin generar ficheros y el esquema de invoice no gana ningún campo
+- [x] #7 Un test cubre el cuadre aritmético del resumen sobre una factura de varias líneas y varios dispositivos
 <!-- AC:END -->
 
 ## Definition of Done
