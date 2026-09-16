@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-15 18:30'
-updated_date: '2026-09-16 05:27'
+updated_date: '2026-09-16 05:35'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -101,6 +101,18 @@ CADUCADO DOS: la descripcion original decia que el bulk permite mover businessPa
 SIGUE EN PIE, verificado sobre main el 2026-09-16: el field schema de partner-contact tiene cero readOnly; el handler bulk llama a updateService.main sin aprovisionamiento; syncAccount se invoca sin comprobar procedencia; business-partner sigue con hasTenant false y ninguno de sus resolvers de lectura lleva TenantConstraint. La cadena de toma de cuenta sigue viva: la guarda F1 de la rama true a true fuerza payload.accountId desde previousContact.accountId, lo que protege contra un payload manipulado pero no contra un accountId ya envenenado en la base de datos por el bulk.
 
 ENTORNO ARREGLADO: el PATH del plist de launchd incluye ahora el directorio bin global de pnpm, asi que openspec y catalyst resuelven en el carril frontier. El slot dispatch-a queda liberado. Los dos defectos que abortaron el intento 1 estan cerrados.
+
+INTENTO 3, MEDICION PREVIA AL DISENO. Dos lectores en paralelo midieron las dos superficies sobre la rama task slash T-94, que parte de f6d1e1e34, ya con T-82 mergeado. Resultados que deciden el diseno.
+
+PUNTO ABIERTO UNO RESUELTO, sobre readOnly. sanitizeRecord rechaza la peticion con BadRequest en cuanto la CLAVE esta presente en el payload, sin mirar la operacion, y ApplySchema lo invoca siempre. Medido campo a campo. accountId SI admite readOnly, porque el servicio de aprovisionamiento escribe payload.accountId DENTRO del cuerpo de main, despues de que el decorador ya paso, y los dos services de create y de updateById no llevan decorador ninguno, asi que esa escritura legitima nunca vuelve a cruzar la puerta. isUser NO admite readOnly, porque es una senal que el cliente TIENE que mandar para pedir o revocar acceso al portal, y viaja en el mismo payload que la puerta valida primero. isPrincipal tampoco, porque es un campo de negocio editable por el cliente y el aprovisionador nunca lo escribe. Conclusion, el criterio uno se cierra con dos remedios distintos, no con uno.
+
+PUNTO ABIERTO DOS RESUELTO, sobre el mecanismo del criterio cuatro. La traduccion de relaciones a Drizzle YA soporta un where por relacion. RelationNode.where es un campo de primera clase del DSL y translateRelationNode lo vuelca a translated.where. Es decir, el mecanismo existe y no hay que inventarlo. Lo que falta es que el predicado de tenant llegue al bloque relations, porque TenantConstraint escribe solo en el where de la raiz. Ademas business-partner sigue con hasTenant false, sin decorador de tenant en ninguna de sus cuatro lecturas, mientras que partner-contact ya corre con hasTenant true y los cuatro controladores y los cuatro resolvers llevan TenantConstraint con targetProperty tenantId, isArray false y nullable false. Las dos tablas tienen tenant_id escalar y not null, y ninguna tiene clave ajena sobre esa columna, asi que se pueden sembrar filas de otro tenant a mano en el test.
+
+CORRECCION A LAS NOTAS ANTERIORES. La afirmacion de que ningun modulo generado corre con hasTenant true ya no vale. partner-contact lo tiene activo y con suite e2e propia en backend barra test barra acceptance barra business-partner-portal. La skill catalyst-nestjs-primitives esta desactualizada en ese punto.
+
+INVENTARIO DE ARISTAS CERRADO. Una sola pareja bidireccional, contacts desde business-partner y businessPartner desde partner-contact, declarada en business-partner-portal.relations.ts. Ningun otro contexto acotado declara una relacion que alcance partnerContact. Medido sobre los trece ficheros de relaciones de la aplicacion y sobre bridges.
+
+PRECEDENTE PARA EL CRITERIO DOS. deprovisionContactAccount carga la cuenta con accountLoader.loadById y compara account.clientId contra resolveRequiredConfig de la clave del cliente OAuth del portal. Los cuatro puertos ya estan inyectados en el servicio. syncAccount del adaptador recibe accountId, atributos, cuenta llamante y opciones, y no comprueba nada. La comprobacion va en el servicio, como en el deprovision, porque el adaptador del puente no puede conocer una clave de configuracion propia del portal.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
