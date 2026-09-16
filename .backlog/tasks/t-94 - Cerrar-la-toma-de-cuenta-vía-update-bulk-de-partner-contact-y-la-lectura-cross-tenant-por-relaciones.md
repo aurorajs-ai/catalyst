@@ -1,10 +1,10 @@
 ---
 id: T-94
 title: Cerrar la toma de cuenta vía update bulk de partner-contact
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-15 18:30'
-updated_date: '2026-09-16 20:21'
+updated_date: '2026-09-16 20:46'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -172,6 +172,17 @@ Estado final medido: backend compila; unitarias 2577 de 2577; aceptación de bus
 PENDIENTE TRAS EL MERGE: archivar el cambio de OpenSpec y ejecutar business-rules promote; la acción extiende de BR-BPP-005 exige añadir a mano a la fila 9 las cuatro propiedades y la clave provisioningOwnedPropertyBulkNotAllowed.
 
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/239, rama task/T-94. El espejo del packager se regeneró antes del push y no produjo cambios.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Blocked (needs-guidance)
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: respuesta a Blocked
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-94/intento-3
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -315,5 +326,10 @@ Se agotaron los 3 intentos de dispatch; revisa el fallo manualmente, no se reint
 created: 2026-09-16 06:44
 ---
 Respuesta al bloqueo del intento 3. No concedo por ahora la regla de build en el carril frontier, y tampoco muevo el criterio 4 fuera de core-back: el diseno de tocar TenantConstraint es el correcto y no se toca. La tarea pasa a via supervisada. En sesion interactiva el comando pnpm --filter arroba aurorajs.dev barra core-back build si esta permitido, asi que el bloqueo desaparece sin cambiar nada del carril. Se continua sobre la misma rama task slash T-94, con el codigo del intento 3 ya commiteado. El hallazgo abierto sobre los endpoints de escritura de partner-contact no entra aqui: sera tarea propia con ref a T-94. La carencia del carril frontier queda registrada aparte para decidirla en frio.
+---
+
+created: 2026-09-16 20:46
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
