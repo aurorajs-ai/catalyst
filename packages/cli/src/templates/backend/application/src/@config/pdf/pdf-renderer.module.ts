@@ -1,0 +1,17 @@
+import { PdfRendererService } from '@aurora/modules/pdf';
+import { PdfmakeRendererService } from '@aurora/modules/pdf/pdfmake';
+import { Module, Provider } from '@nestjs/common';
+
+// Composition point (D2): the ONLY file that wires the abstract PdfRendererService port to a
+// concrete implementation. Provider selection is a PROJECT decision made HERE, in code, not by an
+// env var — this repo wires pdfmake (D1). The `biller` bounded context keeps NO concrete-renderer
+// knowledge; `BillerModule` only imports `PdfRendererModule` below.
+export const pdfRendererProviderBindings: Provider[] = [
+  { provide: PdfRendererService, useClass: PdfmakeRendererService },
+];
+
+@Module({
+  providers: [...pdfRendererProviderBindings],
+  exports: [PdfRendererService],
+})
+export class PdfRendererModule {}
