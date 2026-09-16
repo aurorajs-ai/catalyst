@@ -1,10 +1,10 @@
 ---
 id: T-102
 title: Dejar de emitir imports sin usar en un formulario generado sin campos
-status: Blocked
+status: Queued
 assignee: []
 created_date: '2026-09-15 23:44'
-updated_date: '2026-09-16 00:08'
+updated_date: '2026-09-16 05:27'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -15,7 +15,7 @@ references:
   - T-90
 priority: low
 type: bug
-ordinal: 93000
+ordinal: 250
 ---
 
 ## Description
