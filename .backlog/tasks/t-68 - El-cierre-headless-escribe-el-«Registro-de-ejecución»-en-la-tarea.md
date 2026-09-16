@@ -17,7 +17,7 @@ documentation:
   - .backlog/docs/doc-6 - PRD-—-Agente-supervisor-aurora-supervisor.md
 priority: high
 type: feature
-ordinal: 67000
+ordinal: 90500
 ---
 
 ## Description

@@ -16,7 +16,7 @@ references:
   - T-39
 priority: high
 type: chore
-ordinal: 5000
+ordinal: 38500
 ---
 
 ## Description

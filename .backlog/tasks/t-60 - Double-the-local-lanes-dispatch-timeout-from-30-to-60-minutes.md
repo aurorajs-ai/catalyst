@@ -18,7 +18,7 @@ references:
   - T-40
 priority: medium
 type: chore
-ordinal: 1000
+ordinal: 26500
 ---
 
 ## Description

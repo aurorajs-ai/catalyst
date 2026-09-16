@@ -21,7 +21,7 @@ references:
   - openspec/changes/extend-iam-account-form-with-user-and-tooltips/tasks.md
 priority: medium
 type: task
-ordinal: 30750
+ordinal: 66500
 ---
 
 ## Description

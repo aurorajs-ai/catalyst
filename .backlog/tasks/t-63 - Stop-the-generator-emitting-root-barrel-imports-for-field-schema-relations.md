@@ -19,7 +19,7 @@ references:
   - 'https://github.com/avvale/aurora-catalyst/pull/169'
 priority: medium
 type: chore
-ordinal: 20750
+ordinal: 56500
 ---
 
 ## Description

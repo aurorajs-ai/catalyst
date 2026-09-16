@@ -18,7 +18,7 @@ documentation:
   - .backlog/docs/Initech/factura_ejemplo.pdf
 priority: medium
 type: feature
-ordinal: 1000
+ordinal: 7500
 ---
 
 ## Description

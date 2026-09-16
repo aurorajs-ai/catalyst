@@ -17,7 +17,7 @@ references:
   - openspec/specs/
 priority: low
 type: docs
-ordinal: 1000
+ordinal: 23500
 ---
 
 ## Description
