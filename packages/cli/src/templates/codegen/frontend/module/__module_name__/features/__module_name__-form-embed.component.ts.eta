@@ -100,23 +100,27 @@
     it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
   ]);
 
-  // Properties that render via a basic-type partial (fields directory) — exclude
-  // primary-key ids without widget (canonical form-body filter) AND
-  // exclude relational widgets (those go through relationship partials,
-  // which carry their own imports).
-  const renderedFields = formFields.filter(p =>
-    !(p.type === it.propertyType.ID && !p.widget) &&
+  // Properties that ACTUALLY emit markup in form-body.eta's dispatch — the
+  // SAME predicate the body itself consults (it.filters.isFormFieldRenderable),
+  // so this import gate and the body can never drift again.
+  const emittedFormFields = formFields.filter(p =>
+    it.filters.isFormFieldRenderable(it.schema.moduleName, p)
+  );
+
+  // Properties that render via a basic-type partial (fields directory) —
+  // relational widgets go through relationship partials instead, which
+  // carry their own imports.
+  const renderedFields = emittedFormFields.filter(p =>
     !RELATIONAL_TYPES.has(p.widget?.type)
   );
 
   // Properties that render via a relationship partial (5 SPEC-09 types).
-  // grid-select-multiple-elements is excluded: it renders OUTSIDE the form
-  // in the detail shell as its own <section hlmCard>, so the form has no
-  // I/O contract for it (returns to a dumb leaf — no 10-port passthrough).
-  const relationalFields = formFields.filter(p =>
-    p.relationship &&
-    RELATIONAL_TYPES.has(p.widget?.type) &&
-    p.widget?.type !== it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS
+  // grid-select-multiple-elements never reaches emittedFormFields — excluded
+  // by isFormFieldRenderable, since it renders OUTSIDE the form in the
+  // detail shell as its own <section hlmCard> (the form has no I/O contract
+  // for it — returns to a dumb leaf, no 10-port passthrough).
+  const relationalFields = emittedFormFields.filter(p =>
+    p.relationship && RELATIONAL_TYPES.has(p.widget?.type)
   );
 
   // Per-relation metadata used downstream to declare inputs/computeds.
@@ -169,14 +173,20 @@
   const hasAnyRelationalField = relationalFields.length > 0;
   const needsDataTableColumnDef = hasGridSelectElementField;
 
-  const hasAnyRenderedField = renderedFields.length > 0;
+  // <hlm-field> and `| validationMessage` (field-errors.eta) are emitted by
+  // every field partial — the 9 under partials/fields/ (all but
+  // boolean-field.eta, whose control needs no ValidationMessagePipe) AND the
+  // 6 under partials/relationships/ — so both gates below key on the FULL
+  // emitted set, not the scalar-only renderedFields.
+  const hasAnyEmittedField = emittedFormFields.length > 0;
+  const hasAnyNonBooleanEmittedField = emittedFormFields.some(p => p.type !== 'boolean');
+
   const hasTextField = renderedFields.some(p => p.type === 'text');
   const hasBooleanField = renderedFields.some(p => p.type === 'boolean');
   const hasEnumField = renderedFields.some(p => p.type === 'enum' || (p.type === 'array' && p.arrayOptions?.type === 'enum'));
   const hasDateField = renderedFields.some(p => p.type === 'date');
   const hasDateTimeField = renderedFields.some(p => p.type === 'dateTime');
   const hasInputField = renderedFields.some(p => ['varchar', 'char', 'int', 'smallint', 'bigint', 'decimal', 'float', 'password', 'timestamp'].includes(p.type));
-  const hasNonBooleanField = renderedFields.some(p => p.type !== 'boolean');
 
   // ================================================================
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
@@ -192,7 +202,11 @@
       .filter((property) => it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false }))
       .flatMap((property) => it.validators.getSignalFormValidatorNames(property))
   )].sort();
-  const signalsImports = ['form', 'FormField', 'submit', ...signalFormValidatorNames];
+  // `form` and `submit` drive the class body unconditionally (the model and
+  // the submit() method exist even with zero controls). `FormField` is a
+  // template-only directive — needed only when a control actually binds it.
+  const signalsImports = ['form', 'submit', ...signalFormValidatorNames];
+  if (hasAnyEmittedField) signalsImports.push('FormField');
   // createOnly (add-create-only-property-semantics): same rationale as the
   // standalone form — disable the control in edit mode via disabled(),
   // never a read-only marker. Checking the plain `formGroupFields` (not the
@@ -205,7 +219,7 @@
   if (hasCreateOnlyFormFields) signalsImports.push('disabled');
 
   const auroraImports = [];
-  if (hasNonBooleanField) auroraImports.push('ValidationMessagePipe');
+  if (hasAnyNonBooleanEmittedField) auroraImports.push('ValidationMessagePipe');
   if (hasAnySearchSelectField) auroraImports.push('ToOptionsPipe');
   if (hasSearchSelectField) auroraImports.push('SearchSelect');
   if (hasMultipleSearchSelectField) auroraImports.push('MultipleSearchSelect');
@@ -246,8 +260,10 @@
     importsArray.push({ items: ['environment'], path: 'environments/environment' });
   }
 
-  // Conditional Spartan imports — only emit what at least one rendered field uses.
-  if (hasAnyRenderedField) {
+  // Conditional Spartan imports — only emit what at least one emitted field uses.
+  // <hlm-field> wraps every field/relationship partial, so this gates on the
+  // full emitted set, not the scalar-only renderedFields.
+  if (hasAnyEmittedField) {
     importsArray.push({ items: ['HlmFieldImports'], path: '@spartan-ng/helm/field' });
   }
   if (hasInputField) {
@@ -270,12 +286,11 @@
   // ================================================================
   // Build component imports list for @Component.imports — mirrors importsArray
   // ================================================================
-  const componentImports = [
-    'FormField',
-    'TranslocoDirective',
-  ];
-  if (hasNonBooleanField) componentImports.push('ValidationMessagePipe');
-  if (hasAnyRenderedField) componentImports.push('HlmFieldImports');
+  const componentImports = [];
+  if (hasAnyEmittedField) componentImports.push('FormField');
+  componentImports.push('TranslocoDirective');
+  if (hasAnyNonBooleanEmittedField) componentImports.push('ValidationMessagePipe');
+  if (hasAnyEmittedField) componentImports.push('HlmFieldImports');
   if (hasInputField) componentImports.push('HlmInputImports');
   if (hasTextField) componentImports.push('HlmTextareaImports');
   if (hasBooleanField) componentImports.push('HlmSwitchImports');
