@@ -3,10 +3,10 @@ id: T-94
 title: >-
   Cerrar la toma de cuenta vía update bulk de partner-contact y la lectura
   cross-tenant por relaciones
-status: Blocked
+status: Queued
 assignee: []
 created_date: '2026-09-15 18:30'
-updated_date: '2026-09-16 00:04'
+updated_date: '2026-09-16 05:23'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -165,5 +165,16 @@ unnamed-failure
 Rama: task/T-94
 Log: .backlog/.dispatch/T-94/intento-2/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-16 05:23
+---
+Intento 2: el arreglo del PATH funciona. El motivo del bloqueo es otro y ya ha caducado.
+
+Medido en el log del intento 2: el worker ejecuto which openspec y openspec --version, y reporto que el binario resuelve. El defecto que aborto el intento 1 esta cerrado.
+
+El intento 2 murio por limite de sesion de la cuenta: You've hit your session limit, resets 3:20am Europe/Madrid. No escribio codigo. La rama task/T-94 existe en el remoto con un commit WIP VACIO sobre f6d1e1e34, asi que es una base limpia para el reintento.
+
+La hora de restablecimiento ya paso. Vuelvo a encolar en la misma rama. T-96 esta bloqueada por la misma causa y con el mismo motivo caducado.
 ---
 <!-- COMMENTS:END -->
