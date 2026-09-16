@@ -3,10 +3,10 @@ id: T-96
 title: >-
   Invalidar la caché de la cuenta autenticada cuando cambian sus permisos o sus
   tenants
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-09-15 20:11'
-updated_date: '2026-09-15 23:46'
+updated_date: '2026-09-16 00:00'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -53,3 +53,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-16 00:00
+---
+unnamed-failure
+Rama: task/T-96
+Log: .backlog/.dispatch/T-96/intento-1/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->
