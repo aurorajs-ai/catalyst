@@ -1,0 +1,66 @@
+boundedContextName: production-planning
+moduleName: equipment-relationship-phantom
+moduleNames: equipment-relationship-phantoms
+aggregateName: ProductionPlanningEquipmentRelationshipPhantom
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+# Sibling of equipment.aurora.yaml's "phantom array field" regression fixture,
+# for a many-to-many `relationship` property with NO WIDGET: `dispatchField`
+# has no branch for a bare relationship type, so it renders nothing, but
+# `getDefaultSpan` still falls through to the `default: 12` case — the exact
+# same phantom-slot risk the array case already covers.
+#
+# Many-to-many (not one-to-many) is the genuine regression case:
+# `isAllowProperty` already drops a one-to-many relationship by DEFAULT
+# (`allowOneToManyRelationShip: false`), so that shape never reached the
+# phantom-slot bug in the first place. A many-to-many relationship is
+# ALLOWED by default (`allowManyToManyRelationShip: true`) — undeclared or
+# not-yet-widgeted, it used to pass straight through to the phantom slot.
+#
+# Declared spans (real fields): name=8, type=4, productionCenter=6, room=6.
+# Correct packing: [name(8)+type(4)] and [productionCenter(6)+room(6)] — two
+# full rows, nothing to expand → `room` keeps span 6.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    maxLength: 255
+    nullable: false
+    widget:
+      span: 8
+  - name: relatedEquipments
+    type: relationship
+    nullable: true
+    description: Many-to-many navigation, no widget declared yet; renders nothing.
+    relationship:
+      type: many-to-many
+      singularName: relatedEquipment
+      aggregateName: ProductionPlanningEquipment
+      modulePath: production-planning/equipment
+      avoidConstraint: true
+  - name: type
+    type: enum
+    enumOptions:
+      - MOBILE
+      - STATIONARY
+    nullable: false
+    widget:
+      span: 4
+  - name: productionCenter
+    type: varchar
+    maxLength: 255
+    nullable: false
+    widget:
+      span: 6
+  - name: room
+    type: varchar
+    maxLength: 255
+    nullable: true
+    widget:
+      span: 6
