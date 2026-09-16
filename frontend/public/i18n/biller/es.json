@@ -295,7 +295,9 @@
     "InvoiceDetailsDescription": "Completa la información de la factura.",
     "NoInvoicesFound": "No se encontraron facturas.",
     "DetailSubtitle": "Cabecera y líneas de la factura, en modo de solo lectura. La factura la genera el ciclo de facturación.",
-    "NoLinesFound": "Esta factura no tiene líneas."
+    "NoLinesFound": "Esta factura no tiene líneas.",
+    "Download": "Descargar",
+    "DownloadFailed": "No se ha podido descargar el documento de la factura."
   },
   "invoice-line": {
     "RowId": "ID de fila",
