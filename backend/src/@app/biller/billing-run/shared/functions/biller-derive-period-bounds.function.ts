@@ -3,9 +3,9 @@ export interface BillerPeriodBounds {
   periodStart: string;
   /** Calendar date, the true last day of the period's month. */
   periodEnd: string;
-  /** Instant, `periodStart` at `00:00:00.000Z`. Safe to compare against a `timestamptz` column. */
+  /** Instant, `periodStart` at `00:00:00.000Z`. Safe to compare against a `timestamptz` or a `date` column. */
   periodStartInstant: string;
-  /** Instant, `periodEnd` at `23:59:59.999Z`. Safe to compare against a `timestamptz` column. */
+  /** Instant, `periodEnd` at `23:59:59.999Z`. Safe to compare against a `timestamptz` or a `date` column. */
   periodEndInstant: string;
 }
 
@@ -22,12 +22,13 @@ function isLeapYear(year: number): boolean {
  * before serialising as UTC, silently losing the last calendar day in any positive-offset zone —
  * Europe/Madrid, this project's own environment, with no `TZ` pinned anywhere in `backend/`).
  *
- * The `*Instant` bounds exist because `biller_charge.charged_at` (and every other period-windowed
- * column this bounded context reads) is `timestamp with time zone`: a bare calendar-date upper
- * bound casts to midnight, so a charge timestamped later on the last day of the period would
- * silently fall outside a `between: [periodStart, periodEnd]` window. Every caller windowing a
- * `timestamptz` column by period MUST use `periodStartInstant`/`periodEndInstant`, never the bare
- * calendar dates.
+ * The `*Instant` bounds exist because `biller_transit.occurred_at` and `biller_service.occurred_at`
+ * are `timestamp with time zone`: a bare calendar-date upper bound casts to midnight, so a row
+ * timestamped later on the last day of the period would silently fall outside a
+ * `between: [periodStart, periodEnd]` window. Every caller windowing a `timestamptz` column by
+ * period MUST use `periodStartInstant`/`periodEndInstant`, never the bare calendar dates. The same
+ * instant bounds are also correct against a `date` column such as `biller_charge.charged_at`:
+ * Postgres casts each bound to its date part, so the window still spans the whole period.
  *
  * Placement: `@app/biller/billing-run/shared/functions/` (per `catalyst-project-structure`'s
  * "Auxiliary / helper functions" decision tree) — this pure function is consumed by two files
