@@ -11,10 +11,10 @@ requires `^\d{4}-\d{2}-\d{2}$`), leaving a billing run stopped at the Customer s
 attempts.
 
 The rest of the project already treats `date` as a calendar day, and the column is the only
-dissenter: `DateTypeHandler.validate()` demands `YYYY-MM-DD` and `sanitize()` normalises writes to a
-bare day; the CLI mocker emits bare `YYYY-MM-DD`; `relation-search-eligibility.ts` already names the
-SQL noun `date`; `property-filters.ts` already routes `date` to a date-only picker; and the deployed
-frontend normaliser `toWireDate` names the real `DATE` column as the pending deeper fix.
+dissenter: `DateTypeHandler` accepts only a bare `YYYY-MM-DD` on write; the CLI mocker emits bare
+`YYYY-MM-DD`; `relation-search-eligibility.ts` already names the SQL noun `date`;
+`property-filters.ts` already routes `date` to a date-only picker; and the deployed frontend
+normaliser `toWireDate` names the real `DATE` column as the pending deeper fix.
 
 This closes Backlog task T-103.
 
@@ -30,6 +30,10 @@ This closes Backlog task T-103.
   derived from the rendered column expressions (unlike the per-module schema template, which derives
   it automatically).
 - The two CLI tests that assert the old mapping assert the new one.
+- `DateTypeHandler` (`packages/core-back`) validates that a write is a real calendar day — month
+  01–12, day within the month, Gregorian leap years, year from 0001 — without going through `Date`,
+  and declares no `sanitize()`, so a valid day is persisted exactly as written and a non-existent
+  day such as `2026-02-30` is rejected instead of rolled over to another day.
 - The 11 affected backend modules are regenerated so their 26 columns declare the `date` type.
 - One migration converts the 26 live columns, with its cast hand-rewritten from drizzle-kit's
   session-timezone `USING "<col>"::date` to the UTC-pinned
@@ -96,8 +100,9 @@ observable from their code paths and a reviewer must be able to confirm none of 
 - BR-PROD-HEADER-002 — `mantiene`. Resets `header.startDate` when the last event is deleted.
 - BR-PROD-POSITION-003 — `mantiene`. Stamps `position.startDate = NOW()` on the first event. The
   stored value narrows to the calendar day; the rule's case matrix turns only on null vs not-null,
-  never on the time of day, and `DateTypeHandler.sanitize()` already normalises this write to a bare
-  day before it reaches the column.
+  never on the time of day. The stamp (`new Date().toISOString()`) is written through the update
+  service, which applies no field schema, and Postgres `date` input keeps the literal day of that
+  string — the UTC day — whatever the session timezone.
 - BR-PROD-POSITION-004 — `mantiene`. Resets `position.startDate` to null; unaffected by the column
   type.
 
@@ -138,6 +143,12 @@ No rule is derogated, no rule is extended, and no new rule is declared.
   `test/codegen/backend/custom-field-value-schema-template.test.ts` — the two assertions of the old
   mapping.
 
+**Framework (`packages/core-back`)**
+
+- `src/modules/type-handlers/handlers/date.type-handler.ts` — calendar-day validation, no
+  `sanitize()`; covered by the new `date.type-handler.spec.ts`. `TYPE-HANDLERS.md` names the
+  validation.
+
 **Backend (11 modules, 11 tables, 26 columns, 3 bounded contexts)**
 
 - `production-planning`: `production-order-header` (estimatedStartDate, estimatedEndDate, startDate,
@@ -164,8 +175,6 @@ No rule is derogated, no rule is extended, and no new rule is declared.
 - Wire format and generated TypeScript: `config.ts` maps both `date` and `dateTime` to
   `GraphQLISODateTime`, and their `TS_TYPES` / `SWAGGER_TYPES` entries are identical. GraphQL
   consumers observe no schema change.
-- `packages/core-back` type handlers: `DateTypeHandler` already demands and normalises
-  `YYYY-MM-DD`; a real `date` column satisfies it with zero handler changes.
 - No `*.aurora.yaml` file. No frontend module regeneration: the picker dispatch and the width
   classification for `date` are already correct.
 - No live `*_custom_field_value` table exists in this repository today (the only one,

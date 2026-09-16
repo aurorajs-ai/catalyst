@@ -63,6 +63,32 @@ accept without any normalisation step in between.
 - **THEN** the value is accepted as a calendar date
 - **AND** the run completes without raising "is not a calendar date in YYYY-MM-DD format"
 
+### Requirement: A `date` write is validated as a real calendar day and persisted as written
+
+A write to a `date` property SHALL be accepted only when it is a `YYYY-MM-DD` string that denotes a
+calendar day that exists: month 01 to 12, day within that month's length, February 29 only in a
+Gregorian leap year, and year 0001 or later. An accepted value SHALL reach the column exactly as the
+client wrote it, and the validation MUST NOT interpret the value as an instant or apply any
+timezone. A value that is not such a day MUST be rejected with the field name and the original
+value, never replaced by a different day.
+
+#### Scenario: A non-existent calendar day is rejected on write
+
+- **WHEN** a client writes `2026-02-30` to a property of `type: date`
+- **THEN** the write is rejected with `"2026-02-30" is not a valid date (expected YYYY-MM-DD)` for
+  that field
+- **AND** no other day, such as `2026-03-02`, is persisted in its place
+
+#### Scenario: A valid calendar day is persisted exactly as written
+
+- **WHEN** a client writes `2024-02-29` to a property of `type: date`
+- **THEN** the value handed to persistence is `2024-02-29`, unchanged
+
+#### Scenario: A datetime string is rejected on write
+
+- **WHEN** a client writes `2026-09-16T22:30:00.000Z` to a property of `type: date`
+- **THEN** the write is rejected as not a valid date
+
 ### Requirement: The wire contract and the generated types of `date` are unchanged
 
 The change of physical column type SHALL NOT alter the GraphQL scalar, the generated TypeScript
