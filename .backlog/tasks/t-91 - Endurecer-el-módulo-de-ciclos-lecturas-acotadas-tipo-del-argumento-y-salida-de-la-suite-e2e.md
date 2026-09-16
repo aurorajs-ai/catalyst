@@ -18,7 +18,7 @@ references:
   - T-87
 priority: medium
 type: chore
-ordinal: 1000
+ordinal: 47500
 ---
 
 ## Description

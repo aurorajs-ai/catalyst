@@ -28,7 +28,7 @@ modified_files:
   - packages/cli/src/templates/monorepo/CLAUDE.md
 priority: medium
 type: docs
-ordinal: 52000
+ordinal: 80500
 ---
 
 ## Description

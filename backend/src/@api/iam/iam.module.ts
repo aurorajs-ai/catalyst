@@ -3,6 +3,7 @@
  * @source cliter/iam
  */
 import { IamHandlers, IamRepositories, IamServices } from '@app/iam';
+import { IamAccountUpdatedCacheInvalidatorSubscriber } from '@app/iam/account/application/update/subscribers/iam-account-updated-cache-invalidator.subscriber';
 import { SharedModule } from '@aurora/shared.module';
 import {
   IamAccountLoaderAdapter,
@@ -78,6 +79,11 @@ import { IamUserApiControllers, IamUserApiResolvers } from './user';
     IamPermissionSeederAdapter,
     IamPermissionWriterAdapter,
     IamTenantWriterAdapter,
+    // Event listener (not a cross-BC port implementation, unlike the adapters above): listens
+    // for `iam.account.updated` and evicts the authentication BC's JWT account cache via the
+    // already-global ACCOUNT_CACHE_INVALIDATOR token, so a role/tenant scope change on an
+    // account takes effect on the account's very next authenticated request.
+    IamAccountUpdatedCacheInvalidatorSubscriber,
   ],
   exports: [
     IamCredentialVerifierAdapter,

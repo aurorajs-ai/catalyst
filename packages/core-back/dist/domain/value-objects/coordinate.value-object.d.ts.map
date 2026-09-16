@@ -1,1 +1,0 @@
-{"version":3,"file":"coordinate.value-object.d.ts","sourceRoot":"","sources":["../../../src/domain/value-objects/coordinate.value-object.ts"],"names":[],"mappings":"AACA,OAAO,EAAE,kBAAkB,EAAE,MAAM,wBAAwB,CAAC;AAE5D,8BAAsB,qBAAsB,SAAQ,kBAAkB;IACpE,IAAI,KAAK,CAAC,KAAK,EAAE,MAAM,GAAG,IAAI,GAAG,SAAS,EAWzC;IAED,IAAI,KAAK,IAAI,MAAM,GAAG,IAAI,GAAG,SAAS,CAErC;IAED,QAAQ,IAAI,MAAM;CAGnB"}

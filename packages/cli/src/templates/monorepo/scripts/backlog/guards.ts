@@ -260,6 +260,38 @@ export const HUMAN_REVIEW_PATHS: readonly string[] = ['scripts/backlog/', 'packa
 export const CLAUDE_DIR_SEGMENTS: readonly string[] = ['.claude'];
 
 /**
+ * HARD, for a reason ORTHOGONAL to every other list here: nothing inside the slot executes these
+ * files, and the harness does not refuse the write either. They are refused because the DECISION is
+ * architectural, and an architectural decision needs a person while it is being made, not a
+ * reviewer once it exists.
+ *
+ * `packages/core-back/` and `packages/core-front/` are the framework both applications compile
+ * against. Widening a decorator or a port there changes every consumer at once, and no test inside
+ * the changed package can show that. By the time such a change reaches a marked pull request its
+ * shape is already settled, and the reviewer's only moves are accept it or throw a whole attempt
+ * away — which is why the SOFT list (`HUMAN_REVIEW_PATHS`, admitted and marked) is the wrong
+ * instrument here even though it looks close.
+ *
+ * Two consequences worth stating, because neither is obvious:
+ *
+ *   - A task DECLARING one of these is blocked in the QUEUE (guard 1e), before a slot is spent.
+ *     A task that only DISCOVERS the need mid-attempt still spends its slot and is refused by
+ *     `close.ts`'s `checkScope`, the same way the hard list behaves — the refusal is mechanical and
+ *     names its cause, which beats the `needs-guidance` question T-94 ended on, but the slot is
+ *     gone either way.
+ *   - Refusing the work also removes the need to grant a package `build` inside a slot. A dispatched
+ *     worker cannot make these changes, so it never needs the framework rebuilt to test them.
+ *
+ * Deliberately NOT `packages/cli/` (soft — the generator's changes are mechanical and local) and
+ * NOT `packages/` wholesale: the entry list is the two core packages, and it grows only when a
+ * person decides another surface has earned the same treatment.
+ */
+export const SUPERVISED_ONLY_PATHS: readonly string[] = [
+  'packages/core-back/',
+  'packages/core-front/',
+];
+
+/**
  * Forbidden for the LOCAL lane, on top of `SLOT_EXECUTED_PATHS`: everything that RUNS during the
  * close or governs what the worker may do. The lane settings deny writes to these paths already,
  * but a permission rule is one mechanism and this is the second: a rule that silently fails to match
@@ -853,6 +885,7 @@ export const GUARD_BLOCK_REASON = {
   ATTEMPTS_EXHAUSTED: 'attempts-exhausted',
   SLOT_EXECUTED_PATH: 'slot-executed-path',
   CLAUDE_DIR_PATH: 'claude-dir-path',
+  SUPERVISED_ONLY_PATH: 'supervised-only-path',
 } as const;
 
 export type GuardBlockReason = (typeof GUARD_BLOCK_REASON)[keyof typeof GUARD_BLOCK_REASON];
@@ -1034,6 +1067,41 @@ function checkDeclaredClaudeDirPath(task: Task): GuardResult | null {
   const offending = task.filesToTouch.find((file) => matchesPathSegment(file, CLAUDE_DIR_SEGMENTS));
   return offending
     ? block(GUARD_BLOCK_REASON.CLAUDE_DIR_PATH, claudeDirPathComment(offending))
+    : null;
+}
+
+function supervisedOnlyPathComment(file: string): string {
+  return (
+    `Bloqueado: la tarea declara "${file}", una ruta del framework que las dos aplicaciones ` +
+    'compilan contra. Ensanchar un decorador o un puerto ahí cambia todos los consumidores a la vez, ' +
+    'y ninguna prueba del propio paquete lo demuestra. Esa decisión es de arquitectura, y necesita ' +
+    'una persona MIENTRAS se toma, no un revisor cuando ya existe: en una pull request marcada las ' +
+    'únicas salidas son aceptarla o tirar el intento entero. ' +
+    'Ese trabajo va en una sesión interactiva — quita la entrada de "Files to touch:" y encola aparte ' +
+    'lo que sí sea despachable.'
+  );
+}
+
+/**
+ * Guard 1e: on BOTH lanes, a task may not DECLARE a path under a supervised-only surface. Same
+ * SHAPE as guards 1c and 1d — a declared-path scan, a list, a check function, a block reason, a
+ * comment builder — and the same MATCHER as guard 1c (`declarationReachesPathPattern`), because
+ * like it this list names path PREFIXES, not a bare directory name that can appear at any depth.
+ *
+ * The CAUSE is what differs from both, and `SUPERVISED_ONLY_PATHS`'s doc comment carries it:
+ * nothing in the slot executes these files and the harness does not refuse the write — the work is
+ * refused because the decision behind it belongs to a person, before the code exists.
+ *
+ * PLACED after guard 1d for the same reason those two sit where they do: a task declaring one of
+ * these can never be dispatched on either lane, so every later verdict — a free-slot wait, a
+ * parent-branch push — would only mislead.
+ */
+function checkDeclaredSupervisedOnlyPath(task: Task): GuardResult | null {
+  const offending = task.filesToTouch.find((file) =>
+    declarationReachesPathPattern(file, SUPERVISED_ONLY_PATHS),
+  );
+  return offending
+    ? block(GUARD_BLOCK_REASON.SUPERVISED_ONLY_PATH, supervisedOnlyPathComment(offending))
     : null;
 }
 
@@ -1299,6 +1367,7 @@ export function evaluateGuards(
     // not a lane setting a later guard could reason about), so it belongs beside guard 1c rather
     // than after the checks that assume the task's declared scope is actionable.
     checkDeclaredClaudeDirPath(task) ??
+    checkDeclaredSupervisedOnlyPath(task) ??
     // After the triage checks on purpose: the granted list the caller composed includes the rule for
     // the task's declared test command, so a line the allowlist refuses must be reported as that
     // refusal rather than as whatever the (absent) rule fails to conflict with.

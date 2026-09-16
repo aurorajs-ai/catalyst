@@ -1,8 +1,8 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
-  "totalFiles": 11,
-  "totalRules": 15,
-  "activeRules": 12,
+  "totalFiles": 12,
+  "totalRules": 16,
+  "activeRules": 13,
   "derogatedRules": 3,
   "proposedRules": 0,
   "byId": {
@@ -293,6 +293,33 @@
         "pattern": "### Enunciado",
         "message": "HR-DOCS-001 (blocking): el README de orientación de un catálogo de reglas no reproduce la plantilla de regla. El formato de regla vive en `.claude/skills/<catálogo>-guard/references/format.md` — edítalo ahí y enlaza desde el README, no lo pegues aquí."
       }
+    },
+    "HR-ARTIFACTS-001": {
+      "id": "HR-ARTIFACTS-001",
+      "title": "Un artefacto generado no se versiona sin puerta de deriva",
+      "filePath": "cliter/harness-rules/generated-artifacts.md",
+      "bounded_contexts": [],
+      "aggregates": [],
+      "paths": [
+        "scripts/packager/**",
+        "scripts/rebuild-core-packages.sh"
+      ],
+      "keywords": [
+        "artefacto generado",
+        "generated artifact",
+        "salida compilada",
+        "compiled output",
+        "dist versionado",
+        "tracked dist",
+        "puerta de deriva",
+        "drift gate",
+        "espejo del packager",
+        "packager mirror",
+        "prepare on install"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-09-16"
     },
     "HR-CODEGEN-001": {
       "id": "HR-CODEGEN-001",
@@ -730,6 +757,39 @@
     "duplicación": [
       "HR-DOCS-001"
     ],
+    "artefacto generado": [
+      "HR-ARTIFACTS-001"
+    ],
+    "generated artifact": [
+      "HR-ARTIFACTS-001"
+    ],
+    "salida compilada": [
+      "HR-ARTIFACTS-001"
+    ],
+    "compiled output": [
+      "HR-ARTIFACTS-001"
+    ],
+    "dist versionado": [
+      "HR-ARTIFACTS-001"
+    ],
+    "tracked dist": [
+      "HR-ARTIFACTS-001"
+    ],
+    "puerta de deriva": [
+      "HR-ARTIFACTS-001"
+    ],
+    "drift gate": [
+      "HR-ARTIFACTS-001"
+    ],
+    "espejo del packager": [
+      "HR-ARTIFACTS-001"
+    ],
+    "packager mirror": [
+      "HR-ARTIFACTS-001"
+    ],
+    "prepare on install": [
+      "HR-ARTIFACTS-001"
+    ],
     "archivo generado editable": [
       "HR-CODEGEN-001",
       "HR-MODULES-001"
@@ -1027,6 +1087,18 @@
       "pattern": "docs/harness-rules/README.md",
       "ruleIds": [
         "HR-DOCS-001"
+      ]
+    },
+    {
+      "pattern": "scripts/packager/**",
+      "ruleIds": [
+        "HR-ARTIFACTS-001"
+      ]
+    },
+    {
+      "pattern": "scripts/rebuild-core-packages.sh",
+      "ruleIds": [
+        "HR-ARTIFACTS-001"
       ]
     },
     {

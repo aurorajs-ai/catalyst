@@ -19,7 +19,7 @@ references:
   - 'https://github.com/avvale/aurora-catalyst/pull/123'
 priority: high
 type: bug
-ordinal: 750
+ordinal: 4500
 ---
 
 ## Description

@@ -1,6 +1,9 @@
 import { IamFindAccountService, IamUpdateAccountByIdService } from '@app/iam/account';
 import { IamGetRolesService } from '@app/iam/role';
 import { IamGetTenantsService } from '@app/iam/tenant';
+// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
+// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
+import { ACCOUNT_CACHE_INVALIDATOR } from '@aurora/modules/authentication/domain/ports';
 import { Test, TestingModule } from '@nestjs/testing';
 import { IamAccountLoaderAdapter } from './iam-account-loader.adapter';
 
@@ -81,12 +84,14 @@ describe('IamAccountLoaderAdapter', () => {
   let updateAccountById: { main: jest.Mock };
   let getRoles: { main: jest.Mock };
   let getTenants: { main: jest.Mock };
+  let accountCacheInvalidator: { invalidate: jest.Mock };
 
   beforeEach(async () => {
     findAccount = { main: jest.fn() };
     updateAccountById = { main: jest.fn().mockResolvedValue(undefined) };
     getRoles = { main: jest.fn().mockResolvedValue([]) };
     getTenants = { main: jest.fn().mockResolvedValue([]) };
+    accountCacheInvalidator = { invalidate: jest.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -95,6 +100,7 @@ describe('IamAccountLoaderAdapter', () => {
         { provide: IamUpdateAccountByIdService, useValue: updateAccountById },
         { provide: IamGetRolesService, useValue: getRoles },
         { provide: IamGetTenantsService, useValue: getTenants },
+        { provide: ACCOUNT_CACHE_INVALIDATOR, useValue: accountCacheInvalidator },
       ],
     }).compile();
 
@@ -196,6 +202,35 @@ describe('IamAccountLoaderAdapter', () => {
       expect(result!.dPermissions.all).toEqual(
         expect.arrayContaining(['iam.account.get', 'iam.role.get']),
       );
+
+      // This write bypasses IamUpdateAccountByIdHandler (no @EmitEvent fires), so the
+      // authentication cache must be evicted directly here — otherwise an already-cached
+      // session for this account would keep serving the stale permissions for up to the TTL.
+      expect(accountCacheInvalidator.invalidate).toHaveBeenCalledTimes(1);
+      expect(accountCacheInvalidator.invalidate).toHaveBeenCalledWith(ACCOUNT_ID);
+    });
+  });
+
+  // ─── (b2) refreshPermissions: true + persisted write + cache invalidation fails (fail-soft) ──
+
+  describe('refreshPermissions: true — cache invalidation fails after a persisted write', () => {
+    it('returns the freshened account without rethrowing when accountCacheInvalidator.invalidate rejects', async () => {
+      const account = buildFakeAccount({ dPermissions: STORED_D_PERMISSIONS_STALE });
+      findAccount.main.mockResolvedValue(account);
+      getRoles.main.mockResolvedValue(buildRolesWithPermissions());
+      accountCacheInvalidator.invalidate.mockRejectedValue(new Error('cache down'));
+
+      const result = await adapter.loadById(ACCOUNT_ID, { refreshPermissions: true });
+
+      // The eviction was attempted (and failed) — pins that this test actually exercises the
+      // invalidation call, not just the pre-existing fail-soft return around the persist itself.
+      expect(accountCacheInvalidator.invalidate).toHaveBeenCalledWith(ACCOUNT_ID);
+
+      // Token issuance must not fail because the (best-effort) cache eviction failed.
+      expect(result).not.toBeNull();
+      expect(result!.dPermissions.all).toEqual(
+        expect.arrayContaining(['iam.account.get', 'iam.role.get']),
+      );
     });
   });
 
@@ -215,6 +250,8 @@ describe('IamAccountLoaderAdapter', () => {
       // No write — snapshot is already correct
       expect(updateAccountById.main).not.toHaveBeenCalled();
       expect(result).not.toBeNull();
+      // No persistence write means no drift was corrected — nothing to invalidate.
+      expect(accountCacheInvalidator.invalidate).not.toHaveBeenCalled();
     });
   });
 
@@ -604,6 +641,7 @@ describe('IamAccountLoaderAdapter', () => {
       await adapter.loadById(ACCOUNT_ID, { refreshTenants: true });
 
       expect(updateAccountById.main).not.toHaveBeenCalled();
+      expect(accountCacheInvalidator.invalidate).not.toHaveBeenCalled();
     });
 
     it('does not call updateAccountById when the SAME set comes back in a DIFFERENT order — neither side has a stable order', async () => {
@@ -655,6 +693,11 @@ describe('IamAccountLoaderAdapter', () => {
       );
       expect(result).not.toBeNull();
       expect(result!.dTenants).toEqual(expect.arrayContaining([TENANT_ROOT_ID, TENANT_CHILD_ID]));
+
+      // Same reasoning as the dPermissions branch: this write never emits
+      // `iam.account.updated`, so the authentication cache must be evicted here directly.
+      expect(accountCacheInvalidator.invalidate).toHaveBeenCalledTimes(1);
+      expect(accountCacheInvalidator.invalidate).toHaveBeenCalledWith(ACCOUNT_ID);
     });
   });
 
