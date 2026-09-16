@@ -440,6 +440,12 @@ export class BusinessPartnerPortalIamProvisioningService {
         hasNonEmptyPassword;
 
       if (payload.accountId && (hasIdentityField || tenantChanged)) {
+        // `payload.accountId` was forced to the STORED value two statements above, so this is the
+        // one path that reaches syncAccount and it always carries a database-sourced id — which
+        // is exactly why it needs verifying: a poisoned `accountId` arrives from the row, not
+        // from the request.
+        await this.assertAccountProvenance(payload.accountId, previousContact.tenantId);
+
         await this.accountProvisioner.syncAccount(
           payload.accountId,
           {
@@ -615,6 +621,52 @@ export class BusinessPartnerPortalIamProvisioningService {
     }
 
     await this.accountProvisioner.deprovision(accountId, userId, options);
+  }
+
+  /**
+   * Verifies that `accountId` names an account THIS portal provisioned, for THIS contact's
+   * tenant, BEFORE anything is written to it — no e-mail, no name, and above all no password.
+   *
+   * Mirrors the check `deprovisionContactAccount` already performs, with one deliberate
+   * difference: that path SKIPS a foreign account, because a foreign account means there is
+   * nothing of the portal's to remove. Here the meaning is the opposite — a foreign account means
+   * the stored `accountId` is not trustworthy, which is the signature of a contact repointed at
+   * someone else's identity. Skipping would return a success the caller could not tell from a
+   * real synchronisation, and would leave the poisoned row in place unreported.
+   *
+   * Both sides of the comparison come from the database — the account through the
+   * `IAccountLoader` port, the tenant from the already-persisted contact. Neither is read from
+   * the request payload, which is what an attacker controls.
+   *
+   * The tenant is matched against the account's DIRECT membership (`tenants`, the m2m pivot),
+   * which is what `provisionContactAccount` writes via `tenantIds: [partnerTenantId]` — NOT
+   * against `dTenants`, whose expansion to descendant tenants would let an account of a PARENT
+   * tenant (an administrator's, typically) pass as the contact's own.
+   *
+   * @rule BR-BPP-003 — the service owns `accountId` and ignores the client's value; this makes
+   * that ownership hold for a value that is already stored.
+   */
+  private async assertAccountProvenance(
+    accountId: string,
+    contactTenantId: string | null | undefined,
+  ): Promise<void> {
+    const account = await this.accountLoader.loadById(accountId);
+    const expectedClientId = await this.resolveRequiredConfig(BPP_OAUTH_CLIENT_ID_KEY);
+
+    // Fail closed: a missing account, a missing tenant on the contact, or a missing membership
+    // all mean "provenance not proven", never "assume it is ours".
+    const isPortalAccount = account?.clientId === expectedClientId;
+    const belongsToContactTenant = Boolean(
+      contactTenantId && account?.tenants?.some((tenant) => tenant.id === contactTenantId),
+    );
+
+    if (!isPortalAccount || !belongsToContactTenant) {
+      throw new ConflictException({
+        message: `IamAccount ${accountId} was not provisioned by this portal for this contact's tenant; it cannot be synchronised`,
+        translation: 'businessPartnerPortal.error.foreignAccountNotAllowed',
+        placeholders: { accountId },
+      });
+    }
   }
 
   /**

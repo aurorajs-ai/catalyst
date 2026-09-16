@@ -37,7 +37,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 import { BusinessPartnerPortalUpdatePartnerContactsHandler } from './business-partner-portal-update-partner-contacts.handler';
 
-describe('BusinessPartnerPortalUpdatePartnerContactsHandler (bulk) — rejects businessPartnerId', () => {
+describe('BusinessPartnerPortalUpdatePartnerContactsHandler (bulk) — rejects provisioning-owned properties', () => {
   let handler: BusinessPartnerPortalUpdatePartnerContactsHandler;
 
   const updateService = { main: jest.fn() };
@@ -74,8 +74,71 @@ describe('BusinessPartnerPortalUpdatePartnerContactsHandler (bulk) — rejects b
     expect(updateService.main).not.toHaveBeenCalled();
   });
 
+  // ── provisioning-owned properties ────────────────────────────────────────
+  //
+  // accountId, isUser, isPrincipal and tenantId are owned or gated by the IAM provisioning service,
+  // which the bulk path never invokes. Accepting them here persists the columns with no provisioning
+  // behind them — the first step of the takeover chain: point a contact of your own tenant at
+  // someone else's IamAccount, then reset its password through the individual update. tenantId is
+  // the anchor the provenance check compares the stored account against.
+  //
+  // A bulk payload is ONE object applied to every row the query matches, so "no item is
+  // persisted" is asserted as "the update service is never reached".
+
+  const offendingValues: Record<string, unknown> = {
+    accountId: 'account-uuid-victim',
+    isUser: true,
+    isPrincipal: true,
+    tenantId: 'tenant-uuid-other',
+  };
+
+  it.each(['accountId', 'isUser', 'isPrincipal', 'tenantId'])(
+    'rejects a bulk payload carrying %s, names it, and never calls the update service',
+    async (property) => {
+      const rejection = await handler
+        .main({ [property]: offendingValues[property], lastName: 'Ada' } as any, account)
+        .catch((error: unknown) => error);
+
+      expect(rejection).toBeInstanceOf(ConflictException);
+      expect((rejection as ConflictException).getResponse()).toMatchObject({
+        placeholders: { property },
+      });
+      expect(updateService.main).not.toHaveBeenCalled();
+    },
+  );
+
+  it('names the offending property in the rejection, so the caller knows which one to move to the individual update', async () => {
+    const rejection = await handler
+      .main({ accountId: 'account-uuid-victim' } as any, account)
+      .catch((error: ConflictException) => error);
+
+    expect(rejection).toBeInstanceOf(ConflictException);
+    expect((rejection as ConflictException).getResponse()).toMatchObject({
+      placeholders: { property: 'accountId' },
+    });
+  });
+
+  it('rejects a payload mixing ordinary and provisioning-owned properties in full — the ordinary ones are not applied either', async () => {
+    await expect(
+      handler.main(
+        { lastName: 'Ada', isUser: true, isPrincipal: true, position: 'CTO' } as any,
+        account,
+      ),
+    ).rejects.toThrow(ConflictException);
+
+    expect(updateService.main).not.toHaveBeenCalled();
+    expect(getService.main).not.toHaveBeenCalled();
+  });
+
   it('proceeds normally when the payload does not carry businessPartnerId', async () => {
     await handler.main({ lastName: 'Updated' } as any, account);
+
+    expect(updateService.main).toHaveBeenCalledTimes(1);
+    expect(getService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('proceeds normally for a payload of ordinary properties only', async () => {
+    await handler.main({ position: 'CTO', notes: 'Prefers e-mail' } as any, account);
 
     expect(updateService.main).toHaveBeenCalledTimes(1);
     expect(getService.main).toHaveBeenCalledTimes(1);

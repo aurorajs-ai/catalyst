@@ -127,12 +127,16 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       tenantId: TENANT_ID,
     });
 
-    // Default: a loaded account is BPP-provisioned (clientId matches) and has
-    // an associated user — the SAFE default for tests unrelated to F1's
-    // provenance guard. Tests targeting F1 explicitly override this.
+    // Default: a loaded account is BPP-provisioned (clientId matches), belongs to the contact's
+    // own tenant, and has an associated user — the SAFE default for tests unrelated to a
+    // provenance guard. Tests targeting provenance explicitly override this.
+    // `tenants` is the account's DIRECT tenant membership as `IAccountLoader` returns it (the m2m
+    // pivot), which is what `provisionContactAccount` writes via `tenantIds: [partnerTenantId]` —
+    // NOT the denormalized `dTenants` snapshot, which expands to descendants.
     accountLoader.loadById.mockResolvedValue({
       id: ACCOUNT_ID,
       clientId: OAUTH_CLIENT_ID,
+      tenants: [{ id: TENANT_ID }],
       user: { id: USER_ID },
     });
 
@@ -1108,6 +1112,120 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
         txOptions,
       );
       expect(payload.tenantId).toBe(TARGET_PARTNER_TENANT_ID);
+    });
+
+    // ── provenance of the target account ───────────────────────────────────
+    //
+    // The true→true branch reaches syncAccount with an accountId read from the STORED contact, so
+    // a row whose accountId was poisoned by any earlier write points this service at an account
+    // the portal never provisioned — and the sync would write a caller-chosen password into it.
+    // Unlike the deprovision path, which SKIPS a foreign account (nothing of the portal's to
+    // remove), this path REJECTS: a foreign account here means the stored value is not
+    // trustworthy, and a silent skip would return a success indistinguishable from a real
+    // synchronisation.
+
+    it('rejects a target account provisioned by a DIFFERENT OAuth client, and writes nothing to it', async () => {
+      accountLoader.loadById.mockResolvedValue({
+        id: ATTACKER_ACCOUNT_ID,
+        clientId: FOREIGN_CLIENT_ID,
+        tenants: [{ id: TENANT_ID }],
+        user: { id: USER_ID },
+      });
+      const previous = buildContact({ isUser: true, accountId: ATTACKER_ACCOUNT_ID });
+      const payload: any = { id: CONTACT_ID, isUser: true };
+
+      await expect(
+        service.syncAccountForPartnerContactUpdate(
+          payload,
+          previous as any,
+          'attacker-chosen-password',
+          currentAccount,
+          txOptions,
+        ),
+      ).rejects.toThrow(ConflictException);
+
+      expect(accountProvisioner.syncAccount).not.toHaveBeenCalled();
+    });
+
+    it('rejects a target account belonging to ANOTHER tenant, even when this portal provisioned it', async () => {
+      accountLoader.loadById.mockResolvedValue({
+        id: ATTACKER_ACCOUNT_ID,
+        clientId: OAUTH_CLIENT_ID,
+        tenants: [{ id: ATTACKER_TENANT_ID }],
+        user: { id: USER_ID },
+      });
+      const previous = buildContact({ isUser: true, accountId: ATTACKER_ACCOUNT_ID });
+      const payload: any = { id: CONTACT_ID, isUser: true };
+
+      await expect(
+        service.syncAccountForPartnerContactUpdate(
+          payload,
+          previous as any,
+          'attacker-chosen-password',
+          currentAccount,
+          txOptions,
+        ),
+      ).rejects.toThrow(ConflictException);
+
+      expect(accountProvisioner.syncAccount).not.toHaveBeenCalled();
+    });
+
+    it('rejects when the target account no longer exists — a dangling accountId cannot be proven to belong to this portal', async () => {
+      accountLoader.loadById.mockResolvedValue(null);
+      const previous = buildContact({ isUser: true, accountId: ATTACKER_ACCOUNT_ID });
+      const payload: any = { id: CONTACT_ID, isUser: true };
+
+      await expect(
+        service.syncAccountForPartnerContactUpdate(
+          payload,
+          previous as any,
+          'attacker-chosen-password',
+          currentAccount,
+          txOptions,
+        ),
+      ).rejects.toThrow(ConflictException);
+
+      expect(accountProvisioner.syncAccount).not.toHaveBeenCalled();
+    });
+
+    it('synchronises an account this portal provisioned under the contact tenant, reading the provenance from the STORED account', async () => {
+      const previous = buildContact({ isUser: true, accountId: ACCOUNT_ID });
+      const payload: any = { id: CONTACT_ID, isUser: true, email: 'grace@example.com' };
+
+      await service.syncAccountForPartnerContactUpdate(
+        payload,
+        previous as any,
+        'newpass123',
+        currentAccount,
+        txOptions,
+      );
+
+      expect(accountLoader.loadById).toHaveBeenCalledWith(ACCOUNT_ID);
+      expect(accountProvisioner.syncAccount).toHaveBeenCalledTimes(1);
+    });
+
+    it('false→true: provisions a brand-new account with no provenance rejection — there is no pre-existing account to write to', async () => {
+      accountProvisioner.provision.mockResolvedValue({ id: ACCOUNT_ID });
+      // A foreign account is what the loader WOULD return; the new-account branch must never ask.
+      accountLoader.loadById.mockResolvedValue({
+        id: ATTACKER_ACCOUNT_ID,
+        clientId: FOREIGN_CLIENT_ID,
+        tenants: [{ id: ATTACKER_TENANT_ID }],
+        user: { id: USER_ID },
+      });
+      const previous = buildContact({ isUser: false, accountId: null });
+      const payload: any = { id: CONTACT_ID, isUser: true };
+
+      await service.syncAccountForPartnerContactUpdate(
+        payload,
+        previous as any,
+        'newpass',
+        currentAccount,
+        txOptions,
+      );
+
+      expect(accountProvisioner.provision).toHaveBeenCalledTimes(1);
+      expect(payload.accountId).toBe(ACCOUNT_ID);
     });
 
     it('true→true: does NOT pass tenantId to syncAccount when the partner did not change', async () => {
