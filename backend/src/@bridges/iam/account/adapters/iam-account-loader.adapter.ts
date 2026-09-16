@@ -4,8 +4,14 @@ import { IamGetRolesService } from '@app/iam/role';
 import { iamCreatePermissionsFromRoles, iamResolveAccountTenants } from '@app/iam/shared';
 import { IamGetTenantsService } from '@app/iam/tenant';
 import type { AuthenticatedAccount, IAccountLoader, IAccountLoaderOptions } from '@aurora/modules';
+// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
+// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
+import {
+  ACCOUNT_CACHE_INVALIDATOR,
+  type IAccountCacheInvalidator,
+} from '@aurora/modules/authentication/domain/ports';
 import { Obj, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
 @Injectable()
 export class IamAccountLoaderAdapter implements IAccountLoader {
@@ -16,6 +22,10 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
     private readonly updateAccountById: IamUpdateAccountByIdService,
     private readonly getRoles: IamGetRolesService,
     private readonly getTenants: IamGetTenantsService,
+    // Cross-BC port (authentication is the supplier; this loader is the consumer). Provided
+    // app-wide by the @Global() BridgesModule — no module import needed here.
+    @Inject(ACCOUNT_CACHE_INVALIDATOR)
+    private readonly accountCacheInvalidator: IAccountCacheInvalidator,
   ) {}
 
   async loadById(
@@ -92,6 +102,11 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
             undefined,
           );
           overrides.dPermissions = recomputed;
+          // This write bypasses IamUpdateAccountByIdHandler (it goes straight through the
+          // service), so `@EmitEvent('iam.account.updated')` never fires for it — evict the
+          // authentication cache directly, or a role-permission drift corrected here would stay
+          // masked in an already-cached session for up to CACHE_TTL_MS.
+          await this.invalidateAuthenticationCache(accountId);
         }
       } catch (error) {
         this.logger.error(
@@ -155,6 +170,9 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
             undefined,
           );
           overrides.dTenants = recomputed;
+          // Same reasoning as the dPermissions branch above: this write never emits
+          // `iam.account.updated`, so the authentication cache needs an explicit evict here.
+          await this.invalidateAuthenticationCache(accountId);
         }
       } catch (error) {
         this.logger.error(
@@ -179,6 +197,19 @@ export class IamAccountLoaderAdapter implements IAccountLoader {
     // plain object before applying whichever refresh(es) actually changed something.
     const plain = JSON.parse(JSON.stringify(account)) as IamAccount;
     return mapToAuthenticatedAccount({ ...plain, ...overrides });
+  }
+
+  /** Best-effort: a cache eviction failure must never fail token issuance. */
+  private async invalidateAuthenticationCache(accountId: string): Promise<void> {
+    try {
+      await this.accountCacheInvalidator.invalidate(accountId);
+    } catch (error) {
+      this.logger.warn(
+        `Failed to invalidate cached account ${accountId} after a dPermissions/dTenants refresh: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
   }
 }
 
