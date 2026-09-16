@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-15 18:30'
-updated_date: '2026-09-16 05:35'
+updated_date: '2026-09-16 05:44'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -113,6 +113,16 @@ CORRECCION A LAS NOTAS ANTERIORES. La afirmacion de que ningun modulo generado c
 INVENTARIO DE ARISTAS CERRADO. Una sola pareja bidireccional, contacts desde business-partner y businessPartner desde partner-contact, declarada en business-partner-portal.relations.ts. Ningun otro contexto acotado declara una relacion que alcance partnerContact. Medido sobre los trece ficheros de relaciones de la aplicacion y sobre bridges.
 
 PRECEDENTE PARA EL CRITERIO DOS. deprovisionContactAccount carga la cuenta con accountLoader.loadById y compara account.clientId contra resolveRequiredConfig de la clave del cliente OAuth del portal. Los cuatro puertos ya estan inyectados en el servicio. syncAccount del adaptador recibe accountId, atributos, cuenta llamante y opciones, y no comprueba nada. La comprobacion va en el servicio, como en el deprovision, porque el adaptador del puente no puede conocer una clave de configuracion propia del portal.
+
+FASE SDD DE PROPUESTA COMPLETADA. Cambio close-partner-contact-account-takeover creado con los cuatro artefactos, y openspec validate en modo estricto lo da por valido. Tres decisiones de diseno que conviene conocer antes de leer el codigo.
+
+D1. El criterio uno se cierra rechazando en la via bulk, no marcando readOnly. Medido, readOnly sirve para accountId pero NO para isUser, que es la senal que el cliente tiene que mandar para pedir o revocar acceso al portal, ni para isPrincipal, que es un campo de negocio editable. Un remedio que cierra un campo y rompe dos funciones no es un remedio. El rechazo en bulk cierra los tres de forma uniforme y es el patron que ese mismo handler ya usa para businessPartnerId, documentado en la tabla de casos de BR-BPP-005.
+
+D2 y D3. La comprobacion de procedencia va en el servicio de aprovisionamiento, no en el adaptador del puente, porque necesita la clave de configuracion del cliente OAuth del portal y un adaptador del lado proveedor no puede conocerla sin invertir la dependencia y romper HR-BRIDGES-002. A diferencia del deprovision, que se salta una cuenta ajena porque no hay nada del portal que borrar, el sync RECHAZA, porque una cuenta ajena ahi significa que el accountId almacenado esta envenenado.
+
+D4 y D5. TenantConstraint gana una declaracion OPCIONAL de que relaciones llevan columna de tenant. Se acota una relacion solo si el endpoint la declara Y el llamante la pide, asi que la forma de la respuesta la decide el llamante. El predicado se combina a mano, nunca por la fusion profunda de aguas abajo, que combina arrays POR INDICE. Esa es la misma trampa que el predicado de la raiz ya evita.
+
+D6, decision que conviene revisar. business-partner se queda con hasTenant false a proposito. Activarlo haria que el generador emitiera la politica de tenant en la via de CREATE exigiendo tenantId en el payload, y un create de business-partner no lo lleva, porque BR-BPP-001 lo deriva del IamTenant hijo creado en la misma transaccion. Activar la bandera romperia la creacion de partners para arreglar una fuga de lectura. Por eso el acotado de lectura se aplica a mano sobre los ficheros generados de transporte, que es justo lo que HR-CODEGEN-001 permite.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
