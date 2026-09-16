@@ -4,6 +4,7 @@ title: Ajustar el acabado del PDF de factura a la maqueta real de Initech
 status: To Do
 assignee: []
 created_date: '2026-09-16 07:48'
+updated_date: '2026-09-16 10:59'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -62,3 +63,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Al cerrar T-105 quedo un aviso de formato de Prettier en biller-build-device-detail.function.ts, en la linea de deviceSections que quedo larga tras la edicion. Es cosmetico: ni CI ni el pre-commit vigilan Prettier, asi que no justifica una PR propia. Se arregla de paso en esta tarea, que toca ese mismo directorio, corriendo prettier --write sobre los ficheros que se editen.
+<!-- SECTION:NOTES:END -->
