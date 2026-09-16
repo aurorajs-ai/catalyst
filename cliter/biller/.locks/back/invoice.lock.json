@@ -101,7 +101,7 @@
       "path": "backend/src/@app/biller/invoice/infrastructure/drizzle/biller-drizzle-invoice.repository.ts"
     },
     {
-      "integrity": "sha1:161a085628995cffb51a876c52b2bed3f871289c",
+      "integrity": "sha1:4f1f36577c8e8b20891dbefa6f11b5ddfde28a2d",
       "path": "backend/src/@app/biller/invoice/infrastructure/drizzle/biller-drizzle-invoice.schema.ts"
     },
     {

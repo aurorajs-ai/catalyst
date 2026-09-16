@@ -101,7 +101,7 @@
       "path": "backend/src/@app/biller/device/infrastructure/drizzle/biller-drizzle-device.repository.ts"
     },
     {
-      "integrity": "sha1:c73b43c926a0f50555d51f6afa2776a859d68ffd",
+      "integrity": "sha1:d4ed2ec125bcb1459284752d84b8f44c68f577ea",
       "path": "backend/src/@app/biller/device/infrastructure/drizzle/biller-drizzle-device.schema.ts"
     },
     {

@@ -41,30 +41,30 @@ the first run. Scope each run to the file under test.
 Run one module at a time. `--force` is mandatory: without it the regen skips every diverged file,
 printing `[INFO] <file> exist`, and the column change does not propagate.
 
-- [ ] 3.1 Regenerate `production-planning/production-order-header` and
+- [x] 3.1 Regenerate `production-planning/production-order-header` and
       `production-planning/production-order-position` with
       `catalyst generate back module --name=<bc>/<module> --force`. Verify the 6 columns
       (estimatedStartDate, estimatedEndDate, startDate, endDate; startDate, endDate) declare `date`
       in their Drizzle schema files.
-- [ ] 3.2 Regenerate the 5 `biller` modules (`device`, `charge`, `tariff`, `customer`, `invoice`) the
+- [x] 3.2 Regenerate the 5 `biller` modules (`device`, `charge`, `tariff`, `customer`, `invoice`) the
       same way. Verify the 13 columns declare `date`.
-- [ ] 3.3 Regenerate the 4 `business-partner-portal` modules (`purchase-invoice-header`,
+- [x] 3.3 Regenerate the 4 `business-partner-portal` modules (`purchase-invoice-header`,
       `payment-collection-mode`, `sales-invoice-header`, `supplier-document`) the same way. Verify
       the 7 columns declare `date`.
-- [ ] 3.4 Reconcile every pending `.origin` file ONE AT A TIME with `catalyst origin list --json` and
+- [x] 3.4 Reconcile every pending `.origin` file ONE AT A TIME with `catalyst origin list --json` and
       `catalyst origin diff <path>`. Adopt only the hunks that exist because of this change (the
       column declaration and the `pg-core` import set); reject template drift. Never run
       `catalyst origin accept` over a directory. Verify `catalyst origin list` returns empty at the
       end.
-- [ ] 3.5 Inspect the three BC-scope files the regen rewrites with no `.origin` and no warning —
+- [x] 3.5 Inspect the three BC-scope files the regen rewrites with no `.origin` and no warning —
       `backend/src/@app/<bc>/<bc>.seed.ts` and the two frontend BC files (`<bc>.navigation.ts`,
       `<bc>-icons.providers.ts`) — for each of the 3 bounded contexts. Revert any change that does not
       provably belong to this work, and verify no permission `name` is duplicated inside the seed's
       `permissions` array (a duplicate kills the boot with Postgres 21000).
-- [ ] 3.6 Verify the diff of the regenerated modules contains ONLY the 26 column declarations and the
+- [x] 3.6 Verify the diff of the regenerated modules contains ONLY the 26 column declarations and the
       `pg-core` import lines: `git diff --stat` plus a read of every non-schema file that changed. Any
       other hunk is drift that slipped through 3.4 and must be reverted.
-- [ ] 3.7 Verify the count is still 26: `grep -rn "type: date$" cliter --include="*.aurora.yaml" | wc -l`.
+- [x] 3.7 Verify the count is still 26: `grep -rn "type: date$" cliter --include="*.aurora.yaml" | wc -l`.
       A property added since this change was proposed would be missed by the migration in group 4.
 
 ## 4. Migration with a UTC-pinned cast

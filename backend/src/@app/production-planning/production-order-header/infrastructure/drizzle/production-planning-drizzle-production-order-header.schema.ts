@@ -4,6 +4,7 @@
  */
 import {
   bigint,
+  date,
   index,
   integer,
   pgTable,
@@ -22,10 +23,10 @@ export const productionPlanningProductionOrderHeaderTable = pgTable(
     code: varchar('code', { length: 36 }),
     status: varchar('status').notNull().default('PENDING'),
     productId: uuid('product_id').notNull(),
-    estimatedStartDate: timestamp('estimated_start_date', { mode: 'string', withTimezone: true }),
-    estimatedEndDate: timestamp('estimated_end_date', { mode: 'string', withTimezone: true }),
-    startDate: timestamp('start_date', { mode: 'string', withTimezone: true }),
-    endDate: timestamp('end_date', { mode: 'string', withTimezone: true }),
+    estimatedStartDate: date('estimated_start_date', { mode: 'string' }),
+    estimatedEndDate: date('estimated_end_date', { mode: 'string' }),
+    startDate: date('start_date', { mode: 'string' }),
+    endDate: date('end_date', { mode: 'string' }),
     totalEstimatedWeight: integer('total_estimated_weight'),
     totalWeight: integer('total_weight'),
     totalProcessedWeight: integer('total_processed_weight'),

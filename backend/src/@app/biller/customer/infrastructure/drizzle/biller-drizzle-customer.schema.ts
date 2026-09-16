@@ -5,6 +5,7 @@
 import {
   bigint,
   boolean,
+  date,
   index,
   pgTable,
   timestamp,
@@ -29,8 +30,8 @@ export const billerCustomerTable = pgTable(
     iban: varchar('iban', { length: 36 }),
     billingCycleId: uuid('billing_cycle_id').notNull(),
     status: varchar('status').notNull().default('ACTIVE'),
-    registeredAt: timestamp('registered_at', { mode: 'string', withTimezone: true }),
-    deregisteredAt: timestamp('deregistered_at', { mode: 'string', withTimezone: true }),
+    registeredAt: date('registered_at', { mode: 'string' }),
+    deregisteredAt: date('deregistered_at', { mode: 'string' }),
     email: varchar('email', { length: 128 }),
     isBillingFailureSimulated: boolean('is_billing_failure_simulated').notNull().default(false),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),

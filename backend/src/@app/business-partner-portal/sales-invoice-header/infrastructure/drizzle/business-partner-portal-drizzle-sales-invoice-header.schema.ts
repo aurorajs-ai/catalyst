@@ -5,6 +5,7 @@
 import {
   bigint,
   char,
+  date,
   index,
   numeric,
   pgTable,
@@ -25,8 +26,8 @@ export const businessPartnerPortalSalesInvoiceHeaderTable = pgTable(
     externalId: varchar('external_id', { length: 64 }),
     externalSystemCode: varchar('external_system_code', { length: 16 }),
     businessPartnerId: uuid('business_partner_id').notNull(),
-    invoiceDate: timestamp('invoice_date', { mode: 'string', withTimezone: true }).notNull(),
-    dueDate: timestamp('due_date', { mode: 'string', withTimezone: true }),
+    invoiceDate: date('invoice_date', { mode: 'string' }).notNull(),
+    dueDate: date('due_date', { mode: 'string' }),
     status: varchar('status').notNull().default('DRAFT'),
     subtotal: numeric('subtotal', { precision: 12, scale: 2 }).notNull().default('0'),
     taxAmount: numeric('tax_amount', { precision: 12, scale: 2 }).notNull().default('0'),
