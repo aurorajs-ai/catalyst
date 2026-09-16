@@ -333,7 +333,12 @@ describe('TenantConstraint', () => {
         targetProperty: 'tenantId',
         tenantRelations,
       })
-      main(account: unknown, queryStatement: unknown, constraint: unknown, meta?: unknown): unknown {
+      main(
+        account: unknown,
+        queryStatement: unknown,
+        constraint: unknown,
+        meta?: unknown,
+      ): unknown {
         return this.handlerSpy(account, queryStatement, constraint, meta);
       }
     }
@@ -365,14 +370,19 @@ describe('TenantConstraint', () => {
           { relation: 'contacts', targetProperty: 'tenantIds', isArray: true, nullable: true },
         ],
       })
-      main(account: unknown, queryStatement: unknown, constraint: unknown, meta?: unknown): unknown {
+      main(
+        account: unknown,
+        queryStatement: unknown,
+        constraint: unknown,
+        meta?: unknown,
+      ): unknown {
         return this.handlerSpy(account, queryStatement, constraint, meta);
       }
     }
 
-    const callArguments = (
-      target: { handlerSpy: jest.Mock },
-    ): [QueryStatement | undefined, QueryStatement] => {
+    const callArguments = (target: {
+      handlerSpy: jest.Mock;
+    }): [QueryStatement | undefined, QueryStatement] => {
       const [, queryStatement, constraint] = target.handlerSpy.mock.calls[0] as [
         unknown,
         QueryStatement | undefined,
@@ -422,7 +432,12 @@ describe('TenantConstraint', () => {
         [LOGICAL_OPERATOR.OR]: [{ isActive: { eq: true } }, { isActive: { eq: false } }],
       };
 
-      target.main(account, { relations: { contacts: { where: disjunction } } }, undefined, undefined);
+      target.main(
+        account,
+        { relations: { contacts: { where: disjunction } } },
+        undefined,
+        undefined,
+      );
 
       const [, actualConstraint] = callArguments(target);
 
