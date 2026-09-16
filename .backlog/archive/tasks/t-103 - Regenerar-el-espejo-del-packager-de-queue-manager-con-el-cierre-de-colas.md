@@ -4,6 +4,7 @@ title: Regenerar el espejo del packager de queue-manager con el cierre de colas
 status: To Do
 assignee: []
 created_date: '2026-09-16 06:15'
+updated_date: '2026-09-16 06:28'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -54,3 +55,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Archivada sin ejecutar. La puerta de CI Check mirror <> source drift exige que el espejo del scaffold viaje en el mismo commit que el cambio que refleja, asi que regenerar el espejo no podia ser trabajo posterior: forma parte de la PR 229. Se hizo alli con scripts/packager/publish.mjs, y los tres criterios de esta tarea quedan cumplidos en esa PR. Paridad verificada: adaptador y spec identicos a los del backend, y las dos neutralizaciones del packager intactas.
+<!-- SECTION:NOTES:END -->

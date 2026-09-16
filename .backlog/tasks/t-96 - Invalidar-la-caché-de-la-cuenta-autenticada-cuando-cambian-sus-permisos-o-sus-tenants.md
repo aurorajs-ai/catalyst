@@ -3,10 +3,10 @@ id: T-96
 title: >-
   Invalidar la caché de la cuenta autenticada cuando cambian sus permisos o sus
   tenants
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-15 20:11'
-updated_date: '2026-09-16 06:05'
+updated_date: '2026-09-16 06:30'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -70,6 +70,17 @@ AC2: local-provider-cache-invalidation.spec.ts siembra la cache tal como validat
 AC3: security-review en subagente de contexto fresco sobre el diff completo, sin hallazgos confirmados. Revisadas confusion de accountId, fuga de datos en el log de warn, fail open en la invalidacion, bypass de autorizacion desde el subscriber, y entrada externa no validada. Las cinco vias se descartan porque invalidate solo borra una clave por id ya autenticado o ya autorizado, y una fallo de invalidacion nunca decide el permiso, solo deja la cache estancada como mucho el TTL previo.
 
 Judgment day con dos jueces por tocar el limite de autorizacion. Ronda uno hallo real el bypass de IamAccountLoaderAdapter, se corrigio, y una prueba fallo de puntualidad en el test de fail soft, se corrigio. Ronda dos aprobada, solo quedan dos sugerencias de bajo riesgo aceptadas como esta, doble invalidacion cuando cambian permisos y tenants a la vez en la misma llamada, sin coste real porque invalidate es idempotente, y falta un test que combine el modo strict con un fallo del invalidador, la logica ya aisla ese caso pero no tiene test dedicado. Suite completa del comando declarado, pnpm --filter aurora-back test, en verde, 281 suites y 2470 tests.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Blocked (unnamed-failure)
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: respuesta a Blocked
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-96/intento-2
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -86,5 +97,10 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 created: 2026-09-16 06:05
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/230
+---
+
+created: 2026-09-16 06:30
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
