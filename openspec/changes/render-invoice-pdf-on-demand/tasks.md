@@ -153,20 +153,20 @@ definition, so every assertion below is made against a value (design D10).
 
 ## 8. The panel
 
-- [ ] 8.1 RED/GREEN — the download service at
+- [x] 8.1 RED/GREEN — the download service at
       `frontend/src/app/domains/admin/apps/biller/invoice/data-access/invoice-document.service.ts`: requests
       the endpoint with `responseType: 'blob'` and an explicit `Authorization: Bearer …` header read from
       `TokenStore`, and hands the blob to the browser (design D9). Its spec asserts the header is present and
       that a failed request surfaces through the panel's error path without writing a file. This is
       hand-written, not generated, so TDD applies.
-- [ ] 8.2 Add the third dropdown item to `invoice-list-actions-cell.component.ts` — a third
+- [x] 8.2 Add the third dropdown item to `invoice-list-actions-cell.component.ts` — a third
       `input.required<(invoice: BillerInvoice) => void>()` beside `onRequestView` and `onRequestDelete` —
       and wire it in `invoice-list.component.ts`. Generated files: mark the change inside the existing
       `#region customizations` block. Verify by downloading from a row in the running panel.
-- [ ] 8.3 Add the download button to `invoice-detail.component.ts`'s toolbar beside Back, calling the same
+- [x] 8.3 Add the download button to `invoice-detail.component.ts`'s toolbar beside Back, calling the same
       service. Generated file, same `#region` treatment. Verify by downloading from the detail screen and
       confirming the file is byte-identical to the one task 8.2 produced for the same invoice.
-- [ ] 8.4 Add the new keys under `invoice.*` to `frontend/public/i18n/biller/es.json` and `en.json`. Verify
+- [x] 8.4 Add the new keys under `invoice.*` to `frontend/public/i18n/biller/es.json` and `en.json`. Verify
       both files carry the same key set — a key present in one and missing in the other renders as its own
       path on screen.
 
