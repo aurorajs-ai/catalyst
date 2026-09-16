@@ -88,6 +88,14 @@ use it. Everything else: concrete, conclusion first, no verbosity.
   developer — a WHY, a non-obvious constraint, a gotcha. Never narrate what the
   code already shows; that verbosity is noise and it rots into lies when the
   code changes.
+- **Golden rule — the YAML declares; the framework never infers.** The
+  framework gives the developer tools, not guardrails. Generated code follows
+  exactly what `*.aurora.yaml` declares, even when two declarations collide. A
+  flag on one entity implies nothing about another (`hasTenant: true` on a
+  parent does not scope its children). If the developer does not declare it,
+  the framework does not do it, and that is the developer's responsibility. Do
+  not "protect" the developer from a declaration by guessing intent. Expose the
+  capability, and let the YAML decide whether to use it.
 
 ## Workflow output
 
