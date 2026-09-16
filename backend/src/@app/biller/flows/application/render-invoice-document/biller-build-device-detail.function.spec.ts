@@ -177,6 +177,26 @@ describe('billerComposeInvoiceDetail', () => {
     expect(detail.customerLevelSection?.otherServiceTable?.rows).toHaveLength(1);
   });
 
+  it('prints an unattributable transit (customer HAS devices) in a customer-level section, never dropped', () => {
+    const device = buildDevice({ id: 'd1', serialNumber: 'PAN-1' });
+    const orphanTransit = buildTransit({ deviceId: 'some-other-device' });
+
+    const detail = billerComposeInvoiceDetail([device], [orphanTransit], []);
+
+    expect(detail.deviceSections).toEqual([]); // device d1 has no activity of its own
+    expect(detail.customerLevelSection?.transitTable?.rows).toHaveLength(1);
+  });
+
+  it('prints every transit in the customer-level section for a customer with no device', () => {
+    const transit = buildTransit({ deviceId: 'any-device' });
+
+    const detail = billerComposeInvoiceDetail([], [transit], []);
+
+    expect(detail.hasDeviceList).toBe(false);
+    expect(detail.deviceSections).toEqual([]);
+    expect(detail.customerLevelSection?.transitTable?.rows).toHaveLength(1);
+  });
+
   it('is a deliberate non-validation (design D12): a detail total that disagrees with an unrelated summary figure still composes, with no throw', () => {
     const device = buildDevice({ id: 'd1', serialNumber: 'PAN-1' });
     const transits = [buildTransit({ deviceId: 'd1', netAmount: '999.99' })]; // wildly different from any summary line

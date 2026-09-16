@@ -5,14 +5,15 @@ describe('billerFormatTime', () => {
     expect(billerFormatTime('2025-07-10T15:05:00.000Z')).toBe('15:05:00');
   });
 
-  it('prints the recorded clock reading verbatim, with no timezone conversion', () => {
-    const originalTz = process.env.TZ;
-    process.env.TZ = 'America/New_York';
-    try {
-      expect(billerFormatTime('2025-07-10T13:17:00.000Z')).toBe('13:17:00');
-    } finally {
-      process.env.TZ = originalTz;
-    }
+  // `process.env.TZ` is NOT reassigned here: jest's node `testEnvironment` hands each test a
+  // detached `process.env`, so a mid-test assignment never reaches V8's date cache and silently
+  // does nothing (measured — see `test/jest-global-setup.ts`, which pins the REAL process zone,
+  // Europe/Madrid, before the runtime starts, so this test already runs under a non-UTC zone).
+  // 13:17 UTC reads as 15:17 in Europe/Madrid (UTC+2, July DST) — a regex slice does not care, but
+  // a hidden `Date`-based reprojection into the process zone would print the wrong hour, and this
+  // assertion would catch it.
+  it('prints the recorded clock reading verbatim, never reprojected into the process zone', () => {
+    expect(billerFormatTime('2025-07-10T13:17:00.000Z')).toBe('13:17:00');
   });
 
   it('throws for a value with no time component', () => {
