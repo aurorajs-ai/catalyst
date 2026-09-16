@@ -1,1 +1,0 @@
-{"version":3,"file":"core-get-fallback-lang.controller.d.ts","sourceRoot":"","sources":["../../../../src/infrastructure/@api/controllers/core-get-fallback-lang.controller.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,0BAA0B,EAAE,MAAM,aAAa,CAAC;AAEzD,qBAEa,6BAA6B;IAC5B,OAAO,CAAC,QAAQ,CAAC,OAAO;gBAAP,OAAO,EAAE,0BAA0B;IAOhE,IAAI;CAGL"}

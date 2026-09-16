@@ -1,1 +1,0 @@
-{"version":3,"file":"timestamp.value-object.d.ts","sourceRoot":"","sources":["../../../src/domain/value-objects/timestamp.value-object.ts"],"names":[],"mappings":"AAKA,OAAO,EAAE,iBAAiB,EAAE,MAAM,uBAAuB,CAAC;AAK1D,8BAAsB,oBAAqB,SAAQ,iBAAiB;IAClE,IAAI,KAAK,CAAC,KAAK,EAAE,MAAM,EAgCtB;IAED,IAAI,KAAK,IAAI,MAAM,GAAG,IAAI,GAAG,SAAS,CAErC;CACF"}
