@@ -96,9 +96,8 @@ not permitted.
 When a tenant-scoped module also forces a tenant value onto the payload via a business rule downstream
 of the transport layer, this check SHALL still run BEFORE that forcing logic — the two compose in that
 fixed order, never the reverse. (`business-partner-portal/partner-contact`'s BR-BPP-003 is the module
-this ordering was designed against; it is not currently `hasTenant: true` — see this change's design.md
-D11 and Backlog task T-82 — so today no generated module exercises this composition, but the ordering
-requirement holds for whichever module does.)
+this ordering was designed against; as of this change it IS `hasTenant: true`, so this composition is
+now live for that module's writes — the ordering requirement is exercised, not merely designed-against.)
 
 #### Scenario: Creating a row in a foreign tenant is refused
 
