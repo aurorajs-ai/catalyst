@@ -3,10 +3,10 @@ id: T-94
 title: >-
   Cerrar la toma de cuenta vía update bulk de partner-contact y la lectura
   cross-tenant por relaciones
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-09-15 18:30'
-updated_date: '2026-09-15 23:54'
+updated_date: '2026-09-16 00:04'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -76,7 +76,7 @@ Files to touch:
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Vía SDD. Paso 1: investigar la superficie con un sub-agente lector, partiendo de main con T-82 ya mergeada. Paso 2: escribir los artefactos OpenSpec del cambio close-partner-contact-account-takeover con /opsx:propose. Paso 3: aplicar con TDD, test primero. Paso 4: security-review en contexto fresco. Paso 5: judgment-day con dos jueces. El binario openspec ya resuelve en el carril frontier desde 2026-09-16: el PATH del plist incluye ahora el directorio bin global de pnpm.
+Intento 2, via SDD desde main. Paso 1: dos lectores en paralelo miden la superficie de escritura de partner-contact y la superficie de lectura cross-tenant de business-partner. Paso 2: opsx propose del cambio close-partner-contact-account-takeover. Paso 3: opsx apply con TDD, test primero. Paso 4: security-review en contexto fresco. Paso 5: judgment-day con dos jueces. Paso 6: tildar los cinco criterios con evidencia.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -157,5 +157,13 @@ Respondida la pregunta del intento 1: arreglado el PATH, la tarea sigue con path
 2. Slot dispatch-a. No habia nada que rescatar: la rama task/T-94 no existe ni en local ni en el remoto, y el intento 1 no escribio codigo. El slot queda liberado con --release-slot dispatch-a.
 
 3. La tarea se reintenta desde main, no desde la rama del intento 1. T-82 se mergeo despues de aquel intento, asi que he actualizado la descripcion, los criterios y las notas contra main. El criterio 1 baja de cuatro campos a tres: T-82 ya cerro businessPartnerId en el bulk. Las dos vulnerabilidades siguen abiertas; lo he verificado a mano sobre main.
+---
+
+created: 2026-09-16 00:04
+---
+unnamed-failure
+Rama: task/T-94
+Log: .backlog/.dispatch/T-94/intento-2/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 ---
 <!-- COMMENTS:END -->
