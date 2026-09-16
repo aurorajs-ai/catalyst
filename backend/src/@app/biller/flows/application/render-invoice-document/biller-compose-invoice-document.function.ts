@@ -34,6 +34,11 @@ export interface BillerInvoiceDocumentInput {
 }
 
 const SECTION_TITLE_STYLE = { style: 'sectionTitle', margin: [0, 10, 0, 4] };
+// PRD 4b.1: "títulos de sección en gris oscuro con mayor cuerpo" — dark grey, larger body size than
+// the document's 12pt default (pdfmake's own default, unset here). Resolved by name because every
+// section title node references `style: 'sectionTitle'` above; the dictionary must reach the engine
+// through `PdfDocumentDefinition.styles`, or the reference resolves against nothing and is a no-op.
+const DOCUMENT_STYLES = { sectionTitle: { fontSize: 13, color: '#333333' } };
 // Corporate-colour band, TEXT nodes only (PRD 4b.2's "Datos del cliente" / "Información de la
 // factura" title bands). pdfmake resolves a text node's background through `background`, never
 // `fillColor` — `fillColor` is a TABLE-CELL property (`TableProcessor`/`ElementWriter`); on a plain
@@ -201,6 +206,9 @@ export function billerComposeInvoiceDocument(
                 text: detail.hasDeviceList ? 'Otros consumos' : 'DETALLE SERVICIOS',
                 ...SECTION_TITLE_STYLE,
               },
+              ...(detail.customerLevelSection.transitTable
+                ? renderActivityTable('Peajes autopistas', detail.customerLevelSection.transitTable)
+                : []),
               ...(detail.customerLevelSection.parkingServiceTable
                 ? renderActivityTable(
                     'Parkings / Zona regulada',
@@ -225,6 +233,7 @@ export function billerComposeInvoiceDocument(
   return {
     content,
     images: { [BILLER_INVOICE_DOCUMENT_LOGO_ASSET_NAME]: BILLER_INVOICE_DOCUMENT_LOGO_ASSET_PATH },
+    styles: DOCUMENT_STYLES,
     header: billerBuildPageHeader,
     footer: billerBuildPageFooter,
     // pdfmake's own default (`40` on every side) is smaller than what this header/footer need: the

@@ -73,6 +73,7 @@ export class PdfmakeRendererService extends PdfRendererService {
       content: document.content,
       images: this.resolveImages(document.images),
       defaultStyle: { font: FONT_FAMILY, ...(document.defaultStyle ?? {}) },
+      styles: document.styles,
       header: document.header ? this.toDynamicContent(document.header) : undefined,
       footer: document.footer ? this.toDynamicContent(document.footer) : undefined,
       pageMargins: document.pageMargins,
