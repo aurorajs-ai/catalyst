@@ -1,10 +1,10 @@
 ---
 id: T-101
 title: Hacer que la suite de aceptación termine sola en integración continua
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-15 22:19'
-updated_date: '2026-09-15 23:43'
+updated_date: '2026-09-16 00:14'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -54,3 +54,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-16 00:14
+---
+unnamed-failure
+Rama: task/T-101
+Log: .backlog/.dispatch/T-101/intento-1/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->
