@@ -20,6 +20,7 @@ import {
   findPermissionConflict,
   grantCovers,
   HUMAN_REVIEW_PATHS,
+  SUPERVISED_ONLY_PATHS,
   isDeadBashRule,
   LOCAL_FORBIDDEN_PATHS,
   matchesPathSegment,
@@ -545,6 +546,83 @@ describe('evaluateGuards — guard 1c: a declared hard-list path', () => {
 // `frontend/src/main.ts`, in the same run with the same allow list. No lane settings change can
 // fix this — the task must run in an interactive session, which is exactly what guard 1d's
 // comment tells a person to do.
+
+// Guard 1e refuses the two core packages on BOTH lanes, and for a cause no other list here shares:
+// nothing in the slot executes them and the harness does not refuse the write — the DECISION is
+// architectural, so it needs a person while it is being made. T-94 measured what happens without
+// this: the framework change was written, the consumer could not compile it, and the attempt ended
+// in a `needs-guidance` question after a whole frontier slot was spent.
+
+describe('evaluateGuards — guard 1e: a declared supervised-only path', () => {
+  for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
+    for (const declared of [
+      'packages/core-back/src/domain/decorators/tenant-constraint.decorator.ts',
+      'packages/core-front/src/lib/index.ts',
+      'packages/core-back/',
+    ]) {
+      it(`blocks a lane:${lane} task declaring ${declared}, naming it and the cause`, () => {
+        const task = baseTask({
+          lane,
+          tier: lane === LANE.LOCAL ? 'minor' : 'medium',
+          filesToTouch: [declared],
+        });
+        const result = evaluateGuards(
+          task,
+          emptyBoard,
+          freeSlots(),
+          DEFAULT_DISPATCH_LIMITS,
+          null,
+          [],
+        );
+        assert.equal(result.kind, 'block');
+        if (result.kind === 'block') {
+          assert.equal(result.reason, 'supervised-only-path');
+          assert.ok(
+            result.comment.includes(declared),
+            'the comment must name the offending declared file',
+          );
+          assert.match(result.comment, /sesión interactiva/i);
+        }
+      });
+    }
+  }
+
+  // The generator package stays SOFT — admitted and marked, never blocked. Guard 1e must not widen
+  // to `packages/` wholesale: that would refuse the mechanical, local changes the soft list exists
+  // to admit.
+  it('does not block a task declaring packages/cli, which stays on the soft list', () => {
+    const task = baseTask({
+      lane: LANE.FRONTIER,
+      tier: 'medium',
+      filesToTouch: ['packages/cli/src/templates/codegen/foo.eta'],
+    });
+    const result = evaluateGuards(
+      task,
+      emptyBoard,
+      freeSlots(),
+      DEFAULT_DISPATCH_LIMITS,
+      null,
+      [],
+    );
+    assert.notEqual(result.kind, 'block');
+  });
+
+  it('SUPERVISED_ONLY_PATHS holds the two core packages, and nothing else', () => {
+    assert.deepEqual(SUPERVISED_ONLY_PATHS, ['packages/core-back/', 'packages/core-front/']);
+  });
+
+  // The two lists answer different questions and must not be conflated: a supervised-only path is
+  // refused outright, a soft-list path is admitted and marked. An entry in both would make the
+  // classification order decide the verdict.
+  it('no path is both supervised-only and human-review', () => {
+    for (const supervised of SUPERVISED_ONLY_PATHS) {
+      assert.ok(
+        !HUMAN_REVIEW_PATHS.some((soft) => supervised.includes(soft) || soft.includes(supervised)),
+        `${supervised} must not overlap the soft list`,
+      );
+    }
+  });
+});
 
 describe('evaluateGuards — guard 1d: a declared ".claude" path', () => {
   for (const lane of [LANE.LOCAL, LANE.FRONTIER] as const) {
