@@ -117,6 +117,7 @@ import { IamAccount, OAuthClientGrantTypeEnum, ToolsKeyValueTypeEnum } from '@ap
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { ConflictException, INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import * as bcrypt from 'bcrypt';
 import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
@@ -1043,7 +1044,11 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
     // different tenant, the clearest "not ours" shape. Seeded directly, mirroring
     // partner-contact-tenant-scoping.e2e-spec.ts's raw-SQL iam_account fixture (neither
     // iam_account.client_id nor iam_tenant_account.tenant_id carries a FK).
-    const VICTIM_PASSWORD_SENTINEL = `victim-original-password-hash-${RUN_SUFFIX}`;
+    // A REAL bcrypt hash (10 rounds, matching `PasswordTypeHandler`/`crypt.ts`) — not a plain
+    // sentinel string — so step two can assert the same credential check the login path
+    // (`IamFindUserByUsernamePasswordService`) performs: `bcrypt.compareSync(plaintext, stored)`.
+    const VICTIM_ORIGINAL_PASSWORD = `Victim-Original-Passw0rd!-${RUN_SUFFIX}`;
+    const VICTIM_PASSWORD_HASH = bcrypt.hashSync(VICTIM_ORIGINAL_PASSWORD, 10);
 
     beforeAll(async () => {
       await createBusinessPartnerHandler.main(
@@ -1086,7 +1091,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       `);
       await db.execute(sql`
         INSERT INTO iam_user (id, account_id, name, password, created_at)
-        VALUES (${S8_VICTIM_USER_ID}, ${S8_VICTIM_ACCOUNT_ID}, 'Victim Administrator', ${VICTIM_PASSWORD_SENTINEL}, NOW())
+        VALUES (${S8_VICTIM_USER_ID}, ${S8_VICTIM_ACCOUNT_ID}, 'Victim Administrator', ${VICTIM_PASSWORD_HASH}, NOW())
       `);
       await db.execute(sql`
         INSERT INTO iam_tenant_account (tenant_id, account_id)
@@ -1130,7 +1135,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       expect(rows[0]['account_id']).toBeNull();
     });
 
-    it('step two: even against a contact whose stored accountId already names the victim, the individual update refuses to synchronise it, and the victim keeps its original password', async () => {
+    it('step two: even against a contact whose stored accountId already names the victim, the individual update refuses to synchronise it, and the victim still authenticates with the original password', async () => {
       // Step one above is rejected, so no path exercised through this suite ever sets this row's
       // accountId to the victim's. This directly seeds that state — the same "a state the current
       // API cannot produce, but the guard still has to cover" pattern
@@ -1144,11 +1149,12 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       `);
 
       const passwordBefore = await readVictimPassword();
-      expect(passwordBefore).toBe(VICTIM_PASSWORD_SENTINEL);
+      expect(passwordBefore).toBe(VICTIM_PASSWORD_HASH);
 
+      const attackerChosenPassword = 'Attacker-Chosen-Passw0rd!';
       const rejection = await updatePartnerContactByIdHandler
         .main(
-          { id: S8_CONTACT_ID, password: 'Attacker-Chosen-Passw0rd!' },
+          { id: S8_CONTACT_ID, password: attackerChosenPassword },
           callerAccount,
           undefined,
           baseHandlerMeta,
@@ -1163,7 +1169,13 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       // Read the PERSISTED value — not merely that the call threw — the outcome that matters.
       const passwordAfter = await readVictimPassword();
       expect(passwordAfter).toBe(passwordBefore);
-      expect(passwordAfter).toBe(VICTIM_PASSWORD_SENTINEL);
+      expect(passwordAfter).toBe(VICTIM_PASSWORD_HASH);
+
+      // The spec requires the victim SHALL still authenticate with the ORIGINAL password — run
+      // the same credential check the login path performs (`IamFindUserByUsernamePasswordService`
+      // via `bcrypt.compareSync`), not just a string-equality check on the stored column.
+      expect(bcrypt.compareSync(VICTIM_ORIGINAL_PASSWORD, passwordAfter)).toBe(true);
+      expect(bcrypt.compareSync(attackerChosenPassword, passwordAfter)).toBe(false);
     });
   });
 });

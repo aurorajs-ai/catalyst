@@ -33,7 +33,7 @@ None. The affected behaviour belongs to a capability that already exists.
 
 - `BR-BPP-003` — **mantiene**. The rule already states that the service OWNS `accountId` and ignores the client's value. This change does not alter the rule; it closes the path on which the rule was never enforced (bulk write) and adds the provenance check that makes "owns" true for an `accountId` already stored in the database.
 - `BR-BPP-004` — **mantiene**. Principal uniqueness is unchanged. The bulk path rejects `isPrincipal` precisely because it cannot run this rule per item.
-- `BR-BPP-005` — **mantiene**. The tenant-scope check before a write is unchanged.
+- `BR-BPP-005` — **extiende**. Row 9 of the case table (`update masivo que incluye businessPartnerId → Rechazado de plano (businessPartnerIdBulkNotAllowed)`) is extended: the bulk update path now also rejects `accountId`, `isUser`, `isPrincipal` and `tenantId` — the provisioning-owned properties Leg 1 covers — under a new translation key, `provisioningOwnedPropertyBulkNotAllowed`, which names the offending property. `businessPartnerId`'s own case and translation key are unchanged, so no existing case's result changes; the catalog entry's case table still needs the new row added by hand after archive (`/business-rules:promote` treats `extiende` as a manual-body reminder, not an automatic derogation).
 
 No contradiction was found, so no resolution is recorded here.
 
