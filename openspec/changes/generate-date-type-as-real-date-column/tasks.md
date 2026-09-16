@@ -1,0 +1,147 @@
+## 1. Generator — failing tests first (TDD, red)
+
+Runner: `pnpm cli:test` from the repository root (`packages/cli` is not a pnpm workspace member, so
+`pnpm --filter` does not reach it). Run `pnpm --dir packages/cli install` once per worktree before
+the first run. Scope each run to the file under test.
+
+- [ ] 1.1 Rewrite the `date` mapping assertion in `packages/cli/test/generator/domain/property-mappers.test.ts`
+      (currently at lines 220–224) to expect `date('birth_date', { mode: 'string' })`, and rename the
+      test so it no longer claims Sequelize parity. Verify it FAILS against the current `config.ts`
+      with an actual value of `timestamp('birth_date', { mode: 'string', withTimezone: true })`.
+- [ ] 1.2 In the same file, add an assertion that `dateTime` still maps to a timezone-bearing
+      timestamp column, so the two types cannot silently re-collapse. Verify it PASSES today (it is
+      the regression guard, not the red test).
+- [ ] 1.3 Rewrite the `valueDate` assertion in
+      `packages/cli/test/codegen/backend/custom-field-value-schema-template.test.ts` (line 115) to
+      expect a `date('value_date', { mode: 'string' })` column, and add an assertion that the
+      rendered satellite imports the `date` builder from `drizzle-orm/pg-core` and does NOT import
+      `timestamp`. Verify both FAIL against the current template.
+
+## 2. Generator — implementation (TDD, green)
+
+- [ ] 2.1 Change the `date` entry of the Drizzle column map in
+      `packages/cli/src/generator/domain/config.ts` (lines 308–311) to emit
+      `date('<col>', { mode: 'string' })`. Leave the `dateTime` entry (lines 312–317) untouched.
+      Verify tasks 1.1 and 1.2 now pass.
+- [ ] 2.2 Rewrite the comment above that entry so it states the present contract — `date` is a
+      calendar day, `dateTime` is an instant — with no before/after narrative and no reference to the
+      Sequelize incumbent. Verify by reading the diff: the comment describes only the current state.
+- [ ] 2.3 In
+      `packages/cli/src/templates/codegen/backend/@app/__module_name__/infrastructure/drizzle/__bounded_context_name__-drizzle-__module_name__-custom-field-value.schema.ts.eta`,
+      swap `'timestamp'` for `'date'` in the hard-coded `drizzle-orm/pg-core` import array (line 16).
+      Verify task 1.3 now passes.
+- [ ] 2.4 Run the full generator suite with `pnpm cli:test` and verify no other test regressed — in
+      particular the `dateTime`, `timestamp` and column-width suites.
+- [ ] 2.5 Run `pnpm cli:build` and verify `packages/cli/dist/` is newer than `packages/cli/src/`. The
+      global `catalyst` binary runs `dist/`; without this step the regen in group 3 silently reverts
+      to the old mapping.
+
+## 3. Regenerate the 11 affected modules
+
+Run one module at a time. `--force` is mandatory: without it the regen skips every diverged file,
+printing `[INFO] <file> exist`, and the column change does not propagate.
+
+- [ ] 3.1 Regenerate `production-planning/production-order-header` and
+      `production-planning/production-order-position` with
+      `catalyst generate back module --name=<bc>/<module> --force`. Verify the 6 columns
+      (estimatedStartDate, estimatedEndDate, startDate, endDate; startDate, endDate) declare `date`
+      in their Drizzle schema files.
+- [ ] 3.2 Regenerate the 5 `biller` modules (`device`, `charge`, `tariff`, `customer`, `invoice`) the
+      same way. Verify the 13 columns declare `date`.
+- [ ] 3.3 Regenerate the 4 `business-partner-portal` modules (`purchase-invoice-header`,
+      `payment-collection-mode`, `sales-invoice-header`, `supplier-document`) the same way. Verify
+      the 7 columns declare `date`.
+- [ ] 3.4 Reconcile every pending `.origin` file ONE AT A TIME with `catalyst origin list --json` and
+      `catalyst origin diff <path>`. Adopt only the hunks that exist because of this change (the
+      column declaration and the `pg-core` import set); reject template drift. Never run
+      `catalyst origin accept` over a directory. Verify `catalyst origin list` returns empty at the
+      end.
+- [ ] 3.5 Inspect the three BC-scope files the regen rewrites with no `.origin` and no warning —
+      `backend/src/@app/<bc>/<bc>.seed.ts` and the two frontend BC files (`<bc>.navigation.ts`,
+      `<bc>-icons.providers.ts`) — for each of the 3 bounded contexts. Revert any change that does not
+      provably belong to this work, and verify no permission `name` is duplicated inside the seed's
+      `permissions` array (a duplicate kills the boot with Postgres 21000).
+- [ ] 3.6 Verify the diff of the regenerated modules contains ONLY the 26 column declarations and the
+      `pg-core` import lines: `git diff --stat` plus a read of every non-schema file that changed. Any
+      other hunk is drift that slipped through 3.4 and must be reverted.
+- [ ] 3.7 Verify the count is still 26: `grep -rn "type: date$" cliter --include="*.aurora.yaml" | wc -l`.
+      A property added since this change was proposed would be missed by the migration in group 4.
+
+## 4. Migration with a UTC-pinned cast
+
+- [ ] 4.1 Generate the migration with `pnpm db:generate --name date-columns-to-real-date`. Verify a
+      new folder appears under `backend/src/database/migrations/drizzle/` with both `migration.sql`
+      and `snapshot.json`, and that the SQL contains 26 `ALTER COLUMN ... SET DATA TYPE date`
+      statements.
+- [ ] 4.2 Rewrite every one of those 26 `USING` clauses from drizzle-kit's `USING "<col>"::date` to
+      `USING ("<col>" AT TIME ZONE 'UTC')::date`. Verify by counting:
+      `grep -c "AT TIME ZONE 'UTC'" migration.sql` returns 26, and
+      `grep -c '"::date' migration.sql` returns 0. Do NOT touch `snapshot.json` — the shape it
+      records is unchanged, only the conversion expression differs (design.md D2).
+- [ ] 4.3 Verify the snapshot is still consistent: `pnpm db:check` exits 0 (no drift, no rename
+      hints). A non-zero exit here means the SQL and the snapshot disagree and the migration must be
+      regenerated, not patched.
+- [ ] 4.4 Apply the migration (`pnpm db:migrate`, or boot the backend with the default
+      `DATABASE_MIGRATE_ON_BOOT`) and verify with
+      `pnpm db:query "SELECT table_name, column_name, data_type FROM information_schema.columns WHERE data_type LIKE 'timestamp%' AND (table_name, column_name) IN (...)"`
+      that none of the 26 columns still reports a timestamp type, and a converse query that all 26
+      report `date`.
+- [ ] 4.5 Verify no row changed day: for at least one table with rows near UTC midnight, compare the
+      converted value against the UTC calendar day of the pre-migration instant. Record the evidence.
+- [ ] 4.6 Verify acceptance criterion 5 end to end: with a device whose `deregisteredAt` is set, run a
+      billing run through the backend and verify it reaches its final stage without the
+      `is not a calendar date in YYYY-MM-DD format` error, and that the value the calculator reads
+      is `YYYY-MM-DD`. Record the run id and the final stage as evidence.
+
+## 5. Documentation — present state only
+
+No before/after narrative and no "previously this was…" in any of these edits.
+
+- [ ] 5.1 Rewrite the JSDoc of `frontend/src/@aurora/lib/to-wire-date.ts` so it states that a
+      `type: date` lives in a Postgres `date` column and drops the "a real `DATE` column would be the
+      deeper fix" sentence. Verify the function bodies and exports are byte-identical to before
+      (T-103 acceptance criterion 7): `git diff` shows comment lines only.
+- [ ] 5.2 Do the same for `frontend/src/@aurora/lib/format-iso-date.ts`. Verify the diff is comment
+      lines only.
+- [ ] 5.3 Apply the same two rewrites to the scaffold twins under
+      `packages/cli/src/templates/frontend/application/src/@aurora/lib/to-wire-date.ts` and
+      `format-iso-date.ts`. Verify the JSDoc of each twin matches its live counterpart, so a freshly
+      scaffolded app does not inherit the old narrative.
+- [ ] 5.4 Rewrite the date-normaliser comment (lines 230–233) in
+      `packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form.component.ts.eta`
+      and in its `-form-embed` twin, so it no longer describes the raw-timestamptz read as the reason
+      the normalisers are wired in. Verify the templates still render: `pnpm cli:test` passes.
+- [ ] 5.5 Update `.claude/skills/catalyst-schema/SKILL.md` so it states how `date` and `dateTime` now
+      differ — `date` is a calendar day in a Postgres `date` column, `dateTime` is an instant in a
+      timezone-bearing timestamp column — and which one to pick. Verify the `*Date` / `*At` naming
+      table is consistent with the new statement.
+- [ ] 5.6 Regenerate the skill registry by invoking `.claude/skills/catalyst-update-skill-registry/SKILL.md`
+      (mandatory after any `SKILL.md` edit). Verify `.claude/skills/REGISTRY.md` reflects the change
+      and was not hand-edited.
+
+## 6. Spec conformity (FRESH context, read-only verifier — NOT the implementer)
+
+- [ ] 6.1 Walk EVERY requirement and scenario in
+      `openspec/changes/generate-date-type-as-real-date-column/specs/date-property-type/spec.md` and
+      `specs/drizzle-codegen-schema/spec.md` and classify each as implemented, partial, or missing,
+      citing evidence as `file:line` plus the covering test or command output. The verifier uses
+      Read/Grep/Glob plus Bash for scoped tests only and never edits code. Checked boxes in this file
+      are self-reported and do NOT count as evidence. Any partial or missing requirement goes back to
+      implementation BEFORE group 7 runs.
+- [ ] 6.2 In the same pass, confirm each of the 7 acceptance criteria recorded in `proposal.md`
+      against the diff, and verify criterion 7 specifically: `toWireDate` and `formatIsoDate` are
+      present and their executable lines unchanged.
+
+## 7. Final verification (FRESH context — NOT the implementer)
+
+- [ ] 7.1 Run `judgment-day` per `.claude/skills/judgment-day/SKILL.md`: two blind judges over the
+      diff, the orchestrator verifies every severe finding against the code, fixes are applied, then
+      one scoped re-judge of the fixed hunks. Verify each severe finding is either fixed or recorded
+      as a verified non-issue with evidence. Judges must assess TEST QUALITY: would tasks 1.1 and 1.3
+      fail if the `date` mapping were broken again?
+- [ ] 7.2 Run `/code-review high` over the diff (this change is Framework mode — it edits
+      `packages/cli/`). Fix the confirmed findings. Verify the review reports no outstanding
+      correctness or spec-conformity finding.
+- [ ] 7.3 Verify the closing state before the PR: `pnpm cli:test` passes, `pnpm db:check` exits 0,
+      `catalyst origin list` is empty, prettier and the barrels lint pass on the diff, and every
+      acceptance criterion in T-103 is ticked with its evidence.
