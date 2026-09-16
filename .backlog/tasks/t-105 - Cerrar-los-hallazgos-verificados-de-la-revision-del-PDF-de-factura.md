@@ -1,9 +1,10 @@
 ---
 id: T-105
 title: Cerrar los hallazgos verificados de la revision del PDF de factura
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-16 08:30'
+updated_date: '2026-09-16 09:58'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -47,13 +48,13 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Los títulos de sección se pintan con el énfasis que pide el PRD, y un test lo cubre
-- [ ] #2 Un test sobre el PDF renderizado exige que aparezca el IBAN enmascarado y que NO aparezca el IBAN crudo
-- [ ] #3 Un tránsito cuyo dispositivo no está en la lista aparece en el documento, nunca se descarta
-- [ ] #4 El 401 se distingue del resto de errores en la descarga del panel
-- [ ] #5 Ningún nombre de test ni comentario cita identificadores de rondas de revisión
-- [ ] #6 El nombre de fichero de la descarga se sanea antes de llegar a la cabecera
-- [ ] #7 Los dos tests que asignan TZ dentro de un it() se reescriben para que puedan fallar
+- [x] #1 Los títulos de sección se pintan con el énfasis que pide el PRD, y un test lo cubre
+- [x] #2 Un test sobre el PDF renderizado exige que aparezca el IBAN enmascarado y que NO aparezca el IBAN crudo
+- [x] #3 Un tránsito cuyo dispositivo no está en la lista aparece en el documento, nunca se descarta
+- [x] #4 El 401 se distingue del resto de errores en la descarga del panel
+- [x] #5 Ningún nombre de test ni comentario cita identificadores de rondas de revisión
+- [x] #6 El nombre de fichero de la descarga se sanea antes de llegar a la cabecera
+- [x] #7 Los dos tests que asignan TZ dentro de un it() se reescriben para que puedan fallar
 <!-- AC:END -->
 
 ## Definition of Done
