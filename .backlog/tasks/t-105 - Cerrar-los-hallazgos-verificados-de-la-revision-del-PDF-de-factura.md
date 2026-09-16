@@ -1,10 +1,10 @@
 ---
 id: T-105
 title: Cerrar los hallazgos verificados de la revision del PDF de factura
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-16 08:30'
-updated_date: '2026-09-16 09:58'
+updated_date: '2026-09-16 10:43'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -64,3 +64,29 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — seguimiento de T-99 en la misma sesión interactiva
+- **Resultado del intento 1:** Done — sin reintentos
+- **Rondas de corrección:** 1 — revisor: `judgment-day`, re-juicio del delta con un juez, cero hallazgos nuevos
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: aprobación de los ocho arreglos
+- **Fallos de entorno:** 1 — un juez se colgó sin progreso durante 600 s y hubo que relanzarlo con otro modelo
+- **Tiempo de ciclo:** unas dos horas
+- **Fuente:** PR #233
+
+Los ocho hallazgos venían de dos jueces ciegos sobre el trabajo de T-99, y el orquestador los verificó uno a uno contra el código antes de tocar nada. Los jueces se contradecían sobre el origen del número de factura: ganó el que reportaba el problema, medido en `biller-billing-parameter-reader.service.ts`. El de más valor fue el del IBAN: cambiar `billerMaskIban(customer.iban)` por el valor crudo dejaba 2565 tests en verde y filtraba el IBAN completo en cada factura descargada. Comprobado rompiéndolo a propósito antes y después del arreglo.
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-16 10:43
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

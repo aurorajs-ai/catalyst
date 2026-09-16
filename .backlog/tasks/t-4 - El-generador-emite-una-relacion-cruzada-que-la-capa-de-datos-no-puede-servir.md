@@ -1,10 +1,10 @@
 ---
 id: T-4
 title: El generador emite una relacion cruzada que la capa de datos no puede servir
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-09-07 00:50'
-updated_date: '2026-09-16 10:02'
+updated_date: '2026-09-16 10:47'
 labels:
   - 'tier:complex'
   - 'bc:framework'
@@ -89,6 +89,10 @@ Files to touch:
 - **Fallos de entorno:** desconocido
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** .backlog/.dispatch/T-4/intento-1
+
+2026-09-16 intento 2 de cierre del padre: sin trabajo que verificar. La rama task/T-4 apunta a 70fd8e585, el mismo commit que origin/main, y el diff acumulado esta vacio. Las seis AC ya estaban marcadas por el cierre a mano del 2026-09-13, y las puertas del change archivado 2026-09-09-generate-cross-bc-drizzle-relations constan en su tasks.md: 10.1 y 12.1 marcadas, 7.4 aplazada a T-21, 7.6 abierta. El despacho reabrio una tarea ya cerrada a mano; se devuelve como needs-guidance.
+
+2026-09-16 intento 3 de cierre del padre: nada cambio desde el intento 2. La rama task/T-4 solo suma a origin/main el commit e927f07d7, un autoguardado vacio sin ficheros. El reintento empezo unos 5 minutos despues del bloqueo del intento 2 y sin respuesta a sus preguntas, lo que apunta a un bucle automatico de cierre del padre. No se ejecuto ninguna puerta y no se toco codigo, git ni estado.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -228,6 +232,74 @@ Rama: task/T-4
 Log: .backlog/.dispatch/T-4/intento-1/run.log
 Rutas prohibidas que el intento dejó en el slot (el reintento las restaura; revísalas a mano): packages/cli/src/templates/frontend/application/src/@aurora/modules/graphql/graphql.spec.ts, packages/cli/src/templates/frontend/application/src/@aurora/modules/graphql/graphql.ts, packages/cli/src/templates/frontend/packages/iam/src/app/domains/admin/apps/iam/account/data-access/account.resolvers.spec.ts, packages/cli/src/templates/frontend/packages/iam/src/app/domains/admin/apps/iam/account/data-access/account.resolvers.ts, packages/cli/src/templates/frontend/packages/iam/src/app/domains/admin/apps/iam/account/features/account-detail.component.spec.ts
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-16 10:42
+---
+needs-guidance
+No cerré T-4 porque no hay nada que cerrar. El despacho abrió de nuevo una tarea que una persona ya cerró a mano el 2026-09-13. No ejecuté ninguna puerta, no cambié código y no toqué git ni el estado. Solo añadí una nota a la tarea.
+
+## Qué medí
+
+- **La rama `task/T-4` es igual que `main`.** Las dos apuntan a `70fd8e585`, el merge del PR #233. El diff acumulado de `git diff --stat origin/main...HEAD` está vacío, así que las puertas no tienen nada que revisar.
+- **Las seis AC ya están marcadas.** El cierre a mano del 2026-09-13 las marcó con su evidencia. El resumen final dice: «Padre cerrado a mano… Rama task/T-4 obsoleta borrada; sin PR propia».
+- **Las puertas del change ya se ejecutaron.** En `openspec/changes/archive/2026-09-09-generate-cross-bc-drizzle-relations/tasks.md`:
+  - 10.1 SPEC CONFORMITY está marcada (línea 123).
+  - 12.1 `judgment-day` está marcada (línea 208).
+  - 7.4 queda aplazada a T-21 (línea 53).
+  - 7.6 sigue abierta (línea 55): nadie ejecutó `app.e2e-spec` después del cambio.
+
+## Por qué paro
+
+- Con el diff vacío, el cierre intentaría abrir un PR `task/T-4` → `main` sin commits.
+- Si marco `completed`, no añado evidencia nueva: las AC ya estaban marcadas antes de este intento.
+- Esto parece el fallo que ya pasó antes: alguien cierra una tarea a mano como `Done`, y una rama `task/<id>` que sigue viva la vuelve a abrir. La rama se borró el 2026-09-13, pero ahora existe otra vez, creada desde `main`.
+
+## Preguntas para la persona que revisa
+
+1. **¿Pasa T-4 otra vez a `Done` a mano?** Recomiendo que sí. Antes, borre la rama `task/T-4` y compruebe que nada vuelve a poner la tarea en `Queued`.
+2. **¿Quién cierra la tarea 7.6 del change archivado?** Es la prueba de arranque de DI (`app.e2e-spec`), y necesita a una persona con el entorno de desarrollo. Recomiendo abrir una tarea propia para ella y no dejarla como condición del padre.
+
+En resumen: T-4 ya estaba cerrada, la rama es igual que `main` y no hay nada que verificar. Hay que volver a pasarla a `Done` a mano y averiguar por qué el despacho la abrió de nuevo.
+
+status: needs-guidance
+Rama: task/T-4
+Log: .backlog/.dispatch/T-4/intento-2/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-16 10:47
+---
+needs-guidance
+No cerré T-4 porque sigue sin haber nada que cerrar. El motivo del bloqueo anterior no se corrigió, y el reintento repite la misma situación. No ejecuté ninguna puerta, no cambié código y no toqué git ni el estado. Solo añadí una nota a la tarea.
+
+## Qué medí
+
+- **El diff frente a `main` está vacío.** La rama `task/T-4` tiene un solo commit que no está en `origin/main`: `e927f07d7` («wip dispatcher auto-save»). Ese commit no cambia ningún fichero, y `git diff --stat origin/main...HEAD` no muestra nada.
+- **La tarea está igual que en el intento 2.** Las seis AC ya están marcadas desde el cierre a mano del 2026-09-13. El resumen final dice que la rama `task/T-4` se borró y que el padre no tiene PR propia.
+- **Las puertas del change ya se ejecutaron.** Constan en `openspec/changes/archive/2026-09-09-generate-cross-bc-drizzle-relations/tasks.md`: SPEC CONFORMITY (10.1) y `judgment-day` (12.1) están marcadas. No hay código nuevo que revisar.
+- **Nadie respondió al bloqueo anterior.** El intento 2 se bloqueó a las 10:42 UTC. El autoguardado de este intento es de las 10:42 UTC, y la tarea se actualizó a las 10:47 UTC. Eso deja unos 5 minutos sin respuesta a las preguntas. Mi hipótesis es que el reintento es automático: el despacho ve que todas las hijas están `Done` y vuelve a lanzar el cierre del padre.
+
+## Por qué paro
+
+- Si marco `completed`, el cierre abre un PR `task/T-4` → `main` con un solo commit vacío. Ese PR no aporta nada y ensucia `main`.
+- Si vuelvo a bloquear y nadie corta la causa, el despacho puede repetir el ciclo sin fin.
+
+## Preguntas para la persona que revisa
+
+1. **¿Pasa T-4 a `Done` a mano?** Recomiendo que sí, en este orden:
+   1. Borre la rama `task/T-4`.
+   2. Pase la tarea a `Done`.
+   3. No la mueva a `Queued`.
+2. **¿Por qué el despacho vuelve a lanzar el cierre de un padre que ya se cerró a mano?** Recomiendo buscar la regla que pone en cola el cierre de un padre cuando todas sus hijas están `Done`. Esa regla debe saltar un padre que ya tiene resumen final o que ya pasó por `Done`. Esto es un incidente real del harness, y merece su propia tarea `bc:harness`.
+3. **¿Quién cierra la tarea 7.6 del change archivado?** Es la prueba de arranque de DI (`app.e2e-spec`), y necesita a una persona con el entorno de desarrollo. Recomiendo abrir una tarea propia para ella.
+
+En resumen: T-4 ya está cerrada y la rama no trae cambios. Hay que pasarla a `Done` a mano, sin volver a ponerla en cola, y averiguar por qué el despacho sigue lanzando su cierre.
+
+status: needs-guidance
+Rama: task/T-4
+Log: .backlog/.dispatch/T-4/intento-3/run.log
+Se agotaron los 3 intentos de dispatch; revisa el fallo manualmente, no se reintentará solo.
 ---
 <!-- COMMENTS:END -->
 
