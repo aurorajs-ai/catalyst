@@ -3,10 +3,10 @@ id: T-82
 title: >-
   Recalcular dTenants al emitir token y activar el aislamiento por tenant en
   partner-contact
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-14 10:16'
-updated_date: '2026-09-15 23:16'
+updated_date: '2026-09-15 23:34'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -237,5 +237,10 @@ Dos tareas nacidas de la revision de seguridad de este cambio, ambas en To Do y 
 - T-96, la cuenta autenticada se cachea 5 minutos sin invalidacion. Previa tambien, y afecta por igual a la guarda de roles que ya existia.
 
 Aviso de despliegue, escrito tambien en el cuerpo de la PR: la consulta al hub incluye ahora `hasAddChildTenants`. Contra un hub sin actualizar, GraphQL rechaza la consulta entera y falla toda peticion autenticada bajo esa estrategia. El hub va primero.
+---
+
+created: 2026-09-15 23:34
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->

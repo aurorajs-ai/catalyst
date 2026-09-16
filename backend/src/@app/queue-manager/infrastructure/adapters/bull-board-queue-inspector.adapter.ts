@@ -12,7 +12,7 @@
  */
 import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
 import type { JobCounts, QueueJobJson } from '@bull-board/api/typings/app';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
 import type { ConnectionOptions } from 'bullmq';
 import { Queue } from 'bullmq';
 import type {
@@ -115,8 +115,12 @@ function hasUpdateData(job: unknown): job is JobWithUpdateData {
 }
 
 @Injectable()
-export class BullBoardQueueInspectorAdapter implements IQueueInspectorPort {
+export class BullBoardQueueInspectorAdapter implements IQueueInspectorPort, OnApplicationShutdown {
+  private readonly logger = new Logger(BullBoardQueueInspectorAdapter.name);
   private readonly adapters: Map<string, BullMQAdapter>;
+  // BullMQAdapter keeps its Queue private and exposes no close(), so the raw handles have to be
+  // kept alongside the wrappers to be able to shut their ioredis sockets down.
+  private readonly queues: Queue[];
 
   constructor(
     @Inject(QUEUE_REGISTRY_AGGREGATOR_TOKEN) private readonly queueNames: string[],
@@ -125,9 +129,41 @@ export class BullBoardQueueInspectorAdapter implements IQueueInspectorPort {
     private readonly retentionByQueue: Record<string, QueueRetentionPolicy>,
   ) {
     this.adapters = new Map<string, BullMQAdapter>();
+    this.queues = [];
     for (const name of queueNames) {
       const queue = new Queue(name, { connection });
+      this.queues.push(queue);
       this.adapters.set(name, new BullMQAdapter(queue));
+    }
+  }
+
+  /**
+   * These Queues are built by hand for bull-board inspection only, never through
+   * `BullModule.registerQueueAsync`, so NestJS wires no teardown for them: without this hook their
+   * ioredis sockets survive `app.close()` and hold the Jest event loop open, hanging the whole
+   * acceptance suite. Mirrors `ReportEngineModule`'s fix for the identical leak class.
+   *
+   * `onApplicationShutdown`, not `onModuleDestroy`: the destroy hooks run BEFORE `dispose()` closes
+   * the HTTP server, so closing here would leave in-flight queue-manager requests reading from a
+   * closed Queue. It is also the phase @nestjs/bullmq uses for the queues it owns.
+   *
+   * `allSettled`, not `all`: `Queue.close()` rethrows non-connection errors, and `callShutdownHook`
+   * walks the modules sequentially with no try/catch, so one unreachable queue would skip the
+   * shutdown hook of every module after this one — including the pool `ReportEngineModule` ends.
+   *
+   * Note this only runs where something calls `app.close()`, which today means the e2e teardown:
+   * the app never calls `enableShutdownHooks()`, so a SIGTERM in production closes nothing.
+   */
+  async onApplicationShutdown(): Promise<void> {
+    const outcomes = await Promise.allSettled(this.queues.map((queue) => queue.close()));
+    for (const [index, outcome] of outcomes.entries()) {
+      if (outcome.status === 'rejected') {
+        // `queues` is pushed one per iteration over `queueNames`, so the indexes stay aligned.
+        this.logger.warn(
+          `Failed to close the inspection queue "${this.queueNames[index]}"`,
+          outcome.reason instanceof Error ? outcome.reason.stack : String(outcome.reason),
+        );
+      }
     }
   }
 
