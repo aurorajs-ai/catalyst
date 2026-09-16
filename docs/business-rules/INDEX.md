@@ -2,7 +2,7 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-09-16T07:52:32.323Z`
+- Generado: `2026-09-16T20:48:38.467Z`
 - Reglas totales: **117**
   - Activas: 102
   - Derogadas: 15
