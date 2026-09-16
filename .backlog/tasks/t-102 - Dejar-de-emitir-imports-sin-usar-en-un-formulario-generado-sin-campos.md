@@ -1,10 +1,10 @@
 ---
 id: T-102
 title: Dejar de emitir imports sin usar en un formulario generado sin campos
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-15 23:44'
-updated_date: '2026-09-16 08:14'
+updated_date: '2026-09-16 10:28'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -91,5 +91,10 @@ unnamed-failure
 Rama: task/T-102
 Log: .backlog/.dispatch/T-102/intento-1/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-16 10:28
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
