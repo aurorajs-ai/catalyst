@@ -1,5 +1,7 @@
 {
   "error": {
-    "businessPartnerIdBulkNotAllowed": "businessPartnerId cannot be changed through a bulk update — update the contact individually"
+    "businessPartnerIdBulkNotAllowed": "businessPartnerId cannot be changed through a bulk update — update the contact individually",
+    "provisioningOwnedPropertyBulkNotAllowed": "{property} cannot be changed through a bulk update — update the contact individually",
+    "foreignAccountNotAllowed": "The account linked to this contact was not provisioned by this portal for this contact's tenant, so it cannot be modified"
   }
 }

@@ -4,6 +4,14 @@ moduleName: business-partner
 moduleNames: business-partners
 aggregateName: BusinessPartnerPortalBusinessPartner
 hasOAuth: true
+# Deliberately false even though the aggregate carries a NOT NULL `tenantId`. Turning it on makes
+# codegen emit the write-side tenant policy on the CREATE path with `requireProperty: true`, and a
+# business-partner create payload legitimately carries no `tenantId`: BR-BPP-001 creates the child
+# IamTenant in the same transaction and derives `tenantId` from it, so the flag would break partner
+# creation to close a READ leak. Read-side scoping is therefore applied BY HAND — `@TenantConstraint`
+# on the four read endpoints under backend/src/@api/business-partner-portal/business-partner/,
+# scoping both the root rows and the `contacts` relation. Resolve the create-path conflict before
+# flipping this.
 hasTenant: false
 hasAuditing: true
 front:

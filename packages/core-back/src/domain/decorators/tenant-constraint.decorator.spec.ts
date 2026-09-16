@@ -1,5 +1,6 @@
 import { LOGICAL_OPERATOR, QueryStatement, WHERE_OPERATOR } from '../persistence/query-dsl';
 import { TenantConstraint } from './tenant-constraint.decorator';
+import { TenantScopeMisconfiguredError } from './tenant-scope.errors';
 
 /**
  * Every case asserts the STATEMENT handed to the wrapped method (via `handlerSpy`), never that a
@@ -306,6 +307,308 @@ describe('TenantConstraint', () => {
           },
         ],
       });
+    });
+  });
+
+  /**
+   * Tenant-scoped relations. A relation carries the tenant predicate only when the endpoint DECLARES
+   * it AND the caller REQUESTED it, and the conjunction is built here rather than delegated to
+   * `DrizzleCriteria.mergeQueryConstraintStatement`: that deep merge combines arrays BY INDEX, so a
+   * caller `and`/`or` inside a relation node would be spliced element-wise with the server's and
+   * produce a predicate neither side wrote. The caller's own relation filter is therefore ABSORBED
+   * out of the query statement into the conjunction the decorator writes into the constraint — left
+   * in both places, the merge would recombine it.
+   */
+  describe('tenant-scoped relations', () => {
+    const tenantRelations = [{ relation: 'contacts', targetProperty: 'tenantId' }];
+    const scopedContacts = { tenantId: { [WHERE_OPERATOR.IN]: dTenants } };
+
+    class RelationTarget {
+      handlerSpy = jest.fn((..._args: unknown[]) => undefined);
+
+      @TenantConstraint({
+        accountIndex: 0,
+        queryStatementIndex: 1,
+        constraintIndex: 2,
+        targetProperty: 'tenantId',
+        tenantRelations,
+      })
+      main(account: unknown, queryStatement: unknown, constraint: unknown, meta?: unknown): unknown {
+        return this.handlerSpy(account, queryStatement, constraint, meta);
+      }
+    }
+
+    // The find-by-id shape: `id` occupies index 1, so there is NO query statement argument at all
+    // and the caller can only declare its relations inside the constraint.
+    class RelationByIdTarget {
+      handlerSpy = jest.fn((..._args: unknown[]) => undefined);
+
+      @TenantConstraint({
+        accountIndex: 0,
+        constraintIndex: 2,
+        targetProperty: 'tenantId',
+        tenantRelations,
+      })
+      main(account: unknown, id: string, constraint: unknown, meta?: unknown): unknown {
+        return this.handlerSpy(account, id, constraint, meta);
+      }
+    }
+
+    class RelationArrayNullableTarget {
+      handlerSpy = jest.fn((..._args: unknown[]) => undefined);
+
+      @TenantConstraint({
+        accountIndex: 0,
+        queryStatementIndex: 1,
+        constraintIndex: 2,
+        tenantRelations: [
+          { relation: 'contacts', targetProperty: 'tenantIds', isArray: true, nullable: true },
+        ],
+      })
+      main(account: unknown, queryStatement: unknown, constraint: unknown, meta?: unknown): unknown {
+        return this.handlerSpy(account, queryStatement, constraint, meta);
+      }
+    }
+
+    const callArguments = (
+      target: { handlerSpy: jest.Mock },
+    ): [QueryStatement | undefined, QueryStatement] => {
+      const [, queryStatement, constraint] = target.handlerSpy.mock.calls[0] as [
+        unknown,
+        QueryStatement | undefined,
+        QueryStatement,
+      ];
+      return [queryStatement, constraint];
+    };
+
+    it('(a) a declared relation the caller requested carries the tenant predicate', () => {
+      const target = new RelationTarget();
+      const account = { dTenants };
+
+      target.main(account, { relations: { contacts: true } }, undefined, undefined);
+
+      const [actualQueryStatement, actualConstraint] = callArguments(target);
+
+      expect(actualConstraint.relations).toEqual({ contacts: { where: scopedContacts } });
+      expect(actualQueryStatement?.relations).toEqual({ contacts: true });
+    });
+
+    it("(b) the caller's own relation filter is combined under a conjunction, never replaced", () => {
+      const target = new RelationTarget();
+      const account = { dTenants };
+      const callerRelationWhere = { isActive: { eq: true } };
+
+      target.main(
+        account,
+        { relations: { contacts: { where: callerRelationWhere } } },
+        undefined,
+        undefined,
+      );
+
+      const [actualQueryStatement, actualConstraint] = callArguments(target);
+
+      expect(actualConstraint.relations).toEqual({
+        contacts: {
+          where: { [LOGICAL_OPERATOR.AND]: [callerRelationWhere, scopedContacts] },
+        },
+      });
+      expect(actualQueryStatement?.relations).toEqual({ contacts: {} });
+    });
+
+    it('(c) a caller disjunction on the relation survives as ONE operand of the conjunction', () => {
+      const target = new RelationTarget();
+      const account = { dTenants };
+      const disjunction = {
+        [LOGICAL_OPERATOR.OR]: [{ isActive: { eq: true } }, { isActive: { eq: false } }],
+      };
+
+      target.main(account, { relations: { contacts: { where: disjunction } } }, undefined, undefined);
+
+      const [, actualConstraint] = callArguments(target);
+
+      expect(actualConstraint.relations).toEqual({
+        contacts: { where: { [LOGICAL_OPERATOR.AND]: [disjunction, scopedContacts] } },
+      });
+    });
+
+    it('(d) an undeclared relation the caller requested is left untouched', () => {
+      const target = new RelationTarget();
+      const account = { dTenants };
+      const undeclaredWhere = { isActive: { eq: true } };
+
+      target.main(
+        account,
+        { relations: { contacts: true, paymentCollectionModes: { where: undeclaredWhere } } },
+        undefined,
+        undefined,
+      );
+
+      const [actualQueryStatement, actualConstraint] = callArguments(target);
+
+      expect(actualQueryStatement?.relations).toEqual({
+        contacts: true,
+        paymentCollectionModes: { where: undeclaredWhere },
+      });
+      expect(actualConstraint.relations).toEqual({ contacts: { where: scopedContacts } });
+    });
+
+    it('(e) a declared relation the caller did NOT request is never added to the query', () => {
+      const target = new RelationTarget();
+      const account = { dTenants };
+
+      target.main(account, { relations: { paymentCollectionModes: true } }, {}, undefined);
+
+      const [actualQueryStatement, actualConstraint] = callArguments(target);
+
+      expect(actualConstraint).toEqual({ where: { tenantId: { [WHERE_OPERATOR.IN]: dTenants } } });
+      expect(actualQueryStatement?.relations).toEqual({ paymentCollectionModes: true });
+    });
+
+    it('(f) an empty tenant scope yields a relation predicate matching nothing (fail closed)', () => {
+      const target = new RelationTarget();
+      const account = { dTenants: [] as string[] };
+
+      target.main(account, { relations: { contacts: true } }, undefined, undefined);
+
+      const [, actualConstraint] = callArguments(target);
+
+      expect(actualConstraint.relations).toEqual({
+        contacts: { where: { tenantId: { [WHERE_OPERATOR.IN]: [] } } },
+      });
+    });
+
+    it('(g) a relation requested through the constraint is scoped even with no query statement argument', () => {
+      const target = new RelationByIdTarget();
+      const account = { dTenants };
+      const callerRelationWhere = { isActive: { eq: true } };
+
+      target.main(
+        account,
+        'contact-1',
+        { relations: { contacts: { where: callerRelationWhere } } },
+        undefined,
+      );
+
+      const [, , actualConstraint] = target.handlerSpy.mock.calls[0] as [
+        unknown,
+        unknown,
+        QueryStatement,
+      ];
+
+      expect(actualConstraint.relations).toEqual({
+        contacts: {
+          where: { [LOGICAL_OPERATOR.AND]: [callerRelationWhere, scopedContacts] },
+        },
+      });
+    });
+
+    it('(h) filters supplied on BOTH sides survive as separate operands of one conjunction', () => {
+      const target = new RelationTarget();
+      const account = { dTenants };
+      const queryRelationWhere = { [LOGICAL_OPERATOR.OR]: [{ isActive: { eq: true } }] };
+      const constraintRelationWhere = { [LOGICAL_OPERATOR.OR]: [{ isPrincipal: { eq: true } }] };
+
+      target.main(
+        account,
+        { relations: { contacts: { where: queryRelationWhere } } },
+        { relations: { contacts: { where: constraintRelationWhere } } },
+        undefined,
+      );
+
+      const [actualQueryStatement, actualConstraint] = callArguments(target);
+
+      expect(actualConstraint.relations).toEqual({
+        contacts: {
+          where: {
+            [LOGICAL_OPERATOR.AND]: [queryRelationWhere, constraintRelationWhere, scopedContacts],
+          },
+        },
+      });
+      expect(actualQueryStatement?.relations).toEqual({ contacts: {} });
+    });
+
+    it('(i) a multi-valued, nullable relation column reuses the overlap + NULL-is-global shapes', () => {
+      const target = new RelationArrayNullableTarget();
+      const account = { dTenants };
+
+      target.main(account, { relations: { contacts: true } }, undefined, undefined);
+
+      const [, actualConstraint] = callArguments(target);
+
+      expect(actualConstraint.relations).toEqual({
+        contacts: {
+          where: {
+            [LOGICAL_OPERATOR.OR]: [
+              { tenantIds: { isNull: true } },
+              { tenantIds: { [WHERE_OPERATOR.OVERLAP]: dTenants } },
+            ],
+          },
+        },
+      });
+    });
+
+    it('(j) the objects the caller passed in are NOT mutated', () => {
+      const target = new RelationTarget();
+      const account = { dTenants };
+      const callerQueryStatement: QueryStatement = {
+        relations: { contacts: { where: { isActive: { eq: true } }, limit: 10 } },
+      };
+      const callerConstraint: QueryStatement = { relations: { contacts: true } };
+      const queryStatementSnapshot = JSON.parse(JSON.stringify(callerQueryStatement));
+      const constraintSnapshot = JSON.parse(JSON.stringify(callerConstraint));
+
+      target.main(account, callerQueryStatement, callerConstraint, undefined);
+
+      expect(callerQueryStatement).toEqual(queryStatementSnapshot);
+      expect(callerConstraint).toEqual(constraintSnapshot);
+
+      const [actualQueryStatement, actualConstraint] = callArguments(target);
+      expect(actualQueryStatement).not.toBe(callerQueryStatement);
+      expect(actualConstraint).not.toBe(callerConstraint);
+      // `limit` is the caller's shaping of the loaded children — only `where` is absorbed.
+      expect(actualQueryStatement?.relations).toEqual({ contacts: { limit: 10 } });
+    });
+
+    /**
+     * A `queryStatementIndex` pointing at an argument that is not a query statement is the one
+     * misconfiguration that would fail OPEN: the decorator would read no `relations` there, conclude
+     * the caller requested nothing, and hand the read on with a declared relation unscoped. The
+     * find-by-id shape below is the realistic mistake — `id` sits at index 1, exactly where the
+     * other three reads carry their query statement.
+     */
+    class MisdeclaredQueryStatementIndexTarget {
+      handlerSpy = jest.fn((..._args: unknown[]) => undefined);
+
+      @TenantConstraint({
+        accountIndex: 0,
+        queryStatementIndex: 1,
+        constraintIndex: 2,
+        targetProperty: 'tenantId',
+        tenantRelations,
+      })
+      main(account: unknown, id: string, constraint: unknown, meta?: unknown): unknown {
+        return this.handlerSpy(account, id, constraint, meta);
+      }
+    }
+
+    it('(k) a queryStatementIndex holding something other than a query statement throws, and the wrapped method is NEVER invoked', () => {
+      const target = new MisdeclaredQueryStatementIndexTarget();
+      const account = { dTenants };
+
+      expect(() =>
+        target.main(account, 'contact-1', { relations: { contacts: true } }, undefined),
+      ).toThrow(TenantScopeMisconfiguredError);
+      expect(target.handlerSpy).not.toHaveBeenCalled();
+    });
+
+    it('(l) a caller that simply sends no query statement is NOT a misconfiguration — the read runs, scoped', () => {
+      const target = new RelationTarget();
+      const account = { dTenants };
+
+      target.main(account, undefined, undefined, undefined);
+
+      const [, actualConstraint] = callArguments(target);
+      expect(actualConstraint).toEqual({ where: { tenantId: { [WHERE_OPERATOR.IN]: dTenants } } });
     });
   });
 });
