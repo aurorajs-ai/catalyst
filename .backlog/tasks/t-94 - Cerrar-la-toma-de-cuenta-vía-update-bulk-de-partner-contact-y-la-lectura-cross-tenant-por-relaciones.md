@@ -4,7 +4,7 @@ title: Cerrar la toma de cuenta vía update bulk de partner-contact
 status: In Progress
 assignee: []
 created_date: '2026-09-15 18:30'
-updated_date: '2026-09-16 17:01'
+updated_date: '2026-09-16 20:21'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -50,16 +50,16 @@ Files to touch:
 <!-- AC:BEGIN -->
 - [x] #1 El update bulk de partner-contact no puede escribir accountId, isUser ni isPrincipal: o esos campos no son escribibles por el cliente, o la operación bulk se rechaza cuando los trae
 - [x] #2 syncAccount del aprovisionador de cuentas verifica la procedencia antes de sincronizar: la cuenta pertenece al cliente OAuth del portal y al tenant del contacto
-- [ ] #3 Un test reproduce la cadena de toma de cuenta completa, accountId ajeno por bulk y después update individual con password, y demuestra que la contraseña de la cuenta víctima no cambia
-- [ ] #4 La revisión de seguridad en contexto fresco no deja hallazgos confirmados sobre esta superficie
+- [x] #3 Un test reproduce la cadena de toma de cuenta completa, accountId ajeno por bulk y después update individual con password, y demuestra que la contraseña de la cuenta víctima no cambia
+- [x] #4 La revisión de seguridad en contexto fresco no deja hallazgos confirmados sobre esta superficie
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -154,6 +154,24 @@ Por eso se revirtió todo el acotado de relaciones: las opciones tenantRelations
 Estado medido tras la reversión: backend compila; core-back 962 de 962; unitarias del backend 2576 de 2576; aceptación de business-partner-portal 43 de 43. Los criterios 1, 2 y 3 están implementados y probados. Las tres pruebas clave se verificaron por mutación: fallan al quitar su arreglo.
 
 PENDIENTE: revisión de seguridad y judgment-day sobre la superficie que queda; decidir el hallazgo MEDIUM-1, el desaprovisionamiento solo compara el cliente OAuth y no el tenant; y tres observaciones de arquitectura para comentar con el humano.
+
+CIERRE DE LA SESIÓN SUPERVISADA DEL 2026-09-16, CON EVIDENCIA POR CRITERIO.
+
+Criterio 1. El update bulk de partner-contact rechaza accountId, isUser, isPrincipal y tenantId por presencia de la clave, con ConflictException y la clave provisioningOwnedPropertyBulkNotAllowed, que nombra la propiedad. tenantId se añadió por decisión del humano: es el ancla de la comprobación de procedencia y solo se mueve por el update individual. Fichero business-partner-portal-update-partner-contacts.handler.ts, prueba unitaria con un caso por propiedad que comprueba también el nombre en el error.
+
+Criterio 2. assertAccountProvenance en el servicio de aprovisionamiento compara el cliente OAuth y la pertenencia DIRECTA de la cuenta al tenant persistido del contacto, justo antes de la única llamada a syncAccount. Pruebas unitarias separadas para cliente ajeno, tenant ajeno y cuenta inexistente.
+
+Criterio 3. Escenario 8 de business-partner-portal-iam-provisioning.e2e-spec.ts. Paso uno, el bulk rechaza accountId y la fila queda con account_id nulo. Paso dos, con el accountId envenenado a mano, el update individual con password se rechaza con foreignAccountNotAllowed; la víctima guarda un hash bcrypt real, el hash no cambia, la contraseña original sigue validando con bcrypt.compareSync igual que el login y la del atacante no valida. Verificado por mutación: las tres pruebas clave fallan al quitar su arreglo.
+
+Criterio 4. Revisión de seguridad en contexto fresco sobre la superficie reducida: ningún hallazgo alto ni medio. Un LOW sobre el desaprovisionamiento, que solo compara el cliente OAuth, queda ACEPTADO por el humano: borrar un contacto borra su usuario y su cuenta. El INFO sobre tenantId en bulk se cerró.
+
+judgment-day con dos jueces. Ronda 1, los dos coincidieron en que la prueba no demostraba que la víctima sigue autenticándose, y el juez B señaló que la propuesta no declaraba la extensión de la fila 9 de BR-BPP-005. Ambos verificados y corregidos. Ronda 2, un juez sobre el delta encontró que la palabra derogation en la línea de BR-BPP-005 hacía que promote.ts la clasificara como deroga; verificado reproduciendo la lógica de clasificación, corregido y medido otra vez: ahora la clasifica como extiende. JUDGMENT APPROVED.
+
+Estado final medido: backend compila; unitarias 2577 de 2577; aceptación de business-partner-portal 43 de 43; prettier limpio sobre el diff; openspec validate estricto válido. El lint completo de barrels falla en un fichero del frontend ajeno a este diff, anterior a la rama.
+
+PENDIENTE TRAS EL MERGE: archivar el cambio de OpenSpec y ejecutar business-rules promote; la acción extiende de BR-BPP-005 exige añadir a mano a la fila 9 las cuatro propiedades y la clave provisioningOwnedPropertyBulkNotAllowed.
+
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/239, rama task/T-94. El espejo del packager se regeneró antes del push y no produjo cambios.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
