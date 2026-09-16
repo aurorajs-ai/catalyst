@@ -1,1 +1,0 @@
-{"version":3,"file":"id.value-object.d.ts","sourceRoot":"","sources":["../../../src/domain/value-objects/id.value-object.ts"],"names":[],"mappings":"AACA,OAAO,EAAE,iBAAiB,EAAE,MAAM,uBAAuB,CAAC;AAE1D,8BAAsB,aAAc,SAAQ,iBAAiB;IAC3D,IAAI,KAAK,CAAC,KAAK,EAAE,MAAM,EAQtB;IAED,IAAI,KAAK,IAAI,MAAM,GAAG,IAAI,GAAG,SAAS,CAErC;CACF"}

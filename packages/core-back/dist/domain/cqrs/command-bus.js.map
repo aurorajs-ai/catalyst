@@ -1,1 +1,0 @@
-{"version":3,"file":"command-bus.js","sourceRoot":"","sources":["../../../src/domain/cqrs/command-bus.ts"],"names":[],"mappings":";;;;;;;;;AAAA,2CAA4C;AAGrC,IAAe,WAAW,GAA1B,MAAe,WAAW;CAEhC,CAAA;AAFqB,kCAAW;sBAAX,WAAW;IADhC,IAAA,mBAAU,GAAE;GACS,WAAW,CAEhC"}
