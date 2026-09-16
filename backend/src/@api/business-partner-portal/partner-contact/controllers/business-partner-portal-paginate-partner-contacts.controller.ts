@@ -27,18 +27,12 @@ export class BusinessPartnerPortalPaginatePartnerContactsController {
   @ApiOkResponse({ description: 'The records has been paginated successfully.', type: Pagination })
   @ApiQuery({ name: 'queryStatement', type: Object })
   @ApiQuery({ name: 'constraint', type: Object })
-  // `queryStatementIndex` and `tenantRelations` are hand-added — the generator emits neither yet,
-  // so a regen drops them and with them the scoping of the `businessPartner` edge. Re-apply.
   @TenantConstraint({
     accountIndex: 0,
-    queryStatementIndex: 1,
     constraintIndex: 2,
     targetProperty: 'tenantId',
     isArray: false,
     nullable: false,
-    tenantRelations: [
-      { relation: 'businessPartner', targetProperty: 'tenantId', isArray: false, nullable: false },
-    ],
   })
   async main(
     @CurrentAccount() account: IamAccount,
