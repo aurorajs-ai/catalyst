@@ -12,9 +12,11 @@ import {
   BillerBillingRunRollupService,
   BillerBillingRunStageProgressService,
 } from '@app/biller/billing-run/shared';
+import { BillerFlowsHandlers, BillerFlowsServices } from '@app/biller/flows';
 import { BillerBillingCycleSeeder, BillerTariffSeeder } from '@app/biller/shared';
 import { SharedModule } from '@aurora/shared.module';
 import { BillingQueueModule } from '@config/bullmq';
+import { PdfRendererModule } from '@config/pdf';
 import { Module } from '@nestjs/common';
 import { BillerSeeder } from './biller.seeder';
 import { BillerBillingCycleApiControllers, BillerBillingCycleApiResolvers } from './billing-cycle';
@@ -30,6 +32,7 @@ import {
 import { BillerChargeApiControllers, BillerChargeApiResolvers } from './charge';
 import { BillerCustomerApiControllers, BillerCustomerApiResolvers } from './customer';
 import { BillerDeviceApiControllers, BillerDeviceApiResolvers } from './device';
+import { BillerFlowsApiControllers } from './flows';
 import { BillerInvoiceApiControllers, BillerInvoiceApiResolvers } from './invoice';
 import { BillerInvoiceLineApiControllers, BillerInvoiceLineApiResolvers } from './invoice-line';
 import { BillerRemittanceApiControllers, BillerRemittanceApiResolvers } from './remittance';
@@ -38,7 +41,7 @@ import { BillerTariffApiControllers, BillerTariffApiResolvers } from './tariff';
 import { BillerTransitApiControllers, BillerTransitApiResolvers } from './transit';
 
 @Module({
-  imports: [SharedModule, BillingQueueModule],
+  imports: [SharedModule, BillingQueueModule, PdfRendererModule], // manually maintained, re-apply after regen (design D2 — PDF rendering)
   controllers: [
     ...BillerCustomerApiControllers,
     ...BillerTariffApiControllers,
@@ -53,6 +56,7 @@ import { BillerTransitApiControllers, BillerTransitApiResolvers } from './transi
     ...BillerInvoiceLineApiControllers,
     ...BillerRemittanceApiControllers,
     ...BillerBillingCycleApiControllers,
+    ...BillerFlowsApiControllers, // manually maintained, re-apply after regen (design D3 — invoice document flow)
   ],
   providers: [
     BillerSeeder,
@@ -65,6 +69,8 @@ import { BillerTransitApiControllers, BillerTransitApiResolvers } from './transi
     BillerCalculateInvoiceService, // manually maintained, re-apply after regen (design D4)
     BillerBillingInvoiceComposerService, // manually maintained, re-apply after regen (design D5/D6)
     ...BillerBillingRunWorkers, // manually maintained, re-apply after regen (design D1/D15)
+    ...BillerFlowsHandlers, // manually maintained, re-apply after regen (design D3 — invoice document flow)
+    ...BillerFlowsServices, // manually maintained, re-apply after regen (design D3 — invoice document flow)
     ...BillerHandlers,
     ...BillerServices,
     ...BillerRepositories,
