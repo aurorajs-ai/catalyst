@@ -2,18 +2,19 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm hr:generate`.
 
-- Generado: `2026-09-13T14:57:39.534Z`
-- Reglas totales: **15**
-  - Activas: 12
+- Generado: `2026-09-16T12:54:01.897Z`
+- Reglas totales: **16**
+  - Activas: 13
   - Derogadas: 3
   - Propuestas: 0
-- Archivos: 11
+- Archivos: 12
 
 ## Catálogo
 
 | ID | Título | BCs | Agregados | Estado | Severidad | Last updated | Archivo |
 | -- | ------ | --- | --------- | ------ | --------- | ------------ | ------- |
 | `HR-ACL-001` | Sin ACLs fake via as unknown as double cast |  |  | `active` | `blocking` | 2026-05-28 | [link](../../cliter/harness-rules/types-acl.md) |
+| `HR-ARTIFACTS-001` | Un artefacto generado no se versiona sin puerta de deriva |  |  | `active` | `informational` | 2026-09-16 | [link](../../cliter/harness-rules/generated-artifacts.md) |
 | `HR-BARRELS-001` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `derogated` | `informational` | 2026-09-11 | [link](../../cliter/harness-rules/barrels.md) |
 | `HR-BARRELS-002` | @bridges: el barrel de módulo expone contratos; los adapters van en su sub-barrel |  |  | `active` | `blocking` | 2026-09-11 | [link](../../cliter/harness-rules/barrels.md) |
 | `HR-BARRELS-003` | Importar activos por barrel (módulo o sub-barrel público), no por deep-path |  |  | `derogated` | `informational` | 2026-09-11 | [link](../../cliter/harness-rules/barrels.md) |
