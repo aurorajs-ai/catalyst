@@ -1,0 +1,51 @@
+---
+id: T-106
+title: Importar el campo password en la plantilla embed del formulario
+status: To Do
+assignee: []
+created_date: '2026-09-16 10:37'
+labels:
+  - 'tier:medium'
+  - 'lane:frontier'
+  - 'path:direct'
+  - 'bc:cli'
+milestone: m-11
+dependencies: []
+references:
+  - T-102
+priority: medium
+type: bug
+ordinal: 92000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: un formulario embed con una propiedad `password` genera un componente Angular que no compila. La plantilla embed no importa lo que la partial emite ni declara el miembro que enlaza.
+
+Evidencia: `partials/fields/password-field.eta` emite `<aurora-password-input>` y `<au-hlm-password-strength [rules]="passwordRules">`, y `form-body.eta` la despacha igual para las dos variantes. La plantilla normal tiene las tres piezas: `hasPasswordField` (línea 174), los dos imports en `auroraImports` y en `componentImports` (líneas 235-236 y 321-322) y el miembro `passwordRules` (líneas 510-511). En la plantilla embed la palabra `password` aparece una sola vez, en la línea 189, dentro de la lista de tipos de `hasInputField`. Defecto anterior a T-102, confirmado durante su revisión sin tocarlo.
+
+Hecho cuando: un formulario embed con un campo `password` declara los mismos imports y el mismo miembro que la variante normal, y un test del generador lo impide en el futuro.
+
+Test command: pnpm cli:test
+
+Files to touch:
+- packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form-embed.component.ts.eta
+- packages/cli/test/codegen/frontend/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Un formulario embed con una propiedad password declara AuroraPasswordInput y HlmPasswordStrength en sus imports
+- [ ] #2 Ese mismo formulario embed declara el miembro passwordRules que la partial enlaza
+- [ ] #3 Un test del generador en packages/cli/test/codegen/frontend falla si cualquiera de las tres piezas vuelve a faltar
+- [ ] #4 La variante normal del formulario no cambia su salida
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->

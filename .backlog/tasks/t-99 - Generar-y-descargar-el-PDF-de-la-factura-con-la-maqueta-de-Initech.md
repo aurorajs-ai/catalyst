@@ -4,7 +4,11 @@ title: Generar y descargar el PDF de la factura con la maqueta de Initech
 status: Done
 assignee: []
 created_date: '2026-09-15 21:42'
+<<<<<<< HEAD
 updated_date: '2026-09-16 09:59'
+=======
+updated_date: '2026-09-16 07:59'
+>>>>>>> c62941b2a (chore(backlog): sync board state (T-99 -> Done))
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -72,6 +76,7 @@ Sesion interactiva 2026-09-16. Explore cerrado con siete decisiones fijadas y co
 
 ## Registro de ejecución
 
+<<<<<<< HEAD
 - **Modo:** supervisada — desconocido
 - **Resultado del intento 1:** desconocido
 - **Rondas de corrección:** desconocido — revisor: desconocido
@@ -80,6 +85,16 @@ Sesion interactiva 2026-09-16. Explore cerrado con siete decisiones fijadas y co
 - **Fallos de entorno:** desconocido
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #231
+=======
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Blocked (needs-guidance)
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-99/intento-1
+>>>>>>> c62941b2a (chore(backlog): sync board state (T-99 -> Done))
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -126,7 +141,11 @@ created: 2026-09-15 23:31
 Respuesta al bloqueo: retiramos T-99 de la cola del despachador y la trabajamos en sesion interactiva, tal y como su propia descripcion ya prescribe. El diagnostico del intento 1 es correcto en los tres puntos. En esta sesion el CLI openspec si esta disponible en el PATH, asi que el carril path:sdd se puede cumplir aqui. La instalacion de la dependencia de render la hace una persona delante. La puerta de artefacto arquitectonico se resuelve en /opsx:explore con consentimiento explicito. La rama task/T-99 solo contenia un auto-guardado del tablero ya caducado, sin codigo, asi que la sesion parte de main.
 ---
 
+<<<<<<< HEAD
 created: 2026-09-16 09:59
+=======
+created: 2026-09-16 07:59
+>>>>>>> c62941b2a (chore(backlog): sync board state (T-99 -> Done))
 ---
 PR mergeado: tarea completada.
 ---
