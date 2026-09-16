@@ -9,10 +9,11 @@ See proposal.md — Why. The relevant current state for the approach:
   leading identifier off each rendered column expression, so a new builder name is imported
   automatically. The **custom-field value satellite** template does not: its import list is a
   hard-coded array that names `timestamp` explicitly.
-- `packages/core-back/src/modules/type-handlers/handlers/date.type-handler.ts` declares `validate()`
-  (requires `^\d{4}-\d{2}-\d{2}$`) and `sanitize()` (normalises a write to a bare day), and declares
-  **no** `format()`, so a read passes through whatever the column holds. This is why the defect is
-  read-side only and why the handler needs no change.
+- `packages/core-back/src/modules/type-handlers/handlers/date.type-handler.ts` declares `validate()`,
+  which accepts only a real calendar day in `YYYY-MM-DD`, and declares **no** `sanitize()` and **no**
+  `format()`: a valid day is persisted as written, and a read passes through whatever the column
+  holds. The handler never builds a `Date`, because `Date.parse` rolls a non-existent day over
+  (`2026-02-30` becomes `2026-03-02`) and a `Date` is a UTC instant.
 - 26 properties declare `type: date`, across 11 schema files, 11 tables and 3 bounded contexts. No
   audit column is among them: `createdAt` / `updatedAt` / `deletedAt` are hand-declared `dateTime` in
   every YAML.
@@ -44,13 +45,14 @@ See proposal.md — Why. The relevant current state for the approach:
 
 ## Decisions
 
-### D1 — The mapper changes, not the YAML and not the handler
+### D1 — The mapper changes, not the YAML; the handler only validates the day
 
 The defect is a single entry in the generator's type map. Expressing it in YAML is impossible: the
-YAML already says `date`, and the whole point is that the generator did not honour it. Changing the
-handler would be the wrong layer — `DateTypeHandler` already demands and normalises `YYYY-MM-DD`, so
-a real `date` column satisfies it with zero handler changes, and a `format()` added to strip the time
-would be a workaround over a storage defect.
+YAML already says `date`, and the whole point is that the generator did not honour it. Fixing the
+read in the handler would be the wrong layer — a `format()` added to strip the time would be a
+workaround over a storage defect. `DateTypeHandler` validates that a write is a real calendar day
+and passes it through unchanged, so what reaches the `date` column is exactly the day the client
+sent.
 
 This lands in `packages/cli` and is therefore **Framework mode** work, per HR-MODES-001: an upstream
 generator bug is fixed in the generator, not worked around per handler.

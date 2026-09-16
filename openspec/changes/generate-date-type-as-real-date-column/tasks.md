@@ -121,16 +121,37 @@ No before/after narrative and no "previously this was…" in any of these edits.
       (mandatory after any `SKILL.md` edit). Verify `.claude/skills/REGISTRY.md` reflects the change
       and was not hand-edited.
 
+## 5b. DateTypeHandler — calendar-day validation (TDD)
+
+- [x] 5b.1 Write `packages/core-back/src/modules/type-handlers/handlers/date.type-handler.spec.ts`
+      first and see it fail against the current handler: real day accepted; `2026-02-30`,
+      `2026-02-31`, `2026-02-29`, `1900-02-29`, month 13, month 00, day 00 and year 0000 rejected;
+      `2024-02-29` and `2000-02-29` accepted; a datetime string and a non-string rejected; nullable
+      null accepted, non-nullable null rejected; no `sanitize()`, and `sanitizeRecord` persists every
+      valid day as written and rejects `2026-02-30` with its original value. Verify: 8 of 25 tests
+      fail before the implementation.
+- [x] 5b.2 Rewrite `date.type-handler.ts`: `validate()` checks the day by arithmetic (no `Date`, no
+      `Date.parse`) and keeps the existing error message; `sanitize()` is removed (optional in
+      `TypeHandler`, guarded in `sanitizeRecord`, called nowhere else). Update the `date` row of
+      `TYPE-HANDLERS.md`. Verify: `pnpm --filter @aurorajs.dev/core-back test -- date.type-handler`
+      passes 25 of 25.
+- [x] 5b.3 Run the whole type-handlers suite, including `decorators.spec.ts` and `index.spec.ts`.
+      Verify: `pnpm --filter @aurorajs.dev/core-back test -- src/modules/type-handlers` passes.
+- [x] 5b.4 Build core-back so the backend, which compiles against its `dist`, sees the change.
+      Verify: `pnpm --filter @aurorajs.dev/core-back build` succeeds and
+      `dist/modules/type-handlers/handlers/date.type-handler.js` contains `isCalendarDay` and no
+      `sanitize` method.
+
 ## 6. Spec conformity (FRESH context, read-only verifier — NOT the implementer)
 
-- [ ] 6.1 Walk EVERY requirement and scenario in
+- [x] 6.1 Walk EVERY requirement and scenario in
       `openspec/changes/generate-date-type-as-real-date-column/specs/date-property-type/spec.md` and
       `specs/drizzle-codegen-schema/spec.md` and classify each as implemented, partial, or missing,
       citing evidence as `file:line` plus the covering test or command output. The verifier uses
       Read/Grep/Glob plus Bash for scoped tests only and never edits code. Checked boxes in this file
       are self-reported and do NOT count as evidence. Any partial or missing requirement goes back to
       implementation BEFORE group 7 runs.
-- [ ] 6.2 In the same pass, confirm each of the 7 acceptance criteria recorded in `proposal.md`
+- [x] 6.2 In the same pass, confirm each of the 7 acceptance criteria recorded in `proposal.md`
       against the diff, and verify criterion 7 specifically: `toWireDate` and `formatIsoDate` are
       present and their executable lines unchanged.
 
