@@ -73,7 +73,7 @@
       "path": "backend/src/@app/business-partner-portal/supplier-document/infrastructure/drizzle/business-partner-portal-drizzle-supplier-document.repository.ts"
     },
     {
-      "integrity": "sha1:c79a87aec42cb02542f7f029450d2496caca1229",
+      "integrity": "sha1:91c0d9a71535cd5822950928db94c2ec11496833",
       "path": "backend/src/@app/business-partner-portal/supplier-document/infrastructure/drizzle/business-partner-portal-drizzle-supplier-document.schema.ts"
     },
     {

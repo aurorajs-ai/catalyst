@@ -5,6 +5,7 @@
 import { productionPlanningProductionOrderHeaderTable } from '@app/production-planning/production-order-header/infrastructure/drizzle/production-planning-drizzle-production-order-header.schema';
 import {
   bigint,
+  date,
   index,
   integer,
   jsonb,
@@ -28,8 +29,8 @@ export const productionPlanningProductionOrderPositionTable = pgTable(
     batch: varchar('batch', { length: 64 }),
     roomIds: uuid('room_ids').array(),
     equipments: jsonb('equipments'),
-    startDate: timestamp('start_date', { mode: 'string', withTimezone: true }),
-    endDate: timestamp('end_date', { mode: 'string', withTimezone: true }),
+    startDate: date('start_date', { mode: 'string' }),
+    endDate: date('end_date', { mode: 'string' }),
     totalEstimatedWeight: integer('total_estimated_weight'),
     totalWeight: integer('total_weight'),
     totalProcessedWeight: integer('total_processed_weight'),

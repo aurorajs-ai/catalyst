@@ -5,6 +5,7 @@
 import {
   bigint,
   boolean,
+  date,
   numeric,
   pgTable,
   timestamp,
@@ -22,8 +23,8 @@ export const billerTariffTable = pgTable(
     name: varchar('name', { length: 128 }).notNull(),
     feeAmount: numeric('fee_amount', { precision: 12, scale: 2 }).notNull(),
     feeMode: varchar('fee_mode').notNull(),
-    validFrom: timestamp('valid_from', { mode: 'string', withTimezone: true }).notNull(),
-    validTo: timestamp('valid_to', { mode: 'string', withTimezone: true }),
+    validFrom: date('valid_from', { mode: 'string' }).notNull(),
+    validTo: date('valid_to', { mode: 'string' }),
     isActive: boolean('is_active').notNull().default(true),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),

@@ -4,6 +4,7 @@
  */
 import {
   bigint,
+  date,
   index,
   numeric,
   pgTable,
@@ -22,7 +23,7 @@ export const billerChargeTable = pgTable(
     deviceId: uuid('device_id'),
     concept: varchar('concept', { length: 255 }).notNull(),
     amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
-    chargedAt: timestamp('charged_at', { mode: 'string', withTimezone: true }).notNull(),
+    chargedAt: date('charged_at', { mode: 'string' }).notNull(),
     billedAt: timestamp('billed_at', { mode: 'string', withTimezone: true }),
     billedByBillingRunId: uuid('billed_by_billing_run_id'),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
