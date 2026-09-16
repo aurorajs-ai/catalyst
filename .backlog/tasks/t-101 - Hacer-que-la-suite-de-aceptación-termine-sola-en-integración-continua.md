@@ -4,7 +4,7 @@ title: Hacer que la suite de aceptación termine sola en integración continua
 status: In Progress
 assignee: []
 created_date: '2026-09-15 22:19'
-updated_date: '2026-09-16 06:03'
+updated_date: '2026-09-16 06:04'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -49,10 +49,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -75,6 +75,17 @@ Diseno del arreglo. El cierre vive en onApplicationShutdown y no en onModuleDest
 Limite conocido. El proyecto no llama a enableShutdownHooks, asi que el hook solo corre donde alguien invoca app.close, hoy el teardown de los e2e. Un SIGTERM en produccion no cierra nada. Queda como seguimiento, fuera del alcance de esta tarea.
 
 Verificacion. Suite unitaria completa en verde: 279 suites y 2467 tests. tsc --noEmit sin errores. Prettier y lint de barrels en verde. eslint solo arroja los dos errores que ya existen en main. Pruebas de mutacion superadas: vaciar el hook tumba 3 tests, quitar el await mata el proceso de Jest por rechazo no manejado, volver a Promise.all tumba el test de rechazo, y desalinear el indice del aviso tumba el test de alineacion.
+
+Registro de ejecución
+
+- **Modo:** supervisada — el intento headless murió por límite de sesión y la medición exigía correr la suite e2e completa varias veces
+- **Resultado del intento 1:** Blocked (límite de sesión del carril frontier, sin defecto de la tarea)
+- **Rondas de corrección:** 2 — revisor: judgment-day y code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra (decisión sobre cómo cerrar el criterio 2, cuyo instrumento resultó ciego)
+- **Fallos de entorno:** cuota
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-101/intento-1 y PR 229
 <!-- SECTION:NOTES:END -->
 
 ## Comments
