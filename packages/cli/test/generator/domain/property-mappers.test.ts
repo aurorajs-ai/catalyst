@@ -217,9 +217,9 @@ describe('property-mappers', () => {
       );
     });
 
-    it('maps date to a timestamptz column (parity with Sequelize DataTypes.DATE = TIMESTAMP WITH TIME ZONE)', () => {
+    it('maps date to a date column in string mode', () => {
       expect(getDrizzleColumn(makeProperty({ name: 'birthDate', type: 'date' }))).to.equal(
-        "timestamp('birth_date', { mode: 'string', withTimezone: true })",
+        "date('birth_date', { mode: 'string' })",
       );
     });
 
