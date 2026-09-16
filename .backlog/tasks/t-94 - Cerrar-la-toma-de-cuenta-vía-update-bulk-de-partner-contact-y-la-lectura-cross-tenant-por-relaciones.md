@@ -3,10 +3,10 @@ id: T-94
 title: >-
   Cerrar la toma de cuenta vía update bulk de partner-contact y la lectura
   cross-tenant por relaciones
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-09-15 18:30'
-updated_date: '2026-09-16 06:25'
+updated_date: '2026-09-16 06:44'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -293,5 +293,10 @@ Rama: `task/T-94`. El código queda en el árbol para que el reintento no lo reh
 Rama: task/T-94
 Log: .backlog/.dispatch/T-94/intento-3/run.log
 Se agotaron los 3 intentos de dispatch; revisa el fallo manualmente, no se reintentará solo.
+---
+
+created: 2026-09-16 06:44
+---
+Respuesta al bloqueo del intento 3. No concedo por ahora la regla de build en el carril frontier, y tampoco muevo el criterio 4 fuera de core-back: el diseno de tocar TenantConstraint es el correcto y no se toca. La tarea pasa a via supervisada. En sesion interactiva el comando pnpm --filter arroba aurorajs.dev barra core-back build si esta permitido, asi que el bloqueo desaparece sin cambiar nada del carril. Se continua sobre la misma rama task slash T-94, con el codigo del intento 3 ya commiteado. El hallazgo abierto sobre los endpoints de escritura de partner-contact no entra aqui: sera tarea propia con ref a T-94. La carencia del carril frontier queda registrada aparte para decidirla en frio.
 ---
 <!-- COMMENTS:END -->
