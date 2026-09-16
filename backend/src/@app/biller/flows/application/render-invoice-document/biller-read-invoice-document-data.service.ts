@@ -2,6 +2,7 @@ import { BillerDevice, BillerInvoice, BillerService, BillerTransit } from '@api/
 import { BillerGetDevicesHandler } from '@app/biller/device';
 import { BillerFindInvoiceByIdHandler } from '@app/biller/invoice';
 import { BillerGetServicesHandler } from '@app/biller/service';
+import { billerDerivePeriodBounds } from '@app/biller/shared';
 import { BillerGetTransitsHandler } from '@app/biller/transit';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
@@ -43,14 +44,19 @@ export class BillerReadInvoiceDocumentDataService {
    * services carry NO device-status filter, so a deregistered device's in-period transits still
    * print (implements BR-BILLER-022), and every amount is returned exactly as the handler formats
    * it — never repriced (implements BR-BILLER-003).
+   *
+   * Windowing is derived from the invoice's `period` (`AAAAMM`) via `billerDerivePeriodBounds`,
+   * never from `invoice.periodStart`/`periodEnd` directly: those columns are `timestamptz` read
+   * back as `YYYY-MM-DD HH:mm:ss+00`, not a calendar date, so building a window by string
+   * concatenation on them produces a literal Postgres rejects.
    */
   async readDetail(
     customerId: string,
-    periodStart: string,
-    periodEnd: string,
+    period: string,
     handlerMeta?: HandlerMeta,
   ): Promise<BillerInvoiceDocumentDetailData> {
-    const occurredAtWindow = { between: this.toPeriodWindow(periodStart, periodEnd) };
+    const { periodStartInstant, periodEndInstant } = billerDerivePeriodBounds(period);
+    const occurredAtWindow = { between: [periodStartInstant, periodEndInstant] as [string, string] };
 
     const [devices, transits, services] = await Promise.all([
       this.getDevicesHandler.main(
@@ -71,13 +77,5 @@ export class BillerReadInvoiceDocumentDataService {
     ]);
 
     return { devices, transits, services };
-  }
-
-  // `periodStart`/`periodEnd` are calendar DATES (the invoice's `type: 'date'` fields), while
-  // `occurredAt` is a full timestamp. Comparing a bare date string against a timestamp column would
-  // silently exclude every transit after midnight on the last day of the period — widening to the
-  // day's full bounds is what makes the window actually cover the billed period.
-  private toPeriodWindow(periodStart: string, periodEnd: string): [string, string] {
-    return [`${periodStart}T00:00:00.000`, `${periodEnd}T23:59:59.999`];
   }
 }

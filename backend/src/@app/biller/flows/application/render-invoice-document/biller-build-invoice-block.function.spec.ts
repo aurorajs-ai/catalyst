@@ -7,11 +7,15 @@ function buildInvoice(overrides: Partial<BillerInvoice> = {}): BillerInvoice {
     id: 'invoice-1',
     billingRunId: 'run-1',
     customerId: 'customer-1',
+    // `periodStart`/`periodEnd`/`issuedAt`/`dueDate` are `timestamp(mode:'string',
+    // withTimezone:true)` columns; Postgres returns them as `YYYY-MM-DD HH:mm:ss+00` (a space, a
+    // timezone offset), never as a bare calendar date — this fixture mirrors that shape so a
+    // regression to the wrong parser fails here instead of only in production.
     period: '202507',
-    periodStart: '2025-07-01',
-    periodEnd: '2025-07-31',
-    issuedAt: '2025-07-31',
-    dueDate: '2025-08-07',
+    periodStart: '2025-07-01 00:00:00+00',
+    periodEnd: '2025-07-31 00:00:00+00',
+    issuedAt: '2025-07-31 00:00:00+00',
+    dueDate: '2025-08-07 00:00:00+00',
     number: 'CI0012081237-0725',
     idempotencyKey: 'key-1',
     netTotal: '19.96',

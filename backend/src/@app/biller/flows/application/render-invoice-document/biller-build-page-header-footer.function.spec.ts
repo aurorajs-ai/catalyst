@@ -31,4 +31,15 @@ describe('billerBuildPageHeader / billerBuildPageFooter', () => {
     expect(text).toContain('Bip&Drive, E.D.E., S.A.');
     expect(text).toContain('A-86969607');
   });
+
+  it('prints both footer lines in bold (PRD 4b.2)', () => {
+    const footer = billerBuildPageFooter({ currentPage: 1, pageCount: 1 }) as {
+      stack: { text: string; bold?: boolean }[];
+    };
+
+    expect(footer.stack).toHaveLength(2);
+    for (const line of footer.stack) {
+      expect(line.bold).toBe(true);
+    }
+  });
 });

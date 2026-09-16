@@ -21,7 +21,8 @@ function buildService(overrides: Partial<BillerService>): BillerService {
     requestId: 'req-1',
     customerId: 'customer-1',
     serviceType: 'ORA',
-    occurredAt: '2025-07-10T09:00:00.000Z',
+    // DB shape: `timestamp(mode:'string', withTimezone:true)` returns `YYYY-MM-DD HH:mm:ss+00`.
+    occurredAt: '2025-07-10 09:00:00+00',
     amount: '1.50',
     ...overrides,
   } as BillerService;

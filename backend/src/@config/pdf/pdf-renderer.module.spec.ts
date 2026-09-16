@@ -27,9 +27,16 @@ describe('pdfRendererProviderBindings', () => {
     );
   });
 
-  it('constructing the bound class never throws', () => {
+  it('the bound class actually satisfies the PdfRendererService port', () => {
+    // `new binding.useClass()` never throwing proves nothing on its own — ANY zero-arg class would
+    // pass that. What matters is that the bound class extends the abstract port (so DI callers
+    // typed against `PdfRendererService` really get a working `render()`), which a class that
+    // merely shares the name would fail.
     const binding = findClassBinding(pdfRendererProviderBindings, PdfRendererService);
-    expect(() => new binding.useClass()).not.toThrow();
+    const instance = new binding.useClass();
+
+    expect(instance).toBeInstanceOf(PdfRendererService);
+    expect(typeof instance.render).toBe('function');
   });
 
   // Requirement "Exactly one implementation is bound per project, and binding it is a code

@@ -5,9 +5,5 @@ export {
   billerCountWholeMonths,
   billerFirstDayOfNextMonth,
 } from './biller-calendar-arithmetic.function';
-export {
-  billerDerivePeriodBounds,
-  type BillerPeriodBounds,
-} from './biller-derive-period-bounds.function';
 export { billerMultiplyAmount } from './biller-multiply-amount.function';
 export { billerFromScaledInteger, billerToScaledInteger } from './biller-scaled-integer.function';

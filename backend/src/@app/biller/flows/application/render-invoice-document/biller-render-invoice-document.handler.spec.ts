@@ -11,10 +11,11 @@ describe('BillerRenderInvoiceDocumentHandler', () => {
     id: 'invoice-1',
     customerId: 'customer-1',
     number: 'CI0012081237-0725',
-    issuedAt: '2025-07-31',
-    periodStart: '2025-07-01',
-    periodEnd: '2025-07-31',
-    dueDate: '2025-08-07',
+    period: '202507',
+    issuedAt: '2025-07-31 00:00:00+00',
+    periodStart: '2025-07-01 00:00:00+00',
+    periodEnd: '2025-07-31 00:00:00+00',
+    dueDate: '2025-08-07 00:00:00+00',
     netTotal: '19.96',
     taxTotal: '4.19',
     grossTotal: '24.15',
@@ -48,12 +49,7 @@ describe('BillerRenderInvoiceDocumentHandler', () => {
     const result = await handler.main('invoice-1');
 
     expect(readDataService.readInvoice).toHaveBeenCalledWith('invoice-1', undefined);
-    expect(readDataService.readDetail).toHaveBeenCalledWith(
-      'customer-1',
-      '2025-07-01',
-      '2025-07-31',
-      undefined,
-    );
+    expect(readDataService.readDetail).toHaveBeenCalledWith('customer-1', '202507', undefined);
     expect(pdfRenderer.render).toHaveBeenCalledTimes(1);
     expect(result.buffer).toEqual(Buffer.from('%PDF-fake'));
   });

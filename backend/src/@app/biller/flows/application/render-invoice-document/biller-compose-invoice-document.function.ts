@@ -34,18 +34,27 @@ export interface BillerInvoiceDocumentInput {
 }
 
 const SECTION_TITLE_STYLE = { style: 'sectionTitle', margin: [0, 10, 0, 4] };
+// Corporate-colour band, TEXT nodes only (PRD 4b.2's "Datos del cliente" / "Información de la
+// factura" title bands). pdfmake resolves a text node's background through `background`, never
+// `fillColor` — `fillColor` is a TABLE-CELL property (`TableProcessor`/`ElementWriter`); on a plain
+// text node it is silently ignored, which is how the two bands used to render white-on-white.
+const TITLE_BAND_STYLE = { color: '#FFFFFF', background: '#1AAE9F' };
+// Corporate-colour band, TABLE-CELL nodes (the RESUMEN FACTURA table header, PRD 4b.2).
 const TABLE_HEADER_STYLE = { bold: true, fillColor: '#1AAE9F', color: '#FFFFFF' };
+// Grey band, TABLE-CELL nodes (the per-device detail table header, PRD 4b.3: "tabla con cabecera
+// gris" — the corporate teal is reserved for the summary table, per 4b.2's own header spec).
+const DETAIL_TABLE_HEADER_STYLE = { bold: true, fillColor: '#E9EBEC' };
 const BAND_FILL = '#E9EBEC';
 const DISCOUNT_FILL = '#CFE8E4';
 
 function renderActivityTable(title: string, table: BillerActivityTableData): PdfContentNode[] {
   const body = [
     [
-      { text: 'Fecha', style: TABLE_HEADER_STYLE },
-      { text: 'Hora', style: TABLE_HEADER_STYLE },
-      { text: 'Concepto', style: TABLE_HEADER_STYLE },
-      { text: 'Importe', style: TABLE_HEADER_STYLE },
-      { text: 'Descuento', style: TABLE_HEADER_STYLE, fillColor: DISCOUNT_FILL },
+      { text: 'Fecha', style: DETAIL_TABLE_HEADER_STYLE },
+      { text: 'Hora', style: DETAIL_TABLE_HEADER_STYLE },
+      { text: 'Concepto', style: DETAIL_TABLE_HEADER_STYLE },
+      { text: 'Importe', style: DETAIL_TABLE_HEADER_STYLE },
+      { text: 'Descuento', style: DETAIL_TABLE_HEADER_STYLE, fillColor: DISCOUNT_FILL },
     ],
     ...table.rows.map((row) => [
       row.date,
@@ -100,7 +109,7 @@ export function billerComposeInvoiceDocument(
   const detail = billerComposeInvoiceDetail(input.devices, input.transits, input.services);
 
   const pageOne: PdfContentNode[] = [
-    { text: 'Datos del cliente', ...SECTION_TITLE_STYLE, fillColor: '#1AAE9F', color: '#FFFFFF' },
+    { text: 'Datos del cliente', ...SECTION_TITLE_STYLE, ...TITLE_BAND_STYLE },
     {
       columns: [
         {
@@ -125,8 +134,7 @@ export function billerComposeInvoiceDocument(
     {
       text: 'Información de la factura',
       ...SECTION_TITLE_STYLE,
-      fillColor: '#1AAE9F',
-      color: '#FFFFFF',
+      ...TITLE_BAND_STYLE,
     },
     {
       columns: [
@@ -170,8 +178,14 @@ export function billerComposeInvoiceDocument(
     },
     { text: `Total ( antes de impuestos ): ${totals.baseAmount}` },
     { text: `${totals.taxLabel}: ${totals.taxAmount}` },
-    { text: `TOTAL FACTURA: ${totals.total}`, bold: true, fillColor: BAND_FILL },
-    { text: `TOTAL A PAGAR: ${totals.total}`, bold: true, fillColor: BAND_FILL },
+    { text: `TOTAL FACTURA: ${totals.total}`, bold: true, background: BAND_FILL },
+    // PRD 4b.2, literal de la factura real — printed between the two grey "TOTAL" bands.
+    {
+      text: 'Tenga en consideración que, por el modelo de operación de algunas autopistas y parkings, no se puede indicar de manera explícita el descuento aplicado, apareciendo el mismo como menor importe del tránsito.',
+      fontSize: 7,
+      margin: [0, 4, 0, 4],
+    },
+    { text: `TOTAL A PAGAR: ${totals.total}`, bold: true, background: BAND_FILL },
   ];
 
   const hasDetail = detail.deviceSections.length > 0 || detail.customerLevelSection !== null;
@@ -213,5 +227,10 @@ export function billerComposeInvoiceDocument(
     images: { [BILLER_INVOICE_DOCUMENT_LOGO_ASSET_NAME]: BILLER_INVOICE_DOCUMENT_LOGO_ASSET_PATH },
     header: billerBuildPageHeader,
     footer: billerBuildPageFooter,
+    // pdfmake's own default (`40` on every side) is smaller than what this header/footer need: the
+    // header alone (a 442×147 logo scaled to `width: 90`, plus its own `margin: [40, 20, 40, 0]`)
+    // is ~50pt tall, and a header/footer renders in an UNBREAKABLE block confined to exactly
+    // `pageMargins.top`/`.bottom` — anything taller overlaps the body instead of being reflowed.
+    pageMargins: [40, 70, 40, 50],
   };
 }

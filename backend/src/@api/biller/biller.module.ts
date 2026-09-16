@@ -18,6 +18,7 @@ import { SharedModule } from '@aurora/shared.module';
 import { BillingQueueModule } from '@config/bullmq';
 import { PdfRendererModule } from '@config/pdf';
 import { Module } from '@nestjs/common';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { BillerSeeder } from './biller.seeder';
 import { BillerBillingCycleApiControllers, BillerBillingCycleApiResolvers } from './billing-cycle';
 import { BillerBillingRunApiControllers, BillerBillingRunApiResolvers } from './billing-run';
@@ -41,7 +42,12 @@ import { BillerTariffApiControllers, BillerTariffApiResolvers } from './tariff';
 import { BillerTransitApiControllers, BillerTransitApiResolvers } from './transit';
 
 @Module({
-  imports: [SharedModule, BillingQueueModule, PdfRendererModule], // manually maintained, re-apply after regen (design D2 — PDF rendering)
+  imports: [
+    SharedModule,
+    BillingQueueModule,
+    PdfRendererModule, // manually maintained, re-apply after regen (design D2 — PDF rendering)
+    ThrottlerModule.forRoot([{ name: 'default', limit: 100, ttl: 60_000 }]), // manually maintained, re-apply after regen (invoice-document download rate limit)
+  ],
   controllers: [
     ...BillerCustomerApiControllers,
     ...BillerTariffApiControllers,

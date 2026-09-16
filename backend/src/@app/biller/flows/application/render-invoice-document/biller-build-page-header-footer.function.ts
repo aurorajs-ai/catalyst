@@ -30,14 +30,18 @@ export function billerBuildPageFooter(_context: PdfHeaderFooterContext): PdfCont
     margin: [40, 0, 40, 20],
     stack: [
       {
+        // PRD 4b.2: line 1 bold at the document's body size; line 2 bold at a SMALLER size
+        // ("negrita, cuerpo menor") — the two lines are deliberately not the same size.
         text: 'Bip&Drive, E.D.E., S.A.   Calle Serrano 45, 2 planta, 28001 - Madrid',
         alignment: 'center',
-        fontSize: 7,
+        fontSize: 8,
+        bold: true,
       },
       {
         text: 'Inscrita en el Registro Mercantil de Madrid, Tomo 32.186 – Folio 22 - Sección 8 - Hoja M-579231 - Inscripción: 1   CIF: A-86969607',
         alignment: 'center',
-        fontSize: 7,
+        fontSize: 6,
+        bold: true,
       },
     ],
   };
