@@ -76,10 +76,11 @@ describe('BusinessPartnerPortalUpdatePartnerContactsHandler (bulk) — rejects p
 
   // ── provisioning-owned properties ────────────────────────────────────────
   //
-  // accountId, isUser and isPrincipal are owned or gated by the IAM provisioning service, which
-  // the bulk path never invokes. Accepting them here persists the columns with no provisioning
+  // accountId, isUser, isPrincipal and tenantId are owned or gated by the IAM provisioning service,
+  // which the bulk path never invokes. Accepting them here persists the columns with no provisioning
   // behind them — the first step of the takeover chain: point a contact of your own tenant at
-  // someone else's IamAccount, then reset its password through the individual update.
+  // someone else's IamAccount, then reset its password through the individual update. tenantId is
+  // the anchor the provenance check compares the stored account against.
   //
   // A bulk payload is ONE object applied to every row the query matches, so "no item is
   // persisted" is asserted as "the update service is never reached".
@@ -88,15 +89,20 @@ describe('BusinessPartnerPortalUpdatePartnerContactsHandler (bulk) — rejects p
     accountId: 'account-uuid-victim',
     isUser: true,
     isPrincipal: true,
+    tenantId: 'tenant-uuid-other',
   };
 
-  it.each(['accountId', 'isUser', 'isPrincipal'])(
-    'rejects a bulk payload carrying %s, and never calls the update service',
+  it.each(['accountId', 'isUser', 'isPrincipal', 'tenantId'])(
+    'rejects a bulk payload carrying %s, names it, and never calls the update service',
     async (property) => {
-      await expect(
-        handler.main({ [property]: offendingValues[property], lastName: 'Ada' } as any, account),
-      ).rejects.toThrow(ConflictException);
+      const rejection = await handler
+        .main({ [property]: offendingValues[property], lastName: 'Ada' } as any, account)
+        .catch((error: unknown) => error);
 
+      expect(rejection).toBeInstanceOf(ConflictException);
+      expect((rejection as ConflictException).getResponse()).toMatchObject({
+        placeholders: { property },
+      });
       expect(updateService.main).not.toHaveBeenCalled();
     },
   );

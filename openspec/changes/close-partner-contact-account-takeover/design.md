@@ -30,6 +30,8 @@ See `proposal.md` — Why. The measurements below were taken on this branch and 
 - `isUser` CANNOT. It is the signal a client MUST send to request or revoke portal access, and it travels in the very payload the gate inspects first. `readOnly` rejects a key merely for being present, so it would reject the legitimate flow.
 - `isPrincipal` CANNOT. It is an ordinary client-editable business property (BR-BPP-004) that the provisioning service never writes.
 
+`tenantId` joins the rejected list for a different reason: it is the anchor D2's provenance check compares the stored account against, and the individual update already forces it from the parent partner. A bulk write that moved it would shift that anchor with no provisioning behind it.
+
 A remedy that closes one property and breaks two features is not a remedy. Rejecting on the bulk path closes all three uniformly, and it is the pattern this very handler already uses for `businessPartnerId` (BR-BPP-005's case table). Extending an existing guard list beats introducing a second, differently-shaped mechanism beside it.
 
 **Alternative considered and rejected**: mark `accountId` `readOnly` AND reject the other two. This mixes two mechanisms for one rule, and it pulls in the whole compile-time half of the `readonly-property-semantics` capability — the property leaves the public write inputs and the service needs the widened internal payload type, which is generator territory. The cost is real and the benefit is nil: rejection already covers `accountId` on the bulk path, and on the individual path the provisioning service overwrites the client's `accountId` on every branch.
