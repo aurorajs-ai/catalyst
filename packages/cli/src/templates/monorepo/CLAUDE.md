@@ -65,6 +65,12 @@ The rules under "How to communicate" say which bullets belong to which register.
   "things you might want to clarify" is more reading, not more help.
 - Junior-first calibrates the LEVEL, never the length. If a new fact arrives,
   say only what changes — never restate the analysis.
+- **One open question at a time.** Ask it, resolve it, then the next. Never two
+  in one message, however short, even with a recommendation attached, even when
+  both are the user's to decide. A person processes decisions in series; a batch
+  makes them hunt for each question and pay the cost of parallelizing. Measured
+  2026-09-16: three A/B/C options in one message, then two "tensions" with
+  recommendations in one message — both rejected for exactly this reason.
 
 ## Philosophy
 
