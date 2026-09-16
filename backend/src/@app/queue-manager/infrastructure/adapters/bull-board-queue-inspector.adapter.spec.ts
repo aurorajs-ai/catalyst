@@ -7,6 +7,8 @@
  *
  * Design D3: build Queue by name + global connection, map results to DTOs.
  */
+import { Logger } from '@nestjs/common';
+import { Queue } from 'bullmq';
 import type {
   QueueManagerJobJson,
   QueueManagerQueueSummary,
@@ -37,8 +39,9 @@ jest.mock('@bull-board/api/bullMQAdapter', () => ({
 }));
 
 jest.mock('bullmq', () => ({
-  Queue: jest.fn().mockImplementation(() => ({
-    name: 'sap-sync',
+  Queue: jest.fn().mockImplementation((name: string) => ({
+    name,
+    close: jest.fn().mockResolvedValue(undefined),
   })),
 }));
 
@@ -167,6 +170,82 @@ describe('BullBoardQueueInspectorAdapter', () => {
         completed: { count: 1000, age: 604800 },
         failed: { count: 5000, age: 2592000 },
       });
+    });
+  });
+
+  describe('onApplicationShutdown — closes every underlying BullMQ Queue connection', () => {
+    const queueNames = ['sap-sync', 'iam-audit', 'hub-notifications'];
+
+    // The module-level `Queue` mock records every call, including the one the outer `beforeEach`
+    // makes. Reading the results of THIS construction only keeps each test independent of how
+    // many adapters were built before it.
+    const buildAdapter = (): {
+      adapter: BullBoardQueueInspectorAdapter;
+      queues: { close: jest.Mock }[];
+    } => {
+      const queueMock = Queue as unknown as jest.Mock;
+      const firstOwnCall = queueMock.mock.results.length;
+      const adapter = new BullBoardQueueInspectorAdapter(
+        queueNames,
+        { host: '127.0.0.1', port: 6379 },
+        fakeRetention,
+      );
+      const queues = queueMock.mock.results
+        .slice(firstOwnCall)
+        .map((result) => result.value as { close: jest.Mock });
+      return { adapter, queues };
+    };
+
+    it('closes each Queue created for the registered queue names', async () => {
+      const { adapter: localAdapter, queues } = buildAdapter();
+
+      await localAdapter.onApplicationShutdown();
+
+      expect(queues).toHaveLength(queueNames.length);
+      queues.forEach((queue) => {
+        expect(queue.close).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    it('waits for every close to settle before resolving', async () => {
+      const { adapter: localAdapter, queues } = buildAdapter();
+      let releaseFirstClose!: () => void;
+      queues[0].close.mockReturnValue(
+        new Promise<void>((resolve) => {
+          releaseFirstClose = resolve;
+        }),
+      );
+      let settled = false;
+
+      const shutdown = localAdapter.onApplicationShutdown().then(() => {
+        settled = true;
+      });
+      await Promise.resolve();
+
+      // Catches a fire-and-forget regression: without the await, `app.close()` returns while the
+      // Redis sockets are still open — the exact hang this adapter's hook exists to prevent.
+      expect(settled).toBe(false);
+      releaseFirstClose();
+      await shutdown;
+    });
+
+    it('closes the remaining queues when one close rejects', async () => {
+      const { adapter: localAdapter, queues } = buildAdapter();
+      const reason = new Error('redis went away');
+      queues[0].close.mockRejectedValue(reason);
+      const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+
+      // NestJS walks the shutdown hooks module by module with no try/catch, so letting this
+      // rejection escape would skip the teardown of every module after this one.
+      await expect(localAdapter.onApplicationShutdown()).resolves.toBeUndefined();
+
+      queues.forEach((queue) => {
+        expect(queue.close).toHaveBeenCalledTimes(1);
+      });
+      // Pins the name/outcome alignment: the warning must blame the queue that actually failed.
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining(queueNames[0]), reason.stack);
+      warn.mockRestore();
     });
   });
 });
