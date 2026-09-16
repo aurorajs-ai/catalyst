@@ -8,7 +8,7 @@ This defect is live on `main` after `T-82` merged. `T-82` closed the `businessPa
 
 **Leg 1 — the bulk write path stops accepting provisioning-owned fields.**
 
-- Every BULK write handler of `partner-contact` (update, and any bulk create) rejects a payload carrying `accountId`, `isUser` or `isPrincipal`, the same way it already rejects `businessPartnerId`. The rejection is wholesale: one offending item rejects the whole payload.
+- Every BULK write handler of `partner-contact` (update, and any bulk create) rejects a payload carrying `accountId`, `isUser`, `isPrincipal` or `tenantId`, the same way it already rejects `businessPartnerId`. The rejection is wholesale: one offending item rejects the whole payload.
 - Rationale for rejecting rather than silently ignoring: the bulk path has no single "previous contact" to resolve an account against, so it cannot run the `isUser` lifecycle (BR-BPP-003) nor the principal-uniqueness guard (BR-BPP-004). Accepting these fields there would require duplicating the whole provisioning flow per item. `BR-BPP-005`'s case table already established this exact precedent for `businessPartnerId` on the bulk path.
 
 **Leg 2 — the account provisioner verifies provenance before it synchronises.**

@@ -2,11 +2,11 @@
 
 ### Requirement: A bulk write of partner contacts rejects every provisioning-owned property
 
-A BULK write of `partner-contact` SHALL be rejected when its payload carries `accountId`, `isUser` or `isPrincipal`. The rejection SHALL name the offending property and SHALL be a domain error carrying a translatable message, never a silent drop and never a silent rewrite.
+A BULK write of `partner-contact` SHALL be rejected when its payload carries `accountId`, `isUser`, `isPrincipal` or `tenantId`. The rejection SHALL name the offending property and SHALL be a domain error carrying a translatable message, never a silent drop and never a silent rewrite.
 
-The reason is that the bulk path resolves no single previous contact, so it can run neither the `isUser` account lifecycle (BR-BPP-003) nor the principal-uniqueness guard (BR-BPP-004). A bulk write that accepted these properties would persist them with no provisioning behind them, which is exactly how a caller repoints a contact at an account this portal did not create for it.
+The reason is that the bulk path resolves no single previous contact, so it can run neither the `isUser` account lifecycle (BR-BPP-003) nor the principal-uniqueness guard (BR-BPP-004). A bulk write that accepted these properties would persist them with no provisioning behind them, which is exactly how a caller repoints a contact at an account this portal did not create for it. `tenantId` is the anchor the provenance check compares the stored account against, so it SHALL move only through the provisioning path as well.
 
-This extends, to the three remaining properties, the treatment the bulk path already gives `businessPartnerId` (see BR-BPP-005's case table). A caller that needs to change any of these four properties SHALL use the individual update, which runs the full provisioning path.
+This extends, to these properties, the treatment the bulk path already gives `businessPartnerId` (see BR-BPP-005's case table). A caller that needs to change any of these properties SHALL use the individual update, which runs the full provisioning path.
 
 A bulk payload is ONE set of properties applied to every row the caller's query matches. It SHALL be rejected as a whole when it carries any of these properties, however many ordinary properties it also carries; no row SHALL be updated with the ordinary subset while the offending property is dropped.
 
@@ -28,7 +28,12 @@ A bulk payload is ONE set of properties applied to every row the caller's query 
 - **THEN** the request SHALL be rejected with a domain error naming `isPrincipal`
 - **AND** no contact row SHALL be modified
 
-#### Scenario: A bulk write with none of the four properties still succeeds
+#### Scenario: A bulk update carrying tenantId is refused
+- **WHEN** a caller issues a bulk update whose payload carries `tenantId`
+- **THEN** the request SHALL be rejected with a domain error naming `tenantId`
+- **AND** no contact row SHALL be modified
+
+#### Scenario: A bulk write with none of these properties still succeeds
 - **GIVEN** a caller authorised to update partner contacts
 - **WHEN** the caller issues a bulk update carrying only ordinary properties, such as `position` or `notes`
 - **THEN** the request SHALL succeed

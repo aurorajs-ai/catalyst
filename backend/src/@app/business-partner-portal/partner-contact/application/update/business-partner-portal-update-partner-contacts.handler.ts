@@ -47,17 +47,19 @@ export class BusinessPartnerPortalUpdatePartnerContactsHandler {
     /* #endregion */
 
     /* #region reject provisioning-owned properties on bulk updates */
-    // Same "no single previous contact" reason as businessPartnerId above, applied to the three
+    // Same "no single previous contact" reason as businessPartnerId above, applied to the
     // properties the IAM provisioning service owns or gates. This path writes straight to the
     // repository and never invokes that service, so it can run neither the `isUser` account
     // lifecycle (BR-BPP-003) nor the principal-uniqueness guard (BR-BPP-004). Persisting these
     // columns with no provisioning behind them is what lets a caller repoint a contact of its own
-    // at an IamAccount this portal did not create for it. The individual update is the supported
-    // path; the rejection names the property so the caller knows where to go.
+    // at an IamAccount this portal did not create for it. `tenantId` is the anchor the provenance
+    // check compares the stored account against, so it must move only with provisioning too. The
+    // individual update is the supported path; the rejection names the property so the caller
+    // knows where to go.
     //
     // Presence of the KEY is what offends, not its value — a payload sending `accountId: null`
     // still asks this path to own a column it cannot own.
-    const provisioningOwnedProperty = ['accountId', 'isUser', 'isPrincipal'].find(
+    const provisioningOwnedProperty = ['accountId', 'isUser', 'isPrincipal', 'tenantId'].find(
       (property) => property in payload,
     );
 
