@@ -24,7 +24,7 @@ modified_files:
   - .claude/skills/catalyst-backlog/frontier-worker-addendum.md
 priority: high
 type: bug
-ordinal: 55000
+ordinal: 81500
 ---
 
 ## Description

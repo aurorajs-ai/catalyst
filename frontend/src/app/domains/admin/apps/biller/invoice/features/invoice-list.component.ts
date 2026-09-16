@@ -35,6 +35,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type BillerCustomer, type BillerInvoice } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
+import { InvoiceDocumentService } from '../data-access/invoice-document.service';
 import { INVOICE_LIST_CONFIG } from '../data-access/invoice.list-config';
 import { getInvoiceStandaloneColumns } from '../invoice.columns';
 import { InvoiceListActionsCell } from './invoice-list-actions-cell.component';
@@ -136,6 +137,7 @@ export default class InvoiceListComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
+  private readonly invoiceDocument = inject(InvoiceDocumentService);
 
   // widgets
   private readonly deleteDialog = viewChild(HlmAlertDialog);
@@ -171,6 +173,7 @@ export default class InvoiceListComponent {
         flexRenderComponent(InvoiceListActionsCell, {
           inputs: {
             onRequestView: (invoice: BillerInvoice) => this.onView(invoice),
+            onRequestDownload: (invoice: BillerInvoice) => this.onDownload(invoice),
             onRequestDelete: (invoice: BillerInvoice) => this.onDelete(invoice),
           },
         }),
@@ -209,6 +212,15 @@ export default class InvoiceListComponent {
   onView(invoice: BillerInvoice) {
     this.router.navigate(['/biller/invoice/edit', invoice.id]);
   }
+
+  // #region customizations
+  // Download action (render-invoice-pdf-on-demand): wires InvoiceListActionsCell's
+  // onRequestDownload input to InvoiceDocumentService, the panel's first authenticated REST
+  // call (design D9).
+  onDownload(invoice: BillerInvoice) {
+    this.invoiceDocument.download(invoice);
+  }
+  // #endregion
 
   onDelete(invoice: BillerInvoice) {
     this.invoiceToDelete.set(invoice);

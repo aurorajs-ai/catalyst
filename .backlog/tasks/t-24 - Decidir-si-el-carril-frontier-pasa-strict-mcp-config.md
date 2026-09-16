@@ -16,7 +16,7 @@ references:
   - 'https://github.com/avvale/aurora-catalyst/pull/120'
 priority: low
 type: chore
-ordinal: 32000
+ordinal: 67500
 ---
 
 ## Description

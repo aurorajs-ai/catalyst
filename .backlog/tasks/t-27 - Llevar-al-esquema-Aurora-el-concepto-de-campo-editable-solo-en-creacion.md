@@ -18,7 +18,7 @@ references:
   - 'https://github.com/avvale/aurora-catalyst/pull/191'
 priority: low
 type: enhancement
-ordinal: 34000
+ordinal: 68500
 ---
 
 ## Description

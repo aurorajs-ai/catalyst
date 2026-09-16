@@ -30,7 +30,7 @@ documentation:
     T-21-ledger-4-hub-production-planning-and-business-partner-portal.md
 priority: medium
 type: chore
-ordinal: 20875
+ordinal: 83500
 ---
 
 ## Description

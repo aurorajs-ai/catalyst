@@ -1,0 +1,30 @@
+boundedContextName: production-planning
+moduleName: only-navigation
+moduleNames: only-navigations
+aggregateName: ProductionPlanningOnlyNavigation
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: equipmentId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: ProductionPlanningEquipment
+      modulePath: production-planning/equipment
+      field: equipment
+      avoidConstraint: false
+  - name: children
+    type: relationship
+    nullable: true
+    relationship:
+      type: one-to-many
+      singularName: equipment
+      aggregateName: ProductionPlanningEquipment
+      modulePath: production-planning/equipment
+      avoidConstraint: true

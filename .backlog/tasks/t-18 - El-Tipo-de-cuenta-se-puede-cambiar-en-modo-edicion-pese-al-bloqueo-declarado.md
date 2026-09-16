@@ -19,7 +19,7 @@ references:
   - openspec/changes/extend-iam-account-form-with-user-and-tooltips
 priority: medium
 type: bug
-ordinal: 26000
+ordinal: 63500
 ---
 
 ## Description

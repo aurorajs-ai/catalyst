@@ -19,7 +19,7 @@ references:
   - openspec/changes/add-tenant-scope-decorators/design.md
 priority: high
 type: feature
-ordinal: 2000
+ordinal: 31500
 ---
 
 ## Description

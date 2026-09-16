@@ -295,7 +295,9 @@
     "InvoiceDetailsDescription": "Fill in the invoice information.",
     "NoInvoicesFound": "No invoices found.",
     "DetailSubtitle": "Invoice header and lines, read-only. The invoice is produced by the billing cycle.",
-    "NoLinesFound": "This invoice has no lines."
+    "NoLinesFound": "This invoice has no lines.",
+    "Download": "Download",
+    "DownloadFailed": "The invoice document could not be downloaded."
   },
   "invoice-line": {
     "RowId": "Row ID",

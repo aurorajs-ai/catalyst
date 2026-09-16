@@ -33,6 +33,7 @@ import {
   SECURITY_PATH_PATTERNS,
   SLOT_EXECUTED_BASENAMES,
   SLOT_EXECUTED_PATHS,
+  SUPERVISED_ONLY_PATHS,
   taskBaseBranch,
 } from './guards.js';
 import { STREAM_OUTCOME } from './render.js';
@@ -219,11 +220,17 @@ export interface PathClassification {
  * The paths this LANE refuses outright. The frontier lane refuses the hard list; the local lane
  * refuses the same list plus its own three extras (`LOCAL_FORBIDDEN_PATHS`) and every security path,
  * since a local worker runs with the developer's own credentials.
+ *
+ * `SUPERVISED_ONLY_PATHS` is refused on BOTH, and so appears in both arms: guard 1e already blocks a
+ * task that DECLARES one before a slot is spent, but a task that only DISCOVERS the need mid-attempt
+ * declared nothing for that guard to read — the frontier lane does not judge a diff against
+ * `Files to touch:` at all. Without this the change would reach a pull request, which is exactly
+ * what the list exists to prevent (see its doc comment in `guards.ts`).
  */
 function forbiddenPathsFor(lane: Lane): readonly string[] {
   return lane === LANE.LOCAL
-    ? [...SECURITY_PATH_PATTERNS, ...LOCAL_FORBIDDEN_PATHS]
-    : SLOT_EXECUTED_PATHS;
+    ? [...SECURITY_PATH_PATTERNS, ...LOCAL_FORBIDDEN_PATHS, ...SUPERVISED_ONLY_PATHS]
+    : [...SLOT_EXECUTED_PATHS, ...SUPERVISED_ONLY_PATHS];
 }
 
 /**

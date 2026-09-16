@@ -3,10 +3,10 @@ id: T-94
 title: >-
   Cerrar la toma de cuenta vía update bulk de partner-contact y la lectura
   cross-tenant por relaciones
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-09-15 18:30'
-updated_date: '2026-09-15 23:52'
+updated_date: '2026-09-16 06:44'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -58,8 +58,8 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El update bulk de partner-contact no puede escribir accountId, isUser ni isPrincipal: o esos campos no son escribibles por el cliente, o la operación bulk se rechaza cuando los trae
-- [ ] #2 syncAccount del aprovisionador de cuentas verifica la procedencia antes de sincronizar: la cuenta pertenece al cliente OAuth del portal y al tenant del contacto
+- [x] #1 El update bulk de partner-contact no puede escribir accountId, isUser ni isPrincipal: o esos campos no son escribibles por el cliente, o la operación bulk se rechaza cuando los trae
+- [x] #2 syncAccount del aprovisionador de cuentas verifica la procedencia antes de sincronizar: la cuenta pertenece al cliente OAuth del portal y al tenant del contacto
 - [ ] #3 Un test reproduce la cadena de toma de cuenta completa, accountId ajeno por bulk y después update individual con password, y demuestra que la contraseña de la cuenta víctima no cambia
 - [ ] #4 Una lectura de business-partner con relations contacts no devuelve contactos de un tenant fuera del alcance del llamante, y un test lo demuestra
 - [ ] #5 La revisión de seguridad en contexto fresco no deja hallazgos confirmados sobre esta superficie
@@ -76,7 +76,7 @@ Files to touch:
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Vía SDD. Paso 1: investigar la superficie con un sub-agente lector, partiendo de main con T-82 ya mergeada. Paso 2: escribir los artefactos OpenSpec del cambio close-partner-contact-account-takeover con /opsx:propose. Paso 3: aplicar con TDD, test primero. Paso 4: security-review en contexto fresco. Paso 5: judgment-day con dos jueces. El binario openspec ya resuelve en el carril frontier desde 2026-09-16: el PATH del plist incluye ahora el directorio bin global de pnpm.
+Intento 2, via SDD desde main. Paso 1: dos lectores en paralelo miden la superficie de escritura de partner-contact y la superficie de lectura cross-tenant de business-partner. Paso 2: opsx propose del cambio close-partner-contact-account-takeover. Paso 3: opsx apply con TDD, test primero. Paso 4: security-review en contexto fresco. Paso 5: judgment-day con dos jueces. Paso 6: tildar los cinco criterios con evidencia.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -101,6 +101,60 @@ CADUCADO DOS: la descripcion original decia que el bulk permite mover businessPa
 SIGUE EN PIE, verificado sobre main el 2026-09-16: el field schema de partner-contact tiene cero readOnly; el handler bulk llama a updateService.main sin aprovisionamiento; syncAccount se invoca sin comprobar procedencia; business-partner sigue con hasTenant false y ninguno de sus resolvers de lectura lleva TenantConstraint. La cadena de toma de cuenta sigue viva: la guarda F1 de la rama true a true fuerza payload.accountId desde previousContact.accountId, lo que protege contra un payload manipulado pero no contra un accountId ya envenenado en la base de datos por el bulk.
 
 ENTORNO ARREGLADO: el PATH del plist de launchd incluye ahora el directorio bin global de pnpm, asi que openspec y catalyst resuelven en el carril frontier. El slot dispatch-a queda liberado. Los dos defectos que abortaron el intento 1 estan cerrados.
+
+INTENTO 3, MEDICION PREVIA AL DISENO. Dos lectores en paralelo midieron las dos superficies sobre la rama task slash T-94, que parte de f6d1e1e34, ya con T-82 mergeado. Resultados que deciden el diseno.
+
+PUNTO ABIERTO UNO RESUELTO, sobre readOnly. sanitizeRecord rechaza la peticion con BadRequest en cuanto la CLAVE esta presente en el payload, sin mirar la operacion, y ApplySchema lo invoca siempre. Medido campo a campo. accountId SI admite readOnly, porque el servicio de aprovisionamiento escribe payload.accountId DENTRO del cuerpo de main, despues de que el decorador ya paso, y los dos services de create y de updateById no llevan decorador ninguno, asi que esa escritura legitima nunca vuelve a cruzar la puerta. isUser NO admite readOnly, porque es una senal que el cliente TIENE que mandar para pedir o revocar acceso al portal, y viaja en el mismo payload que la puerta valida primero. isPrincipal tampoco, porque es un campo de negocio editable por el cliente y el aprovisionador nunca lo escribe. Conclusion, el criterio uno se cierra con dos remedios distintos, no con uno.
+
+PUNTO ABIERTO DOS RESUELTO, sobre el mecanismo del criterio cuatro. La traduccion de relaciones a Drizzle YA soporta un where por relacion. RelationNode.where es un campo de primera clase del DSL y translateRelationNode lo vuelca a translated.where. Es decir, el mecanismo existe y no hay que inventarlo. Lo que falta es que el predicado de tenant llegue al bloque relations, porque TenantConstraint escribe solo en el where de la raiz. Ademas business-partner sigue con hasTenant false, sin decorador de tenant en ninguna de sus cuatro lecturas, mientras que partner-contact ya corre con hasTenant true y los cuatro controladores y los cuatro resolvers llevan TenantConstraint con targetProperty tenantId, isArray false y nullable false. Las dos tablas tienen tenant_id escalar y not null, y ninguna tiene clave ajena sobre esa columna, asi que se pueden sembrar filas de otro tenant a mano en el test.
+
+CORRECCION A LAS NOTAS ANTERIORES. La afirmacion de que ningun modulo generado corre con hasTenant true ya no vale. partner-contact lo tiene activo y con suite e2e propia en backend barra test barra acceptance barra business-partner-portal. La skill catalyst-nestjs-primitives esta desactualizada en ese punto.
+
+INVENTARIO DE ARISTAS CERRADO. Una sola pareja bidireccional, contacts desde business-partner y businessPartner desde partner-contact, declarada en business-partner-portal.relations.ts. Ningun otro contexto acotado declara una relacion que alcance partnerContact. Medido sobre los trece ficheros de relaciones de la aplicacion y sobre bridges.
+
+PRECEDENTE PARA EL CRITERIO DOS. deprovisionContactAccount carga la cuenta con accountLoader.loadById y compara account.clientId contra resolveRequiredConfig de la clave del cliente OAuth del portal. Los cuatro puertos ya estan inyectados en el servicio. syncAccount del adaptador recibe accountId, atributos, cuenta llamante y opciones, y no comprueba nada. La comprobacion va en el servicio, como en el deprovision, porque el adaptador del puente no puede conocer una clave de configuracion propia del portal.
+
+FASE SDD DE PROPUESTA COMPLETADA. Cambio close-partner-contact-account-takeover creado con los cuatro artefactos, y openspec validate en modo estricto lo da por valido. Tres decisiones de diseno que conviene conocer antes de leer el codigo.
+
+D1. El criterio uno se cierra rechazando en la via bulk, no marcando readOnly. Medido, readOnly sirve para accountId pero NO para isUser, que es la senal que el cliente tiene que mandar para pedir o revocar acceso al portal, ni para isPrincipal, que es un campo de negocio editable. Un remedio que cierra un campo y rompe dos funciones no es un remedio. El rechazo en bulk cierra los tres de forma uniforme y es el patron que ese mismo handler ya usa para businessPartnerId, documentado en la tabla de casos de BR-BPP-005.
+
+D2 y D3. La comprobacion de procedencia va en el servicio de aprovisionamiento, no en el adaptador del puente, porque necesita la clave de configuracion del cliente OAuth del portal y un adaptador del lado proveedor no puede conocerla sin invertir la dependencia y romper HR-BRIDGES-002. A diferencia del deprovision, que se salta una cuenta ajena porque no hay nada del portal que borrar, el sync RECHAZA, porque una cuenta ajena ahi significa que el accountId almacenado esta envenenado.
+
+D4 y D5. TenantConstraint gana una declaracion OPCIONAL de que relaciones llevan columna de tenant. Se acota una relacion solo si el endpoint la declara Y el llamante la pide, asi que la forma de la respuesta la decide el llamante. El predicado se combina a mano, nunca por la fusion profunda de aguas abajo, que combina arrays POR INDICE. Esa es la misma trampa que el predicado de la raiz ya evita.
+
+D6, decision que conviene revisar. business-partner se queda con hasTenant false a proposito. Activarlo haria que el generador emitiera la politica de tenant en la via de CREATE exigiendo tenantId en el payload, y un create de business-partner no lo lleva, porque BR-BPP-001 lo deriva del IamTenant hijo creado en la misma transaccion. Activar la bandera romperia la creacion de partners para arreglar una fuga de lectura. Por eso el acotado de lectura se aplica a mano sobre los ficheros generados de transporte, que es justo lo que HR-CODEGEN-001 permite.
+
+INTENTO 3. IMPLEMENTACION PARCIAL Y BLOQUEO DE ENTORNO NUEVO, DISTINTO DE LOS ANTERIORES.
+
+LO ENTREGADO Y VERIFICADO.
+
+Criterio 1, cerrado y probado. El handler de update bulk de partner-contact rechaza ahora accountId, isUser e isPrincipal con el mismo ConflictException, la misma forma de mensaje traducible y la misma estructura que ya usaba para businessPartnerId, y nombra la propiedad ofensora. Ficheros, business-partner-portal-update-partner-contacts.handler.ts lineas 49 a 71, con claves i18n nuevas en backend barra src barra i18n barra en y es. Evidencia red a green. Antes del arreglo, 5 pruebas fallaban con Received promise resolved instead of rejected, Resolved to value corchetes vacios, es decir el payload se aceptaba y el update corria. Despues, 8 de 8 en verde. Medido tambien que NO existe handler de create bulk, porque createBatch esta en excludedOperations del YAML, asi que no hay una segunda via de la misma forma.
+
+Criterio 2, cerrado y probado. El servicio de aprovisionamiento comprueba la procedencia antes de sincronizar, en el metodo privado assertAccountProvenance, lineas 626 a 673, con la cita @rule BR-BPP-003, y se llama en la linea 447, justo antes del unico punto que alcanza syncAccount, la linea 449. Carga la cuenta por el puerto que ya estaba inyectado y compara el cliente OAuth contra la clave configurada del portal y la pertenencia DIRECTA de tenant contra el tenant PERSISTIDO del contacto. Evidencia red a green. Antes, 4 pruebas fallaban, tres con Received promise resolved instead of rejected porque la sincronizacion pasaba, y una con Number of calls 0 porque el cargador ni se consultaba. Despues, 62 de 62 en verde.
+
+Dos refinamientos de diseno que la propuesta no habia previsto y que conviene conocer. Uno, la comparacion de tenant usa la pertenencia DIRECTA de la cuenta contra el tenant PERSISTIDO del contacto. Contra el tenant efectivo rechazaria todo re-parentado legitimo, porque mover la cuenta al tenant nuevo es justo lo que hace la sincronizacion. Contra el conjunto EXPANDIDO dejaria pasar una cuenta cuyo tenant directo es un ancestro, la de un administrador. Dos, una cuenta que ya no existe tambien se rechaza. En el deprovision eso significa que no hay nada que borrar, aqui significa que un accountId colgado no puede probar su procedencia.
+
+Estado medido de las pruebas ahora mismo, comando declarado acotado a esos dos ficheros, 70 de 70 en verde.
+
+BLOQUEO DE ENTORNO QUE PARA EL CRITERIO 4, Y CON EL, EL INTENTO ENTERO.
+
+El criterio 4 exige acotar por tenant las relaciones cargadas en eager. Eso vive en el decorador TenantConstraint, que esta en packages barra core-back. El codigo esta escrito y sus propias pruebas pasan. Lo que no se puede es VERIFICARLO desde el backend.
+
+Causa, medida y no deducida. backend resuelve el paquete core-back por su punto de entrada publicado, o sea por dist, y la configuracion de jest del backend NO tiene ningun mapeo a src para ese paquete. Lo comprobe leyendo el bloque moduleNameMapper entero de backend barra package.json, que mapea @api, @app, @aurora, @bridges y @config, y nada mas. Por tanto el backend compila contra el dist, que es anterior a mi cambio. El error exacto que devuelve el comando de prueba declarado es TS2353, Object literal may only specify known properties, and tenantRelations does not exist in type TenantConstraintOptions, sobre business-partner-portal-find-business-partner-by-id.controller.ts linea 40.
+
+El arreglo es un comando, pnpm --filter arroba aurorajs.dev barra core-back build, cuyo script es rimraf dist y tsc. El carril frontier NO lo concede. Lei frontier.settings.json entero. Concede pnpm cli:build para el generador, pnpm --filter asterisco test, prettier --check, tsc --noEmit y los db dos puntos. Ninguna de esas formas EMITE. tsc --noEmit type-checkea pero no escribe dist. Lo intente yo mismo y el permiso lo denego.
+
+Conclusion. NINGUNA tarea que cambie un paquete de packages barra y necesite que backend o frontend compilen contra ese cambio es ejecutable en el carril frontier hoy. Es el mismo genero de defecto que el PATH del intento 1, y bloquea por si solo el comando de prueba declarado, asi que ningun cierre puede pasar.
+
+LO QUE QUEDA ESCRITO Y SIN VERIFICAR, para que el reintento no lo rehaga.
+
+En packages barra core-back, TenantConstraint gana dos opciones OPCIONALES, queryStatementIndex y tenantRelations, esta ultima una lista de relacion mas targetProperty mas isArray mas nullable. Una relacion se acota solo si el endpoint la DECLARA Y el llamante la PIDE, asi que la forma de la respuesta la sigue decidiendo el llamante. La conjuncion se construye a mano y el where absorbido se quita del query statement, para que la fusion profunda de aguas abajo, que combina arrays POR INDICE, no empalme el and del llamante con el del servidor. Hay ademas una guarda que falla CERRADA si queryStatementIndex apunta a algo que no es un query statement, porque en caso contrario la relacion se quedaria sin acotar en silencio. Pruebas del paquete, 974 de 974 en verde, con 25 casos del decorador de los que 9 se vieron fallar antes del arreglo.
+
+En backend, sin compilar. Los ocho ficheros de transporte de las cuatro lecturas de business-partner reciben la cuenta y la declaracion, acotando la raiz y la relacion contacts, y sus cuatro handlers reciben la cuenta. Los doce ficheros de transporte de las SEIS lecturas de partner-contact reciben la declaracion espejo de la arista businessPartner. Eran seis, no cuatro, la propuesta partia de un inventario incompleto. El YAML de business-partner se queda en hasTenant false a proposito, con el motivo escrito en el propio fichero.
+
+HALLAZGO ABIERTO, para decidir antes del reintento. Los endpoints de ESCRITURA de partner-contact tambien aceptan un constraint del cliente y ninguno declara relaciones, asi que un llamante puede pedir relations businessPartner ahi y leer un partner ajeno en el valor de retorno de la mutacion. Misma forma de fuga, superficie distinta, cinco endpoints por dos transportes. No lo he tocado, para no ampliar mas una superficie que nadie puede compilar en este carril.
+
+Criterios 3, 4 y 5 sin tildar. El 3 y el 4 necesitan pruebas de aceptacion que arrancan la aplicacion entera, asi que caen por el mismo error de compilacion. El 5, la revision de seguridad, no se ejecuta sobre un arbol que no compila.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -146,5 +200,103 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 created: 2026-09-15 23:44
 ---
 recuperación del push agotada: rescata a mano la rama task/T-94 en /Users/carlos/Projects/aurora/aurora-catalyst/.claude/worktrees/dispatch-a. Cuando la rama esté en el remoto, ejecuta `pnpm backlog:dispatch -- --release-slot dispatch-a` (o borra `heldForRecovery` y `recoveryAttempts` de ese slot en `.backlog/.dispatch/slots.json`).
+---
+
+created: 2026-09-15 23:53
+---
+Respondida la pregunta del intento 1: arreglado el PATH, la tarea sigue con path:sdd.
+
+1. PATH. He anadido /Users/carlos/Library/pnpm/bin al PATH de los dos plists, la plantilla del repo y el instalado en ~/Library/LaunchAgents. He recargado el agente de launchd y he medido la resolucion: openspec 1.11.0 y catalyst resuelven bajo ese PATH. El worker hereda el PATH del despachador, porque sanitizeInheritedEnv solo filtra ANTHROPIC_, CLAUDE_CODE_ y las credenciales. Los comandos opsx ya arrancan en el carril frontier.
+
+2. Slot dispatch-a. No habia nada que rescatar: la rama task/T-94 no existe ni en local ni en el remoto, y el intento 1 no escribio codigo. El slot queda liberado con --release-slot dispatch-a.
+
+3. La tarea se reintenta desde main, no desde la rama del intento 1. T-82 se mergeo despues de aquel intento, asi que he actualizado la descripcion, los criterios y las notas contra main. El criterio 1 baja de cuatro campos a tres: T-82 ya cerro businessPartnerId en el bulk. Las dos vulnerabilidades siguen abiertas; lo he verificado a mano sobre main.
+---
+
+created: 2026-09-16 00:04
+---
+unnamed-failure
+Rama: task/T-94
+Log: .backlog/.dispatch/T-94/intento-2/run.log
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-16 05:23
+---
+Intento 2: el arreglo del PATH funciona. El motivo del bloqueo es otro y ya ha caducado.
+
+Medido en el log del intento 2: el worker ejecuto which openspec y openspec --version, y reporto que el binario resuelve. El defecto que aborto el intento 1 esta cerrado.
+
+El intento 2 murio por limite de sesion de la cuenta: You've hit your session limit, resets 3:20am Europe/Madrid. No escribio codigo. La rama task/T-94 existe en el remoto con un commit WIP VACIO sobre f6d1e1e34, asi que es una base limpia para el reintento.
+
+La hora de restablecimiento ya paso. Vuelvo a encolar en la misma rama. T-96 esta bloqueada por la misma causa y con el mismo motivo caducado.
+---
+
+created: 2026-09-16 06:25
+---
+needs-guidance
+## status: needs-guidance
+
+**T-94 entrega los criterios 1 y 2. El criterio 4 queda escrito pero no verificable, y eso para el intento.**
+
+### Lo cerrado y probado
+
+**Criterio 1.** El update bulk de `partner-contact` rechaza `accountId`, `isUser` e `isPrincipal`, con el mismo `ConflictException` que ya usaba para `businessPartnerId`. Antes del arreglo, 5 pruebas fallaban con `Resolved to value: []`: el payload se aceptaba. Ahora 8 de 8 en verde.
+
+`readOnly` no servía, y lo medí antes de descartarlo. Vale para `accountId`, pero `isUser` es la señal que el cliente **debe** mandar para pedir acceso al portal, e `isPrincipal` es un campo de negocio editable. Un remedio que cierra un campo y rompe dos funciones no es un remedio.
+
+**Criterio 2.** El servicio de aprovisionamiento comprueba la procedencia antes de sincronizar. Compara el cliente OAuth y la pertenencia directa de tenant. Antes, 3 pruebas fallaban porque la sincronización pasaba. Ahora 62 de 62 en verde.
+
+Un matiz que la propuesta no previó: la comparación usa el tenant **persistido** del contacto, no el efectivo. Contra el efectivo rechazaría todo re-parentado legítimo.
+
+### El bloqueo
+
+El criterio 4 vive en el decorador `TenantConstraint`, dentro de `packages/core-back`. El código está escrito y sus 974 pruebas pasan. Pero `backend` compila contra el **dist** de ese paquete, y su `moduleNameMapper` no tiene ningún mapeo a `src`. Lo verifiqué leyendo el bloque entero.
+
+El comando de prueba declarado falla así:
+
+```
+TS2353: 'tenantRelations' does not exist in type 'TenantConstraintOptions'
+```
+
+El arreglo es un comando: `pnpm --filter @aurorajs.dev/core-back build`. **El carril frontier no lo concede.** Leí `frontier.settings.json` entero: concede `cli:build` para el generador, `test`, `prettier --check`, `tsc --noEmit` y los `db:`. Ninguna forma emite. Lo intenté y el permiso lo denegó.
+
+Ninguna tarea que cambie un paquete de `packages/` y necesite que `backend` compile contra ese cambio es ejecutable hoy en este carril. Es el mismo género de defecto que el `PATH` del intento 1.
+
+### La pregunta
+
+¿Concedes en el carril frontier una regla de build para los paquetes del workspace, o prefieres que el criterio 4 se resuelva sin tocar `core-back`?
+
+**Mi hipótesis: concede la regla.** La alternativa exige una primitiva nueva dentro de `backend/src/`, duplicando un mecanismo del framework en la aplicación. Eso es una decisión arquitectónica que necesita tu consentimiento, así que tampoco la puedo tomar yo. Además la regla desbloquea toda tarea futura sobre `packages/`, no solo esta.
+
+Una forma acotada bastaría: `Bash(pnpm --filter * build)`.
+
+### Un hallazgo que conviene decidir antes del reintento
+
+Los endpoints de **escritura** de `partner-contact` también aceptan un `constraint` del cliente sin declarar relaciones. Un llamante puede pedir `relations: businessPartner` ahí y leer un partner ajeno en el retorno de la mutación. Misma fuga, otra superficie: 5 endpoints por 2 transportes. No lo toqué, para no ampliar una superficie que nadie puede compilar aquí.
+
+### Resumen de habilidades
+
+| Skill usada | Papel desempeñado |
+| --- | --- |
+| `catalyst-delegation` | Contratos de los cuatro sub-agentes |
+| `openspec-propose` | Los cuatro artefactos del cambio |
+| `openspec-apply-change` | Ejecución de las tareas 1.1 a 5.3 |
+| `business-rules-guard` | Análisis BR-BPP-001 a 005 |
+| `harness-rules-guard` | Declaración COMPLY de ocho reglas |
+| `catalyst-field-schema` | Semántica de `readOnly` y `sanitizeRecord` |
+| `catalyst-nestjs-primitives` | Extensión de `TenantConstraint` |
+| `catalyst-query-dsl` | Traducción de `relations` a Drizzle |
+| `catalyst-backend-testing` | Forma de las pruebas red→green |
+
+Rama: `task/T-94`. El código queda en el árbol para que el reintento no lo rehaga.
+Rama: task/T-94
+Log: .backlog/.dispatch/T-94/intento-3/run.log
+Se agotaron los 3 intentos de dispatch; revisa el fallo manualmente, no se reintentará solo.
+---
+
+created: 2026-09-16 06:44
+---
+Respuesta al bloqueo del intento 3. No concedo por ahora la regla de build en el carril frontier, y tampoco muevo el criterio 4 fuera de core-back: el diseno de tocar TenantConstraint es el correcto y no se toca. La tarea pasa a via supervisada. En sesion interactiva el comando pnpm --filter arroba aurorajs.dev barra core-back build si esta permitido, asi que el bloqueo desaparece sin cambiar nada del carril. Se continua sobre la misma rama task slash T-94, con el codigo del intento 3 ya commiteado. El hallazgo abierto sobre los endpoints de escritura de partner-contact no entra aqui: sera tarea propia con ref a T-94. La carencia del carril frontier queda registrada aparte para decidirla en frio.
 ---
 <!-- COMMENTS:END -->

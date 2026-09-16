@@ -186,6 +186,19 @@ attempt or the close?**
   examiner's brief); and on EITHER lane a failed attempt's whole slot tree is pushed to `task/<id>`
   and restored by the retry, so what one attempt writes there is what the next attempt's executor
   boots reading — and a failed close opens no pull request, so no PR mark would be applied.
+- **HARD, by POLICY** (`SUPERVISED_ONLY_PATHS`) — `packages/core-back/` and `packages/core-front/`.
+  Guard 1e blocks a task that declares one, and the close refuses them on both lanes. The cause is
+  unlike every other entry here: nothing in the slot executes these files, and the harness does not
+  deny the write — the DECISION is architectural. They are the framework both applications compile
+  against, so widening a decorator or a port there changes every consumer at once, and no test
+  inside the changed package can show that. By the time such a change is a marked pull request its
+  shape is already settled and the reviewer can only accept it or discard a whole attempt, which is
+  why the SOFT list below is the wrong instrument even though it looks close. Measured on T-94
+  (2026-09-16): the framework change was written, the consumer could not compile it, and a whole
+  frontier slot ended in `needs-guidance`. **Do not split a task to smuggle the framework half
+  past this** — the point is that a person decides the shape, not that the change be made in
+  smaller pieces. Queue what is genuinely application-side, and take the framework part to an
+  interactive session.
 - **SOFT** (`HUMAN_REVIEW_PATHS`) — the dispatcher's own sources (`scripts/backlog/`) and the
   generator package (`packages/cli/`). Admitted, not blocked: the task dispatches normally, and the
   close marks its pull request `harness-review` for a person to read before merging. When the close
