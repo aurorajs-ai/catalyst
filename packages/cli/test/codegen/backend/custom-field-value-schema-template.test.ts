@@ -111,12 +111,18 @@ describe('backend codegen — custom-field-value satellite Drizzle schema templa
     it('emits the typed value columns', () => {
       expect(rendered).to.contain("valueText: text('value_text')");
       expect(rendered).to.contain("valueNumber: numeric('value_number')");
-      expect(rendered).to.contain(
-        "valueDate: timestamp('value_date', { mode: 'string', withTimezone: true })",
-      );
+      expect(rendered).to.contain("valueDate: date('value_date', { mode: 'string' })");
       expect(rendered).to.contain("valueBoolean: boolean('value_boolean')");
       expect(rendered).to.contain("valueOptionId: uuid('value_option_id')");
       expect(rendered).to.contain("valueOptionIds: uuid('value_option_ids').array()");
+    });
+
+    it("imports the date builder from drizzle-orm/pg-core and does not import timestamp", () => {
+      const importMatch = rendered.match(/import\s*\{([^}]*)\}\s*from\s*'drizzle-orm\/pg-core'/);
+      expect(importMatch, 'expected a drizzle-orm/pg-core import').to.not.equal(null);
+      const importedNames = importMatch![1];
+      expect(importedNames).to.match(/\bdate\b/);
+      expect(importedNames).to.not.match(/\btimestamp\b/);
     });
 
     it('emits timestamp columns as bigint with mode: number (matches the drizzle-showcase convention)', () => {

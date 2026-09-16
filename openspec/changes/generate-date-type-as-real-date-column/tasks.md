@@ -4,14 +4,14 @@ Runner: `pnpm cli:test` from the repository root (`packages/cli` is not a pnpm w
 `pnpm --filter` does not reach it). Run `pnpm --dir packages/cli install` once per worktree before
 the first run. Scope each run to the file under test.
 
-- [ ] 1.1 Rewrite the `date` mapping assertion in `packages/cli/test/generator/domain/property-mappers.test.ts`
+- [x] 1.1 Rewrite the `date` mapping assertion in `packages/cli/test/generator/domain/property-mappers.test.ts`
       (currently at lines 220–224) to expect `date('birth_date', { mode: 'string' })`, and rename the
       test so it no longer claims Sequelize parity. Verify it FAILS against the current `config.ts`
       with an actual value of `timestamp('birth_date', { mode: 'string', withTimezone: true })`.
-- [ ] 1.2 In the same file, add an assertion that `dateTime` still maps to a timezone-bearing
+- [x] 1.2 In the same file, add an assertion that `dateTime` still maps to a timezone-bearing
       timestamp column, so the two types cannot silently re-collapse. Verify it PASSES today (it is
       the regression guard, not the red test).
-- [ ] 1.3 Rewrite the `valueDate` assertion in
+- [x] 1.3 Rewrite the `valueDate` assertion in
       `packages/cli/test/codegen/backend/custom-field-value-schema-template.test.ts` (line 115) to
       expect a `date('value_date', { mode: 'string' })` column, and add an assertion that the
       rendered satellite imports the `date` builder from `drizzle-orm/pg-core` and does NOT import
@@ -19,20 +19,20 @@ the first run. Scope each run to the file under test.
 
 ## 2. Generator — implementation (TDD, green)
 
-- [ ] 2.1 Change the `date` entry of the Drizzle column map in
+- [x] 2.1 Change the `date` entry of the Drizzle column map in
       `packages/cli/src/generator/domain/config.ts` (lines 308–311) to emit
       `date('<col>', { mode: 'string' })`. Leave the `dateTime` entry (lines 312–317) untouched.
       Verify tasks 1.1 and 1.2 now pass.
-- [ ] 2.2 Rewrite the comment above that entry so it states the present contract — `date` is a
+- [x] 2.2 Rewrite the comment above that entry so it states the present contract — `date` is a
       calendar day, `dateTime` is an instant — with no before/after narrative and no reference to the
       Sequelize incumbent. Verify by reading the diff: the comment describes only the current state.
-- [ ] 2.3 In
+- [x] 2.3 In
       `packages/cli/src/templates/codegen/backend/@app/__module_name__/infrastructure/drizzle/__bounded_context_name__-drizzle-__module_name__-custom-field-value.schema.ts.eta`,
       swap `'timestamp'` for `'date'` in the hard-coded `drizzle-orm/pg-core` import array (line 16).
       Verify task 1.3 now passes.
-- [ ] 2.4 Run the full generator suite with `pnpm cli:test` and verify no other test regressed — in
+- [x] 2.4 Run the full generator suite with `pnpm cli:test` and verify no other test regressed — in
       particular the `dateTime`, `timestamp` and column-width suites.
-- [ ] 2.5 Run `pnpm cli:build` and verify `packages/cli/dist/` is newer than `packages/cli/src/`. The
+- [x] 2.5 Run `pnpm cli:build` and verify `packages/cli/dist/` is newer than `packages/cli/src/`. The
       global `catalyst` binary runs `dist/`; without this step the regen in group 3 silently reverts
       to the old mapping.
 
