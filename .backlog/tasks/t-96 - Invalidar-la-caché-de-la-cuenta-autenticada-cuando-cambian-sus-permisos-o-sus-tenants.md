@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-15 20:11'
-updated_date: '2026-09-16 06:04'
+updated_date: '2026-09-16 06:05'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -48,10 +48,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -81,5 +81,10 @@ unnamed-failure
 Rama: task/T-96
 Log: .backlog/.dispatch/T-96/intento-1/run.log
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-16 06:05
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/230
 ---
 <!-- COMMENTS:END -->
