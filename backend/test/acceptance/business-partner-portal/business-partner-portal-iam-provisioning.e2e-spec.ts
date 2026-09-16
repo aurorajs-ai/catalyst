@@ -1044,8 +1044,8 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
     // different tenant, the clearest "not ours" shape. Seeded directly, mirroring
     // partner-contact-tenant-scoping.e2e-spec.ts's raw-SQL iam_account fixture (neither
     // iam_account.client_id nor iam_tenant_account.tenant_id carries a FK).
-    // A REAL bcrypt hash (10 rounds, matching `PasswordTypeHandler`/`crypt.ts`) — not a plain
-    // sentinel string — so step two can assert the same credential check the login path
+    // A bcrypt hash (10 rounds, matching `PasswordTypeHandler`/`crypt.ts`), so step two can
+    // assert the same credential check the login path
     // (`IamFindUserByUsernamePasswordService`) performs: `bcrypt.compareSync(plaintext, stored)`.
     const VICTIM_ORIGINAL_PASSWORD = `Victim-Original-Passw0rd!-${RUN_SUFFIX}`;
     const VICTIM_PASSWORD_HASH = bcrypt.hashSync(VICTIM_ORIGINAL_PASSWORD, 10);
