@@ -33,38 +33,15 @@
   const FORM_GRID_CLASS = 'grid grid-cols-1 md:grid-cols-12 gap-x-4 gap-y-5';
   const NO_GROUP = '__no_group__';
 
+  // SINGLE source of truth for "this property emits markup inside the form"
+  // (harden-frontend-form-field-emission-parity) — the form component
+  // templates' `renderedFields`/`relationalFields` MUST consume the SAME
+  // `it.filters.isFormFieldRenderable`, or the two drift again: a property
+  // this gate drops (e.g. a one-to-many relationship with no widget, or one
+  // matching no `dispatchField` branch below) would still count as
+  // "rendered" for the component's import gates.
   function isRenderableField(field) {
-    if (!it.predicates.isAllowProperty(it.schema.moduleName, field)) return false;
-    // Drop primary-key and FK ids ONLY when they have no widget. Ids with
-    // a widget pass through to the relational dispatch.
-    if (field.type === it.propertyType.ID && !field.widget) return false;
-    // SPEC-15: grid-elements-manager properties are NOT form fields. They
-    // render as a section in the parent's detail shell (outside the form),
-    // emitted by the detail-component template. Skip silently here.
-    if (field.widget?.type === it.widgetType.GRID_ELEMENTS_MANAGER) return false;
-    // grid-select-multiple-elements widgets are NOT form fields. Like
-    // grid-elements-manager, they render as a section in the parent's
-    // detail shell (outside the form) — emitted by the detail-component
-    // template. The widget is skipped in ALL modes:
-    //   - view mode: detail shell emits the section
-    //   - dialog mode: front.handler.ts emits a warning + skip (no detail
-    //     shell exists for dialog-mode aggregates anyway)
-    if (field.widget?.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS) {
-      return false;
-    }
-    // An array whose arrayOptions.type is not enum, and which carries no
-    // relational/color widget, matches no dispatchField branch: it renders
-    // nothing. If left in, it still consumes a grid slot in the SPEC-14 span
-    // accounting (array default span is 12), corrupting auto-expand for the
-    // real fields around it. Drop it from the form entirely.
-    if (
-      field.type === 'array' &&
-      field.arrayOptions?.type !== 'enum' &&
-      !field.widget?.type
-    ) {
-      return false;
-    }
-    return true;
+    return it.filters.isFormFieldRenderable(it.schema.moduleName, field);
   }
 
   function groupFieldsByGroup(fields) {
