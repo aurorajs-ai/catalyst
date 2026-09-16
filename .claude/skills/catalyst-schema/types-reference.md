@@ -14,7 +14,7 @@
 | Small numbers       | `smallint`      | -                              | 0-255 range                                   |
 | Money/decimals      | `decimal`       | `decimals: [precision, scale]` | Never use float for money                     |
 | Approximate         | `float`         | -                              | Scientific only                               |
-| Date + time (ISO)   | `dateTime`      | -                              | An instant in a timezone-bearing Postgres `timestamp` column, as an ISO string (e.g. `expiresAt`) |
+| Date + time (ISO)   | `dateTime`      | -                              | An instant in a Postgres `timestamp` column (timezone-bearing unless `applyTimezone: false`), as an ISO string (e.g. `expiresAt`) |
 | Date only           | `date`          | -                              | A calendar day in a Postgres `date` column — no time, no timezone (birthdays, deadlines) |
 | Epoch (numeric)     | `timestamp`     | -                              | Numeric Unix epoch (`number`); rarely needed  |
 | True/false          | `boolean`       | -                              | Use is*/has*/can\* prefix                     |

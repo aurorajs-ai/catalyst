@@ -114,11 +114,9 @@ billing-period  fila borrada --> el periodo queda libre
   diseño (`design.md`, acoplamiento aceptado): si alguna vez se admitieran dos ejecuciones
   concurrentes sobre un periodo, esta consulta desfacturaría en silencio los cargos de la otra. El
   remedio, llegado el caso, es llevar los ids de los cargos en la línea de factura.
-- **[ASUNCIÓN]**: el límite superior de la ventana es inclusivo con precisión de milisegundo
-  (`...T23:59:59.999Z`), mientras que la columna `timestamptz` guarda microsegundos (`design.md`,
-  follow-ups diferidos). Un cargo sellado a `23:59:59.9997` del último día quedaría fuera. Hoy no lo
-  produce ninguna fuente de datos de este proyecto; el arreglo correcto es una ventana semiabierta
-  `[inicio, inicio del periodo siguiente)`.
+- **[ASUNCIÓN]**: la ventana se expresa con límites de instante (`...T00:00:00.000Z` y
+  `...T23:59:59.999Z`). `chargedAt` es una columna `date`: Postgres reduce cada límite a su día, así
+  que la ventana cubre el periodo completo, del primer al último día, ambos incluidos.
 
 ### Implementa
 
