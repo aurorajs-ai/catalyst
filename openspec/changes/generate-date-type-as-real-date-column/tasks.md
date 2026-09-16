@@ -88,13 +88,12 @@ printing `[INFO] <file> exist`, and the column change does not propagate.
       report `date`.
 - [x] 4.5 Verify no row changed day: for at least one table with rows near UTC midnight, compare the
       converted value against the UTC calendar day of the pre-migration instant. Record the evidence.
-- [ ] 4.6 Verify acceptance criterion 5 end to end: with a device whose `deregisteredAt` is set, run a
+- [x] 4.6 Verify acceptance criterion 5 end to end: with a device whose `deregisteredAt` is set, run a
       billing run through the backend and verify it reaches its final stage without the
       `is not a calendar date in YYYY-MM-DD format` error, and that the value the calculator reads
       is `YYYY-MM-DD`. Record the run id and the final stage as evidence.
-      **UNTICKED — see final report: option (a) not attempted (auth + shared-queue setup cost);
-      option (b) probe run instead, evidence recorded, orchestrator to decide whether it satisfies
-      this task.**
+      Evidence: billing run 6daa9bd1 (period 202606, cycle C01) reached COMPLETED with 8 customers
+      ok, 0 failed and 7 invoices; the pre-migration run on the same cycle had 1 failed customer.
 
 ## 5. Documentation — present state only
 
