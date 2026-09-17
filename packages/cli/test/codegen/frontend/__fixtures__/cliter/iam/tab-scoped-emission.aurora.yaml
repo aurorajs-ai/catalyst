@@ -1,0 +1,135 @@
+boundedContextName: iam
+moduleName: tab-scoped-emission
+moduleNames: tab-scoped-emissions
+aggregateName: IamTabScopedEmission
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+# Exercises the tab-scoped emission predicate (getEmittedFormFields /
+# getEmittedFormFieldsForTab in property-filters.ts) against three defects
+# that bypassed isFormFieldRenderable:
+#   - metadata (jsonb, no widget) has no dispatchField branch, yet its
+#     widget.tab must never surface in a tab's fieldNames;
+#   - permissions (grid-select-multiple-elements) is excluded by
+#     isFormFieldRenderable, yet its widget.tab must never surface in a
+#     tab's fieldNames either — the embed template's old chain omitted
+#     this specific filter;
+#   - isActive and categoryOptions have no widget.tab at all, so the tabbed
+#     form-body.eta never emits a control for either one, yet neither must
+#     open an import gate (HlmSwitchImports for isActive, the search-select
+#     directive + its Option[] input for categoryOptions) that no tab-owned
+#     field opens.
+#
+# It also covers the two consumers that live OUTSIDE the tabbed body and are
+# therefore NOT tab-scoped:
+#   - supervisorId (many-to-one, select widget, no widget.tab) — the detail
+#     shell's view-frame-tabbed.eta must only bind a <rel>Options input the
+#     form component actually declares. managerId stays FIRST so the embed
+#     template takes it as its parent FK and supervisorId survives there;
+#   - scheduledAt (dateTime, no widget.tab) — the model initializer is built
+#     from formGroupFields, which has no tab dimension, so it still emits
+#     toWireDateTime(init?.scheduledAt) and the import must follow the model.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: managerId
+    type: id
+    nullable: false
+    description: Tab-owned many-to-one — the witness that the shell/form <rel>Options pairing is exercised for real.
+    relationship:
+      type: many-to-one
+      aggregateName: IamPermission
+      modulePath: iam/permission
+      field: manager
+      avoidConstraint: false
+    widget:
+      type: select
+      tab: general
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+    widget:
+      tab: general
+  - name: description
+    type: text
+    nullable: true
+    widget:
+      tab: details
+  - name: metadata
+    type: jsonb
+    nullable: true
+    description: No dispatchField branch; must never surface in a tab's fieldNames.
+    widget:
+      tab: details
+  - name: permissions
+    type: relationship
+    nullable: true
+    widget:
+      type: grid-select-multiple-elements
+      tab: general
+    relationship:
+      type: many-to-many
+      singularName: permission
+      aggregateName: IamPermission
+      modulePath: iam/permission
+      avoidConstraint: false
+      pivot:
+        boundedContextName: iam
+        moduleName: permission-tab-scoped-emission
+        moduleNames: permissions-tab-scoped-emission
+        aggregateName: IamPermissionTabScopedEmission
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: permissionId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamPermission
+              modulePath: iam/permission
+              field: permission
+              avoidConstraint: true
+          - name: tabScopedEmissionId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamTabScopedEmission
+              modulePath: iam/tab-scoped-emission
+              field: tabScopedEmission
+              avoidConstraint: true
+  - name: isActive
+    type: boolean
+    nullable: false
+  - name: categoryOptions
+    type: array
+    nullable: true
+    description: Scalar array, no relationship, no widget.tab — must not open the search-select import gate in the tabbed flow.
+    arrayOptions:
+      type: varchar
+    widget:
+      type: search-select
+  - name: scheduledAt
+    type: dateTime
+    nullable: true
+    description: No widget.tab — the tabbed body renders no control, yet the model initializer still wraps the value in toWireDateTime.
+  - name: supervisorId
+    type: id
+    nullable: true
+    description: Second many-to-one (the embed drops managerId as its parent FK) with a relational widget and no widget.tab — the shell must not bind an input the form never declares.
+    relationship:
+      type: many-to-one
+      aggregateName: IamPermission
+      modulePath: iam/permission
+      field: supervisor
+      avoidConstraint: false
+    widget:
+      type: select

@@ -50,7 +50,6 @@
   // ================================================================
   // Detect which field types are present (for conditional imports).
   // ================================================================
-  const formFields = it.filters.getFormDetailFieldsProperties(embedAggregateProperties);
   const formGroupFields = it.filters.getFormGroupFieldsProperties(embedAggregateProperties);
 
   // SPEC-12: tabs are only honored in view mode. Dialog mode emits a codegen
@@ -62,12 +61,13 @@
   const tabIds = useFormTabs ? it.filters.getTabsFromProperties(embedAggregateProperties) : [];
 
   // Per-tab metadata used to emit signals, computeds, and findFirstTabWithErrors.
+  // getEmittedFormFieldsForTab consults the SAME predicate form-body.eta
+  // dispatches through (isFormFieldRenderable), so a field with no dispatch
+  // branch (e.g. a bare jsonb) or one excluded upstream (GRID_SELECT_MULTIPLE_ELEMENTS)
+  // never feeds a tab's HasErrors computed.
   const tabMeta = tabIds.map(id => {
     const fieldNames = it.filters
-      .getFormDetailFieldsPropertiesForTab(embedAggregateProperties, id)
-      .filter(p => it.predicates.isAllowProperty(it.schema.moduleName, p))
-      .filter(p => !(p.type === it.propertyType.ID && !p.widget))
-      .filter(p => p.widget?.type !== it.widgetType.GRID_ELEMENTS_MANAGER)
+      .getEmittedFormFieldsForTab(it.schema.moduleName, embedAggregateProperties, id)
       .map(p => it.fmt.toCamelCase(it.mappers.getPropertyName(p)));
     return {
       id,
@@ -102,9 +102,15 @@
 
   // Properties that ACTUALLY emit markup in form-body.eta's dispatch — the
   // SAME predicate the body itself consults (it.filters.isFormFieldRenderable),
-  // so this import gate and the body can never drift again.
-  const emittedFormFields = formFields.filter(p =>
-    it.filters.isFormFieldRenderable(it.schema.moduleName, p)
+  // so this import gate and the body can never drift again. In the tabbed
+  // flow the body only ever draws fields grouped per tab, so a renderable
+  // field with no widget.tab (or one outside the aggregate's declared tabs)
+  // is excluded too — it would otherwise open import gates for a control
+  // that never renders.
+  const emittedFormFields = it.filters.getEmittedFormFields(
+    it.schema.moduleName,
+    embedAggregateProperties,
+    useFormTabs,
   );
 
   // Properties that render via a basic-type partial (fields directory) —
@@ -148,7 +154,12 @@
   // These need an Option[] input declared (the partial already binds [options]="propCamel()").
   // Scoped to SEARCH_SELECT_TYPES only: select/multiple-select/grid-select-element partials
   // compute relSingular+Options unconditionally and do NOT support the no-relationship path.
-  const scalarArrayRelFields = formFields.filter(p =>
+  // Based on emittedFormFields (not the wider visible set): hasSearchSelectField and its
+  // three siblings below OR-in scalarArrayRelFields, so it IS an import gate and must honor
+  // the same tab-scoped emission set. A search-select-family widget already passes
+  // isFormFieldRenderable (the widget branch is checked before the array type branch), so in a
+  // non-tabbed form both sets hold the same properties.
+  const scalarArrayRelFields = emittedFormFields.filter(p =>
     p.type === it.propertyType.ARRAY &&
     !p.relationship &&
     SEARCH_SELECT_TYPES.has(p.widget?.type)
@@ -191,6 +202,26 @@
   // never through <hlm-input> — excluded here to mirror the standalone form template
   // (__module_name__-form.component.ts.eta), which never included it either.
   const hasInputField = renderedFields.some(p => ['varchar', 'char', 'int', 'smallint', 'bigint', 'decimal', 'float', 'timestamp'].includes(p.type));
+
+  // Build the emitted controls once so the signal model type, its defaults,
+  // the form() schema and the @aurora imports the class body needs all stay
+  // in lockstep. The embed never carries m2m controls
+  // (allowManyToManyRelationShip: false). Computed here, ahead of the import
+  // gates, because the model has NO tab dimension: it is derived from
+  // formGroupFields, not from the tab-scoped emittedFormFields the template
+  // body renders.
+  const emittedFields = formGroupFields
+    .filter((property) => it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false }))
+    .map((property) => {
+      const name = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
+      return {
+        property,
+        name,
+        valueType: it.pickModel.getControlValueType(property),
+        default: it.pickModel.getPickModelDefault(property),
+        validators: it.validators.getSignalFormValidators(property, 'path.' + name),
+      };
+    });
 
   // ================================================================
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
@@ -241,8 +272,12 @@
      text reaches the browser unchanged: a dateTime reads back as
      "2026-08-30 22:00:00+00", which toWireDateTime turns into UTC ISO for the
      form model. A date arrives as a bare YYYY-MM-DD and needs no normalizer at
-     all: do not reintroduce one "for symmetry". */
-  if (hasDateTimeField) auroraImports.push('toWireDateTime');
+     all: do not reintroduce one "for symmetry".
+     The gate keys on emittedFields (the MODEL) and not on hasDateTimeField
+     (the rendered body): the model initializer wraps EVERY dateTime control
+     it carries, including one the tabbed body skips for lack of a widget.tab
+     or one hidden by widget.isDetailHidden. */
+  if (emittedFields.some((f) => f.property.type === it.propertyType.DATE_TIME)) auroraImports.push('toWireDateTime');
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
   if (hasScalarArrayRelFields && !auroraImports.includes('Option')) auroraImports.push('Option');
 
@@ -391,21 +426,6 @@ export class <%= modPascal %>FormEmbedComponent {
 <% } -%>
 <% } -%>
 <%_
-  // Build the emitted controls once so the signal model type, its defaults, and
-  // the form() schema stay in lockstep. The embed never carries m2m controls
-  // (allowManyToManyRelationShip: false).
-  const emittedFields = formGroupFields
-    .filter((property) => it.predicates.isAllowProperty(it.schema.moduleName, property, { allowManyToManyRelationShip: false }))
-    .map((property) => {
-      const name = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
-      return {
-        property,
-        name,
-        valueType: it.pickModel.getControlValueType(property),
-        default: it.pickModel.getPickModelDefault(property),
-        validators: it.validators.getSignalFormValidators(property, 'path.' + name),
-      };
-    });
   const hasAnyValidator = emittedFields.some((f) => f.validators.length > 0);
 
   // createOnly (add-create-only-property-semantics): stays in the model in
