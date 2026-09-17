@@ -4,7 +4,7 @@ title: Retirar los normalizadores de fecha del frontend
 status: In Progress
 assignee: []
 created_date: '2026-09-17 08:42'
-updated_date: '2026-09-17 08:46'
+updated_date: '2026-09-17 10:21'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -53,3 +53,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-17 10:21
+---
+Dependencia de conocimiento con T-111, no declarable porque el alcance de esta tarea ya está congelado. El criterio 1 pide decidir qué fuente produce un dato con forma distinta a la del contrato y por qué camino entra. T-111 inventaría justo esas escrituras que esquivan ApplySchema. Conviene tener su inventario antes de concluir que la defensa sobra. Además T-106, T-109, T-108 y T-107 dependen ahora de esta tarea porque tocan las mismas dos plantillas de formulario y el mismo árbol generado.
+---
+<!-- COMMENTS:END -->

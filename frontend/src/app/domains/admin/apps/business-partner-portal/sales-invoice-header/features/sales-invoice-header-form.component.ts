@@ -4,7 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, minLength, required, submit } from '@angular/forms/signals';
-import { DatePicker, toWireDate, ValidationMessagePipe } from '@aurora';
+import { DatePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -405,8 +405,8 @@ export class SalesInvoiceHeaderFormComponent {
       externalId: init?.externalId ?? '',
       externalSystemCode: init?.externalSystemCode ?? '',
       businessPartnerId: init?.businessPartnerId ?? null,
-      invoiceDate: toWireDate(init?.invoiceDate),
-      dueDate: toWireDate(init?.dueDate),
+      invoiceDate: init?.invoiceDate ?? null,
+      dueDate: init?.dueDate ?? null,
       status: init?.status ?? null,
       subtotal: init?.subtotal ?? null,
       taxAmount: init?.taxAmount ?? null,

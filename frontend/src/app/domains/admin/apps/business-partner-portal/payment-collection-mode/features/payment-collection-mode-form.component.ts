@@ -4,7 +4,15 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, minLength, required, submit } from '@angular/forms/signals';
-import { DatePicker, DateTimePicker, itemLabelOf, SearchSelect, ToOptionsPipe, toWireDate, toWireDateTime, ValidationMessagePipe } from '@aurora';
+import {
+  DatePicker,
+  DateTimePicker,
+  itemLabelOf,
+  SearchSelect,
+  ToOptionsPipe,
+  toWireDateTime,
+  ValidationMessagePipe,
+} from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -342,7 +350,7 @@ export class PaymentCollectionModeFormComponent {
       iban: init?.iban ?? '',
       swiftCode: init?.swiftCode ?? '',
       currencyCode: init?.currencyCode ?? '',
-      expirationDate: toWireDate(init?.expirationDate),
+      expirationDate: init?.expirationDate ?? null,
       isPrimary: init?.isPrimary ?? false,
       isActive: init?.isActive ?? false,
       notes: init?.notes ?? '',

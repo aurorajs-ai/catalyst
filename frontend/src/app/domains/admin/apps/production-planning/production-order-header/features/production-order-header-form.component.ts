@@ -8,7 +8,6 @@ import {
   DatePicker,
   DateTimePicker,
   itemLabelOf,
-  toWireDate,
   toWireDateTime,
   ValidationMessagePipe,
 } from '@aurora';
@@ -244,8 +243,8 @@ export class ProductionOrderHeaderFormComponent {
       id: init?.id ?? null,
       productionCenterId: init?.productionCenterId ?? null,
       productId: init?.productId ?? null,
-      estimatedStartDate: toWireDate(init?.estimatedStartDate),
-      estimatedEndDate: toWireDate(init?.estimatedEndDate),
+      estimatedStartDate: init?.estimatedStartDate ?? null,
+      estimatedEndDate: init?.estimatedEndDate ?? null,
       startDate: toWireDateTime(init?.startDate),
       endDate: toWireDateTime(init?.endDate),
       totalEstimatedWeight: init?.totalEstimatedWeight ?? null,

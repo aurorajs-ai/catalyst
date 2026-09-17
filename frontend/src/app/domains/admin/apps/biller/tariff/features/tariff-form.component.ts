@@ -4,7 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { DatePicker, toWireDate, ValidationMessagePipe } from '@aurora';
+import { DatePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -229,8 +229,8 @@ export class TariffFormComponent {
       name: init?.name ?? '',
       feeAmount: init?.feeAmount ?? null,
       feeMode: init?.feeMode ?? null,
-      validFrom: toWireDate(init?.validFrom),
-      validTo: toWireDate(init?.validTo),
+      validFrom: init?.validFrom ?? null,
+      validTo: init?.validTo ?? null,
       // Regen proposes `?? false` here: getPickModelDefault hardcodes 'false' for every
       // boolean and never reads property.defaultValue (packages/cli property-pick-model.ts,
       // case 'boolean'). The schema declares defaultValue: true, so that hunk is rejected —

@@ -4,13 +4,16 @@ title: Unificar tabMeta con el predicado de emisión y honrar la dimensión de p
 status: To Do
 assignee: []
 created_date: '2026-09-16 10:38'
+updated_date: '2026-09-17 10:21'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
   - 'path:direct'
   - 'bc:cli'
 milestone: m-11
-dependencies: []
+dependencies:
+  - T-106
+  - T-109
 references:
   - T-102
 priority: low

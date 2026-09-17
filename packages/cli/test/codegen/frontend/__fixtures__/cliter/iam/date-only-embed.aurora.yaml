@@ -1,0 +1,32 @@
+boundedContextName: iam
+moduleName: date-only-embed
+moduleNames: date-only-embed
+aggregateName: IamDateOnlyEmbed
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+  embedSupport: true
+  detailMode: view
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: permissionId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: IamPermission
+      avoidConstraint: false
+      field: permission
+      modulePath: iam/permission
+  - name: startDate
+    type: date
+    nullable: true
