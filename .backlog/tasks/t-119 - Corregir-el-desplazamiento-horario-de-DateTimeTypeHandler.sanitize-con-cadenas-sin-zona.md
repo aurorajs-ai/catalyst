@@ -78,13 +78,13 @@ PR: https://github.com/avvale/aurora-catalyst/pull/253
 
 ## Registro de ejecución
 
-- **Modo:** supervisada — desconocido
-- **Resultado del intento 1:** desconocido
-- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Modo:** supervisada — sesión interactiva, worktree `task/T-119`
+- **Resultado del intento 1:** mergeado
+- **Rondas de corrección:** 2 — revisor: un juez ciego (`judgment-day`) más `/code-review medium`
 - **Arreglos posteriores al merge:** ninguno conocido al cierre
-- **Intervenciones humanas:** desconocido — tipo: desconocido
-- **Fallos de entorno:** desconocido
-- **Tiempo de ciclo:** desconocido
+- **Intervenciones humanas:** 2 — tipo: decisión (rechazar la cadena sin zona en vez de leerla como UTC; aceptar una invariante sin fijación de zona para el AC#2)
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** ~75 min, de `In Progress` al merge
 - **Fuente:** PR #253
 <!-- SECTION:NOTES:END -->
 
