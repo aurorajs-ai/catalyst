@@ -20,6 +20,9 @@
  *   date-like properties plus a many-to-one relationship, because
  *   `__module_name__-form-embed.component.ts.eta` requires a parent FK to
  *   inject programmatically (SPEC-15) and `date-columns` carries none.
+ * - `__fixtures__/cliter/iam/date-only.aurora.yaml` (a `date` property and no
+ *   `dateTime`) to pin the import gate: the picker is imported, the normalizer
+ *   is not.
  * - `iam/tag` (no date-like property at all) for the negative-import case.
  */
 
@@ -86,7 +89,7 @@ describe('frontend codegen — date wire normalization in the form model', () =>
   describe('__module_name__-form.component.ts.eta', () => {
     it('seeds a `date` field directly, with no wrapper', () => {
       expect(renderForm('iam', 'date-columns')).to.include(
-        'startDate: init?.startDate ??',
+        'startDate: init?.startDate ?? null,',
       );
     });
 
@@ -103,7 +106,7 @@ describe('frontend codegen — date wire normalization in the form model', () =>
     it('leaves a `timestamp` field seeded raw — its value is an epoch number', () => {
       const out = renderForm('iam', 'date-columns');
 
-      expect(out).to.include('epochMillis: init?.epochMillis ??');
+      expect(out).to.include('epochMillis: init?.epochMillis ?? null,');
       expect(out).to.not.include('toWireDateTime(init?.epochMillis');
     });
 
@@ -120,12 +123,19 @@ describe('frontend codegen — date wire normalization in the form model', () =>
       expect(out).to.not.include('toWireDate');
       expect(out).to.not.include('toWireDateTime');
     });
+
+    it('imports the date picker but no normalizer when `date` is the only date-like type', () => {
+      const out = renderForm('iam', 'date-only');
+
+      expect(out).to.match(/import\s*\{[^}]*\bDatePicker\b[^}]*\}\s*from\s*'@aurora'/s);
+      expect(out).to.not.include('toWireDateTime');
+    });
   });
 
   describe('__module_name__-form-embed.component.ts.eta', () => {
     it('seeds a `date` field directly, with no wrapper', () => {
       expect(renderFormEmbed('iam', 'date-columns-embed')).to.include(
-        'startDate: init?.startDate ??',
+        'startDate: init?.startDate ?? null,',
       );
     });
 
@@ -142,7 +152,7 @@ describe('frontend codegen — date wire normalization in the form model', () =>
     it('leaves a `timestamp` field seeded raw — its value is an epoch number', () => {
       const out = renderFormEmbed('iam', 'date-columns-embed');
 
-      expect(out).to.include('epochMillis: init?.epochMillis ??');
+      expect(out).to.include('epochMillis: init?.epochMillis ?? null,');
       expect(out).to.not.include('toWireDateTime(init?.epochMillis');
     });
 
