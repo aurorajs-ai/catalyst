@@ -44,7 +44,7 @@ Use this skill when:
 ### The YAML declares; the framework never infers
 
 Every flag is a decision of the developer for THAT entity only — see the golden rule in the root
-`CLAUDE.md` (Philosophy). When analyzing a schema, never propose a flag because a related entity
+`CLAUDE.md` (Golden rules). When analyzing a schema, never propose a flag because a related entity
 has it (`hasTenant: true` on a parent says nothing about its children). Point out an apparent
 inconsistency and leave the decision to the developer.
 
