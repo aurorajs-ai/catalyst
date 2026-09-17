@@ -4,7 +4,7 @@ title: Importar el campo password en la plantilla embed del formulario
 status: In Progress
 assignee: []
 created_date: '2026-09-16 10:37'
-updated_date: '2026-09-17 17:14'
+updated_date: '2026-09-17 17:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -57,4 +57,6 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 TDD aplicado. Nuevo test packages/cli/test/codegen/frontend/password-field-embed-widget.test.ts, con fixture credential-embed.aurora.yaml de nombre iam. Paso rojo confirmado: 3 fallos antes del arreglo, sobre AC1 y AC2. Arreglo en el eta de la plantilla embed, __module_name__-form-embed.component.ts.eta: se anade hasPasswordField, se empujan AuroraPasswordInput y HlmPasswordStrength en auroraImports y en componentImports, se anade el miembro passwordRules, y se retira password de la lista de hasInputField para igualar la plantilla normal, ya que ese campo nunca usa hlmInput. Paso verde confirmado: 5 tests pasando con pnpm cli:test menos grep T-106. AC4: la plantilla normal queda intacta, verificado con un assert propio y con la suite completa. Suite completa pnpm cli:test: 2912 tests en verde, pnpm lint sin errores nuevos, solo los avisos preexistentes.
+
+Puerta de calidad Medium via directa: judgment-day con un solo juez ciego, cero hallazgos, las cuatro conformidades presentes con evidencia archivo y linea. code-review medium: sin hallazgos, diff minimo espejo de la plantilla normal. Sin superficie de seguridad tocada, no aplica security-review. Ficheros: eta de form-embed, test nuevo password-field-embed-widget.test.ts, fixture credential-embed.aurora.yaml.
 <!-- SECTION:NOTES:END -->
