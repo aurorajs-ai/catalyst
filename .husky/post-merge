@@ -1,0 +1,15 @@
+#!/usr/bin/env sh
+
+# A pull or merge brings new sources but runs no install, so the core packages'
+# own `prepare` never fires. Rebuild the ones whose sources just changed — see
+# scripts/rebuild-core-packages.sh for why the gap exists at all.
+#
+# `ORIG_HEAD` is the pre-merge tip, set by merge itself. `HEAD@{1}` is the
+# fallback for the shapes that do not set it.
+# `.husky/**` is copied verbatim into the CLI scaffold, but the scaffold has no
+# `packages/` tree — there the core packages come from npm, so this script does
+# not ship and there is nothing to rebuild. Without this line every `git pull`
+# in a generated project would print `husky - <hook> script failed (code 127)`.
+[ -f scripts/rebuild-core-packages.sh ] || exit 0
+
+sh scripts/rebuild-core-packages.sh "$(git rev-parse ORIG_HEAD 2>/dev/null || git rev-parse 'HEAD@{1}' 2>/dev/null)" "$(git rev-parse HEAD)"

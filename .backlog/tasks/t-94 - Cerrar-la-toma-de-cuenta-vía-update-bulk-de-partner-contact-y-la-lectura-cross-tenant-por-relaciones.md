@@ -1,12 +1,10 @@
 ---
 id: T-94
-title: >-
-  Cerrar la toma de cuenta vía update bulk de partner-contact y la lectura
-  cross-tenant por relaciones
-status: In Progress
+title: Cerrar la toma de cuenta vía update bulk de partner-contact
+status: Done
 assignee: []
 created_date: '2026-09-15 18:30'
-updated_date: '2026-09-16 06:44'
+updated_date: '2026-09-16 20:46'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -24,53 +22,44 @@ ordinal: 2000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: dos vulnerabilidades anteriores a T-82 siguen abiertas en la superficie de partner-contact. T-82 cerró una parte de la primera, pero la cadena de toma de cuenta sigue viva y la lectura cross-tenant por relaciones no está tocada.
+Problema: la cadena de toma de cuenta IAM a través de partner-contact sigue abierta después de T-82.
 
-1. CRÍTICO — toma de control de cualquier cuenta IAM. El update bulk de partner-contact escribe el payload directamente en el repositorio sin pasar por el servicio de aprovisionamiento. El field schema de partner-contact no marca readOnly en ningún campo, así que accountId, isUser e isPrincipal son escribibles por el cliente en esa vía. Un llamante con businessPartnerPortal.partnerContact.update puede, en dos pasos, apuntar un contacto de su propio tenant a la cuenta de otra persona, administrador incluido, y después, con un update individual que traiga password, resetear la contraseña de esa cuenta. La guarda F1 de la rama true a true del servicio fuerza payload.accountId igual a previousContact.accountId, así que protege contra la manipulación del payload, pero NO contra un accountId ya envenenado en la base de datos. syncAccount del adaptador no comprueba la procedencia de la cuenta que recibe.
+CRÍTICO — toma de control de cualquier cuenta IAM. El update bulk de partner-contact escribe el payload directamente en el repositorio sin pasar por el servicio de aprovisionamiento. El field schema de partner-contact no marca readOnly en ningún campo, así que accountId, isUser e isPrincipal son escribibles por el cliente en esa vía. Un llamante con businessPartnerPortal.partnerContact.update puede, en dos pasos, apuntar un contacto de su propio tenant a la cuenta de otra persona, administrador incluido, y después, con un update individual que traiga password, resetear la contraseña de esa cuenta. La guarda F1 de la rama true a true del servicio fuerza payload.accountId igual a previousContact.accountId, así que protege contra la manipulación del payload, pero NO contra un accountId ya envenenado en la base de datos. syncAccount del adaptador no comprueba la procedencia de la cuenta que recibe.
 
-2. ALTO — lectura cross-tenant de contactos. business-partner sigue con hasTenant false y sus cuatro lecturas aceptan query y constraint del cliente. Pidiendo relations contacts se obtienen los contactos de todos los tenants, con email, teléfono y accountId. El decorador TenantConstraint solo escribe en el where de la tabla RAÍZ: no toca el bloque relations ni el with de Drizzle en ningún camino de código. Por tanto el aislamiento que T-82 activó en partner-contact no cubre la travesía por relaciones.
+Fuera de alcance, por decisión funcional del 2026-09-16: la lectura de contactos a través de relations desde los endpoints estándar de business-partner. business-partner es un catálogo común a toda la holding, con hasTenant false por diseño; el portal de proveedores solo usa los endpoints con sufijo -tenant. Detalle en las notas.
 
 Evidencia, medida en main después de mergear T-82 (PR #223, merge 32bbbb9aa, 2026-09-16 01:33):
 - business-partner-portal-update-partner-contacts.handler.ts llama a updateService.main sin aprovisionamiento; solo rechaza businessPartnerId.
 - El field schema de partner-contact tiene cero apariciones de readOnly.
-- business-partner-portal-iam-provisioning.service.ts llama a accountProvisioner.syncAccount sin comprobar procedencia. El patrón que falta ya existe en el método privado deprovisionContactAccount, que carga la cuenta y compara clientId antes de desaprovisionar. Esa asimetría es el hueco.
-- cliter/business-partner-portal/business-partner.aurora.yaml declara hasTenant false, y ningún resolver de lectura de business-partner lleva TenantConstraint.
+- business-partner-portal-iam-provisioning.service.ts llama a accountProvisioner.syncAccount sin comprobar procedencia. El patrón que falta ya existe en el método privado deprovisionContactAccount, que carga la cuenta y compara clientId antes de desaprovisionar.
 
-Lo que T-82 YA cerró, y que esta tarea no repite: el update bulk rechaza businessPartnerId con ConflictException; assertPartnerTenantInCallerScope existe y se usa en tres puntos del servicio de aprovisionamiento; los cuatro resolvers de lectura de partner-contact llevan TenantConstraint.
+Lo que T-82 YA cerró, y que esta tarea no repite: el update bulk rechaza businessPartnerId con ConflictException; assertPartnerTenantInCallerScope existe y se usa en tres puntos del servicio de aprovisionamiento.
 
-Punto de diseño abierto: marcar readOnly esos campos cerraría también la escritura legítima del propio servicio de aprovisionamiento si esa escritura pasa por ApplySchema. Mide por dónde escribe el servicio antes de elegir readOnly como remedio. Aviso sobre readOnly: sanitizeRecord de core-back lo aplica vía ApplySchema y RECHAZA la petición con BadRequest; no descarta el campo en silencio.
-
-Sin precedente para el criterio 4: ningún módulo generado corre hoy con una lectura de relaciones acotada por tenant, así que no hay mecanismo que copiar en el repo.
-
-Hecho cuando: ninguna de las dos vías funciona, y un test reproduce cada una y demuestra que falla.
+Hecho cuando: la cadena de toma de cuenta no funciona, y un test la reproduce y demuestra que falla.
 
 Test command: pnpm --filter aurora-back test
 
 Files to touch:
-- cliter/business-partner-portal/partner-contact.aurora.yaml
-- cliter/business-partner-portal/business-partner.aurora.yaml
 - backend/src/@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.handler.ts
 - backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts
-- backend/src/@bridges/iam/account/adapters/iam-account-provisioner.adapter.ts
-- backend/src/@api/business-partner-portal/business-partner/
-- backend/src/@app/business-partner-portal/business-partner/
+- backend/src/i18n/
+- backend/test/acceptance/business-partner-portal/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 El update bulk de partner-contact no puede escribir accountId, isUser ni isPrincipal: o esos campos no son escribibles por el cliente, o la operación bulk se rechaza cuando los trae
 - [x] #2 syncAccount del aprovisionador de cuentas verifica la procedencia antes de sincronizar: la cuenta pertenece al cliente OAuth del portal y al tenant del contacto
-- [ ] #3 Un test reproduce la cadena de toma de cuenta completa, accountId ajeno por bulk y después update individual con password, y demuestra que la contraseña de la cuenta víctima no cambia
-- [ ] #4 Una lectura de business-partner con relations contacts no devuelve contactos de un tenant fuera del alcance del llamante, y un test lo demuestra
-- [ ] #5 La revisión de seguridad en contexto fresco no deja hallazgos confirmados sobre esta superficie
+- [x] #3 Un test reproduce la cadena de toma de cuenta completa, accountId ajeno por bulk y después update individual con password, y demuestra que la contraseña de la cuenta víctima no cambia
+- [x] #4 La revisión de seguridad en contexto fresco no deja hallazgos confirmados sobre esta superficie
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -155,6 +144,45 @@ En backend, sin compilar. Los ocho ficheros de transporte de las cuatro lecturas
 HALLAZGO ABIERTO, para decidir antes del reintento. Los endpoints de ESCRITURA de partner-contact tambien aceptan un constraint del cliente y ninguno declara relaciones, asi que un llamante puede pedir relations businessPartner ahi y leer un partner ajeno en el valor de retorno de la mutacion. Misma forma de fuga, superficie distinta, cinco endpoints por dos transportes. No lo he tocado, para no ampliar mas una superficie que nadie puede compilar en este carril.
 
 Criterios 3, 4 y 5 sin tildar. El 3 y el 4 necesitan pruebas de aceptacion que arrancan la aplicacion entera, asi que caen por el mismo error de compilacion. El 5, la revision de seguridad, no se ejecuta sobre un arbol que no compila.
+
+SESIÓN SUPERVISADA DEL 2026-09-16. DECISIÓN FUNCIONAL: LA SEGUNDA VULNERABILIDAD NO EXISTE, Y EL CRITERIO 4 SALE DE LA TAREA.
+
+business-partner es un catálogo común a toda la holding, con hasTenant false por diseño. Su tenantId es la clave 1:1 con el IamTenant que el partner amplía, no una columna de acotado. Los empleados del back-office ven todos los partners y, a través de la relación contacts, sus contactos. Filtrar por sociedad es una decisión de interfaz, no una frontera de seguridad. El portal de proveedores llega a sus datos solo por los endpoints con sufijo -tenant, que sí acotan por tenant, y el rol de contacto del portal solo tiene permisos sobre esos endpoints. Leer contactos por relations desde los endpoints estándar es el comportamiento buscado. Regla de oro del proyecto, en la sección Philosophy del CLAUDE.md raíz, PR 238: el YAML declara y el framework no infiere.
+
+Por eso se revirtió todo el acotado de relaciones: las opciones tenantRelations y queryStatementIndex de TenantConstraint en core-back, los decoradores manuales de las cuatro lecturas de business-partner, las declaraciones espejo de partner-contact, la cuenta añadida a los handlers de lectura de business-partner y las pruebas 6.2 y 6.3. El cambio de OpenSpec se reduce a la toma de cuenta. Los hallazgos HIGH-1 y HIGH-2 de la revisión de seguridad caen con la misma decisión: son comportamiento por diseño del back-office.
+
+Estado medido tras la reversión: backend compila; core-back 962 de 962; unitarias del backend 2576 de 2576; aceptación de business-partner-portal 43 de 43. Los criterios 1, 2 y 3 están implementados y probados. Las tres pruebas clave se verificaron por mutación: fallan al quitar su arreglo.
+
+PENDIENTE: revisión de seguridad y judgment-day sobre la superficie que queda; decidir el hallazgo MEDIUM-1, el desaprovisionamiento solo compara el cliente OAuth y no el tenant; y tres observaciones de arquitectura para comentar con el humano.
+
+CIERRE DE LA SESIÓN SUPERVISADA DEL 2026-09-16, CON EVIDENCIA POR CRITERIO.
+
+Criterio 1. El update bulk de partner-contact rechaza accountId, isUser, isPrincipal y tenantId por presencia de la clave, con ConflictException y la clave provisioningOwnedPropertyBulkNotAllowed, que nombra la propiedad. tenantId se añadió por decisión del humano: es el ancla de la comprobación de procedencia y solo se mueve por el update individual. Fichero business-partner-portal-update-partner-contacts.handler.ts, prueba unitaria con un caso por propiedad que comprueba también el nombre en el error.
+
+Criterio 2. assertAccountProvenance en el servicio de aprovisionamiento compara el cliente OAuth y la pertenencia DIRECTA de la cuenta al tenant persistido del contacto, justo antes de la única llamada a syncAccount. Pruebas unitarias separadas para cliente ajeno, tenant ajeno y cuenta inexistente.
+
+Criterio 3. Escenario 8 de business-partner-portal-iam-provisioning.e2e-spec.ts. Paso uno, el bulk rechaza accountId y la fila queda con account_id nulo. Paso dos, con el accountId envenenado a mano, el update individual con password se rechaza con foreignAccountNotAllowed; la víctima guarda un hash bcrypt real, el hash no cambia, la contraseña original sigue validando con bcrypt.compareSync igual que el login y la del atacante no valida. Verificado por mutación: las tres pruebas clave fallan al quitar su arreglo.
+
+Criterio 4. Revisión de seguridad en contexto fresco sobre la superficie reducida: ningún hallazgo alto ni medio. Un LOW sobre el desaprovisionamiento, que solo compara el cliente OAuth, queda ACEPTADO por el humano: borrar un contacto borra su usuario y su cuenta. El INFO sobre tenantId en bulk se cerró.
+
+judgment-day con dos jueces. Ronda 1, los dos coincidieron en que la prueba no demostraba que la víctima sigue autenticándose, y el juez B señaló que la propuesta no declaraba la extensión de la fila 9 de BR-BPP-005. Ambos verificados y corregidos. Ronda 2, un juez sobre el delta encontró que la palabra derogation en la línea de BR-BPP-005 hacía que promote.ts la clasificara como deroga; verificado reproduciendo la lógica de clasificación, corregido y medido otra vez: ahora la clasifica como extiende. JUDGMENT APPROVED.
+
+Estado final medido: backend compila; unitarias 2577 de 2577; aceptación de business-partner-portal 43 de 43; prettier limpio sobre el diff; openspec validate estricto válido. El lint completo de barrels falla en un fichero del frontend ajeno a este diff, anterior a la rama.
+
+PENDIENTE TRAS EL MERGE: archivar el cambio de OpenSpec y ejecutar business-rules promote; la acción extiende de BR-BPP-005 exige añadir a mano a la fila 9 las cuatro propiedades y la clave provisioningOwnedPropertyBulkNotAllowed.
+
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/239, rama task/T-94. El espejo del packager se regeneró antes del push y no produjo cambios.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Blocked (needs-guidance)
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: respuesta a Blocked
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-94/intento-3
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -298,5 +326,10 @@ Se agotaron los 3 intentos de dispatch; revisa el fallo manualmente, no se reint
 created: 2026-09-16 06:44
 ---
 Respuesta al bloqueo del intento 3. No concedo por ahora la regla de build en el carril frontier, y tampoco muevo el criterio 4 fuera de core-back: el diseno de tocar TenantConstraint es el correcto y no se toca. La tarea pasa a via supervisada. En sesion interactiva el comando pnpm --filter arroba aurorajs.dev barra core-back build si esta permitido, asi que el bloqueo desaparece sin cambiar nada del carril. Se continua sobre la misma rama task slash T-94, con el codigo del intento 3 ya commiteado. El hallazgo abierto sobre los endpoints de escritura de partner-contact no entra aqui: sera tarea propia con ref a T-94. La carencia del carril frontier queda registrada aparte para decidirla en frio.
+---
+
+created: 2026-09-16 20:46
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->

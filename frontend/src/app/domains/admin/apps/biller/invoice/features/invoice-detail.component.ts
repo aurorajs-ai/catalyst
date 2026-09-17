@@ -7,10 +7,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { useAggregateShell, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideFileText } from '@ng-icons/lucide';
+import { lucideDownload, lucideFileText } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { type BillerInvoice, type BillerInvoiceLine } from '@src/src/app/aurora.types';
+import { InvoiceDocumentService } from '../data-access/invoice-document.service';
 import { INVOICE_DETAIL_CONFIG } from '../data-access/invoice.detail-config';
 import { INVOICE_LIST_CONFIG } from '../data-access/invoice.list-config';
 import { InvoiceLinesComponent } from './invoice-lines.component';
@@ -19,10 +20,12 @@ import { InvoiceLinesComponent } from './invoice-lines.component';
 // The invoice is produced by the billing cycle; nobody creates or edits one by hand (T-98). This
 // screen is read-only end to end: no `<au-invoice-form>`, no submit button, no create/edit mode.
 // The write path over the API stays open — only the UI control is retired.
+// Download button (render-invoice-pdf-on-demand): joins Back in the toolbar, calling the same
+// InvoiceDocumentService the list action uses (design D9).
 // #endregion
 @Component({
   imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmCardImports, InvoiceLinesComponent],
-  providers: [provideIcons({ lucideFileText }), provideTranslocoScope('biller')],
+  providers: [provideIcons({ lucideFileText, lucideDownload }), provideTranslocoScope('biller')],
   template: `
     <ng-container *transloco="let t; scope: 'biller'">
       <div class="space-y-3 px-6 pt-2 pb-6">
@@ -44,6 +47,18 @@ import { InvoiceLinesComponent } from './invoice-lines.component';
 
         <!-- Toolbar -->
         <div class="flex items-center justify-end gap-2">
+          <button
+            hlmBtn
+            variant="outline"
+            size="sm"
+            (click)="onDownload()"
+          >
+            <ng-icon
+              name="lucideDownload"
+              class="mr-2"
+            />
+            {{ t('biller.invoice.Download') }}
+          </button>
           <button
             hlmBtn
             variant="outline"
@@ -141,6 +156,7 @@ export default class InvoiceDetailComponent {
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly invoiceDocument = inject(InvoiceDocumentService);
 
   readonly shell = useAggregateShell<BillerInvoice>({
     listConfig: INVOICE_LIST_CONFIG,
@@ -169,4 +185,13 @@ export default class InvoiceDetailComponent {
   onBack(): void {
     this.router.navigate(['/biller/invoice']);
   }
+
+  // #region customizations
+  onDownload(): void {
+    const invoice = this.shell.initial();
+    if (invoice) {
+      this.invoiceDocument.download(invoice);
+    }
+  }
+  // #endregion
 }

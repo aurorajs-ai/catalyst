@@ -1,10 +1,8 @@
 /**
  * TDD guard — form templates must import `ValidationMessagePipe` (canonical,
  * Signal Forms) and NOT `SignalValidationMessagePipe` (old name, pre-rename)
- * when the module has at least one non-boolean field (`hasNonBooleanField`).
- *
- * This test is RED until the `.eta` templates are updated in Task 2
- * (`canonicalize-validation-message-pipe`).
+ * when the module has at least one non-boolean EMITTED field
+ * (`hasAnyNonBooleanEmittedField`).
  *
  * Covered fixtures:
  *   - `o-auth/scope` — has `code: varchar` (non-boolean). Used for the main
@@ -12,16 +10,14 @@
  *   - `iam/account` — has `email: varchar` (non-boolean). Cross-check for the
  *     main form template.
  *   - `iam/role` — has `name: varchar` plus a many-to-one FK (`permissionId`).
- *     After the embed-template filters out the FK, `name: varchar` remains as a
- *     rendered non-boolean field, so `hasNonBooleanField` is true in the embed.
- *
- * Regression gate:
- *   A boolean-only fixture would verify the absence of both names. No such
- *   fixture exists today, so the regression guard is expressed as a logical
- *   invariant in comments rather than a live assertion (the gate `if
- *   (hasNonBooleanField)` is not touched by this change and is covered by
- *   the existing `scalar-array-options-input` tests for the broader
- *   `hasNonBooleanField === false` branch).
+ *     After the embed-template filters out the FK, `name: varchar` remains as
+ *     a rendered non-boolean field, so `hasAnyNonBooleanEmittedField` is true
+ *     inside the embed.
+ *   - `iam/boolean-only` — has only `isActive: boolean` (the FK `permissionId`
+ *     carries no widget, so it never emits a control in either template).
+ *     `hasAnyNonBooleanEmittedField` is false, so `ValidationMessagePipe`
+ *     must be ABSENT; `HlmFieldImports` and `FormField` must still be PRESENT
+ *     (the boolean control emits `<hlm-field>` and binds `[formField]`).
  */
 
 import { expect } from 'chai';
@@ -173,7 +169,7 @@ describe('frontend codegen — canonical ValidationMessagePipe import', () => {
   describe('__module_name__-form-embed.component.ts.eta — non-boolean fields (role fixture)', () => {
     // `iam/role` has `name: varchar` plus `permissionId: id` (many-to-one FK).
     // The embed template filters out the FK, leaving `name` as a rendered
-    // non-boolean field — so `hasNonBooleanField` is true inside the embed.
+    // non-boolean field — so `hasAnyNonBooleanEmittedField` is true inside the embed.
     it('(a) @aurora import contains ValidationMessagePipe (canonical name)', () => {
       withFixturesCwd(() => {
         const schema = loadSchema('iam', 'role');
@@ -211,6 +207,54 @@ describe('frontend codegen — canonical ValidationMessagePipe import', () => {
 
         const componentImports = extractComponentImports(out);
         expect(componentImports).to.not.include('SignalValidationMessagePipe');
+      });
+    });
+  });
+
+  describe('boolean-only fixture — ValidationMessagePipe absent, HlmFieldImports/FormField present', () => {
+    it('(a) __module_name__-form.component.ts.eta does NOT import ValidationMessagePipe', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'boolean-only');
+        const out = render(TEMPLATE_FORM, buildTemplateData(schema));
+
+        expect(extractAuroraImports(out)).to.not.include('ValidationMessagePipe');
+        expect(extractComponentImports(out)).to.not.include('ValidationMessagePipe');
+      });
+    });
+
+    it('(b) __module_name__-form.component.ts.eta still imports HlmFieldImports and FormField', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'boolean-only');
+        const out = render(TEMPLATE_FORM, buildTemplateData(schema));
+
+        const componentImports = extractComponentImports(out);
+        expect(componentImports).to.include('HlmFieldImports');
+        expect(componentImports).to.include('FormField');
+        // Witness: the boolean control genuinely renders.
+        expect(out).to.include('signalForm.isActive');
+      });
+    });
+
+    it('(c) __module_name__-form-embed.component.ts.eta does NOT import ValidationMessagePipe', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'boolean-only');
+        const out = render(TEMPLATE_FORM_EMBED, buildTemplateData(schema));
+
+        expect(extractAuroraImports(out)).to.not.include('ValidationMessagePipe');
+        expect(extractComponentImports(out)).to.not.include('ValidationMessagePipe');
+      });
+    });
+
+    it('(d) __module_name__-form-embed.component.ts.eta still imports HlmFieldImports and FormField', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'boolean-only');
+        const out = render(TEMPLATE_FORM_EMBED, buildTemplateData(schema));
+
+        const componentImports = extractComponentImports(out);
+        expect(componentImports).to.include('HlmFieldImports');
+        expect(componentImports).to.include('FormField');
+        // Witness: the boolean control genuinely renders.
+        expect(out).to.include('signalForm.isActive');
       });
     });
   });
