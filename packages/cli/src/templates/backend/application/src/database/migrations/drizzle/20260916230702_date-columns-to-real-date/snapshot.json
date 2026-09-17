@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "7637fd16-1c16-45c5-91ff-4dd28e713444",
+  "id": "f7f924ba-a74c-4d66-ae90-c9d4fff23941",
   "prevIds": [
     "7faa18f2-98a4-42a6-a2e4-67c39994d55f",
     "dc905b1b-d6b2-4fb3-89a1-62adfae58d0e"
@@ -9849,7 +9849,7 @@
       "table": "production_planning_production_order_header"
     },
     {
-      "type": "date",
+      "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
       "dimensions": 0,
@@ -9862,7 +9862,7 @@
       "table": "production_planning_production_order_header"
     },
     {
-      "type": "date",
+      "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
       "dimensions": 0,
@@ -10322,7 +10322,7 @@
       "table": "production_planning_production_order_position"
     },
     {
-      "type": "date",
+      "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
       "dimensions": 0,
@@ -10335,7 +10335,7 @@
       "table": "production_planning_production_order_position"
     },
     {
-      "type": "date",
+      "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
       "dimensions": 0,
