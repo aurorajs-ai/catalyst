@@ -35,6 +35,7 @@ Use this skill when:
 
 - [Types & Varchar Standards](types-reference.md) — Type selection guide, byte-optimized varchar lengths
 - [Patterns & Workflow](patterns-workflow.md) — Common patterns, analysis/editing workflows, change log template
+- [Front Presentation](front-presentation.md) — `displayFields`, `front.dialogWidth` tokens, form layout (`group`/`span`/`detailSort`), the auto-expand row rule, group-title i18n keys
 
 ---
 
@@ -106,7 +107,8 @@ with an hour — an audit timestamp, an expiry instant. The `*Date`/`*At` naming
 the preferred signal of this choice for new fields. Existing schemas do not follow it everywhere: the
 `biller` bounded context declares several `*At` properties as `date` (`chargedAt`, `deliveredAt`,
 `registeredAt`, `deregisteredAt`, `issuedAt`). Decide the type by the question the field answers,
-never by its suffix.
+never by its suffix. What each type then does at runtime — column, wire
+shape, handler, form seed, display — is in `types-reference.md` → "How a date value travels".
 
 ---
 
@@ -186,169 +188,27 @@ generated yet only prints a `[CROSS-BC RELATION SKIPPED]` warning at generation 
 
 ---
 
-### Web Component — `displayFields` (for `grid-select-element`)
+### Front Presentation — `displayFields`, `front.dialogWidth`, form layout
 
-When a field uses `webComponent.type: grid-select-element`, define `displayFields` to control
-which fields from the related entity are shown in the readonly input.
+Three YAML surfaces drive how the generated UI looks. The rules that bite are here; examples,
+tables and mechanics are in [front-presentation.md](front-presentation.md).
 
-```yaml
-# ✅ CORRECT — displayFields defined
-- name: meterId
-  type: id
-  webComponent:
-    type: grid-select-element
-    displayFields:
-      - model
-      - serialNumber
-  relationship:
-    type: many-to-one
-    aggregateName: IsuMeter
-    modulePath: isu/meter
-    key: id
-    field: meter
-```
+- **`webComponent.displayFields`** (for `grid-select-element`) picks which fields of the related
+  entity the readonly input shows. Values MUST be valid field names of the related module. Unset
+  falls back to `?.name`.
+- **`front.dialogWidth`** takes a named token — `sm | md | lg | xl | full`, default `md` — never
+  raw CSS. It is inert unless `front.detailMode: dialog`.
+- **Form layout** — `widget.group` (section), `widget.span` (1–12 on a 12-column grid) and
+  `widget.detailSort` (ordinal). ONE global sort drives everything: a group appears where its
+  first field appears, and there is no group-level sort key. Give every field a `detailSort`.
 
-**Rendering rules:**
+⚠️ **Every ROW must close at exactly 12, not the group total.** The generator fills rows left to
+right and silently widens the LAST field of a short row — `[4,4]` renders as `[4,8]`, and
+`[7,7,10]` sums to 24 yet renders as `[7,7,12]`. No warning is emitted.
 
-- 1 field → `selected()?.field1`
-- 2+ fields → `selected() ? selected().field1 + ' (' + selected().field2 + ')' : ''`
-- Not defined → falls back to `?.name` (backward compatible)
-
-**`displayFields` values MUST be valid field names from the related module.**
-
----
-
-### Front Config — `front.dialogWidth` (for `front.detailMode: dialog`)
-
-`front.dialogWidth` controls how wide the create/edit dialog opens. It is **only meaningful
-when `front.detailMode: dialog`** — in `view` mode (full-route screen) the property is inert,
-since the page sizes itself by the layout, not by this token.
-
-```yaml
-front:
-  detailMode: dialog
-  dialogWidth: lg
-```
-
-**Named tokens:** `sm | md | lg | xl | full`. Default `md` when unset.
-
-| Token  | Use for                                       |
-| ------ | ---------------------------------------------- |
-| `sm`   | Very short forms (1–2 fields)                   |
-| `md`   | Typical forms — the default                     |
-| `lg`   | Dense forms with several fields/sections         |
-| `xl`   | Very wide or multi-column forms                  |
-| `full` | Near-full-screen dialogs for the heaviest forms |
-
-Choose a larger token up front for forms with more fields that need more room from the start —
-don't wait until the dialog feels cramped to size it correctly.
-
-**Why tokens, not raw CSS:** each token declares *intent*, not a pixel value. It maps to a
-definite, responsive, viewport-bounded width, so the dialog never resizes with whatever content
-happens to be selected inside it. Raw CSS width values are intentionally not accepted — the
-generator turns the token into a definite Tailwind width class (mechanics documented in the
-`catalyst-cli` skill, not here).
-
----
-
-### Form Layout — `widget.group`, `widget.span`, `widget.detailSort`
-
-These three properties lay out the fields inside a form section. All three are optional. A module
-that declares none renders a flat, single-section form. (`widget.tab` is the container ABOVE
-groups; it is not covered here.)
-
-| Property     | Type    | Range      | Meaning                                                                                                                                      |
-| ------------ | ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `group`      | string  | non-empty  | The section this field belongs to. Fields that share a group render together under one `<h4>` title. Every group but the first is preceded by a separator. |
-| `span`       | integer | 1–12       | Width of the field on the form's 12-column grid. An out-of-range value is clamped at codegen time with a `console.warn`. Unset → a width picked by field type. |
-| `detailSort` | number  | ≥ 1        | Ordinal position of the field in the form, ascending. Unset sorts last. The sort is stable, so YAML declaration order breaks ties.            |
-
-```yaml
-# ✅ CORRECT — cliter/biller/customer.aurora.yaml
-- name: code
-  type: varchar
-  widget:
-    group: identification
-    detailSort: 1
-    span: 2
-- name: name
-  type: varchar
-  widget:
-    group: identification
-    detailSort: 2
-    span: 4
-- name: surname
-  type: varchar
-  widget:
-    group: identification
-    detailSort: 3
-    span: 4
-- name: taxId
-  type: varchar
-  widget:
-    group: identification
-    detailSort: 4
-    span: 2
-```
-
-**One sort drives everything.** `detailSort` orders the flat list of all visible form fields,
-globally across the module — it knows nothing about groups. The form template then buckets that
-already-sorted list by `group`. So both the order of fields inside a group AND the order of the
-groups on screen are side effects of this single sort: a group appears where its first field
-appears. There is no group-level sort key.
-
-`group` is independent of `detailSort`: grouping works with neither declared. Give every field
-an explicit `detailSort` anyway, because that is what makes the group order deterministic and
-readable instead of an accident of YAML order.
-
-#### The auto-expand rule — one row must close at exactly 12
-
-The generator never leaves a short row. It walks a group's spans left to right, filling rows of
-12 columns. A field that does not fit starts a new row. **If the last row is still short when the
-fields run out, the LAST field of the group is widened to fill it.**
-
-Widening is silent. You get no warning, and the field you carefully declared as `span: 4` renders
-at 8.
-
-⚠️ **The rule is per ROW, not per group total.** A group whose spans add up to a multiple of 12
-is NOT automatically safe:
-
-| Spans in a group | Sum | Renders as   | Why                                                            |
-| ---------------- | --- | ------------ | -------------------------------------------------------------- |
-| `[2,4,4,2]`      | 12  | `[2,4,4,2]`  | one full row                                                    |
-| `[5,3,4]`        | 12  | `[5,3,4]`    | one full row                                                    |
-| `[7,7,10]`       | 24  | `[7,7,12]`   | 7+7=14 overflows, so each field opens its own row; the last row holds 10 and is widened |
-| `[8,8,8]`        | 24  | `[8,8,12]`   | same — three rows of one field each                            |
-| `[4,4]`          | 8   | `[4,8]`      | single short row                                                |
-
-To keep your declared widths, read the spans in order and check that **every row you form closes
-at exactly 12**. Sum-of-the-group arithmetic is a trap.
-
-This pass runs once per container, and a group is a container. Groups therefore never interfere
-with each other: a short last row in `identification` widens a field in `identification` only.
-
-#### The group title is an i18n key
-
-The template renders the title as `t('<bc-kebab>.<module-kebab>.<PascalCase(group)>')`. So
-`group: identification` in the `biller` BC's `customer` module resolves
-`biller.customer.Identification`.
-
-`catalyst generate` seeds that key with a PascalCase default, add-if-missing — an already
-translated value is never touched.
-
-**Group titles share ONE flat key space** with field labels, enum options and the module's own
-keys (`Title`, `<Singular>Details`, `No<Plural>Found`). The generator seeds group titles LAST, so
-add-if-missing always finds the rightful owner of a name already in place. A group therefore never
-takes a key away from anything.
-
-⚠️ **That protects the data, not your screen.** A group named after a field renders its `<h4>`
-with that FIELD's translation: declare a field `address` and a group `address`, and the section
-heading shows whatever `Address` was translated to. It reads as correct, so nobody investigates.
-The generator emits a `console.warn` for exactly this case — read it.
-
-**Name a group after the concept it holds, not after one of its fields** — `contact`, not
-`email`. The module's own key names deserve the same care: a group called `title` renders its
-heading with the list page's title text.
+⚠️ **Name a group after the concept it holds, never after a field** — `contact`, not `email`.
+Group titles share one flat i18n key space with field labels, so a group named like a field
+renders its heading with that FIELD's translation, and it reads as correct.
 
 ---
 
@@ -450,7 +310,7 @@ Fixed set of options? ────YES───> type: enum with enumOptions
       │
       NO
       │
-Date and time (an instant)? ────YES───> type: dateTime   (timestamp column, timezone-bearing unless `applyTimezone: false`; ISO datetime string; `timestamp` is a numeric epoch — rarely used)
+Date and time (an instant)? ────YES───> type: dateTime   (timestamp column, timezone-bearing unless `applyTimezone: false`; ISO string on write, raw Postgres text on read; `timestamp` is a numeric epoch — rarely used)
       │
       NO
       │
