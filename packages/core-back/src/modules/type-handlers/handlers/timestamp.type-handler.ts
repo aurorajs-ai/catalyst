@@ -33,9 +33,18 @@ export const TimestampTypeHandler: TypeHandler = {
   validate(value: unknown, options?: TypeHandlerOptions): void {
     if (options?.nullable && (value === null || value === undefined)) return;
 
+    const fieldName = options?.fieldName ?? 'Field';
+
+    // Two messages, because a rejected magnitude IS a number: answering it with
+    // the type name would state the wrong reason and leave the caller with
+    // nothing to correct.
+    if (typeof value !== 'number') {
+      throw new Error(`${fieldName}: expected integer epoch, got ${typeof value}`);
+    }
+
     if (!Number.isSafeInteger(value)) {
       throw new Error(
-        `${options?.fieldName ?? 'Field'}: expected integer epoch, got ${typeof value}`,
+        `${fieldName}: expected a safe integer epoch (±${Number.MAX_SAFE_INTEGER}), got ${value}`,
       );
     }
   },

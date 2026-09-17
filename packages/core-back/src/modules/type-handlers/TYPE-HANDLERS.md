@@ -105,7 +105,9 @@ Client request
 **Concrete example** - Getting a User whose `password` column holds `"$2b$10$..."`:
 
 1. `PasswordTypeHandler.format("$2b$10$...")`
-2. Returns `undefined`, so the key leaves the response entirely
+2. Returns `undefined`, which `formatRecordInPlace` ASSIGNS to the key — it never deletes it.
+   The key then vanishes from a REST body (`JSON.stringify` drops an undefined value) and is
+   completed as `null` on the GraphQL surface.
 
 No date handler declares `format()`: the server applies no timezone to a date field. A `dateTime`
 reaches the client exactly as Postgres returned it, and a `timestamp` as the epoch number it is.
