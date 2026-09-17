@@ -1,10 +1,10 @@
 ---
 id: T-108
 title: Unificar tabMeta con el predicado de emisión y honrar la dimensión de pestañas
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-16 10:38'
-updated_date: '2026-09-17 16:34'
+updated_date: '2026-09-17 21:31'
 labels:
   - 'tier:medium'
   - 'lane:frontier'

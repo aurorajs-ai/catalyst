@@ -1,10 +1,10 @@
 ---
 id: T-113
 title: Grafo de dependencias del tablero y etiqueta de modo de ejecución
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-17 11:12'
-updated_date: '2026-09-17 21:22'
+updated_date: '2026-09-17 21:31'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -89,3 +89,12 @@ Riesgos aceptados, anotados en `scripts/backlog/README.md`: el padre Complex de 
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #248
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-17 21:31
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

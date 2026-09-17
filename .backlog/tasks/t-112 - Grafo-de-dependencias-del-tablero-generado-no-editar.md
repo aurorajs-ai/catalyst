@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-09-17 20:52'
+updated_date: '2026-09-17 21:32'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -27,12 +27,13 @@ Esta vista informa sobre el orden; no autoriza a encolar ninguna tarea.
 Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edites a mano, la próxima pasada la sobrescribe.
 
 LISTAS — sin dependencias abiertas
-  T-108 [To Do]
-  T-111 [In Progress]
-  T-113 [In Progress]
+  T-108 [In Progress]
   T-115 [To Do]
   T-116 [To Do]
+  T-117 [To Do]
+  T-119 [To Do]
 EN ESPERA
   T-114 [To Do]  espera a: T-108
+  T-118 [To Do]  espera a: T-117, T-119
   T-107 [To Do]  espera a: T-108, T-114
 <!-- SECTION:DESCRIPTION:END -->
