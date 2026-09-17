@@ -6,7 +6,7 @@
  * no `@Scalar()` implementation, so graphql-js serializes it with
  * `identityFunc`): the Postgres driver's raw text reaches the browser
  * unchanged. For a `date` column that raw text (`2026-08-01`) already IS the
- * write-side contract shape, so no normalizer is needed. For a `dateTime`
+ * shape the form model needs, so no normalizer is needed. For a `dateTime`
  * column it is not (`2026-08-30 22:00:00+00` — space, `+00`), so
  * `toWireDateTime` stays the only normalization that exists.
  *
