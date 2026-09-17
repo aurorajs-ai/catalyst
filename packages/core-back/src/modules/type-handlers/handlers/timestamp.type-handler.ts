@@ -5,12 +5,18 @@ import { TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types';
  * no timezone by construction.
  *
  * **The handler only lets through what its column can store.** The generator
- * emits `bigint(col, { mode: 'number' })` for this type, and Drizzle forwards
- * the value to the driver unchanged — measured on 2026-09-17: an ISO string
- * stays a string, so Postgres answers `invalid input syntax for type bigint`;
- * a non-integer number is rounded with no warning (`1.5` → `2`). Only an
- * integer survives the column intact, so anything else is a validation error
- * here and never a raw database error downstream.
+ * emits `bigint(col, { mode: 'number' })` for this type, Drizzle declares no
+ * `mapToDriverValue` for that column, and node-postgres sends the value as a
+ * bound parameter whose text form Postgres parses with `scanint8` — measured
+ * on 2026-09-17 against Postgres 14: an ISO string and `1.5` both answer
+ * `invalid input syntax for type bigint`, `9.3e18` answers `out of range`, and
+ * `1e21` reaches the server as `'1e+21'` and is rejected as syntax. (The
+ * rounding an inline `1.5::int8` literal performs is a different path: a bound
+ * parameter is never an inline literal.)
+ *
+ * `Number.isSafeInteger` is therefore the gate, not `Number.isInteger`: every
+ * safe integer fits in `bigint`, and above that ceiling JavaScript can no
+ * longer tell two epochs apart, so the value no longer names a single instant.
  *
  * A numeric string is rejected too, although Postgres would cast it: the
  * canonical shape of this type is a `number`, and one accepted spelling is
@@ -27,7 +33,7 @@ export const TimestampTypeHandler: TypeHandler = {
   validate(value: unknown, options?: TypeHandlerOptions): void {
     if (options?.nullable && (value === null || value === undefined)) return;
 
-    if (typeof value !== 'number' || !Number.isInteger(value)) {
+    if (!Number.isSafeInteger(value)) {
       throw new Error(
         `${options?.fieldName ?? 'Field'}: expected integer epoch, got ${typeof value}`,
       );
