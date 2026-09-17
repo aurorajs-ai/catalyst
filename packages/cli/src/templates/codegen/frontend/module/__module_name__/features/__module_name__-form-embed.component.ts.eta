@@ -186,7 +186,11 @@
   const hasEnumField = renderedFields.some(p => p.type === 'enum' || (p.type === 'array' && p.arrayOptions?.type === 'enum'));
   const hasDateField = renderedFields.some(p => p.type === 'date');
   const hasDateTimeField = renderedFields.some(p => p.type === 'dateTime');
-  const hasInputField = renderedFields.some(p => ['varchar', 'char', 'int', 'smallint', 'bigint', 'decimal', 'float', 'password', 'timestamp'].includes(p.type));
+  const hasPasswordField = renderedFields.some(p => p.type === 'password');
+  // password renders via <aurora-password-input> (partials/fields/password-field.eta),
+  // never through <hlm-input> — excluded here to mirror the standalone form template
+  // (__module_name__-form.component.ts.eta), which never included it either.
+  const hasInputField = renderedFields.some(p => ['varchar', 'char', 'int', 'smallint', 'bigint', 'decimal', 'float', 'timestamp'].includes(p.type));
 
   // ================================================================
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
@@ -226,6 +230,8 @@
   if (hasAsyncSearchSelectField) auroraImports.push('AsyncSearchSelect');
   if (hasAsyncMultipleSearchSelectField) auroraImports.push('AsyncMultipleSearchSelect');
   if (hasGridSelectElementField) auroraImports.push('GridSelectElement');
+  if (hasPasswordField) auroraImports.push('AuroraPasswordInput');
+  if (hasPasswordField) auroraImports.push('HlmPasswordStrength');
   if (hasSelectField) auroraImports.push('itemLabelOf');
   if (hasDateField) auroraImports.push('DatePicker');
   // DateTime fields render via <au-datetime-picker> (@aurora).
@@ -305,6 +311,8 @@
   if (hasAsyncSearchSelectField) componentImports.push('AsyncSearchSelect');
   if (hasAsyncMultipleSearchSelectField) componentImports.push('AsyncMultipleSearchSelect');
   if (hasGridSelectElementField) componentImports.push('GridSelectElement');
+  if (hasPasswordField) componentImports.push('AuroraPasswordInput');
+  if (hasPasswordField) componentImports.push('HlmPasswordStrength');
   if (hasAnySearchSelectField) componentImports.push('ToOptionsPipe');
   if (useFormTabs) {
     componentImports.push('HlmTabsImports');
@@ -463,6 +471,9 @@ export class <%= modPascal %>FormEmbedComponent {
   });
 <% } else { -%>
   readonly signalForm = form(this.model);
+<% } -%>
+<% if (hasPasswordField) { -%>
+  protected readonly passwordRules = { minLength: 8, digit: true, specialCharacter: true, lowerCase: true, upperCase: true };
 <% } -%>
 <% if (useFormTabs) { -%>
 
