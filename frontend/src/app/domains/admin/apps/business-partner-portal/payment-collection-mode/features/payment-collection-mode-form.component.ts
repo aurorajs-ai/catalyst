@@ -4,7 +4,15 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, minLength, required, submit } from '@angular/forms/signals';
-import { DatePicker, DateTimePicker, itemLabelOf, SearchSelect, ToOptionsPipe, toWireDateTime, ValidationMessagePipe } from '@aurora';
+import {
+  DatePicker,
+  DateTimePicker,
+  itemLabelOf,
+  SearchSelect,
+  ToOptionsPipe,
+  toWireDateTime,
+  ValidationMessagePipe,
+} from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
