@@ -4,7 +4,7 @@ title: El handler de timestamp acepta la cadena que su columna no puede guardar
 status: In Progress
 assignee: []
 created_date: '2026-09-17 17:16'
-updated_date: '2026-09-17 22:50'
+updated_date: '2026-09-17 23:04'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -55,3 +55,18 @@ Files to touch:
 - [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — `bc:core-back` está en `SUPERVISED_ONLY_PATHS`; ninguno de los dos carriles puede despacharla
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 3 — revisor: judgment-day + code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra (decisión de alcance sobre tres documentos fuera de los ficheros declarados)
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #251
+<!-- SECTION:NOTES:END -->
