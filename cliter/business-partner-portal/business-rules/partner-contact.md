@@ -210,7 +210,7 @@ corre después de este chequeo y no se ve afectada por él).
 | 6  | Actualizar un contacto SIN cambiar `businessPartnerId`                                            | Se re-verifica el tenant del partner actual (ya persistido) contra el alcance del llamante |
 | 7  | Actualizar `businessPartnerId` hacia un partner cuyo tenant está fuera del alcance del llamante   | `TenantScopeViolationError`; el contacto permanece bajo su partner original, sin cambios |
 | 8  | Actualizar `businessPartnerId` hacia un partner cuyo tenant SÍ está en el alcance del llamante    | Permitido; `tenantId` se fuerza al del partner DESTINO (no el original)         |
-| 9  | Update masivo (`update-partner-contacts`) que incluye `businessPartnerId`                        | Rechazado de plano (`businessPartnerIdBulkNotAllowed`); actualizar el contacto individualmente |
+| 9  | Update masivo (`update-partner-contacts`) que incluye `businessPartnerId`, `accountId`, `isUser`, `isPrincipal` o `tenantId` | Rechazado de plano por la mera presencia de la clave: `businessPartnerIdBulkNotAllowed` para `businessPartnerId`, `provisioningOwnedPropertyBulkNotAllowed` (nombra la propiedad) para las otras cuatro; no se actualiza ninguna fila; actualizar el contacto individualmente |
 | 10 | `true→true` con el contacto ya bajo un partner cuyo tenant es ahora ajeno al llamante (revocación posterior a la creación) | El chequeo re-verificado en el update bloquea la sincronización de identidad/password, aunque la cuenta ya existiera |
 
 ### Implementa
@@ -221,7 +221,7 @@ corre después de este chequeo y no se ve afectada por él).
 - `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:660-669` — `assertPartnerTenantInCallerScope`: falla cerrado si `currentAccount?.dTenants` es `undefined`/vacío o no incluye el tenant destino (caso 4); reutiliza `TenantScopeViolationError` de `@TenantPolicy`.
 - `backend/src/@app/business-partner-portal/partner-contact/application/create/business-partner-portal-create-partner-contact.handler.ts:96` — invoca `provisionAccountForPartnerContactCreate` dentro de la transacción.
 - `backend/src/@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.handler.ts:111` — invoca `syncAccountForPartnerContactUpdate` dentro de la transacción.
-- `backend/src/@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.handler.ts:34-46` — rechaza `businessPartnerId` en el update masivo (caso 9).
+- `backend/src/@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.handler.ts:34-73` — rechaza en el update masivo `businessPartnerId` (líneas 34-47) y las propiedades que gobierna el aprovisionamiento, `accountId`, `isUser`, `isPrincipal` y `tenantId` (líneas 49-73) (caso 9).
 - `cliter/business-partner-portal/partner-contact.aurora.yaml` — `hasTenant: true` reactivado sobre este agregado (capability `tenant-scope-decorators`), lo que hace vivo el chequeo transporte-level que esta regla complementa (ver `tenant-scope-decorators` spec).
 
 ### Tests
@@ -232,6 +232,7 @@ corre después de este chequeo y no se ve afectada por él).
 - `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'(e) an administrator whose dTenants were refreshed AFTER the partner was created CAN create a contact under it'` (caso 5).
 - `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'(f2) true→true with a FOREIGN-tenant previous partner: the guard is the ONLY thing preventing the password-reset account sync'` (caso 10).
 - `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.spec.ts:'(f3) true→false with a FOREIGN-tenant previous partner: the guard is the ONLY thing preventing deprovisioning'`.
+- `backend/src/@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.handler.spec.ts:'rejects a bulk payload carrying businessPartnerId, and never calls the update service'` y `'rejects a bulk payload carrying %s, names it, and never calls the update service'` (caso 9).
 - `backend/test/acceptance/business-partner-portal/partner-contact-tenant-scoping.e2e-spec.ts` — grupo `'a payload resolving (via businessPartnerId) to a foreign tenant is rejected, even when its own tenantId is in scope'`, `'updateById: the resolved (already-persisted) parent business-partner is foreign — rejected, and the row is byte-unchanged'` (real DB, casos 1 y 7).
 
 ### Reglas relacionadas

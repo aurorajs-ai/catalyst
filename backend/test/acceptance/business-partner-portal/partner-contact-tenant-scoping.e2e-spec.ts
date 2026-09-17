@@ -457,7 +457,9 @@ describe('business-partner-portal/partner-contact — tenant isolation end to en
       expect(rows[0]['last_name']).toBe('B-Contact');
     });
 
-    it('update (bulk): a query naming the foreign B row with an in-scope payload tenantId matches nothing, and the B row is byte-unchanged', async () => {
+    // The payload carries no tenantId: the bulk path rejects that property outright, and this case
+    // is about the tenant predicate narrowing the caller's query.
+    it('update (bulk): a query naming the foreign B row matches nothing, and the B row is byte-unchanged', async () => {
       const MUTATION = `mutation (
         $payload: BusinessPartnerPortalUpdatePartnerContactsInput!
         $query: QueryStatementInput
@@ -468,7 +470,7 @@ describe('business-partner-portal/partner-contact — tenant isolation end to en
       const res = await graphql({
         query: MUTATION,
         variables: {
-          payload: { tenantId: TENANT_A_ID, lastName: 'Hijacked' },
+          payload: { lastName: 'Hijacked' },
           query: { where: { id: { eq: CONTACT_B_ID } } },
         },
       });

@@ -16,8 +16,9 @@ const SCALE = 2;
  * The parse and render steps live in `billerToScaledInteger` / `billerFromScaledInteger`, shared
  * with `billerMultiplyAmount` so both helpers round by ONE policy rather than by two copies of it.
  *
- * Placement: `@app/biller/billing-run/shared/functions/`, beside `billerDerivePeriodBounds` and for
- * the same reason — a pure function consumed by more than one file inside this one module.
+ * Placement: `@app/biller/billing-run/shared/functions/` — a pure function consumed by more than
+ * one file inside this one module (`billerDerivePeriodBounds` used to sit beside it for the same
+ * reason; it has since moved to `@app/biller/shared/functions/`, consumed by several modules).
  */
 export function billerAddAmounts(...amounts: (string | number)[]): string {
   const total = amounts.reduce<number>(

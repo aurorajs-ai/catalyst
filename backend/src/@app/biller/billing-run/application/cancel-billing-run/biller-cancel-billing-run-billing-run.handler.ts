@@ -9,10 +9,10 @@ import { BillerUpdateChargesService } from '@app/biller/charge';
 import { BillerDeleteInvoicesService, BillerGetInvoicesService } from '@app/biller/invoice';
 import { BillerDeleteInvoiceLinesService } from '@app/biller/invoice-line';
 import { BillerDeleteRemittancesService } from '@app/biller/remittance';
+import { billerDerivePeriodBounds } from '@app/biller/shared';
 import { DRIZZLE_CONNECTION, HandlerMeta } from '@aurorajs.dev/core-back';
 import { ConflictException, Inject, Injectable } from '@nestjs/common';
 
-import { billerDerivePeriodBounds } from '../../shared/functions/biller-derive-period-bounds.function';
 import { BillerCancelBillingRunPayload } from './biller-cancel-billing-run.types';
 
 interface BillerBillingRunTransactionalConnection {

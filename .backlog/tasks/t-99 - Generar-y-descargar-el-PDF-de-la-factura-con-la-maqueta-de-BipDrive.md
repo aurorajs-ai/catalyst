@@ -1,10 +1,10 @@
 ---
 id: T-99
 title: Generar y descargar el PDF de la factura con la maqueta de Bip&Drive
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-15 21:42'
-updated_date: '2026-09-16 01:22'
+updated_date: '2026-09-16 09:59'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -18,7 +18,7 @@ documentation:
   - .backlog/docs/beep-and-drive/factura_ejemplo.pdf
 priority: medium
 type: feature
-ordinal: 1000
+ordinal: 7500
 ---
 
 ## Description
@@ -46,13 +46,13 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Desde el listado de facturas, una acción por fila descarga el PDF de esa factura
-- [ ] #2 Desde el detalle de una factura, una acción descarga ese mismo PDF
-- [ ] #3 El PDF reproduce la página 1 del PRD 4b.2: datos del cliente con IBAN enmascarado, información de la factura, resumen, totales, y cabecera y pie legales en todas las páginas
-- [ ] #4 El PDF reproduce el detalle del PRD 4b.3: una sección por dispositivo con sus tránsitos y servicios, y la variante de cliente solo-app sin PAN
-- [ ] #5 Se cumplen los cuadres del PRD 4b.5: la suma de las líneas del resumen es el total antes de impuestos, y el IVA es el 21 por ciento de ese total
-- [ ] #6 El render es bajo demanda: la etapa pdf del ciclo sigue sin generar ficheros y el esquema de invoice no gana ningún campo
-- [ ] #7 Un test cubre el cuadre aritmético del resumen sobre una factura de varias líneas y varios dispositivos
+- [x] #1 Desde el listado de facturas, una acción por fila descarga el PDF de esa factura
+- [x] #2 Desde el detalle de una factura, una acción descarga ese mismo PDF
+- [x] #3 El PDF reproduce la página 1 del PRD 4b.2: datos del cliente con IBAN enmascarado, información de la factura, resumen, totales, y cabecera y pie legales en todas las páginas
+- [x] #4 El PDF reproduce el detalle del PRD 4b.3: una sección por dispositivo con sus tránsitos y servicios, y la variante de cliente solo-app sin PAN
+- [x] #5 Se cumplen los cuadres del PRD 4b.5: la suma de las líneas del resumen es el total antes de impuestos, y el IVA es el 21 por ciento de ese total
+- [x] #6 El render es bajo demanda: la etapa pdf del ciclo sigue sin generar ficheros y el esquema de invoice no gana ningún campo
+- [x] #7 Un test cubre el cuadre aritmético del resumen sobre una factura de varias líneas y varios dispositivos
 <!-- AC:END -->
 
 ## Definition of Done
@@ -69,6 +69,17 @@ Files to touch:
 Intento despachado detenido como needs-guidance sin tocar codigo. Tres bloqueos verificados en el slot. Uno: la propia tarea se declara no despachable porque instalar la dependencia de render toca package.json y pnpm-lock.yaml. Confirmado en scripts/backlog/guards.ts linea 109: ambos estan en la lista dura del despachador y el close falla con scope-check-failed. El addendum del worker ademas prohibe ejecutar cualquier comando de instalacion. Dos: no existe ninguna capacidad de render en el repositorio. Una busqueda de pdfkit, puppeteer, playwright, pdfmake, jspdf, react-pdf, html-pdf y pdf-lib sobre todos los package.json devuelve cero coincidencias, asi que la dependencia hay que anadirla si o si. Tres: la etiqueta path:sdd exige opsx propose y opsx apply, pero el CLI openspec no esta en el PATH de esta sesion y ningun cambio activo bajo openspec/changes cubre el PDF de factura. Los dos activos son add-bpp-supplier-document-flow y add-sap-onprem-basic-auth-connection. A esto se suma la puerta de artefacto arquitectonico: la propia tarea reserva la creacion de la capacidad de render al consentimiento humano en opsx explore, y en ejecucion despachada no hay humano. Ningun criterio de aceptacion se marca. Recomendacion: trabajar T-99 en sesion interactiva tal y como su descripcion ya indica, o retirarla de la cola del despachador.
 
 Sesion interactiva 2026-09-16. Explore cerrado con siete decisiones fijadas y consentimiento explicito del usuario en la puerta de artefacto arquitectonico. Propose completado: cambio render-invoice-pdf-on-demand con proposal, dos specs delta, design y tasks. Validado por el CLI. Modo de desarrollo corregido a Solution: el fichero decia Framework y los artefactos asumian Solution. Puerta 10.3 decidida como judgment-day sin code-review high, por coste medido en T-82. Worktree en .claude/worktrees/task+T-99, rama task/T-99 sobre origin/main. Sin codigo escrito todavia.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — el intento despachado en `lane:frontier` se bloqueó; el trabajo se hizo en sesión interactiva
+- **Resultado del intento 1:** Blocked (needs-guidance) — no despachable: la dependencia de render toca `package.json` y `pnpm-lock.yaml`
+- **Rondas de corrección:** 2 — revisor: conformidad de especificación en contexto fresco, y `judgment-day` con dos jueces ciegos
+- **Arreglos posteriores al merge:** T-105 (PR #233) — 8 hallazgos de la revisión, todos cerrados
+- **Intervenciones humanas:** 8 — tipo: respuesta a Blocked, decisiones de diseño, consentimiento de artefacto arquitectónico, decisiones de seguridad
+- **Fallos de entorno:** 2 — un sub-agente agotó el límite de sesión de Opus; otro se colgó sin progreso durante 600 s
+- **Tiempo de ciclo:** una jornada de sesión interactiva
+- **Fuente:** PR #231
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -113,5 +124,10 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 created: 2026-09-15 23:31
 ---
 Respuesta al bloqueo: retiramos T-99 de la cola del despachador y la trabajamos en sesion interactiva, tal y como su propia descripcion ya prescribe. El diagnostico del intento 1 es correcto en los tres puntos. En esta sesion el CLI openspec si esta disponible en el PATH, asi que el carril path:sdd se puede cumplir aqui. La instalacion de la dependencia de render la hace una persona delante. La puerta de artefacto arquitectonico se resuelve en /opsx:explore con consentimiento explicito. La rama task/T-99 solo contenia un auto-guardado del tablero ya caducado, sin codigo, asi que la sesion parte de main.
+---
+
+created: 2026-09-16 09:59
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->

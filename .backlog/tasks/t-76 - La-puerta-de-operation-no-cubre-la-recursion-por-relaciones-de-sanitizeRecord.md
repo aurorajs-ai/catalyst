@@ -20,7 +20,7 @@ references:
   - openspec/changes/add-create-only-property-semantics/design.md
 priority: medium
 type: enhancement
-ordinal: 1000
+ordinal: 20500
 ---
 
 ## Description

@@ -200,6 +200,7 @@ that returns a result wins:
 | 1 | Triage complete | missing `tier`/`lane`/`path`; `tier:medium` on `lane:local`; `lane:local` with no `Files to touch:`; no declared `Test command:`, or one the allowlist refuses | block |
 | 1c | Declared slot-executed path | a `Files to touch:` entry reaches `SLOT_EXECUTED_PATHS`/`SLOT_EXECUTED_BASENAMES`, as a file or a containing directory | block |
 | 1d | Declared `.claude` path | a `Files to touch:` entry carries a `.claude` path component at any depth | block |
+| 1e | Declared supervised-only path | a `Files to touch:` entry reaches `packages/core-back/` or `packages/core-front/` | block |
 | 1b | Permission composition | a settings rule this worker's sources load is broader than what the launch would grant, or scopes a file tool the lane does not cover | block |
 | 2 | Complex on local | `tier:complex` with `lane:local` | block |
 | 3 | Dependencies | an unresolved dependency id | block; an unfinished-but-resolvable one | wait |
@@ -340,6 +341,7 @@ harness-level mechanism handles `.claude/` paths on its own.
 | `SLOT_EXECUTED_BASENAMES` | hard, by basename (any depth, case-insensitive) | `CLAUDE.md` | same as above |
 | `CLAUDE_DIR_SEGMENTS` | hard, harness-level | any path with a `.claude` path component | guard 1d blocks the declaration; `--permission-mode dontAsk` denies the write outright regardless — there is no real diff for `checkScope` to ever check this against |
 | `HUMAN_REVIEW_PATHS` | soft | `scripts/backlog/`, `packages/cli/` | admitted; the close marks the PR `harness-review` (plus the configured reviewer) instead of failing. On `lane:local` the path must still be DECLARED in `Files to touch:` to pass, and `scripts/backlog/` is refused there regardless by the local-only extra below. On `lane:frontier` it need not be declared |
+| `SUPERVISED_ONLY_PATHS` | hard, by POLICY | `packages/core-back/`, `packages/core-front/` | refused on both lanes, declared or not; guard 1e blocks a DECLARATION before a slot is taken. Refused for a cause no other list shares: nothing in the slot executes these files and the harness does not deny the write — the DECISION is architectural. Widening a decorator or a port there changes every consumer at once, and no test inside the changed package shows it; by the time such a change is a marked pull request its shape is settled, so the soft list is the wrong instrument. Measured on T-94 (2026-09-16): the change was written, the consumer could not compile it, and a whole frontier slot ended in `needs-guidance`. That work goes in an interactive session |
 | `LOCAL_FORBIDDEN_PATHS` (`SLOT_EXECUTED_PATHS` + `.claude/`, `scripts/`, `.git/`) | hard, local-lane only | — | refused only on the local lane's close-time scope check |
 | mirror output (`packages/cli/src/templates/`) | hard | dispatcher-owned regeneration output | refused on both lanes regardless of the split; checked FIRST, before either list |
 

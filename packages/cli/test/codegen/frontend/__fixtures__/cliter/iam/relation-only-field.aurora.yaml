@@ -1,0 +1,32 @@
+boundedContextName: iam
+moduleName: relation-only-field
+moduleNames: relation-only-fields
+aggregateName: IamRelationOnlyField
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: parentId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: IamRole
+      modulePath: iam/role
+      field: parent
+      avoidConstraint: false
+  - name: permissionId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamPermission
+      modulePath: iam/permission
+      field: permission
+      avoidConstraint: false
+    widget:
+      type: search-select

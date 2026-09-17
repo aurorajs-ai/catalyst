@@ -1,1 +1,0 @@
-{"version":3,"file":"query-bus.js","sourceRoot":"","sources":["../../../src/domain/cqrs/query-bus.ts"],"names":[],"mappings":";;;;;;;;;AAAA,2CAA4C;AAGrC,IAAe,SAAS,GAAxB,MAAe,SAAS;CAE9B,CAAA;AAFqB,8BAAS;oBAAT,SAAS;IAD9B,IAAA,mBAAU,GAAE;GACS,SAAS,CAE9B"}

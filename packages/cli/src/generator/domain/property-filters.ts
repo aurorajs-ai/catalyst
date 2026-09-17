@@ -12,6 +12,7 @@ import type { AdditionalApi, Property } from './model.js';
 import { isPathAllowedByExclusions } from '../utils/path-allowed.js';
 import { toCamelCase, toKebabCase } from '../utils/string-utils.js';
 import { DELETED_AT_FIELD, DETAIL_MODE, TIMESTAMP_FIELDS } from './config.js';
+import { isAllowProperty } from './property-mappers.js';
 import {
   isCreateOnly,
   isDrizzleColumn,
@@ -236,9 +237,11 @@ export interface TenantProperty {
   isArray: boolean;
   /** The property's declared name — `tenantId` or `tenantIds`. */
   name: string;
-  /** Whether the column is nullable (item B, add-tenant-scope-decorators). A NULL tenant
+  /**
+   * Whether the column is nullable (item B, add-tenant-scope-decorators). A NULL tenant
    * value means "visible to all tenants" — `@TenantConstraint({ nullable: true })` emits the
-   * `isNull`-guarded disjunction instead of the bare predicate. */
+   * `isNull`-guarded disjunction instead of the bare predicate.
+   */
   nullable: boolean;
 }
 
@@ -494,6 +497,86 @@ export const getFormDetailFieldsProperties = (props: Property[]): Property[] =>
       const vb = b.widget?.detailSort ?? Number.POSITIVE_INFINITY;
       return va - vb;
     });
+
+/**
+ * Scalar property types with a `dispatchField` branch (`partials/form/form-body.eta`)
+ * that fires independent of `widget.type`.
+ */
+const FORM_SCALAR_DISPATCH_TYPES = new Set([
+  'bigint',
+  'boolean',
+  'char',
+  'date',
+  'dateTime',
+  'decimal',
+  'enum',
+  'float',
+  'int',
+  'password',
+  'smallint',
+  'text',
+  'timestamp',
+  'varchar',
+]);
+
+/**
+ * Widget types with a `dispatchField` branch, independent of `property.type`.
+ * The union of `WidgetType` minus `GRID_ELEMENTS_MANAGER` (excluded upstream,
+ * before dispatch is ever consulted — see {@link isFormFieldRenderable}).
+ */
+const FORM_WIDGET_DISPATCH_TYPES = new Set<WidgetType>([
+  WidgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
+  WidgetType.ASYNC_SEARCH_SELECT,
+  WidgetType.COLOR_PICKER,
+  WidgetType.GRID_SELECT_ELEMENT,
+  WidgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+  WidgetType.MULTIPLE_SEARCH_SELECT,
+  WidgetType.MULTIPLE_SELECT,
+  WidgetType.SEARCH_SELECT,
+  WidgetType.SELECT,
+]);
+
+/**
+ * True when `dispatchField` (`partials/form/form-body.eta`) has a branch
+ * matching this property — i.e. the property, once it reaches the form
+ * body's dispatch step, emits actual markup instead of the empty string.
+ * Widget branches are checked first, mirroring `dispatchField`'s own
+ * if/else order: a widget hit shadows the scalar-type branches.
+ */
+export function hasFormFieldDispatchBranch(property: Property): boolean {
+  const widgetType = property.widget?.type;
+  if (widgetType && FORM_WIDGET_DISPATCH_TYPES.has(widgetType)) return true;
+  if (property.type === 'array') return property.arrayOptions?.type === 'enum';
+  return FORM_SCALAR_DISPATCH_TYPES.has(property.type);
+}
+
+/**
+ * The SINGLE source of truth for "this property emits markup inside the
+ * form" (harden-frontend-form-field-emission-parity). Combines the gate
+ * `form-body.eta` applies BEFORE dispatch (allowlist, bare-id, the two
+ * detail-shell-only widgets) with {@link hasFormFieldDispatchBranch} — the
+ * dispatch step itself. Both `form-body.eta`'s `isRenderableField` and the
+ * form component templates' `renderedFields`/`relationalFields` MUST consume
+ * this one predicate: before this change each side re-implemented its own
+ * subset, and a one-to-many relationship property with no widget (allowed
+ * through the component templates' narrower filter, rejected by
+ * `isAllowProperty`'s one-to-many default here) passed one side and not the
+ * other — the component declared imports (`FormField`, `ValidationMessagePipe`,
+ * `HlmFieldImports`) for a `<form>` that rendered nothing.
+ */
+export function isFormFieldRenderable(
+  moduleName: string,
+  property: Property,
+): boolean {
+  if (!isAllowProperty(moduleName, property)) return false;
+  if (property.type === 'id' && !property.widget) return false;
+  if (property.widget?.type === WidgetType.GRID_ELEMENTS_MANAGER) return false;
+  if (property.widget?.type === WidgetType.GRID_SELECT_MULTIPLE_ELEMENTS) {
+    return false;
+  }
+
+  return hasFormFieldDispatchBranch(property);
+}
 
 /**
  * SPEC-12: returns the visible+sorted form fields belonging to a single tab.

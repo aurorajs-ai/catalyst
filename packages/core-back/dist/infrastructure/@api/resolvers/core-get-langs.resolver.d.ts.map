@@ -1,1 +1,0 @@
-{"version":3,"file":"core-get-langs.resolver.d.ts","sourceRoot":"","sources":["../../../../src/infrastructure/@api/resolvers/core-get-langs.resolver.ts"],"names":[],"mappings":"AACA,OAAO,EAAE,mBAAmB,EAAE,MAAM,aAAa,CAAC;AAElD,qBACa,oBAAoB;IACnB,OAAO,CAAC,QAAQ,CAAC,OAAO;gBAAP,OAAO,EAAE,mBAAmB;IAGnD,IAAI;CAGX"}
