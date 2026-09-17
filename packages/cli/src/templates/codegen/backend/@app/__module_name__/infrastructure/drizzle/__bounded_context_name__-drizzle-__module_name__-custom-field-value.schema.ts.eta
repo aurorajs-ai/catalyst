@@ -13,7 +13,7 @@
 
   const importsArray = [
     {
-      items: ['pgTable', 'uuid', 'bigint', 'text', 'numeric', 'timestamp', 'boolean', 'index', 'uniqueIndex'],
+      items: ['pgTable', 'uuid', 'bigint', 'text', 'numeric', 'date', 'boolean', 'index', 'uniqueIndex'],
       path: 'drizzle-orm/pg-core',
     },
     { items: [parentTableSymbol], path: parentImportSpecifier },

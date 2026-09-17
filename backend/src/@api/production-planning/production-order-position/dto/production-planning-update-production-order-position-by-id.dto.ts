@@ -44,14 +44,14 @@ export class ProductionPlanningUpdateProductionOrderPositionByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'Actual date when production started for this specific position/batch. NULL indicates production has not yet begun. Set when position transitions to in-progress status.',
+      'Actual date and time when production started for this specific position/batch. NULL indicates production has not yet begun. Set when position transitions to in-progress status.',
   })
   startDate?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'Actual date when production completed for this specific position/batch. NULL indicates production is not yet finished. Must be after startDate when both are set.',
+      'Actual date and time when production completed for this specific position/batch. NULL indicates production is not yet finished. Must be after startDate when both are set.',
   })
   endDate?: string;
 

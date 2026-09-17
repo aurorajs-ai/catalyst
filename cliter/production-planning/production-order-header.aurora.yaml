@@ -93,12 +93,12 @@ aggregateProperties:
     description: |
       Estimated date when production is planned to complete. NULL indicates not yet scheduled. Must be after estimatedStartDate when both are set.
   - name: startDate
-    type: date
+    type: dateTime
     nullable: true
     description: |
       Actual date and time when production started. NULL indicates production has not yet begun. Set when production order transitions to in-progress status.
   - name: endDate
-    type: date
+    type: dateTime
     nullable: true
     description: |
       Actual date and time when production completed. NULL indicates production is not yet finished. Must be after startDate when both are set.

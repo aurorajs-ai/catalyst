@@ -6587,7 +6587,7 @@ export type ProductionPlanningProductionOrderPosition = {
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL means active record. When set, record is excluded from normal queries. Used for audit trail and potential recovery. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Actual date when production completed for this specific position/batch. NULL indicates production is not yet finished. Must be after startDate when both are set. */
+  /** Actual date and time when production completed for this specific position/batch. NULL indicates production is not yet finished. Must be after startDate when both are set. */
   endDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Equipments pieces are assigned to this production order position. A position can use multiple equipment items during production (e.g., mixer, dryer, packaging machine). NULL or empty indicates no equipment assigned yet. Used for tracking resource allocation, scheduling, and production capacity planning.Snapshot del momento de asignación: la lista de `equipmentProcesses` se copia desde `equipment.processes` al asignar el equipo al position y NO se sincroniza automáticamente si los procesos del `equipment` cambian después. Para refrescar el snapshot, reasignar el equipo al position.Shape del JSON (TypeScript):```tstype PositionEquipments = Array<{ equipmentId: string; equipmentName: string; equipmentFormatId: string | null; equipmentFormatName: string | null; equipmentProcesses: Array<{ id: string; name: string; rowId: number; isWeightRequired: boolean; isEquipmentRequired: boolean; }>;}>;``` */
   equipments?: Maybe<Scalars['JSON']['output']>;
@@ -6603,7 +6603,7 @@ export type ProductionPlanningProductionOrderPosition = {
   roomIds?: Maybe<Array<Scalars['ID']['output']>>;
   /** Sequential numeric identifier for the production order position. Auto-incremented, used for human-readable references and ordering within the production order. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Actual date when production started for this specific position/batch. NULL indicates production has not yet begun. Set when position transitions to in-progress status. */
+  /** Actual date and time when production started for this specific position/batch. NULL indicates production has not yet begun. Set when position transitions to in-progress status. */
   startDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Current workflow status of the production order position. PENDING: Initial state, awaiting resource allocation. IN_PROGRESS: Currently being manufactured. ON_HOLD: Temporarily paused due to issues or resource constraints. DONE: Production completed for this batch. Note: Position status is a subset of header status; provisioning and cancellation are managed at parent order level. */
   status: ProductionPlanningProductionOrderPositionStatusEnum;

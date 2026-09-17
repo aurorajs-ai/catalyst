@@ -4,20 +4,20 @@ import { utcDatePrefix } from './utc-date-prefix';
  * Reduces any date value the server serves to the canonical wire shape of an
  * Aurora `type: date`: a bare `YYYY-MM-DD`.
  *
- * **Why this exists.** The server applies no timezone and no formatting to a
- * date field, and a `type: date` is stored in a Postgres `timestamptz` column
- * that Drizzle reads back as raw text — so a read yields
- * `2026-08-01 00:00:00+00`. The write side demands `YYYY-MM-DD`. A form that
- * seeds its model straight from the read value therefore fails validation on
- * the next save even for a field the user never touched. Normalising at the
- * seam where server data becomes form state is what keeps the two ends of the
- * contract in agreement.
+ * **Why this exists.** A `type: date` lives in a Postgres `date` column, and
+ * Drizzle's node-postgres driver already returns it as a raw `YYYY-MM-DD`
+ * string, the same shape the write side demands. This function is a guard
+ * against a value that does not already match that shape — a timestamp with
+ * a time component or offset, from a third-party source or an integration
+ * outside this contract. A form that seeds its model straight from a
+ * non-conforming read value would otherwise fail validation on the next save
+ * even for a field the user never touched. Normalising at the seam where
+ * server data becomes form state is what keeps the two ends of the contract
+ * in agreement.
  *
- * **UTC frame.** The day is taken from UTC components, the same frame
- * `au-date-picker` persists in, so the value shown and the value stored cannot
- * disagree. A row whose timestamptz carries a non-zero offset can therefore
- * land on the neighbouring day — inherent to storing a calendar date as an
- * instant, and the reason a real `DATE` column would be the deeper fix.
+ * **UTC frame.** When the input does carry an instant, the day is taken from
+ * UTC components, the same frame `au-date-picker` persists in, so the value
+ * shown and the value stored cannot disagree.
  *
  * An unparseable value passes through untouched so the server can reject it
  * with a precise message; nulling it would discard data the row really holds.

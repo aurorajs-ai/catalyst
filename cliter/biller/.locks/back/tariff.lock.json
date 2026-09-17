@@ -101,7 +101,7 @@
       "path": "backend/src/@app/biller/tariff/infrastructure/drizzle/biller-drizzle-tariff.repository.ts"
     },
     {
-      "integrity": "sha1:dc49097176855b6d25af490a2f04d77513529bb9",
+      "integrity": "sha1:4058df1d97839e3b5fbd335a2f845e0c3bdcf99b",
       "path": "backend/src/@app/biller/tariff/infrastructure/drizzle/biller-drizzle-tariff.schema.ts"
     },
     {

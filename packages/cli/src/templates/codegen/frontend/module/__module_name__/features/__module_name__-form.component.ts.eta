@@ -240,10 +240,13 @@
   if (hasDateField) auroraImports.push('DatePicker');
   // DateTime fields render via <au-datetime-picker> (@aurora).
   if (hasDateTimeField) auroraImports.push('DateTimePicker');
-  /* The server applies no formatting to a date field, so a read yields the raw
-     Postgres timestamptz text while the write side demands the canonical shape.
-     The model is seeded through these normalizers so an untouched field still
-     round-trips something the server accepts. */
+  /* A type: dateTime field reads back raw timestamptz text, which differs from
+     the canonical ISO shape the write side demands. A type: date field reads
+     back a bare YYYY-MM-DD from its Postgres date column, already matching the
+     write shape; its normalizer stays wired in as a guard against
+     non-conforming third-party data. The model is seeded through these
+     normalizers so an untouched field still round-trips a shape the server
+     accepts. */
   if (hasDateField) auroraImports.push('toWireDate');
   if (hasDateTimeField) auroraImports.push('toWireDateTime');
   // Color-picker fields render via <au-color-picker> (@aurora) — a Signal Forms-native
