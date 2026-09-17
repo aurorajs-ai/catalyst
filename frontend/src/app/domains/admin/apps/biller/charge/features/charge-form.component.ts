@@ -4,13 +4,7 @@
  */
 import { Component, computed, effect, input, linkedSignal, output, untracked } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import {
-  DatePicker,
-  SearchSelect,
-  ToOptionsPipe,
-  toWireDate,
-  ValidationMessagePipe,
-} from '@aurora';
+import { DatePicker, SearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -184,7 +178,7 @@ export class ChargeFormComponent {
       deviceId: init?.deviceId ?? null,
       concept: init?.concept ?? '',
       amount: init?.amount ?? null,
-      chargedAt: toWireDate(init?.chargedAt),
+      chargedAt: init?.chargedAt ?? null,
     };
   });
 

@@ -230,14 +230,12 @@
   if (hasDateField) auroraImports.push('DatePicker');
   // DateTime fields render via <au-datetime-picker> (@aurora).
   if (hasDateTimeField) auroraImports.push('DateTimePicker');
-  /* A type: dateTime field reads back raw timestamptz text, which differs from
-     the canonical ISO shape the write side demands. A type: date field reads
-     back a bare YYYY-MM-DD from its Postgres date column, already matching the
-     write shape; its normalizer stays wired in as a guard against
-     non-conforming third-party data. The model is seeded through these
-     normalizers so an untouched field still round-trips a shape the server
-     accepts. */
-  if (hasDateField) auroraImports.push('toWireDate');
+  /* GraphQLISODateTime is declared in the SDL with no @Scalar() implementation,
+     so graphql-js serializes it with identityFunc and the Postgres driver's raw
+     text reaches the browser unchanged: a dateTime reads back as
+     "2026-08-30 22:00:00+00", which toWireDateTime turns into UTC ISO for the
+     form model. A date arrives as a bare YYYY-MM-DD and needs no normalizer at
+     all: do not reintroduce one "for symmetry". */
   if (hasDateTimeField) auroraImports.push('toWireDateTime');
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
   if (hasScalarArrayRelFields && !auroraImports.includes('Option')) auroraImports.push('Option');
@@ -443,8 +441,6 @@ export class <%= modPascal %>FormEmbedComponent {
       <%= f.name %>: <%= embeddedI18nByName.get(f.name).mapConst %>[this.editLang()] ?? <%= embeddedI18nByName.get(f.name).mapConst %>[environment.lang.base] ?? <%= f.default %>,
 <% } else if (f.property.type === it.propertyType.ARRAY && !f.property.relationship && RELATIONAL_TYPES.has(f.property.widget?.type)) { -%>
       <%= f.name %>: (init?.<%= f.name %> ?? []).flatMap((v) => (v != null ? [v] : [])),
-<% } else if (f.property.type === it.propertyType.DATE) { -%>
-      <%= f.name %>: toWireDate(init?.<%= f.name %>),
 <% } else if (f.property.type === it.propertyType.DATE_TIME) { -%>
       <%= f.name %>: toWireDateTime(init?.<%= f.name %>),
 <% } else { -%>

@@ -4,13 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import {
-  DatePicker,
-  SearchSelect,
-  ToOptionsPipe,
-  toWireDate,
-  ValidationMessagePipe,
-} from '@aurora';
+import { DatePicker, SearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -386,8 +380,8 @@ export class CustomerFormComponent {
       iban: init?.iban ?? '',
       billingCycleId: init?.billingCycleId ?? null,
       status: init?.status ?? null,
-      registeredAt: toWireDate(init?.registeredAt),
-      deregisteredAt: toWireDate(init?.deregisteredAt),
+      registeredAt: init?.registeredAt ?? null,
+      deregisteredAt: init?.deregisteredAt ?? null,
       email: init?.email ?? '',
       isBillingFailureSimulated: init?.isBillingFailureSimulated ?? false,
     };

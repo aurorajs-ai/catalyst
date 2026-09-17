@@ -4,13 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import {
-  DatePicker,
-  SearchSelect,
-  ToOptionsPipe,
-  toWireDate,
-  ValidationMessagePipe,
-} from '@aurora';
+import { DatePicker, SearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -337,10 +331,10 @@ export class DeviceFormComponent {
       serialNumber: init?.serialNumber ?? '',
       licensePlate: init?.licensePlate ?? '',
       status: init?.status ?? null,
-      deliveredAt: toWireDate(init?.deliveredAt),
-      deregisteredAt: toWireDate(init?.deregisteredAt),
-      payPerUseFrom: toWireDate(init?.payPerUseFrom),
-      payPerUseTo: toWireDate(init?.payPerUseTo),
+      deliveredAt: init?.deliveredAt ?? null,
+      deregisteredAt: init?.deregisteredAt ?? null,
+      payPerUseFrom: init?.payPerUseFrom ?? null,
+      payPerUseTo: init?.payPerUseTo ?? null,
     };
   });
 

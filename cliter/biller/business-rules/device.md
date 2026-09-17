@@ -3,7 +3,7 @@ bounded_contexts:
   - biller
 aggregates:
   - biller/device
-last_updated: 2026-09-06
+last_updated: 2026-09-17
 keywords:
   - aniversario de la cuota anual
   - annual fee anniversary
@@ -91,14 +91,14 @@ otro campo del dispositivo (matrícula, tarifa, estado) no lo modifica.
 
 ### Implementa
 
-- `cliter/biller/device.aurora.yaml:87-90` — declaración de `deliveredAt` (`type: date`,
+- `cliter/biller/device.aurora.yaml:113-120` — declaración de `deliveredAt` (`type: date`,
   `nullable: false`) con la descripción que fija la semántica: "this is the annual-fee
   anniversary ... and stays fixed across every later edit to licence plate, tariff or status".
 - `backend/src/@app/biller/device/domain/biller-device.field-schema.ts:77-81` — field schema
   generado: handler de tipo `date` sin `format`/`sanitize` que transforme o recalcule el valor.
-- `frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts:333` — el
+- `frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts:334` — el
   modelo del formulario inicializa `deliveredAt` únicamente desde el registro existente
-  (`toWireDate(init?.deliveredAt)`), nunca desde `createdAt` ni desde datos del cliente.
+  (`init?.deliveredAt ?? null`), nunca desde `createdAt` ni desde datos del cliente.
 
 ### Tests
 
@@ -108,7 +108,7 @@ más allá de la declarativa) — verificado con `find backend/src/@app/biller/d
 `openspec/specs/biller-master-data/spec.md`, requisito "The annual fee anniversary is the device
 delivery date", con los escenarios "The anniversary survives edits to unrelated fields" y "A
 device delivered mid-year keeps that month as its anniversary" — el artefacto que lo declara
-formalmente es `cliter/biller/device.aurora.yaml:87-90`.
+formalmente es `cliter/biller/device.aurora.yaml:113-120`.
 
 ### Reglas relacionadas
 
@@ -188,7 +188,7 @@ assertNoBulkDeleteBypassKey sobre AMBOS argumentos
   columna `tariffId: uuid('tariff_id').notNull()`, sin `.references(...)` (caso 1 y 7).
 - `backend/src/@api/biller/device/graphql/biller-device.graphql:90` — `tariffId: ID!` en
   `BillerCreateDeviceInput` (caso 1).
-- `frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts:344` —
+- `frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts:345` —
   `required(path.tariffId)` en el schema de `signalForm` (caso 1).
 - `backend/src/@app/biller/tariff/application/delete/biller-delete-tariff-by-id.handler.ts:38-49`
   — el guard: consulta `getDevicesService.main({ where: { tariffId: { eq: id } } })` y lanza
@@ -317,7 +317,7 @@ mes(deliveredAt) == mes(period)?
   — primera de las siete llamadas de `main()`, en el orden fijo del resumen (BR-BILLER-023).
 - `cliter/biller/device.aurora.yaml:60-67` — declaración de `feeMode`, con la descripción que fija la
   semántica: "ANNUAL: charged its full yearly fee on the `deliveredAt` anniversary, no proration".
-- `cliter/biller/device.aurora.yaml:87-90` — declaración de `deliveredAt` como aniversario de la
+- `cliter/biller/device.aurora.yaml:113-120` — declaración de `deliveredAt` como aniversario de la
   cuota anual.
 
 ### Tests

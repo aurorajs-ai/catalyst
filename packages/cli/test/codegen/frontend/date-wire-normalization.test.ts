@@ -1,19 +1,32 @@
 /**
- * Date fields are seeded into the form model through `toWireDate` /
- * `toWireDateTime` instead of straight from `initial()`.
+ * The `dateTime` form field is seeded through `toWireDateTime`; `date` is
+ * seeded directly, with no wrapper.
  *
- * The server applies no formatting to a date field, so a read yields the raw
- * Postgres timestamptz text (`2026-08-01 00:00:00+00`) while the write side
- * demands the canonical shape (`YYYY-MM-DD` for `date`, UTC ISO for
- * `dateTime`). Seeding the model raw made an UNTOUCHED field fail validation on
- * the next save, because `@ApplySchema` validates the whole incoming payload
- * before the handler's `Obj.diffAtomic` ever runs.
+ * `GraphQLISODateTime` is a passthrough in this backend (declared in SDL with
+ * no `@Scalar()` implementation, so graphql-js serializes it with
+ * `identityFunc`): the Postgres driver's raw text reaches the browser
+ * unchanged. For a `date` column that raw text (`2026-08-01`) already IS the
+ * shape the write side validates, so no normalizer is needed. For a `dateTime`
+ * column it is not (`2026-08-30 22:00:00+00` — space, `+00`), so
+ * `toWireDateTime` converts it to UTC ISO for the form model.
  *
  * `timestamp` is deliberately NOT normalized: its runtime value is an epoch
  * number, not a date string.
  *
- * Fixtures: `__fixtures__/cliter/iam/date-columns.aurora.yaml` (one property of
- * each of the three types) and `iam/tag` (no date-like property at all).
+ * Fixtures:
+ * - `__fixtures__/cliter/iam/date-columns.aurora.yaml` (one property of each
+ *   of the three types, no relationship) for the standalone form template.
+ * - `__fixtures__/cliter/iam/date-columns-embed.aurora.yaml` — the same three
+ *   date-like properties plus a many-to-one relationship, because
+ *   `__module_name__-form-embed.component.ts.eta` requires a parent FK to
+ *   inject programmatically (SPEC-15) and `date-columns` carries none.
+ * - `__fixtures__/cliter/iam/date-only.aurora.yaml` (a `date` property and no
+ *   `dateTime`) to pin the import gate: the picker is imported, the normalizer
+ *   is not.
+ * - `__fixtures__/cliter/iam/date-only-embed.aurora.yaml` — the same
+ *   date-only shape plus the many-to-one SPEC-15 requires, to pin that same
+ *   import gate on the embed template.
+ * - `iam/tag` (no date-like property at all) for the negative-import case.
  */
 
 import { expect } from 'chai';
@@ -48,6 +61,7 @@ function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unkno
 }
 
 const TEMPLATE_FORM = 'frontend/module/__module_name__/features/__module_name__-form.component.ts.eta';
+const TEMPLATE_FORM_EMBED = 'frontend/module/__module_name__/features/__module_name__-form-embed.component.ts.eta';
 
 function withFixturesCwd<T>(fn: () => T): T {
   const previous = process.cwd();
@@ -59,45 +73,106 @@ function withFixturesCwd<T>(fn: () => T): T {
   }
 }
 
-function renderForm(boundedContext: string, module: string): string {
+function renderTemplate(template: string, boundedContext: string, module: string): string {
   return withFixturesCwd(() => {
     const schema = loadSchema(boundedContext, module);
-    return render(TEMPLATE_FORM, buildTemplateData(schema));
+    return render(template, buildTemplateData(schema));
   });
 }
 
+function renderForm(boundedContext: string, module: string): string {
+  return renderTemplate(TEMPLATE_FORM, boundedContext, module);
+}
+
+function renderFormEmbed(boundedContext: string, module: string): string {
+  return renderTemplate(TEMPLATE_FORM_EMBED, boundedContext, module);
+}
+
 describe('frontend codegen — date wire normalization in the form model', () => {
-  it('seeds a `date` field through toWireDate', () => {
-    expect(renderForm('iam', 'date-columns')).to.include(
-      'startDate: toWireDate(init?.startDate),',
-    );
+  describe('__module_name__-form.component.ts.eta', () => {
+    it('seeds a `date` field directly, with no wrapper', () => {
+      expect(renderForm('iam', 'date-columns')).to.include(
+        'startDate: init?.startDate ?? null,',
+      );
+    });
+
+    it('emits no toWireDate symbol at all', () => {
+      expect(renderForm('iam', 'date-columns')).to.not.match(/\btoWireDate\b/);
+    });
+
+    it('seeds a `dateTime` field through toWireDateTime', () => {
+      expect(renderForm('iam', 'date-columns')).to.include(
+        'issuedAt: toWireDateTime(init?.issuedAt),',
+      );
+    });
+
+    it('leaves a `timestamp` field seeded raw — its value is an epoch number', () => {
+      const out = renderForm('iam', 'date-columns');
+
+      expect(out).to.include('epochMillis: init?.epochMillis ?? null,');
+      expect(out).to.not.include('toWireDateTime(init?.epochMillis');
+    });
+
+    it('imports toWireDateTime but never toWireDate from @aurora', () => {
+      const out = renderForm('iam', 'date-columns');
+
+      expect(out).to.match(/import\s*\{[^}]*\btoWireDateTime\b[^}]*\}\s*from\s*'@aurora'/s);
+      expect(out).to.not.match(/import\s*\{[^}]*\btoWireDate\b[^}]*\}\s*from\s*'@aurora'/s);
+    });
+
+    it('imports neither normalizer for an aggregate with no date-like property', () => {
+      const out = renderForm('iam', 'tag');
+
+      expect(out).to.not.include('toWireDate');
+      expect(out).to.not.include('toWireDateTime');
+    });
+
+    it('imports the date picker but no normalizer when `date` is the only date-like type', () => {
+      const out = renderForm('iam', 'date-only');
+
+      expect(out).to.match(/import\s*\{[^}]*\bDatePicker\b[^}]*\}\s*from\s*'@aurora'/s);
+      expect(out).to.not.match(/\btoWireDate\b/);
+      expect(out).to.not.include('toWireDateTime');
+    });
   });
 
-  it('seeds a `dateTime` field through toWireDateTime', () => {
-    expect(renderForm('iam', 'date-columns')).to.include(
-      'issuedAt: toWireDateTime(init?.issuedAt),',
-    );
-  });
+  describe('__module_name__-form-embed.component.ts.eta', () => {
+    it('seeds a `date` field directly, with no wrapper', () => {
+      expect(renderFormEmbed('iam', 'date-columns-embed')).to.include(
+        'startDate: init?.startDate ?? null,',
+      );
+    });
 
-  it('leaves a `timestamp` field seeded raw — its value is an epoch number', () => {
-    const out = renderForm('iam', 'date-columns');
+    it('emits no toWireDate symbol at all', () => {
+      expect(renderFormEmbed('iam', 'date-columns-embed')).to.not.match(/\btoWireDate\b/);
+    });
 
-    expect(out).to.include('epochMillis: init?.epochMillis ??');
-    expect(out).to.not.include('toWireDate(init?.epochMillis');
-    expect(out).to.not.include('toWireDateTime(init?.epochMillis');
-  });
+    it('seeds a `dateTime` field through toWireDateTime', () => {
+      expect(renderFormEmbed('iam', 'date-columns-embed')).to.include(
+        'issuedAt: toWireDateTime(init?.issuedAt),',
+      );
+    });
 
-  it('imports both normalizers from @aurora', () => {
-    const out = renderForm('iam', 'date-columns');
+    it('leaves a `timestamp` field seeded raw — its value is an epoch number', () => {
+      const out = renderFormEmbed('iam', 'date-columns-embed');
 
-    expect(out).to.match(/import\s*\{[^}]*\btoWireDate\b[^}]*\}\s*from\s*'@aurora'/s);
-    expect(out).to.match(/import\s*\{[^}]*\btoWireDateTime\b[^}]*\}\s*from\s*'@aurora'/s);
-  });
+      expect(out).to.include('epochMillis: init?.epochMillis ?? null,');
+      expect(out).to.not.include('toWireDateTime(init?.epochMillis');
+    });
 
-  it('imports neither normalizer for an aggregate with no date-like property', () => {
-    const out = renderForm('iam', 'tag');
+    it('imports toWireDateTime but never toWireDate from @aurora', () => {
+      const out = renderFormEmbed('iam', 'date-columns-embed');
 
-    expect(out).to.not.include('toWireDate');
-    expect(out).to.not.include('toWireDateTime');
+      expect(out).to.match(/import\s*\{[^}]*\btoWireDateTime\b[^}]*\}\s*from\s*'@aurora'/s);
+      expect(out).to.not.match(/import\s*\{[^}]*\btoWireDate\b[^}]*\}\s*from\s*'@aurora'/s);
+    });
+
+    it('imports the date picker but no normalizer when `date` is the only date-like type', () => {
+      const out = renderFormEmbed('iam', 'date-only-embed');
+
+      expect(out).to.match(/import\s*\{[^}]*\bDatePicker\b[^}]*\}\s*from\s*'@aurora'/s);
+      expect(out).to.not.match(/\btoWireDate\b/);
+      expect(out).to.not.include('toWireDateTime');
+    });
   });
 });
