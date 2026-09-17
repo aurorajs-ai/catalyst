@@ -6,12 +6,13 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-16 10:38'
-updated_date: '2026-09-17 10:21'
+updated_date: '2026-09-17 16:34'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
   - 'path:direct'
   - 'bc:cli'
+  - 'mode:headless'
 milestone: m-11
 dependencies:
   - T-110

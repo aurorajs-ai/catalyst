@@ -4,11 +4,13 @@ title: Auditar los punteros de origen del catálogo de reglas de biller/device
 status: To Do
 assignee: []
 created_date: '2026-09-17 13:10'
+updated_date: '2026-09-17 16:34'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
   - 'path:direct'
   - 'bc:biller'
+  - 'mode:supervised'
 milestone: m-5
 dependencies: []
 references:
