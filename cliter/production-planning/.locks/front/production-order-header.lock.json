@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.types.ts"
     },
     {
-      "integrity": "sha1:936cb33d6e9c8dab4cc2841d58951600179258d9",
+      "integrity": "sha1:198d8eab67de862243b75bbf3170ef7cffc7ce8d",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-header/production-order-header.columns.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-header/features/production-order-header-detail.component.ts"
     },
     {
-      "integrity": "sha1:21a98c4a825278419eb4772487422e9e668dbd46",
+      "integrity": "sha1:6b319bedda42573888edf25c4fa82f0ce37ba827",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-header/features/production-order-header-form.component.ts"
     },
     {

@@ -142,6 +142,46 @@ No before/after narrative and no "previously this was…" in any of these edits.
       `dist/modules/type-handlers/handlers/date.type-handler.js` contains `isCalendarDay` and no
       `sanitize` method.
 
+## 5c. Reclassify production-planning start/end as dateTime
+
+- [x] 5c.1 Reclassify `production-order-header.startDate`/`endDate` and
+      `production-order-position.startDate`/`endDate` from `type: date` to `type: dateTime` in
+      `cliter/production-planning/production-order-header.aurora.yaml` and
+      `production-order-position.aurora.yaml`. BR-PROD-HEADER-001/005 and BR-PROD-POSITION-003/005
+      all stamp these fields with `new Date().toISOString()` (`NOW()`), so they hold an instant a
+      service wrote, not a calendar day a user entered; keeping them `date` would silently truncate
+      that instant on the next write. Rewrite each description to "Actual date and time…". Verify:
+      neither file lists `startDate`/`endDate` under `type: date` any more.
+- [x] 5c.2 Regenerate `production-planning/production-order-header` and
+      `production-planning/production-order-position` with
+      `catalyst generate back module --name=<bc>/<module> --force` to pick up the reclassification.
+      Verify: both modules' Drizzle schema files declare `startDate`/`endDate` as
+      `timestamp(..., { mode: 'string', withTimezone: true })`, and both field-schema files declare
+      `type: 'dateTime'` for both fields; `production-order-position`'s schema file no longer imports
+      `date` from `drizzle-orm/pg-core` (no column in that module uses it any more).
+- [x] 5c.3 Hand-apply the frontend consequence of the reclassification — a type change on a
+      hand-authored form and column definition is not covered by any codegen: in both modules'
+      `features/*-form.component.ts` (plus `production-order-position-form-embed.component.ts`),
+      replace `au-date-picker` / `toWireDate` with `au-datetime-picker` / `toWireDateTime` for
+      `startDate`/`endDate`; in both modules' `.columns.ts`, render `DateCell` with
+      `kind: 'dateTime'` at width 165 (was 200) for those two columns. Verify by reading the diff of
+      each file: only these fields' picker, wire helper and cell/width change.
+- [x] 5c.4 Regenerate the migration so it excludes the four reclassified columns: delete the
+      26-column migration folder `20260916212829_date-columns-to-real-date` and generate its
+      replacement with `pnpm db:generate --name date-columns-to-real-date`. Verify the new folder
+      `20260916230702_date-columns-to-real-date` contains exactly 22 `ALTER COLUMN ... SET DATA TYPE
+      date` statements and none of them touch
+      `production_planning_production_order_header.start_date` / `end_date` or any
+      `production_planning_production_order_position` column. Rewrite its 22 `USING` clauses to
+      `("<col>" AT TIME ZONE 'UTC')::date` (design.md D2) and verify `pnpm db:check` exits 0.
+- [ ] 5c.5 Apply the reclassification to the shared dev database: revert the four columns
+      (`production_planning_production_order_header.start_date` / `end_date`,
+      `production_planning_production_order_position.start_date` / `end_date`) from `date` back to a
+      timezone-bearing `timestamp`, and reconcile the migration-history table so it no longer records
+      the deleted `20260916212829_date-columns-to-real-date` folder. NOT DONE in this session: a
+      permission prompt blocked the fix. The shared dev database still has these four columns as
+      `date` and still records the deleted migration folder's name.
+
 ## 6. Spec conformity (FRESH context, read-only verifier — NOT the implementer)
 
 - [x] 6.1 Walk EVERY requirement and scenario in
