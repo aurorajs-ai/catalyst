@@ -1,10 +1,10 @@
 ---
 id: T-103
 title: 'Generar type: date como columna date real de Postgres'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-16 06:44'
-updated_date: '2026-09-17 07:35'
+updated_date: '2026-09-17 08:32'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -63,6 +63,30 @@ Files to touch:
 - [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — sesión interactiva, flujo OpenSpec (`/opsx:apply`) con sub-agentes por grupo de tareas
+- **Resultado del intento 1:** completado y fusionado (PR #241, merge 73fc526)
+- **Rondas de corrección:** 1 — revisores: dos jueces a ciegas (judgment-day), verificador de conformidad contra las specs y `/code-review high`
+- **Arreglos posteriores al merge:** ninguno
+- **Intervenciones humanas:** 3 — decidir la vía de la base de datos compartida, decidir la reclasificación a `dateTime` de los cuatro campos de production-planning, y ejecutar el `ALTER` sobre la base de datos de desarrollo (bloqueado por el clasificador de permisos)
+- **Fallos de entorno:** 2 — el binario `catalyst` global apunta al checkout principal y no al worktree, así que la regeneración exigió `node <worktree>/packages/cli/bin/run.js`; y un agente terminó por límite de cuota, con el trabajo recuperado desde el worktree
+- **Tiempo de ciclo:** ~9 h desde el primer commit de la propuesta hasta el merge
+- **Fuente:** PR #241
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-17 08:31
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
 
 ## Final Summary
 
