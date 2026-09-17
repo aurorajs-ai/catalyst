@@ -1,17 +1,24 @@
 import { TimestampTypeHandler } from './timestamp.type-handler';
 
 /**
- * The column behind this type is `bigint(col, { mode: 'number' })`, and Drizzle
- * hands the driver whatever it is given — measured on 2026-09-17 with
- * `db.insert(t).values({ ts }).toSQL()`: an ISO string stays a string, a numeric
- * string stays a string, a `Date` stays a `Date`. Postgres then decides:
- * `'2026-08-01T00:00:00.000Z'` → `ERROR: invalid input syntax for type bigint`,
- * `'1785542400000'` → stored, `1.5` → SILENTLY rounded to `2`.
+ * The column behind this type is `bigint(col, { mode: 'number' })`. Drizzle
+ * declares no `mapToDriverValue` for it, so the value reaches node-postgres
+ * untouched and travels as a BOUND PARAMETER, whose text form Postgres parses
+ * with `scanint8` — measured on 2026-09-17 against Postgres 14:
  *
- * So the only shape this column stores without an error and without losing data
- * is an integer. Every test below pins one non-integer shape to a validation
- * error, so the string branch this handler once inherited from `dateTime`
- * cannot come back unnoticed.
+ * - `'2026-08-01T00:00:00.000Z'` → `invalid input syntax for type bigint`
+ * - `'1.5'` → `invalid input syntax for type bigint` (`scanint8` rejects it;
+ *   the rounding to `2` that an inline `1.5::int8` literal performs never
+ *   happens on this path, because a bound parameter is never an inline literal)
+ * - `1e21` → the driver writes `'1e+21'` → `invalid input syntax for type bigint`
+ * - `9.3e18` → `value "9300000000000000000" is out of range for type bigint`
+ * - `9007199254740991` (`Number.MAX_SAFE_INTEGER`) → stored exactly
+ *
+ * So the shapes this column stores are exactly the safe integers: every one of
+ * them fits in `bigint`, and above that ceiling JavaScript itself can no longer
+ * represent the epoch exactly. Each test below pins one rejected shape, so
+ * neither the string branch this handler once inherited from `dateTime` nor an
+ * out-of-range magnitude can come back unnoticed.
  */
 describe('TimestampTypeHandler', () => {
   describe('validate', () => {
@@ -21,6 +28,10 @@ describe('TimestampTypeHandler', () => {
 
     it('accepts a negative epoch: an instant before 1970 is still an integer', () => {
       expect(() => TimestampTypeHandler.validate!(-1_000)).not.toThrow();
+    });
+
+    it('accepts Number.MAX_SAFE_INTEGER, which Postgres stores exactly', () => {
+      expect(() => TimestampTypeHandler.validate!(Number.MAX_SAFE_INTEGER)).not.toThrow();
     });
 
     it('rejects an ISO string, which Postgres answers with invalid input syntax for type bigint', () => {
@@ -41,8 +52,26 @@ describe('TimestampTypeHandler', () => {
       );
     });
 
-    it('rejects a non-integer number, which the column rounds without telling anybody', () => {
+    it('rejects a non-integer number, which the column cannot parse at all', () => {
       expect(() => TimestampTypeHandler.validate!(1.5)).toThrow(
+        'expected integer epoch, got number',
+      );
+    });
+
+    it('rejects an integer past the safe ceiling, which no longer names a single instant', () => {
+      expect(() => TimestampTypeHandler.validate!(Number.MAX_SAFE_INTEGER + 1)).toThrow(
+        'expected integer epoch, got number',
+      );
+    });
+
+    it('rejects a magnitude beyond the range of a bigint column', () => {
+      expect(() => TimestampTypeHandler.validate!(9.3e18)).toThrow(
+        'expected integer epoch, got number',
+      );
+    });
+
+    it('rejects a magnitude the driver would write in exponent notation', () => {
+      expect(() => TimestampTypeHandler.validate!(1e21)).toThrow(
         'expected integer epoch, got number',
       );
     });

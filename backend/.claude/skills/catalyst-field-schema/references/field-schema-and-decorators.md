@@ -114,7 +114,7 @@ The 16 handlers in catalyst today:
 | `password`  | See spotlight below.                                                                                                                                 |
 | `enum`      | Validates membership in `enumOptions`. Never null unless `nullable: true`.                                                                           |
 | `boolean`   | Validates it is `true` / `false`.                                                                                                                    |
-| `timestamp` | ISO 8601; `sanitize` strips timezone, `format` applies `handlerMeta.timezone`.                                                                       |
+| `timestamp` | Numeric Unix epoch in a `bigint` column; rejects anything but a safe integer. No `sanitize`, no `format`.                                            |
 | `date`      | Calendar date without time; format respects `handlerMeta.timezone`.                                                                                  |
 | `array`     | JS array; a `null`/`undefined` element is always rejected (index named in the error); `rules.minLength` adds a floor. Element TYPE is not validated. |
 | `jsonb`     | Arbitrary JSON, stored as `jsonb` in Postgres. No schema validation inside.                                                                          |

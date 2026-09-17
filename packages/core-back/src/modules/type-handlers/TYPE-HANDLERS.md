@@ -102,11 +102,13 @@ Client request
   Returns the formatted result to the client
 ```
 
-**Concrete example** - Getting a Tag with `createdAt = "2026-04-05T12:00:00.000Z"` and timezone
-`"America/Mexico_City"`:
+**Concrete example** - Getting a User whose `password` column holds `"$2b$10$..."`:
 
-1. `TimestampTypeHandler.format("2026-04-05T12:00:00.000Z", { timezone: "America/Mexico_City" })`
-2. Returns `"4/5/2026, 7:00:00 AM"` (UTC-5)
+1. `PasswordTypeHandler.format("$2b$10$...")`
+2. Returns `undefined`, so the key leaves the response entirely
+
+No date handler declares `format()`: the server applies no timezone to a date field. A `dateTime`
+reaches the client exactly as Postgres returned it, and a `timestamp` as the epoch number it is.
 
 ### 3. BIDIRECTIONAL (create, update)
 
@@ -199,13 +201,13 @@ The decorators automatically read `timezone` from the last argument and pass it 
 | `secret`                                           | string + maxLength                         | - (verbatim, no transform) | returns `undefined` |
 | `int`                                              | integer                                    | -                          | -                   |
 | `smallint`                                         | integer + range                            | -                          | -                   |
-| `bigint`                                           | number/string                              | -                          | -                   |
+| `bigint`                                           | integer                                    | -                          | -                   |
 | `decimal`                                          | precision + scale                          | -                          | -                   |
 | `float`                                            | number                                     | -                          | -                   |
 | `boolean`                                          | boolean                                    | -                          | -                   |
 | `date`                                             | real calendar day (`YYYY-MM-DD`)           | -                          | -                   |
 | `dateTime`                                         | parseable ISO string                       | normalize to UTC ISO       | -                   |
-| `timestamp`                                        | integer epoch                              | -                          | -                   |
+| `timestamp`                                        | safe integer epoch                         | -                          | -                   |
 | `enum`                                             | value in options                           | -                          | -                   |
 | `json`                                             | -                                          | -                          | -                   |
 | `jsonb`                                            | -                                          | -                          | -                   |
