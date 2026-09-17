@@ -4,7 +4,7 @@ title: Medir si toWireDateTime también sobra
 status: To Do
 assignee: []
 created_date: '2026-09-17 12:19'
-updated_date: '2026-09-17 16:34'
+updated_date: '2026-09-17 17:09'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -18,6 +18,7 @@ dependencies:
 references:
   - T-110
   - 'https://github.com/avvale/aurora-catalyst/pull/242'
+  - 'https://github.com/avvale/aurora-catalyst/pull/244'
 priority: low
 type: chore
 ordinal: 103500
@@ -46,6 +47,7 @@ Files to touch:
 - [ ] #2 Si la medición dice que sobra, se retira de la librería, de las dos plantillas .eta y de los formularios vivos, y el gemelo del scaffold se regenera con el packager
 - [ ] #3 Si la medición dice que hace falta, el comentario del helper cita esa medición concreta y no una deducción sobre lo que exige el backend
 - [ ] #4 pnpm cli:test y la compilación del frontend pasan
+- [ ] #5 Si toWireDateTime se retira, la fila Form model seed de la tabla How a date value travels en .claude/skills/catalyst-schema/types-reference.md se actualiza en el mismo cambio, y el espejo del scaffold se regenera al final
 <!-- AC:END -->
 
 ## Definition of Done
