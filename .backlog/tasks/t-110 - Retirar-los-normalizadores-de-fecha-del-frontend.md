@@ -4,7 +4,7 @@ title: Retirar los normalizadores de fecha del frontend
 status: In Progress
 assignee: []
 created_date: '2026-09-17 08:42'
-updated_date: '2026-09-17 12:17'
+updated_date: '2026-09-17 12:18'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -15,6 +15,7 @@ dependencies: []
 references:
   - T-103
   - 'https://github.com/avvale/aurora-catalyst/pull/241'
+  - 'https://github.com/avvale/aurora-catalyst/pull/242'
 priority: medium
 type: chore
 ordinal: 101500
@@ -48,10 +49,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -68,6 +69,17 @@ Verificacion (AC#4). pnpm cli:test 2907 passing 0 failing. pnpm front:build exit
 Puertas. Conformidad de spec en contexto fresco: CONFORMS. judgment-day con dos jueces ciegos: 7 hallazgos verificados y corregidos, mas 5 en la re-judicatura. code-review high: 4 hallazgos, uno grave que habria tumbado la puerta de deriva del CLI por un espejo sin regenerar tras br:generate.
 
 Pendientes deliberados. Uno: medir si toWireDateTime tambien sobra. El picker parsea el texto crudo y el backend lo normaliza al escribir, asi que su necesidad no esta probada; exige ejecutar el escenario en el navegador. Dos: auditar nueve punteros rotos de la seccion Implementa en cliter/biller/business-rules/device.md, anteriores a este cambio.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — `tier:complex` con `path:sdd`, y el criterio 1 exige una medición en vivo contra la base de datos que ningún carril del despachador puede decidir por sí solo
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 3 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 8 — tipo: otra
+- **Fallos de entorno:** cuota
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #242
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -77,4 +89,23 @@ created: 2026-09-17 10:21
 ---
 Dependencia de conocimiento con T-111, no declarable porque el alcance de esta tarea ya está congelado. El criterio 1 pide decidir qué fuente produce un dato con forma distinta a la del contrato y por qué camino entra. T-111 inventaría justo esas escrituras que esquivan ApplySchema. Conviene tener su inventario antes de concluir que la defensa sobra. Además T-106, T-109, T-108 y T-107 dependen ahora de esta tarea porque tocan las mismas dos plantillas de formulario y el mismo árbol generado.
 ---
+
+created: 2026-09-17 12:17
+---
+Respuesta a la objecion del comentario 1. El inventario de T-111 no cambia la conclusion del criterio 1 para el tipo date, y la razon es el tipo de la columna, no la capa de aplicacion. Una escritura que esquiva ApplySchema sigue insertando en una columna Postgres de tipo date, que solo admite una fecha valida y siempre se lee como YYYY-MM-DD. La garantia la da el motor, no el decorador. Verificado: las 22 propiedades type date del proyecto mapean a date(col, mode string) y la migracion 20260916230702_date-columns-to-real-date convirtio las 22 en base de datos. Por eso toWireDate era la funcion identidad para cualquier origen de escritura, no solo para los que pasan por ApplySchema. La objecion si aplicaria a una columna varchar que guardase fechas como texto libre, que no es el caso desde T-103.
+---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Retirado `toWireDate`, que era la funcion identidad para su entrada real. Una medicion de la cadena completa lo demostro: el escalar GraphQLISODateTime no serializa, asi que una propiedad `date` llega al navegador como `2026-08-01`, ya con la forma del contrato. `toWireDateTime` se conserva porque una propiedad `dateTime` llega como `2026-08-30 22:00:00+00`, medido en vivo. `formatIsoDate` queda intacto: es un formateador de presentacion, no un normalizador, y la premisa de la tarea no le aplicaba.
+
+Alcance: dos plantillas .eta, 9 formularios generados vivos con 18 sitios de siembra, la libreria y su gemelo del scaffold, y los punteros de BR-BILLER-001.
+
+Verificacion: pnpm cli:test 2907 passing, pnpm front:build exit 0, pnpm front:test 1959 tests, pnpm test:packager 225/225, prettier limpio, br:validate sin errores. Puertas: conformidad de spec CONFORMS, judgment-day con dos jueces mas re-judicatura, y code-review high. Este ultimo caza el fallo mas serio: el espejo del CLI regenerado antes de br:generate habria tumbado la puerta de deriva en CI.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/242
+
+Dos pendientes deliberados, cada uno con su tarea: medir si toWireDateTime tambien sobra, y auditar nueve punteros rotos de cliter/biller/business-rules/device.md.
+<!-- SECTION:FINAL_SUMMARY:END -->
