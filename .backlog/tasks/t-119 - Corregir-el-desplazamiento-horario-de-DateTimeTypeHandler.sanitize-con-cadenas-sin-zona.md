@@ -3,10 +3,10 @@ id: T-119
 title: >-
   Corregir el desplazamiento horario de DateTimeTypeHandler.sanitize() con
   cadenas sin zona
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-17 21:09'
-updated_date: '2026-09-17 22:28'
+updated_date: '2026-09-17 23:42'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -56,6 +56,7 @@ Test command: pnpm --filter @aurorajs.dev/core-back test
 <!-- DOD:END -->
 
 ## Implementation Notes
+
 <!-- SECTION:NOTES:BEGIN -->
 Decisión del AC#3, tomada por el humano: una cadena con hora y sin designador de zona se **rechaza** en `validate()`. Razón: el único productor de esa forma en el repositorio (`production-planning-finish-production-...handler.ts:103`) construye la hora de pared del tenant y tira la zona, así que leerla como UTC persistiría un instante equivocado en silencio. La regla mira la zona, no el separador: `2026-08-30 22:00:00+00`, la forma con la que vuelve una columna timestamp de Postgres, sigue siendo válida. `sanitize()` comparte el mismo predicado y devuelve intacto lo que `validate()` rechaza, porque `sanitizeRecord` llama a `sanitize()` aunque `validate()` ya haya apuntado el error.
 
@@ -74,4 +75,24 @@ Hallazgos aplazados, todos sin incidente detrás y con entrada fabricada a mano,
 - Formas que `Date.parse` acepta fuera del ancla ISO con ceros (`2026-9-7`, `09/17/2026 18:33:17`, `+002026-09-17T18:33:17`) siguen leyéndose en la zona del servidor. Documentado en el JSDoc del handler.
 - La fila `timestamp` de `TYPE-HANDLERS.md` sigue describiendo un `format()` que ya no existe. Fuera del alcance de esta tarea.
 PR: https://github.com/avvale/aurora-catalyst/pull/253
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #253
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-17 23:42
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
