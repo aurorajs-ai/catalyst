@@ -3,10 +3,10 @@ id: T-109
 title: >-
   Alinear relMeta con el binding que emite view-frame para relaciones
   one-to-many
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-16 10:38'
-updated_date: '2026-09-17 18:45'
+updated_date: '2026-09-17 20:32'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -69,6 +69,17 @@ AC1: view-frame.eta y view-frame-tabbed.eta ahora calculan ccRelMeta a partir de
 AC2: test/codegen/frontend/view-frame-rel-meta-parity.test.ts recorre todo WidgetType relacional cruzado con relationship one-to-many y many-to-one. Usa isFormFieldRenderable como arbitro independiente y compara la declaracion del input en el formulario contra el binding emitido por ambos partials del shell. Si un lado vuelve a filtrar por su cuenta, el test falla.
 
 AC3: en cliter toda relacion one-to-many con widget usa grid-elements-manager, que nunca estuvo en RELATIONAL_TYPES ni antes ni despues del cambio, asi que ese caso ya quedaba fuera de ccRelMeta. Para relaciones many-to-one y many-to-many el formulario ya aplicaba getFormDetailFieldsProperties mas isFormFieldRenderable, asi que si algun modulo real hubiera dependido de la diferencia ya estaria roto hoy en el formulario. La suite completa pnpm cli:test se mantiene en 2928 passing, 0 failing, sin ningun test de salida existente alterado.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-109/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -77,5 +88,10 @@ AC3: en cliter toda relacion one-to-many con widget usa grid-elements-manager, q
 created: 2026-09-17 18:45
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/246
+---
+
+created: 2026-09-17 20:32
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
