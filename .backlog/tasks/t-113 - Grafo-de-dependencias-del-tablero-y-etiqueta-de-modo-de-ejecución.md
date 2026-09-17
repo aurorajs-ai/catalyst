@@ -1,9 +1,10 @@
 ---
 id: T-113
 title: Grafo de dependencias del tablero y etiqueta de modo de ejecución
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-17 11:12'
+updated_date: '2026-09-17 11:25'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
