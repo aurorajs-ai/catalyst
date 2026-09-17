@@ -1,10 +1,10 @@
 ---
 id: T-110
 title: Retirar los normalizadores de fecha del frontend
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-17 08:42'
-updated_date: '2026-09-17 12:18'
+updated_date: '2026-09-17 13:11'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -93,6 +93,11 @@ Dependencia de conocimiento con T-111, no declarable porque el alcance de esta t
 created: 2026-09-17 12:17
 ---
 Respuesta a la objecion del comentario 1. El inventario de T-111 no cambia la conclusion del criterio 1 para el tipo date, y la razon es el tipo de la columna, no la capa de aplicacion. Una escritura que esquiva ApplySchema sigue insertando en una columna Postgres de tipo date, que solo admite una fecha valida y siempre se lee como YYYY-MM-DD. La garantia la da el motor, no el decorador. Verificado: las 22 propiedades type date del proyecto mapean a date(col, mode string) y la migracion 20260916230702_date-columns-to-real-date convirtio las 22 en base de datos. Por eso toWireDate era la funcion identidad para cualquier origen de escritura, no solo para los que pasan por ApplySchema. La objecion si aplicaria a una columna varchar que guardase fechas como texto libre, que no es el caso desde T-103.
+---
+
+created: 2026-09-17 13:11
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
 
