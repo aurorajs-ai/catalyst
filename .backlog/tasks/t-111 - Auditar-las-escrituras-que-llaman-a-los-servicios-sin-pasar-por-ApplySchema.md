@@ -16,7 +16,7 @@ references:
   - 'https://github.com/avvale/aurora-catalyst/pull/241'
 priority: high
 type: spike
-ordinal: 102500
+ordinal: 46000
 ---
 
 ## Description
