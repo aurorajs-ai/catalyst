@@ -38,12 +38,27 @@
     it.widgetType.ASYNC_SEARCH_SELECT,
     it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
   ]);
-  const ccRelMeta = (it.schema.aggregateProperties || [])
+  /* T-109: emittedFormFields mirrors the form component template's OWN
+     emittedFormFields (getFormDetailFieldsProperties + isFormFieldRenderable)
+     exactly, so the shell only binds a <rel>Options input for a relation the
+     form actually declares. Before this fix this partial filtered
+     aggregateProperties directly on relationship + RELATIONAL_TYPES,
+     skipping isFormFieldRenderable — a one-to-many relationship WITH a
+     widget (isAllowProperty defaults allowOneToManyRelationShip to false)
+     passed here but was dropped by the form component, so the shell emitted
+     a binding for an input the form never declared (NG8002).
+     grid-select-multiple-elements is excluded by isFormFieldRenderable
+     itself (renders outside the form, in its own detail-shell section — see
+     ccGridMultiByRel below), so needsColumns only needs the single-pick
+     grid variant. */
+  const emittedFormFields = (it.filters.getFormDetailFieldsProperties(it.schema.aggregateProperties) || [])
+    .filter(p => it.filters.isFormFieldRenderable(it.schema.moduleName, p));
+  const ccRelMeta = emittedFormFields
     .filter(p => p.relationship && RELATIONAL_TYPES.has(p.widget?.type))
     .map(p => ({
       relSingular: it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(p)),
       relPascal: it.fmt.toPascalCase(it.mappers.getRelationshipSingularName(p)),
-      needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
+      needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
       isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget?.type),
     }));
 
