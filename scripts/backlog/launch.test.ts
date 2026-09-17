@@ -1057,12 +1057,15 @@ describe('lanes/frontier.settings.json', () => {
   // That bounds the WORKER's own session and nothing more. The CLOSE does run code from the slot's
   // `scripts/**`: its triad spawns the task's declared `Test command:` with `cwd` = the slot, and
   // `ALLOWED_TEST_SCRIPT` admits `test:backlog`, which the root manifest maps to a runner over
-  // `scripts/backlog/**` — the slot's copies. And a failed attempt's tree is pushed to `task/<id>`
-  // and restored by the retry, so the write outlives the attempt. So a soft-list write to
-  // `scripts/backlog/` is NOT inert; what keeps this allowance proportionate is that the write is
-  // admitted-and-MARKED (`HUMAN_REVIEW_PATHS`, the `harness-review` PR mark, and the soft-list files
-  // named in the `Blocked` comment on the failure path), never admitted silently. Both mechanisms are
-  // measured in design.md decision 1.
+  // `scripts/backlog/**` — the slot's copies. Nothing at the settings layer denies THAT subtree
+  // either, but the DECISION is refused, not just marked: `scripts/backlog/` is supervised-only
+  // (guard 1e, `SUPERVISED_ONLY_PATHS`) — a task that declares it never reaches a slot, and one that
+  // only discovers the need mid-attempt spends its slot for nothing, since `close.ts`'s `checkScope`
+  // refuses the real diff outright, on both lanes. The edit permission stays broad because ordinary
+  // `scripts/**` work (outside `scripts/backlog/`) is unremarkable product tooling the close simply
+  // admits, and a failed attempt's tree is pushed to `task/<id>` and restored by the retry either
+  // way, so a write there — refused or ordinary — outlives the attempt regardless. Measured in
+  // design.md decision 1.
   const FRONTIER_ONLY_ALLOWANCES: readonly string[] = [
     'Edit(.claude/**)',
     'Write(.claude/**)',

@@ -284,8 +284,8 @@ function classifyChangedPaths(
  * declared is not enough for the second list: a task may not authorise itself into the harness's
  * own machinery — `.backlog/` included, since declaring the board would authorise a worker to edit
  * the criteria it is judged against. A SOFT-list file is admissible on this lane too, but only when
- * DECLARED and caught by no `LOCAL_FORBIDDEN_PATHS` extra (design.md decision 6): `scripts/` still
- * catches `scripts/backlog/`, which is soft everywhere else.
+ * DECLARED and caught by no `LOCAL_FORBIDDEN_PATHS` extra (design.md decision 6) — today only
+ * `packages/cli/`, which none of those extras reach.
  *
  * Frontier: no declared-files allowlist (see `guards.ts`'s `SLOT_EXECUTED_PATHS` doc comment) —
  * only the hard list, checked against the real diff regardless of declaration.
