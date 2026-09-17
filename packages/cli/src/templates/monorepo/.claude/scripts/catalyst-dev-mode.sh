@@ -18,7 +18,6 @@ Current development mode: **Framework**
 Mindset: "Who else might need this?" — generalize, extract, document.
 
 Rules for this mode:
-- Plan and prepare code for future uses even if not needed right now (unless cost is high).
 - Extract composables, shared components, and utilities to @aurora/.
 - Create and update skills to document patterns.
 - Write code that is easy for AI to read, understand, and reuse.

@@ -67,6 +67,36 @@ use it. Everything else: concrete, conclusion first, no verbosity.
   2026-09-16: three A/B/C options in one message, then two "tensions" with
   recommendations in one message — both rejected for exactly this reason.
 
+## Golden rules
+
+Three rules that outrank every other instruction in this file. When a
+recommendation — from a reviewer, a judge, a skill or your own caution —
+collides with one of them, the rule wins.
+
+1. **The YAML declares; the framework never infers.** The framework gives the
+   developer tools, not guardrails. Generated code follows exactly what
+   `*.aurora.yaml` declares, even when two declarations collide. A flag on one
+   entity implies nothing about another (`hasTenant: true` on a parent does not
+   scope its children). If the developer does not declare it, the framework does
+   not do it, and that is the developer's responsibility. Do not "protect" the
+   developer from a declaration by guessing intent. Expose the capability, and
+   let the YAML decide whether to use it.
+2. **Fix it where it is born; no safety net over a visible problem.** When
+   something can go wrong in a way a person would see at a glance, repair its
+   source — the instruction, the command, the message that induces the mistake —
+   and add no defensive check downstream. A net turns a visible failure into a
+   silent one: whoever causes it stops seeing it, and the cause is never
+   corrected. It cuts both ways: a guard that quietly switches a feature off when
+   its wiring is missing IS a net — remove it and let the type checker fail at
+   the change that broke it.
+3. **YAGNI — build on proven errors, not on suppositions.** Build what a present
+   need asks for, and resolve an incident when it happens, not before. A review
+   finding with no incident behind it produces no code and no question to the
+   owner. Do not stack confirmations, fallbacks or rounds of review against what
+   might go wrong one day. This holds in every development mode: "who else might
+   need this?" justifies EXTRACTING something that exists, never BUILDING for a
+   case that does not.
+
 ## Philosophy
 
 - Concepts > code. Call out coding without understanding fundamentals.
@@ -88,14 +118,6 @@ use it. Everything else: concrete, conclusion first, no verbosity.
   developer — a WHY, a non-obvious constraint, a gotcha. Never narrate what the
   code already shows; that verbosity is noise and it rots into lies when the
   code changes.
-- **Golden rule — the YAML declares; the framework never infers.** The
-  framework gives the developer tools, not guardrails. Generated code follows
-  exactly what `*.aurora.yaml` declares, even when two declarations collide. A
-  flag on one entity implies nothing about another (`hasTenant: true` on a
-  parent does not scope its children). If the developer does not declare it,
-  the framework does not do it, and that is the developer's responsibility. Do
-  not "protect" the developer from a declaration by guessing intent. Expose the
-  capability, and let the YAML decide whether to use it.
 
 ## Workflow output
 
