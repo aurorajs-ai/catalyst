@@ -14,7 +14,9 @@
 import {
   BOARD_STATUSES,
   EXECUTION_PATH,
+  GRAPH_HOLDER_LABEL,
   LANE,
+  MODE,
   TASK_STATUS,
   TIER,
   type Task,
@@ -91,6 +93,29 @@ const NOTES_HEADING = /^(?:Implementation Notes|Notes):[^\S\n]*\n-+[^\S\n]*$/m;
  */
 export function notesRegion(taskText: string): string {
   const heading = NOTES_HEADING.exec(taskText);
+  if (!heading) {
+    return '';
+  }
+  const afterHeading = taskText.slice(heading.index + heading[0].length);
+  const nextSection = SECTION_HEADING.exec(afterHeading);
+  const body = nextSection ? afterHeading.slice(0, nextSection.index) : afterHeading;
+  return body.trim();
+}
+
+const DESCRIPTION_HEADING = /^Description:[^\S\n]*\n-+[^\S\n]*$/m;
+
+/**
+ * The `Description:` section's own body — `graph.ts`'s `--write` uses this to compare the
+ * graph-holder task's CURRENT description against the freshly rendered one, so it writes only on a
+ * difference. Bounded by the next rendered section, exactly like `notesRegion` above, for the same
+ * reason: a heading-shaped line inside the description's own prose (a task can legitimately discuss
+ * anything) is content, never a boundary, unless it carries the dashed underline.
+ *
+ * `''` when the task carries no `Description:` heading at all — the empty-description case.
+ */
+export function parseDescription(fullText: string): string {
+  const taskText = declarationRegion(fullText);
+  const heading = DESCRIPTION_HEADING.exec(taskText);
   if (!heading) {
     return '';
   }
@@ -209,6 +234,16 @@ export function parseTaskTitle(taskText: string): string | null {
  * task ids ("Fix T-7 regression"), and treating those as dependencies would deadlock the task
  * behind an id it never declared.
  *
+ * A direct dependency is an UNINDENTED branch, flush with the left margin under the "Depends on
+ * (N direct, M total):" heading. Anything indented under it is TRANSITIVE — a dependency of that
+ * dependency, rendered for context, never a dependency of this task. The CLI marks whether a
+ * sibling follows at a level by how it indents that branch's OWN descendants, not by the branch's
+ * prefix: a branch with a sibling still below keeps a vertical line open for it (`│  └─ …`), while
+ * the LAST branch at a level has no sibling to keep it open for, so its descendants are indented
+ * with plain spaces (`   └─ …`) — indistinguishable, without counting columns, from a fresh
+ * top-level branch. Indentation is therefore the only reliable signal: zero means direct, any
+ * amount means transitive.
+ *
  * The graph carries up to TWO subsections — "Depends on (…):" (what this task waits on) and
  * "Dependents (…):" (what waits on THIS task) — in that order, separated by a blank line, either
  * one optional on its own. Only the first one counts as a dependency: a task with no "Depends on"
@@ -219,10 +254,8 @@ export function parseTaskTitle(taskText: string): string | null {
  */
 const DEPENDENCY_SECTION = /^Dependency Graph:\s*\n-+\s*\n/m;
 const DEPENDS_ON_HEADING = /^Depends on \(\d+ direct, \d+ total\):/;
-const DEPENDENCY_BRANCH = new RegExp(
-  String.raw`^[^\S\n]*[├└][^\S\n]*─[^\S\n]*(${TASK_ID.source})\b`,
-  'gm',
-);
+/** Anchored at column 0 on purpose: an indented `├─`/`└─` is a transitive branch, never a direct one. */
+const DEPENDENCY_BRANCH = new RegExp(String.raw`^[├└][^\S\n]*─[^\S\n]*(${TASK_ID.source})\b`, 'gm');
 
 function parseDependencies(fullText: string): string[] {
   const taskText = declarationRegion(fullText);
@@ -449,8 +482,12 @@ export function parseTaskView(input: ParseTaskViewInput): Task {
     tier: triageValue('tier:', TIER),
     lane: triageValue('lane:', LANE),
     path: triageValue('path:', EXECUTION_PATH),
+    mode: triageValue('mode:', MODE),
     // `bc:` stays free text on purpose: it names a bounded context, which is an open set.
     bc: labelValue('bc:'),
+    // The graph-holder marker (`backlog-dependency-graph` capability) is a bare label, not a
+    // `prefix:value` pair — presence on the Labels line is the whole signal.
+    isGraphHolder: labels.includes(GRAPH_HOLDER_LABEL),
     filesToTouch: parseFilesToTouch(output),
     testCommand: parseTestCommand(output),
     acceptanceCriteria: parseChecklistItems(output, ACCEPTANCE_CRITERIA_HEADING).map(

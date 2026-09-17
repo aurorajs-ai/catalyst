@@ -63,6 +63,27 @@ export const EXECUTION_PATH = {
 export type ExecutionPath = (typeof EXECUTION_PATH)[keyof typeof EXECUTION_PATH];
 
 /**
+ * Whether a task may run under a dispatched worker with no person present (`headless`) or must be
+ * worked in a session with a person (`supervised`). Declared, never inferred — see
+ * `specs/backlog-task-lifecycle/spec.md` — "Task label taxonomy and required fields": a task with
+ * no `mode` label has an incomplete triage, it does not default to either value.
+ */
+export const MODE = {
+  HEADLESS: 'headless',
+  SUPERVISED: 'supervised',
+} as const;
+
+export type Mode = (typeof MODE)[keyof typeof MODE];
+
+/**
+ * The label that identifies the one board task mirroring the dependency graph view
+ * (`backlog-dependency-graph` capability, `graph.ts`). Found by this label, never by a fixed task
+ * id, because the same tooling ships to scaffolded applications whose boards number their tasks
+ * differently (design.md decision 2).
+ */
+export const GRAPH_HOLDER_LABEL = 'board:graph';
+
+/**
  * The two dispatch caps `lanes.json` declares: one concurrency cap per lane (`maxParallel`,
  * design.md — Component design, Slot pool) and the attempt ceiling (`attempts`, design.md decision
  * (k)). Threaded into the guards, the slot acquisition and the close rather than compiled in as
@@ -94,7 +115,16 @@ export interface Task {
   tier?: Tier;
   lane?: Lane;
   path?: ExecutionPath;
+  /** Missing has the same meaning as a missing `tier`/`lane`/`path`: an incomplete triage. */
+  mode?: Mode;
   bc?: string;
+  /**
+   * Whether this task carries the `board:graph` label — the graph-holder task
+   * (`backlog-dependency-graph` capability). Never listed by `graph.ts`'s renderer, whatever its
+   * own dependency state. Defaults to `false`: every fixture and every board read that predates
+   * this field is an ordinary task, not a holder.
+   */
+  isGraphHolder?: boolean;
   filesToTouch: string[];
   /**
    * The `Test command:` line as it read at LAUNCH time, or `null` when the task declared none.

@@ -28,8 +28,14 @@
         "subtarea",
         "PRD",
         "milestone",
+        "depends-on",
+        "grafo",
+        "board:graph",
+        "supervisada",
+        "headless",
         "tier:",
         "lane:",
+        "mode:",
         "Registro de ejecución"
       ]
     },

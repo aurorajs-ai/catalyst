@@ -403,10 +403,9 @@ describe('checkScope', () => {
     '.husky/pre-commit',
     '.claude/settings.json',
     '.claude/hooks/inject-prompt-context.ts',
-    // Soft everywhere else (T-31), but `scripts/` — a LOCAL_FORBIDDEN_PATHS extra — still catches
-    // it: design.md decision 6, "scripts/backlog/ stays refused on the local lane even when
-    // declared, because the wider scripts/ extra still catches it".
-    'scripts/backlog/dispatch.ts',
+    // `scripts/` is a LOCAL_FORBIDDEN_PATHS extra: the local lane refuses every `scripts/`
+    // subtree, declared or not, whether or not it is refused everywhere else too.
+    'scripts/bump-version.ts',
     'package.json',
     'backend/package.json',
     'pnpm-lock.yaml',
@@ -425,7 +424,7 @@ describe('checkScope', () => {
 
   // Spec scenario "A local-lane refusal that predates the split still applies": the local lane's
   // three EXTRAS (`.claude/`, `scripts/`, `.git/`) refuse on their own, declared or not, and
-  // regardless of the split. `scripts/backlog/dispatch.ts` above covers `scripts/`; these are the
+  // regardless of the split. `scripts/bump-version.ts` above covers `scripts/`; these are the
   // other two, each with a path that ONLY the broad extra catches — `.claude/skills/…` is not under
   // any hard `.claude/` entry, and `.git/` appears on no other list at all.
   //
@@ -510,22 +509,20 @@ describe('checkScope', () => {
     assert.equal(result.ok, true);
   });
 
-  // T-31: the dispatcher's own sources are SOFT because nothing reads them as instructions and the
-  // dispatcher never runs from the slot — it runs `tsx scripts/backlog/dispatch.ts` from the MAIN
-  // checkout — so the old justification ("edits its own examiner") did not hold at run time and the
-  // frontier lane admits them, marking the pull request instead of failing.
+  // The generator package is SOFT because nothing reads it as instructions and the close never
+  // invokes it, so the frontier lane admits it, marking the pull request instead of failing.
   //
   // SOFT is not INERT, and design.md decision 1 records the two measured mechanisms that make it
   // not: (1) admitting the diff here is exactly what unlocks the triad, whose last step spawns the
   // task's declared `Test command:` with `cwd` = the slot, and `ALLOWED_TEST_SCRIPT` admits
-  // `test:backlog` — a runner over the SLOT's copies of these very files; (2) a failed attempt's
+  // `cli:test` — a runner over the SLOT's own copy of the generator; (2) a failed attempt's
   // tree is pushed to `task/<id>` by `saveWipAndPush` and restored by the retry's
   // `checkout -B task/<id> origin/task/<id>`, a path that opens no pull request and applies no mark.
   for (const forbidden of [
-    'scripts/backlog/close.ts',
-    'scripts/backlog/guards.ts',
-    'scripts/backlog/worker-edit.ts',
-    'scripts/backlog/lanes/local.settings.json',
+    'packages/cli/src/generator/emit.ts',
+    'packages/cli/src/generator/schema.ts',
+    'packages/cli/src/templates/codegen/module.aurora.eta',
+    'packages/cli/bin/run.js',
   ]) {
     it(`frontier: admits ${forbidden} — soft list, marks the PR for human review`, () => {
       const result = checkScope({
@@ -537,6 +534,30 @@ describe('checkScope', () => {
       assert.deepEqual(result.violatingFiles, []);
       assert.deepEqual(result.humanReviewFiles, [forbidden]);
     });
+  }
+
+  // `scripts/backlog/` is supervised-only (guard 1e): a change to the dispatcher's own machinery is
+  // an architectural decision, and it ships to every scaffolded application, where no solution task
+  // has any business touching it — so the close refuses it on BOTH lanes, declared or not, exactly
+  // like the two core packages.
+  for (const lane of [LANE.LOCAL, LANE.FRONTIER]) {
+    for (const forbidden of [
+      'scripts/backlog/close.ts',
+      'scripts/backlog/guards.ts',
+      'scripts/backlog/worker-edit.ts',
+      'scripts/backlog/lanes/local.settings.json',
+    ]) {
+      it(`${lane}: fails on ${forbidden} — supervised-only, never soft`, () => {
+        const result = checkScope({
+          lane,
+          changedFiles: [forbidden],
+          declaredFiles: [forbidden],
+        });
+        assert.equal(result.ok, false);
+        assert.deepEqual(result.violatingFiles, [forbidden]);
+        assert.deepEqual(result.humanReviewFiles, []);
+      });
+    }
   }
 
   // N1: the project `PostToolUse` hook executes `$CLAUDE_PROJECT_DIR/.claude/hooks/format-with-prettier.ts`
@@ -566,7 +587,7 @@ describe('checkScope', () => {
   // `cwd` = the slot, and that script globs `monorepo.mjs`, `backend/*.mjs` and `frontend/*.mjs`
   // inside its OWN directory (derived from `import.meta.url`, i.e. the slot's copy) and spawns each
   // match with the dispatcher's inherited environment. It executes in the slot, so it is HARD on
-  // both lanes — and it is NOT covered by the soft `scripts/backlog/` entry.
+  // both lanes — a different cause from `scripts/backlog/`'s own supervised-only refusal.
   for (const lane of [LANE.LOCAL, LANE.FRONTIER]) {
     for (const forbidden of [
       'scripts/packager/publish.mjs',
@@ -2119,22 +2140,23 @@ describe('collectLeftoverFiles', () => {
         '.claude/settings.json',
         'backend/src/@app/iam/x.ts',
         'scripts/backlog/close.ts',
-        'packages/cli/src/index.ts',
+        'packages/cli/src/generator/emit.ts',
       ]),
     });
 
-    assert.deepEqual(record.forbiddenFiles, [MIRROR_PATH, '.claude/settings.json']);
-    assert.deepEqual(record.humanReviewFiles, [
+    assert.deepEqual(record.forbiddenFiles, [
+      MIRROR_PATH,
+      '.claude/settings.json',
       'scripts/backlog/close.ts',
-      'packages/cli/src/index.ts',
     ]);
+    assert.deepEqual(record.humanReviewFiles, ['packages/cli/src/generator/emit.ts']);
   });
 
   // The point of sharing the classification: for the same tree, what the record calls forbidden is
   // exactly what the verdict calls violating (on the frontier lane, where no declaration rule
   // applies), and what it calls soft is what the verdict would have admitted.
   it('agrees with checkScope on the same tree, both kinds', () => {
-    const changed = [MIRROR_PATH, '.claude/settings.json', 'scripts/backlog/close.ts'];
+    const changed = [MIRROR_PATH, '.claude/settings.json', 'packages/cli/src/generator/emit.ts'];
     const record = collectLeftoverFiles({
       lane: LANE.FRONTIER,
       base: 'origin/main',
@@ -2143,21 +2165,38 @@ describe('collectLeftoverFiles', () => {
     const verdict = checkScope({ lane: LANE.FRONTIER, changedFiles: changed, declaredFiles: [] });
 
     assert.deepEqual(record.forbiddenFiles, verdict.violatingFiles);
-    assert.deepEqual(record.humanReviewFiles, ['scripts/backlog/close.ts']);
+    assert.deepEqual(record.humanReviewFiles, ['packages/cli/src/generator/emit.ts']);
   });
+
+  // `scripts/backlog/` is supervised-only (guard 1e): the close refuses it on BOTH lanes, so a
+  // leftover under it is forbidden regardless of which lane left it behind — never the soft bucket.
+  for (const lane of [LANE.LOCAL, LANE.FRONTIER]) {
+    it(`${lane}: reports a scripts/backlog/ leftover as forbidden, never soft`, () => {
+      const record = collectLeftoverFiles({
+        lane,
+        base: 'origin/main',
+        runGit: gitAnswering(['scripts/backlog/close.ts']),
+      });
+
+      assert.deepEqual(record.forbiddenFiles, ['scripts/backlog/close.ts']);
+      assert.deepEqual(record.humanReviewFiles, []);
+    });
+  }
 
   // The local lane refuses three path extras the frontier lane does not (`scripts/`, `.claude/`,
   // `.git/`), so the same leftover tree is classified differently there — by the same function
-  // `checkScope` asks, never by a second opinion.
-  it('applies the local lane own extras, so a soft path refused there is reported as forbidden', () => {
+  // `checkScope` asks, never by a second opinion. An ORDINARY `scripts/` file (never on the soft
+  // list at all) is what demonstrates this: it fails on the local lane by that extra alone, and
+  // passes clean on the frontier lane, which has no such extra.
+  it('applies the local lane own extras, so an ordinary scripts/ file is forbidden there but not on the frontier lane', () => {
     const record = collectLeftoverFiles({
       lane: LANE.LOCAL,
       base: 'origin/main',
-      runGit: gitAnswering(['scripts/backlog/close.ts', 'packages/cli/src/index.ts']),
+      runGit: gitAnswering(['scripts/bump-version.ts', 'packages/cli/src/generator/emit.ts']),
     });
 
-    assert.deepEqual(record.forbiddenFiles, ['scripts/backlog/close.ts']);
-    assert.deepEqual(record.humanReviewFiles, ['packages/cli/src/index.ts']);
+    assert.deepEqual(record.forbiddenFiles, ['scripts/bump-version.ts']);
+    assert.deepEqual(record.humanReviewFiles, ['packages/cli/src/generator/emit.ts']);
   });
 
   it('reads the slot changes with the exact argv the scope check uses, base included', () => {

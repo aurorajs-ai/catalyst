@@ -30,6 +30,7 @@ import type { MaintenanceContext } from './maintenance.js';
 import {
   EXECUTION_PATH,
   LANE,
+  MODE,
   TASK_STATUS,
   TIER,
   type SettingsAllowRule,
@@ -224,8 +225,11 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   tier: TIER.MINOR,
   lane: LANE.LOCAL,
   path: EXECUTION_PATH.DIRECT,
+  mode: MODE.HEADLESS,
   // Non-empty on purpose: guard 1 blocks a `lane:local` task that declares no files to touch.
-  filesToTouch: ['scripts/backlog/entry.ts'],
+  // An ordinary product path, never `scripts/backlog/` — that path is supervised-only (guard 1e)
+  // and would block every test in this file that expects the task to reach dispatch.
+  filesToTouch: ['backend/src/@app/some-bc/x.service.ts'],
   testCommand: 'pnpm test:backlog',
   acceptanceCriteria: [],
   definitionOfDone: [],
@@ -314,7 +318,16 @@ function noopMaintenanceContext(tasks: Task[], slots: SlotRegistry): Maintenance
       attemptReviewVerdict: () => null,
     },
     gh: { isPrMerged: () => false, mergedState: () => 'not-merged' },
-    backlog: { setStatus: () => {}, comment: () => {}, appendNotes: () => {}, readNotes: () => null },
+    backlog: {
+      setStatus: () => {},
+      comment: () => {},
+      appendNotes: () => {},
+      readNotes: () => null,
+      // No fixture in this suite carries the `board:graph` label (that lives in
+      // `maintenance.test.ts`), so step 5b always resolves to `no-holder` and never calls either.
+      setDescription: () => {},
+      readDescription: () => null,
+    },
     git: {
       hasPendingBacklogChanges: () => false,
       commitBacklogChanges: () => {},
