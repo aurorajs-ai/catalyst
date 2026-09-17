@@ -119,7 +119,7 @@ The 16 handlers in catalyst today:
 | `json`      | Arbitrary JSON stored as `json`. Same semantics as `jsonb` from the handler.                                                                         |
 | `bigint`    | Integer; every string is rejected. No range check beyond the integer test.                                                                           |
 | `smallint`  | 16-bit signed integer (-32768..32767). Validates range.                                                                                              |
-| `int`       | 32-bit signed integer. Validates range.                                                                                                              |
+| `int`       | Integer; every string is rejected. No range check: a 32-bit overflow fails at the column.                                                            |
 | `decimal`   | Fixed-precision decimal; `decimals: [total, scale]` (e.g., `[10, 2]` = 99999999.99).                                                                 |
 
 When a type requires additional constraints, `rules` carries them. Observed rules today:
@@ -180,7 +180,8 @@ formatting" section in [`query-statement.md`](query-statement.md) for the contra
 
 All three live in `@aurorajs.dev/core-back` and apply a `FieldSchema[]` to a method's payload and/or
 return value. Always prefer the decorator over calling `sanitizeRecord()` or `formatRecord()`
-directly — the decorator wires `handlerMeta.timezone` and other options automatically.
+directly — the decorator resolves the options from the handler's meta argument and picks the
+direction for you.
 
 ### `@ApplySchema` — sanitize + format (write handlers that return the entity)
 
@@ -336,8 +337,8 @@ for the full update-handler flow.
   validation + modification concern is fully delegated to `FieldSchema` + type handlers via
   `@ApplySchema`.
 - **Calling `formatRecord` or `sanitizeRecord` directly.** Always use `@ApplySchema`, `@Format`, or
-  `@Sanitize`. The decorators extract `handlerMeta.timezone` and other options for you; a direct
-  call loses that context and produces inconsistent output.
+  `@Sanitize`. The decorators resolve the options from `handlerMeta` and pick the direction for
+  you; a direct call duplicates that wiring and drifts away from it.
 - **Conflating `@Sanitize` alone with `@ApplySchema`.** They differ: `@Sanitize` runs only on input
   and does NOT format the return. If the handler returns the entity, use `@ApplySchema`; otherwise
   `@Sanitize` is fine on its own.

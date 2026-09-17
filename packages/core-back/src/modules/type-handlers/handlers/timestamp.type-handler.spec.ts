@@ -22,7 +22,9 @@ import { TimestampTypeHandler } from './timestamp.type-handler';
  *
  * The two rejection messages are pinned separately on purpose: a magnitude IS a
  * number, so answering it with "got number" would name the wrong reason and
- * leave the caller nothing to correct.
+ * leave the caller nothing to correct. The `±` bound is pinned on BOTH edges,
+ * so a guard that narrowed to the positive side alone would fail here instead
+ * of leaving the message promising a symmetry the code no longer keeps.
  */
 describe('TimestampTypeHandler', () => {
   describe('validate', () => {
@@ -36,6 +38,16 @@ describe('TimestampTypeHandler', () => {
 
     it('accepts Number.MAX_SAFE_INTEGER, which Postgres stores exactly', () => {
       expect(() => TimestampTypeHandler.validate!(Number.MAX_SAFE_INTEGER)).not.toThrow();
+    });
+
+    it('accepts the negative edge, which the ± in the message promises', () => {
+      expect(() => TimestampTypeHandler.validate!(-Number.MAX_SAFE_INTEGER)).not.toThrow();
+    });
+
+    it('rejects the value one step below the negative edge', () => {
+      expect(() => TimestampTypeHandler.validate!(-Number.MAX_SAFE_INTEGER - 1)).toThrow(
+        'expected an integer epoch within ±9007199254740991, got -9007199254740992',
+      );
     });
 
     it('rejects an ISO string, which Postgres answers with invalid input syntax for type bigint', () => {
@@ -58,34 +70,34 @@ describe('TimestampTypeHandler', () => {
 
     it('rejects a non-integer number, which the column cannot parse at all', () => {
       expect(() => TimestampTypeHandler.validate!(1.5)).toThrow(
-        'expected a safe integer epoch (±9007199254740991), got 1.5',
+        'expected an integer epoch within ±9007199254740991, got 1.5',
       );
     });
 
     it('rejects an integer past the safe ceiling, which no longer names a single instant', () => {
       expect(() => TimestampTypeHandler.validate!(Number.MAX_SAFE_INTEGER + 1)).toThrow(
-        'expected a safe integer epoch (±9007199254740991), got 9007199254740992',
+        'expected an integer epoch within ±9007199254740991, got 9007199254740992',
       );
     });
 
     it('rejects a magnitude beyond the range of a bigint column', () => {
       expect(() => TimestampTypeHandler.validate!(9.3e18)).toThrow(
-        'expected a safe integer epoch (±9007199254740991), got 9300000000000000000',
+        'expected an integer epoch within ±9007199254740991, got 9300000000000000000',
       );
     });
 
     it('rejects a magnitude the driver would write in exponent notation', () => {
       expect(() => TimestampTypeHandler.validate!(1e21)).toThrow(
-        'expected a safe integer epoch (±9007199254740991), got 1e+21',
+        'expected an integer epoch within ±9007199254740991, got 1e+21',
       );
     });
 
     it('rejects NaN and Infinity', () => {
       expect(() => TimestampTypeHandler.validate!(Number.NaN)).toThrow(
-        'expected a safe integer epoch (±9007199254740991), got NaN',
+        'expected an integer epoch within ±9007199254740991, got NaN',
       );
       expect(() => TimestampTypeHandler.validate!(Number.POSITIVE_INFINITY)).toThrow(
-        'expected a safe integer epoch (±9007199254740991), got Infinity',
+        'expected an integer epoch within ±9007199254740991, got Infinity',
       );
     });
 
@@ -94,7 +106,7 @@ describe('TimestampTypeHandler', () => {
         'startedAt: expected integer epoch, got string',
       );
       expect(() => TimestampTypeHandler.validate!(1.5, { fieldName: 'startedAt' })).toThrow(
-        'startedAt: expected a safe integer epoch',
+        'startedAt: expected an integer epoch within ±9007199254740991',
       );
     });
 
