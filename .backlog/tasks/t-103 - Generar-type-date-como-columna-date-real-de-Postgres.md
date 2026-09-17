@@ -4,7 +4,7 @@ title: 'Generar type: date como columna date real de Postgres'
 status: In Progress
 assignee: []
 created_date: '2026-09-16 06:44'
-updated_date: '2026-09-17 06:40'
+updated_date: '2026-09-17 07:35'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -58,8 +58,27 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+PR https://github.com/avvale/aurora-catalyst/pull/241
+
+El tipo `date` del YAML genera ahora una columna `date` real de Postgres. 22 columnas de 10 módulos migradas con el cast `USING (col AT TIME ZONE 'UTC')::date`; ninguna de las 81 filas con valor cambió de día.
+
+Cambios que la tarea no preveía:
+- `DateTypeHandler` (core-back) valida un día de calendario real y ya no reescribe el valor. Antes aceptaba `2026-02-30` y lo guardaba como `2026-03-02`.
+- Cuatro campos de production-planning (`startDate` y `endDate` de header y de position) se reclasificaron a `dateTime`: sus handlers sellan instantes y las reglas BR-PROD-HEADER-001/005 y BR-PROD-POSITION-003 dicen `NOW()`.
+- Test de regresión en `backend/test/acceptance/biller/biller-device-date-columns.e2e-spec.ts`.
+
+Verificación: CLI 2899 tests, core-back 247, production-planning 77, e2e de biller 14, `db:check` sin deriva, `tsc` del backend sin errores, build del frontend correcto, espejo del packager sin deriva. Criterio 5 en la aplicación: ejecución de facturación `6daa9bd1` con 8 clientes correctos, 0 fallos y 7 facturas.
+
+Revisión: dos jueces a ciegas, verificador de conformidad y `/code-review high`. Los cuatro avisos reales corregidos.
+
+Pendientes para el milestone m-10: retirar los normalizadores del frontend; revisar los caminos de escritura que llaman a los servicios sin pasar por `@ApplySchema`, porque no validan ni normalizan.
+<!-- SECTION:FINAL_SUMMARY:END -->
