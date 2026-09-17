@@ -4,7 +4,7 @@ title: Medir si toWireDateTime también sobra
 status: In Progress
 assignee: []
 created_date: '2026-09-17 12:19'
-updated_date: '2026-09-17 23:29'
+updated_date: '2026-09-17 23:49'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -57,3 +57,23 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Medición ejecutada en el navegador el 2026-09-17, en la rama task/T-114. Entorno: backend en localhost:9080, frontend en localhost:4200, Postgres aurora-catalyst-dev del contenedor aurora-prostgres, Chrome 153 por CDP con zona Europe/Madrid (confirmada por la cabecera x-timezone de las peticiones).
+
+Método. Quité toWireDateTime de un formulario vivo antes de medir: frontend/src/app/domains/admin/apps/o-auth/authorization-code/features/authorization-code-form.component.ts, cuya semilla pasó a expiresAt: init?.expiresAt ?? null, sin el import. Elegí ese módulo porque es la única pantalla alcanzable que junta un control dateTime editable (au-datetime-picker sobre expiresAt) con detailMode dialog. Descarté tools/migration: su pantalla de detalle es de solo lectura, así que su formulario no es alcanzable desde la interfaz.
+
+Sonda: fila o_auth_authorization_code con id fa2b3b2b-8638-45f6-9699-9671e8bf3779 y expires_at igual a 2026-08-19 22:22:57.995+00. Elegí ese instante a propósito: en Madrid es el 2026-08-20 a las 00:22:57, así que un desplazamiento de la zona del navegador o del servidor cambiaría el día del calendario y no podría confundirse con un redondeo. Restauré expires_at y code_challenge a sus valores originales al terminar.
+
+Resultado 1, presentación sin el helper. Al abrir el diálogo de edición el picker pintó la fecha como 20-08-2026 y la hora como 00:22:57, la hora local correcta del instante almacenado, directamente desde el texto crudo del driver. Volvió a pintarlo bien en una segunda apertura, después del viaje de ida y vuelta, así que no acumula deriva.
+
+Resultado 2, el usuario NO toca el control. Edité solo codeChallenge, con el marcador PROBE-T114-PATH-B, y guardé. El cuerpo capturado de la mutación OAuthUpdateAuthorizationCodeById llevaba la semilla literal: expiresAt igual a la cadena 2026-08-19 22:22:57.995+00. Postgres quedó con 2026-08-19 22:22:57.995+00 y la comparación con ese valor casteado a timestamptz dio verdadero. El instante sobrevivió al milisegundo. La escritura se ejecutó de verdad: code_challenge se leyó de vuelta como PROBE-T114-PATH-B.
+
+Resultado 3, el usuario SÍ toca el control. Puse la hora en 00:22:58, lo que habilitó el botón Guardar y prueba que el commit del picker había reescrito el modelo. El cuerpo capturado llevaba la forma canónica del picker: expiresAt igual a 2026-08-19T22:22:58.000Z. Postgres quedó con 2026-08-19 22:22:58+00, el instante exacto que eligió el usuario.
+
+Veredicto: toWireDateTime sobra. Los dos consumidores del modelo del formulario parsean bien el texto crudo del driver por su cuenta, porque ese texto siempre lleva su desplazamiento explícito. El picker con new Date(iso) en datetime-picker.component.ts:111, y el servidor con new Date(value).toISOString() en DateTimeTypeHandler.sanitize, cableado por ApplySchema en todos los handlers generados de create y update. El helper solo reformatea un valor que nadie necesita reformateado.
+
+Límites de la medición, declarados y no disimulados. No medí el formulario embed por separado: comparte los tres eslabones exactos, así que la conclusión se traslada por mecanismo, no por medición propia. No ejercité la diferencia de comportamiento entre el helper y el operador para una cadena vacía, porque una columna timestamptz leída por GraphQL devuelve o una cadena de timestamp o null, nunca una cadena vacía. T-119 arregla sanitize para cadenas SIN zona, y ninguna de las dos formas medidas aquí carece de zona, así que ni apoya ni amenaza este veredicto.
+<!-- SECTION:NOTES:END -->
