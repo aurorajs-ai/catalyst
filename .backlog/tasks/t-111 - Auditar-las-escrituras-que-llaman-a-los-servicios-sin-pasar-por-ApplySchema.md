@@ -1,10 +1,10 @@
 ---
 id: T-111
 title: Auditar las escrituras que llaman a los servicios sin pasar por @ApplySchema
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-17 08:42'
-updated_date: '2026-09-17 16:34'
+updated_date: '2026-09-17 18:26'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
