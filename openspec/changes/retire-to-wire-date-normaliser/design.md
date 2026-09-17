@@ -77,7 +77,7 @@ D1 is only safe if the hand-written result is byte-identical to what the generat
 generator does not write the raw render. `packages/cli/src/generator/engine/file-writer.ts` formats
 every rendered file with the consumer project's Prettier before writing and hashing it. A check that
 stops at the rendered string therefore compares against something that never reaches disk: an import
-block wider than `printWidth` (100, `frontend/.prettierrc`) can match the render and still differ
+block wider than `printWidth` (100, the monorepo-root `.prettierrc`) can match the render and still differ
 from the emitted file, which is enough to make the next `catalyst generate` produce an `.origin`.
 
 Two routes close the gap; either is sufficient.

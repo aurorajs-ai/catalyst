@@ -16,7 +16,7 @@ That raw text differs per Aurora type:
 | Aurora type | Drizzle column | What the browser receives | Consequence |
 | --- | --- | --- | --- |
 | `date` | `date(col, { mode: 'string' })` | `"2026-08-01"` | already the write-side contract shape — `toWireDate` is the identity function here |
-| `dateTime` | `timestamp(col, { mode: 'string', withTimezone: true })` | `"2026-08-30 22:00:00+00"` (space, `+00`) | not the contract shape — `toWireDateTime` is the only normalisation that exists |
+| `dateTime` | `timestamp(col, { mode: 'string', withTimezone: true })` | `"2026-08-30 22:00:00+00"` (space, `+00`) | not the contract shape — `toWireDateTime` converts it to UTC ISO for the form model |
 
 `toWireDate` is therefore dead code on every input the backend can produce, and its own spec proves
 it (`frontend/src/@aurora/lib/to-wire-date.spec.ts:5` asserts the identity case). The justification
@@ -42,8 +42,8 @@ not.
   with the new template output.
 - Replace the "defence against third-party data" comment on `toWireDateTime` (in the helper's JSDoc
   and in both `.eta` templates) with a short factual one citing this measurement: the GraphQL scalar
-  is a passthrough, so the driver's raw text reaches the browser, and the frontend is the only place
-  that can normalise it.
+  is a passthrough, so the driver's raw text reaches the browser, and this helper converts it to UTC
+  ISO for the form model.
 - Regenerate the CLI scaffold mirror (`node scripts/packager/publish.mjs`) so the twin under
   `packages/cli/src/templates/frontend/application/src/@aurora/lib/` follows. The mirror is packager
   output under a CI drift gate, never hand-edited.
