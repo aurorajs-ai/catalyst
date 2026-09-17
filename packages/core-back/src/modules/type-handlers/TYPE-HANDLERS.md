@@ -194,29 +194,37 @@ options. No handler reads it today: the server applies no timezone to any field.
 
 ## Available handlers
 
-| Type                                               | validate                                   | sanitize                   | format              |
-| -------------------------------------------------- | ------------------------------------------ | -------------------------- | ------------------- |
-| `id`                                               | UUID v1–v5                                 | lowercase + trim           | -                   |
-| `varchar`                                          | string + maxLength                         | trim                       | -                   |
-| `text`                                             | string                                     | trim                       | -                   |
-| `char`                                             | string + maxLength                         | trim                       | -                   |
-| `password`                                         | string + minLength                         | bcrypt hash                | returns `undefined` |
-| `secret`                                           | string + maxLength                         | - (verbatim, no transform) | returns `undefined` |
-| `int`                                              | integer                                    | -                          | -                   |
-| `smallint`                                         | integer                                    | -                          | -                   |
-| `bigint`                                           | integer                                    | -                          | -                   |
-| `decimal`                                          | precision + scale                          | -                          | -                   |
-| `float`                                            | number                                     | -                          | -                   |
-| `boolean`                                          | boolean                                    | -                          | -                   |
-| `date`                                             | real calendar day (`YYYY-MM-DD`)           | -                          | -                   |
-| `dateTime`                                         | parseable ISO string                       | normalize to UTC ISO       | -                   |
-| `timestamp`                                        | safe integer epoch                         | -                          | -                   |
-| `enum`                                             | value in options                           | -                          | -                   |
-| `json`                                             | -                                          | -                          | -                   |
-| `jsonb`                                            | -                                          | -                          | -                   |
-| `array`                                            | is array + no null/undefined element       | -                          | -                   |
-| `blob` / `blob.tiny` / `blob.medium` / `blob.long` | string or Buffer (deliberate pass-through) | -                          | -                   |
-| `relation`                                         | — (control-flow)                           | — (control-flow)           | — (control-flow)    |
+| Type                                               | validate                                     | sanitize                   | format              |
+| -------------------------------------------------- | -------------------------------------------- | -------------------------- | ------------------- |
+| `id`                                               | UUID v1–v5                                   | lowercase + trim           | -                   |
+| `varchar`                                          | string + maxLength                           | trim                       | -                   |
+| `text`                                             | string                                       | trim                       | -                   |
+| `char`                                             | string + maxLength                           | trim                       | -                   |
+| `password`                                         | string + minLength                           | bcrypt hash                | returns `undefined` |
+| `secret`                                           | string + maxLength                           | - (verbatim, no transform) | returns `undefined` |
+| `int`                                              | integer                                      | -                          | -                   |
+| `smallint`                                         | integer                                      | -                          | -                   |
+| `bigint`                                           | integer                                      | -                          | -                   |
+| `decimal`                                          | precision + scale                            | -                          | -                   |
+| `float`                                            | number                                       | -                          | -                   |
+| `boolean`                                          | boolean                                      | -                          | -                   |
+| `date`                                             | real calendar day (`YYYY-MM-DD`)             | -                          | -                   |
+| `dateTime`                                         | parseable + zone designator if it has a time | normalize to UTC ISO       | -                   |
+| `timestamp`                                        | safe integer epoch                           | -                          | -                   |
+| `enum`                                             | value in options                             | -                          | -                   |
+| `json`                                             | -                                            | -                          | -                   |
+| `jsonb`                                            | -                                            | -                          | -                   |
+| `array`                                            | is array + no null/undefined element         | -                          | -                   |
+| `blob` / `blob.tiny` / `blob.medium` / `blob.long` | string or Buffer (deliberate pass-through)   | -                          | -                   |
+| `relation`                                         | — (control-flow)                             | — (control-flow)           | — (control-flow)    |
+
+> `dateTime` rejects a string that carries a time component with no zone designator
+> (`2026-09-17 18:33:17`) with a `400`. `new Date()` reads such a string in the SERVER's timezone,
+> so accepting it would persist an instant the caller never wrote. The handler never guesses a zone:
+> the caller sends `Z`, an explicit offset (`+02:00`, `-0530`, `+00` — the shape a Postgres
+> timestamp column round-trips), or a date-only value. `sanitize()` shares the same predicate and
+> returns a rejected value untouched, because `sanitizeRecord` still calls it after `validate()`
+> flagged the field.
 
 > `relation` is not looked up in the `typeHandlers` registry — it is a control-flow trigger that
 > causes the pipeline to recurse over a nested schema. See "Nested schemas via relation entries"
