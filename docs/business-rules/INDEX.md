@@ -2,7 +2,7 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-09-17T10:18:30.443Z`
+- Generado: `2026-09-17T11:09:12.678Z`
 - Reglas totales: **117**
   - Activas: 102
   - Derogadas: 15
@@ -13,13 +13,13 @@
 
 | ID | Título | BCs | Agregados | Estado | Severidad | Last updated | Archivo |
 | -- | ------ | --- | --------- | ------ | --------- | ------------ | ------- |
-| `BR-BILLER-001` | El aniversario de la cuota anual de un dispositivo es su fecha de entrega (`deliveredAt`), nunca la fecha de creación del registro ni la de alta del cliente | biller | device | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/device.md) |
+| `BR-BILLER-001` | El aniversario de la cuota anual de un dispositivo es su fecha de entrega (`deliveredAt`), nunca la fecha de creación del registro ni la de alta del cliente | biller | device | `active` | `blocking` | 2026-09-17 | [link](../../cliter/biller/business-rules/device.md) |
 | `BR-BILLER-002` | La ventana de vigencia de una promoción es el intervalo cerrado `[startsAt, endsAt]`, y un `endsAt` nulo significa vigencia abierta sin fin | biller | promotion | `derogated` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/promotion.md) |
 | `BR-BILLER-003` | Los importes de un tránsito llegan ya valorados por la concesionaria del peaje; el biller los agrega en periodos de facturación pero nunca los recalcula | biller | transit | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/transit.md) |
 | `BR-BILLER-004` | En cada arranque, el sembrador crea cada tarifa por defecto que falte en la tabla, decidiendo fila a fila contra el id fijo del default, sin tocar nunca una fila ya existente | biller | tariff | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/tariff.md) |
 | `BR-BILLER-005` | `isBillingFailureSimulated` es una utilidad de demostración sin equivalente en producción, y el panel debe etiquetarla visiblemente como tal, nunca como un estado real de facturación | biller | customer, billing-run, billing-run-error, billing-run-stage | `active` | `informational` | 2026-09-05 | [link](../../cliter/biller/business-rules/customer.md) |
 | `BR-BILLER-006` | La tarifa ES la promoción: un plan con nombre, `code` comercial único, importe y una ventana de vigencia cerrada `[validFrom, validTo]` | biller | tariff | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/tariff.md) |
-| `BR-BILLER-007` | Todo dispositivo factura contra exactamente una tarifa, y el cambio de tarifa se alinea siempre al aniversario de cobro del dispositivo, sin prorrateo ni historial de asignación | biller | device | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/device.md) |
+| `BR-BILLER-007` | Todo dispositivo factura contra exactamente una tarifa, y el cambio de tarifa se alinea siempre al aniversario de cobro del dispositivo, sin prorrateo ni historial de asignación | biller | device | `active` | `blocking` | 2026-09-17 | [link](../../cliter/biller/business-rules/device.md) |
 | `BR-BILLER-008` | El motor de facturación hace fallar deliberadamente al cliente cuyo interruptor de simulación está activo (extiende BR-BILLER-005) | biller | customer, billing-run, billing-run-error, billing-run-stage | `active` | `informational` | 2026-09-05 | [link](../../cliter/biller/business-rules/customer.md) |
 | `BR-BILLER-009` | Una ejecución vigente por periodo: el registro de periodo se toma al lanzar y solo se libera al fallar o al anular | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `derogated` | `blocking` | 2026-09-15 | [link](../../cliter/biller/business-rules/billing-run.md) |
 | `BR-BILLER-010` | Un periodo ya facturado no se reprocesa; hay que borrarlo primero | biller | billing-run, billing-period, billing-run-error, billing-run-stage | `derogated` | `blocking` | 2026-09-15 | [link](../../cliter/biller/business-rules/billing-run.md) |
@@ -31,9 +31,9 @@
 | `BR-BILLER-016` | Una factura con total negativo se emite marcada a devolver y queda excluida de la remesa | biller | invoice, invoice-line, billing-run, billing-run-stage, remittance | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/invoice.md) |
 | `BR-BILLER-017` | El número de factura lo asigna el backend desde una secuencia y ningún cliente puede escribirlo | biller | invoice, invoice-line, billing-run, billing-run-stage, remittance | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/invoice.md) |
 | `BR-BILLER-018` | Anular un mes devuelve a pendientes los cargos que esa ejecución había consumido | biller | charge, billing-run, billing-period, invoice | `active` | `blocking` | 2026-09-05 | [link](../../cliter/biller/business-rules/charge.md) |
-| `BR-BILLER-019` | La cuota anual se cobra íntegra en el mes del aniversario del dispositivo y solo en ese mes, sin prorrateo al cobrar | biller | device | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/device.md) |
-| `BR-BILLER-020` | La cuota de pago por uso se devenga como cuota mensual solo en el mes con al menos un tránsito de autopista del dispositivo | biller | device | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/device.md) |
-| `BR-BILLER-021` | La devolución por baja anticipada prorratea por meses enteros y no devuelve el mes de la baja | biller | device | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/device.md) |
+| `BR-BILLER-019` | La cuota anual se cobra íntegra en el mes del aniversario del dispositivo y solo en ese mes, sin prorrateo al cobrar | biller | device | `active` | `blocking` | 2026-09-17 | [link](../../cliter/biller/business-rules/device.md) |
+| `BR-BILLER-020` | La cuota de pago por uso se devenga como cuota mensual solo en el mes con al menos un tránsito de autopista del dispositivo | biller | device | `active` | `blocking` | 2026-09-17 | [link](../../cliter/biller/business-rules/device.md) |
+| `BR-BILLER-021` | La devolución por baja anticipada prorratea por meses enteros y no devuelve el mes de la baja | biller | device | `active` | `blocking` | 2026-09-17 | [link](../../cliter/biller/business-rules/device.md) |
 | `BR-BILLER-022` | Los tránsitos del periodo se facturan siempre, con independencia de si el dispositivo estaba de alta en la fecha del tránsito o del ciclo | biller | transit | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/transit.md) |
 | `BR-BILLER-023` | El resumen de la factura son seis conceptos en orden fijo, y un concepto cuyo importe es cero no se emite | biller | invoice, invoice-line, billing-run, billing-run-stage, remittance | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/invoice.md) |
 | `BR-BILLER-024` | El IVA se calcula sobre la base de la factura, su redondeo lo decide `vatRounding` y el cuadre es total = base + IVA | biller | invoice, invoice-line, billing-run, billing-run-stage, remittance | `active` | `blocking` | 2026-09-06 | [link](../../cliter/biller/business-rules/invoice.md) |
