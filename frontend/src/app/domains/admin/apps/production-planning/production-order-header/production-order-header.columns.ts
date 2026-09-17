@@ -111,25 +111,25 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'startDate',
       id: 'startDate',
-      size: 200,
+      size: 165,
       label: () =>
         translator?.translate('production-planning.production-order-header.StartDate') ??
         'StartDate',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: {} }),
+      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     {
       accessorKey: 'endDate',
       id: 'endDate',
-      size: 200,
+      size: 165,
       label: () =>
         translator?.translate('production-planning.production-order-header.EndDate') ?? 'EndDate',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: {} }),
+      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     {
       accessorKey: 'totalEstimatedWeight',

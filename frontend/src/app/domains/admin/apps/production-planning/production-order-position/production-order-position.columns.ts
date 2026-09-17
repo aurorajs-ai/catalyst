@@ -132,25 +132,25 @@ export const getProductionOrderPositionStandaloneColumns = (properties?: {
     {
       accessorKey: 'startDate',
       id: 'startDate',
-      size: 140,
+      size: 165,
       label: () =>
         translator?.translate('production-planning.production-order-position.StartDate') ??
         'StartDate',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: {} }),
+      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     {
       accessorKey: 'endDate',
       id: 'endDate',
-      size: 140,
+      size: 165,
       label: () =>
         translator?.translate('production-planning.production-order-position.EndDate') ?? 'EndDate',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: () => flexRenderComponent(DateCell, { inputs: {} }),
+      cell: () => flexRenderComponent(DateCell, { inputs: { kind: 'dateTime' } }),
     },
     {
       // #region AI customizations — the accessor itself resolves to the kg label (not the raw

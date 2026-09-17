@@ -14,9 +14,14 @@ See proposal.md — Why. The relevant current state for the approach:
   `format()`: a valid day is persisted as written, and a read passes through whatever the column
   holds. The handler never builds a `Date`, because `Date.parse` rolls a non-existent day over
   (`2026-02-30` becomes `2026-03-02`) and a `Date` is a UTC instant.
-- 26 properties declare `type: date`, across 11 schema files, 11 tables and 3 bounded contexts. No
+- 22 properties declare `type: date`, across 10 schema files, 10 tables and 3 bounded contexts. No
   audit column is among them: `createdAt` / `updatedAt` / `deletedAt` are hand-declared `dateTime` in
   every YAML.
+- Two more properties per production-planning module — `production-order-header.startDate`/`endDate`
+  and `production-order-position.startDate`/`endDate` — are reclassified from `date` to `dateTime`,
+  because the services that write them stamp `new Date().toISOString()` (BR-PROD-HEADER-001/005,
+  BR-PROD-POSITION-003/005 all say `NOW()`). `production-order-position` is regenerated for this
+  reclassification alone; it owns none of the 22 migrated columns.
 - `drizzle-kit` emits a type change as
   `ALTER TABLE ... ALTER COLUMN ... SET DATA TYPE <t> USING "<c>"::<t>;` (precedent:
   `backend/src/database/migrations/drizzle/20260705144001_gap-finder-fixes/migration.sql`).
@@ -28,17 +33,21 @@ See proposal.md — Why. The relevant current state for the approach:
 **Goals:**
 
 - One physical type per declared YAML type, so `date` and `dateTime` stop collapsing.
-- A conversion of the 26 live columns that moves no row to a different day than the one its users see
+- A conversion of the 22 live columns that moves no row to a different day than the one its users see
   today.
-- A regeneration of the 11 modules that adopts the column change and nothing else.
+- A regeneration of the 11 modules that adopts the column change and nothing else, plus the
+  reclassification of the four production-planning `startDate`/`endDate` properties that turned out
+  to be instants, not calendar days.
 
 **Non-Goals:**
 
 - Removing the frontend normalisers. They stay as defence against third-party data; their removal is
   a separate task in milestone m-10 (T-103 acceptance criterion 7).
-- Touching `dateTime` (303 properties) or any `*.aurora.yaml`.
-- Regenerating the frontend. The wire format and the generated TypeScript do not change, and
-  `property-filters.ts` already routes `date` to a date-only picker.
+- Touching the mapping of `dateTime` (303 properties), or any `*.aurora.yaml` beyond the two files
+  that reclassify four properties from `date` to `dateTime`.
+- CLI-driven regeneration of the frontend. The wire format and the generated TypeScript do not
+  change, and `property-filters.ts` already routes `date` to a date-only picker; the two
+  production-planning modules' frontend files are edited by hand for the reclassification (D7).
 - Generalising the migration pattern into the `schema-migration-workflow` capability. This change
   converts a known set of columns; a durable rule about timezone-sensitive casts would be a separate
   architectural decision.
@@ -59,7 +68,7 @@ generator bug is fixed in the generator, not worked around per handler.
 
 **Alternative considered and rejected:** widening the biller calendar arithmetic to accept a
 timestamp. That is the defensive-workaround shape HR-MODES-001 names, and it would leave the other
-25 properties carrying the same latent defect.
+21 properties carrying the same latent defect.
 
 ### D2 — The cast is pinned to UTC, by hand, on the generated migration
 
@@ -68,7 +77,7 @@ timestamp. That is the defensive-workaround shape HR-MODES-001 names, and it wou
 midnight would therefore land on the neighbouring day, and which day it lands on would depend on the
 connection that happened to apply the migration.
 
-The cast is rewritten to `USING ("<col>" AT TIME ZONE 'UTC')::date` for all 26 columns. UTC is the
+The cast is rewritten to `USING ("<col>" AT TIME ZONE 'UTC')::date` for all 22 columns. UTC is the
 frame the frontend already reads these fields in (`utcDatePrefix`, used by both `toWireDate` and
 `formatIsoDate`), so the conversion preserves the exact day users see today.
 
@@ -107,10 +116,39 @@ The regenerated `*.field-schema.ts` files keep their declarative cross-BC relati
 emitted — named exception E1 of HR-BRIDGES-002; nothing about this change adds a behavioural cross-BC
 dependency.
 
-**Alternative considered and rejected:** hand-editing the 26 column declarations in the 11
-`*.schema.ts` files. It is a smaller, safer diff, but it makes the generated files diverge from what
-the generator emits, so the next regen of any of those modules produces an `.origin` for a change
-that was already applied. T-103 acceptance criterion 3 also asks for regenerated modules.
+**Alternative considered and rejected:** hand-editing the 22 column declarations in the 10
+`*.schema.ts` files that own them. It is a smaller, safer diff, but it makes the generated files
+diverge from what the generator emits, so the next regen of any of those modules produces an
+`.origin` for a change that was already applied. T-103 acceptance criterion 3 also asks for
+regenerated modules.
+
+### D7 — Two production-planning `startDate`/`endDate` pairs are reclassified, not migrated
+
+`production-order-header.startDate`/`endDate` and `production-order-position.startDate`/`endDate`
+were declared `type: date` before this change, so the regen in D3 would have converted them like the
+other 22. Reading the services that write them shows they stamp `new Date().toISOString()` —
+BR-PROD-HEADER-001 and BR-PROD-HEADER-005 stamp `header.startDate`/`endDate` with `NOW()`,
+BR-PROD-POSITION-003 and BR-PROD-POSITION-005 do the same for `position.startDate`/`endDate` — so
+these four hold an instant a service wrote, not a calendar day a user entered. Declaring them `date`
+would silently truncate that instant on the next write.
+
+The fix is a YAML reclassification to `dateTime`, not a migration: `dateTime` already emits the
+timezone-bearing `timestamp` column these four columns already have (the same defect this whole
+change fixes for the other 22 masked the distinction), so there is no live-column conversion to
+generate for them. `production-order-header` still regenerates for its two genuinely-`date`
+properties (`estimatedStartDate`, `estimatedEndDate`); `production-order-position` regenerates for
+the reclassification alone and ends up with no `date`-typed column.
+
+The frontend is not covered by any codegen for a type change on a hand-authored form or column
+definition, so the picker (`au-date-picker` → `au-datetime-picker`), the wire helper (`toWireDate` →
+`toWireDateTime`) and the table cell (`DateCell` `kind: 'dateTime'`, width 165) are edited by hand in
+both modules' `-form.component.ts` (plus `production-order-position-form-embed.component.ts`) and
+`.columns.ts` files.
+
+**Alternative considered and rejected:** leaving the four properties `date` and accepting the
+truncation. It would silently discard the time-of-day these services write on purpose, which is the
+same class of defect this change exists to fix, just introduced by this change instead of found by
+it.
 
 ### D4 — The custom-field satellite template's import list is fixed in the same change
 
@@ -145,7 +183,7 @@ for `@aurora-catalyst-generated` files applies — the logic under test is the g
 what tests 1 and 2 cover.
 
 Behaviour at the database level is verified by evidence rather than by a unit test:
-`pnpm db:query` against `information_schema.columns` for the 26 columns, and a billing run that
+`pnpm db:query` against `information_schema.columns` for the 22 columns, and a billing run that
 reaches the end (T-103 acceptance criterion 5).
 
 ### D6 — Documentation states the present state only
@@ -169,37 +207,52 @@ Editing a `SKILL.md` obliges a regeneration of `.claude/skills/REGISTRY.md` via 
 ## Risks / Trade-offs
 
 - **The session-timezone cast silently moves rows to the neighbouring day** → the cast is pinned to
-  UTC (D2), and the migration is reviewed as its own task with its own verification: all 26 `USING`
+  UTC (D2), and the migration is reviewed as its own task with its own verification: all 22 `USING`
   clauses carry `AT TIME ZONE 'UTC'` before it is applied anywhere.
 - **The regen adopts unrelated template drift as a rider** → per-file, per-hunk reconciliation;
   `catalyst origin accept` over a directory is never used (D3).
 - **The regen silently rewrites the three BC-scope files** → they are inspected in `git status` and
   reverted unless the change provably belongs to this work; the seed is checked for duplicate
   permission names, which break the boot (D3).
-- **Time-of-day data is destroyed and the migration is not reversible** → accepted deliberately. The
-  26 properties are calendar dates; a time component in any of them is an artefact of the defect, not
-  data anyone entered. Rollback is a redeploy of the previous build plus a `date` → `timestamptz`
-  conversion that restores the type but not the discarded time, so the practical rollback is forward:
-  fix and re-apply.
+- **Time-of-day data is destroyed and the migration is not reversible** → accepted deliberately for the
+  22 migrated properties: they are calendar dates, and a time component in any of them is an artefact
+  of the defect, not data anyone entered. This does NOT hold for the four production-planning
+  `startDate`/`endDate` properties (D7): their time component is written on purpose by
+  BR-PROD-HEADER-001/005 and BR-PROD-POSITION-003/005, which is exactly why they are reclassified to
+  `dateTime` instead of migrated. Rollback of the 22-column migration is a redeploy of the previous
+  build plus a `date` → `timestamptz` conversion that restores the type but not the discarded time, so
+  the practical rollback is forward: fix and re-apply.
 - **A worktree boot applies this migration to the shared dev database** → `DATABASE_MIGRATE_ON_BOOT`
   defaults to `true`, so booting the backend from this branch converts the shared dev columns before
   anyone has reviewed the migration. Do not boot the backend from this worktree until the cast has
   been reviewed.
+- **The shared dev database still reflects the migration folder this change replaced** → an earlier
+  attempt applied a 26-column migration (including the four now-reclassified properties) to the
+  shared dev database, then that migration folder was deleted and replaced by the 22-column one. The
+  dev database's `information_schema.columns` still reports the four reclassified columns as `date`,
+  and its migration-history table still records the deleted folder's name. Reverting those four
+  columns to `timestamp` there and reconciling the migration history remains a pending step (tasks.md
+  5c).
 - **Another `date` property is added between the regen and the merge** → the migration would miss it.
   Re-count `type: date` across `cliter/**/*.aurora.yaml` immediately before opening the PR; the
-  expected count is 26.
+  expected count is 22.
 
 ## Migration Plan
 
 1. Generator change and its two tests land first; `pnpm cli:build` makes the change reachable by the
    `catalyst` binary (the global binary runs `packages/cli/dist/`, so "dist exists" is not "dist is
    current").
-2. The 11 modules are regenerated one at a time and reconciled.
+2. The 11 modules are regenerated one at a time and reconciled; two of them
+   (`production-order-header`, `production-order-position`) also carry the YAML reclassification of
+   `startDate`/`endDate` to `dateTime` (D7), with their frontend picker/wire-helper/column edits
+   applied by hand.
 3. `pnpm db:generate --name <name>` produces the migration from the regenerated `*.schema.ts` files.
-4. The 26 `USING` clauses are rewritten to `("<col>" AT TIME ZONE 'UTC')::date`; `pnpm db:check` must
+4. The 22 `USING` clauses are rewritten to `("<col>" AT TIME ZONE 'UTC')::date`; `pnpm db:check` must
    exit 0 afterwards.
 5. The migration is applied (boot with `DATABASE_MIGRATE_ON_BOOT` at its default, or `pnpm db:migrate`),
-   and the 26 columns are read back from `information_schema.columns` with `pnpm db:query`.
+   and the 22 columns are read back from `information_schema.columns` with `pnpm db:query`. The
+   shared dev database additionally needs the four reclassified columns reverted to `timestamp` and
+   its migration history reconciled (pending, tasks.md 5c).
 6. A billing run is exercised end to end to confirm acceptance criterion 5.
 
 Rollback: revert the branch and redeploy. The column type is restored by a converse migration; the

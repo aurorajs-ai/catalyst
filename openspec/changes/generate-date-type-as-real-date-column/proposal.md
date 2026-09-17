@@ -34,28 +34,46 @@ This closes Backlog task T-103.
   01–12, day within the month, Gregorian leap years, year from 0001 — without going through `Date`,
   and declares no `sanitize()`, so a valid day is persisted exactly as written and a non-existent
   day such as `2026-02-30` is rejected instead of rolled over to another day.
-- The 11 affected backend modules are regenerated so their 26 columns declare the `date` type.
-- One migration converts the 26 live columns, with its cast hand-rewritten from drizzle-kit's
-  session-timezone `USING "<col>"::date` to the UTC-pinned
-  `USING ("<col>" AT TIME ZONE 'UTC')::date`.
+- 11 backend modules are regenerated; 10 of them own the 22 columns that declare the `date` type.
+  The 11th, `production-planning/production-order-position`, is regenerated in the same pass because
+  its `startDate`/`endDate` are reclassified to `dateTime` (see below) and it ends up with no `date`
+  column at all.
+- `production-planning/production-order-header.startDate`/`endDate` and
+  `production-planning/production-order-position.startDate`/`endDate` are reclassified from `date` to
+  `dateTime`, because the update services that write them stamp `new Date().toISOString()` — an
+  instant, per BR-PROD-HEADER-001/005 and BR-PROD-POSITION-003 ("NOW()") — not a calendar day a user
+  entered. Declaring them `date` would silently truncate that instant. Their YAML descriptions now
+  read "Actual date and time…"; their Drizzle columns are timezone-bearing `timestamp` columns; their
+  field-schema `type` is `'dateTime'`; and the frontend uses `au-datetime-picker` /
+  `toWireDateTime` in both modules' form components and `DateCell` with `kind: 'dateTime'` at column
+  width 165 in both modules' `.columns.ts` files.
+- One migration converts the 22 remaining live columns, with its cast hand-rewritten from
+  drizzle-kit's session-timezone `USING "<col>"::date` to the UTC-pinned
+  `USING ("<col>" AT TIME ZONE 'UTC')::date`. The reclassified `startDate`/`endDate` columns are not
+  in this migration folder — the shared dev database still carries the effect of the migration folder
+  this one replaces (those four columns already converted to `date`, plus that folder's name in the
+  migration history table), and reverting them to `timestamp` there remains a pending step.
 - The documentation points that assert the old storage state are rewritten to describe the new one:
   the mapper comment in `config.ts`, the frontend normalisers `to-wire-date.ts` and
   `format-iso-date.ts` (both the live copies and their scaffold-template twins), the `.eta` form
   templates that describe the defect as live, and the `catalyst-schema` skill, which must state how
   `date` and `dateTime` now differ.
 
-Out of scope, deliberately: no `*.aurora.yaml` file changes (all 26 properties are calendar dates
-and stay `type: date`); the frontend normalisers `toWireDate` / `formatIsoDate` stay in place as
-defence against third-party data, and their removal is a separate task in milestone m-10.
+Out of scope, deliberately: no other `*.aurora.yaml` file changes beyond the four reclassified
+properties (the remaining 22 properties are calendar dates and stay `type: date`); the frontend
+normalisers `toWireDate` / `formatIsoDate` stay in place as defence against third-party data, and
+their removal is a separate task in milestone m-10.
 
 ### Acceptance criteria (T-103)
 
 1. The `date` mapping in `config.ts` emits `date(col, { mode: 'string' })` and no longer a
    timezone-bearing timestamp.
 2. The two CLI tests that asserted the old mapping assert the new one and pass.
-3. The 11 affected modules are regenerated and their 26 columns declare the `date` type.
-4. The migration exists and its cast is `(col AT TIME ZONE 'UTC')::date` on all 26 columns, not
-   drizzle-kit's implicit cast.
+3. 11 affected modules are regenerated; 10 of them own the 22 columns that declare the `date` type,
+   and the 11th (`production-planning/production-order-position`) declares `dateTime` on its
+   `startDate`/`endDate` instead.
+4. The migration exists and its cast is `(col AT TIME ZONE 'UTC')::date` on all 22 columns it
+   converts, not drizzle-kit's implicit cast.
 5. The biller calendar arithmetic receives `YYYY-MM-DD` in `deregisteredAt` and the billing run
    reaches the end without throwing.
 6. The documentation points that described the old state describe the new one: `config.ts`,
@@ -81,9 +99,13 @@ defence against third-party data, and their removal is a separate task in milest
 
 ## Business rules affected
 
-Every rule below is `mantiene`: none of their statements or case matrices change. They are listed
-because each one reads or writes one of the 26 migrated properties, so the storage change is
-observable from their code paths and a reviewer must be able to confirm none of them regressed.
+Every rule below is `mantiene`: none of their statements or case matrices change. The biller rules
+are listed because each one reads or writes one of the 22 migrated properties, so the storage change
+is observable from their code paths. The production-planning rules are listed for the opposite
+reason: `header.startDate`/`endDate` and `position.startDate`/`endDate` are reclassified from `date`
+to `dateTime` precisely because these rules stamp them with `NOW()` — an instant, not a calendar day
+a user entered — so keeping them `date` would have silently truncated that instant. A reviewer must
+be able to confirm none of these rules regressed either way.
 
 - BR-BILLER-001 — `mantiene`. The annual-fee anniversary is `device.deliveredAt`, a calendar date;
   the change makes storage match what the rule already assumes.
@@ -96,15 +118,20 @@ observable from their code paths and a reviewer must be able to confirm none of 
   exact field whose stored shape caused the production failure.
 - BR-BILLER-014 — `mantiene`. Invoice idempotency by `(runId, customerId, period)` reads
   `invoice.periodStart` / `periodEnd`.
-- BR-PROD-HEADER-001 — `mantiene`. Stamps `header.startDate` on the first event.
-- BR-PROD-HEADER-002 — `mantiene`. Resets `header.startDate` when the last event is deleted.
+- BR-PROD-HEADER-001 — `mantiene`. Stamps `header.startDate = NOW()` on the first event. The reason
+  `startDate` is reclassified to `dateTime` rather than migrated to `date`.
+- BR-PROD-HEADER-002 — `mantiene`. Resets `header.startDate` to null when the last event is deleted;
+  unaffected by the type reclassification.
+- BR-PROD-HEADER-005 — `mantiene`. Stamps `header.endDate = NOW()` when the last position closes.
+  The reason `endDate` is reclassified to `dateTime` rather than migrated to `date`.
+- BR-PROD-HEADER-006 — `mantiene`. Resets `header.endDate` to null on re-opening cascade; unaffected
+  by the type reclassification.
 - BR-PROD-POSITION-003 — `mantiene`. Stamps `position.startDate = NOW()` on the first event. The
-  stored value narrows to the calendar day; the rule's case matrix turns only on null vs not-null,
-  never on the time of day. The stamp (`new Date().toISOString()`) is written through the update
-  service, which applies no field schema, and Postgres `date` input keeps the literal day of that
-  string — the UTC day — whatever the session timezone.
-- BR-PROD-POSITION-004 — `mantiene`. Resets `position.startDate` to null; unaffected by the column
-  type.
+  reason `startDate` is reclassified to `dateTime` rather than migrated to `date`.
+- BR-PROD-POSITION-004 — `mantiene`. Resets `position.startDate` to null; unaffected by the type
+  reclassification.
+- BR-PROD-POSITION-005 — `mantiene`. Stamps `position.endDate = NOW()` on manual close. The reason
+  `endDate` is reclassified to `dateTime` rather than migrated to `date`.
 
 No rule is derogated, no rule is extended, and no new rule is declared.
 
@@ -149,22 +176,32 @@ No rule is derogated, no rule is extended, and no new rule is declared.
   `sanitize()`; covered by the new `date.type-handler.spec.ts`. `TYPE-HANDLERS.md` names the
   validation.
 
-**Backend (11 modules, 11 tables, 26 columns, 3 bounded contexts)**
+**Backend (11 modules regenerated; 10 own the 22 migrated columns; 3 bounded contexts)**
 
-- `production-planning`: `production-order-header` (estimatedStartDate, estimatedEndDate, startDate,
-  endDate), `production-order-position` (startDate, endDate).
+- `production-planning`: `production-order-header` — 2 `date` columns migrated
+  (estimatedStartDate, estimatedEndDate) plus `startDate`/`endDate` reclassified to `dateTime`
+  (no migration, no column-type change: both were already `timestamp`, both stay `timestamp`).
+  `production-order-position` — 0 `date` columns migrated; `startDate`/`endDate` reclassified to
+  `dateTime` the same way. This module is regenerated for the reclassification alone.
 - `biller`: `device` (deliveredAt, deregisteredAt, payPerUseFrom, payPerUseTo), `charge` (chargedAt),
   `tariff` (validFrom, validTo), `customer` (registeredAt, deregisteredAt), `invoice` (periodStart,
-  periodEnd, issuedAt, dueDate).
+  periodEnd, issuedAt, dueDate) — 13 columns migrated.
 - `business-partner-portal`: `purchase-invoice-header` (invoiceDate, receivedDate, dueDate),
   `payment-collection-mode` (expirationDate), `sales-invoice-header` (invoiceDate, dueDate),
-  `supplier-document` (supplierInvoiceDate).
-- `backend/src/database/migrations/drizzle/<timestamp>_<name>/` — one migration folder.
+  `supplier-document` (supplierInvoiceDate) — 7 columns migrated.
+- `backend/src/database/migrations/drizzle/20260916230702_date-columns-to-real-date/` — one
+  migration folder, 22 `ALTER COLUMN ... SET DATA TYPE date` statements.
 
 **Frontend**
 
 - `src/@aurora/lib/to-wire-date.ts` and `src/@aurora/lib/format-iso-date.ts` — JSDoc only. The
   functions and their behaviour are unchanged (T-103 acceptance criterion 7).
+- `production-order-header` and `production-order-position` (`features/*-form.component.ts`, plus
+  `production-order-position-form-embed.component.ts`) — `startDate`/`endDate` switch from
+  `au-date-picker` / `toWireDate` to `au-datetime-picker` / `toWireDateTime`, matching their
+  `dateTime` reclassification.
+- `production-order-header.columns.ts` and `production-order-position.columns.ts` — the `startDate`
+  and `endDate` columns render `DateCell` with `kind: 'dateTime'` at width 165 (was 200).
 
 **Documentation**
 
@@ -175,8 +212,10 @@ No rule is derogated, no rule is extended, and no new rule is declared.
 - Wire format and generated TypeScript: `config.ts` maps both `date` and `dateTime` to
   `GraphQLISODateTime`, and their `TS_TYPES` / `SWAGGER_TYPES` entries are identical. GraphQL
   consumers observe no schema change.
-- No `*.aurora.yaml` file. No frontend module regeneration: the picker dispatch and the width
-  classification for `date` are already correct.
+- No `*.aurora.yaml` file beyond the two reclassified in production-planning. No CLI-driven frontend
+  module regeneration: the two production-planning modules' frontend files are edited by hand
+  (picker, wire helper, column cell/width), and the picker dispatch and width classification for the
+  remaining `date` properties are already correct.
 - No live `*_custom_field_value` table exists in this repository today (the only one,
   `iam_tag_custom_field_value`, was dropped by migration
   `20260728173835_drop-iam-tag-custom-field-value`), so the template fix has no data to migrate.

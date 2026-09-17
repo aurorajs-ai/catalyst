@@ -19,8 +19,4 @@ ALTER TABLE "business_partner_portal_sales_invoice_header" ALTER COLUMN "invoice
 ALTER TABLE "business_partner_portal_sales_invoice_header" ALTER COLUMN "due_date" SET DATA TYPE date USING ("due_date" AT TIME ZONE 'UTC')::date;--> statement-breakpoint
 ALTER TABLE "business_partner_portal_supplier_document" ALTER COLUMN "supplier_invoice_date" SET DATA TYPE date USING ("supplier_invoice_date" AT TIME ZONE 'UTC')::date;--> statement-breakpoint
 ALTER TABLE "production_planning_production_order_header" ALTER COLUMN "estimated_start_date" SET DATA TYPE date USING ("estimated_start_date" AT TIME ZONE 'UTC')::date;--> statement-breakpoint
-ALTER TABLE "production_planning_production_order_header" ALTER COLUMN "estimated_end_date" SET DATA TYPE date USING ("estimated_end_date" AT TIME ZONE 'UTC')::date;--> statement-breakpoint
-ALTER TABLE "production_planning_production_order_header" ALTER COLUMN "start_date" SET DATA TYPE date USING ("start_date" AT TIME ZONE 'UTC')::date;--> statement-breakpoint
-ALTER TABLE "production_planning_production_order_header" ALTER COLUMN "end_date" SET DATA TYPE date USING ("end_date" AT TIME ZONE 'UTC')::date;--> statement-breakpoint
-ALTER TABLE "production_planning_production_order_position" ALTER COLUMN "start_date" SET DATA TYPE date USING ("start_date" AT TIME ZONE 'UTC')::date;--> statement-breakpoint
-ALTER TABLE "production_planning_production_order_position" ALTER COLUMN "end_date" SET DATA TYPE date USING ("end_date" AT TIME ZONE 'UTC')::date;
+ALTER TABLE "production_planning_production_order_header" ALTER COLUMN "estimated_end_date" SET DATA TYPE date USING ("estimated_end_date" AT TIME ZONE 'UTC')::date;

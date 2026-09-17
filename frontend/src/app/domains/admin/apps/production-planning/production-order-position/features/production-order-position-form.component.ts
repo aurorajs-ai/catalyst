@@ -5,10 +5,10 @@
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, submit } from '@angular/forms/signals';
 import {
-  DatePicker,
+  DateTimePicker,
   MultipleSearchSelect,
   ToOptionsPipe,
-  toWireDate,
+  toWireDateTime,
   ValidationMessagePipe,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -43,7 +43,7 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
     HlmInputImports,
     HlmInputGroupImports,
     KilogramsInputDirective,
-    DatePicker,
+    DateTimePicker,
     MultipleSearchSelect,
     ToOptionsPipe,
     ProductionResultsComponent,
@@ -77,7 +77,7 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-position.StartDate') }}
           </label>
-          <au-date-picker
+          <au-datetime-picker
             [formField]="signalForm.startDate"
             inputId="startDate"
           />
@@ -92,7 +92,7 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-position.EndDate') }}
           </label>
-          <au-date-picker
+          <au-datetime-picker
             [formField]="signalForm.endDate"
             inputId="endDate"
           />
@@ -255,8 +255,8 @@ export class ProductionOrderPositionFormComponent {
       roomIds: init?.roomIds ?? [],
       equipmentSelectionKeys: initialEquipmentSelectionKeys(equipments),
       equipments,
-      startDate: toWireDate(init?.startDate),
-      endDate: toWireDate(init?.endDate),
+      startDate: toWireDateTime(init?.startDate),
+      endDate: toWireDateTime(init?.endDate),
       totalEstimatedWeight: init?.totalEstimatedWeight ?? null,
       accountIds: initialAccountIds(init?.accounts),
     };

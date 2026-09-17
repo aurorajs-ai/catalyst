@@ -68,12 +68,12 @@ export const ProductionPlanningProductionOrderHeaderFieldSchema: FieldSchema[] =
   },
   {
     name: 'startDate',
-    type: 'date',
+    type: 'dateTime',
     nullable: true,
   },
   {
     name: 'endDate',
-    type: 'date',
+    type: 'dateTime',
     nullable: true,
   },
   {
