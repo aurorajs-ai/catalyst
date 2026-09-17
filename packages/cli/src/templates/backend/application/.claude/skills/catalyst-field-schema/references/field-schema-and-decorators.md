@@ -118,7 +118,7 @@ The 16 handlers in catalyst today:
 | `jsonb`     | Arbitrary JSON, stored as `jsonb` in Postgres. No schema validation inside.                                                                          |
 | `json`      | Arbitrary JSON stored as `json`. Same semantics as `jsonb` from the handler.                                                                         |
 | `bigint`    | Integer; every string is rejected. No range check beyond the integer test.                                                                           |
-| `smallint`  | 16-bit signed integer (-32768..32767). Validates range.                                                                                              |
+| `smallint`  | Integer; every string is rejected. No range check: a 16-bit overflow fails at the column.                                                            |
 | `int`       | Integer; every string is rejected. No range check: a 32-bit overflow fails at the column.                                                            |
 | `decimal`   | Fixed-precision decimal; `decimals: [total, scale]` (e.g., `[10, 2]` = 99999999.99).                                                                 |
 
