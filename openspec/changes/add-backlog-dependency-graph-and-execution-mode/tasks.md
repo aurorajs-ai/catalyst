@@ -41,4 +41,4 @@
 
 - [x] 7.1 SPEC CONFORMITY — fresh context, read-only verifier (Read/Grep/Glob + scoped tests), not the implementer: walk every requirement and scenario of the three delta specs, classify each as implemented / partial / missing with file:line and the covering test; anything partial or missing returns to implementation before 7.2
 - [x] 7.2 FINAL VERIFICATION — fresh context: `judgment-day` with two blind judges, the orchestrator verifies every severe finding against the code, fixes go through one scoped re-judge; add `/code-review high` (Framework mode). Judges must rule on test quality: would each new test fail if its logic were broken?
-- [ ] 7.3 Tick every acceptance criterion of T-113 with its evidence, append the «Registro de ejecución» block, and open the PR `task/T-113` → `main` (title and body in Spanish, no AI attribution)
+- [x] 7.3 Tick every acceptance criterion of T-113 with its evidence, append the «Registro de ejecución» block, and open the PR `task/T-113` → `main` (title and body in Spanish, no AI attribution)
