@@ -13,10 +13,11 @@ const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
  * The local-frame counterpart, for values that ARE instants, is
  * `formatIsoDateTime`.
  *
- * The server applies no timezone and no formatting to a date field, and a
- * `type: date` lives in a Postgres `timestamptz` column that Drizzle reads back
- * as raw text, so the value can arrive as `2026-08-01 00:00:00+00` rather than a
- * bare day. Both shapes render identically here.
+ * A `type: date` lives in a Postgres `date` column, and Drizzle's
+ * node-postgres driver already returns it as a raw `YYYY-MM-DD` string. A
+ * value that arrives instead as a timestamp with a time component or offset —
+ * from a third-party source or an integration outside this contract — still
+ * renders correctly here.
  *
  * A value the calendar rejects is echoed rather than rendered as the day
  * `new Date()` rolled it over to: `new Date('2026-02-30')` silently becomes

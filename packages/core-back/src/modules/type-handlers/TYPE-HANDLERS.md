@@ -203,7 +203,7 @@ The decorators automatically read `timezone` from the last argument and pass it 
 | `decimal`                                          | precision + scale                          | -                          | -                   |
 | `float`                                            | number                                     | -                          | -                   |
 | `boolean`                                          | boolean                                    | -                          | -                   |
-| `date`                                             | valid date                                 | -                          | -                   |
+| `date`                                             | real calendar day (`YYYY-MM-DD`)           | -                          | -                   |
 | `timestamp`                                        | valid date                                 | normalize to UTC ISO       | apply timezone      |
 | `enum`                                             | value in options                           | -                          | -                   |
 | `json`                                             | -                                          | -                          | -                   |

@@ -305,10 +305,9 @@ export const DRIZZLE_COLUMNS: Record<string, DrizzleColumnBuilder> = {
     const length = property.length ?? DEFAULT_TYPE_LENGTH.char;
     return `char('${field}', { length: ${length} })`;
   },
-  // Sequelize incumbent mapped `date` to DataTypes.DATE = TIMESTAMP WITH TIME
-  // ZONE on Postgres — mirror it with withTimezone (parity, not a redesign).
-  date: (property) =>
-    `timestamp('${toSnakeCase(property.name)}', { mode: 'string', withTimezone: true })`,
+  // A `date` is a calendar day: no time-of-day, no timezone. `dateTime` is the
+  // instant-bearing type below — the two never emit the same column type.
+  date: (property) => `date('${toSnakeCase(property.name)}', { mode: 'string' })`,
   dateTime(property) {
     const field = toSnakeCase(property.name);
     const withTimezone = property.applyTimezone !== false;

@@ -4,7 +4,14 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
-import { DatePicker, itemLabelOf, toWireDate, ValidationMessagePipe } from '@aurora';
+import {
+  DatePicker,
+  DateTimePicker,
+  itemLabelOf,
+  toWireDate,
+  toWireDateTime,
+  ValidationMessagePipe,
+} from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
@@ -26,6 +33,7 @@ import { KilogramsInputDirective, ProductionResultsComponent } from '../../share
     HlmInputGroupImports,
     HlmSelectImports,
     DatePicker,
+    DateTimePicker,
     KilogramsInputDirective,
     ProductionResultsComponent,
   ],
@@ -141,7 +149,7 @@ import { KilogramsInputDirective, ProductionResultsComponent } from '../../share
             <label hlmFieldLabel>
               {{ t('production-planning.production-order-header.StartDate') }}
             </label>
-            <au-date-picker
+            <au-datetime-picker
               [formField]="signalForm.startDate"
               inputId="startDate"
             />
@@ -156,7 +164,7 @@ import { KilogramsInputDirective, ProductionResultsComponent } from '../../share
             <label hlmFieldLabel>
               {{ t('production-planning.production-order-header.EndDate') }}
             </label>
-            <au-date-picker
+            <au-datetime-picker
               [formField]="signalForm.endDate"
               inputId="endDate"
             />
@@ -238,8 +246,8 @@ export class ProductionOrderHeaderFormComponent {
       productId: init?.productId ?? null,
       estimatedStartDate: toWireDate(init?.estimatedStartDate),
       estimatedEndDate: toWireDate(init?.estimatedEndDate),
-      startDate: toWireDate(init?.startDate),
-      endDate: toWireDate(init?.endDate),
+      startDate: toWireDateTime(init?.startDate),
+      endDate: toWireDateTime(init?.endDate),
       totalEstimatedWeight: init?.totalEstimatedWeight ?? null,
     };
   });

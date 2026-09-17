@@ -2,7 +2,16 @@
  * @aurora-catalyst-generated
  * @source cliter/biller/device.aurora.yaml
  */
-import { bigint, index, pgTable, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
+import {
+  bigint,
+  date,
+  index,
+  pgTable,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
 
 export const billerDeviceTable = pgTable(
   'biller_device',
@@ -16,10 +25,10 @@ export const billerDeviceTable = pgTable(
     serialNumber: varchar('serial_number', { length: 64 }),
     licensePlate: varchar('license_plate', { length: 16 }),
     status: varchar('status').notNull().default('ACTIVE'),
-    deliveredAt: timestamp('delivered_at', { mode: 'string', withTimezone: true }).notNull(),
-    deregisteredAt: timestamp('deregistered_at', { mode: 'string', withTimezone: true }),
-    payPerUseFrom: timestamp('pay_per_use_from', { mode: 'string', withTimezone: true }),
-    payPerUseTo: timestamp('pay_per_use_to', { mode: 'string', withTimezone: true }),
+    deliveredAt: date('delivered_at', { mode: 'string' }).notNull(),
+    deregisteredAt: date('deregistered_at', { mode: 'string' }),
+    payPerUseFrom: date('pay_per_use_from', { mode: 'string' }),
+    payPerUseTo: date('pay_per_use_to', { mode: 'string' }),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),

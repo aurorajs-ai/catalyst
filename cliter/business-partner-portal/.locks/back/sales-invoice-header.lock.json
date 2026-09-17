@@ -73,7 +73,7 @@
       "path": "backend/src/@app/business-partner-portal/sales-invoice-header/infrastructure/drizzle/business-partner-portal-drizzle-sales-invoice-header.repository.ts"
     },
     {
-      "integrity": "sha1:9e13b8dfb50d214f8b44db0279866f8d7628e1a4",
+      "integrity": "sha1:18f2d7e615f9af2ef2f82553c7c039eec8ac6786",
       "path": "backend/src/@app/business-partner-portal/sales-invoice-header/infrastructure/drizzle/business-partner-portal-drizzle-sales-invoice-header.schema.ts"
     },
     {

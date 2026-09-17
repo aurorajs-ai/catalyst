@@ -87,9 +87,26 @@ aggregateProperties:
 | `camelCase`           | All field names     | `firstName`, `orderDate`, `totalAmount` |
 | `is*`, `has*`, `can*` | Boolean flags       | `isActive`, `hasChildren`, `canEdit`    |
 | `*At`                 | Timestamps          | `createdAt`, `updatedAt`, `publishedAt` |
-| `*Date`               | Date-only fields    | `birthDate`, `startDate`, `endDate`     |
+| `*Date`               | Date-only fields    | `birthDate`, `dueDate`, `invoiceDate`   |
 | `*Id`                 | Foreign keys        | `authorId`, `categoryId`, `parentId`    |
 | `sort`                | Display/UI ordering | `sort` (NOT `displayOrder`, `order`)    |
+
+---
+
+### `date` vs `dateTime` — Which to Pick
+
+| Type       | Column semantics                                             | Naming | Examples                             |
+| ---------- | -------------------------------------------------------------- | ------ | ------------------------------------- |
+| `date`     | A calendar day — a Postgres `date` column, no time, no timezone | `*Date` | `birthDate`, `dueDate`, `invoiceDate` |
+| `dateTime` | An instant — a Postgres `timestamp` column, timezone-bearing unless `applyTimezone: false` | `*At`  | `createdAt`, `updatedAt`, `expiresAt` |
+
+Pick `date` when the field answers "which day", never "at what moment" — a birthday has no hour.
+Pick `dateTime` when the field marks a moment in time that could be compared, ordered, or displayed
+with an hour — an audit timestamp, an expiry instant. The `*Date`/`*At` naming convention above is
+the preferred signal of this choice for new fields. Existing schemas do not follow it everywhere: the
+`biller` bounded context declares several `*At` properties as `date` (`chargedAt`, `deliveredAt`,
+`registeredAt`, `deregisteredAt`, `issuedAt`). Decide the type by the question the field answers,
+never by its suffix.
 
 ---
 
@@ -433,7 +450,11 @@ Fixed set of options? ────YES───> type: enum with enumOptions
       │
       NO
       │
-Date and time? ────YES───> type: dateTime   (ISO datetime string; `timestamp` is now a numeric epoch — rarely used)
+Date and time (an instant)? ────YES───> type: dateTime   (timestamp column, timezone-bearing unless `applyTimezone: false`; ISO datetime string; `timestamp` is a numeric epoch — rarely used)
+      │
+      NO
+      │
+Calendar day only, no time? ────YES───> type: date   (Postgres `date` column; birthdays, deadlines)
       │
       NO
       │

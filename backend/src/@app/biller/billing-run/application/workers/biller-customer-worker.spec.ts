@@ -237,10 +237,10 @@ describe('BillerCustomerWorker', () => {
     // which pins TZ before the runtime starts — it cannot be pinned from inside a test, because
     // jest hands each test a detached copy of `process.env`.
     // Mutation this catches, cause B (bare date vs timestamptz): passing bare `periodStart`/
-    // `periodEnd` ('2026-07-31') to `charges`' `chargedAt: { between }` — `biller_charge.charged_at`
-    // is `timestamp with time zone`, so Postgres casts the bare upper bound to midnight and a
-    // charge timestamped later on the last day falls outside. The fix uses the SAME instant bounds
-    // transits and services already use.
+    // `periodEnd` ('2026-07-31') to the transits' or services' `occurredAt: { between }` — those
+    // columns are `timestamp with time zone`, so Postgres casts the bare upper bound to midnight and
+    // a row timestamped later on the last day falls outside. Charges use the SAME instant bounds;
+    // `biller_charge.charged_at` is a `date` column, where Postgres casts each bound to its date part.
     calculatorService.main.mockReturnValue(null);
 
     await buildWorker().dispatch({ runId: 'run-1', customerId: 'customer-1' });

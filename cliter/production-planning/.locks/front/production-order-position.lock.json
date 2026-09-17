@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-planning.types.ts"
     },
     {
-      "integrity": "sha1:5ffa7859abd04f5477b2ff1ec086f530495adc94",
+      "integrity": "sha1:20e03de83f734bb794da435371507efff0e8856b",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/production-order-position.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.detail-config.ts"
     },
     {
-      "integrity": "sha1:9665339ce85c204823504c8df7fd63aaf20f35f2",
+      "integrity": "sha1:f00af636d875b509cf01ad6ec8c549160ba4c29c",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.graphql.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/index.ts"
     },
     {
-      "integrity": "sha1:1265eecbd57cbbebf2dad9c74e04460f5790a0cb",
+      "integrity": "sha1:e26fae3c0cf554f74895f0d97ba00060c083001a",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-form-embed.component.ts"
     },
     {
-      "integrity": "sha1:906d01b0a5f3a6945a5cf70f6175253ac85c74f4",
+      "integrity": "sha1:bc0487217165d197d5280053d7033603ad91fa75",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-form.component.ts"
     },
     {
