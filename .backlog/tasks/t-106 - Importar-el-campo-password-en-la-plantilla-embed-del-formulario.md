@@ -4,13 +4,15 @@ title: Importar el campo password en la plantilla embed del formulario
 status: To Do
 assignee: []
 created_date: '2026-09-16 10:37'
+updated_date: '2026-09-17 10:21'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
   - 'path:direct'
   - 'bc:cli'
 milestone: m-11
-dependencies: []
+dependencies:
+  - T-110
 references:
   - T-102
 priority: medium
