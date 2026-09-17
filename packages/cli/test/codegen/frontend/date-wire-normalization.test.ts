@@ -131,6 +131,7 @@ describe('frontend codegen — date wire normalization in the form model', () =>
       const out = renderForm('iam', 'date-only');
 
       expect(out).to.match(/import\s*\{[^}]*\bDatePicker\b[^}]*\}\s*from\s*'@aurora'/s);
+      expect(out).to.not.match(/\btoWireDate\b/);
       expect(out).to.not.include('toWireDateTime');
     });
   });
@@ -170,6 +171,7 @@ describe('frontend codegen — date wire normalization in the form model', () =>
       const out = renderFormEmbed('iam', 'date-only-embed');
 
       expect(out).to.match(/import\s*\{[^}]*\bDatePicker\b[^}]*\}\s*from\s*'@aurora'/s);
+      expect(out).to.not.match(/\btoWireDate\b/);
       expect(out).to.not.include('toWireDateTime');
     });
   });
