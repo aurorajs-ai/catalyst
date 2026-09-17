@@ -1,55 +1,17 @@
-import { utcDatePrefix } from './utc-date-prefix';
-
-/**
- * Reduces any date value the server serves to the canonical wire shape of an
- * Aurora `type: date`: a bare `YYYY-MM-DD`.
- *
- * **Why this exists.** A `type: date` lives in a Postgres `date` column, and
- * Drizzle's node-postgres driver already returns it as a raw `YYYY-MM-DD`
- * string, the same shape the write side demands. This function is a guard
- * against a value that does not already match that shape — a timestamp with
- * a time component or offset, from a third-party source or an integration
- * outside this contract. A form that seeds its model straight from a
- * non-conforming read value would otherwise fail validation on the next save
- * even for a field the user never touched. Normalising at the seam where
- * server data becomes form state is what keeps the two ends of the contract
- * in agreement.
- *
- * **UTC frame.** When the input does carry an instant, the day is taken from
- * UTC components, the same frame `au-date-picker` persists in, so the value
- * shown and the value stored cannot disagree.
- *
- * An unparseable value passes through untouched so the server can reject it
- * with a precise message; nulling it would discard data the row really holds.
- *
- * @param value The value as received from the API.
- * @returns A bare `YYYY-MM-DD`, the original string when unparseable, or `null`.
- *
- * @example
- * toWireDate('2026-08-01 00:00:00+00'); // → '2026-08-01'
- */
-export function toWireDate(value: string | null | undefined): string | null {
-  if (!value) return null;
-
-  const date = new Date(value);
-  if (isNaN(date.getTime())) return value;
-
-  const day = utcDatePrefix(date);
-  // A calendar-invalid input (`2026-02-30`, which `new Date` rolls over) must
-  // not be silently rewritten into the rolled-over day.
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value) && day !== value) return value;
-
-  return day;
-}
-
 /**
  * Normalises any date value the server serves to the canonical wire shape of an
  * Aurora `type: dateTime`: a UTC ISO timestamp (`YYYY-MM-DDTHH:mm:ss.sssZ`).
  *
- * Same seam and same reason as {@link toWireDate}: the server hands back the
- * stored value verbatim (`2026-08-01 14:23:45+00`) and expects UTC on the way
- * in, so the form model must hold the canonical shape rather than whatever the
- * read produced.
+ * **Why this exists.** `GraphQLISODateTime` has no `@Scalar()` implementation
+ * in this backend, so graphql-js serialises it with `identityFunc` and the
+ * Postgres driver's raw text reaches the browser unchanged — a `dateTime`
+ * column reads back as `2026-08-30 22:00:00+00` (a space instead of `T`, `+00`
+ * instead of `Z`), not the UTC ISO shape the write side demands. This is the
+ * seam that reconciles the two.
+ *
+ * A `type: date` value needs no equivalent: it already arrives as a bare
+ * `YYYY-MM-DD`, the exact write-side shape, so there is nothing to normalise —
+ * do not restore a wrapper for it "for symmetry".
  *
  * The instant is preserved, never truncated — an offset-bearing value is
  * converted to the same moment expressed in UTC.
