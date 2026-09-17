@@ -19,6 +19,10 @@ import { TimestampTypeHandler } from './timestamp.type-handler';
  * represent the epoch exactly. Each test below pins one rejected shape, so
  * neither the string branch this handler once inherited from `dateTime` nor an
  * out-of-range magnitude can come back unnoticed.
+ *
+ * The two rejection messages are pinned separately on purpose: a magnitude IS a
+ * number, so answering it with "got number" would name the wrong reason and
+ * leave the caller nothing to correct.
  */
 describe('TimestampTypeHandler', () => {
   describe('validate', () => {
@@ -54,38 +58,43 @@ describe('TimestampTypeHandler', () => {
 
     it('rejects a non-integer number, which the column cannot parse at all', () => {
       expect(() => TimestampTypeHandler.validate!(1.5)).toThrow(
-        'expected integer epoch, got number',
+        'expected a safe integer epoch (±9007199254740991), got 1.5',
       );
     });
 
     it('rejects an integer past the safe ceiling, which no longer names a single instant', () => {
       expect(() => TimestampTypeHandler.validate!(Number.MAX_SAFE_INTEGER + 1)).toThrow(
-        'expected integer epoch, got number',
+        'expected a safe integer epoch (±9007199254740991), got 9007199254740992',
       );
     });
 
     it('rejects a magnitude beyond the range of a bigint column', () => {
       expect(() => TimestampTypeHandler.validate!(9.3e18)).toThrow(
-        'expected integer epoch, got number',
+        'expected a safe integer epoch (±9007199254740991), got 9300000000000000000',
       );
     });
 
     it('rejects a magnitude the driver would write in exponent notation', () => {
       expect(() => TimestampTypeHandler.validate!(1e21)).toThrow(
-        'expected integer epoch, got number',
+        'expected a safe integer epoch (±9007199254740991), got 1e+21',
       );
     });
 
     it('rejects NaN and Infinity', () => {
-      expect(() => TimestampTypeHandler.validate!(Number.NaN)).toThrow('expected integer epoch');
+      expect(() => TimestampTypeHandler.validate!(Number.NaN)).toThrow(
+        'expected a safe integer epoch (±9007199254740991), got NaN',
+      );
       expect(() => TimestampTypeHandler.validate!(Number.POSITIVE_INFINITY)).toThrow(
-        'expected integer epoch',
+        'expected a safe integer epoch (±9007199254740991), got Infinity',
       );
     });
 
     it('names the field in the error when the pipeline supplies it', () => {
       expect(() => TimestampTypeHandler.validate!('nope', { fieldName: 'startedAt' })).toThrow(
         'startedAt: expected integer epoch, got string',
+      );
+      expect(() => TimestampTypeHandler.validate!(1.5, { fieldName: 'startedAt' })).toThrow(
+        'startedAt: expected a safe integer epoch',
       );
     });
 
@@ -95,7 +104,9 @@ describe('TimestampTypeHandler', () => {
     });
 
     it('rejects null when the property is not nullable, like every other numeric handler', () => {
-      expect(() => TimestampTypeHandler.validate!(null)).toThrow('expected integer epoch');
+      expect(() => TimestampTypeHandler.validate!(null)).toThrow(
+        'expected integer epoch, got object',
+      );
     });
   });
 

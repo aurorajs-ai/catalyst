@@ -44,9 +44,9 @@ import { FieldSchema } from '@aurorajs.dev/core-back';
 export const IamTagFieldSchema: FieldSchema[] = [
   { name: 'id', type: 'id', nullable: false, maxLength: 36 },
   { name: 'name', type: 'varchar', nullable: false, maxLength: 64, rules: { minLength: 1 } },
-  { name: 'createdAt', type: 'timestamp', nullable: true },
-  { name: 'updatedAt', type: 'timestamp', nullable: true },
-  { name: 'deletedAt', type: 'timestamp', nullable: true },
+  { name: 'createdAt', type: 'dateTime', nullable: true },
+  { name: 'updatedAt', type: 'dateTime', nullable: true },
+  { name: 'deletedAt', type: 'dateTime', nullable: true },
 ];
 ```
 
@@ -67,7 +67,7 @@ export const IamAccountFieldSchema: FieldSchema[] = [
   { name: 'tags', type: 'array', nullable: true },
   { name: 'dPermissions', type: 'jsonb', nullable: false },
   { name: 'meta', type: 'jsonb', nullable: true },
-  { name: 'createdAt', type: 'timestamp', nullable: true },
+  { name: 'createdAt', type: 'dateTime', nullable: true },
   // … plus surname, deletedAt, etc.
 ];
 ```
@@ -98,10 +98,8 @@ interface TypeHandler {
 
 - **`validate`** throws if the value violates the schema (type mismatch, maxLength overflow, enum
   membership failure, `rules.minLength` violation). Runs before persist.
-- **`sanitize`** transforms the value going in (e.g., trim strings, remove timezone from timestamps,
-  bcrypt-hash passwords).
-- **`format`** transforms the value coming out (e.g., add timezone to timestamps, mask sensitive
-  data).
+- **`sanitize`** transforms the value going in (e.g., trim strings, bcrypt-hash passwords).
+- **`format`** transforms the value coming out (e.g., mask sensitive data).
 
 The 16 handlers in catalyst today:
 
@@ -114,12 +112,12 @@ The 16 handlers in catalyst today:
 | `password`  | See spotlight below.                                                                                                                                 |
 | `enum`      | Validates membership in `enumOptions`. Never null unless `nullable: true`.                                                                           |
 | `boolean`   | Validates it is `true` / `false`.                                                                                                                    |
-| `timestamp` | ISO 8601; `sanitize` strips timezone, `format` applies `handlerMeta.timezone`.                                                                       |
-| `date`      | Calendar date without time; format respects `handlerMeta.timezone`.                                                                                  |
+| `timestamp` | Numeric Unix epoch in a `bigint` column; rejects anything but a safe integer. No `sanitize`, no `format`.                                            |
+| `date`      | Calendar date without time; `validate` rejects anything but a real `YYYY-MM-DD`. No `format`.                                                        |
 | `array`     | JS array; a `null`/`undefined` element is always rejected (index named in the error); `rules.minLength` adds a floor. Element TYPE is not validated. |
 | `jsonb`     | Arbitrary JSON, stored as `jsonb` in Postgres. No schema validation inside.                                                                          |
 | `json`      | Arbitrary JSON stored as `json`. Same semantics as `jsonb` from the handler.                                                                         |
-| `bigint`    | Arbitrary-precision integer as string. Range-validated.                                                                                              |
+| `bigint`    | Integer; every string is rejected. No range check beyond the integer test.                                                                           |
 | `smallint`  | 16-bit signed integer (-32768..32767). Validates range.                                                                                              |
 | `int`       | 32-bit signed integer. Validates range.                                                                                                              |
 | `decimal`   | Fixed-precision decimal; `decimals: [total, scale]` (e.g., `[10, 2]` = 99999999.99).                                                                 |
