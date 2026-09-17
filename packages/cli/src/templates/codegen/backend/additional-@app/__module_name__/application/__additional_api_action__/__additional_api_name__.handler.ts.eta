@@ -28,6 +28,14 @@
       items: [bcPascal + 'Update' + modPascal + 'ByIdDto'],
       path: it.config.API_CONTAINER + '/' + it.fmt.toKebabCase(it.schema.boundedContextName) + '/' + it.fmt.toKebabCase(it.schema.moduleName),
     });
+    importsArray.push({
+      items: ['ApplySchema'],
+      path: it.config.AURORA_CORE_BACK,
+    });
+    importsArray.push({
+      items: [it.schema.aggregateName + 'FieldSchema'],
+      path: it.config.APP_CONTAINER + '/' + it.fmt.toKebabCase(it.schema.boundedContextName) + '/' + it.fmt.toKebabCase(it.schema.moduleName) + '/domain',
+    });
   }
 
   if (it.schema.hasTenant) {
@@ -41,6 +49,15 @@ export class <%= apiClass %>Handler
   // TODO: inject services needed for this operation
   constructor() {}
 
+<% if (!isQuery) { -%>
+  // @ApplySchema validates and normalizes `payload` against the aggregate's FieldSchema. The
+  // pipeline is driven by the SCHEMA, so a key the aggregate does not declare passes through
+  // untouched and a custom payload type stays safe. Yours to adjust: switch `operation` to
+  // 'create' if this API can only ever insert rows, declare `payloadIndex: N` if you move
+  // `payload` off argument 0, and remove the decorator if the payload stops being
+  // aggregate-shaped.
+  @ApplySchema({ schema: <%= it.schema.aggregateName %>FieldSchema, operation: 'update' })
+<% } -%>
   async main(
 <% if (isQuery) { -%>
 <% if (it.schema.hasTenant) { -%>

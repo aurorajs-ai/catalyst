@@ -31,25 +31,59 @@ Template source lives at `packages/cli/src/templates/codegen/backend/additional-
 The CLI has to guess at five things because the YAML only declares the path, resolver type, and HTTP
 method. The guesses are conservative but frequently wrong for the real operation.
 
-| Dimension       | CLI default (mutation)                                | CLI default (query)                   |
-| --------------- | ----------------------------------------------------- | ------------------------------------- |
-| Payload type    | `<Bc>Update<Mod>ByIdInput` / `<Bc>Update<Mod>ByIdDto` | `QueryStatement` (no payload)         |
-| Auth permission | `<bc>.<mod>.update`                                   | `<bc>.<mod>.get`                      |
-| Return type     | `Promise<boolean>`                                    | `Promise<<Bc><Mod>[]>`                |
-| Handler body    | `return true;`                                        | `return [];`                          |
-| Constructor     | empty with `// TODO: inject services`                 | empty with `// TODO: inject services` |
+| Dimension          | CLI default (mutation)                                                  | CLI default (query)                   |
+| ------------------ | ----------------------------------------------------------------------- | ------------------------------------- |
+| Payload type       | `<Bc>Update<Mod>ByIdInput` / `<Bc>Update<Mod>ByIdDto`                   | `QueryStatement` (no payload)         |
+| Payload validation | `@ApplySchema({ schema: <Aggregate>FieldSchema, operation: 'update' })` | none                                  |
+| Auth permission    | `<bc>.<mod>.update`                                                     | `<bc>.<mod>.get`                      |
+| Return type        | `Promise<boolean>`                                                      | `Promise<<Bc><Mod>[]>`                |
+| Handler body       | `return true;`                                                          | `return [];`                          |
+| Constructor        | empty with `// TODO: inject services`                                   | empty with `// TODO: inject services` |
 
 Tenancy and auditing branches the CLI also emits conditionally:
 
 - `hasTenant: true` → the handler, resolver, and controller receive `account: IamAccount` (from
-  `@api/graphql`), positioned per the decorator's own signature: first for a query (`@TenantConstraint()`
-  puts `account` before `queryStatement`/`constraint`), after the payload for a mutation
-  (`@TenantPolicy()` is payload-first); the resolver/controller carry the matching decorator.
+  `@api/graphql`), positioned per the decorator's own signature: first for a query
+  (`@TenantConstraint()` puts `account` before `queryStatement`/`constraint`), after the payload for
+  a mutation (`@TenantPolicy()` is payload-first); the resolver/controller carry the matching
+  decorator.
 - `hasAuditing: true` and mutation → the resolver/controller add
   `@Auditing() auditing?: AuditingMeta` and forward it as `repositoryOptions: { auditing }` into the
   handler meta.
 - The module has i18n properties → `@ContentLanguage()` is added and forwarded as
   `meta: { contentLanguage }`.
+
+## Payload validation: `@ApplySchema` on the mutation branch
+
+Every mutation `additionalApis` handler carries
+`@ApplySchema({ schema: <Aggregate>FieldSchema, operation: 'update' })` above `main()`, with a
+guiding comment above the decorator naming the three edits below. The query branch carries no such
+decorator: it has no payload, so there is nothing to sanitize.
+
+**What it does.** The decorator validates and normalizes `payload` (argument 0) against the
+aggregate's `FieldSchema` before `main()` runs, and formats the return value on the way out — the
+same mechanism the `create`/`update`/`upsert` templates already emit. The pipeline is SCHEMA-driven:
+it validates a payload key only when the aggregate's schema declares a field of that name, so a
+custom payload shape that reuses some of the aggregate's field names is safe, and a key the schema
+does not declare passes through untouched.
+
+**What it does NOT do.** It validates by NAME COINCIDENCE — it does not understand what the custom
+verb actually does. `operation: 'update'` is fixed because it mirrors the payload type the template
+already emits (`<Bc>Update<Mod>ByIdInput` / `<Bc>Update<Mod>ByIdDto`); it is not an inference about
+whether the operation inserts or updates a row.
+
+**The developer's three edits:**
+
+1. Switch `operation` to `'create'` when the custom API only ever inserts a new row. For example,
+   `business-partner-portal/supplier-document/tenant/create` inserts a new
+   `BusinessPartnerPortalSupplierDocument` row and never touches an existing one — `operation`
+   should read `'create'` there, not the emitted default of `'update'`.
+2. Declare `payloadIndex: N` if `payload` is moved off argument 0 during refinement (Phase 1 above).
+   The emitted default of `0` is correct for the scaffold as generated; it stops being correct the
+   moment the handler's signature changes shape.
+3. Remove the decorator entirely once the payload stops being aggregate-shaped (a primitive
+   parameter, a bespoke DTO with no overlapping field names) — validating a payload that shares no
+   fields with the aggregate is a no-op that only adds noise.
 
 ## Anchor example: `iam/role/inherit-permissions-role`
 
