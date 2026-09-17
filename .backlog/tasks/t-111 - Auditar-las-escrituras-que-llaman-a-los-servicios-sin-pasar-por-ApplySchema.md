@@ -4,11 +4,13 @@ title: Auditar las escrituras que llaman a los servicios sin pasar por @ApplySch
 status: To Do
 assignee: []
 created_date: '2026-09-17 08:42'
+updated_date: '2026-09-17 16:34'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
   - 'path:sdd'
   - 'bc:core-back'
+  - 'mode:supervised'
 milestone: m-10
 dependencies: []
 references:

@@ -4,14 +4,17 @@ title: Medir si toWireDateTime también sobra
 status: To Do
 assignee: []
 created_date: '2026-09-17 12:19'
+updated_date: '2026-09-17 16:34'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
   - 'path:sdd'
   - 'bc:cli'
+  - 'mode:supervised'
 milestone: m-10
 dependencies:
   - T-110
+  - T-108
 references:
   - T-110
   - 'https://github.com/avvale/aurora-catalyst/pull/242'
