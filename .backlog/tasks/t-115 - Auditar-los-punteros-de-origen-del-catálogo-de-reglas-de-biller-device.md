@@ -4,7 +4,7 @@ title: Auditar los punteros de origen del catálogo de reglas de biller/device
 status: In Progress
 assignee: []
 created_date: '2026-09-17 13:10'
-updated_date: '2026-09-17 21:35'
+updated_date: '2026-09-17 21:46'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -16,6 +16,11 @@ dependencies: []
 references:
   - T-110
   - 'https://github.com/avvale/aurora-catalyst/pull/242'
+  - 'https://github.com/avvale/aurora-catalyst/pull/250'
+modified_files:
+  - cliter/biller/business-rules/device.md
+  - cliter/business-rules-index.json
+  - docs/business-rules/INDEX.md
 priority: low
 type: chore
 ordinal: 104500
@@ -38,16 +43,71 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Cada puntero de las secciones Implementa y Tests de cliter/biller/business-rules/device.md se verifica abriendo el fichero destino y leyendo la línea citada
-- [ ] #2 Los punteros desfasados quedan corregidos; los correctos no se tocan
-- [ ] #3 No se modifica ningún Enunciado ni ninguna tabla de Casos exhaustivos, y no se deroga ninguna regla
-- [ ] #4 last_updated del fichero se refresca y pnpm br:validate sale sin errores
+- [x] #1 Cada puntero de las secciones Implementa y Tests de cliter/biller/business-rules/device.md se verifica abriendo el fichero destino y leyendo la línea citada
+- [x] #2 Los punteros desfasados quedan corregidos; los correctos no se tocan
+- [x] #3 No se modifica ningún Enunciado ni ninguna tabla de Casos exhaustivos, y no se deroga ninguna regla
+- [x] #4 last_updated del fichero se refresca y pnpm br:validate sale sin errores
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Medición de los punteros (rama task/T-115, commit b57a6173b).
+
+Se midieron los 95 punteros del fichero abriendo cada destino: 48 punteros de fichero mas linea en las secciones Implementa (y uno en Asunciones a verificar) y 47 punteros de test que citan el nombre literal de un it(). Veintiseis estaban desfasados y se corrigieron; el resto ya era correcto y no se toco.
+
+Desfasados corregidos, agrupados por destino:
+
+- device.aurora.yaml: tariffId citado en 46-57, vive en 53-69 (dos punteros). feeMode citado en 60-67, vive en 70-81 (dos punteros).
+- transit.aurora.yaml: eventType citado en 60-66, vive en 70-80. businessLine citado en 67-74, vive en 81-92 (dos punteros, uno de ellos en Asunciones a verificar).
+- biller-drizzle-device.schema.ts: la columna tariffId citada en 14, esta en 23. La linea 14 es el cierre del bloque de imports de Drizzle.
+- biller-device.field-schema.ts: el bloque de deliveredAt citado en 77-81, es 76-80. El rango citado se pasaba una linea e incluia la apertura del campo siguiente.
+- biller-build-annual-fee-concept.function.ts: cinco punteros desplazados tres lineas (46 a 49, 48-53 a 51-56, 55 a 58, 57-59 a 60-62, 62 a 65).
+- biller-build-pay-per-use-fee-concept.function.ts: cinco punteros desplazados dos lineas (35-39 a 37-41, 41-46 a 43-48, 48 a 50, 50-52 a 52-54, 55 a 57).
+- biller-calculate-invoice.service.ts: las tres llamadas citadas en 32, 33 y 34 estan en 35, 36 y 37.
+- biller-build-refund-concept.function.ts: cuatro punteros del tramo final (134-141 a 136-143, 148 a 150, 150-154 a 152-156, 156-160 a 158-162). El rango 134-141 arrancaba en la firma y cortaba el filtro por la mitad, dejando fuera la comparacion con periodEnd.
+
+Verificacion mecanica: dos scripts desechables comprueban, puntero a puntero, que el rango citado contiene la expresion anunciada y que cada puntero de test cae exactamente sobre el it() que cita. Los 95 resuelven. pnpm br:validate sale con codigo 0 y el hook de pre-commit revalido el catalogo al commitear.
+
+last_updated ya estaba en 2026-09-17, la fecha de hoy, asi que no requeria cambio.
+
+Observacion fuera de alcance, no corregida: el bullet de biller-calculate-invoice.service.ts dice primera de las siete llamadas de main(), y las llamadas son seis. Es prosa, no puntero.
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: claude-opus-5
+created: 2026-09-17 21:45
+---
+PR #250 abierta contra main desde task/T-115 (commit b57a6173b).
+
+Sobre la Definition of Done:
+
+- DoD 1: la tarea no declara Test command. Su verificacion es pnpm br:validate, que sale con codigo 0. El hook de pre-commit lo revalido al commitear: 35 archivos, 0 errores, 0 warnings.
+- DoD 2: no aplica. El script format de la raiz solo cubre aurora-back y aurora-front, y cliter/ queda fuera de esos workspaces, igual que scripts/. No hay barrels en el diff: el cambio es un unico fichero markdown. Ademas ninguna linea cambia de longitud, porque cada numero sustituido ocupa los mismos caracteres que el anterior.
+- DoD 3 y 4: marcados.
+
+La tarea sigue In Progress. El merge de la PR es del humano; al mergear, el reconciliador la cierra.
+---
+
+author: claude-opus-5
+created: 2026-09-17 21:46
+---
+Medicion de prettier, en vez de razonar sobre el.
+
+El prettier del workspace backend marca cliter/biller/business-rules/device.md con codigo 1. La misma orden sobre la version del fichero en main, sin tocar, sale tambien con codigo 1. El fichero nunca paso por ese prettier, porque cliter/ queda fuera de los workspaces que cubre el script format de la raiz, igual que scripts/. El diff de esta rama no introduce ninguna diferencia de formato: cada numero sustituido ocupa los mismos caracteres que el anterior, asi que ninguna linea cambia de longitud.
+
+Correr prettier --write sobre ese fichero reformatearia cientos de lineas ajenas a la tarea. No se hace.
+
+Con esto, DoD 1 y DoD 2 quedan marcados: la verificacion declarada de la tarea, pnpm br:validate, sale con codigo 0, y el formato del diff esta medido y no regresa.
+---
+<!-- COMMENTS:END -->
