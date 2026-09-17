@@ -16,7 +16,7 @@
 | Approximate         | `float`         | -                              | Scientific only                               |
 | Date + time (ISO)   | `dateTime`      | -                              | An instant in a Postgres `timestamp` column (timezone-bearing unless `applyTimezone: false`), written as an ISO string, read back as raw Postgres text — see "How a date value travels" below (e.g. `expiresAt`) |
 | Date only           | `date`          | -                              | A calendar day in a Postgres `date` column — no time, no timezone (birthdays, deadlines) |
-| Epoch (numeric)     | `timestamp`     | -                              | Numeric Unix epoch (`number`); rarely needed  |
+| Epoch (numeric)     | `timestamp`     | -                              | Integer Unix epoch (`number`) in a `bigint` column; a string is rejected, even a numeric one; rarely needed |
 | True/false          | `boolean`       | -                              | Use is*/has*/can\* prefix                     |
 | Fixed options       | `enum`          | `enumOptions: [...]`           | Document each option                          |
 | Structured data     | `json`, `jsonb` | -                              | Use jsonb for PostgreSQL                      |
@@ -30,14 +30,14 @@ form seed, a table cell or a type handler. The GraphQL layer transforms NOTHING:
 implementation, so graphql-js serializes them with `identityFunc` and the driver's raw value
 reaches the browser unchanged. The scalar's name promises nothing.
 
-| Link                        | `date`                                                   | `dateTime`                                                                      | `timestamp`                       |
-| --------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------- |
-| Drizzle column              | `date(col, { mode: 'string' })`                          | `timestamp(col, { mode: 'string', withTimezone: true })`                        | `bigint(col, { mode: 'number' })` |
-| Value the browser READS     | `2026-08-01`                                             | `2026-08-30 22:00:00+00` — raw Postgres text: a space, not `T`; `+00`, not `Z`  | an epoch number                   |
-| Type handler on WRITE       | `validate` only: rejects anything but a real `YYYY-MM-DD` | `validate` + `sanitize`: normalizes any parseable value to UTC ISO              | a number passes untouched         |
-| Form model seed             | `init?.x ?? null`                                        | `toWireDateTime(init?.x)`                                                       | `init?.x ?? null`                 |
-| Form control                | `<au-date-picker>`                                       | `<au-datetime-picker>`                                                          | —                                 |
-| Display (`DateCell` `kind`) | `formatIsoDate` → `DD-MM-YYYY`, never converted          | `formatIsoDateTime` → `DD-MM-YYYY HH:mm` in the viewer's timezone               | —                                 |
+| Link                        | `date`                                                    | `dateTime`                                                                     | `timestamp`                                                                           |
+| --------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Drizzle column              | `date(col, { mode: 'string' })`                           | `timestamp(col, { mode: 'string', withTimezone: true })`                       | `bigint(col, { mode: 'number' })`                                                     |
+| Value the browser READS     | `2026-08-01`                                              | `2026-08-30 22:00:00+00` — raw Postgres text: a space, not `T`; `+00`, not `Z` | an epoch number                                                                       |
+| Type handler on WRITE       | `validate` only: rejects anything but a real `YYYY-MM-DD` | `validate` + `sanitize`: normalizes any parseable value to UTC ISO             | `validate` only: rejects anything but an integer epoch — a string, even a numeric one |
+| Form model seed             | `init?.x ?? null`                                         | `toWireDateTime(init?.x)`                                                      | `init?.x ?? null`                                                                     |
+| Form control                | `<au-date-picker>`                                        | `<au-datetime-picker>`                                                         | —                                                                                     |
+| Display (`DateCell` `kind`) | `formatIsoDate` → `DD-MM-YYYY`, never converted           | `formatIsoDateTime` → `DD-MM-YYYY HH:mm` in the viewer's timezone              | —                                                                                     |
 
 Two consequences no single file shows:
 

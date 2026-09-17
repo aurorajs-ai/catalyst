@@ -6,8 +6,8 @@ of each entity field based on a field schema (FieldSchema).
 ## Problem it solves
 
 In an application with many entities, each field has type-specific rules: a `varchar` must be
-trimmed, a `password` must be hashed, a `timestamp` must be normalized to UTC on write and have
-timezone applied on read, an `id` must be a valid UUID (v1–v5), etc.
+trimmed, a `password` must be hashed, a `timestamp` must be an integer epoch (the only shape its
+`bigint` column stores intact), an `id` must be a valid UUID (v1–v5), etc.
 
 Without Type Handlers, this logic is manually repeated in every handler of every CRUD operation.
 With Type Handlers, you define the module schema **once** and the decorators apply the
@@ -130,9 +130,9 @@ directory:
 export const IamTagFieldSchema: FieldSchema[] = [
   { name: 'id', type: 'id', nullable: false },
   { name: 'name', type: 'varchar', maxLength: 64, nullable: false, rules: { minLength: 1 } },
-  { name: 'createdAt', type: 'timestamp', nullable: true },
-  { name: 'updatedAt', type: 'timestamp', nullable: true },
-  { name: 'deletedAt', type: 'timestamp', nullable: true },
+  { name: 'createdAt', type: 'dateTime', nullable: true },
+  { name: 'updatedAt', type: 'dateTime', nullable: true },
+  { name: 'deletedAt', type: 'dateTime', nullable: true },
 ];
 ```
 
@@ -204,7 +204,8 @@ The decorators automatically read `timezone` from the last argument and pass it 
 | `float`                                            | number                                     | -                          | -                   |
 | `boolean`                                          | boolean                                    | -                          | -                   |
 | `date`                                             | real calendar day (`YYYY-MM-DD`)           | -                          | -                   |
-| `timestamp`                                        | valid date                                 | normalize to UTC ISO       | apply timezone      |
+| `dateTime`                                         | parseable ISO string                       | normalize to UTC ISO       | -                   |
+| `timestamp`                                        | integer epoch                              | -                          | -                   |
 | `enum`                                             | value in options                           | -                          | -                   |
 | `json`                                             | -                                          | -                          | -                   |
 | `jsonb`                                            | -                                          | -                          | -                   |
