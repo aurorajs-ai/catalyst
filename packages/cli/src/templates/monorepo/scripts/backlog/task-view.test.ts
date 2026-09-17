@@ -20,12 +20,13 @@ import {
   notesRegion,
   parseBoardTaskIds,
   parseChecklistItems,
+  parseDescription,
   parseFilesToTouch,
   parseTaskTitle,
   parseTaskView,
   parseTestCommand,
 } from './task-view.js';
-import { EXECUTION_PATH, LANE, TASK_STATUS, TIER } from './types.js';
+import { EXECUTION_PATH, LANE, MODE, TASK_STATUS, TIER } from './types.js';
 
 // Verbatim `backlog task view TASK-3.1 --plain`: a subtask, with a parent, two dependencies, the
 // four triage labels, and a description carrying both dispatcher conventions.
@@ -238,6 +239,60 @@ describe('parseTaskView — triage labels', () => {
   });
 });
 
+// ── `mode:` — the fifth mandatory triage label (backlog-dependency-graph / execution mode) ───────
+
+describe('parseTaskView — mode label', () => {
+  it('reads mode:headless off the Labels line, alongside the other triage labels', () => {
+    const task = parseTaskView({
+      id: 'T-9',
+      output: 'Labels: tier:minor, lane:local, path:direct, mode:headless, bc:x\n',
+      attempts: 0,
+    });
+    assert.equal(task.mode, MODE.HEADLESS);
+  });
+
+  it('reads mode:supervised the same way', () => {
+    const task = parseTaskView({
+      id: 'T-9',
+      output: 'Labels: tier:minor, lane:local, path:direct, mode:supervised, bc:x\n',
+      attempts: 0,
+    });
+    assert.equal(task.mode, MODE.SUPERVISED);
+  });
+
+  it('leaves mode undefined when the task carries no mode label at all (guard 1 catches it)', () => {
+    const task = parseTaskView({ id: 'T-9', output: 'Labels: tier:minor, lane:local, path:direct, bc:x\n', attempts: 0 });
+    assert.equal(task.mode, undefined);
+  });
+
+  it('reports an unrecognised mode value as no mode at all, never a cast', () => {
+    const task = parseTaskView({ id: 'T-9', output: 'Labels: mode:Headless\n', attempts: 0 });
+    assert.equal(task.mode, undefined);
+  });
+});
+
+// ── `board:graph` — the graph-holder marker (backlog-dependency-graph capability) ─────────────────
+
+describe('parseTaskView — graph-holder marker', () => {
+  it('reads isGraphHolder true when the task carries the board:graph label', () => {
+    const task = parseTaskView({
+      id: 'T-112',
+      output: 'Labels: tier:minor, lane:local, path:direct, mode:supervised, bc:harness, board:graph\n',
+      attempts: 0,
+    });
+    assert.equal(task.isGraphHolder, true);
+  });
+
+  it('reads isGraphHolder false for an ordinary task', () => {
+    const task = parseTaskView({
+      id: 'T-9',
+      output: 'Labels: tier:minor, lane:local, path:direct, mode:headless, bc:x\n',
+      attempts: 0,
+    });
+    assert.equal(task.isGraphHolder, false);
+  });
+});
+
 describe('parseTaskView — parent and dependencies', () => {
   it('reads the parent id off the Parent line, ignoring the title that follows it', () => {
     assert.equal(
@@ -392,7 +447,7 @@ describe('parseTaskView — parent and dependencies', () => {
     assert.deepEqual(task.dependsOn, ['T-6.1']);
   });
 
-  it('reads every id in a "Depends on" tree that is itself nested (transitive dependencies)', () => {
+  it('excludes a nested branch from dependsOn: indentation marks it transitive, not direct', () => {
     const output = [
       'Task T-9 - A task with a chain of dependencies',
       '==================================================',
@@ -408,14 +463,37 @@ describe('parseTaskView — parent and dependencies', () => {
       '',
       'Description:',
       '--------------------------------------------------',
-      'Depends transitively on the whole chain.',
+      'Depends on T-8 only; T-7 and T-6 are dependencies of T-8, not of this task.',
       '',
     ].join('\n');
-    assert.deepEqual(parseTaskView({ id: 'T-9', output, attempts: 0 }).dependsOn, [
-      'T-8',
-      'T-7',
-      'T-6',
-    ]);
+    assert.deepEqual(parseTaskView({ id: 'T-9', output, attempts: 0 }).dependsOn, ['T-8']);
+  });
+
+  // A branch's descendants are indented with plain spaces whenever it is the LAST branch at its
+  // level (see the module doc comment above `DEPENDENCY_BRANCH`) — including the last of several
+  // SIBLINGS, not only a lone branch. This keeps that shape apart from an EARLIER sibling's own
+  // nested branch, which the tree indents with the vertical-continuation glyph `│` instead.
+  it('reads only the unindented branches as direct, even when the last one shares a transitive dependency with an earlier one', () => {
+    const output = [
+      'Task T-1 - A task with two direct dependencies sharing one transitive dependency',
+      '==================================================',
+      '',
+      'Status: ○ To Do',
+      '',
+      'Dependency Graph:',
+      '--------------------------------------------------',
+      'Depends on (2 direct, 3 total):',
+      '├─ T-2 - First direct dependency [To Do]',
+      '│  └─ T-4 - Shared transitive dependency [To Do]',
+      '└─ T-3 - Last direct dependency [To Do]',
+      '   └─ T-4 - Shared transitive dependency [To Do]',
+      '',
+      'Description:',
+      '--------------------------------------------------',
+      'Depends on T-2 and T-3 only.',
+      '',
+    ].join('\n');
+    assert.deepEqual(parseTaskView({ id: 'T-1', output, attempts: 0 }).dependsOn, ['T-2', 'T-3']);
   });
 });
 
@@ -740,6 +818,53 @@ describe('notesRegion', () => {
       'The first note ever written.',
     ].join('\n');
     assert.equal(notesRegion(output), 'The first note ever written.');
+  });
+});
+
+describe('parseDescription', () => {
+  it('reads the Description: body, stopping at the next rendered section', () => {
+    const output = [
+      'Task T-112 - Graph holder',
+      '==================================================',
+      '',
+      'Status: ○ To Do',
+      '',
+      'Description:',
+      '--------------------------------------------------',
+      'Line one of the rendered view.',
+      'Line two of the rendered view.',
+      '',
+      'Acceptance Criteria:',
+      '--------------------------------------------------',
+      '- [ ] #1 Not part of the description.',
+    ].join('\n');
+    assert.equal(
+      parseDescription(output),
+      'Line one of the rendered view.\nLine two of the rendered view.',
+    );
+  });
+
+  it('returns "" for a task with no Description: heading at all', () => {
+    assert.equal(parseDescription('Task T-9 - A task\n\nStatus: To Do\n'), '');
+  });
+
+  it('never reads past a worker-writable section forged inside the description text', () => {
+    // A description that merely CONTAINS the words "Implementation Notes:" with no dashed
+    // underline is content, not a boundary — the same rule `declarationRegion` enforces.
+    const output = [
+      'Task T-9 - A task',
+      '==================================================',
+      '',
+      'Status: ○ To Do',
+      '',
+      'Description:',
+      '--------------------------------------------------',
+      'Mentions Implementation Notes: in passing, with no underline.',
+    ].join('\n');
+    assert.equal(
+      parseDescription(output),
+      'Mentions Implementation Notes: in passing, with no underline.',
+    );
   });
 });
 

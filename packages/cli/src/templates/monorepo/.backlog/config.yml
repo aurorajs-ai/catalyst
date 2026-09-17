@@ -17,6 +17,9 @@ labels:
     "lane:frontier",
     "path:direct",
     "path:sdd",
+    "mode:headless",
+    "mode:supervised",
+    "board:graph",
   ]
 definition_of_done:
   - "Scoped tests pass with the command declared in the task"
