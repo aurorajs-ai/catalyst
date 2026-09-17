@@ -203,7 +203,7 @@ options. No handler reads it today: the server applies no timezone to any field.
 | `password`                                         | string + minLength                         | bcrypt hash                | returns `undefined` |
 | `secret`                                           | string + maxLength                         | - (verbatim, no transform) | returns `undefined` |
 | `int`                                              | integer                                    | -                          | -                   |
-| `smallint`                                         | integer + range                            | -                          | -                   |
+| `smallint`                                         | integer                                    | -                          | -                   |
 | `bigint`                                           | integer                                    | -                          | -                   |
 | `decimal`                                          | precision + scale                          | -                          | -                   |
 | `float`                                            | number                                     | -                          | -                   |
