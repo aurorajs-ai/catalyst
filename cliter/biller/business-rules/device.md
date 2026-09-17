@@ -94,7 +94,7 @@ otro campo del dispositivo (matrícula, tarifa, estado) no lo modifica.
 - `cliter/biller/device.aurora.yaml:113-120` — declaración de `deliveredAt` (`type: date`,
   `nullable: false`) con la descripción que fija la semántica: "this is the annual-fee
   anniversary ... and stays fixed across every later edit to licence plate, tariff or status".
-- `backend/src/@app/biller/device/domain/biller-device.field-schema.ts:77-81` — field schema
+- `backend/src/@app/biller/device/domain/biller-device.field-schema.ts:76-80` — field schema
   generado: handler de tipo `date` sin `format`/`sanitize` que transforme o recalcule el valor.
 - `frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts:334` — el
   modelo del formulario inicializa `deliveredAt` únicamente desde el registro existente
@@ -182,9 +182,9 @@ assertNoBulkDeleteBypassKey sobre AMBOS argumentos
 
 ### Implementa
 
-- `cliter/biller/device.aurora.yaml:46-57` — declaración de `tariffId` (`nullable: false`,
+- `cliter/biller/device.aurora.yaml:53-69` — declaración de `tariffId` (`nullable: false`,
   relación `many-to-one` con `avoidConstraint: true`, caso 1 y 7).
-- `backend/src/@app/biller/device/infrastructure/drizzle/biller-drizzle-device.schema.ts:14` —
+- `backend/src/@app/biller/device/infrastructure/drizzle/biller-drizzle-device.schema.ts:23` —
   columna `tariffId: uuid('tariff_id').notNull()`, sin `.references(...)` (caso 1 y 7).
 - `backend/src/@api/biller/device/graphql/biller-device.graphql:90` — `tariffId: ID!` en
   `BillerCreateDeviceInput` (caso 1).
@@ -214,7 +214,7 @@ assertNoBulkDeleteBypassKey sobre AMBOS argumentos
 No hay test ejecutable hoy para el caso 1 (rechazo de un device sin `tariffId`) ni para el caso 2
 (alineación al aniversario, ausencia de prorrateo e historial): son módulos generados sin lógica de
 negocio propia en ese punto — verificado con `find backend/src/@app/biller/device -name
-"*.spec.ts"` (sin resultados). El contrato está declarado en `cliter/biller/device.aurora.yaml:46-57`
+"*.spec.ts"` (sin resultados). El contrato está declarado en `cliter/biller/device.aurora.yaml:53-69`
 y en la descripción del módulo (`cliter/biller/device.aurora.yaml:13`, "bills against exactly one
 tariff from the tariff master").
 
@@ -296,26 +296,26 @@ mes(deliveredAt) == mes(period)?
 
 ### Implementa
 
-- `backend/src/@app/biller/billing-run/application/calculate/biller-build-annual-fee-concept.function.ts:46`
+- `backend/src/@app/biller/billing-run/application/calculate/biller-build-annual-fee-concept.function.ts:49`
   — `input.period.slice(4, 6)` extrae el mes del periodo, que es lo único que se compara.
-- `backend/src/@app/biller/billing-run/application/calculate/biller-build-annual-fee-concept.function.ts:48-53`
+- `backend/src/@app/biller/billing-run/application/calculate/biller-build-annual-fee-concept.function.ts:51-56`
   — el filtro con los tres requisitos: `feeMode === 'ANNUAL'`, mes de `deliveredAt` igual al del
   periodo (casos 2, 3, 9 y 11) y ventana de suscripción abierta (casos 5, 6 y 7).
-- `backend/src/@app/biller/billing-run/application/calculate/biller-build-annual-fee-concept.function.ts:55`
+- `backend/src/@app/biller/billing-run/application/calculate/biller-build-annual-fee-concept.function.ts:58`
   — `billerAddAmounts` suma el `feeAmount` de cada dispositivo cobrado en céntimos enteros, nunca
   como `number` de JavaScript (caso 8).
-- `backend/src/@app/biller/billing-run/application/calculate/biller-build-annual-fee-concept.function.ts:57-59`
+- `backend/src/@app/biller/billing-run/application/calculate/biller-build-annual-fee-concept.function.ts:60-62`
   — el importe cero devuelve `null` y no emite línea (caso 10).
 - `backend/src/@app/biller/billing-run/application/calculate/biller-build-annual-fee-concept.function.ts:14-23`
-  y `:62` — `coveredWindow` compone la ventana de doce meses que la factura impresa muestra dentro
+  y `:65` — `coveredWindow` compone la ventana de doce meses que la factura impresa muestra dentro
   del texto del concepto, arrancando en el mes del propio periodo (caso 1).
 - `backend/src/@app/biller/billing-run/application/calculate/biller-device-accrues-fee-in-period.function.ts:23-27`
   — el predicado de CN-2, compartido con la cuota de pago por uso: la obligación se abre en
   `deliveredAt` y se cierra en `deregisteredAt`, ambos extremos incluidos, comparando cadenas
   `YYYY-MM-DD` (cuyo orden lexicográfico ES su orden cronológico).
-- `backend/src/@app/biller/billing-run/application/calculate/biller-calculate-invoice.service.ts:32`
+- `backend/src/@app/biller/billing-run/application/calculate/biller-calculate-invoice.service.ts:35`
   — primera de las siete llamadas de `main()`, en el orden fijo del resumen (BR-BILLER-023).
-- `cliter/biller/device.aurora.yaml:60-67` — declaración de `feeMode`, con la descripción que fija la
+- `cliter/biller/device.aurora.yaml:70-81` — declaración de `feeMode`, con la descripción que fija la
   semántica: "ANNUAL: charged its full yearly fee on the `deliveredAt` anniversary, no proration".
 - `cliter/biller/device.aurora.yaml:113-120` — declaración de `deliveredAt` como aniversario de la
   cuota anual.
@@ -446,7 +446,7 @@ device.feeMode = PAY_PER_USE  Y  su id esta en el conjunto?
 - **[ASUNCIÓN]**: el disparador exige las DOS condiciones (`HIGHWAY` **y** `CHARGE`), que es como lo
   enuncia literalmente la definición de producto (§4.1, "solo tránsitos de autopista
   `id_linea_negocio = 1`, `tipo_evento = 1`"). La descripción del campo `businessLine` en
-  `cliter/biller/transit.aurora.yaml:67-74` es más laxa — dice solo "at least one HIGHWAY transit" —
+  `cliter/biller/transit.aurora.yaml:81-92` es más laxa — dice solo "at least one HIGHWAY transit" —
   y debería estrecharse la próxima vez que se toque ese agregado. Las dos lecturas solo difieren en
   el caso 6: un mes con abono de autopista y ningún cargo. Se implementó la NARROWER a propósito
   (asunción 3 del `design.md`).
@@ -458,27 +458,27 @@ device.feeMode = PAY_PER_USE  Y  su id esta en el conjunto?
 
 ### Implementa
 
-- `backend/src/@app/biller/billing-run/application/calculate/biller-build-pay-per-use-fee-concept.function.ts:35-39`
+- `backend/src/@app/biller/billing-run/application/calculate/biller-build-pay-per-use-fee-concept.function.ts:37-41`
   — el conjunto (`Set`) de los `deviceId` que registraron un tránsito `HIGHWAY` **y** `CHARGE` en el
   periodo: el disparador de la regla (casos 4, 6 y 7).
-- `backend/src/@app/biller/billing-run/application/calculate/biller-build-pay-per-use-fee-concept.function.ts:41-46`
+- `backend/src/@app/biller/billing-run/application/calculate/biller-build-pay-per-use-fee-concept.function.ts:43-48`
   — el filtro con los tres requisitos: `feeMode === 'PAY_PER_USE'` (caso 11), pertenencia a ese
   conjunto (casos 3, 8 y 10) y ventana de suscripción abierta (casos 12 y 13).
-- `backend/src/@app/biller/billing-run/application/calculate/biller-build-pay-per-use-fee-concept.function.ts:48`
+- `backend/src/@app/biller/billing-run/application/calculate/biller-build-pay-per-use-fee-concept.function.ts:50`
   — la suma exacta de los `feeAmount`, en céntimos enteros (caso 9).
-- `backend/src/@app/biller/billing-run/application/calculate/biller-build-pay-per-use-fee-concept.function.ts:50-52`
+- `backend/src/@app/biller/billing-run/application/calculate/biller-build-pay-per-use-fee-concept.function.ts:52-54`
   — el importe cero devuelve `null` (caso 14).
-- `backend/src/@app/biller/billing-run/application/calculate/biller-build-pay-per-use-fee-concept.function.ts:55`
+- `backend/src/@app/biller/billing-run/application/calculate/biller-build-pay-per-use-fee-concept.function.ts:57`
   — el concepto es `Cuota de Servicio` **sin** sufijo de ventana, porque cubre el mes que se factura:
   es lo que impide compartir línea con la cuota anual (caso 15).
 - `backend/src/@app/biller/billing-run/application/calculate/biller-device-accrues-fee-in-period.function.ts:23-27`
   — el mismo predicado de CN-2 que usa la cuota anual, sin prorrateo al cobrar (casos 12 y 13).
-- `backend/src/@app/biller/billing-run/application/calculate/biller-calculate-invoice.service.ts:33`
+- `backend/src/@app/biller/billing-run/application/calculate/biller-calculate-invoice.service.ts:36`
   — segunda llamada de `main()`, inmediatamente después de la cuota anual (BR-BILLER-023).
-- `cliter/biller/transit.aurora.yaml:60-66` — declaración de `eventType` (`CHARGE` / `CREDIT`).
-- `cliter/biller/transit.aurora.yaml:67-74` — declaración de `businessLine` (`HIGHWAY` / `OTHER`), el
+- `cliter/biller/transit.aurora.yaml:70-80` — declaración de `eventType` (`CHARGE` / `CREDIT`).
+- `cliter/biller/transit.aurora.yaml:81-92` — declaración de `businessLine` (`HIGHWAY` / `OTHER`), el
   discriminador del que esta regla depende.
-- `cliter/biller/device.aurora.yaml:60-67` — declaración de `feeMode`, el discriminador de primer
+- `cliter/biller/device.aurora.yaml:70-81` — declaración de `feeMode`, el discriminador de primer
   nivel entre los dos modos de cuota.
 
 ### Tests
@@ -645,14 +645,14 @@ Salvo indicación en contra, la tarifa es de 120,00 y `prorationBase` es `MONTHL
 - `backend/src/@app/biller/billing-run/application/calculate/biller-build-refund-concept.function.ts:80-93`
   — la rama `DAILY`: días estrictamente posteriores a la baja sobre los días de la ventana anual, con
   la ventana impresa abriendo el día siguiente (casos 13, 14 y 15).
-- `backend/src/@app/biller/billing-run/application/calculate/biller-build-refund-concept.function.ts:134-141`
+- `backend/src/@app/biller/billing-run/application/calculate/biller-build-refund-concept.function.ts:136-143`
   — solo entran los dispositivos `ANNUAL` cuya `deregisteredAt` cae dentro del periodo (casos 6, 7 y 8).
-- `backend/src/@app/biller/billing-run/application/calculate/biller-build-refund-concept.function.ts:148`
+- `backend/src/@app/biller/billing-run/application/calculate/biller-build-refund-concept.function.ts:150`
   — la regla del cero aplicada un nivel más abajo: un dispositivo cuyo importe redondea a cero se
   descarta antes de contarlo (caso 12).
-- `backend/src/@app/biller/billing-run/application/calculate/biller-build-refund-concept.function.ts:150-154`
+- `backend/src/@app/biller/billing-run/application/calculate/biller-build-refund-concept.function.ts:152-156`
   — la suma de las devoluciones y el descarte de la línea entera si sale cero.
-- `backend/src/@app/biller/billing-run/application/calculate/biller-build-refund-concept.function.ts:156-160`
+- `backend/src/@app/biller/billing-run/application/calculate/biller-build-refund-concept.function.ts:158-162`
   — la ventana impresa: la apertura más temprana y el cierre más tardío de las devoluciones que
   entran en la línea (caso 11).
 - `backend/src/@app/biller/billing-run/shared/functions/biller-calendar-arithmetic.function.ts:105-111`
@@ -672,7 +672,7 @@ Salvo indicación en contra, la tarifa es de 120,00 y `prorationBase` es `MONTHL
   — `divideRoundingHalfAwayFromZero`: media unidad se redondea alejándose del cero, también en
   negativo. Un `Math.round(a / b)` haría cada devolución un céntimo más barata que el cobro que
   revierte.
-- `backend/src/@app/biller/billing-run/application/calculate/biller-calculate-invoice.service.ts:34`
+- `backend/src/@app/biller/billing-run/application/calculate/biller-calculate-invoice.service.ts:37`
   — tercera llamada de `main()`, justo detrás de las dos cuotas (BR-BILLER-023).
 
 ### Tests
