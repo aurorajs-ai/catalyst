@@ -37,14 +37,15 @@ export const TimestampTypeHandler: TypeHandler = {
 
     // Two messages, because a rejected magnitude IS a number: answering it with
     // the type name would state the wrong reason and leave the caller with
-    // nothing to correct.
+    // nothing to correct. The second message names both halves of the
+    // constraint, since `1.5` and `9.3e18` fail different halves of it.
     if (typeof value !== 'number') {
       throw new Error(`${fieldName}: expected integer epoch, got ${typeof value}`);
     }
 
     if (!Number.isSafeInteger(value)) {
       throw new Error(
-        `${fieldName}: expected a safe integer epoch (±${Number.MAX_SAFE_INTEGER}), got ${value}`,
+        `${fieldName}: expected an integer epoch within ±${Number.MAX_SAFE_INTEGER}, got ${value}`,
       );
     }
   },

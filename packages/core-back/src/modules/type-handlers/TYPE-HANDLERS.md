@@ -189,7 +189,8 @@ interface HandlerMeta {
 }
 ```
 
-The decorators automatically read `timezone` from the last argument and pass it to the handlers.
+The decorators read `timezone` from the last argument and pass it to the handlers in their
+options. No handler reads it today: the server applies no timezone to any field.
 
 ## Available handlers
 
