@@ -38,7 +38,7 @@ not.
 - Both `.eta` form templates stop wrapping a `DATE` field: the branch collapses into the generic
   seeding line (`<field>: init?.<field> ?? null`), while the `DATE_TIME` branch keeps calling
   `toWireDateTime`. The conditional `toWireDate` import push disappears from both templates.
-- Align the 9 live generated form components that call `toWireDate` (17 call sites, 9 import sites)
+- Align the 9 live generated form components that call `toWireDate` (18 call sites, 9 import sites)
   with the new template output.
 - Replace the "defence against third-party data" comment on `toWireDateTime` (in the helper's JSDoc
   and in both `.eta` templates) with a short factual one citing this measurement: the GraphQL scalar
