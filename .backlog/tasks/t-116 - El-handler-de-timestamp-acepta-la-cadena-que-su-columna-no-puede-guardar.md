@@ -1,10 +1,10 @@
 ---
 id: T-116
 title: El handler de timestamp acepta la cadena que su columna no puede guardar
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-17 17:16'
-updated_date: '2026-09-17 23:04'
+updated_date: '2026-09-17 23:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -70,3 +70,12 @@ Files to touch:
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #251
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-17 23:20
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

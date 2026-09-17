@@ -1,10 +1,10 @@
 ---
 id: T-108
 title: Unificar tabMeta con el predicado de emisión y honrar la dimensión de pestañas
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-16 10:38'
-updated_date: '2026-09-17 22:55'
+updated_date: '2026-09-17 23:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -98,3 +98,12 @@ Un `dateTime` marcado `isI18n: true` en un módulo con i18n embebida se iniciali
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #252
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-17 23:20
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
