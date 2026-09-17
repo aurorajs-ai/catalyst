@@ -1,0 +1,23 @@
+boundedContextName: iam
+moduleName: date-only
+moduleNames: date-only
+aggregateName: IamDateOnly
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+  embedSupport: false
+  detailMode: view
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: startDate
+    type: date
+    nullable: true
