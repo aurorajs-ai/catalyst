@@ -4,7 +4,7 @@ title: Importar el campo password en la plantilla embed del formulario
 status: In Progress
 assignee: []
 created_date: '2026-09-16 10:37'
-updated_date: '2026-09-17 17:03'
+updated_date: '2026-09-17 17:14'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -39,10 +39,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un formulario embed con una propiedad password declara AuroraPasswordInput y HlmPasswordStrength en sus imports
-- [ ] #2 Ese mismo formulario embed declara el miembro passwordRules que la partial enlaza
-- [ ] #3 Un test del generador en packages/cli/test/codegen/frontend falla si cualquiera de las tres piezas vuelve a faltar
-- [ ] #4 La variante normal del formulario no cambia su salida
+- [x] #1 Un formulario embed con una propiedad password declara AuroraPasswordInput y HlmPasswordStrength en sus imports
+- [x] #2 Ese mismo formulario embed declara el miembro passwordRules que la partial enlaza
+- [x] #3 Un test del generador en packages/cli/test/codegen/frontend falla si cualquiera de las tres piezas vuelve a faltar
+- [x] #4 La variante normal del formulario no cambia su salida
 <!-- AC:END -->
 
 ## Definition of Done
@@ -52,3 +52,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+TDD aplicado. Nuevo test packages/cli/test/codegen/frontend/password-field-embed-widget.test.ts, con fixture credential-embed.aurora.yaml de nombre iam. Paso rojo confirmado: 3 fallos antes del arreglo, sobre AC1 y AC2. Arreglo en el eta de la plantilla embed, __module_name__-form-embed.component.ts.eta: se anade hasPasswordField, se empujan AuroraPasswordInput y HlmPasswordStrength en auroraImports y en componentImports, se anade el miembro passwordRules, y se retira password de la lista de hasInputField para igualar la plantilla normal, ya que ese campo nunca usa hlmInput. Paso verde confirmado: 5 tests pasando con pnpm cli:test menos grep T-106. AC4: la plantilla normal queda intacta, verificado con un assert propio y con la suite completa. Suite completa pnpm cli:test: 2912 tests en verde, pnpm lint sin errores nuevos, solo los avisos preexistentes.
+<!-- SECTION:NOTES:END -->
