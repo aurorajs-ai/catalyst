@@ -95,7 +95,12 @@ collides with one of them, the rule wins.
    owner. Do not stack confirmations, fallbacks or rounds of review against what
    might go wrong one day. This holds in every development mode: "who else might
    need this?" justifies EXTRACTING something that exists, never BUILDING for a
-   case that does not.
+   case that does not. **Before you propose a task, measure it and estimate
+   whether it really adds value and is needed.** Two questions decide it: who has
+   already tripped over this, and what does it cost to leave it alone? With no
+   measured answer there is no task — and you do not mention it either, because
+   mentioning it already costs the owner a read and a decision. A finding raised
+   by a judge, a reviewer or a skill is not an answer to either question.
 
 ## Philosophy
 
