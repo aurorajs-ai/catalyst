@@ -1,10 +1,10 @@
 ---
 id: T-111
 title: Auditar las escrituras que llaman a los servicios sin pasar por @ApplySchema
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-17 08:42'
-updated_date: '2026-09-17 21:13'
+updated_date: '2026-09-17 21:27'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -84,3 +84,12 @@ DoD #2 — No aplica, y está medido. El diff es un solo fichero bajo `.backlog/
 
 Nota sobre la puerta de verificación. El tier es complex, pero el diff no lleva código escrito a mano: es un documento. Las puertas de calidad del CLAUDE.md raíz se aplican a código no trivial, así que no corrió `judgment-day` ni `/code-review`, y el registro lo dice en vez de aparentar una ronda. La verificación que sí corrió es otra: el orquestador reejecutó por su cuenta las dos afirmaciones que sostienen el informe, porque el script del barrido había construido las opciones del esquema a mano. Con el `FieldSchema` real y el `sanitizeRecord` real, el hallazgo de riesgo alto se confirma y una `enumOptions` inventada queda corregida en la sección 5 del documento.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-17 21:27
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
