@@ -1,9 +1,10 @@
 ---
 id: T-117
 title: Emitir @ApplySchema en la plantilla de handlers de additionalApis
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-17 21:08'
+updated_date: '2026-09-17 22:41'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -41,7 +42,7 @@ Files to touch:
 <!-- AC:BEGIN -->
 - [ ] #1 La plantilla `__additional_api_name__.handler.ts.eta` emite `@ApplySchema` con el `FieldSchema` del agregado y el `operation` que corresponde en los handlers de mutación, y no lo emite en los de query
 - [ ] #2 El `payloadIndex` emitido es correcto cuando `hasTenant: true` desplaza los argumentos del `main()`, verificado sobre un módulo generado con y sin esa bandera
-- [ ] #3 Un módulo regenerado con un `additionalApis` de escritura rechaza con 400 al menos uno de los cinco valores que la sección 5 de doc-7 mide como aceptados hoy, con la salida del test como evidencia
+- [ ] #3 La evidencia del rechazo queda en dos pruebas, y el límite entre ambas queda escrito: el test de render demuestra que la plantilla emite el decorador, y la spec de contrato demuestra que el saneado real, sobre el `FieldSchema` real del agregado, rechaza con 400 los cinco valores que la sección 5 de doc-7 mide como aceptados hoy. El 400 de extremo a extremo sobre un módulo ya regenerado no entra aquí: este cambio no regenera ninguno, y esa prueba pertenece a T-120
 - [ ] #4 La Puerta de Artefactos Arquitectónicos queda recorrida en la sesión: razón, conflicto con lo existente, impacto en el resto de la arquitectura, documentación para futuras ejecuciones y consentimiento humano explícito
 - [ ] #5 Queda registrado qué módulos ya generados quedan sin decorador hasta que alguien los regenere, y dónde se apunta ese pendiente
 <!-- AC:END -->
@@ -53,3 +54,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+El diseno de la fase propose amplia el alcance mas alla de la plantilla. Ficheros reales del cambio: la plantilla de additionalApis, un test de render en packages/cli/test/codegen/backend/, una spec de contrato en backend/src/@app/business-partner-portal/supplier-document/domain/, y el fichero additional-apis-workflow.md de la skill catalyst-handler-composer en sus dos espejos. La tarea es supervisada, asi que ninguna guarda de carril la evalua.
+<!-- SECTION:NOTES:END -->
