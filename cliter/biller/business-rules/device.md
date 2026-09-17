@@ -108,7 +108,7 @@ más allá de la declarativa) — verificado con `find backend/src/@app/biller/d
 `openspec/specs/biller-master-data/spec.md`, requisito "The annual fee anniversary is the device
 delivery date", con los escenarios "The anniversary survives edits to unrelated fields" y "A
 device delivered mid-year keeps that month as its anniversary" — el artefacto que lo declara
-formalmente es `cliter/biller/device.aurora.yaml:87-90`.
+formalmente es `cliter/biller/device.aurora.yaml:113-120`.
 
 ### Reglas relacionadas
 
@@ -317,7 +317,7 @@ mes(deliveredAt) == mes(period)?
   — primera de las siete llamadas de `main()`, en el orden fijo del resumen (BR-BILLER-023).
 - `cliter/biller/device.aurora.yaml:60-67` — declaración de `feeMode`, con la descripción que fija la
   semántica: "ANNUAL: charged its full yearly fee on the `deliveredAt` anniversary, no proration".
-- `cliter/biller/device.aurora.yaml:87-90` — declaración de `deliveredAt` como aniversario de la
+- `cliter/biller/device.aurora.yaml:113-120` — declaración de `deliveredAt` como aniversario de la
   cuota anual.
 
 ### Tests

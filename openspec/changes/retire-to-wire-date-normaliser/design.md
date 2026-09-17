@@ -121,8 +121,8 @@ That claim was searched for and not found: no entry path in `frontend/src/app/**
 model bypassing the Aurora backend contract. It is replaced — in the helper's JSDoc and in the
 matching comment block of both `.eta` templates — by the measured mechanism: `GraphQLISODateTime`
 is declared in SDL with no implementation, so graphql-js serialises it with `identityFunc` and the
-Postgres driver's raw text (`2026-08-30 22:00:00+00`) reaches the browser unchanged; the frontend is
-the only place that can normalise it. Short and factual, per the project's comment rule: a WHY and a
+Postgres driver's raw text (`2026-08-30 22:00:00+00`) reaches the browser unchanged, and the helper
+converts it to UTC ISO for the form model. Short and factual, per the project's comment rule: a WHY and a
 non-obvious constraint, not a narration.
 
 The sentence about `date` needing no normalisation is worth one line in the same comment, so the
