@@ -1,9 +1,10 @@
 ---
 id: T-110
 title: Retirar los normalizadores de fecha del frontend
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-17 08:42'
+updated_date: '2026-09-17 08:46'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
