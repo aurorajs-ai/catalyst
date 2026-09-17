@@ -1,10 +1,10 @@
 ---
 id: T-106
 title: Importar el campo password en la plantilla embed del formulario
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-16 10:37'
-updated_date: '2026-09-17 16:34'
+updated_date: '2026-09-17 17:00'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -18,7 +18,7 @@ references:
   - T-102
 priority: medium
 type: bug
-ordinal: 92000
+ordinal: 1000
 ---
 
 ## Description
