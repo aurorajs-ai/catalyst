@@ -1,20 +1,13 @@
 /**
- * Normalises any date value the server serves to the canonical wire shape of an
- * Aurora `type: dateTime`: a UTC ISO timestamp (`YYYY-MM-DDTHH:mm:ss.sssZ`).
+ * Converts the text the API returns for an Aurora `type: dateTime` into a UTC
+ * ISO timestamp (`YYYY-MM-DDTHH:mm:ss.sssZ`) for the form model, preserving the
+ * instant rather than truncating it. `GraphQLISODateTime` is declared in the SDL
+ * with no `@Scalar()` implementation, so graphql-js serialises it with
+ * `identityFunc` and the Postgres driver's raw text reaches the browser
+ * unchanged: `2026-08-30 22:00:00+00`.
  *
- * **Why this exists.** `GraphQLISODateTime` has no `@Scalar()` implementation
- * in this backend, so graphql-js serialises it with `identityFunc` and the
- * Postgres driver's raw text reaches the browser unchanged — a `dateTime`
- * column reads back as `2026-08-30 22:00:00+00` (a space instead of `T`, `+00`
- * instead of `Z`), not the UTC ISO shape the write side demands. This is the
- * seam that reconciles the two.
- *
- * A `type: date` value needs no equivalent: it already arrives as a bare
- * `YYYY-MM-DD`, the exact write-side shape, so there is nothing to normalise —
+ * A `type: date` value arrives as a bare `YYYY-MM-DD` and needs no equivalent —
  * do not restore a wrapper for it "for symmetry".
- *
- * The instant is preserved, never truncated — an offset-bearing value is
- * converted to the same moment expressed in UTC.
  *
  * @param value The value as received from the API.
  * @returns A UTC ISO timestamp, the original string when unparseable, or `null`.
