@@ -4,7 +4,7 @@ title: Importar el campo password en la plantilla embed del formulario
 status: In Progress
 assignee: []
 created_date: '2026-09-16 10:37'
-updated_date: '2026-09-17 17:20'
+updated_date: '2026-09-17 17:23'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -47,10 +47,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -60,3 +60,12 @@ TDD aplicado. Nuevo test packages/cli/test/codegen/frontend/password-field-embed
 
 Puerta de calidad Medium via directa: judgment-day con un solo juez ciego, cero hallazgos, las cuatro conformidades presentes con evidencia archivo y linea. code-review medium: sin hallazgos, diff minimo espejo de la plantilla normal. Sin superficie de seguridad tocada, no aplica security-review. Ficheros: eta de form-embed, test nuevo password-field-embed-widget.test.ts, fixture credential-embed.aurora.yaml.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-17 17:23
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/245
+---
+<!-- COMMENTS:END -->
