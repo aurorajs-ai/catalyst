@@ -5,14 +5,15 @@
 The frontend runtime library SHALL provide `toWireDateTime(value: string | null | undefined): string | null`
 and SHALL NOT provide any normaliser for a `date` value.
 
-`toWireDateTime` converts whatever the API returns for a `dateTime` property into the canonical UTC
-ISO timestamp the write side demands, preserving the instant rather than truncating it, returning
-`null` for an absent value and passing an unparseable value through untouched so the server can
-reject it with a precise message.
+`GraphQLISODateTime` is declared in the SDL with no `@Scalar()` implementation, so graphql-js
+serialises it with `identityFunc` and the Postgres driver's raw text reaches the browser unchanged
+— a `dateTime` property reads back as `2026-08-30 22:00:00+00`. `toWireDateTime` converts that text
+into a UTC ISO timestamp for the form model, preserving the instant rather than truncating it,
+returning `null` for an absent value and passing an unparseable value through untouched.
 
 A normaliser for `date` SHALL NOT exist, because the value the API returns for a `date` property is
-already the canonical wire shape (a bare `YYYY-MM-DD`): such a function is the identity on every
-input the contract can produce. The helper is HAND-AUTHORED — not emitted by codegen — following
+already a bare `YYYY-MM-DD`: such a function is the identity on every input the contract can
+produce. The helper is HAND-AUTHORED — not emitted by codegen — following
 the same convention as `arrayMinLengthValidator` and the other primitives under `@aurora/lib/`, and
 it SHALL be reachable through the `@aurora` root barrel so generated code can resolve
 `import { toWireDateTime } from '@aurora'`.
