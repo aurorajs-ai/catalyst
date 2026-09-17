@@ -96,9 +96,9 @@ otro campo del dispositivo (matrícula, tarifa, estado) no lo modifica.
   anniversary ... and stays fixed across every later edit to licence plate, tariff or status".
 - `backend/src/@app/biller/device/domain/biller-device.field-schema.ts:77-81` — field schema
   generado: handler de tipo `date` sin `format`/`sanitize` que transforme o recalcule el valor.
-- `frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts:333` — el
+- `frontend/src/app/domains/admin/apps/biller/device/features/device-form.component.ts:339` — el
   modelo del formulario inicializa `deliveredAt` únicamente desde el registro existente
-  (`toWireDate(init?.deliveredAt)`), nunca desde `createdAt` ni desde datos del cliente.
+  (`init?.deliveredAt ?? null`), nunca desde `createdAt` ni desde datos del cliente.
 
 ### Tests
 

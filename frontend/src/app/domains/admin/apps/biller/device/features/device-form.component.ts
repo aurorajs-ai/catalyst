@@ -8,7 +8,6 @@ import {
   DatePicker,
   SearchSelect,
   ToOptionsPipe,
-  toWireDate,
   ValidationMessagePipe,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -337,10 +336,10 @@ export class DeviceFormComponent {
       serialNumber: init?.serialNumber ?? '',
       licensePlate: init?.licensePlate ?? '',
       status: init?.status ?? null,
-      deliveredAt: toWireDate(init?.deliveredAt),
-      deregisteredAt: toWireDate(init?.deregisteredAt),
-      payPerUseFrom: toWireDate(init?.payPerUseFrom),
-      payPerUseTo: toWireDate(init?.payPerUseTo),
+      deliveredAt: init?.deliveredAt ?? null,
+      deregisteredAt: init?.deregisteredAt ?? null,
+      payPerUseFrom: init?.payPerUseFrom ?? null,
+      payPerUseTo: init?.payPerUseTo ?? null,
     };
   });
 

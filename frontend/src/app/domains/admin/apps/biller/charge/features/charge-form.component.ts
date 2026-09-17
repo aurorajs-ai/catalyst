@@ -8,7 +8,6 @@ import {
   DatePicker,
   SearchSelect,
   ToOptionsPipe,
-  toWireDate,
   ValidationMessagePipe,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -184,7 +183,7 @@ export class ChargeFormComponent {
       deviceId: init?.deviceId ?? null,
       concept: init?.concept ?? '',
       amount: init?.amount ?? null,
-      chargedAt: toWireDate(init?.chargedAt),
+      chargedAt: init?.chargedAt ?? null,
     };
   });
 

@@ -8,7 +8,6 @@ import {
   DatePicker,
   SearchSelect,
   ToOptionsPipe,
-  toWireDate,
   ValidationMessagePipe,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -386,8 +385,8 @@ export class CustomerFormComponent {
       iban: init?.iban ?? '',
       billingCycleId: init?.billingCycleId ?? null,
       status: init?.status ?? null,
-      registeredAt: toWireDate(init?.registeredAt),
-      deregisteredAt: toWireDate(init?.deregisteredAt),
+      registeredAt: init?.registeredAt ?? null,
+      deregisteredAt: init?.deregisteredAt ?? null,
       email: init?.email ?? '',
       isBillingFailureSimulated: init?.isBillingFailureSimulated ?? false,
     };
