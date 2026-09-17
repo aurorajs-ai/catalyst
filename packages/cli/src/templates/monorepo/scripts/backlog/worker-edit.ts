@@ -29,7 +29,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolveTestCommand } from './guards.js';
 import { parseFilesToTouch, parseTestCommand } from './task-view.js';
-import { EXECUTION_PATH, LANE, TIER, type ExecutionPath, type Lane, type Tier } from './types.js';
+import { EXECUTION_PATH, LANE, MODE, TIER, type ExecutionPath, type Lane, type Tier } from './types.js';
 
 /**
  * The write flags a worker legitimately needs on its own task: tick a criterion it has evidence
@@ -163,10 +163,10 @@ function resolveSubtaskDesc(
 }
 
 /**
- * Every `tier:`/`lane:`/`path:`/`bc:` label a subtask must carry, read against the SAME const maps
- * `types.ts` exports for the board taxonomy — a typo here must fail the same way a typo in an
- * interactive `backlog task create -l ...` invocation would eventually fail guard 1, not silently
- * create a task guard 1 then blocks.
+ * Every `tier:`/`lane:`/`path:`/`mode:`/`bc:` label a subtask must carry, read against the SAME
+ * const maps `types.ts` exports for the board taxonomy — a typo here must fail the same way a typo
+ * in an interactive `backlog task create -l ...` invocation would eventually fail guard 1, not
+ * silently create a task guard 1 then blocks.
  */
 function validateSubtaskLabels(labelsRaw: string): { kind: 'ok'; lane: Lane } | Refused {
   const entries = labelsRaw
@@ -178,6 +178,7 @@ function validateSubtaskLabels(labelsRaw: string): { kind: 'ok'; lane: Lane } | 
   const tierEntries = findPrefix('tier:');
   const laneEntries = findPrefix('lane:');
   const pathEntries = findPrefix('path:');
+  const modeEntries = findPrefix('mode:');
   const bcEntries = findPrefix('bc:');
   if (tierEntries.length !== 1) {
     return refuseSubtask(`--labels debe declarar exactamente un "tier:" (encontrados: ${tierEntries.length}).`);
@@ -188,6 +189,13 @@ function validateSubtaskLabels(labelsRaw: string): { kind: 'ok'; lane: Lane } | 
   if (pathEntries.length !== 1) {
     return refuseSubtask(`--labels debe declarar exactamente un "path:" (encontrados: ${pathEntries.length}).`);
   }
+  // `mode:` joins the OTHER three's presence check here on purpose — it is the fifth mandatory
+  // triage label (design.md decision 3), not an optional extra, so a subtask missing it is exactly
+  // as untriaged as one missing `tier:`/`lane:`/`path:` and must be refused the same way, before it
+  // ever reaches the board.
+  if (modeEntries.length !== 1) {
+    return refuseSubtask(`--labels debe declarar exactamente un "mode:" (encontrados: ${modeEntries.length}).`);
+  }
   if (bcEntries.length !== 1) {
     return refuseSubtask(`--labels debe declarar exactamente un "bc:" (encontrados: ${bcEntries.length}).`);
   }
@@ -195,9 +203,11 @@ function validateSubtaskLabels(labelsRaw: string): { kind: 'ok'; lane: Lane } | 
   const tierValue = tierEntries[0].slice('tier:'.length);
   const laneValue = laneEntries[0].slice('lane:'.length);
   const pathValue = pathEntries[0].slice('path:'.length);
+  const modeValue = modeEntries[0].slice('mode:'.length);
   const legalTiers: readonly string[] = Object.values(TIER);
   const legalLanes: readonly string[] = Object.values(LANE);
   const legalPaths: readonly string[] = Object.values(EXECUTION_PATH);
+  const legalModes: readonly string[] = Object.values(MODE);
 
   if (!legalTiers.includes(tierValue)) {
     return refuseSubtask(`valor de "tier:" no permitido: "${tierValue}". Válidos: ${legalTiers.join(', ')}.`);
@@ -207,6 +217,9 @@ function validateSubtaskLabels(labelsRaw: string): { kind: 'ok'; lane: Lane } | 
   }
   if (!legalPaths.includes(pathValue)) {
     return refuseSubtask(`valor de "path:" no permitido: "${pathValue}". Válidos: ${legalPaths.join(', ')}.`);
+  }
+  if (!legalModes.includes(modeValue)) {
+    return refuseSubtask(`valor de "mode:" no permitido: "${modeValue}". Válidos: ${legalModes.join(', ')}.`);
   }
   // Mirrors the label taxonomy's own rule (SKILL.md §2): tier:complex never dispatches to
   // lane:local, regardless of where the subtask is later queued.
