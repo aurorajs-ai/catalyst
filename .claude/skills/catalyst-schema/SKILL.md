@@ -80,7 +80,7 @@ aggregateProperties:
 | `camelCase`           | All field names     | `firstName`, `orderDate`, `totalAmount` |
 | `is*`, `has*`, `can*` | Boolean flags       | `isActive`, `hasChildren`, `canEdit`    |
 | `*At`                 | Timestamps          | `createdAt`, `updatedAt`, `publishedAt` |
-| `*Date`               | Date-only fields    | `birthDate`, `startDate`, `endDate`     |
+| `*Date`               | Date-only fields    | `birthDate`, `dueDate`, `invoiceDate`   |
 | `*Id`                 | Foreign keys        | `authorId`, `categoryId`, `parentId`    |
 | `sort`                | Display/UI ordering | `sort` (NOT `displayOrder`, `order`)    |
 
@@ -90,7 +90,7 @@ aggregateProperties:
 
 | Type       | Column semantics                                             | Naming | Examples                             |
 | ---------- | -------------------------------------------------------------- | ------ | ------------------------------------- |
-| `date`     | A calendar day — a Postgres `date` column, no time, no timezone | `*Date` | `birthDate`, `startDate`, `endDate`   |
+| `date`     | A calendar day — a Postgres `date` column, no time, no timezone | `*Date` | `birthDate`, `dueDate`, `invoiceDate` |
 | `dateTime` | An instant — a Postgres `timestamp` column, timezone-bearing unless `applyTimezone: false` | `*At`  | `createdAt`, `updatedAt`, `expiresAt` |
 
 Pick `date` when the field answers "which day", never "at what moment" — a birthday has no hour.

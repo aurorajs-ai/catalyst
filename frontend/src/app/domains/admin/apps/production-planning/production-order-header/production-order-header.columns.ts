@@ -111,7 +111,7 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'startDate',
       id: 'startDate',
-      size: 165,
+      size: 200,
       label: () =>
         translator?.translate('production-planning.production-order-header.StartDate') ??
         'StartDate',
@@ -123,7 +123,7 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
     {
       accessorKey: 'endDate',
       id: 'endDate',
-      size: 165,
+      size: 200,
       label: () =>
         translator?.translate('production-planning.production-order-header.EndDate') ?? 'EndDate',
       sortable: true,
