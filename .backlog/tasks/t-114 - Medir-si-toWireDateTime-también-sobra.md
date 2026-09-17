@@ -1,10 +1,10 @@
 ---
 id: T-114
 title: Medir si toWireDateTime también sobra
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-17 12:19'
-updated_date: '2026-09-17 17:09'
+updated_date: '2026-09-17 23:29'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
