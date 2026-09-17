@@ -44,9 +44,9 @@ import { FieldSchema } from '@aurorajs.dev/core-back';
 export const IamTagFieldSchema: FieldSchema[] = [
   { name: 'id', type: 'id', nullable: false, maxLength: 36 },
   { name: 'name', type: 'varchar', nullable: false, maxLength: 64, rules: { minLength: 1 } },
-  { name: 'createdAt', type: 'timestamp', nullable: true },
-  { name: 'updatedAt', type: 'timestamp', nullable: true },
-  { name: 'deletedAt', type: 'timestamp', nullable: true },
+  { name: 'createdAt', type: 'dateTime', nullable: true },
+  { name: 'updatedAt', type: 'dateTime', nullable: true },
+  { name: 'deletedAt', type: 'dateTime', nullable: true },
 ];
 ```
 
@@ -67,7 +67,7 @@ export const IamAccountFieldSchema: FieldSchema[] = [
   { name: 'tags', type: 'array', nullable: true },
   { name: 'dPermissions', type: 'jsonb', nullable: false },
   { name: 'meta', type: 'jsonb', nullable: true },
-  { name: 'createdAt', type: 'timestamp', nullable: true },
+  { name: 'createdAt', type: 'dateTime', nullable: true },
   // … plus surname, deletedAt, etc.
 ];
 ```
@@ -98,10 +98,8 @@ interface TypeHandler {
 
 - **`validate`** throws if the value violates the schema (type mismatch, maxLength overflow, enum
   membership failure, `rules.minLength` violation). Runs before persist.
-- **`sanitize`** transforms the value going in (e.g., trim strings, remove timezone from timestamps,
-  bcrypt-hash passwords).
-- **`format`** transforms the value coming out (e.g., add timezone to timestamps, mask sensitive
-  data).
+- **`sanitize`** transforms the value going in (e.g., trim strings, bcrypt-hash passwords).
+- **`format`** transforms the value coming out (e.g., mask sensitive data).
 
 The 16 handlers in catalyst today:
 
@@ -114,14 +112,14 @@ The 16 handlers in catalyst today:
 | `password`  | See spotlight below.                                                                                                                                 |
 | `enum`      | Validates membership in `enumOptions`. Never null unless `nullable: true`.                                                                           |
 | `boolean`   | Validates it is `true` / `false`.                                                                                                                    |
-| `timestamp` | ISO 8601; `sanitize` strips timezone, `format` applies `handlerMeta.timezone`.                                                                       |
-| `date`      | Calendar date without time; format respects `handlerMeta.timezone`.                                                                                  |
+| `timestamp` | Numeric Unix epoch in a `bigint` column; rejects anything but a safe integer. No `sanitize`, no `format`.                                            |
+| `date`      | Calendar date without time; `validate` rejects anything but a real `YYYY-MM-DD`. No `format`.                                                        |
 | `array`     | JS array; a `null`/`undefined` element is always rejected (index named in the error); `rules.minLength` adds a floor. Element TYPE is not validated. |
 | `jsonb`     | Arbitrary JSON, stored as `jsonb` in Postgres. No schema validation inside.                                                                          |
 | `json`      | Arbitrary JSON stored as `json`. Same semantics as `jsonb` from the handler.                                                                         |
-| `bigint`    | Arbitrary-precision integer as string. Range-validated.                                                                                              |
-| `smallint`  | 16-bit signed integer (-32768..32767). Validates range.                                                                                              |
-| `int`       | 32-bit signed integer. Validates range.                                                                                                              |
+| `bigint`    | Integer; every string is rejected. No range check beyond the integer test.                                                                           |
+| `smallint`  | Integer; every string is rejected. No range check: a 16-bit overflow fails at the column.                                                            |
+| `int`       | Integer; every string is rejected. No range check: a 32-bit overflow fails at the column.                                                            |
 | `decimal`   | Fixed-precision decimal; `decimals: [total, scale]` (e.g., `[10, 2]` = 99999999.99).                                                                 |
 
 When a type requires additional constraints, `rules` carries them. Observed rules today:
@@ -182,7 +180,8 @@ formatting" section in [`query-statement.md`](query-statement.md) for the contra
 
 All three live in `@aurorajs.dev/core-back` and apply a `FieldSchema[]` to a method's payload and/or
 return value. Always prefer the decorator over calling `sanitizeRecord()` or `formatRecord()`
-directly — the decorator wires `handlerMeta.timezone` and other options automatically.
+directly — the decorator resolves the options from the handler's meta argument and picks the
+direction for you.
 
 ### `@ApplySchema` — sanitize + format (write handlers that return the entity)
 
@@ -338,8 +337,8 @@ for the full update-handler flow.
   validation + modification concern is fully delegated to `FieldSchema` + type handlers via
   `@ApplySchema`.
 - **Calling `formatRecord` or `sanitizeRecord` directly.** Always use `@ApplySchema`, `@Format`, or
-  `@Sanitize`. The decorators extract `handlerMeta.timezone` and other options for you; a direct
-  call loses that context and produces inconsistent output.
+  `@Sanitize`. The decorators resolve the options from `handlerMeta` and pick the direction for
+  you; a direct call duplicates that wiring and drifts away from it.
 - **Conflating `@Sanitize` alone with `@ApplySchema`.** They differ: `@Sanitize` runs only on input
   and does NOT format the return. If the handler returns the entity, use `@ApplySchema`; otherwise
   `@Sanitize` is fine on its own.

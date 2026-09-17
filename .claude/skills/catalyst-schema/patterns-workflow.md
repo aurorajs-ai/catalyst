@@ -18,7 +18,7 @@
 
 ```yaml
 - name: deletedAt
-  type: timestamp
+  type: dateTime
   nullable: true
   description: >
     Soft delete timestamp. NULL means active record. When set, record is
@@ -183,7 +183,7 @@ Check for:
 
 ```yaml
 - name: publishedAt
-  type: timestamp
+  type: dateTime
   nullable: true
   description: >
       Timestamp when the book was published. NULL indicates unpublished.

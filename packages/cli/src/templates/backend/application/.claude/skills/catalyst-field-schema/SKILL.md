@@ -181,8 +181,8 @@ object: `@ApplySchema({ schema, operation, payloadIndex: N })` (`@Format` has no
    already does it.
 
 6. **Calling `formatRecord` or `sanitizeRecord` directly instead of via a decorator.** → The
-   decorator wires `handlerMeta.timezone`, `meta.contentLanguage`, and other options automatically.
-   A direct call loses that context and produces inconsistent output. No exceptions remain — the
+   decorator resolves the options from `handlerMeta` and picks the direction for you. A direct
+   call duplicates that wiring and drifts away from it. No exceptions remain — the
    pre-1.1.0 "manual format on included relation" workaround is obsolete (see anti-pattern #3).
 
 ## Naming Conventions

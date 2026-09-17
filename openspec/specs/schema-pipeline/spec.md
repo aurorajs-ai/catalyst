@@ -160,7 +160,7 @@ Las entries de tipo `'relation'` SHALL quedar exentas de este requirement: tanto
 
 ### Requirement: Timezone propagation through nested recursion
 
-`formatRecord` SHALL propagar el argumento `timezone` sin modificación a todas las llamadas recursivas; `sanitizeRecord` SHALL hacer lo mismo al llamar a handlers en niveles anidados (p. ej. `TimestampTypeHandler.sanitize` que normaliza a UTC ISO).
+`formatRecord` SHALL propagar el argumento `timezone` sin modificación a todas las llamadas recursivas; `sanitizeRecord` SHALL hacer lo mismo al llamar a handlers en niveles anidados (p. ej. `DateTimeTypeHandler.sanitize` que normaliza a UTC ISO).
 
 #### Scenario: Nested timestamp receives same timezone on format
 
