@@ -4,12 +4,13 @@ title: Grafo de dependencias del tablero y etiqueta de modo de ejecución
 status: In Progress
 assignee: []
 created_date: '2026-09-17 11:12'
-updated_date: '2026-09-17 11:25'
+updated_date: '2026-09-17 17:56'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
   - 'path:sdd'
   - 'bc:harness'
+  - 'mode:supervised'
 dependencies: []
 references:
   - T-112
