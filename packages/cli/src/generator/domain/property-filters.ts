@@ -617,6 +617,50 @@ export const getTabsFromProperties = (props: Property[]): string[] => {
 export const hasFormTabsProperties = (props: Property[]): boolean =>
   getTabsFromProperties(props).length > 0;
 
+/**
+ * The set of properties the form body ACTUALLY emits, tab dimension included.
+ * `form-body.eta`'s tabbed branch draws fields GROUPED PER TAB
+ * (`getFormDetailFieldsPropertiesForTab`), so a renderable field with no
+ * `widget.tab` — or one naming a tab the aggregate does not declare — gets no
+ * control there. The form component templates gate their conditional imports
+ * on this set: counting such a field would import (`HlmSwitchImports`, …) for
+ * a control that never renders. With `useFormTabs` false the tab dimension
+ * does not apply and this is the plain {@link isFormFieldRenderable} filter.
+ */
+export function getEmittedFormFields(
+  moduleName: string,
+  props: Property[],
+  useFormTabs: boolean,
+): Property[] {
+  const renderable = getFormDetailFieldsProperties(props).filter((p) =>
+    isFormFieldRenderable(moduleName, p),
+  );
+  if (!useFormTabs) return renderable;
+
+  const tabIds = new Set(getTabsFromProperties(props));
+  return renderable.filter(
+    (p) => typeof p.widget?.tab === 'string' && tabIds.has(p.widget.tab),
+  );
+}
+
+/**
+ * The properties ONE tab actually emits — the source of `tabMeta.fieldNames`
+ * in both form templates, which feeds `<tab>HasErrors()` and
+ * `findFirstTabWithErrors()`. It consults {@link isFormFieldRenderable}, the
+ * same predicate `form-body.eta` dispatches through, so a tab never reports
+ * an error for a control the user cannot see: a property with no dispatch
+ * branch (a bare `jsonb`, say) and a `GRID_SELECT_MULTIPLE_ELEMENTS` widget
+ * (which renders outside the form, in the detail shell) are both excluded.
+ */
+export const getEmittedFormFieldsForTab = (
+  moduleName: string,
+  props: Property[],
+  tabId: string,
+): Property[] =>
+  getFormDetailFieldsPropertiesForTab(props, tabId).filter((p) =>
+    isFormFieldRenderable(moduleName, p),
+  );
+
 export const getFormGroupFieldsProperties = (props: Property[]): Property[] =>
   props
     ?.filter((p) => excludeTimestamps(p))

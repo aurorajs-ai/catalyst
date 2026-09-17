@@ -43,11 +43,21 @@
     it.widgetType.ASYNC_SEARCH_SELECT,
     it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
   ]);
-  /* T-109: mirrors the identical fix in view-frame.eta — see that file for
-     the full rationale. Same duplicated-toolbar caveat as the rest of this
-     partial: keep both in lockstep. */
-  const emittedFormFields = (it.filters.getFormDetailFieldsProperties(it.schema.aggregateProperties) || [])
-    .filter(p => it.filters.isFormFieldRenderable(it.schema.moduleName, p));
+  /* Same helper, same reason as view-frame.eta — see that file for the full
+     rationale. The useFormTabs argument is true here: the detail shell
+     includes THIS partial exactly when hasFormTabsProperties is true
+     (__module_name__-detail.component.ts.eta) and the shell is view-mode
+     only, which is the same pair of conditions the form component resolves
+     its own useFormTabs from. Without it the shell would bind a
+     <rel>Options input for a relational field with no widget.tab: the
+     tabbed form body never draws it and the form component never declares
+     it. Same duplicated-toolbar caveat as the rest of this partial: keep
+     both in lockstep. */
+  const emittedFormFields = it.filters.getEmittedFormFields(
+    it.schema.moduleName,
+    it.schema.aggregateProperties,
+    true,
+  );
   const ccRelMeta = emittedFormFields
     .filter(p => p.relationship && RELATIONAL_TYPES.has(p.widget?.type))
     .map(p => ({

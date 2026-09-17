@@ -3,9 +3,10 @@ id: T-119
 title: >-
   Corregir el desplazamiento horario de DateTimeTypeHandler.sanitize() con
   cadenas sin zona
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-17 21:09'
+updated_date: '2026-09-17 22:28'
 labels:
   - 'tier:medium'
   - 'lane:frontier'

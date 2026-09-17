@@ -67,6 +67,21 @@ function relationshipProperty(
   } as unknown as Property;
 }
 
+/**
+ * `view-frame-tabbed.eta` is included by the detail shell exactly when
+ * `hasFormTabsProperties` is true, and both it and the form component then
+ * resolve their emitted set with `useFormTabs: true` — which additionally
+ * requires a `widget.tab` that belongs to the aggregate's tab set. Rendering
+ * the tabbed frame against a tab-less schema is a state the generator never
+ * produces, so the tabbed half of this parity check uses this variant.
+ */
+function withTab(property: Property): Property {
+  return {
+    ...property,
+    widget: { ...(property as { widget: object }).widget, tab: 'general' },
+  } as unknown as Property;
+}
+
 function schemaWithProperty(property: Property): ModuleDefinitionSchema {
   return {
     aggregateName: 'RelMetaParityTarget',
@@ -119,7 +134,20 @@ describe('frontend codegen — view-frame relMeta tracks the form component (T-1
             'view-frame binds an option the form does not declare (or omits one it does)',
           );
 
-          const viewFrameTabbedOut = render(TEMPLATE_VIEW_FRAME_TABBED, data);
+          const tabbedData = buildTemplateData(
+            schemaWithProperty(withTab(property)),
+          );
+
+          const tabbedFormOut = render(TEMPLATE_FORM, tabbedData);
+          expect(tabbedFormOut.includes(optionsInputMarker)).to.equal(
+            expectedDeclared,
+            'tabbed form component drifted from isFormFieldRenderable',
+          );
+
+          const viewFrameTabbedOut = render(
+            TEMPLATE_VIEW_FRAME_TABBED,
+            tabbedData,
+          );
           expect(viewFrameTabbedOut.includes(optionsBindingMarker)).to.equal(
             expectedDeclared,
             'view-frame-tabbed binds an option the form does not declare (or omits one it does)',

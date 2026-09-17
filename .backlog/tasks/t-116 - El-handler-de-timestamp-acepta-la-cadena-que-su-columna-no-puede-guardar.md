@@ -1,9 +1,10 @@
 ---
 id: T-116
 title: El handler de timestamp acepta la cadena que su columna no puede guardar
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-09-17 17:16'
+updated_date: '2026-09-17 23:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -15,6 +16,7 @@ dependencies: []
 references:
   - T-110
   - 'https://github.com/avvale/aurora-catalyst/pull/244'
+  - 'https://github.com/avvale/aurora-catalyst/pull/251'
 priority: low
 type: bug
 ordinal: 105500
@@ -39,17 +41,41 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Se confirma ejecutándolo qué hace Drizzle con una cadena en una columna bigint de modo number, que es el eslabón que la medición original dejó sin cerrar
-- [ ] #2 validate rechaza todo valor que no sea un número finito, con un error de validación y nunca con un error de Postgres
-- [ ] #3 sanitize no contiene ninguna rama que convierta una cadena o un Date a texto ISO
-- [ ] #4 Los tests nuevos fallan si la rama de cadenas vuelve: un ISO y una cadena numérica quedan cubiertos de forma explícita
-- [ ] #5 Si la decisión cambia qué acepta el tipo, la fila timestamp de la tabla How a date value travels en .claude/skills/catalyst-schema/types-reference.md se actualiza en el mismo cambio
+- [x] #1 Se confirma ejecutándolo qué hace Drizzle con una cadena en una columna bigint de modo number, que es el eslabón que la medición original dejó sin cerrar
+- [x] #2 validate rechaza todo valor que no sea un número finito, con un error de validación y nunca con un error de Postgres
+- [x] #3 sanitize no contiene ninguna rama que convierta una cadena o un Date a texto ISO
+- [x] #4 Los tests nuevos fallan si la rama de cadenas vuelve: un ISO y una cadena numérica quedan cubiertos de forma explícita
+- [x] #5 Si la decisión cambia qué acepta el tipo, la fila timestamp de la tabla How a date value travels en .claude/skills/catalyst-schema/types-reference.md se actualiza en el mismo cambio
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Registro de ejecución
+
+- **Modo:** supervisada — `bc:core-back` está en `SUPERVISED_ONLY_PATHS`; ninguno de los dos carriles puede despacharla
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 3 — revisor: judgment-day + code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra (decisión de alcance sobre tres documentos fuera de los ficheros declarados)
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #251
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-17 23:20
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

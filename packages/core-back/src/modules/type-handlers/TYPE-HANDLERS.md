@@ -6,8 +6,8 @@ of each entity field based on a field schema (FieldSchema).
 ## Problem it solves
 
 In an application with many entities, each field has type-specific rules: a `varchar` must be
-trimmed, a `password` must be hashed, a `timestamp` must be normalized to UTC on write and have
-timezone applied on read, an `id` must be a valid UUID (v1–v5), etc.
+trimmed, a `password` must be hashed, a `timestamp` must be an integer epoch (the only shape its
+`bigint` column stores intact), an `id` must be a valid UUID (v1–v5), etc.
 
 Without Type Handlers, this logic is manually repeated in every handler of every CRUD operation.
 With Type Handlers, you define the module schema **once** and the decorators apply the
@@ -102,11 +102,15 @@ Client request
   Returns the formatted result to the client
 ```
 
-**Concrete example** - Getting a Tag with `createdAt = "2026-04-05T12:00:00.000Z"` and timezone
-`"America/Mexico_City"`:
+**Concrete example** - Getting a User whose `password` column holds `"$2b$10$..."`:
 
-1. `TimestampTypeHandler.format("2026-04-05T12:00:00.000Z", { timezone: "America/Mexico_City" })`
-2. Returns `"4/5/2026, 7:00:00 AM"` (UTC-5)
+1. `PasswordTypeHandler.format("$2b$10$...")`
+2. Returns `undefined`, which `formatRecordInPlace` ASSIGNS to the key — it never deletes it.
+   The key then vanishes from a REST body (`JSON.stringify` drops an undefined value) and is
+   completed as `null` on the GraphQL surface.
+
+No date handler declares `format()`: the server applies no timezone to a date field. A `dateTime`
+reaches the client exactly as Postgres returned it, and a `timestamp` as the epoch number it is.
 
 ### 3. BIDIRECTIONAL (create, update)
 
@@ -130,9 +134,9 @@ directory:
 export const IamTagFieldSchema: FieldSchema[] = [
   { name: 'id', type: 'id', nullable: false },
   { name: 'name', type: 'varchar', maxLength: 64, nullable: false, rules: { minLength: 1 } },
-  { name: 'createdAt', type: 'timestamp', nullable: true },
-  { name: 'updatedAt', type: 'timestamp', nullable: true },
-  { name: 'deletedAt', type: 'timestamp', nullable: true },
+  { name: 'createdAt', type: 'dateTime', nullable: true },
+  { name: 'updatedAt', type: 'dateTime', nullable: true },
+  { name: 'deletedAt', type: 'dateTime', nullable: true },
 ];
 ```
 
@@ -185,7 +189,8 @@ interface HandlerMeta {
 }
 ```
 
-The decorators automatically read `timezone` from the last argument and pass it to the handlers.
+The decorators read `timezone` from the last argument and pass it to the handlers in their
+options. No handler reads it today: the server applies no timezone to any field.
 
 ## Available handlers
 
@@ -198,14 +203,14 @@ The decorators automatically read `timezone` from the last argument and pass it 
 | `password`                                         | string + minLength                           | bcrypt hash                | returns `undefined` |
 | `secret`                                           | string + maxLength                           | - (verbatim, no transform) | returns `undefined` |
 | `int`                                              | integer                                      | -                          | -                   |
-| `smallint`                                         | integer + range                              | -                          | -                   |
-| `bigint`                                           | number/string                                | -                          | -                   |
+| `smallint`                                         | integer                                      | -                          | -                   |
+| `bigint`                                           | integer                                      | -                          | -                   |
 | `decimal`                                          | precision + scale                            | -                          | -                   |
 | `float`                                            | number                                       | -                          | -                   |
 | `boolean`                                          | boolean                                      | -                          | -                   |
 | `date`                                             | real calendar day (`YYYY-MM-DD`)             | -                          | -                   |
-| `timestamp`                                        | valid date                                   | normalize to UTC ISO       | apply timezone      |
 | `dateTime`                                         | parseable + zone designator if it has a time | normalize to UTC ISO       | -                   |
+| `timestamp`                                        | safe integer epoch                           | -                          | -                   |
 | `enum`                                             | value in options                             | -                          | -                   |
 | `json`                                             | -                                            | -                          | -                   |
 | `jsonb`                                            | -                                            | -                          | -                   |

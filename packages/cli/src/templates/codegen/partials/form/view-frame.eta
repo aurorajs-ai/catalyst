@@ -38,21 +38,25 @@
     it.widgetType.ASYNC_SEARCH_SELECT,
     it.widgetType.ASYNC_MULTIPLE_SEARCH_SELECT,
   ]);
-  /* T-109: emittedFormFields mirrors the form component template's OWN
-     emittedFormFields (getFormDetailFieldsProperties + isFormFieldRenderable)
-     exactly, so the shell only binds a <rel>Options input for a relation the
-     form actually declares. Before this fix this partial filtered
-     aggregateProperties directly on relationship + RELATIONAL_TYPES,
-     skipping isFormFieldRenderable — a one-to-many relationship WITH a
-     widget (isAllowProperty defaults allowOneToManyRelationShip to false)
-     passed here but was dropped by the form component, so the shell emitted
-     a binding for an input the form never declared (NG8002).
+  /* emittedFormFields resolves through the SAME helper the form component
+     template uses (it.filters.getEmittedFormFields), so the shell can only
+     bind a <rel>Options input the form actually declares. Both frames route
+     to that one function precisely so they cannot drift apart. The
+     useFormTabs argument is false here: this is the non-tabbed frame, which
+     the detail shell includes exactly when no property declares a
+     widget.tab. A one-to-many relationship WITH a widget passes
+     getFormDetailFieldsProperties but is dropped by isFormFieldRenderable
+     (isAllowProperty defaults allowOneToManyRelationShip to false), so
+     binding it would be an NG8002 against an input the form never declares.
      grid-select-multiple-elements is excluded by isFormFieldRenderable
      itself (renders outside the form, in its own detail-shell section — see
      ccGridMultiByRel below), so needsColumns only needs the single-pick
      grid variant. */
-  const emittedFormFields = (it.filters.getFormDetailFieldsProperties(it.schema.aggregateProperties) || [])
-    .filter(p => it.filters.isFormFieldRenderable(it.schema.moduleName, p));
+  const emittedFormFields = it.filters.getEmittedFormFields(
+    it.schema.moduleName,
+    it.schema.aggregateProperties,
+    false,
+  );
   const ccRelMeta = emittedFormFields
     .filter(p => p.relationship && RELATIONAL_TYPES.has(p.widget?.type))
     .map(p => ({
