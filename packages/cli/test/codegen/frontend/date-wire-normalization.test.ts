@@ -6,9 +6,9 @@
  * no `@Scalar()` implementation, so graphql-js serializes it with
  * `identityFunc`): the Postgres driver's raw text reaches the browser
  * unchanged. For a `date` column that raw text (`2026-08-01`) already IS the
- * shape the form model needs, so no normalizer is needed. For a `dateTime`
+ * shape the write side validates, so no normalizer is needed. For a `dateTime`
  * column it is not (`2026-08-30 22:00:00+00` — space, `+00`), so
- * `toWireDateTime` stays the only normalization that exists.
+ * `toWireDateTime` converts it to UTC ISO for the form model.
  *
  * `timestamp` is deliberately NOT normalized: its runtime value is an epoch
  * number, not a date string.
@@ -23,6 +23,9 @@
  * - `__fixtures__/cliter/iam/date-only.aurora.yaml` (a `date` property and no
  *   `dateTime`) to pin the import gate: the picker is imported, the normalizer
  *   is not.
+ * - `__fixtures__/cliter/iam/date-only-embed.aurora.yaml` — the same
+ *   date-only shape plus the many-to-one SPEC-15 requires, to pin that same
+ *   import gate on the embed template.
  * - `iam/tag` (no date-like property at all) for the negative-import case.
  */
 
@@ -161,6 +164,13 @@ describe('frontend codegen — date wire normalization in the form model', () =>
 
       expect(out).to.match(/import\s*\{[^}]*\btoWireDateTime\b[^}]*\}\s*from\s*'@aurora'/s);
       expect(out).to.not.match(/import\s*\{[^}]*\btoWireDate\b[^}]*\}\s*from\s*'@aurora'/s);
+    });
+
+    it('imports the date picker but no normalizer when `date` is the only date-like type', () => {
+      const out = renderFormEmbed('iam', 'date-only-embed');
+
+      expect(out).to.match(/import\s*\{[^}]*\bDatePicker\b[^}]*\}\s*from\s*'@aurora'/s);
+      expect(out).to.not.include('toWireDateTime');
     });
   });
 });
