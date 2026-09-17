@@ -106,7 +106,8 @@ with an hour — an audit timestamp, an expiry instant. The `*Date`/`*At` naming
 the preferred signal of this choice for new fields. Existing schemas do not follow it everywhere: the
 `biller` bounded context declares several `*At` properties as `date` (`chargedAt`, `deliveredAt`,
 `registeredAt`, `deregisteredAt`, `issuedAt`). Decide the type by the question the field answers,
-never by its suffix.
+never by its suffix. What each type then does at runtime — column, wire
+shape, handler, form seed, display — is in `types-reference.md` → "How a date value travels".
 
 ---
 
@@ -450,7 +451,7 @@ Fixed set of options? ────YES───> type: enum with enumOptions
       │
       NO
       │
-Date and time (an instant)? ────YES───> type: dateTime   (timestamp column, timezone-bearing unless `applyTimezone: false`; ISO datetime string; `timestamp` is a numeric epoch — rarely used)
+Date and time (an instant)? ────YES───> type: dateTime   (timestamp column, timezone-bearing unless `applyTimezone: false`; ISO string on write, raw Postgres text on read; `timestamp` is a numeric epoch — rarely used)
       │
       NO
       │
