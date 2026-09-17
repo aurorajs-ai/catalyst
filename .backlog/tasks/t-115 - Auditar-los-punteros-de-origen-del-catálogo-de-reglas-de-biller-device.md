@@ -1,10 +1,10 @@
 ---
 id: T-115
 title: Auditar los punteros de origen del catálogo de reglas de biller/device
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-17 13:10'
-updated_date: '2026-09-17 21:46'
+updated_date: '2026-09-17 22:27'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -80,6 +80,17 @@ Verificacion mecanica: dos scripts desechables comprueban, puntero a puntero, qu
 last_updated ya estaba en 2026-09-17, la fecha de hoy, asi que no requeria cambio.
 
 Observacion fuera de alcance, no corregida: el bullet de biller-calculate-invoice.service.ts dice primera de las siete llamadas de main(), y las llamadas son seis. Es prosa, no puntero.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — su verificación es `pnpm br:validate`, que no encaja en la gramática de `Test command:` que acepta el cierre del despachador, así que la tarea no es despachable en ninguno de los dos carriles
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: ninguno
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #250
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -109,5 +120,20 @@ El prettier del workspace backend marca cliter/biller/business-rules/device.md c
 Correr prettier --write sobre ese fichero reformatearia cientos de lineas ajenas a la tarea. No se hace.
 
 Con esto, DoD 1 y DoD 2 quedan marcados: la verificacion declarada de la tarea, pnpm br:validate, sale con codigo 0, y el formato del diff esta medido y no regresa.
+---
+
+author: claude-opus-5
+created: 2026-09-17 22:24
+---
+PR #250 mergeada el 2026-09-17 a las 22:22:58 UTC, commit de merge 7bace5b9b. La rama remota task/T-115 ya no existe: el merge la borro.
+
+Sobre el campo Tiempo de ciclo del registro, que queda en desconocido. El campo mide Queued a Done, y esta tarea nunca paso por Queued: no es despachable, asi que salto de To Do a In Progress directamente. Las dos marcas que si existen, por si sirven a quien agregue: In Progress a las 21:35 UTC y merge a las 22:22:58 UTC del mismo dia, unos 48 minutos. No se escriben en el campo porque no son las dos marcas que el campo define, y estimar una es justo lo que la regla de los valores vacios prohibe.
+
+Sobre Intervenciones humanas, que queda en 1 de tipo otra: el merge de la PR, que en este tablero es responsabilidad del humano. No hubo ningun Blocked, ninguna correccion de triaje ni ningun rescate de rama.
+---
+
+created: 2026-09-17 22:27
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
