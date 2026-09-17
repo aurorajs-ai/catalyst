@@ -34,19 +34,58 @@ it SHALL be reachable through the `@aurora` root barrel so generated code can re
 - **THEN** no symbol normalising a `date` value to the wire shape is exported
 - **AND** an import of such a symbol fails to compile
 
-### Requirement: The generated form model seeds a date field per its type
+## MODIFIED Requirements
 
-The emitted `*-form.component.ts` and `*-form-embed.component.ts` SHALL seed the form model from the
-record being edited as follows: a property of type `date` SHALL be seeded directly from the read
-value, with no wrapper, falling back to `null` when absent; a property of type `dateTime` SHALL be
-seeded through `toWireDateTime`; a property of type `timestamp` SHALL remain seeded raw, because its
-runtime value is an epoch number rather than a date string.
+### Requirement: Form effect projects m2m read shape to FormControl write shape on edit
 
-The normaliser import SHALL be gated by presence: the component SHALL import `toWireDateTime` when
-and only when a rendered field is of type `dateTime`.
+The form component's model SHALL be a `linkedSignal<{...}>(() => { ... })` whose computation derives the model value from `initial()`, replacing the prior `signal<{...}>({ ...defaults })` declaration plus the `constructor() { effect(() => { ... this.model.set(...); }) }` hydration block. The `linkedSignal` is a `WritableSignal`, so `form(this.model, ...)` consumes it unchanged with no cast.
 
-Seeding a `date` directly preserves the value's provenance unchanged — it still comes from the
-edited record and from nothing else — so this requirement is compatible with BR-BILLER-001.
+The computation SHALL read `const init = this.initial();` and return a single object literal containing one entry per emitted control. Because `linkedSignal` has no early return, the computation runs even when `initial()` is `null`; every entry therefore coalesces the SOURCE itself (`init?.<field>`), falling back to the control default when `init` is `null`:
+
+- For every scalar control, the entry SHALL be `<name>: init?.<name> ?? <default>` where `<default>` is the literal from `getPickModelDefault`. A property of type `dateTime` is the one exception: its entry SHALL be `<name>: toWireDateTime(init?.<name>)`, because the value the API returns for a `dateTime` is the driver's raw text and reaches the form model only after normalisation to UTC ISO. A property of type `date` takes the generic form with no wrapper, its read value already being a bare `YYYY-MM-DD`; a property of type `timestamp` likewise, its runtime value being an epoch number rather than a date string.
+- For every scalar-`array` control carrying a relational widget but no relationship, the entry SHALL null-filter element-wise: `<name>: (init?.<name> ?? []).flatMap((v) => (v != null ? [v] : []))`.
+- For every many-to-many property with a widget (primary form template only), the entry SHALL project the denormalized read `init.<plural>: TargetAggregate[]` to the normalized write `<singularName>Ids: string[]` by mapping each element to its `id`: `<singularName>Ids: (init?.<plural> ?? []).flatMap((item) => (item?.id ? [item.id] : []))`.
+
+The form component SHALL NOT declare a `constructor()` solely for model hydration, SHALL NOT import `effect` from `@angular/core`, and SHALL import `linkedSignal` from `@angular/core`. The `signal` import SHALL be present ONLY when the form uses tabs (for `activeTab = signal<string>(...)`); a form without tabs SHALL NOT import `signal`.
+
+The `toWireDateTime` import SHALL be gated by presence: the emitted `*-form.component.ts` and `*-form-embed.component.ts` SHALL import `toWireDateTime` from `@aurora` when and only when a rendered field is of type `dateTime`. No other wire normaliser SHALL be imported for a date-like field.
+
+Seeding a `date` directly preserves the value's provenance unchanged — it still comes from the edited record and from nothing else — so this requirement is compatible with BR-BILLER-001.
+
+The model TYPE block (`linkedSignal<{ <name>: <valueType>; ... }>`) SHALL stay in lockstep with the `form()` schema and the emitted validators — one type line per emitted control, using the `getControlValueType` mapping. Properties NOT covered by an m2m widget pass through unchanged (`init?.<name> ?? <default>`, or the `toWireDateTime` form for a `dateTime`); the embed form template carries no m2m branch (`allowManyToManyRelationShip: false`).
+
+#### Scenario: Edit mode hydrates m2m control from the denormalized aggregate
+
+- **WHEN** the shell passes `initial: { ..., applications: [{ id: 'uuid-1', name: 'Foo' }, { id: 'uuid-2', name: 'Bar' }] }` and `mode: 'edit'`
+- **THEN** the `linkedSignal` computation returns `{ ..., applicationIds: ['uuid-1', 'uuid-2'] }`
+- **AND** the rendered m2m widget (`multiple-select` / `multiple-search-select` / `async-multiple-search-select`) reflects the two selected items
+
+#### Scenario: New mode (null source) falls back to defaults
+
+- **WHEN** `initial()` is `null` (new mode)
+- **THEN** the `linkedSignal` computation returns every entry at its control default — `''` for string-backed fields, `null` for numeric/date/enum/id fields, `false` for boolean, `[]` for array and m2m `Ids` controls
+- **AND** a `dateTime` entry also yields `null`, because `toWireDateTime` returns `null` for an absent value
+- **AND** no `constructor()` runs and no `model.set(...)` is emitted
+
+#### Scenario: Edit mode with null m2m falls back to empty array
+
+- **WHEN** the shell passes `initial: { ..., applications: null }` and `mode: 'edit'`
+- **THEN** the `linkedSignal` computation returns `{ ..., applicationIds: [] }`
+
+#### Scenario: Aggregate without m2m widget projects scalars only
+
+- **WHEN** an aggregate has no m2m property with a widget
+- **THEN** the `linkedSignal` computation returns one `init?.<name> ?? <default>` entry per scalar control (the `toWireDateTime` entry for a `dateTime` property, and the scalar-array `flatMap` entry, where applicable), with no m2m projection branch
+
+#### Scenario: Imports drop `effect`, conditionalize `signal`, add `linkedSignal`
+
+- **WHEN** a form component is emitted with NO tabs
+- **THEN** the `@angular/core` import contains `linkedSignal` and does NOT contain `effect` or `signal`
+
+#### Scenario: Tabs mode retains `signal` for `activeTab`
+
+- **WHEN** a form component is emitted WITH tabs (`useFormTabs` true)
+- **THEN** the `@angular/core` import contains `linkedSignal`, `computed`, and `signal` (the latter for `activeTab = signal<string>(...)`) and does NOT contain `effect`
 
 #### Scenario: A date field is seeded directly
 
