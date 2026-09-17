@@ -174,13 +174,43 @@ No before/after narrative and no "previously this was…" in any of these edits.
       `production_planning_production_order_header.start_date` / `end_date` or any
       `production_planning_production_order_position` column. Rewrite its 22 `USING` clauses to
       `("<col>" AT TIME ZONE 'UTC')::date` (design.md D2) and verify `pnpm db:check` exits 0.
-- [ ] 5c.5 Apply the reclassification to the shared dev database: revert the four columns
+- [x] 5c.5 Apply the reclassification to the shared dev database: revert the four columns
       (`production_planning_production_order_header.start_date` / `end_date`,
       `production_planning_production_order_position.start_date` / `end_date`) from `date` back to a
       timezone-bearing `timestamp`, and reconcile the migration-history table so it no longer records
-      the deleted `20260916212829_date-columns-to-real-date` folder. NOT DONE in this session: a
-      permission prompt blocked the fix. The shared dev database still has these four columns as
-      `date` and still records the deleted migration folder's name.
+      the deleted `20260916212829_date-columns-to-real-date` folder. Verified: the four columns report
+      `timestamp with time zone` and the two `estimated_` columns report `date`; the history table
+      records `20260916230702_date-columns-to-real-date`; `db:migrate` reports the database is up to
+      date and `db:check` reports no drift.
+
+## 5d. Regression test for acceptance criterion 5
+
+- [x] 5d.1 Add `backend/test/acceptance/biller/biller-device-date-columns.e2e-spec.ts`, the only
+      automated guard for acceptance criterion 5. Every unit fixture under `billing-run` hands the
+      calculators a bare day it wrote itself (`deliveredAt: '2020-03-01'` in
+      `biller-build-pay-per-use-fee-concept.function.spec.ts`), so the suite passed while production
+      was broken and would pass again if the column regressed; only a read through the real database
+      distinguishes the two. The spec writes a device through `BillerCreateDeviceHandler`, reads it
+      back through `BillerFindDeviceByIdHandler`, and asserts `deliveredAt`/`deregisteredAt` match
+      `/^\d{4}-\d{2}-\d{2}$/` and equal what was written, that `createdAt` — a `timestamptz` in the
+      same row, read through the same pipeline — does NOT, and that the value read back goes into
+      `billerCountWholeMonths` (the caller whose `parseDate` threw
+      `is not a calendar date in YYYY-MM-DD format`) without throwing. Verify:
+      `pnpm --filter aurora-back test:e2e --testPathPatterns biller-device-date-columns` reports
+      `Tests: 2 passed, 2 total`.
+- [x] 5d.2 Prove the test discriminates, and record what it actually pins. Pointing its first
+      assertion at `createdAt` (a real `timestamptz` column read through the same handler) fails with
+      `Expected pattern: /^\d{4}-\d{2}-\d{2}$/ / Received string: "2026-09-17 07:22:59.777+00"` —
+      the shape of the production defect. What the spec pins is the COLUMN type, not the drizzle
+      declaration: with the column already `date`, flipping only `deliveredAt`/`deregisteredAt` in
+      `biller-drizzle-device.schema.ts` back to `timestamp(..., { mode: 'string', withTimezone: true })`
+      leaves the suite green (measured: `Tests: 2 passed, 2 total`), because `PgDateString` and
+      `PgTimestampString` both map to and from the driver by identity and
+      `drizzle-orm/node-postgres/session.js` parses DATE, TIMESTAMP and TIMESTAMPTZ with `noop`. The
+      declaration reaches the assertion only through the migration it generates, which is the link
+      that broke production. Corroborated read-only against the live column:
+      `SELECT delivered_at::text, (delivered_at::timestamptz)::text` returns `2016-05-05` and
+      `2016-05-05 00:00:00+00`.
 
 ## 6. Spec conformity (FRESH context, read-only verifier — NOT the implementer)
 
