@@ -2,13 +2,16 @@
 name: catalyst-backlog
 description: >
   Creates and manages Backlog.md tasks for Aurora Catalyst's headless dispatch workflow: the
-  label taxonomy (`tier:`/`lane:`/`path:`/`bc:`), the milestone and its three gates, the
-  field mapping from a triage decision to `backlog` CLI flags, the PRD planning loop, subtask
-  rules, and how to release a `Blocked`
+  label taxonomy (`tier:`/`lane:`/`path:`/`mode:`/`bc:`), the milestone and its three gates, the
+  field mapping from a triage decision to `backlog` CLI flags, the dependency-detection step at
+  creation, the supervised-mode floor, the PRD planning loop, subtask
+  rules, the dependency view (`pnpm backlog:graph`) and its graph-holder task, and how to release a
+  `Blocked`
   task. Trigger: creating a task for a Medium/Complex request, queueing or releasing a task,
   planning a PRD, writing the «Registro de ejecución» block when a task moves to `Done`, or ANY
   mention of backlog, Queued, Blocked, dispatcher, encolar, PRD, subtarea,
-  milestone, `tier:` or `lane:` — even if the user only says "encola esto" or "por qué está bloqueada T-12".
+  milestone, `--depends-on`, grafo, `board:graph`, supervisada, headless, `tier:`, `lane:` or `mode:`
+  — even if the user only says "encola esto" or "por qué está bloqueada T-12".
   The bare words "task"/"tarea" are deliberately NOT triggers: they appear in almost every prompt in
   this repo, so a trigger on them fires always and therefore says nothing.
   Does NOT cover the dispatched worker's own system prompts (see
@@ -34,8 +37,14 @@ metadata:
     - subtarea
     - PRD
     - milestone
+    - depends-on
+    - grafo
+    - 'board:graph'
+    - supervisada
+    - headless
     - 'tier:'
     - 'lane:'
+    - 'mode:'
     - Registro de ejecución
 ---
 
@@ -72,14 +81,14 @@ defines fills that gap.
 | The WHY: problem, trigger, user value; **and** the `Test command:` / `Files to touch:` lines | `description` | `-d`/`--desc` | See the Note below |
 | feature / bug / chore / docs / spike / enhancement | `type` | `--type` | |
 | Urgency | `priority` | `--priority High\|Medium\|Low` | |
-| `tier:`/`lane:`/`path:`/`bc:` | `labels` | `-l tier:...,lane:...,path:...,bc:...` | Comma-separated or repeatable `-l` |
+| `tier:`/`lane:`/`path:`/`mode:`/`bc:` | `labels` | `-l tier:...,lane:...,path:...,mode:...,bc:...` | Comma-separated or repeatable `-l` |
 | The effort this task belongs to — the norm, settled by the gates in section 2.2 | `milestone` | `-m <milestone-id>` | Pass the ID `backlog milestone list` prints (`m-3`), never a retyped title — the field does not validate. See section 2 |
 | Design docs, API specs, manuals | `documentation` | `--doc <path-or-url>` (repeatable) | |
 | GitHub issues/PRs/tickets/URLs | `references` | `--ref <path-or-url>` (repeatable) | |
 | What will be true when done | `acceptanceCriteria` | `--ac <text>` (repeatable) | One atomic, testable item per criterion |
 | Task-specific completion hygiene, beyond the project defaults | `definitionOfDone` (task-specific only) | `--dod <text>` (repeatable) | Do not copy project defaults here — see DoD defaults below |
 | Subtask's parent | — | `-p`/`--parent <taskId>` | Not a milestone id |
-| Ordering between decomposed pieces | `dependencies` | `--depends-on <taskIds>` (`task edit`) | |
+| Ordering between decomposed pieces | `dependencies` | `--depends-on <taskIds>` (`task edit`) | Run the dependency-detection step (section 4.1) before writing this flag — it proposes the candidates and their evidence |
 | Implementation plan | `plan` | `--plan <text>` | **Only** for already-started work created directly in an active status (e.g. `In Progress`) — never at `To Do` creation, and never used by this skill's own creation flow |
 | Progress notes during execution | `notes` | `--notes` (append with `--append-notes`) | Written while working the task, never at creation. A DISPATCHED worker writes them through the dispatcher's wrapper (`scripts/backlog/worker-edit.ts`), its only board command; the orchestrator in an interactive session uses `backlog task edit` directly |
 | PR-style completion summary | `finalSummary` | `--final-summary` (`task edit`) | Written at `Done`, not at creation |
@@ -164,11 +173,22 @@ command in, and a rewritten `test` script is code the dispatcher executes moment
 dependency change in an interactive session, where a person reads the install and its diff; queue
 the work that USES it afterwards.
 
+**The lists themselves are read in code, not copied here (design.md decision 4d).** The one source
+of truth for which files are refused, and by which mechanism, is `scripts/backlog/guards.ts`'s
+constants — `SUPERVISED_ONLY_PATHS`, `SLOT_EXECUTED_PATHS`, `SLOT_EXECUTED_BASENAMES`,
+`CLAUDE_DIR_SEGMENTS`, `HUMAN_REVIEW_PATHS`, `SECURITY_PATH_PATTERNS`, `LOCAL_FORBIDDEN_PATHS` — and
+`close.ts`'s `MIRROR_OUTPUT_PREFIXES` for the mirror output. Read the constant itself before
+declaring `Files to touch:` against one of these categories, rather than trusting a paraphrase here:
+a copy would go stale the next time a list changes, and it is exactly the AI creating a task that a
+stale copy would mislead.
+
 **Two path lists, split by one criterion (T-31): does the file execute inside the slot during the
 attempt or the close?**
 
-- **HARD** (`SLOT_EXECUTED_PATHS`) — the harness's own settings and local overlay, its hook and
-  script directories, the version-control hooks the close's own commit runs, the package
+- **HARD** (`SLOT_EXECUTED_PATHS`, plus `SLOT_EXECUTED_BASENAMES` for the one entry matched by
+  basename instead of by path — the instruction file every later reader treats as law, which lives
+  at the root of every scope) — the harness's own settings and local overlay, its hook and script
+  directories, the version-control hooks the close's own commit runs, the package
   manifest/lockfile/dependency tree the close runs Prettier, the barrels lint and the test command
   with, the board directory the attempt is judged against, and the two script directories the close
   SPAWNS from inside the slot: `scripts/packager/` (the mirror regeneration runs it, and it globs
@@ -176,74 +196,76 @@ attempt or the close?**
   barrels lint runs `tsx scripts/harness-rules/lint-barrels.ts`). **Declaring one of these in `Files
   to touch:` blocks the task in the QUEUE** (guard 1c, `slot-executed-path`) — a real session before
   a slot is ever spent, not a discovery at close. Declaring a DIRECTORY whose subtree contains one
-  blocks it just the same, with or without a trailing slash (`- .claude/` and `- .claude` both).
-  Refused at close on both lanes regardless of declaration.
-- **HARD, by BASENAME** (`SLOT_EXECUTED_BASENAMES`) — `CLAUDE.md`, at any depth and in any casing.
-  Same treatment as the paths above: guard 1c blocks a task that declares it, and the close refuses
-  it on both lanes. A task that needs to touch any `CLAUDE.md` belongs in an interactive session.
-  Two measured reasons: `lane:local`'s close runs an AI reviewer over the attempt's own diff from
-  inside the slot, and it reads the instruction file it finds there (the executor writing its own
-  examiner's brief); and on EITHER lane a failed attempt's whole slot tree is pushed to `task/<id>`
-  and restored by the retry, so what one attempt writes there is what the next attempt's executor
-  boots reading — and a failed close opens no pull request, so no PR mark would be applied.
-- **HARD, by POLICY** (`SUPERVISED_ONLY_PATHS`) — `packages/core-back/` and `packages/core-front/`.
-  Guard 1e blocks a task that declares one, and the close refuses them on both lanes. The cause is
-  unlike every other entry here: nothing in the slot executes these files, and the harness does not
-  deny the write — the DECISION is architectural. They are the framework both applications compile
-  against, so widening a decorator or a port there changes every consumer at once, and no test
-  inside the changed package can show that. By the time such a change is a marked pull request its
-  shape is already settled and the reviewer can only accept it or discard a whole attempt, which is
-  why the SOFT list below is the wrong instrument even though it looks close. Measured on T-94
-  (2026-09-16): the framework change was written, the consumer could not compile it, and a whole
-  frontier slot ended in `needs-guidance`. **Do not split a task to smuggle the framework half
-  past this** — the point is that a person decides the shape, not that the change be made in
-  smaller pieces. Queue what is genuinely application-side, and take the framework part to an
-  interactive session.
-- **SOFT** (`HUMAN_REVIEW_PATHS`) — the dispatcher's own sources (`scripts/backlog/`) and the
-  generator package (`packages/cli/`). Admitted, not blocked: the task dispatches normally, and the
-  close marks its pull request `harness-review` for a person to read before merging. When the close
-  FAILS instead, there is no pull request to mark, so the `Blocked` comment names those files — on
-  every failure shape, including the session-level ones (`needs-guidance`, a timeout, an exhausted
-  budget, a crash) and a `board-check` failure, none of which reach the close's scope check at all.
-  On a failure with no scope check behind it the comment carries TWO lists, because the leftover tree
-  is classified exactly as the scope check would classify it: the soft-list paths (read them) and any
-  HARD-list or mirror-output path the attempt left behind (remove them — the retry restores that tree
-  into the slot). On
-  `lane:local` a soft path still has to be DECLARED in `Files to touch:` to pass — the
-  undeclared-file check is unchanged — and `scripts/backlog/` stays refused on that lane regardless,
-  because the wider `scripts/` local-lane extra still catches it.
+  blocks it just the same, with or without a trailing slash. Refused at close on both lanes
+  regardless of declaration. The basename entry blocks the same way (guard 1c) for two measured
+  reasons: `lane:local`'s close runs an AI reviewer over the attempt's own diff from inside the slot,
+  and it reads the instruction file it finds there (the executor writing its own examiner's brief);
+  and on EITHER lane a failed attempt's whole slot tree is pushed to `task/<id>` and restored by the
+  retry, so what one attempt writes there is what the next attempt's executor boots reading — and a
+  failed close opens no pull request, so no PR mark would be applied.
+- **HARD, by POLICY** (`SUPERVISED_ONLY_PATHS`) — guard 1e blocks a task that declares one, and the
+  close refuses them on both lanes. The cause is unlike every other entry here: nothing in the slot
+  executes these files, and the harness does not deny the write — the DECISION is architectural. The
+  list holds the framework both applications compile against (widening a decorator or a port there
+  changes every consumer at once, and no test inside the changed package can show that — measured on
+  T-94, 2026-09-16: the framework change was written, the consumer could not compile it, and a whole
+  frontier slot ended in `needs-guidance`) and the dispatcher's own sources (a change there alters
+  the machinery every LATER task is judged by, and it ships to every scaffolded application, where no
+  solution task has any business touching it — a scaffolded application has no generator package of
+  its own to reach instead). By the time such a change is a marked pull request its shape is already
+  settled, which is why the SOFT list below is the wrong instrument even though it looks close.
+  **Do not split a task to smuggle a refused change past this** — the point is that a person decides
+  the shape, not that the change be made in smaller pieces. Queue what is genuinely application-side,
+  and take the rest to an interactive session.
+- **SOFT** (`HUMAN_REVIEW_PATHS`) — the generator package. Admitted, not blocked: the task
+  dispatches normally, and the close marks its pull request `harness-review` for a person to read
+  before merging. When the close FAILS instead, there is no pull request to mark, so the `Blocked`
+  comment names those files — on every failure shape, including the session-level ones
+  (`needs-guidance`, a timeout, an exhausted budget, a crash) and a `board-check` failure, none of
+  which reach the close's scope check at all. On a failure with no scope check behind it the comment
+  carries TWO lists, because the leftover tree is classified exactly as the scope check would
+  classify it: the soft-list paths (read them) and any HARD-list, by-policy or mirror-output path the
+  attempt left behind (remove them — the retry restores that tree into the slot). On `lane:local` a
+  soft path still has to be DECLARED in `Files to touch:` to pass — the undeclared-file check is
+  unchanged.
 
   **Soft does not mean inert**, and when writing a task it is worth knowing why: admitting the diff
   is what lets the close run the task's own declared `Test command:` inside the slot, so a soft-list
-  edit under `scripts/backlog/` can change what that run does; and a failed attempt's soft-list edit
-  survives into the retry through the same WIP push described above. What makes these two soft is
-  narrower — no process reads them as INSTRUCTIONS, and the dispatcher itself runs from the main
-  checkout, never the slot.
+  edit can change what that run does — the allowlist admits the generator package's own test script,
+  which spawns the slot's own copy of that suite; and a failed attempt's soft-list edit survives into
+  the retry through the same WIP push described above. What makes this soft is narrower — nothing
+  reads it as INSTRUCTIONS, and the dispatcher itself runs from the main checkout, never the slot.
 
-The mirror output `packages/cli/src/templates/` stays refused on both lanes either way — it is the
-close's own regenerated output, never a worker's writing surface.
+The mirror output stays refused on both lanes either way (checked first, ahead of either list above)
+— it is the close's own regenerated output, never a worker's writing surface.
 
 ## 2. Task taxonomy
 
 ### 2.1 Labels
 
-Every task carries all four labels, no exceptions:
+Every task carries all five labels, no exceptions:
 
 | Label | Legal values | Notes |
 | --- | --- | --- |
 | `tier:` | `minor` \| `medium` \| `complex` | Task-Weight Triage's tier |
 | `lane:` | `local` \| `frontier` | **`tier:complex` always implies `lane:frontier`**, regardless of where the task is later queued — the local lane accepts `tier:minor` only (Phase 0 measured one Minor task, not a Medium; see design.md decision (n)) |
 | `path:` | `direct` \| `sdd` | Resolves the frontier lane's orchestrator model: `direct` → Sonnet, `sdd` → Opus |
+| `mode:` | `headless` \| `supervised` | Whether the task may run with no person present. Declared, never inferred: a task with no `mode` has an incomplete triage, and guard 1 blocks it "sin triage" the same as a missing `tier`/`lane`/`path` — it does not default to either value. See section 2.3 for what forces `supervised` and what only raises it as a signal |
 | `bc:` | free text | The bounded context this task's work lives in; not enumerated — there is no fixed BC list |
 
 A **Complex task queued on `lane:local` is a dispatcher guard failure** (`Blocked`, not a silent
 downgrade) — never label a Complex task `lane:local` to "make it fit."
 
+`mode:headless` is a PERMISSION (the task may run without a person; a person can still work it in a
+session — no guard looks at a task that never enters `Queued`). `mode:supervised` is a PROHIBITION:
+guard 0 moves a `Queued` task carrying it straight to `Blocked`, before any other guard even runs,
+with a comment naming the exact exit — see section 10.
+
 ### 2.2 Milestone
 
 **A milestone is the norm on a task — proposed every time, never forced.** It is what makes the
 board filterable: without it, two dozen tasks are one undifferentiated list and nobody can tell
-which effort a task serves. Unlike the four labels above, it is not an invariant: a task that
+which effort a task serves. Unlike the five labels above, it is not an invariant: a task that
 genuinely belongs to no effort ships with the field EMPTY, and that is an honest record.
 
 `milestone` and `bc:` answer different questions, which is why both exist:
@@ -343,6 +365,39 @@ with no person to ask ends the run with `status: needs-guidance` carrying the qu
 every other gate that needs a human. Never invent a milestone, and never ship the task with an empty
 one to move on — "no milestone" is the developer's answer, not a default the orchestrator may take.
 
+### 2.3 The supervised-mode floor
+
+Choosing `mode:` is part of decomposing the work between the developer and the orchestrator, not
+something this skill derives on its own — that derivation is a separate, later effort (the
+supervisor PRD's Phase 0, which aggregates the «Registro de ejecución» blocks of section 12). What
+this skill does set is a FLOOR under it.
+
+**The floor.** At creation, check the task's declared `Files to touch:` against every path the
+dispatcher refuses on both lanes — `SUPERVISED_ONLY_PATHS`, `SLOT_EXECUTED_PATHS`,
+`SLOT_EXECUTED_BASENAMES`, any path with a `.claude` segment (`CLAUDE_DIR_SEGMENTS`), and the
+packager's mirror output (see section 1's path lists — read the constants, do not keep a second
+copy of their contents). A match forces `mode:supervised`, and the orchestrator states so to the
+developer in ONE line naming the path as evidence, for example:
+
+> T-nn va supervisada: toca `packages/core-back/`.
+
+`mode:headless` on such a task is not a preference to weigh — it is a contradiction the queue would
+only report later as `Blocked`, after the label was already wrong.
+
+**Above the floor, the orchestrator raises signals; it never applies them.** The developer decides
+the value together with the orchestrator while decomposing the work. Signals worth raising:
+
+- a criterion that needs a human eye (a visual review);
+- a decision reserved to a person;
+- a read or migration of the shared database;
+- a foreseen new architectural artifact;
+- a large `.origin` reconciliation after a regen;
+- a cause that may differ from the one the task describes.
+
+**What does NOT rule out headless on its own:** the generator package (soft-listed, not
+supervised-only), a security path on `lane:frontier` (it goes through `/security-review` instead of
+a person), and `tier:complex` (it forces `lane:frontier`, not a person).
+
 ## 3. The task rule
 
 - **Minor**: execute now, no task. Create one only if the user explicitly asks to defer it.
@@ -386,6 +441,43 @@ three fails, it goes to the task's notes, and it becomes a task only with an inc
 A subtask (SDD decomposition, or a PRD piece) follows the same rule as its own path once
 created.
 
+### 4.1 Dependency detection at creation
+
+Before writing `--depends-on`, compare the new task's `Files to touch:` with every OPEN task's own
+(`To Do`, `Queued`, `In Progress`, `Blocked`) at three levels — the same file; a declared directory
+that contains a declared file; and an overlap of EFFECT, where one task changes what another task's
+output is derived from (a generator template change against a task that regenerates its output). It
+is a judgement step, not a guard: a directory as wide as a whole application tree overlaps with
+almost every task, so a mechanical refusal would block work that is genuinely parallel. Propose
+`--depends-on` for each overlap found, with one line of evidence per link — the shared file, or the
+directory-and-file pair.
+
+**Direction follows what can still be edited.** A task in `Queued` or `In Progress` has its
+dependencies frozen (section 11), so the dependency goes on the NEW task, never on the frozen one.
+When the order has to be the other way — the frozen task should run after the new one — record the
+need as a `--comment` on the frozen task instead of trying to edit its dependencies.
+
+**Listing command.** Reads only, no board write; run it against the MAIN checkout regardless of
+where the session is working. It survives file names with spaces and accents (the board's task
+files have them) because the file name is never re-split:
+
+```bash
+for f in .backlog/tasks/*.md; do
+  status=$(sed -n 's/^status: //p' "$f")
+  case "$status" in
+    "To Do"|Queued|"In Progress"|Blocked) ;;
+    *) continue ;;
+  esac
+  id=$(sed -n 's/^id: //p' "$f")
+  echo "== $id [$status] =="
+  awk '/^Files to touch:/{flag=1; sub(/^Files to touch:[ ]*/, ""); if (length($0)) print; next}
+       /^<!-- SECTION:DESCRIPTION:END -->/{flag=0} flag' "$f"
+done
+```
+
+`--depends-on` REPLACES the whole list on the target task, so repeat any dependency already there
+when adding a new one.
+
 ## 5. The PRD planning loop
 
 A request larger than one change becomes a PRD, not a single task:
@@ -393,11 +485,13 @@ A request larger than one change becomes a PRD, not a single task:
 1. Create a backlog document (`backlog doc create`) and a milestone (`backlog milestone add`) with
    the user.
 2. Decompose the PRD into pieces. For EACH piece, dry-run the head: Intent Gate, Task-Weight
-   Triage, feature/bug, direct/SDD, lane, files, AC, DoD, allowed new artifacts.
+   Triage, feature/bug, direct/SDD, lane, mode (section 2.3's floor and signals), files, AC, DoD,
+   allowed new artifacts.
 3. Create every piece as a `To Do` task linked to that milestone by ID (`-m m-4`) — **including
    Minor pieces**, not just Medium/Complex ones. A PRD is the clearest case of gate 2 in section
    2.2, not an exception to it: the PRD is simply the case where the answer is already obvious.
-4. Wire cross-piece ordering with `--depends-on` before either task is queued.
+4. Wire cross-piece ordering with `--depends-on`, before either task is queued, using the
+   dependency-detection step of section 4.1 to find the overlaps between the pieces themselves.
 5. The human reviews the full decomposition before any piece is queued.
 
 Triage at this stage is an estimate. A dispatched worker that finds a piece's tier wrong moves it
@@ -477,7 +571,7 @@ substitute the real one your launch granted, never the bare relative path:
 <mainCheckoutPath>/scripts/backlog/worker-edit.ts T-10 --subtask \
   --title "IPC bridge" \
   --desc-file .claude/worktrees/dispatch-b/subtask-desc.txt \
-  --labels tier:medium,lane:frontier,path:direct,bc:desktop \
+  --labels tier:medium,lane:frontier,path:direct,mode:headless,bc:desktop \
   --ac "Renderer can invoke a main-process handler and receive its result" \
   --priority Medium --type feature --depends-on T-9
 ```
@@ -495,14 +589,18 @@ mutually exclusive.
 `<parentId>` is always the worker's own dispatched task — the wrapper refuses a `--parent` flag in
 the argv for the same reason it refuses `-s`/`--status`: the parent is what `BACKLOG_TASK_ID`
 already names, not something the argv gets to reassert. `--title` and `--labels` are mandatory, plus
-exactly one of `--desc`/`--desc-file`; `--labels` must carry exactly one `tier:`/`lane:`/`path:`/`bc:`
-with legal values (`tier:complex` still forces `lane:frontier`, and **`lane:local` forces
-`tier:minor`** — T-6 measured this the other way open: only the complex case was refused, so a
-`tier:medium` subtask reached `lane:local`, guard 1 let it through, and `resolveLane` only threw
-later, after a slot was already taken), and the description must carry a `Test command:` line the
-same allowlist (`resolveTestCommand`) accepts — plus a `Files to touch:` line when the subtask is
-`lane:local`. A subtask that fails any of that is refused before `backlog task create` ever runs,
-exit code 2, same as every other refusal this wrapper reports.
+exactly one of `--desc`/`--desc-file`; `--labels` must carry exactly one each of
+`tier:`/`lane:`/`path:`/`mode:`/`bc:` with legal values (`tier:complex` still forces `lane:frontier`,
+and **`lane:local` forces `tier:minor`** — T-6 measured this the other way open: only the complex
+case was refused, so a `tier:medium` subtask reached `lane:local`, guard 1 let it through, and
+`resolveLane` only threw later, after a slot was already taken). `mode:` joins the other three's
+exactly-one check for the same reason: a headless split that mints a subtask with no `mode`, or two,
+would otherwise reach the board and let guard 1 block it as an incomplete triage later, after the
+split already happened — the wrapper refuses it before `backlog task create` ever runs instead. The
+description must also carry a `Test command:` line the same allowlist (`resolveTestCommand`)
+accepts — plus a `Files to touch:` line when the subtask is `lane:local`. A subtask that fails any of
+that is refused before `backlog task create` ever runs, exit code 2, same as every other refusal
+this wrapper reports.
 
 If the task's `References:` or description names an EXISTING OpenSpec change under
 `openspec/changes/<name>` — the usual case for a subtask of a split Complex task — `path:sdd` on
@@ -557,10 +655,16 @@ genuinely task-specific completion hygiene beyond the project defaults; use
    `slot-executed-path` block (guard 1c, T-31 — see section 1's hard/soft split) also asks for one
    concrete action: take the named HARD-list file out of `Files to touch:` and do that part of the
    work in an interactive session, where a person reads the diff — it can never be dispatched, on
-   either lane — then re-queue what remains. When the comment also lists **rutas de la lista blanda
+   either lane — then re-queue what remains. A `supervised-mode` block (guard 0) has exactly two
+   exits, named in its own comment: work the task in a session (move it to `To Do`), or, if the label
+   was wrong, edit BOTH labels in the SAME command — `backlog task edit <id> --remove-label
+   mode:supervised --add-label mode:headless` — then re-queue; `--add-label` alone APPENDS rather
+   than replacing, which would leave both `mode:` labels on the task. There is nothing to fix in the
+   work itself.
+   When the comment also lists **rutas de la lista blanda
    tocadas por el intento**, that is not the block's cause: it is the record that the failed attempt
-   changed soft-list files (`scripts/backlog/`, `packages/cli/`) with no pull request to mark, and
-   those changes are sitting on `task/<id>` waiting for the retry to restore them. Read that diff
+   changed a soft-list file (section 1's `HUMAN_REVIEW_PATHS`) with no pull request to mark, and
+   that change is sitting on `task/<id>` waiting for the retry to restore it. Read that diff
    before re-queueing. A second list, **rutas prohibidas que el intento dejó en el slot**, is the
    same record's other half and needs the opposite action: those paths are refused on both lanes, the
    retry would restore them into the slot from `task/<id>`, so remove them from the branch (or drop
@@ -691,6 +795,63 @@ orchestrator's own block, so write it.
 so the reconciler's fallback records it as `headless`. The orchestrator that finishes it MUST write
 its own block, which the sentinel then preserves.
 
+## 13. The dependency view
+
+`pnpm backlog:graph` renders every OPEN task (`To Do`, `Queued`, `In Progress`, `Blocked`) as a flat
+list, not a tree — dependencies form a DAG, and a tree would repeat a task that has two parents. Two
+sections, each task on one self-contained line: `LISTAS — sin dependencias abiertas` (no recorded
+open wait), and `EN ESPERA` (waits for at least one, naming every one it waits for). "Recorded" is
+two things merged, deduplicated: a task's declared `dependencies`, AND its own open subtasks — a
+parent waits for every open subtask exactly like an open dependency, a `Done` subtask is no wait,
+and a subtask never waits for its own parent this way. No link is ever guessed from which files two
+tasks touch. The waiting section is a topological order, so a task never appears before what it
+waits for. It reads the board fresh at call time, in the main checkout, and edits nothing — this is
+the interface an AI consumer reads, never the graph-holder task described below, which can lag it by
+one maintenance pass. `pnpm backlog:graph --write` also refreshes that task immediately, instead of
+waiting for it.
+
+**Check the exit code, not just the text.** The command reports a partial board read on stderr
+BEFORE printing the view — a task waiting on one that could not be read would otherwise render
+under "LISTAS" with no caveat in sight — and ends with a non-zero exit code whenever it has anything
+to report: an unrecognized argument (refused before anything runs), a partial board read, more than
+one `board:graph` holder, or a failed underlying read/write. `0` means "printed / refreshed /
+nothing to do" and nothing else, with or without `--write`. An AI consumer that only reads stdout can
+miss all of this — check the exit code.
+
+**The view shows RECORDED links only.** A task listed under "LISTAS" has no declared open dependency
+and no open subtask — that is not the same as having no conflict with other work in progress. The
+view informs about order; it does not authorize queueing any task. Section 4.1's detection step is
+what the view's accuracy actually depends on.
+
+**The graph-holder task.** One task on the board, found by the label `board:graph` (never by a task
+id — this tooling ships to scaffolded applications, whose boards number tasks differently), carries
+the rendered view as its own description, so the order is visible on the terminal board — which
+shows tasks and nothing else; neither a card nor its detail popup shows a dependency anywhere else.
+Pin it with a low `--ordinal`, label it `mode:supervised`, and give it no `Test command:` — it is
+never queued, worked or closed, and a `Queued` holder carrying `mode:supervised` would be refused by
+guard 0 ALONE: guard evaluation is first-wins, so guard 1's separate "no test command" reason never
+even runs against it. Zero holders on a board is a valid state — the feature is simply off. Two or
+more is an ambiguity, reported by the refresh: the VIEW is written to none of them, but each holder
+that does not already show it gets a plain-text notice instead, naming every id and saying to keep
+the label on only one — removing it from all but one brings the view back on the next refresh.
+
+**The refresh REPLACES THE WHOLE DESCRIPTION, without reading it first.** Whichever text a holder's
+description carries — the view, the ambiguity notice, or anything a person wrote by hand — the next
+refresh overwrites all of it outright, on both `pnpm backlog:graph --write` and the maintenance
+pass. This is accepted behaviour: `board:graph` declares that a task's description is machine-owned
+from now on, so never put the label on a task whose description is worth keeping (see
+`scripts/backlog/README.md`'s "Accepted risks").
+
+**Refresh timing.** The maintenance pass refreshes the holder on every one of its three triggers (a
+status-change callback, the `launchd` timer, and the periodic `gh` poll), as one step between
+recomputing every parent's derived state and committing the board — so a status change shows at
+once, and a task created or a dependency edited within one timer interval shows on the next pass. It
+writes only when the rendered text differs from the holder's current description, so a pass over an
+unchanged board produces no edit and no commit; it is skipped whole over an incomplete board read,
+since a view derived from part of the board would show a waiting task as ready; and a failure in the
+refresh is reported and never stops the rest of the pass — closing merged tasks, recomputing
+parents, and committing the board all proceed regardless.
+
 ## Commands
 
 ```bash
@@ -698,7 +859,7 @@ its own block, which the sentinel then preserves.
 backlog task create "Fix session expiry redirect" \
   --desc $'Users are bounced to /login with no message when the session token expires mid-request.\n\nTest command: pnpm --filter backend test -- session.spec.ts\n\nFiles to touch:\n- backend/src/@app/o-auth/session/application/refresh.handler.ts\n- backend/src/@app/o-auth/session/application/refresh.handler.spec.ts' \
   --type bug --priority High \
-  -l tier:medium,lane:frontier,path:direct,bc:o-auth \
+  -l tier:medium,lane:frontier,path:direct,mode:headless,bc:o-auth \
   --ac "Expired-token requests redirect to /login with a visible message" \
   --ac "A refreshed token never triggers this redirect" \
   --ref "https://github.com/aurora/aurora-catalyst/issues/123"
@@ -720,7 +881,7 @@ backlog milestone add "Desktop application" -d "Electron shell, IPC bridge, UI a
 # Both convention lines are guard-1 blockers: "Test command:" on EITHER lane, and
 # "Files to touch:" additionally on lane:local.
 backlog task create "Electron shell setup" -m m-4 \
-  -l tier:minor,lane:local,path:direct,bc:desktop \
+  -l tier:minor,lane:local,path:direct,mode:headless,bc:desktop \
   --desc $'Bootstrap the Electron main process so the renderer can be loaded.\n\nTest command: pnpm --filter aurora-desktop test\n\nFiles to touch:\n- desktop/src/main.ts\n- desktop/src/window.factory.ts' \
   --ac "App window opens and loads the renderer"
 
@@ -730,7 +891,7 @@ backlog task edit T-12 --depends-on T-11
 # Create a subtask under a decomposed Complex task
 # A subtask inherits the parent's milestone — same id, no question asked
 backlog task create "IPC bridge" -p T-10 -m m-4 \
-  -l tier:medium,lane:frontier,path:direct,bc:desktop \
+  -l tier:medium,lane:frontier,path:direct,mode:headless,bc:desktop \
   --ac "Renderer can invoke a main-process handler and receive its result"
 
 # Gate 3 of section 2.2: no milestone is obvious. List them, PROPOSE, then assign the id the

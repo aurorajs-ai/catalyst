@@ -824,9 +824,10 @@ describe('buildCloseRunners — leftoverFiles', () => {
     });
   }
 
-  // The fixture task is `lane: local`, where `scripts/` is a refused extra: `scripts/backlog/close.ts`
-  // is therefore a forbidden leftover on THIS lane and a soft one on the frontier lane, and the record
-  // says which — it asks the same classifier `checkScope` asks, per lane.
+  // The fixture task is `lane: local`: `scripts/backlog/close.ts` is supervised-only, forbidden on
+  // every lane, and `backend/src/@app/iam/x.ts` is an ordinary file the local lane's own `scripts/`
+  // extra does not reach either way — only `packages/cli/src/index.ts` lands in the soft bucket.
+  // The record asks the same classifier `checkScope` asks, per lane.
   it('classifies the slot diff into the two kinds, reading inside the slot', () => {
     const recorded: RunCall[] = [];
     const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
@@ -851,13 +852,13 @@ describe('buildCloseRunners — leftoverFiles', () => {
 
     const record = runnersReading(
       slotPath,
-      'scripts/backlog/close.ts\0.claude/settings.json\0',
+      'packages/cli/src/generator/emit.ts\0.claude/settings.json\0',
       recorded,
       { lane: LANE.FRONTIER },
     ).leftoverFiles();
 
     assert.deepEqual(record.forbiddenFiles, ['.claude/settings.json']);
-    assert.deepEqual(record.humanReviewFiles, ['scripts/backlog/close.ts']);
+    assert.deepEqual(record.humanReviewFiles, ['packages/cli/src/generator/emit.ts']);
   });
 
   // T-31 round 4: the base ref was asserted nowhere — replacing it with a hardcoded `origin/main`
@@ -1402,7 +1403,7 @@ describe('buildCloseRunners — openPr marks the PR for human review', () => {
   ) {
     const slotPath = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-slot-'));
     const softListFile =
-      options.softListFile === undefined ? 'scripts/backlog/dispatch.ts' : options.softListFile;
+      options.softListFile === undefined ? 'packages/cli/src/generator/emit.ts' : options.softListFile;
     return buildCloseRunners({
       mainCheckoutPath: MAIN_CHECKOUT,
       repoRoot: MAIN_CHECKOUT,
@@ -1607,7 +1608,7 @@ describe('buildCloseRunners — openPr marks the PR for human review', () => {
     assert.deepEqual(bodyCall!.args.slice(0, 3), ['pr', 'edit', 'task/T-1']);
     const body = bodyCall!.args[bodyCall!.args.indexOf('--body') + 1];
     assert.match(body, /## Revisión humana requerida/);
-    assert.match(body, /scripts\/backlog\/dispatch\.ts/);
+    assert.match(body, /packages\/cli\/src\/generator\/emit\.ts/);
 
     assert.ok(
       recorded.some((call) => call.command === 'gh' && call.args.includes('--add-label')),
@@ -1647,7 +1648,7 @@ describe('buildCloseRunners — openPr marks the PR for human review', () => {
     const body = bodyCall!.args[bodyCall!.args.indexOf('--body') + 1];
     assert.ok(body.includes(humanNote), "a reviewer's own note must not be destroyed by the mark");
     assert.match(body, /## Revisión humana requerida/);
-    assert.match(body, /scripts\/backlog\/dispatch\.ts/);
+    assert.match(body, /packages\/cli\/src\/generator\/emit\.ts/);
   });
 
   // Failing to READ the body is not a licence to overwrite it: with no idea what is there, the
@@ -2890,6 +2891,67 @@ describe('realBacklog — the dispatcher-owned write sentinel', () => {
       'no se pudo empujar la rama',
     ]);
     assert.equal(recorded[0].env?.BACKLOG_DISPATCH_ACTIVE, '1');
+  });
+
+  // T-113: the graph-holder refresh's (maintenance.ts step 5b) only writer — same `ownedWrite`
+  // channel and sentinel every other dispatcher-owned write goes through.
+  it('passes BACKLOG_DISPATCH_ACTIVE=1 on setDescription too', () => {
+    const recorded: Array<{ args: string[]; env: NodeJS.ProcessEnv | undefined }> = [];
+    realBacklog(MAIN_CHECKOUT, {
+      run: (args, options) => recorded.push({ args, env: options.env }),
+    }).setDescription('T-112', 'LISTAS — sin dependencias abiertas\n  T-1 [To Do]');
+
+    assert.equal(recorded.length, 1);
+    assert.deepEqual(recorded[0].args, [
+      'task',
+      'edit',
+      'T-112',
+      '--desc',
+      'LISTAS — sin dependencias abiertas\n  T-1 [To Do]',
+    ]);
+    assert.equal(recorded[0].env?.BACKLOG_DISPATCH_ACTIVE, '1');
+  });
+});
+
+// A failed board read must be distinguishable from an empty description — maintenance step 5b and
+// `graph.ts`'s `runGraphCli` both treat a `null` `readDescription` as "genuinely empty, safe to
+// overwrite". `view` is injected the same way `run` already is, so the real failure mode (the CLI
+// call throwing) is reachable from a test without a live `backlog` binary.
+describe('realBacklog — readDescription tells a failed read apart from an empty one', () => {
+  it('throws when the underlying task view fails, instead of swallowing it into null', () => {
+    const backlog = realBacklog(MAIN_CHECKOUT, {
+      view: () => {
+        throw new Error('simulated backlog task view failure');
+      },
+    });
+
+    assert.throws(() => backlog.readDescription('T-112'), /simulated backlog task view failure/);
+  });
+
+  it('returns null for a genuinely empty description, once the view succeeds', () => {
+    const backlog = realBacklog(MAIN_CHECKOUT, {
+      view: () => 'Task T-112 - Holder\n\nStatus: To Do\n',
+    });
+
+    assert.equal(backlog.readDescription('T-112'), null);
+  });
+
+  it('returns the description text when the view succeeds with one', () => {
+    const backlog = realBacklog(MAIN_CHECKOUT, {
+      view: () =>
+        [
+          'Task T-112 - Holder',
+          '==================================================',
+          '',
+          'Status: ○ To Do',
+          '',
+          'Description:',
+          '--------------------------------------------------',
+          'LISTAS — sin dependencias abiertas',
+        ].join('\n'),
+    });
+
+    assert.match(backlog.readDescription('T-112') ?? '', /LISTAS/);
   });
 });
 
