@@ -50,7 +50,7 @@ natural red-first anchor: inverting its assertions fails before the templates ch
 
 ### D1 — The live components are aligned BY HAND, not by regenerating their modules
 
-**Chosen:** hand-edit the 17 call sites and 9 import sites across the 9 affected form components.
+**Chosen:** hand-edit the 18 call sites and 9 import sites across the 9 affected form components.
 
 **Why.** The intended edit is mechanical and identical everywhere: unwrap one call
 (`toWireDate(init?.x)` → `init?.x ?? null`) and drop one import specifier. A regeneration in this
@@ -71,24 +71,32 @@ carrying the `@aurora-catalyst-generated` header is hand-editable and that `.ori
 the next regen (case 1 of its matrix). This change is not the "shadow module" the rule forbids —
 the template is corrected in the same change, so hand edit and next regen converge.
 
-### D2 — The hand edit is closed by a regeneration check, not trusted
+### D2 — The hand edit is closed by a check that includes the consumer's Prettier
 
-D1 is only safe if the hand-written result is byte-identical to what the new template emits. That is
-verified, not assumed, on one concrete module: **`business-partner-portal/supplier-document`**. It is
-the right probe because it is the only affected module carrying BOTH a `date` and a `dateTime`
-property, so a single regeneration exercises both branches of the changed dispatch.
+D1 is only safe if the hand-written result is byte-identical to what the generator WRITES — and the
+generator does not write the raw render. `packages/cli/src/generator/engine/file-writer.ts` formats
+every rendered file with the consumer project's Prettier before writing and hashing it. A check that
+stops at the rendered string therefore compares against something that never reaches disk: an import
+block wider than `printWidth` (100, `frontend/.prettierrc`) can match the render and still differ
+from the emitted file, which is enough to make the next `catalyst generate` produce an `.origin`.
 
-The check regenerates that one module with `--force` after the hand edit. Because the file was
-edited, the generator writes its proposal beside it as an `.origin` pair instead of overwriting —
-that `.origin` IS the throwaway copy. The `pickModel` block of the `.origin` must be identical to
-the hand-edited file's. The `.origin` is then rejected and the bounded-context-scope files the regen
-rewrote without asking are restored, leaving the tree exactly as the hand edit left it.
+Two routes close the gap; either is sufficient.
 
-**Alternative considered:** render the template directly in a Node script, as the CLI tests do
-(`render(TEMPLATE_FORM, …)`), and diff the rendered string. Cheaper and with no working-tree side
-effects, but it exercises the template rather than the generator — it would not catch a discrepancy
-introduced between the template and the emission pipeline. Keep it as the fallback if the CLI binary
-cannot be built in the worktree.
+1. **A real regeneration** of one concrete module: **`business-partner-portal/supplier-document`**.
+   It is the right probe because it is the only affected module carrying BOTH a `date` and a
+   `dateTime` property, so a single regeneration exercises both branches of the changed dispatch.
+   Regenerate with `--force` after the hand edit; because the file was edited, the generator writes
+   its proposal beside it as an `.origin` pair instead of overwriting, and that `.origin` IS the
+   comparison copy. The `.origin` is then rejected and the bounded-context-scope files the regen
+   rewrote without asking are restored, leaving the tree exactly as the hand edit left it.
+2. **Render plus format**: render the template as the CLI tests do (`render(TEMPLATE_FORM, …)`) and
+   run the consumer's Prettier over the rendered string before diffing. Cheaper and with no
+   working-tree side effects, but it exercises the template and the formatter rather than the whole
+   emission pipeline — it would not catch a discrepancy introduced between the template and the
+   emission pipeline.
+
+The standing guard for the formatting half is `pnpm exec prettier --check`, run from `frontend/`
+over the hand-edited components: a component that fails it cannot match generator output.
 
 ### D3 — The `DATE` branch is deleted, not rewritten
 
