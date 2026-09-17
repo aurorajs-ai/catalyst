@@ -4,7 +4,7 @@ title: 'Generar type: date como columna date real de Postgres'
 status: In Progress
 assignee: []
 created_date: '2026-09-16 06:44'
-updated_date: '2026-09-16 06:44'
+updated_date: '2026-09-17 06:40'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -46,13 +46,14 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El mapeo de `date` en config.ts emite date(col, { mode: 'string' }) y ya no timestamp con zona horaria
-- [ ] #2 Los dos tests del CLI que afirmaban el mapeo antiguo afirman el nuevo y pasan
-- [ ] #3 Los 11 módulos afectados están regenerados y sus 26 columnas declaran el tipo date
-- [ ] #4 La migración existe y su cast es (col AT TIME ZONE 'UTC')::date en las 26 columnas, no el cast implícito de drizzle-kit
-- [ ] #5 El calculador del biller recibe YYYY-MM-DD en deregisteredAt y la ejecución de facturación llega al final sin lanzar
-- [ ] #6 Los cuatro puntos de documentación que describían el estado antiguo describen el estado nuevo: config.ts, to-wire-date.ts, format-iso-date.ts y la skill catalyst-schema
-- [ ] #7 Los normalizadores del frontend siguen en su sitio y sin cambios
+- [x] #1 El mapeo de `date` en config.ts emite date(col, { mode: 'string' }) y ya no timestamp con zona horaria
+- [x] #2 Los dos tests del CLI que afirmaban el mapeo antiguo afirman el nuevo y pasan
+- [x] #3 Los módulos afectados están regenerados y sus 22 columnas declaran el tipo date; los cuatro campos start/end de production-planning quedan reclasificados como dateTime
+- [x] #4 La migración existe y su cast es (col AT TIME ZONE 'UTC')::date en las 22 columnas, no el cast implícito de drizzle-kit
+- [x] #5 El calculador del biller recibe YYYY-MM-DD en deregisteredAt y la ejecución de facturación llega al final sin lanzar
+- [x] #6 Los cuatro puntos de documentación que describían el estado antiguo describen el estado nuevo: config.ts, to-wire-date.ts, format-iso-date.ts y la skill catalyst-schema
+- [x] #7 Los normalizadores del frontend siguen en su sitio y sin cambios
+- [x] #8 DateTypeHandler valida un día de calendario real y ya no reescribe el valor: 2026-02-30 se rechaza en lugar de convertirse en 2026-03-02
 <!-- AC:END -->
 
 ## Definition of Done
