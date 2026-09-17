@@ -13,6 +13,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { ambiguousHolderNotice, renderHolderDescription } from './graph.js';
 import {
   buildBoardCommitMessage,
   MAX_RECOVERY_ATTEMPTS,
@@ -93,6 +94,10 @@ interface FakeCollaborators {
   appendedNotes: () => Array<{ id: string; notes: string }>;
   /** T-68: the CURRENT notes text for one task, after every write this pass made. */
   notesFor: (taskId: string) => string | null;
+  /** T-113: the CURRENT description text for one task, after every write this pass made. */
+  descriptionFor: (taskId: string) => string | null;
+  /** T-113: every `setDescription` call this pass made, in call order. */
+  descriptionEdits: () => Array<{ id: string; description: string }>;
   boardCommits: () => string[];
   detachedSlots: () => string[];
   notifications: () => Array<{ title: string; body: string }>;
@@ -142,12 +147,20 @@ function makeCollaborators(input: {
   appendNotesShouldThrow?: (taskId: string) => boolean;
   /** T-68: `comment` throws for a task id this returns `true` for — simulates a SECOND board write failure, on top of `appendNotesShouldThrow`. */
   commentShouldThrow?: (taskId: string) => boolean;
+  /** T-113: a task's description BEFORE this pass runs — step 5b's `readDescription` reads these first. */
+  descriptionsBefore?: Record<string, string>;
+  /** T-113: `setDescription` throws for a task id this returns `true` for — simulates a board write failure. */
+  setDescriptionShouldThrow?: (taskId: string) => boolean;
+  /** T-113: `readDescription` throws for a task id this returns `true` for — simulates a board read failure. */
+  readDescriptionShouldThrow?: (taskId: string) => boolean;
 }): FakeCollaborators {
   const calls: string[] = [];
   let slots: SlotInfo[] = input.slots;
   const closeAttemptEnqueued = new Set<string>(input.closeAttemptAlreadyEnqueued ?? []);
   const notes: Record<string, string> = { ...(input.notesBefore ?? {}) };
   const appendedNotes: Array<{ id: string; notes: string }> = [];
+  const descriptions: Record<string, string> = { ...(input.descriptionsBefore ?? {}) };
+  const descriptionEdits: Array<{ id: string; description: string }> = [];
   const removedLocks: string[] = [];
   const detachedSlots: string[] = [];
   const notifications: Array<{ title: string; body: string }> = [];
@@ -228,6 +241,23 @@ function makeCollaborators(input: {
         calls.push(`appendNotes(${id})`);
       },
       readNotes: (id) => notes[id] ?? null,
+      setDescription: (id, description) => {
+        if (input.setDescriptionShouldThrow?.(id)) {
+          calls.push(`setDescription(${id}) THREW`);
+          throw new Error(`simulated setDescription failure for ${id}`);
+        }
+        descriptions[id] = description;
+        descriptionEdits.push({ id, description });
+        calls.push(`setDescription(${id})`);
+      },
+      readDescription: (id) => {
+        if (input.readDescriptionShouldThrow?.(id)) {
+          calls.push(`readDescription(${id}) THREW`);
+          throw new Error(`simulated readDescription failure for ${id}`);
+        }
+        calls.push(`readDescription(${id})`);
+        return descriptions[id] ?? null;
+      },
     },
     git: {
       hasPendingBacklogChanges: () => input.hasPendingBacklogChanges ?? false,
@@ -278,6 +308,8 @@ function makeCollaborators(input: {
     comments: () => comments,
     appendedNotes: () => appendedNotes,
     notesFor: (taskId) => notes[taskId] ?? null,
+    descriptionFor: (taskId) => descriptions[taskId] ?? null,
+    descriptionEdits: () => descriptionEdits,
     boardCommits: () => boardCommits,
     detachedSlots: () => detachedSlots,
     notifications: () => notifications,
@@ -1384,6 +1416,256 @@ describe('runMaintenance — parent recomputation', () => {
     const result = runMaintenance(collaborators.ctx);
 
     assert.deepEqual(result.recomputedParents, []);
+  });
+});
+
+// ── Step 5b: refresh the graph-holder task ──────────────────────────────────────
+
+describe('runMaintenance — graph-holder refresh (step 5b)', () => {
+  const holder = (): Task => makeTask({ id: 'T-112', status: TASK_STATUS.TO_DO, isGraphHolder: true });
+  const openTask = (): Task => makeTask({ id: 'T-1', status: TASK_STATUS.TO_DO });
+  const boardFrom = (tasks: Task[]): { tasksById: Record<string, Task> } => ({
+    tasksById: Object.fromEntries(tasks.map((task) => [task.id, task])),
+  });
+
+  it('does not call setDescription when the rendered view already matches the holder description', () => {
+    const tasks = [holder(), openTask()];
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks,
+      descriptionsBefore: { 'T-112': renderHolderDescription(boardFrom(tasks)) },
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.equal(collaborators.descriptionEdits().length, 0);
+    assert.equal(result.graphHolderRefreshed, null);
+  });
+
+  it('calls setDescription once with the fresh text, before the board commit', () => {
+    const tasks = [holder(), openTask()];
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks,
+      descriptionsBefore: { 'T-112': 'stale text' },
+      hasPendingBacklogChanges: true,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    const expected = renderHolderDescription(boardFrom(tasks));
+    assert.deepEqual(collaborators.descriptionEdits(), [{ id: 'T-112', description: expected }]);
+    assert.equal(result.graphHolderRefreshed, 'T-112');
+    const setIndex = collaborators.calls.indexOf('setDescription(T-112)');
+    const commitIndex = collaborators.calls.indexOf('commitBacklogChanges');
+    assert.ok(setIndex >= 0, 'setDescription must have been called');
+    assert.ok(commitIndex >= 0, 'commitBacklogChanges must have been called');
+    assert.ok(setIndex < commitIndex, 'the holder refresh must land before the board commit');
+  });
+
+  // Step 5b must render over `tasksById` AS STEP 5 (parent recompute) LEFT IT, not the board the
+  // pass started with — the module comment's own justification for the ordering. Asserts on the
+  // WRITTEN DESCRIPTION's content, not merely a call-index comparison, so a regression that renders
+  // from a stale snapshot (right index, wrong data) would still be caught.
+  it('renders the view AFTER parent recomputation: a parent this pass just closed is not an open wait', () => {
+    const tasks = [
+      holder(),
+      makeTask({ id: 'T-1', status: TASK_STATUS.TO_DO, dependsOn: ['T-30'] }),
+      makeTask({ id: 'T-30', status: TASK_STATUS.TO_DO }),
+      makeTask({ id: 'T-31', parentId: 'T-30', status: TASK_STATUS.DONE }),
+    ];
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks,
+      descriptionsBefore: { 'T-112': 'stale text' },
+      // T-30's only child is Done and its own PR is merged: step 5 (parent recompute) moves T-30
+      // from To Do to Done in THIS pass.
+      isPrMerged: (branch) => branch === 'task/T-30',
+      mergedState: (branch) => (branch === 'task/T-30' ? 'merged' : 'not-merged'),
+      hasPendingBacklogChanges: true,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.recomputedParents, [
+      { id: 'T-30', from: TASK_STATUS.TO_DO, to: TASK_STATUS.DONE },
+    ]);
+    assert.equal(result.graphHolderRefreshed, 'T-112');
+    const written = collaborators.descriptionFor('T-112');
+    assert.ok(written, 'the holder must have a description after this pass');
+    assert.doesNotMatch(
+      written!,
+      /T-30/,
+      'T-30 is Done by the time step 5b runs, so it must not appear at all — neither as an open task nor as something T-1 waits for',
+    );
+    assert.match(written!, /T-1 \[To Do\]/, 'T-1 must render as READY once T-30 is Done');
+  });
+
+  it('skips the refresh over an incomplete board read, never calling readDescription', () => {
+    const tasks = [holder(), openTask()];
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks,
+      boardComplete: false,
+      descriptionsBefore: { 'T-112': 'stale text' },
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.equal(result.graphHolderRefreshed, null);
+    assert.ok(!collaborators.calls.some((call) => call.startsWith('readDescription')));
+    assert.ok(!collaborators.calls.some((call) => call.startsWith('setDescription')));
+  });
+
+  it('writes nothing when no task carries board:graph', () => {
+    const tasks = [openTask()];
+    const collaborators = makeCollaborators({ slots: [], locks: [], tasks });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.equal(result.graphHolderRefreshed, null);
+    assert.deepEqual(result.graphHolderAmbiguous, []);
+    assert.equal(collaborators.descriptionEdits().length, 0);
+  });
+
+  it('writes the ambiguity notice to BOTH holders and reports every id when two or more carry board:graph', () => {
+    const tasks = [
+      holder(),
+      makeTask({ id: 'T-113', status: TASK_STATUS.TO_DO, isGraphHolder: true }),
+      openTask(),
+    ];
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks,
+      descriptionsBefore: { 'T-112': 'stale text', 'T-113': 'other stale text' },
+      hasPendingBacklogChanges: true,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.equal(result.graphHolderRefreshed, null);
+    assert.deepEqual(result.graphHolderAmbiguous, ['T-112', 'T-113']);
+    const notice = ambiguousHolderNotice(['T-112', 'T-113']);
+    assert.deepEqual(
+      collaborators.descriptionEdits().map((edit) => edit.id).sort(),
+      ['T-112', 'T-113'],
+      'both holders receive the notice',
+    );
+    for (const edit of collaborators.descriptionEdits()) {
+      assert.equal(edit.description, notice);
+    }
+    // The commit still happens: the ambiguity notice is a legitimate board change like any other.
+    assert.equal(result.committedBoard, true);
+  });
+
+  it('does not rewrite a holder that already shows the ambiguity notice', () => {
+    const tasks = [
+      holder(),
+      makeTask({ id: 'T-113', status: TASK_STATUS.TO_DO, isGraphHolder: true }),
+      openTask(),
+    ];
+    const notice = ambiguousHolderNotice(['T-112', 'T-113']);
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks,
+      descriptionsBefore: { 'T-112': notice, 'T-113': 'stale text' },
+      hasPendingBacklogChanges: true,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.graphHolderAmbiguous, ['T-112', 'T-113']);
+    assert.deepEqual(collaborators.descriptionEdits(), [{ id: 'T-113', description: notice }]);
+  });
+
+  it('a throw writing the notice to one holder does not prevent the other, and the pass still commits', () => {
+    const tasks = [
+      holder(),
+      makeTask({ id: 'T-113', status: TASK_STATUS.TO_DO, isGraphHolder: true }),
+      openTask(),
+    ];
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks,
+      descriptionsBefore: { 'T-112': 'stale text', 'T-113': 'other stale text' },
+      setDescriptionShouldThrow: (id) => id === 'T-112',
+      hasPendingBacklogChanges: true,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.deepEqual(result.graphHolderAmbiguous, ['T-112', 'T-113']);
+    assert.deepEqual(collaborators.descriptionEdits().map((edit) => edit.id), ['T-113']);
+    assert.equal(result.graphHolderRefreshError, null, 'a single holder write failure is not a step failure');
+    assert.equal(result.committedBoard, true);
+  });
+
+  it('records the failure and still closes merged tasks, recomputes parents and commits when the write throws', () => {
+    const tasks = [
+      holder(),
+      openTask(),
+      makeTask({ id: 'T-20', status: TASK_STATUS.IN_PROGRESS }),
+      makeTask({ id: 'T-30', status: TASK_STATUS.TO_DO }),
+      makeTask({ id: 'T-31', parentId: 'T-30', status: TASK_STATUS.DONE }),
+    ];
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks,
+      descriptionsBefore: { 'T-112': 'stale text' },
+      setDescriptionShouldThrow: (id) => id === 'T-112',
+      isPrMerged: (branch) => branch === 'task/T-20',
+      mergedState: (branch) => (branch === 'task/T-20' ? 'merged' : 'not-merged'),
+      hasPendingBacklogChanges: true,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.ok(result.graphHolderRefreshError, 'the failure must be recorded on the result');
+    assert.equal(result.graphHolderRefreshed, null);
+    assert.deepEqual(result.movedToDone, ['T-20']);
+    assert.deepEqual(result.recomputedParents, [
+      { id: 'T-30', from: TASK_STATUS.TO_DO, to: TASK_STATUS.IN_PROGRESS },
+    ]);
+    assert.equal(result.committedBoard, true);
+  });
+
+  it('records the failure and still closes merged tasks, recomputes parents and commits when the read throws', () => {
+    const tasks = [
+      holder(),
+      openTask(),
+      makeTask({ id: 'T-20', status: TASK_STATUS.IN_PROGRESS }),
+      makeTask({ id: 'T-30', status: TASK_STATUS.TO_DO }),
+      makeTask({ id: 'T-31', parentId: 'T-30', status: TASK_STATUS.DONE }),
+    ];
+    const collaborators = makeCollaborators({
+      slots: [],
+      locks: [],
+      tasks,
+      descriptionsBefore: { 'T-112': 'stale text' },
+      readDescriptionShouldThrow: (id) => id === 'T-112',
+      isPrMerged: (branch) => branch === 'task/T-20',
+      mergedState: (branch) => (branch === 'task/T-20' ? 'merged' : 'not-merged'),
+      hasPendingBacklogChanges: true,
+    });
+
+    const result = runMaintenance(collaborators.ctx);
+
+    assert.ok(result.graphHolderRefreshError, 'the failure must be recorded on the result');
+    assert.equal(result.graphHolderRefreshed, null);
+    assert.equal(collaborators.descriptionEdits().length, 0, 'a read failure must never reach the writer');
+    assert.deepEqual(result.movedToDone, ['T-20']);
+    assert.deepEqual(result.recomputedParents, [
+      { id: 'T-30', from: TASK_STATUS.TO_DO, to: TASK_STATUS.IN_PROGRESS },
+    ]);
+    assert.equal(result.committedBoard, true);
   });
 });
 

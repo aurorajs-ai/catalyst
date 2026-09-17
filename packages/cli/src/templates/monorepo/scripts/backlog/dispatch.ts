@@ -141,6 +141,7 @@ import {
   findOwnedDefinitionOfDone,
   notesRegion,
   parseBoardTaskIds,
+  parseDescription,
   parseTaskStatus,
   parseTaskTitle,
   parseTaskView,
@@ -279,7 +280,8 @@ export function loadBoard(reader: BoardReader): BoardLoad {
   return { tasks, complete };
 }
 
-function loadAllTasks(mainCheckoutPath: string): BoardLoad {
+/** Exported for `graph.ts`'s `backlog:graph` CLI, which reuses this reader rather than a second one. */
+export function loadAllTasks(mainCheckoutPath: string): BoardLoad {
   const dispatchRoot = path.join(mainCheckoutPath, DISPATCH_SUBDIR);
   return loadBoard({
     list: () =>
@@ -696,6 +698,14 @@ export interface RealBacklogDeps {
    * `execFileSync` and is what tests assert `env.BACKLOG_DISPATCH_ACTIVE` against.
    */
   run?: (args: string[], options: { cwd: string; env: NodeJS.ProcessEnv }) => void;
+  /**
+   * Injected by tests so `readDescription` is testable without a real `backlog` CLI. The default
+   * wraps `viewTask` — the same `backlog task view --plain` every other reader here goes through —
+   * and, unlike `readTaskText`, is NEVER wrapped in a try/catch: `readDescription` needs a failed
+   * read to be a THROW, not a swallowed `''`, so a maintenance pass or the graph CLI can tell "the
+   * board could not be read" apart from "this task's description is genuinely empty".
+   */
+  view?: (taskId: string) => string;
   /** Overrides `withBoardWriteRetry`'s defaults — tests inject a synchronous, instant `sleep`. */
   retry?: Partial<BoardWriteRetryOptions>;
 }
@@ -728,6 +738,7 @@ const defaultBacklogRun: NonNullable<RealBacklogDeps['run']> = (args, options) =
  */
 export function realBacklog(mainCheckoutPath: string, deps: RealBacklogDeps = {}) {
   const run = deps.run ?? defaultBacklogRun;
+  const view = deps.view ?? ((taskId: string) => viewTask(mainCheckoutPath, taskId));
   const retryOptions: BoardWriteRetryOptions = { ...BOARD_WRITE_RETRY_DEFAULTS, ...deps.retry };
   const ownedWrite = (args: string[]): void =>
     withBoardWriteRetry(
@@ -762,6 +773,18 @@ export function realBacklog(mainCheckoutPath: string, deps: RealBacklogDeps = {}
     readNotes: (taskId: string): string | null => {
       const notes = notesRegion(readTaskText(mainCheckoutPath, taskId));
       return notes.length > 0 ? notes : null;
+    },
+    // T-113: the graph-holder refresh's (maintenance.ts step 5b) only writer/reader — the same
+    // `decideGraphWrite` decision `graph.ts`'s `pnpm backlog:graph --write` uses.
+    setDescription: (taskId: string, description: string): void => {
+      ownedWrite(['task', 'edit', taskId, '--desc', description]);
+    },
+    // Deliberately reads through `view` directly, never through `readTaskText`: a failed board read
+    // must THROW here — see `RealBacklogDeps.view`'s doc comment — so step 5b's try/catch (and the
+    // graph CLI's own) can tell a failed read apart from a description that is genuinely empty.
+    readDescription: (taskId: string): string | null => {
+      const description = parseDescription(view(taskId));
+      return description.length > 0 ? description : null;
     },
   };
 }

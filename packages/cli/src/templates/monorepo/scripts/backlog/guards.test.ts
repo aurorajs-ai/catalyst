@@ -35,6 +35,7 @@ import {
 import {
   DEFAULT_DISPATCH_LIMITS,
   LANE,
+  MODE,
   TASK_STATUS,
   type Board,
   type SettingsAllowRule,
@@ -50,8 +51,9 @@ const baseTask = (overrides: Partial<Task> = {}): Task => ({
   tier: 'minor',
   lane: LANE.LOCAL,
   path: 'direct',
+  mode: MODE.HEADLESS,
   bc: 'backlog',
-  filesToTouch: ['scripts/backlog/guards.ts'],
+  filesToTouch: ['backend/src/@app/some-bc/x.service.ts'],
   testCommand: 'pnpm test:backlog',
   acceptanceCriteria: [],
   definitionOfDone: [],
@@ -136,8 +138,8 @@ describe('the split path criteria', () => {
     assert.ok(!HUMAN_REVIEW_PATHS.some((pattern) => 'scripts/packager/'.includes(pattern)));
   });
 
-  it('HUMAN_REVIEW_PATHS holds the dispatcher sources and the generator package', () => {
-    assert.deepEqual(HUMAN_REVIEW_PATHS, ['scripts/backlog/', 'packages/cli/']);
+  it('HUMAN_REVIEW_PATHS holds the generator package, and nothing else', () => {
+    assert.deepEqual(HUMAN_REVIEW_PATHS, ['packages/cli/']);
   });
 
   // `CLAUDE.md` is HARD on both lanes (T-31 round 2). The premise that demoted it — "a soft-list
@@ -180,7 +182,7 @@ describe('the split path criteria', () => {
 // ── Guard 1: missing triage ───────────────────────────────────────────────────
 
 describe('evaluateGuards — guard 1: missing triage', () => {
-  for (const missing of ['tier', 'lane', 'path'] as const) {
+  for (const missing of ['tier', 'lane', 'path', 'mode'] as const) {
     it(`blocks when ${missing} is missing`, () => {
       const task = baseTask({ [missing]: undefined });
       const result = evaluateGuards(
@@ -195,6 +197,9 @@ describe('evaluateGuards — guard 1: missing triage', () => {
       if (result.kind === 'block') {
         assert.equal(result.reason, 'missing-triage');
         assert.match(result.comment, /sin triage/i);
+        if (missing === 'mode') {
+          assert.match(result.comment, /mode/i);
+        }
       }
     });
   }
@@ -559,6 +564,8 @@ describe('evaluateGuards — guard 1e: a declared supervised-only path', () => {
       'packages/core-back/src/domain/decorators/tenant-constraint.decorator.ts',
       'packages/core-front/src/lib/index.ts',
       'packages/core-back/',
+      'scripts/backlog/guards.ts',
+      'scripts/backlog/',
     ]) {
       it(`blocks a lane:${lane} task declaring ${declared}, naming it and the cause`, () => {
         const task = baseTask({
@@ -587,6 +594,37 @@ describe('evaluateGuards — guard 1e: a declared supervised-only path', () => {
     }
   }
 
+  // The two causes behind SUPERVISED_ONLY_PATHS are different (framework vs. dispatcher sources),
+  // and the comment a person reads in a `Blocked` task must name the one that actually applies —
+  // never the other, which would misdirect the release flow of section 10.
+  it('names the framework cause for a core package, and not the dispatcher cause', () => {
+    const task = baseTask({
+      lane: LANE.FRONTIER,
+      tier: 'medium',
+      filesToTouch: ['packages/core-back/src/domain/decorators/tenant-constraint.decorator.ts'],
+    });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.match(result.comment, /consumidor/i);
+      assert.doesNotMatch(result.comment, /despachador/i);
+    }
+  });
+
+  it('names the dispatcher cause for scripts/backlog/, and not the framework cause', () => {
+    const task = baseTask({
+      lane: LANE.FRONTIER,
+      tier: 'medium',
+      filesToTouch: ['scripts/backlog/guards.ts'],
+    });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.match(result.comment, /despachador/i);
+      assert.doesNotMatch(result.comment, /consumidor/i);
+    }
+  });
+
   // The generator package stays SOFT — admitted and marked, never blocked. Guard 1e must not widen
   // to `packages/` wholesale: that would refuse the mechanical, local changes the soft list exists
   // to admit.
@@ -607,8 +645,12 @@ describe('evaluateGuards — guard 1e: a declared supervised-only path', () => {
     assert.notEqual(result.kind, 'block');
   });
 
-  it('SUPERVISED_ONLY_PATHS holds the two core packages, and nothing else', () => {
-    assert.deepEqual(SUPERVISED_ONLY_PATHS, ['packages/core-back/', 'packages/core-front/']);
+  it('SUPERVISED_ONLY_PATHS holds the two core packages plus the dispatcher sources, and nothing else', () => {
+    assert.deepEqual(SUPERVISED_ONLY_PATHS, [
+      'packages/core-back/',
+      'packages/core-front/',
+      'scripts/backlog/',
+    ]);
   });
 
   // The two lists answer different questions and must not be conflated: a supervised-only path is
@@ -746,8 +788,8 @@ describe('evaluateGuards — guard 1d: a declared ".claude" path', () => {
     });
   }
 
-  // `baseTask()`'s default `filesToTouch` (`scripts/backlog/guards.ts`) does not even contain
-  // the substring `claude`, so on its own this test cannot tell a correct matcher from a broken
+  // `baseTask()`'s default `filesToTouch` (`backend/src/@app/some-bc/x.service.ts`) does not even
+  // contain the substring `claude`, so on its own this test cannot tell a correct matcher from a broken
   // one — a gap T-44 round 2 measured directly (mutating `CLAUDE_DIR_SEGMENTS` to `['claude']`
   // left every test in this file green). The near-miss fixtures above and the list-content
   // assertion below are what actually discriminate; this one stays as the ordinary "an unrelated
@@ -1345,6 +1387,88 @@ describe('evaluateGuards — guard 2: Complex on local', () => {
   });
 });
 
+// ── Guard 0: supervised mode ──────────────────────────────────────────────────
+
+describe('evaluateGuards — guard 0: supervised mode', () => {
+  it('blocks a mode:supervised task, naming both ways out', () => {
+    const task = baseTask({ mode: MODE.SUPERVISED });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'supervised-mode');
+      assert.match(result.comment, /supervised/i);
+      assert.match(result.comment, /sesión/i);
+      assert.match(result.comment, /mode:headless/);
+    }
+  });
+
+  // `--add-label` APPENDS rather than replacing — following "relabel mode:headless" literally
+  // would leave BOTH `mode:` labels on the task. The comment must state the exact edit instead of
+  // an instruction a person could follow into that trap.
+  it('names the exact edit — --remove-label AND --add-label in the same command — never --add-label alone', () => {
+    const task = baseTask({ mode: MODE.SUPERVISED });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.match(result.comment, /--remove-label mode:supervised/);
+      assert.match(result.comment, /--add-label mode:headless/);
+    }
+  });
+
+  it('blocks a mode:supervised task with an unfinished dependency, rather than waiting for it', () => {
+    const board: Board = {
+      tasksById: { 'T-2': baseTask({ id: 'T-2', status: TASK_STATUS.IN_PROGRESS }) },
+    };
+    const task = baseTask({ mode: MODE.SUPERVISED, dependsOn: ['T-2'] });
+    const result = evaluateGuards(task, board, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'supervised-mode');
+    }
+  });
+
+  it('does not block a mode:headless task', () => {
+    const task = baseTask({ mode: MODE.HEADLESS });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.notEqual(result.kind, 'block');
+  });
+
+  // Evaluation order: a mode:supervised task has exactly ONE true verdict, regardless of what else
+  // is wrong with it — the task never needed any other guard's contract in the first place (its
+  // verification is not a dispatchable command at all), so no other guard may report first.
+  describe('wins over every other guard, even one that would also block', () => {
+    it('over guard 1 (missing Test command)', () => {
+      const task = baseTask({ mode: MODE.SUPERVISED, testCommand: null });
+      const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+      assert.equal(result.kind, 'block');
+      if (result.kind === 'block') {
+        assert.equal(result.reason, 'supervised-mode');
+      }
+    });
+
+    it('over guard 1c (a declared hard-list path)', () => {
+      const task = baseTask({ mode: MODE.SUPERVISED, filesToTouch: ['package.json'] });
+      const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+      assert.equal(result.kind, 'block');
+      if (result.kind === 'block') {
+        assert.equal(result.reason, 'supervised-mode');
+      }
+    });
+
+    it('over guard 1e (a declared supervised-only path)', () => {
+      const task = baseTask({
+        mode: MODE.SUPERVISED,
+        filesToTouch: ['packages/core-back/src/index.ts'],
+      });
+      const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+      assert.equal(result.kind, 'block');
+      if (result.kind === 'block') {
+        assert.equal(result.reason, 'supervised-mode');
+      }
+    });
+  });
+});
+
 // ── Guard 3: dependencies (wait vs block) ─────────────────────────────────────
 
 describe('evaluateGuards — guard 3: dependencies', () => {
@@ -1868,6 +1992,15 @@ describe('evaluateGuards — evaluation order', () => {
     assert.equal(result.kind, 'block');
     if (result.kind === 'block') {
       assert.equal(result.reason, 'complex-on-local');
+    }
+  });
+
+  it('reports supervised-mode before checking dependencies', () => {
+    const task = baseTask({ mode: MODE.SUPERVISED, dependsOn: ['unknown'] });
+    const result = evaluateGuards(task, emptyBoard, freeSlots(), DEFAULT_DISPATCH_LIMITS, null, []);
+    assert.equal(result.kind, 'block');
+    if (result.kind === 'block') {
+      assert.equal(result.reason, 'supervised-mode');
     }
   });
 

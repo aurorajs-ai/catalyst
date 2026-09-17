@@ -97,15 +97,17 @@ exist:
   {{WORKER_EDIT_COMMAND}} --subtask \
     --title "IPC bridge" \
     --desc-file .claude/worktrees/dispatch-b/subtask-desc.txt \
-    --labels tier:medium,lane:frontier,path:direct,bc:desktop \
+    --labels tier:medium,lane:frontier,path:direct,mode:headless,bc:desktop \
     --ac "Renderer can invoke a main-process handler and receive its result"
   ```
 
   Never pass `--parent`: {{TASK_ID}} IS the parent, already bound by the wrapper. `--title` and
   `--labels` are mandatory, plus exactly one of `--desc`/`--desc-file` (never both). `--labels` needs
-  exactly one `tier:`/`lane:`/`path:`/`bc:` (`tier:complex` forces `lane:frontier`, and `lane:local`
-  forces `tier:minor` — the local lane never accepts a `tier:medium` or `tier:complex` subtask), and
-  the description needs a `Test command:` line the same allowlist accepts — plus a
+  exactly one each of `tier:`/`lane:`/`path:`/`mode:`/`bc:` (`tier:complex` forces `lane:frontier`,
+  and `lane:local` forces `tier:minor` — the local lane never accepts a `tier:medium` or
+  `tier:complex` subtask; `mode:` must be exactly one legal value, same as the other three — a
+  missing or duplicated `mode:` is refused here for the same reason a missing `tier:`/`lane:`/`path:`
+  is), and the description needs a `Test command:` line the same allowlist accepts — plus a
   `Files to touch:` line if the subtask is `lane:local`. Mixing `--subtask` with any of the four
   flags above, or with `--view`, is refused.
 

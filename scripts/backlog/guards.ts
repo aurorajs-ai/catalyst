@@ -1,16 +1,16 @@
 /**
- * guards.ts — the ten dispatch guards over a selected `Queued` task (the original six, plus
- * guards 1b, 1c, 1d and 4b, added after the fact — see their own doc comments).
+ * guards.ts — the twelve dispatch guards over a selected `Queued` task (the original six, plus
+ * guards 0, 1b, 1c, 1d, 1e and 4b, added after the fact — see their own doc comments).
  *
- * Implements `specs/backlog-task-dispatcher/spec.md` — "Dispatch guards over the selected task",
- * "Lane capacity caps" — and `specs/headless-harness-execution/spec.md` — "Security paths
+ * Implements `specs/backlog-task-dispatcher/spec.md` — "Twelve dispatch guards over the selected
+ * task", "Lane capacity caps" — and `specs/headless-harness-execution/spec.md` — "Security paths
  * never dispatch to the local lane" (the pre-launch half; the close-time re-check against the
  * real diff is `close.ts`, task 3.12, out of this module's scope).
  *
  * Pure function, no filesystem or process access: `evaluateGuards` takes the already-loaded task,
  * board (for dependency lookups) and slot registry, and returns one of three outcomes —
  * `launch`, `wait` (leave `Queued`, re-evaluate next pass), or `block` (move to `Blocked` with a
- * cause and a user-facing Spanish comment, since the board is in Spanish). The ten guards run in
+ * cause and a user-facing Spanish comment, since the board is in Spanish). The twelve guards run in
  * a FIXED order and the first one that fires wins — later guards are never evaluated once an
  * earlier one has decided the outcome (see the "evaluation order" tests in `guards.test.ts`).
  *
@@ -37,6 +37,7 @@
  *     wasted attempt of discovering that refusal after a slot is already spent.
  */
 import {
+  MODE,
   TASK_STATUS,
   TIER,
   type Board,
@@ -144,8 +145,9 @@ export const SLOT_EXECUTED_PATHS: readonly string[] = [
   'pnpm-lock.yaml',
   'node_modules/',
   '.backlog/',
-  // Disjoint from the soft `scripts/backlog/` entry, and both must stay so: these two directories
-  // are the parts of `scripts/` the close actually spawns.
+  // Disjoint from the supervised-only `scripts/backlog/` entry, and both must stay so: these two
+  // directories are the parts of `scripts/` the close actually SPAWNS during the attempt — a
+  // different cause from `scripts/backlog/`'s own (see `SUPERVISED_ONLY_PATHS`'s doc comment).
   'scripts/packager/',
   'scripts/harness-rules/',
 ];
@@ -179,17 +181,16 @@ export const SLOT_EXECUTED_BASENAMES: readonly string[] = ['CLAUDE.md'];
  * SOFT — admitted; the close marks the pull request for human review instead of failing it
  * (`close.ts`'s `checkScope`, `humanReviewFiles`).
  *
- * What "soft" means here, stated as it was MEASURED (T-31 round 2 — the first pass of this split
- * certified these entries as "inert during the attempt", and that certification was false in two
- * independent ways):
+ * What "soft" means here (T-31 round 2 — the first pass of this split certified this entry as
+ * "inert during the attempt", and that certification is false in two independent ways):
  *
  *   - a soft-list file CAN be executed inside the slot during the CLOSE. Admitting the diff at
  *     `scope-check` is what unlocks the rest of the success plan, and the triad's last step spawns
  *     the task's own declared `Test command:` with `cwd` = the slot, inheriting the dispatcher's
- *     environment. `ALLOWED_TEST_SCRIPT` admits `test:backlog`, which the root manifest maps to a
- *     runner over `scripts/backlog/**` — the SLOT's copies. This is not a privilege the soft list
- *     grants: EVERY dispatched task's test command already runs worker-written code in the slot
- *     the same way (the hole design.md's Risks records and does not close). It is the reason the
+ *     environment. `ALLOWED_TEST_SCRIPT` admits `cli:test`/`--dir packages/cli`, which spawns the
+ *     SLOT's own copy of the generator's test suite. This is not a privilege the soft list grants:
+ *     EVERY dispatched task's test command already runs worker-written code in the slot the same
+ *     way (the hole design.md's Risks records and does not close). It is the reason the
  *     classification cannot rest on "nothing runs it".
  *   - a soft-list edit SURVIVES a failed attempt. The failure plan pushes the whole slot tree to
  *     `task/<id>` (`dispatch.ts`'s `saveWipAndPush`), and the retry's `prepareSlot` runs
@@ -197,28 +198,19 @@ export const SLOT_EXECUTED_BASENAMES: readonly string[] = ['CLAUDE.md'];
  *     is hard-reset, so nothing survives the attempt" holds only for a branch with no such push
  *     behind it.
  *
- * What justifies the classification is narrower, and does hold: neither entry is read as
- * INSTRUCTIONS by any process (that is why the instruction file is HARD, above), and neither is on
- * the path the dispatcher itself runs from — it runs as `tsx scripts/backlog/dispatch.ts` from the
- * MAIN checkout (`package.json:38`), `workerEditCommand` resolves the board wrapper with
- * `path.join(mainCheckoutPath, …)` (`worker-edit.ts`), the board lives only in the main
- * checkout (`BOARD_CWD_ENV`, `worker-edit.ts`), and the generator is never invoked by the
- * close at all. So the reachable outcome of editing either one is a test run that behaves
- * differently, which costs the attempt — and is exactly what a person reads the marked pull
- * request for.
- *
- *   - `scripts/backlog/` — measured wrong as hard (T-31): the old justification said an attempt
- *     that edits it "edits its own examiner", and the examiner is in the main checkout.
- *   - `packages/cli/` — the generator is never invoked by the close; its MIRROR output
- *     (`packages/cli/src/templates/{backend,frontend,monorepo}/`, NOT the hand-written
- *     `packages/cli/src/templates/codegen/`) is the separate, still-refused case — see
- *     `close.ts`'s `MIRROR_OUTPUT_PREFIXES` and its own doc comment.
+ * What justifies the classification is narrower, and does hold: `packages/cli/` is never read as
+ * INSTRUCTIONS by any process, and the generator itself is never invoked by the close at all — its
+ * MIRROR output (`packages/cli/src/templates/{backend,frontend,monorepo}/`, NOT the hand-written
+ * `packages/cli/src/templates/codegen/`) is the separate, still-refused case — see `close.ts`'s
+ * `MIRROR_OUTPUT_PREFIXES` and its own doc comment. So the reachable outcome of editing it is a
+ * test run that behaves differently, which costs the attempt — and is exactly what a person reads
+ * the marked pull request for.
  *
  * The marked pull request is not the only record, because on a FAILED close there is no pull
- * request at all (that plan has no `open-pr` step): the `Blocked` comment names these files
- * instead — see `close.ts`'s `BlockDetails.humanReviewFiles`.
+ * request at all (that plan has no `open-pr` step): the `Blocked` comment names this file instead
+ * — see `close.ts`'s `BlockDetails.humanReviewFiles`.
  */
-export const HUMAN_REVIEW_PATHS: readonly string[] = ['scripts/backlog/', 'packages/cli/'];
+export const HUMAN_REVIEW_PATHS: readonly string[] = ['packages/cli/'];
 
 /**
  * HARD, for a reason ORTHOGONAL to every list above: not because something inside the slot
@@ -272,6 +264,16 @@ export const CLAUDE_DIR_SEGMENTS: readonly string[] = ['.claude'];
  * away — which is why the SOFT list (`HUMAN_REVIEW_PATHS`, admitted and marked) is the wrong
  * instrument here even though it looks close.
  *
+ * `scripts/backlog/` is the dispatcher's own machinery — the guards, the close and the launch every
+ * task, including this one, is judged by. On the "does anything execute it" question it reads
+ * exactly like the two packages above: the dispatcher runs as `tsx scripts/backlog/dispatch.ts`
+ * (`package.json`'s `backlog:dispatch` script) from the MAIN checkout, never from a slot, and
+ * `workerEditCommand` resolves the board wrapper against the main checkout too. What makes it
+ * architectural is different: a change here alters the machinery every LATER task is judged by, and
+ * it ships to every scaffolded application (`scripts/packager/monorepo.mjs`), where no solution
+ * task has any business touching it at all. By the time such a change is a marked pull request its
+ * shape is already settled, the same problem the framework packages have.
+ *
  * Two consequences worth stating, because neither is obvious:
  *
  *   - A task DECLARING one of these is blocked in the QUEUE (guard 1e), before a slot is spent.
@@ -279,17 +281,41 @@ export const CLAUDE_DIR_SEGMENTS: readonly string[] = ['.claude'];
  *     `close.ts`'s `checkScope`, the same way the hard list behaves — the refusal is mechanical and
  *     names its cause, which beats the `needs-guidance` question T-94 ended on, but the slot is
  *     gone either way.
- *   - Refusing the work also removes the need to grant a package `build` inside a slot. A dispatched
- *     worker cannot make these changes, so it never needs the framework rebuilt to test them.
+ *   - Refusing the work also removes the need to grant extra scaffolding inside a slot just to test
+ *     it — a package build for `packages/core-back`/`core-front`, a live dispatcher run for
+ *     `scripts/backlog/`. A dispatched worker cannot make these changes, so it never needs either.
  *
  * Deliberately NOT `packages/cli/` (soft — the generator's changes are mechanical and local) and
- * NOT `packages/` wholesale: the entry list is the two core packages, and it grows only when a
- * person decides another surface has earned the same treatment.
+ * NOT `packages/` or `scripts/` wholesale: the entry list is these three paths, and it grows only
+ * when a person decides another surface has earned the same treatment.
  */
-export const SUPERVISED_ONLY_PATHS: readonly string[] = [
-  'packages/core-back/',
-  'packages/core-front/',
-];
+/** The framework cause, shared by both core packages — see the doc comment above. */
+const FRAMEWORK_CAUSE =
+  'una ruta del framework que las dos aplicaciones compilan contra. Ensanchar un decorador o un ' +
+  'puerto ahí cambia todos los consumidores a la vez, y ninguna prueba del propio paquete lo ' +
+  'demuestra. Esa decisión es de arquitectura, y necesita una persona MIENTRAS se toma, no un ' +
+  'revisor cuando ya existe: en una pull request marcada las únicas salidas son aceptarla o tirar ' +
+  'el intento entero.';
+
+/** The dispatcher cause, distinct from the framework one above — see the doc comment above. */
+const DISPATCHER_SOURCES_CAUSE =
+  'las fuentes del propio despachador: cambiarlas altera la maquinaria con la que se juzga ' +
+  'cualquier tarea posterior, y este código se envía tal cual a toda aplicación generada por el ' +
+  'scaffold, donde ninguna tarea de solución tiene nada que hacer tocándolo. Esa decisión es de ' +
+  'arquitectura, y necesita una persona MIENTRAS se toma.';
+
+/**
+ * One structure ties every `SUPERVISED_ONLY_PATHS` entry to ITS cause — an entry cannot be added
+ * here without one. `SUPERVISED_ONLY_PATHS` itself is derived from this map's keys, so the two can
+ * never drift apart.
+ */
+const SUPERVISED_ONLY_PATH_CAUSES: Readonly<Record<string, string>> = {
+  'packages/core-back/': FRAMEWORK_CAUSE,
+  'packages/core-front/': FRAMEWORK_CAUSE,
+  'scripts/backlog/': DISPATCHER_SOURCES_CAUSE,
+};
+
+export const SUPERVISED_ONLY_PATHS: readonly string[] = Object.keys(SUPERVISED_ONLY_PATH_CAUSES);
 
 /**
  * Forbidden for the LOCAL lane, on top of `SLOT_EXECUTED_PATHS`: everything that RUNS during the
@@ -298,12 +324,12 @@ export const SUPERVISED_ONLY_PATHS: readonly string[] = [
  * would otherwise let a `tier:minor` executor write `.husky/pre-commit` and have the dispatcher's
  * own `git commit` execute it moments later.
  *
- * Matched as substrings (like `SLOT_EXECUTED_PATHS`), so `scripts/` also catches
- * `scripts/backlog/dispatch.ts` — this is why `scripts/backlog/` stays refused on the local lane
- * even though it is soft everywhere else (design.md decision 6) — and `backend/src/scripts/`.
- * Deliberately wide: the local lane takes `tier:minor` product fixes only; nothing it legitimately
- * does lives under any of these. Unchanged by the split (design.md decision 6): the extras are
- * byte-for-byte what they were before it.
+ * Matched as substrings (like `SLOT_EXECUTED_PATHS`), so `scripts/` also catches every OTHER
+ * `scripts/` subtree — one not already refused everywhere by `SUPERVISED_ONLY_PATHS` or
+ * `SLOT_EXECUTED_PATHS` — and `backend/src/scripts/`. Deliberately wide: the local lane takes
+ * `tier:minor` product fixes only; nothing it legitimately does lives under any of these.
+ * Unchanged by the split (design.md decision 6): the extras are byte-for-byte what they were
+ * before it.
  */
 export const LOCAL_FORBIDDEN_PATHS: readonly string[] = [
   ...SLOT_EXECUTED_PATHS,
@@ -879,6 +905,7 @@ export const GUARD_BLOCK_REASON = {
   REFUSED_TEST_COMMAND: 'refused-test-command',
   PERMISSION_CONFLICT: 'permission-conflict',
   COMPLEX_ON_LOCAL: 'complex-on-local',
+  SUPERVISED_MODE: 'supervised-mode',
   MISSING_PARENT_BRANCH: 'missing-parent-branch',
   UNKNOWN_DEPENDENCY: 'unknown-dependency',
   SECURITY_PATH_ON_LOCAL: 'security-path-on-local',
@@ -914,7 +941,33 @@ const wait = (reason: GuardWaitReason): GuardResult => ({ kind: 'wait', reason }
 
 // ── Guards ──────────────────────────────────────────────────────────────────────
 
-const MISSING_TRIAGE_COMMENT = 'Bloqueado: sin triage completo (falta tier, lane o path).';
+const SUPERVISED_MODE_COMMENT =
+  'Bloqueado: la tarea está declarada mode:supervised — necesita una persona en sesión, nunca se ' +
+  'despacha a un worker headless. Dos salidas: trabájala en una sesión interactiva, o quítale la ' +
+  'etiqueta y ponle la otra en el MISMO edit — backlog task edit <id> --remove-label mode:supervised ' +
+  '--add-label mode:headless — y vuelve a encolarla (--add-label por sí solo AÑADE, no sustituye, y ' +
+  'dejaría las dos etiquetas mode: puestas a la vez).';
+
+/**
+ * Guard 0: `mode:supervised` needs a person in a session, so no other guard's verdict could ever be
+ * anything but misleading for it — a missing `Test command:` (guard 1), a declared hard-list or
+ * supervised-only path (guards 1c/1e), an unfinished dependency (guard 3) are all contracts this
+ * task can never need, since it was never going to be dispatched in the first place. Placed at the
+ * very HEAD of `evaluateGuards`, before every other guard including guard 1's triage check: a task
+ * carrying `mode:supervised` has exactly one true verdict, and letting an earlier-numbered guard
+ * fire first would cost a needless round trip — a person fixing a contract the task never needed,
+ * then re-queueing only to learn the real cause. A task with NO `mode` label at all is unaffected by
+ * this guard: it checks specifically for the SUPERVISED value, so it falls through to guard 1, which
+ * blocks it as an incomplete triage — a missing declaration is not read as either value.
+ */
+function checkSupervisedMode(task: Task): GuardResult | null {
+  if (task.mode === MODE.SUPERVISED) {
+    return block(GUARD_BLOCK_REASON.SUPERVISED_MODE, SUPERVISED_MODE_COMMENT);
+  }
+  return null;
+}
+
+const MISSING_TRIAGE_COMMENT = 'Bloqueado: sin triage completo (falta tier, lane, path o mode).';
 
 /**
  * `tier:complex` already has its own dedicated check (guard 2, `checkComplexOnLocal`) with its own
@@ -957,7 +1010,7 @@ function refusedTestCommandComment(declared: string, reason: string): string {
 }
 
 function checkTriage(task: Task): GuardResult | null {
-  if (!task.tier || !task.lane || !task.path) {
+  if (!task.tier || !task.lane || !task.path || !task.mode) {
     return block(GUARD_BLOCK_REASON.MISSING_TRIAGE, MISSING_TRIAGE_COMMENT);
   }
   // T-6 measured this hole open: `worker-edit.ts --subtask`'s own label validator only ever
@@ -1070,13 +1123,10 @@ function checkDeclaredClaudeDirPath(task: Task): GuardResult | null {
     : null;
 }
 
-function supervisedOnlyPathComment(file: string): string {
+function supervisedOnlyPathComment(file: string, matchedPattern: string): string {
+  const cause = SUPERVISED_ONLY_PATH_CAUSES[matchedPattern];
   return (
-    `Bloqueado: la tarea declara "${file}", una ruta del framework que las dos aplicaciones ` +
-    'compilan contra. Ensanchar un decorador o un puerto ahí cambia todos los consumidores a la vez, ' +
-    'y ninguna prueba del propio paquete lo demuestra. Esa decisión es de arquitectura, y necesita ' +
-    'una persona MIENTRAS se toma, no un revisor cuando ya existe: en una pull request marcada las ' +
-    'únicas salidas son aceptarla o tirar el intento entero. ' +
+    `Bloqueado: la tarea declara "${file}", ${cause} ` +
     'Ese trabajo va en una sesión interactiva — quita la entrada de "Files to touch:" y encola aparte ' +
     'lo que sí sea despachable.'
   );
@@ -1100,9 +1150,18 @@ function checkDeclaredSupervisedOnlyPath(task: Task): GuardResult | null {
   const offending = task.filesToTouch.find((file) =>
     declarationReachesPathPattern(file, SUPERVISED_ONLY_PATHS),
   );
-  return offending
-    ? block(GUARD_BLOCK_REASON.SUPERVISED_ONLY_PATH, supervisedOnlyPathComment(offending))
-    : null;
+  if (!offending) {
+    return null;
+  }
+  // The matched PATTERN, not just the offending file, decides which cause applies — two entries can
+  // share none of the file's substring otherwise.
+  const matchedPattern = SUPERVISED_ONLY_PATHS.find((pattern) =>
+    declarationReachesPathPattern(offending, [pattern]),
+  )!;
+  return block(
+    GUARD_BLOCK_REASON.SUPERVISED_ONLY_PATH,
+    supervisedOnlyPathComment(offending, matchedPattern),
+  );
 }
 
 /**
@@ -1326,7 +1385,7 @@ function checkFreeSlot(
 // ── Entry point ───────────────────────────────────────────────────────────────
 
 /**
- * Evaluates the ten dispatch guards — the original six, plus 1b, 1c, 1d and 4b, added after the
+ * Evaluates the twelve dispatch guards — the original six, plus 0, 1b, 1c, 1d, 1e and 4b, added after the
  * fact (see their own doc comments) — in the fixed order the spec defines. Each guard returns `null` to
  * fall through to the next one, or a terminal `GuardResult` that short-circuits the rest. Reaching
  * the end with every guard falling through means the task is clear to launch.
@@ -1357,6 +1416,14 @@ export function evaluateGuards(
   remoteBranches: readonly string[],
 ): GuardResult {
   return (
+    // Guard 0 runs before EVERYTHING else, including guard 1's triage check: a task carrying
+    // `mode:supervised` has exactly one true verdict, and letting any other guard fire first would
+    // block it for a contract it can never need (e.g. a missing `Test command:`, when its
+    // verification is not a dispatchable command at all) — reporting the real cause only after a
+    // person fixes that one first and re-queues. A task with NO `mode` label at all is unaffected:
+    // this guard checks specifically for the SUPERVISED value, so it falls through to guard 1, which
+    // blocks it as an incomplete triage.
+    checkSupervisedMode(task) ??
     checkTriage(task) ??
     // Guard 1c runs directly after guard 1 and before everything else (design.md decision 4): a
     // task declaring a hard-list file can never be dispatched at all, so no later guard's verdict —

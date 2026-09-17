@@ -154,7 +154,7 @@ describe('workerEditCommand', () => {
 // own task id as the parent (never a `--parent` the argv names itself).
 
 const FRONTIER_DESC = 'Split into IPC bridge work.\n\nTest command: pnpm --filter aurora-desktop test';
-const FRONTIER_LABELS = 'tier:medium,lane:frontier,path:direct,bc:desktop';
+const FRONTIER_LABELS = 'tier:medium,lane:frontier,path:direct,mode:headless,bc:desktop';
 
 const validSubtaskArgv = (): string[] => [
   'T-10',
@@ -231,12 +231,12 @@ describe('validateWorkerEditArgs — subtask refusals', () => {
     { name: 'missing --labels', argv: withoutFlag(validSubtaskArgv(), '--labels'), expected: /falta "--labels"/ },
     {
       name: 'a bad tier value',
-      argv: withLabels('tier:huge,lane:frontier,path:direct,bc:desktop'),
+      argv: withLabels('tier:huge,lane:frontier,path:direct,mode:headless,bc:desktop'),
       expected: /valor de "tier:" no permitido: "huge"/,
     },
     {
       name: 'tier:complex on lane:local',
-      argv: withLabels('tier:complex,lane:local,path:direct,bc:desktop'),
+      argv: withLabels('tier:complex,lane:local,path:direct,mode:headless,bc:desktop'),
       expected: /tier:complex exige lane:frontier/,
     },
     // T-6 measured this hole open: only tier:complex was refused on lane:local, so a tier:medium
@@ -244,8 +244,23 @@ describe('validateWorkerEditArgs — subtask refusals', () => {
     // after a slot was already taken (`dispatch-failed`).
     {
       name: 'tier:medium on lane:local',
-      argv: withLabels('tier:medium,lane:local,path:direct,bc:desktop'),
+      argv: withLabels('tier:medium,lane:local,path:direct,mode:headless,bc:desktop'),
       expected: /lane:local exige tier:minor, no "tier:medium"/,
+    },
+    {
+      name: 'no mode: label at all',
+      argv: withLabels('tier:medium,lane:frontier,path:direct,bc:desktop'),
+      expected: /--labels debe declarar exactamente un "mode:" \(encontrados: 0\)/,
+    },
+    {
+      name: 'two mode: labels',
+      argv: withLabels('tier:medium,lane:frontier,path:direct,mode:headless,mode:supervised,bc:desktop'),
+      expected: /--labels debe declarar exactamente un "mode:" \(encontrados: 2\)/,
+    },
+    {
+      name: 'an illegal mode value',
+      argv: withLabels('tier:medium,lane:frontier,path:direct,mode:sometimes,bc:desktop'),
+      expected: /valor de "mode:" no permitido: "sometimes"/,
     },
     {
       name: 'a description with no "Test command:" line',
@@ -261,7 +276,7 @@ describe('validateWorkerEditArgs — subtask refusals', () => {
       // FRONTIER_DESC declares a "Test command:" line but no "Files to touch:" one — exactly the
       // gap lane:local refuses to leave unfilled.
       name: 'lane:local with no "Files to touch:" line',
-      argv: withLabels('tier:minor,lane:local,path:direct,bc:desktop'),
+      argv: withLabels('tier:minor,lane:local,path:direct,mode:headless,bc:desktop'),
       expected: /lane:local exige la línea "Files to touch:"/,
     },
     { name: '--parent smuggled', argv: [...validSubtaskArgv(), '--parent', 'T-1'], expected: /no se acepta "--parent"/ },

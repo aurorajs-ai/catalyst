@@ -5,7 +5,7 @@ completion, into a merge-ready PR. Three triggers fire it — a `onStatusChange`
 `launchd` timer, and a `gh` poll for merged PRs inside the maintenance pass — and every trigger
 runs the exact same idempotent pass: sweep dead locks and orphan slots, close out merged PRs,
 recompute every parent's derived status, pick the next `Queued` task by priority then age, run it
-through ten guards, verify the local model is loaded when the task needs it, acquire a worktree
+through twelve guards, verify the local model is loaded when the task needs it, acquire a worktree
 slot, launch the right lane (`local`, a curated LM Studio executor, or `frontier`, a headless
 Claude Code orchestrator), and close — board integrity, a mechanical scope check, format → barrels
 → the task's declared test, the reviewer on the local lane, the AC/DoD gate on both, then a PR — or,
@@ -18,8 +18,10 @@ this file documents how the pieces fit together operationally, as they stand tod
 | Module | Responsibility |
 | --- | --- |
 | `entry.ts` | Orchestration root: resolves `BACKLOG_CWD`, serializes concurrent invocations with a single-flight file lock, applies the anti-loop guard to a status-change trigger, selects the next `Queued` task, and wires maintenance → selection → guards → model readiness → slot acquisition → launch → close into one pass (`runOnce`). Releases the single-flight lock mid-pass — see "Process model" |
-| `maintenance.ts` | Runs first every pass and returns the post-sweep slot registry, in order: retries a pending push (refusing once the branch's PR reads `merged`); sweeps locks with a dead PID or an expired heartbeat, saving work before releasing; releases slots with no live process; attempts the «Registro de ejecución» block THEN, regardless of whether that write succeeded, moves a task with a merged PR to `Done` (see "The «Registro de ejecución» block" below — a write that fails posts ONE board comment instead and never blocks the transition) and deletes its `task/<id>` branch once confirmed free of unmerged commits and confirmed gone on the remote; reverts a hand-written `Done` back to `In Progress` when GitHub does not report the PR merged; blocks an orphan `In Progress` task past `lanes.json`'s `orphanInProgressThresholdHours` (`0` disables this step); kills a manually-cancelled task's worker after saving its work; recomputes every parent's derived state — attempting the SAME block, the SAME way, for a parent this derivation itself moves to `Done` (deleting its branch the same way a leaf task's is); commits any pending `.backlog/**` change |
-| `guards.ts` | `evaluateGuards(task, board, slots, limits, permissions, remoteBranches)` — the ten dispatch guards over the selected task, in fixed order (see "The guard chain"). Also owns `resolveTestCommand` (the one allowlist for a declared `Test command:`, shared with `launch.ts` and `close.ts`), `grantCovers`/`denyWouldRevoke`/`findPermissionConflict` (the permission-rule comparison guard 1b and `launch.ts` both read), and `taskBaseBranch`/`resolveTaskBase` — the ONE place a task's base branch is named (`task/<parentId>`, or `main`), consulted by `slots.ts`'s branch resolution and by `close.ts`'s PR-base resolution |
+| `maintenance.ts` | Runs first every pass and returns the post-sweep slot registry, in order: retries a pending push (refusing once the branch's PR reads `merged`); sweeps locks with a dead PID or an expired heartbeat, saving work before releasing; releases slots with no live process; attempts the «Registro de ejecución» block THEN, regardless of whether that write succeeded, moves a task with a merged PR to `Done` (see "The «Registro de ejecución» block" below — a write that fails posts ONE board comment instead and never blocks the transition) and deletes its `task/<id>` branch once confirmed free of unmerged commits and confirmed gone on the remote; reverts a hand-written `Done` back to `In Progress` when GitHub does not report the PR merged; blocks an orphan `In Progress` task past `lanes.json`'s `orphanInProgressThresholdHours` (`0` disables this step); kills a manually-cancelled task's worker after saving its work; recomputes every parent's derived state — attempting the SAME block, the SAME way, for a parent this derivation itself moves to `Done` (deleting its branch the same way a leaf task's is); refreshes the graph-holder task (see "The dependency view" below) with the current dependency view when it changed; commits any pending `.backlog/**` change |
+| `guards.ts` | `evaluateGuards(task, board, slots, limits, permissions, remoteBranches)` — the twelve dispatch guards over the selected task, in fixed order (see "The guard chain"). Also owns `resolveTestCommand` (the one allowlist for a declared `Test command:`, shared with `launch.ts` and `close.ts`), `grantCovers`/`denyWouldRevoke`/`findPermissionConflict` (the permission-rule comparison guard 1b and `launch.ts` both read), and `taskBaseBranch`/`resolveTaskBase` — the ONE place a task's base branch is named (`task/<parentId>`, or `main`), consulted by `slots.ts`'s branch resolution and by `close.ts`'s PR-base resolution |
+| `graph.ts` | The pure logic behind the dependency view (see "The dependency view" below): `renderDependencyGraph`/`renderHolderDescription` over a `Board`, `decideGraphWrite` (what, if anything, a refresh should write), and `runGraphCli` (the whole `backlog:graph` behaviour — argv gate, the incomplete-board warning, the effect dispatch, the exit code) over injected effects. Never imports `dispatch.ts` |
+| `graph-cli.ts` | The `backlog:graph` executable entry point: binds `graph.ts`'s `runGraphCli` to the real board (`dispatch.ts`'s `loadAllTasks`) and the real `backlog` CLI (`dispatch.ts`'s `realBacklog`), and resolves the MAIN checkout (`resolveMainCheckoutPath`) |
 | `slots.ts` | Acquires and releases one of the three reusable worktrees, provisions one on demand (`git worktree add --detach origin/main` → `scripts/worktree-link.sh` → `pnpm install`), and — after `prepareSlot` resets the slot onto the task's branch — installs (never builds) `packages/cli`'s own dependencies, tracked by its own `cliLockfileHash` field. Owns the dispatch-lock lifecycle (PID + heartbeat), branch resolution (reuse the existing branch on retry; otherwise `resolveTaskBase` names the base and `resolveBranch` throws if that base is missing from the remote), `slotPathForTask`, the one release procedure (`releaseSlotAndDetach`), the manual rescue behind `--release-slot` (`releaseHeldSlotEntries`), and `updateSlots` — the one mutation primitive every `slots.json` write goes through |
 | `launch.ts` | Per-lane launch preparation: lane/model resolution from the task's labels, the exact `claude` argv per lane (the lane settings' `permissions.allow`/`deny` become `--allowedTools`/`--disallowedTools`, merged with the `worker-edit.ts` wrapper rule and the task's own validated test-command rule), settings-source loading and the allow→deny subtraction (`composeGrantedAllow`), `assertLaneGrantsFileAccess` (a lane must grant at least one read rule and one write rule), `dispatchLimitsFrom` (the `maxParallel`/`attempts` caps), `sanitizeInheritedEnv` (drops every inherited `ANTHROPIC_*`/`CLAUDE_CODE_*` key and every other credential-shaped one), the line-streamed `spawnWorker`, `killProcessTree`, and the LM Studio readiness check before a local-lane launch |
 | `close.ts` | The dispatch close: `checkBoardIntegrity`, `checkScope`, `planMechanicalChecks` (Prettier `--write` then `--check` per workspace → barrels lint → the task's declared test, all scoped to the attempt's own changed files), the CLI scaffold mirror regeneration, `evaluateAcceptanceGate`, `open-pr`, and the failure-path save — see "The close". Also owns `buildExecutionRecordBlock`/`hasExecutionRecordBlock`, the PURE composer and idempotence sentinel `maintenance.ts`'s `Done` transition calls — see "The «Registro de ejecución» block" |
@@ -59,7 +61,7 @@ module imports from. `prompt.ts` assembles the local-lane executor's five-block 
 - `worker-edit.ts` is the ONLY board channel a dispatched worker is granted, reading included.
 - The declared `Test command:`, `Files to touch:`, the title and the AC/DoD texts are snapshotted at
   launch; the close judges the attempt against that snapshot, never a re-read of the board.
-- The ten guards run in a fixed order and the first one that fires wins — no later guard is
+- The twelve guards run in a fixed order and the first one that fires wins — no later guard is
   evaluated once an earlier one has decided the outcome.
 - `--permission-mode dontAsk` denies any Edit/Write on a path carrying a `.claude` segment,
   regardless of what any allow rule says, on either lane — no lane-settings change can undo this.
@@ -192,15 +194,16 @@ task; two passes per invocation is the cap.
 
 ## The guard chain (`guards.ts`)
 
-`evaluateGuards` runs ten checks in this fixed order over the selected `Queued` task. The first one
-that returns a result wins:
+`evaluateGuards` runs twelve checks in this fixed order over the selected `Queued` task. The first
+one that returns a result wins:
 
 | # | Check | Fires on | Result |
 | --- | --- | --- | --- |
-| 1 | Triage complete | missing `tier`/`lane`/`path`; `tier:medium` on `lane:local`; `lane:local` with no `Files to touch:`; no declared `Test command:`, or one the allowlist refuses | block |
+| 0 | Supervised mode | the task carries `mode:supervised` | block |
+| 1 | Triage complete | missing `tier`/`lane`/`path`/`mode`; `tier:medium` on `lane:local`; `lane:local` with no `Files to touch:`; no declared `Test command:`, or one the allowlist refuses | block |
 | 1c | Declared slot-executed path | a `Files to touch:` entry reaches `SLOT_EXECUTED_PATHS`/`SLOT_EXECUTED_BASENAMES`, as a file or a containing directory | block |
 | 1d | Declared `.claude` path | a `Files to touch:` entry carries a `.claude` path component at any depth | block |
-| 1e | Declared supervised-only path | a `Files to touch:` entry reaches `packages/core-back/` or `packages/core-front/` | block |
+| 1e | Declared supervised-only path | a `Files to touch:` entry reaches a path on `SUPERVISED_ONLY_PATHS` | block |
 | 1b | Permission composition | a settings rule this worker's sources load is broader than what the launch would grant, or scopes a file tool the lane does not cover | block |
 | 2 | Complex on local | `tier:complex` with `lane:local` | block |
 | 3 | Dependencies | an unresolved dependency id | block; an unfinished-but-resolvable one | wait |
@@ -209,12 +212,77 @@ that returns a result wins:
 | 5 | Attempts exhausted | `task.attempts >= lanes.json`'s `attempts` cap | block |
 | 6 | Free slot | the lane is at `maxParallel` capacity | wait (`no-free-slot`); this task's own slot is held for push recovery | wait (`push-pending`) |
 
-Falling through all ten means the task is clear to launch. A `block` moves the task to `Blocked`
-with a Spanish comment naming the cause; a `wait` leaves it `Queued` for the next pass.
+Falling through all twelve means the task is clear to launch. A `block` moves the task to `Blocked`
+with a Spanish comment naming the cause; a `wait` leaves it `Queued` for the next pass. Guard 0 runs
+before every other guard, including guard 1's triage check: a `mode:supervised` task has exactly one
+true verdict, so it blocks as supervised even when it also lacks a `Test command:` (guard 1), declares
+a hard-list or supervised-only path (guards 1c/1e), or has an unfinished dependency (guard 3) —
+without guard 0 at the head, a person would fix one of those first, re-queue, and only then learn the
+task was never dispatchable to begin with. Its `Blocked` comment names the exact edit: remove
+`mode:supervised` and add `mode:headless` in the SAME `backlog task edit` (`--remove-label
+mode:supervised --add-label mode:headless` — `--add-label` alone APPENDS, it does not replace, which
+would leave both `mode:` labels on the task), then re-queue.
 
 The security-surface patterns (guard 4, and re-checked at close against the real diff) are:
 `o-auth/`, `iam/`, `.guard.ts`, `@auth`, `sops`, `.env` — matched as a case-insensitive substring of
 each declared path.
+
+## The dependency view (`graph.ts`, `graph-cli.ts`)
+
+`renderDependencyGraph` is the one pure function that decides what the board's open-task dependency
+view says: a flat list — a tree would repeat a task with two parents, since dependencies form a
+DAG — in two sections, `LISTAS — sin dependencias abiertas` (no recorded open wait) and `EN ESPERA`
+(waits for at least one, each line naming every one it waits for, in topological order). It derives
+from what the board RECORDS and nothing else, over the four open statuses (`To Do`, `Queued`,
+`In Progress`, `Blocked`): each task's declared `dependencies`, AND the parent/subtask link — a
+parent waits for every one of its OPEN subtasks exactly like an open dependency, merged with any it
+declares, deduplicated; a subtask never waits for its own parent this way; a `Done` dependency or
+`Done` subtask is never a reason to wait. It guesses no link from what files two tasks happen to
+touch. `renderHolderDescription` prepends the fixed header stating the view's own limit — recorded
+links only, order rather than authorization — and `decideGraphWrite` turns a rendered view into one
+of `no-holder` / `ambiguous` / `incomplete` / `unchanged` / `write`, without performing any I/O
+itself, so both writers below share the exact same decision.
+
+**Two callers, one function — different resolution each.** `pnpm backlog:graph` (`graph-cli.ts`'s
+entry point, which binds `graph.ts`'s pure `runGraphCli` to the real world) prints the current view
+and edits nothing; `pnpm backlog:graph --write` also calls `decideGraphWrite` and applies a `write`
+decision immediately. It resolves the board through the MAIN checkout
+(`resolveMainCheckoutPath`, honoring `BACKLOG_CWD` first, `git rev-parse --git-common-dir` from a
+worktree otherwise) — running this from a worktree without that resolution would operate a blind
+reconciler, the same trap `BACKLOG_CWD` avoids everywhere else in this file. `maintenance.ts`'s step
+5b (see its own module-table row and doc comment) calls `decideGraphWrite` directly, as part of every
+reconciler pass, between recomputing parent state and the board commit, so a refresh it triggers
+rides in the same `chore(backlog): sync board state` commit as whatever change caused it — it needs
+no such resolution, since it already runs from the main checkout and reuses the
+`MaintenanceBacklog.setDescription`/`readDescription` collaborators `dispatch.ts` wired for it.
+
+**The command reports failure, never silently.** `runGraphCli` returns a non-zero exit code — and
+`graph-cli.ts` sets `process.exitCode` from it — on an unrecognized argument (refused before
+anything runs, nothing written), a board read the loader reported partial, more than one
+`board:graph` holder, or a failed underlying read/write; `0` covers every "printed / refreshed /
+nothing to do" outcome and nothing else. A partial board read is reported on stderr BEFORE the view
+itself, with or without `--write`: a task waiting on one that could not be read would otherwise
+render under "LISTAS" with no caveat in sight.
+
+**The graph-holder task.** Found by the label `board:graph`, never by a task id — this tooling ships
+to every scaffolded application, whose boards number their tasks differently. Zero holders is a
+valid state (the feature is off); two or more is an ambiguity, reported by the caller
+(`console.error` on the CLI, `MaintenanceResult`'s `graphHolderAmbiguous`) — the VIEW is written to
+none of them, but each holder that does not already show it gets a plain-text notice instead, naming
+every id and saying to keep the label on only one, under the same write-on-difference rule as the
+view itself. The CLI still exits non-zero over an ambiguous board (the refresh it was asked for did
+not happen), and removing the label from all but one brings the view back on the next refresh. The
+holder's description is GENERATED — nobody edits it by hand, and it is never queued, worked or
+closed; `catalyst-backlog/SKILL.md` §13 has it labelled `mode:supervised`, so a `Queued` holder is
+refused by guard 0 first — guard evaluation is first-wins (see "The guard chain"), so guard 1's
+separate "no `Test command:`" reason never even runs against it.
+
+**The refresh REPLACES THE WHOLE DESCRIPTION, without reading it first.** Whichever text a holder's
+`--desc` carries today — the view, the ambiguity notice, or whatever a person wrote by hand — the
+next refresh overwrites all of it outright (`backlog task edit --desc`), on both the CLI and
+maintenance step 5b. This is accepted behaviour, not a defect: `board:graph` is a declaration that
+this task's description is machine-owned from now on, so it must never be put on a task whose
+description is worth keeping — see "Accepted risks" below.
 
 ## Lane profiles (`lanes.json`)
 
@@ -335,24 +403,29 @@ The close's scope check (`checkScope`) and the pre-launch guards read lists spli
 something EXECUTES or READS the path inside the slot, during the attempt or the close — a separate,
 harness-level mechanism handles `.claude/` paths on its own.
 
+**Contents are read from the constant, not copied here** (design.md decision 4d of
+`add-backlog-dependency-graph-and-execution-mode`) — a copy would go stale the next time a list
+changes, and it is exactly the reader deciding what to declare in `Files to touch:` that a stale
+copy would mislead:
+
 | List | Kind | Contents | Effect |
 | --- | --- | --- | --- |
-| `SLOT_EXECUTED_PATHS` | hard | `.claude/settings.json`, `.claude/settings.local.json`, `.claude/hooks/`, `.claude/scripts/`, `.husky/`, `package.json`, `pnpm-lock.yaml`, `node_modules/`, `.backlog/`, `scripts/packager/`, `scripts/harness-rules/` | refused on both lanes, declared or not; guard 1c blocks a DECLARATION (file or containing directory) before a slot is taken |
-| `SLOT_EXECUTED_BASENAMES` | hard, by basename (any depth, case-insensitive) | `CLAUDE.md` | same as above |
-| `CLAUDE_DIR_SEGMENTS` | hard, harness-level | any path with a `.claude` path component | guard 1d blocks the declaration; `--permission-mode dontAsk` denies the write outright regardless — there is no real diff for `checkScope` to ever check this against |
-| `HUMAN_REVIEW_PATHS` | soft | `scripts/backlog/`, `packages/cli/` | admitted; the close marks the PR `harness-review` (plus the configured reviewer) instead of failing. On `lane:local` the path must still be DECLARED in `Files to touch:` to pass, and `scripts/backlog/` is refused there regardless by the local-only extra below. On `lane:frontier` it need not be declared |
-| `SUPERVISED_ONLY_PATHS` | hard, by POLICY | `packages/core-back/`, `packages/core-front/` | refused on both lanes, declared or not; guard 1e blocks a DECLARATION before a slot is taken. Refused for a cause no other list shares: nothing in the slot executes these files and the harness does not deny the write — the DECISION is architectural. Widening a decorator or a port there changes every consumer at once, and no test inside the changed package shows it; by the time such a change is a marked pull request its shape is settled, so the soft list is the wrong instrument. Measured on T-94 (2026-09-16): the change was written, the consumer could not compile it, and a whole frontier slot ended in `needs-guidance`. That work goes in an interactive session |
-| `LOCAL_FORBIDDEN_PATHS` (`SLOT_EXECUTED_PATHS` + `.claude/`, `scripts/`, `.git/`) | hard, local-lane only | — | refused only on the local lane's close-time scope check |
-| mirror output (`packages/cli/src/templates/`) | hard | dispatcher-owned regeneration output | refused on both lanes regardless of the split; checked FIRST, before either list |
+| `SLOT_EXECUTED_PATHS` | hard | see `guards.ts` — the harness's own settings and local overlay, its hook and script directories, the version-control hooks the close's own commit runs, the package manifest/lockfile/dependency tree, the board directory, and the two script directories the close spawns from inside the slot | refused on both lanes, declared or not; guard 1c blocks a DECLARATION (file or containing directory) before a slot is taken |
+| `SLOT_EXECUTED_BASENAMES` | hard, by basename (any depth, case-insensitive) | see `guards.ts` — the one instruction file every later reader treats as law | same as above |
+| `CLAUDE_DIR_SEGMENTS` | hard, harness-level | see `guards.ts` — any path with a `.claude` path component | guard 1d blocks the declaration; `--permission-mode dontAsk` denies the write outright regardless — there is no real diff for `checkScope` to ever check this against |
+| `HUMAN_REVIEW_PATHS` | soft | see `guards.ts` — the generator package alone | admitted; the close marks the PR `harness-review` (plus the configured reviewer) instead of failing. On `lane:local` the path must still be DECLARED in `Files to touch:` to pass. On `lane:frontier` it need not be declared |
+| `SUPERVISED_ONLY_PATHS` | hard, by POLICY | see `guards.ts` — the framework packages both applications compile against, and the dispatcher's own sources | refused on both lanes, declared or not; guard 1e blocks a DECLARATION before a slot is taken. Refused for a cause no other list shares: nothing in the slot executes these files and the harness does not deny the write — the DECISION is architectural. A framework change reaches every consumer at once and no test inside the changed package shows it; a dispatcher change alters the machinery every LATER task is judged by and ships to every scaffolded application, where no solution task has any business touching it. By the time such a change is a marked pull request its shape is settled, so the soft list is the wrong instrument. Measured on T-94 (2026-09-16): a framework change was written, the consumer could not compile it, and a whole frontier slot ended in `needs-guidance`. That work goes in an interactive session |
+| `LOCAL_FORBIDDEN_PATHS` | hard, local-lane only | see `guards.ts` — `SLOT_EXECUTED_PATHS` plus the local lane's own extras | refused only on the local lane's close-time scope check |
+| mirror output | hard | see `MIRROR_OUTPUT_PREFIXES` in `close.ts` — the dispatcher-owned regeneration output | refused on both lanes regardless of the split; checked FIRST, before either list |
 
 **The frontier lane does not require a soft-list path to be declared** — its `checkScope` branch
 never consults `declaredFiles`, so an undeclared soft-list edit is admitted the same as a declared
 one, and the `harness-review` mark is the mitigation this relies on.
 
 **Soft does not mean inert.** A soft-list file can be executed inside the slot during the close (the
-task's own `Test command:` may run code under `scripts/backlog/**`), and a soft-list edit survives a
-failed attempt — the failure path pushes the whole slot tree to `task/<id>`, and the retry's
-`checkout -B` restores it.
+task's own `Test command:` may run the generator package's own test suite), and a soft-list edit
+survives a failed attempt — the failure path pushes the whole slot tree to `task/<id>`, and the
+retry's `checkout -B` restores it.
 
 A pull request marked for human review carries the section on the body (unfailable, part of
 `gh pr create`), the `harness-review` label, and the configured reviewer handle — the last two are
@@ -541,6 +614,8 @@ Validate any edit with `plutil -lint dev.aurora.backlog-dispatch.plist` first.
 | `backlog:dispatch` | `tsx scripts/backlog/dispatch.ts` | Run one reconciler pass manually |
 | `backlog:dispatch -- --release-slot <name> [--force]` | same script, one flag | Detach a slot, drop its lock and clear a push-recovery hold. Takes the single-flight lock and refuses (exit 2) a running pass, or a slot with a live worker unless `--force` |
 | `backlog:watch` | `tsx scripts/backlog/watch.ts` | Tail a running attempt's log, or list busy slots |
+| `backlog:graph` | `tsx scripts/backlog/graph-cli.ts` | Print the current dependency view (see "The dependency view" above). No board write. Exits non-zero on an unrecognized argument or a partial board read |
+| `backlog:graph --write` | same script, one flag | Also refresh the graph-holder task immediately, instead of waiting for the next maintenance pass. Exits non-zero instead of writing on an unrecognized argument, a partial board read, more than one holder, or a failed read/write |
 | `test:backlog` | `node --import tsx --test "scripts/backlog/**/*.test.ts"` | Run every dispatcher unit/contract test |
 
 ```bash
@@ -595,3 +670,20 @@ new evidence.
   automated close attempt on its own stale branch. The frontier worker refuses it (measured on T-4:
   102 s, $1.36, no PR opened). An automatic rule cannot tell that branch from one with real work
   without a destructive false-Done path, so the parent is closed by hand after deleting its branch.
+- A Complex parent that declares a supervised-only path, or carries `mode:supervised`, loses its one
+  automated close attempt: it is enqueued, the marker is written, and guard 0 or 1e blocks it,
+  although the close brief writes no implementation. Accepted as policy: a person closes a harness
+  or supervised parent in a session; from `Blocked` a manual re-queue still runs the close brief.
+  The alternative, exempting the close attempt from the declared-path and mode guards, waits for
+  evidence that the manual path is tedious. (T-113)
+- `graph-cli.ts`'s `main()` — the binding of `runGraphCli` to the real board and CLI — has no test
+  of its own; everything it decides lives in `runGraphCli`, which is covered branch by branch. (T-113)
+- A task whose `Status:` line cannot be parsed reads as `Unknown`, which is not an open status, so
+  the dependency view omits it without marking the board read as partial; a task that waits for it
+  still names it. No such task has been seen on a board. (T-113)
+- The holder refresh REPLACES THE WHOLE DESCRIPTION of whatever task carries `board:graph`, without
+  reading it first: a real task labelled by mistake loses its description — `Test command:` and
+  `Files to touch:` included — the pass commits the loss, and a `Queued`/`In Progress` task then
+  fails its close's board-integrity check. Accepted: the label is the declaration, and the text is
+  recoverable from git history; writing only over an empty or generated description was considered
+  and not taken. (T-113)
