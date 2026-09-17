@@ -3,10 +3,10 @@ id: T-109
 title: >-
   Alinear relMeta con el binding que emite view-frame para relaciones
   one-to-many
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-16 10:38'
-updated_date: '2026-09-17 16:34'
+updated_date: '2026-09-17 18:24'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -20,7 +20,7 @@ references:
   - T-102
 priority: low
 type: bug
-ordinal: 92500
+ordinal: 1000
 ---
 
 ## Description
