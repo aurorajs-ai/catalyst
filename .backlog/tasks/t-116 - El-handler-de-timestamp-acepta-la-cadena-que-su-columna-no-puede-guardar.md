@@ -1,9 +1,10 @@
 ---
 id: T-116
 title: El handler de timestamp acepta la cadena que su columna no puede guardar
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-17 17:16'
+updated_date: '2026-09-17 21:36'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
