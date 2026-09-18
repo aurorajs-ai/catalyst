@@ -4,7 +4,7 @@ title: Emitir @ApplySchema en la plantilla de handlers de additionalApis
 status: Done
 assignee: []
 created_date: '2026-09-17 21:08'
-updated_date: '2026-09-18 00:17'
+updated_date: '2026-09-18 00:19'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -82,3 +82,9 @@ created: 2026-09-18 00:17
 PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+La plantilla de additionalApis emite @ApplySchema con el FieldSchema del agregado y operation fijo a update, solo en la rama de mutacion, con un comentario guia que avisa de tres cosas: el saneado reescribe valores y una clave password se hashea con bcrypt ahi mismo, una clave que coincide con una propiedad readOnly o createOnly se rechaza con 400, y quitar el decorador es obligatorio cuando el payload es un primitivo. No se regenera ningun modulo: los 32 handlers de mutacion ya generados siguen sin decorador y su inventario vive en el design del cambio, con la regeneracion en T-120. Mergeado en la PR 256; el ciclo OpenSpec se cierra en la PR 257.
+<!-- SECTION:FINAL_SUMMARY:END -->
