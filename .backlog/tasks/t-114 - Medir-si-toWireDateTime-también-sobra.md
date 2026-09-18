@@ -4,7 +4,7 @@ title: Medir si toWireDateTime también sobra
 status: In Progress
 assignee: []
 created_date: '2026-09-17 12:19'
-updated_date: '2026-09-17 23:49'
+updated_date: '2026-09-18 07:28'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -43,11 +43,11 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Una medición EJECUTADA en el navegador, no una lectura de código, decide si toWireDateTime hace falta: se edita un campo dateTime en un formulario real sin el helper y se registra qué valor se persiste, en los dos caminos (el usuario toca el control y el usuario no lo toca)
-- [ ] #2 Si la medición dice que sobra, se retira de la librería, de las dos plantillas .eta y de los formularios vivos, y el gemelo del scaffold se regenera con el packager
+- [x] #1 Una medición EJECUTADA en el navegador, no una lectura de código, decide si toWireDateTime hace falta: se edita un campo dateTime en un formulario real sin el helper y se registra qué valor se persiste, en los dos caminos (el usuario toca el control y el usuario no lo toca)
+- [x] #2 Si la medición dice que sobra, se retira de la librería, de las dos plantillas .eta y de los formularios vivos, y el gemelo del scaffold se regenera con el packager
 - [ ] #3 Si la medición dice que hace falta, el comentario del helper cita esa medición concreta y no una deducción sobre lo que exige el backend
-- [ ] #4 pnpm cli:test y la compilación del frontend pasan
-- [ ] #5 Si toWireDateTime se retira, la fila Form model seed de la tabla How a date value travels en .claude/skills/catalyst-schema/types-reference.md se actualiza en el mismo cambio, y el espejo del scaffold se regenera al final
+- [x] #4 pnpm cli:test y la compilación del frontend pasan
+- [x] #5 Si toWireDateTime se retira, la fila Form model seed de la tabla How a date value travels en .claude/skills/catalyst-schema/types-reference.md se actualiza en el mismo cambio, y el espejo del scaffold se regenera al final
 <!-- AC:END -->
 
 ## Definition of Done
@@ -76,4 +76,20 @@ Resultado 3, el usuario SÍ toca el control. Puse la hora en 00:22:58, lo que ha
 Veredicto: toWireDateTime sobra. Los dos consumidores del modelo del formulario parsean bien el texto crudo del driver por su cuenta, porque ese texto siempre lleva su desplazamiento explícito. El picker con new Date(iso) en datetime-picker.component.ts:111, y el servidor con new Date(value).toISOString() en DateTimeTypeHandler.sanitize, cableado por ApplySchema en todos los handlers generados de create y update. El helper solo reformatea un valor que nadie necesita reformateado.
 
 Límites de la medición, declarados y no disimulados. No medí el formulario embed por separado: comparte los tres eslabones exactos, así que la conclusión se traslada por mecanismo, no por medición propia. No ejercité la diferencia de comportamiento entre el helper y el operador para una cadena vacía, porque una columna timestamptz leída por GraphQL devuelve o una cadena de timestamp o null, nunca una cadena vacía. T-119 arregla sanitize para cadenas SIN zona, y ninguna de las dos formas medidas aquí carece de zona, así que ni apoya ni amenaza este veredicto.
+
+Evidencia de los criterios de aceptacion.
+
+AC1, marcado. La medicion esta descrita arriba y tambien en el design.md del cambio, seccion The measurement. Los dos caminos ejecutados en el navegador, con el cuerpo de la mutacion capturado y el valor persistido leido de Postgres en cada uno.
+
+AC2, marcado. grep de toWireDateTime da cero en las dos plantillas .eta y cero llamadas vivas en frontend/src. La libreria ya no tiene to-wire-date.ts ni su spec, y el export salio del barrel. Los 15 componentes vivos alineados. El espejo del packager regenerado con los tres puntos de entrada que cubren las rutas afectadas, y la puerta de deriva del CI sale vacia.
+
+AC3, SIN marcar a proposito. Es la rama contraria del AC2: pedia que, si la medicion decia que el helper hace falta, su comentario citara esa medicion. La medicion dijo lo contrario, asi que el helper no existe y no hay comentario que escribir. Los dos criterios son excluyentes y el cumplido es el AC2. No es un olvido.
+
+AC4, marcado. pnpm cli:test 2941 pasando exit 0; pnpm front:test 1953 en 171 ficheros exit 0; pnpm front:build exit 0 con bundle completo. Las tres medidas sobre el arbol final, despues de las dos rondas de arreglos.
+
+AC5, marcado. La fila Form model seed de la tabla How a date value travels lee init?.x ?? null en los tres tipos de fecha, y el espejo del scaffold es identico a la fuente.
+
+Definition of Done. DoD1 cumplido con el comando declarado en la tarea. DoD2 cumplido sobre el diff: prettier pasa en los ficheros del cambio y el hook de pre-commit de barrels sale limpio sobre lo staged. Dos incumplimientos preexistentes que NO son de esta tarea y quedan como estaban: prettier falla en 9 componentes de formulario que este cambio no toca, y pnpm hr:lint-barrels sobre el repositorio entero sale con codigo 2 y 61 avisos, ninguno en un fichero de este cambio. DoD3 es este bloque. DoD4 al abrir la PR.
+
+Puertas de verificacion. Conformidad con la especificacion en contexto fresco: CONFORMANT, sin requisitos parciales ni ausentes. judgment-day con dos jueces ciegos: cuatro hallazgos, los cuatro verificados por mi contra el codigo y arreglados, re-juicio acotado con los cuatro RESUELTOS, veredicto APPROVED. code-review high: ningun defecto de correccion en el cambio de comportamiento, tres hallazgos sobre la guarda, dos arreglados y uno declinado con motivo. La puerta de seguridad no dispara: el diff no toca autenticacion, autorizacion, secretos, endpoints nuevos, subidas de fichero, consultas crudas ni manejo de tokens o sesiones.
 <!-- SECTION:NOTES:END -->
