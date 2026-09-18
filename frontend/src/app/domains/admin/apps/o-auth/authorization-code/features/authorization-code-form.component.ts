@@ -4,7 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { DateTimePicker, toWireDateTime, ValidationMessagePipe } from '@aurora';
+import { DateTimePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -176,7 +176,7 @@ export class AuthorizationCodeFormComponent {
       scopes: init?.scopes ?? null,
       codeChallenge: init?.codeChallenge ?? '',
       codeChallengeMethod: init?.codeChallengeMethod ?? '',
-      expiresAt: toWireDateTime(init?.expiresAt),
+      expiresAt: init?.expiresAt ?? null,
       isUsed: init?.isUsed ?? false,
     };
   });

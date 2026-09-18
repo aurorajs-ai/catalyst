@@ -1,17 +1,25 @@
 /**
- * The `dateTime` form field is seeded through `toWireDateTime`; `date` is
- * seeded directly, with no wrapper.
+ * All three date-like form fields — `date`, `dateTime`, `timestamp` — are
+ * seeded directly, with no wrapper. None of them emits a wire normalizer.
  *
  * `GraphQLISODateTime` is a passthrough in this backend (declared in SDL with
  * no `@Scalar()` implementation, so graphql-js serializes it with
  * `identityFunc`): the Postgres driver's raw text reaches the browser
- * unchanged. For a `date` column that raw text (`2026-08-01`) already IS the
- * shape the write side validates, so no normalizer is needed. For a `dateTime`
- * column it is not (`2026-08-30 22:00:00+00` — space, `+00`), so
- * `toWireDateTime` converts it to UTC ISO for the form model.
+ * unchanged. Measured (see `openspec/changes/retire-to-wire-datetime-helper/
+ * design.md`, "The measurement"): that raw text always carries an explicit
+ * offset (`2026-08-19 22:22:57.995+00`), and both downstream consumers parse
+ * it correctly on their own — the picker's `valueAsDate` (`new Date(iso)`)
+ * and the server's `DateTimeTypeHandler.sanitize()`
+ * (`new Date(value).toISOString()`), wired by `@ApplySchema` on every
+ * generated write handler. Nothing needs to normalize the value on the way
+ * into the form model.
  *
- * `timestamp` is deliberately NOT normalized: its runtime value is an epoch
- * number, not a date string.
+ * `timestamp`'s runtime value is an epoch number, not a date string, so it
+ * was never a candidate for normalization either.
+ *
+ * The `date-only` fixtures exist solely to pin the `DatePicker` import gate
+ * — they carry no `dateTime`/`timestamp` property, so they cannot witness
+ * the seed-shape assertions above.
  *
  * Fixtures:
  * - `__fixtures__/cliter/iam/date-columns.aurora.yaml` (one property of each
@@ -100,9 +108,9 @@ describe('frontend codegen — date wire normalization in the form model', () =>
       expect(renderForm('iam', 'date-columns')).to.not.match(/\btoWireDate\b/);
     });
 
-    it('seeds a `dateTime` field through toWireDateTime', () => {
+    it('seeds a `dateTime` field directly, with no wrapper', () => {
       expect(renderForm('iam', 'date-columns')).to.include(
-        'issuedAt: toWireDateTime(init?.issuedAt),',
+        'issuedAt: init?.issuedAt ?? null,',
       );
     });
 
@@ -113,11 +121,21 @@ describe('frontend codegen — date wire normalization in the form model', () =>
       expect(out).to.not.include('toWireDateTime(init?.epochMillis');
     });
 
-    it('imports toWireDateTime but never toWireDate from @aurora', () => {
+    it('imports no wire normalizer from @aurora for any date-like type', () => {
       const out = renderForm('iam', 'date-columns');
 
-      expect(out).to.match(/import\s*\{[^}]*\btoWireDateTime\b[^}]*\}\s*from\s*'@aurora'/s);
+      expect(out).to.not.match(/import\s*\{[^}]*\btoWireDateTime\b[^}]*\}\s*from\s*'@aurora'/s);
       expect(out).to.not.match(/import\s*\{[^}]*\btoWireDate\b[^}]*\}\s*from\s*'@aurora'/s);
+    });
+
+    it('imports the datetime picker for a `dateTime` property', () => {
+      const out = renderForm('iam', 'date-columns');
+
+      // The ES import and the `@Component({ imports })` array are two
+      // independent pushes in the template. Losing only the import one
+      // leaves the array naming an unimported identifier: TS2304 at
+      // `pnpm front:build`, with `pnpm cli:test` still green.
+      expect(out).to.match(/import\s*\{[^}]*\bDateTimePicker\b[^}]*\}\s*from\s*'@aurora'/s);
     });
 
     it('imports neither normalizer for an aggregate with no date-like property', () => {
@@ -147,9 +165,9 @@ describe('frontend codegen — date wire normalization in the form model', () =>
       expect(renderFormEmbed('iam', 'date-columns-embed')).to.not.match(/\btoWireDate\b/);
     });
 
-    it('seeds a `dateTime` field through toWireDateTime', () => {
+    it('seeds a `dateTime` field directly, with no wrapper', () => {
       expect(renderFormEmbed('iam', 'date-columns-embed')).to.include(
-        'issuedAt: toWireDateTime(init?.issuedAt),',
+        'issuedAt: init?.issuedAt ?? null,',
       );
     });
 
@@ -160,11 +178,20 @@ describe('frontend codegen — date wire normalization in the form model', () =>
       expect(out).to.not.include('toWireDateTime(init?.epochMillis');
     });
 
-    it('imports toWireDateTime but never toWireDate from @aurora', () => {
+    it('imports no wire normalizer from @aurora for any date-like type', () => {
       const out = renderFormEmbed('iam', 'date-columns-embed');
 
-      expect(out).to.match(/import\s*\{[^}]*\btoWireDateTime\b[^}]*\}\s*from\s*'@aurora'/s);
+      expect(out).to.not.match(/import\s*\{[^}]*\btoWireDateTime\b[^}]*\}\s*from\s*'@aurora'/s);
       expect(out).to.not.match(/import\s*\{[^}]*\btoWireDate\b[^}]*\}\s*from\s*'@aurora'/s);
+    });
+
+    it('imports the datetime picker for a `dateTime` property', () => {
+      const out = renderFormEmbed('iam', 'date-columns-embed');
+
+      // Same two-stack hazard as the standalone template: the embed pushes
+      // `DateTimePicker` once for the ES import and once for the
+      // `@Component({ imports })` array.
+      expect(out).to.match(/import\s*\{[^}]*\bDateTimePicker\b[^}]*\}\s*from\s*'@aurora'/s);
     });
 
     it('imports the date picker but no normalizer when `date` is the only date-like type', () => {

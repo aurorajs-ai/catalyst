@@ -4,13 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import {
-  DateTimePicker,
-  SearchSelect,
-  ToOptionsPipe,
-  toWireDateTime,
-  ValidationMessagePipe,
-} from '@aurora';
+import { DateTimePicker, SearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -238,7 +232,7 @@ export class ServiceFormComponent {
       customerId: init?.customerId ?? null,
       deviceCode: init?.deviceCode ?? '',
       serviceType: init?.serviceType ?? null,
-      occurredAt: toWireDateTime(init?.occurredAt),
+      occurredAt: init?.occurredAt ?? null,
       amount: init?.amount ?? null,
       discountAmount: init?.discountAmount ?? null,
     };

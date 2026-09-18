@@ -35,14 +35,17 @@ reaches the browser unchanged. The scalar's name promises nothing.
 | Drizzle column              | `date(col, { mode: 'string' })`                           | `timestamp(col, { mode: 'string', withTimezone: true })`                       | `bigint(col, { mode: 'number' })`                                                         |
 | Value the browser READS     | `2026-08-01`                                              | `2026-08-30 22:00:00+00` — raw Postgres text: a space, not `T`; `+00`, not `Z` | an epoch number                                                                           |
 | Type handler on WRITE       | `validate` only: rejects anything but a real `YYYY-MM-DD` | `validate` + `sanitize`: normalizes any parseable value to UTC ISO             | `validate` only: rejects anything but a safe integer epoch — a string, even a numeric one |
-| Form model seed             | `init?.x ?? null`                                         | `toWireDateTime(init?.x)`                                                      | `init?.x ?? null`                                                                         |
+| Form model seed             | `init?.x ?? null`                                         | `init?.x ?? null`                                                              | `init?.x ?? null`                                                                         |
 | Form control                | `<au-date-picker>`                                        | `<au-datetime-picker>`                                                         | —                                                                                         |
 | Display (`DateCell` `kind`) | `formatIsoDate` → `DD-MM-YYYY`, never converted           | `formatIsoDateTime` → `DD-MM-YYYY HH:mm` in the viewer's timezone              | —                                                                                         |
 
 Two consequences no single file shows:
 
 - **Read shape ≠ write shape for `dateTime`.** What you send may be ISO; what you read back is
-  Postgres text. Never assert an ISO string on a value read from the API.
+  Postgres text. Never assert an ISO string on a value read from the API. This is MORE load-bearing
+  now that the form seeds the raw value verbatim: when the user does not touch the control, that
+  Postgres text round-trips back to the server untouched, and it is the server's `dateTime` write
+  handler — not the form model — that normalizes it to UTC ISO before persisting.
 - **A `date` is never converted; a `dateTime` always is.** Converting a `date` to a timezone moves
   it to the neighbouring day; NOT converting a `dateTime` shows the reader someone else's clock.
   `DateCell`'s `kind` is the column's TYPE, not a formatting preference.

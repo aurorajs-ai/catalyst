@@ -4,13 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import {
-  DateTimePicker,
-  SearchSelect,
-  ToOptionsPipe,
-  toWireDateTime,
-  ValidationMessagePipe,
-} from '@aurora';
+import { DateTimePicker, SearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -433,7 +427,7 @@ export class TransitFormComponent {
       customerId: init?.customerId ?? null,
       eventType: init?.eventType ?? null,
       businessLine: init?.businessLine ?? null,
-      occurredAt: toWireDateTime(init?.occurredAt),
+      occurredAt: init?.occurredAt ?? null,
       description: init?.description ?? '',
       baseAmount: init?.baseAmount ?? null,
       discountAmount: init?.discountAmount ?? null,
