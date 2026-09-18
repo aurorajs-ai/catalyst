@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
     },
     {
-      "integrity": "sha1:515b31068079274c386f661ee1e8d158e837b8b3",
+      "integrity": "sha1:ec45b827463ee956930aee4096ccbb8a59173812",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/supplier-document.columns.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-detail.component.ts"
     },
     {
-      "integrity": "sha1:45a3d661675b9ec4a9b3a48151f7dbe2fabf9f68",
+      "integrity": "sha1:89ad304739e228999620545c60951ded4cb1caaf",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-form.component.ts"
     },
     {

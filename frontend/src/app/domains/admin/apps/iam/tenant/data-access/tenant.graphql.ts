@@ -63,6 +63,7 @@ export const iamTenantFields: TypedDocumentNode<IamTenantFieldsFragment, unknown
       dApplicationCodes
       dPermissions
       dTenants
+      hasAddChildTenants
       meta
     }
     createdAt

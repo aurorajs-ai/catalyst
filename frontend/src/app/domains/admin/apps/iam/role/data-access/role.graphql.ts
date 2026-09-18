@@ -56,6 +56,7 @@ export const iamRoleFields: TypedDocumentNode<IamRoleFieldsFragment, unknown> = 
       dApplicationCodes
       dPermissions
       dTenants
+      hasAddChildTenants
       meta
     }
     createdAt

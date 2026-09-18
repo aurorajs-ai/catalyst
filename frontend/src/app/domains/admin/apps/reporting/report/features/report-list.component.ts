@@ -268,8 +268,7 @@ export default class ReportListComponent {
 
   constructor() {
     const seed = this.route.snapshot.data['pagination'] as
-      | DataTableData<ReportingReport>
-      | undefined;
+      DataTableData<ReportingReport> | undefined;
     if (seed) this.paginated.seed(seed);
   }
 

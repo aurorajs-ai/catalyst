@@ -228,8 +228,7 @@ export default class PurchaseInvoiceHeaderListComponent {
 
   constructor() {
     const seed = this.route.snapshot.data['pagination'] as
-      | DataTableData<BusinessPartnerPortalPurchaseInvoiceHeader>
-      | undefined;
+      DataTableData<BusinessPartnerPortalPurchaseInvoiceHeader> | undefined;
     if (seed) this.paginated.seed(seed);
   }
 

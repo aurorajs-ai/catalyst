@@ -67,6 +67,7 @@ export const reportingReportFields: TypedDocumentNode<ReportingReportFieldsFragm
       dApplicationCodes
       dPermissions
       dTenants
+      hasAddChildTenants
       meta
     }
   }

@@ -265,8 +265,7 @@ export default class ApplicationListComponent {
 
   constructor() {
     const seed = this.route.snapshot.data['pagination'] as
-      | DataTableData<OAuthApplication>
-      | undefined;
+      DataTableData<OAuthApplication> | undefined;
     if (seed) this.paginated.seed(seed);
   }
 
