@@ -4,7 +4,7 @@ title: Construir la pantalla de detalle y edición de factura con el documento a
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-09-18 20:56'
+updated_date: '2026-09-18 21:10'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -40,10 +40,10 @@ Test command: pnpm --filter aurora-front test
 - [ ] #1 La pantalla tiene modo lectura y modo edición, y queda en solo lectura tras el envío a SAP
 - [ ] #2 La cabecera edita proveedor (selector priorizado por sociedad), número, fechas, forma de pago, tipo de operación y notas; los datos de facturación del proveedor son de solo lectura
 - [ ] #3 El grid de líneas añade, modifica y borra líneas, con selector múltiple de impuestos alimentado por el catálogo
-- [ ] #4 Los atributos genéricos de cabecera y de línea se ven y se editan
-- [ ] #5 Subtotal, tabla de impuestos por tipo y total se recalculan en vivo con el mismo validador aritmético del backend
-- [ ] #6 Guardar persiste cabecera, líneas e impuestos en una transacción y re-evalúa la factura en el motor de reglas
-- [ ] #7 El formulario usa Signal Forms según el canon del proyecto
+- [ ] #4 Subtotal, tabla de impuestos por tipo y total se recalculan en vivo con el mismo validador aritmético del backend
+- [ ] #5 Guardar persiste cabecera, líneas e impuestos en una transacción y re-evalúa la factura en el motor de reglas
+- [ ] #6 El formulario usa Signal Forms según el canon del proyecto
+- [ ] #7 Los campos personalizados de la cabecera y de cada línea se ven y se editan con el componente compartido de captura; si se activa el plan de reserva, se editan las claves de meta
 <!-- AC:END -->
 
 ## Definition of Done

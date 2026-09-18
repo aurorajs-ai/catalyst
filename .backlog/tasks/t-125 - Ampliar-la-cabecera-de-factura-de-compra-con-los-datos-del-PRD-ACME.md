@@ -4,7 +4,7 @@ title: Ampliar la cabecera de factura de compra con los datos del PRD ACME
 status: To Do
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-18 20:46'
+updated_date: '2026-09-18 21:10'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -50,7 +50,7 @@ Files to touch:
 - [ ] #3 currencyCode guarda la divisa leída y ningún campo implica conversión de divisa
 - [ ] #4 Los ficheros .origin de la regeneración están conciliados y purchase-invoice-header-supplier-document.view.ts sigue funcionando
 - [ ] #5 La migración está generada y pnpm db:check pasa
-- [ ] #6 La cabecera tiene un campo jsonb de atributos genéricos que el núcleo no interpreta
+- [ ] #6 La cabecera tiene la propiedad meta (jsonb, nullable) como plan de reserva de los campos no estándar; ningún código la lee ni la escribe mientras los campos personalizados sean la vía activa
 <!-- AC:END -->
 
 ## Definition of Done
