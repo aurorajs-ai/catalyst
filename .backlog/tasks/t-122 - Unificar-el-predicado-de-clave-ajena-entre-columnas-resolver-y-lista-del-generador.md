@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-18 12:11'
-updated_date: '2026-09-18 12:16'
+updated_date: '2026-09-18 12:42'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -45,16 +45,43 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un unico predicado en packages/cli/src/generator/domain/property-filters.ts decide si una propiedad es clave ajena, y las tres plantillas lo consultan
-- [ ] #2 Un agregado con una relacion one-to-one con field recibe el nodo relations en su resolver y en su lista, ademas de la columna
-- [ ] #3 Un test del generador en packages/cli/test/codegen/frontend falla si las plantillas vuelven a divergir
-- [ ] #4 Los agregados con many-to-one no cambian su salida, y las suites existentes siguen en verde
+- [x] #1 Un unico predicado en packages/cli/src/generator/domain/property-filters.ts decide si una propiedad es clave ajena, y las tres plantillas lo consultan
+- [x] #2 Un agregado con una relacion one-to-one con field recibe el nodo relations en su resolver y en su lista, ademas de la columna
+- [x] #3 Un test del generador en packages/cli/test/codegen/frontend falla si las plantillas vuelven a divergir
+- [x] #4 Los agregados con many-to-one no cambian su salida, y las suites existentes siguen en verde
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Predicado unico isForeignKeyRelationshipProperty en property-filters.ts (many-to-one, o one-to-one con field). columns.ts.eta lo consulta via getRelationBranchKind; resolvers.ts.eta y list.component.ts.eta renombran hasManyToOneFk a hasForeignKey y usan hasForeignKeyRelationshipProperties. TDD: test nuevo en rojo (fixture o-auth/refresh-token) antes del fix, verde despues. judgment-day (juez unico, tier medium via directo): ronda 1 hallo hueco real de cobertura (falta caso negativo one-to-one sin field via o-auth/access-token); anadido y ronda 2 aprobada sin hallazgos.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+AC1: property-filters.ts anade isForeignKeyRelationshipProperty (many-to-one, o one-to-one con field no vacio), mas los getters getWithForeignKeyRelationshipProperties y hasForeignKeyRelationshipProperties. Consumido por columns.ts.eta (getRelationBranchKind), resolvers.ts.eta y list.component.ts.eta (variable renombrada hasManyToOneFk a hasForeignKey).
+
+AC2: fixture o-auth/refresh-token (accessTokenId, one-to-one con field accessToken, el caso real medido en produccion) probado contra resolvers.ts.eta y list.component.ts.eta en test/codegen/frontend/foreign-key-predicate-unification.test.ts. Ambos emiten ahora getRelationsNode y el nodo relations, igual que un many-to-one.
+
+AC3: test nuevo confirmado en rojo antes del fix (2 fallos exactos sobre resolvers/list con el fixture refresh-token) y en verde despues. judgment-day (juez unico) hallo en ronda 1 un hueco real: faltaba el caso negativo one-to-one SIN field (fixture o-auth/access-token, HasOne). Anadidos dos test mas que fallarian si el predicado se relajase; ronda 2 aprobada sin hallazgos, verificado deterministamente contra el codigo.
+
+AC4: pnpm cli:test en verde: 2956 passing, 0 failing (linea base 2952 + 4 tests nuevos), 0 errores de lint (solo 74 avisos preexistentes ajenos al diff). query-dsl-emission.test.ts (cobertura previa de iam/tag, many-to-one) intacto y en verde; ademas dos tests nuevos repiten esa cobertura contra el mismo fixture.
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-18 12:42
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/261
+---
+<!-- COMMENTS:END -->
