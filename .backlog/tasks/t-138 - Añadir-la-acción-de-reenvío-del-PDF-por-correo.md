@@ -4,7 +4,7 @@ title: Añadir la acción de reenvío del PDF por correo
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-18 20:32'
+updated_date: '2026-09-18 20:49'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -40,6 +40,8 @@ Files to touch:
 - [ ] #1 El adjunto es el fichero original del documento recibido, leído del Storage sin exponer una URL pública
 - [ ] #2 El resultado de la acción lista los buzones de destino para la trazabilidad
 - [ ] #3 Re-evaluar la factura reenvía de nuevo el correo, como exige el PRD
+- [ ] #4 Los destinos se resuelven de dos formas: buzones fijos de la regla, o los buzones asociados en la tabla de códigos al valor de un campo de la factura (regla de reparto por código)
+- [ ] #5 El PDF se reenvía sin transformación y un código sin buzones asociados no produce envío y queda en la traza
 <!-- AC:END -->
 
 ## Definition of Done

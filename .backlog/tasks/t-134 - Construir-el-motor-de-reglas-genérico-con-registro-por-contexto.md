@@ -4,7 +4,7 @@ title: Construir el motor de reglas genérico con registro por contexto
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-18 20:32'
+updated_date: '2026-09-18 20:49'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -42,6 +42,7 @@ Test command: pnpm --filter aurora-back test
 - [ ] #5 Re-evaluar un elemento re-ejecuta las acciones, y cada ejecución devuelve un resultado que el consumidor puede registrar
 - [ ] #6 Una acción que falla no impide registrar las que ya se ejecutaron
 - [ ] #7 La acción pasar a estado X usa el puerto de la máquina de estados
+- [ ] #8 La tabla de códigos de destino asocia un código a uno o varios buzones, y una acción puede resolver sus destinos por el valor de un campo del elemento
 <!-- AC:END -->
 
 ## Definition of Done
