@@ -4,8 +4,6 @@
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
-  type SapIntegrationCreateSapEventLogMutation,
-  type SapIntegrationCreateSapEventLogMutationVariables,
   type SapIntegrationDeleteSapEventLogByIdMutation,
   type SapIntegrationDeleteSapEventLogByIdMutationVariables,
   type SapIntegrationDeleteSapEventLogsMutation,
@@ -19,10 +17,6 @@ import {
   type SapIntegrationPaginateSapEventLogsQuery,
   type SapIntegrationPaginateSapEventLogsQueryVariables,
   type SapIntegrationSapEventLogFieldsFragment,
-  type SapIntegrationUpdateSapEventLogByIdMutation,
-  type SapIntegrationUpdateSapEventLogByIdMutationVariables,
-  type SapIntegrationUpdateSapEventLogsMutation,
-  type SapIntegrationUpdateSapEventLogsMutationVariables,
 } from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
@@ -102,49 +96,6 @@ export const findQuery: TypedDocumentNode<
   ) {
     object: sapIntegrationFindSapEventLog(query: $query, constraint: $constraint) {
       id
-      ...SapIntegrationSapEventLogFields
-    }
-  }
-  ${sapIntegrationSapEventLogFields}
-`;
-
-export const createMutation: TypedDocumentNode<
-  SapIntegrationCreateSapEventLogMutation,
-  SapIntegrationCreateSapEventLogMutationVariables
-> = gql`
-  mutation SapIntegrationCreateSapEventLog($payload: SapIntegrationCreateSapEventLogInput!) {
-    sapIntegrationCreateSapEventLog(payload: $payload) {
-      ...SapIntegrationSapEventLogFields
-    }
-  }
-  ${sapIntegrationSapEventLogFields}
-`;
-
-export const updateByIdMutation: TypedDocumentNode<
-  SapIntegrationUpdateSapEventLogByIdMutation,
-  SapIntegrationUpdateSapEventLogByIdMutationVariables
-> = gql`
-  mutation SapIntegrationUpdateSapEventLogById(
-    $payload: SapIntegrationUpdateSapEventLogByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    sapIntegrationUpdateSapEventLogById(payload: $payload, constraint: $constraint) {
-      ...SapIntegrationSapEventLogFields
-    }
-  }
-  ${sapIntegrationSapEventLogFields}
-`;
-
-export const updateMutation: TypedDocumentNode<
-  SapIntegrationUpdateSapEventLogsMutation,
-  SapIntegrationUpdateSapEventLogsMutationVariables
-> = gql`
-  mutation SapIntegrationUpdateSapEventLogs(
-    $payload: SapIntegrationUpdateSapEventLogsInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    sapIntegrationUpdateSapEventLogs(payload: $payload, query: $query, constraint: $constraint) {
       ...SapIntegrationSapEventLogFields
     }
   }

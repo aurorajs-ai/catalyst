@@ -213,8 +213,7 @@ export default class PaymentModeListComponent {
 
   constructor() {
     const seed = this.route.snapshot.data['pagination'] as
-      | DataTableData<BusinessPartnerPortalPaymentMode>
-      | undefined;
+      DataTableData<BusinessPartnerPortalPaymentMode> | undefined;
     if (seed) this.paginated.seed(seed);
   }
 

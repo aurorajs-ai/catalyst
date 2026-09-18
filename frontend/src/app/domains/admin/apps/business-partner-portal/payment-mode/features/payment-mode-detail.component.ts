@@ -112,9 +112,7 @@ export default class PaymentModeDetailComponent {
 
   constructor() {
     const item = this.route.snapshot.data['item'] as
-      | BusinessPartnerPortalPaymentMode
-      | null
-      | undefined;
+      BusinessPartnerPortalPaymentMode | null | undefined;
     if (item) {
       this.shell.setInitial(item);
     }

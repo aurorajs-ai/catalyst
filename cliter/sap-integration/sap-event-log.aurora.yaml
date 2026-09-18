@@ -99,9 +99,12 @@ aggregateProperties:
       Timestamp de borrado lógico. En un log de eventos append-only rara vez se usa, pero se incluye para consistencia con la arquitectura Aurora y para permitir la retención controlada de registros antiguos.
 excludedOperations:
   - count
+  - create
   - createBatch
   - getRaw
   - max
   - min
   - sum
+  - update
   - updateAndIncrement
+  - updateById

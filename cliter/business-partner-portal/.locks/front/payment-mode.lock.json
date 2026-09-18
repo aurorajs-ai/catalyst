@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/data-access/index.ts"
     },
     {
-      "integrity": "sha1:4db56859714367d11927010c29514ab651bbe970",
+      "integrity": "sha1:91ba72f6804e8a3feb432258e2f3420557b3ca92",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/features/payment-mode-detail.component.ts"
     },
     {
-      "integrity": "sha1:050f94c81e1b5dad0a7214463e480b949c9c78dd",
+      "integrity": "sha1:90d2a421a74065413053011ec54a4ba78026c92d",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/features/payment-mode-form.component.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/features/payment-mode-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:5e2af636996f81279038e74f26e167ab46d40dd3",
+      "integrity": "sha1:03c12ae57f56564edc4e2ca05ba4f0a16ce0a4a7",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/payment-mode/features/payment-mode-list.component.ts"
     },
     {

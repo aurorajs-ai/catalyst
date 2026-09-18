@@ -4,8 +4,6 @@
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
-  type SapIntegrationCreateSapSyncErrorMutation,
-  type SapIntegrationCreateSapSyncErrorMutationVariables,
   type SapIntegrationDeleteSapSyncErrorByIdMutation,
   type SapIntegrationDeleteSapSyncErrorByIdMutationVariables,
   type SapIntegrationDeleteSapSyncErrorsMutation,
@@ -19,10 +17,6 @@ import {
   type SapIntegrationPaginateSapSyncErrorsQuery,
   type SapIntegrationPaginateSapSyncErrorsQueryVariables,
   type SapIntegrationSapSyncErrorFieldsFragment,
-  type SapIntegrationUpdateSapSyncErrorByIdMutation,
-  type SapIntegrationUpdateSapSyncErrorByIdMutationVariables,
-  type SapIntegrationUpdateSapSyncErrorsMutation,
-  type SapIntegrationUpdateSapSyncErrorsMutationVariables,
 } from '@src/src/app/aurora.types';
 import gql from 'graphql-tag';
 
@@ -102,49 +96,6 @@ export const findQuery: TypedDocumentNode<
   ) {
     object: sapIntegrationFindSapSyncError(query: $query, constraint: $constraint) {
       id
-      ...SapIntegrationSapSyncErrorFields
-    }
-  }
-  ${sapIntegrationSapSyncErrorFields}
-`;
-
-export const createMutation: TypedDocumentNode<
-  SapIntegrationCreateSapSyncErrorMutation,
-  SapIntegrationCreateSapSyncErrorMutationVariables
-> = gql`
-  mutation SapIntegrationCreateSapSyncError($payload: SapIntegrationCreateSapSyncErrorInput!) {
-    sapIntegrationCreateSapSyncError(payload: $payload) {
-      ...SapIntegrationSapSyncErrorFields
-    }
-  }
-  ${sapIntegrationSapSyncErrorFields}
-`;
-
-export const updateByIdMutation: TypedDocumentNode<
-  SapIntegrationUpdateSapSyncErrorByIdMutation,
-  SapIntegrationUpdateSapSyncErrorByIdMutationVariables
-> = gql`
-  mutation SapIntegrationUpdateSapSyncErrorById(
-    $payload: SapIntegrationUpdateSapSyncErrorByIdInput!
-    $constraint: QueryStatementInput
-  ) {
-    sapIntegrationUpdateSapSyncErrorById(payload: $payload, constraint: $constraint) {
-      ...SapIntegrationSapSyncErrorFields
-    }
-  }
-  ${sapIntegrationSapSyncErrorFields}
-`;
-
-export const updateMutation: TypedDocumentNode<
-  SapIntegrationUpdateSapSyncErrorsMutation,
-  SapIntegrationUpdateSapSyncErrorsMutationVariables
-> = gql`
-  mutation SapIntegrationUpdateSapSyncErrors(
-    $payload: SapIntegrationUpdateSapSyncErrorsInput!
-    $query: QueryStatementInput
-    $constraint: QueryStatementInput
-  ) {
-    sapIntegrationUpdateSapSyncErrors(payload: $payload, query: $query, constraint: $constraint) {
       ...SapIntegrationSapSyncErrorFields
     }
   }

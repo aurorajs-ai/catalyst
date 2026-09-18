@@ -22,10 +22,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
-import {
-  BusinessPartnerPortalBusinessPartnerTypeEnum,
-  type BusinessPartnerPortalBusinessPartner,
-} from '@src/src/app/aurora.types';
+import { type BusinessPartnerPortalBusinessPartner } from '@src/src/app/aurora.types';
 
 /* #region AI customizations — tenant group model (D4) */
 interface BusinessPartnerFormTenant {
@@ -77,7 +74,7 @@ interface BusinessPartnerFormModel {
           {{ t('business-partner-portal.business-partner.TenantSectionTitle') }}
         </div>
 
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('business-partner-portal.business-partner.ExternalId') }}
           </label>
@@ -130,7 +127,7 @@ interface BusinessPartnerFormModel {
               >
                 <hlm-select-values-content>
                   <span class="truncate">
-                    {{ t('business-partner-portal.business-partner.TypeValues.' + values[0]) }}
+                    {{ t('business-partner-portal.business-partner.Type.' + values[0]) }}
                   </span>
                   @if (values.length > 1) {
                     <span class="shrink-0">(+{{ values.length - 1 }})</span>
@@ -139,11 +136,24 @@ interface BusinessPartnerFormModel {
               </ng-template>
             </hlm-select-trigger>
             <hlm-select-content *hlmSelectPortal>
-              @for (type of typeOptions; track type) {
-                <hlm-select-item [value]="type">
-                  {{ t('business-partner-portal.business-partner.TypeValues.' + type) }}
-                </hlm-select-item>
-              }
+              <hlm-select-item value="CUSTOMER">
+                {{ t('business-partner-portal.business-partner.Type.CUSTOMER') }}
+              </hlm-select-item>
+              <hlm-select-item value="SUPPLIER">
+                {{ t('business-partner-portal.business-partner.Type.SUPPLIER') }}
+              </hlm-select-item>
+              <hlm-select-item value="VENDOR">
+                {{ t('business-partner-portal.business-partner.Type.VENDOR') }}
+              </hlm-select-item>
+              <hlm-select-item value="AFFILIATE">
+                {{ t('business-partner-portal.business-partner.Type.AFFILIATE') }}
+              </hlm-select-item>
+              <hlm-select-item value="PARTNER">
+                {{ t('business-partner-portal.business-partner.Type.PARTNER') }}
+              </hlm-select-item>
+              <hlm-select-item value="OTHER">
+                {{ t('business-partner-portal.business-partner.Type.OTHER') }}
+              </hlm-select-item>
             </hlm-select-content>
           </hlm-select-multiple>
           @for (error of signalForm.type().errors(); track error.kind) {
@@ -174,7 +184,7 @@ interface BusinessPartnerFormModel {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('business-partner-portal.business-partner.Tin') }}
           </label>
@@ -221,7 +231,7 @@ interface BusinessPartnerFormModel {
           }
         </hlm-field>
         -->
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-12">
           <label hlmFieldLabel>
             {{ t('business-partner-portal.business-partner.Email') }}
           </label>
@@ -274,19 +284,21 @@ interface BusinessPartnerFormModel {
   `,
 })
 export class BusinessPartnerFormComponent {
-  // customizations
-  protected readonly typeOptions = [
-    BusinessPartnerPortalBusinessPartnerTypeEnum.CUSTOMER,
-    BusinessPartnerPortalBusinessPartnerTypeEnum.SUPPLIER,
-    BusinessPartnerPortalBusinessPartnerTypeEnum.VENDOR,
-    BusinessPartnerPortalBusinessPartnerTypeEnum.AFFILIATE,
-    BusinessPartnerPortalBusinessPartnerTypeEnum.PARTNER,
-    BusinessPartnerPortalBusinessPartnerTypeEnum.OTHER,
-  ];
-
   // inputs
   readonly initial = input<BusinessPartnerPortalBusinessPartner | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
+  // createOnly (add-create-only-property-semantics): distinct from `mode`,
+  // which stays the ROUTE/presentation mode — it drives the verb and title
+  // upstream (view-frame.eta, the detail shell's breadcrumb) and is
+  // untouched by this input. `transportMode`, when bound, is the mode this
+  // save actually travels as. The two diverge on an embedded-i18n
+  // aggregate's "create the first translation of an EXISTING row" route
+  // (`new/:id/:langId`): the route mode is 'new', but the row already
+  // exists, so the save goes out as an update. Optional and always
+  // declared (like `mode`) — falls back to `mode()` wherever the caller has
+  // nothing different to report, which is every non-i18n or table-strategy
+  // caller.
+  readonly transportMode = input<'new' | 'edit'>();
 
   // outputs
   readonly save = output<BusinessPartnerPortalBusinessPartner>();

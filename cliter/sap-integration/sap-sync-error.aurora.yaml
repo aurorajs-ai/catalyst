@@ -99,9 +99,12 @@ aggregateProperties:
       Timestamp de borrado lógico. NULL indica registro activo.
 excludedOperations:
   - count
+  - create
   - createBatch
   - getRaw
   - max
   - min
   - sum
+  - update
   - updateAndIncrement
+  - updateById

@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/application/data-access/index.ts"
     },
     {
-      "integrity": "sha1:8888ef026c9ab224b8b6b8381602b469bb418a97",
+      "integrity": "sha1:ab042e59ddf99711a3c96e7863feaa57b0829a58",
       "path": "frontend/src/app/domains/admin/apps/o-auth/application/features/application-form.component.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "frontend/src/app/domains/admin/apps/o-auth/application/features/application-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:486581feb16f00a1b05035cae7987589acd80040",
+      "integrity": "sha1:1c2706f69e852c39c587563b64c14e8600dc0b17",
       "path": "frontend/src/app/domains/admin/apps/o-auth/application/features/application-list.component.ts"
     },
     {
