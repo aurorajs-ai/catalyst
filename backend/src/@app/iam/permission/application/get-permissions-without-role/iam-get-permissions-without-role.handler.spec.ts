@@ -37,8 +37,8 @@ describe('IamGetPermissionsWithoutRoleHandler', () => {
     getPermissionsService.main.mockResolvedValue([
       {
         id: 'perm-1',
-        name: 'partner.supplier.create',
-        boundedContext: { name: 'Partner' },
+        name: 'iam.account.create',
+        boundedContext: { name: 'Iam' },
         roles: [],
       },
     ]);
@@ -46,7 +46,7 @@ describe('IamGetPermissionsWithoutRoleHandler', () => {
     const result = await handler.main();
 
     expect(result).toEqual([
-      { boundedContextName: 'Partner', permissionNames: ['partner.supplier.create'] },
+      { boundedContextName: 'Iam', permissionNames: ['iam.account.create'] },
     ]);
   });
 
@@ -54,8 +54,8 @@ describe('IamGetPermissionsWithoutRoleHandler', () => {
     getPermissionsService.main.mockResolvedValue([
       {
         id: 'perm-2',
-        name: 'partner.supplier.get',
-        boundedContext: { name: 'Partner' },
+        name: 'iam.account.get',
+        boundedContext: { name: 'Iam' },
         roles: [{ id: 'role-1', name: 'Admin' }],
       },
     ]);
@@ -69,14 +69,14 @@ describe('IamGetPermissionsWithoutRoleHandler', () => {
     getPermissionsService.main.mockResolvedValue([
       {
         id: 'perm-1',
-        name: 'partner.supplier.create',
-        boundedContext: { name: 'Partner' },
+        name: 'hub.app.create',
+        boundedContext: { name: 'Hub' },
         roles: [],
       },
       {
         id: 'perm-2',
-        name: 'partner.supplier.get',
-        boundedContext: { name: 'Partner' },
+        name: 'hub.app.get',
+        boundedContext: { name: 'Hub' },
         roles: [{ id: 'role-1', name: 'Admin' }],
       },
       {
@@ -87,8 +87,8 @@ describe('IamGetPermissionsWithoutRoleHandler', () => {
       },
       {
         id: 'perm-4',
-        name: 'partner.supplier.delete',
-        boundedContext: { name: 'Partner' },
+        name: 'hub.app.delete',
+        boundedContext: { name: 'Hub' },
         roles: [],
       },
     ]);
@@ -97,8 +97,8 @@ describe('IamGetPermissionsWithoutRoleHandler', () => {
 
     expect(result).toEqual([
       {
-        boundedContextName: 'Partner',
-        permissionNames: ['partner.supplier.create', 'partner.supplier.delete'],
+        boundedContextName: 'Hub',
+        permissionNames: ['hub.app.create', 'hub.app.delete'],
       },
       { boundedContextName: 'Iam', permissionNames: ['iam.tag.access'] },
     ]);
@@ -108,8 +108,8 @@ describe('IamGetPermissionsWithoutRoleHandler', () => {
     getPermissionsService.main.mockResolvedValue([
       {
         id: 'perm-2',
-        name: 'partner.supplier.get',
-        boundedContext: { name: 'Partner' },
+        name: 'iam.account.get',
+        boundedContext: { name: 'Iam' },
         roles: [{ id: 'role-1', name: 'Admin' }],
       },
     ]);

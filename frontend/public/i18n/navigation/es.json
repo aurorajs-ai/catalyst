@@ -131,9 +131,5 @@
   "Tools": "Herramientas",
   "Triage": "Bandeja de triaje",
   "Users": "Usuarios",
-  "WatchlistItems": "Lista de vigilancia",
-  "BillingRunStages": "Etapas del proceso de facturación",
-  "BillingRunErrors": "Errores del proceso de facturación",
-  "BillingPeriods": "Periodos de facturación",
-  "InvoiceLines": "Líneas de factura"
+  "WatchlistItems": "Lista de vigilancia"
 }

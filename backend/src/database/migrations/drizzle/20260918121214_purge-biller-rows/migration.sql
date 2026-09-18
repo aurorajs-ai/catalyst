@@ -18,7 +18,9 @@ WHERE "permission_id" IN (SELECT "id" FROM "iam_permission" WHERE "name" LIKE 'b
 DELETE FROM "iam_permission" WHERE "name" LIKE 'biller.%';
 --> statement-breakpoint
 
-DELETE FROM "iam_bounded_context" WHERE lower("name") = 'biller';
+-- `root` is the natural key: it carries `uniqueIndex('iam_bounded_context_root')`, `name` is
+-- only the display label.
+DELETE FROM "iam_bounded_context" WHERE "root" = 'biller';
 --> statement-breakpoint
 
 -- The five runtime config keys the BC seeded through the `tools` key-value store

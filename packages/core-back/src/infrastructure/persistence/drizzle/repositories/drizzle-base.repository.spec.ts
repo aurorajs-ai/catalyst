@@ -219,15 +219,14 @@ describe('DrizzleRepositoryBase', () => {
   // covered by the sibling case above), a shape that never occurs once a
   // repository is wired to the live `@Global` Drizzle connection.
   //
-  // Cross-referenced against the merged production config
-  // (`backend/src/@config/drizzle/aurora-drizzle-schema.ts`): of the 30
-  // cross-BC relation references the parent PRD counted, 16 are declared in
-  // its hand-written `crossBcRelations` block and resolve correctly, 12
-  // belong to a module or bounded context not yet generated into
-  // `backend/src/@app/` (unreachable, not a failure), and the rest
-  // (`hubApp.accounts` among them) are genuinely unregistered — this test
-  // proves those, and every future case shaped like them, throw rather than
-  // silently resolve to a blank column.
+  // A cross-BC relation reference falls into one of three buckets: declared in
+  // `crossBcRelations` (`backend/src/@config/drizzle/aurora-drizzle-schema.ts`)
+  // and resolving; belonging to a module or bounded context not yet generated
+  // into `backend/src/@app/` (unreachable, not a failure); or genuinely
+  // unregistered. This test proves the third bucket throws rather than silently
+  // resolving to a blank column. The live inventory of the first bucket is
+  // pinned by `aurora-drizzle-schema.spec.ts`'s `CROSS_BC_INVENTORY`, not by
+  // a census in this comment — a hand-maintained count here would rot.
   //
   // IMPORTANT reconciliation with the spike's OWN silent-failure example:
   // `businessPartnerPortalSupplierDocument.tenant` — the exact relation named

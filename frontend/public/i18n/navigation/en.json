@@ -131,9 +131,5 @@
   "Tools": "Tools",
   "Triage": "Triage inbox",
   "Users": "Users",
-  "WatchlistItems": "Watchlist Items",
-  "BillingRunStages": "BillingRunStages",
-  "BillingRunErrors": "BillingRunErrors",
-  "BillingPeriods": "BillingPeriods",
-  "InvoiceLines": "InvoiceLines"
+  "WatchlistItems": "Watchlist Items"
 }
