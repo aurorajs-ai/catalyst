@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-17 23:04'
+updated_date: '2026-09-18 06:02'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -60,3 +61,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Archivada el 2026-09-18 por YAGNI, decisión del responsable del tablero. Medido sobre los 32 handlers: 9 son esqueletos vacíos con el TODO de la plantilla, 7 (tools/migration y tools/procedure) no inyectan ningún servicio de escritura, y 13 escriben valores que calcula el servidor, no campos del payload; en esos 29 el decorador no protege nada. En biller/launch-billing-run el decorador rompe el lanzamiento: su payload lleva period y launchedByAccountId, los dos readOnly en el YAML, y el saneado rechaza toda clave readOnly presente. Solo ganan algo los dos handlers upload-files de business-partner-portal/supplier-document (hallazgos 8 y 9 de doc-7, riesgo alto), y ese BC se revisa y ajusta en el rehecho anunciado desde el 2026-09-17. Pendiente que hereda ese trabajo: si esos dos handlers se ajustan a mano y no se regeneran, el decorador no llega solo; hay que añadir @ApplySchema con BusinessPartnerPortalSupplierDocumentFieldSchema en esa revisión. El coste descartado eran 32 regeneraciones con --force y la reconciliación de sus .origin.
+<!-- SECTION:NOTES:END -->

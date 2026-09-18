@@ -311,13 +311,16 @@ justo ahí. B y C obligan a **quitar** el saneado del handler, no solo a añadir
 
 ## 8. Decisión
 
-Tomada por el responsable del tablero en la sesión de T-111, el 2026-09-17: **A ahora, y C como
-cambio con nombre propio.**
+Tomada por el responsable del tablero: **A. C y B se descartan.**
 
 Razón registrada: A cierra la causa que produjo el único hallazgo grave, cuesta una plantilla y no
-arrastra la cirugía del doble saneado. C es lo correcto estructuralmente y merece su propio ciclo,
-no un apéndice de un spike. B compra la garantía poniendo la validación en infraestructura, y ese
-precio no se paga.
+arrastra la cirugía del doble saneado. C se descarta por YAGNI (2026-09-18, T-118 archivada): ningún
+incidente la respalda. El `15:20:41` vino de una importación externa (§6), los hallazgos de riesgo
+alto y medio nacen de la causa 2, que A cierra, y lo que queda escribe valores calculados en
+servidor sin ningún valor malo observable. Su coste es abrir `core-back`, quitar `Sanitize` de todos
+los handlers CRUD y regenerar todos los módulos. Si una escritura por servicio produce un valor malo
+real, se arregla ese campo en ese momento. B compra la garantía poniendo la validación en
+infraestructura, y ese precio no se paga.
 
 T-111 no implementa ninguna de las tres. Su alcance termina en este documento.
 
@@ -338,14 +341,15 @@ T-111 no implementa ninguna de las tres. Su alcance termina en este documento.
 
 ## 10. Seguimiento
 
-Tres tareas creadas desde este documento. Las tres son supervisadas: ninguna es despachable.
+Tareas creadas desde este documento. Todas son supervisadas: ninguna es despachable.
 
 | Tarea | Qué hace | Milestone | Por qué no va aquí |
 | --- | --- | --- | --- |
 | **T-117** (A) | La plantilla de `additionalApis` emite `@ApplySchema` con el `FieldSchema` del agregado | m-12 «Integridad de la escritura» | Cambia el contrato de generación: recorre la Puerta de Artefactos Arquitectónicos en su propia sesión |
-| **T-118** (C) | Baja el saneado del handler CRUD al servicio de escritura | m-12 «Integridad de la escritura» | Toca `packages/core-back/`, bloqueado en cola por la guarda 1e. Depende de T-117 y de T-119 |
+| **T-118** (C) | Archivada por YAGNI (§8) | — | — |
 | **T-119** | Corrige el desplazamiento horario de `DateTimeTypeHandler.sanitize()` con cadenas sin zona (§5, bloque B) | m-10 «Taxonomía de tipos fecha» | Defecto propio del type handler, independiente de la esquiva; también en `core-back` |
+| **T-120** | Archivada por YAGNI: de los 32 handlers ya generados, el decorador solo protege a #8 y #9, y rompe `biller/launch-billing-run`, cuyo payload lleva dos claves `readOnly` | — | — |
 
-El orden importa. T-118 hace pasar toda escritura por el saneado, así que el defecto de T-119 deja
-de estar latente en ese momento: se arregla antes. Y si T-118 llegara antes que T-117, la plantilla
-de T-117 emitiría un decorador que T-118 retira.
+Abierto: #8 y #9 siguen sin `@ApplySchema`. Los hereda la revisión de `business-partner-portal`. Si
+esos dos handlers se ajustan a mano y no se regeneran, el decorador no llega solo: se añade en esa
+revisión, con `BusinessPartnerPortalSupplierDocumentFieldSchema`.

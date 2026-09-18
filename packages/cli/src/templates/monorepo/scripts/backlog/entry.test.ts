@@ -3,14 +3,15 @@
  *
  * Runner: `node --import tsx --test scripts/backlog/entry.test.ts`
  *
- * Covers `resolveContext` (`BACKLOG_CWD` resolution via an injected `findRepoRoot`),
- * `acquireSingleFlight`/`releaseSingleFlight` (a concurrent second invocation is refused; a stale
- * lock naming a dead PID is replaced), `shouldDispatchFromCallback` (the anti-loop guard:
- * `specs/backlog-task-dispatcher/spec.md` — "Anti-loop guard on status transitions"), and
- * `selectNextTask` (priority then age — "Task selection ordering"). `runOnce`'s wiring order
- * (maintenance → selection → guards → slot → launch → close) is asserted through recording
- * doubles for every injected collaborator, so this suite never touches a real filesystem, git
- * repository, or `claude` process.
+ * Covers `resolveContext`/`resolveMainCheckout` — the one main-checkout resolver every dispatcher
+ * entry point shares: `BACKLOG_CWD` resolution, or `git rev-parse --git-common-dir` from either a
+ * worktree or the main checkout itself —, `acquireSingleFlight`/`releaseSingleFlight` (a
+ * concurrent second invocation is refused; a stale lock naming a dead PID is replaced),
+ * `shouldDispatchFromCallback` (the anti-loop guard: `specs/backlog-task-dispatcher/spec.md` —
+ * "Anti-loop guard on status transitions"), and `selectNextTask` (priority then age — "Task
+ * selection ordering"). `runOnce`'s wiring order (maintenance → selection → guards → slot → launch
+ * → close) is asserted through recording doubles for every injected collaborator, so this suite
+ * never touches a real filesystem, git repository, or `claude` process.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -20,6 +21,7 @@ import {
   isDispatcherOwnedCallback,
   releaseSingleFlight,
   resolveContext,
+  resolveMainCheckout,
   runOnce,
   selectNextTask,
   shouldDispatchFromCallback,
@@ -39,7 +41,7 @@ import {
   type Task,
 } from './types.js';
 
-// ── resolveContext ───────────────────────────────────────────────────────────
+// ── resolveMainCheckout / resolveContext ─────────────────────────────────────
 
 /** Loaded allow rules as the PROJECT settings file contributes them. */
 const projectRules = (...rules: string[]): SettingsAllowRule[] =>
@@ -47,33 +49,55 @@ const projectRules = (...rules: string[]): SettingsAllowRule[] =>
 const userRules = (...rules: string[]): SettingsAllowRule[] =>
   rules.map((rule) => ({ rule, source: 'user' as const }));
 
-describe('resolveContext', () => {
-  it('resolves the main checkout path via the injected findRepoRoot, from the given cwd', () => {
-    const calls: string[] = [];
-    const result = resolveContext({
-      cwd: '/repo/.claude/worktrees/dispatch-a',
-      env: {},
-      findRepoRoot: (startDir) => {
-        calls.push(startDir);
-        return '/repo';
-      },
+describe('resolveMainCheckout', () => {
+  // The git-topology half of `resolveContext`, its own function because `dispatch.ts`'s `main()`
+  // needs it UNCONDITIONALLY (never `BACKLOG_CWD`-overridden) for `repoRoot`.
+  it('resolves the main checkout from an ABSOLUTE git-common-dir, as printed from a worktree', () => {
+    const result = resolveMainCheckout({
+      cwd: '/repo/.claude/worktrees/task+T-113',
+      gitCommonDir: () => '/repo/.git\n',
     });
-    assert.equal(result.mainCheckoutPath, '/repo');
-    assert.deepEqual(calls, ['/repo/.claude/worktrees/dispatch-a']);
+    assert.equal(result, '/repo');
   });
 
-  it('prefers an explicit BACKLOG_CWD over findRepoRoot, without even calling it', () => {
-    const calls: string[] = [];
+  it('resolves the main checkout from a RELATIVE git-common-dir, as printed from the main checkout itself', () => {
+    const result = resolveMainCheckout({
+      cwd: '/repo',
+      gitCommonDir: () => '.git\n',
+    });
+    assert.equal(result, '/repo');
+  });
+});
+
+describe('resolveContext', () => {
+  it('from a worktree (gitCommonDir returns an ABSOLUTE /main/.git), resolves the main checkout — not the cwd it was called from', () => {
+    const result = resolveContext({
+      cwd: '/repo/.claude/worktrees/task-T-121',
+      env: {},
+      gitCommonDir: () => '/repo/.git\n',
+    });
+    assert.equal(result.mainCheckoutPath, '/repo');
+    assert.notEqual(result.mainCheckoutPath, '/repo/.claude/worktrees/task-T-121');
+  });
+
+  it("from a repository with no worktrees (gitCommonDir returns the relative .git), resolves exactly the cwd's repository root — today's behaviour, unchanged", () => {
+    const result = resolveContext({
+      cwd: '/repo',
+      env: {},
+      gitCommonDir: () => '.git\n',
+    });
+    assert.equal(result.mainCheckoutPath, '/repo');
+  });
+
+  it('BACKLOG_CWD wins outright — gitCommonDir is never even called', () => {
     const result = resolveContext({
       cwd: '/repo',
       env: { BACKLOG_CWD: '/tmp/isolated-backlog-project' },
-      findRepoRoot: (startDir) => {
-        calls.push(startDir);
-        return '/repo';
+      gitCommonDir: () => {
+        throw new Error('must not be called when BACKLOG_CWD is set');
       },
     });
     assert.equal(result.mainCheckoutPath, '/tmp/isolated-backlog-project');
-    assert.deepEqual(calls, []);
   });
 });
 
