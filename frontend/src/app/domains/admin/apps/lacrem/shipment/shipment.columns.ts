@@ -61,18 +61,6 @@ export const getShipmentStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'payload',
-      id: 'payload',
-      size: 200,
-      minSize: 120,
-      label: () => translator?.translate('lacrem.shipment.Payload') ?? 'Payload',
-      sortable: true,
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
       accessorKey: 'response',
       id: 'response',
       size: 300,
