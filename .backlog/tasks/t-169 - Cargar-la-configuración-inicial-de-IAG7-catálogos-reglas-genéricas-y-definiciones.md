@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-09-18 21:17'
+updated_date: '2026-09-18 21:55'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -48,6 +48,7 @@ Files to touch:
 - [ ] #2 Las cuatro reglas genéricas del PRD están configuradas como datos, sin código nuevo en el motor
 - [ ] #3 Las definiciones del localizador y del código de reparto están creadas, y la tabla de códigos tiene al menos un código de ejemplo con sus buzones
 - [ ] #4 Una factura de prueba recorre ingesta, extracción, reglas, envío simulado y archivado con esta configuración
+- [ ] #5 Los roles de back-office de IAG7 (al menos revisor y administrador) están creados con sus permisos, y las transiciones manuales de la máquina de estados los usan como rol autorizado
 <!-- AC:END -->
 
 ## Definition of Done

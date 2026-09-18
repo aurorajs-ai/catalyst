@@ -4,7 +4,7 @@ title: Inscribir en el motor de reglas los campos y acciones de la factura
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-18 20:32'
+updated_date: '2026-09-18 21:55'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -44,6 +44,7 @@ Files to touch:
 - [ ] #2 Las acciones borrar, aprobar, pasar a estado y asociar a proveedor están inscritas y cada una tiene test propio
 - [ ] #3 Asociar a proveedor se ejecuta antes que las reglas que dependen del proveedor, con test de orden
 - [ ] #4 Guardar una corrección manual re-evalúa la factura y re-ejecuta las acciones
+- [ ] #5 La acción asociar a proveedor repite la copia de los datos fiscales del proveedor en la cabecera
 <!-- AC:END -->
 
 ## Definition of Done

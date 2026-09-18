@@ -4,7 +4,7 @@ title: Archivar en el SFTP de cada sociedad las facturas enviadas a SAP
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-09-18 21:21'
+updated_date: '2026-09-18 21:55'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -49,6 +49,7 @@ Files to touch:
 - [ ] #5 El archivado queda en la traza de la factura
 - [ ] #6 /security-review ejecutado en contexto fresco y sus hallazgos confirmados corregidos
 - [ ] #7 El archivado no borra nada: el fichero del Storage y las filas de la factura se conservan (decisión del propietario del 2026-09-18: la liberación de la base de datos operativa del PRD queda fuera de alcance)
+- [ ] #8 El administrador puede probar la conexión al SFTP de una sociedad y ve el resultado
 <!-- AC:END -->
 
 ## Definition of Done

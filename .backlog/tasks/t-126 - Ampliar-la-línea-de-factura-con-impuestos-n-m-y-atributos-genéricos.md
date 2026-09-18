@@ -4,7 +4,7 @@ title: 'Ampliar la línea de factura con impuestos n:m y atributos genéricos'
 status: To Do
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-18 21:10'
+updated_date: '2026-09-18 21:55'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -49,6 +49,7 @@ Files to touch:
 - [ ] #2 Se decide con el propietario el destino de taxPercent y taxAmount antes de regenerar
 - [ ] #3 Los ficheros .origin de la regeneración están conciliados, la migración está generada y pnpm db:check pasa
 - [ ] #4 La línea tiene la propiedad meta (jsonb, nullable) como plan de reserva de los campos no estándar; ningún código la lee ni la escribe, y ningún campo del núcleo nombra el localizador
+- [ ] #5 Una línea puede marcarse como suplido: su importe queda fuera de la base imponible y suma al total
 <!-- AC:END -->
 
 ## Definition of Done
