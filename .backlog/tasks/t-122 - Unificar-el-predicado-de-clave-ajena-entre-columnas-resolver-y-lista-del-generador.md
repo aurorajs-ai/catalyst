@@ -3,10 +3,10 @@ id: T-122
 title: >-
   Unificar el predicado de clave ajena entre columnas, resolver y lista del
   generador
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 12:11'
-updated_date: '2026-09-18 12:42'
+updated_date: '2026-09-18 13:57'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -75,6 +75,17 @@ AC2: fixture o-auth/refresh-token (accessTokenId, one-to-one con field accessTok
 AC3: test nuevo confirmado en rojo antes del fix (2 fallos exactos sobre resolvers/list con el fixture refresh-token) y en verde despues. judgment-day (juez unico) hallo en ronda 1 un hueco real: faltaba el caso negativo one-to-one SIN field (fixture o-auth/access-token, HasOne). Anadidos dos test mas que fallarian si el predicado se relajase; ronda 2 aprobada sin hallazgos, verificado deterministamente contra el codigo.
 
 AC4: pnpm cli:test en verde: 2956 passing, 0 failing (linea base 2952 + 4 tests nuevos), 0 errores de lint (solo 74 avisos preexistentes ajenos al diff). query-dsl-emission.test.ts (cobertura previa de iam/tag, many-to-one) intacto y en verde; ademas dos tests nuevos repiten esa cobertura contra el mismo fixture.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-122/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -83,5 +94,10 @@ AC4: pnpm cli:test en verde: 2956 passing, 0 failing (linea base 2952 + 4 tests 
 created: 2026-09-18 12:42
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/261
+---
+
+created: 2026-09-18 13:57
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
