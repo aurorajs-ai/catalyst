@@ -3,10 +3,10 @@ id: T-121
 title: >-
   Resolver el checkout principal en resolveContext para que un comando backlog
   lanzado desde un worktree no escriba la copia aislada
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 00:05'
-updated_date: '2026-09-18 00:05'
+updated_date: '2026-09-18 07:09'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
