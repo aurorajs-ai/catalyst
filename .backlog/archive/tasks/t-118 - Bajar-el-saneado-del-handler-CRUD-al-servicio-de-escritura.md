@@ -4,7 +4,7 @@ title: Bajar el saneado del handler CRUD al servicio de escritura
 status: To Do
 assignee: []
 created_date: '2026-09-17 21:09'
-updated_date: '2026-09-17 21:09'
+updated_date: '2026-09-18 05:58'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -57,3 +57,9 @@ Test command: pnpm --filter @aurorajs.dev/core-back test
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Archivada el 2026-09-18 por YAGNI, decisión del responsable del tablero. Ningún incidente la respalda: el valor 15:20:41 de device.deregisteredAt vino de una importación externa (doc-7, sección 6), y los hallazgos de riesgo alto y medio nacen de la plantilla de additionalApis, que T-117 corrigió; los 32 handlers ya generados se regeneran en T-120. Lo que quedaba para esta tarea escribe valores calculados en servidor, sin ningún valor malo observable hoy. El coste era abrir core-back, quitar Sanitize de todos los handlers CRUD y regenerar todos los módulos, con riesgo de doble hash bcrypt. Si una escritura por servicio produce un valor malo real, se arregla ese campo en ese momento.
+<!-- SECTION:NOTES:END -->

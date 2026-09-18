@@ -1,10 +1,10 @@
 ---
 id: T-117
 title: Emitir @ApplySchema en la plantilla de handlers de additionalApis
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-17 21:08'
-updated_date: '2026-09-18 00:03'
+updated_date: '2026-09-18 00:19'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -61,4 +61,30 @@ Files to touch:
 El diseno de la fase propose amplia el alcance mas alla de la plantilla. Ficheros reales del cambio: la plantilla de additionalApis, un test de render en packages/cli/test/codegen/backend/, una spec de contrato en backend/src/@app/business-partner-portal/supplier-document/domain/, y el fichero additional-apis-workflow.md de la skill catalyst-handler-composer en sus dos espejos. La tarea es supervisada, asi que ninguna guarda de carril la evalua.
 
 Registro de ejecucion. PR 256 abierta contra main desde task/T-117, dos commits. Evidencia: pnpm cli:test con 2937 tests pasando, y pnpm --filter aurora-back test sobre supplier-document con 75 pasando. Puertas recorridas: Puerta de Artefactos Arquitectonicos con consentimiento humano el 2026-09-18, dos jueces ciegos, verificador de conformidad con la delta spec, y code-review high por ser modo Framework. Sin security-review: el diff no toca autenticacion, secretos, endpoints nuevos, subidas, consultas crudas ni criptografia. Dos rondas de arreglos: la primera cerro siete hallazgos de los jueces, la segunda cerro el aviso de que el saneado reescribe valores, con el hasheo bcrypt de una clave password como caso vivo en iam/user. El AC3 se reescribio en esta sesion tras decision del responsable: la evidencia queda partida en dos pruebas y el 400 de extremo a extremo sobre un modulo regenerado pasa a T-120.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #256
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-18 00:17
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+La plantilla de additionalApis emite @ApplySchema con el FieldSchema del agregado y operation fijo a update, solo en la rama de mutacion, con un comentario guia que avisa de tres cosas: el saneado reescribe valores y una clave password se hashea con bcrypt ahi mismo, una clave que coincide con una propiedad readOnly o createOnly se rechaza con 400, y quitar el decorador es obligatorio cuando el payload es un primitivo. No se regenera ningun modulo: los 32 handlers de mutacion ya generados siguen sin decorador y su inventario vive en el design del cambio, con la regeneracion en T-120. Mergeado en la PR 256; el ciclo OpenSpec se cierra en la PR 257.
+<!-- SECTION:FINAL_SUMMARY:END -->
