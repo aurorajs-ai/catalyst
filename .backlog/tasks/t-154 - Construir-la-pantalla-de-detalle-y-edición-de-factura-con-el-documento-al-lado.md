@@ -4,7 +4,7 @@ title: Construir la pantalla de detalle y edición de factura con el documento a
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-09-18 21:36'
+updated_date: '2026-09-18 21:44'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -38,13 +38,14 @@ Test command: pnpm --filter aurora-front test
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La pantalla tiene modo lectura y modo edición, y queda en solo lectura tras el envío a SAP
-- [ ] #2 El grid de líneas añade, modifica y borra líneas, con selector múltiple de impuestos alimentado por el catálogo
-- [ ] #3 Subtotal, tabla de impuestos por tipo y total se recalculan en vivo con el mismo validador aritmético del backend
-- [ ] #4 Guardar persiste cabecera, líneas e impuestos en una transacción y re-evalúa la factura en el motor de reglas
-- [ ] #5 El formulario usa Signal Forms según el canon del proyecto
-- [ ] #6 Los campos personalizados de la cabecera y de cada línea se ven y se editan con el componente compartido de captura; si se activa el plan de reserva, se editan las claves de meta
-- [ ] #7 La cabecera edita proveedor (selector priorizado por sociedad), número, fechas, forma de pago, tipo de operación y notas; los datos de facturación del proveedor se muestran desde el maestro con acceso directo a su ficha, donde se editan
+- [ ] #1 El grid de líneas añade, modifica y borra líneas, con selector múltiple de impuestos alimentado por el catálogo
+- [ ] #2 Subtotal, tabla de impuestos por tipo y total se recalculan en vivo con el mismo validador aritmético del backend
+- [ ] #3 Guardar persiste cabecera, líneas e impuestos en una transacción y re-evalúa la factura en el motor de reglas
+- [ ] #4 El formulario usa Signal Forms según el canon del proyecto
+- [ ] #5 Los campos personalizados de la cabecera y de cada línea se ven y se editan con el componente compartido de captura; si se activa el plan de reserva, se editan las claves de meta
+- [ ] #6 La cabecera edita proveedor (selector priorizado por sociedad), número, fechas, forma de pago, tipo de operación y notas; los datos de facturación del proveedor se muestran desde el maestro con acceso directo a su ficha, donde se editan
+- [ ] #7 La pantalla abre siempre en solo lectura, con el documento y su representación en tablas; el botón Modificar pasa toda la factura (cabecera, líneas e impuestos) a edición, y guardar o cancelar la devuelven a solo lectura
+- [ ] #8 Tras el envío a SAP el botón Modificar no está disponible y el backend rechaza la edición
 <!-- AC:END -->
 
 ## Definition of Done
