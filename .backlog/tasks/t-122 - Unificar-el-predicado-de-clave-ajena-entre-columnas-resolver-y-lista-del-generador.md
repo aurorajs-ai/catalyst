@@ -3,9 +3,10 @@ id: T-122
 title: >-
   Unificar el predicado de clave ajena entre columnas, resolver y lista del
   generador
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-18 12:11'
+updated_date: '2026-09-18 12:14'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -20,7 +21,7 @@ references:
   - 'https://github.com/avvale/aurora-catalyst/pull/260'
 priority: medium
 type: bug
-ordinal: 111500
+ordinal: 1000
 ---
 
 ## Description
