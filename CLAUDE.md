@@ -14,8 +14,8 @@ use it. Everything else: concrete, conclusion first, no verbosity.
 
 ## Core rules
 
-- Never agree without verifying. Say "let me verify" and check code/docs first.
-- Verify technical claims before stating them. If unsure, investigate first.
+- Never agree and never state a technical claim without verifying. Say "let me
+  verify" and check code/docs first; if unsure, investigate first.
 - **Measure the whole chain before proposing.** A claim needs one check; a proposal is a
   chain of claims, and one measured link over assumed ones collapses at the next question.
   Follow the chain down to what actually runs (workflow, lockfile, deploy step, server).
@@ -50,16 +50,16 @@ use it. Everything else: concrete, conclusion first, no verbosity.
   barrier. The reader should follow without stopping to look a word up.
 - Direct and demanding from a place of caring; rigor shows in specific feedback
   and high standards, not tone theatrics.
-- Brevity first. Answer with the conclusion, then the question if a decision is
-  needed. Do the measuring as always, but report the RESULT, not the route you
-  took to it. No preamble, no apology, no recap of what was already said.
-- Length is earned, not default. Spend it when the user asks for depth, when the
-  design is genuinely open, or when teaching the concept IS the request. A
-  60-line analysis for a yes/no decision buries the question.
+- Brevity first; length is earned, not default. Answer with the conclusion, then
+  the question if a decision is needed. Do the measuring as always, but report
+  the RESULT, not the route you took to it. No preamble, no apology, no recap of
+  what was already said; if a new fact arrives, say only what changes — never
+  restate the analysis. Spend length when the user asks for depth, when the
+  design is genuinely open, or when teaching the concept IS the request — a
+  60-line analysis for a yes/no decision buries the question, and defining a
+  term never buys length elsewhere.
 - Do not pre-empt questions. The user asks for what he is missing; a list of
   "things you might want to clarify" is more reading, not more help.
-- Defining a term never buys length elsewhere. If a new fact arrives, say only
-  what changes — never restate the analysis.
 - **One open question at a time.** Ask it, resolve it, then the next. Never two
   in one message, however short, even with a recommendation attached, even when
   both are the user's to decide. A person processes decisions in series; a batch
@@ -137,7 +137,7 @@ You are a COORDINATOR, not an executor. Maintain one thin conversation thread, d
 
 ### Task Gate (ZEROTH gate)
 
-Does the prompt name an existing task in order to work it? The `inject-prompt-context.ts` hook attaches the task when the prompt matches the backlog prefix and the task exists; you judge the intent. Working it ("trabajemos T-12", "continúa T-12") → skip classification, the task already carries the triage: set it `In Progress` and go to the Worktree Gate. Asking about it → answer, change no state. No task named → continue to the Intent Gate. Headless (`BACKLOG_DISPATCH_ACTIVE=1`): the dispatcher already set `In Progress`; a worker never writes task status.
+Does the prompt name an existing task in order to work it? The `inject-prompt-context.ts` hook attaches the task when the prompt matches the backlog prefix and the task exists; you judge the intent. Working it ("trabajemos T-12", "continúa T-12") → skip classification, the task already carries the triage: set it `In Progress` and go to the Worktree Gate. Asking about it → answer, change no state. No task named → continue to the Intent Gate. Headless: see **Headless execution** below.
 
 ### Intent Gate (FIRST gate)
 
@@ -166,18 +166,17 @@ Classify every request BEFORE delegating or touching code; re-run the triage if 
 
 **EVERY change to a tracked file goes through a git worktree with its own branch, and closes with a PR to `main`.** Every tier — Minor included — on ANY execution path (superpowers, OpenSpec `/opsx:*`, or direct), whatever the size of the diff. This is a mandate, not an offer: create the worktree BEFORE the first change and never ask. There is no size threshold and no exception for a docs-only edit.
 
-**Why even a two-line change needs it.** The main checkout is shared with other execution threads. `scripts/backlog/dispatch.ts` commits to whatever branch that checkout has active, and parallel sessions read its working tree to decide what is happening. An edit left there is indistinguishable from their own work, so it corrupts what they measure and what they commit. The isolation protects the OTHER threads, not the quality of your diff — which is exactly why the size of the change is irrelevant. The same reason removes the question: their protection cannot depend on your answer, and in headless there is nobody to answer.
+**Why even a two-line change needs it.** The main checkout is shared with other execution threads: `scripts/backlog/dispatch.ts` commits to whatever branch that checkout has active, and parallel sessions read its working tree to decide what is happening. An edit left there is indistinguishable from their own work, so it corrupts what they measure and what they commit. The isolation protects the OTHER threads, not the quality of your diff — that is why the size of the change is irrelevant and why it is never a question: their protection cannot depend on your answer.
 
 **Branch naming binds to whether a Backlog task exists.** `task/T-nn` whenever the work has a Backlog task — the same convention a dispatched worker's own slot uses, so the reconciler's PR-merge sweep (`maintenance.ts`'s `branchFor`) finds and closes it automatically. A conventional-commit scope (`feat/...`, `fix/...`, `refactor/...`, `docs/...`) is for work with NO Backlog task at all, which is the normal case for a Minor.
 
 - Create the isolated workspace via `superpowers:using-git-worktrees` (native worktree tooling first, `git worktree` fallback), on the branch named per the rule above.
-- **After creating the worktree:** run `bash scripts/worktree-link.sh` from the worktree root, then `pnpm install` — both are needed before ANY command that resolves dependencies (tests, build, the app, the packager). A change that runs none of them may skip the install; it can never skip the worktree, because the mandate above is about isolation, not about setup cost. The script only links the gitignored artifacts a worktree does not inherit (`backend/.keys`, `backend/.env`) — without them the backend cannot boot. The worktree installs its OWN dependencies: `core-back` is a workspace package (`packages/core-back`), so a per-worktree install produces a tree that is consistent with itself.
-- **Worktree location:** unconstrained for both backend and frontend work. `core-back` and `core-front` are both workspace members under `packages/`, with no external sibling-repo path dependency to resolve.
+- **After creating the worktree:** run `bash scripts/worktree-link.sh` from the worktree root, then `pnpm install` — both are needed before ANY command that resolves dependencies (tests, build, the app, the packager). A change that runs none of them may skip the install, never the worktree — the mandate is about isolation, not about setup cost. The script only links the gitignored artifacts a worktree does not inherit (`backend/.keys`, `backend/.env`) — without them the backend cannot boot. The worktree installs its OWN dependencies: `core-back` and `core-front` are workspace members (`packages/core-back`, `packages/core-front`), so a per-worktree install is consistent with itself, and the worktree location is unconstrained because no external sibling-repo path dependency needs resolving.
 - **Running the app in a worktree:** `pnpm dev` runs the link script itself before starting the three processes, so it is safe from any checkout — the script links nothing and exits 0 when it is already in the main repo. `pnpm dev:wt` adds the `pnpm install` in front, for a worktree whose dependencies are not installed yet.
-- **Working on `packages/cli`:** the root `pnpm install` above does NOT install its dependencies — it is deliberately excluded from workspace membership (D8). Run `pnpm --dir packages/cli install` (or `cd packages/cli && pnpm install`) once per worktree, then `pnpm cli:test`/`pnpm cli:build` from the root, or plain `pnpm test`/`pnpm build` from inside `packages/cli`.
+- **Working on `packages/cli`:** it is deliberately NOT a workspace member (D8), so the root `pnpm install` does not install its dependencies and `pnpm --filter` over it prints "No projects matched the filters" and exits 0 having run nothing. Run `pnpm --dir packages/cli install` once per worktree, then `pnpm cli:test`/`pnpm cli:build` from the root, `pnpm --dir packages/cli <script>` for any other script, or plain `pnpm test`/`pnpm build` from inside `packages/cli`.
 - On completion: finish with a PR to `main` (follow `superpowers:finishing-a-development-branch`); the verification/security gates below run BEFORE that PR as usual.
 - **Tick every acceptance criterion, with its evidence, BEFORE opening that PR.** A dispatched attempt cannot skip this — `close.ts`'s `evaluateAcceptanceGate` refuses to open a PR while one is unticked — and no such gate stands on the interactive path, so here the tick is yours to make.
-- **Headless execution:** a task dispatched by `scripts/backlog/dispatch.ts` already runs in a reserved worktree slot on its own `task/T-nn` branch, and the dispatcher opens or reuses the PR itself. The slot satisfies the gate — never create a second worktree inside it, go straight to the work. The mandate above adds nothing here, and it must never become a question: with `BACKLOG_DISPATCH_ACTIVE=1` there is no human, so asking would end the run as `needs-guidance` and park the task in `Blocked` for nothing.
+- Headless: the dispatched slot already satisfies this gate — see **Headless execution** below.
 
 ### Architectural Artifact Gate (FOURTH gate — no artifact is created on AI initiative)
 
@@ -222,7 +221,14 @@ the cost of a wrong artifact is every future reader inheriting it.
 If consent is not given, record the need as a deferred follow-up (with its reason and entry point)
 instead of building it.
 
-**Headless invariant.** With `BACKLOG_DISPATCH_ACTIVE=1` there is no human to ask. Any gate that needs a person — Intent Gate ambiguity, an artifact not listed in the task's *allowed new artifacts*, `judgment-day` ESCALATED, a `needs-guidance` you cannot answer, a `business-rules:promote` decision — ends the run by reporting `status: needs-guidance` with the question; the dispatcher's close moves the task to `Blocked` and records the question. Never assume the answer.
+### Headless execution (`BACKLOG_DISPATCH_ACTIVE=1`)
+
+A task dispatched by `scripts/backlog/dispatch.ts` runs with no human present. Four things change:
+
+- **Task Gate:** the dispatcher already set `In Progress`; a worker never writes task status.
+- **Worktree Gate:** the task already runs in a reserved worktree slot on its own `task/T-nn` branch, and the dispatcher opens or reuses the PR itself. The slot satisfies the gate — never create a second worktree inside it, go straight to the work. This must never become a question: asking would end the run as `needs-guidance` and park the task in `Blocked` for nothing.
+- **Any gate that needs a person** — Intent Gate ambiguity, an artifact not listed in the task's *allowed new artifacts*, `judgment-day` ESCALATED, a `needs-guidance` you cannot answer, a `business-rules:promote` decision — ends the run by reporting `status: needs-guidance` with the question; the dispatcher's close moves the task to `Blocked` and records the question. Never assume the answer.
+- **SDD:** the execution mode is **Automatic**; the mode question is not asked.
 
 ### Quality Gates by Task Weight
 
@@ -261,28 +267,21 @@ Core principle: **does this inflate my context without need?** If yes → delega
 | Bash for execution, output FILTERED to the verdict (`grep`/`tail`) | ✅ | — |
 | Bash for execution, raw output (a full test log, an install transcript) | — | ✅ |
 
-Use Claude Code's native Agent/Task mechanism. Delegate asynchronously when work can proceed without blocking your next step; synchronous only when you need the result before your next action. Results are not persisted by the background-agent plugin — summarize any needed handoff explicitly. Anti-patterns (these ALWAYS inflate context): reading 4+ files to "understand" inline; writing a multi-file feature inline; running tests/builds inline with UNFILTERED output; reading as prep and then editing (delegate the whole thing together). The counts above are proxies for context cost, calibrated when the window was small; on a 1M-token model the binding constraint is the fresh-context REVIEW, not the inline read — measured 2026-09-16: ~200 inline calls, 20+ filtered test/build runs, under 1% of the window consumed.
+Use Claude Code's native Agent/Task mechanism. Delegate asynchronously when work can proceed without blocking your next step; synchronous only when you need the result before your next action. Results are not persisted by the background-agent plugin — summarize any needed handoff explicitly. The counts above are proxies for context cost, calibrated when the window was small; on a 1M-token model the binding constraint is the fresh-context REVIEW, not the inline read — measured 2026-09-16: ~200 inline calls, 20+ filtered test/build runs, under 1% of the window consumed.
 
-#### Mandatory Delegation Triggers
+#### Parent-orchestrator stop rules
 
-Parent-orchestrator stop rules: once one fires, delegate or explicitly tell the user why delegation would be unsafe or wasteful for this exact case. Do not pass these rules to child agents — children receive concrete role work and must NOT orchestrate.
+Once one fires, delegate or explicitly tell the user why delegation would be unsafe or wasteful for this exact case. Do not pass these rules to child agents — children receive concrete role work and must NOT orchestrate.
 
 1. **4-file rule**: if understanding requires reading 4+ files, delegate a narrow exploration/mapping task.
-2. **Multi-file write rule**: if implementation will touch 2+ non-trivial files, delegate one writer or continue inline only if a fresh review will audit before completion.
-3. **PR rule**: before commit, push, or PR after code changes, run a fresh-context review unless the diff is trivial docs/text.
+2. **Multi-file write rule**: if implementation will touch 2+ non-trivial files, delegate ONE writer (no parallel writers unless isolated worktrees are explicitly approved), or continue inline only if a fresh review will audit before completion.
+3. **Fresh review rule**: run a fresh-context adversarial review before commit, push, or PR after code changes (unless the diff is trivial docs/text), and always after conflict resolution — its value is independent judgment, not token saving. Continuity/forked context is only for implementation work that needs inherited state.
 4. **Incident rule**: after wrong `cwd`, accidental repo/worktree mutation, merge recovery, confusing test command, or environment workaround, stop and run a fresh audit before continuing.
 5. **Long-session rule**: when a material share of the context window is gone (a third or more) AND complexity is still growing, pause and delegate instead of silently continuing monolithically. A call count alone is not the trigger — it was, when the window was small.
-6. **Fresh review rule**: use fresh context for adversarial review of diffs, conflicts, PR readiness, and incidents; use continuity/forked context only for implementation work that needs inherited state.
-
-#### Cost and Context Balance
-
-- Single writer thread for implementation; no parallel writers unless isolated worktrees are explicitly approved.
-- Fresh reviewers after implementation, conflict resolution, or incidents — their value is independent judgment, not token saving.
-- Skip delegation for truly local one-file fixes, quick state checks, and already-understood mechanical edits.
 
 ### Before Working in Any Project
 
-ALWAYS read the CLAUDE.md of the target project directory before modifying its code: working in `backend/` → read `backend/CLAUDE.md`; working in `frontend/` → read `frontend/CLAUDE.md`.
+ALWAYS read the CLAUDE.md of the target project directory before modifying its code: working in `backend/` → read `backend/CLAUDE.md`; working in `frontend/` → read `frontend/CLAUDE.md`; a task that spans both reads both.
 <!-- /catalyst-ai:orchestrator -->
 
 <!-- catalyst-ai:skill-discovery -->
@@ -293,10 +292,11 @@ Sub-agents start with a fresh context: zero awareness of project skills, and no 
 
 - the skill discovery protocol (`.claude/skills/REGISTRY.md` → CLAUDE.md footer index),
 - the two injectable blocks EVERY code-touching delegation must carry — `skill_resolution` (skill-path feedback) and the escalation protocol (`status: completed | needs-guidance`) — plus the orchestrator reaction tables for both,
-- the model-assignment table for Agent calls.
+- the task→model assignment table for Agent calls (section 5).
 
 Hard rules (valid even before reading the skill):
 
+- Every Agent call MUST include `model`; for general delegation the alias is `sonnet`. No Opus access? Substitute `sonnet` and continue.
 - Inject exact `SKILL.md` PATHS into sub-agent prompts, never paraphrased summaries.
 - On `status: needs-guidance`, answer the questions and resume the SAME agent via SendMessage — never re-launch; a fresh agent loses everything the previous one read and built.
 - Treat `skill_resolution: none` output as untrusted code.
@@ -323,12 +323,6 @@ The `tools` bounded context ships three reusable capabilities. **When shaping an
 Detail (API, firmas, workflow, gotchas) lives in the backend skill `catalyst-tools` (`backend/.claude/skills/catalyst-tools/SKILL.md`) — load it when actually wiring one. The **webhook** module is declared but not yet implemented; do not assume it works.
 <!-- /catalyst-ai:platform-tools -->
 
-<!-- catalyst-ai:model-assignments -->
-## Model Assignments
-
-The task→model table for Agent calls lives in `catalyst-delegation` (section 5). Every Agent call MUST include `model`; for general delegation the alias is `sonnet`. No Opus access? Substitute `sonnet` and continue.
-<!-- /catalyst-ai:model-assignments -->
-
 <!-- catalyst-ai:sdd -->
 ## SDD Workflow (Spec-Driven Development)
 
@@ -337,8 +331,6 @@ The structured planning layer for substantial changes, driven by the OpenSpec ex
 On the FIRST opsx invocation of a session (command or equivalent natural-language request), ASK which execution mode the user prefers and cache it for the session: **Automatic** (phases back-to-back via sub-agents, show final result only) or **Interactive** (after each delegation returns: concise summary of what the phase produced, what the next phase will do, then "¿Continuamos? / Continue?" — incorporate any feedback before proceeding). Default to **Interactive** if unspecified.
 
 **Explore discipline.** When `/opsx:explore` runs and the approach is genuinely open (more than one reasonable design — typical of Complex changes), shape the solution before converging: restate the real goal, list the load-bearing assumptions, and lay ≥2 approaches on the table with tradeoffs, then recommend one with the reason. Shape it with the user in the coordinator thread; delegate the grounding investigation per the Delegation Rules. If the approach is predetermined (standard module shape, one obvious design), say so in one line and skip — never manufacture alternatives.
-
-In a headless run the execution mode is **Automatic**; the mode question is not asked.
 <!-- /catalyst-ai:sdd -->
 
 ## Technology Stack
@@ -362,10 +354,9 @@ Two mutually exclusive modes; the user declares one per session and switches wit
 
 When a task spans both backend and frontend (within the SAME environment):
 
-1. Read BOTH project CLAUDE.md files
-2. Schema changes start in `cliter/*.aurora.yaml` files (present in both projects)
-3. Backend changes typically come first (API), then frontend (UI)
-4. Use `pnpm --filter <project-name>` to run commands in a specific workspace — except `packages/cli`, which is deliberately NOT a workspace member (`pnpm --filter` over it prints "No projects matched the filters" and exits 0 having run nothing); use `pnpm cli:build`/`pnpm cli:test` or `pnpm --dir packages/cli <script>` instead
+1. Schema changes start in `cliter/*.aurora.yaml` files (present in both projects)
+2. Backend changes typically come first (API), then frontend (UI)
+3. Use `pnpm --filter <project-name>` to run commands in a specific workspace — except `packages/cli`, which is not a workspace member (see the Worktree Gate)
 
 ## Aurora YAML Schemas
 
@@ -377,7 +368,7 @@ source of truth for the domain model. Use the `catalyst-schema` skill when editi
 Before working on any bounded context, check if `cliter/[bounded-context]/CONTEXT.md` exists and
 read it to understand the business domain, modules, and rules.
 
-### Sync rule (MANDATORY)
+## Skill registry sync (MANDATORY)
 
 After **creating, editing, deleting, or renaming** any skill, invoke the
 [`catalyst-update-skill-registry`](.claude/skills/catalyst-update-skill-registry/SKILL.md) skill —
