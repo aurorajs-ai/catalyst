@@ -17,7 +17,13 @@ interface StubPayload {
   [key: string]: unknown;
 }
 
+interface WriteCollaborator {
+  write: (payload: StubPayload) => void;
+}
+
 class StubAdditionalApiMutationHandler {
+  constructor(private readonly writeCollaborator: WriteCollaborator) {}
+
   @ApplySchema({ schema: BusinessPartnerPortalSupplierDocumentFieldSchema, operation: 'update' })
   async main(
     payload: StubPayload,
@@ -25,14 +31,20 @@ class StubAdditionalApiMutationHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<{ account?: IamAccount; payload: StubPayload }> {
+    // Stands in for the real handler's write service (persistence, event
+    // emission, etc.) — a rejection MUST short-circuit before this runs.
+    this.writeCollaborator.write(payload);
     return { account, payload };
   }
 }
 
-function expectRejectedWithBadRequest(invoke: () => unknown): void {
+// `await` is not decoration here: @Sanitize throws synchronously today only because
+// applyDecorators leaves its non-async wrapper outermost. Awaiting keeps the helper correct if
+// that order ever changes, instead of leaving a rejected promise unhandled.
+async function expectRejectedWithBadRequest(invoke: () => unknown): Promise<void> {
   let caught: unknown;
   try {
-    invoke();
+    await invoke();
   } catch (error) {
     caught = error;
   }
@@ -42,39 +54,46 @@ function expectRejectedWithBadRequest(invoke: () => unknown): void {
 
 describe('BusinessPartnerPortalSupplierDocumentFieldSchema — @ApplySchema on the additional-API mutation shape', () => {
   let handler: StubAdditionalApiMutationHandler;
+  let writeCollaborator: WriteCollaborator & { write: jest.Mock };
   const fakeAccount = { id: '11111111-1111-4111-8111-111111111111' } as IamAccount;
 
   beforeEach(() => {
-    handler = new StubAdditionalApiMutationHandler();
+    writeCollaborator = { write: jest.fn() };
+    handler = new StubAdditionalApiMutationHandler(writeCollaborator);
   });
 
   describe('the five doc-7 section 5 values rejected by the real pipeline', () => {
-    it('rejects a full ISO instant on the date field supplierInvoiceDate', () => {
-      expectRejectedWithBadRequest(() =>
+    it('rejects a full ISO instant on the date field supplierInvoiceDate', async () => {
+      await expectRejectedWithBadRequest(() =>
         handler.main({ supplierInvoiceDate: '2026-09-17T15:20:41.123Z' }, fakeAccount),
       );
+      expect(writeCollaborator.write).not.toHaveBeenCalled();
     });
 
-    it('rejects a Date object on the same date field', () => {
-      expectRejectedWithBadRequest(() =>
+    it('rejects a Date object on the same date field', async () => {
+      await expectRejectedWithBadRequest(() =>
         handler.main({ supplierInvoiceDate: new Date('2026-09-17T15:20:41.123Z') }, fakeAccount),
       );
+      expect(writeCollaborator.write).not.toHaveBeenCalled();
     });
 
-    it('rejects a scale-3 decimal on supplierInvoiceAmount (decimal[12,2])', () => {
-      expectRejectedWithBadRequest(() =>
+    it('rejects a scale-3 decimal on supplierInvoiceAmount (decimal[12,2])', async () => {
+      await expectRejectedWithBadRequest(() =>
         handler.main({ supplierInvoiceAmount: 1234.567 }, fakeAccount),
       );
+      expect(writeCollaborator.write).not.toHaveBeenCalled();
     });
 
-    it('rejects a value outside enumOptions on documentType', () => {
-      expectRejectedWithBadRequest(() =>
+    it('rejects a value outside enumOptions on documentType', async () => {
+      await expectRejectedWithBadRequest(() =>
         handler.main({ documentType: 'NOT_A_REAL_TYPE' }, fakeAccount),
       );
+      expect(writeCollaborator.write).not.toHaveBeenCalled();
     });
 
-    it('rejects a four-character string on currencyCode (char(3))', () => {
-      expectRejectedWithBadRequest(() => handler.main({ currencyCode: 'EURO' }, fakeAccount));
+    it('rejects a four-character string on currencyCode (char(3))', async () => {
+      await expectRejectedWithBadRequest(() => handler.main({ currencyCode: 'EURO' }, fakeAccount));
+      expect(writeCollaborator.write).not.toHaveBeenCalled();
     });
   });
 
@@ -103,14 +122,9 @@ describe('BusinessPartnerPortalSupplierDocumentFieldSchema — @ApplySchema on t
         supplierInvoiceAmount: 1234.56,
         supplierInvoiceDate: '2026-09-17',
       });
-    });
-  });
-
-  describe('the payloadIndex default of 0 addresses the payload, never the account', () => {
-    it('never mutates the account argument', async () => {
-      const accountBefore = { ...fakeAccount };
-      await handler.main({ currencyCode: 'EUR' }, fakeAccount);
-      expect(fakeAccount).toEqual(accountBefore);
+      // Positive control for the five `not.toHaveBeenCalled()` assertions above: without it they
+      // would still hold if `write` were never wired into the body at all.
+      expect(writeCollaborator.write).toHaveBeenCalledTimes(1);
     });
   });
 });

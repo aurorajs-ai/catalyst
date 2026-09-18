@@ -28,7 +28,7 @@ Template source lives at `packages/cli/src/templates/codegen/backend/additional-
 
 ## The defaults the CLI chooses (which you will usually override)
 
-The CLI has to guess at five things because the YAML only declares the path, resolver type, and HTTP
+The CLI has to guess at six things because the YAML only declares the path, resolver type, and HTTP
 method. The guesses are conservative but frequently wrong for the real operation.
 
 | Dimension          | CLI default (mutation)                                                  | CLI default (query)                   |
@@ -58,14 +58,24 @@ Tenancy and auditing branches the CLI also emits conditionally:
 Every mutation `additionalApis` handler carries
 `@ApplySchema({ schema: <Aggregate>FieldSchema, operation: 'update' })` above `main()`, with a
 guiding comment above the decorator naming the three edits below. The query branch carries no such
-decorator: it has no payload, so there is nothing to sanitize.
+decorator: it takes no payload, so there is nothing to sanitize. It emits no `@Format` either,
+unlike the core `get`/`find`/`paginate` templates, so a custom query handler that returns aggregate
+rows returns them unmasked and in the raw stored timezone.
 
 **What it does.** The decorator validates and normalizes `payload` (argument 0) against the
 aggregate's `FieldSchema` before `main()` runs, and formats the return value on the way out — the
 same mechanism the `create`/`update`/`upsert` templates already emit. The pipeline is SCHEMA-driven:
-it validates a payload key only when the aggregate's schema declares a field of that name, so a
-custom payload shape that reuses some of the aggregate's field names is safe, and a key the schema
-does not declare passes through untouched.
+it validates a payload key only when the aggregate's schema declares a field of that name, so a key
+the schema does not declare passes through untouched. But a key matching a `readOnly` property, or a
+`createOnly` property under `operation: 'update'`, is rejected with 400 — a custom payload shape
+that reuses one of THOSE field names is not safe just because it is custom.
+
+**It rewrites, it does not only check.** The sanitize direction transforms values before `main()`
+sees them: a `password` key is bcrypt-hashed by `PasswordTypeHandler.sanitize`. A decorated handler
+must therefore never forward its `payload` to a second decorated handler — the second pass hashes
+the hash, and the account can never authenticate again. `iam/user` is the live case: it declares
+`forgot-password` and `reset-password` as mutation `additionalApis`, and its aggregate declares
+`password` with `type: 'password'`.
 
 **What it does NOT do.** It validates by NAME COINCIDENCE — it does not understand what the custom
 verb actually does. `operation: 'update'` is fixed because it mirrors the payload type the template
@@ -82,12 +92,17 @@ whether the operation inserts or updates a row.
    The emitted default of `0` is correct for the scaffold as generated; it stops being correct the
    moment the handler's signature changes shape.
 3. Remove the decorator entirely once the payload stops being aggregate-shaped (a primitive
-   parameter, a bespoke DTO with no overlapping field names) — validating a payload that shares no
-   fields with the aggregate is a no-op that only adds noise.
+   parameter, a bespoke DTO with no overlapping field names). This is not cosmetic. `sanitizeRecord`
+   opens with `const result = { ...payload }`, and `@Sanitize` writes that copy back over the
+   argument, so a primitive payload reaches the body mangled and no error is raised:
+   `'a@b.c'` arrives as `{ 0: 'a', 1: '@', 2: 'b', 3: '.', 4: 'c' }`, and a number arrives as `{}`.
 
 ## Anchor example: `iam/role/inherit-permissions-role`
 
-This is the canonical scaffolded `additionalApis` on disk today. The YAML declares:
+This is what the CLI emits today for that entry. The file on disk does not carry the decorator:
+`iam/role` has not been regenerated since the template started emitting it. Prettier also reformats
+the braces on the way to disk, so the on-disk file reads K&R where the template emits Allman. The
+YAML declares:
 
 ```yaml
 # cliter/iam/role.aurora.yaml
@@ -158,16 +173,25 @@ export class IamInheritPermissionsRoleRoleController {
 ```typescript
 // @app/iam/role/application/inherit-permissions-role/iam-inherit-permissions-role-role.handler.ts
 @Injectable()
-export class IamInheritPermissionsRoleRoleHandler {
-  constructor() {
-    // TODO: inject services needed for this operation
-  }
+export class IamInheritPermissionsRoleRoleHandler
+{
+  // TODO: inject services needed for this operation
+  constructor() {}
 
+  // @ApplySchema runs the aggregate's FieldSchema over `payload`. Two behaviours to know: it
+  // REWRITES values (a `password` key is bcrypt-hashed right here, so never forward this payload
+  // to another decorated handler), and it rejects with 400 a key matching a `readOnly` property,
+  // or a `createOnly` one under 'update'. Yours to adjust: switch `operation` to 'create',
+  // declare `payloadIndex: N` if `payload` moves off argument 0, or remove the decorator when
+  // `payload` is not aggregate-shaped — removal is required, not cosmetic: a primitive arrives
+  // mangled, because the pipeline copies it with a spread.
+  @ApplySchema({ schema: IamRoleFieldSchema, operation: 'update' })
   async main(
     payload: IamUpdateRoleByIdInput | IamUpdateRoleByIdDto,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
-  ): Promise<boolean> {
+  ): Promise<boolean>
+  {
     // TODO: implement business logic
     return true;
   }

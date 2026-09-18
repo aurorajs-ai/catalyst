@@ -131,6 +131,13 @@ Alternatives considered:
 - **Deep relative import from the cli test into `packages/core-back/dist`.** Rejected: it resolves
   only inside this monorepo checkout, needs a build the cli suite does not own, and breaks in the
   published mirror.
+Known cost of the backend contract spec: it pins the five values against
+`business-partner-portal/supplier-document`'s real `FieldSchema`, so an edit to that aggregate's
+YAML (a new enum option, a wider `currencyCode`, `supplierInvoiceDate` switched to `dateTime`) makes
+it fail even though the template emission is unchanged. That is accepted deliberately: the whole
+point is to reproduce the doc-7 section 5 measurement against the real schema, and a synthetic
+fixture would prove less.
+
 - **An e2e acceptance test booting the app.** Rejected: no module on disk carries the decorator
   until somebody regenerates it, and this change regenerates none (D4). The test would have nothing
   to call.
