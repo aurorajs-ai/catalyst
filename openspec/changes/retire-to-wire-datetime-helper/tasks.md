@@ -229,6 +229,13 @@ untouched.
       the delta does not contain. Declined with reason: hardening the negative assertions against a
       wrapper under a different name. "No wrapper under any name" is not a writable assertion, and the
       retirement's real guard is the positive seed `include`, already judged non-vacuous.
-- [ ] 7.4 Confirm every acceptance criterion of Backlog task T-114 is ticked with its evidence, then
+- [x] 7.4 Confirm every acceptance criterion of Backlog task T-114 is ticked with its evidence, then
       run `pnpm cli:test`, `pnpm front:test` and `pnpm front:build` one final time from a clean tree
       and paste the three verdicts into the PR body. No claim of completion precedes these outputs.
+      Measured on the clean tree at commit `50bdf34cf`: `pnpm cli:test` **2941 passing**, exit 0;
+      `pnpm front:test` **1953 passed in 171 files**, exit 0; `pnpm front:build` bundle complete in
+      15.0 s, exit 0. Acceptance criteria #1, #2, #4 and #5 of T-114 are ticked with their evidence
+      in the task's notes. **#3 stays unticked deliberately**: it is the opposite branch of #2 — it
+      asked that, IF the measurement found the helper necessary, its comment cite that measurement.
+      The measurement found the opposite, so there is no helper and no comment to write. The two are
+      mutually exclusive and #2 is the one satisfied.
