@@ -84,6 +84,10 @@ describe('backend codegen — additional-api @ApplySchema emission', () => {
         schema: TENANT_SCHEMA,
       });
       expect(out).to.match(/import\s*\{[^}]*\bApplySchema\b[^}]*\}\s*from\s*'@aurorajs\.dev\/core-back'/);
+      const coreBackImportLines = out
+        .split('\n')
+        .filter((line) => line.includes("from '@aurorajs.dev/core-back'"));
+      expect(coreBackImportLines, 'the core-back import must not be duplicated').to.have.lengthOf(1);
     });
 
     it('imports the aggregate FieldSchema from the module\'s domain sub-barrel', () => {
@@ -92,6 +96,8 @@ describe('backend codegen — additional-api @ApplySchema emission', () => {
         schema: TENANT_SCHEMA,
       });
       expect(out).to.match(/import\s*\{[^}]*\bMessageMessageFieldSchema\b[^}]*\}\s*from\s*'@app\/message\/message\/domain'/);
+      const domainImportLines = out.split('\n').filter((line) => line.includes("/domain'"));
+      expect(domainImportLines, 'the module domain import must not be duplicated').to.have.lengthOf(1);
     });
 
     it('emits a guiding comment immediately above the decorator naming the developer\'s three edits', () => {
@@ -159,6 +165,16 @@ describe('backend codegen — additional-api @ApplySchema emission', () => {
       });
       expect(outTenant).to.include(EXPECTED_DECORATOR);
       expect(outNonTenant).to.include(EXPECTED_DECORATOR);
+
+      const decoratorLineTenant = outTenant
+        .split('\n')
+        .find((line) => line.trim().startsWith('@ApplySchema('));
+      const decoratorLineNonTenant = outNonTenant
+        .split('\n')
+        .find((line) => line.trim().startsWith('@ApplySchema('));
+      expect(decoratorLineTenant, 'tenant decorator line must be emitted').to.be.a('string');
+      expect(decoratorLineNonTenant, 'non-tenant decorator line must be emitted').to.be.a('string');
+      expect(decoratorLineTenant).to.equal(decoratorLineNonTenant);
     });
 
     it('payload is the first parameter of main() in both shapes, so payloadIndex default of 0 addresses the payload', () => {

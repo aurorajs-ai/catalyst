@@ -50,12 +50,13 @@ export class <%= apiClass %>Handler
   constructor() {}
 
 <% if (!isQuery) { -%>
-  // @ApplySchema validates and normalizes `payload` against the aggregate's FieldSchema. The
-  // pipeline is driven by the SCHEMA, so a key the aggregate does not declare passes through
-  // untouched and a custom payload type stays safe. Yours to adjust: switch `operation` to
-  // 'create' if this API can only ever insert rows, declare `payloadIndex: N` if you move
-  // `payload` off argument 0, and remove the decorator if the payload stops being
-  // aggregate-shaped.
+  // @ApplySchema runs the aggregate's FieldSchema over `payload`. Two behaviours to know: it
+  // REWRITES values (a `password` key is bcrypt-hashed right here, so never forward this payload
+  // to another decorated handler), and it rejects with 400 a key matching a `readOnly` property,
+  // or a `createOnly` one under 'update'. Yours to adjust: switch `operation` to 'create',
+  // declare `payloadIndex: N` if `payload` moves off argument 0, or remove the decorator when
+  // `payload` is not aggregate-shaped — removal is required, not cosmetic: a primitive arrives
+  // mangled, because the pipeline copies it with a spread.
   @ApplySchema({ schema: <%= it.schema.aggregateName %>FieldSchema, operation: 'update' })
 <% } -%>
   async main(
