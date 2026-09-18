@@ -1,10 +1,10 @@
 ---
 id: T-114
 title: Medir si toWireDateTime también sobra
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-17 12:19'
-updated_date: '2026-09-18 07:41'
+updated_date: '2026-09-18 08:02'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -93,4 +93,35 @@ AC5, marcado. La fila Form model seed de la tabla How a date value travels lee i
 Definition of Done. DoD1 cumplido con el comando declarado en la tarea. DoD2 cumplido sobre el diff: prettier pasa en los ficheros del cambio y el hook de pre-commit de barrels sale limpio sobre lo staged. Dos incumplimientos preexistentes que NO son de esta tarea y quedan como estaban: prettier falla en 9 componentes de formulario que este cambio no toca, y pnpm hr:lint-barrels sobre el repositorio entero sale con codigo 2 y 61 avisos, ninguno en un fichero de este cambio. DoD3 es este bloque. DoD4 al abrir la PR.
 
 Puertas de verificacion. Conformidad con la especificacion en contexto fresco: CONFORMANT, sin requisitos parciales ni ausentes. judgment-day con dos jueces ciegos: cuatro hallazgos, los cuatro verificados por mi contra el codigo y arreglados, re-juicio acotado con los cuatro RESUELTOS, veredicto APPROVED. code-review high: ningun defecto de correccion en el cambio de comportamiento, tres hallazgos sobre la guarda, dos arreglados y uno declinado con motivo. La puerta de seguridad no dispara: el diff no toca autenticacion, autorizacion, secretos, endpoints nuevos, subidas de fichero, consultas crudas ni manejo de tokens o sesiones.
+
+## Registro de ejecucion
+
+- **Modo:** supervisada — la tarea edita `.claude/skills/catalyst-schema/types-reference.md`, ruta que el carril frontier no puede tocar, y `packages/cli/` es Framework mode
+- **Resultado del intento 1:** Done
+- **Rondas de correccion:** 2 — revisor: judgment-day (4 hallazgos), code-review (3 hallazgos)
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra (modo de ejecucion SDD, y dos decisiones de alcance en las puertas de revision)
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** 8h 31m (In Progress 2026-09-17 23:29 → merge 2026-09-18 08:00); nunca estuvo en Queued, asi que el tramo medido no es Queued → Done
+- **Fuente:** PR #258 (sin directorio de intento: nunca se despacho)
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #258
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-18 08:02
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
