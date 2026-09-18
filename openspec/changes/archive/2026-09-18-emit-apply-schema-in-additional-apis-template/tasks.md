@@ -193,17 +193,17 @@
 
 ## 6. Verification gates (fresh context, NOT the implementer)
 
-- [ ] 6.1 SPEC CONFORMITY — a READ-ONLY verifier (Read/Grep/Glob plus Bash for the scoped tests,
+- [x] 6.1 SPEC CONFORMITY — a READ-ONLY verifier (Read/Grep/Glob plus Bash for the scoped tests,
       never editing code) walks EVERY requirement and scenario of
       `specs/backend-module-generator/spec.md` and classifies each as implemented, partial or
       missing, citing `file:line` and the covering test. Checked boxes above do NOT count as
       evidence. Any partial or missing item goes back to implementation BEFORE 6.2 runs.
-- [ ] 6.2 `judgment-day` in Complex mode: two blind judges, the orchestrator verifies every severe
+- [x] 6.2 `judgment-day` in Complex mode: two blind judges, the orchestrator verifies every severe
       finding against the code, fixes are applied, then ONE scoped re-judge over the fixed hunks.
       The judges MUST answer, for each new test, "would this fail if I broke the logic it covers?".
-- [ ] 6.3 `/code-review high` — the session runs in Framework mode (`packages/cli`), which is the
+- [x] 6.3 `/code-review high` — the session runs in Framework mode (`packages/cli`), which is the
       only case where this gate is added on top of the judges.
-- [ ] 6.4 Tick every acceptance criterion of T-117 with its evidence (the render test output for
+- [x] 6.4 Tick every acceptance criterion of T-117 with its evidence (the render test output for
       AC1 and AC2, the backend spec output for AC3, `proposal.md` — Architectural Artifact Gate for
       AC4, design.md D4 plus the follow-up task id for AC5) BEFORE opening the PR to `main`.
 
@@ -214,3 +214,22 @@ surface-based, and an alarm that always fires alerts nobody.
 
 No `/business-rules:promote` task: `proposal.md` declares only `mantiene` actions — no `deroga`, no
 `extiende`, no `Nuevas` — so there is nothing to crystallize after archive.
+
+## 7. Evidence of the verification gates
+
+- 6.1 — the read-only verifier walked every requirement and scenario of the delta spec: nothing
+  missing, one AND-clause partial ("the underlying write service SHALL NOT be reached"), closed in
+  the first fix round with a spy collaborator and a positive control.
+- 6.2 — two blind judges, no behavioural defect in the template. Seven verified findings, all fixed,
+  then a scoped re-judge that read the seven as resolved and raised two more, also fixed: the
+  document called removing the decorator a no-op, and the spy had no positive control.
+- 6.3 — `/code-review high` raised the finding neither judge saw: the sanitize direction REWRITES
+  values, and `iam/user` declares `password` with `type: 'password'`, whose handler is
+  `bcrypt.hashSync`. The emitted comment now warns against forwarding the payload to a second
+  decorated handler.
+- 6.4 — the five acceptance criteria of T-117 ticked with evidence before the pull request. AC3 was
+  reworded first, by the board owner's decision: the evidence is split across two tests and the
+  end-to-end 400 over a regenerated module belongs to T-120.
+
+Final runs on the rebased tree: `pnpm cli:test` 2948 passing, exit 0; the supplier-document module
+75 passing. Merged as pull request 256.
