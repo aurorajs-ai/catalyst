@@ -28,6 +28,14 @@
       items: [bcPascal + 'Update' + modPascal + 'ByIdDto'],
       path: it.config.API_CONTAINER + '/' + it.fmt.toKebabCase(it.schema.boundedContextName) + '/' + it.fmt.toKebabCase(it.schema.moduleName),
     });
+    importsArray.push({
+      items: ['ApplySchema'],
+      path: it.config.AURORA_CORE_BACK,
+    });
+    importsArray.push({
+      items: [it.schema.aggregateName + 'FieldSchema'],
+      path: it.config.APP_CONTAINER + '/' + it.fmt.toKebabCase(it.schema.boundedContextName) + '/' + it.fmt.toKebabCase(it.schema.moduleName) + '/domain',
+    });
   }
 
   if (it.schema.hasTenant) {
@@ -41,6 +49,16 @@ export class <%= apiClass %>Handler
   // TODO: inject services needed for this operation
   constructor() {}
 
+<% if (!isQuery) { -%>
+  // @ApplySchema runs the aggregate's FieldSchema over `payload`. Two behaviours to know: it
+  // REWRITES values (a `password` key is bcrypt-hashed right here, so never forward this payload
+  // to another decorated handler), and it rejects with 400 a key matching a `readOnly` property,
+  // or a `createOnly` one under 'update'. Yours to adjust: switch `operation` to 'create',
+  // declare `payloadIndex: N` if `payload` moves off argument 0, or remove the decorator when
+  // `payload` is not aggregate-shaped — removal is required, not cosmetic: a primitive arrives
+  // mangled, because the pipeline copies it with a spread.
+  @ApplySchema({ schema: <%= it.schema.aggregateName %>FieldSchema, operation: 'update' })
+<% } -%>
   async main(
 <% if (isQuery) { -%>
 <% if (it.schema.hasTenant) { -%>
