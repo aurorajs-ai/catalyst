@@ -19,21 +19,12 @@
  * avoid pulling in @aurora/decorators → jwks-rsa (ESM) which crashes ts-jest.
  */
 import {
-  BILLING_CUSTOMER_QUEUE,
-  BILLING_CYCLE_QUEUE,
-  BILLING_INVOICE_QUEUE,
-  BILLING_PDF_QUEUE,
-  BILLING_QUEUE_COMPLETED_RETENTION,
-  BILLING_QUEUE_FAILED_RETENTION,
-  BILLING_REMITTANCE_QUEUE,
-  BILLING_SYNC_QUEUE,
-} from '@config/bullmq/billing-queue.constants';
-import {
   SAP_SYNC_COMPLETED_RETENTION,
   SAP_SYNC_FAILED_RETENTION,
   SAP_SYNC_QUEUE,
 } from '@config/bullmq/sap-queue.constants';
 import { Provider } from '@nestjs/common';
+
 import type { QueueRetentionPolicy } from './domain/ports';
 import {
   QUEUE_NAMES_TOKEN,
@@ -41,17 +32,8 @@ import {
   QUEUE_RETENTION_TOKEN,
 } from './domain/ports';
 
-const BILLING_QUEUE_NAMES = [
-  BILLING_SYNC_QUEUE,
-  BILLING_CYCLE_QUEUE,
-  BILLING_CUSTOMER_QUEUE,
-  BILLING_INVOICE_QUEUE,
-  BILLING_PDF_QUEUE,
-  BILLING_REMITTANCE_QUEUE,
-];
-
 export const QUEUE_REGISTRY_PROVIDERS: Provider[] = [
-  { provide: QUEUE_NAMES_TOKEN, useValue: [SAP_SYNC_QUEUE, ...BILLING_QUEUE_NAMES] },
+  { provide: QUEUE_NAMES_TOKEN, useValue: [SAP_SYNC_QUEUE] },
   {
     provide: QUEUE_REGISTRY_AGGREGATOR_TOKEN,
     useFactory: (names: string[]) => [...new Set(names)],
@@ -64,12 +46,6 @@ export const QUEUE_REGISTRY_PROVIDERS: Provider[] = [
         completed: SAP_SYNC_COMPLETED_RETENTION,
         failed: SAP_SYNC_FAILED_RETENTION,
       },
-      ...Object.fromEntries(
-        BILLING_QUEUE_NAMES.map((name) => [
-          name,
-          { completed: BILLING_QUEUE_COMPLETED_RETENTION, failed: BILLING_QUEUE_FAILED_RETENTION },
-        ]),
-      ),
     } satisfies Record<string, QueueRetentionPolicy>,
   },
 ];

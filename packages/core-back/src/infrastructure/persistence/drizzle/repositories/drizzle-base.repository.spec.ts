@@ -224,10 +224,10 @@ describe('DrizzleRepositoryBase', () => {
   // cross-BC relation references the parent PRD counted, 16 are declared in
   // its hand-written `crossBcRelations` block and resolve correctly, 12
   // belong to a module or bounded context not yet generated into
-  // `backend/src/@app/` (unreachable, not a failure), and the remaining 2
-  // (`billerBillingRun.launchedByAccount`, `hubApp.accounts`) are genuinely
-  // unregistered — this test proves those two, and every future case shaped
-  // like them, throw rather than silently resolve to a blank column.
+  // `backend/src/@app/` (unreachable, not a failure), and the rest
+  // (`hubApp.accounts` among them) are genuinely unregistered — this test
+  // proves those, and every future case shaped like them, throw rather than
+  // silently resolve to a blank column.
   //
   // IMPORTANT reconciliation with the spike's OWN silent-failure example:
   // `businessPartnerPortalSupplierDocument.tenant` — the exact relation named

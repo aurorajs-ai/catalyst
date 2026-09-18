@@ -29,19 +29,6 @@
  * (`scripts/contracts/masked-property-guard.test.ts`), which reads every repository's
  * `aggregateName` and every `*.field-schema.ts` from disk and demands set equality.
  */
-import { BillerBillingCycleFieldSchema } from '@app/biller/billing-cycle/domain';
-import { BillerBillingRunErrorFieldSchema } from '@app/biller/billing-run-error/domain';
-import { BillerBillingRunStageFieldSchema } from '@app/biller/billing-run-stage/domain';
-import { BillerBillingRunFieldSchema } from '@app/biller/billing-run/domain';
-import { BillerChargeFieldSchema } from '@app/biller/charge/domain';
-import { BillerCustomerFieldSchema } from '@app/biller/customer/domain';
-import { BillerDeviceFieldSchema } from '@app/biller/device/domain';
-import { BillerInvoiceLineFieldSchema } from '@app/biller/invoice-line/domain';
-import { BillerInvoiceFieldSchema } from '@app/biller/invoice/domain';
-import { BillerRemittanceFieldSchema } from '@app/biller/remittance/domain';
-import { BillerServiceFieldSchema } from '@app/biller/service/domain';
-import { BillerTariffFieldSchema } from '@app/biller/tariff/domain';
-import { BillerTransitFieldSchema } from '@app/biller/transit/domain';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain';
 import { BusinessPartnerPortalPaymentCollectionModeFieldSchema } from '@app/business-partner-portal/payment-collection-mode/domain';
@@ -168,17 +155,4 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   ToolsKeyValue: ToolsKeyValueFieldSchema,
   ToolsMigration: ToolsMigrationFieldSchema,
   ToolsProcedure: ToolsProcedureFieldSchema,
-  BillerCustomer: BillerCustomerFieldSchema,
-  BillerTariff: BillerTariffFieldSchema,
-  BillerDevice: BillerDeviceFieldSchema,
-  BillerTransit: BillerTransitFieldSchema,
-  BillerService: BillerServiceFieldSchema,
-  BillerCharge: BillerChargeFieldSchema,
-  BillerBillingRun: BillerBillingRunFieldSchema,
-  BillerBillingRunStage: BillerBillingRunStageFieldSchema,
-  BillerBillingRunError: BillerBillingRunErrorFieldSchema,
-  BillerInvoice: BillerInvoiceFieldSchema,
-  BillerInvoiceLine: BillerInvoiceLineFieldSchema,
-  BillerRemittance: BillerRemittanceFieldSchema,
-  BillerBillingCycle: BillerBillingCycleFieldSchema,
 };
