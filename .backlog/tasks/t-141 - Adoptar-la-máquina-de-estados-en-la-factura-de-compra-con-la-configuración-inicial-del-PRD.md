@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-18 20:32'
+updated_date: '2026-09-18 21:55'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -17,6 +17,7 @@ milestone: m-16
 dependencies:
   - T-133
   - T-125
+  - T-132
 documentation:
   - PRD del portal
 priority: high
@@ -51,6 +52,7 @@ Files to touch:
 - [ ] #4 Todo cambio de estado de la factura pasa por el puerto de la máquina, con test que rechaza una transición no configurada
 - [ ] #5 El listado muestra nombre y color del estado y filtra por estado y por categoría
 - [ ] #6 Una factura en un estado de categoría enviado o archivado rechaza la edición
+- [ ] #7 La entrada de una factura en un estado de categoría revisión emite el aviso factura en revisión, salvo cuando ese estado tiene aviso propio (bloqueada sin proveedor, duplicada)
 <!-- AC:END -->
 
 ## Definition of Done
