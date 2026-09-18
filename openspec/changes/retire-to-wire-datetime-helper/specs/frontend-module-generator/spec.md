@@ -12,7 +12,7 @@ The computation SHALL read `const init = this.initial();` and return a single ob
 
 The form component SHALL NOT declare a `constructor()` solely for model hydration, SHALL NOT import `effect` from `@angular/core`, and SHALL import `linkedSignal` from `@angular/core`. The `signal` import SHALL be present ONLY when the form uses tabs (for `activeTab = signal<string>(...)`); a form without tabs SHALL NOT import `signal`.
 
-The emitted `*-form.component.ts` and `*-form-embed.component.ts` SHALL import NO wire normaliser for a date-like field, under any condition: no such symbol enters the model seed, so no import gate for one exists. The presence gate that formerly added `toWireDateTime` to the `@aurora` import when a `dateTime` control was in the model SHALL NOT exist. Picker imports (`DatePicker`, `DateTimePicker`) are gated independently, on the RENDERED body rather than on the model, and are unaffected.
+The emitted `*-form.component.ts` and `*-form-embed.component.ts` SHALL import NO wire normaliser for a date-like field, under any condition: no such symbol enters the model seed, so no import gate for one exists — and none SHALL be added, for `date` or for `dateTime`. Picker imports (`DatePicker`, `DateTimePicker`) are gated independently, on the RENDERED body rather than on the model, and are unaffected.
 
 Seeding a date-like field directly preserves the value's provenance unchanged — it still comes from the edited record and from nothing else — so this requirement is compatible with BR-BILLER-001.
 
