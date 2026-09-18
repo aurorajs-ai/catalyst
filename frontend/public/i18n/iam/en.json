@@ -44,8 +44,7 @@
       "passwordSpecialCharacter": "Must contain at least one special character",
       "passwordLowerCase": "Must contain at least one lowercase letter",
       "passwordUpperCase": "Must contain at least one uppercase letter"
-    },
-    "HasAddChildTenants": "HasAddChildTenants"
+    }
   },
   "bounded-context": {
     "BoundedContext": "Bounded Context",

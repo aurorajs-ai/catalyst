@@ -4,7 +4,6 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, submit } from '@angular/forms/signals';
-import {} from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { type BillerBillingRun } from '@src/src/app/aurora.types';
 
