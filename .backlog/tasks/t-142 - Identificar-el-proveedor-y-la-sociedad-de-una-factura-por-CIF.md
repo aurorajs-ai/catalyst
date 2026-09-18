@@ -4,7 +4,7 @@ title: Identificar el proveedor y la sociedad de una factura por CIF
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-18 20:32'
+updated_date: '2026-09-18 20:46'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -16,6 +16,7 @@ dependencies:
   - T-141
   - T-128
   - T-132
+  - T-147
 documentation:
   - PRD del portal
 priority: high
