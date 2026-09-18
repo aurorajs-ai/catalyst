@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-18 00:05'
-updated_date: '2026-09-18 08:03'
+updated_date: '2026-09-18 08:04'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -57,7 +57,7 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -74,4 +74,17 @@ Evidencia AC 3: entry.ts, JSDoc de resolveContext. Desaparece la afirmacion de q
 Evidencia AC 4: test de entry.test.ts con git-common-dir relativo, que fija la ruta del repositorio sin worktrees. Medido aparte: desde un subdirectorio git imprime ../.git y path.resolve lo corrige, asi que el caso tampoco cambia.
 
 Puertas: pnpm test:backlog 1558 pass 0 fail. pnpm test:packager 230 pass 0 fail tras regenerar el espejo. hr:lint-barrels sin hallazgos en scripts/backlog; los que fallan son de backend y frontend y ya fallaban en main. Prettier no aplica: scripts/ queda fuera de PRETTIER_WORKSPACES. Revision: un juez ciego mas code-review medium, sin fallos de correccion; se arreglaron un test tautologico y la deriva del README.
+
+PR 259 abierta contra main.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — `scripts/backlog/` está en `SUPERVISED_ONLY_PATHS`, así que ningún carril puede despacharla
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #259
 <!-- SECTION:NOTES:END -->
