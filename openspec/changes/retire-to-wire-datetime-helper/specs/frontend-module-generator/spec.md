@@ -122,4 +122,6 @@ this change's `design.md`, section «The measurement».
 symbol: seed the field directly, `<field>: init?.<field> ?? null`, which is what the generator now
 emits for every date-like type. Nothing else changes — no wire shape, no stored value, no picker
 behaviour. The absence of a `date` normaliser, which this requirement also asserted, is now carried
-by the modified requirement above, which admits no date-like exception to the generic seed form.
+by the `Form model projects m2m read shape to FormControl write shape on edit` requirement under
+`## ADDED Requirements`, which admits no date-like exception to the generic seed form. That
+requirement is ADDED rather than MODIFIED for the reason design.md D5 records.

@@ -128,6 +128,16 @@ describe('frontend codegen — date wire normalization in the form model', () =>
       expect(out).to.not.match(/import\s*\{[^}]*\btoWireDate\b[^}]*\}\s*from\s*'@aurora'/s);
     });
 
+    it('imports the datetime picker for a `dateTime` property', () => {
+      const out = renderForm('iam', 'date-columns');
+
+      // The ES import and the `@Component({ imports })` array are two
+      // independent pushes in the template. Losing only the import one
+      // leaves the array naming an unimported identifier: TS2304 at
+      // `pnpm front:build`, with `pnpm cli:test` still green.
+      expect(out).to.match(/import\s*\{[^}]*\bDateTimePicker\b[^}]*\}\s*from\s*'@aurora'/s);
+    });
+
     it('imports neither normalizer for an aggregate with no date-like property', () => {
       const out = renderForm('iam', 'tag');
 
@@ -173,6 +183,15 @@ describe('frontend codegen — date wire normalization in the form model', () =>
 
       expect(out).to.not.match(/import\s*\{[^}]*\btoWireDateTime\b[^}]*\}\s*from\s*'@aurora'/s);
       expect(out).to.not.match(/import\s*\{[^}]*\btoWireDate\b[^}]*\}\s*from\s*'@aurora'/s);
+    });
+
+    it('imports the datetime picker for a `dateTime` property', () => {
+      const out = renderFormEmbed('iam', 'date-columns-embed');
+
+      // Same two-stack hazard as the standalone template: the embed pushes
+      // `DateTimePicker` once for the ES import and once for the
+      // `@Component({ imports })` array.
+      expect(out).to.match(/import\s*\{[^}]*\bDateTimePicker\b[^}]*\}\s*from\s*'@aurora'/s);
     });
 
     it('imports the date picker but no normalizer when `date` is the only date-like type', () => {
