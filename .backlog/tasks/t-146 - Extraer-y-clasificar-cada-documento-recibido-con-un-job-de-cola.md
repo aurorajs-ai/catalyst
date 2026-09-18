@@ -1,0 +1,55 @@
+---
+id: T-146
+title: Extraer y clasificar cada documento recibido con un job de cola
+status: To Do
+assignee: []
+created_date: '2026-09-18 20:46'
+updated_date: '2026-09-18 20:46'
+labels:
+  - 'tier:medium'
+  - 'lane:frontier'
+  - 'path:direct'
+  - 'mode:headless'
+  - 'bc:business-partner-portal'
+milestone: m-15
+dependencies:
+  - T-145
+  - T-128
+  - T-141
+documentation:
+  - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
+priority: high
+type: feature
+ordinal: 24001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: cada documento recibido debe pasar por el OCR sin bloquear la ingesta y con reintentos. Lo que no es factura se descarta y lo dudoso va a revisión (PRD IAG7 F4).
+Evidencia: PRD IAG7 F4, clasificación previa con umbral de confianza; el Queue Manager ya ofrece el patrón Processor de BullMQ.
+Hecho cuando: un documento nuevo encola un job que llama al puerto de OCR, guarda la extracción original y clasifica el documento.
+
+Test command: pnpm --filter aurora-back test -- business-partner-portal/supplier-document
+
+Files to touch:
+- backend/src/@app/business-partner-portal/supplier-document/
+- backend/src/@app/business-partner-portal/shared/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Crear un documento recibido encola su job de extracción, y un fallo del OCR reintenta con backoff y deja errorCode y retryCount
+- [ ] #2 La respuesta original del OCR se guarda en ocrData una sola vez, junto con ocrConfidenceScore
+- [ ] #3 Los umbrales de descarte y de duda son configuración key-value, no constantes
+- [ ] #4 Un documento bajo el umbral de descarte queda como descartado y no crea factura; uno dudoso crea factura en revisión
+- [ ] #5 Los campos adicionales a capturar se leen de configuración y se pasan al puerto
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->

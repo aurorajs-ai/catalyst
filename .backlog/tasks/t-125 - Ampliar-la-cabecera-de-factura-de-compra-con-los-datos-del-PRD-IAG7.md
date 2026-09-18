@@ -4,7 +4,7 @@ title: Ampliar la cabecera de factura de compra con los datos del PRD IAG7
 status: To Do
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-18 16:18'
+updated_date: '2026-09-18 20:46'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -50,6 +50,7 @@ Files to touch:
 - [ ] #3 currencyCode guarda la divisa leída y ningún campo implica conversión de divisa
 - [ ] #4 Los ficheros .origin de la regeneración están conciliados y purchase-invoice-header-supplier-document.view.ts sigue funcionando
 - [ ] #5 La migración está generada y pnpm db:check pasa
+- [ ] #6 La cabecera tiene un campo jsonb de atributos genéricos que el núcleo no interpreta
 <!-- AC:END -->
 
 ## Definition of Done
