@@ -93,32 +93,6 @@ describe('Queue registry — QueueManagerModule wiring', () => {
     expect(retention?.failed).toEqual({ count: 5000, age: 2592000 });
   });
 
-  /**
-   * The six billing-run queues (design D11): registered so the queue-manager panel can
-   * inspect them, the exact same coupling SAP_SYNC_QUEUE already exercises above.
-   */
-  const BILLING_QUEUE_NAMES = [
-    'billing-sync',
-    'billing-cycle',
-    'billing-customer',
-    'billing-invoice',
-    'billing-pdf',
-    'billing-remittance',
-  ] as const;
-
-  it.each(BILLING_QUEUE_NAMES)('includes billing queue "%s" in the registry', (queueName) => {
-    expect(receiver.getNames()).toContain(queueName);
-  });
-
-  it.each(BILLING_QUEUE_NAMES)(
-    'provides QUEUE_RETENTION_TOKEN with a completed AND failed retention policy for "%s"',
-    (queueName) => {
-      const retention = moduleRef.get(QueueRetentionReceiver).retentionByQueue[queueName];
-      expect(retention?.completed).toEqual({ count: 1000, age: 604800 });
-      expect(retention?.failed).toEqual({ count: 5000, age: 2592000 });
-    },
-  );
-
   it('returns a string array', () => {
     expect(Array.isArray(receiver.getNames())).toBe(true);
   });

@@ -4320,7 +4320,7 @@ The form component SHALL NOT declare a `constructor()` solely for model hydratio
 
 The emitted `*-form.component.ts` and `*-form-embed.component.ts` SHALL import NO wire normaliser for a date-like field, under any condition: no such symbol enters the model seed, so no import gate for one exists — and none SHALL be added, for `date` or for `dateTime`. Picker imports (`DatePicker`, `DateTimePicker`) are gated independently, on the RENDERED body rather than on the model, and are unaffected.
 
-Seeding a date-like field directly preserves the value's provenance unchanged — it still comes from the edited record and from nothing else — so this requirement is compatible with BR-BILLER-001.
+Seeding a date-like field directly preserves the value's provenance unchanged — it still comes from the edited record and from nothing else.
 
 The model TYPE block (`linkedSignal<{ <name>: <valueType>; ... }>`) SHALL stay in lockstep with the `form()` schema and the emitted validators — one type line per emitted control, using the `getControlValueType` mapping. Properties NOT covered by an m2m widget pass through unchanged (`init?.<name> ?? <default>`); the embed form template carries no m2m branch (`allowManyToManyRelationShip: false`).
 

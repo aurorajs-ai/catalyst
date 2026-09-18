@@ -78,7 +78,7 @@ groups; it is not covered here.)
 | `detailSort` | number  | ≥ 1        | Ordinal position of the field in the form, ascending. Unset sorts last. The sort is stable, so YAML declaration order breaks ties.            |
 
 ```yaml
-# ✅ CORRECT — cliter/biller/customer.aurora.yaml
+# ✅ CORRECT — cliter/<bounded-context>/customer.aurora.yaml
 - name: code
   type: varchar
   widget:
@@ -144,8 +144,8 @@ with each other: a short last row in `identification` widens a field in `identif
 ### The group title is an i18n key
 
 The template renders the title as `t('<bc-kebab>.<module-kebab>.<PascalCase(group)>')`. So
-`group: identification` in the `biller` BC's `customer` module resolves
-`biller.customer.Identification`.
+`group: identification` in the `partner` BC's `customer` module resolves
+`partner.customer.Identification`.
 
 `catalyst generate` seeds that key with a PascalCase default, add-if-missing — an already
 translated value is never touched.

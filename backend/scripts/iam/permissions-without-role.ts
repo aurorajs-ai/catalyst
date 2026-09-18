@@ -3,9 +3,10 @@
  * bounded context. `iam.seed.ts` deliberately seeds every permission with `roleIds: []` —
  * assigning a permission to a role is a MANUAL step in the IAM panel (see
  * `backend/src/@app/iam/iam.seed.ts`). Nobody enforces that the step actually happens: the
- * `biller` bounded context shipped three changes with all 88 permissions unassigned, and its
- * whole sidebar section stayed invisible (nav is filtered by `biller.access`) because every
- * verification used direct URLs instead of the panel. This script makes the gap visible.
+ * measured incident was a bounded context shipping three changes with all 88 permissions
+ * unassigned, so its whole sidebar section stayed invisible (nav is filtered by the BC's
+ * `<bc>.access` permission) because every verification used direct URLs instead of the panel.
+ * This script makes the gap visible.
  *
  * This script NEVER writes to the database — it only reads `iam_permission`,
  * `iam_bounded_context`, and the `iam_permission_role` pivot. It reuses

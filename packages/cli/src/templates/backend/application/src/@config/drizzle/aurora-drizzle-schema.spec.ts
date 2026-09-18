@@ -16,16 +16,13 @@
 // YAML inputs, not a different one. If a regen ever changes what these pin,
 // that is a signal to look, not to update the pin to match.
 //
-// TWO deliberate exceptions, both added after looking: regenerating `hub/app`
-// and `biller/billing-run` (task 7.3) added `hubApp.accounts` and
-// `billerBillingRun.launchedByAccount`, taking the inventory from 16 entries
-// across 13 tables to 18 across 14. Neither is drift — they are the two
-// runtime failures T-4.1 measured, the silent-column one and the noisy
-// `Unknown relation` one. Both were declared in `cliter/**` with no entry
-// here, no human ever hand-wrote them, and the generator does. The pin was
+// ONE deliberate exception, added after looking: regenerating `hub/app`
+// (task 7.3) added `hubApp.accounts`, taking the inventory from 16 entries to
+// 17 across the same 13 tables. It is not drift — it is the silent-column
+// runtime failure T-4.1 measured. It was declared in `cliter/**` with no entry
+// here, no human ever hand-wrote it, and the generator does. The pin was
 // updated because the CORRECT content changed, and the union invariant is what
-// caught each of them — exactly as intended.
-import { billerRelations, billerSchema } from '@app/biller/biller.relations';
+// caught it — exactly as intended.
 import {
   businessPartnerPortalRelations,
   businessPartnerPortalSchema,
@@ -49,9 +46,9 @@ import { auroraDrizzleRelations, auroraDrizzleSchema } from './aurora-drizzle-sc
 
 /**
  * Canonical inventory of every declared cross-BC relation, measured against
- * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **14 tables, 18
- * entries**, the count `hubApp.accounts` and `billerBillingRun
- * .launchedByAccount` took it to when task 7.3 regenerated their modules.
+ * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **13 tables, 17
+ * entries**, the count `hubApp.accounts` took it to when task 7.3 regenerated
+ * its module.
  *
  * It started at 13 tables / 16 entries — the hand-written block before that
  * regeneration, matching the "16 resolve because someone remembered" figure
@@ -132,14 +129,6 @@ const CROSS_BC_INVENTORY: {
     ownRelations: productionPlanningRelations.productionPlanningProductionOrderPosition,
     tableKey: 'productionPlanningProductionOrderPosition',
   },
-  // The second entry the generator adds and no human ever wrote — T-4.1's
-  // other measured `Unknown relation` failure, the "noisy" one that rejected
-  // the whole `/biller/billing-run` query and returned zero rows.
-  {
-    crossBc: [{ label: 'launchedByAccount', targetKey: 'iamAccount' }],
-    ownRelations: billerRelations.billerBillingRun,
-    tableKey: 'billerBillingRun',
-  },
 ];
 
 describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
@@ -155,7 +144,6 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     sapIntegrationSchema,
     partnerSchema,
     businessPartnerPortalSchema,
-    billerSchema,
     productionPlanningSchema,
   ];
 
@@ -216,15 +204,14 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   );
 
   // 16 was T-4.1's measured figure — the entries that resolved because a
-  // human had remembered to hand-write them. The other two, `hubApp.accounts`
-  // and `billerBillingRun.launchedByAccount`, are the ones nobody wrote and
-  // the generator now does; each closes a measured `Unknown relation`
-  // failure. The count is pinned so a FURTHER change has to be deliberate,
-  // not so it can never move.
-  it('pins the TOTAL cross-BC entry count at 18 across 14 tables (T-4.1 measured 16 hand-written, plus the two the generator adds)', () => {
-    expect(CROSS_BC_INVENTORY).toHaveLength(14);
+  // human had remembered to hand-write them. The other one, `hubApp.accounts`,
+  // is the one nobody wrote and the generator now does; it closes the
+  // silent-column failure T-4.1 measured. The count is pinned so a FURTHER
+  // change has to be deliberate, not so it can never move.
+  it('pins the TOTAL cross-BC entry count at 17 across 13 tables (T-4.1 measured 16 hand-written, plus the one the generator adds)', () => {
+    expect(CROSS_BC_INVENTORY).toHaveLength(13);
     const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);
-    expect(totalEntries).toBe(18);
+    expect(totalEntries).toBe(17);
   });
 
   // The union invariant (design.md D2, spec.md "a module's own-BC entries
