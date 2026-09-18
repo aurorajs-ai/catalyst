@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-16 10:38'
-updated_date: '2026-09-18 11:10'
+updated_date: '2026-09-18 11:26'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -84,5 +84,11 @@ author: orchestrator
 created: 2026-09-18 11:10
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/260 . Cuatro commits sobre main en la rama task/T-107. El criterio de aceptación 4 queda sin marcar a propósito, con su medición en las notas: se cumple en los módulos sin personalización de maquetado y no se cumple en hub app ni en business partner.
+---
+
+author: orchestrator
+created: 2026-09-18 11:26
+---
+La primera pasada de CI falló en la puerta Check mirror vs source drift: el espejo del packager estaba desincronizado porque la conciliación toca módulos de hub, iam y o-auth, que viajan en packages/cli/src/templates/frontend. Arreglado con node scripts/packager/publish.mjs y commiteado en b3b1ee325, 19 ficheros. Ese commit despierta ademas cli-tests.yml, que no se había ejecutado hasta entonces: 2950 tests de mocha en verde localmente antes de empujar. Los dos checks de la PR 260 están ahora en verde.
 ---
 <!-- COMMENTS:END -->
