@@ -276,8 +276,7 @@ export default class AuthorizationCodeListComponent {
 
   constructor() {
     const seed = this.route.snapshot.data['pagination'] as
-      | DataTableData<OAuthAuthorizationCode>
-      | undefined;
+      DataTableData<OAuthAuthorizationCode> | undefined;
     if (seed) this.paginated.seed(seed);
   }
 

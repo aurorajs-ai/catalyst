@@ -56,7 +56,7 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
-        <hlm-field class="col-span-12 md:col-span-3">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-position.Batch') }}
           </label>
@@ -213,6 +213,13 @@ export class ProductionOrderPositionFormEmbedComponent {
   // inputs
   readonly initial = input<ProductionPlanningProductionOrderPosition | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
+  // createOnly (add-create-only-property-semantics): same rationale as the
+  // standalone form (see __module_name__-form.component.ts.eta) — `mode`
+  // stays the ROUTE/presentation mode, `transportMode` is the mode this
+  // save actually travels as when the two diverge. Optional and always
+  // declared (like `mode`): falls back to `mode()` wherever the caller has
+  // nothing different to report.
+  readonly transportMode = input<'new' | 'edit'>();
   readonly parentValue = input.required<string>();
   // #region AI customizations — option sources loaded by the owning list (design.md D2)
   readonly roomOptions = input<ProductionPlanningRoom[]>([]);

@@ -141,9 +141,7 @@ export default class BusinessPartnerDetailComponent {
 
   constructor() {
     const item = this.route.snapshot.data['item'] as
-      | BusinessPartnerPortalBusinessPartner
-      | null
-      | undefined;
+      BusinessPartnerPortalBusinessPartner | null | undefined;
     if (item) {
       this.shell.setInitial(item);
     }

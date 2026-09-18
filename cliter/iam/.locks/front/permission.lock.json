@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/iam/permission/data-access/index.ts"
     },
     {
-      "integrity": "sha1:4373bc505736b32aaf47929e085bcb799dd735bb",
+      "integrity": "sha1:bc396028d3daffc15f54bd5b171b01cec7280989",
       "path": "frontend/src/app/domains/admin/apps/iam/permission/features/permission-form-embed.component.ts"
     },
     {
-      "integrity": "sha1:5392da02295e6208e445e3580b4e48107bc4a363",
+      "integrity": "sha1:2073844be3541554f02da583d37e5f2597f61057",
       "path": "frontend/src/app/domains/admin/apps/iam/permission/features/permission-form.component.ts"
     },
     {

@@ -171,7 +171,7 @@ import { ProductionOrderPositionListActionsCell } from './production-order-posit
       >
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
-          class="max-h-[90vh] w-[92vw] overflow-y-auto sm:w-[80vw] sm:max-w-none"
+          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto sm:max-w-none"
         >
           <hlm-dialog-header>
             <h3 hlmDialogTitle>

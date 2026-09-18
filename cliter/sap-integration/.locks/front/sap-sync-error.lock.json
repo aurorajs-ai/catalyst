@@ -5,15 +5,15 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-integration.types.ts"
     },
     {
-      "integrity": "sha1:4aeb41fbc583677d5cd43356a07e6fb61caf61a7",
+      "integrity": "sha1:0802ac4b105be51c4bce9d48721521744a1c4e66",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/sap-sync-error.columns.ts"
     },
     {
-      "integrity": "sha1:7d849f127568daccf4bf88401bdf8d40041bb91a",
+      "integrity": "sha1:f60e144a98a9b23b0137fd6b725ea81dcad9e67a",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/data-access/sap-sync-error.detail-config.ts"
     },
     {
-      "integrity": "sha1:1f7c970f4679d63d21a31b30b8a039333455e10e",
+      "integrity": "sha1:5d7d0fca3200d309d25754c5e3718cf58786c40d",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/data-access/sap-sync-error.graphql.ts"
     },
     {
@@ -33,15 +33,15 @@
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/features/sap-sync-error-detail.component.ts"
     },
     {
-      "integrity": "sha1:76caf89c9f839285fa59478d1936bc0118400397",
+      "integrity": "sha1:7ad38701cf3e2261836d8453f58546a81a7ac6e2",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/features/sap-sync-error-form.component.ts"
     },
     {
-      "integrity": "sha1:355c88661da5b19e003070a3c99c4868eeaab3eb",
+      "integrity": "sha1:b6f9b04a20393460c3c4b5f0df1d6cc8dc8c481c",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/features/sap-sync-error-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:7bef88a7e7a289f0b785ed66ff01c5474d3d7a3c",
+      "integrity": "sha1:814180a21eb0096f2bbb957bbf0bab19f796897b",
       "path": "frontend/src/app/domains/admin/apps/sap-integration/sap-sync-error/features/sap-sync-error-list.component.ts"
     },
     {

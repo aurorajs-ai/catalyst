@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/role/data-access/role.detail-config.ts"
     },
     {
-      "integrity": "sha1:f14ed79198c975c2dd1edfd6289c0964dc2426d1",
+      "integrity": "sha1:e50404f750c59db4792bdff68a364b8a7d6ec43f",
       "path": "frontend/src/app/domains/admin/apps/iam/role/data-access/role.graphql.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/role/features/role-detail.component.ts"
     },
     {
-      "integrity": "sha1:ff295de3897a16d2c3962cc47b7ff8972c699dde",
+      "integrity": "sha1:7138bb79db15d3fd6c37789e954a4b2243a36a66",
       "path": "frontend/src/app/domains/admin/apps/iam/role/features/role-form.component.ts"
     },
     {
@@ -77,7 +77,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/role-account/data-access/role-account.detail-config.ts"
     },
     {
-      "integrity": "sha1:d7ffd5c19285493dc497a2836437eb6ae10b816a",
+      "integrity": "sha1:4426f249e7799dd61a8b6b112a56553da2f4fbbe",
       "path": "frontend/src/app/domains/admin/apps/iam/role-account/data-access/role-account.graphql.ts"
     },
     {
