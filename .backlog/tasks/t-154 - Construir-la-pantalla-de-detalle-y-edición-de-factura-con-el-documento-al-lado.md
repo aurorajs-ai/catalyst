@@ -4,7 +4,7 @@ title: Construir la pantalla de detalle y edición de factura con el documento a
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-09-18 21:44'
+updated_date: '2026-09-18 21:50'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -43,9 +43,10 @@ Test command: pnpm --filter aurora-front test
 - [ ] #3 Guardar persiste cabecera, líneas e impuestos en una transacción y re-evalúa la factura en el motor de reglas
 - [ ] #4 El formulario usa Signal Forms según el canon del proyecto
 - [ ] #5 Los campos personalizados de la cabecera y de cada línea se ven y se editan con el componente compartido de captura; si se activa el plan de reserva, se editan las claves de meta
-- [ ] #6 La cabecera edita proveedor (selector priorizado por sociedad), número, fechas, forma de pago, tipo de operación y notas; los datos de facturación del proveedor se muestran desde el maestro con acceso directo a su ficha, donde se editan
-- [ ] #7 La pantalla abre siempre en solo lectura, con el documento y su representación en tablas; el botón Modificar pasa toda la factura (cabecera, líneas e impuestos) a edición, y guardar o cancelar la devuelven a solo lectura
-- [ ] #8 Tras el envío a SAP el botón Modificar no está disponible y el backend rechaza la edición
+- [ ] #6 La pantalla abre siempre en solo lectura, con el documento y su representación en tablas; el botón Modificar pasa toda la factura (cabecera, líneas e impuestos) a edición, y guardar o cancelar la devuelven a solo lectura
+- [ ] #7 Tras el envío a SAP el botón Modificar no está disponible y el backend rechaza la edición
+- [ ] #8 La cabecera edita proveedor (selector priorizado por sociedad), número, fechas, forma de pago, tipo de operación y notas
+- [ ] #9 Los datos fiscales del proveedor que se muestran son la copia guardada en la factura, nunca una lectura en vivo del maestro, y no tienen edición directa: se corrigen en el maestro y se vuelve a asignar el proveedor a la factura, lo que repite la copia
 <!-- AC:END -->
 
 ## Definition of Done
@@ -55,3 +56,11 @@ Test command: pnpm --filter aurora-front test
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Sugerencia del propietario (2026-09-18), a valorar durante el desarrollo, NO es requisito: en lugar del acceso directo a la ficha del proveedor, abrir un dialog con el formulario del maestro que corresponde al dato. Requisito firme: los datos de facturación del proveedor nunca se editan de forma directa en la factura, siempre a través del maestro.
+
+Corrección (2026-09-18): la factura es un documento inmutable y guarda copia desnormalizada de los datos del proveedor y de la sociedad. Anula cualquier lectura anterior de esta tarea que diga que la factura solo referencia al maestro. La sugerencia del dialog con el formulario del maestro sigue en pie: tras guardarlo, reasigna el proveedor.
+<!-- SECTION:NOTES:END -->

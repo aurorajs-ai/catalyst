@@ -4,7 +4,7 @@ title: Identificar el proveedor y la sociedad de una factura por CIF
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-18 20:46'
+updated_date: '2026-09-18 21:50'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -45,6 +45,8 @@ Files to touch:
 - [ ] #3 Un usuario asigna el proveedor a mano y la factura vuelve al flujo
 - [ ] #4 Una factura bloqueada se re-identifica cuando la sincronización de SAP trae su proveedor
 - [ ] #5 Un CIF de cliente sin sociedad mueve la factura a revisión
+- [ ] #6 Al asignar el proveedor y la sociedad, por identificación automática o a mano, sus datos fiscales se copian del maestro a la cabecera; volver a asignar repite la copia con los datos vigentes
+- [ ] #7 Un cambio posterior en el maestro no modifica ninguna factura ya asignada, con test que lo prueba
 <!-- AC:END -->
 
 ## Definition of Done
