@@ -4,6 +4,7 @@ title: Construir la máquina de estados transversal configurable
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:32'
+updated_date: '2026-09-18 21:21'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -39,8 +40,7 @@ Test command: pnpm --filter aurora-back test
 - [ ] #4 Un estado reservado existe sin que ninguna transición lo active
 - [ ] #5 El consumidor pide una transición por un puerto en @bridges y una transición inexistente o sin rol se rechaza
 - [ ] #6 Cada transición deja una fila de historial: entidad, elemento, origen, destino, quién, cuándo, manual o automática
-- [ ] #7 El diseño decide qué pasa con el historial cuando el elemento se borra de la base operativa
-- [ ] #8 El diseño resuelve el filtro por categoría desde el listado del consumidor
+- [ ] #7 El diseño resuelve el filtro por categoría desde el listado del consumidor
 <!-- AC:END -->
 
 ## Definition of Done
