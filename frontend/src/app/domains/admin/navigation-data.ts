@@ -1,4 +1,3 @@
-import { billerNavigation } from './apps/biller';
 import { businessPartnerPortalNavigation } from './apps/business-partner-portal';
 import { commonNavigation } from './apps/common';
 import { hubNavigation } from './apps/hub';
@@ -25,7 +24,6 @@ export const navigationData = () => ({
     ...businessPartnerPortalNavigation,
     ...lacremNavigation,
     ...productionPlanningNavigation,
-    ...billerNavigation,
   ] satisfies NavItem[],
   // "Platform": cross-functional modules for platform administration.
   navMain: [

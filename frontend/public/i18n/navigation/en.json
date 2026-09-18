@@ -131,20 +131,5 @@
   "Tools": "Tools",
   "Triage": "Triage inbox",
   "Users": "Users",
-  "WatchlistItems": "Watchlist Items",
-  "Biller": "Biller",
-  "Customers": "Customers",
-  "Tariffs": "Tariffs",
-  "Devices": "Devices",
-  "Transits": "Transits",
-  "Services": "Services",
-  "Charges": "Charges",
-  "BillingRuns": "BillingRuns",
-  "BillingRunStages": "BillingRunStages",
-  "BillingRunErrors": "BillingRunErrors",
-  "BillingPeriods": "BillingPeriods",
-  "Invoices": "Invoices",
-  "InvoiceLines": "InvoiceLines",
-  "Remittances": "Remittances",
-  "BillingCycles": "BillingCycles"
+  "WatchlistItems": "Watchlist Items"
 }

@@ -54,10 +54,11 @@ Every bounded context seeds its permissions with `roleIds: []` **on purpose** (s
 `<bc>.seed.ts`). Linking a permission to a role is a human decision, taken in the IAM panel. No
 process does it automatically, and none should.
 
-Nothing fails when the step is pending, so the gap is easy to miss. The `biller` bounded context
-shipped three changes with its 88 permissions assigned to no role: its section never appeared in the
-sidebar, because navigation filters on `biller.access`. The symptom is worse on a screen whose
-controls are permission-gated — the screen paints nothing and looks broken.
+Nothing fails when the step is pending, so the gap is easy to miss. The measured incident was a
+bounded context that shipped three changes with its 88 permissions assigned to no role: its section
+never appeared in the sidebar, because navigation filters on the BC's `<bc>.access` permission. The
+symptom is worse on a screen whose controls are permission-gated — the screen paints nothing and
+looks broken.
 
 ### 1. List the permissions that have no role
 

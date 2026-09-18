@@ -104,11 +104,10 @@ aggregateProperties:
 Pick `date` when the field answers "which day", never "at what moment" — a birthday has no hour.
 Pick `dateTime` when the field marks a moment in time that could be compared, ordered, or displayed
 with an hour — an audit timestamp, an expiry instant. The `*Date`/`*At` naming convention above is
-the preferred signal of this choice for new fields. Existing schemas do not follow it everywhere: the
-`biller` bounded context declares several `*At` properties as `date` (`chargedAt`, `deliveredAt`,
-`registeredAt`, `deregisteredAt`, `issuedAt`). Decide the type by the question the field answers,
-never by its suffix. What each type then does at runtime — column, wire
-shape, handler, form seed, display — is in `types-reference.md` → "How a date value travels".
+the preferred signal of this choice for new fields, but the suffix never decides the type: an
+`*At` property is legitimately a `date` when the field answers "which day". Decide by the question
+the field answers. What each type then does at runtime — column, wire shape, handler, form seed,
+display — is in `types-reference.md` → "How a date value travels".
 
 ---
 
