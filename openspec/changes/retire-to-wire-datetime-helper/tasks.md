@@ -137,7 +137,7 @@ statement only if no other symbol remains in it). No file gets any other change.
       the server's `dateTime` write handler is what normalises it. Do not add a before/after
       narrative — the document states the present, per project convention. Verify: the table and the
       prose agree, and `grep -n toWireDate` over the file returns nothing.
-- [ ] 5.3 Apply the delta spec to `openspec/specs/frontend-module-generator/spec.md` — the requirement
+- [x] 5.3 Apply the delta spec to `openspec/specs/frontend-module-generator/spec.md` — the requirement
       block at lines 1725-1797 is replaced by the renamed `Form model projects …` requirement, and the
       whole `The @aurora frontend lib exposes exactly one date wire normaliser` requirement block
       (lines 1847-1879, its prose plus its three scenarios, up to but excluding the
@@ -187,22 +187,48 @@ no guard or `@Auth` wiring, no secret or SOPS/env configuration, no new public e
 raw query and no crypto, token or session handling. The gate is surface-based and the surface is
 untouched.
 
-- [ ] 7.1 SPEC CONFORMITY. In FRESH context, with a READ-ONLY verifier (Read/Grep/Glob plus Bash for
+- [x] 7.1 SPEC CONFORMITY. In FRESH context, with a READ-ONLY verifier (Read/Grep/Glob plus Bash for
       scoped tests; it never edits code), walk EVERY requirement and scenario in
       `openspec/changes/retire-to-wire-datetime-helper/specs/frontend-module-generator/spec.md` and
       classify each as implemented, partial or missing, citing evidence as `file:line` plus the
       covering test. Checked boxes in this file are self-reported and do NOT count as evidence. Any
       partial or missing requirement goes back to implementation BEFORE 7.2 runs — completeness first,
       then defect review.
-- [ ] 7.2 `judgment-day`, two blind judges, in FRESH context over the change's full diff. The
+      **Verdict: CONFORMANT.** Every requirement and scenario classified implemented, none partial or
+      missing. The verifier also judged the inverted assertions and found 4 of the 13 `it`s to be
+      genuine guards, the other 9 the positive witnesses that keep those 4 from passing on an empty
+      render. It recorded one asymmetry as an observation rather than a finding: `DateTimePicker` had
+      no positive import assertion. Task 7.3 turned that into a fix.
+- [x] 7.2 `judgment-day`, two blind judges, in FRESH context over the change's full diff. The
       orchestrator VERIFIES every severe finding against the code before any fix, fixes the verified
       ones, then runs ONE scoped re-judge over the fixed hunks only. The judges MUST assess TEST
       QUALITY, not presence: for each assertion added in group 1, would it FAIL if the template still
       emitted the helper? A tautological assertion is a finding to fix. Per the golden rule on YAGNI,
       a finding with no incident behind it produces no code and no question.
-- [ ] 7.3 `/code-review high` over the same diff, in FRESH context, for the quality axis the judges do
+      **JUDGMENT: APPROVED.** Round 1: four findings, all verified against the code by the
+      orchestrator — four generated components left Prettier-dirty by the shortened import (clean at
+      `HEAD^`, dirty after); the lost guard that an untabbed field reaches the model initializer,
+      whose defect class has a measured CRITICAL precedent in T-108 note 2; three tasks ticked with
+      verification clauses their own task 1.1 makes impossible; and a fixture header announcing two
+      consumers while listing one. All four fixed in `8f5ed4320`, the restored guard proved red by
+      pointing `emittedFields` at the tab-scoped set and watching the assertion fail. Scoped
+      re-judge: four of four RESOLVED, and it confirmed the embed template's half by construction
+      where the injection could not reach it. Two new documentation findings fixed in `aa1a16798`.
+      One `(theoretical)` warning left as INFO with no code: the guard keys on `supervisorId` having
+      no `widget.tab`, which no assertion pins — no incident behind it, so YAGNI governs.
+- [x] 7.3 `/code-review high` over the same diff, in FRESH context, for the quality axis the judges do
       not carry (reuse, simplification, efficiency). Required because this change runs in Framework
       mode. Fix confirmed findings; record any deliberately declined one with its reason.
+      **No correctness defect in the behaviour change.** It measured two links the design had only
+      assumed: `@ApplySchema` is present in all FIVE generated write-handler templates (create,
+      create-many, update, update-by-id, upsert), and no input DTO carries `IsISO8601` or
+      `IsDateString`, either of which would reject the driver's space-and-`+00` shape. Three findings,
+      all about the regression guard. Fixed in `538e12629`: the missing positive `DateTimePicker`
+      import assertion, proved red by removing the `auroraImports.push` from both templates and
+      watching both new assertions fail; and the REMOVED reason's pointer to a `MODIFIED` requirement
+      the delta does not contain. Declined with reason: hardening the negative assertions against a
+      wrapper under a different name. "No wrapper under any name" is not a writable assertion, and the
+      retirement's real guard is the positive seed `include`, already judged non-vacuous.
 - [ ] 7.4 Confirm every acceptance criterion of Backlog task T-114 is ticked with its evidence, then
       run `pnpm cli:test`, `pnpm front:test` and `pnpm front:build` one final time from a clean tree
       and paste the three verdicts into the PR body. No claim of completion precedes these outputs.
