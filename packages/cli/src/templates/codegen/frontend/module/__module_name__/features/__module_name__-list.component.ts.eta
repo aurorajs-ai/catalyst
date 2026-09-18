@@ -91,10 +91,13 @@
   const dialogNeedsRelational = dialogEmitted && hasRelational;
   const dialogNeedsAsyncSearch = dialogNeedsRelational && relMeta.some(m => m.isAsync);
 
-  // SPEC-17: aggregate has at least one many-to-one FK → list-component imports
-  // getRelationsNode and forwards the DSL `relations` node via the
-  // usePaginatedDataTable callback.
-  const hasManyToOneFk = (it.schema.aggregateProperties || []).some(p => p.relationship?.type === 'many-to-one');
+  // SPEC-17: aggregate has at least one FK relation (many-to-one, or
+  // one-to-one with `field`) → list-component imports getRelationsNode and
+  // forwards the DSL `relations` node via the usePaginatedDataTable
+  // callback. T-122: unified via `it.filters.hasForeignKeyRelationshipProperties`
+  // -- previously many-to-one only, leaving a one-to-one+field FK's column
+  // (emitted by columns.ts.eta) never actually requested from the server.
+  const hasForeignKey = it.filters.hasForeignKeyRelationshipProperties(it.schema.aggregateProperties || []);
 
   // SPEC-19: m2m relations with a declared widget contribute STATIC entries to
   // the DSL `relations` node —
@@ -148,7 +151,7 @@
   ];
   auroraItems.push(dialogEmitted ? 'useAggregateShell' : 'useGraphqlList');
   if (dialogNeedsAsyncSearch) auroraItems.push('useAsyncSearchList');
-  if (hasManyToOneFk) auroraItems.push('getRelationsNode');
+  if (hasForeignKey) auroraItems.push('getRelationsNode');
   auroraItems.push('type DataTableColumnDef', 'type DataTableData');
 
   const importsArray = [
@@ -534,7 +537,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
-<% if (hasManyToOneFk) { -%>
+<% if (hasForeignKey) { -%>
   private readonly relations = getRelationsNode(this.baseColumns);
 <% } -%>
   protected readonly columns: DataTableColumnDef<<%= aggregate %>>[] = [
@@ -603,9 +606,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       return pf ? { [pf.field]: { eq: pf.value } } : null;
     },
 <% } -%>
-<% if (hasManyToOneFk && hasM2mInclude) { -%>
+<% if (hasForeignKey && hasM2mInclude) { -%>
     relations: () => ({ ...this.relations, <%= m2mRelationEntries.join(', ') %> }),
-<% } else if (hasManyToOneFk) { -%>
+<% } else if (hasForeignKey) { -%>
     relations: () => this.relations,
 <% } else if (hasM2mInclude) { -%>
     relations: () => ({ <%= m2mRelationEntries.join(', ') %> }),
