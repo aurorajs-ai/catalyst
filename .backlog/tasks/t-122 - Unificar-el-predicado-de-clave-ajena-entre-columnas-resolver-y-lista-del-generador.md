@@ -3,10 +3,10 @@ id: T-122
 title: >-
   Unificar el predicado de clave ajena entre columnas, resolver y lista del
   generador
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-18 12:11'
-updated_date: '2026-09-18 12:14'
+updated_date: '2026-09-18 12:16'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
