@@ -4,7 +4,7 @@ title: Extraer y clasificar cada documento recibido con un job de cola
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-09-18 20:46'
+updated_date: '2026-09-18 21:12'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
