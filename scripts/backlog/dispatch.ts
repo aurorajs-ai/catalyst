@@ -29,7 +29,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isSkillTriggerIndex, loadJsonIndex } from '../_catalog-runtime/index.js';
-import { findRepoRoot } from '../_catalog-runtime/repo-root.js';
 import {
   countAttempts,
   createAttemptDir,
@@ -69,6 +68,7 @@ import {
   isDispatcherOwnedCallback,
   releaseSingleFlight,
   resolveContext,
+  resolveMainCheckout,
   runOnce,
   shouldDispatchFromCallback,
   type RunOnceContext,
@@ -300,11 +300,13 @@ export function loadAllTasks(mainCheckoutPath: string): BoardLoad {
 /**
  * `mainCheckoutPath` (possibly `BACKLOG_CWD`-overridden) is where BOARD DATA lives — `backlog` CLI
  * calls, dispatch locks, `slots.json`. `repoRoot` (never overridden — always this machine's
- * aurora-catalyst checkout, via `findRepoRoot`) is where the CODE assets `lanes.json` describes
- * live: `scripts/backlog/lanes.json` itself, the lane settings files, and every worktree slot
- * (`.claude/worktrees/dispatch-*`) is a checkout of THIS repo, not of whatever `BACKLOG_CWD`
- * points at. These two axes coincide in real production (the reconciler always runs from the main
- * checkout with no `BACKLOG_CWD` override) and only diverge for an isolated test run.
+ * aurora-catalyst checkout, via `resolveMainCheckout`) is where the CODE assets `lanes.json`
+ * describes live: `scripts/backlog/lanes.json` itself, the lane settings files, and every worktree
+ * slot (`.claude/worktrees/dispatch-*`) is a checkout of THIS repo, not of whatever `BACKLOG_CWD`
+ * points at. Both resolve the same git topology (`resolveMainCheckout`, unaffected by whether `cwd`
+ * is the main checkout or one of its worktrees), so these two axes coincide in real production —
+ * where no `BACKLOG_CWD` override is set — and diverge only when one is: an isolated test run, or a
+ * manual/CI invocation pointing board data at a different project.
  */
 export function realMaintenanceFs(mainCheckoutPath: string, repoRoot: string) {
   const dispatchDir = path.join(mainCheckoutPath, DISPATCH_SUBDIR);
@@ -2225,6 +2227,21 @@ function releaseSlotUnderSingleFlight(
 }
 
 /**
+ * The MAIN checkout's `.git` common directory, exactly as `git rev-parse --git-common-dir` reports
+ * it — absolute when run from a worktree, relative when run from the main checkout itself. The one
+ * `gitCommonDir` collaborator `entry.ts`'s `resolveContext`/`resolveMainCheckout` need, real for
+ * every actual trigger; `graph-cli.ts` and `watch.ts` import this same function rather than
+ * shelling out a second way to ask git the same question.
+ */
+export function realGitCommonDir(cwd: string): string {
+  return execFileSync('git', ['rev-parse', '--git-common-dir'], {
+    cwd,
+    encoding: 'utf8',
+    timeout: EXTERNAL_CALL_TIMEOUT_MS,
+  });
+}
+
+/**
  * The single-flight lock file, as one PID a process writes and reads back. Built here rather than
  * inline in `main` because the `--release-slot` rescue serializes on the SAME file: two callers of
  * one lock must not be two spellings of its path.
@@ -2304,15 +2321,20 @@ async function main(): Promise<void> {
     return;
   }
 
+  const cwd = process.cwd();
+  const gitCommonDir = (): string => realGitCommonDir(cwd);
   const { mainCheckoutPath } = resolveContext({
-    cwd: process.cwd(),
+    cwd,
     env: { BACKLOG_CWD: process.env.BACKLOG_CWD },
-    findRepoRoot,
+    gitCommonDir,
   });
-  // Never BACKLOG_CWD-overridden: the code assets lanes.json describes (settings files, worktree
-  // slots) belong to THIS machine's aurora-catalyst checkout, regardless of which backlog project
-  // BACKLOG_CWD points board data at (see realMaintenanceFs's doc comment).
-  const repoRoot = findRepoRoot(process.cwd());
+  // Never BACKLOG_CWD-overridden, and never resolved from a worktree's own copy of this repo: the
+  // code assets lanes.json describes (settings files, worktree slots, `lanes.json` itself) belong to
+  // THIS MACHINE's aurora-catalyst checkout, regardless of which backlog project BACKLOG_CWD points
+  // board data at (see realMaintenanceFs's doc comment) — and regardless of which worktree slot this
+  // very reconciler pass happens to be running from, since `resolveMainCheckout` always walks git
+  // topology up to the main checkout rather than trusting `cwd` directly.
+  const repoRoot = resolveMainCheckout({ cwd, gitCommonDir });
   const dispatchDir = path.join(mainCheckoutPath, DISPATCH_SUBDIR);
   fs.mkdirSync(dispatchDir, { recursive: true });
 
