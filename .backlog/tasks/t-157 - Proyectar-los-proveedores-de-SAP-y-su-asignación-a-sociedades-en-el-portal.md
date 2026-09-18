@@ -1,0 +1,55 @@
+---
+id: T-157
+title: Proyectar los proveedores de SAP y su asignación a sociedades en el portal
+status: To Do
+assignee: []
+created_date: '2026-09-18 20:56'
+updated_date: '2026-09-18 20:56'
+labels:
+  - 'tier:medium'
+  - 'lane:frontier'
+  - 'path:direct'
+  - 'mode:supervised'
+  - 'bc:business-partner-portal'
+milestone: m-19
+dependencies:
+  - T-156
+  - T-131
+documentation:
+  - PRD del portal
+priority: high
+type: feature
+ordinal: 35001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: el PRD ACME (F11) mantiene el maestro de proveedores del portal desde SAP, con la asignación de cada Business Partner a sus sociedades. El proyector existente escribe en partner/partner-replica, otra vista de otro contexto.
+Evidencia: BusinessPartnerProjector vive en @bridges/partner/; decisión del propietario del 2026-09-18: todo proveedor tiene su IamTenant, también el sincronizado.
+Hecho cuando: un Business Partner con rol de proveedor creado o cambiado en SAP aparece en business-partner con su CIF, su tenant y sus sociedades.
+
+Test command: pnpm --filter aurora-back test -- business-partner-portal
+
+Files to touch:
+- backend/src/@bridges/business-partner-portal/
+- backend/src/@app/business-partner-portal/shared/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 El proyector crea el proveedor con el mismo servicio de provisión IAM del alta manual, y un proveedor existente se actualiza sin crear otro tenant
+- [ ] #2 La asignación a sociedades casa el company code de SAP con el código SAP de legal-entity; un company code sin sociedad se ignora y queda en el log
+- [ ] #3 Se verifica contra el SAP de ACME si un cambio de asignación a sociedad actualiza la fecha de cambio de la cabecera; si no, el proyector declara su propio sondeo de esa entidad
+- [ ] #4 La baja llega como bloqueo o marca de archivado y deja el proveedor inactivo, sin borrarlo
+- [ ] #5 Se mide la emisión del token de una cuenta de back-office con miles de tenants hijos y el resultado queda en la tarea
+- [ ] #6 Una factura bloqueada sin proveedor se re-identifica cuando llega su proveedor
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
