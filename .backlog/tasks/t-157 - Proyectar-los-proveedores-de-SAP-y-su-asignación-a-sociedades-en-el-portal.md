@@ -4,7 +4,7 @@ title: Proyectar los proveedores de SAP y su asignación a sociedades en el port
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-09-18 21:36'
+updated_date: '2026-09-18 21:41'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -47,6 +47,7 @@ Files to touch:
 - [ ] #6 Una factura bloqueada sin proveedor se re-identifica cuando llega su proveedor
 - [ ] #7 El proyector trae la razón social y la dirección del proveedor con to_BusinessPartnerAddress y las guarda en partner-address
 - [ ] #8 Los datos sincronizados son editables en el portal bajo la responsabilidad del usuario: ningún campo se bloquea, y un cambio posterior de ese proveedor en SAP sobrescribe la edición local, con test que lo prueba
+- [ ] #9 Las direcciones de SAP se casan por externalId: una existente se actualiza, una nueva se crea, y una dirección creada a mano, sin externalId, nunca se toca ni se borra
 <!-- AC:END -->
 
 ## Definition of Done

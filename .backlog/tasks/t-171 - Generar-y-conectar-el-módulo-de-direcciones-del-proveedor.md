@@ -4,7 +4,7 @@ title: Generar y conectar el módulo de direcciones del proveedor
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:35'
-updated_date: '2026-09-18 21:36'
+updated_date: '2026-09-18 21:41'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -48,10 +48,11 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 El YAML se revisa con la skill catalyst-schema antes de generar y sus relaciones con common resuelven
-- [ ] #2 Una dirección se marca como dirección de facturación y el proveedor tiene como máximo una
-- [ ] #3 Las direcciones se crean y se editan desde la ficha del proveedor
-- [ ] #4 La regeneración de business-partner conserva el servicio de provisión IAM y sus dos tests e2e pasan
-- [ ] #5 CONTEXT.md deja de declarar partner-address como pendiente, la migración está generada y pnpm db:check pasa
+- [ ] #2 Las direcciones se crean y se editan desde la ficha del proveedor
+- [ ] #3 La regeneración de business-partner conserva el servicio de provisión IAM y sus dos tests e2e pasan
+- [ ] #4 CONTEXT.md deja de declarar partner-address como pendiente, la migración está generada y pnpm db:check pasa
+- [ ] #5 La dirección de facturación es la de type BILLING, que el YAML ya declara; no se añade ningún campo nuevo para ello
+- [ ] #6 partner-address gana externalId (nullable, indexado) para guardar el identificador de la dirección en SAP; una dirección creada a mano lo lleva vacío
 <!-- AC:END -->
 
 ## Definition of Done
