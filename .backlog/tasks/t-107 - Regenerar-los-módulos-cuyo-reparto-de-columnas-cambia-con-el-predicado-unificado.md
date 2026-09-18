@@ -3,10 +3,10 @@ id: T-107
 title: >-
   Regenerar los módulos cuyo reparto de columnas cambia con el predicado
   unificado
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-16 10:38'
-updated_date: '2026-09-17 16:34'
+updated_date: '2026-09-18 08:25'
 labels:
   - 'tier:medium'
   - 'lane:frontier'

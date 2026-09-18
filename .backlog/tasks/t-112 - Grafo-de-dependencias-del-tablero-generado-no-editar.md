@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-09-18 08:13'
+updated_date: '2026-09-18 08:27'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -27,5 +27,5 @@ Esta vista informa sobre el orden; no autoriza a encolar ninguna tarea.
 Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edites a mano, la próxima pasada la sobrescribe.
 
 LISTAS — sin dependencias abiertas
-  T-107 [To Do]
+  T-107 [In Progress]
 <!-- SECTION:DESCRIPTION:END -->
