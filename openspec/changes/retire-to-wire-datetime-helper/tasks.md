@@ -19,9 +19,10 @@ assertions added here are not vacuous. Runner for every task below:
       date-like types all seed generically, no normaliser is emitted for any of them, and the
       `date-only` fixtures remain for the picker import gate alone. Cite the measurement's conclusion
       (offset-bearing text, parsed by the picker and by the server's write handler) rather than
-      restating the retired rationale. Verify: no occurrence of `toWireDate` survives in the file
-      (`grep -n toWireDate packages/cli/test/codegen/frontend/date-wire-normalization.test.ts`
-      returns nothing).
+      restating the retired rationale. Verify: no occurrence of `toWireDate` survives in the
+      DOCBLOCK (lines 1-38). The rest of the file keeps the name inside its absence assertions,
+      because naming a symbol is the only way to assert that nothing emits it — task 1.1 mandates
+      exactly those assertions, so a whole-file grep for the name can never come back empty.
 - [x] 1.3 Delete the `imports toWireDateTime exactly when the model initializer calls it` test from
       `packages/cli/test/codegen/frontend/form-tab-emission-parity.test.ts` — the invariant it guards
       (import gate follows the model initializer, not the tab dimension) ceases to exist when no
@@ -35,8 +36,9 @@ assertions added here are not vacuous. Runner for every task below:
       remove the `scheduledAt` property (lines 120-123) and the fixture-header bullet that described
       it (lines 31-33). It existed ONLY as the witness for the test deleted in 1.3; no surviving
       assertion reads it, and a fixture property no assertion exercises is a comment waiting to rot.
-      Verify: `pnpm cli:test` still green, and `grep -n toWireDate` over the whole
-      `packages/cli/test/` tree returns nothing.
+      Verify: `pnpm cli:test` still green, and the only remaining `toWireDate` matches under
+      `packages/cli/test/` are the absence assertions of
+      `codegen/frontend/date-wire-normalization.test.ts` — no fixture and no other test names it.
 
 ## 2. Retire the emission in the generator templates
 
@@ -153,10 +155,15 @@ NEVER be hand-edited (HR-ARTIFACTS-001, case 2). Run the packager and commit wha
       matches the five expected paths exactly.
 - [x] 6.3 Final sweep across the whole repository:
       `grep -rn "toWireDateTime\|to-wire-date" --exclude-dir=node_modules --exclude-dir=.git .`
-      returns matches ONLY inside `.backlog/tasks/`, `openspec/changes/archive/` and
+      returns matches ONLY inside these six, and a match anywhere else is a missed call site:
+      `.backlog/tasks/`, `openspec/changes/archive/` and
       `openspec/changes/generate-date-type-as-real-date-column/` — the three historical records that
-      design.md D4 and the proposal's out-of-scope list deliberately leave alone. Any other match is
-      a missed call site. Verify: the command's output contains no path outside those three.
+      design.md D4 and the proposal's out-of-scope list deliberately leave alone; this change's own
+      artifacts under `openspec/changes/retire-to-wire-datetime-helper/`, which must name what they
+      retire; `openspec/specs/frontend-module-generator/spec.md`, until task 5.3 applies the delta at
+      archive time; and the absence assertions of
+      `packages/cli/test/codegen/frontend/date-wire-normalization.test.ts`. Verify: no LIVE source
+      path under `frontend/src/` or `packages/cli/src/` appears in the output.
 
 ## 7. Verification gates (fresh context, NOT the implementer)
 
