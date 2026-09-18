@@ -1,7 +1,8 @@
 /**
  * Tab-scoped emission parity between `isFormFieldRenderable`
- * (`src/generator/domain/property-filters.ts`) and TWO decisions in the
- * tabbed form templates that used to bypass it:
+ * (`src/generator/domain/property-filters.ts`) and THREE decisions in the
+ * tabbed form templates — two that used to bypass it, and one that must
+ * never adopt it:
  *
  *  - `tabMeta.fieldNames` (both templates) was built from a hand-rolled
  *    filter chain that never checked for a `dispatchField` branch, so a
@@ -16,6 +17,13 @@
  *    (search-select-family scalar arrays with no `relationship`) is one such
  *    gate — it OR-ins `hasSearchSelectField` and its three siblings, so it
  *    must be based on the same tab-scoped set, not the wider visible one.
+ *  - `emittedFields`, the set the signal model initializer loops over, is
+ *    built from `getFormGroupFieldsProperties` and must STAY free of the tab
+ *    dimension. Every control the class declares needs its model entry,
+ *    whether or not the tabbed body renders a widget for it; narrowing this
+ *    set to the tab-scoped one drops `id` and every untabbed property from
+ *    the model of a tabbed form. Each template owns its own copy of the
+ *    declaration, so the guard runs over both.
  *
  * Fixture `iam/tab-scoped-emission`: two tabs (`general`, `details`).
  * `name` (general) and `description` (details) genuinely render. `metadata`
