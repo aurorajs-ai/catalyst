@@ -4,7 +4,7 @@ title: Emitir @ApplySchema en la plantilla de handlers de additionalApis
 status: In Progress
 assignee: []
 created_date: '2026-09-17 21:08'
-updated_date: '2026-09-17 22:41'
+updated_date: '2026-09-18 00:03'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -59,4 +59,6 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 El diseno de la fase propose amplia el alcance mas alla de la plantilla. Ficheros reales del cambio: la plantilla de additionalApis, un test de render en packages/cli/test/codegen/backend/, una spec de contrato en backend/src/@app/business-partner-portal/supplier-document/domain/, y el fichero additional-apis-workflow.md de la skill catalyst-handler-composer en sus dos espejos. La tarea es supervisada, asi que ninguna guarda de carril la evalua.
+
+Registro de ejecucion. PR 256 abierta contra main desde task/T-117, dos commits. Evidencia: pnpm cli:test con 2937 tests pasando, y pnpm --filter aurora-back test sobre supplier-document con 75 pasando. Puertas recorridas: Puerta de Artefactos Arquitectonicos con consentimiento humano el 2026-09-18, dos jueces ciegos, verificador de conformidad con la delta spec, y code-review high por ser modo Framework. Sin security-review: el diff no toca autenticacion, secretos, endpoints nuevos, subidas, consultas crudas ni criptografia. Dos rondas de arreglos: la primera cerro siete hallazgos de los jueces, la segunda cerro el aviso de que el saneado reescribe valores, con el hasheo bcrypt de una clave password como caso vivo en iam/user. El AC3 se reescribio en esta sesion tras decision del responsable: la evidencia queda partida en dos pruebas y el 400 de extremo a extremo sobre un modulo regenerado pasa a T-120.
 <!-- SECTION:NOTES:END -->
