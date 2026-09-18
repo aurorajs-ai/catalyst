@@ -4,7 +4,7 @@ title: Proyectar los proveedores de SAP y su asignación a sociedades en el port
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-09-18 20:56'
+updated_date: '2026-09-18 21:36'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -15,6 +15,7 @@ milestone: m-19
 dependencies:
   - T-156
   - T-131
+  - T-171
 documentation:
   - PRD del portal
 priority: high
@@ -44,6 +45,8 @@ Files to touch:
 - [ ] #4 La baja llega como bloqueo o marca de archivado y deja el proveedor inactivo, sin borrarlo
 - [ ] #5 Se mide la emisión del token de una cuenta de back-office con miles de tenants hijos y el resultado queda en la tarea
 - [ ] #6 Una factura bloqueada sin proveedor se re-identifica cuando llega su proveedor
+- [ ] #7 El proyector trae la razón social y la dirección del proveedor con to_BusinessPartnerAddress y las guarda en partner-address
+- [ ] #8 Los datos sincronizados son editables en el portal bajo la responsabilidad del usuario: ningún campo se bloquea, y un cambio posterior de ese proveedor en SAP sobrescribe la edición local, con test que lo prueba
 <!-- AC:END -->
 
 ## Definition of Done
