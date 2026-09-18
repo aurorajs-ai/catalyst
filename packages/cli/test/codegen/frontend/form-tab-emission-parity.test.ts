@@ -1,7 +1,8 @@
 /**
  * Tab-scoped emission parity between `isFormFieldRenderable`
- * (`src/generator/domain/property-filters.ts`) and TWO decisions in the
- * tabbed form templates that used to bypass it:
+ * (`src/generator/domain/property-filters.ts`) and THREE decisions in the
+ * tabbed form templates — two that used to bypass it, and one that must
+ * never adopt it:
  *
  *  - `tabMeta.fieldNames` (both templates) was built from a hand-rolled
  *    filter chain that never checked for a `dispatchField` branch, so a
@@ -16,6 +17,13 @@
  *    (search-select-family scalar arrays with no `relationship`) is one such
  *    gate — it OR-ins `hasSearchSelectField` and its three siblings, so it
  *    must be based on the same tab-scoped set, not the wider visible one.
+ *  - `emittedFields`, the set the signal model initializer loops over, is
+ *    built from `getFormGroupFieldsProperties` and must STAY free of the tab
+ *    dimension. Every control the class declares needs its model entry,
+ *    whether or not the tabbed body renders a widget for it; narrowing this
+ *    set to the tab-scoped one drops `id` and every untabbed property from
+ *    the model of a tabbed form. Each template owns its own copy of the
+ *    declaration, so the guard runs over both.
  *
  * Fixture `iam/tab-scoped-emission`: two tabs (`general`, `details`).
  * `name` (general) and `description` (details) genuinely render. `metadata`
@@ -132,19 +140,6 @@ function optionsInputsOf(rendered: string): string[] {
   );
 }
 
-/** Items of the `@aurora` barrel import, or `[]` when there is no such import. */
-function auroraImportItemsOf(rendered: string): string[] {
-  // `[^}]*` (not a lazy `[\s\S]*?`) keeps the match inside ONE import
-  // statement — a lazy scan would start at the first `import {` in the file
-  // and swallow every earlier statement up to the `@aurora` one.
-  const match = rendered.match(/import\s*\{([^}]*)\}\s*from\s*'@aurora';/);
-  if (!match) return [];
-  return match[1]
-    .split(',')
-    .map((item) => item.trim())
-    .filter(Boolean);
-}
-
 function renderFixture(template: string): string {
   return withFixturesCwd(() => {
     const schema = loadSchema('iam', 'tab-scoped-emission');
@@ -225,22 +220,14 @@ describe('frontend codegen — tab-scoped emission tracks isFormFieldRenderable'
         expect(out).to.not.include('readonly categoryOptions = input<Option[]>([])');
       });
 
-      it('imports toWireDateTime exactly when the model initializer calls it', () => {
+      it('seeds an untabbed relational scalar into the model initializer', () => {
         const out = renderFixture(template);
 
-        // Witness: the model comes from formGroupFields, which carries no tab
-        // dimension, so the untabbed `scheduledAt` IS initialized through the
-        // normalizer — the assertion below can never pass vacuously.
-        expect(out).to.include('toWireDateTime(init?.scheduledAt)');
-
-        const callsNormalizer = /\btoWireDateTime\(/.test(out);
-        const importsNormalizer =
-          auroraImportItemsOf(out).includes('toWireDateTime');
-
-        expect(
-          importsNormalizer,
-          'toWireDateTime is called by the class body but not imported from @aurora',
-        ).to.equal(callsNormalizer);
+        // supervisorId carries no widget.tab. The model set comes from
+        // formGroupFields, which has no tab dimension; narrowing it to the
+        // tab-scoped set would silently drop id and every untabbed control.
+        // Measured as a CRITICAL defect once (T-108, note 2).
+        expect(out).to.include('supervisorId: init?.supervisorId ?? null,');
       });
     });
   }

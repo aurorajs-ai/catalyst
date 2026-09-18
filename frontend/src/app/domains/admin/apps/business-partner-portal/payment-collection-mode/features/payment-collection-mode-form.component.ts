@@ -10,7 +10,6 @@ import {
   itemLabelOf,
   SearchSelect,
   ToOptionsPipe,
-  toWireDateTime,
   ValidationMessagePipe,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -354,7 +353,7 @@ export class PaymentCollectionModeFormComponent {
       isPrimary: init?.isPrimary ?? false,
       isActive: init?.isActive ?? false,
       notes: init?.notes ?? '',
-      lastUsedAt: toWireDateTime(init?.lastUsedAt),
+      lastUsedAt: init?.lastUsedAt ?? null,
     };
   });
 

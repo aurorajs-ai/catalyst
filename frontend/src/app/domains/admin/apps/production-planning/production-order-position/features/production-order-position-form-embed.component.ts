@@ -8,7 +8,6 @@ import {
   DateTimePicker,
   MultipleSearchSelect,
   ToOptionsPipe,
-  toWireDateTime,
   ValidationMessagePipe,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -254,8 +253,8 @@ export class ProductionOrderPositionFormEmbedComponent {
       roomIds: init?.roomIds ?? [],
       equipmentSelectionKeys: initialEquipmentSelectionKeys(equipments),
       equipments,
-      startDate: toWireDateTime(init?.startDate),
-      endDate: toWireDateTime(init?.endDate),
+      startDate: init?.startDate ?? null,
+      endDate: init?.endDate ?? null,
       totalEstimatedWeight: init?.totalEstimatedWeight ?? null,
       accountIds: initialAccountIds(init?.accounts),
     };
