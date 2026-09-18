@@ -11,6 +11,7 @@
  * `BACKLOG_CWD`, single-flight file lock, orchestrate the pass") so this module unit-tests without
  * a real filesystem, git repository, or `claude` process — see `entry.test.ts`.
  */
+import path from 'node:path';
 import { type AttemptSink } from './attempt.js';
 import {
   checkBranchNotMerged,
@@ -60,24 +61,57 @@ export interface ResolvedContext {
 }
 
 /**
+ * Resolves the MAIN checkout — where board data and dispatch state live — from `git rev-parse
+ * --git-common-dir`, honoring no override at all: this is the pure git-topology half of
+ * `resolveContext`, factored out as its own function because `dispatch.ts`'s `main()` also needs it
+ * UNCONDITIONALLY, for `repoRoot` (the code assets `lanes.json` describes — settings files,
+ * worktree slots — which stay bound to THIS machine's checkout regardless of which project
+ * `BACKLOG_CWD` points board data at; see `dispatch.ts`'s own doc comment on `repoRoot`).
+ *
+ * `git rev-parse --git-common-dir` prints the MAIN checkout's ABSOLUTE `.git` directory when run
+ * from a worktree (a worktree's own `.git` is a file pointing back at it, never a directory of its
+ * own), and the RELATIVE `.git`, resolved against `cwd`, when run from the main checkout itself.
+ * Either way the main checkout is that directory's parent. `gitCommonDir` and `cwd` are both
+ * injected so this is testable without shelling out to git.
+ */
+export function resolveMainCheckout(input: { cwd: string; gitCommonDir: () => string }): string {
+  const raw = input.gitCommonDir().trim();
+  const gitDir = path.isAbsolute(raw) ? raw : path.resolve(input.cwd, raw);
+  return path.dirname(gitDir);
+}
+
+/**
  * Resolves the main checkout path the reconciler must read and write backlog state in — never a
  * worktree slot's own copy (spec: "Reconciler operates only on the main checkout"). An explicit
  * `BACKLOG_CWD` in `env` wins outright (same override Backlog.md's own CLI honors — see
  * `backlog init --help`'s "in the current directory (or BACKLOG_CWD when set)"), letting a
  * manual/CI run point the whole reconciler at an isolated project without ever calling
- * `findRepoRoot`; otherwise `findRepoRoot(cwd)` resolves it (the production path: every real
- * trigger already runs from the main checkout, with no `BACKLOG_CWD` override set). Both
- * `findRepoRoot` and `cwd` are injected so this is testable without walking a real directory tree.
+ * `gitCommonDir`; otherwise `resolveMainCheckout` resolves it via `git rev-parse --git-common-dir`.
+ *
+ * A trigger firing from a WORKTREE is the NORMAL case here, not the exception: the root
+ * `CLAUDE.md`'s Worktree Gate mandates that every change — the dispatcher's own work included —
+ * happens on a `task/T-nn` branch inside a worktree, never directly in the main checkout's working
+ * tree. `git rev-parse --git-common-dir` is what tells the two situations apart: from a worktree it
+ * prints the MAIN checkout's ABSOLUTE `.git` directory; from the main checkout itself it prints the
+ * RELATIVE `.git`. `findRepoRoot` (`scripts/_catalog-runtime/repo-root.ts`) cannot make this
+ * distinction — it walks up for a `package.json` named `aurora-catalyst`, which a worktree carries
+ * too, so from inside one it returns the WORKTREE, not the main checkout. Measured consequence
+ * (T-4, 2026-09-16): a reconciler pass triggered from a worktree read `.backlog/.dispatch/` inside
+ * the worktree — gitignored, so it saw no locks, no slots, and no `close-attempt-enqueued` marker —
+ * and `parent.ts`'s rule 4 re-queued an already-closed task. `gitCommonDir` and `cwd` are both
+ * injected so this is testable without shelling out to git.
  */
 export function resolveContext(input: {
   cwd: string;
   env: { BACKLOG_CWD?: string };
-  findRepoRoot: (startDir: string) => string;
+  gitCommonDir: () => string;
 }): ResolvedContext {
   if (input.env.BACKLOG_CWD) {
     return { mainCheckoutPath: input.env.BACKLOG_CWD };
   }
-  return { mainCheckoutPath: input.findRepoRoot(input.cwd) };
+  return {
+    mainCheckoutPath: resolveMainCheckout({ cwd: input.cwd, gitCommonDir: input.gitCommonDir }),
+  };
 }
 
 // ── Single-flight file lock ─────────────────────────────────────────────────────

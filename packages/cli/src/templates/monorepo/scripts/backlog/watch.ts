@@ -53,8 +53,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findRepoRoot } from '../_catalog-runtime/repo-root.js';
 import { ATTEMPT_DIR_PATTERN } from './attempt.js';
+import { realGitCommonDir } from './dispatch.js';
 import { resolveContext } from './entry.js';
 import { createLiveRenderer } from './render.js';
 import { lockFilePath } from './slots.js';
@@ -395,10 +395,11 @@ function readAllLocks(dispatchDir: string): DispatchLock[] {
 }
 
 function main(): void {
+  const cwd = process.cwd();
   const { mainCheckoutPath } = resolveContext({
-    cwd: process.cwd(),
+    cwd,
     env: { BACKLOG_CWD: process.env.BACKLOG_CWD },
-    findRepoRoot,
+    gitCommonDir: () => realGitCommonDir(cwd),
   });
   const dispatchDir = path.join(mainCheckoutPath, DISPATCH_SUBDIR);
   const taskId = process.argv[2];
