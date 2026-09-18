@@ -41,10 +41,12 @@
   // can ABORT `catalyst generate` outright if that widget modulePath is
   // not yet scaffolded on disk. Many-to-one/BelongsTo and many-to-many are
   // widget-agnostic (they always emit a column regardless of widget.type),
-  // matching their pre-change behavior.
+  // matching their pre-change behavior. The `fk` branch defers to
+  // `it.filters.isForeignKeyRelationshipProperty` (T-122) -- the resolver
+  // and list templates consult the SAME predicate so all three stay in
+  // lockstep.
   const getRelationBranchKind = (p) => {
-    const isBelongsToOneToOne = p.relationship?.type === 'one-to-one' && Boolean(p.relationship.field);
-    if (p.relationship?.type === 'many-to-one' || isBelongsToOneToOne) return 'fk';
+    if (it.filters.isForeignKeyRelationshipProperty(p)) return 'fk';
     if (p.relationship?.type === 'one-to-one' && !p.relationship?.field && !p.widget) return 'hasOne';
     if (p.relationship?.type === 'many-to-many') return 'm2m';
     return null;
