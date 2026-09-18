@@ -1,0 +1,55 @@
+---
+id: T-154
+title: Construir la pantalla de detalle y edición de factura con el documento al lado
+status: To Do
+assignee: []
+created_date: '2026-09-18 20:56'
+updated_date: '2026-09-18 20:56'
+labels:
+  - 'tier:complex'
+  - 'lane:frontier'
+  - 'path:sdd'
+  - 'mode:supervised'
+  - 'bc:business-partner-portal'
+milestone: m-18
+dependencies:
+  - T-155
+  - T-126
+  - T-127
+  - T-148
+  - T-135
+documentation:
+  - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
+priority: high
+type: feature
+ordinal: 32001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: la revisión humana del PRD IAG7 (F10) corrige cabecera, líneas, impuestos y proveedor con el documento original a la vista. Es una pantalla a medida, fuera del patrón generado: la pieza T6 del PRD, 56 h.
+Evidencia: PRD IAG7 F10 y sección 5.2; el detalle generado no tiene grid editable de líneas, selector múltiple de impuestos ni totales en vivo.
+Hecho cuando: un revisor corrige una factura completa en una pantalla y, al guardar, la factura se re-evalúa en el motor de reglas.
+
+Test command: pnpm --filter aurora-front test
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 La pantalla tiene modo lectura y modo edición, y queda en solo lectura tras el envío a SAP
+- [ ] #2 La cabecera edita proveedor (selector priorizado por sociedad), número, fechas, forma de pago, tipo de operación y notas; los datos de facturación del proveedor son de solo lectura
+- [ ] #3 El grid de líneas añade, modifica y borra líneas, con selector múltiple de impuestos alimentado por el catálogo
+- [ ] #4 Los atributos genéricos de cabecera y de línea se ven y se editan
+- [ ] #5 Subtotal, tabla de impuestos por tipo y total se recalculan en vivo con el mismo validador aritmético del backend
+- [ ] #6 Guardar persiste cabecera, líneas e impuestos en una transacción y re-evalúa la factura en el motor de reglas
+- [ ] #7 El formulario usa Signal Forms según el canon del proyecto
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
