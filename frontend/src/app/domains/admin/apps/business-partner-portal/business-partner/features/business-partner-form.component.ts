@@ -74,7 +74,7 @@ interface BusinessPartnerFormModel {
           {{ t('business-partner-portal.business-partner.TenantSectionTitle') }}
         </div>
 
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('business-partner-portal.business-partner.ExternalId') }}
           </label>
@@ -184,7 +184,7 @@ interface BusinessPartnerFormModel {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('business-partner-portal.business-partner.Tin') }}
           </label>
@@ -231,7 +231,7 @@ interface BusinessPartnerFormModel {
           }
         </hlm-field>
         -->
-        <hlm-field class="col-span-12 md:col-span-12">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('business-partner-portal.business-partner.Email') }}
           </label>

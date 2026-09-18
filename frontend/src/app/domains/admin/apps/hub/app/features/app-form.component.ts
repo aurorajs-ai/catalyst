@@ -65,7 +65,7 @@ import { type HubApp } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('hub.app.Name') }}
             <span
@@ -124,7 +124,7 @@ import { type HubApp } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-12">
+        <hlm-field class="col-span-12 md:col-span-8">
           <label hlmFieldLabel>
             {{ t('hub.app.Icon') }}
           </label>
@@ -184,24 +184,7 @@ import { type HubApp } from '@src/src/app/aurora.types';
           </hlm-field>
         }
         <!-- #endregion customizations -->
-        <hlm-field class="col-span-12 md:col-span-4">
-          <label hlmFieldLabel>
-            {{ t('hub.app.Sort') }}
-          </label>
-          <input
-            id="sort"
-            type="number"
-            [formField]="signalForm.sort"
-            step="1"
-            hlmInput
-          />
-          @for (error of signalForm.sort().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-        <hlm-field class="col-span-12 pt-9 md:col-span-4">
+        <hlm-field class="col-span-12 pt-9 md:col-span-6">
           <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
                reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
                it via closest(label). A static 'for' would WIN over that binding and could
@@ -229,7 +212,11 @@ import { type HubApp } from '@src/src/app/aurora.types';
 export class AppFormComponent {
   // inputs
   readonly initial = input<HubApp | null>(null);
-  readonly mode = input.required<'new' | 'edit'>();
+  // `input` with a default (NOT `input.required`): the schema's `readonly(code)`
+  // reads mode() during eager form construction, before inputs bind — a required
+  // input would throw NG0950 there. Defaulting to 'new' keeps that early read safe;
+  // the real value ('new'|'edit') is always provided by the host before render.
+  readonly mode = input<'new' | 'edit'>('new');
   // createOnly (add-create-only-property-semantics): distinct from `mode`,
   // which stays the ROUTE/presentation mode — it drives the verb and title
   // upstream (view-frame.eta, the detail shell's breadcrumb) and is
@@ -258,7 +245,6 @@ export class AppFormComponent {
     icon: string;
     color: string;
     redirectUri: string;
-    sort: number | null;
     isActive: boolean;
   }>(() => {
     const init = this.initial();
@@ -280,7 +266,6 @@ export class AppFormComponent {
       // always starts empty, never seeded from initial.
       redirectUri: '',
       /* #endregion customizations */
-      sort: init?.sort ?? null,
       isActive: init?.isActive ?? true,
     };
   });
