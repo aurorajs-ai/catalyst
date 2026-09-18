@@ -4,7 +4,7 @@ title: Construir la pantalla de detalle y edición de factura con el documento a
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-09-18 21:10'
+updated_date: '2026-09-18 21:12'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
