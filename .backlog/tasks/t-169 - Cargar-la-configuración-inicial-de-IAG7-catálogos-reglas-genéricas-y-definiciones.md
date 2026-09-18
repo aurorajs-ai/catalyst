@@ -1,0 +1,59 @@
+---
+id: T-169
+title: >-
+  Cargar la configuración inicial de IAG7: catálogos, reglas genéricas y
+  definiciones
+status: To Do
+assignee: []
+created_date: '2026-09-18 21:17'
+updated_date: '2026-09-18 21:17'
+labels:
+  - 'tier:medium'
+  - 'lane:frontier'
+  - 'path:direct'
+  - 'mode:supervised'
+  - 'bc:iag7'
+milestone: m-20
+dependencies:
+  - T-167
+  - T-124
+  - T-135
+  - T-136
+  - T-137
+  - T-138
+  - T-165
+documentation:
+  - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
+priority: medium
+type: chore
+ordinal: 47001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: el PRD IAG7 (sección 1.2) entrega el portal con la configuración inicial hecha: catálogo de países, impuestos y tipos de operación, las reglas genéricas (validación proveedor-sociedad y las plantillas de equivalencia de CIF, reparto por código y retención), y las definiciones de los dos campos personalizados. Las reglas concretas por proveedor las configura IAG7 tras la formación.
+Evidencia: PRD IAG7 sección 1.2, configuración de reglas; sección 8, acordar el catálogo inicial.
+Hecho cuando: una instalación nueva de IAG7 arranca con esos datos cargados y una factura de prueba recorre el flujo completo.
+
+Test command: pnpm --filter aurora-back test -- iag7
+
+Files to touch:
+- backend/src/@app/iag7/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 El catálogo inicial de países, impuestos y tipos de operación está acordado con IAG7 y cargado
+- [ ] #2 Las cuatro reglas genéricas del PRD están configuradas como datos, sin código nuevo en el motor
+- [ ] #3 Las definiciones del localizador y del código de reparto están creadas, y la tabla de códigos tiene al menos un código de ejemplo con sus buzones
+- [ ] #4 Una factura de prueba recorre ingesta, extracción, reglas, envío simulado y archivado con esta configuración
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
