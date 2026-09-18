@@ -82,10 +82,13 @@
     .map(m => `${m.propPlural}: true`);
   const hasM2mInclude = m2mRelationEntries.length > 0;
 
-  // SPEC-17: at least one many-to-one FK → resolver pre-loads the relation via
-  // the DSL `relations` node so the first page already carries the related
-  // entity's name (no flicker).
-  const hasManyToOneFk = (it.schema.aggregateProperties || []).some(p => p.relationship?.type === 'many-to-one');
+  // SPEC-17: at least one FK relation (many-to-one, or one-to-one with
+  // `field`) → resolver pre-loads the relation via the DSL `relations` node
+  // so the first page already carries the related entity's name (no
+  // flicker). T-122: unified via `it.filters.hasForeignKeyRelationshipProperties`
+  // -- previously many-to-one only, leaving a one-to-one+field FK's column
+  // (emitted by columns.ts.eta) never actually requested from the server.
+  const hasForeignKey = it.filters.hasForeignKeyRelationshipProperties(it.schema.aggregateProperties || []);
   const ownModPascal = it.fmt.toPascalCase(it.schema.moduleName);
 
   // Sync option relations preload all rows via queryGet (returns T[] directly);
@@ -100,7 +103,7 @@
   // exists (sync queryGet returns T[] directly, no pipe needed).
   const auroraItems = ['buildSortOrder', 'DEFAULT_PAGE_SIZE', 'queryFindById', 'queryPaginate', 'type DataTableData'];
   if (hasSyncOptionRel) auroraItems.push('queryGet');
-  if (hasManyToOneFk) auroraItems.push('getRelationsNode');
+  if (hasForeignKey) auroraItems.push('getRelationsNode');
 
   const aggregateTypeItems = ['type ' + aggregate];
   for (const meta of relMeta) {
@@ -145,7 +148,7 @@
     importsArray.push({ items: ['environment'], path: 'environments/environment' });
   }
 
-  if (hasManyToOneFk) {
+  if (hasForeignKey) {
     importsArray.push({ items: ['get' + ownModPascal + 'StandaloneColumns'], path: '../' + modKebab + '.columns' });
   }
 
@@ -227,7 +230,7 @@ export const <%= modCamel %>ListResolver: ResolveFn<{
 <%= emitOptionsTypeFields() %>
 }> = () => {
   const { queryPagination, paginationKey } = <%= modUpperSnake %>_LIST_CONFIG;
-<% if (hasManyToOneFk) { -%>
+<% if (hasForeignKey) { -%>
   const relations = getRelationsNode(get<%= ownModPascal %>StandaloneColumns());
 <% } -%>
   const pagination$ = queryPaginate<<%= aggregate %>>(queryPagination, paginationKey, {
@@ -235,7 +238,7 @@ export const <%= modCamel %>ListResolver: ResolveFn<{
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
       order: buildSortOrder([]),
-<% if (hasManyToOneFk) { -%>
+<% if (hasForeignKey) { -%>
       relations,
 <% } -%>
     },
@@ -306,7 +309,7 @@ export const <%= modCamel %>DetailResolver: ResolveFn<{
 <% } else { -%>
 export const <%= modCamel %>ListResolver: ResolveFn<DataTableData<<%= aggregate %>>> = () => {
   const { queryPagination, paginationKey } = <%= modUpperSnake %>_LIST_CONFIG;
-<% if (hasManyToOneFk) { -%>
+<% if (hasForeignKey) { -%>
   const relations = getRelationsNode(get<%= ownModPascal %>StandaloneColumns());
 <% } -%>
   return queryPaginate<<%= aggregate %>>(queryPagination, paginationKey, {
@@ -314,7 +317,7 @@ export const <%= modCamel %>ListResolver: ResolveFn<DataTableData<<%= aggregate 
       offset: 0,
       limit: DEFAULT_PAGE_SIZE,
       order: buildSortOrder([]),
-<% if (hasManyToOneFk) { -%>
+<% if (hasForeignKey) { -%>
       relations,
 <% } -%>
     },

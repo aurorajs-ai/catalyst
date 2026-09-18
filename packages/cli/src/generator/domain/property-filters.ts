@@ -379,6 +379,29 @@ export const getWithRelationshipOneToOneWithoutFieldProperties = (
 export const getWithRelationshipManyToOneProperties = (props: Property[]) =>
   props?.filter((p) => p.relationship?.type === 'many-to-one');
 
+/**
+ * True when a relationship property owns a physical FK column reachable by
+ * fetching the target's display value: many-to-one, or one-to-one WITH
+ * `field` (BelongsTo — the inverse HasOne nav has no `field` and no column).
+ * SINGLE source of truth for "does this property need its target requested
+ * via the Aurora Query DSL `relations` node" — the frontend columns,
+ * resolver and list templates all consult this instead of each re-deriving
+ * the same check (T-122: resolver/list only recognized many-to-one, so a
+ * one-to-one+field column from `columns.ts` was never actually requested
+ * from the server and rendered blank).
+ */
+export const isForeignKeyRelationshipProperty = (p: Property): boolean =>
+  p.relationship?.type === 'many-to-one' ||
+  (p.relationship?.type === 'one-to-one' && Boolean(p.relationship.field));
+
+export const getWithForeignKeyRelationshipProperties = (
+  props: Property[],
+) => props?.filter(isForeignKeyRelationshipProperty);
+
+export const hasForeignKeyRelationshipProperties = (
+  props: Property[],
+): boolean => Boolean(getWithForeignKeyRelationshipProperties(props)?.length);
+
 export const getWithRelationshipOneToManyProperties = (props: Property[]) =>
   props?.filter((p) => p.relationship?.type === 'one-to-many');
 
