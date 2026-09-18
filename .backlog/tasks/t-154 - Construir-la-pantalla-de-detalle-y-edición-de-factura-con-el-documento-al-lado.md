@@ -4,7 +4,7 @@ title: Construir la pantalla de detalle y edición de factura con el documento a
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-09-18 21:12'
+updated_date: '2026-09-18 21:36'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -18,6 +18,7 @@ dependencies:
   - T-127
   - T-148
   - T-135
+  - T-171
 documentation:
   - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
 priority: high
@@ -38,12 +39,12 @@ Test command: pnpm --filter aurora-front test
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 La pantalla tiene modo lectura y modo edición, y queda en solo lectura tras el envío a SAP
-- [ ] #2 La cabecera edita proveedor (selector priorizado por sociedad), número, fechas, forma de pago, tipo de operación y notas; los datos de facturación del proveedor son de solo lectura
-- [ ] #3 El grid de líneas añade, modifica y borra líneas, con selector múltiple de impuestos alimentado por el catálogo
-- [ ] #4 Subtotal, tabla de impuestos por tipo y total se recalculan en vivo con el mismo validador aritmético del backend
-- [ ] #5 Guardar persiste cabecera, líneas e impuestos en una transacción y re-evalúa la factura en el motor de reglas
-- [ ] #6 El formulario usa Signal Forms según el canon del proyecto
-- [ ] #7 Los campos personalizados de la cabecera y de cada línea se ven y se editan con el componente compartido de captura; si se activa el plan de reserva, se editan las claves de meta
+- [ ] #2 El grid de líneas añade, modifica y borra líneas, con selector múltiple de impuestos alimentado por el catálogo
+- [ ] #3 Subtotal, tabla de impuestos por tipo y total se recalculan en vivo con el mismo validador aritmético del backend
+- [ ] #4 Guardar persiste cabecera, líneas e impuestos en una transacción y re-evalúa la factura en el motor de reglas
+- [ ] #5 El formulario usa Signal Forms según el canon del proyecto
+- [ ] #6 Los campos personalizados de la cabecera y de cada línea se ven y se editan con el componente compartido de captura; si se activa el plan de reserva, se editan las claves de meta
+- [ ] #7 La cabecera edita proveedor (selector priorizado por sociedad), número, fechas, forma de pago, tipo de operación y notas; los datos de facturación del proveedor se muestran desde el maestro con acceso directo a su ficha, donde se editan
 <!-- AC:END -->
 
 ## Definition of Done
