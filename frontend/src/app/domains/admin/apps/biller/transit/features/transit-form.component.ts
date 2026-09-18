@@ -8,7 +8,6 @@ import {
   DateTimePicker,
   SearchSelect,
   ToOptionsPipe,
-  toWireDateTime,
   ValidationMessagePipe,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -433,7 +432,7 @@ export class TransitFormComponent {
       customerId: init?.customerId ?? null,
       eventType: init?.eventType ?? null,
       businessLine: init?.businessLine ?? null,
-      occurredAt: toWireDateTime(init?.occurredAt),
+      occurredAt: init?.occurredAt ?? null,
       description: init?.description ?? '',
       baseAmount: init?.baseAmount ?? null,
       discountAmount: init?.discountAmount ?? null,
