@@ -4,7 +4,7 @@ title: Medir si toWireDateTime también sobra
 status: In Progress
 assignee: []
 created_date: '2026-09-17 12:19'
-updated_date: '2026-09-18 07:28'
+updated_date: '2026-09-18 07:41'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -19,6 +19,7 @@ references:
   - T-110
   - 'https://github.com/avvale/aurora-catalyst/pull/242'
   - 'https://github.com/avvale/aurora-catalyst/pull/244'
+  - 'https://github.com/avvale/aurora-catalyst/pull/258'
 priority: low
 type: chore
 ordinal: 103500
@@ -52,10 +53,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
