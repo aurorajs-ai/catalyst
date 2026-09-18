@@ -28,8 +28,9 @@ assertions added here are not vacuous. Runner for every task below:
       (import gate follows the model initializer, not the tab dimension) ceases to exist when no
       symbol has that shape. Delete the `auroraImportItemsOf` helper (line 136) with it — verified as
       its only caller (line 238), so leaving it behind leaves dead code with a long explanatory
-      comment about a scan that nothing performs. Leave the file's other five tests and every other
-      helper untouched. Verify: `pnpm cli:test` shows the file's remaining tests passing and the
+      comment about a scan that nothing performs. Leave every other test and helper of the file
+      untouched; task 1.5 then restores the one invariant this deletion also took away, on a witness
+      that survives the retirement. Verify: `pnpm cli:test` shows the file's remaining tests passing and the
       deleted one gone from the reporter output, and `grep -n auroraImportItemsOf` over the file
       returns nothing.
 - [x] 1.4 In `packages/cli/test/codegen/frontend/__fixtures__/cliter/iam/tab-scoped-emission.aurora.yaml`,
@@ -39,6 +40,20 @@ assertions added here are not vacuous. Runner for every task below:
       Verify: `pnpm cli:test` still green, and the only remaining `toWireDate` matches under
       `packages/cli/test/` are the absence assertions of
       `codegen/frontend/date-wire-normalization.test.ts` — no fixture and no other test names it.
+- [x] 1.5 Restore, in `packages/cli/test/codegen/frontend/form-tab-emission-parity.test.ts`, the
+      invariant that 1.3's deletion took away with the symbol it witnessed: an UNTABBED property
+      still enters the signal model initializer. `emittedFields` is built from
+      `getFormGroupFieldsProperties`, which carries no tab dimension, while `emittedFormFields` is
+      tab-scoped; narrowing the former to the latter drops `id` and every untabbed control from a
+      tabbed form's model, and that was a measured CRITICAL defect once (T-108, note 2). Pin it on
+      `supervisorId`, an untabbed property of the `iam/tab-scoped-emission` fixture that outlives any
+      one helper, and restore the fixture-header bullet that names the model initializer as the
+      second consumer living outside the tabbed body. Place the test inside the file's existing
+      two-template loop, so both templates are covered — each declares its own `emittedFields`.
+      Verify by injecting the defect, not by reading: point `emittedFields` at the tab-scoped set in
+      one template, SEE the new assertion fail, then revert the template and confirm it is absent
+      from `git status`. Then `pnpm cli:test` returns to 2939 passing — the pre-change baseline,
+      2937 after 1.3's deletion plus 2 for this test running over both templates.
 
 ## 2. Retire the emission in the generator templates
 
