@@ -10,7 +10,6 @@ import {
   DEFAULT_PAGE_SIZE,
   getExportableColumns,
   getFilterableColumns,
-  getRelationsNode,
   getSearchableColumnIds,
   getToggleableColumns,
   HeadSelection,
@@ -128,7 +127,7 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
       >
         <hlm-dialog-content
           *hlmDialogPortal="let ctx"
-          class="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+          class="max-h-[90vh] w-[min(92vw,42rem)] overflow-y-auto sm:max-w-none"
         >
           <hlm-dialog-header>
             <h3 hlmDialogTitle>
@@ -225,8 +224,7 @@ import { AppListActionsCell } from './app-list-actions-cell.component';
               <pre
                 aria-label="Credentials .env block"
                 class="bg-muted rounded-md px-4 py-3 font-mono text-sm break-all whitespace-pre-wrap"
-                >{{ envBlock() }}</pre
-              >
+                >{{ envBlock() }}</pre>
             </div>
           }
 
@@ -296,7 +294,6 @@ export default class AppListComponent {
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
-  private readonly relations = getRelationsNode(this.baseColumns);
   protected readonly columns: DataTableColumnDef<HubApp>[] = [
     {
       id: 'actions',
@@ -336,7 +333,6 @@ export default class AppListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
-    relations: () => this.relations,
   });
 
   constructor() {
