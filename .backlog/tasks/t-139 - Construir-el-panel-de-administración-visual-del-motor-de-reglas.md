@@ -1,0 +1,47 @@
+---
+id: T-139
+title: Construir el panel de administración visual del motor de reglas
+status: To Do
+assignee: []
+created_date: '2026-09-18 20:32'
+updated_date: '2026-09-18 20:32'
+labels:
+  - 'tier:complex'
+  - 'lane:frontier'
+  - 'path:sdd'
+  - 'mode:supervised'
+  - 'bc:rules-engine'
+milestone: m-17
+dependencies:
+  - T-134
+documentation:
+  - PRD del portal
+priority: low
+type: feature
+ordinal: 17001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: en la Fase 1 ACME administra las reglas con las pantallas generadas. La Fase 2 del PRD (F16) pide un panel de composición visual para gestionar reglas, condiciones, acciones, orden y destinos sin ayuda del equipo.
+Evidencia: PRD ACME F16 y sección 5.3, pieza T5 de 40 h.
+Hecho cuando: un usuario compone una regla completa en una sola pantalla y cambia el orden de ejecución.
+
+Test command: pnpm --filter aurora-front test
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Una regla con sus condiciones y acciones se crea y se edita en una sola pantalla
+- [ ] #2 El orden de ejecución se cambia desde el panel
+- [ ] #3 El panel solo ofrece los campos, operadores y acciones inscritos en el registro
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
