@@ -8,7 +8,6 @@ import {
   DateTimePicker,
   SearchSelect,
   ToOptionsPipe,
-  toWireDateTime,
   ValidationMessagePipe,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -238,7 +237,7 @@ export class ServiceFormComponent {
       customerId: init?.customerId ?? null,
       deviceCode: init?.deviceCode ?? '',
       serviceType: init?.serviceType ?? null,
-      occurredAt: toWireDateTime(init?.occurredAt),
+      occurredAt: init?.occurredAt ?? null,
       amount: init?.amount ?? null,
       discountAmount: init?.discountAmount ?? null,
     };

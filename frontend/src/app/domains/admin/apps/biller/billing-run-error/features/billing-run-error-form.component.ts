@@ -8,7 +8,6 @@ import {
   DateTimePicker,
   SearchSelect,
   ToOptionsPipe,
-  toWireDateTime,
   ValidationMessagePipe,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -274,8 +273,8 @@ export class BillingRunErrorFormComponent {
       jobId: init?.jobId ?? '',
       attempts: init?.attempts ?? null,
       error: init?.error ?? '',
-      recordedAt: toWireDateTime(init?.recordedAt),
-      retriedAt: toWireDateTime(init?.retriedAt),
+      recordedAt: init?.recordedAt ?? null,
+      retriedAt: init?.retriedAt ?? null,
       isResolved: init?.isResolved ?? false,
     };
   });

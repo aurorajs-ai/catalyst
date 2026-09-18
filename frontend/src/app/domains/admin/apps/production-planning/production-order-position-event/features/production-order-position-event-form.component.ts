@@ -4,7 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
-import { DateTimePicker, itemLabelOf, toWireDateTime, ValidationMessagePipe } from '@aurora';
+import { DateTimePicker, itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -371,8 +371,8 @@ export class ProductionOrderPositionEventFormComponent {
       processId: init?.processId ?? null,
       roomId: init?.roomId ?? null,
       equipmentId: init?.equipmentId ?? null,
-      startAt: toWireDateTime(init?.startAt),
-      endAt: toWireDateTime(init?.endAt),
+      startAt: init?.startAt ?? null,
+      endAt: init?.endAt ?? null,
       typeStop: init?.typeStop ?? null,
       issueTypeId: init?.issueTypeId ?? null,
       totalDuration: init?.totalDuration ?? null,

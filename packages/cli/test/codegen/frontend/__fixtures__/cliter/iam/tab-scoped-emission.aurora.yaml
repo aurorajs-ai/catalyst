@@ -27,10 +27,7 @@ front:
 #   - supervisorId (many-to-one, select widget, no widget.tab) — the detail
 #     shell's view-frame-tabbed.eta must only bind a <rel>Options input the
 #     form component actually declares. managerId stays FIRST so the embed
-#     template takes it as its parent FK and supervisorId survives there;
-#   - scheduledAt (dateTime, no widget.tab) — the model initializer is built
-#     from formGroupFields, which has no tab dimension, so it still emits
-#     toWireDateTime(init?.scheduledAt) and the import must follow the model.
+#     template takes it as its parent FK and supervisorId survives there.
 aggregateProperties:
   - name: id
     type: id
@@ -117,10 +114,6 @@ aggregateProperties:
       type: varchar
     widget:
       type: search-select
-  - name: scheduledAt
-    type: dateTime
-    nullable: true
-    description: No widget.tab — the tabbed body renders no control, yet the model initializer still wraps the value in toWireDateTime.
   - name: supervisorId
     type: id
     nullable: true

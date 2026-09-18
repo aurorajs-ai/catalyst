@@ -276,17 +276,13 @@
   if (hasDateField) auroraImports.push('DatePicker');
   // DateTime fields render via <au-datetime-picker> (@aurora).
   if (hasDateTimeField) auroraImports.push('DateTimePicker');
-  /* GraphQLISODateTime is declared in the SDL with no @Scalar() implementation,
-     so graphql-js serializes it with identityFunc and the Postgres driver's raw
-     text reaches the browser unchanged: a dateTime reads back as
-     "2026-08-30 22:00:00+00", which toWireDateTime turns into UTC ISO for the
-     form model. A date arrives as a bare YYYY-MM-DD and needs no normalizer at
-     all: do not reintroduce one "for symmetry".
-     The gate keys on emittedFields (the MODEL) and not on hasDateTimeField
-     (the rendered body): the model initializer wraps EVERY dateTime control
-     it carries, including one the tabbed body skips for lack of a widget.tab
-     or one hidden by widget.isDetailHidden. */
-  if (emittedFields.some((f) => f.property.type === it.propertyType.DATE_TIME)) auroraImports.push('toWireDateTime');
+  /* GraphQLISODateTime is a passthrough (no @Scalar() implementation), so the
+     Postgres driver's raw text reaches the browser unchanged — a dateTime
+     reads back as "2026-08-30 22:00:00+00". That text always carries an
+     explicit offset, and both the picker (valueAsDate: new Date(iso)) and the
+     server's write handler (DateTimeTypeHandler.sanitize) parse it correctly
+     on their own: nothing is normalized on the way into the form model. Do
+     not reintroduce a wrapper for date or dateTime. */
   // Color-picker fields render via <au-color-picker> (@aurora) — a Signal Forms-native
   // FormValueControl wrapper for hex color selection.
   if (hasColorPickerField) auroraImports.push('ColorPickerImports');
@@ -494,8 +490,6 @@ export class <%= modPascal %>FormComponent {
       <%= f.name %>: (init?.<%= f.name %> ?? []).flatMap((v) => (v != null ? [v] : [])),
 <% } else if (f.property.relationship?.type === 'many-to-many') { -%>
       <%= f.name %>: (init?.<%= it.fmt.toCamelCase(f.property.name) %> ?? []).flatMap((item) => (item?.id ? [item.id] : [])),
-<% } else if (f.property.type === it.propertyType.DATE_TIME) { -%>
-      <%= f.name %>: toWireDateTime(init?.<%= f.name %>),
 <% } else { -%>
       <%= f.name %>: init?.<%= f.name %> ?? <%= f.default %>,
 <% } -%>

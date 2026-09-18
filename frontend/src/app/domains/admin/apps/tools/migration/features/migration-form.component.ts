@@ -4,7 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { DateTimePicker, toWireDateTime, ValidationMessagePipe } from '@aurora';
+import { DateTimePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -177,7 +177,7 @@ export class MigrationFormComponent {
       upScript: init?.upScript ?? '',
       downScript: init?.downScript ?? '',
       executionOrder: init?.executionOrder ?? null,
-      executedAt: toWireDateTime(init?.executedAt),
+      executedAt: init?.executedAt ?? null,
     };
   });
 

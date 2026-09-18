@@ -132,19 +132,6 @@ function optionsInputsOf(rendered: string): string[] {
   );
 }
 
-/** Items of the `@aurora` barrel import, or `[]` when there is no such import. */
-function auroraImportItemsOf(rendered: string): string[] {
-  // `[^}]*` (not a lazy `[\s\S]*?`) keeps the match inside ONE import
-  // statement — a lazy scan would start at the first `import {` in the file
-  // and swallow every earlier statement up to the `@aurora` one.
-  const match = rendered.match(/import\s*\{([^}]*)\}\s*from\s*'@aurora';/);
-  if (!match) return [];
-  return match[1]
-    .split(',')
-    .map((item) => item.trim())
-    .filter(Boolean);
-}
-
 function renderFixture(template: string): string {
   return withFixturesCwd(() => {
     const schema = loadSchema('iam', 'tab-scoped-emission');
@@ -223,24 +210,6 @@ describe('frontend codegen — tab-scoped emission tracks isFormFieldRenderable'
         // tab-scoped emission set as every other import gate.
         expect(componentImports).to.not.include('SearchSelect');
         expect(out).to.not.include('readonly categoryOptions = input<Option[]>([])');
-      });
-
-      it('imports toWireDateTime exactly when the model initializer calls it', () => {
-        const out = renderFixture(template);
-
-        // Witness: the model comes from formGroupFields, which carries no tab
-        // dimension, so the untabbed `scheduledAt` IS initialized through the
-        // normalizer — the assertion below can never pass vacuously.
-        expect(out).to.include('toWireDateTime(init?.scheduledAt)');
-
-        const callsNormalizer = /\btoWireDateTime\(/.test(out);
-        const importsNormalizer =
-          auroraImportItemsOf(out).includes('toWireDateTime');
-
-        expect(
-          importsNormalizer,
-          'toWireDateTime is called by the class body but not imported from @aurora',
-        ).to.equal(callsNormalizer);
       });
     });
   }

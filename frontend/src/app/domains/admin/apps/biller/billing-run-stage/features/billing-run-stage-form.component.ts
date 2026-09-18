@@ -4,7 +4,7 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
-import { DateTimePicker, toWireDateTime, ValidationMessagePipe } from '@aurora';
+import { DateTimePicker, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
@@ -136,8 +136,8 @@ export class BillingRunStageFormComponent {
       id: init?.id ?? null,
       billingRunId: init?.billingRunId ?? null,
       stage: init?.stage ?? null,
-      startedAt: toWireDateTime(init?.startedAt),
-      finishedAt: toWireDateTime(init?.finishedAt),
+      startedAt: init?.startedAt ?? null,
+      finishedAt: init?.finishedAt ?? null,
     };
   });
 
