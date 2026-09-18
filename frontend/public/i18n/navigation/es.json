@@ -132,19 +132,8 @@
   "Triage": "Bandeja de triaje",
   "Users": "Usuarios",
   "WatchlistItems": "Lista de vigilancia",
-  "Biller": "Facturador",
-  "Customers": "Clientes",
-  "Tariffs": "Tarifas",
-  "Devices": "Dispositivos",
-  "Transits": "Tránsitos",
-  "Services": "Servicios",
-  "Charges": "Cargos puntuales",
-  "BillingRuns": "Procesos de facturación",
   "BillingRunStages": "Etapas del proceso de facturación",
   "BillingRunErrors": "Errores del proceso de facturación",
   "BillingPeriods": "Periodos de facturación",
-  "Invoices": "Facturas",
-  "InvoiceLines": "Líneas de factura",
-  "Remittances": "Remesas",
-  "BillingCycles": "Ciclos de facturación"
+  "InvoiceLines": "Líneas de factura"
 }
