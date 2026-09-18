@@ -12,13 +12,7 @@ import { type IamPermission } from '@src/src/app/aurora.types';
 
 @Component({
   selector: 'au-permission-form-embed',
-  imports: [
-    FormField,
-    TranslocoDirective,
-    ValidationMessagePipe,
-    HlmFieldImports,
-    HlmInputImports,
-  ],
+  imports: [FormField, TranslocoDirective, ValidationMessagePipe, HlmFieldImports, HlmInputImports],
   providers: [provideTranslocoScope('iam')],
   template: `
     <ng-container *transloco="let t; scope: 'iam'">
@@ -58,6 +52,13 @@ export class PermissionFormEmbedComponent {
   // inputs
   readonly initial = input<IamPermission | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
+  // createOnly (add-create-only-property-semantics): same rationale as the
+  // standalone form (see __module_name__-form.component.ts.eta) — `mode`
+  // stays the ROUTE/presentation mode, `transportMode` is the mode this
+  // save actually travels as when the two diverge. Optional and always
+  // declared (like `mode`): falls back to `mode()` wherever the caller has
+  // nothing different to report.
+  readonly transportMode = input<'new' | 'edit'>();
   readonly parentValue = input.required<string>();
 
   // outputs

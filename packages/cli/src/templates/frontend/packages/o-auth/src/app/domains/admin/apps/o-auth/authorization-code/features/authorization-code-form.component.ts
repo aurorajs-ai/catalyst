@@ -75,7 +75,6 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
             </hlm-field-error>
           }
         </hlm-field>
-
         <hlm-field class="col-span-12 md:col-span-12">
           <label hlmFieldLabel>
             {{ t('o-auth.authorization-code.CodeChallenge') }}
@@ -128,6 +127,14 @@ import { type OAuthAuthorizationCode } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 pt-9 md:col-span-5">
+          <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
+               reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
+               it via closest(label). A static 'for' would WIN over that binding and could
+               then disagree with the id the switch really renders. -->
+          <!-- has-data-checked:bg-transparent cancels the tint that HlmFieldLabel paints
+               when a checkable control inside it is on. Spartan means that as a card
+               affordance; a switch row does not want it. Neutralized here instead of in
+               the vendored directive, so a Spartan update cannot silently bring it back. -->
           <label
             class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
             hlmFieldLabel
@@ -148,6 +155,18 @@ export class AuthorizationCodeFormComponent {
   // inputs
   readonly initial = input<OAuthAuthorizationCode | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
+  // createOnly (add-create-only-property-semantics): distinct from `mode`,
+  // which stays the ROUTE/presentation mode — it drives the verb and title
+  // upstream (view-frame.eta, the detail shell's breadcrumb) and is
+  // untouched by this input. `transportMode`, when bound, is the mode this
+  // save actually travels as. The two diverge on an embedded-i18n
+  // aggregate's "create the first translation of an EXISTING row" route
+  // (`new/:id/:langId`): the route mode is 'new', but the row already
+  // exists, so the save goes out as an update. Optional and always
+  // declared (like `mode`) — falls back to `mode()` wherever the caller has
+  // nothing different to report, which is every non-i18n or table-strategy
+  // caller.
+  readonly transportMode = input<'new' | 'edit'>();
 
   // outputs
   readonly save = output<OAuthAuthorizationCode>();
