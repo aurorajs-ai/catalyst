@@ -28,6 +28,10 @@ front:
 #     shell's view-frame-tabbed.eta must only bind a <rel>Options input the
 #     form component actually declares. managerId stays FIRST so the embed
 #     template takes it as its parent FK and supervisorId survives there.
+#   - supervisorId is also the witness for the model initializer: it is fed
+#     from formGroupFields, which has no tab dimension, so an untabbed
+#     property still seeds the signal model even though the tabbed body
+#     never renders a control for it.
 aggregateProperties:
   - name: id
     type: id

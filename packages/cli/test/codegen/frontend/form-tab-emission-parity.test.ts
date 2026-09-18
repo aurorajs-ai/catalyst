@@ -211,6 +211,16 @@ describe('frontend codegen — tab-scoped emission tracks isFormFieldRenderable'
         expect(componentImports).to.not.include('SearchSelect');
         expect(out).to.not.include('readonly categoryOptions = input<Option[]>([])');
       });
+
+      it('seeds an untabbed relational scalar into the model initializer', () => {
+        const out = renderFixture(template);
+
+        // supervisorId carries no widget.tab. The model set comes from
+        // formGroupFields, which has no tab dimension; narrowing it to the
+        // tab-scoped set would silently drop id and every untabbed control.
+        // Measured as a CRITICAL defect once (T-108, note 2).
+        expect(out).to.include('supervisorId: init?.supervisorId ?? null,');
+      });
     });
   }
 
