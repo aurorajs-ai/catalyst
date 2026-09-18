@@ -3,10 +3,10 @@ id: T-107
 title: >-
   Regenerar los módulos cuyo reparto de columnas cambia con el predicado
   unificado
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-16 10:38'
-updated_date: '2026-09-18 11:26'
+updated_date: '2026-09-18 11:32'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -75,6 +75,17 @@ Decisión sobre los logs de SAP. El generador proponía formularios de alta y ed
 Puertas de calidad. Revisión de seguridad en contexto limpio sin hallazgos. Dos jueces ciegos verificaron dos filas de maquetado rotas, se arreglaron y el re-juicio aprobó. La revisión de calidad retiró dos restos: un import vacío y una clave de traducción huérfana.
 
 Defectos del generador detectados y no corregidos, por estar el repositorio en modo solución. Uno, la plantilla de consultas de additionalApis emite siempre argumentos query y constraint con el fragmento completo de la entidad aunque la operación declare otra forma. Dos, el gate de relación difiere entre plantillas: columns trata una relación uno a uno con campo como clave ajena y resolvers no. Tres, la plantilla emite columna de lista para una propiedad json sin mirar el tipo. Cuatro, un formulario sin campos recibe un import vacío.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #260
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -90,5 +101,10 @@ author: orchestrator
 created: 2026-09-18 11:26
 ---
 La primera pasada de CI falló en la puerta Check mirror vs source drift: el espejo del packager estaba desincronizado porque la conciliación toca módulos de hub, iam y o-auth, que viajan en packages/cli/src/templates/frontend. Arreglado con node scripts/packager/publish.mjs y commiteado en b3b1ee325, 19 ficheros. Ese commit despierta ademas cli-tests.yml, que no se había ejecutado hasta entonces: 2950 tests de mocha en verde localmente antes de empujar. Los dos checks de la PR 260 están ahora en verde.
+---
+
+created: 2026-09-18 11:32
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
