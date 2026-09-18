@@ -3,15 +3,13 @@
  * @source cliter/biller/billing-run.aurora.yaml
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
-import { form, FormField, submit } from '@angular/forms/signals';
-import { ValidationMessagePipe } from '@aurora';
+import { form, submit } from '@angular/forms/signals';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { type BillerBillingRun } from '@src/src/app/aurora.types';
 
 @Component({
   selector: 'au-billing-run-form',
-  imports: [FormField, TranslocoDirective, ValidationMessagePipe, HlmFieldImports],
+  imports: [TranslocoDirective],
   providers: [provideTranslocoScope('biller')],
   template: `
     <ng-container *transloco="let t; scope: 'biller'">

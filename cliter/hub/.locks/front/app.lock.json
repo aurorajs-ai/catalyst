@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/app.detail-config.ts"
     },
     {
-      "integrity": "sha1:85f11434ac98cb5df180a86fec5a2795a4c9206f",
+      "integrity": "sha1:26e40a9ec08958016f7e08a2117f5f8f8c1a5ccb",
       "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/app.graphql.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/hub/app/data-access/index.ts"
     },
     {
-      "integrity": "sha1:749c0b4700baf95ea6b0284b369551c7963eaf78",
+      "integrity": "sha1:f9301f9c97c390546ef37c30ac019ce8fd60b52e",
       "path": "frontend/src/app/domains/admin/apps/hub/app/features/app-form.component.ts"
     },
     {

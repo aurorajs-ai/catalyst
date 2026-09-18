@@ -78,6 +78,7 @@ export const productionPlanningProductionOrderPositionFields: TypedDocumentNode<
       dApplicationCodes
       dPermissions
       dTenants
+      hasAddChildTenants
       meta
     }
     createdAt

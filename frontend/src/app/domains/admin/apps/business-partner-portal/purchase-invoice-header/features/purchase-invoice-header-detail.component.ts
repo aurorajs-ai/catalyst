@@ -187,9 +187,7 @@ export default class PurchaseInvoiceHeaderDetailComponent {
 
   constructor() {
     const item = this.route.snapshot.data['item'] as
-      | BusinessPartnerPortalPurchaseInvoiceHeader
-      | null
-      | undefined;
+      BusinessPartnerPortalPurchaseInvoiceHeader | null | undefined;
     if (item) {
       this.shell.setInitial(item);
     }

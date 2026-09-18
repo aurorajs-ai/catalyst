@@ -27,7 +27,7 @@ export const getShipmentStandaloneColumns = (properties?: {
     {
       accessorKey: 'executedAt',
       id: 'executedAt',
-      size: 190,
+      size: 165,
       label: () => translator?.translate('lacrem.shipment.ExecutedAt') ?? 'ExecutedAt',
       sortable: true,
       filterable: true,

@@ -19,9 +19,9 @@ import { BillingRunFormComponent } from './billing-run-form.component';
 // #region customizations
 import { lastValueFrom } from 'rxjs';
 import { BillingRunControlService } from '../data-access/billing-run-control.service';
+import { resolveStageSteps } from '../data-access/billing-run.derive';
 import { useBillingRunPolling } from '../data-access/use-billing-run-polling';
 import { BillingRunErrorsComponent } from './billing-run-errors.component';
-import { resolveStageSteps } from '../data-access/billing-run.derive';
 import { BillingRunStepperComponent } from './billing-run-stepper.component';
 // #endregion
 
@@ -92,16 +92,19 @@ import { BillingRunStepperComponent } from './billing-run-stepper.component';
         <!-- #region customizations -->
         @if (mode() === 'edit') {
           <section hlmCard>
-            <div hlmCardContent class="pt-6">
+            <div
+              class="pt-6"
+              hlmCardContent
+            >
               @if (polling.failed()) {
                 <div class="mb-4 flex flex-wrap items-center gap-3 rounded-md border p-3">
                   <p class="text-destructive text-sm">
                     {{ t('biller.billing-run.ProgressUnreadable') }}
                   </p>
                   <button
+                    type="button"
                     hlmBtn
                     size="sm"
-                    type="button"
                     variant="outline"
                     (click)="polling.restart()"
                   >
@@ -117,7 +120,10 @@ import { BillingRunStepperComponent } from './billing-run-stepper.component';
           </section>
 
           <section hlmCard>
-            <div hlmCardContent class="pt-6">
+            <div
+              class="pt-6"
+              hlmCardContent
+            >
               <au-billing-run-errors
                 [errors]="polling.errors()"
                 (retry)="onRetryCustomer($event.customerId)"
@@ -129,7 +135,7 @@ import { BillingRunStepperComponent } from './billing-run-stepper.component';
 
         <!-- Form card -->
         <section
-          class="max-w-3xl"
+          class="max-w-lg"
           hlmCard
         >
           <div hlmCardHeader>

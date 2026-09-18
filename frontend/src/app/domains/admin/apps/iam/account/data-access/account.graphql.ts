@@ -214,7 +214,7 @@ export const deleteMutation: TypedDocumentNode<
   }
   ${iamAccountFields}
 `;
-
+// Queries additionalApis
 export const meAccountQuery: TypedDocumentNode<IamMeAccountQuery, IamMeAccountQueryVariables> = gql`
   query IamMeAccount {
     iamMeAccount {

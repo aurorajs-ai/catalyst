@@ -207,7 +207,7 @@ export const getProductionOrderPositionStandaloneColumns = (properties?: {
     {
       accessorKey: 'totalDuration',
       id: 'totalDuration',
-      size: 150,
+      size: 100,
       label: () =>
         translator?.translate('production-planning.production-order-position.TotalDuration') ??
         'TotalDuration',

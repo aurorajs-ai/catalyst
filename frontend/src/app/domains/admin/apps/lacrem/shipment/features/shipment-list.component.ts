@@ -37,7 +37,7 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePackage } from '@ng-icons/lucide';
+import { lucideAlarmCheck } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { type LacremShipment } from '@src/src/app/aurora.types';
@@ -62,7 +62,7 @@ import { ShipmentListActionsCell } from './shipment-list-actions-cell.component'
     HlmDialogImports,
     ShipmentFormComponent,
   ],
-  providers: [provideIcons({ lucidePackage }), provideTranslocoScope('lacrem')],
+  providers: [provideIcons({ lucideAlarmCheck }), provideTranslocoScope('lacrem')],
   host: { class: 'block' },
   template: `
     <div
@@ -72,7 +72,7 @@ import { ShipmentListActionsCell } from './shipment-list-actions-cell.component'
       <div class="mb-2 flex items-center justify-between">
         <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ng-icon
-            name="lucidePackage"
+            name="lucideAlarmCheck"
             class="text-[1em]"
           />
           {{ t('lacrem.shipment.Title') }}
@@ -146,6 +146,8 @@ export default class ShipmentListComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
 
+  // widgets
+
   // layout
   protected readonly containerClass = listContainerClass('standalone');
 
@@ -201,8 +203,7 @@ export default class ShipmentListComponent {
 
   constructor() {
     const seed = this.route.snapshot.data['pagination'] as
-      | DataTableData<LacremShipment>
-      | undefined;
+      DataTableData<LacremShipment> | undefined;
     if (seed) this.paginated.seed(seed);
   }
 
