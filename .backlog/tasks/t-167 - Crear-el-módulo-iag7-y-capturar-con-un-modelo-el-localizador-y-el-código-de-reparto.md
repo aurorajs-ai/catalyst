@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-09-18 21:17'
+updated_date: '2026-09-18 21:31'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -49,6 +49,7 @@ Files to touch:
 - [ ] #5 Un fallo o una respuesta vacía del modelo no bloquea la factura: sigue el flujo sin el campo y queda en la traza
 - [ ] #6 La clave de OpenAI se lee como secreto y /security-review está ejecutado
 - [ ] #7 Afinado con facturas reales de los proveedores relevantes de IAG7; la tasa de acierto medida queda en la tarea
+- [ ] #8 El módulo se desarrolla y se prueba en este monorepo y está escrito para copiarse a mano a la aplicación de IAG7: no depende de nada que el CLI no instale
 <!-- AC:END -->
 
 ## Definition of Done

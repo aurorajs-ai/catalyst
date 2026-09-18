@@ -4,6 +4,7 @@ title: Desplegar el portal en la VM de Azure de IAG7 con Coolify
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:56'
+updated_date: '2026-09-18 21:31'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -11,7 +12,8 @@ labels:
   - 'mode:supervised'
   - 'bc:infra'
 milestone: m-21
-dependencies: []
+dependencies:
+  - T-170
 documentation:
   - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
 priority: medium
