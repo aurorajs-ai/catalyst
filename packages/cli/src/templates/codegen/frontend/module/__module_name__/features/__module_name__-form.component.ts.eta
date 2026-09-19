@@ -113,6 +113,7 @@
     const relSingular = it.fmt.toCamelCase(relRaw);
     const relPascal = it.fmt.toPascalCase(relRaw);
     const targetAggregate = p.relationship.aggregateName;
+    const needsItemToString = p.widget.type === it.widgetType.SELECT || p.widget.type === it.widgetType.MULTIPLE_SELECT;
     return {
       property: p,
       propCamel: it.fmt.toCamelCase(it.mappers.getPropertyName(p)),
@@ -125,7 +126,14 @@
       // upstream — it renders in the detail shell, not in the form.
       needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT,
       needsOnSearch: ASYNC_SEARCH_SELECT_TYPES.has(p.widget.type),
-      needsItemToString: p.widget.type === it.widgetType.SELECT || p.widget.type === it.widgetType.MULTIPLE_SELECT,
+      needsItemToString,
+      // Resolved through the same cross-schema helper select.eta/multiple-select.eta
+      // use, so the trigger's itemToString matches the option list they render.
+      // Falls back to the default when the relationship carries no modulePath (a
+      // synthetic/test property, or a not-yet-resolved cross-BC relation).
+      displayFieldTemplate: needsItemToString && p.relationship?.modulePath
+        ? it.crossSchema.getTargetDisplayFieldTemplate(p.relationship.modulePath)
+        : '{name}',
     };
   });
 
@@ -431,7 +439,9 @@ export class <%= modPascal %>FormComponent {
 <% if (hasSelectField) { -%>
 
 <% for (const meta of relMeta) { -%>
-<% if (meta.needsItemToString) { -%>
+<% if (meta.needsItemToString && meta.displayFieldTemplate !== '{name}') { -%>
+  protected readonly <%= meta.relSingular %>ItemToString = itemLabelOf(this.<%= meta.relSingular %>Options, '<%= meta.displayFieldTemplate %>');
+<% } else if (meta.needsItemToString) { -%>
   protected readonly <%= meta.relSingular %>ItemToString = itemLabelOf(this.<%= meta.relSingular %>Options);
 <% } -%>
 <% } -%>

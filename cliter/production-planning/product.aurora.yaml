@@ -8,6 +8,7 @@ hasTenant: false
 hasAuditing: true
 front:
   detailMode: dialog
+  displayField: '{name} ({reference})'
   outlineIcon: lucidePackage
   solidIcon: lucidePackage
 description: |
