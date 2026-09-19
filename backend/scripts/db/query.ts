@@ -397,7 +397,7 @@ async function main(): Promise<void> {
 // Guarded so this module can be `import`ed from a test (to unit-test
 // `runReadOnlyQuery` against a mocked `pg.Pool`) without immediately
 // connecting to a real database as a side effect of the import.
-if (require.main === module) {
+if (import.meta.main) {
   main().catch((error: unknown) => {
     console.error('[db:query] Failed:', error);
     process.exitCode = 1;
