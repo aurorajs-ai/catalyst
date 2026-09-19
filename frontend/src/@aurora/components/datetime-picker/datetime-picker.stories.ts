@@ -23,11 +23,17 @@ const meta: Meta<DateTimePicker> = {
       description:
         'When true, both the calendar trigger and the time input are disabled. The time input is also disabled independently until a date is picked.',
     },
+    hideTime: {
+      control: 'boolean',
+      description:
+        'When true, the time input is not rendered. The model is still a full UTC instant: a fresh day is stored as LOCAL midnight, and changing the day keeps the time the stored instant already carries, even though it is not shown.',
+    },
   },
   args: {
     value: null,
     inputId: 'expiresAt',
     disabled: false,
+    hideTime: false,
   },
   parameters: {
     aurora: {
@@ -99,6 +105,22 @@ export const Disabled: Story = {
       description: {
         story:
           'Both the calendar trigger and the time input are inert. The existing value is still displayed so the user can read it. A future `play` interaction would assert that clicking the trigger does not open the calendar and the time input is non-interactive.',
+      },
+    },
+  },
+};
+
+export const DayOnly: Story = {
+  name: 'Day only (hideTime) — instant field edited by day',
+  args: {
+    hideTime: true,
+    value: '2026-06-13T14:30:45Z',
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'For a `type: dateTime` field where the user only cares about the day, e.g. a start moment the server stamps with the real time and an operator may correct by day. Only the calendar trigger renders. The stored time (14:30:45Z here) survives a day change. Do NOT reach for this to edit a `type: date` field: that is `<au-date-picker>`, which has no instant at all.',
       },
     },
   },
