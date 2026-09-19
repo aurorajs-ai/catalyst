@@ -43,6 +43,7 @@ export {
   getDisplayField,
   getDisplayFieldExpr,
   getDisplayFieldFirstIdentifier,
+  templateToAngularInterpolation,
 } from './display-field.js';
 
 export { getFormHtmlId } from './form-id.js';

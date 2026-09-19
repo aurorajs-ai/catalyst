@@ -161,3 +161,55 @@ export const getDisplayFieldFirstIdentifier = (
   const match = ref.template.match(PLACEHOLDER_FIRST_RE);
   return match ? match[1] : 'name';
 };
+
+const UNSAFE_ANGULAR_LITERAL_RE = /[{}@]/;
+
+/**
+ * Convert a `{<identifier>}`-placeholder template (the shape
+ * `getDisplayFieldTemplate` / cross-schema `getTargetDisplayFieldTemplate`
+ * return) into a static Angular interpolation string, substituting each
+ * placeholder with `{{ <rowExpr>.<identifier> }}`. Literal text between
+ * placeholders is emitted verbatim.
+ *
+ * Angular's template parser reads a bare `{`, `}`, or `@` as the start of an
+ * interpolation or a control-flow block (`@if`/`@for`/...), so a literal
+ * segment containing one of those three characters cannot be emitted safely
+ * this way — this function throws, naming the offending template and
+ * character, rather than emit a template Angular cannot parse.
+ *
+ * @param template  a `{<identifier>}`-placeholder template
+ * @param rowExpr   the row reference substituted into each placeholder
+ *                  (e.g. `'option'`)
+ *
+ * @example
+ * templateToAngularInterpolation('{name}', 'option')
+ * // '{{ option.name }}'
+ * templateToAngularInterpolation('{code} - {name}', 'option')
+ * // '{{ option.code }} - {{ option.name }}'
+ */
+export const templateToAngularInterpolation = (
+  template: string,
+  rowExpr: string,
+): string => {
+  let result = '';
+  let cursor = 0;
+
+  for (const match of template.matchAll(PLACEHOLDER_GLOBAL_RE)) {
+    const literal = template.slice(cursor, match.index);
+    assertAngularSafeLiteral(literal, template);
+    result += literal + `{{ ${rowExpr}.${match[1]} }}`;
+    cursor = match.index + match[0].length;
+  }
+
+  const trailing = template.slice(cursor);
+  assertAngularSafeLiteral(trailing, template);
+  return result + trailing;
+};
+
+function assertAngularSafeLiteral(literal: string, template: string): void {
+  if (UNSAFE_ANGULAR_LITERAL_RE.test(literal)) {
+    throw new Error(
+      `front.displayField template '${template}' has a '{', '}', or '@' outside a {<field>} placeholder — Angular would parse it as an interpolation or a control-flow block. Remove it or rephrase the template.`,
+    );
+  }
+}

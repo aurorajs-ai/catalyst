@@ -7,6 +7,7 @@ import {
   getDisplayFieldExpr,
   getDisplayFieldFirstIdentifier,
   getDisplayFieldTemplate,
+  templateToAngularInterpolation,
 } from '../../../src/generator/domain/display-field.js';
 
 const NAME_PROPERTY: Property = { name: 'name', type: 'varchar' };
@@ -233,6 +234,62 @@ describe("display-field helpers", () => {
       expect(
         getDisplayFieldTemplate(makeSchema({ displayField: 'literal text' })),
       ).to.equal('literal text');
+    });
+  });
+
+  describe('templateToAngularInterpolation', () => {
+    it('renders a single placeholder as a static Angular interpolation', () => {
+      expect(templateToAngularInterpolation('{name}', 'option')).to.equal(
+        '{{ option.name }}',
+      );
+    });
+
+    it('substitutes multi-field template with literal text between placeholders', () => {
+      expect(
+        templateToAngularInterpolation('{code} - {name}', 'option'),
+      ).to.equal('{{ option.code }} - {{ option.name }}');
+    });
+
+    it('preserves literal text surrounding a placeholder, including on both sides', () => {
+      expect(
+        templateToAngularInterpolation('{name} ({reference})', 'option'),
+      ).to.equal('{{ option.name }} ({{ option.reference }})');
+    });
+
+    it('honors a custom rowExpr argument', () => {
+      expect(
+        templateToAngularInterpolation('{code} - {name}', 'row'),
+      ).to.equal('{{ row.code }} - {{ row.name }}');
+    });
+
+    it('handles a template with multiple references to the same field', () => {
+      expect(
+        templateToAngularInterpolation('{name} ({name})', 'option'),
+      ).to.equal('{{ option.name }} ({{ option.name }})');
+    });
+
+    it('throws when a literal segment outside a placeholder contains a stray "{"', () => {
+      expect(() =>
+        templateToAngularInterpolation('{name} { extra', 'option'),
+      ).to.throw(/front\.displayField template/);
+    });
+
+    it('throws when a literal segment outside a placeholder contains a stray "}"', () => {
+      expect(() =>
+        templateToAngularInterpolation('{name} } extra', 'option'),
+      ).to.throw(/front\.displayField template/);
+    });
+
+    it('throws when a literal segment outside a placeholder contains "@"', () => {
+      expect(() =>
+        templateToAngularInterpolation('{name} @extra', 'option'),
+      ).to.throw(/front\.displayField template/);
+    });
+
+    it('throws when the whole template is unsafe literal text with no placeholder', () => {
+      expect(() =>
+        templateToAngularInterpolation('@literal', 'option'),
+      ).to.throw(/front\.displayField template/);
     });
   });
 });
